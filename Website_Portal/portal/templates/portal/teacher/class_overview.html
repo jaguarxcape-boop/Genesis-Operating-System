@@ -1,0 +1,290 @@
+{% extends 'portal/teacher/base.html' %}
+
+{% block title %}Class Overview - Portal{% endblock %}
+
+{% block teacher_content %}
+<div class="container-fluid">
+    <div class="row mb-4">
+        <div class="col-md-12">
+            <div class="d-flex justify-content-between align-items-start flex-wrap gap-3">
+                <div>
+                    <h1 class="mb-1">{{ class_overview.form.name }}</h1>
+                    <p class="text-muted mb-0">
+                        {{ class_overview.department_name }} | {{ class_overview.term_label }} ({{ class_overview.academic_year_label }})
+                    </p>
+                    <p class="mb-0 mt-2">
+                        You are the class teacher for this class in the active term.
+                    </p>
+                </div>
+                <div class="text-end">
+                    <a href="{% url 'teacher:class_attendance' class_overview.form_assignment.id %}" class="btn btn-outline-primary btn-sm">
+                        Attendance Register
+                    </a>
+                    <a href="{% url 'teacher:class_students' class_overview.form_assignment.id %}" class="btn btn-primary btn-sm">
+                        View Class Register
+                    </a>
+                    <a href="{% url 'teacher:class_remarks' class_overview.form_assignment.id %}" class="btn btn-outline-primary btn-sm">
+                        View Remarks
+                    </a>
+                    <a href="{% url 'teacher:class_marks' class_overview.form_assignment.id %}" class="btn btn-outline-primary btn-sm">
+                        View Marks
+                    </a>
+                    <a href="{% url 'teacher:class_contacts' class_overview.form_assignment.id %}" class="btn btn-outline-primary btn-sm">
+                        View Contacts
+                    </a>
+                    <a href="{% url 'teacher:dashboard' %}" class="btn btn-outline-secondary btn-sm">
+                        Back to Dashboard
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row g-3 mb-4">
+        <div class="col-md-3 col-sm-6">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body">
+                    <small class="text-muted d-block">Active Students</small>
+                    <strong class="fs-4">{{ class_overview.student_count }}</strong>
+                    <div class="small text-muted mt-2">
+                        {{ class_overview.male_count }} male | {{ class_overview.female_count }} female
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3 col-sm-6">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body">
+                    <small class="text-muted d-block">Subjects This Term</small>
+                    <strong class="fs-4">{{ class_overview.subject_count }}</strong>
+                    <div class="small text-muted mt-2">
+                        {{ class_overview.ready_subject_count }} ready for reporting
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3 col-sm-6">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body">
+                    <small class="text-muted d-block">Students Needing Attention</small>
+                    <strong class="fs-4 text-warning">{{ class_overview.attention_count }}</strong>
+                    <div class="small text-muted mt-2">
+                        Contact or academic follow-up needed
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3 col-sm-6">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body">
+                    <small class="text-muted d-block">Guardian Contact Gaps</small>
+                    <strong class="fs-4 text-danger">{{ class_overview.contact_gap_count }}</strong>
+                    <div class="small text-muted mt-2">
+                        Profiles needing administrative completion
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row g-4">
+        <div class="col-xl-7">
+            <div class="card border-0 shadow-sm mb-4">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-start flex-wrap gap-2 mb-3">
+                        <div>
+                            <h2 class="h5 mb-1">Students Needing Attention</h2>
+                            <p class="text-muted mb-0">Students with missing guardian details or unfinished academic records.</p>
+                        </div>
+                        <span class="badge bg-warning text-dark">
+                            {{ class_overview.attention_count }} flagged
+                        </span>
+                    </div>
+
+                    {% if class_overview.students_needing_attention %}
+                    <div class="table-responsive">
+                        <table class="table align-middle">
+                            <thead>
+                                <tr>
+                                    <th>Student</th>
+                                    <th>Admission No.</th>
+                                    <th>Issues</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for student in class_overview.students_needing_attention %}
+                                <tr>
+                                    <td>{{ student.student_name }}</td>
+                                    <td>{{ student.admission_number|default:"-" }}</td>
+                                    <td>
+                                        {% for issue in student.issues %}
+                                        <span class="badge bg-light text-dark border me-1 mb-1">{{ issue }}</span>
+                                        {% endfor %}
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                    {% else %}
+                    <div class="alert alert-success mb-0">
+                        No students are currently flagged for contact or academic follow-up.
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+
+            <div class="card border-0 shadow-sm">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-start flex-wrap gap-2 mb-3">
+                        <div>
+                            <h2 class="h5 mb-1">Subject Mark Readiness</h2>
+                            <p class="text-muted mb-0">Read-only coordination view across all subjects taught in this class this term.</p>
+                        </div>
+                        <div class="d-flex align-items-center gap-2">
+                            <span class="badge bg-secondary">
+                                {{ class_overview.ready_subject_count }}/{{ class_overview.subject_count }} ready
+                            </span>
+                            <a href="{% url 'teacher:class_marks' class_overview.form_assignment.id %}" class="btn btn-outline-primary btn-sm">
+                                Open Marks
+                            </a>
+                        </div>
+                    </div>
+
+                    {% if class_overview.subject_readiness %}
+                    <div class="table-responsive">
+                        <table class="table align-middle">
+                            <thead>
+                                <tr>
+                                    <th>Subject</th>
+                                    <th>Teacher</th>
+                                    <th>Finalized</th>
+                                    <th>Drafts</th>
+                                    <th>Pending</th>
+                                    <th>Readiness</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for row in class_overview.subject_readiness %}
+                                <tr>
+                                    <td>
+                                        <strong>{{ row.subject_name }}</strong>
+                                        <div class="small text-muted">{{ row.subject_code }}</div>
+                                    </td>
+                                    <td>{{ row.teacher_name }}</td>
+                                    <td class="text-success">{{ row.completed_rows }}/{{ row.total_students }}</td>
+                                    <td class="text-warning">{{ row.in_progress_rows }}</td>
+                                    <td class="text-muted">{{ row.empty_rows }}</td>
+                                    <td>
+                                        <div class="small mb-1">{{ row.readiness_percent }}%</div>
+                                        <div class="progress" style="height: 6px;">
+                                            <div class="progress-bar {% if row.is_ready %}bg-success{% else %}bg-primary{% endif %}"
+                                                role="progressbar"
+                                                style="width: {{ row.readiness_percent }}%;"
+                                                aria-valuenow="{{ row.readiness_percent }}"
+                                                aria-valuemin="0"
+                                                aria-valuemax="100">
+                                            </div>
+                                        </div>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                    {% else %}
+                    <div class="alert alert-info mb-0">
+                        No subject assignments have been set up for this class in the active term yet.
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <div class="col-xl-5">
+            <div class="card border-0 shadow-sm mb-4">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-start flex-wrap gap-2 mb-3">
+                        <div>
+                            <h2 class="h5 mb-1">Class Register Preview</h2>
+                            <p class="text-muted mb-0">A quick roll view of currently enrolled students in this class.</p>
+                        </div>
+                        <a href="{% url 'teacher:class_students' class_overview.form_assignment.id %}" class="btn btn-outline-primary btn-sm">
+                            Open Full Register
+                        </a>
+                    </div>
+
+                    {% if class_overview.student_preview %}
+                    <div class="table-responsive">
+                        <table class="table align-middle">
+                            <thead>
+                                <tr>
+                                    <th>Student</th>
+                                    <th>Admission No.</th>
+                                    <th>Gender</th>
+                                    <th>Guardian Phone</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for student in class_overview.student_preview %}
+                                <tr>
+                                    <td>{{ student.student_name }}</td>
+                                    <td>{{ student.admission_number|default:"-" }}</td>
+                                    <td>{{ student.gender }}</td>
+                                    <td>{{ student.guardian_phone|default:"Missing" }}</td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                    {% else %}
+                    <div class="alert alert-warning mb-0">
+                        No active students are enrolled in this class for the current academic year.
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+
+            <div class="card border-0 shadow-sm">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-start flex-wrap gap-2 mb-3">
+                        <div>
+                            <h2 class="h5 mb-1">Guardian Contact Gaps</h2>
+                            <p class="text-muted mb-0">Students whose profiles need guardian/contact completion.</p>
+                        </div>
+                        <div class="d-flex align-items-center gap-2">
+                            <span class="badge bg-danger">{{ class_overview.contact_gap_count }}</span>
+                            <a href="{% url 'teacher:class_contacts' class_overview.form_assignment.id %}" class="btn btn-outline-primary btn-sm">
+                                Open Contacts
+                            </a>
+                        </div>
+                    </div>
+
+                    {% if class_overview.guardian_contact_gaps %}
+                    <div class="list-group list-group-flush">
+                        {% for entry in class_overview.guardian_contact_gaps %}
+                        <div class="list-group-item px-0">
+                            <strong>{{ entry.student_name }}</strong>
+                            <div class="small text-muted mb-1">{{ entry.admission_number|default:"No admission number" }}</div>
+                            <div class="mb-1">
+                                {% for field in entry.missing_fields %}
+                                <span class="badge bg-light text-dark border me-1 mb-1">{{ field }}</span>
+                                {% endfor %}
+                            </div>
+                            {% if entry.guardian_phone %}
+                            <div class="small">Current phone: {{ entry.guardian_phone }}</div>
+                            {% endif %}
+                        </div>
+                        {% endfor %}
+                    </div>
+                    {% else %}
+                    <div class="alert alert-success mb-0">
+                        All students in this class currently have the key guardian contact fields recorded.
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

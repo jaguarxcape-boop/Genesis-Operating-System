@@ -1,0 +1,89 @@
+{% extends 'portal/base_with_sidebar.html' %}
+
+{% block title %}St. Francis Portal - Profile{% endblock %}
+
+{% block content %}
+    <div class="content-header">
+        <h1>My Profile</h1>
+        <p>View and manage your account information</p>
+    </div>
+
+    {% if user_role == "TEACHER" %}
+        <div style="background: white; border-radius: 8px; padding: 30px; box-shadow: 0 2px 4px rgba(0,0,0,0.05);">
+            <h3 style="color: var(--navy); margin-bottom: 25px; font-weight: 600;">👤 Teacher Information</h3>
+            
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 20px;">
+                <div style="padding: 15px; border-bottom: 1px solid #ecf0f1;">
+                    <div style="font-size: 12px; color: #7f8c8d; margin-bottom: 5px;">First Name</div>
+                    <div style="font-size: 16px; color: var(--navy); font-weight: 600;">{{ teacher.user.first_name }}</div>
+                </div>
+                <div style="padding: 15px; border-bottom: 1px solid #ecf0f1;">
+                    <div style="font-size: 12px; color: #7f8c8d; margin-bottom: 5px;">Last Name</div>
+                    <div style="font-size: 16px; color: var(--navy); font-weight: 600;">{{ teacher.user.last_name }}</div>
+                </div>
+                <div style="padding: 15px; border-bottom: 1px solid #ecf0f1;">
+                    <div style="font-size: 12px; color: #7f8c8d; margin-bottom: 5px;">Email</div>
+                    <div style="font-size: 16px; color: var(--navy); font-weight: 600;">{{ teacher.user.email }}</div>
+                </div>
+                <div style="padding: 15px; border-bottom: 1px solid #ecf0f1;">
+                    <div style="font-size: 12px; color: #7f8c8d; margin-bottom: 5px;">Employee Number</div>
+                    <div style="font-size: 16px; color: var(--navy); font-weight: 600;">{{ teacher.employee_number }}</div>
+                </div>
+                <div style="padding: 15px; border-bottom: 1px solid #ecf0f1;">
+                    <div style="font-size: 12px; color: #7f8c8d; margin-bottom: 5px;">Department</div>
+                    <div style="font-size: 16px; color: var(--navy); font-weight: 600;">{{ teacher.department.name }}</div>
+                </div>
+            </div>
+
+            <div style="margin-top: 25px; padding-top: 20px; border-top: 2px solid #ecf0f1;">
+                <a href="/portal/password_change/" style="display: inline-block; background-color: var(--accent); color: white; padding: 10px 20px; border-radius: 4px; text-decoration: none; font-weight: 600;">
+                    🔐 Change Password
+                </a>
+            </div>
+        </div>
+
+    {% elif user_role == "STUDENT" %}
+        <div style="background: white; border-radius: 8px; padding: 30px; box-shadow: 0 2px 4px rgba(0,0,0,0.05);">
+            <h3 style="color: var(--navy); margin-bottom: 25px; font-weight: 600;">👤 Student Information</h3>
+            
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 20px;">
+                <div style="padding: 15px; border-bottom: 1px solid #ecf0f1;">
+                    <div style="font-size: 12px; color: #7f8c8d; margin-bottom: 5px;">First Name</div>
+                    <div style="font-size: 16px; color: var(--navy); font-weight: 600;">{{ student.user.first_name }}</div>
+                </div>
+                <div style="padding: 15px; border-bottom: 1px solid #ecf0f1;">
+                    <div style="font-size: 12px; color: #7f8c8d; margin-bottom: 5px;">Last Name</div>
+                    <div style="font-size: 16px; color: var(--navy); font-weight: 600;">{{ student.user.last_name }}</div>
+                </div>
+                <div style="padding: 15px; border-bottom: 1px solid #ecf0f1;">
+                    <div style="font-size: 12px; color: #7f8c8d; margin-bottom: 5px;">Email</div>
+                    <div style="font-size: 16px; color: var(--navy); font-weight: 600;">{{ student.user.email }}</div>
+                </div>
+                <div style="padding: 15px; border-bottom: 1px solid #ecf0f1;">
+                    <div style="font-size: 12px; color: #7f8c8d; margin-bottom: 5px;">Admission Number</div>
+                    <div style="font-size: 16px; color: var(--navy); font-weight: 600;">{{ student.admission_number }}</div>
+                </div>
+                <div style="padding: 15px; border-bottom: 1px solid #ecf0f1;">
+                    <div style="font-size: 12px; color: #7f8c8d; margin-bottom: 5px;">Form</div>
+                    <div style="font-size: 16px; color: var(--navy); font-weight: 600;">{{ student.form.name }}</div>
+                </div>
+                <div style="padding: 15px; border-bottom: 1px solid #ecf0f1;">
+                    <div style="font-size: 12px; color: #7f8c8d; margin-bottom: 5px;">Status</div>
+                    <div style="font-size: 16px; font-weight: 600;">
+                        {% if student.is_active %}
+                            <span style="color: var(--success);">✓ Active</span>
+                        {% else %}
+                            <span style="color: var(--danger);">✗ Inactive</span>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+
+            <div style="margin-top: 25px; padding-top: 20px; border-top: 2px solid #ecf0f1;">
+                <a href="/portal/password_change/" style="display: inline-block; background-color: var(--accent); color: white; padding: 10px 20px; border-radius: 4px; text-decoration: none; font-weight: 600;">
+                    🔐 Change Password
+                </a>
+            </div>
+        </div>
+    {% endif %}
+{% endblock %}

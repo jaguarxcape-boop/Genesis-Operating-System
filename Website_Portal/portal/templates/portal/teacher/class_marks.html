@@ -1,0 +1,240 @@
+{% extends 'portal/teacher/base.html' %}
+
+{% block title %}Class Marks - Portal{% endblock %}
+
+{% block teacher_content %}
+<div class="container-fluid">
+    <div class="row mb-4">
+        <div class="col-md-12">
+            <div class="d-flex justify-content-between align-items-start flex-wrap gap-3">
+                <div>
+                    <h1 class="mb-1">{{ class_marks.form.name }} Marks</h1>
+                    <p class="text-muted mb-0">
+                        {{ class_marks.department_name }} | {{ class_marks.term_label }} ({{ class_marks.academic_year_label }})
+                    </p>
+                    <p class="mb-0 mt-2">
+                        Read-only marks coordination view for your assigned class in the active term.
+                    </p>
+                </div>
+                <div class="text-end">
+                    <a href="{% url 'teacher:class_attendance' class_marks.form_assignment.id %}" class="btn btn-outline-primary btn-sm">
+                        Attendance Register
+                    </a>
+                    <a href="{% url 'teacher:class_remarks' class_marks.form_assignment.id %}" class="btn btn-outline-primary btn-sm">
+                        View Remarks
+                    </a>
+                    <a href="{% url 'teacher:class_overview' class_marks.form_assignment.id %}" class="btn btn-primary btn-sm">
+                        Class Overview
+                    </a>
+                    <a href="{% url 'teacher:class_students' class_marks.form_assignment.id %}" class="btn btn-outline-primary btn-sm">
+                        Class Register
+                    </a>
+                    <a href="{% url 'teacher:class_contacts' class_marks.form_assignment.id %}" class="btn btn-outline-primary btn-sm">
+                        View Contacts
+                    </a>
+                    <a href="{% url 'teacher:dashboard' %}" class="btn btn-outline-secondary btn-sm">
+                        Dashboard
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row g-3 mb-4">
+        <div class="col-md-3 col-sm-6">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body">
+                    <small class="text-muted d-block">Total Subjects</small>
+                    <strong class="fs-4">{{ class_marks.subject_count }}</strong>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3 col-sm-6">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body">
+                    <small class="text-muted d-block">Ready Subjects</small>
+                    <strong class="fs-4 text-success">{{ class_marks.ready_subject_count }}</strong>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3 col-sm-6">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body">
+                    <small class="text-muted d-block">Subjects Still Incomplete</small>
+                    <strong class="fs-4 text-warning">{{ class_marks.incomplete_subject_count }}</strong>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3 col-sm-6">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body">
+                    <small class="text-muted d-block">Students Needing Follow-up</small>
+                    <strong class="fs-4 text-warning">{{ class_marks.students_needing_follow_up_count }}</strong>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row g-4">
+        <div class="col-xl-8">
+            <div class="card border-0 shadow-sm mb-4">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-start flex-wrap gap-2 mb-3">
+                        <div>
+                            <h2 class="h5 mb-1">Subject Mark Readiness</h2>
+                            <p class="text-muted mb-0">A class-wide coordination view showing which subject teachers are ready for reporting.</p>
+                        </div>
+                        <span class="badge bg-secondary">
+                            {{ class_marks.completed_rows }}/{{ class_marks.total_expected_rows }} marks entered
+                        </span>
+                    </div>
+
+                    {% if class_marks.subject_readiness %}
+                    <div class="table-responsive">
+                        <table class="table align-middle">
+                            <thead>
+                                <tr>
+                                    <th>Subject</th>
+                                    <th>Teacher</th>
+                                    <th>Status</th>
+                                    <th>Finalized</th>
+                                    <th>Drafts</th>
+                                    <th>Pending</th>
+                                    <th>Readiness</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for row in class_marks.subject_readiness %}
+                                <tr>
+                                    <td>
+                                        <strong>{{ row.subject_name }}</strong>
+                                        <div class="small text-muted">{{ row.subject_code }}</div>
+                                    </td>
+                                    <td>{{ row.teacher_name }}</td>
+                                    <td>
+                                        <span class="badge bg-{{ row.status_tone }}">
+                                            {{ row.status_label }}
+                                        </span>
+                                    </td>
+                                    <td class="text-success">{{ row.completed_rows }}/{{ row.total_students }}</td>
+                                    <td class="text-warning">{{ row.in_progress_rows }}</td>
+                                    <td class="text-muted">{{ row.empty_rows }}</td>
+                                    <td>
+                                        <div class="small mb-1">{{ row.readiness_percent }}%</div>
+                                        <div class="progress" style="height: 6px;">
+                                            <div class="progress-bar {% if row.status_label == 'Ready' %}bg-success{% elif row.status_label == 'Not Started' %}bg-secondary{% else %}bg-warning{% endif %}"
+                                                role="progressbar"
+                                                style="width: {{ row.readiness_percent }}%;"
+                                                aria-valuenow="{{ row.readiness_percent }}"
+                                                aria-valuemin="0"
+                                                aria-valuemax="100">
+                                            </div>
+                                        </div>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                    {% else %}
+                    <div class="alert alert-info mb-0">
+                        No subject assignments have been set up for this class in the active term yet.
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+
+            <div class="card border-0 shadow-sm">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-start flex-wrap gap-2 mb-3">
+                        <div>
+                            <h2 class="h5 mb-1">Students Needing Marks Follow-up</h2>
+                            <p class="text-muted mb-0">Students whose marks are not yet fully ready across the class for this term.</p>
+                        </div>
+                        <span class="badge bg-warning text-dark">
+                            {{ class_marks.students_needing_follow_up_count }} flagged
+                        </span>
+                    </div>
+
+                    {% if class_marks.student_follow_up_rows %}
+                    <div class="table-responsive">
+                        <table class="table align-middle">
+                            <thead>
+                                <tr>
+                                    <th>Student</th>
+                                    <th>Admission No.</th>
+                                    <th>Status</th>
+                                    <th>Finalized</th>
+                                    <th>Drafts</th>
+                                    <th>Pending</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for row in class_marks.student_follow_up_rows %}
+                                <tr>
+                                    <td>{{ row.student_name }}</td>
+                                    <td>{{ row.admission_number|default:"-" }}</td>
+                                    <td>
+                                        <span class="badge bg-{{ row.mark_status_tone }}">
+                                            {{ row.mark_status_label }}
+                                        </span>
+                                    </td>
+                                    <td class="text-success">{{ row.completed_count }}</td>
+                                    <td class="text-warning">{{ row.in_progress_count }}</td>
+                                    <td class="text-muted">{{ row.empty_count }}</td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                    {% else %}
+                    <div class="alert alert-success mb-0">
+                        All currently enrolled students have complete marks for the active term.
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <div class="col-xl-4">
+            <div class="card border-0 shadow-sm mb-4">
+                <div class="card-body">
+                    <h2 class="h5 mb-1">Readiness Snapshot</h2>
+                    <p class="text-muted mb-3">A quick summary of what is still blocking report readiness for this class.</p>
+                    <div class="list-group list-group-flush">
+                        <div class="list-group-item px-0 d-flex justify-content-between">
+                            <span>Subjects ready</span>
+                            <strong>{{ class_marks.ready_subject_count }}</strong>
+                        </div>
+                        <div class="list-group-item px-0 d-flex justify-content-between">
+                            <span>Subjects not started</span>
+                            <strong>{{ class_marks.not_started_subject_count }}</strong>
+                        </div>
+                        <div class="list-group-item px-0 d-flex justify-content-between">
+                            <span>Students needing follow-up</span>
+                            <strong>{{ class_marks.students_needing_follow_up_count }}</strong>
+                        </div>
+                        <div class="list-group-item px-0 d-flex justify-content-between">
+                            <span>Expected grade entries</span>
+                            <strong>{{ class_marks.total_expected_rows }}</strong>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card border-0 shadow-sm">
+                <div class="card-body">
+                    <h2 class="h5 mb-1">How To Use This Page</h2>
+                    <p class="text-muted mb-3">This view helps the class teacher coordinate report readiness without editing marks directly.</p>
+                    <ul class="mb-0">
+                        <li>`Ready` means all students for that subject have finalized marks.</li>
+                        <li>`In Progress` means some work has started, but the subject is not fully complete yet.</li>
+                        <li>`Not Started` means the subject still has only pending marks.</li>
+                        <li>Use the student follow-up table to see which learners are still missing full term results.</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

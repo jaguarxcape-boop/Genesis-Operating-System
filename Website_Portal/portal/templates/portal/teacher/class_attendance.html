@@ -1,0 +1,1100 @@
+{% extends 'portal/teacher/base.html' %}
+
+{% block title %}Class Attendance - Portal{% endblock %}
+
+{% block extra_css %}
+<!-- Formal Register Typography -->
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&display=swap" rel="stylesheet">
+
+<style>
+    .attendance-page-shell {
+        background:
+            radial-gradient(circle at top right, rgba(214, 255, 213, 0.08), transparent 28%),
+            radial-gradient(circle at top left, rgba(255, 208, 122, 0.08), transparent 26%),
+            linear-gradient(180deg, #2a2723 0%, #1c1a17 100%);
+        border-radius: 30px;
+        padding: 2rem;
+        color: #f5f1e8;
+        box-shadow: 0 26px 70px rgba(15, 13, 11, 0.28);
+    }
+
+    .attendance-page-shell .text-muted,
+    .attendance-page-shell .small-muted {
+        color: #b7b0a2 !important;
+    }
+
+    .attendance-topbar {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        gap: 1.5rem;
+        flex-wrap: wrap;
+        margin-bottom: 1.75rem;
+    }
+
+    .attendance-kicker {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.55rem;
+        padding: 0.3rem 0.8rem;
+        border-radius: 999px;
+        background: rgba(255, 255, 255, 0.07);
+        color: #d8d0c1;
+        font-size: 0.82rem;
+        letter-spacing: 0.04em;
+        text-transform: uppercase;
+        margin-bottom: 0.85rem;
+    }
+
+    .attendance-kicker::before {
+        content: '';
+        width: 0.55rem;
+        height: 0.55rem;
+        border-radius: 999px;
+        background: #6ac24a;
+        box-shadow: 0 0 0 0.25rem rgba(106, 194, 74, 0.14);
+    }
+
+    .attendance-title {
+        font-size: clamp(1.8rem, 2.4vw, 2.45rem);
+        line-height: 1.05;
+        margin-bottom: 0.35rem;
+        color: #fbfaf6;
+    }
+
+    .attendance-subtitle {
+        max-width: 760px;
+        margin-bottom: 0.35rem;
+        color: #d7d0c4;
+    }
+
+    .attendance-meta {
+        color: #bcb4a6;
+        font-size: 0.96rem;
+    }
+
+    .attendance-actions {
+        display: flex;
+        gap: 0.6rem;
+        flex-wrap: wrap;
+        justify-content: flex-end;
+    }
+
+    .attendance-action-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-height: 40px;
+        padding: 0.65rem 1rem;
+        border-radius: 14px;
+        border: 1px solid rgba(255, 255, 255, 0.14);
+        background: rgba(255, 255, 255, 0.04);
+        color: #f3eee3;
+        text-decoration: none;
+        font-weight: 600;
+        transition: all 0.2s ease;
+    }
+
+    .attendance-action-btn:hover {
+        color: #fffdf8;
+        border-color: rgba(255, 255, 255, 0.28);
+        background: rgba(255, 255, 255, 0.08);
+    }
+
+    .attendance-action-btn--primary {
+        background: rgba(255, 255, 255, 0.1);
+        border-color: rgba(255, 255, 255, 0.22);
+    }
+
+    .attendance-status-bar {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 1rem;
+        flex-wrap: wrap;
+        margin-bottom: 1.4rem;
+    }
+
+    .attendance-status-note {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.65rem;
+        color: #d3caba;
+        font-size: 0.95rem;
+    }
+
+    .attendance-status-pill {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-width: 44px;
+        height: 30px;
+        padding: 0 0.8rem;
+        border-radius: 999px;
+        background: rgba(255, 255, 255, 0.08);
+        font-weight: 700;
+        font-size: 0.84rem;
+    }
+
+    .attendance-status-pill--success {
+        color: #7ee27c;
+    }
+
+    .attendance-status-pill--muted {
+        color: #c2baa8;
+    }
+
+    .attendance-legend {
+        display: flex;
+        gap: 1.25rem;
+        align-items: center;
+        flex-wrap: wrap;
+        color: #d9d1c1;
+        font-size: 0.92rem;
+        margin-bottom: 1.45rem;
+    }
+
+    .attendance-legend-item {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.45rem;
+    }
+
+    .attendance-legend-dot {
+        width: 0.72rem;
+        height: 0.72rem;
+        border-radius: 999px;
+    }
+
+    .attendance-legend-dot--present {
+        background: #64c23c;
+    }
+
+    .attendance-legend-dot--absent {
+        background: #ff5a4f;
+    }
+
+    .attendance-legend-dot--late {
+        background: #f6ab39;
+    }
+
+    .attendance-legend-dot--excused {
+        background: #95a0af;
+    }
+
+    .attendance-week-switcher {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.8rem;
+        padding: 0.35rem;
+        border-radius: 16px;
+        border: 1px solid rgba(255, 255, 255, 0.12);
+        background: rgba(255, 255, 255, 0.05);
+    }
+
+    .attendance-week-switcher__button {
+        width: 40px;
+        height: 40px;
+        border: 1px solid rgba(255, 255, 255, 0.14);
+        border-radius: 12px;
+        background: rgba(255, 255, 255, 0.05);
+        color: #f8f5ec;
+        font-size: 1.1rem;
+        font-weight: 700;
+        line-height: 1;
+    }
+
+    .attendance-week-switcher__button:disabled {
+        opacity: 0.35;
+        cursor: not-allowed;
+    }
+
+    .attendance-week-switcher__label {
+        min-width: 146px;
+        text-align: center;
+    }
+
+    .attendance-week-switcher__title {
+        display: block;
+        font-size: 1rem;
+        font-weight: 700;
+        color: #fefcf6;
+    }
+
+    .attendance-week-switcher__range {
+        display: block;
+        font-size: 0.82rem;
+        color: #bfb8aa;
+    }
+
+    .attendance-week-panel {
+        display: none;
+    }
+
+    .attendance-week-panel.is-active {
+        display: block;
+    }
+
+    .attendance-metrics {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(150px, 1fr));
+        gap: 1rem;
+        margin-bottom: 1.4rem;
+    }
+
+    .attendance-metric {
+        padding: 1rem 1.15rem;
+        border-radius: 20px;
+        background: rgba(255, 255, 255, 0.045);
+        border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .attendance-metric__label {
+        display: block;
+        color: #beb7a9;
+        font-size: 0.9rem;
+        margin-bottom: 0.35rem;
+    }
+
+    .attendance-metric__value {
+        font-size: 2rem;
+        font-weight: 800;
+        line-height: 1;
+        color: #faf7f0;
+    }
+
+    .attendance-metric__value--success {
+        color: #67cf48;
+    }
+
+    .attendance-metric__value--danger {
+        color: #ff5a4f;
+    }
+
+    .attendance-metric__value--warning {
+        color: #f6ab39;
+    }
+
+    .attendance-metric__hint {
+        display: block;
+        margin-top: 0.45rem;
+        font-size: 0.8rem;
+        color: #a59d8d;
+    }
+
+    .attendance-sheet-wrap {
+        overflow-x: auto;
+        border-radius: 24px;
+        border: 1px solid rgba(255, 255, 255, 0.08);
+        background: rgba(0, 0, 0, 0.08);
+    }
+
+    .attendance-sheet {
+        width: 100%;
+        min-width: 980px;
+        margin: 0;
+        border-collapse: separate;
+        border-spacing: 0;
+        color: #f6f1e7;
+    }
+
+    .attendance-sheet thead th {
+        padding: 0.9rem 0.8rem;
+        font-size: 0.86rem;
+        font-weight: 700;
+        color: #c9c2b4;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+        background: rgba(255, 255, 255, 0.02);
+        white-space: nowrap;
+    }
+
+    .attendance-sheet tbody td {
+        padding: 1rem 0.8rem;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+        vertical-align: middle;
+    }
+
+    .attendance-sheet tbody tr:last-child td {
+        border-bottom: none;
+    }
+
+    .attendance-student-cell {
+        min-width: 190px;
+    }
+
+    .attendance-student {
+        display: flex;
+        align-items: center;
+        gap: 0.9rem;
+    }
+
+    .attendance-student__avatar {
+        width: 42px;
+        height: 42px;
+        border-radius: 999px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: 800;
+        font-size: 0.92rem;
+        background: linear-gradient(145deg, #d7f6f6, #c8ede9);
+        color: #1c4d72;
+        flex-shrink: 0;
+    }
+
+    .attendance-student__name {
+        display: block;
+        font-weight: 700;
+        color: #fffaf0;
+    }
+
+    .attendance-student__meta {
+        display: block;
+        font-size: 0.78rem;
+        color: #9f9687;
+    }
+
+    .attendance-admission-cell {
+        min-width: 130px;
+        color: #cabfae;
+        font-weight: 600;
+    }
+
+    .attendance-day-header {
+        min-width: 78px;
+        text-align: center;
+    }
+
+    .attendance-day-header__code {
+        display: block;
+        color: #faf6ed;
+        font-weight: 800;
+        font-size: 0.95rem;
+    }
+
+    .attendance-day-header__date {
+        display: block;
+        color: #a8a091;
+        font-size: 0.74rem;
+        margin-top: 0.22rem;
+    }
+
+    .attendance-day-header--exception {
+        background: rgba(255, 255, 255, 0.04) !important;
+    }
+
+    .attendance-day-header__vertical {
+        display: inline-block;
+        margin-top: 0.45rem;
+        max-height: 90px;
+        writing-mode: vertical-rl;
+        transform: rotate(180deg);
+        text-orientation: mixed;
+        font-size: 0.68rem;
+        letter-spacing: 0.08em;
+        color: #d8d0c2;
+    }
+
+    .attendance-mark-cell {
+        text-align: center;
+        min-width: 72px;
+    }
+
+    .attendance-mark-wrap {
+        display: inline-flex;
+        justify-content: center;
+        align-items: center;
+    }
+
+    .attendance-mark {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 48px;
+        height: 42px;
+        border-radius: 12px;
+        border: 1px solid rgba(255, 255, 255, 0.22);
+        background: rgba(255, 255, 255, 0.04);
+        color: #f5f0e5;
+        font-weight: 800;
+        font-size: 1rem;
+        line-height: 1;
+    }
+
+    .attendance-mark--editable {
+        cursor: pointer;
+        transition: transform 0.18s ease, border-color 0.18s ease, background 0.18s ease;
+    }
+
+    .attendance-mark--editable:hover {
+        transform: translateY(-1px);
+        border-color: rgba(255, 255, 255, 0.38);
+        background: rgba(255, 255, 255, 0.08);
+    }
+
+    .attendance-mark--inactive {
+        border-style: dashed;
+        color: #8e877b;
+    }
+
+    .attendance-mark.tone-light {
+        color: #ece5d7;
+    }
+
+    .attendance-mark.tone-success {
+        background: rgba(103, 207, 72, 0.16);
+        border-color: rgba(103, 207, 72, 0.4);
+        color: #9bf27a;
+    }
+
+    .attendance-mark.tone-danger {
+        background: rgba(255, 90, 79, 0.16);
+        border-color: rgba(255, 90, 79, 0.36);
+        color: #ff9d96;
+    }
+
+    .attendance-mark.tone-warning {
+        background: rgba(246, 171, 57, 0.16);
+        border-color: rgba(246, 171, 57, 0.36);
+        color: #ffd08b;
+    }
+
+    .attendance-mark.tone-secondary {
+        background: rgba(149, 160, 175, 0.16);
+        border-color: rgba(149, 160, 175, 0.34);
+        color: #d0d8e4;
+    }
+
+    .attendance-cell--exception {
+        background: rgba(255, 255, 255, 0.02) !important;
+        vertical-align: middle !important;
+        position: relative;
+    }
+
+    .attendance-mark--label {
+        display: inline-block;
+        writing-mode: vertical-rl;
+        transform: rotate(180deg);
+        text-orientation: mixed;
+        font-size: 0.72rem;
+        font-weight: 700;
+        letter-spacing: 0.06em;
+        color: #bcb4a6;
+        text-transform: uppercase;
+        white-space: nowrap;
+        opacity: 0.85;
+    }
+
+    .attendance-closing-header,
+    .attendance-closing-cell {
+        min-width: 92px;
+        text-align: center;
+    }
+
+    .attendance-closing-pill {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-width: 58px;
+        padding: 0.2rem 0 0.45rem;
+        border-bottom: 3px solid rgba(255, 255, 255, 0.18);
+        font-weight: 800;
+        color: #d8d0c0;
+    }
+
+    .attendance-closing-pill.is-complete {
+        border-bottom-color: #67cf48;
+        color: #faf7ef;
+    }
+
+    .attendance-savebar {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 1rem;
+        flex-wrap: wrap;
+        margin-top: 1.5rem;
+    }
+
+    .attendance-savebar__hint {
+        color: #aaa291;
+        font-size: 0.92rem;
+    }
+
+    .attendance-save-button {
+        min-width: 170px;
+        min-height: 50px;
+        border-radius: 16px;
+        border: 1px solid rgba(255, 255, 255, 0.22);
+        background: rgba(255, 255, 255, 0.06);
+        color: #fffaf0;
+        font-weight: 700;
+        font-size: 1rem;
+        transition: all 0.2s ease;
+    }
+
+    .attendance-save-button:hover {
+        background: rgba(255, 255, 255, 0.12);
+        border-color: rgba(255, 255, 255, 0.3);
+    }
+
+    .attendance-empty-state {
+        border-radius: 20px;
+        border: 1px dashed rgba(255, 255, 255, 0.18);
+        padding: 2rem;
+        color: #cbc2b3;
+        text-align: center;
+        background: rgba(255, 255, 255, 0.02);
+    }
+
+    .attendance-alert {
+        border-radius: 18px;
+        padding: 1rem 1.15rem;
+        margin-bottom: 1.2rem;
+        border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .attendance-alert--danger {
+        background: rgba(140, 37, 31, 0.32);
+        color: #ffd6d2;
+    }
+
+    .attendance-alert--warning {
+        background: rgba(123, 91, 16, 0.28);
+        color: #ffeab6;
+    }
+
+    @media (max-width: 991.98px) {
+        .attendance-page-shell {
+            padding: 1.35rem;
+            border-radius: 22px;
+        }
+
+        .attendance-metrics {
+            grid-template-columns: repeat(2, minmax(150px, 1fr));
+        }
+
+        .attendance-week-switcher__label {
+            min-width: 120px;
+        }
+    }
+
+    @media (max-width: 767.98px) {
+        .attendance-topbar,
+        .attendance-status-bar,
+        .attendance-savebar {
+            flex-direction: column;
+            align-items: stretch;
+        }
+
+        .attendance-actions {
+            justify-content: flex-start;
+        }
+
+        .attendance-metrics {
+            grid-template-columns: 1fr 1fr;
+        }
+
+        .attendance-week-switcher {
+            justify-content: space-between;
+            width: 100%;
+        }
+
+        .attendance-week-switcher__label {
+            flex: 1;
+        }
+    }
+
+    @media (max-width: 575.98px) {
+        .attendance-metrics {
+            grid-template-columns: 1fr;
+        }
+    }
+
+    /* Exception Day Spread */
+    .attendance-mark-cell--exception {
+        background: rgba(255, 255, 255, 0.04);
+        vertical-align: middle !important;
+        text-align: center;
+        padding: 0 !important;
+        border-right: 1px solid rgba(255, 255, 255, 0.05);
+        border-left: 1px solid rgba(255, 255, 255, 0.05);
+    }
+
+    .attendance-mark-cell--exception.is-holiday {
+        background: linear-gradient(180deg, rgba(246, 171, 57, 0.02) 0%, rgba(246, 171, 57, 0.06) 50%, rgba(246, 171, 57, 0.02) 100%);
+    }
+
+    .attendance-mark-cell--exception.is-closed {
+        background: linear-gradient(180deg, rgba(255, 90, 79, 0.02) 0%, rgba(255, 90, 79, 0.06) 50%, rgba(255, 90, 79, 0.02) 100%);
+    }
+
+    .attendance-exception-spread {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        height: 100%;
+        min-height: 120px;
+    }
+
+    .attendance-exception-spread__label {
+        writing-mode: vertical-rl;
+        transform: rotate(180deg);
+        text-orientation: mixed;
+        font-size: 0.75rem;
+        font-weight: 800;
+        letter-spacing: 0.2em;
+        color: #f6ab39;
+        text-transform: uppercase;
+        opacity: 0.7;
+        white-space: nowrap;
+        user-select: none;
+    }
+
+    /* Formal Register Identity Header */
+    .register-identity {
+        margin-bottom: 2.5rem;
+        padding: 3rem;
+        background: #fff;
+        border: 2px solid #000;
+        position: relative;
+        text-align: center;
+        box-shadow: 0 15px 35px rgba(0,0,0,0.1);
+        border-radius: 4px;
+        overflow: hidden;
+    }
+
+    .register-identity::before {
+        content: '';
+        position: absolute;
+        top: 10px;
+        left: 10px;
+        right: 10px;
+        bottom: 10px;
+        border: 1px solid rgba(0,0,0,0.1);
+        pointer-events: none;
+    }
+
+    .register-identity__school {
+        font-family: 'Playfair Display', serif;
+        font-size: 2.5rem;
+        font-weight: 900;
+        color: #000;
+        text-transform: uppercase;
+        margin-bottom: 0.5rem;
+        letter-spacing: 0.05em;
+    }
+
+    .register-identity__title {
+        font-family: 'Playfair Display', serif;
+        font-size: 1.5rem;
+        font-weight: 700;
+        color: #333;
+        margin-bottom: 2rem;
+        padding-bottom: 1rem;
+        border-bottom: 3px double #000;
+        display: inline-block;
+        padding-left: 2rem;
+        padding-right: 2rem;
+    }
+
+    .register-identity__grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 2rem;
+        text-align: left;
+        max-width: 1000px;
+        margin: 0 auto;
+    }
+
+    .register-identity__item {
+        display: flex;
+        flex-direction: column;
+        border-bottom: 1px solid #000;
+        padding-bottom: 0.25rem;
+    }
+
+    .register-identity__label {
+        font-size: 0.7rem;
+        font-weight: 800;
+        color: #666;
+        text-transform: uppercase;
+        margin-bottom: 0.25rem;
+    }
+
+    .register-identity__value {
+        font-family: 'Playfair Display', serif;
+        font-size: 1.1rem;
+        font-weight: 700;
+        color: #000;
+    }
+
+    .register-identity__year-tag {
+        position: absolute;
+        top: 2rem;
+        right: -3rem;
+        background: #f6ab39;
+        color: #000;
+        padding: 0.5rem 4rem;
+        transform: rotate(45deg);
+        font-weight: 900;
+        font-size: 0.9rem;
+        box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+    }
+</style>
+{% endblock %}
+
+{% block teacher_content %}
+<div class="container-fluid">
+    {% if not class_attendance.calendar_generated %}
+    <div class="attendance-alert attendance-alert--warning">
+        <strong>No calendar yet:</strong> Admin must generate school calendar days for this term before attendance can be marked.
+    </div>
+    {% else %}
+    <div class="attendance-page-shell">
+        <div class="attendance-topbar">
+            <div>
+                <span class="attendance-kicker">{{ class_attendance.form.name }} Attendance Register</span>
+                <h1 class="attendance-title">Attendance sheet</h1>
+                <p class="attendance-subtitle">
+                    Weekly closings = attended days &divide; active school days
+                </p>
+                <p class="attendance-meta mb-0">
+                    {{ class_attendance.department_name }} | {{ class_attendance.term_label }} ({{ class_attendance.academic_year_label }})
+                </p>
+            </div>
+            <div class="attendance-actions">
+                <a href="{% url 'teacher:class_overview' class_attendance.form_assignment.id %}" class="attendance-action-btn attendance-action-btn--primary">
+                    Class Overview
+                </a>
+                <a href="{% url 'teacher:class_students' class_attendance.form_assignment.id %}" class="attendance-action-btn">
+                    Class Register
+                </a>
+                <a href="{% url 'teacher:class_contacts' class_attendance.form_assignment.id %}" class="attendance-action-btn">
+                    View Contacts
+                </a>
+                <a href="{% url 'teacher:class_marks' class_attendance.form_assignment.id %}" class="attendance-action-btn">
+                    View Marks
+                </a>
+                <a href="{% url 'teacher:class_remarks' class_attendance.form_assignment.id %}" class="attendance-action-btn">
+                    View Remarks
+                </a>
+<a href="{% url 'teacher:dashboard' %}" class="attendance-action-btn">
+                    Dashboard
+                </a>
+                {# NEW: Print + Bulk #}
+                <a href="{% url 'teacher:class_attendance_print' class_attendance.form_assignment.id %}" class="attendance-action-btn" target="_blank" rel="noopener">
+                    🖨️ Print Register
+                </a>
+                {% if not term_locked and class_attendance.editable_day_count %}
+                <button type="button" class="attendance-action-btn" id="bulk-present-trigger" data-bulk-trigger>
+                    👥 Bulk Present
+                </button>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Official Register Identity Corner -->
+        <div class="register-identity">
+            <div class="register-identity__year-tag">{{ class_attendance.academic_year_label }}</div>
+            <div class="register-identity__school">St. Francis Complex School</div>
+            <div class="register-identity__title">REGISTER OF ATTENDANCE AND FEES</div>
+            
+            <div class="register-identity__grid">
+                <div class="register-identity__item">
+                    <span class="register-identity__label">Town/City</span>
+                    <span class="register-identity__value">JASIKAN</span>
+                </div>
+                <div class="register-identity__item">
+                    <span class="register-identity__label">Local Authority / District</span>
+                    <span class="register-identity__value">JASIKAN</span>
+                </div>
+                <div class="register-identity__item">
+                    <span class="register-identity__label">Class / Form</span>
+                    <span class="register-identity__value">{{ class_attendance.form.name }}</span>
+                </div>
+                <div class="register-identity__item">
+                    <span class="register-identity__label">Form Teacher</span>
+                    <span class="register-identity__value">{{ class_attendance.form_assignment.teacher.user.get_full_name }}</span>
+                </div>
+            </div>
+        </div>
+
+        {% if term_locked %}
+        <div class="attendance-alert attendance-alert--danger">
+            <strong>Term Locked:</strong> Attendance remains visible, but this register is read-only while the term is locked.
+        </div>
+        {% endif %}
+
+        <div class="attendance-status-bar">
+            <div class="attendance-status-note">
+                {% if class_attendance.editable_day_count %}
+                <span class="attendance-status-pill attendance-status-pill--success">
+                    {{ class_attendance.editable_day_count }}
+                </span>
+                <span>{{ class_attendance.editable_day_count }} editable day{{ class_attendance.editable_day_count|pluralize }} currently open for marking.</span>
+                {% else %}
+                <span class="attendance-status-pill attendance-status-pill--muted">0</span>
+                <span>No editable days currently.</span>
+                {% endif %}
+            </div>
+
+            <div class="attendance-week-switcher" data-week-switcher>
+                <button type="button" class="attendance-week-switcher__button" data-week-prev aria-label="Previous week">
+                    &lsaquo;
+                </button>
+                <div class="attendance-week-switcher__label">
+                    <span class="attendance-week-switcher__title" data-week-label>Week</span>
+                    <span class="attendance-week-switcher__range" data-week-range>&nbsp;</span>
+                </div>
+                <button type="button" class="attendance-week-switcher__button" data-week-next aria-label="Next week">
+                    &rsaquo;
+                </button>
+            </div>
+        </div>
+
+        <div class="attendance-legend">
+            <span class="attendance-legend-item">
+                <span class="attendance-legend-dot attendance-legend-dot--present"></span>
+                Present
+            </span>
+            <span class="attendance-legend-item">
+                <span class="attendance-legend-dot attendance-legend-dot--absent"></span>
+                Absent
+            </span>
+            <span class="attendance-legend-item">
+                <span class="attendance-legend-dot attendance-legend-dot--late"></span>
+                Late
+            </span>
+            <span class="attendance-legend-item">
+                <span class="attendance-legend-dot attendance-legend-dot--excused"></span>
+                Excused
+            </span>
+        </div>
+
+        {% if class_attendance.week_panels %}
+        <form method="post">
+            {% csrf_token %}
+
+            {% for week in class_attendance.week_panels %}
+            <section
+                class="attendance-week-panel{% if week.is_selected %} is-active{% endif %}"
+                data-week-panel
+                data-week-number="{{ week.week_number }}"
+                data-week-label="{{ week.label }}"
+                data-week-range="{{ week.range_label }}"
+            >
+                <div class="attendance-metrics">
+                    <div class="attendance-metric">
+                        <span class="attendance-metric__label">Students</span>
+                        <span class="attendance-metric__value">{{ class_attendance.student_count }}</span>
+                        <span class="attendance-metric__hint">{{ week.label }}</span>
+                    </div>
+                    <div class="attendance-metric">
+                        <span class="attendance-metric__label">Attendance rate</span>
+                        <span class="attendance-metric__value attendance-metric__value--success">{{ week.summary.attendance_rate_label }}</span>
+                        <span class="attendance-metric__hint">{{ week.summary.attended_count }}/{{ week.summary.total_expected_marks|default:0 }} attended marks</span>
+                    </div>
+                    <div class="attendance-metric">
+                        <span class="attendance-metric__label">Absences</span>
+                        <span class="attendance-metric__value attendance-metric__value--danger">{{ week.summary.absent_count }}</span>
+                        <span class="attendance-metric__hint">{{ week.elapsed_active_days }} active school day{{ week.elapsed_active_days|pluralize }}</span>
+                    </div>
+                    <div class="attendance-metric">
+                        <span class="attendance-metric__label">Late arrivals</span>
+                        <span class="attendance-metric__value attendance-metric__value--warning">{{ week.summary.late_count }}</span>
+                        <span class="attendance-metric__hint">
+                            {% if week.editable_day_count %}
+                            {{ week.editable_day_count }} editable day{{ week.editable_day_count|pluralize }}
+                            {% else %}
+                            Read-only week
+                            {% endif %}
+                        </span>
+                    </div>
+                </div>
+
+                <div class="attendance-sheet-wrap">
+                    <table class="attendance-sheet">
+                        <thead>
+                            <tr>
+                                <th class="attendance-student-cell">Student Name</th>
+                                <th style="width: 60px; text-align: center;">Sex</th>
+                                <th class="attendance-admission-cell">Adm. No.</th>
+                                {% for day in week.days %}
+                                <th class="attendance-day-header {% if not day.is_open %}attendance-day-header--exception{% endif %}">
+                                    <span class="attendance-day-header__code">{{ day.weekday_code }}</span>
+                                    <span class="attendance-day-header__date">{{ day.date|date:"j M" }}</span>
+                                </th>
+                                {% endfor %}
+                                <th class="attendance-closing-header">Closing</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+{% for row in week.student_rows %}
+                            <tr>
+                                <td class="attendance-student-cell">
+                                    <div class="attendance-student">
+                                        <span class="attendance-student__avatar">{{ row.student_initials }}</span>
+                                        <div>
+                                            <span class="attendance-student__name">{{ row.student_name }}</span>
+                                            <span class="attendance-student__meta">{{ class_attendance.form.name }}</span>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td style="text-align: center; color: #cabfae; font-weight: 600;">{{ row.gender_short }}</td>
+                                <td class="attendance-admission-cell">{{ row.admission_number|default:"-" }}</td>
+                                {% for cell in row.day_cells %}
+                                    {% if not cell.is_open %}
+                                        {% if forloop.parentloop.first %}
+                                        <td class="attendance-mark-cell--exception {% if cell.is_holiday %}is-holiday{% elif cell.is_closed %}is-closed{% endif %}" 
+                                            rowspan="{{ class_attendance.student_count }}">
+                                            <div class="attendance-exception-spread">
+                                                <span class="attendance-exception-spread__label">{{ cell.calendar_day.label|default:cell.status_label }}</span>
+                                            </div>
+                                        </td>
+                                        {% endif %}
+                                    {% else %}
+                                        <td class="attendance-mark-cell">
+                                            {# NEW: Bulk checkbox for editable days #}
+                                            {% if cell.is_editable %}
+                                            <label style="display: block; cursor: pointer;">
+                                                <input type="checkbox" name="day_ids[]" value="{{ cell.calendar_day.id }}" data-bulk-day 
+                                                    style="margin-right: 0.5rem; transform: scale(1.2); accent-color: #67cf48;">
+                                                <span class="attendance-mark-wrap">
+                                                    <input type="hidden" name="{{ cell.input_name }}" value="{{ cell.status }}" data-attendance-input>
+                                                    <button type="button" class="attendance-mark attendance-mark--editable tone-{{ cell.status_tone }}" data-attendance-button title="{{ cell.status_label }}" aria-label="{{ row.student_name }} {{ cell.calendar_day.date }}">
+                                                        {{ cell.status_code }}
+                                                    </button>
+                                                </span>
+                                            </label>
+                                            {% else %}
+                                            <span class="attendance-mark tone-{{ cell.status_tone }}" title="{{ cell.status_label }}">
+                                                {{ cell.status_code }}
+                                            </span>
+                                            {% endif %}
+                                        </td>
+                                    {% endif %}
+                                {% endfor %}
+                                <td class="attendance-closing-cell">
+                                    <span class="attendance-closing-pill{% if row.closing_value != '-' %} is-complete{% endif %}">
+                                        {{ row.closing_value }}
+                                    </span>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+            {% endfor %}
+
+            {% if not term_locked and class_attendance.student_rows and class_attendance.editable_day_count %}
+            <div class="attendance-savebar">
+                <p class="attendance-savebar__hint mb-0">
+                    Save Attendance writes the current daily marks and keeps weekly closings automatic.
+                </p>
+                <button type="submit" class="attendance-save-button">Save Attendance</button>
+            </div>
+            {% endif %}
+        </form>
+        {% else %}
+        <div class="attendance-empty-state">
+            No register weeks have been generated for this class yet.
+        </div>
+        {% endif %}
+    </div>
+    {% endif %}
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        const panels = Array.from(document.querySelectorAll('[data-week-panel]'));
+        const label = document.querySelector('[data-week-label]');
+        const range = document.querySelector('[data-week-range]');
+        const prevButton = document.querySelector('[data-week-prev]');
+        const nextButton = document.querySelector('[data-week-next]');
+
+        if (panels.length) {
+            let currentIndex = panels.findIndex((panel) => panel.classList.contains('is-active'));
+            if (currentIndex < 0) {
+                currentIndex = 0;
+            }
+
+            const syncWeekPanel = () => {
+                panels.forEach((panel, index) => {
+                    panel.classList.toggle('is-active', index === currentIndex);
+                });
+
+                const activePanel = panels[currentIndex];
+                if (label) {
+                    label.textContent = activePanel.dataset.weekLabel;
+                }
+                if (range) {
+                    range.textContent = activePanel.dataset.weekRange;
+                }
+                if (prevButton) {
+                    prevButton.disabled = currentIndex === 0;
+                }
+                if (nextButton) {
+                    nextButton.disabled = currentIndex === panels.length - 1;
+                }
+            };
+
+            if (prevButton) {
+                prevButton.addEventListener('click', function () {
+                    if (currentIndex > 0) {
+                        currentIndex -= 1;
+                        syncWeekPanel();
+                    }
+                });
+            }
+
+            if (nextButton) {
+                nextButton.addEventListener('click', function () {
+                    if (currentIndex < panels.length - 1) {
+                        currentIndex += 1;
+                        syncWeekPanel();
+                    }
+                });
+            }
+
+            syncWeekPanel();
+        }
+
+        const attendanceStates = [
+            { value: '', code: '-', label: 'Not Marked', tone: 'light' },
+            { value: 'PRESENT', code: 'P', label: 'Present', tone: 'success' },
+            { value: 'ABSENT', code: 'A', label: 'Absent', tone: 'danger' },
+            { value: 'LATE', code: 'L', label: 'Late', tone: 'warning' },
+            { value: 'EXCUSED', code: 'E', label: 'Excused', tone: 'secondary' }
+        ];
+
+        const toneClasses = attendanceStates.map((state) => 'tone-' + state.tone);
+
+        const applyAttendanceState = (button, input, state) => {
+            button.textContent = state.code;
+            button.title = state.label;
+            button.setAttribute('aria-label', state.label);
+            toneClasses.forEach((className) => button.classList.remove(className));
+            button.classList.add('tone-' + state.tone);
+            input.value = state.value;
+        };
+
+        document.querySelectorAll('[data-attendance-button]').forEach((button) => {
+            const input = button.parentElement.querySelector('[data-attendance-input]');
+            if (!input) {
+                return;
+            }
+
+            button.addEventListener('click', function () {
+                const currentIndex = attendanceStates.findIndex((state) => state.value === input.value);
+                const nextIndex = currentIndex === -1 ? 1 : (currentIndex + 1) % attendanceStates.length;
+                applyAttendanceState(button, input, attendanceStates[nextIndex]);
+            });
+        });
+    });
+</script>
+{% endblock %}

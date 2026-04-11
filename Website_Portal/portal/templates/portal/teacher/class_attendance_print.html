@@ -1,0 +1,192 @@
+{% extends 'portal/teacher/base.html' %}
+
+{% block extra_css %}
+<style media="print">
+    @page {
+        size: A4 landscape;
+        margin: 1.5cm;
+    }
+    
+    body {
+        font-family: 'Times New Roman', serif;
+        font-size: 11pt;
+        color: black;
+        background: white !important;
+    }
+    
+    .attendance-page-shell {
+        box-shadow: none !important;
+        background: white !important;
+        border: 2px solid #333 !important;
+        padding: 1cm !important;
+        border-radius: 0 !important;
+    }
+    
+    .attendance-title {
+        font-size: 18pt;
+        text-align: center;
+        margin-bottom: 0.5cm;
+        border-bottom: 2px solid #333;
+        padding-bottom: 0.3cm;
+    }
+    
+    .attendance-subtitle {
+        text-align: center;
+        margin-bottom: 0.4cm;
+        font-style: italic;
+    }
+    
+    .attendance-meta {
+        text-align: center;
+        margin-bottom: 1cm;
+        font-size: 10pt;
+    }
+    
+    .attendance-sheet {
+        width: 100%;
+        font-size: 9pt;
+        border-collapse: collapse;
+    }
+    
+    .attendance-sheet th,
+    .attendance-sheet td {
+        border: 1px solid #333;
+        padding: 0.3cm 0.2cm;
+        text-align: center;
+    }
+    
+    .attendance-sheet th {
+        background: #f5f5f5;
+        font-weight: bold;
+    }
+    
+    .attendance-footer {
+        margin-top: 1cm;
+        display: flex;
+        justify-content: space-between;
+        font-size: 10pt;
+    }
+    
+    .no-print { display: none !important; }
+
+    .attendance-mark-cell--exception {
+        background: #fdfdfd !important;
+        vertical-align: middle !important;
+        text-align: center;
+        padding: 0 !important;
+        border: 1px solid #333 !important;
+    }
+
+    .attendance-exception-label {
+        display: inline-block;
+        writing-mode: vertical-rl;
+        transform: rotate(180deg);
+        text-orientation: mixed;
+        font-size: 8pt;
+        font-weight: bold;
+        letter-spacing: 0.15em;
+        color: #444;
+        text-transform: uppercase;
+        white-space: nowrap;
+    }
+</style>
+<style media="screen">
+    .print-only { 
+        display: block;
+        max-width: 1000px;
+        margin: 2rem auto;
+        border: 1px solid rgba(0,0,0,0.1);
+        padding: 2cm;
+        background: white;
+        box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+        color: black;
+    }
+    .no-print { display: none; }
+    
+    body {
+        background: #f8f9fa !important;
+    }
+</style>
+{% endblock %}
+
+{% block teacher_content %}
+<div class="print-mode-controls no-print">
+    <div style="text-align: center; margin-bottom: 2rem; padding: 2rem; background: #fff; border-bottom: 1px solid #ddd;">
+        <h2 style="color: #333; margin-bottom: 1rem;">🖨️ Print Attendance Register</h2>
+        <p style="color: #666; margin-bottom: 1.5rem;">Below is a preview of how the register will look when printed on A4 landscape. Click the button to open the print dialog.</p>
+        <button onclick="window.print()" style="padding: 1rem 2rem; font-size: 1.1rem; background: #4a90e2; color: white; border: none; border-radius: 8px; cursor: pointer; font-weight: bold; box-shadow: 0 4px 10px rgba(74, 144, 226, 0.3);">
+            🖨️ Open Print Dialog
+        </button>
+        <div style="margin-top: 1rem;">
+            <a href="{% url 'teacher:class_attendance' class_attendance.form_assignment.id %}" style="color: #666; text-decoration: none;">&larr; Back to Register</a>
+        </div>
+    </div>
+</div>
+
+<div class="print-only">
+    <div style="font-size: 14pt; text-align: center; margin-bottom: 1cm; font-weight: bold;">
+        ST. FRANCIS COMPLEX SCHOOL<br>
+        JASIKA — ATTENDANCE REGISTER
+    </div>
+    
+    <div class="attendance-title">{{ class_attendance.form.name }}</div>
+    <div class="attendance-subtitle">Academic {{ class_attendance.academic_year_label }} — {{ class_attendance.term_label }}</div>
+    <div class="attendance-meta">
+        Class Teacher: {{ class_attendance.form_assignment.teacher.user.get_full_name }}<br>
+        Department: {{ class_attendance.department_name }} | Printed: {{ now|date:"d M Y H:i" }}
+    </div>
+    
+    {% for week_panel in class_attendance.week_panels %}
+    <h3 style="margin: 1cm 0 0.5cm 0; font-size: 12pt;">{{ week_panel.label }} ({{ week_panel.range_label }})</h3>
+    
+    <table class="attendance-sheet">
+        <thead>
+            <tr>
+                <th style="width: 18%;">Student Name</th>
+                <th style="width: 10%;">Adm No.</th>
+                {% for day in week_panel.days %}
+                <th style="width: {% widthratio 60 week_panel.days|length 1 %}%; min-width: 1.2cm;">
+                    {{ day.weekday_code }} {{ day.date|date:"d/m" }}
+                    {% if not day.is_open %}<br><small style="font-size: 8pt;">{{ day.label }}</small>{% endif %}
+                </th>
+                {% endfor %}
+                <th style="width: 10%;">Closing</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for row in week_panel.student_rows %}
+            <tr>
+                <td style="text-align: left;">{{ row.student_name }}</td>
+                <td>{{ row.admission_number|default:"—" }}</td>
+                {% for cell in row.day_cells %}
+                {% if not cell.is_open %}
+                    {% if forloop.parentloop.first %}
+                    <td class="attendance-mark-cell--exception" rowspan="{{ class_attendance.student_count }}">
+                        <span class="attendance-exception-label">
+                            {{ cell.calendar_day.label|default:cell.status_label }}
+                        </span>
+                    </td>
+                    {% endif %}
+                {% else %}
+                <td>
+                    {% if cell.status == 'PRESENT' %}P
+                    {% elif cell.status == 'ABSENT' %}A
+                    {% elif cell.status == 'LATE' %}L
+                    {% elif cell.status == 'EXCUSED' %}E
+                    {% else %}&mdash;{% endif %}
+                </td>
+                {% endif %}
+                {% endfor %}
+                <td><strong>{{ row.closing_value }}</strong></td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% endfor %}
+    
+    <div class="attendance-footer">
+        <div>Class Teacher Signature: ___________________________ Date: __________</div>
+        <div>Head of Department Signature: _____________________ Date: __________</div>
+    </div>
+</div>
+{% endblock %}

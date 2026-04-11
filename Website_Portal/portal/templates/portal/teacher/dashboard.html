@@ -1,0 +1,225 @@
+{% extends 'portal/teacher/base.html' %}
+{% load static %}
+
+{% block title %}Teacher Dashboard - Portal{% endblock %}
+
+{% block teacher_content %}
+
+<div class="container-fluid">
+    <div class="row mb-4">
+        <div class="col-md-12">
+            <h1 class="mb-3">Teacher Dashboard</h1>
+            {% if active_term %}
+                <p class="text-muted">
+                    Active Term: <strong>{{ active_term.term }}</strong> ({{ active_term.year.year }})
+                    {% if term_locked %}
+                    <span class="badge bg-danger">LOCKED - READ ONLY</span>
+                    {% endif %}
+                </p>
+            {% else %}
+                <div class="alert alert-warning">
+                    No active academic term. Grade entry is not available.
+                </div>
+            {% endif %}
+        </div>
+    </div>
+
+    {% if term_locked %}
+    <div class="alert alert-danger">
+        <strong>Term Locked:</strong> This term is frozen for audit purposes. You cannot edit grades.
+    </div>
+    {% endif %}
+
+    {% if class_teacher_cards %}
+    <div class="row mb-4">
+        <div class="col-md-12">
+            <div class="d-flex justify-content-between align-items-start flex-wrap gap-2 mb-3">
+                <div>
+                    <h2 class="h4 mb-1">Class Teacher Responsibilities</h2>
+                    <p class="text-muted mb-0">
+                        You are the class teacher for {{ class_teacher_overview.assignment_count }} class{{ class_teacher_overview.assignment_count|pluralize }}
+                        this term, covering {{ class_teacher_overview.student_count }} student{{ class_teacher_overview.student_count|pluralize }}.
+                    </p>
+                </div>
+                <div class="d-flex gap-2 flex-wrap">
+                    <span class="badge bg-warning text-dark">
+                        {{ class_teacher_overview.attention_count }} student{{ class_teacher_overview.attention_count|pluralize }} need attention
+                    </span>
+                    {% if class_teacher_overview.attendance_pending_count %}
+                    <span class="badge bg-danger">
+                        {{ class_teacher_overview.attendance_pending_count }} class{{ class_teacher_overview.attendance_pending_count|pluralize }} still need today's attendance
+                    </span>
+                    {% else %}
+                    <span class="badge bg-success">
+                        Today's attendance is up to date
+                    </span>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        {% for card in class_teacher_cards %}
+        <div class="col-lg-6 mb-4">
+            <div class="card h-100 border-0 shadow-sm">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-start mb-3">
+                        <div>
+                            <h5 class="card-title mb-1">{{ card.form_name }}</h5>
+                            <p class="text-muted mb-0">{{ card.department_name }} | {{ card.term_label }} ({{ card.academic_year_label }})</p>
+                        </div>
+                        <span class="badge bg-success">Class Teacher</span>
+                    </div>
+
+                    <div class="row g-3">
+                        <div class="col-sm-6">
+                            <div class="p-3 rounded bg-light h-100">
+                                <small class="text-muted d-block">Active Students</small>
+                                <strong class="fs-5">{{ card.student_count }}</strong>
+                            </div>
+                        </div>
+                        <div class="col-sm-6">
+                            <div class="p-3 rounded bg-light h-100">
+                                <small class="text-muted d-block">Subjects This Term</small>
+                                <strong class="fs-5">{{ card.subject_count }}</strong>
+                            </div>
+                        </div>
+                        <div class="col-sm-4">
+                            <div class="p-3 rounded bg-light h-100">
+                                <small class="text-muted d-block">Finalized Marks</small>
+                                <strong class="fs-5 text-success">{{ card.completed_rows }}</strong>
+                            </div>
+                        </div>
+                        <div class="col-sm-4">
+                            <div class="p-3 rounded bg-light h-100">
+                                <small class="text-muted d-block">Draft Marks</small>
+                                <strong class="fs-5 text-warning">{{ card.in_progress_rows }}</strong>
+                            </div>
+                        </div>
+                        <div class="col-sm-4">
+                            <div class="p-3 rounded bg-light h-100">
+                                <small class="text-muted d-block">Pending Marks</small>
+                                <strong class="fs-5 text-secondary">{{ card.empty_rows }}</strong>
+                            </div>
+                        </div>
+                        <div class="col-12 mt-2">
+                            <small class="text-muted italic">
+                                <i class="bi bi-info-circle"></i> These metrics aggregate progress across all {{ card.subject_count }} subjects assigned to this class.
+                            </small>
+                        </div>
+                    </div>
+
+                    <div class="mt-3 d-flex justify-content-between align-items-center flex-wrap gap-2">
+                        <small class="text-muted">
+                            {{ card.contact_gap_count }} student{{ card.contact_gap_count|pluralize }} missing guardian contact details.
+                        </small>
+                        {% if card.attention_count %}
+                        <span class="badge bg-warning text-dark">
+                            {{ card.attention_count }} student{{ card.attention_count|pluralize }} flagged
+                        </span>
+                        {% else %}
+                        <span class="badge bg-success">No urgent flags</span>
+                        {% endif %}
+                    </div>
+
+                    <div class="mt-3 p-3 rounded bg-light border">
+                        <div class="d-flex justify-content-between align-items-start gap-2 flex-wrap">
+                            <div>
+                                <small class="text-muted d-block">Today's Attendance</small>
+                                <strong class="d-block text-{{ card.attendance_today_tone }}">{{ card.attendance_today_label }}</strong>
+                                <small class="text-muted">{{ card.attendance_today_summary }}</small>
+                            </div>
+                            {% if card.attendance_today_needs_action %}
+                            <span class="badge bg-danger">Action Needed</span>
+                            {% else %}
+                            <span class="badge bg-success">Okay</span>
+                            {% endif %}
+                        </div>
+                    </div>
+
+                    <div class="mt-3">
+                        <a href="{% url 'teacher:class_overview' card.form_assignment.id %}" class="btn btn-outline-primary btn-sm">
+                            Open Class Overview
+                        </a>
+                        <a href="{% url 'teacher:class_attendance' card.form_assignment.id %}" class="btn btn-outline-secondary btn-sm">
+                            Attendance Register
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+
+    <div class="row mb-3">
+        <div class="col-md-12">
+            <h2 class="h4 mb-1">Your Subject Teaching Assignments</h2>
+            <p class="text-muted mb-0">Your personal grading work and subject-specific marks for this term.</p>
+        </div>
+    </div>
+
+    <div class="row">
+        {% for group in assignment_groups %}
+        <div class="col-md-4 mb-4">
+            <div class="card">
+                <div class="card-body">
+                    <h5 class="card-title">{{ group.subject.name }}</h5>
+                    <p class="card-text text-muted">Assigned Forms: {{ group.assignments|length }}</p>
+
+                    <div class="mb-3">
+                        <small class="text-muted">Complete: {{ group.grades_completed }}/{{ group.student_count }}</small>
+                        {% if group.grades_in_progress %}
+                        <small class="d-block text-warning">{{ group.grades_in_progress }} draft mark{{ group.grades_in_progress|pluralize }}</small>
+                        {% endif %}
+                        <div class="progress">
+                            <div class="progress-bar" role="progressbar"
+                                style="width: {{ group.progress }}%"
+                                aria-valuenow="{{ group.progress }}"
+                                aria-valuemin="0"
+                                aria-valuemax="100">
+                                {{ group.progress }}%
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="list-group">
+                        {% for stat in group.assignments %}
+                        <div class="list-group-item">
+                            <div class="d-flex justify-content-between align-items-center mb-2">
+                                <strong>{{ stat.form.name }}</strong>
+                                <small class="text-muted">{{ stat.grades_completed }}/{{ stat.student_count }} complete</small>
+                            </div>
+                            {% if stat.grades_in_progress %}
+                            <small class="d-block text-warning mb-2">{{ stat.grades_in_progress }} draft mark{{ stat.grades_in_progress|pluralize }}</small>
+                            {% endif %}
+                            <div class="btn-group w-100" role="group">
+                                <a href="{% url 'teacher:assignment_detail' stat.assignment.id %}" class="btn btn-sm btn-info">
+                                    Stats
+                                </a>
+                                {% if not term_locked %}
+                                <a href="{% url 'teacher:grade_entry' stat.assignment.id %}" class="btn btn-sm btn-primary">
+                                    Enter Grades
+                                </a>
+                                {% else %}
+                                <button class="btn btn-sm btn-secondary" disabled>
+                                    Locked
+                                </button>
+                                {% endif %}
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% empty %}
+        <div class="col-md-12">
+            <div class="alert alert-info">
+                No active assignments for you this term.
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+
+{% endblock %}

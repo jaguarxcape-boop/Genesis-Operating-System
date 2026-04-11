@@ -1,0 +1,66 @@
+{% extends 'portal/teacher/base.html' %}
+{% load static %}
+
+{% block title %}Profile - Teacher Portal{% endblock %}
+
+{% block teacher_content %}
+
+<div class="container">
+    <div class="row">
+        <div class="col-md-8 offset-md-2">
+            <h2>Teacher Profile</h2>
+            
+            <div class="card mt-4">
+                <div class="card-body">
+                    <form method="get">
+                        {% csrf_token %}
+                        
+                        <div class="mb-3">
+                            <label for="id_email" class="form-label">Email</label>
+                            {{ form.email }}
+                        </div>
+                        
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label for="id_first_name" class="form-label">First Name</label>
+                                    {{ form.first_name }}
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label for="id_last_name" class="form-label">Last Name</label>
+                                    {{ form.last_name }}
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label for="id_employee_id" class="form-label">Employee ID</label>
+                                    {{ form.employee_id }}
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label for="id_department" class="form-label">Department</label>
+                                    {{ form.department }}
+                                </div>
+                            </div>
+                        </div>
+                        
+                    </form>
+                </div>
+            </div>
+
+            <div class="mt-4">
+                <a href="{% url 'teacher:change_password' %}" class="btn btn-primary">Change Password</a>
+                <a href="{% url 'teacher:audit_log' %}" class="btn btn-info">View Audit Log</a>
+                <a href="{% url 'teacher:dashboard' %}" class="btn btn-secondary">Back to Dashboard</a>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% endblock %}

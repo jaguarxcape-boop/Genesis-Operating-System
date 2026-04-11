@@ -1,0 +1,71 @@
+{% extends "admin/grades_base.html" %}
+
+{% block page_content %}
+<div class="sf-summary-grid">
+    <div class="sf-summary-card">
+        <span class="sf-summary-label">Forms</span>
+        <span class="sf-summary-value">{{ overview.form_count }}</span>
+        <span class="sf-summary-note">{{ department.get_name_display }} classes available</span>
+    </div>
+    <div class="sf-summary-card">
+        <span class="sf-summary-label">Students</span>
+        <span class="sf-summary-value">{{ overview.student_count }}</span>
+        <span class="sf-summary-note">Active students in this department</span>
+    </div>
+    <div class="sf-summary-card">
+        <span class="sf-summary-label">Subjects</span>
+        <span class="sf-summary-value">{{ overview.subject_count }}</span>
+        <span class="sf-summary-note">Department curriculum coverage</span>
+    </div>
+    <div class="sf-summary-card">
+        <span class="sf-summary-label">Finalized Marks</span>
+        <span class="sf-summary-value">{{ overview.completed_rows }}</span>
+        <span class="sf-summary-note">Total finalized grade entries for the active term</span>
+    </div>
+</div>
+
+{% if form_cards %}
+    <div class="sf-explorer-grid">
+        {% for card in form_cards %}
+            <a href="{{ card.url }}" class="sf-explorer-card">
+                <div class="sf-card-kicker-row">
+                    <span class="sf-card-kicker">Form</span>
+                    <span class="sf-rate-chip">{{ card.completion_rate }}% complete</span>
+                </div>
+                <h2>{{ card.name }}</h2>
+                <p class="sf-card-subtitle">
+                    Code {{ card.code }} · {{ card.students_count }} active student{{ card.students_count|pluralize }}
+                    · {{ card.subjects_count }} subject{{ card.subjects_count|pluralize }}.
+                </p>
+                <div class="sf-metric-stack">
+                    <div class="sf-metric-tile">
+                        <span class="sf-metric-label">Completed</span>
+                        <span class="sf-metric-value">{{ card.completed_rows }}</span>
+                    </div>
+                    <div class="sf-metric-tile">
+                        <span class="sf-metric-label">In Progress</span>
+                        <span class="sf-metric-value">{{ card.in_progress_rows }}</span>
+                    </div>
+                    <div class="sf-metric-tile">
+                        <span class="sf-metric-label">Empty</span>
+                        <span class="sf-metric-value">{{ card.empty_rows }}</span>
+                    </div>
+                    <div class="sf-metric-tile">
+                        <span class="sf-metric-label">Grade Entries</span>
+                        <span class="sf-metric-value">{{ card.total_rows }}</span>
+                    </div>
+                </div>
+                <div class="sf-card-footer">
+                    <span>Open subject view</span>
+                    <span class="sf-arrow-link">Explore -></span>
+                </div>
+            </a>
+        {% endfor %}
+    </div>
+{% else %}
+    <div class="sf-empty-state">
+        <strong>No forms found for this department</strong>
+        Add forms to this department and the next drill-down step will appear here automatically.
+    </div>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,18 @@
+<div class="wizard-icon">🎓</div>
+<h1 class="wizard-title">Step 2: Active Term</h1>
+<p class="wizard-subtitle">Great! Now that the Academic Year is running, please specify which Term is currently active.</p>
+
+<form method="post" class="wizard-form">
+    {% csrf_token %}
+    <input type="hidden" name="step" value="term">
+    <div>
+        <label for="term">Select the Active Term</label>
+        <select name="term" id="term" required>
+            <option value="" disabled selected>-- Choose the Current Term --</option>
+            {% for val, label in term_choices %}
+                <option value="{{ val }}">{{ label }}</option>
+            {% endfor %}
+        </select>
+    </div>
+    <button type="submit" class="wizard-btn">Next Step: Department →</button>
+</form>

@@ -1,0 +1,53 @@
+{% extends 'portal/base_with_sidebar.html' %}
+
+{% block title %}St. Francis Portal - My Results{% endblock %}
+
+{% block content %}
+    <div class="content-header">
+        <h1>📈 Academic Results</h1>
+        <p>Form: <strong>{{ student.form.name }}</strong></p>
+    </div>
+
+    {% if grades %}
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 15px; margin-bottom: 30px;">
+            <div style="background: linear-gradient(135deg, var(--accent) 0%, #2980b9 100%); color: white; padding: 20px; border-radius: 8px; text-align: center;">
+                <div style="font-size: 12px; opacity: 0.9;">Total Subjects</div>
+                <div style="font-size: 32px; font-weight: 700; margin-top: 5px;">{{ grades|length }}</div>
+            </div>
+        </div>
+
+        <div style="background: white; border-radius: 8px; overflow: hidden; box-shadow: 0 2px 4px rgba(0,0,0,0.05);">
+            <table style="width: 100%; margin: 0; border-collapse: collapse;">
+                <thead style="background-color: var(--navy); color: white;">
+                    <tr>
+                        <th style="padding: 12px 15px; text-align: left; font-weight: 600;">Subject</th>
+                        <th style="padding: 12px 15px; text-align: center; font-weight: 600;">CA</th>
+                        <th style="padding: 12px 15px; text-align: center; font-weight: 600;">Exam</th>
+                        <th style="padding: 12px 15px; text-align: center; font-weight: 600;">Total</th>
+                        <th style="padding: 12px 15px; text-align: center; font-weight: 600;">Grade</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for grade in grades %}
+                        <tr style="border-bottom: 1px solid #ecf0f1;">
+                            <td style="padding: 12px 15px; color: var(--navy); font-weight: 500;">{{ grade.subject.name }}</td>
+                            <td style="padding: 12px 15px; text-align: center; color: #555;">{{ grade.test_1|add:grade.group_work|add:grade.test_2|add:grade.project_work }}/60</td>
+                            <td style="padding: 12px 15px; text-align: center; color: #555;">{{ grade.exam_score }}/100</td>
+                            <td style="padding: 12px 15px; text-align: center; font-weight: 600; color: var(--navy);">{{ grade.total_score }}</td>
+                            <td style="padding: 12px 15px; text-align: center;">
+                                <span style="display: inline-block; padding: 5px 10px; border-radius: 4px; font-weight: 600; background: var(--accent); color: white;">
+                                    {{ grade.grade_letter }}
+                                </span>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% else %}
+        <div style="background: white; padding: 40px; border-radius: 8px; text-align: center; color: #7f8c8d; box-shadow: 0 2px 4px rgba(0,0,0,0.05);">
+            <p style="font-size: 16px;">📭 No results available yet</p>
+            <p style="font-size: 13px;">Check back later!</p>
+        </div>
+    {% endif %}
+{% endblock %}

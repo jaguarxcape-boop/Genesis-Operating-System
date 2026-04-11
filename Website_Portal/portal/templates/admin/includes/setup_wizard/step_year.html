@@ -1,0 +1,18 @@
+<div class="wizard-icon">📅</div>
+<h1 class="wizard-title">Initial Setup: Academic Year</h1>
+<p class="wizard-subtitle">Before you can use the portal, you must create and activate the current Academic Year. This acts as the foundation for all student enrolments and grades.</p>
+
+<form method="post" class="wizard-form">
+    {% csrf_token %}
+    <input type="hidden" name="step" value="year">
+    <div>
+        <label for="year">Select the Academic Year</label>
+        <select name="year" id="year" required>
+            <option value="" disabled selected>-- Choose an Academic Year --</option>
+            {% for val, label in year_choices %}
+                <option value="{{ val }}">{{ label }}</option>
+            {% endfor %}
+        </select>
+    </div>
+    <button type="submit" class="wizard-btn">Create & Activate Year →</button>
+</form>

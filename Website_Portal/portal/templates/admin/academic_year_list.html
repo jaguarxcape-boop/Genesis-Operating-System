@@ -1,0 +1,304 @@
+{% extends "admin/base_site.html" %}
+
+{% block extrahead %}
+{{ block.super }}
+<style>
+:root {
+    --navy: #1a3a5c;
+    --navy-light: #2c5282;
+    --gold: #b7791f;
+    --gold-dark: #92400e;
+    --surface: #ffffff;
+    --bg: #f7f9fc;
+    --border: #e2e8f0;
+    --text: #1e293b;
+    --text-muted: #64748b;
+    --shadow: 0 1px 3px rgba(0,0,0,0.07), 0 1px 2px rgba(0,0,0,0.05);
+    --shadow-lg: 0 4px 16px rgba(0,0,0,0.10);
+    --radius: 16px;
+}
+
+.sf-ay-shell { padding: 6px 0 32px; }
+
+/* ── Hero ─────────────────────────────────────────── */
+.sf-ay-hero {
+    background: linear-gradient(135deg, var(--navy) 0%, var(--navy-light) 100%);
+    border-radius: var(--radius);
+    padding: 28px 28px 24px;
+    margin-bottom: 20px;
+    box-shadow: var(--shadow-lg);
+    color: #fff;
+}
+.sf-ay-hero h1 { margin: 0 0 6px; font-size: 30px; color: #fff; }
+.sf-ay-hero p  { margin: 0; color: rgba(255,255,255,.82); font-size: 14px; }
+
+.sf-ay-hero-meta {
+    display: flex;
+    gap: 12px;
+    margin-top: 16px;
+    flex-wrap: wrap;
+}
+.sf-hero-pill {
+    background: rgba(255,255,255,.14);
+    border: 1px solid rgba(255,255,255,.12);
+    border-radius: 999px;
+    padding: 6px 14px;
+    font-size: 12px;
+    font-weight: 700;
+}
+.sf-hero-pill.active { background: rgba(134,239,172,.25); border-color: rgba(134,239,172,.4); }
+
+/* ── Year Cards ───────────────────────────────────── */
+.sf-year-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+    gap: 18px;
+}
+
+.sf-year-card {
+    display: flex;
+    flex-direction: column;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    overflow: hidden;
+    text-decoration: none;
+    color: inherit;
+    transition: transform .17s ease, box-shadow .17s ease, border-color .17s ease;
+}
+.sf-year-card:hover {
+    transform: translateY(-3px);
+    box-shadow: var(--shadow-lg);
+    border-color: rgba(26,58,92,.2);
+}
+
+.sf-year-card-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 18px 20px 12px;
+    border-bottom: 1px solid var(--border);
+}
+
+.sf-year-label { font-size: 22px; font-weight: 800; color: var(--navy); margin: 0; }
+
+.sf-status-badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 5px 12px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: .5px;
+    text-transform: uppercase;
+}
+.sf-status-badge.active   { background: #d1fae5; color: #065f46; }
+.sf-status-badge.inactive { background: #e5e7eb; color: #374151; }
+.sf-status-badge.archived { background: #fff7ed; color: #92400e; }
+
+.sf-year-card-body { padding: 16px 20px; flex: 1; }
+
+.sf-mini-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 10px;
+    margin-bottom: 14px;
+}
+.sf-mini-tile {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 10px 12px;
+}
+.sf-mini-label {
+    display: block;
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: .6px;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    margin-bottom: 4px;
+}
+.sf-mini-value {
+    display: block;
+    font-size: 20px;
+    font-weight: 800;
+    color: var(--navy);
+}
+
+.sf-prog-bar-wrap { margin-top: 6px; }
+.sf-prog-label {
+    display: flex;
+    justify-content: space-between;
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--text-muted);
+    margin-bottom: 4px;
+}
+.sf-prog-track {
+    height: 7px;
+    border-radius: 999px;
+    background: #e2e8f0;
+    overflow: hidden;
+}
+.sf-prog-fill {
+    height: 100%;
+    border-radius: 999px;
+    background: linear-gradient(90deg, #3b82f6, #06b6d4);
+    transition: width .4s ease;
+}
+
+.sf-year-card-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 12px 20px;
+    border-top: 1px solid var(--border);
+    background: var(--bg);
+    font-size: 12px;
+    color: var(--text-muted);
+}
+.sf-go-label { font-weight: 700; color: var(--navy); }
+
+/* ── Date range ───────────────────────────────────── */
+.sf-date-range {
+    font-size: 12px;
+    color: var(--text-muted);
+    margin-top: 4px;
+}
+
+/* ── Approaching warning ──────────────────────────── */
+.sf-warning-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 5px 10px;
+    border-radius: 999px;
+    background: #fff7ed;
+    border: 1px solid #fdba74;
+    color: #9a3412;
+    font-size: 11px;
+    font-weight: 700;
+}
+
+/* ── Empty ────────────────────────────────────────── */
+.sf-empty {
+    grid-column: 1 / -1;
+    background: var(--surface);
+    border: 2px dashed var(--border);
+    border-radius: var(--radius);
+    padding: 48px 24px;
+    text-align: center;
+    color: var(--text-muted);
+}
+.sf-empty strong { display: block; font-size: 20px; color: var(--navy); margin-bottom: 8px; }
+
+@media (max-width: 640px) {
+    .sf-mini-grid { grid-template-columns: 1fr; }
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="sf-ay-shell">
+
+    <!-- Hero -->
+    <section class="sf-ay-hero">
+        <h1>📅 Academic Years</h1>
+        <p>{{ subtitle }}</p>
+        <div class="sf-ay-hero-meta">
+            <span class="sf-hero-pill">{{ total_years }} Year{{ total_years|pluralize }}</span>
+            {% if active_year %}
+                <span class="sf-hero-pill active">✓ Active: {{ active_year.year }}</span>
+            {% else %}
+                <span class="sf-hero-pill">No active year</span>
+            {% endif %}
+        </div>
+    </section>
+
+    <!-- Year Cards -->
+    <div class="sf-year-grid">
+        {% for card in year_cards %}
+            {% with yr=card.year %}
+            <div class="sf-year-card">
+                <a href="{{ card.url }}" style="text-decoration:none; color:inherit; display:block;">
+                    <div class="sf-year-card-header">
+                        <h2 class="sf-year-label">{{ yr.year }}</h2>
+                        <div style="display:flex;flex-direction:column;align-items:flex-end;gap:6px;">
+                            {% if yr.year_status == 'ACTIVE' %}
+                                <span class="sf-status-badge active">● Active</span>
+                            {% elif yr.year_status == 'ARCHIVED' %}
+                                <span class="sf-status-badge archived">🔒 Archived</span>
+                            {% else %}
+                                <span class="sf-status-badge inactive">Inactive</span>
+                            {% endif %}
+                            {% if yr.warning_approaching %}
+                                <span class="sf-warning-chip">⚠ {{ yr.days_until_end }}d left</span>
+                            {% endif %}
+                        </div>
+                    </div>
+
+                    <div class="sf-year-card-body">
+                        {% if yr.starts_at or yr.ended_at %}
+                            <p class="sf-date-range">
+                                📆 {{ yr.starts_at|default:"?" }} → {{ yr.ended_at|default:"?" }}
+                            </p>
+                        {% endif %}
+
+                        <div class="sf-mini-grid">
+                            <div class="sf-mini-tile">
+                                <span class="sf-mini-label">Terms</span>
+                                <span class="sf-mini-value">{{ card.terms_count }}</span>
+                            </div>
+                            <div class="sf-mini-tile">
+                                <span class="sf-mini-label">Enrolled</span>
+                                <span class="sf-mini-value">{{ card.total_enrolled }}</span>
+                            </div>
+                            <div class="sf-mini-tile">
+                                <span class="sf-mini-label">Grades</span>
+                                <span class="sf-mini-value">{{ card.completed_rows }}</span>
+                            </div>
+                            <div class="sf-mini-tile">
+                                <span class="sf-mini-label">Avg Score</span>
+                                <span class="sf-mini-value">
+                                    {% if card.average_score %}{{ card.average_score|floatformat:1 }}{% else %}–{% endif %}
+                                </span>
+                            </div>
+                        </div>
+
+                        <div class="sf-prog-bar-wrap">
+                            <div class="sf-prog-label">
+                                <span>Grade Completion</span>
+                                <span>{{ card.completion_rate }}%</span>
+                            </div>
+                            <div class="sf-prog-track">
+                                <div class="sf-prog-fill" style="width:{{ card.completion_rate }}%;"></div>
+                            </div>
+                        </div>
+                    </div>
+                </a>
+
+                <div class="sf-year-card-footer">
+                    <div style="display:flex; gap:10px;">
+                        <a href="{{ card.url }}" class="sf-go-label">📊 Insights</a>
+                        <a href="{% url 'portal_admin:academic_year_terms' yr.pk %}" class="sf-go-label">📚 Manage Terms</a>
+                    </div>
+                    <span style="font-size:11px; color:var(--text-muted);">
+                        {% if card.locked_terms %}🔒 {{ card.locked_terms }}{% endif %}
+                        {% if card.active_terms %}✓ {{ card.active_terms }}{% endif %}
+                    </span>
+                </div>
+            </div>
+            {% endwith %}
+
+        {% empty %}
+            <div class="sf-empty">
+                <strong>No academic years yet</strong>
+                Create one in <a href="{% url 'portal_admin:portal_academicyear_add' %}">Academic Years</a>.
+            </div>
+        {% endfor %}
+    </div>
+
+</div>
+{% endblock %}

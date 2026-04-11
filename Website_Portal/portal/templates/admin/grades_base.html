@@ -1,0 +1,492 @@
+{% extends "admin/base_site.html" %}
+
+{% block extrahead %}
+{{ block.super }}
+<style>
+.sf-grades-shell {
+    padding: 6px 0 28px;
+}
+
+.sf-grades-hero {
+    display: flex;
+    justify-content: space-between;
+    gap: 20px;
+    align-items: flex-start;
+    background: linear-gradient(135deg, var(--navy) 0%, var(--navy-light) 100%);
+    border-radius: var(--radius);
+    padding: 24px;
+    box-shadow: var(--shadow);
+    color: #fff;
+    margin-bottom: 18px;
+}
+
+.sf-breadcrumbs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 12px;
+}
+
+.sf-breadcrumbs a,
+.sf-breadcrumbs span {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 10px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+    background: rgba(255, 255, 255, 0.12);
+    color: #fff;
+    text-decoration: none;
+}
+
+.sf-breadcrumbs a:hover {
+    background: rgba(255, 255, 255, 0.22);
+}
+
+.sf-grades-hero h1 {
+    margin: 0 0 8px;
+    font-size: 32px;
+    line-height: 1.1;
+    color: #fff;
+}
+
+.sf-grades-hero p {
+    margin: 0;
+    max-width: 760px;
+    color: rgba(255, 255, 255, 0.84);
+    font-size: 14px;
+}
+
+.sf-context-items {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 14px;
+}
+
+.sf-context-pill {
+    display: inline-flex;
+    align-items: center;
+    padding: 7px 12px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.14);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.sf-term-filter {
+    min-width: 260px;
+    background: rgba(255, 255, 255, 0.12);
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    border-radius: 16px;
+    padding: 16px;
+}
+
+.sf-term-filter label {
+    display: block;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+    margin-bottom: 8px;
+    color: rgba(255, 255, 255, 0.86);
+}
+
+.sf-term-filter select {
+    width: 100%;
+    border-radius: 10px;
+    border: none;
+    padding: 12px 14px;
+    font-size: 14px;
+    background: #fff;
+    color: var(--navy);
+}
+
+.sf-term-banner {
+    background: #fff;
+    border: 1px solid var(--border);
+    border-left: 4px solid var(--gold);
+    border-radius: var(--radius);
+    padding: 14px 18px;
+    margin-bottom: 18px;
+    box-shadow: var(--shadow);
+    font-size: 13px;
+    color: var(--text);
+}
+
+.sf-term-banner strong {
+    color: var(--navy);
+}
+
+.sf-summary-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 16px;
+    margin-bottom: 20px;
+}
+
+.sf-summary-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    padding: 18px;
+}
+
+.sf-summary-label {
+    display: block;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.7px;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    margin-bottom: 8px;
+}
+
+.sf-summary-value {
+    display: block;
+    font-size: 30px;
+    font-weight: 800;
+    color: var(--navy);
+    line-height: 1;
+}
+
+.sf-summary-note {
+    display: block;
+    margin-top: 8px;
+    font-size: 12px;
+    color: var(--text-muted);
+}
+
+.sf-explorer-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 18px;
+}
+
+.sf-explorer-card {
+    display: block;
+    text-decoration: none;
+    color: inherit;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    box-shadow: var(--shadow);
+    padding: 20px;
+    transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+}
+
+.sf-explorer-card:hover {
+    transform: translateY(-3px);
+    box-shadow: var(--shadow-lg);
+    border-color: rgba(26, 58, 92, 0.22);
+}
+
+.sf-card-kicker-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 12px;
+}
+
+.sf-card-kicker {
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 0.7px;
+    text-transform: uppercase;
+    color: var(--gold-dark);
+}
+
+.sf-rate-chip {
+    padding: 6px 10px;
+    border-radius: 999px;
+    background: #eef2ff;
+    color: var(--navy);
+    font-size: 11px;
+    font-weight: 700;
+}
+
+.sf-explorer-card h2 {
+    margin: 0 0 8px;
+    color: var(--navy);
+    font-size: 22px;
+}
+
+.sf-card-subtitle {
+    margin: 0 0 16px;
+    color: var(--text-muted);
+    font-size: 13px;
+    line-height: 1.5;
+}
+
+.sf-warning-note {
+    margin: -6px 0 16px;
+    padding: 10px 12px;
+    border-radius: 12px;
+    background: #fff7ed;
+    border: 1px solid #fed7aa;
+    color: #9a3412;
+    font-size: 12px;
+    line-height: 1.5;
+}
+
+.sf-warning-banner {
+    margin-bottom: 18px;
+    padding: 14px 16px;
+    border-radius: 14px;
+    background: #fff7ed;
+    border: 1px solid #fdba74;
+    color: #9a3412;
+    box-shadow: var(--shadow);
+}
+
+.sf-warning-banner strong {
+    display: block;
+    margin-bottom: 6px;
+}
+
+.sf-metric-stack {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+    margin-bottom: 16px;
+}
+
+.sf-metric-tile {
+    padding: 12px;
+    border-radius: 14px;
+    background: var(--bg);
+    border: 1px solid var(--border);
+}
+
+.sf-metric-tile span {
+    display: block;
+}
+
+.sf-metric-label {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    margin-bottom: 6px;
+}
+
+.sf-metric-value {
+    font-size: 18px;
+    font-weight: 800;
+    color: var(--navy);
+}
+
+.sf-card-footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 13px;
+    color: var(--text-muted);
+    padding-top: 12px;
+    border-top: 1px solid var(--border);
+}
+
+.sf-arrow-link {
+    color: var(--navy);
+    font-weight: 700;
+}
+
+.sf-table-panel {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    box-shadow: var(--shadow);
+    overflow: hidden;
+}
+
+.sf-panel-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+    padding: 18px 20px;
+    background: linear-gradient(135deg, #f8fafc 0%, #eef2ff 100%);
+    border-bottom: 1px solid var(--border);
+}
+
+.sf-panel-header h2 {
+    margin: 0;
+    font-size: 18px;
+    color: var(--navy);
+}
+
+.sf-panel-actions {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
+.sf-admin-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 10px 14px;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    background: #fff;
+    color: var(--navy);
+    text-decoration: none;
+    font-size: 13px;
+    font-weight: 700;
+}
+
+.sf-admin-btn:hover {
+    border-color: var(--navy);
+}
+
+.sf-grade-table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.sf-grade-table th,
+.sf-grade-table td {
+    padding: 14px 16px;
+    text-align: left;
+    border-bottom: 1px solid var(--border);
+    font-size: 13px;
+}
+
+.sf-grade-table th {
+    background: #f8fafc;
+    color: var(--text-muted);
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 0.6px;
+    text-transform: uppercase;
+}
+
+.sf-grade-table tbody tr:hover {
+    background: #fafcff;
+}
+
+.sf-status-badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 5px 10px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 700;
+}
+
+.sf-status-badge.complete {
+    background: #d1fae5;
+    color: #065f46;
+}
+
+.sf-status-badge.in-progress {
+    background: #fef3c7;
+    color: #92400e;
+}
+
+.sf-status-badge.empty {
+    background: #e5e7eb;
+    color: #4b5563;
+}
+
+.sf-empty-state {
+    background: var(--surface);
+    border: 1px dashed var(--border);
+    border-radius: 18px;
+    padding: 36px 24px;
+    text-align: center;
+    color: var(--text-muted);
+    box-shadow: var(--shadow);
+}
+
+.sf-empty-state strong {
+    display: block;
+    color: var(--navy);
+    margin-bottom: 8px;
+    font-size: 18px;
+}
+
+@media (max-width: 960px) {
+    .sf-grades-hero {
+        flex-direction: column;
+    }
+
+    .sf-term-filter {
+        width: 100%;
+    }
+
+    .sf-summary-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 640px) {
+    .sf-summary-grid,
+    .sf-metric-stack {
+        grid-template-columns: 1fr;
+    }
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="sf-grades-shell">
+    <section class="sf-grades-hero">
+        <div>
+            <nav class="sf-breadcrumbs" aria-label="Breadcrumb">
+                {% for crumb in breadcrumbs %}
+                    {% if crumb.url %}
+                        <a href="{{ crumb.url }}">{{ crumb.label }}</a>
+                    {% else %}
+                        <span>{{ crumb.label }}</span>
+                    {% endif %}
+                {% endfor %}
+            </nav>
+            <h1>{{ explorer_title }}</h1>
+            <p>{{ explorer_subtitle }}</p>
+
+            {% if context_items %}
+                <div class="sf-context-items">
+                    {% for item in context_items %}
+                        <span class="sf-context-pill">{{ item }}</span>
+                    {% endfor %}
+                </div>
+            {% endif %}
+        </div>
+
+        <form method="get" class="sf-term-filter">
+            <label for="id_term">Academic Term</label>
+            {% block term_filter_extras %}{% endblock %}
+            <select name="term" id="id_term" onchange="this.form.submit()">
+                {% for term in term_choices %}
+                    <option value="{{ term.id }}" {% if selected_term and term.id == selected_term.id %}selected{% endif %}>
+                        {{ term.get_term_display }} · {{ term.year.year }}
+                    </option>
+                {% empty %}
+                    <option value="">No terms available</option>
+                {% endfor %}
+            </select>
+        </form>
+    </section>
+
+    <div class="sf-term-banner">
+        {% if selected_term %}
+            Showing grade insights for <strong>{{ selected_term.get_term_display }}</strong> in
+            <strong>{{ selected_term.year.year }}</strong>.
+        {% else %}
+            No academic term is available yet. Create or activate a term to see grade progress.
+        {% endif %}
+    </div>
+
+    {% block page_content %}{% endblock %}
+</div>
+{% endblock %}

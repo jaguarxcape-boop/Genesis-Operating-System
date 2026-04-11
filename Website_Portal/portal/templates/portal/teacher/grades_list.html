@@ -1,0 +1,59 @@
+{% extends 'portal/teacher/base.html' %}
+
+{% block title %}Assignments - Teacher Portal{% endblock %}
+
+{% block teacher_content %}
+    <div class="mb-4">
+        <h1>Assignments</h1>
+        <p class="text-muted mb-0">Assignments ready for grading</p>
+    </div>
+
+    {% if active_term %}
+        <p class="text-muted">
+            Active Term: <strong>{{ active_term.term }}</strong> ({{ active_term.year.year }})
+            {% if term_locked %}
+                <span class="badge bg-danger">LOCKED - READ ONLY</span>
+            {% endif %}
+        </p>
+    {% endif %}
+
+    {% if assignment_groups %}
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 20px;">
+            {% for group in assignment_groups %}
+                <div style="background: white; border-radius: 8px; padding: 20px; box-shadow: 0 2px 4px rgba(0,0,0,0.05); border-left: 4px solid var(--accent); transition: box-shadow 0.2s;" onmouseover="this.style.boxShadow='0 4px 8px rgba(0,0,0,0.1)'" onmouseout="this.style.boxShadow='0 2px 4px rgba(0,0,0,0.05)'">
+                    <h4 style="color: var(--navy); margin-bottom: 15px; font-weight: 600; font-size: 16px;">{{ group.subject.name }}</h4>
+
+                    <div style="margin-bottom: 15px;">
+                        <div style="font-size: 12px; color: #7f8c8d; font-weight: 600; margin-bottom: 8px; text-transform: uppercase;">Assigned Forms</div>
+                        <div style="display: grid; gap: 10px;">
+                            {% for stat in group.assignments %}
+                                <div style="border: 1px solid #ecf0f1; border-radius: 8px; padding: 12px;">
+                                    <div style="display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 8px;">
+                                        <span style="display: inline-block; background-color: #ecf0f1; color: var(--navy); padding: 6px 10px; border-radius: 16px; font-size: 12px; font-weight: 600; border: 1px solid #bdc3c7;">{{ stat.form.name }}</span>
+                                        <small style="color: #7f8c8d;">{{ stat.grades_completed }}/{{ stat.student_count }} complete</small>
+                                    </div>
+                                    {% if stat.grades_in_progress %}
+                                        <div style="font-size: 12px; color: #b7791f; margin-bottom: 8px;">{{ stat.grades_in_progress }} draft row{{ stat.grades_in_progress|pluralize }}</div>
+                                    {% endif %}
+                                    <div style="display: flex; gap: 10px;">
+                                        <a href="{% url 'teacher:grade_entry' stat.assignment.id %}" style="flex: 1; background-color: var(--success); color: white; padding: 10px; border-radius: 4px; text-align: center; text-decoration: none; font-size: 13px; font-weight: 600; transition: background-color 0.2s;" onmouseover="this.style.backgroundColor='#229954'" onmouseout="this.style.backgroundColor='var(--success)'">Enter Grades</a>
+                                        <a href="{% url 'teacher:assignment_detail' stat.assignment.id %}" style="flex: 1; background-color: var(--accent); color: white; padding: 10px; border-radius: 4px; text-align: center; text-decoration: none; font-size: 13px; font-weight: 600; transition: background-color 0.2s;" onmouseover="this.style.backgroundColor='#2980b9'" onmouseout="this.style.backgroundColor='var(--accent)'">View Stats</a>
+                                    </div>
+                                </div>
+                            {% endfor %}
+                        </div>
+                    </div>
+
+                    <p style="color: #7f8c8d; margin: 8px 0; font-size: 13px;">
+                        <strong>Term:</strong> {{ group.term }}
+                    </p>
+                </div>
+            {% endfor %}
+        </div>
+    {% else %}
+        <div style="background: white; padding: 40px; border-radius: 8px; text-align: center; color: #7f8c8d; box-shadow: 0 2px 4px rgba(0,0,0,0.05);">
+            <p style="font-size: 16px;">No active assignments</p>
+            <p style="font-size: 13px;">Contact your administrator to assign subjects.</p>
+        </div>
+    {% endif %}
+{% endblock %}

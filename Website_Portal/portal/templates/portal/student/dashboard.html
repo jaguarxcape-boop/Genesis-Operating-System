@@ -1,0 +1,41 @@
+{% extends 'portal/base_with_sidebar.html' %}
+
+{% block title %}Student Dashboard - St. Francis Portal{% endblock %}
+
+{% block content %}
+<div class="content-header">
+    <h1>Welcome, {{ user.first_name|default:user.username }}!</h1>
+    <p>This is your student dashboard. Here you can find an overview of your academic performance, attendance, and important announcements.</p>
+</div>
+
+<div class="row">
+    <div class="col-md-6 col-lg-4 mb-4">
+        <div class="card shadow-sm">
+            <div class="card-body">
+                <h5 class="card-title">My Grades</h5>
+                <p class="card-text">View your grades for all subjects and terms.</p>
+                <a href="{% url 'student:grades' %}" class="btn btn-primary">View Grades</a>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6 col-lg-4 mb-4">
+        <div class="card shadow-sm">
+            <div class="card-body">
+                <h5 class="card-title">My Profile</h5>
+                <p class="card-text">Update your personal information and contact details.</p>
+                <a href="{% url 'student:profile' %}" class="btn btn-primary">View Profile</a>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6 col-lg-4 mb-4">
+        <div class="card shadow-sm">
+            <div class="card-body">
+                <h5 class="card-title">Academic Results</h5>
+                <p class="card-text">See your overall academic results and progress reports.</p>
+                <a href="{% url 'student:results' %}" class="btn btn-primary">View Results</a>
+            </div>
+        </div>
+    </div>
+    <!-- Add more cards for announcements, attendance, etc. -->
+</div>
+{% endblock %}

@@ -1,0 +1,86 @@
+{% extends "admin/grades_base.html" %}
+
+{% block page_content %}
+{% if integrity_warnings %}
+    <div class="sf-warning-banner">
+        <strong>Data integrity warning</strong>
+        {{ integrity_warnings|join:" " }}
+    </div>
+{% endif %}
+
+<div class="sf-summary-grid">
+    <div class="sf-summary-card">
+        <span class="sf-summary-label">Students</span>
+        <span class="sf-summary-value">{{ overview.student_count }}</span>
+        <span class="sf-summary-note">Students with grade entries for this subject</span>
+    </div>
+    <div class="sf-summary-card">
+        <span class="sf-summary-label">Finalized</span>
+        <span class="sf-summary-value">{{ overview.completed_rows }}</span>
+        <span class="sf-summary-note">Fully finalized marks</span>
+    </div>
+    <div class="sf-summary-card">
+        <span class="sf-summary-label">In Progress</span>
+        <span class="sf-summary-value">{{ overview.in_progress_rows }}</span>
+        <span class="sf-summary-note">Marks still being entered</span>
+    </div>
+    <div class="sf-summary-card">
+        <span class="sf-summary-label">Average Score</span>
+        <span class="sf-summary-value">
+            {% if overview.average_score %}{{ overview.average_score|floatformat:1 }}{% else %}-{% endif %}
+        </span>
+        <span class="sf-summary-note">Average total score for finalized marks</span>
+    </div>
+</div>
+
+{% if grade_rows %}
+    <div class="sf-table-panel">
+        <div class="sf-panel-header">
+            <div>
+                <h2>{{ subject.name }} Student Grades</h2>
+            </div>
+            <div class="sf-panel-actions">
+                <a href="{{ raw_grade_results_url }}" class="sf-admin-btn">Open Raw Grade Records</a>
+            </div>
+        </div>
+
+        <table class="sf-grade-table">
+            <thead>
+                <tr>
+                    <th>Student</th>
+                    <th>Admission No.</th>
+                    <th>Status</th>
+                    <th>CA</th>
+                    <th>Exam</th>
+                    <th>Total</th>
+                    <th>Grade</th>
+                    <th>Completion</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for row in grade_rows %}
+                    <tr>
+                        <td>{{ row.student.user.get_full_name|default:row.student.user.username }}</td>
+                        <td>{{ row.student.admission_number|default:"-" }}</td>
+                        <td>
+                            <span class="sf-status-badge {% if row.entry_status == 'COMPLETE' %}complete{% elif row.entry_status == 'IN_PROGRESS' %}in-progress{% else %}empty{% endif %}">
+                                {{ row.get_entry_status_display }}
+                            </span>
+                        </td>
+                        <td>{{ row.ca_subtotal|floatformat:1 }}</td>
+                        <td>{% if row.exam_score is not None %}{{ row.exam_score|floatformat:1 }}{% else %}-{% endif %}</td>
+                        <td>{% if row.total_score is not None %}{{ row.total_score|floatformat:0 }}{% else %}-{% endif %}</td>
+                        <td>{{ row.grade_letter|default:"-" }}</td>
+                        <td>{{ row.completion_percentage }}%</td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+{% else %}
+    <div class="sf-empty-state">
+        <strong>No grade entries were found for this subject</strong>
+        Once marks are seeded or entered for this subject and term, the student-level table will appear here.
+    </div>
+{% endif %}
+{% endblock %}

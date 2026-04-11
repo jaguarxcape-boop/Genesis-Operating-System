@@ -1,0 +1,264 @@
+{% extends "admin/base_site.html" %}
+
+{% block extrahead %}
+{{ block.super }}
+<style>
+    .enroll-shell {
+        max-width: 980px;
+        margin: 0 auto;
+    }
+
+    .enroll-hero {
+        background: linear-gradient(135deg, #113c63 0%, #285f8f 100%);
+        color: #fff;
+        border-radius: 18px;
+        padding: 28px 30px;
+        margin-bottom: 24px;
+        box-shadow: 0 18px 40px rgba(17, 60, 99, 0.16);
+    }
+
+    .enroll-hero h1 {
+        margin: 0 0 8px;
+        font-size: 28px;
+    }
+
+    .enroll-hero p {
+        margin: 0;
+        max-width: 720px;
+        color: rgba(255, 255, 255, 0.88);
+        line-height: 1.5;
+    }
+
+    .enroll-grid {
+        display: grid;
+        grid-template-columns: 2fr 1fr;
+        gap: 20px;
+        align-items: start;
+    }
+
+    .enroll-card {
+        background: #fff;
+        border: 1px solid #d9e2ec;
+        border-radius: 18px;
+        box-shadow: 0 16px 36px rgba(15, 23, 42, 0.06);
+        overflow: hidden;
+    }
+
+    .enroll-card-header {
+        padding: 18px 22px;
+        border-bottom: 1px solid #e5edf5;
+        background: #f8fbff;
+    }
+
+    .enroll-card-header h2 {
+        margin: 0 0 4px;
+        font-size: 17px;
+    }
+
+    .enroll-card-header p {
+        margin: 0;
+        color: #546a7b;
+        font-size: 13px;
+    }
+
+    .enroll-card-body {
+        padding: 22px;
+    }
+
+    .enroll-fields {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 16px 18px;
+    }
+
+    .enroll-field-full {
+        grid-column: 1 / -1;
+    }
+
+    .enroll-field label {
+        display: block;
+        font-size: 12px;
+        font-weight: 700;
+        letter-spacing: 0.04em;
+        text-transform: uppercase;
+        color: #26415a;
+        margin-bottom: 6px;
+    }
+
+    .enroll-field input,
+    .enroll-field select {
+        width: 100%;
+        min-height: 42px;
+        border: 1px solid #bfd1e0;
+        border-radius: 12px;
+        padding: 10px 12px;
+        background: #fff;
+        box-sizing: border-box;
+    }
+
+    .enroll-field input:focus,
+    .enroll-field select:focus {
+        outline: none;
+        border-color: #285f8f;
+        box-shadow: 0 0 0 3px rgba(40, 95, 143, 0.12);
+    }
+
+    .enroll-help {
+        margin-top: 6px;
+        font-size: 12px;
+        color: #5e7385;
+    }
+
+    .enroll-errors {
+        margin: 6px 0 0;
+        padding-left: 18px;
+        color: #b42318;
+        font-size: 12px;
+    }
+
+    .enroll-non-field-errors {
+        margin: 0 0 18px;
+        padding: 14px 16px;
+        border-radius: 12px;
+        background: #fff1f1;
+        border: 1px solid #f3c3c3;
+        color: #8f1d1d;
+    }
+
+    .enroll-actions {
+        margin-top: 22px;
+        display: flex;
+        gap: 12px;
+        flex-wrap: wrap;
+    }
+
+    .enroll-primary,
+    .enroll-secondary {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-height: 44px;
+        padding: 0 18px;
+        border-radius: 999px;
+        text-decoration: none;
+        font-weight: 700;
+        border: none;
+        cursor: pointer;
+    }
+
+    .enroll-primary {
+        background: #113c63;
+        color: #fff;
+    }
+
+    .enroll-secondary {
+        background: #eef4fa;
+        color: #113c63;
+    }
+
+    .enroll-notes {
+        display: grid;
+        gap: 14px;
+    }
+
+    .enroll-note {
+        background: #fff;
+        border: 1px solid #d9e2ec;
+        border-radius: 18px;
+        padding: 18px;
+        box-shadow: 0 16px 36px rgba(15, 23, 42, 0.06);
+    }
+
+    .enroll-note h3 {
+        margin: 0 0 8px;
+        font-size: 15px;
+    }
+
+    .enroll-note p {
+        margin: 0;
+        color: #566b7b;
+        line-height: 1.55;
+        font-size: 13px;
+    }
+
+    @media (max-width: 900px) {
+        .enroll-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .enroll-fields {
+            grid-template-columns: 1fr;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="enroll-shell">
+    <section class="enroll-hero">
+        <h1>{{ title }}</h1>
+        <p>{{ subtitle }}</p>
+    </section>
+
+    <div class="enroll-grid">
+        <section class="enroll-card">
+            <div class="enroll-card-header">
+                <h2>Teacher Enrollment</h2>
+                <p>Create the login account and set department, qualification, and specialization in one pass.</p>
+            </div>
+            <div class="enroll-card-body">
+                {% if form.non_field_errors %}
+                    <div class="enroll-non-field-errors">
+                        {{ form.non_field_errors }}
+                    </div>
+                {% endif %}
+
+                <form method="post" novalidate>
+                    {% csrf_token %}
+                    <div class="enroll-fields">
+                        {% for field in form %}
+                            <div class="enroll-field {% if field.name == 'email' %}enroll-field-full{% endif %}">
+                                <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+                                {{ field }}
+                                {% if field.help_text %}
+                                    <div class="enroll-help">{{ field.help_text }}</div>
+                                {% endif %}
+                                {% if field.errors %}
+                                    <div class="enroll-errors">{{ field.errors }}</div>
+                                {% endif %}
+                            </div>
+                        {% endfor %}
+                    </div>
+
+                    <div class="enroll-actions">
+                        <button type="submit" class="enroll-primary">Enroll Teacher</button>
+                        <a href="{% url 'portal_admin:portal_teacherprofile_changelist' %}" class="enroll-secondary">Back to Teachers</a>
+                    </div>
+                </form>
+            </div>
+        </section>
+
+        <aside class="enroll-notes">
+            <section class="enroll-note">
+                <h3>What Happens On Save</h3>
+                <p>The teacher user account is created with the TEACHER role, the related teacher profile is populated with the department, qualification, and specialization, and a unique employee ID is auto-generated.</p>
+            </section>
+
+            <section class="enroll-note">
+                <h3>Approval Behavior</h3>
+                <p>Teachers enrolled through this admin workflow are approved immediately because they are being created internally by school administration rather than through external registration.</p>
+            </section>
+
+            <section class="enroll-note">
+                <h3>After Enrollment</h3>
+                <p>You will be redirected to the teacher profile page so you can continue with subject assignments, form responsibilities, and other profile details without losing context.</p>
+            </section>
+
+            <section class="enroll-note">
+                <h3>Subjects & Forms</h3>
+                <p>Subject assignments to this teacher are done separately through the Grade Entry Admin page, where you assign teachers to specific subjects and forms for the active academic term.</p>
+            </section>
+        </aside>
+    </div>
+</div>
+{% endblock %}

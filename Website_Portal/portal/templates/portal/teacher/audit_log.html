@@ -1,0 +1,97 @@
+{% extends 'portal/teacher/base.html' %}
+{% load static %}
+
+{% block title %}Teacher Portal - Audit Log{% endblock %}
+
+{% block extra_css %}
+<style>
+    .audit-table {
+        font-size: 0.9rem;
+    }
+    .change-old {
+        color: var(--danger);
+        text-decoration: line-through;
+    }
+    .change-new {
+        color: var(--success);
+        font-weight: bold;
+    }
+</style>
+{% endblock %}
+
+{% block teacher_content %}
+
+<div class="mb-4">
+    <h1>Audit Log</h1>
+    <p class="text-muted mb-0">Grade change history and security log</p>
+</div>
+
+<div style="background: white; border-radius: 8px; padding: 15px; box-shadow: 0 2px 4px rgba(0,0,0,0.05); margin-bottom: 20px;">
+    <p style="margin: 0; color: #7f8c8d;">
+        Total entries: <strong style="color: var(--navy);">{{ total_changes }}</strong>
+    </p>
+</div>
+
+{% if audit_logs %}
+<div style="background: white; border-radius: 8px; overflow: hidden; box-shadow: 0 2px 4px rgba(0,0,0,0.05);">
+    <div style="overflow-x: auto;">
+        <table style="width: 100%; border-collapse: collapse;" class="audit-table">
+            <thead style="background-color: var(--navy); color: white;">
+                <tr>
+                    <th style="padding: 12px 15px; text-align: left; font-weight: 600;">Date & Time</th>
+                    <th style="padding: 12px 15px; text-align: left; font-weight: 600;">Subject</th>
+                    <th style="padding: 12px 15px; text-align: left; font-weight: 600;">Form</th>
+                    <th style="padding: 12px 15px; text-align: left; font-weight: 600;">Student</th>
+                    <th style="padding: 12px 15px; text-align: left; font-weight: 600;">Field</th>
+                    <th style="padding: 12px 15px; text-align: left; font-weight: 600;">Change</th>
+                    <th style="padding: 12px 15px; text-align: left; font-weight: 600;">IP Address</th>
+                    <th style="padding: 12px 15px; text-align: left; font-weight: 600;">Device</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for log in audit_logs %}
+                <tr style="border-bottom: 1px solid #ecf0f1;">
+                    <td style="padding: 12px 15px; font-size: 13px;">{{ log.changed_at|date:"Y-m-d H:i:s" }}</td>
+                    <td style="padding: 12px 15px; color: var(--navy); font-weight: 500;">{{ log.assignment.subject.name }}</td>
+                    <td style="padding: 12px 15px;">{{ log.form_snapshot.name|default:"-" }}</td>
+                    <td style="padding: 12px 15px;">
+                        {% if log.grade_result %}
+                            {{ log.grade_result.student.user.get_full_name }}
+                        {% else %}
+                            <span style="color: #7f8c8d;">-</span>
+                        {% endif %}
+                    </td>
+                    <td style="padding: 12px 15px;">
+                        <span style="display: inline-block; background: var(--accent); color: white; padding: 2px 8px; border-radius: 3px; font-size: 12px; font-weight: 600;">{{ log.field_name }}</span>
+                    </td>
+                    <td style="padding: 12px 15px; font-size: 13px;">
+                        {% if log.old_value and log.new_value %}
+                            <span class="change-old">{{ log.old_value }}</span> -> <span class="change-new">{{ log.new_value }}</span>
+                        {% elif log.new_value %}
+                            <span class="change-new">{{ log.new_value }}</span>
+                        {% else %}
+                            <em style="color: #7f8c8d;">No change</em>
+                        {% endif %}
+                    </td>
+                    <td style="padding: 12px 15px; font-size: 12px; color: #7f8c8d;">{{ log.ip_address|default:"-" }}</td>
+                    <td style="padding: 12px 15px; font-size: 12px; color: #7f8c8d;" title="{{ log.user_agent }}">
+                        {% if log.user_agent %}
+                            {{ log.user_agent|truncatewords:3 }}
+                        {% else %}
+                            -
+                        {% endif %}
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% else %}
+<div style="background: white; padding: 40px; border-radius: 8px; text-align: center; color: #7f8c8d; box-shadow: 0 2px 4px rgba(0,0,0,0.05);">
+    <p style="font-size: 16px;">No audit log entries yet</p>
+    <p style="font-size: 13px;">All your grade changes will appear here.</p>
+</div>
+{% endif %}
+
+{% endblock %}

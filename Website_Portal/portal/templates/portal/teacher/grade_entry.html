@@ -1,0 +1,235 @@
+{% extends 'portal/teacher/base.html' %}
+{% load static %}
+
+{% block title %}Enter Grades - Teacher Portal{% endblock %}
+
+{% block extra_css %}
+<style>
+    .grade-table {
+        font-size: 0.9rem;
+    }
+    .grade-table input {
+        max-width: 80px;
+        text-align: center;
+    }
+    .summary-row {
+        background-color: #f8f9fa;
+        font-weight: bold;
+    }
+    .grade-input {
+        padding: 0.25rem 0.5rem;
+    }
+</style>
+{% endblock %}
+
+{% block teacher_content %}
+
+<div class="container-fluid">
+    <div class="row mb-4">
+        <div class="col-md-12">
+            <h2>
+                Enter Grades: {{ assignment.subject.name }} - {{ assignment.form.name }}
+            </h2>
+            <p class="text-muted">Term: {{ assignment.term.term }} ({{ assignment.term.year.year }})</p>
+            <p class="text-muted mb-0">Leave a field blank if that component has not been entered yet. A score of <strong>0</strong> is treated as a real recorded mark.</p>
+        </div>
+    </div>
+
+    {% if term_locked %}
+    <div class="alert alert-danger">
+        <strong>Term Locked:</strong> This term is frozen. You cannot edit grades.
+    </div>
+    {% endif %}
+
+    {% if formset.non_form_errors %}
+    <div class="alert alert-danger">
+        <strong>Form Errors:</strong>
+        {% for error in formset.non_form_errors %}
+        <div>{{ error }}</div>
+        {% endfor %}
+    </div>
+    {% endif %}
+
+    <form method="post" class="form">
+        {% csrf_token %}
+        
+        <div class="table-responsive">
+            <table class="table table-bordered grade-table">
+                <thead>
+                    <tr style="background-color: #2c3e50; color: white;">
+                        <th>Student Name</th>
+                        <th colspan="4" class="text-center">CA Components (0-15 each)</th>
+                        <th class="text-center">Exam (0-100)</th>
+                        <th class="text-center">CA Total (0-60)</th>
+                        <th class="text-center">Grade</th>
+                        <th class="text-center">Status</th>
+                    </tr>
+                    <tr style="background-color: #34495e; color: white;">
+                        <th></th>
+                        <th class="text-center"><small>Test 1</small></th>
+                        <th class="text-center"><small>Group Work</small></th>
+                        <th class="text-center"><small>Test 2</small></th>
+                        <th class="text-center"><small>Project</small></th>
+                        <th></th>
+                        <th></th>
+                        <th></th>
+                        <th></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {{ formset.management_form }}
+                    
+                    {% for form in formset %}
+                    <tr>
+                        <td>
+                            {{ form.id }}
+                            {% for hidden in form.hidden_fields %}
+                                {% if hidden.name != form.id.name %}
+                                    {{ hidden }}
+                                {% endif %}
+                            {% endfor %}
+                            <strong>{{ form.instance.student.user.get_full_name }}</strong>
+                            <small style="display: block; color: #7f8c8d;">{{ form.instance.student.admission_number }}</small>
+                        </td>
+                        <td class="text-center">
+                            {{ form.test_1 }}
+                            {% if form.test_1.errors %}
+                            <small class="text-danger d-block">{{ form.test_1.errors|join:"," }}</small>
+                            {% endif %}
+                        </td>
+                        <td class="text-center">
+                            {{ form.group_work }}
+                            {% if form.group_work.errors %}
+                            <small class="text-danger d-block">{{ form.group_work.errors|join:"," }}</small>
+                            {% endif %}
+                        </td>
+                        <td class="text-center">
+                            {{ form.test_2 }}
+                            {% if form.test_2.errors %}
+                            <small class="text-danger d-block">{{ form.test_2.errors|join:"," }}</small>
+                            {% endif %}
+                        </td>
+                        <td class="text-center">
+                            {{ form.project_work }}
+                            {% if form.project_work.errors %}
+                            <small class="text-danger d-block">{{ form.project_work.errors|join:"," }}</small>
+                            {% endif %}
+                        </td>
+                        <td class="text-center">
+                            {{ form.exam_score }}
+                            {% if form.exam_score.errors %}
+                            <small class="text-danger d-block">{{ form.exam_score.errors|join:"," }}</small>
+                            {% endif %}
+                        </td>
+                        <td class="text-center summary-row">
+                            <span class="ca-total">{% if form.instance.has_any_scores %}{{ form.instance.ca_subtotal }}{% else %}-{% endif %}</span><span class="ca-total-suffix">{% if form.instance.has_any_scores %}/60{% endif %}</span>
+                        </td>
+                        <td class="text-center summary-row">
+                            <span class="grade-letter">
+                                {% if form.instance.entry_status == 'COMPLETE' %}
+                                    {{ form.instance.grade_letter }}
+                                {% elif form.instance.entry_status == 'IN_PROGRESS' %}
+                                    Draft
+                                {% else %}
+                                    -
+                                {% endif %}
+                            </span>
+                        </td>
+                        <td class="text-center summary-row">
+                            <span class="entry-status">{{ form.instance.get_entry_status_display }}</span>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        <div class="row mt-4">
+            <div class="col-md-12">
+                <button type="submit" class="btn btn-success btn-lg" {% if term_locked %}disabled{% endif %}>
+                    {% if term_locked %}Term Locked - Cannot Save{% else %}Save Grades{% endif %}
+                </button>
+                <a href="{% url 'teacher:dashboard' %}" class="btn btn-secondary btn-lg">
+                    Cancel
+                </a>
+            </div>
+        </div>
+    </form>
+</div>
+
+<script>
+// Client-side preview (not validated - server always recalculates)
+function parseScoreValue(input) {
+    const rawValue = input.value.trim();
+    if (rawValue === '') {
+        return null;
+    }
+
+    const parsed = parseFloat(rawValue);
+    return Number.isNaN(parsed) ? null : parsed;
+}
+
+function updateGradeRow(row) {
+    const inputs = [
+        row.querySelector('input[id$="-test_1"]'),
+        row.querySelector('input[id$="-group_work"]'),
+        row.querySelector('input[id$="-test_2"]'),
+        row.querySelector('input[id$="-project_work"]'),
+        row.querySelector('input[id$="-exam_score"]')
+    ];
+    const values = inputs.map(parseScoreValue);
+    const enteredCount = values.filter(value => value !== null).length;
+    const caValues = values.slice(0, 4);
+    const caTotal = caValues.reduce((sum, value) => sum + (value ?? 0), 0);
+
+    const caTotalElement = row.querySelector('.ca-total');
+    const caTotalSuffixElement = row.querySelector('.ca-total-suffix');
+    const gradeElement = row.querySelector('.grade-letter');
+    const statusElement = row.querySelector('.entry-status');
+
+    if (enteredCount === 0) {
+        caTotalElement.textContent = '-';
+        caTotalSuffixElement.textContent = '';
+        gradeElement.textContent = '-';
+        statusElement.textContent = 'Empty';
+        return;
+    }
+
+    caTotalElement.textContent = caTotal.toFixed(2);
+    caTotalSuffixElement.textContent = '/60';
+
+    if (enteredCount < 5) {
+        gradeElement.textContent = 'Draft';
+        statusElement.textContent = 'In Progress';
+        return;
+    }
+
+    const exam = values[4] ?? 0;
+    const caWeighted = (caTotal / 60) * 50;
+    const examWeighted = (exam / 100) * 50;
+    const total = Math.round(caWeighted + examWeighted);
+
+    let grade = 'F9';
+    if (total >= 80) grade = 'A1';
+    else if (total >= 70) grade = 'B2';
+    else if (total >= 60) grade = 'B3';
+    else if (total >= 55) grade = 'C4';
+    else if (total >= 50) grade = 'C5';
+    else if (total >= 45) grade = 'C6';
+    else if (total >= 40) grade = 'D7';
+    else if (total >= 35) grade = 'E8';
+
+    gradeElement.textContent = grade;
+    statusElement.textContent = 'Complete';
+}
+
+document.querySelectorAll('input[id$="-test_1"], input[id$="-group_work"], input[id$="-test_2"], input[id$="-project_work"], input[id$="-exam_score"]').forEach(input => {
+    input.addEventListener('input', function() {
+        updateGradeRow(this.closest('tr'));
+    });
+});
+
+document.querySelectorAll('.grade-table tbody tr').forEach(updateGradeRow);
+</script>
+
+{% endblock %}

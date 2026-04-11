@@ -1,0 +1,255 @@
+{% extends "admin/base_site.html" %}
+{% load i18n static %}
+
+{% block extrastyle %}
+{{ block.super }}
+<style>
+/* ── Login Page Override ── */
+body.login {
+    background: linear-gradient(135deg, var(--navy-dark) 0%, var(--navy) 60%, var(--navy-light) 100%) !important;
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+/* Hide the regular header on login */
+body.login #header {
+    display: none !important;
+}
+
+body.login #main {
+    background: transparent !important;
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 100vh;
+}
+
+body.login #content {
+    background: transparent !important;
+    padding: 0 !important;
+    width: 100% !important;
+    max-width: 420px !important;
+}
+
+body.login #content-main {
+    background: transparent !important;
+}
+
+/* Login Card */
+body.login .login-card {
+    background: #fff;
+    border-radius: 16px;
+    box-shadow: 0 24px 64px rgba(0, 0, 0, 0.35);
+    overflow: hidden;
+}
+
+/* Card Header with Logo */
+.login-header {
+    background: var(--navy);
+    border-bottom: 4px solid var(--gold);
+    padding: 32px 32px 24px;
+    text-align: center;
+}
+
+.login-logo-mark {
+    width: 64px;
+    height: 64px;
+    background: var(--gold);
+    border-radius: 16px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Inter', sans-serif;
+    font-weight: 800;
+    font-size: 24px;
+    color: var(--navy);
+    margin: 0 auto 16px;
+    box-shadow: 0 4px 16px rgba(200, 168, 75, 0.4);
+}
+
+.login-logo-img {
+    width: 64px;
+    height: 64px;
+    object-fit: contain;
+    border-radius: 12px;
+    background: #fff;
+    padding: 4px;
+    margin: 0 auto 16px;
+    display: block;
+    box-shadow: 0 4px 16px rgba(200, 168, 75, 0.4);
+}
+
+.login-header h1 {
+    color: #fff !important;
+    font-size: 20px !important;
+    font-weight: 700 !important;
+    margin: 0 0 4px !important;
+    padding: 0 !important;
+    border: none !important;
+    letter-spacing: 0.3px !important;
+}
+
+.login-header p {
+    color: var(--gold-light);
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    margin: 0;
+}
+
+/* Form Body */
+.login-body {
+    padding: 32px;
+}
+
+.login-body h2 {
+    display: none; /* Hide the default Django "Log in" heading */
+}
+
+body.login .form-row {
+    border: none !important;
+    padding: 0 0 16px !important;
+}
+
+body.login label {
+    font-size: 12px !important;
+    font-weight: 700 !important;
+    text-transform: uppercase !important;
+    letter-spacing: 0.8px !important;
+    color: var(--text-muted) !important;
+    margin-bottom: 6px !important;
+    display: block !important;
+}
+
+body.login input[type="text"],
+body.login input[type="password"] {
+    width: 100% !important;
+    max-width: 100% !important;
+    border: 1.5px solid var(--border) !important;
+    border-radius: 8px !important;
+    padding: 12px 14px !important;
+    font-size: 15px !important;
+    color: var(--text) !important;
+    background: var(--bg) !important;
+    font-family: 'Inter', sans-serif !important;
+    box-sizing: border-box !important;
+    transition: border-color 0.2s, box-shadow 0.2s !important;
+}
+
+body.login input:focus {
+    border-color: var(--navy) !important;
+    box-shadow: 0 0 0 4px rgba(26, 58, 92, 0.12) !important;
+    background: #fff !important;
+}
+
+body.login .submit-row,
+body.login #content-main > form > div.submit-row {
+    background: transparent !important;
+    border: none !important;
+    padding: 0 !important;
+    border-radius: 0 !important;
+}
+
+body.login input[type="submit"] {
+    width: 100% !important;
+    max-width: 100% !important;
+    padding: 14px !important;
+    font-size: 15px !important;
+    font-weight: 700 !important;
+    letter-spacing: 0.5px !important;
+    background: var(--navy) !important;
+    border-radius: 8px !important;
+    border: none !important;
+    cursor: pointer !important;
+    transition: background 0.2s, transform 0.15s !important;
+    box-sizing: border-box !important;
+}
+
+body.login input[type="submit"]:hover {
+    background: var(--navy-light) !important;
+    transform: translateY(-1px) !important;
+}
+
+/* Login footer motto */
+.login-motto {
+    text-align: center;
+    padding: 0 32px 24px;
+    font-size: 12px;
+    color: var(--text-muted);
+    font-style: italic;
+    letter-spacing: 0.3px;
+}
+
+.login-motto span {
+    color: var(--gold-dark);
+    font-weight: 600;
+    font-style: normal;
+}
+
+/* Error messages */
+body.login .errornote,
+body.login ul.errorlist {
+    border-radius: 8px !important;
+    font-size: 13.5px !important;
+    padding: 12px 14px !important;
+    margin-bottom: 16px !important;
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="login-card">
+    <div class="login-header">
+        <img src="{% static 'admin/img/sf_logo.png' %}"
+             alt="St. Francis' Complex School"
+             class="login-logo-img"
+             onerror="this.style.display='none'; document.getElementById('login-fallback').style.display='flex';">
+        <div class="login-logo-mark" id="login-fallback" style="display:none;">SF</div>
+        <h1>St. Francis' Complex School</h1>
+        <p>Jasikan &mdash; School Management Portal</p>
+    </div>
+
+    <div class="login-body">
+        {% if form.errors %}
+        <div class="errornote">
+            {% if form.errors.items|length == 1 %}{% trans "Please correct the error below." %}{% else %}{% trans "Please correct the errors below." %}{% endif %}
+        </div>
+        {% endif %}
+
+        {% if user.is_authenticated %}
+            <p>{% blocktrans trimmed %}You are authenticated as {{ username }}, but are not authorized to access this page. Would you like to login to a different account?{% endblocktrans %}</p>
+        {% endif %}
+
+        <form action="{{ app_path }}" method="post" id="login-form" style="display: flex; flex-direction: column; align-items: center;">
+            {% csrf_token %}
+
+            <div class="form-row">
+                {{ form.username.errors }}
+                <label for="{{ form.username.id_for_label }}">{% trans "Username" %}</label>
+                {{ form.username }}
+            </div>
+
+            <div class="form-row">
+                {{ form.password.errors }}
+                <label for="{{ form.password.id_for_label }}">{% trans "Password" %}</label>
+                {{ form.password }}
+            </div>
+
+            {% url 'portal_admin:password_reset' as password_reset_url %}
+
+            <div class="submit-row">
+                <input type="submit" value="{% trans 'Sign In' %}">
+            </div>
+
+            <input type="hidden" name="next" value="{{ next }}">
+        </form>
+    </div>
+
+    <div class="login-motto">
+        <span>Lead Don't Be Led</span>
+    </div>
+</div>
+{% endblock %}

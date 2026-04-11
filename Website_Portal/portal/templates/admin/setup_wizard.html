@@ -1,0 +1,60 @@
+{% extends "admin/base_site.html" %}
+{% load i18n static %}
+
+{% block title %}Setup Wizard | St. Francis' Complex School{% endblock %}
+
+{% block nav-sidebar %}
+    <!-- Intentionally left empty to hide the sidebar during setup and maintain focus -->
+{% endblock %}
+
+{% block breadcrumbs %}
+<div class="breadcrumbs">
+    <span>Welcome to the St. Francis School Portal Setup</span>
+</div>
+{% endblock %}
+
+{% block content %}
+<style>
+    /* Premium Setup Wizard Styles */
+    #content { background: var(--bg) !important; display: flex; justify-content: center; align-items: center; min-height: 80vh; }
+    .wizard-container {
+        max-width: 500px; width: 100%;
+        background: var(--surface);
+        border-radius: 12px;
+        box-shadow: var(--shadow-lg);
+        padding: 40px;
+        text-align: center;
+        border-top: 5px solid var(--gold);
+        animation: fadeIn 0.4s ease-out;
+    }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+    
+    .wizard-icon { font-size: 48px; margin-bottom: 20px; }
+    .wizard-title { font-size: 24px; font-weight: 700; color: var(--navy); margin-bottom: 10px; }
+    .wizard-subtitle { font-size: 14px; color: var(--text-muted); margin-bottom: 30px; line-height: 1.5; }
+    
+    .wizard-form { display: flex; flex-direction: column; gap: 20px; text-align: left; }
+    .wizard-form label { font-size: 13px; font-weight: 600; color: var(--navy); margin-bottom: 6px; display: block; }
+    .wizard-form select { width: 100%; padding: 12px; border: 1px solid var(--border); border-radius: 8px; font-size: 15px; height: 40px; }
+    .wizard-btn {
+        background: var(--gold); color: var(--navy-dark); font-weight: 700; font-size: 15px;
+        padding: 14px; border: none; border-radius: 8px; cursor: pointer; transition: 0.2s;
+        box-shadow: 0 4px 12px rgba(245, 158, 11, 0.2);
+    }
+    .wizard-btn:hover { background: var(--gold-dark); transform: translateY(-2px); }
+</style>
+
+<div class="wizard-container">
+    {% if not has_active_year %}
+        {% include "admin/includes/setup_wizard/step_year.html" %}
+    {% elif not has_active_term %}
+        {% include "admin/includes/setup_wizard/step_term.html" %}
+    {% elif not has_dept %}
+        {% include "admin/includes/setup_wizard/step_department.html" %}
+    {% elif not has_form %}
+        {% include "admin/includes/setup_wizard/step_form.html" %}
+    {% elif not has_subject %}
+        {% include "admin/includes/setup_wizard/step_subject.html" %}
+    {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,197 @@
+{% extends 'portal/teacher/base.html' %}
+{% load static %}
+
+{% block title %}Assignment Statistics - Teacher Portal{% endblock %}
+
+{% block extra_css %}
+<style>
+    .stat-card {
+        text-align: center;
+        padding: 1.5rem;
+        background-color: #f8f9fa;
+        border-radius: 0.5rem;
+        margin-bottom: 1rem;
+    }
+    .stat-value {
+        font-size: 2rem;
+        font-weight: bold;
+        color: #2c3e50;
+    }
+    .stat-label {
+        font-size: 0.9rem;
+        color: #7f8c8d;
+        margin-top: 0.5rem;
+    }
+    .grade-table {
+        font-size: 0.9rem;
+    }
+</style>
+{% endblock %}
+
+{% block teacher_content %}
+
+<div class="container-fluid">
+    <div class="row mb-4">
+        <div class="col-md-12">
+            <h2>
+                Statistics: {{ assignment.subject.name }} - {{ assignment.form.name }}
+            </h2>
+            <p class="text-muted">Term: {{ assignment.term.term }} ({{ assignment.term.year.year }})</p>
+        </div>
+    </div>
+
+    <!-- Statistics Cards -->
+    <div class="row mb-4">
+        <div class="col-md-3">
+            <div class="stat-card">
+                <div class="stat-value">{{ total_students }}</div>
+                <div class="stat-label">Total Students</div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="stat-card">
+                <div class="stat-value">{{ grades_entered }}</div>
+                <div class="stat-label">Completed Results</div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="stat-card">
+                <div class="stat-value">{{ ca_average }}</div>
+                <div class="stat-label">CA Average (0-60)</div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="stat-card">
+                <div class="stat-value">{{ exam_average }}</div>
+                <div class="stat-label">Exam Average (0-100)</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row mb-4">
+        <div class="col-md-12">
+            <div class="stat-card">
+                <div class="stat-value">{{ overall_average }}</div>
+                <div class="stat-label">Overall Average (0-100)</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Grade Distribution -->
+    <div class="row mb-4">
+        <div class="col-md-12">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">Grade Distribution</h5>
+                </div>
+                <div class="card-body">
+                    <canvas id="gradeChart" height="80"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Student Grade List -->
+    <div class="row mb-4">
+        <div class="col-md-12">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">Student Grades</h5>
+                </div>
+                <div class="table-responsive">
+                    <table class="table table-striped grade-table">
+                        <thead>
+                            <tr>
+                                <th>Student Name</th>
+                                <th class="text-center">Status</th>
+                                <th class="text-center">CA (0-60)</th>
+                                <th class="text-center">CA Weighted</th>
+                                <th class="text-center">Exam (0-100)</th>
+                                <th class="text-center">Exam Weighted</th>
+                                <th class="text-center">Total</th>
+                                <th class="text-center">Grade</th>
+                                <th class="text-center">Progress</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for grade in grade_list %}
+                            <tr>
+                                <td>{{ grade.student_name }}</td>
+                                <td class="text-center">
+                                    {% if grade.status_code == 'COMPLETE' %}
+                                    <span class="badge bg-success">{{ grade.status }}</span>
+                                    {% elif grade.status_code == 'IN_PROGRESS' %}
+                                    <span class="badge bg-warning text-dark">{{ grade.status }}</span>
+                                    {% else %}
+                                    <span class="badge bg-secondary">{{ grade.status }}</span>
+                                    {% endif %}
+                                </td>
+                                <td class="text-center">{{ grade.ca_score|default_if_none:"-" }}</td>
+                                <td class="text-center">{{ grade.ca_weighted|default_if_none:"-" }}</td>
+                                <td class="text-center">{{ grade.exam_score|default_if_none:"-" }}</td>
+                                <td class="text-center">{{ grade.exam_weighted|default_if_none:"-" }}</td>
+                                <td class="text-center"><strong>{{ grade.total|default_if_none:"-" }}</strong></td>
+                                <td class="text-center"><strong>{{ grade.grade|default:"-" }}</strong></td>
+                                <td class="text-center">
+                                    <div class="progress" style="height: 20px;">
+                                        <div class="progress-bar" role="progressbar" 
+                                            style="width: {{ grade.progress }}%;" 
+                                            aria-valuenow="{{ grade.progress }}" 
+                                            aria-valuemin="0" 
+                                            aria-valuemax="100">
+                                            {{ grade.progress }}%
+                                        </div>
+                                    </div>
+                                </td>
+                            </tr>
+                            {% empty %}
+                            <tr>
+                                <td colspan="9" class="text-center text-muted">No grades entered yet.</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row mt-4">
+        <div class="col-md-12">
+            <a href="{% url 'teacher:dashboard' %}" class="btn btn-secondary">Back to Dashboard</a>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+// Grade distribution chart
+const distribution = {{ grade_distribution|safe }};
+const labels = Object.keys(distribution);
+const data = Object.values(distribution);
+
+const ctx = document.getElementById('gradeChart').getContext('2d');
+new Chart(ctx, {
+    type: 'bar',
+    data: {
+        labels: labels,
+        datasets: [{
+            label: 'Number of Students',
+            data: data,
+            backgroundColor: '#3498db',
+            borderColor: '#2980b9',
+            borderWidth: 1
+        }]
+    },
+    options: {
+        responsive: true,
+        scales: {
+            y: {
+                beginAtZero: true
+            }
+        }
+    }
+});
+</script>
+
+{% endblock %}

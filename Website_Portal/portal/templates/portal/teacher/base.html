@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Teacher Portal{% endblock %} | St. Francis' Portal</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        :root {
+            --navy: #2c3e50;
+            --navy-dark: #1a252f;
+            --accent: #3498db;
+            --success: #27ae60;
+            --danger: #e74c3c;
+            --warning: #f39c12;
+            --bg: #ecf0f1;
+            --surface: #ffffff;
+            --border: #bdc3c7;
+            --text: #2c3e50;
+            --text-muted: #7f8c8d;
+        }
+        
+        body {
+            background-color: var(--bg);
+            color: var(--text);
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        .navbar {
+            background-color: var(--navy);
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        
+        .navbar-brand {
+            font-weight: 600;
+            color: #ecf0f1 !important;
+        }
+        
+        .teacher-navbar {
+            background-color: var(--navy-dark);
+            padding: 0.5rem 0;
+            margin-bottom: 2rem;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+        }
+
+        .teacher-nav-inner {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 1rem;
+            flex-wrap: wrap;
+        }
+
+        .teacher-nav-links {
+            display: flex;
+            align-items: center;
+            gap: 1.5rem;
+            flex-wrap: wrap;
+        }
+        
+        .teacher-navbar a,
+        .teacher-logout-btn {
+            color: #ecf0f1;
+            text-decoration: none;
+            font-weight: 500;
+            padding: 0.5rem 0;
+            border-bottom: 2px solid transparent;
+            background: none;
+            border-left: none;
+            border-right: none;
+            border-top: none;
+        }
+        
+        .teacher-navbar a:hover,
+        .teacher-logout-btn:hover {
+            color: var(--accent);
+            border-bottom-color: var(--accent);
+        }
+        
+        .teacher-navbar .active {
+            color: var(--success);
+            border-bottom-color: var(--success);
+        }
+
+        .teacher-logout-form {
+            margin: 0;
+        }
+
+        .teacher-logout-btn {
+            cursor: pointer;
+        }
+        
+        .teacher-content {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 1rem;
+        }
+        
+        .alert {
+            border-radius: 0.5rem;
+            border: none;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+        }
+        
+        .card {
+            border: none;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+            border-radius: 0.5rem;
+        }
+        
+        .btn {
+            border-radius: 0.5rem;
+            font-weight: 500;
+        }
+        
+        .table {
+            background-color: var(--surface);
+            border-radius: 0.5rem;
+            overflow: hidden;
+        }
+        
+        footer {
+            background-color: var(--navy);
+            color: #ecf0f1;
+            text-align: center;
+            padding: 2rem 0;
+            margin-top: 3rem;
+        }
+    </style>
+    {% block extra_css %}{% endblock %}
+</head>
+<body>
+    <nav class="navbar navbar-expand-lg navbar-dark">
+        <div class="container-fluid">
+            <span class="navbar-brand">St. Francis Portal - Teacher</span>
+        </div>
+    </nav>
+
+    <div class="teacher-navbar">
+        <div class="teacher-content teacher-nav-inner">
+            <div class="teacher-nav-links">
+                <a href="{% url 'teacher:dashboard' %}" class="{% if request.resolver_match.url_name == 'dashboard' %}active{% endif %}">
+                    Dashboard
+                </a>
+                <a href="{% url 'teacher:assignments' %}" class="{% if request.resolver_match.url_name == 'assignments' or request.resolver_match.url_name == 'assignment_detail' or request.resolver_match.url_name == 'grade_entry' %}active{% endif %}">
+                    Assignments
+                </a>
+                <a href="{% url 'teacher:profile' %}" class="{% if request.resolver_match.url_name == 'profile' or request.resolver_match.url_name == 'change_password' %}active{% endif %}">
+                    Profile
+                </a>
+                <a href="{% url 'teacher:audit_log' %}" class="{% if request.resolver_match.url_name == 'audit_log' %}active{% endif %}">
+                    Audit Log
+                </a>
+            </div>
+            <form method="post" action="{% url 'logout' %}" class="teacher-logout-form">
+                {% csrf_token %}
+                <button type="submit" class="teacher-logout-btn">Logout</button>
+            </form>
+        </div>
+    </div>
+
+    <div class="teacher-content">
+        {% if messages %}
+        {% for message in messages %}
+        <div class="alert alert-{% if message.tags == 'error' %}danger{% else %}{{ message.tags }}{% endif %} alert-dismissible fade show" role="alert">
+            {{ message }}
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+        {% endfor %}
+        {% endif %}
+        
+        {% block teacher_content %}{% endblock %}
+    </div>
+    
+    <footer>
+        <p>&copy; 2024 St. Francis' Complex School. All rights reserved.</p>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    {% block extra_js %}{% endblock %}
+</body>
+</html>

@@ -1,0 +1,60 @@
+<div class="sf-panel sf-academic-panel">
+    <div class="sf-panel-header">🏫 Current Academic Context</div>
+    <div class="sf-panel-body">
+        <div class="sf-academic-setup-integrated">
+            {% if active_year %}
+                <div style="display: flex; align-items: flex-start; gap: 32px;">
+                    <!-- Primary Year Focus -->
+                    <div style="flex: 1;">
+                        <div class="sf-academic-label">Primary Academic Year</div>
+                        <div class="sf-academic-value" style="font-size: 32px; color: var(--navy); margin-bottom: 4px;">{{ active_year.year }}</div>
+                        <div class="sf-academic-meta">
+                            <span style="background: var(--navy); color: #fff; padding: 2px 8px; border-radius: 4px; font-weight: 700; font-size: 11px;">
+                                {{ active_year.get_year_status_display }}
+                            </span>
+                        </div>
+                    </div>
+
+                    <!-- Nested Term Info -->
+                    <div style="flex: 1; border-left: 1px solid var(--border); padding-left: 32px;">
+                        <div class="sf-academic-label">Active Session / Term</div>
+                        {% if active_term %}
+                            <div class="sf-academic-value" style="font-size: 20px; color: var(--navy-light); margin-bottom: 2px;">{{ active_term.get_term_display }}</div>
+                            <div class="sf-academic-meta">
+                                {% if active_term.starts_on or active_term.ends_on %}
+                                    🗓️ {{ active_term.starts_on|default:"?" }} — {{ active_term.ends_on|default:"?" }}
+                                {% endif %}
+                            </div>
+                        {% else %}
+                            <div class="sf-academic-empty" style="margin-top: 8px;">No active term set for this year.</div>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <div class="sf-academic-actions" style="margin-top: 24px; padding-top: 16px; border-top: 1px solid var(--border); justify-content: flex-start; gap: 12px;">
+                    <a href="{% url 'portal_admin:portal_academicyear_change' active_year.pk %}" class="sf-inline-link">
+                        ✏️ Edit Year Details
+                    </a>
+                    <a href="{% url 'portal_admin:academic_year_terms' active_year.pk %}" class="sf-inline-link muted">
+                        ⚙️ Manage Academic Calendar & Terms
+                    </a>
+                    <a href="{% url 'portal_admin:portal_academicyear_changelist' %}" class="sf-inline-link muted" style="margin-left: auto;">
+                        View All Years
+                    </a>
+                </div>
+            {% else %}
+                <div class="sf-academic-empty" style="padding: 20px 0; text-align: center;">
+                    <div style="font-size: 40px; margin-bottom: 12px;">📂</div>
+                    <div style="font-weight: 600; color: var(--navy);">No Active Academic Year Set</div>
+                    <p style="font-size: 13px; color: var(--text-muted); max-width: 400px; margin: 8px auto 20px;">
+                        An active academic year is required to manage terms, enrollments, and grading.
+                    </p>
+                    <a href="{% url 'portal_admin:portal_academicyear_add' %}" class="sf-inline-link">
+                        ➕ Initialize New Academic Year
+                    </a>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+

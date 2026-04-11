@@ -1,0 +1,19 @@
+<div class="wizard-icon">🏢</div>
+<h1 class="wizard-title">Step 3: Departments</h1>
+<p class="wizard-subtitle">Select the academic departments you want to create (e.g., JHS, Primary) to organize your classes.</p>
+
+<form method="post" class="wizard-form">
+    {% csrf_token %}
+    <input type="hidden" name="step" value="dept">
+    
+    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 10px;">
+        {% for val, label in dept_choices %}
+        <label style="display: flex; align-items: center; gap: 10px; padding: 12px; border: 1px solid var(--border); border-radius: 8px; cursor: pointer; background: var(--surface); transition: 0.2s;">
+            <input type="checkbox" name="dept[]" value="{{ val }}" style="width: 18px; height: 18px; accent-color: var(--gold); border-radius: 4px;">
+            <span style="font-size: 14px; font-weight: 500; color: var(--navy);">{{ label }}</span>
+        </label>
+        {% endfor %}
+    </div>
+
+    <button type="submit" class="wizard-btn">Next Step: Form →</button>
+</form>

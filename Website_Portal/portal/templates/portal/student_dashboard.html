@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Portal | St. Francis' Complex School</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --navy: #1a3a5c;
+            --navy-dark: #112641;
+            --gold: #c8a84b;
+            --gold-light: #e2c97a;
+            --bg: #f0f2f5;
+            --surface: #ffffff;
+            --border: #dce3ec;
+            --text: #1c2b3a;
+            --text-muted: #5a6a7e;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+        }
+
+        /* Header */
+        .sf-header {
+            background: var(--navy);
+            border-bottom: 3px solid var(--gold);
+            padding: 0 32px;
+            height: 64px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .sf-header-brand {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .sf-logo-mark {
+            width: 40px;
+            height: 40px;
+            background: var(--gold);
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 800;
+            font-size: 15px;
+            color: var(--navy);
+        }
+
+        .sf-brand-text strong {
+            display: block;
+            color: #fff;
+            font-size: 15px;
+            font-weight: 700;
+        }
+
+        .sf-brand-text small {
+            color: var(--gold-light);
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .sf-header-user {
+            color: rgba(255,255,255,0.8);
+            font-size: 13px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .sf-header-user a {
+            color: var(--gold-light);
+            text-decoration: none;
+            font-weight: 500;
+        }
+
+        /* Coming Soon Body */
+        .sf-main {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: calc(100vh - 64px);
+            padding: 40px 24px;
+        }
+
+        .sf-coming-soon {
+            background: var(--surface);
+            border-radius: 16px;
+            box-shadow: 0 8px 32px rgba(26, 58, 92, 0.12);
+            padding: 56px 48px;
+            text-align: center;
+            max-width: 480px;
+            border-top: 4px solid var(--gold);
+        }
+
+        .sf-coming-soon .icon { font-size: 64px; margin-bottom: 20px; }
+
+        .sf-coming-soon h1 {
+            font-size: 24px;
+            font-weight: 700;
+            color: var(--navy);
+            margin-bottom: 12px;
+        }
+
+        .sf-coming-soon p {
+            color: var(--text-muted);
+            font-size: 15px;
+            line-height: 1.7;
+            margin-bottom: 8px;
+        }
+
+        .sf-student-info {
+            background: var(--bg);
+            border-radius: 10px;
+            padding: 16px 20px;
+            margin: 24px 0;
+            text-align: left;
+        }
+
+        .sf-student-info .info-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 6px 0;
+            font-size: 14px;
+        }
+
+        .sf-student-info .info-label {
+            color: var(--text-muted);
+            font-weight: 500;
+        }
+
+        .sf-student-info .info-value {
+            color: var(--navy);
+            font-weight: 600;
+        }
+
+        .motto {
+            margin-top: 28px;
+            font-style: italic;
+            color: var(--gold);
+            font-weight: 600;
+            font-size: 14px;
+            letter-spacing: 0.5px;
+        }
+    </style>
+</head>
+<body>
+    <header class="sf-header">
+        <div class="sf-header-brand">
+            <div class="sf-logo-mark">SF</div>
+            <div class="sf-brand-text">
+                <strong>St. Francis' Complex School</strong>
+                <small>Student Portal</small>
+            </div>
+        </div>
+        <div class="sf-header-user">
+            Welcome, {{ request.user.get_full_name }}
+            &nbsp;|&nbsp;
+            <a href="/admin/logout/">Log out</a>
+        </div>
+    </header>
+
+    <main class="sf-main">
+        <div class="sf-coming-soon">
+            <div class="icon">🎓</div>
+            <h1>Student Dashboard</h1>
+            <p>Your personalised portal is being built. You will soon be able to view your grades, timetable, and announcements here.</p>
+
+            {% if student %}
+            <div class="sf-student-info">
+                <div class="info-row">
+                    <span class="info-label">Admission No.</span>
+                    <span class="info-value">{{ student.admission_number }}</span>
+                </div>
+                <div class="info-row">
+                    <span class="info-label">Form</span>
+                    <span class="info-value">{{ student.form.name|default:"—" }}</span>
+                </div>
+                <div class="info-row">
+                    <span class="info-label">Department</span>
+                    <span class="info-value">{{ student.department.get_name_display|default:"—" }}</span>
+                </div>
+            </div>
+            {% endif %}
+
+            <p class="motto">Lead Don't Be Led</p>
+        </div>
+    </main>
+</body>
+</html>

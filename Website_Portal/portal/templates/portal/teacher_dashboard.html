@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Teacher Dashboard | St. Francis' Complex School</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --navy: #1a3a5c;
+            --navy-dark: #112641;
+            --navy-light: #234b75;
+            --gold: #c8a84b;
+            --gold-light: #e2c97a;
+            --gold-dark: #a8852e;
+            --success: #2d6a4f;
+            --bg: #f0f2f5;
+            --surface: #ffffff;
+            --border: #dce3ec;
+            --text: #1c2b3a;
+            --text-muted: #5a6a7e;
+            --radius: 8px;
+            --shadow: 0 4px 16px rgba(26, 58, 92, 0.08);
+            --shadow-hover: 0 8px 32px rgba(26, 58, 92, 0.15);
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+        }
+
+        /* Header */
+        .sf-header {
+            background: var(--navy);
+            border-bottom: 3px solid var(--gold);
+            padding: 0 32px;
+            height: 64px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .sf-header-brand {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .sf-logo-mark {
+            width: 40px;
+            height: 40px;
+            background: var(--gold);
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 800;
+            font-size: 15px;
+            color: var(--navy);
+        }
+
+        .sf-brand-text strong {
+            display: block;
+            color: #fff;
+            font-size: 15px;
+            font-weight: 700;
+            letter-spacing: 0.3px;
+        }
+
+        .sf-brand-text small {
+            color: var(--gold-light);
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .sf-header-user {
+            color: rgba(255,255,255,0.8);
+            font-size: 13px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .sf-header-user a {
+            color: var(--gold-light);
+            text-decoration: none;
+            font-weight: 500;
+        }
+        .sf-header-user a:hover { color: var(--gold); }
+
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+            padding: 40px 24px;
+        }
+
+        /* Profile Banner */
+        .profile-banner {
+            background: var(--surface);
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            padding: 24px 32px;
+            margin-bottom: 32px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-left: 5px solid var(--gold);
+        }
+
+        .profile-info h1 {
+            font-size: 24px;
+            font-weight: 700;
+            color: var(--navy);
+            margin-bottom: 8px;
+        }
+
+        .profile-info p {
+            font-size: 14px;
+            color: var(--text-muted);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .badge-id {
+            background: var(--bg);
+            padding: 2px 8px;
+            border-radius: 4px;
+            font-family: 'JetBrains Mono', monospace;
+            font-weight: 500;
+            color: var(--navy);
+            border: 1px solid var(--border);
+        }
+
+        .term-info {
+            text-align: right;
+            background: #f8fafc;
+            padding: 12px 20px;
+            border-radius: 8px;
+            border: 1px dashed var(--border);
+        }
+
+        .term-info span {
+            display: block;
+            font-size: 11px;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            font-weight: 700;
+            letter-spacing: 0.5px;
+            margin-bottom: 4px;
+        }
+
+        .term-info strong {
+            font-size: 16px;
+            color: var(--navy);
+            font-weight: 700;
+        }
+
+        /* Section Heading */
+        .section-heading {
+            font-size: 18px;
+            font-weight: 700;
+            color: var(--navy);
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        /* Grid */
+        .subject-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 20px;
+        }
+
+        /* Cards */
+        .card {
+            background: var(--surface);
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            padding: 24px;
+            transition: all 0.25s;
+            border: 1px solid var(--border);
+            display: flex;
+            flex-direction: column;
+            border-top: 4px solid var(--navy);
+        }
+
+        .card:hover {
+            transform: translateY(-4px);
+            box-shadow: var(--shadow-hover);
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 16px;
+        }
+
+        .tag {
+            font-size: 11px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            background: #e8f0fe;
+            color: #1a3a5c;
+            padding: 4px 10px;
+            border-radius: 99px;
+            display: inline-block;
+        }
+
+        .subject-code {
+            font-size: 12px;
+            color: var(--text-muted);
+            font-family: 'JetBrains Mono', monospace;
+        }
+
+        .card-title {
+            font-size: 18px;
+            font-weight: 600;
+            color: var(--navy);
+            margin-bottom: 8px;
+            line-height: 1.3;
+        }
+
+        .card-meta {
+            font-size: 13px;
+            color: var(--text-muted);
+            margin-bottom: 24px;
+            flex-grow: 1;
+        }
+
+        .btn {
+            display: block;
+            text-align: center;
+            background: var(--navy);
+            color: #fff;
+            padding: 12px;
+            border-radius: 6px;
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 14px;
+            transition: all 0.2s;
+            letter-spacing: 0.3px;
+        }
+
+        .btn:hover {
+            background: var(--navy-light);
+        }
+
+        .empty-state {
+            background: var(--surface);
+            padding: 40px;
+            border-radius: var(--radius);
+            text-align: center;
+            border: 1px dashed var(--border);
+            color: var(--text-muted);
+        }
+    </style>
+</head>
+<body>
+    <header class="sf-header">
+        <div class="sf-header-brand">
+            <div class="sf-logo-mark">SF</div>
+            <div class="sf-brand-text">
+                <strong>St. Francis' Complex School</strong>
+                <small>Teacher Portal</small>
+            </div>
+        </div>
+        <div class="sf-header-user">
+            Logged in as <strong>{{ teacher.user.username }}</strong>
+            &nbsp;|&nbsp;
+            <a href="/admin/logout/">Sign Out</a>
+        </div>
+    </header>
+
+    <div class="container">
+        <div class="profile-banner">
+            <div class="profile-info">
+                <h1>Welcome, {{ teacher.user.get_full_name|default:teacher.user.username }}</h1>
+                <p>
+                    <span>Staff ID:</span>
+                    <span class="badge-id">{{ teacher.employee_id }}</span>
+                </p>
+            </div>
+            
+            {% if assignments %}
+            <div class="term-info">
+                <span>Active Period</span>
+                <strong>{{ assignments.first.term.get_term_display }} &mdash; {{ assignments.first.term.year }}</strong>
+            </div>
+            {% endif %}
+        </div>
+
+        <h2 class="section-heading">
+            <span style="font-size: 24px;">📘</span> Your Assigned Classes
+        </h2>
+        
+        <div class="subject-grid">
+            {% for entry in assignments %}
+            <div class="card">
+                <div class="card-header">
+                    <span class="tag">{{ entry.form.name }}</span>
+                    <span class="subject-code">{{ entry.subject.code }}</span>
+                </div>
+                
+                <h3 class="card-title">{{ entry.subject.name }}</h3>
+                <p class="card-meta">
+                    Department: {{ entry.subject.department.name }}
+                </p>
+                
+                <a href="{% url 'grade_entry' entry.id %}" class="btn">
+                    Enter Grades &rarr;
+                </a>
+            </div>
+            {% empty %}
+            <div class="empty-state" style="grid-column: 1 / -1;">
+                <h3 style="color: var(--navy); margin-bottom: 8px;">No Assignments</h3>
+                <p>You have not been assigned any subjects for the current term.</p>
+                <p style="margin-top: 16px; font-size: 13px;">Please contact the administrator to assign subjects to you.</p>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</body>
+</html>

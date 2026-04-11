@@ -1,0 +1,270 @@
+{% extends "admin/base_site.html" %}
+
+{% block extrahead %}
+{{ block.super }}
+<style>
+:root {
+    --navy: #1a3a5c;
+    --navy-light: #2c5282;
+    --gold: #b7791f;
+    --gold-dark: #92400e;
+    --surface: #ffffff;
+    --bg: #f7f9fc;
+    --border: #e2e8f0;
+    --text: #1e293b;
+    --text-muted: #64748b;
+    --shadow: 0 1px 3px rgba(0,0,0,0.07), 0 1px 2px rgba(0,0,0,0.05);
+    --shadow-lg: 0 4px 16px rgba(0,0,0,0.10);
+    --radius: 16px;
+}
+
+.sf-ay-shell { padding: 6px 0 40px; }
+
+/* ── Hero ─────────────────────────────────────────── */
+.sf-ay-hero {
+    background: linear-gradient(135deg, var(--navy) 0%, var(--navy-light) 100%);
+    border-radius: var(--radius);
+    padding: 28px 28px 24px;
+    margin-bottom: 20px;
+    box-shadow: var(--shadow-lg);
+    color: #fff;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 20px;
+}
+.sf-breadcrumbs {
+    display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 14px;
+}
+.sf-breadcrumbs a, .sf-breadcrumbs span {
+    padding: 5px 12px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: .5px;
+    background: rgba(255,255,255,.13);
+    color: #fff;
+    text-decoration: none;
+}
+.sf-breadcrumbs a:hover { background: rgba(255,255,255,.22); }
+
+.sf-ay-hero h1 { margin: 0 0 5px; font-size: 28px; color: #fff; }
+.sf-ay-hero p  { margin: 0; color: rgba(255,255,255,.82); font-size: 14px; }
+
+.sf-hero-actions {
+    display: flex;
+    gap: 12px;
+}
+
+/* ── Panel ────────────────────────────────────────── */
+.sf-section {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    margin-bottom: 24px;
+    overflow: hidden;
+}
+.sf-section-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 16px 20px;
+    background: linear-gradient(135deg, #f8fafc 0%, #eef2ff 100%);
+    border-bottom: 1px solid var(--border);
+}
+.sf-section-header h2 { margin: 0; font-size: 17px; color: var(--navy); }
+
+/* ── Terms Table ──────────────────────────────────── */
+.sf-terms-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 14px;
+}
+.sf-terms-table th {
+    background: var(--bg);
+    color: var(--text-muted);
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: .6px;
+    text-transform: uppercase;
+    padding: 12px 14px;
+    text-align: left;
+    border-bottom: 1px solid var(--border);
+}
+.sf-terms-table td {
+    padding: 16px 14px;
+    border-bottom: 1px solid var(--border);
+    vertical-align: middle;
+}
+.sf-terms-table tr:last-child td { border-bottom: none; }
+.sf-terms-table tr:hover td { background: #fafcff; }
+
+.sf-term-name { font-weight: 700; color: var(--navy); font-size: 16px; }
+.sf-term-dates { color: var(--text-muted); font-size: 13px; }
+
+/* ── Status Badges ────────────────────────────────── */
+.sf-badge {
+    display: inline-flex; align-items: center;
+    padding: 5px 12px; border-radius: 999px;
+    font-size: 11px; font-weight: 800;
+    text-transform: uppercase; letter-spacing: .5px;
+}
+.sf-badge.active   { background: #d1fae5; color: #065f46; }
+.sf-badge.inactive { background: #e5e7eb; color: #374151; }
+.sf-badge.locked   { background: #fee2e2; color: #991b1b; }
+
+/* ── Progress & Rates ─────────────────────────────── */
+.sf-rate-box {
+    text-align: right;
+}
+.sf-rate-value { display: block; font-weight: 800; color: var(--navy); font-size: 18px; line-height: 1.2; }
+.sf-rate-label { display: block; font-size: 10px; color: var(--text-muted); text-transform: uppercase; }
+
+/* ── Actions ──────────────────────────────────────── */
+.sf-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+}
+.sf-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 8px 14px;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 700;
+    text-decoration: none;
+    transition: all 0.2s;
+    border: 1px solid transparent;
+}
+.sf-btn-primary { background: var(--navy); color: #fff; }
+.sf-btn-primary:hover { background: var(--navy-light); transform: translateY(-1px); }
+
+.sf-btn-outline { border-color: var(--border); color: var(--navy); background: #fff; }
+.sf-btn-outline:hover { border-color: var(--navy); background: var(--bg); }
+
+.sf-btn-gold { background: var(--gold); color: var(--navy-dark); }
+.sf-btn-gold:hover { background: var(--gold-dark); color: #fff; }
+
+/* ── Empty State ──────────────────────────────────── */
+.sf-empty {
+    padding: 60px 20px;
+    text-align: center;
+    color: var(--text-muted);
+}
+.sf-empty strong { display: block; font-size: 20px; color: var(--navy); margin-bottom: 8px; }
+
+@media (max-width: 800px) {
+    .sf-ay-hero { flex-direction: column; align-items: stretch; }
+    .sf-hero-actions { flex-direction: column; }
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="sf-ay-shell">
+
+    <!-- Hero -->
+    <section class="sf-ay-hero">
+        <div>
+            <nav class="sf-breadcrumbs">
+                {% for crumb in breadcrumbs %}
+                    {% if crumb.url %}<a href="{{ crumb.url }}">{{ crumb.label }}</a>
+                    {% else %}<span>{{ crumb.label }}</span>
+                    {% endif %}
+                {% endfor %}
+            </nav>
+            <h1>📅 Manage Terms: {{ year.year }}</h1>
+            <p>{{ subtitle }}</p>
+        </div>
+
+        <div class="sf-hero-actions">
+            <a href="{{ add_term_url }}" class="sf-btn sf-btn-gold">
+                ➕ Create New Term
+            </a>
+            <a href="{% url 'portal_admin:academic_year_detail' year.pk %}" class="sf-btn sf-btn-outline">
+                ← Back to Year Detail
+            </a>
+        </div>
+    </section>
+
+    <!-- Terms List Section -->
+    <div class="sf-section">
+        <div class="sf-section-header">
+            <h2>📚 Academic Terms &amp; Sessions</h2>
+            <span style="font-size: 13px; color: var(--text-muted);">
+                Found <strong>{{ terms_data|length }}</strong> term{{ terms_data|pluralize }}
+            </span>
+        </div>
+
+        {% if terms_data %}
+            <table class="sf-terms-table">
+                <thead>
+                    <tr>
+                        <th>Term Name</th>
+                        <th>Dates & Period</th>
+                        <th>Status</th>
+                        <th style="text-align:right;">Grades & Performance</th>
+                        <th style="text-align:right;">Attendance</th>
+                        <th style="text-align:right;">Management</th>
+                    </tr>
+                </thead>
+                <tbody>
+                {% for td in terms_data %}
+                    <tr>
+                        <td>
+                            <span class="sf-term-name">{{ td.term.get_term_display }}</span>
+                        </td>
+                        <td>
+                            <div class="sf-term-dates">
+                                📅 {{ td.term.starts_on|default:"?" }} → {{ td.term.ends_on|default:"?" }}
+                            </div>
+                        </td>
+                        <td>
+                            {% if td.term.is_locked %}<span class="sf-badge locked">🔒 Locked</span>
+                            {% elif td.term.is_active %}<span class="sf-badge active">● Active</span>
+                            {% else %}<span class="sf-badge inactive">Inactive</span>
+                            {% endif %}
+                        </td>
+                        <td style="text-align:right;">
+                            <div class="sf-rate-box">
+                                <span class="sf-rate-value">{{ td.completion_rate }}%</span>
+                                <span class="sf-rate-label">{{ td.completed_rows }} / {{ td.total_rows }} grades</span>
+                            </div>
+                        </td>
+                        <td style="text-align:right;">
+                            <div class="sf-rate-box">
+                                <span class="sf-rate-value">
+                                    {% if td.attendance_rate %}{{ td.attendance_rate }}%{% else %}—{% endif %}
+                                </span>
+                                <span class="sf-rate-label">Avg Attendance</span>
+                            </div>
+                        </td>
+                        <td class="sf-actions">
+                            <a href="{% url 'portal_admin:portal_academicterm_change' td.term.pk %}?year={{ year.pk }}" 
+                               class="sf-btn sf-btn-primary" title="Edit generic term settings">
+                                ✏️ Edit
+                            </a>
+                            <a href="{% url 'portal_admin:portal_academicterm_generate_calendar' td.term.pk %}" 
+                               class="sf-btn sf-btn-outline" title="Generate attendance calendar">
+                                📅 Calendar
+                            </a>
+                        </td>
+                    </tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        {% else %}
+            <div class="sf-empty">
+                <strong>No terms found for this year</strong>
+                <p>Click the "Create New Term" button to start adding sessions to this academic year.</p>
+                <a href="{{ add_term_url }}" class="sf-btn sf-btn-gold" style="margin-top:16px;">Create First Term</a>
+            </div>
+        {% endif %}
+    </div>
+
+</div>
+{% endblock %}
