@@ -1,0 +1,1433 @@
+[
+    {
+        "username": "headmaster",
+        "email": "headmaster@stfrancis.edu",
+        "first_name": "Headmaster",
+        "last_name": "Francis",
+        "role": "ADMIN",
+        "department": "",
+        "form": ""
+    },
+    {
+        "username": "assistant_head",
+        "email": "assistant@stfrancis.edu",
+        "first_name": "Assistant",
+        "last_name": "Head",
+        "role": "ADMIN",
+        "department": "",
+        "form": ""
+    },
+    {
+        "username": "kwame.gyamfi.950",
+        "email": "kwame.gyamfi.950@stfrancis.edu",
+        "first_name": "Kwame",
+        "last_name": "Gyamfi",
+        "role": "STUDENT",
+        "department": "",
+        "form": ""
+    },
+    {
+        "username": "felix.donkor.887",
+        "email": "felix.donkor.887@stfrancis.edu",
+        "first_name": "Felix",
+        "last_name": "Donkor",
+        "role": "STUDENT",
+        "department": "",
+        "form": ""
+    },
+    {
+        "username": "emmanuel.kyei.300",
+        "email": "emmanuel.kyei.300@stfrancis.edu",
+        "first_name": "Emmanuel",
+        "last_name": "Kyei",
+        "role": "STUDENT",
+        "department": "",
+        "form": ""
+    },
+    {
+        "username": "felix.kyei.422",
+        "email": "felix.kyei.422@stfrancis.edu",
+        "first_name": "Felix",
+        "last_name": "Kyei",
+        "role": "STUDENT",
+        "department": "",
+        "form": ""
+    },
+    {
+        "username": "kwame.agyeman.955",
+        "email": "kwame.agyeman.955@stfrancis.edu",
+        "first_name": "Kwame",
+        "last_name": "Agyeman",
+        "role": "STUDENT",
+        "department": "",
+        "form": ""
+    },
+    {
+        "username": "kobina.frimpong.546",
+        "email": "kobina.frimpong.546@stfrancis.edu",
+        "first_name": "Kobina",
+        "last_name": "Frimpong",
+        "role": "STUDENT",
+        "department": "",
+        "form": ""
+    },
+    {
+        "username": "kojo.sarpong.205",
+        "email": "kojo.sarpong.205@stfrancis.edu",
+        "first_name": "Kojo",
+        "last_name": "Sarpong",
+        "role": "STUDENT",
+        "department": "",
+        "form": ""
+    },
+    {
+        "username": "kwabena.kyei.599",
+        "email": "kwabena.kyei.599@stfrancis.edu",
+        "first_name": "Kwabena",
+        "last_name": "Kyei",
+        "role": "STUDENT",
+        "department": "",
+        "form": ""
+    },
+    {
+        "username": "michael.boakye.796",
+        "email": "michael.boakye.796@stfrancis.edu",
+        "first_name": "Michael",
+        "last_name": "Boakye",
+        "role": "STUDENT",
+        "department": "",
+        "form": ""
+    },
+    {
+        "username": "kobina.adu.409",
+        "email": "kobina.adu.409@stfrancis.edu",
+        "first_name": "Kobina",
+        "last_name": "Adu",
+        "role": "STUDENT",
+        "department": "",
+        "form": ""
+    },
+    {
+        "username": "gabriel.osei.954",
+        "email": "gabriel.osei.954@stfrancis.edu",
+        "first_name": "Gabriel",
+        "last_name": "Osei",
+        "role": "STUDENT",
+        "department": "",
+        "form": ""
+    },
+    {
+        "username": "kwabena.asare.343",
+        "email": "kwabena.asare.343@stfrancis.edu",
+        "first_name": "Kwabena",
+        "last_name": "Asare",
+        "role": "STUDENT",
+        "department": "",
+        "form": ""
+    },
+    {
+        "username": "faustina.donkor.925",
+        "email": "faustina.donkor.925@stfrancis.edu",
+        "first_name": "Faustina",
+        "last_name": "Donkor",
+        "role": "STUDENT",
+        "department": "",
+        "form": ""
+    },
+    {
+        "username": "afua.ankomah.907",
+        "email": "afua.ankomah.907@stfrancis.edu",
+        "first_name": "Afua",
+        "last_name": "Ankomah",
+        "role": "STUDENT",
+        "department": "",
+        "form": ""
+    },
+    {
+        "username": "araba.atta.489",
+        "email": "araba.atta.489@stfrancis.edu",
+        "first_name": "Araba",
+        "last_name": "Atta",
+        "role": "STUDENT",
+        "department": "",
+        "form": ""
+    },
+    {
+        "username": "akua.adu.849",
+        "email": "akua.adu.849@stfrancis.edu",
+        "first_name": "Akua",
+        "last_name": "Adu",
+        "role": "STUDENT",
+        "department": "",
+        "form": ""
+    },
+    {
+        "username": "faustina.tuffour.832",
+        "email": "faustina.tuffour.832@stfrancis.edu",
+        "first_name": "Faustina",
+        "last_name": "Tuffour",
+        "role": "STUDENT",
+        "department": "",
+        "form": ""
+    },
+    {
+        "username": "faustina.donkor.586",
+        "email": "faustina.donkor.586@stfrancis.edu",
+        "first_name": "Faustina",
+        "last_name": "Donkor",
+        "role": "STUDENT",
+        "department": "",
+        "form": ""
+    },
+    {
+        "username": "comfort.dapaah.906",
+        "email": "comfort.dapaah.906@stfrancis.edu",
+        "first_name": "Comfort",
+        "last_name": "Dapaah",
+        "role": "STUDENT",
+        "department": "",
+        "form": ""
+    },
+    {
+        "username": "amma.kyei.984",
+        "email": "amma.kyei.984@stfrancis.edu",
+        "first_name": "Amma",
+        "last_name": "Kyei",
+        "role": "STUDENT",
+        "department": "",
+        "form": ""
+    },
+    {
+        "username": "yaa.atta.430",
+        "email": "yaa.atta.430@stfrancis.edu",
+        "first_name": "Yaa",
+        "last_name": "Atta",
+        "role": "STUDENT",
+        "department": "",
+        "form": ""
+    },
+    {
+        "username": "akua.dankwa.422",
+        "email": "akua.dankwa.422@stfrancis.edu",
+        "first_name": "Akua",
+        "last_name": "Dankwa",
+        "role": "STUDENT",
+        "department": "",
+        "form": ""
+    },
+    {
+        "username": "araba.agyeman.171",
+        "email": "araba.agyeman.171@stfrancis.edu",
+        "first_name": "Araba",
+        "last_name": "Agyeman",
+        "role": "STUDENT",
+        "department": "",
+        "form": ""
+    },
+    {
+        "username": "mansa.appiah.885",
+        "email": "mansa.appiah.885@stfrancis.edu",
+        "first_name": "Mansa",
+        "last_name": "Appiah",
+        "role": "STUDENT",
+        "department": "",
+        "form": ""
+    },
+    {
+        "username": "mary.boakye.825",
+        "email": "mary.boakye.825@stfrancis.edu",
+        "first_name": "Mary",
+        "last_name": "Boakye",
+        "role": "STUDENT",
+        "department": "",
+        "form": ""
+    },
+    {
+        "username": "david.boateng.732",
+        "email": "david.boateng.732@stfrancis.edu",
+        "first_name": "David",
+        "last_name": "Boateng",
+        "role": "STUDENT",
+        "department": "",
+        "form": ""
+    },
+    {
+        "username": "kwame.sarpong.757",
+        "email": "kwame.sarpong.757@stfrancis.edu",
+        "first_name": "Kwame",
+        "last_name": "Sarpong",
+        "role": "STUDENT",
+        "department": "",
+        "form": ""
+    },
+    {
+        "username": "kwabena.gyamfi.972",
+        "email": "kwabena.gyamfi.972@stfrancis.edu",
+        "first_name": "Kwabena",
+        "last_name": "Gyamfi",
+        "role": "STUDENT",
+        "department": "",
+        "form": ""
+    },
+    {
+        "username": "kweku.gyamfi.240",
+        "email": "kweku.gyamfi.240@stfrancis.edu",
+        "first_name": "Kweku",
+        "last_name": "Gyamfi",
+        "role": "STUDENT",
+        "department": "",
+        "form": ""
+    },
+    {
+        "username": "kwaku.kyei.304",
+        "email": "kwaku.kyei.304@stfrancis.edu",
+        "first_name": "Kwaku",
+        "last_name": "Kyei",
+        "role": "STUDENT",
+        "department": "",
+        "form": ""
+    },
+    {
+        "username": "felix.frimpong.308",
+        "email": "felix.frimpong.308@stfrancis.edu",
+        "first_name": "Felix",
+        "last_name": "Frimpong",
+        "role": "STUDENT",
+        "department": "",
+        "form": ""
+    },
+    {
+        "username": "kwabena.dankwa.999",
+        "email": "kwabena.dankwa.999@stfrancis.edu",
+        "first_name": "Kwabena",
+        "last_name": "Dankwa",
+        "role": "STUDENT",
+        "department": "",
+        "form": ""
+    },
+    {
+        "username": "emmanuel.dapaah.333",
+        "email": "emmanuel.dapaah.333@stfrancis.edu",
+        "first_name": "Emmanuel",
+        "last_name": "Dapaah",
+        "role": "STUDENT",
+        "department": "",
+        "form": ""
+    },
+    {
+        "username": "kobina.mensah.644",
+        "email": "kobina.mensah.644@stfrancis.edu",
+        "first_name": "Kobina",
+        "last_name": "Mensah",
+        "role": "STUDENT",
+        "department": "",
+        "form": ""
+    },
+    {
+        "username": "kobina.lamptey.814",
+        "email": "kobina.lamptey.814@stfrancis.edu",
+        "first_name": "Kobina",
+        "last_name": "Lamptey",
+        "role": "STUDENT",
+        "department": "",
+        "form": ""
+    },
+    {
+        "username": "michael.lamptey.861",
+        "email": "michael.lamptey.861@stfrancis.edu",
+        "first_name": "Michael",
+        "last_name": "Lamptey",
+        "role": "STUDENT",
+        "department": "",
+        "form": ""
+    },
+    {
+        "username": "felix.boakye.316",
+        "email": "felix.boakye.316@stfrancis.edu",
+        "first_name": "Felix",
+        "last_name": "Boakye",
+        "role": "STUDENT",
+        "department": "",
+        "form": ""
+    },
+    {
+        "username": "adwoa.mensah.955",
+        "email": "adwoa.mensah.955@stfrancis.edu",
+        "first_name": "Adwoa",
+        "last_name": "Mensah",
+        "role": "STUDENT",
+        "department": "",
+        "form": ""
+    },
+    {
+        "username": "akua.appiah.143",
+        "email": "akua.appiah.143@stfrancis.edu",
+        "first_name": "Akua",
+        "last_name": "Appiah",
+        "role": "STUDENT",
+        "department": "",
+        "form": ""
+    },
+    {
+        "username": "patience.antwi.724",
+        "email": "patience.antwi.724@stfrancis.edu",
+        "first_name": "Patience",
+        "last_name": "Antwi",
+        "role": "STUDENT",
+        "department": "",
+        "form": ""
+    },
+    {
+        "username": "amma.sarpong.887",
+        "email": "amma.sarpong.887@stfrancis.edu",
+        "first_name": "Amma",
+        "last_name": "Sarpong",
+        "role": "STUDENT",
+        "department": "",
+        "form": ""
+    },
+    {
+        "username": "rose.tuffour.123",
+        "email": "rose.tuffour.123@stfrancis.edu",
+        "first_name": "Rose",
+        "last_name": "Tuffour",
+        "role": "STUDENT",
+        "department": "",
+        "form": ""
+    },
+    {
+        "username": "afua.quansah.169",
+        "email": "afua.quansah.169@stfrancis.edu",
+        "first_name": "Afua",
+        "last_name": "Quansah",
+        "role": "STUDENT",
+        "department": "",
+        "form": ""
+    },
+    {
+        "username": "amma.dapaah.213",
+        "email": "amma.dapaah.213@stfrancis.edu",
+        "first_name": "Amma",
+        "last_name": "Dapaah",
+        "role": "STUDENT",
+        "department": "",
+        "form": ""
+    },
+    {
+        "username": "adwoa.addo.203",
+        "email": "adwoa.addo.203@stfrancis.edu",
+        "first_name": "Adwoa",
+        "last_name": "Addo",
+        "role": "STUDENT",
+        "department": "",
+        "form": ""
+    },
+    {
+        "username": "sarah.agyeman.883",
+        "email": "sarah.agyeman.883@stfrancis.edu",
+        "first_name": "Sarah",
+        "last_name": "Agyeman",
+        "role": "STUDENT",
+        "department": "",
+        "form": ""
+    },
+    {
+        "username": "beatrice.mensah.329",
+        "email": "beatrice.mensah.329@stfrancis.edu",
+        "first_name": "Beatrice",
+        "last_name": "Mensah",
+        "role": "STUDENT",
+        "department": "",
+        "form": ""
+    },
+    {
+        "username": "mary.addo.435",
+        "email": "mary.addo.435@stfrancis.edu",
+        "first_name": "Mary",
+        "last_name": "Addo",
+        "role": "STUDENT",
+        "department": "",
+        "form": ""
+    },
+    {
+        "username": "ama.gyamfi.661",
+        "email": "ama.gyamfi.661@stfrancis.edu",
+        "first_name": "Ama",
+        "last_name": "Gyamfi",
+        "role": "STUDENT",
+        "department": "",
+        "form": ""
+    },
+    {
+        "username": "abena.dapaah.718",
+        "email": "abena.dapaah.718@stfrancis.edu",
+        "first_name": "Abena",
+        "last_name": "Dapaah",
+        "role": "STUDENT",
+        "department": "",
+        "form": ""
+    },
+    {
+        "username": "mansa.dapaah.579",
+        "email": "mansa.dapaah.579@stfrancis.edu",
+        "first_name": "Mansa",
+        "last_name": "Dapaah",
+        "role": "STUDENT",
+        "department": "",
+        "form": ""
+    },
+    {
+        "username": "abena.boakye.592",
+        "email": "abena.boakye.592@stfrancis.edu",
+        "first_name": "Abena",
+        "last_name": "Boakye",
+        "role": "STUDENT",
+        "department": "",
+        "form": ""
+    },
+    {
+        "username": "patience.lamptey.644",
+        "email": "patience.lamptey.644@stfrancis.edu",
+        "first_name": "Patience",
+        "last_name": "Lamptey",
+        "role": "STUDENT",
+        "department": "",
+        "form": ""
+    },
+    {
+        "username": "sarah.antwi.238",
+        "email": "sarah.antwi.238@stfrancis.edu",
+        "first_name": "Sarah",
+        "last_name": "Antwi",
+        "role": "STUDENT",
+        "department": "",
+        "form": ""
+    },
+    {
+        "username": "kwame.amponsah.224",
+        "email": "kwame.amponsah.224@stfrancis.edu",
+        "first_name": "Kwame",
+        "last_name": "Amponsah",
+        "role": "STUDENT",
+        "department": "",
+        "form": ""
+    },
+    {
+        "username": "faustina.antwi.183",
+        "email": "faustina.antwi.183@stfrancis.edu",
+        "first_name": "Faustina",
+        "last_name": "Antwi",
+        "role": "STUDENT",
+        "department": "",
+        "form": ""
+    },
+    {
+        "username": "michael.amponsah.412",
+        "email": "michael.amponsah.412@stfrancis.edu",
+        "first_name": "Michael",
+        "last_name": "Amponsah",
+        "role": "STUDENT",
+        "department": "",
+        "form": ""
+    },
+    {
+        "username": "gabriel.addo.740",
+        "email": "gabriel.addo.740@stfrancis.edu",
+        "first_name": "Gabriel",
+        "last_name": "Addo",
+        "role": "STUDENT",
+        "department": "",
+        "form": ""
+    },
+    {
+        "username": "sarah.atta.534",
+        "email": "sarah.atta.534@stfrancis.edu",
+        "first_name": "Sarah",
+        "last_name": "Atta",
+        "role": "STUDENT",
+        "department": "",
+        "form": ""
+    },
+    {
+        "username": "faustina.kyei.369",
+        "email": "faustina.kyei.369@stfrancis.edu",
+        "first_name": "Faustina",
+        "last_name": "Kyei",
+        "role": "STUDENT",
+        "department": "",
+        "form": ""
+    },
+    {
+        "username": "abena.boateng.512",
+        "email": "abena.boateng.512@stfrancis.edu",
+        "first_name": "Abena",
+        "last_name": "Boateng",
+        "role": "STUDENT",
+        "department": "",
+        "form": ""
+    },
+    {
+        "username": "elizabeth.boateng.497",
+        "email": "elizabeth.boateng.497@stfrancis.edu",
+        "first_name": "Elizabeth",
+        "last_name": "Boateng",
+        "role": "STUDENT",
+        "department": "",
+        "form": ""
+    },
+    {
+        "username": "kwabena.amponsah.421",
+        "email": "kwabena.amponsah.421@stfrancis.edu",
+        "first_name": "Kwabena",
+        "last_name": "Amponsah",
+        "role": "STUDENT",
+        "department": "",
+        "form": ""
+    },
+    {
+        "username": "david.tuffour.783",
+        "email": "david.tuffour.783@stfrancis.edu",
+        "first_name": "David",
+        "last_name": "Tuffour",
+        "role": "STUDENT",
+        "department": "",
+        "form": ""
+    },
+    {
+        "username": "kofi.appiah.795",
+        "email": "kofi.appiah.795@stfrancis.edu",
+        "first_name": "Kofi",
+        "last_name": "Appiah",
+        "role": "STUDENT",
+        "department": "",
+        "form": ""
+    },
+    {
+        "username": "mansa.frimpong.775",
+        "email": "mansa.frimpong.775@stfrancis.edu",
+        "first_name": "Mansa",
+        "last_name": "Frimpong",
+        "role": "STUDENT",
+        "department": "",
+        "form": ""
+    },
+    {
+        "username": "mary.addo.940",
+        "email": "mary.addo.940@stfrancis.edu",
+        "first_name": "Mary",
+        "last_name": "Addo",
+        "role": "STUDENT",
+        "department": "",
+        "form": ""
+    },
+    {
+        "username": "eunice.dapaah.223",
+        "email": "eunice.dapaah.223@stfrancis.edu",
+        "first_name": "Eunice",
+        "last_name": "Dapaah",
+        "role": "STUDENT",
+        "department": "",
+        "form": ""
+    },
+    {
+        "username": "felix.mensah.213",
+        "email": "felix.mensah.213@stfrancis.edu",
+        "first_name": "Felix",
+        "last_name": "Mensah",
+        "role": "STUDENT",
+        "department": "",
+        "form": ""
+    },
+    {
+        "username": "elizabeth.dankwa.192",
+        "email": "elizabeth.dankwa.192@stfrancis.edu",
+        "first_name": "Elizabeth",
+        "last_name": "Dankwa",
+        "role": "STUDENT",
+        "department": "",
+        "form": ""
+    },
+    {
+        "username": "eunice.donkor.273",
+        "email": "eunice.donkor.273@stfrancis.edu",
+        "first_name": "Eunice",
+        "last_name": "Donkor",
+        "role": "STUDENT",
+        "department": "",
+        "form": ""
+    },
+    {
+        "username": "akua.lamptey.198",
+        "email": "akua.lamptey.198@stfrancis.edu",
+        "first_name": "Akua",
+        "last_name": "Lamptey",
+        "role": "STUDENT",
+        "department": "",
+        "form": ""
+    },
+    {
+        "username": "kwabena.atta.183",
+        "email": "kwabena.atta.183@stfrancis.edu",
+        "first_name": "Kwabena",
+        "last_name": "Atta",
+        "role": "STUDENT",
+        "department": "",
+        "form": ""
+    },
+    {
+        "username": "isaac.sarpong.571",
+        "email": "isaac.sarpong.571@stfrancis.edu",
+        "first_name": "Isaac",
+        "last_name": "Sarpong",
+        "role": "STUDENT",
+        "department": "",
+        "form": ""
+    },
+    {
+        "username": "emmanuel.boateng.761",
+        "email": "emmanuel.boateng.761@stfrancis.edu",
+        "first_name": "Emmanuel",
+        "last_name": "Boateng",
+        "role": "STUDENT",
+        "department": "",
+        "form": ""
+    },
+    {
+        "username": "comfort.amponsah.348",
+        "email": "comfort.amponsah.348@stfrancis.edu",
+        "first_name": "Comfort",
+        "last_name": "Amponsah",
+        "role": "STUDENT",
+        "department": "",
+        "form": ""
+    },
+    {
+        "username": "akua.gyamfi.633",
+        "email": "akua.gyamfi.633@stfrancis.edu",
+        "first_name": "Akua",
+        "last_name": "Gyamfi",
+        "role": "STUDENT",
+        "department": "",
+        "form": ""
+    },
+    {
+        "username": "patience.dapaah.343",
+        "email": "patience.dapaah.343@stfrancis.edu",
+        "first_name": "Patience",
+        "last_name": "Dapaah",
+        "role": "STUDENT",
+        "department": "",
+        "form": ""
+    },
+    {
+        "username": "kofi.addo.185",
+        "email": "kofi.addo.185@stfrancis.edu",
+        "first_name": "Kofi",
+        "last_name": "Addo",
+        "role": "STUDENT",
+        "department": "",
+        "form": ""
+    },
+    {
+        "username": "kwadwo.dankwa.597",
+        "email": "kwadwo.dankwa.597@stfrancis.edu",
+        "first_name": "Kwadwo",
+        "last_name": "Dankwa",
+        "role": "STUDENT",
+        "department": "",
+        "form": ""
+    },
+    {
+        "username": "araba.donkor.397",
+        "email": "araba.donkor.397@stfrancis.edu",
+        "first_name": "Araba",
+        "last_name": "Donkor",
+        "role": "STUDENT",
+        "department": "",
+        "form": ""
+    },
+    {
+        "username": "yaw.atta.214",
+        "email": "yaw.atta.214@stfrancis.edu",
+        "first_name": "Yaw",
+        "last_name": "Atta",
+        "role": "STUDENT",
+        "department": "",
+        "form": ""
+    },
+    {
+        "username": "mary.donkor.327",
+        "email": "mary.donkor.327@stfrancis.edu",
+        "first_name": "Mary",
+        "last_name": "Donkor",
+        "role": "STUDENT",
+        "department": "",
+        "form": ""
+    },
+    {
+        "username": "ama.dapaah.277",
+        "email": "ama.dapaah.277@stfrancis.edu",
+        "first_name": "Ama",
+        "last_name": "Dapaah",
+        "role": "STUDENT",
+        "department": "",
+        "form": ""
+    },
+    {
+        "username": "yaw.gyamfi.693",
+        "email": "yaw.gyamfi.693@stfrancis.edu",
+        "first_name": "Yaw",
+        "last_name": "Gyamfi",
+        "role": "STUDENT",
+        "department": "",
+        "form": ""
+    },
+    {
+        "username": "ato.acheampong.116",
+        "email": "ato.acheampong.116@stfrancis.edu",
+        "first_name": "Ato",
+        "last_name": "Acheampong",
+        "role": "STUDENT",
+        "department": "",
+        "form": ""
+    },
+    {
+        "username": "grace.frimpong.515",
+        "email": "grace.frimpong.515@stfrancis.edu",
+        "first_name": "Grace",
+        "last_name": "Frimpong",
+        "role": "STUDENT",
+        "department": "",
+        "form": ""
+    },
+    {
+        "username": "akua.agyeman.358",
+        "email": "akua.agyeman.358@stfrancis.edu",
+        "first_name": "Akua",
+        "last_name": "Agyeman",
+        "role": "STUDENT",
+        "department": "",
+        "form": ""
+    },
+    {
+        "username": "elizabeth.donkor.370",
+        "email": "elizabeth.donkor.370@stfrancis.edu",
+        "first_name": "Elizabeth",
+        "last_name": "Donkor",
+        "role": "STUDENT",
+        "department": "",
+        "form": ""
+    },
+    {
+        "username": "michael.asare.520",
+        "email": "michael.asare.520@stfrancis.edu",
+        "first_name": "Michael",
+        "last_name": "Asare",
+        "role": "STUDENT",
+        "department": "",
+        "form": ""
+    },
+    {
+        "username": "ato.amponsah.740",
+        "email": "ato.amponsah.740@stfrancis.edu",
+        "first_name": "Ato",
+        "last_name": "Amponsah",
+        "role": "STUDENT",
+        "department": "",
+        "form": ""
+    },
+    {
+        "username": "felix.agyeman.368",
+        "email": "felix.agyeman.368@stfrancis.edu",
+        "first_name": "Felix",
+        "last_name": "Agyeman",
+        "role": "STUDENT",
+        "department": "",
+        "form": ""
+    },
+    {
+        "username": "araba.osei.865",
+        "email": "araba.osei.865@stfrancis.edu",
+        "first_name": "Araba",
+        "last_name": "Osei",
+        "role": "STUDENT",
+        "department": "",
+        "form": ""
+    },
+    {
+        "username": "akosua.quansah.557",
+        "email": "akosua.quansah.557@stfrancis.edu",
+        "first_name": "Akosua",
+        "last_name": "Quansah",
+        "role": "STUDENT",
+        "department": "",
+        "form": ""
+    },
+    {
+        "username": "elizabeth.frimpong.791",
+        "email": "elizabeth.frimpong.791@stfrancis.edu",
+        "first_name": "Elizabeth",
+        "last_name": "Frimpong",
+        "role": "STUDENT",
+        "department": "",
+        "form": ""
+    },
+    {
+        "username": "kofi.sarpong.394",
+        "email": "kofi.sarpong.394@stfrancis.edu",
+        "first_name": "Kofi",
+        "last_name": "Sarpong",
+        "role": "STUDENT",
+        "department": "",
+        "form": ""
+    },
+    {
+        "username": "akua.quansah.488",
+        "email": "akua.quansah.488@stfrancis.edu",
+        "first_name": "Akua",
+        "last_name": "Quansah",
+        "role": "STUDENT",
+        "department": "",
+        "form": ""
+    },
+    {
+        "username": "kweku.atta.389",
+        "email": "kweku.atta.389@stfrancis.edu",
+        "first_name": "Kweku",
+        "last_name": "Atta",
+        "role": "STUDENT",
+        "department": "",
+        "form": ""
+    },
+    {
+        "username": "mary.gyamfi.453",
+        "email": "mary.gyamfi.453@stfrancis.edu",
+        "first_name": "Mary",
+        "last_name": "Gyamfi",
+        "role": "STUDENT",
+        "department": "",
+        "form": ""
+    },
+    {
+        "username": "paa.dankwa.412",
+        "email": "paa.dankwa.412@stfrancis.edu",
+        "first_name": "Paa",
+        "last_name": "Dankwa",
+        "role": "STUDENT",
+        "department": "",
+        "form": ""
+    },
+    {
+        "username": "abena.amponsah.200",
+        "email": "abena.amponsah.200@stfrancis.edu",
+        "first_name": "Abena",
+        "last_name": "Amponsah",
+        "role": "STUDENT",
+        "department": "",
+        "form": ""
+    },
+    {
+        "username": "kweku.osei.859",
+        "email": "kweku.osei.859@stfrancis.edu",
+        "first_name": "Kweku",
+        "last_name": "Osei",
+        "role": "STUDENT",
+        "department": "",
+        "form": ""
+    },
+    {
+        "username": "kwame.mensah.734",
+        "email": "kwame.mensah.734@stfrancis.edu",
+        "first_name": "Kwame",
+        "last_name": "Mensah",
+        "role": "STUDENT",
+        "department": "",
+        "form": ""
+    },
+    {
+        "username": "emmanuel.boakye.247",
+        "email": "emmanuel.boakye.247@stfrancis.edu",
+        "first_name": "Emmanuel",
+        "last_name": "Boakye",
+        "role": "STUDENT",
+        "department": "",
+        "form": ""
+    },
+    {
+        "username": "samuel.asare.424",
+        "email": "samuel.asare.424@stfrancis.edu",
+        "first_name": "Samuel",
+        "last_name": "Asare",
+        "role": "STUDENT",
+        "department": "",
+        "form": ""
+    },
+    {
+        "username": "gabriel.ankomah.701",
+        "email": "gabriel.ankomah.701@stfrancis.edu",
+        "first_name": "Gabriel",
+        "last_name": "Ankomah",
+        "role": "STUDENT",
+        "department": "",
+        "form": ""
+    },
+    {
+        "username": "grace.gyamfi.247",
+        "email": "grace.gyamfi.247@stfrancis.edu",
+        "first_name": "Grace",
+        "last_name": "Gyamfi",
+        "role": "STUDENT",
+        "department": "",
+        "form": ""
+    },
+    {
+        "username": "kofi.boateng.971",
+        "email": "kofi.boateng.971@stfrancis.edu",
+        "first_name": "Kofi",
+        "last_name": "Boateng",
+        "role": "STUDENT",
+        "department": "",
+        "form": ""
+    },
+    {
+        "username": "yaw.mensah.241",
+        "email": "yaw.mensah.241@stfrancis.edu",
+        "first_name": "Yaw",
+        "last_name": "Mensah",
+        "role": "STUDENT",
+        "department": "",
+        "form": ""
+    },
+    {
+        "username": "ama.addo.151",
+        "email": "ama.addo.151@stfrancis.edu",
+        "first_name": "Ama",
+        "last_name": "Addo",
+        "role": "STUDENT",
+        "department": "",
+        "form": ""
+    },
+    {
+        "username": "nana.quansah.656",
+        "email": "nana.quansah.656@stfrancis.edu",
+        "first_name": "Nana",
+        "last_name": "Quansah",
+        "role": "STUDENT",
+        "department": "",
+        "form": ""
+    },
+    {
+        "username": "ato.dankwa.397",
+        "email": "ato.dankwa.397@stfrancis.edu",
+        "first_name": "Ato",
+        "last_name": "Dankwa",
+        "role": "STUDENT",
+        "department": "",
+        "form": ""
+    },
+    {
+        "username": "kwabena.lamptey.355",
+        "email": "kwabena.lamptey.355@stfrancis.edu",
+        "first_name": "Kwabena",
+        "last_name": "Lamptey",
+        "role": "STUDENT",
+        "department": "",
+        "form": ""
+    },
+    {
+        "username": "nana.gyamfi.515",
+        "email": "nana.gyamfi.515@stfrancis.edu",
+        "first_name": "Nana",
+        "last_name": "Gyamfi",
+        "role": "STUDENT",
+        "department": "",
+        "form": ""
+    },
+    {
+        "username": "yaw.owusu.622",
+        "email": "yaw.owusu.622@stfrancis.edu",
+        "first_name": "Yaw",
+        "last_name": "Owusu",
+        "role": "STUDENT",
+        "department": "",
+        "form": ""
+    },
+    {
+        "username": "araba.mensah.708",
+        "email": "araba.mensah.708@stfrancis.edu",
+        "first_name": "Araba",
+        "last_name": "Mensah",
+        "role": "STUDENT",
+        "department": "",
+        "form": ""
+    },
+    {
+        "username": "grace.antwi.101",
+        "email": "grace.antwi.101@stfrancis.edu",
+        "first_name": "Grace",
+        "last_name": "Antwi",
+        "role": "STUDENT",
+        "department": "",
+        "form": ""
+    },
+    {
+        "username": "amma.quansah.489",
+        "email": "amma.quansah.489@stfrancis.edu",
+        "first_name": "Amma",
+        "last_name": "Quansah",
+        "role": "STUDENT",
+        "department": "",
+        "form": ""
+    },
+    {
+        "username": "sarah.kyei.742",
+        "email": "sarah.kyei.742@stfrancis.edu",
+        "first_name": "Sarah",
+        "last_name": "Kyei",
+        "role": "STUDENT",
+        "department": "",
+        "form": ""
+    },
+    {
+        "username": "ama.dankwa.779",
+        "email": "ama.dankwa.779@stfrancis.edu",
+        "first_name": "Ama",
+        "last_name": "Dankwa",
+        "role": "STUDENT",
+        "department": "",
+        "form": ""
+    },
+    {
+        "username": "elizabeth.sarpong.104",
+        "email": "elizabeth.sarpong.104@stfrancis.edu",
+        "first_name": "Elizabeth",
+        "last_name": "Sarpong",
+        "role": "STUDENT",
+        "department": "",
+        "form": ""
+    },
+    {
+        "username": "yaw.asare.795",
+        "email": "yaw.asare.795@stfrancis.edu",
+        "first_name": "Yaw",
+        "last_name": "Asare",
+        "role": "STUDENT",
+        "department": "",
+        "form": ""
+    },
+    {
+        "username": "ama.ankomah.180",
+        "email": "ama.ankomah.180@stfrancis.edu",
+        "first_name": "Ama",
+        "last_name": "Ankomah",
+        "role": "STUDENT",
+        "department": "",
+        "form": ""
+    },
+    {
+        "username": "elizabeth.quansah.282",
+        "email": "elizabeth.quansah.282@stfrancis.edu",
+        "first_name": "Elizabeth",
+        "last_name": "Quansah",
+        "role": "STUDENT",
+        "department": "",
+        "form": ""
+    },
+    {
+        "username": "grace.dankwa.845",
+        "email": "grace.dankwa.845@stfrancis.edu",
+        "first_name": "Grace",
+        "last_name": "Dankwa",
+        "role": "STUDENT",
+        "department": "",
+        "form": ""
+    },
+    {
+        "username": "michael.frimpong.821",
+        "email": "michael.frimpong.821@stfrancis.edu",
+        "first_name": "Michael",
+        "last_name": "Frimpong",
+        "role": "TEACHER",
+        "department": "",
+        "form": ""
+    },
+    {
+        "username": "yaa.dankwa.360",
+        "email": "yaa.dankwa.360@stfrancis.edu",
+        "first_name": "Yaa",
+        "last_name": "Dankwa",
+        "role": "TEACHER",
+        "department": "",
+        "form": ""
+    },
+    {
+        "username": "amma.addo.220",
+        "email": "amma.addo.220@stfrancis.edu",
+        "first_name": "Amma",
+        "last_name": "Addo",
+        "role": "TEACHER",
+        "department": "",
+        "form": ""
+    },
+    {
+        "username": "kwabena.adu.500",
+        "email": "kwabena.adu.500@stfrancis.edu",
+        "first_name": "Kwabena",
+        "last_name": "Adu",
+        "role": "TEACHER",
+        "department": "",
+        "form": ""
+    },
+    {
+        "username": "isaac.dankwa.529",
+        "email": "isaac.dankwa.529@stfrancis.edu",
+        "first_name": "Isaac",
+        "last_name": "Dankwa",
+        "role": "TEACHER",
+        "department": "",
+        "form": ""
+    },
+    {
+        "username": "beatrice.antwi.951",
+        "email": "beatrice.antwi.951@stfrancis.edu",
+        "first_name": "Beatrice",
+        "last_name": "Antwi",
+        "role": "TEACHER",
+        "department": "",
+        "form": ""
+    },
+    {
+        "username": "araba.asare.194",
+        "email": "araba.asare.194@stfrancis.edu",
+        "first_name": "Araba",
+        "last_name": "Asare",
+        "role": "TEACHER",
+        "department": "",
+        "form": ""
+    },
+    {
+        "username": "kojo.gyamfi.528",
+        "email": "kojo.gyamfi.528@stfrancis.edu",
+        "first_name": "Kojo",
+        "last_name": "Gyamfi",
+        "role": "TEACHER",
+        "department": "",
+        "form": ""
+    },
+    {
+        "username": "paa.gyamfi.209",
+        "email": "paa.gyamfi.209@stfrancis.edu",
+        "first_name": "Paa",
+        "last_name": "Gyamfi",
+        "role": "TEACHER",
+        "department": "",
+        "form": ""
+    },
+    {
+        "username": "patience.tuffour.678",
+        "email": "patience.tuffour.678@stfrancis.edu",
+        "first_name": "Patience",
+        "last_name": "Tuffour",
+        "role": "TEACHER",
+        "department": "",
+        "form": ""
+    },
+    {
+        "username": "kofi.adu.148",
+        "email": "kofi.adu.148@stfrancis.edu",
+        "first_name": "Kofi",
+        "last_name": "Adu",
+        "role": "TEACHER",
+        "department": "",
+        "form": ""
+    },
+    {
+        "username": "mary.dankwa.412",
+        "email": "mary.dankwa.412@stfrancis.edu",
+        "first_name": "Mary",
+        "last_name": "Dankwa",
+        "role": "TEACHER",
+        "department": "",
+        "form": ""
+    },
+    {
+        "username": "kojo.dankwa.370",
+        "email": "kojo.dankwa.370@stfrancis.edu",
+        "first_name": "Kojo",
+        "last_name": "Dankwa",
+        "role": "TEACHER",
+        "department": "",
+        "form": ""
+    },
+    {
+        "username": "kwabena.appiah.579",
+        "email": "kwabena.appiah.579@stfrancis.edu",
+        "first_name": "Kwabena",
+        "last_name": "Appiah",
+        "role": "TEACHER",
+        "department": "",
+        "form": ""
+    },
+    {
+        "username": "samuel.kyei.731",
+        "email": "samuel.kyei.731@stfrancis.edu",
+        "first_name": "Samuel",
+        "last_name": "Kyei",
+        "role": "TEACHER",
+        "department": "",
+        "form": ""
+    },
+    {
+        "username": "ama.gyamfi.248",
+        "email": "ama.gyamfi.248@stfrancis.edu",
+        "first_name": "Ama",
+        "last_name": "Gyamfi",
+        "role": "TEACHER",
+        "department": "",
+        "form": ""
+    },
+    {
+        "username": "akosua.frimpong.352",
+        "email": "akosua.frimpong.352@stfrancis.edu",
+        "first_name": "Akosua",
+        "last_name": "Frimpong",
+        "role": "TEACHER",
+        "department": "",
+        "form": ""
+    },
+    {
+        "username": "nana.boakye.987",
+        "email": "nana.boakye.987@stfrancis.edu",
+        "first_name": "Nana",
+        "last_name": "Boakye",
+        "role": "TEACHER",
+        "department": "",
+        "form": ""
+    },
+    {
+        "username": "david.osei.416",
+        "email": "david.osei.416@stfrancis.edu",
+        "first_name": "David",
+        "last_name": "Osei",
+        "role": "TEACHER",
+        "department": "",
+        "form": ""
+    },
+    {
+        "username": "comfort.gyamfi.417",
+        "email": "comfort.gyamfi.417@stfrancis.edu",
+        "first_name": "Comfort",
+        "last_name": "Gyamfi",
+        "role": "TEACHER",
+        "department": "",
+        "form": ""
+    },
+    {
+        "username": "patience.donkor.678",
+        "email": "patience.donkor.678@stfrancis.edu",
+        "first_name": "Patience",
+        "last_name": "Donkor",
+        "role": "TEACHER",
+        "department": "",
+        "form": ""
+    },
+    {
+        "username": "nana.sarpong.716",
+        "email": "nana.sarpong.716@stfrancis.edu",
+        "first_name": "Nana",
+        "last_name": "Sarpong",
+        "role": "TEACHER",
+        "department": "",
+        "form": ""
+    },
+    {
+        "username": "kofi.amponsah.585",
+        "email": "kofi.amponsah.585@stfrancis.edu",
+        "first_name": "Kofi",
+        "last_name": "Amponsah",
+        "role": "TEACHER",
+        "department": "",
+        "form": ""
+    },
+    {
+        "username": "abena.ankomah.120",
+        "email": "abena.ankomah.120@stfrancis.edu",
+        "first_name": "Abena",
+        "last_name": "Ankomah",
+        "role": "TEACHER",
+        "department": "",
+        "form": ""
+    },
+    {
+        "username": "felix.agyeman.719",
+        "email": "felix.agyeman.719@stfrancis.edu",
+        "first_name": "Felix",
+        "last_name": "Agyeman",
+        "role": "TEACHER",
+        "department": "",
+        "form": ""
+    },
+    {
+        "username": "kwadwo.frimpong.261",
+        "email": "kwadwo.frimpong.261@stfrancis.edu",
+        "first_name": "Kwadwo",
+        "last_name": "Frimpong",
+        "role": "TEACHER",
+        "department": "",
+        "form": ""
+    },
+    {
+        "username": "amma.kyei.812",
+        "email": "amma.kyei.812@stfrancis.edu",
+        "first_name": "Amma",
+        "last_name": "Kyei",
+        "role": "TEACHER",
+        "department": "",
+        "form": ""
+    },
+    {
+        "username": "michael.sarpong.182",
+        "email": "michael.sarpong.182@stfrancis.edu",
+        "first_name": "Michael",
+        "last_name": "Sarpong",
+        "role": "TEACHER",
+        "department": "",
+        "form": ""
+    },
+    {
+        "username": "ama.adu.650",
+        "email": "ama.adu.650@stfrancis.edu",
+        "first_name": "Ama",
+        "last_name": "Adu",
+        "role": "TEACHER",
+        "department": "",
+        "form": ""
+    },
+    {
+        "username": "felix.gyamfi.759",
+        "email": "felix.gyamfi.759@stfrancis.edu",
+        "first_name": "Felix",
+        "last_name": "Gyamfi",
+        "role": "TEACHER",
+        "department": "",
+        "form": ""
+    },
+    {
+        "username": "ama.atta.674",
+        "email": "ama.atta.674@stfrancis.edu",
+        "first_name": "Ama",
+        "last_name": "Atta",
+        "role": "TEACHER",
+        "department": "",
+        "form": ""
+    },
+    {
+        "username": "mansa.boateng.987",
+        "email": "mansa.boateng.987@stfrancis.edu",
+        "first_name": "Mansa",
+        "last_name": "Boateng",
+        "role": "TEACHER",
+        "department": "",
+        "form": ""
+    }
+]
