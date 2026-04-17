@@ -1,5 +1,7 @@
+from django.contrib import messages
 from django.shortcuts import redirect
 from django.urls import resolve, reverse
+
 
 class SetupRequirementMiddleware:
     """
@@ -15,6 +17,7 @@ class SetupRequirementMiddleware:
             '/admin/login/',
             '/admin/logout/',
             '/admin/setup-wizard/',
+            '/admin/promotions/',
             '/admin/portal/academicyear/',
             '/admin/portal/academicterm/',
         ]
@@ -27,7 +30,12 @@ class SetupRequirementMiddleware:
                 return self.get_response(request)
 
             if request.user.is_authenticated and request.user.is_staff:
+                from .academic_cycle import apply_academic_rollover
                 from django.core.cache import cache
+
+                rollover_status = apply_academic_rollover()
+                request.academic_rollover_status = rollover_status
+                self._queue_rollover_messages(request, rollover_status)
                 
                 # Check cache first for high performance
                 setup_complete = cache.get('portal_setup_complete')
@@ -53,3 +61,16 @@ class SetupRequirementMiddleware:
 
         response = self.get_response(request)
         return response
+
+    def _queue_rollover_messages(self, request, rollover_status):
+        if rollover_status.rolled_over:
+            prior_key = request.session.get('portal_rollover_notice')
+            if prior_key != rollover_status.rollover_key:
+                messages.warning(request, rollover_status.rollover_message)
+                request.session['portal_rollover_notice'] = rollover_status.rollover_key
+
+        if rollover_status.warning_due:
+            prior_key = request.session.get('portal_rollover_warning')
+            if prior_key != rollover_status.warning_key:
+                messages.warning(request, rollover_status.warning_message)
+                request.session['portal_rollover_warning'] = rollover_status.warning_key

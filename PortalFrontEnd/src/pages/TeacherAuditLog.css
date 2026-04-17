@@ -1,0 +1,130 @@
+.audit-log-controls {
+  padding: 20px;
+  border-bottom: 1px solid var(--border-color);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.audit-log-search {
+  background: var(--color-surface-hover);
+  padding: 8px 16px;
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 300px;
+}
+
+.audit-log-search input {
+  border: none;
+  background: none;
+  outline: none;
+  font-size: 0.875rem;
+  width: 100%;
+  color: var(--color-text-primary);
+}
+
+.audit-log-summary {
+  font-size: 0.875rem;
+  color: var(--color-text-muted);
+}
+
+.logs-table-wrapper {
+  overflow-x: auto;
+}
+
+.audit-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.audit-table thead tr {
+  background: var(--color-surface-soft);
+  border-bottom: 1px solid var(--border-color);
+}
+
+.audit-table th {
+  padding: 16px 20px;
+  text-align: left;
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  color: var(--color-text-muted);
+}
+
+.log-row {
+  border-bottom: 1px solid var(--border-color);
+  transition: background 0.2s;
+}
+
+.log-row:hover {
+  background: var(--color-surface-hover);
+}
+
+.log-row td {
+  padding: 16px 20px;
+  font-size: 0.875rem;
+  color: var(--color-text-secondary);
+}
+
+.log-time {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--color-text-muted);
+}
+
+.student-name {
+  font-weight: 600;
+  color: var(--color-text-primary);
+  font-size: 0.9rem;
+}
+
+.subject-tag {
+  font-size: 0.75rem;
+  color: var(--color-text-muted);
+}
+
+.activity-text {
+  color: var(--color-text-secondary);
+}
+
+.value-change {
+  margin-top: 4px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.old-value {
+  padding: 2px 6px;
+  background: var(--card-bg-danger);
+  color: var(--color-danger);
+  border-radius: 4px;
+  font-size: 0.75rem;
+}
+
+.new-value {
+  padding: 2px 6px;
+  background: var(--card-bg-success);
+  color: var(--color-success);
+  border-radius: 4px;
+  font-size: 0.75rem;
+}
+
+.ip-address {
+  font-size: 0.75rem;
+  color: var(--color-text-muted);
+  font-family: var(--font-family-mono);
+}
+
+.empty-logs {
+  padding: 60px;
+  text-align: center;
+  color: var(--color-text-muted);
+}
+
+.empty-logs svg {
+  margin-bottom: 16px;
+  opacity: 0.5;
+}

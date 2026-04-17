@@ -10,6 +10,7 @@ from django import forms
 from django.core.exceptions import ValidationError
 from django.shortcuts import get_object_or_404, redirect
 
+from .academic_cycle import apply_academic_rollover, term_has_ended
 from .attendance import generate_open_calendar_days
 from .models import (
     AcademicTerm,
@@ -19,6 +20,7 @@ from .models import (
     FormAssignmentToTeacher,
     GradeAuditLog,
     GradeResult,
+    PromotionDecision,
     SchoolCalendarDay,
     SchoolForm,
     StudentAttendanceRecord,
@@ -28,6 +30,7 @@ from .models import (
     SubjectAssignmentToTeacher,
     TeacherProfile,
     User,
+    GradingCriteria
 )
 from django.contrib.admin import AdminSite
 from django.http import HttpResponseRedirect
@@ -208,6 +211,18 @@ class EnrollTeacherForm(forms.Form):
         return user
 
 
+class AcademicYearAdminForm(forms.ModelForm):
+    class Meta:
+        model = AcademicYear
+        fields = '__all__'
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        if 'starts_at' in self.fields:
+            # Allow toggling active years without forcing a date edit; model will infer if blank.
+            self.fields['starts_at'].required = False
+
+
 class ArchivedTermMixin:
     """
     Ensures that any record tied to an inactive term or year is strictly Read-Only.
@@ -263,6 +278,16 @@ class PortalAdminSite(AdminSite):
         context['sf_school_subtitle'] = "Jasikan — School Management Portal"
         return context
 
+    def each_context(self, request):
+        context = super().each_context(request)
+        rollover_status = getattr(request, 'academic_rollover_status', None)
+        if rollover_status is None and request.user.is_authenticated and request.user.is_staff:
+            rollover_status = apply_academic_rollover()
+            request.academic_rollover_status = rollover_status
+        context['academic_rollover_status'] = rollover_status
+        context['sf_school_subtitle'] = "Jasikan - School Management Portal"
+        return context
+
     def get_urls(self):
         from django.urls import path
         urls = super().get_urls()
@@ -298,6 +323,12 @@ class PortalAdminSite(AdminSite):
                 self.admin_view(self.academic_year_terms_view),
                 name='academic_year_terms',
             ),
+            path('promotions/', self.admin_view(self.promotions_dashboard_view), name='promotions_dashboard'),
+            path(
+                'promotions/<int:form_id>/',
+                self.admin_view(self.promotions_form_view),
+                name='promotions_form',
+            ),
         ]
         return custom_urls + urls
 
@@ -313,7 +344,7 @@ class PortalAdminSite(AdminSite):
                     request,
                     f"Student {user.get_full_name() or user.username} enrolled successfully and placed in {student.form}.",
                 )
-                return redirect('portal_admin:portal_studentprofile_change', student.pk)
+                return redirect('portal_admin:students_studentprofile_change', student.pk)
         else:
             form = EnrollStudentWorkflowForm()
 
@@ -342,7 +373,7 @@ class PortalAdminSite(AdminSite):
                     request,
                     f"Teacher {user.get_full_name() or user.username} (ID: {teacher.employee_id}) enrolled successfully in {teacher.department}.",
                 )
-                return redirect('portal_admin:portal_teacherprofile_change', teacher.pk)
+                return redirect('portal_admin:staff_teacherprofile_change', teacher.pk)
         else:
             form = EnrollTeacherForm()
 
@@ -394,10 +425,25 @@ class PortalAdminSite(AdminSite):
 
         return views_admin.academic_year_terms(request, self, year_id)
 
+    def promotions_dashboard_view(self, request):
+        from . import views_admin
+
+        return views_admin.promotions_dashboard(request, self)
+
+    def promotions_form_view(self, request, form_id):
+        from . import views_admin
+
+        return views_admin.promotions_form(request, self, form_id)
+
     def setup_wizard(self, request):
         from django.shortcuts import render, redirect
         from django.contrib import messages
         from .models import AcademicYear, AcademicTerm, Department, SchoolForm, Subject
+
+        rollover_status = getattr(request, 'academic_rollover_status', None)
+        if rollover_status is None and request.user.is_authenticated and request.user.is_staff:
+            rollover_status = apply_academic_rollover()
+            request.academic_rollover_status = rollover_status
         
         has_active_year = AcademicYear.objects.filter(is_active=True).exists()
         has_active_term = AcademicTerm.objects.filter(is_active=True).exists()
@@ -414,8 +460,39 @@ class PortalAdminSite(AdminSite):
             if step == 'year' and not has_active_year:
                 year_val = request.POST.get('year')
                 if year_val:
-                    AcademicYear.objects.create(year=year_val, year_status=AcademicYear.AcademicYearStatus.ACTIVE, is_active=True)
-                    messages.success(request, f"Academic Year {year_val} created and activated.")
+                    normalized_year = AcademicYear.normalize_year_label(year_val)
+                    existing_year = AcademicYear.objects.filter(year=normalized_year).first()
+                    if existing_year:
+                        if existing_year.is_active:
+                            messages.info(
+                                request,
+                                f"Academic Year {normalized_year} already exists and is already active.",
+                            )
+                            return redirect('portal_admin:setup_wizard')
+
+                        if existing_year.year_status == AcademicYear.AcademicYearStatus.ARCHIVED or existing_year.is_ended:
+                            messages.error(
+                                request,
+                                f"Academic Year {normalized_year} already exists and has been closed. "
+                                "Open the existing record if you need to review it, or create the next academic year instead.",
+                            )
+                            return redirect('portal_admin:academics_academicyear_change', existing_year.pk)
+
+                        existing_year.is_active = True
+                        existing_year.save()
+                        messages.success(
+                            request,
+                            f"Academic Year {normalized_year} already existed and has been activated instead of creating a duplicate.",
+                        )
+                        return redirect('portal_admin:setup_wizard')
+
+                    AcademicYear.objects.create(
+                        year=normalized_year,
+                        starts_at=AcademicYear.infer_start_date(normalized_year),
+                        year_status=AcademicYear.AcademicYearStatus.ACTIVE,
+                        is_active=True,
+                    )
+                    messages.success(request, f"Academic Year {normalized_year} created and activated.")
                     return redirect('portal_admin:setup_wizard')
             elif step == 'term' and has_active_year and not has_active_term:
                 active_year = AcademicYear.objects.filter(is_active=True).first()
@@ -424,6 +501,12 @@ class PortalAdminSite(AdminSite):
                 activate_id = request.POST.get('activate_term_id')
                 if activate_id:
                     term_obj = get_object_or_404(AcademicTerm, id=activate_id, year=active_year)
+                    if term_has_ended(term_obj):
+                        messages.error(
+                            request,
+                            f"{term_obj.get_term_display()} has already ended and cannot be re-activated from the setup wizard.",
+                        )
+                        return redirect('portal_admin:setup_wizard')
                     term_obj.is_active = True
                     term_obj.save()
                     messages.success(request, f"{term_obj.get_term_display()} has been re-activated.")
@@ -434,6 +517,12 @@ class PortalAdminSite(AdminSite):
                 if term_val:
                     existing = AcademicTerm.objects.filter(year=active_year, term=term_val).first()
                     if existing:
+                        if term_has_ended(existing):
+                            messages.error(
+                                request,
+                                f"{existing.get_term_display()} has already ended and cannot be re-activated from the setup wizard.",
+                            )
+                            return redirect('portal_admin:setup_wizard')
                         existing.is_active = True
                         existing.save()
                         messages.success(request, f"{existing.get_term_display()} was already in the system and has been re-activated.")
@@ -628,6 +717,7 @@ class PortalAdminSite(AdminSite):
             "StudentAttendanceRecord": 14,
             "GradeResult": 15,
             "GradeAuditLog": 16,
+            "GradingCriteria": 17,
         }
 
         for app in app_list:
@@ -644,10 +734,17 @@ admin_site = PortalAdminSite(name='portal_admin')
 # admin_site.register(User)
 # admin_site.register(StudentProfile)
 # admin_site.register(Subject) # Replaced by @admin.register below
-admin_site.register(SchoolForm)
+
+
+@admin.register(SchoolForm, site=admin_site)
+class SchoolFormAdmin(admin.ModelAdmin):
+    list_display = ('name', 'code', 'department', 'next_form')
+    search_fields = ('name', 'code')
+    list_filter = ('department',)
 
 @admin.register(AcademicYear, site=admin_site)
 class AcademicYearAdmin(admin.ModelAdmin):
+    form = AcademicYearAdminForm
     list_display = ('year', 'year_status', 'is_active', 'created_at')
     search_fields = ('year',)
     list_filter = ('is_active', 'year_status')
@@ -656,12 +753,26 @@ class AcademicYearAdmin(admin.ModelAdmin):
 
 @admin.register(AcademicTerm, site=admin_site)
 class AcademicTermAdmin(admin.ModelAdmin):
-    list_display = ('term', 'year', 'starts_on', 'ends_on', 'term_status', 'is_active', 'is_locked')
-    list_filter = ('year', 'is_active', 'is_locked')
+    list_display = ('term', 'year', 'grading_criteria', 'starts_on', 'ends_on', 'term_status', 'is_active', 'is_locked')
+    list_filter = ('year', 'grading_criteria', 'is_active', 'is_locked')
     search_fields = ('year__year', 'term')
     readonly_fields = ('term_status', 'attendance_calendar_status', 'attendance_calendar_tools')
     actions = ('generate_calendar_days_action',)
     list_per_page = 25
+
+    def has_add_permission(self, request):
+        if not super().has_add_permission(request):
+            return False
+        return AcademicYear.objects.filter(is_active=True).exists()
+
+    def add_view(self, request, form_url='', extra_context=None):
+        if not AcademicYear.objects.filter(is_active=True).exists():
+            messages.error(
+                request,
+                'Create and activate a new academic year before adding a new term.',
+            )
+            return redirect('portal_admin:setup_wizard')
+        return super().add_view(request, form_url=form_url, extra_context=extra_context)
 
     def response_add(self, request, obj, post_url_continue=None):
         """Redirect back to nested year terms list if coming from there."""
@@ -685,7 +796,7 @@ class AcademicTermAdmin(admin.ModelAdmin):
 
     fieldsets = (
         ('Term Setup', {
-            'fields': ('year', 'term', 'starts_on', 'ends_on', 'ended_at', 'is_active', 'is_locked', 'term_status'),
+            'fields': ('year', 'term', 'grading_criteria', 'starts_on', 'ends_on', 'ended_at', 'is_active', 'is_locked', 'term_status'),
         }),
         ('Attendance Calendar', {
             'fields': ('attendance_calendar_status', 'attendance_calendar_tools'),
@@ -746,14 +857,14 @@ class AcademicTermAdmin(admin.ModelAdmin):
         term = get_object_or_404(AcademicTerm, pk=object_id)
         self._run_calendar_generation(request, [term])
         return HttpResponseRedirect(
-            reverse('portal_admin:portal_academicterm_change', args=[term.pk])
+            reverse('portal_admin:academics_academicterm_change', args=[term.pk])
         )
 
     def attendance_calendar_tools(self, obj):
         if not obj or not obj.pk:
             return 'Save this term first, then generate its calendar days here.'
 
-        generate_url = reverse('portal_admin:portal_academicterm_generate_calendar', args=[obj.pk])
+        generate_url = reverse('portal_admin:academics_academicterm_generate_calendar', args=[obj.pk])
         calendar_url = (
             reverse('portal_admin:portal_schoolcalendarday_changelist')
             + f'?term__id__exact={obj.pk}'
@@ -1105,7 +1216,7 @@ class StudentProfileAdmin(admin.ModelAdmin):
 
     def get_enrollment_history_link(self, obj):
         url = (
-            reverse('portal_admin:portal_studentenrollment_changelist')
+            reverse('portal_admin:students_studentenrollment_changelist')
             + f'?student__id__exact={obj.id}'
         )
         count = obj.enrollments.count()
@@ -1223,7 +1334,7 @@ class TeacherProfileAdmin(admin.ModelAdmin):
         items = []
         for a in assignments:
             term_label = f"{a.term.get_term_display()} ({a.term.year.year})"
-            url = reverse('portal_admin:portal_subjectassignmenttoteacher_change', args=[a.pk])
+            url = reverse('portal_admin:staff_subjectassignmenttoteacher_change', args=[a.pk])
             
             # Styling for active vs historical terms
             active_style = 'font-weight: bold; color: #166534;' if a.term.is_active else 'color: #64748b;'
@@ -1550,12 +1661,12 @@ class SubjectInline(admin.TabularInline):
 
 @admin.register(Department, site=admin_site)
 class DepartmentAdmin(admin.ModelAdmin):
-    list_display = ('get_name_display', 'head_of_department', 'get_total_forms', 'get_total_subjects', 'get_total_teachers')
+    list_display = ('get_name_display', 'get_total_forms', 'get_total_subjects', 'get_total_teachers')
     inlines = [SchoolFormInline, SubjectInline]
     
     fieldsets = (
         ('🏢 Department Info', {
-            'fields': ('name', 'head_of_department'),
+            'fields': ('name',),
         }),
     )
 
@@ -1638,3 +1749,25 @@ class GradeAuditLogAdmin(admin.ModelAdmin):
     def has_change_permission(self, request, obj=None):
         """Admins can only view, not edit audit logs."""
         return False
+
+
+@admin.register(PromotionDecision, site=admin_site)
+class PromotionDecisionAdmin(admin.ModelAdmin):
+    list_display = ('student', 'from_form', 'to_academic_year', 'decision', 'to_form', 'is_applied')
+    list_filter = ('decision', 'to_academic_year', 'is_applied', 'from_form')
+    search_fields = (
+        'student__user__first_name',
+        'student__user__last_name',
+        'student__admission_number',
+        'remarks',
+    )
+    readonly_fields = ('created_at', 'updated_at', 'applied_at')
+@admin.register(GradingCriteria, site=admin_site)
+class GradingCriteriaAdmin(admin.ModelAdmin):
+    list_display = ('name', 'is_active', 'ca_max', 'exam_max', 'ca_weightage', 'exam_weightage')
+    list_filter = ('is_active',)
+    search_fields = ('name',)
+    
+    def ca_max(self, obj):
+        return obj.test_1_max + obj.test_2_max + obj.group_work_max + obj.project_work_max
+    ca_max.short_description = "CA Total Max"

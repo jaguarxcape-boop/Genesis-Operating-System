@@ -1,0 +1,226 @@
+/**
+ * CSS Variables & Global Styles
+ * Enhanced for Teacher Dashboard: glassmorphism, gradients, modern typography
+ */
+
+:root {
+  /* Typography - Upgraded */
+  --font-family-base: 'Inter', 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  --font-family-heading: 'Poppins', sans-serif;
+  --font-family-mono: 'Courier New', Courier, monospace;
+
+  /* Colors - Existing + Neutrals */
+  --color-primary: #1a5490;
+  --color-primary-dark: #0f3a5f;
+  --color-primary-light: #2d7bb3;
+  --color-primary-glass: rgba(26, 84, 144, 0.08);
+
+  --color-secondary: #f5823a;
+  --color-secondary-dark: #d46a2c;
+  --color-secondary-light: #f9a455;
+
+  --color-success: #4caf50;
+  --color-success-light: #dcfce7;
+  --color-warning: #ff9800;
+  --color-warning-light: #ffedd5;
+  --color-danger: #d32f2f;
+  --color-danger-light: #fee2e2;
+  --color-info: #2196f3;
+
+  --color-slate-50: #f8fafc;
+  --color-slate-100: #f1f5f9;
+  --color-slate-500: #64748b;
+  --color-slate-900: #0f172a;
+  --color-slate-950: #020617;
+
+  /* --- Theme System (Light Default) --- */
+  --color-text-primary: #0f172a;
+  --color-text-secondary: #334155;
+  --color-text-muted: #64748b;
+  --color-text-light: #94a3b8;
+
+  --color-background: #f8fafc;
+  --color-surface: #ffffff;
+  --color-surface-hover: #f1f5f9;
+  --color-surface-soft: #f8fafc;
+  --color-surface-mixed: #f1f5f9;
+
+  /* Glassmorphism Defaults (Light) */
+  --glass-bg: rgba(255, 255, 255, 0.7);
+  --glass-border: rgba(148, 163, 184, 0.15);
+  --glass-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.07);
+  --gradient-glass: linear-gradient(135deg, rgba(255, 255, 255, 0.8), rgba(255, 255, 255, 0.4));
+  --border-color: var(--glass-border);
+
+  /* Feature Specific (Light) */
+  --card-bg-success: #f0fdf4;
+  --card-bg-warning: #fffbeb;
+  --card-bg-danger: #fef2f2;
+  --card-bg-primary: rgba(26, 84, 144, 0.1);
+  --card-bg-secondary: rgba(245, 130, 58, 0.1);
+
+  /* Legacy Aliases for backward compatibility */
+  --primary-navy: var(--color-slate-900);
+  --accent-teal: var(--color-primary);
+  --accent-teal-light: var(--color-primary-light);
+  --bg-gray: var(--color-background);
+  --card-bg: var(--color-surface);
+  --text-main: var(--color-text-primary);
+  --text-muted: var(--color-text-muted);
+
+  /* Gradients */
+  --gradient-primary: linear-gradient(135deg, var(--color-primary) 0%, var(--color-primary-light) 100%);
+  --gradient-secondary: linear-gradient(135deg, var(--color-secondary) 0%, var(--color-secondary-light) 100%);
+  --header-grad: linear-gradient(135deg, #1e3a8a 0%, #1e40af 100%); /* Deep Blue */
+  --hero-text-color: #ffffff;
+
+  /* Spacing - Enhanced */
+  --spacing-unit: 8px;
+  --spacing-0: 0;
+  --spacing-xs: calc(var(--spacing-unit) * 0.5);
+  --spacing-sm: var(--spacing-unit);
+  --spacing-md: calc(var(--spacing-unit) * 2);
+  --spacing-lg: calc(var(--spacing-unit) * 3);
+  --spacing-xl: calc(var(--spacing-unit) * 4);
+  --spacing-2xl: calc(var(--spacing-unit) * 5);
+  --spacing-3xl: calc(var(--spacing-unit) * 6);
+  --spacing-4xl: calc(var(--spacing-unit) * 8);
+
+  /* Typography */
+  --font-size-xs: clamp(0.7rem, 0.65rem + 0.25vw, 0.8125rem);
+  --font-size-sm: clamp(0.875rem, 0.8rem + 0.375vw, 1rem);
+  --font-size-base: clamp(1rem, 0.9rem + 0.5vw, 1.125rem);
+  --font-size-lg: clamp(1.125rem, 1rem + 0.625vw, 1.25rem);
+  --font-size-xl: clamp(1.25rem, 1.125rem + 0.75vw, 1.5rem);
+  --font-size-2xl: clamp(1.5rem, 1.375rem + 0.75vw, 1.875rem);
+  --font-size-3xl: clamp(1.875rem, 1.75rem + 0.75vw, 2.25rem);
+  --font-size-4xl: clamp(2.25rem, 2rem + 1.25vw, 3rem);
+
+  --font-weight-light: 300;
+  --font-weight-normal: 400;
+  --font-weight-medium: 500;
+  --font-weight-semibold: 600;
+  --font-weight-bold: 700;
+  --font-weight-black: 900;
+
+  --line-height-tight: 1.2;
+  --line-height-normal: 1.5;
+  --line-height-relaxed: 1.7;
+
+  /* Border Radius */
+  --radius-xs: 4px;
+  --radius-sm: 6px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --radius-xl: 24px;
+  --radius-full: 9999px;
+}
+
+/* --- Dark Mode Theme --- */
+[data-theme='dark'] {
+  /* Typography (Dark) */
+  --color-text-primary: #f8fafc;
+  --color-text-secondary: #e2e8f0;
+  --color-text-muted: #94a3b8;
+  --color-text-light: #64748b;
+
+  /* Neutrals (Dark) */
+  --color-background: #020617; /* Deepest blue/black */
+  --color-surface: #0f172a;
+  --color-surface-hover: #1e293b;
+  --color-surface-soft: #1e293b;
+  --color-surface-mixed: #0f172a;
+
+  /* Overriding Primary/Secondary for better Dark Contrast */
+  --color-primary: #38bdf8; /* Lighter sky blue */
+  --color-primary-light: #7dd3fc;
+  --color-primary-dark: #0ea5e9;
+  --color-primary-glass: rgba(56, 189, 248, 0.1);
+
+  --color-secondary: #fb923c; /* Adjusted orange */
+  
+  /* Border & Glass (Dark) */
+  --glass-bg: rgba(15, 23, 42, 0.8);
+  --glass-border: rgba(255, 255, 255, 0.08);
+  --glass-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.4);
+  --border-color: rgba(255, 255, 255, 0.1);
+  --gradient-glass: linear-gradient(135deg, rgba(30, 41, 59, 0.9), rgba(15, 23, 42, 0.7));
+
+  /* Shadows (Dark) */
+  --shadow-xs: 0 1px 3px rgba(0, 0, 0, 0.3);
+  --shadow-sm: 0 4px 12px rgba(0, 0, 0, 0.4);
+  --shadow-md: 0 10px 30px rgba(0, 0, 0, 0.5);
+  --shadow-lg: 0 20px 50px rgba(0, 0, 0, 0.6);
+  --shadow-glass: 0 8px 32px rgba(0, 0, 0, 0.4);
+
+  /* Feature Specific (Dark) */
+  --card-bg-success: rgba(22, 163, 74, 0.1);
+  --card-bg-warning: rgba(217, 119, 6, 0.1);
+  --card-bg-danger: rgba(220, 38, 38, 0.1);
+  
+  /* Legacy Override compat */
+  --primary-navy: var(--color-text-primary);
+  --bg-gray: var(--color-background);
+  --card-bg: var(--color-surface);
+  --border-color: rgba(255, 255, 255, 0.1);
+  --header-grad: linear-gradient(135deg, #0f172a 0%, #1e293b 100%); /* Even deeper for dark mode */
+  --hero-text-color: #f8fafc;
+}
+
+/* Also support system preference as a fallback if no attribute is set yet */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) {
+    /* (Re-using dark variables logic via @media for seamless initial load) */
+    --color-text-primary: #f8fafc;
+    --color-text-secondary: #e2e8f0;
+    --color-background: #020617;
+    --color-surface: #0f172a;
+    --color-surface-hover: #1e293b;
+    --glass-bg: rgba(15, 23, 42, 0.8);
+    --glass-border: rgba(255, 255, 255, 0.08);
+    --border-color: rgba(255, 255, 255, 0.1);
+  }
+}
+
+/* Global Styles */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: var(--font-family-base);
+  background: var(--color-background);
+  color: var(--color-text-primary);
+  line-height: var(--line-height-normal);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* Responsive Font Sizes using clamp */
+h1 { font-size: var(--font-size-4xl); font-weight: var(--font-weight-bold); line-height: var(--line-height-tight); margin: var(--spacing-2xl) 0 var(--spacing-xl); }
+h2 { font-size: var(--font-size-3xl); font-weight: var(--font-weight-semibold); line-height: var(--line-height-tight); margin: var(--spacing-2xl) 0 var(--spacing-lg); }
+h3 { font-size: var(--font-size-2xl); font-weight: var(--font-weight-semibold); line-height: var(--line-height-tight); margin: var(--spacing-xl) 0 var(--spacing-md); }
+h4 { font-size: var(--font-size-xl); font-weight: var(--font-weight-semibold); margin: var(--spacing-lg) 0 var(--spacing-sm); }
+
+p { margin: var(--spacing-md) 0; }
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--spacing-sm);
+  padding: var(--spacing-md) var(--spacing-lg);
+  border-radius: var(--radius-md);
+  font-weight: var(--font-weight-semibold);
+  text-decoration: none;
+  border: none;
+  cursor: pointer;
+  transition: all var(--transition-normal);
+  font-size: var(--font-size-base);
+}
+
+.btn-primary { background: var(--gradient-primary); color: white; }
+.btn-secondary { background: transparent; color: var(--color-primary); border: 2px solid var(--color-primary); }
+.btn:hover { transform: translateY(-1px); box-shadow: var(--shadow-md); }

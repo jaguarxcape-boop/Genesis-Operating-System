@@ -6,9 +6,10 @@ All forms include server-side validation for security and data integrity.
 """
 
 from django import forms
-from django.contrib.auth.forms import PasswordChangeForm
+from django.conf import settings
+from django.contrib.auth.forms import AuthenticationForm, PasswordChangeForm
 
-from .models import ClassTeacherRemark, GradeResult
+from .models import ClassTeacherRemark, GradeResult, PromotionDecision, SchoolForm
 
 
 class GradeEntryForm(forms.ModelForm):
@@ -135,7 +136,26 @@ class TeacherProfileForm(forms.Form):
     )
 
 
-class TeacherPasswordChangeForm(PasswordChangeForm):
+class ApprovedAuthenticationForm(AuthenticationForm):
+    """
+    Prevent users whose accounts are still pending approval from logging into
+    the shared teacher/student portal.
+    """
+
+    def confirm_login_allowed(self, user):
+        super().confirm_login_allowed(user)
+
+        if settings.DEBUG or getattr(settings, 'TESTING', False):
+            return
+
+        if not getattr(user, 'is_approved', False) and not user.is_superuser:
+            raise forms.ValidationError(
+                'Your account is still pending approval. Please contact the administrator.',
+                code='not_approved',
+            )
+
+
+class PortalPasswordChangeForm(PasswordChangeForm):
     """
     Styled wrapper around Django's built-in password change form.
     Uses Django's validation rules and session-safe password workflow.
@@ -152,6 +172,10 @@ class TeacherPasswordChangeForm(PasswordChangeForm):
         self.fields['old_password'].label = 'Current Password'
         self.fields['new_password1'].label = 'New Password'
         self.fields['new_password2'].label = 'Confirm Password'
+
+
+class TeacherPasswordChangeForm(PortalPasswordChangeForm):
+    """Backward-compatible alias for teacher portal imports."""
 
 
 class ClassTeacherRemarkEntryForm(forms.Form):
@@ -175,3 +199,23 @@ class ClassTeacherRemarkEntryForm(forms.Form):
 
     def clean_remark(self):
         return (self.cleaned_data.get('remark') or '').strip()
+
+
+class PromotionDecisionRowForm(forms.Form):
+    enrollment_id = forms.IntegerField(widget=forms.HiddenInput())
+    decision = forms.ChoiceField(choices=PromotionDecision.Decision.choices)
+    to_form = forms.ModelChoiceField(queryset=SchoolForm.objects.none(), required=False)
+    remarks = forms.CharField(required=False, max_length=255)
+
+    def __init__(self, *args, form_choices=None, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields['to_form'].queryset = form_choices or SchoolForm.objects.select_related('department').order_by('name')
+        self.fields['decision'].widget.attrs.update({'class': 'vTextField'})
+        self.fields['to_form'].widget.attrs.update({'class': 'vTextField'})
+        self.fields['remarks'].widget.attrs.update({'class': 'vTextField', 'placeholder': 'Optional note'})
+
+    def clean_remarks(self):
+        return (self.cleaned_data.get('remarks') or '').strip()
+
+
+PromotionDecisionFormSet = forms.formset_factory(PromotionDecisionRowForm, extra=0)

@@ -18,11 +18,23 @@ from django.conf import settings
 from django.conf.urls.static import static
 from django.urls import path, include
 from portal.admin import admin_site
+from rest_framework_simplejwt.views import TokenObtainPairView, TokenRefreshView
 
 urlpatterns = [
     # Admin
     path('admin/', admin_site.urls),
-    
-    # Everything under /portal/ — single namespace with role-based content rendering
-    path('portal/', include('portal.urls')), 
-] + static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)
+
+
+
+    # --- REST API ---
+    # Auth: obtain and refresh JWT tokens
+    path('api/token/', TokenObtainPairView.as_view(), name='token_obtain_pair'),
+    path('api/token/refresh/', TokenRefreshView.as_view(), name='token_refresh'),
+    path('portal/',include("portal.urls")),  # Main portal URLs (login, dashboard, role-based views)
+    # All other API endpoints live in portal/api_urls.py
+    path('api/', include('portal.api.api_urls')),
+    path('api/academics/', include('academics.urls')),
+]
+
+if settings.DEBUG:
+    urlpatterns += static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)

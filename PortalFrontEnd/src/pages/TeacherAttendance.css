@@ -1,0 +1,121 @@
+.teacher-attendance {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 32px;
+}
+
+.teacher-attendance .page-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  margin-bottom: 40px;
+  border-bottom: 2px solid var(--border-color);
+  padding-bottom: 20px;
+}
+
+.attendance-controls {
+  display: flex;
+  gap: 32px;
+  align-items: flex-end;
+}
+
+.date-picker-group {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.date-picker-group label {
+  font-weight: 700;
+  font-size: 0.875rem;
+  color: var(--color-text-muted);
+}
+
+.date-picker-group input {
+  padding: 12px 20px;
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-md);
+  font-family: inherit;
+  font-size: 1rem;
+  background: var(--color-surface);
+  box-shadow: var(--shadow-sm);
+  color: var(--color-text-primary);
+}
+
+.attendance-table {
+  width: 100%;
+  border-collapse: collapse;
+  background: var(--color-surface);
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  box-shadow: var(--shadow-md);
+  border: 1px solid var(--border-color);
+}
+
+.attendance-table th {
+  background: var(--color-surface-soft);
+  padding: 20px;
+  text-align: left;
+  font-weight: 700;
+  color: var(--color-text-primary);
+  border-bottom: 2px solid var(--border-color);
+}
+
+.attendance-table td {
+  padding: 20px;
+  border-bottom: 1px solid var(--border-color);
+}
+
+.status-options {
+  display: flex;
+  gap: 12px;
+}
+
+.status-pill {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 10px 18px;
+  border-radius: 20px;
+  background: var(--color-surface-soft);
+  cursor: pointer;
+  transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: var(--color-text-muted);
+  border: 1px solid var(--border-color);
+}
+
+.status-pill input {
+  display: none;
+}
+
+.status-pill:hover {
+  background: var(--color-surface-hover);
+  color: var(--color-text-primary);
+}
+
+.status-pill.active {
+  color: white;
+  border-color: transparent;
+  box-shadow: var(--shadow-md);
+}
+
+.status-pill.active:has(input[value="PRESENT"]) { background: var(--color-success); }
+.status-pill.active:has(input[value="ABSENT"]) { background: var(--color-danger); }
+.status-pill.active:has(input[value="LATE"]) { background: var(--color-warning); }
+.status-pill.active:has(input[value="EXCUSED"]) { background: var(--color-info, #4caddc); }
+
+@media (max-width: 768px) {
+  .attendance-controls {
+    flex-direction: column;
+    width: 100%;
+    align-items: stretch;
+    gap: 16px;
+  }
+  .attendance-table {
+    display: block;
+    overflow-x: auto;
+  }
+}

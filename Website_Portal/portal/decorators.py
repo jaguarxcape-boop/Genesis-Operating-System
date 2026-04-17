@@ -6,10 +6,12 @@ and capture audit context (IP address, user agent).
 """
 
 from functools import wraps
+from django.conf import settings
+from django.contrib import messages
+from django.contrib.auth import logout
 from django.http import HttpResponseForbidden
 from django.shortcuts import redirect
-from django.contrib import messages
-from .models import TeacherProfile, AcademicYear, AcademicTerm
+from .models import TeacherProfile, StudentProfile, AcademicYear, AcademicTerm
 
 
 def get_client_ip(request):
@@ -47,6 +49,11 @@ def teacher_required(view_func):
         if not request.user.is_authenticated:
             messages.error(request, 'You must be logged in to access this page.')
             return redirect('login')
+
+        if not (settings.DEBUG or getattr(settings, 'TESTING', False)) and not request.user.is_superuser and not getattr(request.user, 'is_approved', False):
+            logout(request)
+            messages.error(request, 'Your account is pending approval. Please contact the administrator.')
+            return redirect('login')
         
         # Not a teacher
         if request.user.role != 'TEACHER':
@@ -67,6 +74,51 @@ def teacher_required(view_func):
         
         return view_func(request, *args, **kwargs)
     
+    return wrapper
+
+
+def student_required(view_func):
+    """
+    Decorator: Enforce student role (STUDENT).
+
+    Security checks:
+    - User must be authenticated
+    - User must have STUDENT role
+    - User must have an associated StudentProfile
+
+    Context added:
+    - request.client_ip
+    - request.user_agent
+    - request.student_profile
+    """
+
+    @wraps(view_func)
+    def wrapper(request, *args, **kwargs):
+        if not request.user.is_authenticated:
+            messages.error(request, 'You must be logged in to access this page.')
+            return redirect('login')
+
+        if not (settings.DEBUG or getattr(settings, 'TESTING', False)) and not request.user.is_superuser and not getattr(request.user, 'is_approved', False):
+            logout(request)
+            messages.error(request, 'Your account is pending approval. Please contact the administrator.')
+            return redirect('login')
+
+        if request.user.role != 'STUDENT':
+            messages.error(request, 'Only students can access the student portal.')
+            return redirect('dashboard')
+
+        try:
+            student_profile = StudentProfile.objects.get(user=request.user)
+        except StudentProfile.DoesNotExist:
+            messages.error(request, 'Your student profile is not set up yet.')
+            return redirect('dashboard')
+
+        request.client_ip = get_client_ip(request)
+        request.user_agent = get_user_agent(request)
+        request.student_profile = student_profile
+
+        return view_func(request, *args, **kwargs)
+
     return wrapper
 
 

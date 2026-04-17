@@ -1,0 +1,685 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Report Card — {{ student.user.get_full_name }} | St. Francis Portal</title>
+    <style>
+        /* ================================================================
+           TERMINAL REPORT SHEET — Print-Optimized Stylesheet
+           Matches the physical St. Francis' Complex School report card
+           ================================================================ */
+
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+
+        :root {
+            --navy: #16324f;
+            --navy-dark: #0e1f32;
+            --gold: #c9a227;
+            --gold-soft: #f5ecd0;
+            --border: #1a1a1a;
+            --header-bg: #111;
+            --stripe: #f4f6f8;
+            --text: #111;
+            --muted: #555;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', 'Segoe UI', Arial, sans-serif;
+            font-size: 11px;
+            color: var(--text);
+            background: #e8ecf1;
+            line-height: 1.4;
+        }
+
+        /* ── Print button bar (hidden on print) ─────────────── */
+        .print-bar {
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            background: linear-gradient(135deg, var(--navy) 0%, var(--navy-dark) 100%);
+            color: #fff;
+            padding: 12px 24px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            box-shadow: 0 2px 12px rgba(0,0,0,0.2);
+        }
+
+        .print-bar span {
+            font-weight: 600;
+            font-size: 14px;
+        }
+
+        .print-bar-actions {
+            display: flex;
+            gap: 10px;
+        }
+
+        .btn-print {
+            background: var(--gold);
+            color: var(--navy-dark);
+            border: none;
+            padding: 8px 20px;
+            font-weight: 700;
+            font-size: 13px;
+            border-radius: 6px;
+            cursor: pointer;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .btn-print:hover {
+            filter: brightness(1.1);
+        }
+
+        .btn-back {
+            background: rgba(255,255,255,0.15);
+            color: #fff;
+            border: 1px solid rgba(255,255,255,0.25);
+            padding: 8px 18px;
+            font-weight: 600;
+            font-size: 13px;
+            border-radius: 6px;
+            cursor: pointer;
+            text-decoration: none;
+        }
+
+        .btn-back:hover {
+            background: rgba(255,255,255,0.25);
+        }
+
+        /* ── Sheet container ─────────────────────────────────── */
+        .report-sheet {
+            width: 210mm;
+            min-height: 297mm;
+            margin: 24px auto;
+            background: #fff;
+            border: 1px solid #ccc;
+            box-shadow: 0 4px 24px rgba(0,0,0,0.12);
+            padding: 14mm 16mm 12mm;
+        }
+
+        /* ── School header ───────────────────────────────────── */
+        .school-header {
+            text-align: center;
+            margin-bottom: 6px;
+            border-bottom: 3px double var(--border);
+            padding-bottom: 8px;
+        }
+
+        .school-header-top {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 16px;
+            margin-bottom: 4px;
+        }
+
+        .school-logo {
+            width: 64px;
+            height: 64px;
+            object-fit: contain;
+        }
+
+        .school-name {
+            font-size: 22px;
+            font-weight: 800;
+            color: var(--navy-dark);
+            letter-spacing: 0.04em;
+            text-transform: uppercase;
+        }
+
+        .school-motto {
+            font-size: 10px;
+            font-weight: 600;
+            color: var(--gold);
+            text-transform: uppercase;
+            letter-spacing: 0.12em;
+            margin-top: 1px;
+        }
+
+        .school-contacts {
+            font-size: 9px;
+            color: var(--muted);
+            margin-top: 4px;
+            line-height: 1.5;
+        }
+
+        .report-title {
+            font-size: 16px;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            margin-top: 10px;
+            margin-bottom: 6px;
+            color: var(--navy-dark);
+        }
+
+        /* ── Student info grid ───────────────────────────────── */
+        .student-info {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1px 24px;
+            margin-bottom: 10px;
+            font-size: 10.5px;
+        }
+
+        .info-row {
+            display: flex;
+            align-items: baseline;
+            padding: 2px 0;
+            border-bottom: 1px dotted #ccc;
+        }
+
+        .info-label {
+            font-weight: 700;
+            min-width: 130px;
+            flex-shrink: 0;
+            color: var(--text);
+        }
+
+        .info-value {
+            flex: 1;
+            font-weight: 500;
+        }
+
+        .info-right {
+            text-align: right;
+        }
+
+        .info-section-header {
+            grid-column: 1 / -1;
+            display: flex;
+            justify-content: flex-end;
+            gap: 20px;
+            padding: 4px 0;
+            font-weight: 700;
+            font-size: 10px;
+            border-bottom: 1px solid var(--border);
+            margin-top: 4px;
+        }
+
+        /* ── Grades table ────────────────────────────────────── */
+        .grades-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 2px;
+            font-size: 10.5px;
+        }
+
+        .grades-table th {
+            background: var(--header-bg);
+            color: #fff;
+            font-weight: 700;
+            padding: 6px 8px;
+            text-align: center;
+            border: 1px solid var(--border);
+            font-size: 10px;
+            white-space: nowrap;
+        }
+
+        .grades-table th:first-child {
+            text-align: left;
+        }
+
+        .grades-table td {
+            padding: 5px 8px;
+            text-align: center;
+            border: 1px solid #999;
+            font-weight: 500;
+        }
+
+        .grades-table td:first-child {
+            text-align: left;
+            font-weight: 600;
+        }
+
+        .grades-table tbody tr:nth-child(even) {
+            background: var(--stripe);
+        }
+
+        .grades-table .pct-header {
+            font-size: 8px;
+            font-weight: 400;
+            display: block;
+            opacity: 0.85;
+        }
+
+        /* ── Total aggregate row ─────────────────────────────── */
+        .aggregate-row td {
+            background: var(--header-bg) !important;
+            color: #fff;
+            font-weight: 800;
+            font-size: 12px;
+            padding: 7px 8px;
+        }
+
+        /* ── Bottom sections ─────────────────────────────────── */
+        .bottom-section {
+            display: grid;
+            grid-template-columns: 1fr 220px;
+            gap: 16px;
+            margin-top: 10px;
+        }
+
+        .remarks-section {
+            font-size: 10.5px;
+        }
+
+        .remark-line {
+            display: flex;
+            align-items: baseline;
+            padding: 3px 0;
+            border-bottom: 1px dotted #aaa;
+            min-height: 22px;
+        }
+
+        .remark-label {
+            font-weight: 700;
+            min-width: 170px;
+            flex-shrink: 0;
+        }
+
+        .remark-value {
+            flex: 1;
+            font-weight: 500;
+        }
+
+        .remark-dots {
+            flex: 1;
+            border-bottom: 1px dotted #888;
+            min-width: 40px;
+            margin: 0 4px;
+        }
+
+        /* ── Grading scale table ─────────────────────────────── */
+        .scale-card {
+            border: 1px solid var(--border);
+            border-radius: 4px;
+            overflow: hidden;
+        }
+
+        .scale-card-title {
+            background: var(--header-bg);
+            color: #fff;
+            text-align: center;
+            font-weight: 700;
+            font-size: 10px;
+            padding: 4px 8px;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+        }
+
+        .scale-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 9.5px;
+        }
+
+        .scale-table th,
+        .scale-table td {
+            padding: 3px 8px;
+            border: 1px solid #999;
+            text-align: center;
+        }
+
+        .scale-table th {
+            background: #eee;
+            font-weight: 700;
+        }
+
+        .scale-table tbody tr:nth-child(even) {
+            background: var(--stripe);
+        }
+
+        /* ── Fee table ───────────────────────────────────────── */
+        .fee-card {
+            border: 1px solid var(--border);
+            border-radius: 4px;
+            overflow: hidden;
+            margin-top: 8px;
+        }
+
+        .fee-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 9.5px;
+        }
+
+        .fee-table th,
+        .fee-table td {
+            padding: 3px 8px;
+            border: 1px solid #999;
+        }
+
+        .fee-table th {
+            text-align: left;
+            background: #eee;
+            font-weight: 700;
+        }
+
+        .fee-table td {
+            text-align: right;
+        }
+
+        /* ── Signature lines ─────────────────────────────────── */
+        .signature-section {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 16px;
+            padding-top: 6px;
+        }
+
+        .signature-block {
+            font-size: 10px;
+            font-weight: 600;
+        }
+
+        .signature-line {
+            border-bottom: 1px solid #333;
+            width: 180px;
+            display: inline-block;
+            margin-left: 4px;
+        }
+
+        /* ================================================================
+           PRINT STYLES
+           ================================================================ */
+
+        @media print {
+            body {
+                background: #fff;
+                -webkit-print-color-adjust: exact;
+                print-color-adjust: exact;
+            }
+
+            .print-bar {
+                display: none !important;
+            }
+
+            .report-sheet {
+                margin: 0;
+                border: none;
+                box-shadow: none;
+                padding: 8mm 12mm 8mm;
+                width: 100%;
+                min-height: auto;
+            }
+
+            @page {
+                size: A4 portrait;
+                margin: 6mm 4mm;
+            }
+
+            .grades-table th {
+                background: #111 !important;
+                color: #fff !important;
+            }
+
+            .aggregate-row td {
+                background: #111 !important;
+                color: #fff !important;
+            }
+
+            .scale-card-title {
+                background: #111 !important;
+                color: #fff !important;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Print toolbar (hidden on print) -->
+    <div class="print-bar">
+        <span>Terminal Report Sheet — {{ student.user.get_full_name }}</span>
+        <div class="print-bar-actions">
+            <a href="{% url 'student:results' %}" class="btn-back">← Back to Results</a>
+            <button class="btn-print" onclick="window.print()">🖨️ Print Report Card</button>
+        </div>
+    </div>
+
+    <!-- A4 Report Sheet -->
+    <div class="report-sheet">
+
+        <!-- ─── School Header ──────────────────────────────── -->
+        <div class="school-header">
+            <div class="school-header-top">
+                <img src="{% static 'admin/img/sf_logo.png' %}" alt="School Logo" class="school-logo">
+                <div>
+                    <div class="school-name">St. Francis' Complex School</div>
+                    <div class="school-motto">Lead Don't Be Led</div>
+                </div>
+                <img src="{% static 'admin/img/sf_logo.png' %}" alt="School Logo" class="school-logo">
+            </div>
+            <div class="school-contacts">
+                P.O. Box 86, Jasikan B/A &nbsp;|&nbsp;
+                Tel: 032991808, 034660604, 024940027 &nbsp;|&nbsp;
+                Email: jasikanstfrancis@yahoo.com
+            </div>
+            <div class="report-title">Terminal Report Sheet</div>
+        </div>
+
+        <!-- ─── Student Information ────────────────────────── -->
+        <div class="student-info">
+            <div class="info-row">
+                <span class="info-label">Term:</span>
+                <span class="info-value">{{ term_display }}</span>
+            </div>
+            <div class="info-row">
+                <span class="info-label">Academic Year:</span>
+                <span class="info-value">{{ academic_year.year }}</span>
+            </div>
+
+            <div class="info-row">
+                <span class="info-label">End of Term:</span>
+                <span class="info-value">{% if term.ends_on %}{{ term.ends_on|date:"F d, Y"|upper }}{% else %}—{% endif %}</span>
+            </div>
+            <div class="info-row">
+                <span class="info-label">Sex:</span>
+                <span class="info-value">{{ student.get_gender_display|default:"—" }}</span>
+            </div>
+
+            <div class="info-row">
+                <span class="info-label">Next Term Begins:</span>
+                <span class="info-value">—</span>
+            </div>
+            <div class="info-row">
+                <span class="info-label">Registration No.:</span>
+                <span class="info-value">{{ student.admission_number|default:"—" }}</span>
+            </div>
+
+            <div class="info-row">
+                <span class="info-label">Promoted To:</span>
+                <span class="info-value">{{ promoted_to|default:"—" }}</span>
+            </div>
+            <div class="info-row" style="border-bottom: none;"></div>
+
+            <div class="info-row">
+                <span class="info-label">Name of Student:</span>
+                <span class="info-value" style="font-weight: 700; text-transform: uppercase;">{{ student.user.get_full_name }}</span>
+            </div>
+            <div class="info-row">
+                <span class="info-label">Class Enrolment:</span>
+                <span class="info-value">{{ class_enrolment }}</span>
+            </div>
+
+            <div class="info-row">
+                <span class="info-label">Registered Class:</span>
+                <span class="info-value">{{ enrollment.form.name }}</span>
+            </div>
+            <div class="info-row">
+                <span class="info-label">Total Score:</span>
+                <span class="info-value" style="font-weight: 700;">{{ total_aggregate }}</span>
+            </div>
+        </div>
+
+        <!-- ─── Grades Table ───────────────────────────────── -->
+        <table class="grades-table">
+            <thead>
+                <tr>
+                    <th style="min-width: 140px;">Subject</th>
+                    <th>
+                        Class Score
+                        <span class="pct-header">50%</span>
+                    </th>
+                    <th>
+                        Exams Score
+                        <span class="pct-header">50%</span>
+                    </th>
+                    <th>
+                        Total Score
+                        <span class="pct-header">100%</span>
+                    </th>
+                    <th>Grade</th>
+                    <th>Position</th>
+                    <th>Remarks</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for row in grade_rows %}
+                <tr>
+                    <td>{{ row.subject_name }}</td>
+                    <td>{{ row.ca_weighted }}</td>
+                    <td>{{ row.exam_weighted }}</td>
+                    <td style="font-weight: 700;">{{ row.total_score }}</td>
+                    <td style="font-weight: 700;">{{ row.grade }}</td>
+                    <td>{{ row.position }}</td>
+                    <td style="font-size: 9.5px;">{{ row.remark }}</td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="7" style="text-align: center; padding: 16px; color: #888;">
+                        No completed grades available for this term.
+                    </td>
+                </tr>
+                {% endfor %}
+
+                {% if grade_rows %}
+                <tr class="aggregate-row">
+                    <td colspan="3" style="text-align: right;">Total Aggregate</td>
+                    <td>{{ total_aggregate }}</td>
+                    <td colspan="3"></td>
+                </tr>
+                {% endif %}
+            </tbody>
+        </table>
+
+        <!-- ─── Bottom Section: Remarks + Scale ────────────── -->
+        <div class="bottom-section">
+            <!-- Left: Attendance, Conduct, Remarks -->
+            <div class="remarks-section">
+                <div class="remark-line">
+                    <span class="remark-label">Attendance:</span>
+                    <span class="remark-value">{{ attendance_count|default:"—" }}</span>
+                </div>
+                <div class="remark-line">
+                    <span class="remark-label">Conduct:</span>
+                    <span class="remark-value">{{ conduct|default:".............................." }}</span>
+                </div>
+                <div class="remark-line">
+                    <span class="remark-label">Interest:</span>
+                    <span class="remark-value">{{ interest|default:".............................." }}</span>
+                </div>
+                <div class="remark-line" style="min-height: 30px;">
+                    <span class="remark-label">Class Teacher's Remarks:</span>
+                    <span class="remark-value">{{ class_teacher_remark|default:".............................." }}</span>
+                </div>
+                <div class="remark-line">
+                    <span class="remark-label">Class Teacher's Name:</span>
+                    <span class="remark-value">{{ class_teacher_name|default:".............................." }}</span>
+                </div>
+
+                <div class="signature-section">
+                    <div class="signature-block">
+                        Headteacher's Signature: <span class="signature-line"></span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right: Grading Scale + Fee -->
+            <div>
+                {% if use_standards %}
+                <!-- Standards-based grading scale (Primary) -->
+                <div class="scale-card">
+                    <div class="scale-card-title">Grading Scale</div>
+                    <table class="scale-table">
+                        <thead>
+                            <tr>
+                                <th>Score</th>
+                                <th>Grade</th>
+                                <th>Remark</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr><td>80 – 100</td><td>P</td><td>Proficient</td></tr>
+                            <tr><td>70 – 79</td><td>AP</td><td>Appr. Proficient</td></tr>
+                            <tr><td>65 – 69</td><td>D</td><td>Developing</td></tr>
+                            <tr><td>0 – 64</td><td>B</td><td>Beginning</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <!-- Traditional grading scale (JHS) -->
+                <div class="scale-card">
+                    <div class="scale-card-title">Average</div>
+                    <table class="scale-table">
+                        <thead>
+                            <tr>
+                                <th>Score</th>
+                                <th>Grade</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr><td>80 – 100</td><td>1</td></tr>
+                            <tr><td>75 – 79</td><td>2</td></tr>
+                            <tr><td>70 – 74</td><td>3</td></tr>
+                            <tr><td>65 – 69</td><td>4</td></tr>
+                            <tr><td>60 – 64</td><td>5</td></tr>
+                            <tr><td>55 – 59</td><td>6</td></tr>
+                            <tr><td>50 – 54</td><td>7</td></tr>
+                            <tr><td>40 – 49</td><td>8</td></tr>
+                            <tr><td>0 – 39</td><td>9</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+                {% endif %}
+
+                <!-- Fee table (placeholder) -->
+                <div class="fee-card">
+                    <table class="fee-table">
+                        <tr>
+                            <th>School Fee (GH¢)</th>
+                            <td></td>
+                        </tr>
+                        <tr>
+                            <th>Fee Arrears</th>
+                            <td></td>
+                        </tr>
+                        <tr>
+                            <th>Fee (Next Term)</th>
+                            <td></td>
+                        </tr>
+                        <tr style="font-weight: 700;">
+                            <th>Total</th>
+                            <td></td>
+                        </tr>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+</body>
+</html>

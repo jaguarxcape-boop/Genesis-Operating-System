@@ -1,41 +1,165 @@
-{% extends 'portal/base_with_sidebar.html' %}
+{% extends 'portal/student/base.html' %}
 
-{% block title %}Student Dashboard - St. Francis Portal{% endblock %}
+{% block title %}Dashboard{% endblock %}
 
-{% block content %}
-<div class="content-header">
-    <h1>Welcome, {{ user.first_name|default:user.username }}!</h1>
-    <p>This is your student dashboard. Here you can find an overview of your academic performance, attendance, and important announcements.</p>
-</div>
+{% block student_content %}
+    <section class="hero-panel">
+        <div class="row align-items-center g-4">
+            <div class="col-lg-8">
+                <p class="text-uppercase small fw-semibold mb-2" style="letter-spacing: 0.08em; color: rgba(255,255,255,0.78);">
+                    Student Dashboard
+                </p>
+                <h1 class="h2 fw-bold mb-2">Welcome back, {{ request.user.first_name|default:request.user.username }}.</h1>
+                <p class="mb-0" style="color: rgba(255,255,255,0.82);">
+                    {% if active_term %}
+                        {{ active_term.get_term_display }} of {{ active_year.year }} is active.
+                    {% else %}
+                        Your portal is ready. Academic data will appear here as soon as the school opens an active term.
+                    {% endif %}
+                </p>
+            </div>
+            <div class="col-lg-4">
+                <div class="info-panel p-3" style="background: rgba(255,255,255,0.12); border-color: rgba(255,255,255,0.18); box-shadow: none;">
+                    <div class="small text-uppercase fw-semibold mb-2" style="letter-spacing: 0.08em; color: rgba(255,255,255,0.7);">Current Placement</div>
+                    <div class="fw-semibold">{{ current_enrollment.form.name|default:student.form.name|default:"Not assigned" }}</div>
+                    <div style="color: rgba(255,255,255,0.78);">{{ current_enrollment.department.get_name_display|default:student.department.get_name_display|default:"Department pending" }}</div>
+                    <hr style="border-color: rgba(255,255,255,0.12);">
+                    <div class="small" style="color: rgba(255,255,255,0.78);">
+                        Class teacher:
+                        <strong class="text-white">
+                            {% if form_teacher_assignment %}
+                                {{ form_teacher_assignment.teacher.user.get_full_name|default:form_teacher_assignment.teacher.user.username }}
+                            {% else %}
+                                Not assigned yet
+                            {% endif %}
+                        </strong>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
 
-<div class="row">
-    <div class="col-md-6 col-lg-4 mb-4">
-        <div class="card shadow-sm">
-            <div class="card-body">
-                <h5 class="card-title">My Grades</h5>
-                <p class="card-text">View your grades for all subjects and terms.</p>
-                <a href="{% url 'student:grades' %}" class="btn btn-primary">View Grades</a>
+    <div class="row g-4 mb-4">
+        <div class="col-md-6 col-xl-3">
+            <div class="card stat-card">
+                <div class="stat-label">Subjects This Term</div>
+                <div class="stat-value">{{ grade_overview.total_subjects }}</div>
+                <p class="stat-note">{{ grade_overview.complete_count }} finalized, {{ grade_overview.pending_count }} still pending.</p>
+            </div>
+        </div>
+        <div class="col-md-6 col-xl-3">
+            <div class="card stat-card">
+                <div class="stat-label">Current Average</div>
+                <div class="stat-value">{{ grade_overview.average_total_label }}</div>
+                <p class="stat-note">
+                    {% if grade_overview.best_row %}
+                        Top subject so far: {{ grade_overview.best_row.subject_name }}.
+                    {% else %}
+                        Your average updates once complete grades are entered.
+                    {% endif %}
+                </p>
+            </div>
+        </div>
+        <div class="col-md-6 col-xl-3">
+            <div class="card stat-card">
+                <div class="stat-label">Attendance</div>
+                <div class="stat-value">{{ attendance_summary.attendance_rate_label }}</div>
+                <p class="stat-note">{{ attendance_summary.present_count }} present days across {{ attendance_summary.active_days }} open school days.</p>
+            </div>
+        </div>
+        <div class="col-md-6 col-xl-3">
+            <div class="card stat-card">
+                <div class="stat-label">Work In Progress</div>
+                <div class="stat-value">{{ grade_overview.in_progress_count }}</div>
+                <p class="stat-note">Subjects where marks are partially entered by teachers.</p>
             </div>
         </div>
     </div>
-    <div class="col-md-6 col-lg-4 mb-4">
-        <div class="card shadow-sm">
-            <div class="card-body">
-                <h5 class="card-title">My Profile</h5>
-                <p class="card-text">Update your personal information and contact details.</p>
-                <a href="{% url 'student:profile' %}" class="btn btn-primary">View Profile</a>
+
+    <div class="row g-4">
+        <div class="col-lg-8">
+            <div class="table-wrap">
+                <div class="p-4 pb-0">
+                    <div class="section-title">Current Term Snapshot</div>
+                    <p class="section-copy">A quick look at the subjects already opened for this term.</p>
+                </div>
+                {% if grade_rows %}
+                    <div class="table-responsive">
+                        <table class="table align-middle mb-0">
+                            <thead>
+                                <tr>
+                                    <th>Subject</th>
+                                    <th>Teacher</th>
+                                    <th>Status</th>
+                                    <th>Total</th>
+                                    <th>Grade</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for row in grade_rows %}
+                                    <tr>
+                                        <td>
+                                            <div class="fw-semibold">{{ row.subject_name }}</div>
+                                            <small class="text-muted">{{ row.form_name }}</small>
+                                        </td>
+                                        <td>{{ row.teacher_name }}</td>
+                                        <td>
+                                            <span class="badge rounded-pill badge-soft-{% if row.status_tone == 'success' %}success{% elif row.status_tone == 'warning' %}warning{% else %}secondary{% endif %}">
+                                                {{ row.status_label }}
+                                            </span>
+                                        </td>
+                                        <td>{{ row.grade.total_score|default:"-" }}</td>
+                                        <td>{{ row.grade.grade_letter|default:"-" }}</td>
+                                    </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                    <div class="p-4 pt-3">
+                        <a href="{% url 'student:assignments' %}" class="btn btn-outline-primary btn-sm">Open Full Subject Overview</a>
+                        <a href="{% url 'student:grades' %}" class="btn btn-primary btn-sm">View Detailed Grades</a>
+                    </div>
+                {% else %}
+                    <div class="p-4 pt-0">
+                        <div class="alert alert-info mb-0">No current-term subjects are available yet.</div>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+
+        <div class="col-lg-4">
+            <div class="card p-4 mb-4">
+                <div class="section-title">Class Teacher Note</div>
+                <p class="section-copy">Your latest pastoral update for the active term.</p>
+                {% if current_remark %}
+                    <div class="mb-3">
+                        <span class="badge rounded-pill badge-soft-primary">{{ current_remark.get_conduct_rating_display|default:"Conduct pending" }}</span>
+                    </div>
+                    <p class="mb-2">{{ current_remark.remark|default:"No written remark yet." }}</p>
+                    <small class="text-muted">
+                        Updated for {{ current_remark.term.get_term_display }}{% if current_remark.form_assignment.teacher %} by {{ current_remark.form_assignment.teacher.user.get_full_name|default:current_remark.form_assignment.teacher.user.username }}{% endif %}.
+                    </small>
+                {% else %}
+                    <div class="alert alert-light border mb-0">No class teacher remark has been published for the active term yet.</div>
+                {% endif %}
+            </div>
+
+            <div class="card p-4">
+                <div class="section-title">Attendance Breakdown</div>
+                <p class="section-copy">A quick summary of your current-term attendance record.</p>
+                <dl class="key-value">
+                    <dt>Present</dt>
+                    <dd>{{ attendance_summary.present_count }}</dd>
+                    <dt>Late</dt>
+                    <dd>{{ attendance_summary.late_count }}</dd>
+                    <dt>Medical</dt>
+                    <dd>{{ attendance_summary.medical_count }}</dd>
+                    <dt>Absent</dt>
+                    <dd>{{ attendance_summary.absent_count }}</dd>
+                    <dt>Excused</dt>
+                    <dd>{{ attendance_summary.excused_count }}</dd>
+                </dl>
             </div>
         </div>
     </div>
-    <div class="col-md-6 col-lg-4 mb-4">
-        <div class="card shadow-sm">
-            <div class="card-body">
-                <h5 class="card-title">Academic Results</h5>
-                <p class="card-text">See your overall academic results and progress reports.</p>
-                <a href="{% url 'student:results' %}" class="btn btn-primary">View Results</a>
-            </div>
-        </div>
-    </div>
-    <!-- Add more cards for announcements, attendance, etc. -->
-</div>
 {% endblock %}

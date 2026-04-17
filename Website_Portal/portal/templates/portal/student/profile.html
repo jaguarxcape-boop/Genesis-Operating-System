@@ -1,0 +1,94 @@
+{% extends 'portal/student/base.html' %}
+
+{% block title %}Profile{% endblock %}
+
+{% block student_content %}
+    <section class="hero-panel">
+        <p class="text-uppercase small fw-semibold mb-2" style="letter-spacing: 0.08em; color: rgba(255,255,255,0.78);">My Profile</p>
+        <h1 class="h2 fw-bold mb-2">{{ student.user.get_full_name|default:student.user.username }}</h1>
+        <p class="mb-0" style="color: rgba(255,255,255,0.82);">
+            Admission number: {{ student.admission_number|default:"Pending" }}.
+        </p>
+    </section>
+
+    <div class="row g-4 mb-4">
+        <div class="col-lg-6">
+            <div class="card p-4 h-100">
+                <div class="section-title">Academic Placement</div>
+                <p class="section-copy">Your current form, department, and assigned class teacher.</p>
+                <dl class="key-value">
+                    <dt>Form</dt>
+                    <dd>{{ current_enrollment.form.name|default:student.form.name|default:"Not assigned" }}</dd>
+                    <dt>Department</dt>
+                    <dd>{{ current_enrollment.department.get_name_display|default:student.department.get_name_display|default:"Not assigned" }}</dd>
+                    <dt>Academic Year</dt>
+                    <dd>{{ active_year.year|default:"Not set" }}</dd>
+                    <dt>Class Teacher</dt>
+                    <dd>
+                        {% if form_teacher_assignment %}
+                            {{ form_teacher_assignment.teacher.user.get_full_name|default:form_teacher_assignment.teacher.user.username }}
+                        {% else %}
+                            Not assigned
+                        {% endif %}
+                    </dd>
+                </dl>
+            </div>
+        </div>
+        <div class="col-lg-6">
+            <div class="card p-4 h-100">
+                <div class="section-title">Contact & Guardian</div>
+                <p class="section-copy">Reachable contact details on record.</p>
+                <dl class="key-value">
+                    <dt>Email</dt>
+                    <dd>{{ student.user.email|default:"Not provided" }}</dd>
+                    <dt>Residential Address</dt>
+                    <dd>{{ student.residential_address|default:"Not provided" }}</dd>
+                    <dt>Guardian</dt>
+                    <dd>{{ student.guardian_name|default:"Not recorded" }}</dd>
+                    <dt>Guardian Phone</dt>
+                    <dd>{{ student.guardian_phone|default:"Not recorded" }}</dd>
+                </dl>
+            </div>
+        </div>
+    </div>
+
+    <div class="row g-4 mb-4">
+        <div class="col-lg-6">
+            <div class="card p-4 h-100">
+                <div class="section-title">Personal Details</div>
+                <p class="section-copy">Key personal information for your school record.</p>
+                <dl class="key-value">
+                    <dt>Date of Birth</dt>
+                    <dd>{{ student.date_of_birth|date:"F j, Y"|default:"Not provided" }}</dd>
+                    <dt>Gender</dt>
+                    <dd>{{ student.get_gender_display|default:"Not provided" }}</dd>
+                    <dt>Nationality</dt>
+                    <dd>{{ student.get_nationality_display|default:"Not provided" }}</dd>
+                    <dt>Religion</dt>
+                    <dd>{{ student.get_religion_display|default:"Not provided" }}</dd>
+                </dl>
+            </div>
+        </div>
+        <div class="col-lg-6">
+            <div class="card p-4 h-100">
+                <div class="section-title">Attendance Snapshot</div>
+                <p class="section-copy">Current term attendance summary.</p>
+                <dl class="key-value">
+                    <dt>Attendance Rate</dt>
+                    <dd>{{ attendance_summary.attendance_rate_label }}</dd>
+                    <dt>Present Days</dt>
+                    <dd>{{ attendance_summary.present_count }}</dd>
+                    <dt>Late Days</dt>
+                    <dd>{{ attendance_summary.late_count }}</dd>
+                    <dt>Absent Days</dt>
+                    <dd>{{ attendance_summary.absent_count }}</dd>
+                </dl>
+            </div>
+        </div>
+    </div>
+
+    <div class="d-flex flex-wrap gap-2">
+        <a href="{% url 'student:change_password' %}" class="btn btn-primary">Change Password</a>
+        <a href="{% url 'student:grades' %}" class="btn btn-outline-primary">View Grades</a>
+    </div>
+{% endblock %}

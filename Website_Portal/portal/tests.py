@@ -1,9 +1,13 @@
 from datetime import date
+from io import StringIO
 
+from django.core.management import call_command
+from django.core.exceptions import ValidationError
 from django.test import Client, TestCase
 from django.contrib.auth import get_user_model
 from django.urls import reverse
 
+from .academic_cycle import apply_academic_rollover
 from .attendance import calculate_weekly_closing, generate_open_calendar_days
 from .models import (
     User, StudentProfile, StudentEnrollment, TeacherProfile, SchoolForm, Subject,
@@ -212,15 +216,15 @@ class StudentEnrollmentAdminAccessTests(TestCase):
         response = self.client.get(reverse('portal_admin:index'))
 
         self.assertEqual(response.status_code, 200)
-        self.assertContains(response, reverse('portal_admin:portal_academicyear_changelist'))
+        self.assertContains(response, reverse('portal_admin:academics_academicyear_changelist'))
         self.assertContains(response, 'Manage Academic Years')
-        self.assertContains(response, reverse('portal_admin:portal_academicyear_change', args=[self.year.pk]))
+        self.assertContains(response, reverse('portal_admin:academics_academicyear_change', args=[self.year.pk]))
         self.assertContains(response, 'Edit Active Year')
-        self.assertContains(response, reverse('portal_admin:portal_academicterm_changelist'))
+        self.assertContains(response, reverse('portal_admin:academics_academicterm_changelist'))
         self.assertContains(response, 'Manage Academic Terms')
-        self.assertContains(response, reverse('portal_admin:portal_academicterm_change', args=[self.term.pk]))
+        self.assertContains(response, reverse('portal_admin:academics_academicterm_change', args=[self.term.pk]))
         self.assertContains(response, 'Edit Active Term')
-        self.assertContains(response, reverse('portal_admin:portal_studentenrollment_changelist'))
+        self.assertContains(response, reverse('portal_admin:students_studentenrollment_changelist'))
         self.assertContains(response, 'Student Enrollments')
         self.assertContains(response, reverse('portal_admin:enroll_student'))
         self.assertContains(response, 'Enroll Student')
@@ -256,7 +260,7 @@ class StudentEnrollmentAdminAccessTests(TestCase):
 
         self.assertRedirects(
             response,
-            reverse('portal_admin:portal_studentprofile_change', args=[enrolled_profile.pk]),
+            reverse('portal_admin:students_studentprofile_change', args=[enrolled_profile.pk]),
         )
         self.assertEqual(enrolled_user.role, User.Role.STUDENT)
         self.assertTrue(enrolled_user.is_approved)
@@ -270,7 +274,7 @@ class StudentEnrollmentAdminAccessTests(TestCase):
     def test_student_change_page_links_to_enrollment_history(self):
         self.client.login(username='admin', password='adminpass123')
         response = self.client.get(
-            reverse('portal_admin:portal_studentprofile_change', args=[self.profile.pk])
+            reverse('portal_admin:students_studentprofile_change', args=[self.profile.pk])
         )
 
         self.assertEqual(response.status_code, 200)
@@ -278,7 +282,7 @@ class StudentEnrollmentAdminAccessTests(TestCase):
         self.assertContains(response, 'Enrollment History')
         self.assertContains(
             response,
-            reverse('portal_admin:portal_studentenrollment_changelist') + f'?student__id__exact={self.profile.pk}',
+            reverse('portal_admin:students_studentenrollment_changelist') + f'?student__id__exact={self.profile.pk}',
         )
 
 class GradeCalculationTests(TestCase):
@@ -600,7 +604,7 @@ class AttendanceAdminAccessTests(TestCase):
         from django.test.client import RequestFactory
         from portal.admin import AcademicTermAdmin, admin_site
 
-        request = RequestFactory().post(reverse('portal_admin:portal_academicterm_changelist'))
+        request = RequestFactory().post(reverse('portal_admin:academics_academicterm_changelist'))
         request.user = self.admin_user
         request.session = self.client.session
         setattr(request, '_messages', FallbackStorage(request))
@@ -613,7 +617,7 @@ class AttendanceAdminAccessTests(TestCase):
     def test_term_change_page_exposes_calendar_tools_and_generate_link(self):
         self.client.login(username='attendance.admin', password='adminpass123')
         response = self.client.get(
-            reverse('portal_admin:portal_academicterm_change', args=[self.term.pk])
+            reverse('portal_admin:academics_academicterm_change', args=[self.term.pk])
         )
 
         self.assertEqual(response.status_code, 200)
@@ -622,7 +626,7 @@ class AttendanceAdminAccessTests(TestCase):
         self.assertContains(response, 'Not generated yet')
         self.assertContains(
             response,
-            reverse('portal_admin:portal_academicterm_generate_calendar', args=[self.term.pk]),
+            reverse('portal_admin:academics_academicterm_generate_calendar', args=[self.term.pk]),
         )
         self.assertContains(response, 'Generate Calendar Days')
         self.assertContains(response, 'View Calendar Days')
@@ -630,13 +634,13 @@ class AttendanceAdminAccessTests(TestCase):
     def test_term_change_page_generate_link_creates_calendar_and_redirects_back(self):
         self.client.login(username='attendance.admin', password='adminpass123')
         response = self.client.get(
-            reverse('portal_admin:portal_academicterm_generate_calendar', args=[self.term.pk]),
+            reverse('portal_admin:academics_academicterm_generate_calendar', args=[self.term.pk]),
             follow=True,
         )
 
         self.assertRedirects(
             response,
-            reverse('portal_admin:portal_academicterm_change', args=[self.term.pk]),
+            reverse('portal_admin:academics_academicterm_change', args=[self.term.pk]),
         )
         self.assertEqual(SchoolCalendarDay.objects.filter(term=self.term).count(), 5)
         self.assertContains(response, 'Attendance calendar updated')
@@ -653,17 +657,17 @@ class AttendanceAdminAccessTests(TestCase):
         self.year.save()
 
         year_change_response = self.client.get(
-            reverse('portal_admin:portal_academicyear_change', args=[self.year.pk])
+            reverse('portal_admin:academics_academicyear_change', args=[self.year.pk])
         )
         term_change_response = self.client.get(
-            reverse('portal_admin:portal_academicterm_change', args=[self.term.pk])
+            reverse('portal_admin:academics_academicterm_change', args=[self.term.pk])
         )
 
         self.assertEqual(year_change_response.status_code, 200)
         self.assertEqual(term_change_response.status_code, 200)
 
         self.client.post(
-            reverse('portal_admin:portal_academicyear_change', args=[self.year.pk]),
+            reverse('portal_admin:academics_academicyear_change', args=[self.year.pk]),
             data={
                 'year': self.year.year,
                 'is_active': 'on',
@@ -674,7 +678,7 @@ class AttendanceAdminAccessTests(TestCase):
         self.assertTrue(self.year.is_active)
 
         self.client.post(
-            reverse('portal_admin:portal_academicterm_change', args=[self.term.pk]),
+            reverse('portal_admin:academics_academicterm_change', args=[self.term.pk]),
             data={
                 'year': str(self.year.pk),
                 'term': self.term.term,
@@ -687,3 +691,180 @@ class AttendanceAdminAccessTests(TestCase):
         )
         self.term.refresh_from_db()
         self.assertTrue(self.term.is_active)
+
+
+class AcademicRolloverTests(TestCase):
+    def setUp(self):
+        self.client = Client()
+        self.admin_user = User.objects.create_superuser(
+            username='rollover.admin',
+            email='rollover.admin@test.com',
+            password='adminpass123',
+        )
+        self.year = AcademicYear.objects.create(
+            year='2025/2026',
+            is_active=True,
+            year_status=AcademicYear.AcademicYearStatus.ACTIVE,
+        )
+        self.term = AcademicTerm.objects.create(
+            year=self.year,
+            term=AcademicTerm.AcademicTermChoices.THIRD_TERM,
+            is_active=True,
+            term_status=AcademicTerm.AcademicTermStatus.ACTIVE,
+            starts_on=date(2026, 4, 1),
+            ends_on=date(2026, 4, 10),
+        )
+
+    def test_apply_academic_rollover_archives_year_after_third_term_end(self):
+        status = apply_academic_rollover(today=date(2026, 4, 11))
+
+        self.assertTrue(status.rolled_over)
+
+        self.year.refresh_from_db()
+        self.term.refresh_from_db()
+
+        self.assertFalse(self.year.is_active)
+        self.assertEqual(self.year.year_status, AcademicYear.AcademicYearStatus.ARCHIVED)
+        self.assertFalse(self.term.is_active)
+        self.assertTrue(self.term.is_locked)
+        self.assertEqual(self.term.term_status, AcademicTerm.AcademicTermStatus.INACTIVE)
+        self.assertEqual(self.term.ended_at, date(2026, 4, 10))
+
+    def test_setup_wizard_rolls_over_ended_third_term_and_starts_with_year_step(self):
+        self.client.login(username='rollover.admin', password='adminpass123')
+
+        response = self.client.get(reverse('portal_admin:setup_wizard'))
+
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, 'Initial Setup: Academic Year')
+
+        self.year.refresh_from_db()
+        self.term.refresh_from_db()
+        self.assertFalse(self.year.is_active)
+        self.assertFalse(self.term.is_active)
+
+    def test_term_add_view_redirects_to_setup_when_no_active_year_exists(self):
+        apply_academic_rollover(today=date(2026, 4, 11))
+        self.client.login(username='rollover.admin', password='adminpass123')
+
+        response = self.client.get(reverse('portal_admin:academics_academicterm_add'), follow=True)
+
+        self.assertRedirects(response, reverse('portal_admin:setup_wizard'))
+        self.assertContains(response, 'Create and activate a new academic year before adding a new term.')
+
+    def test_run_academic_rollover_command_reuses_same_service(self):
+        output = StringIO()
+
+        call_command('run_academic_rollover', stdout=output)
+
+        self.year.refresh_from_db()
+        self.term.refresh_from_db()
+
+        self.assertFalse(self.year.is_active)
+        self.assertFalse(self.term.is_active)
+        self.assertIn('has ended', output.getvalue())
+
+    def test_warning_status_surfaces_when_third_term_is_near_end(self):
+        warning_term = AcademicTerm.objects.create(
+            year=AcademicYear.objects.create(
+                year='2026/2027',
+                is_active=True,
+                year_status=AcademicYear.AcademicYearStatus.ACTIVE,
+            ),
+            term=AcademicTerm.AcademicTermChoices.THIRD_TERM,
+            is_active=True,
+            term_status=AcademicTerm.AcademicTermStatus.ACTIVE,
+            starts_on=date(2027, 7, 1),
+            ends_on=date(2027, 7, 7),
+        )
+
+        status = apply_academic_rollover(today=date(2027, 7, 1))
+
+        self.assertFalse(status.rolled_over)
+        self.assertTrue(status.warning_due)
+        self.assertIn('Prepare the next academic year now.', status.warning_message)
+
+        warning_term.refresh_from_db()
+        self.assertTrue(warning_term.is_active)
+
+    def test_apply_academic_rollover_closes_year_when_third_term_exists_but_is_not_active(self):
+        self.term.is_active = False
+        self.term.term_status = AcademicTerm.AcademicTermStatus.INACTIVE
+        self.term.ended_at = date(2026, 4, 10)
+        self.term.save()
+
+        status = apply_academic_rollover(today=date(2026, 4, 11))
+
+        self.assertTrue(status.rolled_over)
+        self.year.refresh_from_db()
+        self.assertFalse(self.year.is_active)
+        self.assertEqual(self.year.year_status, AcademicYear.AcademicYearStatus.ARCHIVED)
+
+    def test_setup_wizard_post_does_not_reactivate_ended_term(self):
+        self.term.is_active = False
+        self.term.term_status = AcademicTerm.AcademicTermStatus.INACTIVE
+        self.term.ended_at = date(2026, 4, 10)
+        self.term.save()
+
+        self.client.login(username='rollover.admin', password='adminpass123')
+        response = self.client.post(
+            reverse('portal_admin:setup_wizard'),
+            data={
+                'step': 'term',
+                'term': AcademicTerm.AcademicTermChoices.THIRD_TERM,
+            },
+            follow=True,
+        )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, 'Initial Setup: Academic Year')
+
+        self.year.refresh_from_db()
+        self.term.refresh_from_db()
+        self.assertFalse(self.year.is_active)
+        self.assertFalse(self.term.is_active)
+
+
+class AcademicYearSetupWizardTests(TestCase):
+    def setUp(self):
+        self.client = Client()
+        self.admin_user = User.objects.create_superuser(
+            username='setup.admin',
+            email='setup.admin@test.com',
+            password='adminpass123',
+        )
+
+    def test_setup_wizard_does_not_create_duplicate_year_for_same_label(self):
+        existing_year = AcademicYear.objects.create(
+            year='2025/2026',
+            is_active=False,
+            year_status=AcademicYear.AcademicYearStatus.INACTIVE,
+        )
+        self.client.login(username='setup.admin', password='adminpass123')
+
+        response = self.client.post(
+            reverse('portal_admin:setup_wizard'),
+            data={
+                'step': 'year',
+                'year': '2025',
+            },
+            follow=True,
+        )
+
+        self.assertEqual(AcademicYear.objects.filter(year='2025/2026').count(), 1)
+        existing_year.refresh_from_db()
+        self.assertTrue(existing_year.is_active)
+        self.assertContains(response, 'has been activated instead of creating a duplicate')
+
+    def test_academic_year_model_rejects_duplicate_normalized_labels(self):
+        AcademicYear.objects.create(
+            year='2025/2026',
+            is_active=True,
+            year_status=AcademicYear.AcademicYearStatus.ACTIVE,
+        )
+
+        with self.assertRaisesMessage(ValidationError, 'already exists'):
+            AcademicYear.objects.create(
+                year='2025',
+                is_active=False,
+            )

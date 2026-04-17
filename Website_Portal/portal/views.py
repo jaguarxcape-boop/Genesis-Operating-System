@@ -1,7 +1,36 @@
-from django.shortcuts import render, get_object_or_404, redirect
+from django.contrib.auth import logout
 from django.contrib.auth.decorators import login_required
+from django.contrib.auth.views import LoginView
 from django.contrib import messages
-from .models import User
+from django.conf import settings
+from django.shortcuts import render, redirect
+from django.urls import reverse
+
+from .forms import ApprovedAuthenticationForm
+from .models import SubjectAssignmentToTeacher, User
+
+
+class PortalLoginView(LoginView):
+    authentication_form = ApprovedAuthenticationForm
+    template_name = 'registration/login.html'
+
+    def get_success_url(self):
+        return self.get_redirect_url() or reverse('dashboard')
+
+
+def _approved_session_required(request):
+    if settings.DEBUG or getattr(settings, 'TESTING', False):
+        return None
+
+    if request.user.is_superuser:
+        return None
+
+    if getattr(request.user, 'is_approved', False):
+        return None
+
+    logout(request)
+    messages.error(request, 'Your account is pending approval. Please contact the administrator.')
+    return redirect('login')
 
 @login_required
 def dashboard_router(request):
@@ -12,7 +41,11 @@ def dashboard_router(request):
     # SECURITY: Ensure user is authenticated before checking role
     if not request.user.is_authenticated:
         return redirect('login')
-    
+
+    approval_redirect = _approved_session_required(request)
+    if approval_redirect is not None:
+        return approval_redirect
+
     role = getattr(request.user, 'role', None)
 
     # Only redirect to admin if user has explicit admin role (not just is_staff)
@@ -31,6 +64,10 @@ def dashboard_router(request):
 
 @login_required
 def teacher_dashboard(request):
+    approval_redirect = _approved_session_required(request)
+    if approval_redirect is not None:
+        return approval_redirect
+
     # 1. Look up the logged-in user's Teacher Profile
     # Assuming the user has a related teacher_profile (OneToOne)
     try:
@@ -165,20 +202,7 @@ def unified_results(request):
         })
     
     elif role == User.Role.STUDENT:
-        try:
-            student = request.user.student_profile
-            grades = GradeResult.objects.filter(
-                student=student,
-                entry_status=GradeResult.EntryStatus.COMPLETE,
-            )
-            return render(request, 'portal/student/results.html', {
-                'user_role': 'STUDENT',
-                'student': student,
-                'grades': grades,
-            })
-        except AttributeError:
-            messages.error(request, "Student profile not found.")
-            return redirect('dashboard')
+        return redirect('student:results')
     
     messages.error(request, "Role not configured.")
     return redirect('dashboard')

@@ -1,53 +1,86 @@
-{% extends 'portal/base_with_sidebar.html' %}
+{% extends 'portal/student/base.html' %}
 
-{% block title %}St. Francis Portal - My Results{% endblock %}
+{% block title %}Results{% endblock %}
 
-{% block content %}
-    <div class="content-header">
-        <h1>📈 Academic Results</h1>
-        <p>Form: <strong>{{ student.form.name }}</strong></p>
-    </div>
+{% block student_content %}
+    <section class="hero-panel">
+        <p class="text-uppercase small fw-semibold mb-2" style="letter-spacing: 0.08em; color: rgba(255,255,255,0.78);">Academic Summary</p>
+        <h1 class="h2 fw-bold mb-2">My Results Archive</h1>
+        <p class="mb-0" style="color: rgba(255,255,255,0.82);">
+            Consolidated results for every term with completed scores.
+        </p>
+    </section>
 
-    {% if grades %}
-        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 15px; margin-bottom: 30px;">
-            <div style="background: linear-gradient(135deg, var(--accent) 0%, #2980b9 100%); color: white; padding: 20px; border-radius: 8px; text-align: center;">
-                <div style="font-size: 12px; opacity: 0.9;">Total Subjects</div>
-                <div style="font-size: 32px; font-weight: 700; margin-top: 5px;">{{ grades|length }}</div>
+    <div class="row g-4 mb-4">
+        <div class="col-md-6 col-xl-3">
+            <div class="card stat-card">
+                <div class="stat-label">Total Completed Subjects</div>
+                <div class="stat-value">{{ historical_subject_count }}</div>
+                <p class="stat-note">Across all terms with published results.</p>
             </div>
         </div>
+        <div class="col-md-6 col-xl-3">
+            <div class="card stat-card">
+                <div class="stat-label">Terms Reported</div>
+                <div class="stat-value">{{ result_groups|length }}</div>
+                <p class="stat-note">Each term groups its own report card.</p>
+            </div>
+        </div>
+    </div>
 
-        <div style="background: white; border-radius: 8px; overflow: hidden; box-shadow: 0 2px 4px rgba(0,0,0,0.05);">
-            <table style="width: 100%; margin: 0; border-collapse: collapse;">
-                <thead style="background-color: var(--navy); color: white;">
-                    <tr>
-                        <th style="padding: 12px 15px; text-align: left; font-weight: 600;">Subject</th>
-                        <th style="padding: 12px 15px; text-align: center; font-weight: 600;">CA</th>
-                        <th style="padding: 12px 15px; text-align: center; font-weight: 600;">Exam</th>
-                        <th style="padding: 12px 15px; text-align: center; font-weight: 600;">Total</th>
-                        <th style="padding: 12px 15px; text-align: center; font-weight: 600;">Grade</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    {% for grade in grades %}
-                        <tr style="border-bottom: 1px solid #ecf0f1;">
-                            <td style="padding: 12px 15px; color: var(--navy); font-weight: 500;">{{ grade.subject.name }}</td>
-                            <td style="padding: 12px 15px; text-align: center; color: #555;">{{ grade.test_1|add:grade.group_work|add:grade.test_2|add:grade.project_work }}/60</td>
-                            <td style="padding: 12px 15px; text-align: center; color: #555;">{{ grade.exam_score }}/100</td>
-                            <td style="padding: 12px 15px; text-align: center; font-weight: 600; color: var(--navy);">{{ grade.total_score }}</td>
-                            <td style="padding: 12px 15px; text-align: center;">
-                                <span style="display: inline-block; padding: 5px 10px; border-radius: 4px; font-weight: 600; background: var(--accent); color: white;">
-                                    {{ grade.grade_letter }}
-                                </span>
-                            </td>
-                        </tr>
-                    {% endfor %}
-                </tbody>
-            </table>
-        </div>
+    {% if result_groups %}
+        {% for group in result_groups %}
+            <div class="table-wrap mb-4">
+                <div class="p-4 pb-0">
+                    <div class="d-flex align-items-center justify-content-between flex-wrap gap-2">
+                        <div>
+                            <div class="section-title">{{ group.term_label }} - {{ group.academic_year_label }}</div>
+                            <p class="section-copy">
+                                {{ group.subject_count }} subjects completed. Average: {{ group.average_total_label }}.
+                            </p>
+                        </div>
+                        <a href="{% url 'student:report_card' group.term.pk %}"
+                           class="btn btn-sm"
+                           style="background: var(--navy); color: #fff; font-weight: 600; border-radius: 8px; padding: 6px 16px; text-decoration: none; white-space: nowrap;"
+                           id="report-card-btn-{{ group.term.pk }}">
+                            🖨️ View Report Card
+                        </a>
+                    </div>
+                </div>
+                <div class="table-responsive">
+                    <table class="table align-middle mb-0">
+                        <thead>
+                            <tr>
+                                <th>Subject</th>
+                                <th>Teacher</th>
+                                <th>Total</th>
+                                <th>Grade</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for row in group.rows %}
+                                <tr>
+                                    <td class="fw-semibold">{{ row.grade.subject.name }}</td>
+                                    <td>{{ row.teacher_name }}</td>
+                                    <td>{{ row.grade.total_score }}</td>
+                                    <td>{{ row.grade.grade_letter }}</td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% if group.remark %}
+                    <div class="p-4 border-top">
+                        <div class="section-title">Class Teacher Remark</div>
+                        <p class="section-copy mb-2">
+                            Conduct: {{ group.remark.get_conduct_rating_display|default:"Not provided" }}
+                        </p>
+                        <p class="mb-0">{{ group.remark.remark|default:"No remark provided." }}</p>
+                    </div>
+                {% endif %}
+            </div>
+        {% endfor %}
     {% else %}
-        <div style="background: white; padding: 40px; border-radius: 8px; text-align: center; color: #7f8c8d; box-shadow: 0 2px 4px rgba(0,0,0,0.05);">
-            <p style="font-size: 16px;">📭 No results available yet</p>
-            <p style="font-size: 13px;">Check back later!</p>
-        </div>
+        <div class="alert alert-info">No completed results are available yet.</div>
     {% endif %}
 {% endblock %}

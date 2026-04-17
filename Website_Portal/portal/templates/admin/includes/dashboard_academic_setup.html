@@ -32,13 +32,16 @@
                 </div>
 
                 <div class="sf-academic-actions" style="margin-top: 24px; padding-top: 16px; border-top: 1px solid var(--border); justify-content: flex-start; gap: 12px;">
-                    <a href="{% url 'portal_admin:portal_academicyear_change' active_year.pk %}" class="sf-inline-link">
+                    <a href="{% url 'portal_admin:academics_academicyear_change' active_year.pk %}" class="sf-inline-link">
                         ✏️ Edit Year Details
                     </a>
                     <a href="{% url 'portal_admin:academic_year_terms' active_year.pk %}" class="sf-inline-link muted">
                         ⚙️ Manage Academic Calendar & Terms
                     </a>
-                    <a href="{% url 'portal_admin:portal_academicyear_changelist' %}" class="sf-inline-link muted" style="margin-left: auto;">
+                    <a href="{% url 'portal_admin:promotions_dashboard' %}" class="sf-inline-link muted">
+                        Promote / Repeat Students
+                    </a>
+                    <a href="{% url 'portal_admin:academics_academicyear_changelist' %}" class="sf-inline-link muted" style="margin-left: auto;">
                         View All Years
                     </a>
                 </div>
@@ -49,7 +52,7 @@
                     <p style="font-size: 13px; color: var(--text-muted); max-width: 400px; margin: 8px auto 20px;">
                         An active academic year is required to manage terms, enrollments, and grading.
                     </p>
-                    <a href="{% url 'portal_admin:portal_academicyear_add' %}" class="sf-inline-link">
+                    <a href="{% url 'portal_admin:academics_academicyear_add' %}" class="sf-inline-link">
                         ➕ Initialize New Academic Year
                     </a>
                 </div>
@@ -57,4 +60,3 @@
         </div>
     </div>
 </div>
-

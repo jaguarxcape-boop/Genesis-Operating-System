@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Student Portal{% endblock %} | St. Francis Portal</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        :root {
+            --navy: #16324f;
+            --navy-dark: #10253b;
+            --gold: #d4ad4f;
+            --gold-soft: #f2e5b8;
+            --sky: #d9ecff;
+            --mint: #e3f6eb;
+            --surface: #ffffff;
+            --page: #f4f7fb;
+            --text: #17324a;
+            --muted: #617285;
+            --border: #dbe4ee;
+        }
+
+        body {
+            background: var(--page);
+            color: var(--text);
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        .portal-navbar {
+            background: linear-gradient(135deg, var(--navy) 0%, var(--navy-dark) 100%);
+            color: #fff;
+            box-shadow: 0 10px 24px rgba(22, 50, 79, 0.16);
+        }
+
+        .portal-navbar .navbar-brand,
+        .portal-navbar .navbar-text,
+        .portal-navbar .nav-link {
+            color: #fff;
+        }
+
+        .portal-navbar .navbar-brand {
+            font-weight: 700;
+            letter-spacing: 0.02em;
+        }
+
+        .student-tabs {
+            background: var(--surface);
+            border-bottom: 1px solid var(--border);
+            margin-bottom: 2rem;
+        }
+
+        .student-tabs-inner {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 1rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 1rem;
+            flex-wrap: wrap;
+        }
+
+        .student-tab-links {
+            display: flex;
+            align-items: center;
+            gap: 1.25rem;
+            flex-wrap: wrap;
+        }
+
+        .student-tab-links a,
+        .student-logout-btn {
+            padding: 1rem 0;
+            text-decoration: none;
+            color: var(--muted);
+            font-weight: 600;
+            border-bottom: 3px solid transparent;
+            background: none;
+            border-left: none;
+            border-right: none;
+            border-top: none;
+        }
+
+        .student-tab-links a:hover,
+        .student-logout-btn:hover {
+            color: var(--navy);
+            border-bottom-color: var(--gold);
+        }
+
+        .student-tab-links .active {
+            color: var(--navy);
+            border-bottom-color: var(--navy);
+        }
+
+        .student-logout-btn {
+            cursor: pointer;
+        }
+
+        .portal-shell {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 1rem 2rem;
+        }
+
+        .hero-panel {
+            background: linear-gradient(135deg, rgba(22, 50, 79, 0.96) 0%, rgba(16, 37, 59, 0.96) 100%);
+            color: #fff;
+            border-radius: 1rem;
+            padding: 1.75rem;
+            margin-bottom: 1.75rem;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .hero-panel::after {
+            content: '';
+            position: absolute;
+            inset: auto -40px -60px auto;
+            width: 180px;
+            height: 180px;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(212, 173, 79, 0.45) 0%, rgba(212, 173, 79, 0) 72%);
+        }
+
+        .hero-panel p:last-child {
+            margin-bottom: 0;
+        }
+
+        .card,
+        .table-wrap,
+        .info-panel {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 1rem;
+            box-shadow: 0 14px 30px rgba(17, 37, 60, 0.06);
+        }
+
+        .stat-card {
+            height: 100%;
+            padding: 1.25rem;
+        }
+
+        .stat-label {
+            color: var(--muted);
+            font-size: 0.85rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        .stat-value {
+            font-size: 2rem;
+            font-weight: 700;
+            color: var(--navy);
+            margin: 0.35rem 0;
+        }
+
+        .stat-note {
+            color: var(--muted);
+            margin: 0;
+        }
+
+        .table-wrap {
+            overflow: hidden;
+        }
+
+        .table thead th {
+            background: #eef4fb;
+            color: var(--navy);
+            border-bottom: 1px solid var(--border);
+            white-space: nowrap;
+        }
+
+        .badge-soft-primary {
+            background: var(--sky);
+            color: var(--navy);
+        }
+
+        .badge-soft-success {
+            background: var(--mint);
+            color: #15623a;
+        }
+
+        .badge-soft-warning {
+            background: #fff2cf;
+            color: #8a6116;
+        }
+
+        .badge-soft-secondary {
+            background: #edf0f3;
+            color: #5b6570;
+        }
+
+        .section-title {
+            color: var(--navy);
+            font-size: 1.25rem;
+            font-weight: 700;
+            margin-bottom: 0.25rem;
+        }
+
+        .section-copy {
+            color: var(--muted);
+            margin-bottom: 1rem;
+        }
+
+        .key-value {
+            display: grid;
+            grid-template-columns: minmax(0, 180px) minmax(0, 1fr);
+            gap: 0.75rem 1rem;
+        }
+
+        .key-value dt {
+            color: var(--muted);
+            font-weight: 600;
+            margin: 0;
+        }
+
+        .key-value dd {
+            margin: 0;
+            color: var(--text);
+        }
+
+        footer {
+            color: var(--muted);
+            text-align: center;
+            padding: 2rem 1rem 2.5rem;
+        }
+
+        @media (max-width: 768px) {
+            .key-value {
+                grid-template-columns: 1fr;
+            }
+
+            .student-tab-links {
+                gap: 0.9rem;
+            }
+
+            .student-tab-links a,
+            .student-logout-btn {
+                padding: 0.85rem 0;
+            }
+        }
+    </style>
+    {% block extra_css %}{% endblock %}
+</head>
+<body>
+    <nav class="navbar navbar-expand-lg portal-navbar">
+        <div class="container-fluid">
+            <span class="navbar-brand">St. Francis Portal - Student</span>
+            <span class="navbar-text ms-auto">
+                {{ request.user.get_full_name|default:request.user.username }}
+            </span>
+        </div>
+    </nav>
+
+    <div class="student-tabs">
+        <div class="student-tabs-inner">
+            <div class="student-tab-links">
+                <a href="{% url 'student:dashboard' %}" class="{% if request.resolver_match.url_name == 'dashboard' %}active{% endif %}">
+                    Dashboard
+                </a>
+                <a href="{% url 'student:assignments' %}" class="{% if request.resolver_match.url_name == 'assignments' %}active{% endif %}">
+                    My Subjects
+                </a>
+                <a href="{% url 'student:grades' %}" class="{% if request.resolver_match.url_name == 'grades' %}active{% endif %}">
+                    Grades
+                </a>
+                <a href="{% url 'student:results' %}" class="{% if request.resolver_match.url_name == 'results' %}active{% endif %}">
+                    Results
+                </a>
+                <a href="{% url 'student:profile' %}" class="{% if request.resolver_match.url_name == 'profile' or request.resolver_match.url_name == 'change_password' %}active{% endif %}">
+                    Profile
+                </a>
+            </div>
+            <form method="post" action="{% url 'logout' %}">
+                {% csrf_token %}
+                <button type="submit" class="student-logout-btn">Logout</button>
+            </form>
+        </div>
+    </div>
+
+    <main class="portal-shell">
+        {% if messages %}
+            {% for message in messages %}
+                <div class="alert alert-{% if message.tags == 'error' %}danger{% else %}{{ message.tags }}{% endif %} alert-dismissible fade show" role="alert">
+                    {{ message }}
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                </div>
+            {% endfor %}
+        {% endif %}
+
+        {% block student_content %}{% endblock %}
+    </main>
+
+    <footer>
+        &copy; 2024 St. Francis' Complex School. Lead Don't Be Led.
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    {% block extra_js %}{% endblock %}
+</body>
+</html>

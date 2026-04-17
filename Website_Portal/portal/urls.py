@@ -4,6 +4,7 @@ from . import views
 
 urlpatterns = [
     # Shared auth URLs (all roles)
+    path('login/', views.PortalLoginView.as_view(), name='login'),
     path('', include('django.contrib.auth.urls')),
     path('teacher/', include(('portal.urls_teacher', 'teacher'), namespace='teacher')),
     path('student/', include(('portal.urls_student', 'student'), namespace='student')),

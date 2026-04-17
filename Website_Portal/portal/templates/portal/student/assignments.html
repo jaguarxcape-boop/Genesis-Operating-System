@@ -1,0 +1,93 @@
+{% extends 'portal/student/base.html' %}
+
+{% block title %}My Subjects{% endblock %}
+
+{% block student_content %}
+    <section class="hero-panel">
+        <p class="text-uppercase small fw-semibold mb-2" style="letter-spacing: 0.08em; color: rgba(255,255,255,0.78);">Current Term Subjects</p>
+        <h1 class="h2 fw-bold mb-2">My Subjects and Progress</h1>
+        <p class="mb-0" style="color: rgba(255,255,255,0.82);">
+            {% if active_term %}
+                {{ active_term.get_term_display }} in {{ active_year.year }}.
+            {% else %}
+                There is no active academic term right now.
+            {% endif %}
+        </p>
+    </section>
+
+    <div class="row g-4 mb-4">
+        <div class="col-md-4">
+            <div class="card stat-card">
+                <div class="stat-label">Subjects</div>
+                <div class="stat-value">{{ grade_overview.total_subjects }}</div>
+                <p class="stat-note">All subjects currently tied to your form and electives.</p>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card stat-card">
+                <div class="stat-label">Completed</div>
+                <div class="stat-value">{{ grade_overview.complete_count }}</div>
+                <p class="stat-note">Subjects with finalized marks visible in full.</p>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card stat-card">
+                <div class="stat-label">Pending</div>
+                <div class="stat-value">{{ grade_overview.pending_count }}</div>
+                <p class="stat-note">Subjects still waiting for scores to be entered.</p>
+            </div>
+        </div>
+    </div>
+
+    {% if grade_rows %}
+        <div class="row g-4">
+            {% for row in grade_rows %}
+                <div class="col-lg-6">
+                    <div class="card p-4 h-100">
+                        <div class="d-flex justify-content-between align-items-start gap-3 mb-3">
+                            <div>
+                                <h2 class="h5 mb-1">{{ row.subject_name }}</h2>
+                                <p class="text-muted mb-0">{{ row.teacher_name }}</p>
+                            </div>
+                            <span class="badge rounded-pill badge-soft-{% if row.status_tone == 'success' %}success{% elif row.status_tone == 'warning' %}warning{% else %}secondary{% endif %}">
+                                {{ row.status_label }}
+                            </span>
+                        </div>
+
+                        <div class="row g-3 mb-3">
+                            <div class="col-sm-4">
+                                <div class="p-3 rounded" style="background: #eef4fb;">
+                                    <div class="small text-muted">Completion</div>
+                                    <div class="fw-bold fs-5">{{ row.completion_percentage }}%</div>
+                                </div>
+                            </div>
+                            <div class="col-sm-4">
+                                <div class="p-3 rounded" style="background: #f4f7fb;">
+                                    <div class="small text-muted">Current Total</div>
+                                    <div class="fw-bold fs-5">{{ row.grade.total_score|default:"-" }}</div>
+                                </div>
+                            </div>
+                            <div class="col-sm-4">
+                                <div class="p-3 rounded" style="background: #e3f6eb;">
+                                    <div class="small text-muted">Grade</div>
+                                    <div class="fw-bold fs-5">{{ row.grade.grade_letter|default:"-" }}</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <dl class="key-value mb-0">
+                            <dt>Form</dt>
+                            <dd>{{ row.form_name }}</dd>
+                            <dt>CA subtotal</dt>
+                            <dd>{{ row.ca_subtotal|default:"Pending" }}</dd>
+                            <dt>Exam score</dt>
+                            <dd>{{ row.grade.exam_score|default:"Pending" }}</dd>
+                        </dl>
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+    {% else %}
+        <div class="alert alert-info">No subject rows are available for the active term yet.</div>
+    {% endif %}
+{% endblock %}

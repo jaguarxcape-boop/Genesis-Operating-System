@@ -1,0 +1,330 @@
+/* Teacher Grade Entry - Premium Redesign */
+
+.premium-grade-entry {
+  padding: 32px;
+  min-height: calc(100vh - 80px);
+  background: var(--color-background);
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  animation: fadeIn 0.4s ease-out;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* Header & Notifications */
+.notification {
+  position: fixed;
+  top: 24px;
+  right: 24px;
+  padding: 16px 24px;
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  z-index: 1000;
+  font-weight: 600;
+  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+  animation: slideIn 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.notification.success { background: var(--color-success); color: white; }
+.notification.error { background: var(--color-danger); color: white; }
+
+@keyframes slideIn {
+  from { transform: translateX(100%); opacity: 0; }
+  to { transform: translateX(0); opacity: 1; }
+}
+
+.grade-header {
+  background: var(--color-surface);
+  border: 1px solid var(--border-color);
+  padding: 24px 32px;
+  border-radius: 16px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1);
+}
+
+.header-left {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+}
+
+.btn-back-circle {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  border: 1px solid var(--border-color);
+  background: var(--color-surface);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--color-text-muted);
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.btn-back-circle:hover {
+  background: var(--color-surface-hover);
+  color: var(--color-primary);
+  border-color: var(--color-primary);
+}
+
+.title-group h1 {
+  margin: 0;
+  font-size: 1.5rem;
+  font-weight: 800;
+  color: var(--color-text-primary);
+  letter-spacing: -0.025em;
+}
+
+.title-group p {
+  margin: 4px 0 0;
+  color: var(--color-text-muted);
+}
+
+.header-actions {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.unsaved-badge {
+  background: var(--card-bg-danger);
+  color: var(--color-danger);
+  padding: 6px 12px;
+  border-radius: 99px;
+  font-size: 0.75rem;
+  font-weight: 700;
+  border: 1px solid var(--color-danger-light);
+}
+
+.btn-save-premium {
+  background: var(--color-primary);
+  color: white;
+  padding: 12px 24px;
+  border-radius: 10px;
+  font-weight: 600;
+  border: none;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.btn-save-premium:hover:not(:disabled) {
+  background: var(--color-primary-dark);
+  transform: translateY(-1px);
+}
+
+.btn-save-premium:disabled {
+  background: var(--color-text-light);
+  cursor: not-allowed;
+}
+
+/* Tools Bar */
+.grade-tools {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.search-box-premium {
+  position: relative;
+  width: 100%;
+  max-width: 360px;
+}
+
+.search-box-premium svg {
+  position: absolute;
+  left: 14px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--color-text-light);
+}
+
+.search-box-premium input {
+  width: 100%;
+  padding: 10px 14px 10px 42px;
+  background: var(--color-surface);
+  border: 1px solid var(--border-color);
+  border-radius: 12px;
+  font-size: 0.95rem;
+  transition: all 0.2s;
+}
+
+.search-box-premium input:focus {
+  outline: none;
+  border-color: var(--color-primary);
+  box-shadow: 0 0 0 4px var(--color-primary-glass);
+}
+
+.tool-stats {
+  display: flex;
+  gap: 20px;
+  color: var(--color-text-muted);
+  font-size: 0.875rem;
+  font-weight: 500;
+}
+
+/* Spreadsheet View */
+.spreadsheet-wrapper {
+  background: var(--color-surface);
+  border-radius: 16px;
+  border: 1px solid var(--border-color);
+  overflow: hidden;
+  box-shadow: 0 1px 3px 0 rgb(0 0 0 / 0.1);
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+
+.table-scroll {
+  overflow: auto;
+  flex: 1;
+}
+
+.grade-table-premium {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+}
+
+.grade-table-premium th {
+  position: sticky;
+  top: 0;
+  background: var(--color-surface-soft);
+  padding: 16px;
+  text-align: left;
+  font-weight: 700;
+  color: var(--color-text-secondary);
+  border-bottom: 2px solid var(--border-color);
+  z-index: 20;
+  white-space: nowrap;
+}
+
+.grade-table-premium td {
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--border-color);
+  transition: background 0.2s;
+}
+
+.sticky-col {
+  position: sticky;
+  left: 0;
+  background: var(--color-surface);
+  z-index: 10;
+  border-right: 1px solid var(--border-color);
+}
+
+th.sticky-col {
+  z-index: 30;
+  background: var(--color-surface-soft);
+}
+
+/* Student Identity */
+.student-info-mini {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.avatar-mini {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: var(--color-surface-hover);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+  color: var(--color-text-muted);
+}
+
+.name-group h4 {
+  margin: 0;
+  font-size: 0.95rem;
+  color: var(--color-text-primary);
+}
+
+.name-group code {
+  color: var(--color-text-light);
+  font-size: 0.75rem;
+}
+
+/* Score Inputs */
+.score-input-container {
+  display: flex;
+  justify-content: center;
+}
+
+.score-field {
+  width: 65px;
+  padding: 8px;
+  border: 1px solid var(--border-color);
+  border-radius: 8px;
+  text-align: center;
+  font-weight: 600;
+  font-size: 1rem;
+  background: var(--color-surface-soft);
+  color: var(--color-text-primary);
+  transition: all 0.2s;
+}
+
+.score-field:focus {
+  outline: none;
+  border-color: var(--color-primary);
+  background: var(--color-surface);
+  box-shadow: 0 0 0 3px var(--color-primary-glass);
+}
+
+.score-field.dirty {
+  background: var(--card-bg-warning);
+  border-color: var(--color-warning);
+}
+
+/* Totals */
+.ca-total-cell {
+  text-align: center;
+  font-weight: 700;
+  color: var(--color-primary);
+  background: var(--card-bg-success) !important;
+}
+
+.grand-total-cell {
+  text-align: center;
+  font-weight: 800;
+  color: var(--color-text-primary);
+  font-size: 1rem;
+}
+
+/* Animation */
+.row-entry {
+  transition: all 0.2s;
+}
+
+.row-entry:hover td {
+  background-color: var(--color-surface-hover);
+}
+
+.row-entry.is-dirty td {
+  background-color: var(--color-primary-glass);
+}
+
+.badge {
+  padding: 4px 8px;
+  border-radius: 6px;
+  font-size: 0.7rem;
+  font-weight: 700;
+}
+
+.badge.complete { background: var(--card-bg-success); color: var(--color-success); }
+.badge.pending { background: var(--card-bg-danger); color: var(--color-danger); }
+.badge.draft { background: var(--card-bg-warning); color: var(--color-warning); }

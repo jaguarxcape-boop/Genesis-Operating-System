@@ -39,9 +39,9 @@
         <details class="sf-nav-group">
             <summary class="sf-nav-summary">⚙️ System Setup</summary>
             <div class="sf-nav-items">
-                <a href="{% url 'portal_admin:portal_academicyear_changelist' %}">Academic Years</a>
-                <a href="{% url 'portal_admin:portal_academicterm_changelist' %}">Academic Terms</a>
-                <a href="{% url 'portal_admin:portal_department_changelist' %}">Departments</a>
+                <a href="{% url 'portal_admin:academics_academicyear_changelist' %}">Academic Years</a>
+                <a href="{% url 'portal_admin:academics_academicterm_changelist' %}">Academic Terms</a>
+                <a href="{% url 'portal_admin:academics_department_changelist' %}">Departments</a>
             </div>
         </details>
 
@@ -49,8 +49,8 @@
         <details class="sf-nav-group">
             <summary class="sf-nav-summary">📚 Curriculum & Classes</summary>
             <div class="sf-nav-items">
-                <a href="{% url 'portal_admin:portal_schoolform_changelist' %}">Classes / Forms</a>
-                <a href="{% url 'portal_admin:portal_subject_changelist' %}">Subjects</a>
+                <a href="{% url 'portal_admin:academics_schoolform_changelist' %}">Classes / Forms</a>
+                <a href="{% url 'portal_admin:academics_subject_changelist' %}">Subjects</a>
             </div>
         </details>
 
@@ -60,10 +60,10 @@
             <div class="sf-nav-items">
                 <a href="{% url 'portal_admin:enroll_student' %}">Enroll Student</a>
                 <a href="{% url 'portal_admin:enroll_teacher' %}">Enroll Teacher</a>
-                <a href="{% url 'portal_admin:portal_user_changelist' %}">Administrators</a>
-                <a href="{% url 'portal_admin:portal_teacherprofile_changelist' %}">Teachers</a>
-                <a href="{% url 'portal_admin:portal_studentprofile_changelist' %}">Students</a>
-                <a href="{% url 'portal_admin:portal_studentenrollment_changelist' %}">Student Enrollments</a>
+                <a href="{% url 'portal_admin:accounts_user_changelist' %}">Administrators</a>
+                <a href="{% url 'portal_admin:staff_teacherprofile_changelist' %}">Teachers</a>
+                <a href="{% url 'portal_admin:students_studentprofile_changelist' %}">Students</a>
+                <a href="{% url 'portal_admin:students_studentenrollment_changelist' %}">Student Enrollments</a>
             </div>
         </details>
 
@@ -71,9 +71,10 @@
         <details class="sf-nav-group">
             <summary class="sf-nav-summary">🏫 Academic Operations</summary>
             <div class="sf-nav-items">
-                <a href="{% url 'portal_admin:portal_subjectassignmenttoteacher_changelist' %}">Assign Subject to Teacher</a>
-                <a href="{% url 'portal_admin:portal_formassignmenttoteacher_changelist' %}">Assign Class to Teacher</a>
-                <a href="{% url 'portal_admin:portal_studentenrollment_changelist' %}">Assign Form to Student</a>
+                <a href="{% url 'portal_admin:staff_subjectassignmenttoteacher_changelist' %}">Assign Subject to Teacher</a>
+                <a href="{% url 'portal_admin:staff_formassignmenttoteacher_changelist' %}">Assign Class to Teacher</a>
+                <a href="{% url 'portal_admin:students_studentenrollment_changelist' %}">Assign Form to Student</a>
+                <a href="{% url 'portal_admin:promotions_dashboard' %}">Promotions</a>
             </div>
         </details>
 

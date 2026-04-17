@@ -167,22 +167,22 @@
                         <td>{{ issue.message }}</td>
                         <td>
                             {% if issue.assignment %}
-                                <a href="{% url 'portal_admin:portal_subjectassignmenttoteacher_change' issue.assignment.pk %}" class="sf-admin-btn" style="margin-bottom: 8px;">Assignment</a><br>
+                                <a href="{% url 'portal_admin:staff_subjectassignmenttoteacher_change' issue.assignment.pk %}" class="sf-admin-btn" style="margin-bottom: 8px;">Assignment</a><br>
                             {% endif %}
                             {% if issue.grade_result %}
                                 <a href="{% url 'portal_admin:portal_graderesult_change' issue.grade_result.pk %}" class="sf-admin-btn" style="margin-bottom: 8px;">Grade Entry</a><br>
                             {% endif %}
                             {% if issue.subject %}
-                                <a href="{% url 'portal_admin:portal_subject_change' issue.subject.pk %}" class="sf-admin-btn" style="margin-bottom: 8px;">Subject</a><br>
+                                <a href="{% url 'portal_admin:academics_subject_change' issue.subject.pk %}" class="sf-admin-btn" style="margin-bottom: 8px;">Subject</a><br>
                             {% endif %}
                             {% if issue.form %}
-                                <a href="{% url 'portal_admin:portal_schoolform_change' issue.form.pk %}" class="sf-admin-btn" style="margin-bottom: 8px;">Form</a><br>
+                                <a href="{% url 'portal_admin:academics_schoolform_change' issue.form.pk %}" class="sf-admin-btn" style="margin-bottom: 8px;">Form</a><br>
                             {% endif %}
                             {% if issue.student %}
-                                <a href="{% url 'portal_admin:portal_studentprofile_change' issue.student.pk %}" class="sf-admin-btn" style="margin-bottom: 8px;">Student</a><br>
+                                <a href="{% url 'portal_admin:students_studentprofile_change' issue.student.pk %}" class="sf-admin-btn" style="margin-bottom: 8px;">Student</a><br>
                             {% endif %}
                             {% if issue.teacher %}
-                                <a href="{% url 'portal_admin:portal_teacherprofile_change' issue.teacher.pk %}" class="sf-admin-btn">Teacher</a>
+                                <a href="{% url 'portal_admin:staff_teacherprofile_change' issue.teacher.pk %}" class="sf-admin-btn">Teacher</a>
                             {% endif %}
                         </td>
                     </tr>

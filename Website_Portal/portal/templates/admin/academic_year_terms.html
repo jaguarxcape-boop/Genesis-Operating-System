@@ -244,11 +244,11 @@
                             </div>
                         </td>
                         <td class="sf-actions">
-                            <a href="{% url 'portal_admin:portal_academicterm_change' td.term.pk %}?year={{ year.pk }}" 
+                            <a href="{% url 'portal_admin:academics_academicterm_change' td.term.pk %}?year={{ year.pk }}" 
                                class="sf-btn sf-btn-primary" title="Edit generic term settings">
                                 ✏️ Edit
                             </a>
-                            <a href="{% url 'portal_admin:portal_academicterm_generate_calendar' td.term.pk %}" 
+                            <a href="{% url 'portal_admin:academics_academicterm_generate_calendar' td.term.pk %}" 
                                class="sf-btn sf-btn-outline" title="Generate attendance calendar">
                                 📅 Calendar
                             </a>

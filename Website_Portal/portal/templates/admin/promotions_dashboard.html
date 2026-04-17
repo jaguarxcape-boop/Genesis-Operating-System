@@ -1,0 +1,61 @@
+{% extends "admin/base_site.html" %}
+
+{% block content %}
+<div style="max-width: 1100px; margin: 0 auto;">
+    <h1>Promotions</h1>
+    <p style="color: #64748b; margin-bottom: 24px;">
+        Review promotion, repetition, completion, and withdrawal decisions one form at a time.
+    </p>
+
+    <div style="display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); margin-bottom: 24px;">
+        <div style="padding: 18px; border: 1px solid #dbe4ee; border-radius: 14px; background: #fff;">
+            <strong>Source Academic Year</strong>
+            <div style="margin-top: 8px;">{{ source_year.year|default:"Not available" }}</div>
+        </div>
+        <div style="padding: 18px; border: 1px solid #dbe4ee; border-radius: 14px; background: #fff;">
+            <strong>Destination Academic Year</strong>
+            <div style="margin-top: 8px;">{{ destination_year.year|default:"Not available" }}</div>
+        </div>
+    </div>
+
+    {% if not source_year or not destination_year %}
+        <div style="padding: 18px; border-radius: 14px; background: #fff7ed; border: 1px solid #fdba74; color: #9a3412;">
+            Promotions are unavailable until one academic year has been closed and exactly one new academic year is active.
+        </div>
+    {% elif not form_cards %}
+        <div style="padding: 18px; border-radius: 14px; background: #eff6ff; border: 1px solid #93c5fd; color: #1d4ed8;">
+            No current student enrollments were found in {{ source_year.year }}.
+        </div>
+    {% else %}
+        <table style="width: 100%; border-collapse: collapse; background: #fff; border-radius: 14px; overflow: hidden;">
+            <thead style="background: #0f172a; color: #fff;">
+                <tr>
+                    <th style="text-align: left; padding: 14px;">Form</th>
+                    <th style="text-align: left; padding: 14px;">Students</th>
+                    <th style="text-align: left; padding: 14px;">Drafts</th>
+                    <th style="text-align: left; padding: 14px;">Applied</th>
+                    <th style="text-align: left; padding: 14px;">Status</th>
+                    <th style="text-align: left; padding: 14px;"></th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for card in form_cards %}
+                <tr style="border-bottom: 1px solid #e2e8f0;">
+                    <td style="padding: 14px;">
+                        <strong>{{ card.form.name }}</strong><br>
+                        <span style="color: #64748b;">{{ card.form.department.get_name_display|default:card.form.department }}</span>
+                    </td>
+                    <td style="padding: 14px;">{{ card.candidate_count }}</td>
+                    <td style="padding: 14px;">{{ card.draft_count }}</td>
+                    <td style="padding: 14px;">{{ card.applied_count }}</td>
+                    <td style="padding: 14px;">{{ card.status_label }}</td>
+                    <td style="padding: 14px;">
+                        <a href="{{ card.url }}" class="button">Open Form</a>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    {% endif %}
+</div>
+{% endblock %}

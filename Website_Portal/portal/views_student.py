@@ -1,77 +1,740 @@
-from django.shortcuts import render, get_object_or_404, redirect
-from django.contrib.auth.decorators import login_required
+from collections import OrderedDict
+from decimal import Decimal
+
 from django.contrib import messages
-from .models import User, StudentProfile, AcademicYear, GradeResult
+from django.contrib.auth import update_session_auth_hash
+from django.contrib.auth.decorators import login_required
+from django.db.models import Count, Q
+from django.shortcuts import get_object_or_404, render, redirect
+from django.views.decorators.http import require_http_methods
+
+from .decorators import student_required
+from .forms import PortalPasswordChangeForm
+from .grade_context import ensure_student_grade_rows_for_term
+from .models import (
+    AcademicTerm,
+    AcademicYear,
+    ClassTeacherRemark,
+    Department,
+    FormAssignmentToTeacher,
+    GradeResult,
+    PromotionDecision,
+    SchoolCalendarDay,
+    StudentAttendanceRecord,
+    StudentEnrollment,
+)
+
+
+ATTENDED_STATUSES = {
+    StudentAttendanceRecord.AttendanceStatus.PRESENT,
+    StudentAttendanceRecord.AttendanceStatus.LATE,
+    StudentAttendanceRecord.AttendanceStatus.MEDICAL,
+}
+
+TERM_SORT_ORDER = {
+    AcademicTerm.AcademicTermChoices.FIRST_TERM: 1,
+    AcademicTerm.AcademicTermChoices.SECOND_TERM: 2,
+    AcademicTerm.AcademicTermChoices.THIRD_TERM: 3,
+}
+
+
+def _active_year():
+    return AcademicYear.objects.filter(is_active=True).order_by('-updated_at', '-pk').first()
+
+
+def _active_term(active_year):
+    if active_year is None:
+        return None
+    return (
+        AcademicTerm.objects.select_related('year')
+        .filter(is_active=True, year=active_year)
+        .order_by('-updated_at', '-pk')
+        .first()
+    )
+
+
+def _entry_status_tone(entry_status):
+    if entry_status == GradeResult.EntryStatus.COMPLETE:
+        return 'success'
+    if entry_status == GradeResult.EntryStatus.IN_PROGRESS:
+        return 'warning'
+    return 'secondary'
+
+
+def _attendance_tone(attendance_rate):
+    if attendance_rate is None:
+        return 'secondary'
+    if attendance_rate >= 95:
+        return 'success'
+    if attendance_rate >= 80:
+        return 'warning'
+    return 'danger'
+
+
+def _year_sort_value(academic_year):
+    year_label = getattr(academic_year, 'year', '') or ''
+    try:
+        return int(str(year_label).split('/')[0])
+    except (TypeError, ValueError, IndexError):
+        return 0
+
+
+def _resolve_enrollment(student_profile, active_year=None):
+    enrollments = student_profile.enrollments.select_related(
+        'academic_year',
+        'form__department',
+        'department',
+    )
+    if active_year is not None:
+        active_enrollment = enrollments.filter(academic_year=active_year).order_by(
+            '-is_current',
+            '-updated_at',
+            '-pk',
+        ).first()
+        if active_enrollment is not None:
+            return active_enrollment
+
+    return enrollments.order_by('-is_current', '-updated_at', '-pk').first()
+
+
+def _current_form_teacher(enrollment, active_term):
+    if enrollment is None or active_term is None:
+        return None
+
+    return (
+        FormAssignmentToTeacher.objects.select_related(
+            'teacher__user',
+            'form__department',
+            'term__year',
+        )
+        .filter(
+            form=enrollment.form,
+            term=active_term,
+            is_active=True,
+        )
+        .first()
+    )
+
+
+def _current_remark(student_profile, active_term):
+    if active_term is None:
+        return None
+
+    return (
+        ClassTeacherRemark.objects.select_related(
+            'form_assignment__teacher__user',
+            'term__year',
+        )
+        .filter(student=student_profile, term=active_term)
+        .first()
+    )
+
+
+def _attendance_summary(student_profile, active_term, enrollment):
+    if active_term is None or enrollment is None:
+        return {
+            'active_days': 0,
+            'marked_days': 0,
+            'present_count': 0,
+            'late_count': 0,
+            'medical_count': 0,
+            'absent_count': 0,
+            'excused_count': 0,
+            'attendance_rate': None,
+            'attendance_rate_label': 'Not available',
+            'tone': 'secondary',
+        }
+
+    records = StudentAttendanceRecord.objects.filter(
+        session__term=active_term,
+        student=student_profile,
+        enrollment=enrollment,
+        is_current=True,
+    )
+
+    counts = records.aggregate(
+        present_count=Count(
+            'id',
+            filter=Q(attendance_status=StudentAttendanceRecord.AttendanceStatus.PRESENT),
+        ),
+        late_count=Count(
+            'id',
+            filter=Q(attendance_status=StudentAttendanceRecord.AttendanceStatus.LATE),
+        ),
+        medical_count=Count(
+            'id',
+            filter=Q(attendance_status=StudentAttendanceRecord.AttendanceStatus.MEDICAL),
+        ),
+        absent_count=Count(
+            'id',
+            filter=Q(
+                attendance_status__in=[
+                    StudentAttendanceRecord.AttendanceStatus.ABSENT,
+                    StudentAttendanceRecord.AttendanceStatus.UNAUTHORIZED_ABSENT,
+                ]
+            ),
+        ),
+        excused_count=Count(
+            'id',
+            filter=Q(attendance_status=StudentAttendanceRecord.AttendanceStatus.EXCUSED),
+        ),
+    )
+
+    active_days = SchoolCalendarDay.objects.filter(
+        term=active_term,
+        day_status=SchoolCalendarDay.DayStatus.OPEN,
+    ).count()
+
+    marked_days = sum(counts.values())
+    attended_days = (
+        counts['present_count']
+        + counts['late_count']
+        + counts['medical_count']
+    )
+    attendance_rate = round((attended_days / active_days) * 100) if active_days else None
+
+    return {
+        'active_days': active_days,
+        'marked_days': marked_days,
+        'present_count': counts['present_count'],
+        'late_count': counts['late_count'],
+        'medical_count': counts['medical_count'],
+        'absent_count': counts['absent_count'],
+        'excused_count': counts['excused_count'],
+        'attendance_rate': attendance_rate,
+        'attendance_rate_label': f'{attendance_rate}%' if attendance_rate is not None else 'Not available',
+        'tone': _attendance_tone(attendance_rate),
+    }
+
+
+def _current_term_grade_rows(student_profile, active_term):
+    if active_term is None:
+        return []
+
+    ensure_student_grade_rows_for_term(student_profile, active_term)
+    grades = (
+        GradeResult.objects.select_related(
+            'subject',
+            'term__year',
+            'assignment__teacher__user',
+            'enrollment__form',
+            'enrollment__department',
+        )
+        .filter(student=student_profile, term=active_term)
+        .order_by('subject__name', 'pk')
+    )
+
+    rows = []
+    for grade in grades:
+        teacher_user = None
+        if grade.assignment_id and grade.assignment.teacher_id:
+            teacher_user = grade.assignment.teacher.user
+
+        ca_components_entered = any(
+            getattr(grade, field_name) is not None
+            for field_name in GradeResult.RAW_SCORE_FIELDS[:4]
+        )
+
+        rows.append(
+            {
+                'grade': grade,
+                'subject_name': grade.subject.name,
+                'teacher_name': (
+                    teacher_user.get_full_name().strip() or teacher_user.username
+                    if teacher_user is not None
+                    else 'Awaiting assignment'
+                ),
+                'form_name': (
+                    grade.enrollment.form.name
+                    if grade.enrollment_id
+                    else getattr(student_profile.form, 'name', 'Not assigned')
+                ),
+                'status_label': grade.get_entry_status_display(),
+                'status_tone': _entry_status_tone(grade.entry_status),
+                'completion_percentage': grade.completion_percentage,
+                'ca_subtotal': grade.ca_subtotal if ca_components_entered else None,
+            }
+        )
+
+    return rows
+
+
+def _grade_overview(grade_rows):
+    total_subjects = len(grade_rows)
+    complete_count = sum(
+        1 for row in grade_rows if row['grade'].entry_status == GradeResult.EntryStatus.COMPLETE
+    )
+    in_progress_count = sum(
+        1 for row in grade_rows if row['grade'].entry_status == GradeResult.EntryStatus.IN_PROGRESS
+    )
+    pending_count = sum(
+        1 for row in grade_rows if row['grade'].entry_status == GradeResult.EntryStatus.EMPTY
+    )
+
+    scored_rows = [row for row in grade_rows if row['grade'].total_score is not None]
+    average_total = None
+    best_row = None
+
+    if scored_rows:
+        total_score = sum(
+            (row['grade'].total_score for row in scored_rows),
+            Decimal('0'),
+        )
+        average_total = round(float(total_score / len(scored_rows)), 1)
+        best_row = max(scored_rows, key=lambda row: row['grade'].total_score)
+
+    return {
+        'total_subjects': total_subjects,
+        'complete_count': complete_count,
+        'in_progress_count': in_progress_count,
+        'pending_count': pending_count,
+        'average_total': average_total,
+        'average_total_label': f'{average_total}%' if average_total is not None else 'Pending',
+        'best_row': best_row,
+    }
+
+
+def _result_groups(student_profile):
+    grades = list(
+        GradeResult.objects.select_related(
+            'subject',
+            'term__year',
+            'assignment__teacher__user',
+        )
+        .filter(
+            student=student_profile,
+            entry_status=GradeResult.EntryStatus.COMPLETE,
+        )
+    )
+
+    grades.sort(
+        key=lambda grade: (
+            -_year_sort_value(grade.term.year) if grade.term.year_id else 0,
+            -TERM_SORT_ORDER.get(grade.term.term, 0),
+            grade.subject.name.lower(),
+        )
+    )
+
+    remarks = {
+        remark.term_id: remark
+        for remark in ClassTeacherRemark.objects.select_related(
+            'form_assignment__teacher__user',
+            'term__year',
+        ).filter(student=student_profile)
+    }
+
+    grouped_results = OrderedDict()
+
+    for grade in grades:
+        term_key = grade.term_id
+        group = grouped_results.setdefault(
+            term_key,
+            {
+                'term': grade.term,
+                'term_label': grade.term.get_term_display(),
+                'academic_year_label': grade.term.year.year if grade.term.year_id else 'Unknown Year',
+                'rows': [],
+                'remark': remarks.get(term_key),
+                '_total_score': Decimal('0'),
+            },
+        )
+
+        teacher_user = None
+        if grade.assignment_id and grade.assignment.teacher_id:
+            teacher_user = grade.assignment.teacher.user
+
+        group['rows'].append(
+            {
+                'grade': grade,
+                'teacher_name': (
+                    teacher_user.get_full_name().strip() or teacher_user.username
+                    if teacher_user is not None
+                    else 'Awaiting assignment'
+                ),
+            }
+        )
+
+        if grade.total_score is not None:
+            group['_total_score'] += grade.total_score
+
+    groups = []
+    for group in grouped_results.values():
+        row_count = len(group['rows'])
+        average_total = round(float(group['_total_score'] / row_count), 1) if row_count else None
+        groups.append(
+            {
+                'term': group['term'],
+                'term_label': group['term_label'],
+                'academic_year_label': group['academic_year_label'],
+                'rows': group['rows'],
+                'remark': group['remark'],
+                'average_total': average_total,
+                'average_total_label': f'{average_total}%' if average_total is not None else 'Pending',
+                'subject_count': row_count,
+            }
+        )
+
+    return groups
+
 
 @login_required
+@student_required
 def student_dashboard(request):
-    try:
-        student = request.user.student_profile
-        # Add any specific data for student dashboard here
-        context = {
-            'user_role': 'STUDENT',
-            'student': student,
-            'page_title': 'Student Dashboard',
-        }
-        return render(request, 'portal/student/dashboard.html', context)
-    except StudentProfile.DoesNotExist:
-        messages.error(request, "Student profile not found. Contact administrator.")
-        return render(request, 'portal/error.html', {'message': "User has no student profile."})
+    student = request.student_profile
+    active_year = _active_year()
+    active_term = _active_term(active_year)
+    current_enrollment = _resolve_enrollment(student, active_year)
+    form_teacher_assignment = _current_form_teacher(current_enrollment, active_term)
+    grade_rows = _current_term_grade_rows(student, active_term)
+
+    context = {
+        'student': student,
+        'active_year': active_year,
+        'active_term': active_term,
+        'current_enrollment': current_enrollment,
+        'form_teacher_assignment': form_teacher_assignment,
+        'grade_rows': grade_rows[:5],
+        'grade_overview': _grade_overview(grade_rows),
+        'attendance_summary': _attendance_summary(student, active_term, current_enrollment),
+        'current_remark': _current_remark(student, active_term),
+    }
+    return render(request, 'portal/student/dashboard.html', context)
+
 
 @login_required
+@student_required
+def student_assignments(request):
+    student = request.student_profile
+    active_year = _active_year()
+    active_term = _active_term(active_year)
+    grade_rows = _current_term_grade_rows(student, active_term)
+
+    context = {
+        'student': student,
+        'active_year': active_year,
+        'active_term': active_term,
+        'grade_rows': grade_rows,
+        'grade_overview': _grade_overview(grade_rows),
+    }
+    return render(request, 'portal/student/assignments.html', context)
+
+
+@login_required
+@student_required
 def student_profile(request):
-    try:
-        student = request.user.student_profile
-        context = {
-            'user_role': 'STUDENT',
-            'student': student,
-            'page_title': 'Student Profile',
-        }
-        return render(request, 'portal/student/profile.html', context)
-    except StudentProfile.DoesNotExist:
-        messages.error(request, "Student profile not found. Contact administrator.")
-        return render(request, 'portal/error.html', {'message': "User has no student profile."})
+    student = request.student_profile
+    active_year = _active_year()
+    active_term = _active_term(active_year)
+    current_enrollment = _resolve_enrollment(student, active_year)
+
+    context = {
+        'student': student,
+        'active_year': active_year,
+        'active_term': active_term,
+        'current_enrollment': current_enrollment,
+        'form_teacher_assignment': _current_form_teacher(current_enrollment, active_term),
+        'attendance_summary': _attendance_summary(student, active_term, current_enrollment),
+        'current_remark': _current_remark(student, active_term),
+    }
+    return render(request, 'portal/student/profile.html', context)
+
 
 @login_required
+@student_required
 def student_grades(request):
-    try:
-        student = request.user.student_profile
-        active_year = AcademicYear.objects.filter(is_active=True).first()
-        grades = GradeResult.objects.filter(
-            student=student,
-            term__year=active_year,
-            term__is_active=True,
-            entry_status=GradeResult.EntryStatus.COMPLETE,
-        ).select_related('subject', 'term') # Optimize query
-        
-        context = {
-            'user_role': 'STUDENT',
-            'student': student,
-            'active_year': active_year,
-            'grades': grades,
-            'page_title': 'Student Grades',
-        }
-        return render(request, 'portal/student/grades.html', context)
-    except StudentProfile.DoesNotExist:
-        messages.error(request, "Student profile not found. Contact administrator.")
-        return render(request, 'portal/error.html', {'message': "User has no student profile."})
+    student = request.student_profile
+    active_year = _active_year()
+    active_term = _active_term(active_year)
+    grade_rows = _current_term_grade_rows(student, active_term)
+
+    context = {
+        'student': student,
+        'active_year': active_year,
+        'active_term': active_term,
+        'grade_rows': grade_rows,
+        'grade_overview': _grade_overview(grade_rows),
+    }
+    return render(request, 'portal/student/grades.html', context)
+
 
 @login_required
+@student_required
 def student_results(request):
+    student = request.student_profile
+    result_groups = _result_groups(student)
+
+    context = {
+        'student': student,
+        'result_groups': result_groups,
+        'historical_subject_count': sum(group['subject_count'] for group in result_groups),
+    }
+    return render(request, 'portal/student/results.html', context)
+
+
+@login_required
+@student_required
+@require_http_methods(["GET", "POST"])
+def change_password(request):
+    if request.method == 'POST':
+        form = PortalPasswordChangeForm(request.user, request.POST)
+        if form.is_valid():
+            user = form.save()
+            update_session_auth_hash(request, user)
+            messages.success(request, 'Password changed successfully.')
+            return redirect('student:profile')
+    else:
+        form = PortalPasswordChangeForm(request.user)
+
+    return render(request, 'portal/student/change_password.html', {'form': form})
+
+
+# ---------------------------------------------------------------------------
+# Helper: ordinal suffix for position numbers (1st, 2nd, 3rd, 4th …)
+# ---------------------------------------------------------------------------
+
+def _ordinal(n):
+    if 11 <= (n % 100) <= 13:
+        suffix = 'TH'
+    else:
+        suffix = {1: 'ST', 2: 'ND', 3: 'RD'}.get(n % 10, 'TH')
+    return f'{n}{suffix}'
+
+
+# ---------------------------------------------------------------------------
+# Helper: determine if a department uses standards-based grading
+# ---------------------------------------------------------------------------
+
+_STANDARDS_BASED_DEPARTMENTS = {
+    Department.DepartmentChoices.EARLY_GRADE,
+    Department.DepartmentChoices.LOWER_PRIMARY,
+    Department.DepartmentChoices.UPPER_PRIMARY,
+}
+
+
+def _is_standards_based(enrollment):
+    if enrollment is None or enrollment.department_id is None:
+        return False
     try:
-        student = request.user.student_profile
-        grades = GradeResult.objects.filter(
-            student=student,
+        dept_name = enrollment.department.name
+    except Exception:
+        return False
+    return dept_name in _STANDARDS_BASED_DEPARTMENTS
+
+
+# ---------------------------------------------------------------------------
+# Helper: compute per-subject position for a student within a form
+# ---------------------------------------------------------------------------
+
+def _compute_positions(student_profile, enrollment, term):
+    """
+    Returns a dict of {subject_id: position_int} for the student's grades
+    within the same form for the given term.
+    """
+    if enrollment is None or term is None:
+        return {}
+
+    form = enrollment.form
+
+    # All complete grades for this form+term, grouped by subject
+    all_grades = (
+        GradeResult.objects
+        .filter(
+            term=term,
             entry_status=GradeResult.EntryStatus.COMPLETE,
-        ).select_related('subject', 'term').order_by('term__year__year', 'term__term') # Order for better display
-        
-        context = {
-            'user_role': 'STUDENT',
-            'student': student,
-            'grades': grades,
-            'page_title': 'Student Results',
-        }
-        return render(request, 'portal/student/results.html', context)
-    except StudentProfile.DoesNotExist:
-        messages.error(request, "Student profile not found. Contact administrator.")
-        return render(request, 'portal/error.html', {'message': "User has no student profile."})
+            enrollment__form=form,
+            enrollment__academic_year=term.year,
+        )
+        .select_related('student')
+        .order_by('subject_id', '-total_score')
+    )
+
+    # Build ranking per subject
+    positions = {}
+    current_subject_id = None
+    rank = 0
+    last_score = None
+
+    for grade in all_grades:
+        if grade.subject_id != current_subject_id:
+            current_subject_id = grade.subject_id
+            rank = 0
+            last_score = None
+
+        rank += 1
+        if grade.total_score != last_score:
+            display_rank = rank
+        last_score = grade.total_score
+
+        if grade.student_id == student_profile.pk:
+            positions[grade.subject_id] = display_rank
+
+    return positions
+
+
+# ---------------------------------------------------------------------------
+# Report card view
+# ---------------------------------------------------------------------------
+
+@login_required
+@student_required
+def student_report_card(request, term_id):
+    student = request.student_profile
+    term = get_object_or_404(
+        AcademicTerm.objects.select_related('year'),
+        pk=term_id,
+    )
+
+    # Resolve enrollment for this term's academic year
+    enrollment = (
+        student.enrollments
+        .select_related('form__department', 'department', 'academic_year')
+        .filter(academic_year=term.year)
+        .order_by('-is_current', '-updated_at', '-pk')
+        .first()
+    )
+
+    if enrollment is None:
+        messages.error(request, 'No enrollment found for this term.')
+        return redirect('student:results')
+
+    context = get_report_card_context(student, term, enrollment)
+    return render(request, 'portal/student/report_card.html', context)
+
+
+def get_report_card_context(student, term, enrollment):
+    # Determine grading system
+    use_standards = _is_standards_based(enrollment)
+
+    # Fetch completed grades for this student+term
+    grades = list(
+        GradeResult.objects
+        .select_related('subject', 'assignment__teacher__user')
+        .filter(
+            student=student,
+            term=term,
+            entry_status=GradeResult.EntryStatus.COMPLETE,
+        )
+        .order_by('subject__name')
+    )
+
+    # Compute positions
+    positions = _compute_positions(student, enrollment, term)
+
+    # Class enrolment count (students in same form for same year)
+    class_enrolment = StudentEnrollment.objects.filter(
+        academic_year=term.year,
+        form=enrollment.form,
+        status=StudentEnrollment.EnrollmentStatus.ACTIVE,
+    ).count()
+
+    # Build grade rows with position and grading info
+    grade_rows = []
+    total_aggregate = Decimal('0')
+    total_score_sum = Decimal('0')
+
+    for grade in grades:
+        pos = positions.get(grade.subject_id)
+
+        if use_standards:
+            grade_code, remark_text = grade.get_standards_grade()
+        else:
+            grade_code = grade.grade_letter or ''
+            remark_text = ''
+
+        grade_rows.append({
+            'subject_name': grade.subject.name,
+            'ca_weighted': float(grade.ca_weighted) if grade.ca_weighted else 0,
+            'exam_weighted': float(grade.exam_weighted) if grade.exam_weighted else 0,
+            'total_score': float(grade.total_score) if grade.total_score else 0,
+            'grade': grade_code,
+            'position': _ordinal(pos) if pos else '',
+            'remark': remark_text,
+        })
+
+        if grade.total_score is not None:
+            total_aggregate += grade.total_score
+            total_score_sum += grade.total_score
+
+    # Attendance
+    att_records = StudentAttendanceRecord.objects.filter(
+        session__term=term,
+        student=student,
+        enrollment=enrollment,
+        is_current=True,
+    )
+    attended_count = att_records.filter(
+        attendance_status__in=[
+            StudentAttendanceRecord.AttendanceStatus.PRESENT,
+            StudentAttendanceRecord.AttendanceStatus.LATE,
+            StudentAttendanceRecord.AttendanceStatus.MEDICAL,
+        ]
+    ).count()
+
+    # Class teacher remark
+    remark_obj = (
+        ClassTeacherRemark.objects
+        .select_related('form_assignment__teacher__user')
+        .filter(student=student, term=term)
+        .first()
+    )
+
+    # Form teacher
+    form_teacher_assignment = (
+        FormAssignmentToTeacher.objects
+        .select_related('teacher__user')
+        .filter(form=enrollment.form, term=term, is_active=True)
+        .first()
+    )
+    class_teacher_name = ''
+    if form_teacher_assignment:
+        t = form_teacher_assignment.teacher.user
+        class_teacher_name = t.get_full_name().strip() or t.username
+
+    # Promotion decision (if applied)
+    promotion = (
+        PromotionDecision.objects
+        .select_related('to_form')
+        .filter(
+            student=student,
+            from_enrollment=enrollment,
+            is_applied=True,
+        )
+        .first()
+    )
+    promoted_to = ''
+    if promotion and promotion.to_form:
+        promoted_to = promotion.to_form.name
+
+    # Term display info
+    term_display = term.get_term_display().replace('Term', '').strip().upper()
+
+    return {
+        'student': {
+            'full_name': student.user.get_full_name(),
+            'admission_number': student.admission_number,
+            'gender': student.get_gender_display(),
+        },
+        'enrollment': {
+            'form': enrollment.form.name,
+            'department': enrollment.department.name if enrollment.department else 'General',
+        },
+        'term': {
+            'id': term.id,
+            'name': term.get_term_display(),
+            'display': term_display,
+            'year': term.year.year,
+            'ends_on': term.ends_on.isoformat() if term.ends_on else None,
+        },
+        'use_standards': use_standards,
+        'grade_rows': grade_rows,
+        'total_aggregate': float(total_aggregate),
+        'total_score_sum': float(total_score_sum),
+        'class_enrolment': class_enrolment,
+        'attendance_count': attended_count,
+        'conduct': remark_obj.get_conduct_rating_display() if remark_obj and remark_obj.conduct_rating else '',
+        'interest': remark_obj.interest if remark_obj else '',
+        'class_teacher_remark': remark_obj.remark if remark_obj else '',
+        'class_teacher_name': class_teacher_name,
+        'promoted_to': promoted_to,
+    }
+

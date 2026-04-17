@@ -1,3 +1,4 @@
+from datetime import date
 from decimal import Decimal, ROUND_HALF_UP
 
 from django.db import models
@@ -6,743 +7,19 @@ from django.utils import timezone
 from django.core.exceptions import ValidationError
 from django.core.validators import MinValueValidator, MaxValueValidator, RegexValidator
 
-class User(AbstractUser):
-    """
-    Custom User model for St. Francis Portal.
-    Uses email as the primary identifier and includes a role field.
-    """
-    class Role(models.TextChoices):
-        ADMIN = 'ADMIN', 'Admin'
-        TEACHER = 'TEACHER', 'Teacher'
-        STUDENT = 'STUDENT', 'Student'
-
-    # In West African school systems, 'surname' is the standard for 'last_name'.
-    # AbstractUser already provides 'first_name' and 'last_name'.
-    # We add 'other_names' for completeness.
-    other_names = models.CharField(max_length=100, blank=True, null=True)
-    
-    role = models.CharField(
-        max_length=10, 
-        choices=Role.choices, 
-        default=Role.STUDENT
-    )
-    
-    # Overriding email to be unique and used for login
-
-    is_approved = models.BooleanField(default=False)
-    # Authentication Configuration
-    REQUIRED_FIELDS = ['first_name', 'last_name']
-
-
-    def __str__(self):
-        full_name = f"{self.last_name}, {self.first_name}"
-        if self.other_names:
-            full_name += f" {self.other_names}"
-        return f"{full_name} ({self.role})"
-    
-    def save(self, *args, **kwargs):
-        # Superusers are always admins and approved. 
-        # is_staff should NOT force the Role.ADMIN, allowing Teachers to hold staff permissions.
-        if self.is_superuser:
-            self.role = self.Role.ADMIN
-            self.is_approved = True
-        elif self.is_staff:
-            self.is_approved = True
-        super().save(*args, **kwargs)
+from accounts.models import User
+from academics.models import AcademicYear, AcademicTerm, Department, SchoolForm, Subject, GradingCriteria
+from students.models import StudentProfile, StudentEnrollment, PromotionDecision
+from staff.models import TeacherProfile, SubjectAssignmentToTeacher, FormAssignmentToTeacher
         
 
-class AcademicYear(models.Model):
-    class AcademicYearStatus(models.TextChoices):
-        ACTIVE = 'ACTIVE', 'Active'
-        INACTIVE = 'INACTIVE', 'Inactive'
-        ARCHIVED = 'ARCHIVED', 'Archived'
 
-    year = models.CharField(
-        max_length=9,
-        validators=[RegexValidator(r'^\d{4}/\d{4}$')],
-        help_text="Format: YYYY/YYYY (e.g., 2025/2026)",
-        blank=True,
-        null=True
-    )
-    starts_at = models.DateField(
-        blank=False,
-        null=True,
-        help_text="Academic year start date"
-    )
-    year_status = models.CharField(choices=AcademicYearStatus.choices, max_length=20, blank=True, null=True)
-    created_at = models.DateTimeField(auto_now_add=True)
-    updated_at = models.DateTimeField(auto_now=True)
-    ended_at = models.DateField(blank=True, null=True, help_text="Scheduled end date of the academic year")
-    archived_at = models.DateTimeField(
-        blank=True,
-        null=True,
-        help_text="Exact timestamp when the system definitively closed and archived this year. This triggers a total lock on all data."
-    )
-    is_active = models.BooleanField(default=False)
 
-    # ------------------------------------------------------------------
-    # Properties
-    # ------------------------------------------------------------------
 
-    @property
-    def is_ended(self):
-        """True if the ended_at date has passed (regardless of is_active flag)."""
-        return bool(self.ended_at and self.ended_at < timezone.now().date())
 
-    @property
-    def days_until_end(self):
-        """
-        Number of calendar days until ended_at.
-        Returns 0 if already ended, None if ended_at is not set.
-        """
-        if not self.ended_at:
-            return None
-        delta = (self.ended_at - timezone.now().date()).days
-        return max(delta, 0)
 
-    @property
-    def warning_approaching(self):
-        """True if year ends within 7 days and is still active."""
-        days = self.days_until_end
-        return self.is_active and days is not None and 0 < days <= 7
 
-    # ------------------------------------------------------------------
-    # Validation
-    # ------------------------------------------------------------------
 
-    def clean(self):
-        errors = {}
-
-        # Date ordering
-        if self.starts_at and self.ended_at and self.starts_at > self.ended_at:
-            errors['ended_at'] = 'Year end date must be after start date.'
-
-        # Single-active constraint at validation level
-        if self.is_active:
-            conflict = AcademicYear.objects.filter(is_active=True).exclude(pk=self.pk)
-            if conflict.exists():
-                errors['is_active'] = (
-                    f'Cannot activate this year: "{conflict.first()}" is already active. '
-                    'Deactivate it first.'
-                )
-
-        # Overlap check
-        if self.starts_at and self.ended_at:
-            overlapping = AcademicYear.objects.filter(
-                models.Q(starts_at__range=[self.starts_at, self.ended_at]) |
-                models.Q(ended_at__range=[self.starts_at, self.ended_at]) |
-                models.Q(starts_at__lt=self.starts_at, ended_at__gt=self.ended_at)
-            ).exclude(pk=self.pk)
-            if overlapping.exists():
-                errors.setdefault('starts_at', 'This year overlaps with an existing academic year.')
-
-        if errors:
-            raise ValidationError(errors)
-
-    # ------------------------------------------------------------------
-    # Save lifecycle
-    # ------------------------------------------------------------------
-
-    def save(self, *args, **kwargs):
-        from django.db import transaction
-        with transaction.atomic():
-            today = timezone.now().date()
-
-            if self.is_active:
-                # Enforce single-active: deactivate all other active years
-                AcademicYear.objects.exclude(pk=self.pk).filter(is_active=True).update(
-                    is_active=False,
-                    year_status=self.AcademicYearStatus.INACTIVE,
-                )
-                self.year_status = self.AcademicYearStatus.ACTIVE
-            else:
-                if self.year_status != self.AcademicYearStatus.ARCHIVED:
-                    self.year_status = self.AcademicYearStatus.INACTIVE
-
-            # Auto-archive when past end date
-            if self.ended_at and self.ended_at < today:
-                if self.year_status != self.AcademicYearStatus.ARCHIVED:
-                    self.year_status = self.AcademicYearStatus.ARCHIVED
-                    self.archived_at = timezone.now()
-                self.is_active = False
-
-                # Atomically lock & deactivate all terms that belong to this year
-                if self.pk:
-                    AcademicTerm.objects.filter(year_id=self.pk).update(
-                        is_active=False,
-                        is_locked=True,
-                        term_status=AcademicTerm.AcademicTermStatus.INACTIVE,
-                    )
-
-            self.full_clean()
-            super().save(*args, **kwargs)
-
-    @staticmethod
-    def get_year_suggestions():
-        """
-        Dynamically generates academic year choices based on the current date.
-        Returns a list of tuples (year_str, year_str) for the next 10 years.
-        """
-        from django.utils import timezone
-        current_year = timezone.now().year
-        start = current_year - 1
-        choices = []
-        for i in range(11):
-            year_str = f"{start + i}/{start + i + 1}"
-            choices.append((year_str, year_str))
-        return choices
-
-    def __str__(self):
-        status = self.year_status or ('Active' if self.is_active else 'Inactive')
-        return f"{self.year} ({status})"
-
-    class Meta:
-        verbose_name_plural = "Academic Years"
-        ordering = ['-year']
-
-
-
-class AcademicTerm(models.Model):
-    class AcademicTermStatus(models.TextChoices):
-        ACTIVE = 'ACTIVE', 'Active'
-        INACTIVE = 'INACTIVE', 'Inactive'
-
-    class AcademicTermChoices(models.TextChoices):
-        FIRST_TERM = 'FIRST_TERM', 'First Term'
-        SECOND_TERM = 'SECOND_TERM', 'Second Term'
-        THIRD_TERM = 'THIRD_TERM', 'Third Term'
-    year = models.ForeignKey(AcademicYear, on_delete=models.CASCADE, blank=True, null=True, related_name='terms')
-    term = models.CharField(choices = AcademicTermChoices.choices, max_length=100, blank=True, null=True)
-    term_status = models.CharField(choices=AcademicTermStatus.choices, max_length=20, blank=True, null=True)
-    starts_on = models.DateField(
-        blank=True,
-        null=True,
-        help_text="Inclusive first date covered by this term's attendance register.",
-    )
-    ends_on = models.DateField(
-        blank=True,
-        null=True,
-        help_text="Inclusive last date covered by this term's attendance register.",
-    )
-    created_at = models.DateTimeField(auto_now_add=True) 
-    updated_at = models.DateTimeField(auto_now=True)
-    ended_at = models.DateField(
-        blank=True,
-        null=True,
-        help_text="The actual date this term was formally closed/archived in the system. Once set, this term and all related data are locked."
-    )
-    is_active = models.BooleanField(default=False)
-    is_locked = models.BooleanField(
-        default=False,
-        help_text="Admin-mandated freeze: prevents all grade edits (even for active terms)"
-    )
-
-    def clean(self):
-        errors = {}
-
-        if self.pk:
-            orig = AcademicTerm.objects.filter(pk=self.pk).first()
-            if orig and orig.ended_at and self.ended_at:
-                raise ValidationError("This term has ended. No further changes can be made unless you reopen it by clearing the ended_at date.")
-
-        if self.starts_on and self.ends_on and self.starts_on > self.ends_on:
-            errors['ends_on'] = 'Term end date must be on or after the start date.'
-
-        # Prevent duplicate terms for the same year at the validation level
-        if self.year and self.term:
-            duplicate = AcademicTerm.objects.filter(
-                year=self.year, 
-                term=self.term
-            ).exclude(pk=self.pk)
-            if duplicate.exists():
-                errors['term'] = f"The {self.get_term_display()} already exists for the {self.year.year} academic year."
-
-        # 1. Unique Start Dates constraint
-        if self.starts_on:
-            start_duplicate = AcademicTerm.objects.filter(starts_on=self.starts_on).exclude(pk=self.pk)
-            if start_duplicate.exists():
-                errors['starts_on'] = f"The start date {self.starts_on} is already assigned to another term ({start_duplicate.first()})."
-
-        # 2. Unique End Dates constraint
-        if self.ends_on:
-            end_duplicate = AcademicTerm.objects.filter(ends_on=self.ends_on).exclude(pk=self.pk)
-            if end_duplicate.exists():
-                errors['ends_on'] = f"The end date {self.ends_on} is already assigned to another term ({end_duplicate.first()})."
-
-        # 3. Cross-field check: Ensure start and end are not the same (optional but logical)
-        if self.starts_on and self.ends_on and self.starts_on == self.ends_on:
-            errors['ends_on'] = "A term cannot start and end on the same exact day."
-
-        if errors:
-            raise ValidationError(errors)
-
-    def save(self, *args, **kwargs):
-        from django.db import transaction
-        self.full_clean()
-        with transaction.atomic():
-            # SINGLE-ACTIVE CONSTRAINT: Only one AcademicTerm can be active at a time.
-            # When this term is activated, deactivate all others.
-            if self.is_active:
-                AcademicTerm.objects.exclude(pk=self.pk).filter(is_active=True).update(
-                    is_active=False, term_status=self.AcademicTermStatus.INACTIVE
-                )
-                self.term_status = self.AcademicTermStatus.ACTIVE
-            else:
-                self.term_status = self.AcademicTermStatus.INACTIVE
-            
-            # If locking, also deactivate (locked terms should not be current)
-            if self.is_locked:
-                self.is_active = False
-                self.term_status = self.AcademicTermStatus.INACTIVE
-            
-            super().save(*args, **kwargs)
-
-    class Meta:
-        constraints = [
-            models.UniqueConstraint(
-                fields=['year', 'term'],
-                name='unique_term_per_year'
-            ),
-            models.UniqueConstraint(
-                fields=['starts_on'],
-                name='unique_term_start_date'
-            ),
-            models.UniqueConstraint(
-                fields=['ends_on'],
-                name='unique_term_end_date'
-            )
-        ]
-
-    def __str__(self):
-        return f"{self.term} ({self.term_status}) for the {self.year} academic year"
-
-
-class SchoolForm(models.Model):
-    name = models.CharField(max_length=50, unique=True, help_text="e.g., Basic 7")
-    code = models.CharField(max_length=10, unique=True, help_text="e.g., B7")
-    department = models.ForeignKey('Department', on_delete=models.CASCADE, related_name='forms', null=True)
-
-    def __str__(self):
-        dept_code = self.department.name if self.department else "NO DEPT"
-        return f"[{dept_code}] {self.name}"
-
-class StudentProfile(models.Model):
-    # --- Choices ---
-    class TitleChoices(models.TextChoices):
-        MR = 'MR', 'Mr'
-        MRS = 'MRS', 'Mrs'
-        MS = 'MS', 'Ms'
-        DR = 'DR', 'Dr'
-        PROF = 'PROF', 'Prof'
-        REV = 'REV', 'Rev'
-        PASTOR = 'PASTOR', 'Pastor'
-        ALHAJI = 'ALHAJI', 'Alhaji'
-        ALHAJA = 'ALHAJA', 'Alhaja'
-        SHEIKH = 'SHEIKH', 'Sheikh'
-        OTHER = 'OTHER', 'Other'
-
-    class NationalityChoices(models.TextChoices):
-        GHANAIAN = 'GHANAIAN', 'Ghanaian'
-        NIGERIAN = 'NIGERIAN', 'Nigerian'
-        TOGOLESE = 'TOGOLESE', 'Togolese'
-        IVORIAN = 'IVORIAN', 'Ivorian'
-        OTHER = 'OTHER', 'Other'
-
-    class ReligionChoices(models.TextChoices):
-        CHRISTIAN = 'CHRISTIAN', 'Christian'
-        MUSLIM = 'MUSLIM', 'Muslim'
-        OTHER = 'OTHER', 'Other'
-
-    class GenderChoices(models.TextChoices):
-        MALE = 'MALE', 'Male'
-        FEMALE = 'FEMALE', 'Female'
-
-    class RelationshipChoices(models.TextChoices):
-        FATHER = 'FATHER', 'Father'
-        MOTHER = 'MOTHER', 'Mother'
-        BROTHER = 'BROTHER', 'Brother'
-        SISTER = 'SISTER', 'Sister'
-        UNCLE = 'UNCLE', 'Uncle'
-        AUNT = 'AUNT', 'Aunt'
-        OTHER = 'OTHER', 'Other'
-
-    class BloodGroupChoices(models.TextChoices):
-        A_PLUS = 'A+', 'A+'
-        A_MINUS = 'A-', 'A-'
-        B_PLUS = 'B+', 'B+'
-        B_MINUS = 'B-', 'B-'
-        AB_PLUS = 'AB+', 'AB+'
-        AB_MINUS = 'AB-', 'AB-'
-        O_PLUS = 'O+', 'O+'
-        O_MINUS = 'O-', 'O-'
-
-    # --- Identity & Core ---
-    # We use 'user' instead of 'student' for clarity and remove 'parent_link'
-    user = models.OneToOneField(User, on_delete=models.CASCADE, related_name='student_profile')
-    admission_number = models.CharField(max_length=20, unique=True, blank=True, null=True)
-    admission_date = models.DateField(blank=True, null=True)
-    form = models.ForeignKey(SchoolForm, on_delete=models.SET_NULL, blank=False, null=True, related_name='students')
-    is_active = models.BooleanField(default=True)
-    is_alumnus = models.BooleanField(default=False)
-    department = models.ForeignKey('Department', on_delete=models.SET_NULL, blank=True, null=True, related_name='students')
-    elective_subjects = models.ManyToManyField('Subject', help_text="Used for subjects like Twi vs. Ewe where students choose one.", blank=True, related_name='elective_students')
-
-    # --- Personal & Demographics ---
-    date_of_birth = models.DateField(blank=True, null=True)
-    gender = models.CharField(max_length=10, choices=GenderChoices.choices, blank=True, null=True)
-    nationality = models.CharField(max_length=100, choices=NationalityChoices.choices, default=NationalityChoices.GHANAIAN)
-    religion = models.CharField(max_length=100, choices=ReligionChoices.choices, default=ReligionChoices.CHRISTIAN)
-    profile_picture = models.ImageField(upload_to='images/students/profile_pictures/', blank=True, null=True)
-    previous_school = models.CharField(max_length=200, blank=True, null=True)
-
-    # --- Contact & Address ---
-    residential_address = models.TextField(blank=True, null=True)
-    gps_address = models.CharField(max_length=100, blank=True, null=True, help_text="Ghana Post GPS Address")
-    guardian_email = models.EmailField(blank=True, null=True)
-    guardian_title = models.CharField(max_length=10, choices=TitleChoices.choices, blank=False, null=True)
-    guardian_name = models.CharField(max_length=200, blank=False, null=True) 
-    guardian_phone = models.CharField(help_text ='More than one phone number is accepted', max_length=15, blank=True, null=True)
-    guardian_relationship = models.CharField(max_length=20, choices=RelationshipChoices.choices, blank=False, null=True)
-    guardian_occupation = models.CharField(max_length=100, blank=True, null=True)
-    # --- Medical Records ---
-    blood_group = models.CharField(max_length=5, choices=BloodGroupChoices.choices, blank=True, null=True)
-    allergies = models.TextField(blank=True, null=True)
-    medical_conditions = models.TextField(blank=True, null=True)
-
-    # --- Metadata ---
-    created_at = models.DateTimeField(auto_now_add=True)
-    updated_at = models.DateTimeField(auto_now=True)
-
-    def save(self, *args, **kwargs):
-        if not self.admission_number:
-            year = timezone.now().year
-            # Find the highest admission number for this year to avoid duplicates
-            prefix = f"SF/S/{year}/"
-            last_student = StudentProfile.objects.filter(
-                admission_number__startswith=prefix
-            ).order_by('-admission_number').first()
-            
-            if last_student:
-                try:
-                    last_num = int(last_student.admission_number.split('/')[-1])
-                    new_num = last_num + 1
-                except (ValueError, IndexError):
-                    new_num = 1
-            else:
-                new_num = 1
-            
-            self.admission_number = f"{prefix}{new_num:04d}"
-        super().save(*args, **kwargs)
-
-    def __str__(self):
-        return f"{self.user.get_full_name()} ({self.admission_number})"
-
-    @property
-    def current_enrollment(self):
-        return self.enrollments.select_related(
-            'academic_year',
-            'form',
-            'department',
-        ).filter(is_current=True).first()
-
-
-class StudentEnrollment(models.Model):
-    class EnrollmentStatus(models.TextChoices):
-        ACTIVE = 'ACTIVE', 'Active'
-        PROMOTED = 'PROMOTED', 'Promoted'
-        REPEATED = 'REPEATED', 'Repeated'
-        TRANSFERRED_OUT = 'TRANSFERRED_OUT', 'Transferred Out'
-        WITHDRAWN = 'WITHDRAWN', 'Withdrawn'
-        COMPLETED = 'COMPLETED', 'Completed'
-
-    student = models.ForeignKey(StudentProfile, on_delete=models.PROTECT, related_name='enrollments')
-    academic_year = models.ForeignKey(AcademicYear, on_delete=models.PROTECT, related_name='student_enrollments')
-    form = models.ForeignKey(SchoolForm, on_delete=models.PROTECT, related_name='student_enrollments')
-    department = models.ForeignKey('Department', on_delete=models.PROTECT, related_name='student_enrollments')
-    status = models.CharField(
-        max_length=20,
-        choices=EnrollmentStatus.choices,
-        default=EnrollmentStatus.ACTIVE,
-    )
-    is_current = models.BooleanField(default=False)
-    started_at = models.DateField(blank=True, null=True)
-    ended_at = models.DateField(blank=True, null=True)
-    created_at = models.DateTimeField(auto_now_add=True)
-    updated_at = models.DateTimeField(auto_now=True)
-
-    def clean(self):
-        errors = {}
-
-        if self.form_id and self.department_id and self.form.department_id != self.department_id:
-            errors['department'] = 'Enrollment department must match the selected form department.'
-
-        if self.is_current and self.ended_at:
-            errors['ended_at'] = 'A current enrollment cannot have an end date.'
-
-        if errors:
-            raise ValidationError(errors)
-
-    def save(self, *args, **kwargs):
-        if self.is_current and self.student_id:
-            StudentEnrollment.objects.filter(
-                student_id=self.student_id,
-                is_current=True,
-            ).exclude(pk=self.pk).update(is_current=False)
-        self.full_clean()
-        super().save(*args, **kwargs)
-
-    def __str__(self):
-        return f"{self.student} - {self.form} ({self.academic_year})"
-
-    class Meta:
-        verbose_name = 'Assign Form to Student'
-        verbose_name_plural = 'Assign Form to Student'
-        ordering = ['-academic_year__year', '-is_current', 'student_id']
-        constraints = [
-            models.UniqueConstraint(
-                fields=['student', 'academic_year'],
-                name='unique_student_academic_year_enrollment',
-            ),
-            models.UniqueConstraint(
-                fields=['student'],
-                condition=models.Q(is_current=True),
-                name='unique_current_enrollment_per_student',
-            ),
-        ]
-        indexes = [
-            models.Index(fields=['academic_year', 'form']),
-            models.Index(fields=['student', 'is_current']),
-        ]
-
-
-class TeacherProfile(models.Model):
-    class BankPaymentChannel(models.TextChoices):
-        GCB = 'GCB', 'GCB'
-        STANBIC= 'STANBIC','Stanbic'
-        GT_BANK = 'GT_BANK', 'GT Bank'
-        CALBANK = 'CALBANK', 'CalBank'
-        ZENITH = 'ZENITH', 'Zenith'
-    class TeacherQualification(models.TextChoices):
-        DIPLOMA = 'DIPLOMA', 'Diploma'
-        BACHELOR = 'BACHELOR', 'Bachelor'
-        MASTERS = 'MASTERS', 'Masters'
-        PHD = 'PHD', 'PhD'
-
-    class TeacherSpecialization(models.TextChoices):
-        MATHEMATICS = 'MATHEMATICS', 'Mathematics'
-        ENGLISH = 'ENGLISH', 'English'
-        SCIENCE = 'SCIENCE', 'Science'
-        SOCIAL_STUDIES = 'SOCIAL_STUDIES', 'Social Studies'
-        FRENCH = 'FRENCH', 'French'
-        ICT = 'ICT', 'ICT'
-        HOME_ECONOMICS = 'HOME_ECONOMICS', 'Home Economics'
-        PHYSICAL_EDUCATION = 'PHYSICAL_EDUCATION', 'Physical Education'
-        VISUAL_ARTS = 'VISUAL_ARTS', 'Visual Arts'
-        MUSIC = 'MUSIC', 'Music'
-        RELIGIOUS_EDUCATION = 'RELIGIOUS_EDUCATION', 'Religious Education'
-        PRIMARY_EDUCATION = 'PRIMARY_EDUCATION','Primary Education',
-        EARLY_CHILDHOOD_EDUCATION = 'EARLY_CHILDHOOD_EDUCATION', 'Early Childhood Education'
-        OTHER = 'OTHER', 'Other'
-
-    # --- Identity & Core ---
-    user = models.OneToOneField(User, on_delete=models.CASCADE, related_name='teacher_profile')
-    employee_id = models.CharField(max_length=20, help_text='Leave Blank. It will be created upon saving the current teacher"s details', unique=True, blank=True, null=True)
-    hire_date = models.DateField(blank=True, null=True)
-    is_active = models.BooleanField(default=True)
-    department = models.ForeignKey('Department', on_delete=models.SET_NULL, blank=False, null=True, related_name='teachers')
-
-    # --- Professional Details ---
-    qualification = models.CharField(choices=TeacherQualification.choices, max_length=200,  help_text="e.g., Diploma, Bachelor, Masters, PhD", blank=False, null=True)
-    specialization = models.CharField(choices=TeacherSpecialization.choices, max_length=200, help_text="Primary subject area", blank=False, null=True) 
-    
-    # --- Contact ---
-    phone_number = models.CharField(max_length=15, blank=True, null=True)
-    address = models.TextField(blank=True, null=True)
-    gps_address = models.CharField(max_length=100, blank=True, null=True, help_text="Ghana Post GPS Address")
-    house_number = models.CharField(max_length=100, blank=True, null=True, help_text='House Number')
-    profile_picture = models.ImageField(upload_to='images/teachers/profile_pictures/', blank=True, null=True)
-
-
-    # salary_details
-    account_provider_name = models.CharField(choices = BankPaymentChannel.choices, max_length=200, help_text="e.g., GCB, STANBIC, CALBANK, etc", blank=True, null=True)
-    account_number = models.CharField(max_length=200, blank=True, null=True)
-    account_holder_name = models.CharField(max_length=200, blank=True, null=True)
-
-
-    # --- Metadata ---
-    created_at = models.DateTimeField(auto_now_add=True)
-    updated_at = models.DateTimeField(auto_now=True)
-
-    def save(self, *args, **kwargs):
-        if not self.employee_id:
-            year = timezone.now().year
-            # Find the highest employee ID for this year to avoid duplicates
-            prefix = f"SF/T/{year}/"
-            last_teacher = TeacherProfile.objects.filter(
-                employee_id__startswith=prefix
-            ).order_by('-employee_id').first()
-            
-            if last_teacher:
-                try:
-                    last_num = int(last_teacher.employee_id.split('/')[-1])
-                    new_num = last_num + 1
-                except (ValueError, IndexError):
-                    new_num = 1
-            else:
-                new_num = 1
-            
-            self.employee_id = f"{prefix}{new_num:04d}"
-        super().save(*args, **kwargs)
-
-    def __str__(self):
-        return f"{self.user.get_full_name()} ({self.employee_id})"
-
-    
-
-
-class Subject(models.Model):
-    """
-    Subject model with department-specific suffix enforcement.
-    
-    As part of the naming convention system, all subjects must include a department-based suffix.
-    Format: "Subject Name (DEPT)" where DEPT is EG, LP, UP, or JHS
-    Examples: "English Language (LP)", "Mathematics (JHS)", "RME (EG)"
-    
-    This replaces the previous SubjectName.choices enum to allow flexible naming
-    while enforcing the new department suffix convention via model validation.
-    """
-    # ⬆️ BREAKING CHANGE: Removed SubjectName TextChoices enum
-    # Now supports free-form subject names with department suffixes
-    
-    name = models.CharField(
-        max_length=100,
-        help_text="Subject name with department suffix. Format: 'Subject Name (DEPT)' e.g., 'Mathematics (LP)'"
-    )
-    code = models.CharField(max_length=20, help_text="e.g., MATH-LP, ENG-JHS (uppercase, no spaces, with department suffix)")
-    description = models.TextField(blank=True)
-    is_core = models.BooleanField(default=True)
-    is_elective = models.BooleanField(default=False, help_text="If True, subject is optional; marked with [ELECTIVE] in name if True")
-    
-    # This is the "Lock" that connects the subject to the administrative block
-    department = models.ForeignKey('Department', on_delete=models.CASCADE, related_name='subjects', blank=True, null=True)
-    
-    # Define which levels (Forms) study this subject
-    forms = models.ManyToManyField(SchoolForm, related_name='subjects', blank=True)
-
-    class Meta:
-        unique_together = (('name', 'department'), ('code', 'department'))
-
-    def __str__(self):
-        # ⬆️ CHANGED: No longer uses get_name_display() since choices removed
-        # Now returns the free-form name with department
-        dept_name = self.department.name if self.department else "No Dept"
-        return f"{self.name} ({dept_name})"
-
-class SubjectAssignmentToTeacher(models.Model):
-    teacher = models.ForeignKey(TeacherProfile, on_delete=models.CASCADE)
-    subject = models.ForeignKey(Subject, on_delete=models.CASCADE)
-    form = models.ForeignKey(SchoolForm, on_delete=models.CASCADE, related_name='assignments')
-    term = models.ForeignKey(AcademicTerm, on_delete=models.CASCADE)
-
-    def clean(self):
-        errors = {}
-
-        if self.term_id and self.term.ended_at:
-            raise ValidationError("This term has ended. No further changes can be made to its records.")
-
-        if self.subject_id and self.form_id:
-            if not self.subject.forms.filter(pk=self.form_id).exists():
-                errors['form'] = 'Selected form is not assigned to this subject.'
-
-            if self.form.department_id and self.subject.department_id and self.form.department_id != self.subject.department_id:
-                errors['form'] = 'Selected form does not belong to the same department as this subject.'
-
-        if self.teacher_id and self.subject_id:
-            if self.teacher.department_id and self.subject.department_id and self.teacher.department_id != self.subject.department_id:
-                errors['teacher'] = 'Selected teacher does not belong to the same department as this subject.'
-
-        if errors:
-            raise ValidationError(errors)
-
-    def save(self, *args, **kwargs):
-        self.full_clean()
-        super().save(*args, **kwargs)
-
-    def __str__(self):
-        return f"{self.teacher} - {self.subject} - {self.form} - {self.term}"
-
-    class Meta:
-        verbose_name = 'Assign Subject to Teacher'
-        verbose_name_plural = 'Assign Subject to Teacher'
-        constraints = [
-            models.UniqueConstraint(
-                fields=['subject', 'form', 'term'],
-                name='unique_subject_form_term_assignment',
-            ),
-        ]
-
-
-class FormAssignmentToTeacher(models.Model):
-    """
-    Form Tutor Assignment: Assigns a teacher as the class advisor/tutor for a whole form/class.
-    
-    This is distinct from SubjectAssignmentToTeacher:
-    - Form Tutor: responsible for the ENTIRE class, pastoral care, attendance
-    - Subject Teacher: teaches a specific SUBJECT to this class
-    
-    Permissions:
-    - Form Tutor: Can VIEW all grades for their form (read-only)
-    - Subject Teacher: Can VIEW + WRITE grades for their subject (read+write)
-    
-    If removed: set is_active=False (don't delete) to preserve audit trail and history.
-    """
-    teacher = models.ForeignKey(TeacherProfile, on_delete=models.CASCADE, related_name='form_assignments')
-    form = models.ForeignKey(SchoolForm, on_delete=models.CASCADE, related_name='form_tutors')
-    term = models.ForeignKey(AcademicTerm, on_delete=models.CASCADE, related_name='form_assignments')
-    
-    # Turnover handling
-    is_active = models.BooleanField(default=True, help_text="Set to False when teacher leaves; don't delete for audit trail")
-    assigned_date = models.DateTimeField(auto_now_add=True)
-    removed_date = models.DateTimeField(null=True, blank=True, help_text="Date when removed from this form")
-
-    def clean(self):
-        """Validate form tutor assignment"""
-        errors = {}
-
-        if self.term_id and self.term.ended_at:
-            raise ValidationError("This term has ended. No further changes can be made to its records.")
-
-        # Check teacher and form are in same department
-        if self.teacher_id and self.form_id:
-            if self.teacher.department_id and self.form.department_id and self.teacher.department_id != self.form.department_id:
-                errors['teacher'] = 'Teacher and Form must be in the same department.'
-
-        if errors:
-            raise ValidationError(errors)
-
-    def save(self, *args, **kwargs):
-        self.full_clean()
-        super().save(*args, **kwargs)
-
-    def __str__(self):
-        status = "Active" if self.is_active else "Inactive"
-        return f"{self.teacher} - Form Tutor {self.form} ({self.term}) [{status}]"
-
-    class Meta:
-        verbose_name = 'Assign Class to Teacher'
-        verbose_name_plural = 'Assign Class to Teacher'
-        # Only ONE active form tutor per form per term
-        constraints = [
-            models.UniqueConstraint(
-                fields=['form', 'term', 'is_active'],
-                condition=models.Q(is_active=True),
-                name='unique_active_form_tutor_per_term',
-            ),
-        ]
-        indexes = [
-            models.Index(fields=['teacher', 'is_active']),
-            models.Index(fields=['form', 'is_active']),
-        ]
 
 
 class ClassTeacherRemark(models.Model):
@@ -771,6 +48,11 @@ class ClassTeacherRemark(models.Model):
         choices=ConductRating.choices,
         blank=True,
         help_text='Structured conduct assessment for the student in this term.',
+    )
+    interest = models.CharField(
+        max_length=100,
+        blank=True,
+        help_text='Student interests or extracurricular activities, e.g. Games, Reading, Music.',
     )
     remark = models.TextField(
         blank=True,
@@ -1031,9 +313,10 @@ class StudentAttendanceRecord(models.Model):
         choices=AttendanceStatus.choices,
     )
     marked_by = models.ForeignKey(
-        'TeacherProfile',
+        'staff.TeacherProfile',
         on_delete=models.SET_NULL,
         null=True,
+        blank=True,
         related_name='attendance_marks_created'
     )
     remark = models.CharField(max_length=200, blank=True)
@@ -1121,17 +404,6 @@ class AttendanceAuditLog(models.Model):
         ordering = ['-changed_at']
 
 
-class Department(models.Model):
-    class DepartmentChoices(models.TextChoices):
-        EARLY_GRADE = 'EARLY_GRADE', 'Early Grade'
-        LOWER_PRIMARY = 'LOWER_PRIMARY', 'Lower Primary'
-        UPPER_PRIMARY = 'UPPER_PRIMARY', 'Upper Primary'
-        JHS = 'JHS', 'Jhs'
-    name = models.CharField(choices=DepartmentChoices.choices, unique=True, max_length=50)
-    head_of_department = models.ForeignKey(TeacherProfile, on_delete=models.SET_NULL, blank=True, null=True, related_name='department_headed')
-    
-    def __str__(self):
-        return self.get_name_display()
 
 class GradeResult(models.Model):
     class EntryStatus(models.TextChoices):
@@ -1159,33 +431,28 @@ class GradeResult(models.Model):
         related_name='grade_results',
     )
     
-    # --- Raw CA Components (Max 15 each with Guardrails) ---
+    # --- Raw CA Components (Flexible Max) ---
     test_1 = models.DecimalField(
-        verbose_name="Test 1 (15)", max_digits=4, decimal_places=1, default=None, null=True, blank=True,
-        validators=[MinValueValidator(0), MaxValueValidator(15)],
-        help_text="Max: 15"
+        verbose_name="Test 1", max_digits=5, decimal_places=1, default=None, null=True, blank=True,
+        validators=[MinValueValidator(0), MaxValueValidator(500)],
     )
     group_work = models.DecimalField(
-        verbose_name="Group Work (15)", max_digits=4, decimal_places=1, default=None, null=True, blank=True,
-        validators=[MinValueValidator(0), MaxValueValidator(15)],
-        help_text="Max: 15"
+        verbose_name="Group Work", max_digits=5, decimal_places=1, default=None, null=True, blank=True,
+        validators=[MinValueValidator(0), MaxValueValidator(500)],
     )
     test_2 = models.DecimalField(
-        verbose_name="Test 2 (15)", max_digits=4, decimal_places=1, default=None, null=True, blank=True,
-        validators=[MinValueValidator(0), MaxValueValidator(15)],
-        help_text="Max: 15"
+        verbose_name="Test 2", max_digits=5, decimal_places=1, default=None, null=True, blank=True,
+        validators=[MinValueValidator(0), MaxValueValidator(500)],
     )
     project_work = models.DecimalField(
-        verbose_name="Project Work (15)", max_digits=4, decimal_places=1, default=None, null=True, blank=True,
-        validators=[MinValueValidator(0), MaxValueValidator(15)],
-        help_text="Max: 15"
+        verbose_name="Project Work", max_digits=5, decimal_places=1, default=None, null=True, blank=True,
+        validators=[MinValueValidator(0), MaxValueValidator(500)],
     )
     
-    # --- Raw Exam (Max 100 with Guardrail) ---
+    # --- Raw Exam (Flexible Max) ---
     exam_score = models.DecimalField(
-        verbose_name="Exam Score (100)", max_digits=4, decimal_places=1, default=None, null=True, blank=True,
-        validators=[MinValueValidator(0), MaxValueValidator(100)],
-        help_text="Max: 100"
+        verbose_name="Exam Score", max_digits=5, decimal_places=1, default=None, null=True, blank=True,
+        validators=[MinValueValidator(0), MaxValueValidator(500)],
     )
 
     entry_status = models.CharField(
@@ -1265,11 +532,32 @@ class GradeResult(models.Model):
             return
 
         self.entry_status = self.EntryStatus.COMPLETE
-        self.ca_weighted = ((self.ca_subtotal / Decimal('60')) * Decimal('50')).quantize(
+        
+        # 1. Fetch Criteria (Priority: Term -> Global Active -> Hardcoded Fallback)
+        criteria = None
+        if self.term and self.term.grading_criteria:
+            criteria = self.term.grading_criteria
+        else:
+            criteria = GradingCriteria.objects.filter(is_active=True).first()
+            
+        if not criteria:
+            # Emergency Hardcoded Fallback
+            ca_max = Decimal('60')
+            exam_max = Decimal('100')
+            ca_weight = Decimal('50')
+            exam_weight = Decimal('50')
+        else:
+            ca_max = criteria.test_1_max + criteria.test_2_max + criteria.group_work_max + criteria.project_work_max
+            exam_max = criteria.exam_max
+            ca_weight = criteria.ca_weightage
+            exam_weight = criteria.exam_weightage
+
+        # 2. Weighted Calculations
+        self.ca_weighted = ((self.ca_subtotal / ca_max) * ca_weight).quantize(
             Decimal('0.01'),
             rounding=ROUND_HALF_UP,
         )
-        self.exam_weighted = ((self.get_decimal_score('exam_score') / Decimal('100')) * Decimal('50')).quantize(
+        self.exam_weighted = ((self.get_decimal_score('exam_score') / exam_max) * exam_weight).quantize(
             Decimal('0.01'),
             rounding=ROUND_HALF_UP,
         )
@@ -1327,6 +615,23 @@ class GradeResult(models.Model):
         if score >= 40: return "D7"
         if score >= 35: return "E8"
         return "F9"
+
+    def get_standards_grade(self, score=None):
+        """
+        Standards-based grading used in Ghana's new primary curriculum.
+        Returns (grade_code, remark_text) tuple.
+        """
+        s = score if score is not None else self.total_score
+        if s is None:
+            return ('', '')
+        s = float(s)
+        if s >= 80:
+            return ('P', 'Proficient')
+        if s >= 70:
+            return ('AP', 'Approaching Proficient')
+        if s >= 65:
+            return ('D', 'Developing')
+        return ('B', 'Beginning')
 
     class Meta:
         unique_together = ('student', 'subject', 'term')
@@ -1500,3 +805,4 @@ class GradeAuditLog(models.Model):
     
     def __str__(self):
         return f"{self.teacher} → {self.field_name}: {self.old_value} → {self.new_value} ({self.changed_at.strftime('%Y-%m-%d %H:%M')})"
+

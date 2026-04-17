@@ -1453,7 +1453,7 @@ class SubjectAssignmentAdminTest(TestCase):
         self.client.login(username='admin', password='adminpass123')
 
         response = self.client.post(
-            reverse('portal_admin:portal_subjectassignmenttoteacher_add'),
+            reverse('portal_admin:staff_subjectassignmenttoteacher_add'),
             data={
                 'teacher': self.teacher.id,
                 'subject': self.subject.id,
@@ -1510,7 +1510,7 @@ class SubjectAssignmentAdminTest(TestCase):
 
         self.client.login(username='admin', password='adminpass123')
         response = self.client.post(
-            reverse('portal_admin:portal_subjectassignmenttoteacher_add'),
+            reverse('portal_admin:staff_subjectassignmenttoteacher_add'),
             data={
                 'teacher': self.teacher.id,
                 'subject': self.subject.id,

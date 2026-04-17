@@ -1,10 +1,13 @@
 from urllib.parse import urlencode
 
+from django.contrib import messages
+from django.core.exceptions import ValidationError
 from django.db.models import Avg, Count, Q
 from django.http import Http404
-from django.shortcuts import get_object_or_404, render
+from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 
+from .forms import PromotionDecisionFormSet
 from .grade_context import department_grade_filter, form_grade_filter
 from .integrity import build_integrity_report
 from .models import (
@@ -13,12 +16,20 @@ from .models import (
     ClassAttendanceSession,
     Department,
     GradeResult,
+    PromotionDecision,
     SchoolForm,
     StudentAttendanceRecord,
     StudentEnrollment,
     StudentProfile,
     Subject,
     SubjectAssignmentToTeacher,
+)
+from .promotion import (
+    apply_promotion_decisions,
+    build_promotion_candidates,
+    default_destination_academic_year,
+    default_source_academic_year,
+    save_promotion_decisions,
 )
 
 
@@ -685,6 +696,190 @@ def academic_year_terms(request, admin_site, year_id):
             {'label': 'Terms'},
         ],
         # Add URL for "Add Term" with pre-selected year
-        'add_term_url': f"{reverse('portal_admin:portal_academicterm_add')}?year={year.pk}",
+        'add_term_url': f"{reverse('portal_admin:academics_academicterm_add')}?year={year.pk}",
     })
     return render(request, 'admin/academic_year_terms.html', context)
+
+
+def _promotion_years():
+    source_year = default_source_academic_year()
+    destination_year = default_destination_academic_year()
+    return source_year, destination_year
+
+
+def promotions_dashboard(request, admin_site):
+    source_year, destination_year = _promotion_years()
+    form_cards = []
+
+    if source_year and destination_year:
+        forms = (
+            SchoolForm.objects.filter(student_enrollments__academic_year=source_year, student_enrollments__is_current=True)
+            .select_related('department', 'next_form')
+            .distinct()
+            .order_by('name')
+        )
+
+        for form in forms:
+            decisions = PromotionDecision.objects.filter(
+                from_enrollment__academic_year=source_year,
+                from_form=form,
+                to_academic_year=destination_year,
+            )
+            candidate_count = StudentEnrollment.objects.filter(
+                academic_year=source_year,
+                form=form,
+                is_current=True,
+            ).count()
+            draft_count = decisions.count()
+            applied_count = decisions.filter(is_applied=True).count()
+            if applied_count and applied_count == candidate_count and candidate_count:
+                status_label = 'Applied'
+            elif draft_count:
+                status_label = 'Draft Saved'
+            else:
+                status_label = 'Not Started'
+
+            form_cards.append(
+                {
+                    'form': form,
+                    'candidate_count': candidate_count,
+                    'draft_count': draft_count,
+                    'applied_count': applied_count,
+                    'status_label': status_label,
+                    'url': reverse('portal_admin:promotions_form', args=[form.pk]),
+                }
+            )
+
+    context = admin_site.each_context(request)
+    context.update(
+        {
+            'title': 'Promotions',
+            'subtitle': 'Review and apply annual promotion decisions one form at a time.',
+            'source_year': source_year,
+            'destination_year': destination_year,
+            'form_cards': form_cards,
+            'breadcrumbs': [
+                {'label': 'Promotions'},
+            ],
+        }
+    )
+    return render(request, 'admin/promotions_dashboard.html', context)
+
+
+def promotions_form(request, admin_site, form_id):
+    source_year, destination_year = _promotion_years()
+    form = get_object_or_404(SchoolForm.objects.select_related('department', 'next_form'), pk=form_id)
+
+    try:
+        candidates = build_promotion_candidates(source_year, form, destination_year)
+    except ValidationError as exc:
+        messages.error(request, '; '.join(exc.messages))
+        return redirect('portal_admin:promotions_dashboard')
+
+    form_choices = SchoolForm.objects.select_related('department').order_by('name')
+
+    if request.method == 'POST':
+        post_data = request.POST.copy()
+        action = request.POST.get('action')
+
+        if action == 'bulk_promote' and form.next_form_id:
+            for index, row in enumerate(candidates):
+                if row['is_applied'] or row['already_enrolled']:
+                    continue
+                post_data[f'promotion-{index}-decision'] = PromotionDecision.Decision.PROMOTE
+                post_data[f'promotion-{index}-to_form'] = str(form.next_form_id)
+            messages.info(request, f'Prefilled {form.name} with Promote -> {form.next_form.name}. Review and save when ready.')
+
+        formset = PromotionDecisionFormSet(post_data, form_kwargs={'form_choices': form_choices}, prefix='promotion')
+        if formset.is_valid():
+            rows = [
+                {
+                    'enrollment_id': form_data['enrollment_id'],
+                    'decision': form_data['decision'],
+                    'to_form_id': form_data['to_form'].pk if form_data.get('to_form') else None,
+                    'remarks': form_data.get('remarks', ''),
+                }
+                for form_data in formset.cleaned_data
+            ]
+
+            try:
+                save_promotion_decisions(
+                    form=form,
+                    source_year=source_year,
+                    destination_year=destination_year,
+                    rows=rows,
+                    decided_by=request.user,
+                )
+                messages.success(request, f'Promotion draft saved for {form.name}.')
+
+                if action == 'bulk_promote':
+                    candidate_rows = list(zip(candidates, formset.forms))
+                    context = admin_site.each_context(request)
+                    context.update(
+                        {
+                            'title': f'Promotions: {form.name}',
+                            'subtitle': f'Review promotion decisions for {form.name} from {source_year.year} into {destination_year.year}.',
+                            'form_obj': form,
+                            'source_year': source_year,
+                            'destination_year': destination_year,
+                            'candidate_rows': candidate_rows,
+                            'formset': formset,
+                            'breadcrumbs': [
+                                {'label': 'Promotions', 'url': reverse('portal_admin:promotions_dashboard')},
+                                {'label': form.name},
+                            ],
+                        }
+                    )
+                    return render(request, 'admin/promotions_form.html', context)
+
+                if action == 'apply':
+                    summary = apply_promotion_decisions(
+                        form=form,
+                        source_year=source_year,
+                        destination_year=destination_year,
+                        decided_by=request.user,
+                    )
+                    summary_parts = []
+                    for decision_key, label in PromotionDecision.Decision.choices:
+                        count = summary.get(decision_key, 0)
+                        if count:
+                            summary_parts.append(f'{label}: {count}')
+                    messages.success(
+                        request,
+                        f'Promotion applied for {form.name}. ' + (', '.join(summary_parts) if summary_parts else 'No new changes were needed.'),
+                    )
+                    return redirect('portal_admin:promotions_dashboard')
+
+                return redirect('portal_admin:promotions_form', form.pk)
+            except ValidationError as exc:
+                messages.error(request, '; '.join(exc.messages))
+    else:
+        initial = [
+            {
+                'enrollment_id': row['enrollment'].pk,
+                'decision': row['decision'],
+                'to_form': row['to_form'].pk if row['to_form'] else None,
+                'remarks': row['remarks'],
+            }
+            for row in candidates
+        ]
+        formset = PromotionDecisionFormSet(initial=initial, form_kwargs={'form_choices': form_choices}, prefix='promotion')
+
+    candidate_rows = list(zip(candidates, formset.forms))
+    context = admin_site.each_context(request)
+    context.update(
+        {
+            'title': f'Promotions: {form.name}',
+            'subtitle': f'Review promotion decisions for {form.name} from {source_year.year} into {destination_year.year}.',
+            'form_obj': form,
+            'source_year': source_year,
+            'destination_year': destination_year,
+            'candidate_rows': candidate_rows,
+            'formset': formset,
+            'breadcrumbs': [
+                {'label': 'Promotions', 'url': reverse('portal_admin:promotions_dashboard')},
+                {'label': form.name},
+            ],
+        }
+    )
+    return render(request, 'admin/promotions_form.html', context)
