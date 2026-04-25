@@ -1,0 +1,211 @@
+from rest_framework.views import APIView
+from rest_framework.response import Response
+from rest_framework.permissions import IsAuthenticated
+from rest_framework import status
+from django.shortcuts import get_object_or_404
+from django.db.models import Avg
+from django.utils import timezone
+
+from ..models import (
+    StudentProfile, StudentEnrollment
+)
+from academics.models import (
+    AcademicYear, AcademicTerm, 
+    ClassTeacherRemark, GradeResult
+)
+from staff.models import SubjectAssignmentToTeacher
+from attendance.models import StudentAttendanceRecord, SchoolCalendarDay
+from finance.models import StudentLedgerAccount
+from portal.api.api_serializers import StudentProfileSummarySerializer
+from portal.api.permissions import IsAcademicSessionActive
+
+class StudentProfileView(APIView):
+    """
+    Consolidated view for fetching the student's full institutional profile.
+    """
+    permission_classes = [IsAuthenticated]
+
+    def get(self, request):
+        user = request.user
+        if not hasattr(user, 'student_profile'):
+            return Response({'detail': 'No student profile found.'}, status=404)
+        student = user.student_profile
+        school = student.school
+
+        # 1. Resolve Institutional Context
+        active_year = AcademicYear.objects.filter(school=school, is_active=True).order_by('-updated_at', '-pk').first()
+        active_term = AcademicTerm.objects.filter(school=school, is_active=True, year=active_year).order_by('-updated_at', '-pk').first() if active_year else None
+        
+        # 2. Resolve Enrollment & Teacher
+        current_enrollment = student.enrollments.select_related('academic_year', 'form', 'department').filter(academic_year=active_year).first()
+        if not current_enrollment:
+             current_enrollment = student.enrollments.select_related('academic_year', 'form', 'department').order_by('-is_current', '-updated_at').first()
+
+        # 3. Attendance Calculation
+        attendance_summary = None
+        if active_term and current_enrollment:
+            records = StudentAttendanceRecord.objects.filter(
+                session__term=active_term,
+                student=student,
+                is_current=True,
+            )
+            present = records.filter(attendance_status='PRESENT').count()
+            late = records.filter(attendance_status='LATE').count()
+            absent = records.filter(attendance_status='ABSENT').count()
+            total_possible = SchoolCalendarDay.objects.filter(term=active_term, day_status='OPEN').count()
+            rate = ((present + late) / total_possible * 100) if total_possible > 0 else 0
+            
+            attendance_summary = {
+                'present': present, 'absent': absent, 'late': late,
+                'rate': round(rate, 1), 'total_possible': total_possible
+            }
+
+        return Response({
+            'student': {
+                'id': student.id,
+                'admission_number': student.admission_number,
+                'full_name': user.get_full_name(),
+                'email': user.email,
+                'admission_date': student.admission_date,
+                'gender': student.get_gender_display(),
+                'profile_picture': student.profile_picture.url if student.profile_picture else None,
+            },
+            'active_year': getattr(active_year, 'year', None),
+            'active_term': getattr(active_term, 'term', None),
+            'current_enrollment': {
+                'form': current_enrollment.form.name if current_enrollment and current_enrollment.form else None,
+                'department': current_enrollment.department.name if current_enrollment and current_enrollment.department else None,
+            } if current_enrollment else None,
+            'attendance_summary': attendance_summary,
+        })
+
+class StudentAttendanceView(APIView):
+    permission_classes = [IsAuthenticated, IsAcademicSessionActive]
+    def get(self, request):
+        student = request.user.student_profile
+        records = StudentAttendanceRecord.objects.filter(student=student).select_related('session__calendar_day', 'session__term').order_by('-session__calendar_day__date')
+        
+        attendance = [
+            {
+                'date': r.session.calendar_day.date if r.session and r.session.calendar_day else None,
+                'status': r.get_attendance_status_display(),
+                'term': r.session.term.get_term_display() if r.session and r.session.term else 'N/A'
+            }
+            for r in records
+        ]
+        return Response({'attendance': attendance})
+
+class StudentSubjectsView(APIView):
+    permission_classes = [IsAuthenticated, IsAcademicSessionActive]
+    def get(self, request):
+        student = request.user.student_profile
+        enrollment = student.enrollments.filter(is_current=True).first()
+        if not enrollment:
+            return Response({'subjects': []})
+            
+        active_term = AcademicTerm.objects.filter(school=student.school, is_active=True).first()
+        assignments = SubjectAssignmentToTeacher.objects.filter(form=enrollment.form, term=active_term).select_related('subject', 'teacher__user')
+        
+        subjects = []
+        for a in assignments:
+            subjects.append({
+                'id': a.subject.id,
+                'name': a.subject.name,
+                'teacher': a.teacher.user.get_full_name() if a.teacher else 'Not Assigned',
+                'category': a.subject.get_category_display()
+            })
+        return Response({
+            'subjects': subjects,
+            'form': enrollment.form.name if enrollment.form else 'N/A',
+            'term': active_term.get_term_display() if active_term else 'N/A'
+        })
+
+class StudentGradesView(APIView):
+    permission_classes = [IsAuthenticated, IsAcademicSessionActive]
+    def get(self, request):
+        student = request.user.student_profile
+        active_term = AcademicTerm.objects.filter(school=student.school, is_active=True).first()
+        grades = GradeResult.objects.filter(student=student, term=active_term).select_related('subject', 'term')
+        
+        def get_remark(letter):
+            mapping = {'A1': 'Excellent', 'B2': 'Very Good', 'B3': 'Good', 'C4': 'Credit', 'C5': 'Credit', 'C6': 'Credit', 'D7': 'Pass', 'E8': 'Pass', 'F9': 'Fail'}
+            return mapping.get(letter, 'N/A')
+
+        grade_list = [
+            {
+                'id': g.id,
+                'subject': g.subject.name if g.subject else None,
+                'score': float(g.total_score) if g.total_score is not None else None,
+                'grade': g.grade_letter or 'N/A',
+                'remark': get_remark(g.grade_letter) if g.grade_letter else 'Pending',
+                'term': g.term.get_term_display() if g.term else None,
+                'is_complete': g.entry_status == 'COMPLETE'
+            }
+            for g in grades
+        ]
+        return Response({'grades': grade_list})
+
+class StudentResultsView(APIView):
+    permission_classes = [IsAuthenticated, IsAcademicSessionActive]
+    def get(self, request):
+        student = request.user.student_profile
+        all_grades = GradeResult.objects.filter(student=student, entry_status='COMPLETE').select_related('term__year', 'subject').order_by('-term__year__year', '-term__id', 'subject__name')
+        
+        years_dict = {}
+        for g in all_grades:
+            year_val = g.term.year.year if g.term and g.term.year else "Other"
+            if year_val not in years_dict:
+                years_dict[year_val] = {'year': year_val, 'terms': {}}
+            
+            term_id = g.term.id
+            if term_id not in years_dict[year_val]['terms']:
+                years_dict[year_val]['terms'][term_id] = {
+                    'term_id': term_id, 
+                    'term_name': g.term.get_term_display(),
+                    'year_label': year_val,
+                    'results': []
+                }
+            
+            years_dict[year_val]['terms'][term_id]['results'].append({
+                'subject': g.subject.name, 
+                'total': float(g.total_score), 
+                'grade': g.grade_letter
+            })
+            
+        # Convert dictionary structure to sorted lists for predictable frontend rendering
+        formatted_years = []
+        for y_val in sorted(years_dict.keys(), reverse=True):
+            y_data = years_dict[y_val]
+            # Sort terms within the year by ID (chronological)
+            sorted_terms = [y_data['terms'][t_id] for t_id in sorted(y_data['terms'].keys())]
+            formatted_years.append({
+                'year': y_val,
+                'terms': sorted_terms
+            })
+            
+        # Calculate Institutional Stats
+        total_subjects = all_grades.values('subject').distinct().count()
+        years_count = all_grades.values('term__year').distinct().count()
+        terms_count = all_grades.values('term').distinct().count()
+            
+        return Response({
+            'years': formatted_years,
+            'summary': {
+                'total_subjects': total_subjects,
+                'years_on_record': years_count,
+                'terms_completed': terms_count
+            }
+        })
+
+class StudentRemarksView(APIView):
+    permission_classes = [IsAuthenticated, IsAcademicSessionActive]
+    def get(self, request):
+        student = request.user.student_profile
+        remarks = ClassTeacherRemark.objects.filter(student=student).select_related('term__year', 'form_assignment__teacher__user').order_by('-term__year__year', '-term__id')
+        return Response({'remarks': [
+            {
+                'term': r.term.get_term_display(), 'year': r.term.year.year,
+                'remark': r.remark, 'conduct': r.conduct_rating,
+                'teacher': r.form_assignment.teacher.user.get_full_name() if r.form_assignment else 'System'
+            } for r in remarks
+        ]})

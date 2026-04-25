@@ -6,12 +6,10 @@ from django.conf import settings
 from django.shortcuts import render, redirect
 from django.urls import reverse
 
-from .forms import ApprovedAuthenticationForm
 from .models import SubjectAssignmentToTeacher, User
 
 
 class PortalLoginView(LoginView):
-    authentication_form = ApprovedAuthenticationForm
     template_name = 'registration/login.html'
 
     def get_success_url(self):
@@ -46,11 +44,19 @@ def dashboard_router(request):
     if approval_redirect is not None:
         return approval_redirect
 
+    # SECURITY: Prevent access to role-specific dashboards if no academic session is active
+    from academics.models import AcademicYear
+    school = getattr(request.user, 'school', None)
+    if school and not AcademicYear.objects.filter(school=school, is_active=True).exists():
+        return render(request, 'portal/no_active_session.html', {
+            'school': school
+        })
+
     role = getattr(request.user, 'role', None)
 
     # Only redirect to admin if user has explicit admin role (not just is_staff)
     if role == User.Role.ADMIN:
-        return redirect('admin:index')
+        return redirect('portal_admin:index')
 
     if role == User.Role.TEACHER:
         return redirect('teacher:dashboard')

@@ -1,0 +1,226 @@
+/* Promotion Review Modal Styles */
+
+.promo-review-container {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+}
+
+/* Summary Bar */
+.promo-summary-bar {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding: 0.75rem 1rem;
+  background: var(--color-surface-soft);
+  border-radius: var(--radius-md);
+  border: 1px solid var(--glass-border);
+  flex-wrap: wrap;
+}
+
+.promo-summary-stat {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--color-text-muted);
+}
+
+.promo-summary-stat.pending {
+  color: var(--color-warning);
+}
+
+.promo-summary-stat.applied {
+  color: var(--color-success);
+}
+
+.promo-destination-tag {
+  margin-left: auto;
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: var(--stfrancis-gold);
+  background: rgba(212, 160, 23, 0.1);
+  padding: 0.3rem 0.75rem;
+  border-radius: var(--radius-full);
+  border: 1px solid rgba(212, 160, 23, 0.2);
+}
+
+/* Result Toast */
+.promo-result-toast {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.75rem 1rem;
+  border-radius: var(--radius-md);
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.promo-result-toast.success {
+  background: rgba(16, 185, 129, 0.1);
+  border: 1px solid rgba(16, 185, 129, 0.25);
+  color: var(--color-success);
+}
+
+.promo-result-toast.error {
+  background: rgba(239, 68, 68, 0.1);
+  border: 1px solid rgba(239, 68, 68, 0.25);
+  color: var(--color-danger);
+}
+
+/* Loading & Empty Stats */
+.promo-loading {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 3rem 1rem;
+  color: var(--color-text-muted);
+}
+
+.promo-loading .spin {
+  animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+.promo-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 3rem 1rem;
+  text-align: center;
+  color: var(--color-text-muted);
+}
+
+.promo-empty-icon {
+  opacity: 0.3;
+  margin-bottom: 0.5rem;
+}
+
+.promo-empty-hint {
+  font-size: 0.8rem;
+  opacity: 0.6;
+}
+
+/* Table */
+.promo-table-wrap {
+  max-height: 400px;
+  overflow-y: auto;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--glass-border);
+}
+
+.promo-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.85rem;
+}
+
+.promo-table thead th {
+  background: var(--color-surface-soft);
+  padding: 0.6rem 0.75rem;
+  text-align: left;
+  font-size: 0.7rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--color-text-muted);
+  font-weight: 700;
+  position: sticky;
+  top: 0;
+  z-index: 1;
+}
+
+.promo-table tbody tr {
+  border-bottom: 1px solid var(--glass-border);
+  transition: background 0.15s ease;
+}
+
+.promo-table tbody tr:hover {
+  background: var(--color-surface-hover);
+}
+
+.promo-table tbody tr.row-applied {
+  opacity: 0.55;
+}
+
+.promo-table td {
+  padding: 0.6rem 0.75rem;
+}
+
+.promo-student-cell {
+  display: flex;
+  flex-direction: column;
+}
+
+.promo-student-name {
+  font-weight: 600;
+  color: var(--color-text-primary);
+}
+
+.promo-student-id {
+  font-size: 0.7rem;
+  color: var(--color-text-muted);
+}
+
+.promo-form-cell {
+  font-weight: 600;
+  color: var(--color-text-secondary);
+  white-space: nowrap;
+}
+
+.promo-arrow-cell {
+  color: var(--stfrancis-gold);
+  text-align: center;
+}
+
+/* Decision Badges */
+.promo-decision-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.2rem 0.6rem;
+  border-radius: var(--radius-full);
+  font-size: 0.7rem;
+  font-weight: 700;
+}
+
+.promo-decision-badge.decision-promote {
+  background: rgba(16, 185, 129, 0.12);
+  color: var(--color-success);
+}
+
+.promo-decision-badge.decision-repeat {
+  background: rgba(234, 179, 8, 0.12);
+  color: var(--color-warning);
+}
+
+.promo-decision-badge.decision-complete {
+  background: rgba(99, 102, 241, 0.12);
+  color: #818cf8;
+}
+
+.promo-applied-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  font-size: 0.7rem;
+  font-weight: 600;
+  color: var(--color-success);
+}
+
+.promo-pending-badge {
+  font-size: 0.7rem;
+  font-weight: 600;
+  color: var(--color-warning);
+}
+
+/* Action Footer */
+.promo-action-footer {
+  padding-top: 0.5rem;
+  border-top: 1px solid var(--glass-border);
+}

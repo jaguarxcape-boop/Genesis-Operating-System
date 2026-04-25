@@ -1,23 +1,99 @@
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Poppins:wght@400;500;600;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap');
 
 :root {
-  --sans: 'Inter', system-ui, -apple-system, sans-serif;
-  --heading: 'Poppins', sans-serif;
-  --mono: ui-monospace, Consolas, monospace;
+  /* Premium Palette - St. Francis Sophisticated Edition */
+  --primary: #0f172a;
+  --primary-accent: #38bdf8;
+  --secondary: #1e293b;
+  --accent-emerald: #10b981;
+  --accent-gold: #f59e0b;
+  
+  --bg-main: #020617;
+  --bg-surface: #0f172a;
+  --bg-glass: rgba(15, 23, 42, 0.7);
+  
+  --text-primary: #f8fafc;
+  --text-secondary: #94a3b8;
+  --text-muted: #64748b;
+  
+  --border-glass: rgba(255, 255, 255, 0.1);
+  --border-focus: rgba(56, 189, 248, 0.4);
+  
+  --shadow-premium: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+  --shadow-glass: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
+  
+  --font-main: 'Outfit', sans-serif;
+  
+  --transition-smooth: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  --transition-premium: all 0.5s cubic-bezier(0.16, 1, 0.3, 1);
 
-  font: 16px/1.5 var(--sans);
-  font-synthesis: none;
-  text-rendering: optimizeLegibility;
+  /* Unified Glassmorphism System */
+  --glass-bg: rgba(255, 255, 255, 0.03);
+  --glass-bg-hover: rgba(255, 255, 255, 0.08);
+  --glass-border: rgba(255, 255, 255, 0.08);
+  --glass-border-bright: rgba(255, 255, 255, 0.15);
+  --glass-glow: rgba(212, 160, 23, 0.1);
+  --glass-blur: blur(20px) saturate(180%);
+
+  /* Platform Signature Colors (Genesis Standard) */
+  --platform-gold: #d4a017;
+  --platform-gold-light: #f3cf7a;
+  --platform-imperial: linear-gradient(135deg, #d4a017 0%, #f3cf7a 100%);
+}
+
+[data-theme='light'] {
+  --primary: #f8fafc;
+  --primary-accent: #0284c7;
+  --secondary: #f1f5f9;
+  --bg-main: #f1f5f9;
+  --bg-surface: #ffffff;
+  --bg-glass: rgba(255, 255, 255, 0.7);
+  --text-primary: #0f172a;
+  --text-secondary: #475569;
+  --text-muted: #94a3b8;
+  --border-glass: rgba(0, 0, 0, 0.05);
+}
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  font-family: var(--font-main);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
 
+html {
+  font-family: var(--font-main);
+}
+
 body {
-  margin: 0;
-  background: var(--color-background);
-  color: var(--color-text-primary);
+  background-color: var(--bg-main);
+  color: var(--text-primary);
   min-height: 100vh;
-  transition: background-color var(--transition-normal), color var(--transition-normal);
+  overflow-x: hidden;
+  transition: var(--transition-smooth);
+}
+
+button {
+  font-family: inherit;
+  cursor: pointer;
+}
+
+input,
+textarea,
+select {
+  font-family: inherit;
+}
+
+a {
+  color: var(--color-primary);
+  text-decoration: none;
+  transition: color var(--transition-fast);
+}
+
+a:hover {
+  color: var(--color-primary-dark);
 }
 
 #root {
@@ -28,28 +104,117 @@ body {
   min-height: 100vh;
   display: flex;
   flex-direction: column;
-  box-sizing: border-box;
 }
 
-h1, h2, h3, h4, h5, h6 {
-  font-family: var(--heading);
+/* Premium Glassmorphism Utilities */
+.glass-panel {
+  background: var(--bg-glass);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid var(--border-glass);
+  border-radius: 16px;
+  box-shadow: var(--shadow-glass);
+}
+
+.glass-card {
+  background: var(--bg-glass);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  border: 1px solid var(--border-glass);
+  border-radius: 12px;
+  transition: var(--transition-smooth);
+}
+
+.glass-card:hover {
+  border-color: var(--primary-accent);
+  transform: translateY(-2px);
+}
+
+/* Typography Enhancements */
+h1, h2, h3, h4 {
   font-weight: 600;
-  color: var(--primary-navy);
-  margin: 0;
+  letter-spacing: -0.02em;
 }
 
-p {
-  margin: 0;
-  line-height: 1.6;
+.text-gradient {
+  background: linear-gradient(135deg, var(--text-primary) 0%, var(--primary-accent) 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
 }
 
-a {
-  color: var(--accent-teal);
-  text-decoration: none;
-  transition: all 0.2s ease;
+/* Custom Scrollbar */
+::-webkit-scrollbar {
+  width: 6px;
 }
 
-a:hover {
-  color: var(--accent-teal-light);
+::-webkit-scrollbar-thumb {
+  background: var(--secondary);
+  border-radius: 10px;
+}
+
+/* Layout Core */
+.container-premium {
+  max-width: 1400px;
+  margin: 0 auto;
+  padding: 2rem;
+}
+
+
+/* End Vanilla Utility Classes Purged */
+
+@media (max-width: 768px) {
+  .container-premium {
+    padding: 1rem;
+  }
+}
+
+
+
+
+/* Institutional Temporal Automation & UI Signals */
+.auto-fill-badge {
+    margin-left: 0.85rem;
+    padding: 0.15rem 0.5rem;
+    background: #f59e0b; /* Fallback to accent-gold */
+    background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+    color: #0f172a;
+    font-size: 0.65rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    border-radius: 4px;
+    letter-spacing: 0.05em;
+    display: inline-flex;
+    align-items: center;
+    box-shadow: 0 2px 4px rgba(245, 158, 11, 0.2);
+}
+
+.text-warning {
+    color: #f59e0b !important;
+}
+
+.text-success {
+    color: #10b981 !important;
+}
+
+.text-danger {
+    color: #ef4444 !important;
+}
+
+.text-tiny {
+    font-size: 0.7rem;
+    line-height: 1.4;
+}
+
+.italic {
+    font-style: italic;
+}
+
+@keyframes slideDownFade {
+    from { opacity: 0; transform: translateY(-8px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+.animate-slide-down {
+    animation: slideDownFade 0.3s ease-out forwards;
 }
 

@@ -1,76 +1,75 @@
 from django.contrib import messages
 from django.shortcuts import redirect
 from django.urls import resolve, reverse
+from .tenant_context import set_current_school_id, clear_current_school_id, get_current_school_id
 
 
-class SetupRequirementMiddleware:
+class TenantMiddleware:
     """
-    Middleware that forces administrators to set up an active Academic Year 
-    and Academic Term before they can access the rest of the portal.
+    Identifies the tenant (school) for each request and sets the global 
+    tenant context for downstream processing and query filtering.
     """
     def __init__(self, get_response):
         self.get_response = get_response
 
     def __call__(self, request):
-        path = request.path
-        setup_bypass_prefixes = [
-            '/admin/login/',
-            '/admin/logout/',
-            '/admin/setup-wizard/',
-            '/admin/promotions/',
-            '/admin/portal/academicyear/',
-            '/admin/portal/academicterm/',
-        ]
-
-        # Only enforce rules within the admin boundary and skip auth/setup paths
-        if path.startswith('/admin/') and not any(path.startswith(x) for x in setup_bypass_prefixes):
+        school_id = None
+        
+        # 1. Identify context school from header or subdomain
+        header_school_id = request.headers.get('X-School-ID')
+        if header_school_id and header_school_id.isdigit():
+            school_id = int(header_school_id)
             
-            # Allow static files and autocomplete/jsi18n if needed (just in case they fire)
-            if not getattr(request, 'user', None):
-                return self.get_response(request)
-
-            if request.user.is_authenticated and request.user.is_staff:
-                from .academic_cycle import apply_academic_rollover
-                from django.core.cache import cache
-
-                rollover_status = apply_academic_rollover()
-                request.academic_rollover_status = rollover_status
-                self._queue_rollover_messages(request, rollover_status)
+        if not school_id:
+            from accounts.models import School
+            host = request.get_host().split(':')[0].lower()
+            
+            # Extract subdomain correctly (handle 'advanced-dominion-academy.localhost')
+            parts = host.split('.')
+            if len(parts) > 1 and parts[-1] == 'localhost':
+                subdomain = parts[0]
+            else:
+                subdomain = parts[0]
                 
-                # Check cache first for high performance
-                setup_complete = cache.get('portal_setup_complete')
+            if subdomain not in ['localhost', 'www', '127', '0']:
+                school = School.objects.filter(subdomain=subdomain).first()
+                if school:
+                    school_id = school.id
+
+        # 2. Security Guard: Cross-tenant verification and Genesis Root identification
+        from .tenant_context import set_genesis_context
+        
+        if request.user.is_authenticated:
+            user_school_id = getattr(request.user, 'school_id', None)
+            
+            # Identify GENESIS ROOT (Platform Admin)
+            # A superuser is granted root access ONLY if they are not bound to a specific school
+            # AND they are not currently accessing a specific school's subdomain.
+            if request.user.is_superuser and user_school_id is None and school_id is None:
+                set_genesis_context(True)
+            else:
+                set_genesis_context(False)
                 
-                if not setup_complete:
-                    # Import inside to prevent app-registry not ready errors
-                    from portal.models import AcademicYear, AcademicTerm, Department, SchoolForm, Subject
-                    
-                    has_active_year = AcademicYear.objects.filter(is_active=True).exists()
-                    has_active_term = AcademicTerm.objects.filter(is_active=True).exists()
-                    has_dept = Department.objects.exists()
-                    has_form = SchoolForm.objects.exists()
-                    has_subject = Subject.objects.exists()
+                # If the user has a school but matches neither the context nor the request 
+                if user_school_id and school_id and user_school_id != school_id:
+                    from django.contrib.auth import logout
+                    logout(request)
+                    clear_current_school_id()
+                    from django.core.exceptions import PermissionDenied
+                    raise PermissionDenied("Cross-tenant access detected. Even as a superuser, you are restricted to your institution.")
+                
+                # If the user is authenticated and school-bound, their profile's school always takes priority
+                if user_school_id:
+                    school_id = user_school_id
 
-                    setup_complete = all([has_active_year, has_active_term, has_dept, has_form, has_subject])
-                    
-                    if setup_complete:
-                        # Cache for 1 hour; invalidate on model save via signals
-                        cache.set('portal_setup_complete', True, 3600)
+        # Set the context
+        set_current_school_id(school_id)
+        request.school_id = school_id
 
-                if not setup_complete:
-                    return redirect('portal_admin:setup_wizard')
-
-        response = self.get_response(request)
+        try:
+            response = self.get_response(request)
+        finally:
+            # Always clear thread-local context after request is done
+            clear_current_school_id()
+            
         return response
-
-    def _queue_rollover_messages(self, request, rollover_status):
-        if rollover_status.rolled_over:
-            prior_key = request.session.get('portal_rollover_notice')
-            if prior_key != rollover_status.rollover_key:
-                messages.warning(request, rollover_status.rollover_message)
-                request.session['portal_rollover_notice'] = rollover_status.rollover_key
-
-        if rollover_status.warning_due:
-            prior_key = request.session.get('portal_rollover_warning')
-            if prior_key != rollover_status.warning_key:
-                messages.warning(request, rollover_status.warning_message)
-                request.session['portal_rollover_warning'] = rollover_status.warning_key

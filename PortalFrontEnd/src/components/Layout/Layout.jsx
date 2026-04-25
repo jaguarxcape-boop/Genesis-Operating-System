@@ -1,12 +1,33 @@
 import React, { useState, useEffect } from 'react'
+import { Outlet, useLocation } from 'react-router-dom'
 import { useAuth } from '../../hooks/useAuth'
 import Navbar from './Navbar'
 import Sidebar from './Sidebar'
+import StatusShield from '../Common/StatusShield'
 import './Layout.css'
 
-export default function Layout({ children }) {
+export default function Layout() {
   const [sidebarOpen, setSidebarOpen] = useState(false)
-  const { user } = useAuth()
+  const { user, fetchUserProfile } = useAuth()
+  const location = useLocation()
+
+  // Proactive Security Hydration
+  // If a teacher logs in but their personnel profile/status is missing from the local state
+  // (usually due to stale localStorage), we force a background verification.
+  useEffect(() => {
+    if (user?.role === 'TEACHER' && !user.teacher_profile) {
+      console.log('[Security] Personnel details missing for faculty. Triggering hydration...');
+      fetchUserProfile();
+    }
+  }, [user, fetchUserProfile]);
+
+  // Operational Access Control (Leave Shield)
+  const personnelStatus = user?.teacher_profile?.status;
+  const isRestricted = personnelStatus === 'ON_LEAVE' || personnelStatus === 'SABBATICAL';
+
+  console.log('[Security Handshake] User Role:', user?.role);
+  console.log('[Security Handshake] Personnel Status:', personnelStatus);
+  console.log('[Security Handshake] Shield Active:', isRestricted);
 
   const toggleSidebar = () => {
     setSidebarOpen(!sidebarOpen)
@@ -16,15 +37,17 @@ export default function Layout({ children }) {
     setSidebarOpen(false)
   }
 
-  // Close sidebar on route change or resize
+  // Close sidebar on route change
   useEffect(() => {
-    setSidebarOpen(false)
-  }, [user])
+    if (window.innerWidth <= 1024) {
+      closeSidebar()
+    }
+  }, [location.pathname])
 
   useEffect(() => {
     const handleResize = () => {
       if (window.innerWidth > 1024) {
-        setSidebarOpen(false)
+        closeSidebar() // Ensure mobile state is cleared on desktop
       }
     }
     window.addEventListener('resize', handleResize)
@@ -33,13 +56,20 @@ export default function Layout({ children }) {
 
   return (
     <div className="layout">
+      {isRestricted && <StatusShield status={personnelStatus} />}
       <Navbar onToggleSidebar={toggleSidebar} />
+      
+      {/* Mobile Overlay */}
+      {sidebarOpen && (
+        <div className="sidebar-mobile-overlay" onClick={closeSidebar} />
+      )}
+
       <div className="layout-body">
-        {user?.role !== 'STUDENT' && (
-          <Sidebar isOpen={sidebarOpen} onClose={closeSidebar} />
-        )}
-        <main className={`layout-main ${user?.role === 'STUDENT' ? 'full-width' : ''}`}>
-          {children}
+        <Sidebar isOpen={sidebarOpen} onClose={closeSidebar} />
+        <main className="layout-main">
+          <div className="layout-content">
+            <Outlet />
+          </div>
         </main>
       </div>
     </div>

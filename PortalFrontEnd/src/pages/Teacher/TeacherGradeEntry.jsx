@@ -1,0 +1,481 @@
+import React, { useState, useEffect } from 'react'
+import { useParams, useNavigate } from 'react-router-dom'
+import { 
+  teacherGetClassStudents, 
+  teacherSubmitGrades,
+  teacherGetAssessmentTemplate,
+  teacherImportAssessments
+} from '../../api/teacher/teacher'
+import { PATHS } from '../../routes/paths'
+import { 
+  ChevronLeft, 
+  Save, 
+  Search, 
+  Loader2, 
+  CheckCircle2,
+  AlertCircle,
+  ShieldCheck,
+  FileDown,
+  Upload,
+  X
+} from 'lucide-react'
+import './TeacherGradeEntry.css'
+export default function TeacherGradeEntry() {
+  const { assignmentId } = useParams()
+  const navigate = useNavigate()
+  
+  const [loading, setLoading] = useState(true)
+  const [students, setStudents] = useState([])
+  const [criteria, setCriteria] = useState(null)
+  const [isLocked, setIsLocked] = useState(false)
+  const [searchTerm, setSearchTerm] = useState('')
+  const [saving, setSaving] = useState(false)
+  const [notification, setNotification] = useState(null)
+  
+  const [isExporting, setIsExporting] = useState(false)
+  const [isImporting, setIsImporting] = useState(false)
+  const [importResult, setImportResult] = useState(null)
+
+  const criteriaLabels = criteria?.labels || {
+    test_1: 'Test 1',
+    group_work: 'Group Work',
+    test_2: 'Test 2',
+    project_work: 'Project Work',
+    exam_score: 'Exam',
+  }
+
+  const fetchData = async () => {
+    try {
+      setLoading(true)
+      const res = await teacherGetClassStudents(assignmentId, 'SUBJECT')
+      setStudents(res.students.map(s => ({ ...s, isDirty: false })))
+      setIsLocked(res.is_locked)
+      if (res.criteria) {
+        setCriteria(res.criteria)
+      }
+    } catch (err) {
+      setNotification({ type: 'error', message: 'Failed to load grade sheet.' })
+    } finally {
+      setLoading(false)
+    }
+  }
+
+  useEffect(() => {
+    fetchData()
+  }, [assignmentId])
+
+  const handleDownloadTemplate = async () => {
+    setIsExporting(true)
+    try {
+      const subjectName = criteria?.name?.split(' - ')[0] || 'Subject'
+      const filename = `Grading_${subjectName}_${new Date().toISOString().split('T')[0]}.xlsx`
+      await teacherGetAssessmentTemplate(assignmentId, filename, 'subject')
+    } catch (error) {
+      console.error('Download failed:', error)
+      setNotification({ type: 'error', message: 'Failed to generate grading template.' })
+    } finally {
+      setIsExporting(false)
+    }
+  }
+
+  const handleImportExcel = async (e) => {
+    const file = e.target.files[0]
+    if (!file) return
+
+    setIsImporting(true)
+    setImportResult(null)
+    
+    try {
+      const response = await teacherImportAssessments(file)
+      setImportResult({
+        success: true,
+        message: response.summary,
+        errors: response.errors
+      })
+      // Refresh data to show updated scores
+      await fetchData()
+    } catch (error) {
+      console.error('Import failed:', error)
+      setImportResult({
+        success: false,
+        message: error.message || 'Failed to process assessment file.'
+      })
+    } finally {
+      setIsImporting(false)
+      e.target.value = ''
+    }
+  }
+
+  // Local helper for "Preview" calculations
+  // NOTE: Final calculations are done on the server, this is just for UI responsiveness.
+  const calculatePreviewTotals = (scores) => {
+    if (!criteria) return { caSubtotal: 0, total: 0 }
+
+    const s1 = parseFloat(scores.test_1) || 0
+    const s2 = parseFloat(scores.test_2) || 0
+    const gw = parseFloat(scores.group_work) || 0
+    const pw = parseFloat(scores.project_work) || 0
+    const exam = parseFloat(scores.exam_score) || 0
+    
+    const caSubtotal = s1 + s2 + gw + pw
+    const caMax = criteria.test_1_max + criteria.test_2_max + criteria.group_work_max + criteria.project_work_max
+    
+    // Dynamic weighted logic: (CA / caMax * caWeightage) + (Exam / examMax * examWeightage)
+    const caWeighted = (caSubtotal / caMax) * criteria.ca_weightage
+    const examWeighted = (exam / criteria.exam_max) * criteria.exam_weightage
+    const total = Math.round(caWeighted + examWeighted)
+    
+    return { caSubtotal, total }
+  }
+
+  const handleScoreChange = (studentId, field, value) => {
+    if (!criteria) return
+
+    // Dynamic validation: must be number between 0 and dynamic max
+    let max = 0
+    if (field === 'test_1') max = criteria.test_1_max
+    else if (field === 'test_2') max = criteria.test_2_max
+    else if (field === 'group_work') max = criteria.group_work_max
+    else if (field === 'project_work') max = criteria.project_work_max
+    else if (field === 'exam_score') max = criteria.exam_max
+
+    if (value !== '' && (isNaN(value) || value < 0 || value > max)) return
+
+    setStudents(prev => prev.map(s => {
+      if (s.id === studentId) {
+        const updatedScores = { ...s.scores, [field]: value === '' ? null : value }
+        const { caSubtotal, total } = calculatePreviewTotals(updatedScores)
+        
+        // Check if all components are present for a full total preview
+        const isSet = (f) => updatedScores[f] !== null && updatedScores[f] !== undefined && updatedScores[f] !== ''
+        const allSet = isSet('test_1') && isSet('test_2') && isSet('group_work') && isSet('project_work') && isSet('exam_score')
+
+        return { 
+          ...s, 
+          scores: updatedScores, 
+          caSubtotal,
+          total: allSet ? total : s.total,
+          isDirty: true 
+        }
+      }
+      return s
+    }))
+  }
+
+  const handleSave = async () => {
+    const dirtyStudents = students.filter(s => s.isDirty)
+    if (dirtyStudents.length === 0) return
+
+    try {
+      setSaving(true)
+      const payload = dirtyStudents.map(s => ({
+        grade_id: s.grade_id,
+        scores: s.scores
+      }))
+      
+      const res = await teacherSubmitGrades(payload)
+      
+      if (res.success) {
+        // If there were no errors, we message success. If some failed, we warn.
+        if (res.error_count > 0) {
+          setNotification({ 
+            type: 'error', 
+            message: `Saved ${res.updated_count} students, but ${res.error_count} failed. Please check for red marks.` 
+          })
+        } else {
+          setNotification({ 
+            type: 'success', 
+            message: `Successfully saved grades for ${res.updated_count} students.` 
+          })
+          setTimeout(() => setNotification(null), 3000)
+        }
+        
+        // CRITICAL: Refetch to get fresh status ('COMPLETE', 'IN_PROGRESS') and server-calc totals
+        // We set loading=false inside fetchData, but we don't want the whole screen to go white if possible.
+        // However, given the current component structure, re-fetching is the safest way to sync.
+        await fetchData()
+      } else {
+        throw new Error('Server reported failure.')
+      }
+    } catch (err) {
+      setNotification({ type: 'error', message: 'Save failed. Please check your connection.' })
+    } finally {
+      setSaving(false)
+    }
+  }
+
+  const filteredStudents = students.filter(s => 
+    s.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
+    s.admission_number.toLowerCase().includes(searchTerm.toLowerCase())
+  )
+
+  const dirtyCount = students.filter(s => s.isDirty).length
+  const incompleteCount = students.filter(s => s.status !== 'COMPLETE').length
+
+  if (loading) {
+    return (
+      <div className="remarks-loading">
+        <Loader2 className="spinner" size={48} />
+        <p>Opening official grade sheet...</p>
+      </div>
+    )
+  }
+
+  return (
+    <div className="premium-grade-entry">
+      {notification && (
+        <div className={`notification ${notification.type}`}>
+          {notification.type === 'success' ? <CheckCircle2 size={18} /> : <AlertCircle size={18} />}
+          {notification.message}
+        </div>
+      )}
+
+      <header className="grade-header">
+        <div className="header-left">
+          <button className="btn-back-circle" onClick={() => navigate(PATHS.TEACHER.ASSIGNMENTS)}>
+            <ChevronLeft size={24} />
+          </button>
+          <div className="title-group">
+            <h1>Grade Entry</h1>
+            <p>Subject Academic Performance Tracking</p>
+          </div>
+        </div>
+
+        <div className="header-actions">
+           {dirtyCount > 0 && (
+             <span className="unsaved-badge">
+               {dirtyCount} unsaved changes
+             </span>
+           )}
+           <button 
+             className="btn-save-premium" 
+             onClick={handleSave}
+             disabled={saving || dirtyCount === 0 || isLocked}
+           >
+             {saving ? <Loader2 className="spinner" size={18} /> : <Save size={18} />}
+             <span>{saving ? 'Saving...' : 'Commit All Grades'}</span>
+           </button>
+        </div>
+      </header>
+
+      {criteria && (
+        <section className="criteria-summary-card">
+          <div>
+            <h2>{criteria.name}</h2>
+            <p>Active grading scheme from the database for this class and term.</p>
+          </div>
+          <div className="criteria-summary-metrics">
+            <span>CA: {criteria.ca_total_max} marks</span>
+            <span>Weights: {criteria.ca_weightage}% / {criteria.exam_weightage}%</span>
+            <span>Total: {criteria.total_weight}</span>
+          </div>
+        </section>
+      )}
+
+      {/* Imperial Assessment Portal - NEW */}
+      <div className="assessment-portal-card glass-panel" style={{ marginBottom: '24px', padding: '20px' }}>
+        <div className="portal-header" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+          <div className="portal-title" style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
+            <div className="portal-icon" style={{ 
+              width: '40px', height: '40px', borderRadius: '10px', 
+              background: 'linear-gradient(135deg, #0891b2, #0e7490)', 
+              color: 'white', display: 'flex', alignItems: 'center', justifyContent: 'center' 
+            }}>
+              <ShieldCheck size={20} />
+            </div>
+            <div>
+              <h3 style={{ margin: 0, fontSize: '1rem', fontWeight: 700 }}>Imperial Grading Portal</h3>
+              <p style={{ margin: 0, fontSize: '0.85rem', color: '#64748b' }}>Bulk import student scores via Microsoft Excel</p>
+            </div>
+          </div>
+          <div className="portal-actions" style={{ display: 'flex', gap: '12px' }}>
+            <button 
+              className="btn-premium-secondary" 
+              onClick={handleDownloadTemplate}
+              disabled={isExporting}
+              style={{ fontSize: '0.85rem', padding: '8px 16px' }}
+            >
+              <FileDown size={16} />
+              <span>{isExporting ? 'Generating...' : 'Export Template'}</span>
+            </button>
+            <div className="upload-wrapper">
+              <input 
+                type="file" 
+                id="assessment-upload" 
+                accept=".xlsx" 
+                onChange={handleImportExcel}
+                hidden
+                disabled={isImporting}
+              />
+              <label htmlFor="assessment-upload" className={`btn-premium-cyan ${isImporting ? 'disabled' : ''}`} style={{ 
+                cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '8px', 
+                fontSize: '0.85rem', padding: '8px 16px', borderRadius: '8px',
+                background: '#0891b2', color: 'white'
+              }}>
+                <Upload size={16} />
+                <span>{isImporting ? 'Processing...' : 'Import Scores'}</span>
+              </label>
+            </div>
+          </div>
+        </div>
+
+        {importResult && (
+          <div className={`import-feedback ${importResult.success ? 'success' : 'error'}`} style={{ 
+            marginTop: '16px', padding: '12px', borderRadius: '8px', 
+            background: importResult.success ? 'rgba(16, 185, 129, 0.1)' : 'rgba(239, 68, 68, 0.1)',
+            border: `1px solid ${importResult.success ? '#10b981' : '#ef4444'}`,
+            position: 'relative'
+          }}>
+            <div className="feedback-content" style={{ display: 'flex', alignItems: 'center', gap: '8px', color: importResult.success ? '#059669' : '#dc2626' }}>
+              {importResult.success ? <CheckCircle2 size={16} /> : <AlertCircle size={16} />}
+              <p style={{ margin: 0, fontSize: '0.875rem', fontWeight: 600 }}>{importResult.message}</p>
+            </div>
+            {importResult.errors?.length > 0 && (
+              <div className="error-list" style={{ marginTop: '8px', fontSize: '0.8rem', color: '#dc2626', paddingLeft: '24px' }}>
+                {importResult.errors.slice(0, 2).map((err, i) => (
+                  <div key={i}>• {err}</div>
+                ))}
+                {importResult.errors.length > 2 && <div>...and {importResult.errors.length - 2} more errors</div>}
+              </div>
+            )}
+            <button className="close-feedback" onClick={() => setImportResult(null)} style={{ 
+              position: 'absolute', top: '8px', right: '8px', background: 'none', border: 'none', cursor: 'pointer', color: '#64748b' 
+            }}>
+              <X size={14} />
+            </button>
+          </div>
+        )}
+      </div>
+
+      <section className="grade-tools">
+        <div className="search-box-premium">
+          <Search size={18} />
+          <input 
+            type="text" 
+            placeholder="Search students..." 
+            value={searchTerm}
+            onChange={(e) => setSearchTerm(e.target.value)}
+          />
+        </div>
+        <div className="tool-stats">
+           <span>Class Size: <strong>{students.length}</strong></span>
+           <span>Incomplete: <strong>{incompleteCount}</strong></span>
+        </div>
+      </section>
+
+      <div className="spreadsheet-wrapper">
+        <div className="table-scroll">
+          <table className="grade-table-premium">
+            <thead>
+              <tr>
+                <th className="sticky-col">Student Identity</th>
+                <th>{criteriaLabels.test_1} ({criteria?.test_1_max || 15})</th>
+                <th>{criteriaLabels.group_work} ({criteria?.group_work_max || 15})</th>
+                <th>{criteriaLabels.test_2} ({criteria?.test_2_max || 15})</th>
+                <th>{criteriaLabels.project_work} ({criteria?.project_work_max || 15})</th>
+                <th className="ca-total-cell">CA ({criteria?.ca_total_max || 60})</th>
+                <th>{criteriaLabels.exam_score} ({criteria?.exam_max || 100})</th>
+                <th className="grand-total-cell">Total ({criteria?.total_weight || 100})</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody>
+              {filteredStudents.length > 0 ? filteredStudents.map((s) => {
+                // Determine current CA subtotal
+                const currentCA = s.isDirty ? (s.caSubtotal || 0) : (parseFloat(s.scores.test_1 || 0) + parseFloat(s.scores.test_2 || 0) + parseFloat(s.scores.group_work || 0) + parseFloat(s.scores.project_work || 0))
+                const statusClass = s.status === 'COMPLETE' ? 'complete' : s.status === 'IN_PROGRESS' ? 'draft' : 'pending'
+                const statusLabel = s.status === 'COMPLETE' ? 'Complete' : s.status === 'IN_PROGRESS' ? 'In Progress' : 'Empty'
+                
+                return (
+                  <tr key={s.id} className={`row-entry ${s.isDirty ? 'is-dirty' : ''}`}>
+                    <td className="sticky-col">
+                      <div className="student-info-mini">
+                        <div className="avatar-mini">{s.name.charAt(0)}</div>
+                        <div className="name-group">
+                          <h4>{s.name}</h4>
+                          <code>{s.admission_number}</code>
+                        </div>
+                      </div>
+                    </td>
+                    <td className="input-cell">
+                      <div className="score-input-container">
+                        <input 
+                          className={`score-field ${s.isDirty ? 'dirty' : ''}`}
+                          type="number" 
+                          value={s.scores.test_1 ?? ''} 
+                          onChange={(e) => handleScoreChange(s.id, 'test_1', e.target.value)}
+                          disabled={isLocked}
+                        />
+                      </div>
+                    </td>
+                    <td className="input-cell">
+                      <div className="score-input-container">
+                        <input 
+                          className={`score-field ${s.isDirty ? 'dirty' : ''}`}
+                          type="number" 
+                          value={s.scores.group_work ?? ''} 
+                          onChange={(e) => handleScoreChange(s.id, 'group_work', e.target.value)}
+                          disabled={isLocked}
+                        />
+                      </div>
+                    </td>
+                    <td className="input-cell">
+                      <div className="score-input-container">
+                        <input 
+                          className={`score-field ${s.isDirty ? 'dirty' : ''}`}
+                          type="number" 
+                          value={s.scores.test_2 ?? ''} 
+                          onChange={(e) => handleScoreChange(s.id, 'test_2', e.target.value)}
+                          disabled={isLocked}
+                        />
+                      </div>
+                    </td>
+                    <td className="input-cell">
+                      <div className="score-input-container">
+                        <input 
+                          className={`score-field ${s.isDirty ? 'dirty' : ''}`}
+                          type="number" 
+                          value={s.scores.project_work ?? ''} 
+                          onChange={(e) => handleScoreChange(s.id, 'project_work', e.target.value)}
+                          disabled={isLocked}
+                        />
+                      </div>
+                    </td>
+                    <td className="ca-total-cell">
+                      {currentCA.toFixed(1)}
+                    </td>
+                    <td className="input-cell">
+                      <div className="score-input-container">
+                        <input 
+                          className={`score-field ${s.isDirty ? 'dirty' : ''}`}
+                          type="number" 
+                          value={s.scores.exam_score ?? ''} 
+                          onChange={(e) => handleScoreChange(s.id, 'exam_score', e.target.value)}
+                          disabled={isLocked}
+                        />
+                      </div>
+                    </td>
+                    <td className="grand-total-cell">
+                      {s.total !== undefined ? s.total : '—'}
+                    </td>
+                    <td>
+                      <span className={`badge ${statusClass}`}>
+                        {statusLabel}
+                      </span>
+                    </td>
+                  </tr>
+                )
+              }) : (
+                <tr>
+                  <td colSpan="9" style={{ textAlign: 'center', padding: '40px', color: '#64748b' }}>
+                    No students found matching your search.
+                  </td>
+                </tr>
+              )}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  )
+}

@@ -1,4 +1,5 @@
 import { create } from 'zustand'
+import { ENDPOINTS, API_BASE_URL } from '../api/config'
 
 /**
  * Authentication Store (Zustand)
@@ -9,10 +10,58 @@ export const useAuthStore = create((set, get) => ({
   user: null,
   accessToken: null,
   refreshToken: null,
-  // Start in a loading state until bootstrapAuth runs
   isLoading: true,
   error: null,
   isAuthenticated: false,
+  setupComplete: null,
+  schoolDetails: null,
+  roadmap: null,
+  temporalDetails: null,
+  counts: null,
+  onboardingError: null,
+
+  setSetupComplete: (status) => set({ setupComplete: status }),
+
+  /**
+   * Check institutional onboarding status
+   */
+  checkOnboardingStatus: async () => {
+    set({ onboardingError: null });
+    try {
+      const { accessToken } = get();
+      if (!accessToken) return;
+
+      const response = await fetch(`${API_BASE_URL}/academics/onboarding/status/`, {
+        headers: { 'Authorization': `Bearer ${accessToken}` }
+      });
+
+      if (response.status === 401) {
+        get().logout(true); // Forced logout on expiration
+        return null;
+      }
+
+      if (response.ok) {
+        const data = await response.json();
+        set({ 
+          setupComplete: data.setup_complete,
+          schoolDetails: data.school_details,
+          roadmap: data.roadmap,
+          temporalDetails: data.temporal_details,
+          counts: data.counts,
+          onboardingError: null
+        });
+        return data;
+      } else {
+        const errorMsg = response.status === 404 
+          ? "Institutional context could not be resolved. Please verify your domain."
+          : "Server synchronization failed during institutional verification.";
+        set({ onboardingError: errorMsg });
+      }
+    } catch (err) {
+      console.error('Failed to check onboarding status:', err);
+      set({ onboardingError: "Connection to the secure governance core was lost. Please check your internet." });
+    }
+  },
 
   /**
    * Restore tokens and user data from localStorage (called on app load)
@@ -40,8 +89,18 @@ export const useAuthStore = create((set, get) => ({
           accessToken: storedAccessToken,
           refreshToken: storedRefreshToken,
           user: user,
-          isAuthenticated: true,
+          isAuthenticated: !!user,
         })
+        
+        // Security Hardening: We always trigger a background profile refresh 
+        // to ensure the 'Personnel Status' (Active/Leave/etc) is up-to-date,
+        // even if stale data exists in localStorage.
+        get().fetchUserProfile();
+
+        // If Admin, trigger a background status check
+        if (user?.role === 'ADMIN') {
+            get().checkOnboardingStatus();
+        }
         return
       }
 
@@ -66,13 +125,18 @@ export const useAuthStore = create((set, get) => ({
         throw new Error('No access token available')
       }
 
-      const response = await fetch('http://localhost:8000/api/auth/me/', {
+      const response = await fetch(ENDPOINTS.ME, {
         method: 'GET',
         headers: {
           'Content-Type': 'application/json',
           'Authorization': `Bearer ${accessToken}`,
         },
       })
+
+      if (response.status === 401) {
+        get().logout(true);
+        throw new Error('Session expired');
+      }
 
       if (!response.ok) {
         throw new Error('Failed to fetch user data')
@@ -102,7 +166,7 @@ export const useAuthStore = create((set, get) => ({
     set({ isLoading: true, error: null })
     try {
       // Step 1: Get tokens from /api/token/
-      const tokenResponse = await fetch('http://localhost:8000/api/token/', {
+      const tokenResponse = await fetch(ENDPOINTS.LOGIN, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ username, password, role }),
@@ -156,7 +220,7 @@ export const useAuthStore = create((set, get) => ({
     }
 
     try {
-      const response = await fetch('http://localhost:8000/api/token/refresh/', {
+      const response = await fetch(ENDPOINTS.REFRESH, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ refresh: refreshToken }),
@@ -191,12 +255,12 @@ export const useAuthStore = create((set, get) => ({
   /**
    * Logout: POST /api/auth/logout/ and clear all auth state
    */
-  logout: async () => {
+  logout: async (isExpired = false) => {
     const { accessToken, refreshToken } = get()
 
     try {
       if (accessToken && refreshToken) {
-        await fetch('http://localhost:8000/api/auth/logout/', {
+        await fetch(ENDPOINTS.LOGOUT, {
           method: 'POST',
           headers: {
             'Content-Type': 'application/json',
@@ -220,6 +284,11 @@ export const useAuthStore = create((set, get) => ({
         isAuthenticated: false,
         error: null,
       })
+
+      if (isExpired) {
+        window.alert('Your session has expired. Please login again to continue.');
+        window.location.href = '/';
+      }
     }
   },
 
@@ -236,12 +305,17 @@ export const useAuthStore = create((set, get) => ({
     }
 
     try {
-      const response = await fetch('http://localhost:8000/api/auth/me/', {
+      const response = await fetch(ENDPOINTS.ME, {
         method: 'GET',
         headers: {
           'Authorization': `Bearer ${accessToken}`,
         },
       })
+
+      if (response.status === 401) {
+        get().logout(true);
+        return null;
+      }
 
       if (!response.ok) {
         throw new Error('Failed to fetch user profile')

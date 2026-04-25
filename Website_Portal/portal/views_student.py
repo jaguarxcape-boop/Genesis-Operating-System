@@ -4,11 +4,11 @@ from decimal import Decimal
 from django.contrib import messages
 from django.contrib.auth import update_session_auth_hash
 from django.contrib.auth.decorators import login_required
-from django.db.models import Count, Q
+from django.db.models import Count, Q, Sum
 from django.shortcuts import get_object_or_404, render, redirect
 from django.views.decorators.http import require_http_methods
 
-from .decorators import student_required
+from .decorators import student_required, active_year_required, active_term_required
 from .forms import PortalPasswordChangeForm
 from .grade_context import ensure_student_grade_rows_for_term
 from .models import (
@@ -22,6 +22,7 @@ from .models import (
     SchoolCalendarDay,
     StudentAttendanceRecord,
     StudentEnrollment,
+    SubjectAssignmentToTeacher,
 )
 
 
@@ -38,16 +39,16 @@ TERM_SORT_ORDER = {
 }
 
 
-def _active_year():
-    return AcademicYear.objects.filter(is_active=True).order_by('-updated_at', '-pk').first()
+def _active_year(school):
+    return AcademicYear.objects.filter(school=school, is_active=True).order_by('-updated_at', '-pk').first()
 
 
-def _active_term(active_year):
+def _active_term(active_year, school):
     if active_year is None:
         return None
     return (
         AcademicTerm.objects.select_related('year')
-        .filter(is_active=True, year=active_year)
+        .filter(school=school, is_active=True, year=active_year)
         .order_by('-updated_at', '-pk')
         .first()
     )
@@ -85,15 +86,18 @@ def _resolve_enrollment(student_profile, active_year=None):
         'form__department',
         'department',
     )
+    
+    # If a specific year is provided as context (even if None), we strictly
+    # limit resolution to that year. This prevents 'leaking' old enrollments
+    # into the dashboard when the current year is deactivated.
     if active_year is not None:
-        active_enrollment = enrollments.filter(academic_year=active_year).order_by(
+        return enrollments.filter(academic_year=active_year).order_by(
             '-is_current',
             '-updated_at',
             '-pk',
         ).first()
-        if active_enrollment is not None:
-            return active_enrollment
 
+    # If no year context is provided, we return the latest enrollment (e.g. for profile/settings)
     return enrollments.order_by('-is_current', '-updated_at', '-pk').first()
 
 
@@ -379,10 +383,13 @@ def _result_groups(student_profile):
 
 @login_required
 @student_required
+@active_year_required
+@active_term_required
 def student_dashboard(request):
     student = request.student_profile
-    active_year = _active_year()
-    active_term = _active_term(active_year)
+    school = student.school
+    active_year = _active_year(school)
+    active_term = _active_term(active_year, school)
     current_enrollment = _resolve_enrollment(student, active_year)
     form_teacher_assignment = _current_form_teacher(current_enrollment, active_term)
     grade_rows = _current_term_grade_rows(student, active_term)
@@ -403,10 +410,13 @@ def student_dashboard(request):
 
 @login_required
 @student_required
+@active_year_required
+@active_term_required
 def student_assignments(request):
     student = request.student_profile
-    active_year = _active_year()
-    active_term = _active_term(active_year)
+    school = student.school
+    active_year = _active_year(school)
+    active_term = _active_term(active_year, school)
     grade_rows = _current_term_grade_rows(student, active_term)
 
     context = {
@@ -423,8 +433,9 @@ def student_assignments(request):
 @student_required
 def student_profile(request):
     student = request.student_profile
-    active_year = _active_year()
-    active_term = _active_term(active_year)
+    school = student.school
+    active_year = _active_year(school)
+    active_term = _active_term(active_year, school)
     current_enrollment = _resolve_enrollment(student, active_year)
 
     context = {
@@ -441,10 +452,13 @@ def student_profile(request):
 
 @login_required
 @student_required
+@active_year_required
+@active_term_required
 def student_grades(request):
     student = request.student_profile
-    active_year = _active_year()
-    active_term = _active_term(active_year)
+    school = student.school
+    active_year = _active_year(school)
+    active_term = _active_term(active_year, school)
     grade_rows = _current_term_grade_rows(student, active_term)
 
     context = {
@@ -540,7 +554,7 @@ def _compute_positions(student_profile, enrollment, term):
         GradeResult.objects
         .filter(
             term=term,
-            entry_status=GradeResult.EntryStatus.COMPLETE,
+            entry_status__in=[GradeResult.EntryStatus.COMPLETE, GradeResult.EntryStatus.IN_PROGRESS],
             enrollment__form=form,
             enrollment__academic_year=term.year,
         )
@@ -612,7 +626,7 @@ def get_report_card_context(student, term, enrollment):
         .filter(
             student=student,
             term=term,
-            entry_status=GradeResult.EntryStatus.COMPLETE,
+            entry_status__in=[GradeResult.EntryStatus.COMPLETE, GradeResult.EntryStatus.IN_PROGRESS],
         )
         .order_by('subject__name')
     )
@@ -627,33 +641,60 @@ def get_report_card_context(student, term, enrollment):
         status=StudentEnrollment.EnrollmentStatus.ACTIVE,
     ).count()
 
+    # Fetch all subjects assigned to this student's form for this term (Scaffolding)
+    assignments = (
+        SubjectAssignmentToTeacher.objects
+        .select_related('subject')
+        .filter(form=enrollment.form, term=term)
+        .order_by('subject__name')
+    )
+    
+    # Map existing grades for quick lookup
+    grade_map = {g.subject_id: g for g in grades}
+
     # Build grade rows with position and grading info
     grade_rows = []
     total_aggregate = Decimal('0')
     total_score_sum = Decimal('0')
 
-    for grade in grades:
-        pos = positions.get(grade.subject_id)
-
-        if use_standards:
-            grade_code, remark_text = grade.get_standards_grade()
+    # Iterate through assignments to ensure all subjects are listed
+    for assign in assignments:
+        subject = assign.subject
+        grade = grade_map.get(subject.id)
+        pos = positions.get(subject.id) if positions else None
+        
+        if grade:
+            if use_standards:
+                grade_code, remark_text = grade.get_standards_grade()
+            else:
+                grade_code = grade.grade_letter or ''
+                remark_text = ''
+                
+            grade_rows.append({
+                'subject_name': subject.name,
+                'ca_weighted': float(grade.ca_weighted) if grade.ca_weighted else 0,
+                'exam_weighted': float(grade.exam_weighted) if grade.exam_weighted else 0,
+                'total_score': float(grade.total_score) if grade.total_score else 0,
+                'grade': grade_code,
+                'position': _ordinal(pos) if pos else '',
+                'remark': remark_text,
+            })
+            
+            if grade.total_score is not None:
+                total_aggregate += grade.total_score
+                total_score_sum += grade.total_score
         else:
-            grade_code = grade.grade_letter or ''
-            remark_text = ''
-
-        grade_rows.append({
-            'subject_name': grade.subject.name,
-            'ca_weighted': float(grade.ca_weighted) if grade.ca_weighted else 0,
-            'exam_weighted': float(grade.exam_weighted) if grade.exam_weighted else 0,
-            'total_score': float(grade.total_score) if grade.total_score else 0,
-            'grade': grade_code,
-            'position': _ordinal(pos) if pos else '',
-            'remark': remark_text,
-        })
-
-        if grade.total_score is not None:
-            total_aggregate += grade.total_score
-            total_score_sum += grade.total_score
+            # Scaffold row for subjects without grades yet (Zero suppression for Pending rows)
+            grade_rows.append({
+                'subject_name': subject.name,
+                'ca_weighted': None,
+                'exam_weighted': None,
+                'total_score': None,
+                'grade': '-',
+                'position': '',
+                'remark': 'Pending',
+                'is_pending': True,
+            })
 
     # Attendance
     att_records = StudentAttendanceRecord.objects.filter(
@@ -736,5 +777,49 @@ def get_report_card_context(student, term, enrollment):
         'class_teacher_remark': remark_obj.remark if remark_obj else '',
         'class_teacher_name': class_teacher_name,
         'promoted_to': promoted_to,
+        'finance': _get_finance_context(student, term),
+        'platform': {
+            'brand': 'Genesis Operating System',
+            'version': 'v2.4',
+            'standard': 'GES Calibrated',
+            'verification_id': f"GOS-{str(student.uuid)[:8].upper()}-{term.id}",
+            'tagline': 'Certified Institutional Integrity',
+            'footer_seal': 'Powered by the Genesis Engine'
+        }
     }
 
+
+def _get_finance_context(student, term):
+    """
+    Helper to fetch billing and arrears for the report card.
+    """
+    from django.db.models import Sum
+    from finance.models import StudentLedgerAccount, Transaction
+    try:
+        ledger = StudentLedgerAccount.unfiltered_objects.get(student=student)
+        
+        # Billing for this term (Sum of all invoices)
+        billing = Transaction.unfiltered_objects.filter(
+            ledger=ledger,
+            term=term,
+            transaction_type=Transaction.TransactionType.INVOICE
+        ).aggregate(total=Sum('amount'))['total'] or Decimal('0.00')
+        
+        # Arrears (Negative balance represents debt)
+        arrears = Decimal('0.00')
+        if ledger.balance < 0:
+            arrears = abs(ledger.balance)
+            
+        return {
+            'term_billing': float(billing),
+            'arrears': float(arrears),
+            'currency': 'GH₵',
+            'is_clear': arrears <= 0
+        }
+    except StudentLedgerAccount.DoesNotExist:
+        return {
+            'term_billing': 0.0,
+            'arrears': 0.0,
+            'currency': 'GH₵',
+            'is_clear': True
+        }

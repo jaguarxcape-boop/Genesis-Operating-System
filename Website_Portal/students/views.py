@@ -1,3 +1,132 @@
-from django.shortcuts import render
+from rest_framework import viewsets
+from rest_framework.permissions import IsAuthenticated
+from rest_framework.decorators import action
+from rest_framework.response import Response
+from django.db.models import Count, Q
+from django.db.models.functions import TruncMonth
+from .models import StudentProfile, StudentEnrollment
+from .serializers import StudentProfileAdminSerializer, StudentEnrollmentSerializer
+from academics.models import AcademicYear
 
-# Create your views here.
+class InternalAdminPermission(IsAuthenticated):
+    def has_permission(self, request, view):
+        is_authenticated = super().has_permission(request, view)
+        return is_authenticated and getattr(request.user, 'role', '') == 'ADMIN'
+
+class StudentProfileViewSet(viewsets.ModelViewSet):
+    serializer_class = StudentProfileAdminSerializer
+    permission_classes = [InternalAdminPermission]
+    lookup_field = 'uuid'
+
+    def get_queryset(self):
+        # Enforce Multi-Tenancy Sandbox
+        user = self.request.user
+        qs = StudentProfile.objects.all().select_related('user', 'form', 'department').order_by('-created_at')
+        if hasattr(user, 'school') and user.school:
+            qs = qs.filter(school=user.school)
+        return qs
+
+    def perform_create(self, serializer):
+        # 1. Save the profile (multi-tenant aware)
+        school = getattr(self.request.user, 'school', None)
+        profile = serializer.save(school=school)
+        
+        # 2. Automate Enrollment if form and department are provided
+        if school:
+            StudentProfile.automate_enrollment(profile, school)
+
+    @action(detail=False, methods=['post'])
+    def validate_credentials(self, request):
+        """
+        Takes names or a specific username and returns validation status.
+        Payload: { first_name, last_name, username? }
+        """
+        school = getattr(request.user, 'school', None)
+        first_name = request.data.get('first_name', '')
+        last_name = request.data.get('last_name', '')
+        proposed_username = request.data.get('username')
+        email = request.data.get('email')
+        
+        proposals = StudentProfileAdminSerializer.propose_credentials(
+            school=school,
+            first_name=first_name,
+            last_name=last_name,
+            proposed_username=proposed_username,
+            email=email
+        )
+        
+        return Response(proposals)
+
+class StudentEnrollmentViewSet(viewsets.ModelViewSet):
+    serializer_class = StudentEnrollmentSerializer
+    permission_classes = [InternalAdminPermission]
+
+    def get_queryset(self):
+        user = self.request.user
+        qs = StudentEnrollment.objects.all().select_related('student__user', 'academic_year', 'form', 'department')
+        if hasattr(user, 'school') and user.school:
+            qs = qs.filter(school=user.school)
+        return qs
+
+    def perform_create(self, serializer):
+        if hasattr(self.request.user, 'school'):
+            serializer.save(school=self.request.user.school)
+        else:
+            serializer.save()
+
+    @action(detail=False, methods=['get'])
+    def summary(self, request):
+        """
+        Returns enrollment analytics:
+        - Totals (Active, Pending/Promoted, etc.)
+        - Gender distribution
+        - Form/Class distribution
+        - Trend data (Enrollments per month)
+        """
+        user = self.request.user
+        school = getattr(user, 'school', None)
+        
+        base_qs = StudentEnrollment.objects.all()
+        if school:
+            base_qs = base_qs.filter(school=school)
+            
+        # 1. Totals
+        totals = base_qs.aggregate(
+            total=Count('id'),
+            active=Count('id', filter=Q(status=StudentEnrollment.EnrollmentStatus.ACTIVE)),
+            withdrawn=Count('id', filter=Q(status=StudentEnrollment.EnrollmentStatus.WITHDRAWN)),
+            completed=Count('id', filter=Q(status=StudentEnrollment.EnrollmentStatus.COMPLETED)),
+        )
+
+        # 2. Gender Distribution
+        gender_data = base_qs.filter(
+            status=StudentEnrollment.EnrollmentStatus.ACTIVE
+        ).values('student__gender').annotate(count=Count('id'))
+        
+        # 3. Form/Class Distribution
+        form_data = base_qs.filter(
+            status=StudentEnrollment.EnrollmentStatus.ACTIVE,
+            is_current=True
+        ).values('form__name').annotate(count=Count('id')).order_by('form__name')
+
+        # 4. Trend Data (Last 12 Months)
+        trend_qs = base_qs.annotate(
+            month=TruncMonth('created_at')
+        ).values('month').annotate(
+            count=Count('id')
+        ).order_by('month')
+        
+        trend_data = [
+            {
+                'date': item['month'].strftime('%Y-%m-%d') if item['month'] else None,
+                'count': item['count']
+            }
+            for item in trend_qs if item['month']
+        ]
+
+        return Response({
+            'totals': totals,
+            'gender_distribution': {item['student__gender']: item['count'] for item in gender_data if item['student__gender']},
+            'form_distribution': {item['form__name']: item['count'] for item in form_data if item['form__name']},
+            'trend_data': trend_data[-12:] # Last 12 months
+        })

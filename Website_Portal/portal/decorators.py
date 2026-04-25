@@ -127,18 +127,19 @@ def active_year_required(view_func):
     Decorator: Enforce that an active academic year exists.
     
     Security checks:
-    - Must have exactly one active AcademicYear
+    - Must have exactly one active AcademicYear for the school
     """
     @wraps(view_func)
     def wrapper(request, *args, **kwargs):
         try:
-            active_year = AcademicYear.objects.get(is_active=True)
+            school = request.user.school
+            active_year = AcademicYear.objects.get(school=school, is_active=True)
         except AcademicYear.DoesNotExist:
-            messages.error(request, 'No active academic year.')
-            return redirect('teacher:dashboard')
+            messages.error(request, 'No active academic year found for your school.')
+            return redirect('dashboard')
         except AcademicYear.MultipleObjectsReturned:
-            messages.error(request, 'Database error: Multiple active years found.')
-            return redirect('teacher:dashboard')
+            messages.error(request, 'Database error: Multiple active years found for your institution.')
+            return redirect('dashboard')
         
         request.active_year = active_year
         return view_func(request, *args, **kwargs)
@@ -159,22 +160,23 @@ def active_term_required(view_func):
     @wraps(view_func)
     def wrapper(request, *args, **kwargs):
         # Auto-resolve active_year if not already attached to the request
+        school = request.user.school
         active_year = getattr(request, 'active_year', None)
         if not active_year:
-            active_year = AcademicYear.objects.filter(is_active=True).first()
+            active_year = AcademicYear.objects.filter(school=school, is_active=True).first()
             if not active_year:
-                messages.error(request, 'System error: No active academic year found.')
-                return redirect('teacher:dashboard')
+                messages.error(request, 'System error: No active academic year found for your institution.')
+                return redirect('dashboard')
             request.active_year = active_year
             
         try:
-            active_term = AcademicTerm.objects.get(is_active=True, year=active_year)
+            active_term = AcademicTerm.objects.get(school=school, is_active=True, year=active_year)
         except AcademicTerm.DoesNotExist:
-            messages.error(request, 'No active academic term in current year. Grade entry is not available.')
-            return redirect('teacher:dashboard')
+            messages.error(request, 'No active academic term found for your institution. Grade entry is not available.')
+            return redirect('dashboard')
         except AcademicTerm.MultipleObjectsReturned:
-            messages.error(request, 'Database error: Multiple active terms found.')
-            return redirect('teacher:dashboard')
+            messages.error(request, 'Database error: Multiple active terms found for your institution.')
+            return redirect('dashboard')
         
         request.active_term = active_term
         return view_func(request, *args, **kwargs)
@@ -198,11 +200,11 @@ def term_not_locked(view_func):
         
         if active_term is None:
             messages.error(request, 'No active term found.')
-            return redirect('teacher:dashboard')
+            return redirect('dashboard')
         
         if active_term.is_locked:
             messages.error(request, f'Term {active_term.term} is locked. No edits are allowed.')
-            return redirect('teacher:dashboard')
+            return redirect('dashboard')
         
         return view_func(request, *args, **kwargs)
     
@@ -272,4 +274,3 @@ def is_form_tutor(teacher, form, term):
         term=term,
         is_active=True
     ).exists()
-

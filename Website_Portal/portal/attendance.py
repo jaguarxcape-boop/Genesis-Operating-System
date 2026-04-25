@@ -51,6 +51,7 @@ def compute_attendance_stats(form_assignment):
         academic_year=term.year,
         is_current=True,
     ).select_related('student')
+    enrollment_count = enrollments.count()
     
     # 1. Term totals: active school days
     active_days = SchoolCalendarDay.objects.filter(
@@ -80,7 +81,10 @@ def compute_attendance_stats(form_assignment):
             'status': 'low' if pct < 80 else 'medium' if pct < 95 else 'high',
         })
     
-    class_avg_pct = round((total_attended / len(enrollments) / active_days * 100), 1) if enrollments.exists() else 0
+    if enrollment_count and active_days:
+        class_avg_pct = round((total_attended / enrollment_count / active_days * 100), 1)
+    else:
+        class_avg_pct = 0
     
     # 3. Low performers (<80%)
     low_performers = [s for s in student_summaries if s['pct'] < 80]
@@ -109,7 +113,7 @@ def compute_attendance_stats(form_assignment):
             term=term,
             week_number=week['week_number'],
             day_status=SchoolCalendarDay.DayStatus.OPEN,
-        ).count() * len(enrollments)
+        ).count() * enrollment_count
         week_pct = round((week_attended / week_active_days * 100), 1) if week_active_days else 0
         
         trend = None

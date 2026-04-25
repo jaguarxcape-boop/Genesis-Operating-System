@@ -1,263 +1,74 @@
 import React, { useEffect } from 'react'
-import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom'
+import { RouterProvider } from 'react-router-dom'
 import { useAuthStore } from './store/authStore'
 import { useThemeStore } from './store/themeStore'
-import ProtectedRoute from './components/Layout/ProtectedRoute'
-import Layout from './components/Layout/Layout'
-import Login from './pages/Login'
-import Dashboard from './pages/Dashboard'
+import useTenantStore from './store/tenantStore'
+import UnknownSchool from './pages/Common/UnknownSchool'
+import { router } from './routes' 
+import LandingPage from './pages/Marketing/LandingPage'
+import { Crown } from 'lucide-react'
 import './App.css'
-
-import StudentSubjects from './pages/StudentSubjects'
-import StudentGrades from './pages/StudentGrades'
-import StudentResults from './pages/StudentResults'
-import StudentAttendance from './pages/StudentAttendance'
-import StudentRemarks from './pages/StudentRemarks'
-import StudentProfile from './pages/StudentProfile'
-import StudentReportCard from './pages/StudentReportCard'
-import TeacherAssignments from './pages/TeacherAssignments'
-import TeacherGradeEntry from './pages/TeacherGradeEntry'
-import AttendanceRegister from './pages/AttendanceRegister'
-import TeacherRemarks from './pages/TeacherRemarks'
-import TeacherProfile from './pages/TeacherProfile'
-import TeacherAuditLog from './pages/TeacherAuditLog'
-import TeacherClassOverview from './pages/TeacherClassOverview'
-import TeacherAssignmentAnalytics from './pages/TeacherAssignmentAnalytics'
-import AdminGradingSettings from './pages/AdminGradingSettings'
 
 /**
  * Main App Component
- * Sets up routing and initializes auth state on load
+ * Bootstraps minimal centralized configuration (Auth, Tenant, Routing)
  */
 function App() {
   const { theme } = useThemeStore()
+  const { user, isAuthenticated } = useAuthStore()
+  const { hydrateTenant, isLoading: isTenantLoading, isMarketingSite, tenantNotFound, schoolId } = useTenantStore()
+  const setSchoolId = useTenantStore(state => state.setSchoolId)
+  const checkAuth = useAuthStore(state => state.bootstrapAuth)
+  const isCheckingAuth = useAuthStore(state => state.isLoading)
 
-  // Apply theme to document element
+  // Initialize auth and tenant on app load
+  useEffect(() => {
+    hydrateTenant()
+    checkAuth()
+  }, [hydrateTenant, checkAuth])
+
+  // Theme Sync: Apply the current theme to the document element for CSS selection
   useEffect(() => {
     document.documentElement.setAttribute('data-theme', theme)
   }, [theme])
 
-  // Initialize auth on app load (restore tokens from localStorage)
+  // Context Sync: If auth finds a school but subdomain doesn't, sync them.
   useEffect(() => {
-    // Use getState() to avoid creating unnecessary subscriptions
-    useAuthStore.getState().bootstrapAuth()
-  }, [])
+    if (isAuthenticated && user?.school_id && !schoolId) {
+       console.log("Synchronizing Institutional Context from Profile...");
+       setSchoolId(user.school_id);
+    }
+  }, [isAuthenticated, user, schoolId, setSchoolId])
 
-  return (
-    <BrowserRouter>
-      <Routes>
-        {/* Public Routes */}
-        <Route path="/login" element={<Login />} />
+  if (isTenantLoading || isCheckingAuth) {
+    return (
+      <div className="genesis-setup-guard">
+        <div className="genesis-calibration-content">
+          <div className="genesis-logo-pulse">
+            <Crown size={48} className="genesis-icon" />
+          </div>
+          <h1 className="genesis-brand-text">Genesis Operating System</h1>
+          <div className="genesis-loading-bar">
+            <div className="genesis-progress-glow"></div>
+          </div>
+          <p className="genesis-status-text">Calibrating Institutional Context...</p>
+        </div>
+      </div>
+    )
+  }
+  
+  // If the subdomain is invalid, show the premium error page
+  if (tenantNotFound) {
+    return <UnknownSchool />
+  }
 
-        {/* Unified Dashboard - serves role-based content (STUDENT, TEACHER, ADMIN) */}
-        <Route 
-          path="/dashboard" 
-          element={
-            <ProtectedRoute>
-              <Layout>
-                <Dashboard />
-              </Layout>
-            </ProtectedRoute>
-          } 
-        />
+  // Fork: Marketing Site vs School Portal
+  if (isMarketingSite) {
+    return <LandingPage />
+  }
 
-        {/* Student Feature Routes */}
-        <Route
-          path="/student/subjects"
-          element={
-            <ProtectedRoute>
-              <Layout>
-                <StudentSubjects />
-              </Layout>
-            </ProtectedRoute>
-          }
-        />
-        <Route
-          path="/student/grades"
-          element={
-            <ProtectedRoute>
-              <Layout>
-                <StudentGrades />
-              </Layout>
-            </ProtectedRoute>
-          }
-        />
-        <Route
-          path="/student/results"
-          element={
-            <ProtectedRoute>
-              <Layout>
-                <StudentResults />
-              </Layout>
-            </ProtectedRoute>
-          }
-        />
-        <Route
-          path="/student/attendance"
-          element={
-            <ProtectedRoute>
-              <Layout>
-                <StudentAttendance />
-              </Layout>
-            </ProtectedRoute>
-          }
-        />
-        <Route
-          path="/student/remarks"
-          element={
-            <ProtectedRoute>
-              <Layout>
-                <StudentRemarks />
-              </Layout>
-            </ProtectedRoute>
-          }
-        />
-        <Route
-          path="/student/profile"
-          element={
-            <ProtectedRoute>
-              <Layout>
-                <StudentProfile />
-              </Layout>
-            </ProtectedRoute>
-          }
-        />
-        <Route
-          path="/student/report-card/active"
-          element={
-            <ProtectedRoute>
-              <Layout>
-                <StudentReportCard />
-              </Layout>
-            </ProtectedRoute>
-          }
-        />
-        <Route
-          path="/student/report-card/:termId"
-          element={
-            <ProtectedRoute>
-              <Layout>
-                <StudentReportCard />
-              </Layout>
-            </ProtectedRoute>
-          }
-        />
-
-        {/* Teacher Feature Routes */}
-        <Route
-          path="/teacher/assignments"
-          element={
-            <ProtectedRoute>
-              <Layout>
-                <TeacherAssignments />
-              </Layout>
-            </ProtectedRoute>
-          }
-        />
-        <Route
-          path="/teacher/grades/:assignmentId"
-          element={
-            <ProtectedRoute>
-              <Layout>
-                <TeacherGradeEntry />
-              </Layout>
-            </ProtectedRoute>
-          }
-        />
-        <Route
-          path="/teacher/attendance/:formId"
-          element={
-            <ProtectedRoute>
-              <Layout>
-                <AttendanceRegister />
-              </Layout>
-            </ProtectedRoute>
-          }
-        />
-        <Route
-          path="/teacher/remarks/:formId?"
-          element={
-            <ProtectedRoute>
-              <Layout>
-                <TeacherRemarks />
-              </Layout>
-            </ProtectedRoute>
-          }
-        />
-        <Route
-          path="/teacher/class-overview/:faId"
-          element={
-            <ProtectedRoute>
-              <Layout>
-                <TeacherClassOverview />
-              </Layout>
-            </ProtectedRoute>
-          }
-        />
-        <Route
-          path="/teacher/analytics/:assignmentId"
-          element={
-            <ProtectedRoute>
-              <Layout>
-                <TeacherAssignmentAnalytics />
-              </Layout>
-            </ProtectedRoute>
-          }
-        />
-        <Route
-          path="/teacher/profile"
-          element={
-            <ProtectedRoute>
-              <Layout>
-                <TeacherProfile />
-              </Layout>
-            </ProtectedRoute>
-          }
-        />
-        <Route
-          path="/teacher/audit-log"
-          element={
-            <ProtectedRoute>
-              <Layout>
-                <TeacherAuditLog />
-              </Layout>
-            </ProtectedRoute>
-          }
-        />
-
-        {/* Admin Settings Routes */}
-        <Route
-          path="/admin/grading-settings"
-          element={
-            <ProtectedRoute>
-              <Layout>
-                <AdminGradingSettings />
-              </Layout>
-            </ProtectedRoute>
-          }
-        />
-
-        {/* Default redirect to login */}
-        <Route path="/" element={<Navigate to="/dashboard" replace />} />
-
-        {/* Catch-all 404 */}
-        <Route path="*" element={<NotFound />} />
-      </Routes>
-    </BrowserRouter>
-  )
-}
-/**
- * Simple 404 Not Found page
- */
-function NotFound() {
-  return (
-    <div style={{ textAlign: 'center', padding: '40px' }}>
-      <h1>404 - Page Not Found</h1>
-      <p>The page you're looking for doesn't exist.</p>
-
-      <button onClick={() => window.location.href = '/login'}> Go Back To Login Page </button>
-    </div>
-  )
+  // The entire application tree is now dictated securely by src/routes/index.jsx
+  return <RouterProvider router={router} />
 }
 
 export default App

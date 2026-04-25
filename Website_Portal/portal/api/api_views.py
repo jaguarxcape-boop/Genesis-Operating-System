@@ -1,3 +1,6 @@
+from django.http import HttpResponse
+import openpyxl
+from .utils.excel_utils import generate_assessment_template
 from rest_framework.views import APIView
 from rest_framework.response import Response
 from rest_framework.permissions import IsAuthenticated
@@ -5,6 +8,14 @@ from django.shortcuts import get_object_or_404
 import datetime
 from django.utils import timezone
 from django.db.models import Q
+from django.contrib.auth.password_validation import validate_password
+from accounts.models import SecurityAuditLog
+from accounts.security import record_security_event
+from rest_framework import status, views
+from rest_framework.response import Response
+from rest_framework.permissions import AllowAny
+from django.utils import timezone
+from portal.tenant_context import get_current_school_id
 
 # ...existing code...
 
@@ -14,21 +25,90 @@ from ..models import (
     StudentEnrollment, StudentAttendanceRecord, ClassTeacherRemark, 
     SubjectAssignmentToTeacher, SchoolForm, FormAssignmentToTeacher,
     ClassAttendanceSession, SchoolCalendarDay, Department, GradeAuditLog,
-    GradingCriteria
+    GradingCriteria, PredefinedConductOption
 )
 from ..audit import create_grade_audit_log
 from django.contrib.auth import update_session_auth_hash
+from .permissions import IsTeacherUser, IsAcademicSessionActive
+from .throttles import ProfileMutationThrottle, SensitiveUserActionThrottle
+
+try:
+    from rest_framework_simplejwt.token_blacklist.models import OutstandingToken, BlacklistedToken
+except Exception:  # pragma: no cover - defensive fallback for environments without blacklist tables
+    OutstandingToken = None
+    BlacklistedToken = None
 
 # Attendance & Register Logic
 from ..class_teacher_context import build_class_attendance_context
 from ..attendance import bulk_mark_present, save_class_attendance_register
+
+
+DEFAULT_GRADING_LABELS = {
+    'test_1': 'Test 1',
+    'group_work': 'Group Work',
+    'test_2': 'Test 2',
+    'project_work': 'Project Work',
+    'exam_score': 'Exam',
+}
+
+
+def revoke_user_refresh_tokens(user):
+    if OutstandingToken is None or BlacklistedToken is None:
+        return 0
+
+    revoked_count = 0
+    for token in OutstandingToken.objects.filter(user=user):
+        _, created = BlacklistedToken.objects.get_or_create(token=token)
+        if created:
+            revoked_count += 1
+    return revoked_count
+
+
+def _serialize_grading_criteria(criteria):
+    field_aliases = criteria.field_aliases or {} if criteria else {}
+
+    def resolve_label(field_name, fallback):
+        return (
+            field_aliases.get(field_name)
+            or field_aliases.get(f'{field_name}_max')
+            or fallback
+        )
+
+    test_1_max = float(criteria.test_1_max) if criteria else 15.0
+    test_2_max = float(criteria.test_2_max) if criteria else 15.0
+    group_work_max = float(criteria.group_work_max) if criteria else 15.0
+    project_work_max = float(criteria.project_work_max) if criteria else 15.0
+    exam_max = float(criteria.exam_max) if criteria else 100.0
+    ca_weightage = float(criteria.ca_weightage) if criteria else 50.0
+    exam_weightage = float(criteria.exam_weightage) if criteria else 50.0
+
+    return {
+        'id': criteria.id if criteria else None,
+        'name': criteria.name if criteria else 'Standard Scheme',
+        'test_1_max': test_1_max,
+        'test_2_max': test_2_max,
+        'group_work_max': group_work_max,
+        'project_work_max': project_work_max,
+        'exam_max': exam_max,
+        'ca_weightage': ca_weightage,
+        'exam_weightage': exam_weightage,
+        'ca_total_max': test_1_max + test_2_max + group_work_max + project_work_max,
+        'total_weight': ca_weightage + exam_weightage,
+        'field_aliases': field_aliases,
+        'labels': {
+            field_name: resolve_label(field_name, fallback)
+            for field_name, fallback in DEFAULT_GRADING_LABELS.items()
+        },
+        'extra_config': criteria.extra_config or {} if criteria else {},
+    }
+
 
 class StudentSubjectsView(APIView):
     """
     GET /api/subjects/
     Returns a list of subjects assigned to the student's current form for the active term.
     """
-    permission_classes = [IsAuthenticated]
+    permission_classes = [IsAuthenticated, IsAcademicSessionActive]
     
     def get(self, request):
         user = request.user
@@ -37,13 +117,14 @@ class StudentSubjectsView(APIView):
         
         student = user.student_profile
         
-        # 1. Resolve Active Context
-        active_year = AcademicYear.objects.filter(is_active=True).first()
-        active_term = AcademicTerm.objects.filter(is_active=True, year=active_year).first() if active_year else None
+        # 1. Resolve Active Context (Scoped to student institution)
+        school = student.school
+        active_year = AcademicYear.objects.filter(school=school, is_active=True).order_by('-updated_at', '-pk').first()
+        active_term = AcademicTerm.objects.filter(school=school, is_active=True, year=active_year).order_by('-updated_at', '-pk').first() if active_year else None
         
         if not active_term:
             return Response({'subjects': [], 'message': 'No active term set.'})
-
+ 
         # 2. Get Current Enrollment
         current_enrollment = StudentEnrollment.objects.filter(
             student=student,
@@ -52,51 +133,69 @@ class StudentSubjectsView(APIView):
         
         if not current_enrollment:
             return Response({'subjects': [], 'message': 'No current enrollment found.'})
-
+ 
         # 3. Fetch Subjects from Teacher Assignments
-        # This matches the logic that subjects show up when a teacher is assigned.
         assignments = SubjectAssignmentToTeacher.objects.filter(
             form=current_enrollment.form,
             term=active_term
-        ).select_related('subject')
+        ).select_related('subject', 'teacher__user')
         
-        # Use a list to maintain order and uniqueness
-        subjects_list = []
+        subjects_data = []
         seen = set()
         for a in assignments:
-            if a.subject and a.subject.name not in seen:
-                subjects_list.append(a.subject.name)
-                seen.add(a.subject.name)
+            if a.subject and a.subject.id not in seen:
+                subjects_data.append({
+                    'id': a.subject.id,
+                    'name': a.subject.name,
+                    'teacher': a.teacher.user.get_full_name() if a.teacher and a.teacher.user else 'Not Assigned',
+                    'category': a.subject.department.name if a.subject.department else 'General'
+                })
+                seen.add(a.subject.id)
         
         return Response({
-            'subjects': subjects_list,
+            'subjects': subjects_data,
             'form': current_enrollment.form.name,
             'term': active_term.get_term_display()
         })
 
 class StudentGradesView(APIView):
-    permission_classes = [IsAuthenticated]
+    permission_classes = [IsAuthenticated, IsAcademicSessionActive]
     def get(self, request):
         user = request.user
         if not hasattr(user, 'student_profile'):
             return Response({'detail': 'No student profile found.'}, status=404)
         student = user.student_profile
-        active_year = AcademicYear.objects.filter(is_active=True).order_by('-updated_at', '-pk').first()
-        active_term = AcademicTerm.objects.filter(is_active=True, year=active_year).order_by('-updated_at', '-pk').first() if active_year else None
-        grades = GradeResult.objects.filter(student=student, term=active_term)
+        school = student.school
+        active_year = AcademicYear.objects.filter(school=school, is_active=True).order_by('-updated_at', '-pk').first()
+        active_term = AcademicTerm.objects.filter(school=school, is_active=True, year=active_year).order_by('-updated_at', '-pk').first() if active_year else None
+        
+        grades = GradeResult.objects.filter(student=student, term=active_term).select_related('subject', 'term')
+        
+        def get_remark(letter):
+            mapping = {
+                'A1': 'Excellent', 'B2': 'Very Good', 'B3': 'Good',
+                'C4': 'Credit', 'C5': 'Credit', 'C6': 'Credit',
+                'D7': 'Pass', 'E8': 'Pass', 'F9': 'Fail'
+            }
+            return mapping.get(letter, 'N/A')
+
         grade_list = [
             {
+                'id': g.id,
                 'subject': g.subject.name if g.subject else None,
-                'score': g.total_score,
+                'score': float(g.total_score) if g.total_score is not None else None,
+                'grade': g.grade_letter or 'N/A',
+                'remark': get_remark(g.grade_letter) if g.grade_letter else 'Pending',
                 'term': g.term.get_term_display() if g.term else None,
                 'status': g.get_entry_status_display() if hasattr(g, 'get_entry_status_display') else None,
+                'is_complete': g.entry_status == GradeResult.EntryStatus.COMPLETE
             }
             for g in grades
         ]
         return Response({'grades': grade_list})
 
 class StudentResultsView(APIView):
-    permission_classes = [IsAuthenticated]
+    permission_classes = [IsAuthenticated, IsAcademicSessionActive]
     def get(self, request):
         user = request.user
         if not hasattr(user, 'student_profile'):
@@ -141,35 +240,58 @@ class StudentResultsView(APIView):
         return Response({'years': years_list})
 
 class StudentAttendanceView(APIView):
-    permission_classes = [IsAuthenticated]
+    permission_classes = [IsAuthenticated, IsAcademicSessionActive]
     def get(self, request):
         user = request.user
         if not hasattr(user, 'student_profile'):
             return Response({'detail': 'No student profile found.'}, status=404)
         student = user.student_profile
+        school = student.school
+        active_year = AcademicYear.objects.filter(school=school, is_active=True).order_by('-updated_at', '-pk').first()
+        active_term = AcademicTerm.objects.filter(school=school, is_active=True, year=active_year).order_by('-updated_at', '-pk').first() if active_year else None
+        
+        # Filter for active term records or provide a summary sync
         records = StudentAttendanceRecord.objects.filter(student=student)
+        
+        # If we want to sync with dashboard, we can prioritize the active term's count
+        term_records = records.filter(session__term=active_term) if active_term else records
+        
         attendance = [
             {
-                'date': r.session.date if hasattr(r, 'session') and r.session else None,
+                'date': r.session.calendar_day.date if r.session and r.session.calendar_day else None,
                 'status': r.get_attendance_status_display() if hasattr(r, 'get_attendance_status_display') else r.attendance_status,
+                'term': r.session.term.get_term_display() if r.session and r.session.term else 'N/A'
             }
-            for r in records
+            for r in records.select_related('session__calendar_day', 'session__term').order_by('-session__calendar_day__date')
         ]
-        return Response({'attendance': attendance})
+        return Response({
+            'attendance': attendance,
+            'active_term_summary': {
+                'present': term_records.filter(attendance_status='PRESENT').count(),
+                'absent': term_records.filter(attendance_status='ABSENT').count(),
+            } if active_term else None
+        })
 
 class StudentRemarksView(APIView):
-    permission_classes = [IsAuthenticated]
+    permission_classes = [IsAuthenticated, IsAcademicSessionActive]
     def get(self, request):
         user = request.user
         if not hasattr(user, 'student_profile'):
             return Response({'detail': 'No student profile found.'}, status=404)
         student = user.student_profile
-        remarks = ClassTeacherRemark.objects.filter(student=student)
+        school = student.school
+        
+        # Group remarks by Term/Year to avoid mixed-tenant confusion
+        remarks = ClassTeacherRemark.objects.filter(student=student).select_related('term__year', 'form_assignment__teacher__user').order_by('-term__year__year', '-term__id')
+        
         remark_list = [
             {
-                'term': r.term.get_term_display() if r.term else None,
+                'term': r.term.get_term_display() if r.term else 'N/A',
+                'year': r.term.year.year if r.term and r.term.year else 'N/A',
                 'remark': r.remark,
-                'teacher': r.form_assignment.teacher.user.get_full_name() if r.form_assignment and r.form_assignment.teacher and r.form_assignment.teacher.user else None,
+                'conduct': r.conduct_rating,
+                'interest': r.interest,
+                'teacher': r.form_assignment.teacher.user.get_full_name() if r.form_assignment and r.form_assignment.teacher and r.form_assignment.teacher.user else 'System',
             }
             for r in remarks
         ]
@@ -178,7 +300,7 @@ class StudentRemarksView(APIView):
 from ..views_student import get_report_card_context
 
 class StudentReportCardView(APIView):
-    permission_classes = [IsAuthenticated]
+    permission_classes = [IsAuthenticated, IsAcademicSessionActive]
 
     def get(self, request, term_id=None):
         user = request.user
@@ -187,13 +309,23 @@ class StudentReportCardView(APIView):
         
         student = user.student_profile
         
-        # If term_id is not provided, use active term
+        # If term_id is not provided, try to find an active term.
+        # If no active term exists (Year is inactive), we return 404 only if the user 
+        # is trying to view the "current" report card.
+        school = student.school
         if term_id is None:
-            active_year = AcademicYear.objects.filter(is_active=True).order_by('-updated_at', '-pk').first()
-            active_term = AcademicTerm.objects.filter(is_active=True, year=active_year).order_by('-updated_at', '-pk').first() if active_year else None
+            active_year = AcademicYear.objects.filter(school=school, is_active=True).first()
+            active_term = AcademicTerm.objects.filter(school=school, is_active=True, year=active_year).first() if active_year else None
+            
             if not active_term:
-                return Response({'detail': 'No active term found.'}, status=404)
-            term_id = active_term.id
+                # Fallback: Try to find the most recent completed term for this student
+                recent_grade = GradeResult.objects.filter(student=student).order_by('-term__id').first()
+                if recent_grade:
+                    term_id = recent_grade.term_id
+                else:
+                    return Response({'detail': 'No academic records found for this student.'}, status=404)
+            else:
+                term_id = active_term.id
 
         term = get_object_or_404(AcademicTerm.objects.select_related('year'), pk=term_id)
 
@@ -227,16 +359,18 @@ class StudentProfileView(APIView):
             return Response({'detail': 'No student profile found.'}, status=404)
         student = user.student_profile
 
-        # Helper functions (copied from views_student.py)
+        # Helper functions (Scoped strictly to provided student profile school)
+        school = student.school
+
         def _active_year():
-            return AcademicYear.objects.filter(is_active=True).order_by('-updated_at', '-pk').first()
+            return AcademicYear.objects.filter(school=school, is_active=True).order_by('-updated_at', '-pk').first()
 
         def _active_term(active_year):
             if active_year is None:
                 return None
             return (
                 AcademicTerm.objects.select_related('year')
-                .filter(is_active=True, year=active_year)
+                .filter(school=school, is_active=True, year=active_year)
                 .order_by('-updated_at', '-pk')
                 .first()
             )
@@ -363,6 +497,22 @@ Endpoints provided:
   POST /api/auth/logout/       → Blacklists the refresh token (client should discard access token)
   GET  /api/student/dashboard/ → Returns student dashboard data (grades, attendance, etc.)
 """
+
+class HealthCheckView(views.APIView):
+    """
+    Heartbeat endpoint for load balancers and uptime monitoring.
+    Returns 200 OK if the application process is healthy.
+    """
+    permission_classes = [AllowAny] # Essential for infrastructure pings
+
+    def get(self, request):
+        return Response({
+            "status": "healthy",
+            "timestamp": timezone.now(),
+            "tenant_context": get_current_school_id() or "system",
+            "version": "1.0.0-prod"
+        }, status=status.HTTP_200_OK)
+
 from rest_framework.views import APIView
 from rest_framework.response import Response
 from rest_framework.permissions import IsAuthenticated, AllowAny
@@ -374,27 +524,67 @@ from .api_serializers import MeSerializer
 from ..models import (
     StudentProfile, GradeResult, AttendanceAuditLog, 
     StudentEnrollment, AcademicYear, AcademicTerm, FormAssignmentToTeacher,
-    StudentAttendanceRecord
+    StudentAttendanceRecord, Department, SchoolForm, Subject, 
+    SubjectAssignmentToTeacher, TeacherProfile
 )
 
+
+from rest_framework.parsers import MultiPartParser, FormParser, JSONParser
 
 class MeView(APIView):
     """
     GET /api/auth/me/
+    PATCH /api/auth/me/
 
-    Returns the authenticated user's profile including their role-specific
+    Returns/Updates the authenticated user's profile including their role-specific
     profile (student or teacher) if one exists.
-
-    The frontend uses this after login to determine:
-      - Which dashboard to show (student / teacher / admin)
-      - What the user's name and details are
-      - Whether the account is approved
     """
     permission_classes = [IsAuthenticated]
+    parser_classes = [MultiPartParser, FormParser, JSONParser]
+
+    def get_throttles(self):
+        if self.request.method == 'PATCH':
+            return [ProfileMutationThrottle()]
+        return []
 
     def get(self, request):
         serializer = MeSerializer(request.user)
         return Response(serializer.data)
+
+    def patch(self, request):
+        from .api_serializers import UserUpdateSerializer
+        old_email = request.user.email
+        old_username = request.user.username
+        serializer = UserUpdateSerializer(request.user, data=request.data, partial=True)
+        if serializer.is_valid():
+            serializer.save()
+            request.user.refresh_from_db()
+            changed_fields = []
+            if old_email != request.user.email:
+                changed_fields.append('email')
+            if old_username != request.user.username:
+                changed_fields.append('username')
+
+            if changed_fields:
+                record_security_event(
+                    event_type='IDENTITY_CHANGE',
+                    outcome='SUCCESS',
+                    request=request,
+                    user=request.user,
+                    description='Updated account identity fields.',
+                    metadata={'changed_fields': changed_fields},
+                )
+            elif any(field in request.data for field in ['phone_number', 'bio', 'profile_picture']):
+                record_security_event(
+                    event_type='PROFILE_UPDATE',
+                    outcome='INFO',
+                    request=request,
+                    user=request.user,
+                    description='Updated profile details.',
+                )
+            # Return updated user data
+            return Response(MeSerializer(request.user).data)
+        return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
 
 
 class LogoutView(APIView):
@@ -422,14 +612,70 @@ class LogoutView(APIView):
             )
 
         try:
-            
             token = RefreshToken(refresh_token)
             token.blacklist()
+            record_security_event(
+                event_type='LOGOUT',
+                outcome='SUCCESS',
+                request=request,
+                user=request.user,
+                description='User logged out successfully.',
+            )
         except Exception:
             # Token already expired or invalid — treat as successful logout
-            pass
+            record_security_event(
+                event_type='LOGOUT',
+                outcome='INFO',
+                request=request,
+                user=request.user,
+                description='Logout completed after token was already expired or invalid.',
+            )
 
         return Response(status=status.HTTP_204_NO_CONTENT)
+
+
+class PasswordChangeView(APIView):
+    """
+    POST /api/auth/password/
+    
+    Allows authenticated users to change their password.
+    Requires the old password for validation.
+    """
+    permission_classes = [IsAuthenticated]
+    throttle_classes = [SensitiveUserActionThrottle]
+
+    def post(self, request):
+        from .api_serializers import PasswordChangeSerializer
+        serializer = PasswordChangeSerializer(data=request.data, context={'request': request})
+        if serializer.is_valid():
+            user = request.user
+            if not user.check_password(serializer.validated_data['old_password']):
+                record_security_event(
+                    event_type='PASSWORD_CHANGE',
+                    outcome='FAILURE',
+                    request=request,
+                    user=user,
+                    description='Password change denied because the current password was incorrect.',
+                )
+                return Response(
+                    {"old_password": "Old password is incorrect."}, 
+                    status=status.HTTP_400_BAD_REQUEST
+                )
+            
+            user.set_password(serializer.validated_data['new_password'])
+            user.save()
+            revoke_user_refresh_tokens(user)
+            update_session_auth_hash(request, user)  # Keep the user logged in
+            record_security_event(
+                event_type='PASSWORD_CHANGE',
+                outcome='SUCCESS',
+                request=request,
+                user=user,
+                description='Password changed successfully and active refresh tokens were revoked.',
+            )
+            return Response({"detail": "Password updated successfully."}, status=status.HTTP_200_OK)
+        
+        return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
 
 
 class DashboardView(APIView):
@@ -447,18 +693,52 @@ class DashboardView(APIView):
 
     def get(self, request):
         user_role = request.user.role
+        school = getattr(request.user, 'school', None)
+
+        # 1. Institutional Isolation: Block access if no academic year is active
+        # Admins are exempted so they can use the dashboard roadmap to fix the setup.
+        session_status = 'ACTIVE'
+        term_active = True
+
+        if school:
+            # 1. Check for Active Year
+            year_exists = AcademicYear.objects.filter(school=school, is_active=True).exists()
+            # 2. Check for Active Term
+            term_exists = AcademicTerm.objects.filter(school=school, is_active=True).exists()
+
+            if not year_exists:
+                session_status = 'YEAR_INACTIVE'
+                term_active = False
+                # If NOT an admin, we block dashboard loading entirely with a clear state
+                if user_role != 'ADMIN':
+                    return Response({
+                        'detail': 'The current academic year is inactive. Portal access is restricted during rollover.',
+                        'session_status': 'YEAR_INACTIVE',
+                        'term_active': False
+                    }, status=status.HTTP_200_OK) # Changed to 200 to allow the frontend to handle the state gracefully
+            
+            elif not term_exists:
+                session_status = 'TERM_INACTIVE'
+                term_active = False
 
         if user_role == 'STUDENT':
-            return self._get_student_dashboard(request.user)
+            response = self._get_student_dashboard(request.user)
         elif user_role == 'TEACHER':
-            return self._get_teacher_dashboard(request.user)
+            response = self._get_teacher_dashboard(request.user)
         elif user_role == 'ADMIN':
-            return self._get_admin_dashboard(request.user)
+            response = self._get_admin_dashboard(request.user)
         else:
             return Response(
                 {'detail': f'Unknown role: {user_role}'},
                 status=status.HTTP_400_BAD_REQUEST
             )
+
+        # Inject session metadata for frontend behavior wiring
+        if isinstance(response.data, dict):
+            response.data['session_status'] = session_status
+            response.data['term_active'] = term_active
+        
+        return response
 
     def _get_student_dashboard(self, user):
         """Build student dashboard data using current system models"""
@@ -467,9 +747,16 @@ class DashboardView(APIView):
         except StudentProfile.DoesNotExist:
             return Response({'detail': 'Student profile not found.'}, status=404)
 
-        # 1. Resolve Active Context
-        active_year = AcademicYear.objects.filter(is_active=True).order_by('-updated_at', '-pk').first()
-        active_term = AcademicTerm.objects.filter(is_active=True, year=active_year).order_by('-updated_at', '-pk').first() if active_year else None
+        # 1. Resolve Active Context (Scoped strictly to the institutional tenant)
+        school = student.school
+        
+        # Resolve Ledger Balance
+        from finance.models import StudentLedgerAccount
+        ledger = StudentLedgerAccount.objects.filter(student=student).first()
+        ledger_balance = float(ledger.balance) if ledger else 0.0
+
+        active_year = AcademicYear.objects.filter(school=school, is_active=True).order_by('-updated_at', '-pk').first()
+        active_term = AcademicTerm.objects.filter(school=school, is_active=True, year=active_year).order_by('-updated_at', '-pk').first() if active_year else None
         
         # 2. Get Current Enrollment
         current_enrollment = StudentEnrollment.objects.filter(
@@ -492,11 +779,45 @@ class DashboardView(APIView):
 
         # 3. Stats Calculations
         # Average grade (using latest results)
-        avg_grade = GradeResult.objects.filter(
+        avg_grade_agg = GradeResult.objects.filter(
             student=student,
             term=active_term,
             entry_status=GradeResult.EntryStatus.COMPLETE
-        ).aggregate(avg=Avg('total_score'))['avg'] or 0.0
+        ).aggregate(avg=Avg('total_score'))
+        avg_grade = avg_grade_agg['avg'] # Distinguish 0.0 from None
+
+        # 4. Historical Trend Calculation
+        # Look for the immediate previous term to calculate performance delta
+        prev_avg_grade = None
+        if active_term:
+            # Term order logic: THIRD_TERM -> SECOND_TERM -> FIRST_TERM
+            term_order = {
+                'THIRD_TERM': 'SECOND_TERM',
+                'SECOND_TERM': 'FIRST_TERM',
+                'FIRST_TERM': None
+            }
+            prev_term_choice = term_order.get(active_term.term)
+            
+            # If FIRST_TERM, look for THIRD_TERM of the previous academic year
+            lookup_term = None
+            if prev_term_choice:
+                lookup_term = AcademicTerm.objects.filter(school=school, year=active_year, term=prev_term_choice).first()
+            else:
+                prev_year = AcademicYear.objects.filter(school=school, starts_at__lt=active_year.starts_at).order_by('-starts_at').first()
+                if prev_year:
+                    lookup_term = AcademicTerm.objects.filter(school=school, year=prev_year, term='THIRD_TERM').first()
+
+            if lookup_term:
+                prev_avg_grade = GradeResult.objects.filter(
+                    student=student,
+                    term=lookup_term,
+                    entry_status=GradeResult.EntryStatus.COMPLETE
+                ).aggregate(avg=Avg('total_score'))['avg']
+
+        # Calculate delta
+        trend_value = None
+        if avg_grade is not None and prev_avg_grade is not None and prev_avg_grade > 0:
+            trend_value = float(((avg_grade - prev_avg_grade) / prev_avg_grade) * 100)
 
         # Attendance Percentage
         attendance_records = StudentAttendanceRecord.objects.filter(
@@ -564,11 +885,19 @@ class DashboardView(APIView):
             'role': 'STUDENT',
             'active_year': active_year.year if active_year else 'N/A',
             'active_term': active_term.get_term_display() if active_term else 'N/A',
+            'active_term_id': active_term.id if active_term else None,
+            'is_term_locked': active_term.is_locked if active_term else False,
             'current_form': current_form,
             'academic_level': academic_level,
-            'form_teacher': form_teacher_name,
-            'avg_grade': round(float(avg_grade), 1),
+            'form_teacher': {
+                'name': form_teacher_name,
+                'email': teacher_assignment.teacher.user.email if teacher_assignment else None,
+                'avatar': teacher_assignment.teacher.profile_picture.url if teacher_assignment and teacher_assignment.teacher.profile_picture else None
+            },
+            'avg_grade': round(float(avg_grade), 1) if avg_grade is not None else None,
+            'performance_trend': round(trend_value, 1) if trend_value is not None else None,
             'attendance_percentage': round(float(attendance_percentage), 1),
+            'ledger_balance': ledger_balance,
             'subjects_completed': subjects_completed,
             'subjects_total': total_assigned or subjects_recorded,
             'work_in_progress_count': wip_count,
@@ -590,9 +919,10 @@ class DashboardView(APIView):
                 status=status.HTTP_404_NOT_FOUND
             )
 
-        # 1. Resolve Active Context
-        active_year = AcademicYear.objects.filter(is_active=True).order_by('-updated_at', '-pk').first()
-        active_term = AcademicTerm.objects.filter(is_active=True, year=active_year).order_by('-updated_at', '-pk').first() if active_year else None
+        # 1. Resolve Active Context (Scoped to teacher institution)
+        school = teacher_profile.school
+        active_year = AcademicYear.objects.filter(school=school, is_active=True).order_by('-updated_at', '-pk').first()
+        active_term = AcademicTerm.objects.filter(school=school, is_active=True, year=active_year).order_by('-updated_at', '-pk').first() if active_year else None
         
         if not active_term:
             return Response({'detail': 'No active term set.'}, status=400)
@@ -705,13 +1035,138 @@ class DashboardView(APIView):
         return Response(dashboard_data)
 
     def _get_admin_dashboard(self, user):
-        """Build admin dashboard data"""
+        """Build admin dashboard data with Granular Readiness Algorithm"""
+        from finance.models import FeeCategory, FeeStructure
+
+        school = user.school
+        if not school:
+             # Fallback context check
+             from ..tenant_context import get_current_school
+             school = get_current_school()
+        
+        # 1. Base Counts
+        count_students = StudentProfile.objects.filter(school=school).count()
+        count_teachers = TeacherProfile.objects.filter(school=school).count()
+        count_forms = SchoolForm.objects.filter(school=school).count()
+        count_enrollments = StudentEnrollment.objects.filter(school=school).count()
+        
+        # 2. Roadmap Components (The 7 Pillars)
+        active_year = AcademicYear.objects.filter(school=school, is_active=True).first()
+        active_term = AcademicTerm.objects.filter(year__school=school, is_active=True).first()
+
+        # Pillar 1: Institutional Foundation
+        id_ready = bool(school.motto)
+        logo_ready = bool(school.logo)
+        contact_ready = bool(school.phone_number or school.contact_email or school.address)
+
+        # Pillar 2: Temporal Infrastructure
+        year_ready = AcademicYear.unfiltered_objects.filter(school=school).exists()
+        term_ready = AcademicTerm.unfiltered_objects.filter(year__school=school).exists()
+        calendar_ready = SchoolCalendarDay.objects.filter(term=active_term).exists() if active_term else False
+
+        # Pillar 3: Academic Structure
+        depts_ready = Department.objects.filter(school=school).exists()
+        forms_ready = count_forms > 0
+        subjects_ready = Subject.objects.filter(school=school).exists()
+
+        # Pillar 4: Governance & Faculty
+        staff_ready = count_teachers > 0
+        hods_ready = Department.objects.filter(school=school, head_of_department__isnull=False).exists()
+        tutors_ready = FormAssignmentToTeacher.unfiltered_objects.filter(term__year__school=school, is_active=True).exists()
+
+        # Pillar 5: Operational Protocols
+        grading_ready = GradingCriteria.objects.filter(school=school).exists()
+        mapping_ready = Subject.objects.filter(school=school, forms__isnull=False).distinct().exists()
+        assignments_ready = SubjectAssignmentToTeacher.unfiltered_objects.filter(term__year__school=school).exists()
+
+        # Pillar 6: Financial Architecture
+        fee_cats_ready = FeeCategory.objects.filter(school=school).exists()
+        fee_structs_ready = FeeStructure.objects.filter(school=school).exists()
+
+        # Pillar 7: Population
+        students_ready = count_students > 0
+        enrollment_ready = StudentEnrollment.unfiltered_objects.filter(academic_year__school=school).exists()
+
+        # 3. Score Calculation (Weighted)
+        # Total items: 16
+        checks = [
+            logo_ready, id_ready, contact_ready,
+            year_ready, term_ready,
+            depts_ready, forms_ready, subjects_ready,
+            staff_ready, hods_ready, tutors_ready,
+            grading_ready, assignments_ready,
+            fee_cats_ready, fee_structs_ready,
+            enrollment_ready
+        ]
+        ready_count = sum(1 for c in checks if c)
+        score = int((ready_count / len(checks)) * 100)
+
+        # 4. Roadmap Synthesis (For Frontend Checklist)
+        roadmap = {
+            # Foundation
+            'id_ready': id_ready,
+            'logo_ready': logo_ready,
+            'contact_ready': contact_ready,
+            # Temporal
+            'year_ready': year_ready,
+            'term_ready': term_ready,
+            'calendar_ready': calendar_ready,
+            # Structure
+            'depts_ready': depts_ready,
+            'forms_ready': forms_ready,
+            'subjects_ready': subjects_ready,
+            # Governance
+            'staff_ready': staff_ready,
+            'hods_ready': hods_ready,
+            'tutors_ready': tutors_ready,
+            # Operations
+            'grading_ready': grading_ready,
+            'mapping_ready': mapping_ready,
+            'assignments_ready': assignments_ready,
+            # Financial
+            'fee_cats_ready': fee_cats_ready,
+            'fee_structs_ready': fee_structs_ready,
+            # Population
+            'students_ready': students_ready,
+            'enrollment_ready': enrollment_ready,
+        }
+
+        # 5. Rollover Specific Intelligence
+        # Find students from the PREVIOUS year who need decisions
+        last_year = AcademicYear.objects.filter(school=school, is_active=False).order_by('-year').first()
+        pending_promotions = 0
+        if last_year:
+            enrolled_last_year = StudentEnrollment.objects.filter(academic_year=last_year, is_current=False).values_list('student_id', flat=True)
+            decided_ids = PromotionDecision.objects.filter(from_enrollment__academic_year=last_year).values_list('student_id', flat=True)
+            pending_promotions = len(set(enrolled_last_year) - set(decided_ids))
+
+        # Financial Arrears Summary
+        from finance.models import StudentLedgerAccount
+        unsettled_arrears = StudentLedgerAccount.objects.filter(school=school, balance__lt=0).aggregate(total=models.Sum('balance'))['total'] or 0
+        
+        # 6. Suggested Tasks (Strategic Core)
+        tasks = []
+        if not term_ready: tasks.append({"id": "setup_calendar", "label": "Configure Academic Calendar", "path": "/admin/academic-setup"})
+        if pending_promotions > 0: tasks.append({"id": "promote_students", "label": f"Promote {pending_promotions} Students", "path": "/admin/promotions"})
+        if not fee_structs_ready: tasks.append({"id": "setup_fees", "label": "Define New Fee Structures", "path": "/admin/finance/setup"})
+        if unsettled_arrears < 0: tasks.append({"id": "carry_arrears", "label": "Perform Financial Rollover", "path": "/admin/finance/rollover"})
+
         dashboard_data = {
             'role': 'ADMIN',
-            'message': 'Admin dashboard - coming soon',
-            'total_students': 0,
-            'total_teachers': 0,
-            'total_forms': 0,
+            'readiness_score': score,
+            'active_year': active_year.year if active_year else None,
+            'active_term': active_term.get_term_display() if active_term else None,
+            'counts': {
+                'total_students': count_students,
+                'total_teachers': count_teachers,
+                'total_enrollments': count_enrollments,
+                'total_forms': count_forms,
+                'pending_promotions': pending_promotions,
+                'unsettled_arrears': float(abs(unsettled_arrears)),
+            },
+            'roadmap': roadmap,
+            'tasks': tasks,
+            'loading': False
         }
 
         return Response(dashboard_data)
@@ -724,15 +1179,16 @@ class TeacherAssignmentsView(APIView):
     GET /api/teacher/assignments/
     Returns all subjects and forms assigned to the teacher for the active term.
     """
-    permission_classes = [IsAuthenticated]
+    permission_classes = [IsTeacherUser]
 
     def get(self, request):
         if request.user.role != 'TEACHER':
             return Response({'detail': 'Teacher access only.'}, status=403)
             
         teacher = request.user.teacher_profile
-        active_year = AcademicYear.objects.filter(is_active=True).first()
-        active_term = AcademicTerm.objects.filter(is_active=True, year=active_year).first()
+        school = teacher.school
+        active_year = AcademicYear.objects.filter(school=school, is_active=True).order_by('-updated_at', '-pk').first()
+        active_term = AcademicTerm.objects.filter(school=school, is_active=True, year=active_year).order_by('-updated_at', '-pk').first() if active_year else None
         
         if not active_term:
             return Response({'detail': 'No active term found.'}, status=400)
@@ -749,6 +1205,7 @@ class TeacherAssignmentsView(APIView):
 
         data = {
             'term': active_term.get_term_display(),
+            'academic_year': active_year.year if active_year else 'N/A',
             'subjects': [
                 {
                     'id': s.id,
@@ -781,7 +1238,7 @@ class TeacherClassStudentsView(APIView):
     Returns list of students for a specific assignment (Subject or Form Tutor).
     Query Params: assignment_id, type (SUBJECT|FORM)
     """
-    permission_classes = [IsAuthenticated]
+    permission_classes = [IsTeacherUser]
 
     def get(self, request):
         assign_id = request.query_params.get('assignment_id')
@@ -792,8 +1249,9 @@ class TeacherClassStudentsView(APIView):
 
         students_data = []
         teacher = request.user.teacher_profile
-        active_year = AcademicYear.objects.filter(is_active=True).first()
-        active_term = AcademicTerm.objects.filter(is_active=True, year=active_year).first() if active_year else None
+        school = teacher.school
+        active_year = AcademicYear.objects.filter(school=school, is_active=True).order_by('-updated_at', '-pk').first()
+        active_term = AcademicTerm.objects.filter(school=school, is_active=True, year=active_year).order_by('-updated_at', '-pk').first() if active_year else None
         
         if assign_type == 'SUBJECT':
             # 1. Fetch assignment and context
@@ -893,23 +1351,12 @@ class TeacherClassStudentsView(APIView):
         # Fetch criteria (Priority: Term-specific -> Global Active -> Default)
         # Note: If assign_type is SUBJECT, 'term' is defined. If FORM, we use active_term.
         target_term = term if assign_type == 'SUBJECT' else active_term
-        criteria = target_term.grading_criteria if target_term and target_term.grading_criteria else GradingCriteria.objects.filter(is_active=True).first()
+        criteria = target_term.grading_criteria if target_term and target_term.grading_criteria else GradingCriteria.objects.filter(school=school, is_active=True).first()
         
-        criteria_data = {
-            'name': criteria.name if criteria else 'Standard Scheme',
-            'test_1_max': float(criteria.test_1_max) if criteria else 15.0,
-            'test_2_max': float(criteria.test_2_max) if criteria else 15.0,
-            'group_work_max': float(criteria.group_work_max) if criteria else 15.0,
-            'project_work_max': float(criteria.project_work_max) if criteria else 15.0,
-            'exam_max': float(criteria.exam_max) if criteria else 100.0,
-            'ca_weightage': float(criteria.ca_weightage) if criteria else 50.0,
-            'exam_weightage': float(criteria.exam_weightage) if criteria else 50.0,
-        }
-
         return Response({
             'students': students_data,
             'is_locked': target_term.is_locked if target_term else False,
-            'criteria': criteria_data
+            'criteria': _serialize_grading_criteria(criteria)
         })
 
 class TeacherAssignmentDetailView(APIView):
@@ -917,7 +1364,7 @@ class TeacherAssignmentDetailView(APIView):
     GET /api/teacher/assignment-detail/<assignment_id>/
     Returns assignment statistics and grade distributions.
     """
-    permission_classes = [IsAuthenticated]
+    permission_classes = [IsAuthenticated, IsAcademicSessionActive]
 
     def get(self, request, assignment_id):
         if request.user.role != 'TEACHER':
@@ -972,7 +1419,7 @@ class TeacherGradeSubmitView(APIView):
     POST /api/teacher/submit-grades/
     Handles saving grades (individual or bulk).
     """
-    permission_classes = [IsAuthenticated]
+    permission_classes = [IsTeacherUser, IsAcademicSessionActive]
 
     def post(self, request):
         grades_data = request.data.get('grades', []) # Expect array of {grade_id: X, scores: {test_1: Y, ...}}
@@ -1056,7 +1503,7 @@ class TeacherAttendanceSubmitView(APIView):
     Records attendance for a form on a specific date.
     Body: { form_id: X, date: 'YYYY-MM-DD', records: [{ student_id: Y, status: 'PRESENT'|'ABSENT'|... }] }
     """
-    permission_classes = [IsAuthenticated]
+    permission_classes = [IsTeacherUser]
 
     def post(self, request):
         
@@ -1129,7 +1576,7 @@ class TeacherRemarksSubmitView(APIView):
     Handles saving conduct and remarks.
     Body: { remarks: [{ remark_id: X, remark: '...', conduct: '...' }] }
     """
-    permission_classes = [IsAuthenticated]
+    permission_classes = [IsTeacherUser, IsAcademicSessionActive]
 
     def post(self, request):
         remarks_data = request.data.get('remarks', [])
@@ -1155,7 +1602,7 @@ class TeacherAttendanceRegisterView(APIView):
     GET /api/teacher/attendance-register/?form_id=X
     Returns the full weekly/term register context for a form.
     """
-    permission_classes = [IsAuthenticated]
+    permission_classes = [IsTeacherUser, IsAcademicSessionActive]
 
     def get(self, request):
         form_id = request.query_params.get('form_id')
@@ -1166,6 +1613,7 @@ class TeacherAttendanceRegisterView(APIView):
         form_assign = get_object_or_404(FormAssignmentToTeacher, pk=form_id, teacher=teacher, is_active=True)
         
         # Build the complex context used by the legacy template
+        from portal.class_teacher_context import build_class_attendance_context
         context = build_class_attendance_context(form_assign)
         
         # Prepare the data for JSON serialization
@@ -1220,6 +1668,8 @@ class TeacherAttendanceRegisterView(APIView):
             'form_name': context['form'].name,
             'term_label': context['term_label'],
             'academic_year_label': context['academic_year_label'],
+            'school_name': request.user.school.name if request.user.school else 'Genesis School',
+            'town': request.user.school.address.split(',')[0] if request.user.school and request.user.school.address else 'Jasikan',
             'student_count': context['student_count'],
             'week_panels': serialized_panels,
             'attendance_choices': context['attendance_choices'],
@@ -1227,12 +1677,13 @@ class TeacherAttendanceRegisterView(APIView):
             'class_enrollment': context['class_enrollment']
         })
 
+
 class TeacherBulkAttendanceView(APIView):
     """
     POST /api/teacher/bulk-attendance/
     Bulk marks students as PRESENT for selected days.
     """
-    permission_classes = [IsAuthenticated]
+    permission_classes = [IsTeacherUser, IsAcademicSessionActive]
 
     def post(self, request):
         form_id = request.data.get('form_id')
@@ -1257,20 +1708,36 @@ class TeacherProfileView(APIView):
     GET /api/teacher/profile/
     Returns detailed profile info for the logged-in teacher.
     """
-    permission_classes = [IsAuthenticated]
+    permission_classes = [IsTeacherUser]
 
     def get(self, request):
         if request.user.role != 'TEACHER':
             return Response({'detail': 'Teacher access only.'}, status=403)
             
         profile = request.user.teacher_profile
+        school = profile.school
+        active_year = AcademicYear.objects.filter(school=school, is_active=True).order_by('-updated_at', '-pk').first()
+        active_term = (
+            AcademicTerm.objects.select_related('grading_criteria', 'year')
+            .filter(school=school, is_active=True, year=active_year)
+            .order_by('-updated_at', '-pk')
+            .first()
+            if active_year else None
+        )
+        criteria = (
+            active_term.grading_criteria
+            if active_term and active_term.grading_criteria
+            else GradingCriteria.objects.filter(school=school, is_active=True).first()
+        )
         
         data = {
+            'username': request.user.username,
             'email': request.user.email,
             'first_name': request.user.first_name,
             'last_name': request.user.last_name,
+            'other_names': request.user.other_names,
             'employee_id': profile.employee_id,
-            'department': str(profile.department),
+            'department': profile.department.name if profile.department else '',
             'qualification': profile.get_qualification_display(),
             'specialization': profile.get_specialization_display(),
             'phone_number': profile.phone_number,
@@ -1278,6 +1745,14 @@ class TeacherProfileView(APIView):
             'hire_date': profile.hire_date,
             'account_provider': profile.account_provider_name,
             'account_number': profile.account_number,
+            'photo_url': profile.profile_picture.url if profile.profile_picture else None,
+            'active_term': {
+                'term': active_term.get_term_display(),
+                'term_code': active_term.term,
+                'year': active_term.year.year,
+                'is_locked': active_term.is_locked,
+            } if active_term else None,
+            'grading_criteria': _serialize_grading_criteria(criteria),
         }
         return Response(data)
 
@@ -1286,7 +1761,7 @@ class TeacherAuditLogView(APIView):
     GET /api/teacher/audit-log/
     Returns audit history for the logged-in teacher.
     """
-    permission_classes = [IsAuthenticated]
+    permission_classes = [IsTeacherUser, IsAcademicSessionActive]
 
     def get(self, request):
         if request.user.role != 'TEACHER':
@@ -1318,7 +1793,8 @@ class TeacherPasswordChangeView(APIView):
     """
     POST /api/teacher/change-password/
     """
-    permission_classes = [IsAuthenticated]
+    permission_classes = [IsTeacherUser]
+    throttle_classes = [SensitiveUserActionThrottle]
 
     def post(self, request):
         user = request.user
@@ -1327,12 +1803,16 @@ class TeacherPasswordChangeView(APIView):
         
         if not user.check_password(old_password):
             return Response({'detail': 'Incorrect old password.'}, status=400)
-            
-        if len(new_password) < 8:
-            return Response({'detail': 'Password too short (min 8).'}, status=400)
-            
+
+        try:
+            validate_password(new_password, user)
+        except Exception as exc:
+            messages = getattr(exc, 'messages', None) or [str(exc)]
+            return Response({'detail': messages[0]}, status=400)
+
         user.set_password(new_password)
         user.save()
+        revoke_user_refresh_tokens(user)
         update_session_auth_hash(request, user)
         
         return Response({'success': True})
@@ -1360,10 +1840,14 @@ class AdminGradingCriteriaView(APIView):
                 'ca_weightage': float(c.ca_weightage),
                 'exam_weightage': float(c.exam_weightage),
                 'is_active': c.is_active,
+                'field_aliases': c.field_aliases or {},
+                'extra_config': c.extra_config or {},
                 'created_at': c.created_at
             }
             for c in criteria
         ]
+
+
         return Response({'criteria': data})
 
     def post(self, request):
@@ -1381,7 +1865,9 @@ class AdminGradingCriteriaView(APIView):
                 exam_max=data.get('exam_max', 100.0),
                 ca_weightage=data.get('ca_weightage', 50.0),
                 exam_weightage=data.get('exam_weightage', 50.0),
-                is_active=data.get('is_active', False)
+                is_active=data.get('is_active', False),
+                field_aliases=data.get('field_aliases', {}),
+                extra_config=data.get('extra_config', {})
             )
             return Response({'success': True, 'id': criteria.id})
         except Exception as e:
@@ -1408,5 +1894,215 @@ class AdminGradingCriteriaView(APIView):
             term.grading_criteria = criteria
             term.save()
             return Response({'success': True})
+
+        if action == 'update':
+            criteria = get_object_or_404(GradingCriteria, pk=criteria_id)
+            data = request.data
+            criteria.name = data.get('name', criteria.name)
+            criteria.test_1_max = data.get('test_1_max', criteria.test_1_max)
+            criteria.test_2_max = data.get('test_2_max', criteria.test_2_max)
+            criteria.group_work_max = data.get('group_work_max', criteria.group_work_max)
+            criteria.project_work_max = data.get('project_work_max', criteria.project_work_max)
+            criteria.exam_max = data.get('exam_max', criteria.exam_max)
+            criteria.ca_weightage = data.get('ca_weightage', criteria.ca_weightage)
+            criteria.exam_weightage = data.get('exam_weightage', criteria.exam_weightage)
+            
+            if 'field_aliases' in data:
+                criteria.field_aliases = data.get('field_aliases')
+            if 'extra_config' in data:
+                criteria.extra_config = data.get('extra_config')
+                
+            criteria.save()
+            return Response({'success': True})
             
         return Response({'detail': 'Invalid action'}, status=400)
+
+
+class TeacherClassExcelExportView(APIView):
+    """
+    GET /api/teacher/class-students/export/?assignment_id=X&type=form|subject
+    Exports a branded Excel template for grading and remarks.
+    """
+    permission_classes = [IsTeacherUser, IsAcademicSessionActive]
+
+    def get(self, request):
+        assignment_id = request.query_params.get('assignment_id')
+        assignment_type = request.query_params.get('type', 'form').upper()
+        
+        students_data = []
+        assignment = None
+        
+        if assignment_type == 'SUBJECT':
+            assignment = get_object_or_404(SubjectAssignmentToTeacher, id=assignment_id, teacher__user=request.user)
+            # Fetch students enrolled in this form for the current term
+            from students.models import StudentEnrollment
+            enrollments = StudentEnrollment.objects.filter(
+                form=assignment.form,
+                academic_year=assignment.term.year
+            ).select_related('student', 'student__user')
+            
+            for en in enrollments:
+                students_data.append({
+                    'admission_number': en.student.admission_number,
+                    'student_name': en.student.user.get_full_name() or en.student.user.username,
+                    'gender': en.student.get_gender_display() or en.student.gender
+                })
+        else:
+            assignment = get_object_or_404(FormAssignmentToTeacher, id=assignment_id, teacher__user=request.user)
+            from ..class_teacher_context import _active_enrollments_for_form_assignment
+            enrollments = _active_enrollments_for_form_assignment(assignment)
+            
+            for en in enrollments:
+                students_data.append({
+                    'admission_number': en.student.admission_number,
+                    'student_name': en.student.user.get_full_name() or en.student.user.username,
+                    'gender': en.student.get_gender_display() or en.student.gender
+                })
+            
+        # Get Conduct Options
+        conduct_options = PredefinedConductOption.objects.filter(school=assignment.school, is_active=True)
+        
+        # Generate Excel
+        excel_file = generate_assessment_template(
+            school=assignment.school,
+            assignment=assignment,
+            students=students_data,
+            conduct_options=conduct_options,
+            mode=assignment_type
+        )
+        
+        suffix = "Subject" if assignment_type == 'SUBJECT' else "Class"
+        filename = f"{suffix}_Assessment_{assignment.form.code}_{timezone.now().strftime('%Y%m%d')}.xlsx"
+        response = HttpResponse(
+            excel_file.getvalue(),
+            content_type='application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
+        )
+        response['Content-Disposition'] = f'attachment; filename="{filename}"'
+        return response
+
+
+class TeacherClassExcelImportView(APIView):
+    """
+    POST /api/teacher/class-students/import/
+    Uploads a completed Excel file to bulk-update grades and remarks.
+    """
+    permission_classes = [IsTeacherUser, IsAcademicSessionActive]
+
+    def post(self, request):
+        file_obj = request.FILES.get('file')
+        if not file_obj:
+            return Response({'detail': 'No file uploaded'}, status=400)
+
+        try:
+            wb = openpyxl.load_workbook(file_obj, data_only=True)
+        except Exception as e:
+            return Response({'detail': f'Invalid Excel file: {str(e)}'}, status=400)
+
+        results = {'updated': 0, 'finalized': 0, 'errors': []}
+        
+        # Process sheets
+        for sheet_name in wb.sheetnames:
+            ws = wb[sheet_name]
+            meta_row_gen = ws.iter_rows(min_row=1, max_row=1, values_only=True)
+            meta_row = next(meta_row_gen, None)
+            
+            if not meta_row or meta_row[0] != "META_TYPE":
+                continue
+                
+            meta_type = meta_row[1]
+            assignment_id = meta_row[3]
+            
+            # Resolve Assignment Context
+            if "SUBJECT" in meta_type:
+                assignment = get_object_or_404(SubjectAssignmentToTeacher, id=assignment_id, teacher__user=request.user)
+            else:
+                assignment = get_object_or_404(FormAssignmentToTeacher, id=assignment_id, teacher__user=request.user)
+            
+            term = assignment.term
+            
+            # Iterate student rows (start from row 4)
+            for row in ws.iter_rows(min_row=4, values_only=True):
+                adm_no = row[0]
+                if not adm_no: continue
+                
+                enrollment = StudentEnrollment.objects.filter(
+                    student__admission_number=adm_no,
+                    form=assignment.form,
+                    academic_year=term.year
+                ).first()
+                
+                if not enrollment:
+                    results['errors'].append(f"Row {adm_no}: Student not found in this class context.")
+                    continue
+
+                if meta_type == "GRADING_SUBJECT":
+                    self._process_subject_grading(row, enrollment, assignment, term, results)
+                elif meta_type == "REMARKS":
+                    self._process_remarks(row, enrollment, assignment, term, results)
+
+        return Response({
+            'success': True,
+            'summary': f"Updated {results['updated']} records. {results['finalized']} students finalized.",
+            'errors': results['errors']
+        })
+
+    def _process_subject_grading(self, row, enrollment, assignment, term, results):
+        # row: [Adm, Name, Gender, T1, G, T2, P, E]
+        t1 = row[3]
+        gw = row[4]
+        t2 = row[5]
+        pw = row[6]
+        exam = row[7]
+        
+        # Fetch or create GradeResult
+        grade_obj, created = GradeResult.objects.get_or_create(
+            school=assignment.school,
+            student=enrollment.student,
+            enrollment=enrollment,
+            subject=assignment.subject,
+            term=term,
+            assignment=assignment
+        )
+        
+        # Update fields
+        grade_obj.test_1 = t1
+        grade_obj.group_work = gw
+        grade_obj.test_2 = t2
+        grade_obj.project_work = pw
+        grade_obj.exam_score = exam
+        
+        # Auto-Completion is handled by GradeResult's save() -> recalculate_totals()
+        grade_obj.save()
+        if grade_obj.entry_status == GradeResult.EntryStatus.COMPLETE:
+            results['finalized'] += 1
+            
+        results['updated'] += 1
+
+    def _process_remarks(self, row, enrollment, assignment, term, results):
+        # row: [Adm, Name, Gender, Conduct, Interests, Narrative]
+        conduct = row[3]
+        interests = row[4]
+        narrative = str(row[5] or "").strip()
+        
+        remark_obj, created = ClassTeacherRemark.objects.get_or_create(
+            school=assignment.school,
+            student=enrollment.student,
+            enrollment=enrollment,
+            term=term,
+            form_assignment=assignment
+        )
+        
+        remark_obj.conduct_rating = conduct or ''
+        remark_obj.interest = interests or ''
+        remark_obj.remark = narrative or ''
+        
+        # Auto-complete logic: Mark COMPLETE if both conduct and narrative are non-empty
+        if remark_obj.conduct_rating and remark_obj.remark:
+            remark_obj.status = ClassTeacherRemark.EntryStatus.COMPLETE
+            results['finalized'] += 1
+        else:
+            # Recompute draft status using model method
+            remark_obj.recompute_status()
+            
+        remark_obj.save()
+        results['updated'] += 1

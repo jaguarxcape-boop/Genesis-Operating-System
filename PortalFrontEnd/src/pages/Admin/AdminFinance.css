@@ -1,0 +1,1201 @@
+/* Admin Finance Hub - Institutional Ledger Styling */
+
+.finance-hub-container {
+    display: flex;
+    flex-direction: column;
+    gap: 2rem;
+}
+
+/* Header actions alignment */
+.admin-btn-group {
+    display: flex;
+    gap: 1rem;
+    align-items: center;
+}
+
+.finance-header-actions {
+    display: flex;
+    gap: 0.75rem;
+}
+
+.finance-dashboard-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 2rem;
+}
+
+@media (min-width: 1024px) {
+    .finance-dashboard-grid {
+        grid-template-columns: 300px 1fr;
+    }
+}
+
+/* Sidebar Sections */
+.finance-sidebar {
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+}
+
+.card-title-premium {
+    font-size: 1.125rem;
+    font-weight: 600;
+    color: var(--text-primary);
+    margin-bottom: 1.25rem;
+    letter-spacing: -0.01em;
+}
+
+.sticky-sidebar-premium {
+    position: sticky;
+    top: 2rem;
+    align-self: flex-start;
+    z-index: 10;
+}
+
+.structures-list {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+}
+
+.structure-item {
+    padding: 1rem;
+    background: rgba(255, 255, 255, 0.03);
+    border: 1px solid var(--border-glass);
+    border-radius: 12px;
+    transition: var(--transition-smooth);
+}
+
+.structure-item:hover {
+    background: rgba(255, 255, 255, 0.06);
+    border-color: var(--primary-accent);
+}
+
+.struct-tag {
+    font-size: 0.7rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    letter-spacing: 0.05em;
+}
+
+.struct-name {
+    font-size: 0.95rem;
+    font-weight: 600;
+    color: var(--text-primary);
+    margin: 0.25rem 0;
+}
+
+.struct-amount {
+    font-size: 0.875rem;
+    font-weight: 700;
+    color: var(--primary-accent);
+}
+
+.reminders-card {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+}
+
+.reminder-alert {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.75rem;
+    padding: 0.75rem;
+    background: rgba(245, 158, 11, 0.1);
+    border: 1px solid rgba(245, 158, 11, 0.2);
+    border-radius: 8px;
+}
+
+/* Main Content Area */
+.finance-main-content {
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+}
+
+.ledger-search-bar {
+    padding: 2rem 2.5rem;
+    border-bottom: 1px solid var(--border-glass);
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+}
+
+@media (min-width: 768px) {
+    .ledger-search-bar {
+        flex-direction: row;
+        align-items: center;
+        justify-content: space-between;
+    }
+}
+
+.search-input-wrapper {
+    position: relative;
+    width: 100%;
+    max-width: 320px;
+}
+
+.search-input-premium {
+    width: 100%;
+    padding: 0.75rem 1rem 0.75rem 2.75rem;
+    background: rgba(15, 23, 42, 0.6);
+    border: 1px solid var(--border-glass);
+    border-radius: 14px;
+    color: var(--text-primary);
+    font-size: 0.9rem;
+    transition: var(--transition-smooth);
+}
+
+.search-input-premium:focus {
+    outline: none;
+    border-color: var(--primary-accent);
+    box-shadow: 0 0 0 1px var(--primary-accent);
+}
+
+.search-icon-fixed {
+    position: absolute;
+    left: 0.75rem;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--text-muted);
+}
+
+/* Ledger Table */
+.table-scroll-container {
+    width: 100%;
+    overflow-x: auto;
+}
+
+.premium-ledger-table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.premium-ledger-table th {
+    background: rgba(30, 41, 59, 0.3);
+    padding: 1.25rem 2rem;
+    text-align: left;
+    font-size: 0.75rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--text-muted);
+}
+
+.premium-ledger-table td {
+    padding: 1.25rem 2rem;
+    border-bottom: 1px solid var(--border-glass);
+    font-size: 0.875rem;
+    vertical-align: middle;
+}
+
+.premium-ledger-table tr:hover {
+    background: rgba(255, 255, 255, 0.02);
+}
+
+.student-info-cell {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+}
+
+.student-avatar-mini {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    background: rgba(56, 189, 248, 0.1);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
+    color: var(--primary-accent);
+    font-size: 0.75rem;
+}
+
+.balance-ticker {
+    font-weight: 700;
+}
+
+.balance-ticker.negative { color: #f87171; }
+.balance-ticker.positive { color: var(--accent-emerald); }
+
+.status-pill {
+    display: inline-block;
+    padding: 0.125rem 0.5rem;
+    border-radius: 99px;
+    font-size: 0.625rem;
+    font-weight: 700;
+    text-transform: uppercase;
+}
+
+.status-pill.pending { background: rgba(239, 68, 68, 0.1); color: #f87171; }
+.status-pill.cleared { background: rgba(16, 185, 129, 0.1); color: var(--accent-emerald); }
+
+/* Transactions Section */
+.transactions-header {
+    padding: 1.5rem;
+    border-bottom: 1px solid var(--border-glass);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.transaction-list {
+    padding: 1.5rem;
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+}
+
+.transaction-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0.75rem 1rem;
+    background: rgba(30, 41, 59, 0.2);
+    border: 1px solid var(--border-glass);
+    border-radius: 12px;
+}
+
+.tx-main-info {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+}
+
+.tx-icon-badge {
+    padding: 0.5rem;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.tx-icon-badge.payment { background: rgba(16, 185, 129, 0.1); color: var(--accent-emerald); }
+.tx-icon-badge.bill { background: rgba(56, 189, 248, 0.1); color: var(--primary-accent); }
+
+.tx-amount-col {
+    text-align: right;
+}
+
+.tx-amount-col .amount {
+    font-weight: 700;
+    font-size: 0.875rem;
+}
+
+.tx-amount-col .amount.positive { color: var(--accent-emerald); }
+
+
+/* Finance Hub - New Governance Styles */
+.table-empty-state {
+    padding: 3rem;
+    text-align: center;
+    color: var(--text-muted);
+}
+
+.text-btn {
+    color: var(--primary-accent);
+    font-size: 0.875rem;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.text-btn:hover {
+    color: var(--text-primary);
+}
+
+.finance-form-stack {
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+    padding: 0.5rem;
+}
+
+.finance-input-group {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+}
+
+.finance-label {
+    font-size: 0.75rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--text-muted);
+}
+
+.finance-input-premium {
+    width: 100%;
+    padding: 0.875rem 1rem;
+    background: rgba(15, 23, 42, 0.8);
+    border: 1px solid var(--border-glass);
+    border-radius: 12px;
+    color: var(--text-primary);
+    font-size: 0.95rem;
+    transition: var(--transition-smooth);
+}
+
+.finance-input-premium:focus {
+    outline: none;
+    border-color: var(--primary-accent);
+    background: rgba(15, 23, 42, 1);
+}
+
+.finance-grid-compact {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1rem;
+}
+
+.full-width {
+    width: 100%;
+}
+
+.shrink-none {
+    flex-shrink: 0;
+}
+
+.text-warning {
+    color: var(--accent-gold);
+}
+
+
+
+/* Student Ledger & Transaction Tokens */
+.ledger-student-name {
+    font-weight: 600;
+    color: var(--text-primary);
+}
+
+.tx-desc {
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: var(--text-primary);
+}
+
+.tx-meta {
+    font-size: 0.75rem;
+    color: var(--text-muted);
+}
+
+.tx-amount-value {
+    font-weight: 700;
+    font-size: 0.875rem;
+}
+
+.tx-ref {
+    font-size: 0.625rem;
+    color: var(--text-muted);
+}
+
+
+
+/* Financial Status Utilities */
+.text-danger { color: #f87171 !important; }
+.text-success { color: var(--accent-emerald) !important; }
+.glass-mini {
+    background: rgba(255, 255, 255, 0.03);
+    border: 1px solid var(--border-glass);
+}
+.transaction-mini-list::-webkit-scrollbar {
+    width: 4px;
+}
+.transaction-mini-list::-webkit-scrollbar-thumb {
+    background: var(--border-glass);
+    border-radius: 10px;
+}
+.border-b-glass {
+    border-bottom: 1px solid var(--border-glass);
+}
+.pb-4 { padding-bottom: 1rem; }
+.mt-4 { margin-top: 1rem; }
+.mt-2 { margin-top: 0.5rem; }
+.mb-2 { margin-bottom: 0.5rem; }
+.gap-4 { gap: 1rem; }
+
+
+
+/* Bulk Class Selection Matrix */
+.class-selection-matrix {
+    background: rgba(0, 0, 0, 0.2);
+    border: 1px solid var(--border-glass);
+    border-radius: var(--radius-md);
+    padding: 1rem;
+    margin-top: 0.5rem;
+}
+
+.matrix-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 0.75rem;
+    padding-bottom: 0.5rem;
+    border-bottom: 1px solid var(--border-glass);
+}
+
+.matrix-scroll-area {
+    max-height: 200px;
+    overflow-y: auto;
+    padding-right: 0.5rem;
+}
+
+.matrix-dept-group {
+    margin-bottom: 1rem;
+}
+
+.matrix-dept-label {
+    font-size: 0.65rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--text-muted);
+    margin-bottom: 0.5rem;
+}
+
+.matrix-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(80px, 1fr));
+    gap: 0.5rem;
+}
+
+.matrix-item {
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid transparent;
+    border-radius: 6px;
+    padding: 0.5rem;
+    font-size: 0.75rem;
+    text-align: center;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    color: var(--text-secondary);
+}
+
+.matrix-item:hover {
+    background: rgba(255, 255, 255, 0.1);
+}
+
+.matrix-item.active {
+    background: var(--stfrancis-gold-imperial);
+    color: var(--color-base-dark);
+    font-weight: 700;
+    border-color: var(--stfrancis-gold-sunset);
+}
+
+.text-tiny {
+    font-size: 0.625rem;
+}
+
+
+
+/* Feedback Alerts */
+.finance-error-alert {
+    background: rgba(239, 68, 68, 0.1);
+    border: 1px solid rgba(239, 68, 68, 0.3);
+    border-radius: var(--radius-md);
+    padding: 0.75rem 1rem;
+    margin-bottom: 1.5rem;
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    color: #fca5a5;
+    font-size: 0.85rem;
+    animation: slideDown 0.3s ease-out;
+}
+
+@keyframes slideDown {
+    from { opacity: 0; transform: translateY(-10px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+
+
+/* Temporal Automation Styling */
+.auto-fill-badge {
+    margin-left: 0.5rem;
+    padding: 0.15rem 0.4rem;
+    background: var(--stfrancis-gold-imperial);
+    color: var(--color-base-dark);
+    font-size: 0.6rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    border-radius: 4px;
+    letter-spacing: 0.02em;
+}
+
+.text-warning {
+    color: var(--stfrancis-gold-sunset);
+}
+
+.text-tiny {
+    font-size: 0.7rem;
+}
+
+
+
+/* Departmental Billing Index - Elite Hierarchy */
+.departmental-billing-index {
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+}
+
+.dept-billing-group {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+}
+
+.dept-billing-header {
+    background: rgba(56, 189, 248, 0.1);
+    border-left: 3px solid var(--primary-accent);
+    padding: 0.4rem 0.75rem;
+    border-radius: 4px;
+    font-size: 0.7rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--primary-accent);
+}
+
+.class-billing-list {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    padding-left: 0.5rem;
+}
+
+.class-billing-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0.6rem 0.75rem;
+    background: rgba(255, 255, 255, 0.02);
+    border: 1px solid transparent;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.class-billing-item:hover {
+    background: rgba(255, 255, 255, 0.05);
+    transform: translateX(4px);
+}
+
+.class-billing-item.active {
+    background: rgba(16, 185, 129, 0.08);
+    border-color: rgba(16, 185, 129, 0.3);
+}
+
+.class-name {
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: var(--text-secondary);
+}
+
+.class-billing-item.active .class-name {
+    color: var(--accent-emerald);
+}
+
+.class-actions {
+    display: flex;
+    gap: 0.4rem;
+    opacity: 0.4;
+    transition: opacity 0.2s ease;
+}
+
+.class-billing-item:hover .class-actions {
+    opacity: 1;
+}
+
+.class-action-btn {
+    background: transparent;
+    border: none;
+    color: var(--text-muted);
+    padding: 0.25rem;
+    border-radius: 4px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.class-action-btn:hover {
+    color: white;
+    background: rgba(255, 255, 255, 0.1);
+}
+
+.class-action-btn.config:hover {
+    color: var(--primary-accent);
+}
+
+.class-action-btn.record:hover {
+    color: var(--accent-emerald);
+}
+
+/* Bulk Matrix Components */
+.bulk-matrix-table {
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 0 0.5rem;
+}
+
+.bulk-matrix-row {
+    background: rgba(255, 255, 255, 0.03);
+    border: 1px solid var(--border-glass);
+}
+
+.bulk-matrix-cell {
+    padding: 0.75rem 1rem;
+}
+
+.no-margin { margin: 0 !important; }
+.flex-center-between { display: flex; align-items: center; justify-content: space-between; }
+
+/* Performance Pulse Dashboard Section */
+.performance-pulse-header {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 1.5rem;
+    margin-bottom: 2rem;
+}
+
+.kpi-card {
+    position: relative;
+    padding: 1.25rem 1.5rem;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    min-height: 120px;
+    border-radius: 18px;
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid var(--border-glass);
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    overflow: hidden;
+}
+
+.kpi-card:hover {
+    background: rgba(255, 255, 255, 0.07);
+    border-color: var(--primary-accent);
+    transform: translateY(-4px);
+}
+
+.kpi-label {
+    font-size: 0.75rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--text-muted);
+}
+
+.kpi-value-row {
+    display: flex;
+    align-items: baseline;
+    gap: 0.5rem;
+    margin-top: 0.5rem;
+}
+
+.kpi-value {
+    font-size: 1.75rem;
+    font-weight: 800;
+    color: var(--text-primary);
+    letter-spacing: -0.02em;
+}
+
+.kpi-currency {
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: var(--text-muted);
+}
+
+.kpi-footer {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    margin-top: 0.75rem;
+}
+
+.collection-rate-indicator {
+    height: 4px;
+    width: 60px;
+    background: rgba(255, 255, 255, 0.1);
+    border-radius: 2px;
+    overflow: hidden;
+}
+
+.collection-bar {
+    height: 100%;
+    background: var(--accent-emerald);
+}
+
+.kpi-trend {
+    font-size: 0.65rem;
+    font-weight: 700;
+}
+
+.trend-up { color: var(--accent-emerald); }
+.trend-none { color: var(--text-muted); }
+
+/* Accent borders for specific KPIs */
+.kpi-card.revenue { border-left: 4px solid var(--primary-accent); }
+.kpi-card.collection { border-left: 4px solid var(--accent-emerald); }
+.kpi-card.debt { border-left: 4px solid var(--accent-gold); }
+.kpi-card.gap { border-left: 4px solid #f87171; }
+
+.kpi-bg-icon {
+    position: absolute;
+    right: -10px;
+    bottom: -10px;
+    width: 80px;
+    height: 80px;
+    opacity: 0.05;
+    color: white;
+    pointer-events: none;
+}
+
+
+/* Global Billing Success - Premium Victory UI */
+.success-modal-content {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 2rem 1rem;
+    position: relative;
+    overflow: hidden;
+}
+
+.victory-icon-container {
+    position: relative;
+    margin-bottom: 1.5rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.pulsar-emerald {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    background: var(--accent-emerald);
+    border-radius: 50%;
+    opacity: 0.2;
+    animation: pulsar 2s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+
+@keyframes pulsar {
+    0% { transform: scale(1); opacity: 0.2; }
+    100% { transform: scale(2.5); opacity: 0; }
+}
+
+.victory-icon-badge {
+    position: relative;
+    z-index: 2;
+    width: 80px;
+    height: 80px;
+    background: linear-gradient(135deg, #10b981, #059669);
+    color: white;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 0 30px rgba(16, 185, 129, 0.3), inset 0 0 15px rgba(255, 255, 255, 0.2);
+}
+
+.victory-title {
+    font-size: 1.5rem;
+    font-weight: 800;
+    color: var(--text-primary);
+    margin-bottom: 0.5rem;
+    letter-spacing: -0.01em;
+}
+
+.victory-subtitle {
+    font-size: 0.875rem;
+    color: var(--text-muted);
+    line-height: 1.5;
+    max-width: 320px;
+}
+
+.billing-receipt-card {
+    width: 100%;
+    margin-top: 2rem;
+    background: rgba(255, 255, 255, 0.02);
+    border: 1px solid var(--border-glass);
+    border-radius: 16px;
+    overflow: hidden;
+    position: relative;
+}
+
+.billing-receipt-card::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 4px;
+    height: 100%;
+    background: var(--accent-emerald);
+}
+
+.receipt-header {
+    padding: 0.75rem 1.25rem;
+    background: rgba(255, 255, 255, 0.03);
+    border-bottom: 1px solid var(--border-glass);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.receipt-header span {
+    font-size: 0.65rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--text-muted);
+}
+
+.receipt-body {
+    padding: 1.25rem;
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+}
+
+.receipt-line {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.receipt-line .label {
+    font-size: 0.8rem;
+    color: var(--text-secondary);
+    font-weight: 500;
+}
+
+.receipt-line .value {
+    font-size: 0.95rem;
+    font-weight: 700;
+    color: var(--text-primary);
+}
+
+.receipt-line.total .value {
+    color: var(--accent-emerald);
+    font-size: 1.15rem;
+}
+
+.victory-action {
+    width: 100%;
+    margin-top: 2rem;
+}
+
+/* Revenue Breakdown - Elite Styles */
+.breakdown-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 2rem;
+}
+
+.breakdown-item {
+    display: flex;
+    flex-direction: column;
+}
+
+.breakdown-cat-name {
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: var(--text-primary);
+}
+
+.breakdown-cat-val {
+    font-size: 0.8rem;
+    font-weight: 700;
+    color: var(--text-secondary);
+}
+
+.breakdown-progress-track {
+    height: 8px;
+    background: rgba(255, 255, 255, 0.05);
+    border-radius: 4px;
+    overflow: hidden;
+    position: relative;
+    border: 1px solid var(--border-glass);
+}
+
+.breakdown-progress-fill {
+    height: 100%;
+    border-radius: 4px;
+    box-shadow: 0 0 10px rgba(255, 255, 255, 0.1);
+}
+
+.collection-summary-pill {
+    display: flex;
+    align-items: center;
+    padding: 0.5rem 1rem;
+    background: rgba(16, 185, 129, 0.1);
+    color: var(--accent-emerald);
+    border: 1px solid rgba(16, 185, 129, 0.2);
+    border-radius: 99px;
+    font-size: 0.7rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+}
+
+/* Student Search Selector in Modals */
+.search-dropdown-container {
+    position: relative;
+    width: 100%;
+}
+
+.search-input-wrapper-modal {
+    position: relative;
+    width: 100%;
+}
+
+.search-results-floating {
+    position: absolute;
+    top: calc(100% + 5px);
+    left: 0;
+    right: 0;
+    background: rgba(15, 23, 42, 0.95);
+    backdrop-filter: blur(12px);
+    border: 1px solid var(--border-glass);
+    border-radius: 12px;
+    z-index: 100;
+    max-height: 250px;
+    overflow-y: auto;
+    box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.4), 0 8px 10px -6px rgba(0, 0, 0, 0.4);
+    padding: 0.5rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+}
+
+.search-result-item {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.75rem;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.search-result-item:hover {
+    background: rgba(255, 255, 255, 0.05);
+}
+
+.selected-student-pill {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0.75rem 1rem;
+    background: rgba(56, 189, 248, 0.1);
+    border: 1px solid rgba(56, 189, 248, 0.3);
+    border-radius: 12px;
+}
+
+.u-gap-3 { gap: 0.75rem; }
+.u-text-sm { font-size: 0.875rem; }
+.u-text-10px { font-size: 10px; }
+.u-items-center { align-items: center; }
+.u-flex { display: flex; }
+.u-flex-col { display: flex; flex-direction: column; }
+.u-font-bold { font-weight: 700; }
+.u-font-semibold { font-weight: 600; }
+.u-text-white { color: #ffffff !important; }
+.u-text-text-muted { color: var(--text-muted); }
+
+/* Financial Hub Skeleton & Error States */
+.finance-skeleton {
+    display: flex;
+    flex-direction: column;
+    gap: 2rem;
+    position: relative;
+}
+
+.genesis-loading-brand {
+    position: absolute;
+    top: -30px;
+    left: 0;
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    color: #22d3ee; /* cyan-400 */
+    font-size: 0.7rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.15em;
+    opacity: 0.8;
+}
+
+.genesis-pulse-icon {
+    animation: genesis-mini-pulse 2s infinite ease-in-out;
+}
+
+@keyframes genesis-mini-pulse {
+    0%, 100% { transform: scale(1); opacity: 1; }
+    50% { transform: scale(1.2); opacity: 0.4; }
+}
+
+.skeleton-kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 1.5rem;
+}
+
+.skeleton-card {
+    height: 140px;
+    background: rgba(255, 255, 255, 0.03);
+    border-radius: 16px;
+    border: 1px solid var(--border-glass);
+}
+
+.skeleton-breakdown {
+    height: 200px;
+    background: rgba(255, 255, 255, 0.03);
+    border-radius: 16px;
+    border: 1px solid var(--border-glass);
+}
+
+.skeleton-content-grid {
+    display: grid;
+    grid-template-columns: 320px 1fr;
+    gap: 2rem;
+}
+
+.skeleton-side {
+    height: 600px;
+    background: rgba(255, 255, 255, 0.03);
+    border-radius: 16px;
+    border: 1px solid var(--border-glass);
+}
+
+.skeleton-table-header {
+    height: 50px;
+    background: rgba(255, 255, 255, 0.05);
+    border-radius: 12px 12px 0 0;
+    margin-bottom: 1rem;
+}
+
+.skeleton-table-row {
+    height: 60px;
+    background: rgba(255, 255, 255, 0.02);
+    border-radius: 8px;
+    margin-bottom: 0.5rem;
+}
+
+.skeleton-btn {
+    width: 120px;
+    height: 40px;
+    background: rgba(255, 255, 255, 0.05);
+    border-radius: 99px;
+}
+
+/* Shimmer Animation */
+.shimmer {
+    position: relative;
+    overflow: hidden;
+}
+
+.shimmer::after {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(
+        90deg,
+        transparent,
+        rgba(255, 255, 255, 0.05),
+        transparent
+    );
+    animation: skeleton-shimmer 1.5s infinite;
+}
+
+@keyframes skeleton-shimmer {
+    0% { transform: translateX(-100%); }
+    100% { transform: translateX(100%); }
+}
+
+.error-card-premium {
+    max-width: 600px;
+    margin: 4rem auto;
+    border: 1px solid rgba(239, 68, 68, 0.2);
+}
+
+.max-width-320 { max-width: 320px; }
+.u-text-xl { font-size: 1.25rem; }
+.u-py-8 { padding-top: 2rem; padding-bottom: 2rem; }
+.u-mb-4 { margin-bottom: 1rem; }
+.u-mb-2 { margin-bottom: 0.5rem; }
+.u-mb-6 { margin-bottom: 1.5rem; }
+.u-text-center { text-align: center; }
+.u-min-h-100 { min-height: 100px; resize: vertical; }
+.u-gap-2 { gap: 0.5rem; }
+.u-shrink-none { flex-shrink: 0; }
+
+/* Dispute Settlement & Filter Premium Styles */
+.filter-group {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+}
+
+.filter-pill-btn {
+    width: auto;
+    padding: 0.4rem 0.85rem;
+    background: rgba(255, 255, 255, 0.03);
+    border: 1px solid var(--border-glass);
+    border-radius: 8px;
+    color: var(--text-secondary);
+    font-size: 0.75rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    white-space: nowrap;
+}
+
+.filter-pill-btn:hover {
+    background: rgba(255, 255, 255, 0.07);
+    border-color: rgba(255, 255, 255, 0.2);
+    transform: translateY(-2px);
+}
+
+.filter-pill-btn.active {
+    background: rgba(56, 189, 248, 0.15);
+    border-color: var(--primary-accent);
+    color: var(--primary-accent);
+    box-shadow: 0 4px 10px rgba(56, 189, 248, 0.1);
+}
+
+.filter-pill-btn.active::before {
+    content: '';
+    width: 4px;
+    height: 4px;
+    background: var(--primary-accent);
+    border-radius: 50%;
+}
+
+.filter-pill-btn.active::after {
+    display: none; /* Removed the trailing dot in favor of leading dot */
+}
+
+.status-pill.danger {
+    background: rgba(239, 68, 68, 0.1);
+    color: #fca5a5;
+}
+
+.status-pill.warning {
+    background: rgba(245, 158, 11, 0.1);
+    color: var(--accent-gold);
+}
+
+.status-pill.success {
+    background: rgba(16, 185, 129, 0.1);
+    color: var(--accent-emerald);
+}

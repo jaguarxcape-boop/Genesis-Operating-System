@@ -1,0 +1,64 @@
+// src/routes/paths.js
+/**
+ * Global Routing Registry
+ * This emulates Django's reverse() mapping natively for React Router, preventing 404 string typos
+ * and allowing rapid application-wide route refactoring via a central state.
+ */
+
+export const PATHS = {
+  // Public Paths
+  AUTH: {
+    LOGIN: '/login',
+  },
+
+  // Common Authorized Paths
+  COMMON: {
+    DASHBOARD: '/dashboard', // Redirects natively downwards based on user.role
+  },
+
+  // Student Paths (e.g. user.role === 'STUDENT')
+  STUDENT: {
+    DASHBOARD: '/student/dashboard',
+    SUBJECTS: '/student/subjects',
+    GRADES: '/student/grades',
+    RESULTS: '/student/results',
+    ATTENDANCE: '/student/attendance',
+    REMARKS: '/student/remarks',
+    PROFILE: '/student/profile',
+    FINANCE: '/student/finance',
+    REPORT_CARD_ACTIVE: '/student/report-card/active',
+    REPORT_CARD: (termId = ':termId') => `/student/report-card/${termId}`,
+  },
+
+  // Teacher Paths (e.g. user.role === 'TEACHER')
+  TEACHER: {
+    DASHBOARD: '/teacher/dashboard',
+    ASSIGNMENTS: '/teacher/assignments',
+    GRADES: (assignmentId = ':assignmentId') => `/teacher/grades/${assignmentId}`,
+    GRADES_FORM: (formId = ':formId') => `/teacher/grades/form/${formId}`,
+    ATTENDANCE: (formId = ':formId') => `/teacher/attendance/${formId}`,
+    REMARKS: (formId = ':formId?') => `/teacher/remarks/${formId ? formId : ''}`,
+    CLASS_OVERVIEW: (faId = ':faId') => `/teacher/class-overview/${faId}`,
+    ANALYTICS: (assignmentId = ':assignmentId') => `/teacher/analytics/${assignmentId}`,
+    PROFILE: '/teacher/profile',
+    AUDIT_LOG: '/teacher/audit-log',
+  },
+
+  // Admin Paths (e.g. user.role === 'ADMIN')
+  ADMIN: {
+    DASHBOARD: '/admin/dashboard',
+    SETUP_WIZARD: '/admin/setup',
+    GRADING_SETTINGS: '/admin/grading-settings',
+    FINANCE: '/admin/finance/*',
+    FINANCE_BASE: '/admin/finance',
+    LIFECYCLE: '/admin/lifecycle',
+    ASSIGNMENTS: '/admin/assignments',
+    ENROLLMENTS: '/admin/enrollments',
+    PEOPLE: '/admin/people/*',
+    PEOPLE_BASE: '/admin/people',
+    ACADEMICS: '/admin/academics/*',
+    ACADEMICS_BASE: '/admin/academics',
+    PROFILE: '/admin/profile',
+    DISPUTES: '/admin/disputes',
+  }
+};

@@ -1,6 +1,25 @@
-import React from 'react'
+import { 
+  LayoutDashboard, 
+  BookOpen, 
+  Users, 
+  CreditCard, 
+  Settings, 
+  History, 
+  UserCircle,
+  RefreshCw,
+  CheckCircle2,
+  Crown,
+  Calendar,
+  BarChart3,
+  PieChart,
+  MessagesSquare,
+  FileText
+} from 'lucide-react'
 import { Link, useLocation } from 'react-router-dom'
 import { useAuth } from '../../hooks/useAuth'
+import { useAuthStore } from '../../store/authStore'
+import { PATHS } from '../../routes/paths'
+import useTenantStore from '../../store/tenantStore'
 import './Sidebar.css'
 
 const StudentNav = () => {
@@ -9,17 +28,36 @@ const StudentNav = () => {
 
   return (
     <>
-      <Link to="/student/dashboard" className={`nav-link ${isActive('/student/dashboard') ? 'active' : ''}`}>Dashboard</Link>
-      <Link to="/student/subjects" className={`nav-link ${isActive('/student/subjects') ? 'active' : ''}`}>My Subjects</Link>
-      <Link to="/student/grades" className={`nav-link ${isActive('/student/grades') ? 'active' : ''}`}>Grades</Link>
-      <Link to="/student/results" className={`nav-link ${isActive('/student/results') ? 'active' : ''}`}>Results Archive</Link>
-      <Link to="/student/report-card/active" className={`nav-link ${isActive('/student/report-card') ? 'active' : ''}`}>Report Card</Link>
-      <Link to="/student/remarks" className={`nav-link ${isActive('/student/remarks') ? 'active' : ''}`}>Teacher Remarks</Link>
-      <Link to="/student/profile" className={`nav-link ${isActive('/student/profile') ? 'active' : ''}`}>My Profile</Link>
+      <Link to={PATHS.STUDENT.DASHBOARD} className={`nav-link-premium ${isActive(PATHS.STUDENT.DASHBOARD) ? 'active' : ''}`}>
+        <LayoutDashboard size={20} /> <span>Dashboard</span>
+      </Link>
+      <Link to={PATHS.STUDENT.SUBJECTS} className={`nav-link-premium ${isActive(PATHS.STUDENT.SUBJECTS) ? 'active' : ''}`}>
+        <BookOpen size={20} /> <span>My Subjects</span>
+      </Link>
+      <Link to={PATHS.STUDENT.GRADES} className={`nav-link-premium ${isActive(PATHS.STUDENT.GRADES) ? 'active' : ''}`}>
+        <CheckCircle2 size={20} /> <span>Exam Grades</span>
+      </Link>
+      <Link to={PATHS.STUDENT.ATTENDANCE} className={`nav-link-premium ${isActive(PATHS.STUDENT.ATTENDANCE) ? 'active' : ''}`}>
+        <PieChart size={20} /> <span>My Attendance</span>
+      </Link>
+      <Link to={PATHS.STUDENT.REMARKS} className={`nav-link-premium ${isActive(PATHS.STUDENT.REMARKS) ? 'active' : ''}`}>
+        <MessagesSquare size={20} /> <span>Teacher Remarks</span>
+      </Link>
+      <Link to={PATHS.STUDENT.REPORT_CARD_ACTIVE} className={`nav-link-premium ${isActive(PATHS.STUDENT.REPORT_CARD_ACTIVE) ? 'active' : ''}`}>
+        <FileText size={20} /> <span>Report Cards</span>
+      </Link>
+      <Link to={PATHS.STUDENT.RESULTS} className={`nav-link-premium ${isActive(PATHS.STUDENT.RESULTS) ? 'active' : ''}`}>
+        <History size={20} /> <span>Results Archive</span>
+      </Link>
+      <Link to={PATHS.STUDENT.PROFILE} className={`nav-link-premium ${isActive(PATHS.STUDENT.PROFILE) ? 'active' : ''}`}>
+        <UserCircle size={20} /> <span>My Profile</span>
+      </Link>
+      <Link to={PATHS.STUDENT.FINANCE} className={`nav-link-premium ${isActive(PATHS.STUDENT.FINANCE) ? 'active' : ''}`}>
+        <CreditCard size={20} /> <span>Finance & Payments</span>
+      </Link>
     </>
   )
 }
-
 
 const TeacherNav = () => {
   const location = useLocation()
@@ -27,35 +65,131 @@ const TeacherNav = () => {
 
   return (
     <>
-      <Link to="/dashboard" className={`nav-link ${isActive('/dashboard') ? 'active' : ''}`}>Dashboard</Link>
-      <Link to="/teacher/assignments" className={`nav-link ${isActive('/teacher/assignments') ? 'active' : ''}`}>Classes & Subjects</Link>
-      <Link to="/teacher/audit-log" className={`nav-link ${isActive('/teacher/audit-log') ? 'active' : ''}`}>Grading Logs</Link>
-      <Link to="/teacher/profile" className={`nav-link ${isActive('/teacher/profile') ? 'active' : ''}`}>Profile</Link>
+      <Link to={PATHS.TEACHER.DASHBOARD} className={`nav-link-premium ${isActive(PATHS.TEACHER.DASHBOARD) ? 'active' : ''}`}>
+        <LayoutDashboard size={20} /> <span>Dashboard</span>
+      </Link>
+      <Link to={PATHS.TEACHER.ASSIGNMENTS} className={`nav-link-premium ${isActive(PATHS.TEACHER.ASSIGNMENTS) ? 'active' : ''}`}>
+        <Users size={20} /> <span>Classes & Subjects</span>
+      </Link>
+      <Link to={PATHS.TEACHER.AUDIT_LOG} className={`nav-link-premium ${isActive(PATHS.TEACHER.AUDIT_LOG) ? 'active' : ''}`}>
+        <History size={20} /> <span>Grading Logs</span>
+      </Link>
+      <Link to={PATHS.TEACHER.PROFILE} className={`nav-link-premium ${isActive(PATHS.TEACHER.PROFILE) ? 'active' : ''}`}>
+        <UserCircle size={20} /> <span>Profile</span>
+      </Link>
     </>
   )
 }
 
+const AdminNav = () => {
+  const location = useLocation()
+  const { roadmap } = useAuthStore()
+  const isActive = (path) => location.pathname.startsWith(path)
+
+  return (
+    <>
+      <Link to={PATHS.ADMIN.DASHBOARD} className={`nav-link-premium ${isActive(PATHS.ADMIN.DASHBOARD) ? 'active' : ''}`}>
+        <LayoutDashboard size={20} /> <span>Command Center</span>
+      </Link>
+      {roadmap?.structural_ready && (
+        <Link to={PATHS.ADMIN.PEOPLE_BASE} className={`nav-link-premium ${isActive(PATHS.ADMIN.PEOPLE_BASE) ? 'active' : ''}`}>
+          <Users size={20} /> <span>People & Identity</span>
+        </Link>
+      )}
+      <Link to={PATHS.ADMIN.ENROLLMENTS} className={`nav-link-premium ${isActive(PATHS.ADMIN.ENROLLMENTS) ? 'active' : ''}`}>
+        <BarChart3 size={20} /> <span>Enrollment Hub</span>
+      </Link>
+      <Link to={PATHS.ADMIN.ACADEMICS_BASE} className={`nav-link-premium ${isActive(PATHS.ADMIN.ACADEMICS_BASE) ? 'active' : ''}`}>
+        <BookOpen size={20} /> <span>Academics Core</span>
+      </Link>
+      
+      {roadmap?.structural_ready && (
+        <Link to={PATHS.ADMIN.FINANCE_BASE} className={`nav-link-premium ${isActive(PATHS.ADMIN.FINANCE_BASE) ? 'active' : ''}`}>
+          <CreditCard size={20} /> <span>Financial Hub</span>
+        </Link>
+      )}
+
+      {roadmap?.temporal_ready && (
+        <Link to={PATHS.ADMIN.LIFECYCLE} className={`nav-link-premium ${isActive(PATHS.ADMIN.LIFECYCLE) ? 'active' : ''}`}>
+          <RefreshCw size={20} /> <span>Academic Operations</span>
+        </Link>
+      )}
+
+      <Link to={PATHS.ADMIN.DISPUTES} className={`nav-link-premium ${isActive(PATHS.ADMIN.DISPUTES) ? 'active' : ''}`}>
+        <History size={20} /> <span>Settle Disputes</span>
+      </Link>
+
+      <Link to={PATHS.ADMIN.GRADING_SETTINGS} className={`nav-link-premium ${isActive(PATHS.ADMIN.GRADING_SETTINGS) ? 'active' : ''}`}>
+        <Settings size={20} /> <span>System Calibrations</span>
+      </Link>
+      <Link to={PATHS.ADMIN.PROFILE} className={`nav-link-premium ${isActive(PATHS.ADMIN.PROFILE) ? 'active' : ''}`}>
+        <UserCircle size={20} /> <span>My Profile</span>
+      </Link>
+    </>
+  )
+}
 
 export default function Sidebar({ isOpen, onClose }) {
   const { user } = useAuth()
+  const { temporalDetails } = useAuthStore()
+  const { schoolName, logoUrl } = useTenantStore()
   const location = useLocation()
 
-  const navItems = user?.role === 'STUDENT' ? <StudentNav /> : <TeacherNav />
+  const renderNav = () => {
+    switch (user?.role) {
+      case 'ADMIN': return <AdminNav />
+      case 'TEACHER': return <TeacherNav />
+      case 'STUDENT': return <StudentNav />
+      default: return null
+    }
+  }
 
   return (
-    <aside className={`sidebar ${isOpen ? 'open' : ''}`}>
-      <div className="sidebar-header">
-        <h2>Navigation</h2>
-        <button className="close-btn" onClick={onClose}>
+    <aside className={`sidebar-premium ${isOpen ? 'open' : ''}`}>
+        <div className="sidebar-header-premium">
+        <div className="logo-box">
+          {logoUrl ? (
+            <img src={logoUrl} alt="School Logo" className="logo-icon-premium sidebar-logo-img" />
+          ) : (
+            <Crown className="logo-icon-premium" />
+          )}
+          <div className="sidebar-branding-text">
+            <h2 className="sidebar-title-premium">{schoolName}</h2>
+          </div>
+        </div>
+        <button className="close-btn-premium" onClick={onClose}>
           ×
         </button>
       </div>
-      <nav className="sidebar-nav">
-        <div className="nav-section">
-          {navItems}
+      <nav className="sidebar-nav-container">
+        <div className="nav-group-premium">
+          {renderNav()}
         </div>
       </nav>
+      {/* Footer Branding */}
+      <div className="sidebar-footer-premium">
+        {temporalDetails?.year_label && (
+          <div className="sidebar-temporal-context">
+            <div className="temporal-tag">
+               <Calendar size={12} style={{ marginRight: '8px' }} />
+               <span>{temporalDetails.year_label}</span>
+            </div>
+            <div className="temporal-badge">
+               {temporalDetails.term_label}
+            </div>
+          </div>
+        )}
+        <div className="genesis-engine-status">
+          <div className="status-indicator">
+            <div className="heartbeat-dot"></div>
+            <span>Genesis Engine | Healthy</span>
+          </div>
+          <div className="calibration-tag">GES Calibrated</div>
+        </div>
+        <p className="footer-version-text">Genesis OS v2.4</p>
+      </div>
     </aside>
   )
 }
+
 

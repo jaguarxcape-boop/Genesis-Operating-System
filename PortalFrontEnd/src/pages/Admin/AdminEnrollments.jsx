@@ -1,0 +1,356 @@
+import React, { useState, useEffect } from 'react';
+import { 
+  Users, 
+  TrendingUp, 
+  UserMinus, 
+  CheckCircle2, 
+  Search, 
+  Filter, 
+  ArrowLeft,
+  Calendar,
+  School,
+  PieChart as PieChartIcon,
+  Download
+} from 'lucide-react';
+import { useNavigate } from 'react-router-dom';
+import { motion, AnimatePresence } from 'framer-motion';
+import { 
+  AreaChart, 
+  Area, 
+  XAxis, 
+  YAxis, 
+  CartesianGrid, 
+  Tooltip, 
+  ResponsiveContainer,
+  BarChart,
+  Bar,
+  Cell,
+  PieChart,
+  Pie
+} from 'recharts';
+
+import GlassCard from '../../components/Common/GlassCard';
+import PremiumButton from '../../components/Common/PremiumButton';
+import { getEnrollments, getEnrollmentSummary } from '../../api/admin/people';
+import { getForms } from '../../api/admin/academics';
+import { PATHS } from '../../routes/paths';
+import { useTitle } from '../../hooks/useTitle';
+
+import './AdminCommon.css';
+import './AdminEnrollments.css';
+
+const AdminEnrollments = () => {
+  useTitle('Enrollment Intelligence');
+  const navigate = useNavigate();
+  
+  const [loading, setLoading] = useState(true);
+  const [summary, setSummary] = useState(null);
+  const [enrollments, setEnrollments] = useState([]);
+  const [forms, setForms] = useState([]);
+  
+  const [searchQuery, setSearchQuery] = useState('');
+  const [selectedForm, setSelectedForm] = useState('all');
+  const [selectedStatus, setSelectedStatus] = useState('all');
+
+  useEffect(() => {
+    fetchInitialData();
+  }, []);
+
+  const fetchInitialData = async () => {
+    setLoading(true);
+    try {
+      const [summaryRes, enrollRes, formRes] = await Promise.all([
+        getEnrollmentSummary(),
+        getEnrollments(),
+        getForms()
+      ]);
+      
+      setSummary(summaryRes);
+      setEnrollments(enrollRes?.results || (Array.isArray(enrollRes) ? enrollRes : []));
+      setForms(formRes?.results || (Array.isArray(formRes) ? formRes : []));
+    } catch (err) {
+      console.error('Failed to fetch enrollment data:', err);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const filteredEnrollments = enrollments.filter(e => {
+    const matchesSearch = 
+      e.student_name?.toLowerCase().includes(searchQuery.toLowerCase()) ||
+      e.admission_number?.toLowerCase().includes(searchQuery.toLowerCase());
+    
+    const matchesForm = selectedForm === 'all' || String(e.form) === String(selectedForm);
+    const matchesStatus = selectedStatus === 'all' || e.status === selectedStatus;
+    
+    return matchesSearch && matchesForm && matchesStatus;
+  });
+
+  // Prepare Chart Data
+  const trendData = summary?.trend_data || [];
+  const formDistribution = Object.entries(summary?.form_distribution || {}).map(([name, value]) => ({ name, value }));
+  const genderDistribution = Object.entries(summary?.gender_distribution || {}).map(([name, value]) => ({ name, value }));
+
+  const COLORS = ['#D4A017', '#10B981', '#8B5CF6', '#3B82F6', '#F59E0B'];
+
+  const containerVariants = {
+    hidden: { opacity: 0 },
+    show: {
+      opacity: 1,
+      transition: { staggerChildren: 0.1 }
+    }
+  };
+
+  const itemVariants = {
+    hidden: { opacity: 0, y: 20 },
+    show: { opacity: 1, y: 0 }
+  };
+
+  if (loading) {
+    return (
+      <div className="admin-container u-flex-center u-min-h-60vh">
+        <div className="loading-content">
+          <div className="loading-spinner-outer"></div>
+          <div className="loading-text">Synchronizing Enrollment Intelligence...</div>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="admin-container enrollment-hub">
+      <motion.div 
+        initial={{ opacity: 0, x: -20 }}
+        animate={{ opacity: 1, x: 0 }}
+        className="admin-header"
+      >
+        <div className="u-flex u-items-center u-gap-4">
+          <button onClick={() => navigate(PATHS.ADMIN.DASHBOARD)} className="back-link-btn">
+            <ArrowLeft className="u-w-5 u-h-5" />
+          </button>
+          <div>
+            <h1 className="admin-title u-text-white">Enrollment <span className="u-text-gradient-imperial">Intelligence</span></h1>
+            <p className="admin-subtitle">Monitoring institutional population and academic lifecycle.</p>
+          </div>
+        </div>
+        
+        <div className="admin-btn-group">
+          <PremiumButton variant="glass" size="md">
+            <Download className="u-w-4 u-h-4 u-mr-2" /> Export Report
+          </PremiumButton>
+          <PremiumButton variant="primary" size="md" onClick={() => navigate(PATHS.ADMIN.PEOPLE_BASE)}>
+            <Users className="u-w-4 u-h-4 u-mr-2" /> Batch Onboarding
+          </PremiumButton>
+        </div>
+      </motion.div>
+
+      <motion.div 
+        variants={containerVariants}
+        initial="u-hidden"
+        animate="show"
+        className="admin-section"
+      >
+        {/* KPI Row */}
+        <div className="admin-grid-4">
+          <motion.div variants={itemVariants}>
+            <GlassCard illuminated className="kpi-card-detailed" style={{ '--orb-color': 'var(--stfrancis-gold-imperial)' }}>
+              <div className="kpi-content">
+                <p className="kpi-label"><Users className="u-w-4 u-h-4 u-mr-2" /> TOTAL ENROLLED</p>
+                <h2 className="kpi-value">{summary?.totals?.total || 0}</h2>
+                <div className="stat-badge success">All Time Records</div>
+              </div>
+            </GlassCard>
+          </motion.div>
+
+          <motion.div variants={itemVariants}>
+            <GlassCard className="kpi-card-detailed" style={{ '--orb-color': 'var(--accent-emerald)' }}>
+              <div className="kpi-content">
+                <p className="kpi-label"><CheckCircle2 className="u-w-4 u-h-4 u-mr-2" /> ACTIVE ENROLLMENT</p>
+                <h2 className="kpi-value">{summary?.totals?.active || 0}</h2>
+                <div className="stat-badge info">Current Academic Year</div>
+              </div>
+            </GlassCard>
+          </motion.div>
+
+          <motion.div variants={itemVariants}>
+            <GlassCard className="kpi-card-detailed" style={{ '--orb-color': 'var(--accent-gold)' }}>
+              <div className="kpi-content">
+                <p className="kpi-label"><TrendingUp className="u-w-4 u-h-4 u-mr-2" /> MONTHLY GROWTH</p>
+                <h2 className="kpi-value">+{trendData[trendData.length-1]?.count || 0}</h2>
+                <div className="stat-badge warning">New Students Added</div>
+              </div>
+            </GlassCard>
+          </motion.div>
+
+          <motion.div variants={itemVariants}>
+            <GlassCard className="kpi-card-detailed" style={{ '--orb-color': 'var(--accent-purple)' }}>
+              <div className="kpi-content">
+                <p className="kpi-label"><UserMinus className="u-w-4 u-h-4 u-mr-2" /> WITHDRAWN / COMPLETED</p>
+                <h2 className="kpi-value">{(summary?.totals?.withdrawn || 0) + (summary?.totals?.completed || 0)}</h2>
+                <div className="stat-badge danger">Transferred / Graduated</div>
+              </div>
+            </GlassCard>
+          </motion.div>
+        </div>
+
+        {/* Analytics Row */}
+        <div className="admin-grid-sidebar">
+          {/* Trend Chart */}
+          <motion.div variants={itemVariants}>
+            <GlassCard className="chart-card-hub" hover={false}>
+              <div className="u-flex-between u-mb-6">
+                <div>
+                  <h3 className="section-title">Institutional Growth Trend</h3>
+                  <p className="section-subtitle">Enrollment spikes over the last 12 months</p>
+                </div>
+                <TrendingUp className="u-w-6 u-h-6 u-text-stfrancis-gold-imperial u-opacity-50" />
+              </div>
+              <div className="u-h-250px u-w-full">
+                <ResponsiveContainer width="100%" height="100%">
+                  <AreaChart data={trendData}>
+                    <defs>
+                      <linearGradient id="colorCount" x1="0" y1="0" x2="0" y2="1">
+                        <stop offset="5%" stopColor="var(--stfrancis-gold-imperial)" stopOpacity={0.3}/>
+                        <stop offset="95%" stopColor="var(--stfrancis-gold-imperial)" stopOpacity={0}/>
+                      </linearGradient>
+                    </defs>
+                    <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.05)" vertical={false} />
+                    <XAxis 
+                      dataKey="date" 
+                      stroke="rgba(255,255,255,0.3)" 
+                      fontSize={10}
+                      tickFormatter={(val) => new Date(val).toLocaleDateString('en-US', { month: 'short' })}
+                    />
+                    <YAxis stroke="rgba(255,255,255,0.3)" fontSize={10} />
+                    <Tooltip 
+                      contentStyle={{ background: 'rgba(15, 23, 42, 0.9)', border: '1px solid rgba(255,255,255,0.1)', color: 'white' }}
+                      itemStyle={{ color: 'var(--stfrancis-gold-imperial)' }}
+                    />
+                    <Area 
+                      type="monotone" 
+                      dataKey="count" 
+                      stroke="var(--stfrancis-gold-imperial)" 
+                      fillOpacity={1} 
+                      fill="url(#colorCount)" 
+                      strokeWidth={3}
+                    />
+                  </AreaChart>
+                </ResponsiveContainer>
+              </div>
+            </GlassCard>
+          </motion.div>
+
+          {/* Side distribution */}
+          <motion.div variants={itemVariants}>
+             <GlassCard className="chart-card-hub" hover={false}>
+                <h3 className="section-title u-mb-4">Class Distribution</h3>
+                <div className="u-h-250px">
+                  <ResponsiveContainer width="100%" height="100%">
+                    <BarChart data={formDistribution} layout="vertical">
+                      <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.05)" horizontal={false} />
+                      <XAxis type="number" hide />
+                      <YAxis dataKey="name" type="category" stroke="white" fontSize={10} width={80} />
+                      <Tooltip />
+                      <Bar dataKey="value" radius={[0, 4, 4, 0]}>
+                        {formDistribution.map((entry, index) => (
+                          <Cell key={`cell-${index}`} fill={COLORS[index % COLORS.length]} />
+                        ))}
+                      </Bar>
+                    </BarChart>
+                  </ResponsiveContainer>
+                </div>
+             </GlassCard>
+          </motion.div>
+        </div>
+
+        {/* Detailed Listing */}
+        <motion.div variants={itemVariants}>
+           <GlassCard className="listing-card-hub" hover={false}>
+              <div className="hub-controls u-border-b u-border-white-5 u-pb-4 u-mb-4 u-flex-between u-flex-wrap u-gap-4">
+                 <div className="search-box-detailed u-flex-1 u-max-w-md">
+                    <Search className="search-icon-dim" />
+                    <input 
+                      type="text" 
+                      placeholder="Search students by name or admission number..." 
+                      className="hub-search-input"
+                      value={searchQuery}
+                      onChange={(e) => setSearchQuery(e.target.value)}
+                    />
+                 </div>
+                 
+                 <div className="filter-pill-group u-flex u-gap-3">
+                    <div className="filter-pill">
+                       <School className="u-w-3 u-h-3 u-mr-2" />
+                       <select value={selectedForm} onChange={(e) => setSelectedForm(e.target.value)}>
+                          <option value="all">All Forms</option>
+                          {forms.map(f => <option key={f.id} value={f.id}>{f.name}</option>)}
+                       </select>
+                    </div>
+                    <div className="filter-pill">
+                       <Filter className="u-w-3 u-h-3 u-mr-2" />
+                       <select value={selectedStatus} onChange={(e) => setSelectedStatus(e.target.value)}>
+                          <option value="all">All Statuses</option>
+                          <option value="ACTIVE">Active</option>
+                          <option value="WITHDRAWN">Withdrawn</option>
+                          <option value="COMPLETED">Completed</option>
+                       </select>
+                    </div>
+                 </div>
+              </div>
+
+              <div className="table-responsive-hub">
+                 <table className="hub-data-table">
+                    <thead>
+                       <tr>
+                          <th>Student Identity</th>
+                          <th>Admission ID</th>
+                          <th>Form / Class</th>
+                          <th>Academic Year</th>
+                          <th>Enrollment Status</th>
+                          <th>Joined Date</th>
+                       </tr>
+                    </thead>
+                    <tbody>
+                       {filteredEnrollments.length === 0 ? (
+                         <tr>
+                           <td colSpan="6" className="u-py-12 u-text-center u-text-text-muted">
+                              <p>No enrollment records found matching your criteria.</p>
+                           </td>
+                         </tr>
+                       ) : (
+                         filteredEnrollments.map(e => (
+                           <tr key={e.id} className="hub-row">
+                              <td className="identity-cell">
+                                 <div className="identity-avatar">{e.student_name?.[0]}</div>
+                                 <div>
+                                    <p className="primary-text">{e.student_name}</p>
+                                    <p className="secondary-text u-uppercase u-text-10px u-tracking-widest">{e.gender}</p>
+                                 </div>
+                              </td>
+                              <td className="id-cell">{e.admission_number}</td>
+                              <td className="form-cell">
+                                 <span className="form-tag">{e.form_name}</span>
+                              </td>
+                              <td className="year-cell u-text-text-secondary">{e.academic_year_label}</td>
+                              <td>
+                                 <span className={`status-pill ${e.status?.toLowerCase()}`}>
+                                    {e.status_display}
+                                 </span>
+                              </td>
+                              <td className="date-cell u-text-text-secondary">
+                                 {new Date(e.created_at).toLocaleDateString()}
+                              </td>
+                           </tr>
+                         ))
+                       )}
+                    </tbody>
+                 </table>
+              </div>
+           </GlassCard>
+        </motion.div>
+      </motion.div>
+    </div>
+  );
+};
+
+export default AdminEnrollments;

@@ -1,0 +1,81 @@
+{% extends "portal/base_with_sidebar.html" %}
+
+{% block title %}Session Inactive | St. Francis Portal{% endblock %}
+
+{% block content %}
+<div class="inactive-session-container" style="display: flex; align-items: center; justify-content: center; min-height: 70vh; padding: 2rem;">
+    <div class="glass-card" style="max-width: 600px; text-align: center; padding: 3rem; border-radius: 24px; background: rgba(255, 255, 255, 0.05); backdrop-filter: blur(10px); border: 1px solid rgba(255, 255, 255, 0.1); box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);">
+        
+        <div class="status-icon-wrapper" style="margin-bottom: 2rem;">
+            <div class="pulse-ring"></div>
+            <div class="main-icon" style="font-size: 5rem; position: relative; z-index: 2;">🗓️</div>
+        </div>
+
+        <h1 style="font-size: 2.5rem; font-weight: 800; background: linear-gradient(135deg, #fff 0%, #aaa 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; margin-bottom: 1rem;">
+            No Active Academic Session
+        </h1>
+        
+        <p style="color: #cbd5e1; font-size: 1.1rem; line-height: 1.6; margin-bottom: 2rem;">
+            The portal is currently restricted because there is no active academic year configured for <strong>{{ school.name|default:"your institution" }}</strong>.
+        </p>
+
+        <div class="info-alert" style="background: rgba(59, 130, 246, 0.1); border-left: 4px solid #3b82f6; padding: 1rem; border-radius: 8px; text-align: left; margin-bottom: 2.5rem;">
+            <p style="color: #93c5fd; font-size: 0.95rem; margin: 0;">
+                <i class="fas fa-info-circle" style="margin-right: 0.5rem;"></i>
+                If you are a student or parent, please wait for the school administrator to activate the upcoming academic year. If you are a teacher, your access will be restored once the new term is opened.
+            </p>
+        </div>
+
+        <div class="actions" style="display: flex; gap: 1rem; justify-content: center;">
+            <a href="{% url 'logout' %}" class="btn-premium-danger" style="text-decoration: none; padding: 12px 24px; border-radius: 12px; font-weight: 600;">
+                Sign Out
+            </a>
+            <button onclick="window.location.reload()" class="btn-premium-secondary" style="padding: 12px 24px; border-radius: 12px; font-weight: 600; cursor: pointer;">
+                Refresh Status
+            </button>
+        </div>
+    </div>
+</div>
+
+<style>
+    .pulse-ring {
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        width: 100px;
+        height: 100px;
+        background: rgba(59, 130, 246, 0.2);
+        border-radius: 50%;
+        animation: pulse 2s infinite;
+        z-index: 1;
+    }
+
+    @keyframes pulse {
+        0% { transform: translate(-50%, -50%) scale(0.8); opacity: 0.8; }
+        100% { transform: translate(-50%, -50%) scale(2); opacity: 0; }
+    }
+
+    .btn-premium-danger {
+        background: linear-gradient(135deg, #ef4444 0%, #991b1b 100%);
+        color: white;
+        transition: transform 0.2s, box-shadow 0.2s;
+    }
+
+    .btn-premium-danger:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 10px 15px -3px rgba(239, 68, 68, 0.4);
+    }
+
+    .btn-premium-secondary {
+        background: rgba(255, 255, 255, 0.1);
+        border: 1px solid rgba(255, 255, 255, 0.2);
+        color: white;
+        transition: background 0.2s;
+    }
+
+    .btn-premium-secondary:hover {
+        background: rgba(255, 255, 255, 0.2);
+    }
+</style>
+{% endblock %}

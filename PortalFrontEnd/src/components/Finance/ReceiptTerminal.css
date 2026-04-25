@@ -1,0 +1,476 @@
+.receipt-drawer-overlay {
+  position: absolute; /* Relative to .student-finance */
+  inset: 0;
+  background: rgba(2, 6, 23, 0.4); /* Lighter background since it's local */
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+  z-index: 50;
+  display: flex;
+  justify-content: flex-end;
+}
+
+.receipt-drawer {
+  width: 100%;
+  max-width: 580px;
+  height: 100%;
+  background: white;
+  box-shadow: -10px 0 30px rgba(0, 0, 0, 0.3);
+  display: flex;
+  flex-direction: column;
+  overflow-y: auto;
+  animation: slideInRight 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+  position: relative;
+}
+
+@keyframes slideInRight {
+  from { transform: translateX(100%); }
+  to { transform: translateX(0); }
+}
+
+.drawer-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 1.25rem 2rem;
+  background: #f8fafc;
+  border-bottom: 1px solid #e2e8f0;
+  position: sticky;
+  top: 0;
+  z-index: 10;
+}
+
+.header-actions {
+  display: flex;
+  gap: 1rem;
+}
+
+.btn-drawer-action {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.6rem 1.25rem;
+  background: white;
+  border: 1px solid #e2e8f0;
+  border-radius: 8px;
+  color: #475569;
+  font-size: 0.85rem;
+  font-weight: 600;
+  transition: all 0.2s ease;
+}
+
+.btn-drawer-action:hover {
+  background: #f1f5f9;
+  border-color: #cbd5e1;
+  color: #0f172a;
+}
+
+.btn-drawer-action.btn-primary-action {
+  background: #0284c7;
+  border-color: #0284c7;
+  color: white;
+}
+
+.btn-drawer-action.btn-primary-action:hover {
+  background: #0369a1;
+  border-color: #0369a1;
+  transform: translateY(-1px);
+}
+
+.btn-close-drawer {
+  background: none;
+  border: none;
+  color: #94a3b8;
+  cursor: pointer;
+  padding: 0.5rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: color 0.2s ease;
+}
+
+.btn-close-drawer:hover {
+  color: #0f172a;
+}
+
+/* Imperial Document Styling */
+.receipt-content {
+  padding: 1.5rem; /* Ultra tight */
+  background: white;
+  color: #0f172a;
+  position: relative;
+  width: 100%;
+  max-width: 400px; /* Micro-slip width */
+  margin: 0 auto;
+  min-height: 500px;
+  display: flex;
+  flex-direction: column;
+  box-shadow: 0 0 40px rgba(0,0,0,0.05);
+}
+
+.receipt-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  margin-bottom: 1.5rem;
+  border-bottom: 2px solid #0f172a;
+  padding-bottom: 1rem;
+}
+
+.school-brand {
+  display: flex;
+  gap: 0.75rem;
+  align-items: center;
+}
+
+.receipt-logo {
+  height: 50px; /* Micro logo */
+  width: auto;
+}
+
+.school-identity h2 {
+  font-size: 1.1rem; /* Ultra compact */
+  font-weight: 900;
+  color: #0f172a;
+  margin: 0;
+  text-transform: uppercase;
+  letter-spacing: -0.01em;
+}
+
+.school-motto {
+  font-size: 0.65rem;
+  color: #64748b;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+}
+
+/* Heavy Inked Stamp */
+.heavy-stamp {
+  font-family: 'Inter', sans-serif;
+  font-weight: 900;
+  font-size: 0.9rem;
+  padding: 0.4rem 0.75rem;
+  border: 3px double;
+  border-radius: 4px;
+  transform: rotate(-10deg) translateY(-2px);
+  display: inline-block;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+}
+
+.heavy-stamp.is-paid {
+  border-color: #10b981;
+  color: #10b981;
+  background: rgba(16, 185, 129, 0.05);
+}
+
+.heavy-stamp.is-bill {
+  border-color: #f59e0b;
+  color: #f59e0b;
+  background: rgba(245, 158, 11, 0.05);
+}
+
+.document-type {
+  margin-top: 0.5rem;
+  font-weight: 700;
+  color: #94a3b8;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  font-size: 0.6rem;
+  text-align: right;
+}
+
+/* Meta Grid */
+.receipt-meta-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.5rem;
+  margin-bottom: 2rem;
+}
+
+.meta-box {
+  padding: 0.5rem;
+  background: #f8fafc;
+  border-left: 2px solid #e2e8f0;
+}
+
+.meta-label {
+  display: block;
+  font-size: 0.55rem;
+  font-weight: 800;
+  color: #94a3b8;
+  text-transform: uppercase;
+  margin-bottom: 0.2rem;
+}
+
+.meta-value {
+  display: block;
+  font-size: 0.7rem;
+  font-weight: 700;
+  color: #1e293b;
+  word-break: break-all;
+}
+
+.meta-value.highlight {
+  color: #0284c7;
+  font-family: 'JetBrains Mono', monospace;
+}
+
+/* Section Divider */
+.receipt-section-title {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin-bottom: 1.25rem;
+}
+
+.receipt-section-title span {
+  font-size: 0.65rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  color: #94a3b8;
+  letter-spacing: 1px;
+}
+
+.receipt-section-title::after {
+  content: '';
+  flex: 1;
+  height: 2px;
+  background: #f1f5f9;
+}
+
+/* Details Table */
+.receipt-detail-table {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  margin-bottom: 2.5rem;
+}
+
+.detail-row {
+  display: flex;
+  justify-content: space-between;
+  padding: 0.5rem 0;
+  border-bottom: 1px dashed #f1f5f9;
+}
+
+.detail-label {
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: #64748b;
+}
+
+.detail-value {
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: #0f172a;
+  text-align: right;
+}
+
+.status-pill {
+  padding: 0.2rem 0.75rem;
+  border-radius: 20px;
+  font-size: 0.7rem;
+  font-weight: 700;
+}
+
+.status-pill.success { background: #dcfce7; color: #166534; }
+.status-pill.warning { background: #fef3c7; color: #92400e; }
+
+/* Total Section */
+.receipt-total-section {
+  margin-top: auto;
+  border-top: 2px solid #0f172a;
+  padding-top: 1.5rem;
+}
+
+.total-amount-box {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 2rem;
+}
+
+.total-label {
+  font-size: 0.65rem;
+  font-weight: 900;
+  color: #94a3b8;
+  letter-spacing: 1px;
+}
+
+.total-value {
+  font-size: 1.5rem;
+  font-weight: 900;
+  color: #0f172a;
+}
+
+/* Verification Area */
+.verification-area {
+  display: flex;
+  gap: 2rem;
+  align-items: flex-start;
+}
+
+.qr-placeholder {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.qr-code-box {
+  width: 50px;
+  height: 50px;
+  border: 1.5px solid #0f172a;
+  padding: 4px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.qr-inner {
+  width: 100%;
+  height: 100%;
+  background: #0f172a;
+  color: white;
+  font-size: 0.5rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 900;
+}
+
+.qr-label {
+  font-size: 0.5rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  color: #94a3b8;
+}
+
+.disclosure-text {
+  flex: 1;
+}
+
+.disclosure-text p {
+  font-size: 0.65rem;
+  color: #64748b;
+  line-height: 1.4;
+  font-style: italic;
+  margin-bottom: 0.75rem;
+}
+
+.authorized-signature {
+  font-weight: 700;
+  font-size: 0.9rem;
+  color: #0f172a;
+  font-style: normal !important;
+}
+
+/* Watermark Positioning */
+.receipt-watermark {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%) rotate(-15deg);
+  opacity: 0.03;
+  z-index: 0;
+  pointer-events: none;
+}
+
+.watermark-image {
+  width: 500px;
+  height: auto;
+  filter: grayscale(100%) contrast(1.5);
+}
+
+/* High-Fidelity Printing Engine */
+@media print {
+  @page {
+    margin: 0;
+    size: auto; 
+  }
+
+  /* Completely hide the background UI */
+  body {
+    background: white !important;
+    visibility: hidden !important;
+  }
+
+  /* Isolate the Drawer Overlay for Print */
+  .receipt-drawer-overlay {
+    visibility: visible !important;
+    position: fixed !important;
+    top: 0 !important;
+    left: 0 !important;
+    width: 100vw !important;
+    height: auto !important; /* Allow natural growth */
+    background: white !important;
+    display: block !important;
+    z-index: 99999 !important;
+    overflow: visible !important;
+  }
+
+  /* Center the Slip on the Paper */
+  .receipt-drawer {
+    visibility: visible !important;
+    display: flex !important;
+    justify-content: center !important;
+    align-items: flex-start !important;
+    width: 100% !important;
+    height: auto !important;
+    position: relative !important;
+    background: white !important;
+    box-shadow: none !important;
+    margin: 0 !important;
+    padding-top: 1cm !important;
+  }
+
+  .receipt-content {
+    visibility: visible !important;
+    display: flex !important;
+    flex-direction: column !important;
+    width: 110mm !important; /* Standard Micro-Slip Width */
+    min-height: auto !important;
+    height: auto !important;
+    padding: 1.5cm !important;
+    border: 1px solid #eee !important;
+    margin: 0 auto !important;
+    position: relative !important;
+    overflow: visible !important;
+  }
+
+  /* Force all internal elements to be visible */
+  .receipt-content *, 
+  .receipt-watermark,
+  .heavy-stamp {
+    visibility: visible !important;
+  }
+
+  /* Force colors and backgrounds */
+  * {
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+
+  /* Ensure the watermark prints properly */
+  .receipt-watermark {
+    opacity: 0.06 !important;
+  }
+
+  /* Hide the UI controls entirely */
+  .no-print, 
+  .drawer-header,
+  .btn-close-drawer {
+    display: none !important;
+    visibility: hidden !important;
+    height: 0 !important;
+    width: 0 !important;
+    padding: 0 !important;
+    margin: 0 !important;
+  }
+}
+
+@media (max-width: 640px) {
+  .receipt-drawer { max-width: 100%; }
+  .receipt-content { padding: 2rem; }
+  .total-row { font-size: 1.25rem; }
+}

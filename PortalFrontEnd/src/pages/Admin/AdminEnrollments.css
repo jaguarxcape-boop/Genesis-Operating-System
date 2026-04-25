@@ -1,0 +1,255 @@
+.enrollment-hub {
+    padding-bottom: 4rem;
+}
+
+/* KPI Cards */
+.kpi-card-detailed {
+    height: 100%;
+    padding: 1.5rem;
+    position: relative;
+    overflow: hidden;
+}
+
+.kpi-card-detailed::after {
+    content: '';
+    position: absolute;
+    top: -50%;
+    right: -50%;
+    width: 100%;
+    height: 100%;
+    background: radial-gradient(circle, var(--orb-color) 0%, transparent 70%);
+    opacity: 0.1;
+    pointer-events: none;
+}
+
+.kpi-label {
+    display: flex;
+    align-items: center;
+    font-size: 0.75rem;
+    font-weight: 700;
+    color: var(--color-text-secondary);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    margin-bottom: 0.75rem;
+}
+
+.kpi-value {
+    font-size: 2.25rem;
+    font-weight: 800;
+    color: white;
+    margin: 0.5rem 0;
+    line-height: 1;
+}
+
+.stat-badge {
+    display: inline-flex;
+    padding: 0.25rem 0.75rem;
+    border-radius: 99px;
+    font-size: 0.7rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    background: rgba(255, 255, 255, 0.05);
+}
+
+.stat-badge.success { color: var(--accent-emerald); border: 1px solid rgba(16, 185, 129, 0.2); }
+.stat-badge.info { color: var(--stfrancis-gold-imperial); border: 1px solid rgba(212, 160, 23, 0.2); }
+.stat-badge.warning { color: var(--accent-gold); border: 1px solid rgba(245, 158, 11, 0.2); }
+.stat-badge.danger { color: var(--color-danger); border: 1px solid rgba(239, 68, 68, 0.2); }
+
+/* Charts */
+.chart-card-hub {
+    padding: 1.5rem;
+    height: 100%;
+}
+
+.section-title {
+    font-size: 1.125rem;
+    font-weight: 700;
+    color: white;
+    margin: 0;
+}
+
+.section-subtitle {
+    font-size: 0.85rem;
+    color: var(--color-text-secondary);
+    margin-top: 0.25rem;
+}
+
+/* Data Table */
+.listing-card-hub {
+    padding: 0;
+    border-radius: var(--radius-xl);
+    overflow: hidden;
+}
+
+.hub-controls {
+    padding: 1.5rem;
+}
+
+.search-box-detailed {
+    position: relative;
+    display: flex;
+    align-items: center;
+}
+
+.search-icon-dim {
+    position: absolute;
+    left: 1rem;
+    width: 1rem;
+    height: 1rem;
+    color: var(--color-text-secondary);
+    opacity: 0.5;
+}
+
+.hub-search-input {
+    width: 100%;
+    padding: 0.75rem 1rem 0.75rem 2.75rem;
+    background: rgba(15, 23, 42, 0.4);
+    border: 1px solid var(--glass-border);
+    border-radius: 12px;
+    color: white;
+    font-size: 0.9rem;
+    transition: all 0.3s ease;
+}
+
+.hub-search-input:focus {
+    outline: none;
+    border-color: var(--stfrancis-gold-imperial);
+    box-shadow: 0 0 15px rgba(212, 160, 23, 0.1);
+    background: rgba(15, 23, 42, 0.6);
+}
+
+.filter-pill {
+    display: flex;
+    align-items: center;
+    background: rgba(255, 255, 255, 0.03);
+    border: 1px solid var(--glass-border);
+    border-radius: 10px;
+    padding: 0.25rem 0.75rem;
+}
+
+.filter-pill select {
+    background: transparent;
+    border: none;
+    color: white;
+    font-size: 0.85rem;
+    font-weight: 500;
+    padding: 0.4rem 0.5rem;
+    cursor: pointer;
+}
+
+.filter-pill select:focus {
+    outline: none;
+}
+
+.table-responsive-hub {
+    overflow-x: auto;
+    width: 100%;
+}
+
+.hub-data-table {
+    width: 100%;
+    border-collapse: collapse;
+    text-align: left;
+}
+
+.hub-data-table th {
+    background: rgba(255, 255, 255, 0.02);
+    padding: 1rem 1.5rem;
+    font-size: 0.75rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    color: var(--color-text-secondary);
+    letter-spacing: 0.05em;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+.hub-row {
+    transition: background 0.2s ease;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.02);
+}
+
+.hub-row:hover {
+    background: rgba(255, 255, 255, 0.03);
+}
+
+.hub-row td {
+    padding: 1.25rem 1.5rem;
+    vertical-align: middle;
+}
+
+.identity-cell {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+}
+
+.identity-avatar {
+    width: 40px;
+    height: 40px;
+    border-radius: 12px;
+    background: linear-gradient(135deg, var(--stfrancis-gold-imperial), var(--stfrancis-gold-sunset));
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 800;
+    color: white;
+    font-size: 1.1rem;
+    text-shadow: 0 1px 2px rgba(0,0,0,0.2);
+}
+
+.primary-text {
+    font-weight: 600;
+    color: white;
+    font-size: 0.95rem;
+}
+
+.secondary-text {
+    font-size: 0.8rem;
+    color: var(--color-text-secondary);
+}
+
+.id-cell {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.85rem;
+    color: var(--stfrancis-gold-imperial);
+}
+
+.form-tag {
+    display: inline-block;
+    padding: 0.25rem 0.6rem;
+    background: rgba(139, 92, 246, 0.1);
+    color: var(--accent-purple);
+    border: 1px solid rgba(139, 92, 246, 0.2);
+    border-radius: 6px;
+    font-size: 0.75rem;
+    font-weight: 600;
+}
+
+.status-pill {
+    padding: 0.35rem 0.75rem;
+    border-radius: 8px;
+    font-size: 0.75rem;
+    font-weight: 600;
+    text-transform: uppercase;
+}
+
+.status-pill.active { background: rgba(16, 185, 129, 0.1); color: var(--accent-emerald); }
+.status-pill.withdrawn { background: rgba(239, 68, 68, 0.1); color: var(--color-danger); }
+.status-pill.completed { background: rgba(59, 130, 246, 0.1); color: var(--color-info); }
+
+.back-link-btn {
+    padding: 0.5rem;
+    border-radius: 10px;
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid var(--glass-border);
+    color: var(--color-text-secondary);
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.back-link-btn:hover {
+    background: rgba(255, 255, 255, 0.1);
+    color: white;
+    transform: translateX(-2px);
+}

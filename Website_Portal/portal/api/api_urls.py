@@ -6,21 +6,35 @@ Base path: /api/
 """
 from django.urls import path
 from .api_views import (
-    MeView, LogoutView, DashboardView,
-    StudentSubjectsView, StudentGradesView, StudentResultsView, StudentAttendanceView, StudentRemarksView, StudentProfileView,
+    HealthCheckView, MeView, LogoutView, PasswordChangeView, DashboardView,
+    AdminGradingCriteriaView
+)
+from students.api.views import (
+    StudentProfileView, StudentAttendanceView, StudentSubjectsView,
+    StudentGradesView, StudentResultsView, StudentRemarksView
+)
+from staff.api.views import (
+    TeacherAssignmentsView, TeacherClassStudentsView
+)
+# Re-importing everything else from api_views for stability
+from .api_views import (
     StudentReportCardView,
-    TeacherAssignmentsView, TeacherClassStudentsView, TeacherGradeSubmitView, TeacherAttendanceSubmitView, TeacherRemarksSubmitView,
+    TeacherGradeSubmitView, TeacherAttendanceSubmitView, TeacherRemarksSubmitView,
     TeacherProfileView, TeacherAssignmentDetailView, TeacherAuditLogView, TeacherPasswordChangeView,
     TeacherAttendanceRegisterView, TeacherBulkAttendanceView,
-    AdminGradingCriteriaView
+    TeacherClassExcelExportView, TeacherClassExcelImportView
 )
 
 urlpatterns = [
+    # --- System Vitals ---
+    path('health/', HealthCheckView.as_view(), name='api_health_check'),
+
     # --- Auth ---
     # GET  /api/auth/me/      → Returns logged-in user profile + role details
     # POST /api/auth/logout/  → Invalidates the refresh token
     path('auth/me/', MeView.as_view(), name='api_me'),
     path('auth/logout/', LogoutView.as_view(), name='api_logout'),
+    path('auth/password/', PasswordChangeView.as_view(), name='api_password_change'),
             
     # --- Dashboard ---
     # GET  /api/dashboard/    → Returns dashboard data based on user role (STUDENT/TEACHER/ADMIN)
@@ -31,11 +45,11 @@ urlpatterns = [
     path('student/profile/', StudentProfileView.as_view(), name='api_student_profile_alias'),
     
     # --- Student Features ---
-    path('subjects/', StudentSubjectsView.as_view(), name='api_student_subjects'),
-    path('grades/', StudentGradesView.as_view(), name='api_student_grades'),
-    path('results/', StudentResultsView.as_view(), name='api_student_results'),
-    path('attendance/', StudentAttendanceView.as_view(), name='api_student_attendance'),
-    path('remarks/', StudentRemarksView.as_view(), name='api_student_remarks'),
+    path('student/subjects/', StudentSubjectsView.as_view(), name='api_student_subjects'),
+    path('student/grades/', StudentGradesView.as_view(), name='api_student_grades'),
+    path('student/results/', StudentResultsView.as_view(), name='api_student_results'),
+    path('student/attendance/', StudentAttendanceView.as_view(), name='api_student_attendance'),
+    path('student/remarks/', StudentRemarksView.as_view(), name='api_student_remarks'),
     path('student/report-card/', StudentReportCardView.as_view(), name='api_student_report_card_active'),
     path('student/report-card/<int:term_id>/', StudentReportCardView.as_view(), name='api_student_report_card'),
 
@@ -51,6 +65,8 @@ urlpatterns = [
     path('teacher/change-password/', TeacherPasswordChangeView.as_view(), name='api_teacher_change_password'),
     path('teacher/attendance-register/', TeacherAttendanceRegisterView.as_view(), name='api_teacher_attendance_register'),
     path('teacher/bulk-attendance/', TeacherBulkAttendanceView.as_view(), name='api_teacher_bulk_attendance'),
+    path('teacher/class-students/export/', TeacherClassExcelExportView.as_view(), name='api_teacher_class_export'),
+    path('teacher/class-students/import/', TeacherClassExcelImportView.as_view(), name='api_teacher_class_import'),
 
     # --- Admin Settings ---
     path('admin/grading-criteria/', AdminGradingCriteriaView.as_view(), name='api_admin_grading_criteria'),

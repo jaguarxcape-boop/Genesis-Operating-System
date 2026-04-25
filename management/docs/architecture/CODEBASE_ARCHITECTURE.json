@@ -1,0 +1,1788 @@
+{
+  "project_overview": {
+    "name": "St. Francis Digital Portal",
+    "description": "Multi-tenant SaaS school management system with React/Vite frontend and Django/DRF backend",
+    "frontend_tech": [
+      "React 18",
+      "Vite",
+      "React Router DOM v6",
+      "Zustand (state management)",
+      "Vanilla CSS"
+    ],
+    "backend_tech": [
+      "Django 3.2+",
+      "Django REST Framework",
+      "PostgreSQL/SQLite",
+      "JWT Authentication (SimpleJWT)",
+      "TenantMiddleware (multi-tenant)"
+    ],
+    "architecture_pattern": "Multi-tenant SaaS with role-based access control (RBAC)"
+  },
+  "frontend": {
+    "structure": {
+      "src": {
+        "api": "HTTP client layer with endpoint-specific modules",
+        "components": "Reusable UI components organized by role/function",
+        "hooks": "Custom React hooks for shared logic",
+        "pages": "Page components (one per route)",
+        "routes": "Central routing configuration with path definitions",
+        "store": "Zustand stores for global state",
+        "styles": "Shared CSS utilities and variables",
+        "assets": "Images, icons, and static files"
+      }
+    },
+    "routing": {
+      "type": "React Router v6 (BrowserRouter with lazy loading)",
+      "fallback_loader": "Loading spinner component with cyan border",
+      "suspense_wrapper": "Custom SuspenseWrapper for code splitting",
+      "routes": [
+        {
+          "path": "/",
+          "description": "Root route - redirects to /dashboard",
+          "handler": "Navigate component"
+        },
+        {
+          "path": "/login",
+          "component": "Login",
+          "type": "Public",
+          "lazy_loaded": true,
+          "protected": false
+        },
+        {
+          "path": "/admin/setup",
+          "component": "SetupWizardPage",
+          "type": "Admin Setup",
+          "protected": true,
+          "description": "Institutional onboarding wizard"
+        },
+        {
+          "path": "/dashboard",
+          "component": "Dashboard",
+          "type": "Common",
+          "protected": true,
+          "server_side_redirect": "Routes to role-specific dashboard on backend"
+        },
+        {
+          "path": "/student/*",
+          "components": "StudentSubjects, StudentGrades, StudentResults, StudentAttendance, StudentRemarks, StudentProfile, StudentReportCard",
+          "type": "Student Domain",
+          "protected": true,
+          "within_layout": true
+        },
+        {
+          "path": "/teacher/*",
+          "components": "TeacherAssignments, TeacherGradeEntry, AttendanceRegister, TeacherRemarks, TeacherProfile, TeacherAuditLog, TeacherClassOverview, TeacherAssignmentAnalytics",
+          "type": "Teacher Domain",
+          "protected": true,
+          "within_layout": true
+        },
+        {
+          "path": "/admin/*",
+          "components": "AdminDashboard, SetupWizard, AdminGradingSettings, AdminFinance, AcademicLifecycle, PeopleManager, AcademicsManager, AssignmentManager, AdminProfile",
+          "type": "Admin Domain",
+          "protected": true,
+          "requires_guard": "SetupGuard (checks onboarding status)",
+          "within_layout": true
+        },
+        {
+          "path": "*",
+          "component": "NotFound",
+          "type": "Error Handler",
+          "fallback": true
+        }
+      ]
+    },
+    "guard_components": {
+      "ProtectedRoute": {
+        "purpose": "Wraps all routes except public ones",
+        "checks": "User authentication via authStore.isAuthenticated",
+        "redirect": "/login if not authenticated",
+        "location": "src/components/Layout/ProtectedRoute.jsx"
+      },
+      "SetupGuard": {
+        "purpose": "Protects admin pages based on institutional onboarding status",
+        "checks": "authStore.setupComplete flag",
+        "redirect": "Redirects to setup wizard if setupComplete is false",
+        "location": "src/components/Layout/SetupGuard.jsx",
+        "note": "Injected into admin route children"
+      }
+    },
+    "store_structure": {
+      "authStore": {
+        "type": "Zustand store with localStorage persistence",
+        "location": "src/store/authStore.js",
+        "state": {
+          "user": "Current authenticated user object with role, name, school",
+          "accessToken": "JWT access token (60 min expiry)",
+          "refreshToken": "JWT refresh token (7 days expiry)",
+          "isLoading": "Loading state during auth operations",
+          "isAuthenticated": "Boolean flag indicating active session",
+          "error": "Last error message from auth operations",
+          "setupComplete": "Admin-specific: institutional onboarding status",
+          "schoolDetails": "Admin-specific: school metadata (name, colors, etc)",
+          "roadmap": "Admin-specific: onboarding completion roadmap",
+          "temporalDetails": "Admin-specific: academic calendar context",
+          "counts": "Admin-specific: dashboard metrics and counts",
+          "onboardingError": "Admin-specific: onboarding validation errors"
+        },
+        "actions": {
+          "bootstrapAuth": "Restore tokens from localStorage on app load",
+          "login": "POST /api/token/ with username, password, role",
+          "fetchUserData": "GET /api/auth/me/ after successful login",
+          "refreshAccessToken": "POST /api/token/refresh/ when token expires",
+          "setTokens": "Update tokens in state and localStorage",
+          "logout": "POST /api/auth/logout/ and clear all auth state",
+          "checkOnboardingStatus": "GET /academics/onboarding/status/ (admin only)",
+          "fetchUserProfile": "Get full user profile from backend"
+        },
+        "localStorage_keys": [
+          "accessToken",
+          "refreshToken",
+          "user"
+        ]
+      },
+      "tenantStore": {
+        "type": "Zustand store (no persistence)",
+        "location": "src/store/tenantStore.js",
+        "purpose": "Multi-tenant context and school branding",
+        "state": {
+          "schoolId": "Unique school identifier (UUID)",
+          "schoolName": "Display name of the school",
+          "subdomain": "School's subdomain (e.g., 'stfrancis' in stfrancis.portal.com)",
+          "logoUrl": "School logo URL for branding",
+          "primaryColor": "School's primary brand color (hex)",
+          "isLoading": "Loading state during tenant hydration",
+          "error": "Tenant resolution errors",
+          "tenantNotFound": "Flag indicating invalid subdomain",
+          "isMarketingSite": "Flag for root domain (shows landing page)"
+        },
+        "hydration": {
+          "trigger": "App mount via App.jsx effect",
+          "logic": "Detects subdomain from window.location.hostname",
+          "root_domain_detection": "Parts length 1 or 2 (localhost or sms.com)",
+          "api_endpoint": "GET /api/accounts/tenants/config/?subdomain=XXX",
+          "fallback": "Shows UnknownSchool page if tenant not found"
+        },
+        "conditional_renders": [
+          {
+            "condition": "isMarketingSite === true",
+            "renders": "LandingPage component"
+          },
+          {
+            "condition": "tenantNotFound === true",
+            "renders": "UnknownSchool component"
+          },
+          {
+            "condition": "Normal portal",
+            "renders": "Router with protected routes"
+          }
+        ]
+      },
+      "themeStore": {
+        "type": "Zustand store with localStorage persistence",
+        "location": "src/store/themeStore.js",
+        "purpose": "Light/Dark theme toggle",
+        "state": {
+          "theme": "Current theme value ('light' or 'dark')"
+        },
+        "actions": {
+          "toggleTheme": "Toggle between light and dark",
+          "setTheme": "Explicitly set theme value"
+        },
+        "persistence": {
+          "key": "portal-theme",
+          "storage": "localStorage"
+        },
+        "application": "Applied to document.documentElement via data-theme attribute in App.jsx"
+      }
+    },
+    "components": {
+      "Layout": {
+        "Navbar": {
+          "purpose": "Top navigation bar with user menu",
+          "location": "src/components/Layout/Navbar.jsx",
+          "props": "None (reads from authStore and useRoute)",
+          "internal_dependencies": "authStore, tenantStore, useTitle plugin"
+        },
+        "Sidebar": {
+          "purpose": "Left navigation menu with role-aware links",
+          "location": "src/components/Layout/Sidebar.jsx",
+          "menu_structure": {
+            "Student": [
+              "Dashboard",
+              "Subjects",
+              "Grades",
+              "Results",
+              "Attendance",
+              "Remarks",
+              "Report Card",
+              "Profile"
+            ],
+            "Teacher": [
+              "Dashboard",
+              "Assignments",
+              "Grade Entry",
+              "Attendance Register",
+              "Remarks",
+              "Class Overview",
+              "Analytics",
+              "Profile",
+              "Audit Log"
+            ],
+            "Admin": [
+              "Dashboard",
+              "Grading Settings",
+              "Finance",
+              "Academic Lifecycle",
+              "People Manager",
+              "Academics Manager",
+              "Assignments Manager",
+              "Profile"
+            ]
+          },
+          "relies_on": "user.role from authStore"
+        },
+        "Layout": {
+          "purpose": "Main layout wrapper combining Navbar and Sidebar",
+          "location": "src/components/Layout/Layout.jsx",
+          "children": "React Router <Outlet /> for page content",
+          "responsive": "Mobile-aware with sidebar collapse"
+        },
+        "ProtectedRoute": {
+          "purpose": "HOC that wraps authenticated routes",
+          "location": "src/components/Layout/ProtectedRoute.jsx",
+          "logic": "Checks authStore.isAuthenticated; redirects to /login if false"
+        },
+        "SetupGuard": {
+          "purpose": "Guards admin pages based on institution setup status",
+          "location": "src/components/Layout/SetupGuard.jsx",
+          "logic": "Checks authStore.setupComplete; redirects to setup wizard if false"
+        }
+      },
+      "Common": {
+        "PremiumButton": {
+          "purpose": "Button variant for premium/highlight actions",
+          "location": "src/components/Common/PremiumButton.jsx"
+        },
+        "PremiumModal": {
+          "purpose": "Modal dialog with premium styling",
+          "location": "src/components/Common/PremiumModal.jsx"
+        },
+        "GlassCard": {
+          "purpose": "Card component with glass-morphism design",
+          "location": "src/components/Common/GlassCard.jsx",
+          "styling": "Frosted glass effect with backdrop blur"
+        },
+        "ParticlesCanvas": {
+          "purpose": "Animated particles background for visual appeal",
+          "location": "src/components/Common/ParticlesCanvas.jsx",
+          "used_in": "Landing page and auth pages"
+        }
+      },
+      "Admin": {
+        "SetupWizard": {
+          "purpose": "Multi-step institutional onboarding guide",
+          "location": "src/components/Admin/SetupWizard.jsx",
+          "steps": [
+            "School Configuration",
+            "Academic Calendar Setup",
+            "User Onboarding",
+            "Role Assignments",
+            "Grading Criteria",
+            "Subject Mapping"
+          ],
+          "state_dependency": "authStore.roadmap and authStore.counts"
+        },
+        "SetupGuideSidebar": {
+          "purpose": "Sidebar specifically for setup wizard",
+          "location": "src/components/Admin/SetupGuideSidebar.jsx"
+        },
+        "ReadinessCommandCenter": {
+          "purpose": "Dashboard showing institution readiness metrics",
+          "location": "src/components/Admin/ReadinessCommandCenter.jsx"
+        },
+        "ReadinessGauge": {
+          "purpose": "Visual indicator of setup completion percentage",
+          "location": "src/components/Admin/ReadinessGauge.jsx"
+        },
+        "RegistrationModal": {
+          "purpose": "Modal for registering new users",
+          "location": "src/components/Admin/RegistrationModal.jsx",
+          "roles": "Can create STUDENT, TEACHER, ADMIN users"
+        },
+        "PromotionReviewModal": {
+          "purpose": "Modal for reviewing and approving student promotions",
+          "location": "src/components/Admin/PromotionReviewModal.jsx"
+        },
+        "CalibrationGuard": {
+          "purpose": "Guards against data inconsistencies",
+          "location": "src/components/Admin/CalibrationGuard.jsx"
+        }
+      },
+      "Student": {},
+      "Teacher": {}
+    },
+    "pages": {
+      "Auth": {
+        "Login": {
+          "path": "/login",
+          "location": "src/pages/Auth/Login.jsx",
+          "features": [
+            "Role selection dropdown (STUDENT, TEACHER, ADMIN)",
+            "Username/email and password fields",
+            "'Remember me' checkbox",
+            "Error message display",
+            "Calls authStore.login(username, password, role)"
+          ]
+        }
+      },
+      "Common": {
+        "Dashboard": {
+          "path": "/dashboard",
+          "location": "src/pages/Common/Dashboard.jsx",
+          "purpose": "Unified entry point that server-side redirects based on role",
+          "api_call": "GET /api/dashboard/ (role-aware data)",
+          "renders_different_content": [
+            "StudentDashboard data if role === STUDENT",
+            "TeacherDashboard data if role === TEACHER",
+            "AdminDashboard data if role === ADMIN"
+          ]
+        },
+        "NotFound": {
+          "path": "*",
+          "location": "src/pages/Common/NotFound.jsx"
+        },
+        "UnknownSchool": {
+          "path": "N/A (shown when tenantNotFound)",
+          "location": "src/pages/Common/UnknownSchool.jsx",
+          "renders": "Premium error page for invalid subdomains"
+        }
+      },
+      "Marketing": {
+        "LandingPage": {
+          "path": "Root domain or /",
+          "location": "src/pages/Marketing/LandingPage.jsx",
+          "condition": "Shown when isMarketingSite === true",
+          "content": "Product marketing and feature overview"
+        }
+      },
+      "Student": {
+        "StudentDashboard": {
+          "path": "/dashboard (redirected via role)",
+          "location": "src/pages/Student/StudentDashboard.jsx",
+          "api_calls": [
+            "GET /api/dashboard/",
+            "GET /api/student/grades/ (optional)"
+          ],
+          "displays": [
+            "Current form/class",
+            "Active term info",
+            "Recent grades snapshot",
+            "Attendance summary",
+            "Upcoming report card dates"
+          ]
+        },
+        "StudentSubjects": {
+          "path": "/student/subjects",
+          "location": "src/pages/Student/StudentSubjects.jsx",
+          "api_call": "GET /api/subjects/",
+          "displays": "List of subjects assigned to current form"
+        },
+        "StudentGrades": {
+          "path": "/student/grades",
+          "location": "src/pages/Student/StudentGrades.jsx",
+          "api_call": "GET /api/student/grades/?term_id=XXX",
+          "displays": "Current term grades in table format"
+        },
+        "StudentResults": {
+          "path": "/student/results",
+          "location": "src/pages/Student/StudentResults.jsx",
+          "api_call": "GET /api/student/results/",
+          "displays": "Historical grades grouped by year and term"
+        },
+        "StudentAttendance": {
+          "path": "/student/attendance",
+          "location": "src/pages/Student/StudentAttendance.jsx",
+          "api_call": "GET /api/student/attendance/",
+          "displays": "Attendance records with percentage calculation"
+        },
+        "StudentRemarks": {
+          "path": "/student/remarks",
+          "location": "src/pages/Student/StudentRemarks.jsx",
+          "api_call": "GET /api/student/remarks/",
+          "displays": "Class teacher remarks per term"
+        },
+        "StudentProfile": {
+          "path": "/student/profile",
+          "location": "src/pages/Student/StudentProfile.jsx",
+          "api_call": "GET /api/student/profile/",
+          "displays": [
+            "Personal info (DoB, gender, nationality)",
+            "Guardian contact details",
+            "Medical records",
+            "Enrollment history"
+          ]
+        },
+        "StudentReportCard": {
+          "path": "/student/report-card/:termId or /student/report-card/active",
+          "location": "src/pages/Student/StudentReportCard.jsx",
+          "api_call": "GET /api/student/report-card/:termId or /api/student/report-card/",
+          "features": [
+            "Display formatted report card",
+            "Print to PDF download (server-side)",
+            "Navigate between terms via dropdown"
+          ]
+        }
+      },
+      "Teacher": {
+        "TeacherDashboard": {
+          "path": "/dashboard (redirected via role)",
+          "location": "src/pages/Teacher/TeacherDashboard.jsx",
+          "api_calls": [
+            "GET /api/dashboard/",
+            "GET /api/teacher/assignments/"
+          ],
+          "displays": [
+            "Assigned classes (forms and subjects)",
+            "Pending tasks (grades, remarks, attendance)",
+            "Recent audit log entries"
+          ]
+        },
+        "TeacherAssignments": {
+          "path": "/teacher/assignments",
+          "location": "src/pages/Teacher/TeacherAssignments.jsx",
+          "api_call": "GET /api/teacher/assignments/",
+          "displays": "List of subject+form assignments for active term"
+        },
+        "TeacherGradeEntry": {
+          "path": "/teacher/grades/:assignmentId",
+          "location": "src/pages/Teacher/TeacherGradeEntry.jsx",
+          "api_calls": [
+            "GET /api/teacher/class-students/?assignment_id=X&type=SUBJECT",
+            "GET /api/teacher/assignment-detail/:assignmentId"
+          ],
+          "features": [
+            "Table of students for selected subject/form",
+            "Input fields for test scores (test_1, test_2, group_work, project_work, exam)",
+            "POST /api/teacher/submit-grades/ on save"
+          ]
+        },
+        "AttendanceRegister": {
+          "path": "/teacher/attendance/:formId",
+          "location": "src/pages/Teacher/AttendanceRegister.jsx",
+          "api_calls": [
+            "GET /api/teacher/attendance-register/?form_id=X",
+            "POST /api/teacher/submit-attendance/"
+          ],
+          "features": [
+            "Calendar grid of school days (week view)",
+            "Student roster with checkboxes",
+            "Mark present/absent per student per day",
+            "Bulk action: mark multiple days as present"
+          ]
+        },
+        "TeacherRemarks": {
+          "path": "/teacher/remarks/:formId",
+          "location": "src/pages/Teacher/TeacherRemarks.jsx",
+          "api_calls": [
+            "GET /api/teacher/class-students/?assignment_id=X&type=FORM",
+            "POST /api/teacher/submit-remarks/"
+          ],
+          "features": [
+            "Table of students in assigned form",
+            "Text fields for remarks, conduct, interest",
+            "Submit multiple remarks at once"
+          ]
+        },
+        "TeacherProfile": {
+          "path": "/teacher/profile",
+          "location": "src/pages/Teacher/TeacherProfile.jsx",
+          "api_call": "GET /api/teacher/profile/",
+          "displays": [
+            "Personal info",
+            "Employment details",
+            "Bank account info",
+            "School assignments"
+          ]
+        },
+        "TeacherClassOverview": {
+          "path": "/teacher/class-overview/:formId",
+          "location": "src/pages/Teacher/TeacherClassOverview.jsx",
+          "api_call": "GET /api/teacher/class-students/?assignment_id=X&type=FORM",
+          "displays": "Detailed class roster with performance stats"
+        },
+        "TeacherAssignmentAnalytics": {
+          "path": "/teacher/analytics/:assignmentId",
+          "location": "src/pages/Teacher/TeacherAssignmentAnalytics.jsx",
+          "api_call": "GET /api/teacher/assignment-detail/:assignmentId",
+          "displays": [
+            "Class performance statistics",
+            "Grade distribution charts",
+            "Student progress tracking"
+          ]
+        },
+        "TeacherAuditLog": {
+          "path": "/teacher/audit-log",
+          "location": "src/pages/Teacher/TeacherAuditLog.jsx",
+          "api_call": "GET /api/teacher/audit-log/",
+          "displays": "History of all grade entries, deletions, and modifications"
+        }
+      },
+      "Admin": {
+        "AdminDashboard": {
+          "path": "/admin/dashboard",
+          "location": "src/pages/Admin/AdminDashboard.jsx",
+          "api_calls": [
+            "GET /api/dashboard/",
+            "GET /academics/onboarding/status/"
+          ],
+          "displays": [
+            "Onboarding status",
+            "User counts",
+            "Institutional readiness gauge",
+            "Recent system activities"
+          ]
+        },
+        "SetupWizardPage": {
+          "path": "/admin/setup",
+          "location": "src/pages/Admin/SetupWizardPage.jsx",
+          "multi_step": true,
+          "steps": {
+            "step_1": "School Configuration (name, colors, contact)",
+            "step_2": "Academic Year Setup (start dates, terms)",
+            "step_3": "Department & Forms Setup",
+            "step_4": "Subject Mapping",
+            "step_5": "Grading Criteria",
+            "step_6": "User Approvals",
+            "step_7": "Teacher Assignments"
+          }
+        },
+        "AdminGradingSettings": {
+          "path": "/admin/grading-settings",
+          "location": "src/pages/Admin/AdminGradingSettings.jsx",
+          "api_calls": [
+            "GET /academics/grading-criteria/",
+            "POST /academics/grading-criteria/"
+          ],
+          "features": [
+            "Configure test max scores",
+            "Set CA vs Exam weightage",
+            "Define grade letter boundaries"
+          ]
+        },
+        "AdminFinance": {
+          "path": "/admin/finance/*",
+          "location": "src/pages/Admin/AdminFinance.jsx",
+          "api_calls": [
+            "GET /admin/finance/fee-structures/",
+            "POST /admin/finance/fee-structures/"
+          ],
+          "features": [
+            "Configure fee structures by form and year",
+            "View student financial summaries",
+            "Process payments and adjustments"
+          ]
+        },
+        "AcademicLifecycle": {
+          "path": "/admin/lifecycle",
+          "location": "src/pages/Admin/AcademicLifecycle.jsx",
+          "api_calls": [
+            "POST /academics/lifecycle/term/:termId/close/",
+            "POST /academics/lifecycle/year/:yearId/archive/",
+            "POST /academics/lifecycle/year/:yearId/recommend-promotions/",
+            "GET /academics/lifecycle/year/:yearId/promotion-decisions/",
+            "POST /academics/lifecycle/year/:yearId/apply-promotions/"
+          ],
+          "features": [
+            "Close terms (lock grades)",
+            "Archive years",
+            "Recommend student promotions",
+            "Apply promotions to forms"
+          ]
+        },
+        "PeopleManager": {
+          "path": "/admin/people/*",
+          "location": "src/pages/Admin/PeopleManager.jsx",
+          "api_calls": [
+            "GET /admin/accounts/users/pending/",
+            "POST /admin/accounts/users/:userId/approve/",
+            "POST /admin/accounts/users/",
+            "GET /admin/students/profiles/",
+            "GET /admin/staff/profiles/"
+          ],
+          "features": [
+            "Approve pending user registrations",
+            "Register new students and teachers",
+            "Manage user profiles in bulk"
+          ]
+        },
+        "AcademicsManager": {
+          "path": "/admin/academics/*",
+          "location": "src/pages/Admin/AcademicsManager.jsx",
+          "api_calls": [
+            "GET /academics/years/",
+            "POST /academics/years/",
+            "GET /academics/terms/",
+            "POST /academics/terms/",
+            "GET /academics/forms/",
+            "POST /academics/forms/",
+            "GET /academics/departments/",
+            "POST /academics/departments/"
+          ],
+          "features": [
+            "Create and manage academic years",
+            "Configure terms (duration, dates)",
+            "Define school forms (classes)",
+            "Organize departments"
+          ]
+        },
+        "AssignmentManager": {
+          "path": "/admin/assignments",
+          "location": "src/pages/Admin/AssignmentManager.jsx",
+          "api_calls": [
+            "GET /academics/subjects/",
+            "POST /admin/assignments/ (implied)"
+          ],
+          "features": [
+            "Assign teachers to subjects/forms",
+            "Assign form tutors (class teachers)",
+            "View current assignments"
+          ]
+        },
+        "AdminProfile": {
+          "path": "/admin/profile",
+          "location": "src/pages/Admin/AdminProfile.jsx",
+          "features": "Admin user profile and preferences"
+        }
+      }
+    },
+    "api_client": {
+      "base_config": {
+        "location": "src/api/config.js",
+        "endpoints_exported": [
+          "API_BASE_URL",
+          "MEDIA_BASE_URL",
+          "ENDPOINTS (constants)"
+        ]
+      },
+      "http_client": {
+        "location": "src/api/auth/client.js",
+        "functions": [
+          "apiRequest(endpoint, options)",
+          "apiGet(endpoint)",
+          "apiPost(endpoint, data)",
+          "apiPut(endpoint, data)",
+          "apiDelete(endpoint)"
+        ],
+        "features": [
+          "Automatic token refresh on 401",
+          "Error message extraction (detail or field errors)",
+          "FormData support for file uploads",
+          "X-School-ID header injection from tenantStore"
+        ],
+        "authentication": "Bearer token in Authorization header"
+      },
+      "api_modules": {
+        "auth": {
+          "location": "src/api/auth/auth.js",
+          "functions": [
+            "authLogin(username, password)",
+            "authLogout(refreshToken)",
+            "authGetMe()"
+          ]
+        },
+        "student": {
+          "location": "src/api/student/",
+          "modules": [
+            {
+              "file": "student.js",
+              "functions": [
+                "studentGetGrades(termId)",
+                "studentGetProfile()",
+                "studentGetReportCard(yearId, termId)",
+                "studentGetReportCardPrintUrl(yearId, termId)"
+              ]
+            },
+            {
+              "file": "results.js",
+              "functions": []
+            },
+            {
+              "file": "profile.js",
+              "functions": []
+            }
+          ]
+        },
+        "teacher": {
+          "location": "src/api/teacher/",
+          "modules": [
+            {
+              "file": "teacher.js",
+              "functions": [
+                "teacherGetAssignments()",
+                "teacherGetClassStudents(assignmentId, type)",
+                "teacherSubmitGrades(grades)",
+                "teacherSubmitAttendance(formId, date, records)",
+                "teacherGetAttendanceRegister(formId)",
+                "teacherBulkMarkAttendance(formId, studentIds, dayIds)",
+                "teacherSubmitRemarks(remarks)",
+                "teacherGetProfile()",
+                "teacherGetAssignmentDetail(assignmentId)",
+                "teacherGetAuditLog()"
+              ]
+            },
+            {
+              "file": "grades.js",
+              "functions": []
+            },
+            {
+              "file": "attendance.js",
+              "functions": []
+            },
+            {
+              "file": "remarks.js",
+              "functions": []
+            }
+          ]
+        },
+        "admin": {
+          "location": "src/api/admin/",
+          "modules": [
+            {
+              "file": "academics.js",
+              "functions": [
+                "getYears()",
+                "createYear(payload)",
+                "getTerms()",
+                "createTerm(payload)",
+                "getDepartments()",
+                "createDepartment(payload)",
+                "getForms()",
+                "createForm(payload)",
+                "getSubjects()",
+                "createSubject(payload)",
+                "updateSubject(id, payload)",
+                "closeTerm(termId)",
+                "archiveYear(yearId)",
+                "getIntegrityStats(termId)",
+                "recommendPromotions(yearId)",
+                "getPromotionDecisions(yearId)",
+                "applyPromotions(yearId)"
+              ]
+            },
+            {
+              "file": "people.js",
+              "functions": [
+                "getPendingUsers()",
+                "approveUser(userUuid)",
+                "getStudents()",
+                "getStaff()",
+                "registerUser(userData)",
+                "registerStudentProfile(profileData)",
+                "registerTeacherProfile(profileData)"
+              ]
+            },
+            {
+              "file": "onboarding.js",
+              "functions": []
+            },
+            {
+              "file": "finance.js",
+              "functions": []
+            }
+          ]
+        },
+        "common": {
+          "location": "src/api/common/",
+          "modules": [
+            {
+              "file": "dashboard.js",
+              "functions": [
+                "getDashboard()"
+              ],
+              "note": "Role-aware endpoint returns different data per user role"
+            },
+            {
+              "file": "subjects.js",
+              "functions": []
+            }
+          ]
+        }
+      },
+      "endpoint_patterns": {
+        "jwt_tokens": {
+          "login": "POST /api/token/",
+          "refresh": "POST /api/token/refresh/"
+        },
+        "authentication": {
+          "current_user": "GET /api/auth/me/",
+          "logout": "POST /api/auth/logout/",
+          "change_password": "POST /api/auth/password/"
+        },
+        "dashboard": "GET /api/dashboard/",
+        "student_endpoints": {
+          "profile": "GET /api/student/profile/",
+          "grades": "GET /api/student/grades/?term_id=X",
+          "results": "GET /api/student/results/",
+          "attendance": "GET /api/student/attendance/",
+          "remarks": "GET /api/student/remarks/",
+          "report_card": "GET /api/student/report-card/ or GET /api/student/report-card/:termId/",
+          "subjects": "GET /api/subjects/"
+        },
+        "teacher_endpoints": {
+          "assignments": "GET /api/teacher/assignments/",
+          "class_students": "GET /api/teacher/class-students/?assignment_id=X&type=SUBJECT|FORM",
+          "submit_grades": "POST /api/teacher/submit-grades/",
+          "attendance_register": "GET /api/teacher/attendance-register/?form_id=X",
+          "submit_attendance": "POST /api/teacher/submit-attendance/",
+          "bulk_attendance": "POST /api/teacher/bulk-attendance/",
+          "submit_remarks": "POST /api/teacher/submit-remarks/",
+          "profile": "GET /api/teacher/profile/",
+          "assignment_detail": "GET /api/teacher/assignment-detail/:assignmentId/",
+          "audit_log": "GET /api/teacher/audit-log/"
+        },
+        "admin_endpoints": {
+          "academics_years": "GET/POST /academics/years/",
+          "academics_terms": "GET/POST /academics/terms/",
+          "academics_departments": "GET/POST /academics/departments/",
+          "academics_forms": "GET/POST /academics/forms/",
+          "academics_subjects": "GET/POST /academics/subjects/",
+          "academics_grading_criteria": "GET/POST /academics/grading-criteria/",
+          "lifecycle_close_term": "POST /academics/lifecycle/term/:termId/close/",
+          "lifecycle_archive_year": "POST /academics/lifecycle/year/:yearId/archive/",
+          "lifecycle_recommend_promotions": "POST /academics/lifecycle/year/:yearId/recommend-promotions/",
+          "lifecycle_promotions": "GET /academics/lifecycle/year/:yearId/promotion-decisions/",
+          "lifecycle_apply_promotions": "POST /academics/lifecycle/year/:yearId/apply-promotions/",
+          "users_pending": "GET /admin/accounts/users/pending/",
+          "users_approve": "POST /admin/accounts/users/:userId/approve/",
+          "users_register": "POST /admin/accounts/users/",
+          "students_list": "GET /admin/students/profiles/",
+          "students_register": "POST /admin/students/profiles/",
+          "staff_list": "GET /admin/staff/profiles/",
+          "staff_register": "POST /admin/staff/profiles/",
+          "onboarding_status": "GET /academics/onboarding/status/",
+          "tenant_config": "GET /accounts/tenants/config/?subdomain=X"
+        }
+      }
+    },
+    "hooks": {
+      "useAuth": {
+        "location": "src/hooks/useAuth.js",
+        "purpose": "Convenience hook for accessing auth store and methods",
+        "exports": "Custom hook wrapper around zustand authStore"
+      },
+      "useTitle": {
+        "location": "src/hooks/useTitle.js",
+        "purpose": "Set document title on route changes",
+        "exports": "Hook that updates document.title"
+      }
+    }
+  },
+  "backend": {
+    "structure": {
+      "project_root": "Website_Portal/",
+      "settings_module": "Website_Portal/Website_Portal/settings.py",
+      "core_apps": [
+        "accounts (User auth, School/Tenant model)",
+        "academics (Years, Terms, Subjects, Grading)",
+        "students (StudentProfile, StudentEnrollment)",
+        "staff (TeacherProfile, SubjectAssignmentToTeacher, FormAssignmentToTeacher)",
+        "attendance (ClassAttendanceSession, StudentAttendanceRecord, SchoolCalendarDay)",
+        "finance (FeeCategory, FeeStructure, StudentLedgerAccount, Transaction, StaffPayrollProfile)",
+        "portal (Central views, utilities, API routing)",
+        "marketing (Optional: landing page)"
+      ]
+    },
+    "models": {
+      "accounts": {
+        "School": {
+          "purpose": "Tenant model for SaaS architecture",
+          "fields": [
+            "uuid (unique identifier)",
+            "name (display name)",
+            "subdomain (unique, e.g., 'stfrancis')",
+            "logo (image field)",
+            "motto, tagline (branding)",
+            "address, phone_number, contact_email",
+            "primary_color, secondary_color (hex colors)",
+            "mission_statement",
+            "created_at"
+          ],
+          "relationship": "Foreign key for all tenant-aware models"
+        },
+        "User": {
+          "extends": "AbstractUser (Django auth)",
+          "purposes": "Core authentication model with RBAC",
+          "fields": [
+            "uuid (unique identifier)",
+            "username_handle (globally unique, format: username@subdomain)",
+            "email, password (inherited from AbstractUser)",
+            "first_name, last_name",
+            "role (STUDENT, TEACHER, ADMIN choice field)",
+            "school (FK to School, tenant isolation)",
+            "is_approved (must be true to login)",
+            "is_active (soft delete via is_deleted)",
+            "is_staff, is_superuser (Django admin only)"
+          ],
+          "manager": "TenantAwareUserManager with get_by_natural_key override for JWT auth",
+          "mixin": "TenantAwareModel for school scoping"
+        }
+      },
+      "academics": {
+        "AcademicYear": {
+          "purpose": "Container for all terms in a calendar year",
+          "fields": [
+            "year (string, format: '2025/2026')",
+            "starts_at (DateField)",
+            "ended_at (DateField, scheduled)",
+            "year_status (ACTIVE, INACTIVE, ARCHIVED choice)",
+            "is_active (boolean flag)",
+            "archived_at (timestamp of finalization)",
+            "school (FK to School)"
+          ],
+          "constraints": "Unique per school"
+        },
+        "AcademicTerm": {
+          "purpose": "Three-term structure within academic year",
+          "fields": [
+            "year (FK to AcademicYear)",
+            "term (FIRST_TERM, SECOND_TERM, THIRD_TERM choice)",
+            "starts_on, ends_on (DateFields)",
+            "ended_at (actual close date, locks data)",
+            "term_status (ACTIVE, INACTIVE choice)",
+            "is_active (boolean flag)",
+            "is_locked (admin freeze on grade edits)",
+            "grading_criteria (FK to GradingCriteria)",
+            "school (FK to School)"
+          ],
+          "constraints": "Unique per year+term+school"
+        },
+        "GradingCriteria": {
+          "purpose": "Template for how grades are calculated",
+          "fields": [
+            "name (e.g., 'Standard Primary (60/40)')",
+            "test_1_max, test_2_max, group_work_max, project_work_max (max scores)",
+            "exam_max (exam score max, typically 100)",
+            "ca_weightage, exam_weightage (percentage weights)",
+            "is_active (default for new terms)",
+            "school (FK to School)"
+          ]
+        },
+        "Department": {
+          "purpose": "Grade groupings (Early Grade, Lower Primary, Upper Primary, JHS)",
+          "fields": [
+            "name (choice: EARLY_GRADE, LOWER_PRIMARY, UPPER_PRIMARY, JHS)",
+            "head_of_department (FK to TeacherProfile, nullable)",
+            "school (FK to School)"
+          ],
+          "constraints": "Unique per school"
+        },
+        "SchoolForm": {
+          "purpose": "Class groups (e.g., 'Basic 7', 'Form 6')",
+          "fields": [
+            "name (e.g., 'Basic 7')",
+            "code (short code, e.g., 'B7')",
+            "department (FK to Department)",
+            "next_form (self-referencing, for automatic promotion)",
+            "school (FK to School)"
+          ],
+          "constraints": "Unique per school (name and code)"
+        },
+        "Subject": {
+          "purpose": "Academic subject (Math, English, Science, etc)",
+          "fields": [
+            "name (e.g., 'Mathematics (LP)' with department prefix)",
+            "code (e.g., 'MATH-LP')",
+            "description",
+            "is_core (boolean)",
+            "is_elective (boolean)",
+            "category (ACADEMIC, VOCATIONAL, INTERNAL, OTHER choice)",
+            "department (FK to Department)",
+            "forms (many-to-many with SchoolForm)",
+            "school (FK to School)"
+          ]
+        },
+        "Timetable": {
+          "purpose": "Class schedule (optional, not deeply used)",
+          "fields": [
+            "term (FK to AcademicTerm)",
+            "form (FK to SchoolForm)",
+            "subject (FK to Subject)",
+            "teacher (FK to TeacherProfile)",
+            "day_of_week, start_time, end_time",
+            "school (FK to School)"
+          ]
+        },
+        "GradeResult": {
+          "purpose": "Individual student's grades in a subject for a term",
+          "fields": [
+            "student (FK to StudentProfile)",
+            "term (FK to AcademicTerm)",
+            "subject (FK to Subject)",
+            "assignment (FK to SubjectAssignmentToTeacher)",
+            "test_1, test_2, group_work, project_work, exam (score fields)",
+            "ca_score (continuous assessment aggregate)",
+            "total_score (final computed score)",
+            "grade_letter (A, B, C, etc)",
+            "status (computed)",
+            "entry_status (INCOMPLETE, COMPLETE)",
+            "created_at, updated_at, submitted_at"
+          ]
+        },
+        "GradeAuditLog": {
+          "purpose": "Immutable log of all grade changes (who, when, what changed)",
+          "fields": [
+            "grade (FK to GradeResult)",
+            "changed_by (FK to User, teacher or admin)",
+            "changed_at (timestamp)",
+            "old_value, new_value (before/after snapshots)",
+            "field_name (which field was changed)",
+            "action (CREATE, UPDATE, DELETE, REVERT)"
+          ]
+        },
+        "ClassTeacherRemark": {
+          "purpose": "Class teacher's qualitative assessment per student per term",
+          "fields": [
+            "student (FK to StudentProfile)",
+            "term (FK to AcademicTerm)",
+            "form_assignment (FK to FormAssignmentToTeacher)",
+            "remark (text field for narrative feedback)",
+            "conduct (A, B, C, D rating)",
+            "interest (A, B, C, D rating)",
+            "created_at, updated_at"
+          ]
+        }
+      },
+      "students": {
+        "StudentProfile": {
+          "purpose": "Student's personal and enrollment record",
+          "fields": [
+            "uuid (unique identifier)",
+            "user (OneToOne FK to User, auth connection)",
+            "admission_number (auto-generated, format: SF/S/YYYY/NNNN)",
+            "admission_date",
+            "form (FK to SchoolForm, current class)",
+            "department (FK to Department)",
+            "is_active, is_alumnus (status flags)",
+            "date_of_birth, gender, nationality, religion",
+            "blood_group, allergies, medical_conditions",
+            "profile_picture (image field)",
+            "residential_address, gps_address",
+            "guardian_title, guardian_name, guardian_phone, guardian_email",
+            "guardian_relationship, guardian_occupation",
+            "elective_subjects (M2M with Subject)",
+            "school (FK to School)"
+          ],
+          "auto_generation": "admission_number is auto-assigned on save if blank"
+        },
+        "StudentEnrollment": {
+          "purpose": "Track student's form placement per academic year (supports promotion/retention)",
+          "fields": [
+            "student (FK to StudentProfile)",
+            "academic_year (FK to AcademicYear)",
+            "form (FK to SchoolForm)",
+            "department (FK to Department)",
+            "status (ACTIVE, PROMOTED, REPEATED, TRANSFERRED_OUT, WITHDRAWN, COMPLETED)",
+            "is_current (boolean, only one per student)",
+            "started_at, ended_at (dates)",
+            "school (FK to School)"
+          ]
+        }
+      },
+      "staff": {
+        "TeacherProfile": {
+          "purpose": "Teacher's professional and payroll record",
+          "fields": [
+            "uuid (unique identifier)",
+            "user (OneToOne FK to User)",
+            "employee_id (auto-generated, format: SF/T/YYYY/NNNN)",
+            "hire_date",
+            "is_active",
+            "department (FK to Department)",
+            "qualification (DIPLOMA, DEGREE, MASTERS, PHD, OTHER choice)",
+            "specialization (MATHEMATICS, ENGLISH, SCIENCE, etc choice)",
+            "phone_number, address, gps_address, house_number",
+            "profile_picture (image field)",
+            "account_provider_name (GCB, STANBIC, MOMO, etc)",
+            "account_number, account_holder_name",
+            "school (FK to School)"
+          ],
+          "auto_generation": "employee_id is auto-assigned on save if blank"
+        },
+        "SubjectAssignmentToTeacher": {
+          "purpose": "Links teacher to subject+form+term",
+          "fields": [
+            "teacher (FK to TeacherProfile)",
+            "subject (FK to Subject)",
+            "form (FK to SchoolForm)",
+            "term (FK to AcademicTerm)",
+            "school (FK to School)"
+          ],
+          "constraints": "Unique per school+subject+form+term",
+          "validation": "Checks term not ended, subject valid for form, department alignment"
+        },
+        "FormAssignmentToTeacher": {
+          "purpose": "Assigns a class tutor (form advisor) to a form for a term",
+          "fields": [
+            "teacher (FK to TeacherProfile)",
+            "form (FK to SchoolForm)",
+            "term (FK to AcademicTerm)",
+            "school (FK to School)"
+          ]
+        }
+      },
+      "attendance": {
+        "SchoolCalendarDay": {
+          "purpose": "Tracks open/holiday/closed days in the attendance register",
+          "fields": [
+            "term (FK to AcademicTerm)",
+            "date (DateField, Monday-Friday only)",
+            "week_number (auto-calculated, sequential within term)",
+            "day_status (OPEN, HOLIDAY, CLOSED choice)",
+            "label (required for holidays/closures, e.g., 'Christmas Break')",
+            "notes (optional additional info)",
+            "school (FK to School)"
+          ],
+          "constraints": "Unique per school+term+date",
+          "validation": "Weekday check, within term date range, label required for non-open days"
+        },
+        "ClassAttendanceSession": {
+          "purpose": "A single attendance-taking event for a form",
+          "fields": [
+            "form_assignment (FK to FormAssignmentToTeacher)",
+            "term (FK to AcademicTerm)",
+            "date (DateField)",
+            "recorded_by (FK to User, teacher who recorded it)",
+            "recorded_at (timestamp)",
+            "is_submitted (locked after submission)"
+          ]
+        },
+        "StudentAttendanceRecord": {
+          "purpose": "Individual student's attendance for a session",
+          "fields": [
+            "student (FK to StudentProfile)",
+            "session (FK to ClassAttendanceSession)",
+            "attendance_status (PRESENT, ABSENT, LATE, EXCUSED choice)",
+            "recorded_at (timestamp)",
+            "school (FK to School)"
+          ]
+        }
+      },
+      "finance": {
+        "FeeCategory": {
+          "purpose": "Fee types (Tuition, Boarding, Activities, etc)",
+          "fields": [
+            "name (e.g., 'Tuition Fee')",
+            "description",
+            "is_compulsory (boolean)",
+            "school (FK to School)"
+          ],
+          "constraints": "Unique per school"
+        },
+        "FeeStructure": {
+          "purpose": "Standard fee amount per form per year",
+          "fields": [
+            "category (FK to FeeCategory)",
+            "academic_year (FK to AcademicYear)",
+            "form (FK to SchoolForm)",
+            "amount (decimal in GHS)",
+            "school (FK to School)"
+          ],
+          "constraints": "Unique per school+category+year+form"
+        },
+        "StudentLedgerAccount": {
+          "purpose": "Student's financial account (balance tracking)",
+          "fields": [
+            "student (OneToOne FK to StudentProfile)",
+            "balance (decimal, negative=debt, positive=credit)",
+            "last_updated (timestamp)",
+            "school (FK to School)"
+          ]
+        },
+        "Transaction": {
+          "purpose": "Immutable financial transaction log",
+          "fields": [
+            "ledger (FK to StudentLedgerAccount)",
+            "transaction_type (INVOICE, PAYMENT, ADJUSTMENT, REFUND choice)",
+            "amount (decimal)",
+            "payment_method (CASH, BANK_TRANSFER, MOBILE_MONEY, CHEQUE, SCHOLARSHIP, OTHER)",
+            "reference_number (receipt ID, Tx ID, cheque no)",
+            "description (narrative)",
+            "recorded_by (FK to User)",
+            "timestamp (auto_now_add)",
+            "term (FK to AcademicTerm, optional context)",
+            "school (FK to School)"
+          ]
+        },
+        "StaffPayrollProfile": {
+          "purpose": "Teacher salary and payroll details",
+          "fields": [
+            "staff (OneToOne FK to TeacherProfile)",
+            "base_salary (decimal)",
+            "bank_name, account_number",
+            "ssf_number (Social Security Fund)",
+            "tax_id",
+            "is_active (boolean)",
+            "school (FK to School)"
+          ]
+        }
+      },
+      "portal": {
+        "note": "Portal app mostly contains views and utilities; core models are in other apps"
+      }
+    },
+    "views_and_endpoints": {
+      "accounts_api": {
+        "location": "accounts/api/",
+        "user_viewset": {
+          "endpoints": [
+            "GET    /api/accounts/users/",
+            "POST   /api/accounts/users/",
+            "GET    /api/accounts/users/:uuid/",
+            "PUT    /api/accounts/users/:uuid/",
+            "DELETE /api/accounts/users/:uuid/",
+            "GET    /api/accounts/users/pending/ (custom action)",
+            "POST   /api/accounts/users/:uuid/approve/ (custom action)"
+          ],
+          "permission": "IsAuthenticated for get, IsAdmin for create/edit"
+        },
+        "tenant_config_view": {
+          "endpoint": "GET /api/accounts/tenants/config/?subdomain=XXX",
+          "purpose": "Frontend retrieves school details by subdomain",
+          "returns": "School object with id, name, subdomain, logoUrl, primaryColor"
+        },
+        "token_obtain_view": {
+          "endpoint": "POST /api/token/",
+          "purpose": "JWT token generation (login)",
+          "authentication": "None (skipAuth)",
+          "uses": "TenantTokenObtainPairSerializer"
+        },
+        "current_user_view": {
+          "endpoint": "GET /api/auth/me/",
+          "purpose": "Get authenticated user's full profile",
+          "returns": "UserSerializer with role and school details"
+        },
+        "logout_view": {
+          "endpoint": "POST /api/auth/logout/",
+          "purpose": "Revoke refresh token (blacklist)",
+          "authentication": "Bearer token required"
+        }
+      },
+      "academics_viewsets": {
+        "location": "academics/views.py",
+        "viewsets": [
+          {
+            "name": "AcademicYearViewSet",
+            "endpoints": [
+              "GET    /api/academics/years/",
+              "POST   /api/academics/years/",
+              "GET    /api/academics/years/:id/",
+              "PUT    /api/academics/years/:id/"
+            ],
+            "permission": "InternalAdminPermission (admin only)"
+          },
+          {
+            "name": "AcademicTermViewSet",
+            "endpoints": [
+              "GET    /api/academics/terms/",
+              "POST   /api/academics/terms/",
+              "GET    /api/academics/terms/:id/",
+              "PUT    /api/academics/terms/:id/"
+            ],
+            "permission": "InternalAdminPermission (admin only)"
+          },
+          {
+            "name": "DepartmentViewSet",
+            "endpoints": [
+              "GET    /api/academics/departments/",
+              "POST   /api/academics/departments/"
+            ]
+          },
+          {
+            "name": "SchoolFormViewSet",
+            "endpoints": [
+              "GET    /api/academics/forms/",
+              "POST   /api/academics/forms/"
+            ]
+          },
+          {
+            "name": "SubjectViewSet",
+            "endpoints": [
+              "GET    /api/academics/subjects/",
+              "POST   /api/academics/subjects/"
+            ]
+          },
+          {
+            "name": "GradingCriteriaViewSet",
+            "endpoints": [
+              "GET    /api/academics/grading-criteria/",
+              "POST   /api/academics/grading-criteria/"
+            ]
+          },
+          {
+            "name": "AcademicLifecycleViewSet",
+            "endpoints": [
+              "POST   /api/academics/lifecycle/term/:termId/close/",
+              "POST   /api/academics/lifecycle/year/:yearId/archive/",
+              "POST   /api/academics/lifecycle/year/:yearId/recommend-promotions/",
+              "GET    /api/academics/lifecycle/year/:yearId/promotion-decisions/",
+              "POST   /api/academics/lifecycle/year/:yearId/apply-promotions/"
+            ],
+            "uses_engine": [
+              "TermRolloverManager",
+              "YearRolloverManager"
+            ]
+          },
+          {
+            "name": "OnboardingViewSet",
+            "endpoints": [
+              "GET    /api/academics/onboarding/status/"
+            ],
+            "returns": "setup_complete, school_details, roadmap, temporal_details, counts"
+          }
+        ]
+      },
+      "portal_api_views": {
+        "location": "portal/api/api_views.py",
+        "views": [
+          {
+            "name": "MeView",
+            "endpoint": "GET /api/auth/me/",
+            "purpose": "Returns authenticated user profile with role details"
+          },
+          {
+            "name": "LogoutView",
+            "endpoint": "POST /api/auth/logout/",
+            "purpose": "Invalidates refresh token"
+          },
+          {
+            "name": "PasswordChangeView",
+            "endpoint": "POST /api/auth/password/",
+            "purpose": "Change user password"
+          },
+          {
+            "name": "DashboardView",
+            "endpoint": "GET /api/dashboard/",
+            "purpose": "Role-aware unified dashboard endpoint",
+            "returns_for": {
+              "STUDENT": "Grades, attendance, form info, recent remarks",
+              "TEACHER": "Assignments, pending grades/remarks/attendance, class lists",
+              "ADMIN": "Onboarding status, user counts, system health"
+            }
+          },
+          {
+            "name": "StudentSubjectsView",
+            "endpoint": "GET /api/subjects/",
+            "purpose": "Subjects assigned to student's current form"
+          },
+          {
+            "name": "StudentGradesView",
+            "endpoint": "GET /api/student/grades/?term_id=X",
+            "purpose": "Grades for student in a specific term"
+          },
+          {
+            "name": "StudentResultsView",
+            "endpoint": "GET /api/student/results/",
+            "purpose": "Historical grades grouped by year/term"
+          },
+          {
+            "name": "StudentAttendanceView",
+            "endpoint": "GET /api/student/attendance/",
+            "purpose": "Attendance records"
+          },
+          {
+            "name": "StudentRemarksView",
+            "endpoint": "GET /api/student/remarks/",
+            "purpose": "Class teacher remarks per term"
+          },
+          {
+            "name": "StudentProfileView",
+            "endpoint": "GET /api/student/profile/",
+            "purpose": "Full student profile with enrollment and guardian info"
+          },
+          {
+            "name": "StudentReportCardView",
+            "endpoint": "GET /api/student/report-card/ or GET /api/student/report-card/:termId/",
+            "purpose": "Formatted report card for term"
+          },
+          {
+            "name": "TeacherAssignmentsView",
+            "endpoint": "GET /api/teacher/assignments/",
+            "purpose": "Subject and form assignments for active term"
+          },
+          {
+            "name": "TeacherClassStudentsView",
+            "endpoint": "GET /api/teacher/class-students/?assignment_id=X&type=SUBJECT|FORM",
+            "purpose": "Student roster for a specific assignment"
+          },
+          {
+            "name": "TeacherGradeSubmitView",
+            "endpoint": "POST /api/teacher/submit-grades/",
+            "purpose": "Submit grades for students",
+            "body": "{grades: [{grade_id, scores: {test_1, test_2, group_work, project_work, exam}}]}"
+          },
+          {
+            "name": "TeacherAttendanceRegisterView",
+            "endpoint": "GET /api/teacher/attendance-register/?form_id=X",
+            "purpose": "Full attendance register context with calendar"
+          },
+          {
+            "name": "TeacherAttendanceSubmitView",
+            "endpoint": "POST /api/teacher/submit-attendance/",
+            "purpose": "Submit attendance records",
+            "body": "{form_id, date, records: [{student_id, status}]}"
+          },
+          {
+            "name": "TeacherBulkAttendanceView",
+            "endpoint": "POST /api/teacher/bulk-attendance/",
+            "purpose": "Bulk mark students present",
+            "body": "{form_id, student_ids: [], calendar_day_ids: []}"
+          },
+          {
+            "name": "TeacherRemarksSubmitView",
+            "endpoint": "POST /api/teacher/submit-remarks/",
+            "purpose": "Submit class teacher remarks",
+            "body": "{remarks: [{remark_id, remark, conduct, interest}]}"
+          },
+          {
+            "name": "TeacherProfileView",
+            "endpoint": "GET /api/teacher/profile/",
+            "purpose": "Full teacher profile with employment details"
+          },
+          {
+            "name": "TeacherAssignmentDetailView",
+            "endpoint": "GET /api/teacher/assignment-detail/:assignmentId/",
+            "purpose": "Detailed assignment stats and analytics"
+          },
+          {
+            "name": "TeacherAuditLogView",
+            "endpoint": "GET /api/teacher/audit-log/",
+            "purpose": "Grade change audit trail for this teacher"
+          },
+          {
+            "name": "AdminGradingCriteriaView",
+            "endpoint": "GET /api/admin/grading-criteria/",
+            "purpose": "Grading criteria templates"
+          }
+        ]
+      },
+      "traditional_views": {
+        "location": "portal/views.py, portal/views_student.py, portal/views_teacher.py",
+        "note": "Legacy Django template-based views (being phased out for SPA)",
+        "routes": [
+          "GET  / → dashboard_router (redirects based on role)",
+          "GET  /login/ → PortalLoginView",
+          "GET  /student/ → student dashboard",
+          "GET  /teacher/ → teacher dashboard",
+          "GET  /admin/ → admin panel"
+        ]
+      }
+    },
+    "services_and_utilities": {
+      "academic_engine": {
+        "location": "academics/engine.py",
+        "classes": [
+          "ResultAggregator (computes report card data, GPA, rankings)",
+          "RankingManager (calculates class rankings by GPA)"
+        ]
+      },
+      "lifecycle_engine": {
+        "location": "academics/lifecycle.py",
+        "classes": [
+          "TermRolloverManager (closes terms, validates data integrity)",
+          "YearRolloverManager (archives years, applies promotions)"
+        ]
+      },
+      "audit_system": {
+        "location": "portal/audit.py",
+        "functions": [
+          "create_grade_audit_log(grade, user, action, old_val, new_val)"
+        ],
+        "purpose": "Immutable logging of all grade modifications"
+      },
+      "attendance_utilities": {
+        "location": "portal/attendance.py",
+        "functions": [
+          "bulk_mark_present(form_id, student_ids, day_ids)",
+          "save_class_attendance_register(session_data)"
+        ]
+      },
+      "context_builders": {
+        "location": "portal/class_teacher_context.py, portal/grade_context.py",
+        "purpose": "Build complex view contexts for templates",
+        "functions": [
+          "build_class_attendance_context()",
+          "build_grade_entry_context()"
+        ]
+      },
+      "tenant_middleware": {
+        "location": "portal/middleware.py",
+        "purpose": "Multi-tenant isolation per request",
+        "functionality": "Sets current_school_id in thread-local for model managers"
+      },
+      "cache_utilities": {
+        "location": "portal/cache_utils.py",
+        "purpose": "Optional caching for frequently accessed data"
+      },
+      "tenant_context": {
+        "location": "portal/tenant_context.py",
+        "functions": [
+          "get_current_school_id()",
+          "set_current_school_id(school_id)"
+        ]
+      },
+      "mixins": {
+        "location": "portal/mixins.py",
+        "classes": [
+          "TenantAwareModel (ensures all models scoped to school)",
+          "TenantAwareManager (custom manager with automatic school filtering)"
+        ]
+      }
+    },
+    "signals": {
+      "location": "portal/signals.py, academics/signals.py (if any)",
+      "examples": [
+        "Create StudentProfile when User with role=STUDENT is created",
+        "Create TeacherProfile when User with role=TEACHER is created",
+        "Create StudentLedgerAccount when StudentProfile is created",
+        "Update GradeAuditLog whenever GradeResult changes"
+      ]
+    },
+    "serializers": {
+      "location": "Each app has serializers.py",
+      "examples": [
+        "UserSerializer (auth user profile)",
+        "StudentProfileSerializer (with enrollment context)",
+        "TeacherProfileSerializer (with assignments)",
+        "GradeResultSerializer (with grade computed fields)",
+        "AcademicYearSerializer, AcademicTermSerializer (with nesting)"
+      ]
+    },
+    "url_configuration": {
+      "main_urls": "Website_Portal/Website_Portal/urls.py",
+      "structure": [
+        "path('api/', include('portal.api.api_urls')) → All REST API routes",
+        "path('accounts/', include('accounts.urls')) → User management",
+        "path('academics/', include('academics.urls')) → Academic data",
+        "path('', include('portal.urls')) → Traditional views (legacy)"
+      ]
+    }
+  },
+  "current_wiring": {
+    "connected_flows": [
+      {
+        "flow": "Authentication",
+        "frontend": [
+          "Login.jsx (form) →",
+          "authStore.login() (action) →",
+          "POST /api/token/ (API call) →",
+          "TenantTokenObtainPairView (backend) →",
+          "JWT tokens returned & stored in localStorage"
+        ],
+        "on_success": [
+          "authStore.fetchUserData() calls GET /api/auth/me/",
+          "User stored in authStore, rendered in Navbar",
+          "setUpGuard checks onboarding status for admins"
+        ]
+      },
+      {
+        "flow": "Student Dashboard",
+        "frontend": [
+          "StudentDashboard.jsx mounts →",
+          "calls getDashboard() (API) →",
+          "GET /api/dashboard/ (backend, role-aware) →",
+          "DashboardView returns student-specific data →",
+          "Renders grades summary, attendance pct, recent remarks"
+        ]
+      },
+      {
+        "flow": "Teacher Grade Entry",
+        "frontend": [
+          "TeacherGradeEntry.jsx mounts with :assignmentId param →",
+          "calls teacherGetClassStudents(assignmentId, 'SUBJECT') →",
+          "GET /api/teacher/class-students/?assignment_id=X&type=SUBJECT →",
+          "Renders table of students with score input fields →",
+          "Teacher edits scores (test_1, test_2, group_work, project_work, exam) →",
+          "On submit: teacherSubmitGrades(grades) →",
+          "POST /api/teacher/submit-grades/ →",
+          "TeacherGradeSubmitView validates and saves GradeResult records →",
+          "create_grade_audit_log() records all changes →",
+          "Success message, redirect to TeacherAssignments"
+        ]
+      },
+      {
+        "flow": "Teacher Attendance Register",
+        "frontend": [
+          "AttendanceRegister.jsx mounts with :formId param →",
+          "calls teacherGetAttendanceRegister(formId) →",
+          "GET /api/teacher/attendance-register/?form_id=X →",
+          "TeacherAttendanceRegisterView returns calendar + student roster →",
+          "Renders calendar grid per week, each cell is a checkbox per student →",
+          "Teacher marks present/absent per student per day →",
+          "On submit: teacherSubmitAttendance() or teacherBulkMarkAttendance() →",
+          "POST /api/teacher/submit-attendance/ or POST /api/teacher/bulk-attendance/ →",
+          "Create StudentAttendanceRecord entries →",
+          "Redirect back to assignments"
+        ]
+      },
+      {
+        "flow": "Admin Setup Wizard",
+        "frontend": [
+          "SetupWizardPage.jsx mounts →",
+          "SetupWizard component renders multi-step form →",
+          "Step 1: Create AcademicYear (POST /academics/years/) →",
+          "Step 2: Create AcademicTerms (POST /academics/terms/) →",
+          "Step 3: Create Departments & Forms (POST /academics/departments/, /academics/forms/) →",
+          "Step 4: Create/assign Subjects (POST /academics/subjects/) →",
+          "Step 5: Configure GradingCriteria (POST /academics/grading-criteria/) →",
+          "... remaining steps create assignments and user approvals →",
+          "On completion: checkOnboardingStatus() updates authStore.setupComplete"
+        ]
+      },
+      {
+        "flow": "Academic Lifecycle (Term Close & Promotion)",
+        "frontend": [
+          "AcademicLifecycle.jsx admin page →",
+          "Admin clicks 'Close Term' →",
+          "POST /academics/lifecycle/term/:termId/close/ →",
+          "TermRolloverManager validates all grades complete →",
+          "Sets term.ended_at, locks all grade editing →",
+          "Admin clicks 'Recommend Promotions' →",
+          "POST /academics/lifecycle/year/:yearId/recommend-promotions/ →",
+          "YearRolloverManager analyzes GPA, generates promotion decisions →",
+          "GET /academics/lifecycle/year/:yearId/promotion-decisions/ →",
+          "PromotionReviewModal displays recommended actions →",
+          "Admin reviews and clicks 'Apply Promotions' →",
+          "POST /academics/lifecycle/year/:yearId/apply-promotions/ →",
+          "StudentEnrollment records updated with new form, status=PROMOTED/REPEATED"
+        ]
+      },
+      {
+        "flow": "Multi-Tenant Isolation",
+        "frontend": [
+          "App.jsx mounts →",
+          "useTenantStore.hydrateTenant() called →",
+          "Detects subdomain from window.location.hostname (e.g., stfrancis.localhost) →",
+          "GET /accounts/tenants/config/?subdomain=stfrancis →",
+          "Frontend stores schoolId in tenantStore →",
+          "All subsequent API calls include X-School-ID header"
+        ],
+        "backend": [
+          "TenantMiddleware extracts X-School-ID header →",
+          "Sets thread-local current_school_id →",
+          "All model queries auto-filtered via TenantAwareManager →",
+          "Results scoped to that school only"
+        ]
+      },
+      {
+        "flow": "User Registration & Approval",
+        "frontend": [
+          "RegistrationModal (admin) →",
+          "POST /admin/accounts/users/ + POST /admin/students/profiles/ or /admin/staff/profiles/ →",
+          "Backend creates User + StudentProfile/TeacherProfile →",
+          "User marked is_approved=False →",
+          "PeopleManager.jsx shows pending users →",
+          "GET /admin/accounts/users/pending/ →",
+          "Admin clicks 'Approve' →",
+          "POST /admin/accounts/users/:userId/approve/ →",
+          "sets is_approved=True, user can now login"
+        ]
+      }
+    ],
+    "isolated_components": [
+      {
+        "component": "ParticlesCanvas",
+        "location": "src/components/Common/ParticlesCanvas.jsx",
+        "usage": "Landing page, login page background",
+        "integration": "Not connected to any data flows"
+      },
+      {
+        "component": "PremiumButton / PremiumModal",
+        "location": "src/components/Common/",
+        "usage": "UI enhancements, premium branding",
+        "integration": "Styling layer only, wraps other components"
+      },
+      {
+        "component": "GlassCard",
+        "location": "src/components/Common/GlassCard.jsx",
+        "usage": "Reusable card wrapper",
+        "integration": "UI container, no business logic"
+      },
+      {
+        "api_function": "studentGetReportCardPrintUrl()",
+        "location": "src/api/student/student.js",
+        "purpose": "Constructs URL for server-side PDF generation",
+        "usage": "StudentReportCard.jsx download button",
+        "note": "Not a fetch call; just constructs URL string"
+      },
+      {
+        "utility": "useTitle hook",
+        "location": "src/hooks/useTitle.js",
+        "purpose": "Updates document.title on route changes",
+        "integration": "Decoupled, used by various pages"
+      },
+      {
+        "model": "Timetable",
+        "location": "academics/models.py",
+        "purpose": "Class schedule (optional feature)",
+        "status": "Defined but not actively used/monitored in UI"
+      },
+      {
+        "market_view": "LandingPage",
+        "location": "src/pages/Marketing/LandingPage.jsx",
+        "purpose": "Marketing site (root domain only)",
+        "isolation": "Completely separate from portal, only shown when isMarketingSite=true"
+      }
+    ]
+  },
+  "database_relationships_summary": {
+    "tenant_model": "School (all models FK to this)",
+    "auth_chain": "School → User (role-based) → StudentProfile OR TeacherProfile",
+    "academics_chain": "AcademicYear → AcademicTerm → Subjects, Forms, Departments",
+    "assignment_chain": "SubjectAssignmentToTeacher (Teacher + Subject + Form + Term) OR FormAssignmentToTeacher (Teacher + Form + Term)",
+    "grading_chain": "GradeResult (Student + Subject + Term + Assignment) → GradeAuditLog (immutable trace)",
+    "enrollment_chain": "StudentEnrollment (Student + Year + Form + Department) → Attendance via Form",
+    "financial_chain": "StudentProfile → StudentLedgerAccount → Transactions (immutable ledger)"
+  },
+  "key_constraints_and_rules": {
+    "data_integrity": [
+      "Terms are locked (no grade edits) after term.ended_at",
+      "All GradeResults immutable after GradeAuditLog entry",
+      "All Transactions immutable (insert-only ledger)",
+      "StudentEnrollment.is_current enforces only one active enrollment per student"
+    ],
+    "validation": [
+      "SubjectAssignmentToTeacher checks teacher + subject in same department",
+      "SchoolCalendarDay only allows Mon-Fri dates, within term range",
+      "GradeResult score fields validated against GradingCriteria max values"
+    ],
+    "workflow": [
+      "Admin must close term before promoting students",
+      "Grades must be marked COMPLETE before term closure",
+      "New users must be is_approved=True to login",
+      "Setup wizard must be completed before admin dashboard access"
+    ]
+  },
+  "deployment_architecture": {
+    "frontend": {
+      "build_tool": "Vite",
+      "bundle": "Optimized SPA with code splitting via React.lazy()",
+      "environment_vars": [
+        "VITE_API_PROTOCOL (http/https)",
+        "VITE_PLATFORM_DOMAIN (localhost:8000 or production domain)",
+        "VITE_MEDIA_BASE_URL (file server URL)"
+      ],
+      "multi_tenant_strategy": "Subdomain-based detection + X-School-ID header"
+    },
+    "backend": {
+      "framework": "Django + DRF",
+      "database": "PostgreSQL (production) or SQLite (dev)",
+      "middleware": [
+        "TenantMiddleware (school isolation)",
+        "JWT authentication (SimpleJWT)",
+        "CORS headers (for SPA cross-origin)"
+      ],
+      "static_files": "Served via Django staticfiles or cdn (VITE_MEDIA_BASE_URL)"
+    }
+  }
+}

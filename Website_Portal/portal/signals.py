@@ -14,6 +14,7 @@ from .models import (
     Subject,
     SubjectAssignmentToTeacher,
     TeacherProfile,
+    AdminProfile,
     User,
 )
 
@@ -39,10 +40,15 @@ def create_user_profile(sender, instance, created, **kwargs):
     Automatically creates the appropriate profile when a User is created.
     """
     if created:
+        if getattr(instance, '_skip_profile_create', False):
+            return
+            
         if instance.role == User.Role.STUDENT:
-            StudentProfile.objects.create(user=instance)
+            StudentProfile.objects.create(user=instance, school=instance.school)
         elif instance.role == User.Role.TEACHER:
-            TeacherProfile.objects.create(user=instance)
+            TeacherProfile.objects.create(user=instance, school=instance.school)
+        elif instance.role == User.Role.ADMIN:
+            AdminProfile.objects.create(user=instance, school=instance.school)
 
 
 @receiver(post_save, sender=User)
@@ -54,6 +60,8 @@ def save_user_profile(sender, instance, **kwargs):
         instance.student_profile.save()
     elif instance.role == User.Role.TEACHER and hasattr(instance, 'teacher_profile'):
         instance.teacher_profile.save()
+    elif instance.role == User.Role.ADMIN and hasattr(instance, 'admin_profile'):
+        instance.admin_profile.save()
 
 
 @receiver(pre_save, sender=StudentProfile)
@@ -125,6 +133,7 @@ def sync_current_enrollment_from_student_profile(sender, instance, created, **kw
 
     if enrollment is None:
         enrollment = StudentEnrollment(
+            school=instance.school,
             student=instance,
             academic_year=active_year,
         )

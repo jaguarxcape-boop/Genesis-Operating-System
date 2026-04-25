@@ -1,0 +1,172 @@
+import React, { lazy, Suspense } from 'react';
+import { createBrowserRouter, Navigate, Outlet } from 'react-router-dom';
+import { PATHS } from './paths';
+
+// Core Layout Wrappers (Not Lazy Loaded to prevent layout shifting)
+import ProtectedRoute from '../components/Layout/ProtectedRoute';
+import Layout from '../components/Layout/Layout';
+import SetupGuard from '../components/Layout/SetupGuard';
+
+// Global Fallback Loader
+const FallbackLoader = () => (
+    <div className="u-flex u-h-screen u-items-center u-justify-center u-bg-slate-900">
+        <div className="u-animate-spin u-rounded-full u-h-12 u-w-12 u-border-b-2 u-border-cyan-500"></div>
+    </div>
+);
+
+// -------------------------------------------------------------
+// LAZY-LOADED ROUTE NODES (Split Bundles!)
+// -------------------------------------------------------------
+const Login = lazy(() => import('../pages/Auth/Login'));
+const Dashboard = lazy(() => import('../pages/Common/Dashboard'));
+const NotFound = lazy(() => import('../pages/Common/NotFound')); // Ensure this exists
+
+// Student Pages
+const StudentDashboard = lazy(() => import('../pages/Student/StudentDashboard'));
+const StudentSubjects = lazy(() => import('../pages/Student/StudentSubjects'));
+const StudentGrades = lazy(() => import('../pages/Student/StudentGrades'));
+const StudentResults = lazy(() => import('../pages/Student/StudentResults'));
+const StudentAttendance = lazy(() => import('../pages/Student/StudentAttendance'));
+const StudentRemarks = lazy(() => import('../pages/Student/StudentRemarks'));
+const StudentProfile = lazy(() => import('../pages/Student/StudentProfile'));
+const StudentFinance = lazy(() => import('../pages/Student/StudentFinance'));
+const StudentReportCard = lazy(() => import('../pages/Student/StudentReportCard'));
+
+// Teacher Pages
+const TeacherDashboard = lazy(() => import('../pages/Teacher/TeacherDashboard'));
+const TeacherAssignments = lazy(() => import('../pages/Teacher/TeacherAssignments'));
+const TeacherGradeEntry = lazy(() => import('../pages/Teacher/TeacherGradeEntry'));
+const AttendanceRegister = lazy(() => import('../pages/Teacher/AttendanceRegister'));
+const TeacherRemarks = lazy(() => import('../pages/Teacher/TeacherRemarks'));
+const TeacherProfile = lazy(() => import('../pages/Teacher/TeacherProfile'));
+const TeacherAuditLog = lazy(() => import('../pages/Teacher/TeacherAuditLog'));
+const TeacherClassOverview = lazy(() => import('../pages/Teacher/TeacherClassOverview'));
+const TeacherAssignmentAnalytics = lazy(() => import('../pages/Teacher/TeacherAssignmentAnalytics'));
+
+// Admin Pages
+const AdminDashboard = lazy(() => import('../pages/Admin/AdminDashboard'));
+const SetupWizardPage = lazy(() => import('../pages/Admin/SetupWizardPage'));
+const AdminGradingSettings = lazy(() => import('../pages/Admin/AdminGradingSettings'));
+const AdminFinance = lazy(() => import('../pages/Admin/AdminFinance'));
+const AcademicLifecycle = lazy(() => import('../pages/Admin/AcademicLifecycle'));
+const PeopleManager = lazy(() => import('../pages/Admin/PeopleManager'));
+const AcademicsManager = lazy(() => import('../pages/Admin/AcademicsManager'));
+const AssignmentManager = lazy(() => import('../pages/Admin/AssignmentManager'));
+const AdminEnrollments = lazy(() => import('../pages/Admin/AdminEnrollments'));
+const AdminProfile = lazy(() => import('../pages/Admin/AdminProfile'));
+const DisputeSettlement = lazy(() => import('../pages/Admin/DisputeSettlement'));
+
+
+// Helper Wrapper for Suspense Injection
+const SuspenseWrapper = ({ children }) => (
+    <Suspense fallback={<FallbackLoader />}>
+        {children}
+    </Suspense>
+);
+
+// -------------------------------------------------------------
+// CENTRAL ROUTER DOM
+// -------------------------------------------------------------
+// Detect if we are running on the Vite Dev Server (usually port 5173)
+// In that case, we need to strip the '/static' prefix from the URL for React Router
+const isViteDev = window.location.port === '5173';
+const routerBasename = isViteDev ? '/static' : '/';
+
+export const router = createBrowserRouter([
+    // Public / Fallback
+    { path: "/", element: <Navigate to={PATHS.COMMON.DASHBOARD} replace /> },
+    { path: PATHS.AUTH.LOGIN, element: <SuspenseWrapper><Login /></SuspenseWrapper> },
+    
+    // Admin Setup Wizard (Secured but bypasses layout/guard)
+    {
+        path: PATHS.ADMIN.SETUP_WIZARD,
+        element: (
+            <ProtectedRoute requiredRole="ADMIN">
+                <SuspenseWrapper>
+                    <SetupWizardPage />
+                </SuspenseWrapper>
+            </ProtectedRoute>
+        )
+    },
+
+    // Protected Hub (All standard pages inside Layout)
+    {
+        element: (
+            <ProtectedRoute>
+                <Layout />
+            </ProtectedRoute>
+        ),
+        children: [
+            // Common
+            { path: PATHS.COMMON.DASHBOARD, element: <SuspenseWrapper><Dashboard /></SuspenseWrapper> },
+
+            // Student Routing Domain
+            {
+                element: <ProtectedRoute requiredRole="STUDENT"><Outlet /></ProtectedRoute>,
+                children: [
+                    { path: PATHS.STUDENT.DASHBOARD, element: <SuspenseWrapper><StudentDashboard /></SuspenseWrapper> },
+                    { path: PATHS.STUDENT.SUBJECTS, element: <SuspenseWrapper><StudentSubjects /></SuspenseWrapper> },
+                    { path: PATHS.STUDENT.GRADES, element: <SuspenseWrapper><StudentGrades /></SuspenseWrapper> },
+                    { path: PATHS.STUDENT.RESULTS, element: <SuspenseWrapper><StudentResults /></SuspenseWrapper> },
+                    { path: PATHS.STUDENT.ATTENDANCE, element: <SuspenseWrapper><StudentAttendance /></SuspenseWrapper> },
+                    { path: PATHS.STUDENT.REMARKS, element: <SuspenseWrapper><StudentRemarks /></SuspenseWrapper> },
+                    { path: PATHS.STUDENT.PROFILE, element: <SuspenseWrapper><StudentProfile /></SuspenseWrapper> },
+                    { path: PATHS.STUDENT.FINANCE, element: <SuspenseWrapper><StudentFinance /></SuspenseWrapper> },
+                    { path: PATHS.STUDENT.REPORT_CARD_ACTIVE, element: <SuspenseWrapper><StudentReportCard /></SuspenseWrapper> },
+                    { path: PATHS.STUDENT.REPORT_CARD(), element: <SuspenseWrapper><StudentReportCard /></SuspenseWrapper> }, // Dynamic Param
+                ]
+            },
+
+            // Teacher Routing Domain
+            {
+                element: <ProtectedRoute requiredRole="TEACHER"><Outlet /></ProtectedRoute>,
+                children: [
+                    { path: PATHS.TEACHER.DASHBOARD, element: <SuspenseWrapper><TeacherDashboard /></SuspenseWrapper> },
+                    { path: PATHS.TEACHER.ASSIGNMENTS, element: <SuspenseWrapper><TeacherAssignments /></SuspenseWrapper> },
+                    { path: PATHS.TEACHER.GRADES(), element: <SuspenseWrapper><TeacherGradeEntry /></SuspenseWrapper> },
+                    { path: PATHS.TEACHER.GRADES_FORM(), element: <SuspenseWrapper><TeacherGradeEntry /></SuspenseWrapper> },
+                    { path: PATHS.TEACHER.ATTENDANCE(), element: <SuspenseWrapper><AttendanceRegister /></SuspenseWrapper> },
+                    { path: PATHS.TEACHER.REMARKS(), element: <SuspenseWrapper><TeacherRemarks /></SuspenseWrapper> },
+                    { path: PATHS.TEACHER.CLASS_OVERVIEW(), element: <SuspenseWrapper><TeacherClassOverview /></SuspenseWrapper> },
+                    { path: PATHS.TEACHER.ANALYTICS(), element: <SuspenseWrapper><TeacherAssignmentAnalytics /></SuspenseWrapper> },
+                    { path: PATHS.TEACHER.PROFILE, element: <SuspenseWrapper><TeacherProfile /></SuspenseWrapper> },
+                    { path: PATHS.TEACHER.AUDIT_LOG, element: <SuspenseWrapper><TeacherAuditLog /></SuspenseWrapper> },
+                ]
+            },
+
+            // Admin Routing Domain (Deeply Guarded)
+            {
+                element: (
+                    <ProtectedRoute requiredRole="ADMIN">
+                        <SetupGuard />
+                    </ProtectedRoute>
+                ), // Intercepts Admin pages natively inside Layout
+                children: [
+                    { path: PATHS.ADMIN.DASHBOARD, element: <SuspenseWrapper><AdminDashboard /></SuspenseWrapper> },
+                    { path: PATHS.ADMIN.GRADING_SETTINGS, element: <SuspenseWrapper><AdminGradingSettings /></SuspenseWrapper> },
+                    { path: PATHS.ADMIN.FINANCE, element: <SuspenseWrapper><AdminFinance /></SuspenseWrapper> },
+                    { path: PATHS.ADMIN.LIFECYCLE, element: <SuspenseWrapper><AcademicLifecycle /></SuspenseWrapper> },
+                    { path: PATHS.ADMIN.PEOPLE, element: <SuspenseWrapper><PeopleManager /></SuspenseWrapper> },
+                    { path: PATHS.ADMIN.ACADEMICS, element: <SuspenseWrapper><AcademicsManager /></SuspenseWrapper> },
+                    { path: PATHS.ADMIN.ASSIGNMENTS, element: <SuspenseWrapper><AssignmentManager /></SuspenseWrapper> },
+                    { path: PATHS.ADMIN.ENROLLMENTS, element: <SuspenseWrapper><AdminEnrollments /></SuspenseWrapper> },
+                    { path: PATHS.ADMIN.PROFILE, element: <SuspenseWrapper><AdminProfile /></SuspenseWrapper> },
+                    { path: PATHS.ADMIN.DISPUTES, element: <SuspenseWrapper><DisputeSettlement /></SuspenseWrapper> },
+                    { path: "/admin", element: <Navigate to={PATHS.ADMIN.DASHBOARD} replace /> }
+                ]
+            }
+        ]
+    },
+
+    // 404 Catch-All
+    {
+        path: "*",
+        element: (
+            <SuspenseWrapper>
+                <NotFound />
+            </SuspenseWrapper>
+        )
+    }
+], {
+    basename: routerBasename
+});

@@ -1,0 +1,272 @@
+import React, { useState, useEffect } from 'react';
+import { useParams, useNavigate } from 'react-router-dom';
+import { studentGetReportCard } from '../../api/student/student';
+import useTenantStore from '../../store/tenantStore';
+import logo from '../../assets/logo.png';
+import './StudentReportCard.css';
+
+export default function StudentReportCard() {
+  const { termId } = useParams();
+  const navigate = useNavigate();
+  const schoolName = useTenantStore(state => state.schoolName);
+  const motto = useTenantStore(state => state.motto);
+  const [data, setData] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
+
+  useEffect(() => {
+    const fetchReport = async () => {
+      try {
+        setLoading(true);
+        const response = await studentGetReportCard(null, termId);
+        setData(response);
+      } catch (err) {
+        console.error('Failed to fetch report card:', err);
+        setError('Failed to load report card. Please try again later.');
+      } finally {
+        setLoading(false);
+      }
+    };
+    fetchReport();
+  }, [termId]);
+
+  const handlePrint = () => {
+    window.print();
+  };
+
+  if (loading) return (
+    <div className="report-loading">
+      <div className="modern-spinner"></div>
+      <p>Generating Official Report Sheet...</p>
+    </div>
+  );
+
+  if (error) return (
+    <div className="report-error">
+      <div className="error-card">
+        <h3>Archive Access</h3>
+        <p>{error.includes('restricted') ? 'The portal is currently in rollover mode, but historical report cards remain accessible.' : error}</p>
+        <button onClick={() => navigate(-1)} className="btn-modern">Go Back</button>
+      </div>
+    </div>
+  );
+
+  if (!data) return null;
+
+  const { student, enrollment, term, grade_rows, total_aggregate, class_enrolment, attendance_count, conduct, interest, class_teacher_remark, class_teacher_name, promoted_to, use_standards, finance } = data;
+
+  return (
+    <div className="report-container">
+      {/* Action Bar (hidden in print) */}
+      <div className="report-actions no-print">
+        <button onClick={() => navigate(-1)} className="btn-back">
+          <span className="icon">←</span> Back to Results
+        </button>
+        <div className="action-right">
+          <button onClick={handlePrint} className="btn-print">
+            <span className="icon">🖨️</span> Print Official Report
+          </button>
+        </div>
+      </div>
+
+      <div className="report-sheet-modern">
+        {/* School Header */}
+        <header className="report-header">
+          <div className="header-top">
+            <img src={logo} alt="School Logo" className="school-logo" />
+            <div className="school-details">
+              <h1 className="school-name">{schoolName}</h1>
+              <p className="school-motto">{motto || "LEAD DON'T BE LED"}</p>
+              <div className="school-contact-info">
+                <span>P.O. Box 86, Jasikan B/A</span>
+                <span className="sep">|</span>
+                <span>Tel: 032991808, 034660604</span>
+                <span className="sep">|</span>
+                <span>jasikanstfrancis@yahoo.com</span>
+              </div>
+            </div>
+            <img src={logo} alt="School Logo" className="school-logo" />
+          </div>
+          <div className="report-title-strip">
+            <h2>TERMINAL REPORT SHEET</h2>
+          </div>
+        </header>
+
+        {/* Student Info Grid */}
+        <section className="report-student-info">
+          <div className="info-grid">
+            <div className="info-col">
+              <div className="info-row">
+                <span className="label">TERM:</span>
+                <span className="value">{term.display}</span>
+              </div>
+              <div className="info-row">
+                <span className="label">ACADEMIC YEAR:</span>
+                <span className="value">{term.year}</span>
+              </div>
+              <div className="info-row">
+                <span className="label">END OF TERM:</span>
+                <span className="value">{term.ends_on ? new Date(term.ends_on).toLocaleDateString('en-GB') : '—'}</span>
+              </div>
+              <div className="info-row">
+                <span className="label">NAME:</span>
+                <span className="value student-name">{student.full_name}</span>
+              </div>
+            </div>
+            <div className="info-col">
+              <div className="info-row">
+                <span className="label">SEX:</span>
+                <span className="value">{student.gender || '—'}</span>
+              </div>
+              <div className="info-row">
+                <span className="label">ADM. NUMBER:</span>
+                <span className="value">{student.admission_number}</span>
+              </div>
+              <div className="info-row">
+                <span className="label">CLASS:</span>
+                <span className="value">{enrollment.form}</span>
+              </div>
+              <div className="info-row">
+                <span className="label">CLASS SIZE:</span>
+                <span className="value">{class_enrolment}</span>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {/* Grades Table */}
+        <section className="report-grades-section">
+          <table className="report-table">
+            <thead>
+              <tr>
+                <th className="subject-head">Subject</th>
+                <th>Class Score <br/><small>50%</small></th>
+                <th>Exams Score <br/><small>50%</small></th>
+                <th>Total Score <br/><small>100%</small></th>
+                <th>Grade</th>
+                <th>Position</th>
+                <th>Remarks</th>
+              </tr>
+            </thead>
+            <tbody>
+              {grade_rows.map((row, idx) => (
+                <tr key={idx}>
+                  <td className="subject-name">{row.subject_name}</td>
+                  <td>{row.ca_weighted ?? '—'}</td>
+                  <td>{row.exam_weighted ?? '—'}</td>
+                  <td className="total-cell">{row.total_score ?? '—'}</td>
+                  <td className="grade-cell">{row.grade}</td>
+                  <td>{row.position}</td>
+                  <td className="remark-cell">
+                    {row.is_pending ? (
+                      <span className="badge-pending">Pending</span>
+                    ) : (
+                      row.remark
+                    )}
+                  </td>
+                </tr>
+              ))}
+              <tr className="aggregate-row">
+                <td colSpan="3" className="agg-label">TOTAL AGGREGATE</td>
+                <td className="agg-value">{total_aggregate}</td>
+                <td colSpan="3"></td>
+              </tr>
+            </tbody>
+          </table>
+        </section>
+
+        {/* Bottom Section */}
+        <section className="report-footer-section">
+          <div className="footer-left">
+            <div className="remark-field">
+              <span className="label">Attendance:</span>
+              <span className="value">{attendance_count} days</span>
+            </div>
+            <div className="remark-field">
+              <span className="label">Conduct:</span>
+              <span className="value">{conduct || '—'}</span>
+            </div>
+            <div className="remark-field">
+              <span className="label">Interest:</span>
+              <span className="value">{interest || '—'}</span>
+            </div>
+            <div className="remark-field u-block">
+              <span className="label">Class Teacher's Remark:</span>
+              <p className="value-wrap">{class_teacher_remark || 'No official remarks recorded yet.'}</p>
+            </div>
+            <div className="remark-field">
+              <span className="label">Class Teacher's Name:</span>
+              <span className="value">{class_teacher_name}</span>
+            </div>
+            {promoted_to && (
+              <div className="remark-field promoted">
+                <span className="label">Promoted To:</span>
+                <span className="value highlight">{promoted_to}</span>
+              </div>
+            )}
+
+            <div className="signature-area">
+              <div className="signature-item">
+                <div className="sig-line"></div>
+                <span>Headteacher's Signature</span>
+              </div>
+            </div>
+          </div>
+
+          <div className="footer-right">
+            <div className="grading-scale-card">
+              <h4>GRADING SCALE</h4>
+              <table className="scale-table">
+                <thead>
+                  <tr>
+                    <th>Score</th>
+                    <th>Grade</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {use_standards ? (
+                     <>
+                       <tr><td>80-100</td><td>P</td></tr>
+                       <tr><td>70-79</td><td>AP</td></tr>
+                       <tr><td>65-69</td><td>D</td></tr>
+                       <tr><td>0-64</td><td>B</td></tr>
+                     </>
+                  ) : (
+                    <>
+                      <tr><td>80-100</td><td>1</td></tr>
+                      <tr><td>75-79</td><td>2</td></tr>
+                      <tr><td>70-74</td><td>3</td></tr>
+                      <tr><td>65-69</td><td>4</td></tr>
+                      <tr><td>60-64</td><td>5</td></tr>
+                      <tr><td>55-59</td><td>6</td></tr>
+                      <tr><td>50-54</td><td>7</td></tr>
+                    </>
+                  )}
+                </tbody>
+              </table>
+            </div>
+
+            {/* Finance Summary */}
+            {finance && (
+              <div className="finance-summary-card">
+                <h4>FINANCIAL STATUS</h4>
+                <div className="finance-grid">
+                  <div className="finance-row">
+                    <span className="label">TERM BILLING:</span>
+                    <span className="value">{finance.currency} {finance.term_billing.toLocaleString(undefined, {minimumFractionDigits: 2})}</span>
+                  </div>
+                  <div className="finance-row">
+                    <span className="label">OUTSTANDING ARREARS:</span>
+                    <span className={`value ${finance.arrears > 0 ? 'debt' : 'clear'}`}>
+                      {finance.currency} {finance.arrears.toLocaleString(undefined, {minimumFractionDigits: 2})}
+                    </span>
+                  </div>
+                </div>
+              </div>
+            )}
+          </div>
+        </section>
+      </div>
+    </div>
+  );
+}

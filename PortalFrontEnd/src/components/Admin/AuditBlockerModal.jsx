@@ -1,0 +1,123 @@
+import React from 'react';
+import { motion, AnimatePresence } from 'framer-motion';
+import { 
+  AlertCircle, 
+  X, 
+  ArrowRight, 
+  CheckCircle2, 
+  Lock,
+  ChevronRight,
+  ShieldAlert
+} from 'lucide-react';
+import PremiumButton from '../Common/PremiumButton';
+import './AuditBlockerModal.css';
+
+const AuditBlockerModal = ({ isOpen, onClose, blockers, type = "Year" }) => {
+  if (!isOpen) return null;
+
+  const blockerItems = [
+    {
+      id: 'unlocked_terms',
+      label: 'Term Closures',
+      value: blockers?.unlocked_terms,
+      desc: 'All academic terms must be officially locked and archived.',
+      actionLabel: 'Lock Terms',
+      path: '/admin/lifecycle'
+    },
+    {
+        id: 'pending_promotions',
+        label: 'Promotion Decisions',
+        value: blockers?.pending_promotions,
+        desc: 'Every active student must have a recorded promotion or repeat decision.',
+        actionLabel: 'Resolve Promotions',
+        path: '/admin/lifecycle'
+    },
+    {
+        id: 'draft_grades',
+        label: 'Grade Sheets',
+        value: blockers?.draft_grades,
+        desc: 'There are still subject records in Draft mode. All grades must be finalized.',
+        actionLabel: 'Audit Grading',
+        path: '/admin/academics/grading'
+    },
+    {
+        id: 'pending_payments',
+        label: 'Financial Clearances',
+        value: blockers?.pending_payments,
+        desc: 'Pending bank deposits or unverified transactions detected.',
+        actionLabel: 'Verify Payments',
+        path: '/admin/finance'
+    }
+  ].filter(item => item.value !== undefined && item.value > 0);
+
+  return (
+    <AnimatePresence>
+      <div className="audit-modal-overlay">
+        <motion.div 
+          initial={{ opacity: 0, scale: 0.95, y: 20 }}
+          animate={{ opacity: 1, scale: 1, y: 0 }}
+          exit={{ opacity: 0, scale: 0.95, y: 20 }}
+          className="audit-modal-container"
+        >
+          <div className="audit-modal-header">
+            <div className="audit-header-icon">
+              <ShieldAlert size={24} />
+            </div>
+            <div className="u-flex-1">
+              <h2 className="audit-modal-title">Institutional Audit Failed</h2>
+              <p className="audit-modal-subtitle">The {type} cannot be closed until the following {blockerItems.length} pillars are resolved.</p>
+            </div>
+            <button onClick={onClose} className="audit-close-btn">
+              <X size={20} />
+            </button>
+          </div>
+
+          <div className="audit-modal-body">
+            <div className="blocker-list-premium">
+              {blockerItems.map((item, index) => (
+                <motion.div 
+                    key={item.id}
+                    initial={{ opacity: 0, x: -20 }}
+                    animate={{ opacity: 1, x: 0 }}
+                    transition={{ delay: index * 0.1 }}
+                    className="blocker-item-premium"
+                >
+                  <div className="blocker-status">
+                    <div className="status-indicator-ring danger">
+                      <Lock size={14} />
+                    </div>
+                  </div>
+                  <div className="blocker-content">
+                    <div className="blocker-main">
+                      <span className="blocker-count">{item.value}</span>
+                      <span className="blocker-label">{item.label} Required</span>
+                    </div>
+                    <p className="blocker-desc">{item.desc}</p>
+                  </div>
+                  <button className="blocker-action-link u-group">
+                    <span>Resolve</span>
+                    <ChevronRight size={14} className="u-transition-transform u-group-hover-translate-x-1" />
+                  </button>
+                </motion.div>
+              ))}
+            </div>
+          </div>
+
+          <div className="audit-modal-footer">
+            <div className="audit-footer-alert">
+              <AlertCircle size={16} />
+              <span>Data integrity must reach 100% before session finalization is permitted.</span>
+            </div>
+            <PremiumButton variant="secondary" size="md" onClick={onClose}>
+              Acknowledge Audit
+            </PremiumButton>
+          </div>
+          
+          <div className="audit-bg-glow" />
+        </motion.div>
+      </div>
+    </AnimatePresence>
+  );
+};
+
+export default AuditBlockerModal;

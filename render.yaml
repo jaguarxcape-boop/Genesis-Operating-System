@@ -1,0 +1,44 @@
+services:
+  # 1. Django Web Service (handles API and serves React frontend)
+  - type: web
+    name: genesis-os
+    runtime: python
+    buildCommand: ./build.sh
+    startCommand: gunicorn Website_Portal.wsgi --chdir Website_Portal
+    envVars:
+      - key: DJANGO_SETTINGS_MODULE
+        value: Website_Portal.settings
+      - key: DJANGO_ENV
+        value: production
+      - key: DATABASE_URL
+        fromDatabase:
+          name: genesis-db
+          property: connectionString
+      - key: REDIS_URL
+        fromService:
+          type: redis
+          name: genesis-cache
+          property: connectionString
+      - key: DJANGO_SECRET_KEY
+        generateValue: true
+      - key: DJANGO_ALLOWED_HOSTS
+        value: .onrender.com
+      - key: DJANGO_SECURE_SSL_REDIRECT
+        value: "true"
+      # Add other environment variables as needed:
+      # - key: CLOUDINARY_CLOUD_NAME
+      #   sync: false
+      # - key: BREVO_API_KEY
+      #   sync: false
+
+  # 2. Redis Cache
+  - type: redis
+    name: genesis-cache
+    ipAllowList: [] # Only allow internal connections
+
+databases:
+  # 3. PostgreSQL Database
+  - name: genesis-db
+    databaseName: genesis_os
+    user: genesis_admin
+    plan: free # Change to 'starter' or higher for production

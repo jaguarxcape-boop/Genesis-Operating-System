@@ -6,14 +6,18 @@ from django.core.exceptions import ValidationError
 from django.test import Client, TestCase
 from django.contrib.auth import get_user_model
 from django.urls import reverse
+from rest_framework.test import APIClient
+from rest_framework_simplejwt.tokens import RefreshToken
 
 from .academic_cycle import apply_academic_rollover
-from .attendance import calculate_weekly_closing, generate_open_calendar_days
+from .attendance import calculate_weekly_closing, compute_attendance_stats, generate_open_calendar_days
 from .models import (
     User, StudentProfile, StudentEnrollment, TeacherProfile, SchoolForm, Subject,
     AcademicYear, AcademicTerm, GradeResult, Department, SubjectAssignmentToTeacher,
     FormAssignmentToTeacher, SchoolCalendarDay, ClassAttendanceSession, StudentAttendanceRecord,
 )
+from .tenant_context import clear_current_school_id, set_current_school_id
+from accounts.models import School
 
 User = get_user_model()
 
@@ -342,6 +346,40 @@ class GradeCalculationTests(TestCase):
         self.assertIsNone(res.total_score)
         self.assertEqual(res.grade_letter, '')
 
+    def test_grade_compatibility_properties_match_entry_status(self):
+        """Legacy grade helpers should still work for teacher and student views."""
+        partial = GradeResult.objects.create(
+            student=self.student,
+            subject=self.subject,
+            term=self.term,
+            test_1=10,
+            group_work=12,
+        )
+
+        self.assertTrue(partial.has_any_scores)
+        self.assertEqual(partial.completion_percentage, 40)
+        self.assertFalse(partial.is_complete)
+
+        complete_subject = Subject.objects.create(
+            name='Computing',
+            code='ICT01',
+            department=self.dept,
+        )
+        complete = GradeResult.objects.create(
+            student=self.student,
+            subject=complete_subject,
+            term=self.term,
+            test_1=10,
+            group_work=10,
+            test_2=10,
+            project_work=10,
+            exam_score=80,
+        )
+
+        self.assertTrue(complete.has_any_scores)
+        self.assertEqual(complete.completion_percentage, 100)
+        self.assertTrue(complete.is_complete)
+
     def test_zero_scores_are_complete(self):
         """A real all-zero submission is complete, not empty."""
         zero_subject = Subject.objects.create(
@@ -401,7 +439,17 @@ class GradeCalculationTests(TestCase):
 
 class AttendanceFoundationTests(TestCase):
     def setUp(self):
-        self.year = AcademicYear.objects.create(year='2025/2026', is_active=True)
+        self.school = School.objects.create(
+            name='Attendance Test School',
+            subdomain='attendance-test-school',
+        )
+        set_current_school_id(self.school.id)
+
+        self.year = AcademicYear.objects.create(
+            year='2025/2026',
+            starts_at=date(2026, 1, 12),
+            is_active=True,
+        )
         self.term = AcademicTerm.objects.create(
             year=self.year,
             term=AcademicTerm.AcademicTermChoices.FIRST_TERM,
@@ -436,11 +484,16 @@ class AttendanceFoundationTests(TestCase):
         self.student.save()
 
         self.form_assignment = FormAssignmentToTeacher.objects.create(
+            school=self.school,
             teacher=self.teacher_profile,
             form=self.form,
             term=self.term,
             is_active=True,
         )
+
+    def tearDown(self):
+        clear_current_school_id()
+        super().tearDown()
 
     def test_calendar_generator_creates_weekday_rows_with_week_numbers(self):
         summary = generate_open_calendar_days(self.term)
@@ -513,6 +566,16 @@ class AttendanceFoundationTests(TestCase):
         self.assertEqual(active_school_days, 4)
         self.assertEqual(calculate_weekly_closing(records, active_school_days), '3/4')
 
+    def test_compute_attendance_stats_handles_zero_open_days(self):
+        stats = compute_attendance_stats(self.form_assignment)
+
+        self.assertEqual(stats['term_summary']['active_days'], 0)
+        self.assertEqual(stats['term_summary']['class_avg_pct'], 0)
+        self.assertEqual(stats['term_summary']['avg_status'], 'low')
+        self.assertEqual(len(stats['student_summaries']), 1)
+        self.assertEqual(stats['student_summaries'][0]['active'], 0)
+        self.assertEqual(stats['student_summaries'][0]['pct'], 0)
+
     def test_school_calendar_day_requires_label_for_holiday(self):
         calendar_day = SchoolCalendarDay(
             term=self.term,
@@ -572,6 +635,193 @@ class AttendanceFoundationTests(TestCase):
 
         with self.assertRaisesMessage(Exception, 'Attendance enrollment form must match the class attendance session form.'):
             record.full_clean()
+
+
+class TeacherRosterApiTests(TestCase):
+    def setUp(self):
+        self.client = APIClient()
+        self.school = School.objects.create(
+            name='Teacher API Test School',
+            subdomain='teacher-api-test-school',
+        )
+        set_current_school_id(self.school.id)
+
+        self.year = AcademicYear.objects.create(
+            year='2025/2026',
+            starts_at=date(2026, 1, 12),
+            is_active=True,
+        )
+        self.term = AcademicTerm.objects.create(
+            year=self.year,
+            term=AcademicTerm.AcademicTermChoices.FIRST_TERM,
+            is_active=True,
+            starts_on=date(2026, 1, 12),
+            ends_on=date(2026, 3, 27),
+        )
+        self.department = Department.objects.create(name=Department.DepartmentChoices.JHS)
+        self.form = SchoolForm.objects.create(name='Basic 8', code='B8', department=self.department)
+
+        self.teacher_user = User.objects.create_user(
+            username='teacher.roster',
+            password='password123',
+            role=User.Role.TEACHER,
+            first_name='Akua',
+            last_name='Tutor',
+            is_approved=True,
+        )
+        self.teacher_profile = self.teacher_user.teacher_profile
+        self.teacher_profile.department = self.department
+        self.teacher_profile.save()
+
+        self.student_user = User.objects.create_user(
+            username='student.roster',
+            password='password123',
+            role=User.Role.STUDENT,
+            first_name='Yaw',
+            last_name='Student',
+        )
+        self.student = self.student_user.student_profile
+        self.student.form = self.form
+        self.student.department = self.department
+        self.student.guardian_name = 'Guardian Test'
+        self.student.guardian_phone = '0240000000'
+        self.student.save()
+
+        self.form_assignment = FormAssignmentToTeacher.objects.create(
+            school=self.school,
+            teacher=self.teacher_profile,
+            form=self.form,
+            term=self.term,
+            is_active=True,
+        )
+
+        self.client.force_authenticate(user=self.teacher_user)
+
+    def tearDown(self):
+        clear_current_school_id()
+        super().tearDown()
+
+    def test_teacher_can_fetch_form_roster_without_school_validation_error(self):
+        response = self.client.get(
+            reverse('api_teacher_class_students'),
+            {'assignment_id': self.form_assignment.id, 'type': 'FORM'},
+            HTTP_HOST='teacher-api-test-school.localhost:8000',
+        )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(len(response.data['students']), 1)
+        self.assertEqual(response.data['students'][0]['name'], 'Yaw Student')
+        self.assertIn('remark_id', response.data['students'][0])
+
+
+class TeacherSecurityApiTests(TestCase):
+    def setUp(self):
+        self.client = APIClient()
+        self.school = School.objects.create(
+            name='Teacher Security Test School',
+            subdomain='teacher-security-test-school',
+        )
+        set_current_school_id(self.school.id)
+
+        self.year = AcademicYear.objects.create(
+            year='2025/2026',
+            starts_at=date(2026, 1, 12),
+            is_active=True,
+        )
+        self.term = AcademicTerm.objects.create(
+            year=self.year,
+            term=AcademicTerm.AcademicTermChoices.FIRST_TERM,
+            is_active=True,
+            starts_on=date(2026, 1, 12),
+            ends_on=date(2026, 3, 27),
+        )
+        self.department = Department.objects.create(name=Department.DepartmentChoices.JHS)
+
+        self.teacher_user = User.objects.create_user(
+            username='teacher.security',
+            password='StrongPass123!',
+            role=User.Role.TEACHER,
+            first_name='Efua',
+            last_name='Teacher',
+            is_approved=True,
+        )
+        self.teacher_profile = self.teacher_user.teacher_profile
+        self.teacher_profile.department = self.department
+        self.teacher_profile.save()
+
+        self.student_user = User.objects.create_user(
+            username='student.security',
+            password='StrongPass123!',
+            role=User.Role.STUDENT,
+            first_name='Kojo',
+            last_name='Student',
+            is_approved=True,
+        )
+
+    def tearDown(self):
+        clear_current_school_id()
+        super().tearDown()
+
+    def test_non_teacher_cannot_access_teacher_assignments_api(self):
+        self.client.force_authenticate(user=self.student_user)
+
+        response = self.client.get(
+            reverse('api_teacher_assignments'),
+            HTTP_HOST='teacher-security-test-school.localhost:8000',
+        )
+
+        self.assertEqual(response.status_code, 403)
+
+    def test_profile_identity_change_requires_current_password(self):
+        self.client.force_authenticate(user=self.teacher_user)
+
+        response = self.client.patch(
+            reverse('api_me'),
+            {'email': 'new.teacher@test.com'},
+            format='json',
+            HTTP_HOST='teacher-security-test-school.localhost:8000',
+        )
+
+        self.assertEqual(response.status_code, 400)
+        self.assertIn('current_password', response.data)
+
+        response = self.client.patch(
+            reverse('api_me'),
+            {
+                'email': 'new.teacher@test.com',
+                'current_password': 'StrongPass123!',
+            },
+            format='json',
+            HTTP_HOST='teacher-security-test-school.localhost:8000',
+        )
+
+        self.assertEqual(response.status_code, 200)
+        self.teacher_user.refresh_from_db()
+        self.assertEqual(self.teacher_user.email, 'new.teacher@test.com')
+
+    def test_teacher_password_change_blacklists_existing_refresh_tokens(self):
+        from rest_framework_simplejwt.token_blacklist.models import BlacklistedToken, OutstandingToken
+
+        refresh = RefreshToken.for_user(self.teacher_user)
+        token_jti = refresh['jti']
+        self.client.force_authenticate(user=self.teacher_user)
+
+        response = self.client.post(
+            reverse('api_teacher_change_password'),
+            {
+                'old_password': 'StrongPass123!',
+                'new_password': 'NewStrongPass123!',
+            },
+            format='json',
+            HTTP_HOST='teacher-security-test-school.localhost:8000',
+        )
+
+        self.assertEqual(response.status_code, 200)
+        self.teacher_user.refresh_from_db()
+        self.assertTrue(self.teacher_user.check_password('NewStrongPass123!'))
+
+        outstanding = OutstandingToken.objects.get(jti=token_jti)
+        self.assertTrue(BlacklistedToken.objects.filter(token=outstanding).exists())
 
 
 class AttendanceAdminAccessTests(TestCase):

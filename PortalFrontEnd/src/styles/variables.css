@@ -34,16 +34,19 @@
   --color-slate-950: #020617;
 
   /* --- Theme System (Light Default) --- */
-  --color-text-primary: #0f172a;
-  --color-text-secondary: #334155;
-  --color-text-muted: #64748b;
-  --color-text-light: #94a3b8;
+  --color-text-primary: #020617; /* Deepest blue for max contrast */
+  --color-text-secondary: #0f172a;
+  --color-text-muted: #475569;
+  --color-text-light: #64748b;
 
-  --color-background: #f8fafc;
+  --color-background: #f1f5f9; /* Slate 100 for a softer but clean bg */
   --color-surface: #ffffff;
-  --color-surface-hover: #f1f5f9;
-  --color-surface-soft: #f8fafc;
-  --color-surface-mixed: #f1f5f9;
+  --color-surface-hover: #f8fafc;
+  --color-surface-soft: #f1f5f9;
+  --color-surface-mixed: #e2e8f0;
+  
+  --text-on-header: #ffffff; /* Default for headers with dark bg */
+  --header-bg-gradient: var(--header-grad);
 
   /* Glassmorphism Defaults (Light) */
   --glass-bg: rgba(255, 255, 255, 0.7);
@@ -70,8 +73,28 @@
 
   /* Gradients */
   --gradient-primary: linear-gradient(135deg, var(--color-primary) 0%, var(--color-primary-light) 100%);
+  
+  /* Gold Variations */
+  --stfrancis-gold-imperial: #d4a017;
+  --stfrancis-gold-sunset: #ff9d00;
+  --stfrancis-gold: var(--stfrancis-gold-imperial); /* Default */
+  
+  --stfrancis-gold-light: #fbbf24;
+  --stfrancis-royal: #1e3a8a;
+  --stfrancis-crimson: #8b0000;
+  
+  /* Advanced Glows */
+  --stfrancis-gold-glow: 0 0 30px rgba(212, 160, 23, 0.4);
+  --stfrancis-halo-glow: 0 0 40px rgba(244, 191, 36, 0.5), inset 0 0 30px rgba(212, 160, 23, 0.1);
+  --illuminate-border: linear-gradient(135deg, rgba(212, 160, 23, 0.5), transparent, rgba(212, 160, 23, 0.5));
+  
+  --cross-glow: rgba(244, 191, 36, 0.3);
+  --gothic-arch: conic-gradient(from 90deg at 50% 0deg, transparent 170deg, var(--stfrancis-gold) 190deg, transparent 190deg);
+  --parchment-glow: drop-shadow(0 0 10px rgba(244, 191, 36, 0.2));
+  --cross-pattern: radial-gradient(circle at 25% 25%, var(--stfrancis-gold) 1px, transparent 1px);
+  
   --gradient-secondary: linear-gradient(135deg, var(--color-secondary) 0%, var(--color-secondary-light) 100%);
-  --header-grad: linear-gradient(135deg, #1e3a8a 0%, #1e40af 100%); /* Deep Blue */
+  --header-grad: linear-gradient(135deg, #1e3a8a 0%, #1e40af 100%);
   --hero-text-color: #ffffff;
 
   /* Spacing - Enhanced */
@@ -126,10 +149,13 @@
 
   /* Neutrals (Dark) */
   --color-background: #020617; /* Deepest blue/black */
-  --color-surface: #0f172a;
-  --color-surface-hover: #1e293b;
-  --color-surface-soft: #1e293b;
-  --color-surface-mixed: #0f172a;
+  --color-surface: #0b0f1a;
+  --color-surface-hover: #161d2f;
+  --color-surface-soft: #161d2f;
+  --color-surface-mixed: #0b0f1a;
+
+  --text-on-header: #f8fafc;
+  --header-bg-gradient: linear-gradient(135deg, #0b0f1a 0%, #161d2f 100%);
 
   /* Overriding Primary/Secondary for better Dark Contrast */
   --color-primary: #38bdf8; /* Lighter sky blue */
@@ -137,14 +163,25 @@
   --color-primary-dark: #0ea5e9;
   --color-primary-glass: rgba(56, 189, 248, 0.1);
 
-  --color-secondary: #fb923c; /* Adjusted orange */
+--color-secondary: #fb923c; /* Adjusted orange */
+  --stfrancis-gold: #d4a017;
+  --stfrancis-gold-light: #fbbf24;
+  --stfrancis-royal: #1e3a8a;
+  --stfrancis-crimson: #8b0000;
+  --stfrancis-gold-glow: 0 0 30px rgba(212, 160, 23, 0.6);
+  --stfrancis-halo-glow: 0 0 40px rgba(244, 191, 36, 0.8), inset 0 0 30px rgba(212, 160, 23, 0.2);
+  --cross-glow: rgba(244, 191, 36, 0.4);
+  --gothic-arch: conic-gradient(from 90deg at 50% 0deg, transparent 170deg, var(--stfrancis-gold) 190deg, transparent 190deg);
+  --parchment-glow: drop-shadow(0 0 10px rgba(244, 191, 36, 0.3));
+  --cross-pattern: radial-gradient(circle at 25% 25%, var(--stfrancis-gold) 2px, transparent 2px), radial-gradient(circle at 75% 75%, var(--stfrancis-gold) 2px, transparent 2px), radial-gradient(circle at 25% 75%, var(--stfrancis-gold) 1px, transparent 1px), radial-gradient(circle at 75% 25%, var(--stfrancis-gold) 1px, transparent 1px);
   
   /* Border & Glass (Dark) */
-  --glass-bg: rgba(15, 23, 42, 0.8);
+  --glass-bg: rgba(15, 23, 42, 0.7);
   --glass-border: rgba(255, 255, 255, 0.08);
   --glass-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.4);
   --border-color: rgba(255, 255, 255, 0.1);
-  --gradient-glass: linear-gradient(135deg, rgba(30, 41, 59, 0.9), rgba(15, 23, 42, 0.7));
+  --gradient-glass: linear-gradient(135deg, rgba(30, 41, 59, 0.8), rgba(15, 23, 42, 0.4));
+  --glass-noise: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E");
 
   /* Shadows (Dark) */
   --shadow-xs: 0 1px 3px rgba(0, 0, 0, 0.3);
@@ -224,3 +261,63 @@ p { margin: var(--spacing-md) 0; }
 .btn-primary { background: var(--gradient-primary); color: white; }
 .btn-secondary { background: transparent; color: var(--color-primary); border: 2px solid var(--color-primary); }
 .btn:hover { transform: translateY(-1px); box-shadow: var(--shadow-md); }
+
+/* Premium Action Buttons */
+.btn-premium-cyan {
+  background: linear-gradient(135deg, #0ea5e9 0%, #22d3ee 100%);
+  color: white !important;
+  border: none;
+  padding: 12px 24px;
+  border-radius: 14px;
+  font-weight: 700;
+  font-size: 0.9rem;
+  letter-spacing: 0.01em;
+  cursor: pointer;
+  transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+  box-shadow: 0 4px 12px rgba(14, 165, 233, 0.2);
+  white-space: nowrap;
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.btn-premium-cyan:hover {
+  transform: translateY(-2px) scale(1.02);
+  box-shadow: 0 8px 20px rgba(14, 165, 233, 0.4);
+  filter: brightness(1.1);
+}
+
+.btn-premium-cyan:active {
+  transform: translateY(0) scale(0.98);
+}
+
+.btn-premium-secondary {
+  background: linear-gradient(135deg, #1e293b 0%, #334155 100%);
+  color: #f8fafc !important;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  padding: 12px 24px;
+  border-radius: 14px;
+  font-weight: 700;
+  font-size: 0.9rem;
+  letter-spacing: 0.01em;
+  cursor: pointer;
+  transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+  white-space: nowrap;
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.btn-premium-secondary:hover {
+  transform: translateY(-2px) scale(1.02);
+  background: linear-gradient(135deg, #334155 0%, #475569 100%);
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.2);
+  border-color: rgba(255, 255, 255, 0.2);
+}
+
+.btn-premium-secondary:active {
+  transform: translateY(0) scale(0.98);
+}

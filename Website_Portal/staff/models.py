@@ -1,62 +1,126 @@
 from django.db import models
-from django.utils import timezone
 from django.core.exceptions import ValidationError
+from django.utils import timezone
 from accounts.models import User
 from academics.models import AcademicYear, AcademicTerm, Department, SchoolForm, Subject
+from portal.mixins import TenantAwareModel, tenant_directory_path
 
+def teacher_profile_path(instance, filename):
+    return tenant_directory_path(instance, filename, prefix='staff/photos')
 
-class TeacherProfile(models.Model):
-    class BankPaymentChannel(models.TextChoices):
-        GCB = 'GCB', 'GCB'
-        STANBIC= 'STANBIC','Stanbic'
-        GT_BANK = 'GT_BANK', 'GT Bank'
-        CALBANK = 'CALBANK', 'CalBank'
-        ZENITH = 'ZENITH', 'Zenith'
+import uuid
+
+class TeacherProfile(TenantAwareModel):
+    uuid = models.UUIDField(default=uuid.uuid4, editable=False, unique=True)
+    # --- Choices ---
+    class EmploymentStatus(models.TextChoices):
+        ACTIVE = 'ACTIVE', 'Active Duty'
+        ON_LEAVE = 'ON_LEAVE', 'Study Leave'
+        SABBATICAL = 'SABBATICAL', 'Sabbatical'
+        RESIGNED = 'RESIGNED', 'Resigned / Terminated'
 
     class TeacherQualification(models.TextChoices):
         DIPLOMA = 'DIPLOMA', 'Diploma'
-        BACHELOR = 'BACHELOR', 'Bachelor'
-        MASTERS = 'MASTERS', 'Masters'
+        DEGREE = 'DEGREE', 'Bachelor Degree'
+        MASTERS = 'MASTERS', 'Masters Degree'
         PHD = 'PHD', 'PhD'
+        OTHER = 'OTHER', 'Other'
 
     class TeacherSpecialization(models.TextChoices):
         MATHEMATICS = 'MATHEMATICS', 'Mathematics'
         ENGLISH = 'ENGLISH', 'English'
         SCIENCE = 'SCIENCE', 'Science'
         SOCIAL_STUDIES = 'SOCIAL_STUDIES', 'Social Studies'
+        COMPUTING = 'COMPUTING', 'Computing'
         FRENCH = 'FRENCH', 'French'
-        ICT = 'ICT', 'ICT'
-        HOME_ECONOMICS = 'HOME_ECONOMICS', 'Home Economics'
-        PHYSICAL_EDUCATION = 'PHYSICAL_EDUCATION', 'Physical Education'
-        VISUAL_ARTS = 'VISUAL_ARTS', 'Visual Arts'
-        MUSIC = 'MUSIC', 'Music'
-        RELIGIOUS_EDUCATION = 'RELIGIOUS_EDUCATION', 'Religious Education'
-        PRIMARY_EDUCATION = 'PRIMARY_EDUCATION','Primary Education'
-        EARLY_CHILDHOOD_EDUCATION = 'EARLY_CHILDHOOD_EDUCATION', 'Early Childhood Education'
+        RME = 'RME', 'RME'
+        GENERAL = 'GENERAL', 'General / Primary'
         OTHER = 'OTHER', 'Other'
 
-    # --- Identity & Core ---
+    class BankPaymentChannel(models.TextChoices):
+        GCB = 'GCB', 'GCB Bank'
+        STANBIC = 'STANBIC', 'Stanbic Bank'
+        ABSA = 'ABSA', 'Absa Bank'
+        ECOBANK = 'ECOBANK', 'Ecobank'
+        FIDELITY = 'FIDELITY', 'Fidelity Bank'
+        CALBANK = 'CALBANK', 'CalBank'
+        MOMO = 'MOMO', 'Mobile Money'
+        OTHER = 'OTHER', 'Other'
+
+    class MaritalStatus(models.TextChoices):
+        SINGLE = 'SINGLE', 'Single'
+        MARRIED = 'MARRIED', 'Married'
+        DIVORCED = 'DIVORCED', 'Divorced'
+        WIDOWED = 'WIDOWED', 'Widowed'
+
+    class EmploymentType(models.TextChoices):
+        FULL_TIME = 'FULL_TIME', 'Full-time'
+        PART_TIME = 'PART_TIME', 'Part-time'
+        CONTRACT = 'CONTRACT', 'Contract'
+        INTERN = 'INTERN', 'Intern'
+
+    class Designation(models.TextChoices):
+        SUBJECT_TEACHER = 'SUBJECT_TEACHER', 'Subject Teacher'
+        CLASS_TEACHER = 'CLASS_TEACHER', 'Class Teacher'
+        HOD = 'HOD', 'Head of Department (HOD)'
+        VICE_PRINCIPAL = 'VICE_PRINCIPAL', 'Vice Principal'
+        PRINCIPAL = 'PRINCIPAL', 'Principal'
+        ADMIN_STAFF = 'ADMIN_STAFF', 'Administrative Staff'
+        OTHER = 'OTHER', 'Other'
+
+    class Nationality(models.TextChoices):
+        GHANAIAN = 'GHANAIAN', 'Ghanaian'
+        NIGERIAN = 'NIGERIAN', 'Nigerian'
+        AMERICAN = 'AMERICAN', 'American'
+        BRITISH = 'BRITISH', 'British'
+        OTHER = 'OTHER', 'Other'
+
     user = models.OneToOneField(User, on_delete=models.CASCADE, related_name='teacher_profile')
-    employee_id = models.CharField(max_length=20, help_text='Leave Blank. It will be created upon saving the current teacher"s details', unique=True, blank=True, null=True)
+
+    employee_id = models.CharField(max_length=20, help_text='Leave Blank. It will be created upon saving the current teacher"s details', blank=True, null=True)
     hire_date = models.DateField(blank=True, null=True)
     is_active = models.BooleanField(default=True)
-    department = models.ForeignKey(Department, on_delete=models.SET_NULL, blank=False, null=True, related_name='teachers')
+    status = models.CharField(
+        max_length=20, 
+        choices=EmploymentStatus.choices, 
+        default=EmploymentStatus.ACTIVE,
+        help_text="Operational lifecycle state of the faculty member."
+    )
+    department = models.ForeignKey(Department, on_delete=models.SET_NULL, blank=True, null=True, related_name='teachers')
+    
+    # --- Personal & Legal ---
+    date_of_birth = models.DateField(blank=True, null=True)
+    nationality = models.CharField(max_length=50, choices=Nationality.choices, default=Nationality.GHANAIAN)
+    national_id = models.CharField(max_length=50, blank=True, null=True, help_text="SSNIT, Ghana Card, or other National ID")
+    marital_status = models.CharField(max_length=20, choices=MaritalStatus.choices, default=MaritalStatus.SINGLE)
+    
+    # --- Professional Context ---
+    designation = models.CharField(max_length=50, choices=Designation.choices, default=Designation.SUBJECT_TEACHER)
+    employment_type = models.CharField(max_length=20, choices=EmploymentType.choices, default=EmploymentType.FULL_TIME)
 
     # --- Professional Details ---
-    qualification = models.CharField(choices=TeacherQualification.choices, max_length=200, help_text="e.g., Diploma, Bachelor, Masters, PhD", blank=False, null=True)
-    specialization = models.CharField(choices=TeacherSpecialization.choices, max_length=200, help_text="Primary subject area", blank=False, null=True) 
+    qualification = models.CharField(choices=TeacherQualification.choices, max_length=200, help_text="e.g., Diploma, Bachelor, Masters, PhD", blank=True, null=True)
+    specialization = models.CharField(choices=TeacherSpecialization.choices, max_length=200, help_text="Primary subject area", blank=True, null=True) 
     
     # --- Contact ---
     phone_number = models.CharField(max_length=15, blank=True, null=True)
     address = models.TextField(blank=True, null=True)
     gps_address = models.CharField(max_length=100, blank=True, null=True, help_text="Ghana Post GPS Address")
     house_number = models.CharField(max_length=100, blank=True, null=True, help_text='House Number')
-    profile_picture = models.ImageField(upload_to='images/teachers/profile_pictures/', blank=True, null=True)
+    profile_picture = models.ImageField(upload_to=teacher_profile_path, blank=True, null=True)
+
+    # --- Emergency Protocol ---
+    emergency_contact_name = models.CharField(max_length=200, blank=True, null=True)
+    emergency_contact_phone = models.CharField(max_length=15, blank=True, null=True)
 
     # salary_details
     account_provider_name = models.CharField(choices=BankPaymentChannel.choices, max_length=200, help_text="e.g., GCB, STANBIC, CALBANK, etc", blank=True, null=True)
     account_number = models.CharField(max_length=200, blank=True, null=True)
     account_holder_name = models.CharField(max_length=200, blank=True, null=True)
+
+
+    # --- Legacy Migration ---
+    extra_data = models.JSONField(default=dict, blank=True)
 
     # --- Metadata ---
     created_at = models.DateTimeField(auto_now_add=True)
@@ -64,8 +128,34 @@ class TeacherProfile(models.Model):
 
     class Meta:
         db_table = 'portal_teacherprofile'
+        constraints = [
+            models.UniqueConstraint(fields=['school', 'employee_id'], name='unique_employee_id_per_school')
+        ]
 
     def save(self, *args, **kwargs):
+        # 0. Synchronize institutional context to parent User
+        if self.school_id and self.user_id:
+            if self.user.school_id != self.school_id:
+                self.user.school_id = self.school_id
+                self.user.save(update_fields=['school', 'username_handle'])
+
+        # 1. Sync is_active with personnel status
+        if self.status == self.EmploymentStatus.ACTIVE:
+            self.is_active = True
+        else:
+            self.is_active = False
+
+        # 2. Portal Access Circuit Breaker
+        # ACTIVE, ON_LEAVE, SABBATICAL = Can sign in
+        # RESIGNED, SUSPENDED, SACKED = Block sign in
+        if self.user_id:
+            allowed_login = [self.EmploymentStatus.ACTIVE, self.EmploymentStatus.ON_LEAVE, self.EmploymentStatus.SABBATICAL]
+            is_login_allowed = self.status in allowed_login
+            
+            # We use .update() here to bypass the recursive save/full_clean loop 
+            # that triggers the RecursionError in Django's query compiler.
+            User.objects.filter(id=self.user_id).update(is_active=is_login_allowed)
+
         if not self.employee_id:
             year = timezone.now().year
             prefix = f"SF/T/{year}/"
@@ -89,7 +179,7 @@ class TeacherProfile(models.Model):
         return f"{self.user.get_full_name()} ({self.employee_id}) -- DEPT {self.department}"
 
 
-class SubjectAssignmentToTeacher(models.Model):
+class SubjectAssignmentToTeacher(TenantAwareModel):
     teacher = models.ForeignKey(TeacherProfile, on_delete=models.CASCADE)
     subject = models.ForeignKey(Subject, on_delete=models.CASCADE)
     form = models.ForeignKey(SchoolForm, on_delete=models.CASCADE, related_name='assignments')
@@ -101,7 +191,7 @@ class SubjectAssignmentToTeacher(models.Model):
         verbose_name_plural = 'Assign Subject to Teacher'
         constraints = [
             models.UniqueConstraint(
-                fields=['subject', 'form', 'term'],
+                fields=['school', 'subject', 'form', 'term'],
                 name='unique_subject_form_term_assignment_staff',
             ),
         ]
@@ -133,7 +223,7 @@ class SubjectAssignmentToTeacher(models.Model):
         return f"{self.teacher} - {self.subject} - {self.form} - {self.term}"
 
 
-class FormAssignmentToTeacher(models.Model):
+class FormAssignmentToTeacher(TenantAwareModel):
     """
     Form Tutor Assignment: Assigns a teacher as the class advisor/tutor for a whole form/class.
     """
@@ -151,7 +241,7 @@ class FormAssignmentToTeacher(models.Model):
         verbose_name_plural = 'Assign Class to Teacher'
         constraints = [
             models.UniqueConstraint(
-                fields=['form', 'term', 'is_active'],
+                fields=['school', 'form', 'term', 'is_active'],
                 condition=models.Q(is_active=True),
                 name='unique_active_form_tutor_per_term_staff',
             ),
