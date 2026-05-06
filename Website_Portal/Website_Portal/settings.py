@@ -20,177 +20,177 @@ import dj_database_url
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
 
- 
+
 def load_dotenv(path):
     try:
-        contents = path.read_text(encoding='utf-8')
+        contents = path.read_text(encoding="utf-8")
     except FileNotFoundError:
         return
     for raw_line in contents.splitlines():
         line = raw_line.strip()
-        if not line or line.startswith('#'):
+        if not line or line.startswith("#"):
             continue
-        if line.startswith('export '):
+        if line.startswith("export "):
             line = line[7:].strip()
-        if '=' not in line:
+        if "=" not in line:
             continue
-        key, value = line.split('=', 1)
+        key, value = line.split("=", 1)
         key = key.strip()
         value = value.strip().strip('"').strip("'")
         if key and key not in os.environ:
             os.environ[key] = value
 
 
-load_dotenv(BASE_DIR / '.env')
+load_dotenv(BASE_DIR / ".env")
 
 
 def env_bool(name, default=False):
     raw_value = os.environ.get(name)
     if raw_value is None:
         return default
-    return raw_value.strip().lower() in {'1', 'true', 'yes', 'on'}
+    return raw_value.strip().lower() in {"1", "true", "yes", "on"}
 
 
 def env_list(name, default=None):
     raw_value = os.environ.get(name)
     if raw_value is None:
         return list(default or [])
-    return [item.strip() for item in raw_value.split(',') if item.strip()]
+    return [item.strip() for item in raw_value.split(",") if item.strip()]
 
 
-ENVIRONMENT = os.environ.get('DJANGO_ENV', 'development').strip().lower()
-TESTING = 'test' in sys.argv
-DEBUG = env_bool('DJANGO_DEBUG', default=ENVIRONMENT != 'production')
+ENVIRONMENT = os.environ.get("DJANGO_ENV", "development").strip().lower()
+TESTING = "test" in sys.argv
+DEBUG = env_bool("DJANGO_DEBUG", default=ENVIRONMENT != "production")
 
 # SECURITY WARNING: keep the secret key used in production secret!
-SECRET_KEY = os.environ.get('DJANGO_SECRET_KEY')
+SECRET_KEY = os.environ.get("DJANGO_SECRET_KEY")
 if not SECRET_KEY:
     if DEBUG:
-        SECRET_KEY = 'dev-only-secret-key-change-before-production'
+        SECRET_KEY = "dev-only-secret-key-change-before-production"
     else:
-        raise ImproperlyConfigured('DJANGO_SECRET_KEY must be set when DEBUG is False.')
+        raise ImproperlyConfigured("DJANGO_SECRET_KEY must be set when DEBUG is False.")
 elif not DEBUG:
-    if len(SECRET_KEY) < 50 or SECRET_KEY.startswith('django-insecure-'):
-        raise ImproperlyConfigured('DJANGO_SECRET_KEY must be a long, random value (50+ chars) in production.')
+    if len(SECRET_KEY) < 50 or SECRET_KEY.startswith("django-insecure-"):
+        raise ImproperlyConfigured(
+            "DJANGO_SECRET_KEY must be a long, random value (50+ chars) in production."
+        )
 
-default_hosts = ['localhost', '.localhost', '127.0.0.1', 'testserver'] if DEBUG else []
-ALLOWED_HOSTS = env_list('DJANGO_ALLOWED_HOSTS', default=default_hosts)
+default_hosts = ["localhost", ".localhost", "127.0.0.1", "testserver"] if DEBUG else []
+ALLOWED_HOSTS = env_list("DJANGO_ALLOWED_HOSTS", default=default_hosts)
 # Automatically trust Render domains
-IS_ON_RENDER = os.environ.get('RENDER') == 'true'
-render_external_hostname = os.environ.get('RENDER_EXTERNAL_HOSTNAME')
+IS_ON_RENDER = os.environ.get("RENDER") == "true"
+render_external_hostname = os.environ.get("RENDER_EXTERNAL_HOSTNAME")
 
 if IS_ON_RENDER or not DEBUG:
     if render_external_hostname and render_external_hostname not in ALLOWED_HOSTS:
         ALLOWED_HOSTS.append(render_external_hostname)
-    
+
     # Generic allow-all for subdomains on render.com to prevent DisallowedHost errors
-    if '.onrender.com' not in ALLOWED_HOSTS:
-        ALLOWED_HOSTS.append('.onrender.com')
+    if ".onrender.com" not in ALLOWED_HOSTS:
+        ALLOWED_HOSTS.append(".onrender.com")
 
 if not DEBUG and not ALLOWED_HOSTS:
+    raise ImproperlyConfigured("DJANGO_ALLOWED_HOSTS must be set when DEBUG is False.")
 
-
-    raise ImproperlyConfigured('DJANGO_ALLOWED_HOSTS must be set when DEBUG is False.')
-
-CSRF_TRUSTED_ORIGINS = env_list('DJANGO_CSRF_TRUSTED_ORIGINS', default=[])
+CSRF_TRUSTED_ORIGINS = env_list("DJANGO_CSRF_TRUSTED_ORIGINS", default=[])
 
 
 # Application definition
 
 INSTALLED_APPS = [
-    'django.contrib.admin',
-    'django.contrib.auth',
-    'django.contrib.contenttypes',
-    'django.contrib.sessions',
-    'django.contrib.messages',
-    'django.contrib.staticfiles',
+    "django.contrib.admin",
+    "django.contrib.auth",
+    "django.contrib.contenttypes",
+    "django.contrib.sessions",
+    "django.contrib.messages",
+    "django.contrib.staticfiles",
     # API & CORS
-    'rest_framework',
-    'django_filters',
-    'rest_framework_simplejwt.token_blacklist',
-    'corsheaders',
+    "rest_framework",
+    "django_filters",
+    "rest_framework_simplejwt.token_blacklist",
+    "corsheaders",
     # Cloud media storage
-    'cloudinary_storage',
-    'cloudinary',
-    'portal',
-    'accounts',
-    'academics',
-    'students',
-    'staff',
-    'attendance',
-    'finance',
-    'marketing',
+    "cloudinary_storage",
+    "cloudinary",
+    "portal",
+    "accounts",
+    "academics",
+    "students",
+    "staff",
+    "attendance",
+    "finance",
+    "marketing",
 ]
 
 MIDDLEWARE = [
-    'django.middleware.security.SecurityMiddleware',
-    'whitenoise.middleware.WhiteNoiseMiddleware',  # Serves static files efficiently
-    'corsheaders.middleware.CorsMiddleware',  # Must be before CommonMiddleware
-    'django.contrib.sessions.middleware.SessionMiddleware',
-    'django.middleware.common.CommonMiddleware',
-    'django.middleware.csrf.CsrfViewMiddleware',
-    'django.contrib.auth.middleware.AuthenticationMiddleware',
-    'portal.middleware.TenantMiddleware',
-    'django.contrib.messages.middleware.MessageMiddleware',
-    'django.middleware.clickjacking.XFrameOptionsMiddleware',
+    "django.middleware.security.SecurityMiddleware",
+    "whitenoise.middleware.WhiteNoiseMiddleware",  # Serves static files efficiently
+    "corsheaders.middleware.CorsMiddleware",  # Must be before CommonMiddleware
+    "django.contrib.sessions.middleware.SessionMiddleware",
+    "django.middleware.common.CommonMiddleware",
+    "django.middleware.csrf.CsrfViewMiddleware",
+    "django.contrib.auth.middleware.AuthenticationMiddleware",
+    "portal.middleware.TenantMiddleware",
+    "django.contrib.messages.middleware.MessageMiddleware",
+    "django.middleware.clickjacking.XFrameOptionsMiddleware",
 ]
 
-ROOT_URLCONF = 'Website_Portal.urls'
+ROOT_URLCONF = "Website_Portal.urls"
 
 TEMPLATES = [
     {
-        'BACKEND': 'django.template.backends.django.DjangoTemplates',
-        'DIRS': [
-            BASE_DIR / 'portal' / 'templates',
-            BASE_DIR.parent / 'PortalFrontEnd' / 'dist',
+        "BACKEND": "django.template.backends.django.DjangoTemplates",
+        "DIRS": [
+            BASE_DIR / "portal" / "templates",
+            BASE_DIR.parent / "PortalFrontEnd" / "dist",
         ],
-        'APP_DIRS': True,
-        'OPTIONS': {
-            'context_processors': [
-                'django.template.context_processors.request',
-                'django.contrib.auth.context_processors.auth',
-                'django.contrib.messages.context_processors.messages',
-                'portal.context_processors.school_context',
+        "APP_DIRS": True,
+        "OPTIONS": {
+            "context_processors": [
+                "django.template.context_processors.request",
+                "django.contrib.auth.context_processors.auth",
+                "django.contrib.messages.context_processors.messages",
+                "portal.context_processors.school_context",
             ],
         },
     },
 ]
 
-WSGI_APPLICATION = 'Website_Portal.wsgi.application'
+WSGI_APPLICATION = "Website_Portal.wsgi.application"
 
 
 # Database configuration
 # Priority: TURSO_CONNECTION_URL (Turso) > DATABASE_URL (Render/Prod) > DB_ENGINE (Legacy) > SQLite (Local)
 
-TURSO_CONNECTION_URL = os.environ.get('TURSO_CONNECTION_URL')
-TURSO_AUTH_TOKEN = os.environ.get('TURSO_AUTH_TOKEN')
+TURSO_CONNECTION_URL = os.environ.get("TURSO_CONNECTION_URL")
+TURSO_AUTH_TOKEN = os.environ.get("TURSO_AUTH_TOKEN")
 
 if TURSO_CONNECTION_URL:
     # Turso: Distributed SQLite via django-libsql
     # Providing token in both URL and OPTIONS for maximum compatibility
     DATABASES = {
-        'default': {
-            'ENGINE': 'libsql.db.backends.sqlite3',
-            'NAME': f"{TURSO_CONNECTION_URL}?authToken={TURSO_AUTH_TOKEN}",
-            'OPTIONS': {
-                'auth_token': TURSO_AUTH_TOKEN,
-                'timeout': 20,
-            }
+        "default": {
+            "ENGINE": "libsql.db.backends.sqlite3",
+            "NAME": f"{TURSO_CONNECTION_URL}?authToken={TURSO_AUTH_TOKEN}",
+            "OPTIONS": {
+                "auth_token": TURSO_AUTH_TOKEN,
+                "timeout": 20,
+            },
         }
     }
 
     # Store Turso credentials for reference
     TURSO_DB_CONFIG = {
-        'url': TURSO_CONNECTION_URL,
-        'auth_token': TURSO_AUTH_TOKEN,
+        "url": TURSO_CONNECTION_URL,
+        "auth_token": TURSO_AUTH_TOKEN,
     }
 
 
 else:
-    DATABASE_URL = os.environ.get('DATABASE_URL')
+    DATABASE_URL = os.environ.get("DATABASE_URL")
     if DATABASE_URL:
         DATABASES = {
-            'default': dj_database_url.config(
+            "default": dj_database_url.config(
                 default=DATABASE_URL,
                 conn_max_age=600,
                 conn_health_checks=True,
@@ -198,23 +198,23 @@ else:
             )
         }
     else:
-        db_engine = os.environ.get('DB_ENGINE', 'sqlite3').strip().lower()
-        if db_engine in {'postgres', 'postgresql', 'django.db.backends.postgresql'}:
+        db_engine = os.environ.get("DB_ENGINE", "sqlite3").strip().lower()
+        if db_engine in {"postgres", "postgresql", "django.db.backends.postgresql"}:
             DATABASES = {
-                'default': {
-                    'ENGINE': 'django.db.backends.postgresql',
-                    'NAME': os.environ.get('DB_NAME', ''),
-                    'USER': os.environ.get('DB_USER', ''),
-                    'PASSWORD': os.environ.get('DB_PASSWORD', ''),
-                    'HOST': os.environ.get('DB_HOST', 'localhost'),
-                    'PORT': os.environ.get('DB_PORT', '5432'),
+                "default": {
+                    "ENGINE": "django.db.backends.postgresql",
+                    "NAME": os.environ.get("DB_NAME", ""),
+                    "USER": os.environ.get("DB_USER", ""),
+                    "PASSWORD": os.environ.get("DB_PASSWORD", ""),
+                    "HOST": os.environ.get("DB_HOST", "localhost"),
+                    "PORT": os.environ.get("DB_PORT", "5432"),
                 }
             }
         else:
             DATABASES = {
-                'default': {
-                    'ENGINE': 'django.db.backends.sqlite3',
-                    'NAME': BASE_DIR / os.environ.get('SQLITE_NAME', 'db.sqlite3'),
+                "default": {
+                    "ENGINE": "django.db.backends.sqlite3",
+                    "NAME": BASE_DIR / os.environ.get("SQLITE_NAME", "db.sqlite3"),
                 }
             }
 
@@ -224,16 +224,16 @@ else:
 
 AUTH_PASSWORD_VALIDATORS = [
     {
-        'NAME': 'django.contrib.auth.password_validation.UserAttributeSimilarityValidator',
+        "NAME": "django.contrib.auth.password_validation.UserAttributeSimilarityValidator",
     },
     {
-        'NAME': 'django.contrib.auth.password_validation.MinimumLengthValidator',
+        "NAME": "django.contrib.auth.password_validation.MinimumLengthValidator",
     },
     {
-        'NAME': 'django.contrib.auth.password_validation.CommonPasswordValidator',
+        "NAME": "django.contrib.auth.password_validation.CommonPasswordValidator",
     },
     {
-        'NAME': 'django.contrib.auth.password_validation.NumericPasswordValidator',
+        "NAME": "django.contrib.auth.password_validation.NumericPasswordValidator",
     },
 ]
 
@@ -241,9 +241,9 @@ AUTH_PASSWORD_VALIDATORS = [
 # Internationalization
 # https://docs.djangoproject.com/en/6.0/topics/i18n/
 
-LANGUAGE_CODE = 'en-us'
+LANGUAGE_CODE = "en-us"
 
-TIME_ZONE = 'Africa/Accra'
+TIME_ZONE = "Africa/Accra"
 
 USE_I18N = True
 
@@ -253,12 +253,12 @@ USE_TZ = True
 # Static files (CSS, JavaScript, Images)
 # https://docs.djangoproject.com/en/6.0/howto/static-files/
 
-STATIC_URL = '/static/'
-STATIC_ROOT = BASE_DIR / 'staticfiles'
+STATIC_URL = "/static/"
+STATIC_ROOT = BASE_DIR / "staticfiles"
 
 # Extra places for collectstatic to find static files.
 # We point this to our React "dist" folder so WhiteNoise can serve the frontend.
-FRONTEND_DIST = BASE_DIR.parent / 'PortalFrontEnd' / 'dist'
+FRONTEND_DIST = BASE_DIR.parent / "PortalFrontEnd" / "dist"
 STATICFILES_DIRS = []
 if FRONTEND_DIST.exists():
     STATICFILES_DIRS.append(FRONTEND_DIST)
@@ -270,38 +270,40 @@ if FRONTEND_DIST.exists():
 # This stops uploads from being wiped on every Render deploy.
 # Credentials are read from environment variables set in .env (dev) or Render (prod).
 # ---------------------------------------------------------------------------
-CLOUDINARY_CLOUD_NAME = os.environ.get('CLOUDINARY_CLOUD_NAME')
-CLOUDINARY_API_KEY    = os.environ.get('CLOUDINARY_API_KEY')
-CLOUDINARY_API_SECRET = os.environ.get('CLOUDINARY_API_SECRET')
+CLOUDINARY_CLOUD_NAME = os.environ.get("CLOUDINARY_CLOUD_NAME")
+CLOUDINARY_API_KEY = os.environ.get("CLOUDINARY_API_KEY")
+CLOUDINARY_API_SECRET = os.environ.get("CLOUDINARY_API_SECRET")
 
 # django-cloudinary-storage reads from this dict
 CLOUDINARY_STORAGE = {
-    'CLOUD_NAME': CLOUDINARY_CLOUD_NAME,
-    'API_KEY':    CLOUDINARY_API_KEY,
-    'API_SECRET': CLOUDINARY_API_SECRET,
+    "CLOUD_NAME": CLOUDINARY_CLOUD_NAME,
+    "API_KEY": CLOUDINARY_API_KEY,
+    "API_SECRET": CLOUDINARY_API_SECRET,
 }
 
-_cloudinary_configured = all([CLOUDINARY_CLOUD_NAME, CLOUDINARY_API_KEY, CLOUDINARY_API_SECRET])
+_cloudinary_configured = all(
+    [CLOUDINARY_CLOUD_NAME, CLOUDINARY_API_KEY, CLOUDINARY_API_SECRET]
+)
 
 if _cloudinary_configured:
     STORAGES = {
         # All model FileField / ImageField uploads → Cloudinary
-        'default': {
-            'BACKEND': 'cloudinary_storage.storage.MediaCloudinaryStorage',
+        "default": {
+            "BACKEND": "cloudinary_storage.storage.MediaCloudinaryStorage",
         },
         # Static files (CSS/JS/fonts) → WhiteNoise (gzipped + cached)
-        'staticfiles': {
-            'BACKEND': 'whitenoise.storage.CompressedManifestStaticFilesStorage',
+        "staticfiles": {
+            "BACKEND": "whitenoise.storage.CompressedManifestStaticFilesStorage",
         },
     }
 else:
     # Local development without credentials: serve everything from disk
     STORAGES = {
-        'default': {
-            'BACKEND': 'django.core.files.storage.FileSystemStorage',
+        "default": {
+            "BACKEND": "django.core.files.storage.FileSystemStorage",
         },
-        'staticfiles': {
-            'BACKEND': 'whitenoise.storage.CompressedManifestStaticFilesStorage',
+        "staticfiles": {
+            "BACKEND": "whitenoise.storage.CompressedManifestStaticFilesStorage",
         },
     }
 
@@ -322,22 +324,24 @@ WHITENOISE_MANIFEST_STRICT = False
 
 
 # Media files (only used by the local disk fallback above)
-MEDIA_URL = '/media/'
-MEDIA_ROOT = BASE_DIR / 'media'
+MEDIA_URL = "/media/"
+MEDIA_ROOT = BASE_DIR / "media"
 
 
 # Custom User Model
-AUTH_USER_MODEL = 'accounts.User'
+AUTH_USER_MODEL = "accounts.User"
 
 # Authentication redirects
-LOGIN_REDIRECT_URL = 'dashboard'  # Redirects to dashboard_router which handles role-based routing
-LOGIN_URL = '/'  # Django redirects unauthenticated users here (React handles the rest)
-LOGOUT_REDIRECT_URL = '/'  # After logout, redirect to React entry point
+LOGIN_REDIRECT_URL = (
+    "dashboard"  # Redirects to dashboard_router which handles role-based routing
+)
+LOGIN_URL = "/"  # Django redirects unauthenticated users here (React handles the rest)
+LOGOUT_REDIRECT_URL = "/"  # After logout, redirect to React entry point
 
 # Custom authentication to handle per-school scoped usernames
 AUTHENTICATION_BACKENDS = [
-    'accounts.backends.TenantModelBackend',
-    'django.contrib.auth.backends.ModelBackend',
+    "accounts.backends.TenantModelBackend",
+    "django.contrib.auth.backends.ModelBackend",
 ]
 
 # Silence system checks that are handled by custom architecture
@@ -350,25 +354,21 @@ DATA_UPLOAD_MAX_NUMBER_FIELDS = 10000
 # Django REST Framework
 # ---------------------------------------------------------------------------
 REST_FRAMEWORK = {
-    'DEFAULT_AUTHENTICATION_CLASSES': (
-        'rest_framework_simplejwt.authentication.JWTAuthentication',
+    "DEFAULT_AUTHENTICATION_CLASSES": (
+        "rest_framework_simplejwt.authentication.JWTAuthentication",
     ),
-    'DEFAULT_PERMISSION_CLASSES': (
-        'rest_framework.permissions.IsAuthenticated',
-    ),
-    'DEFAULT_RENDERER_CLASSES': (
-        'rest_framework.renderers.JSONRenderer',
-    ),
-    'DEFAULT_PAGINATION_CLASS': 'rest_framework.pagination.PageNumberPagination',
-    'PAGE_SIZE': 50,
-    'EXCEPTION_HANDLER': 'portal.exceptions.global_exception_handler',
-    'DEFAULT_THROTTLE_RATES': {
-        'anon': '5/hour',
-        'user': '1000/day',
-        'login': '10/hour',
-        'token_refresh': '30/hour',
-        'profile_mutation': '12/hour',
-        'sensitive_user_action': '20/hour',
+    "DEFAULT_PERMISSION_CLASSES": ("rest_framework.permissions.IsAuthenticated",),
+    "DEFAULT_RENDERER_CLASSES": ("rest_framework.renderers.JSONRenderer",),
+    "DEFAULT_PAGINATION_CLASS": "rest_framework.pagination.PageNumberPagination",
+    "PAGE_SIZE": 50,
+    "EXCEPTION_HANDLER": "portal.exceptions.global_exception_handler",
+    "DEFAULT_THROTTLE_RATES": {
+        "anon": "5/hour",
+        "user": "1000/day",
+        "login": "10/hour",
+        "token_refresh": "30/hour",
+        "profile_mutation": "12/hour",
+        "sensitive_user_action": "20/hour",
     },
 }
 
@@ -378,23 +378,23 @@ REST_FRAMEWORK = {
 from datetime import timedelta
 
 SIMPLE_JWT = {
-    'ACCESS_TOKEN_LIFETIME': timedelta(minutes=60),
-    'REFRESH_TOKEN_LIFETIME': timedelta(days=7),
-    'ROTATE_REFRESH_TOKENS': True,
-    'BLACKLIST_AFTER_ROTATION': True,
-    'AUTH_HEADER_TYPES': ('Bearer',),
-    'USER_ID_FIELD': 'id',
-    'USER_ID_CLAIM': 'user_id',
-    'TOKEN_TYPE_CLAIM': 'token_type',
+    "ACCESS_TOKEN_LIFETIME": timedelta(minutes=60),
+    "REFRESH_TOKEN_LIFETIME": timedelta(days=7),
+    "ROTATE_REFRESH_TOKENS": True,
+    "BLACKLIST_AFTER_ROTATION": True,
+    "AUTH_HEADER_TYPES": ("Bearer",),
+    "USER_ID_FIELD": "id",
+    "USER_ID_CLAIM": "user_id",
+    "TOKEN_TYPE_CLAIM": "token_type",
 }
 
 # ---------------------------------------------------------------------------
 # CORS – allow dynamic institutional subdomains
 # ---------------------------------------------------------------------------
 # Allow localhost for development if no origins specified
-default_cors = ['http://localhost:5173', 'http://127.0.0.1:5173'] if DEBUG else []
+default_cors = ["http://localhost:5173", "http://127.0.0.1:5173"] if DEBUG else []
 CORS_ALLOWED_ORIGINS = env_list(
-    'CORS_ALLOWED_ORIGINS',
+    "CORS_ALLOWED_ORIGINS",
     default=default_cors,
 )
 CORS_ALLOWED_ORIGIN_REGEXES = [
@@ -403,21 +403,28 @@ CORS_ALLOWED_ORIGIN_REGEXES = [
 CORS_ALLOW_CREDENTIALS = True
 
 from corsheaders.defaults import default_headers
+
 CORS_ALLOW_HEADERS = list(default_headers) + [
-    'x-school-id',
+    "x-school-id",
 ]
 
 # ---------------------------------------------------------------------------
 # CSRF – allow requests from institutional subdomains
 # ---------------------------------------------------------------------------
 # Trusted origins for CSRF
-default_csrf = ['http://localhost:8000', 'http://localhost:5173', 'http://127.0.0.1:8000', 'http://127.0.0.1:5173'] if DEBUG else []
-CSRF_TRUSTED_ORIGINS = env_list(
-    'DJANGO_CSRF_TRUSTED_ORIGINS', 
-    default=default_csrf
+default_csrf = (
+    [
+        "http://localhost:8000",
+        "http://localhost:5173",
+        "http://127.0.0.1:8000",
+        "http://127.0.0.1:5173",
+    ]
+    if DEBUG
+    else []
 )
+CSRF_TRUSTED_ORIGINS = env_list("DJANGO_CSRF_TRUSTED_ORIGINS", default=default_csrf)
 # Add support for dynamic subdomains in CSRF
-CSRF_TRUSTED_ORIGINS += ['http://*.localhost:8000', 'http://*.localhost:5173']
+CSRF_TRUSTED_ORIGINS += ["http://*.localhost:8000", "http://*.localhost:5173"]
 
 # ---------------------------------------------------------------------------
 # Caching - Redis in production, LocMemCache in local development
@@ -427,123 +434,127 @@ CSRF_TRUSTED_ORIGINS += ['http://*.localhost:8000', 'http://*.localhost:5173']
 # Locally, if REDIS_URL is not set, we fall back to the simple in-process
 # cache so you don't need a local Redis server to run the dev server.
 
-REDIS_URL = os.environ.get('REDIS_URL')
+REDIS_URL = os.environ.get("REDIS_URL")
 
 if REDIS_URL:
     CACHES = {
-        'default': {
-            'BACKEND': 'django_redis.cache.RedisCache',
-            'LOCATION': REDIS_URL,
-            'KEY_PREFIX': 'genesis',  # Namespaces all your cache keys
-            'KEY_FUNCTION': 'portal.cache_utils.tenant_aware_key_function',
-            'OPTIONS': {
-                'CLIENT_CLASS': 'django_redis.client.DefaultClient',
+        "default": {
+            "BACKEND": "django_redis.cache.RedisCache",
+            "LOCATION": REDIS_URL,
+            "KEY_PREFIX": "genesis",  # Namespaces all your cache keys
+            "KEY_FUNCTION": "portal.cache_utils.tenant_aware_key_function",
+            "OPTIONS": {
+                "CLIENT_CLASS": "django_redis.client.DefaultClient",
                 # How long (seconds) to wait for a Redis connection
                 # before raising an error. Keep this low so a Redis
                 # outage doesn't freeze your web workers.
-                'SOCKET_CONNECT_TIMEOUT': 5,
-                'SOCKET_TIMEOUT': 5,
+                "SOCKET_CONNECT_TIMEOUT": 5,
+                "SOCKET_TIMEOUT": 5,
                 # If Redis goes down, serve the request anyway (don't crash)
-                'IGNORE_EXCEPTIONS': True,
+                "IGNORE_EXCEPTIONS": True,
             },
-            'TIMEOUT': 300,  # Default cache lifetime = 5 minutes
+            "TIMEOUT": 300,  # Default cache lifetime = 5 minutes
         }
     }
 
     # Store sessions in Redis for shared, fast access across all workers.
     # This replaces the default database-backed sessions.
-    SESSION_ENGINE = 'django.contrib.sessions.backends.cache'
-    SESSION_CACHE_ALIAS = 'default'
+    SESSION_ENGINE = "django.contrib.sessions.backends.cache"
+    SESSION_CACHE_ALIAS = "default"
 else:
     # Development fallback — no Redis needed locally
     CACHES = {
-        'default': {
-            'BACKEND': 'django.core.cache.backends.locmem.LocMemCache',
-            'LOCATION': 'unique-snowflake',
-            'KEY_FUNCTION': 'portal.cache_utils.tenant_aware_key_function',
+        "default": {
+            "BACKEND": "django.core.cache.backends.locmem.LocMemCache",
+            "LOCATION": "unique-snowflake",
+            "KEY_FUNCTION": "portal.cache_utils.tenant_aware_key_function",
         }
     }
     # Use database-backed sessions in development
-    SESSION_ENGINE = 'django.contrib.sessions.backends.db'
+    SESSION_ENGINE = "django.contrib.sessions.backends.db"
 
 # Production security settings
-SECURE_SSL_REDIRECT = env_bool('DJANGO_SECURE_SSL_REDIRECT', default=not DEBUG)
-SESSION_COOKIE_SECURE = env_bool('DJANGO_SESSION_COOKIE_SECURE', default=not DEBUG)
-CSRF_COOKIE_SECURE = env_bool('DJANGO_CSRF_COOKIE_SECURE', default=not DEBUG)
-SECURE_HSTS_SECONDS = int(os.environ.get('DJANGO_SECURE_HSTS_SECONDS', '31536000' if not DEBUG else '0'))
+SECURE_SSL_REDIRECT = env_bool("DJANGO_SECURE_SSL_REDIRECT", default=not DEBUG)
+SESSION_COOKIE_SECURE = env_bool("DJANGO_SESSION_COOKIE_SECURE", default=not DEBUG)
+CSRF_COOKIE_SECURE = env_bool("DJANGO_CSRF_COOKIE_SECURE", default=not DEBUG)
+SECURE_HSTS_SECONDS = int(
+    os.environ.get("DJANGO_SECURE_HSTS_SECONDS", "31536000" if not DEBUG else "0")
+)
 SECURE_HSTS_INCLUDE_SUBDOMAINS = env_bool(
-    'DJANGO_SECURE_HSTS_INCLUDE_SUBDOMAINS',
+    "DJANGO_SECURE_HSTS_INCLUDE_SUBDOMAINS",
     default=not DEBUG,
 )
-SECURE_HSTS_PRELOAD = env_bool('DJANGO_SECURE_HSTS_PRELOAD', default=not DEBUG)
-SECURE_CONTENT_TYPE_NOSNIFF = env_bool('DJANGO_SECURE_CONTENT_TYPE_NOSNIFF', default=True)
-SESSION_COOKIE_HTTPONLY = env_bool('DJANGO_SESSION_COOKIE_HTTPONLY', default=True)
-default_x_frame = 'SAMEORIGIN' if DEBUG else 'DENY'
-X_FRAME_OPTIONS = os.environ.get('DJANGO_X_FRAME_OPTIONS', default_x_frame)
-SECURE_REFERRER_POLICY = os.environ.get('DJANGO_SECURE_REFERRER_POLICY', 'same-origin')
+SECURE_HSTS_PRELOAD = env_bool("DJANGO_SECURE_HSTS_PRELOAD", default=not DEBUG)
+SECURE_CONTENT_TYPE_NOSNIFF = env_bool(
+    "DJANGO_SECURE_CONTENT_TYPE_NOSNIFF", default=True
+)
+SESSION_COOKIE_HTTPONLY = env_bool("DJANGO_SESSION_COOKIE_HTTPONLY", default=True)
+default_x_frame = "SAMEORIGIN" if DEBUG else "DENY"
+X_FRAME_OPTIONS = os.environ.get("DJANGO_X_FRAME_OPTIONS", default_x_frame)
+SECURE_REFERRER_POLICY = os.environ.get("DJANGO_SECURE_REFERRER_POLICY", "same-origin")
 
 # ---------------------------------------------------------------------------
 # Messaging - Brevo (Sendinblue)
 # ---------------------------------------------------------------------------
-BREVO_API_KEY = os.environ.get('BREVO_API_KEY', '')
-DEFAULT_FROM_EMAIL = os.environ.get('DEFAULT_FROM_EMAIL', 'support@genesisos.com')
-PARENT_HOST = os.environ.get('PARENT_HOST', 'genesisengine.net')
- 
+BREVO_API_KEY = os.environ.get("BREVO_API_KEY", "")
+DEFAULT_FROM_EMAIL = os.environ.get("DEFAULT_FROM_EMAIL", "support@genesisos.com")
+PARENT_HOST = os.environ.get("PARENT_HOST", "genesisengine.net")
+
 # ---------------------------------------------------------------------------
 # Payment Gateway - Paystack
 # ---------------------------------------------------------------------------
-PAYSTACK_SECRET_KEY = os.environ.get('PAYSTACK_SECRET_KEY', '')
-PAYSTACK_PUBLIC_KEY = os.environ.get('PAYSTACK_PUBLIC_KEY', '')
+PAYSTACK_SECRET_KEY = os.environ.get("PAYSTACK_SECRET_KEY", "")
+PAYSTACK_PUBLIC_KEY = os.environ.get("PAYSTACK_PUBLIC_KEY", "")
 
 # ---------------------------------------------------------------------------
 # Logging - Institutional Audit Trail
 # ---------------------------------------------------------------------------
 LOGGING = {
-    'version': 1,
-    'disable_existing_loggers': False,
-    'formatters': {
-        'verbose': {
-            'format': '{levelname} {asctime} {module} {process:d} {thread:d} {message}',
-            'style': '{',
+    "version": 1,
+    "disable_existing_loggers": False,
+    "formatters": {
+        "verbose": {
+            "format": "{levelname} {asctime} {module} {process:d} {thread:d} {message}",
+            "style": "{",
         },
-        'simple': {
-            'format': '{levelname} {asctime} {message}',
-            'style': '{',
+        "simple": {
+            "format": "{levelname} {asctime} {message}",
+            "style": "{",
         },
-        'institutional': {
-            'format': '[GENESIS_OS_AUDIT] {levelname} {asctime} | {message}',
-            'style': '{',
-        },
-    },
-    'handlers': {
-        'console': {
-            'class': 'logging.StreamHandler',
-            'formatter': 'simple',
-        },
-        'institutional_console': {
-            'class': 'logging.StreamHandler',
-            'formatter': 'institutional',
+        "institutional": {
+            "format": "[GENESIS_OS_AUDIT] {levelname} {asctime} | {message}",
+            "style": "{",
         },
     },
-    'root': {
-        'handlers': ['console'],
-        'level': 'WARNING' if not DEBUG else 'INFO',
+    "handlers": {
+        "console": {
+            "class": "logging.StreamHandler",
+            "formatter": "simple",
+        },
+        "institutional_console": {
+            "class": "logging.StreamHandler",
+            "formatter": "institutional",
+        },
     },
-    'loggers': {
-        'django': {
-            'handlers': ['console'],
-            'level': 'INFO',
-            'propagate': False,
+    "root": {
+        "handlers": ["console"],
+        "level": "WARNING" if not DEBUG else "INFO",
+    },
+    "loggers": {
+        "django": {
+            "handlers": ["console"],
+            "level": "INFO",
+            "propagate": False,
         },
-        'portal': {
-            'handlers': ['institutional_console'],
-            'level': 'INFO',
-            'propagate': False,
+        "portal": {
+            "handlers": ["institutional_console"],
+            "level": "INFO",
+            "propagate": False,
         },
-        'finance': {
-            'handlers': ['institutional_console'],
-            'level': 'INFO',
-            'propagate': False,
+        "finance": {
+            "handlers": ["institutional_console"],
+            "level": "INFO",
+            "propagate": False,
         },
     },
 }
