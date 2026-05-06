@@ -249,9 +249,11 @@ STATIC_ROOT = BASE_DIR / 'staticfiles'
 
 # Extra places for collectstatic to find static files.
 # We point this to our React "dist" folder so WhiteNoise can serve the frontend.
-STATICFILES_DIRS = [
-    BASE_DIR.parent / 'PortalFrontEnd' / 'dist',
-]
+FRONTEND_DIST = BASE_DIR.parent / 'PortalFrontEnd' / 'dist'
+STATICFILES_DIRS = []
+if FRONTEND_DIST.exists():
+    STATICFILES_DIRS.append(FRONTEND_DIST)
+
 
 # ---------------------------------------------------------------------------
 # Storage backends
@@ -305,6 +307,10 @@ WHITENOISE_INDEX_FILE = True
 
 # Optional: Remove old, non-hashed versions of files from staticfiles
 WHITENOISE_KEEP_ONLY_HASHED_FILES = True
+
+# Handle missing manifest entries gracefully (prevents 500 errors if a file is missing from manifest)
+WHITENOISE_MANIFEST_STRICT = False
+
 
 # Media files (only used by the local disk fallback above)
 MEDIA_URL = '/media/'
