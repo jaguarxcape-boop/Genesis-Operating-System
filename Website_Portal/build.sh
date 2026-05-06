@@ -4,14 +4,13 @@ set -o errexit
 
 # --- 1. Frontend Build ---
 echo "Building Frontend..."
-cd PortalFrontEnd
+cd ../.PortalFrontEnd
 npm install
 npm run build
 cd ..
 
 # --- 2. Backend Build ---
 echo "Installing Backend Dependencies..."
-cd Website_Portal
 pip install -r requirements.txt
 
 echo "Collecting Static Files..."
