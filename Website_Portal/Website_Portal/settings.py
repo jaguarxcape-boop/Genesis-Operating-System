@@ -166,25 +166,20 @@ TURSO_CONNECTION_URL = os.environ.get('TURSO_CONNECTION_URL')
 TURSO_AUTH_TOKEN = os.environ.get('TURSO_AUTH_TOKEN')
 
 if TURSO_CONNECTION_URL:
-    # Turso: SQLite-compatible distributed database
-    # Custom backend located in Website_Portal/turso_backend.py
+    # Turso: Distributed SQLite via django-libsql
+    # Format: libsql://your-db.turso.io?authToken=your-token
     DATABASES = {
         'default': {
-            'ENGINE': 'Website_Portal.turso_backend.TursoDatabaseWrapper',
-            'NAME': ':memory:',  # Placeholder; actual connection managed by TursoDatabaseWrapper
-            'TURSO_URL': TURSO_CONNECTION_URL,
-            'TURSO_TOKEN': TURSO_AUTH_TOKEN,
-            'OPTIONS': {
-                'timeout': 20,
-                'check_same_thread': False,
-            }
+            'ENGINE': 'libsql.db.backends.sqlite3',
+            'NAME': f"{TURSO_CONNECTION_URL}?authToken={TURSO_AUTH_TOKEN}",
         }
     }
-    # Store Turso credentials for use by other components if needed
+    # Store Turso credentials for reference
     TURSO_DB_CONFIG = {
         'url': TURSO_CONNECTION_URL,
         'auth_token': TURSO_AUTH_TOKEN,
     }
+
 
 else:
     DATABASE_URL = os.environ.get('DATABASE_URL')
