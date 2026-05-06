@@ -7,7 +7,7 @@ echo "Building Frontend..."
 cd ../PortalFrontEnd
 npm install
 npm run build
-cd ..
+cd ../Website_Portal
 
 # --- 2. Backend Build ---
 echo "Installing Backend Dependencies..."
