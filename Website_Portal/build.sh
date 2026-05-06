@@ -4,7 +4,7 @@ set -o errexit
 
 # --- 1. Frontend Build ---
 echo "Building Frontend..."
-cd ../.PortalFrontEnd
+cd ../PortalFrontEnd
 npm install
 npm run build
 cd ..
