@@ -5,7 +5,7 @@
 GenesisOS is migrating from SQLite (local) → Turso (distributed production) while maintaining a single-database multi-tenant architecture.
 
 **Architecture Decision**: One database shared across all schools (row-level isolation via `school_id` FK + `TenantAwareManager`)
-
+d
 ---
 
 ## Phase 1: Local Development (SQLite - Current State)
