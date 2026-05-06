@@ -167,13 +167,18 @@ TURSO_AUTH_TOKEN = os.environ.get('TURSO_AUTH_TOKEN')
 
 if TURSO_CONNECTION_URL:
     # Turso: Distributed SQLite via django-libsql
-    # Format: libsql://your-db.turso.io?authToken=your-token
+    # Providing token in both URL and OPTIONS for maximum compatibility
     DATABASES = {
         'default': {
             'ENGINE': 'libsql.db.backends.sqlite3',
             'NAME': f"{TURSO_CONNECTION_URL}?authToken={TURSO_AUTH_TOKEN}",
+            'OPTIONS': {
+                'auth_token': TURSO_AUTH_TOKEN,
+                'timeout': 20,
+            }
         }
     }
+
     # Store Turso credentials for reference
     TURSO_DB_CONFIG = {
         'url': TURSO_CONNECTION_URL,

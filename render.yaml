@@ -4,9 +4,13 @@ services:
     name: genesis-os
     runtime: python
     buildCommand: ./build.sh
-    startCommand: gunicorn Website_Portal.wsgi --chdir Website_Portal
+    startCommand: cd Website_Portal && python manage.py migrate && gunicorn Website_Portal.wsgi:application
+
     envVars:
+      - key: PYTHON_VERSION
+        value: 3.12.3
       - key: DJANGO_SETTINGS_MODULE
+
         value: Website_Portal.settings
       - key: DJANGO_ENV
         value: production
