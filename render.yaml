@@ -3,46 +3,42 @@ services:
   - type: web
     name: genesis-os
     runtime: python
-    buildCommand: ./build.sh
+    buildCommand: bash ./build.sh
     startCommand: cd Website_Portal && python manage.py migrate && gunicorn Website_Portal.wsgi:application
 
     envVars:
       - key: PYTHON_VERSION
         value: 3.12.3
       - key: DJANGO_SETTINGS_MODULE
-
         value: Website_Portal.settings
       - key: DJANGO_ENV
         value: production
-      - key: DATABASE_URL
-        fromDatabase:
-          name: genesis-db
-          property: connectionString
-      - key: REDIS_URL
-        fromService:
-          type: redis
-          name: genesis-cache
-          property: connectionString
+      - key: DJANGO_DEBUG
+        value: "False"
       - key: DJANGO_SECRET_KEY
         generateValue: true
       - key: DJANGO_ALLOWED_HOSTS
-        value: .onrender.com
-      - key: DJANGO_SECURE_SSL_REDIRECT
-        value: "true"
-      # Add other environment variables as needed:
-      # - key: CLOUDINARY_CLOUD_NAME
-      #   sync: false
-      # - key: BREVO_API_KEY
-      #   sync: false
-
-  # 2. Redis Cache
-  - type: redis
-    name: genesis-cache
-    ipAllowList: [] # Only allow internal connections
-
-databases:
-  # 3. PostgreSQL Database
-  - name: genesis-db
-    databaseName: genesis_os
-    user: genesis_admin
-    plan: free # Change to 'starter' or higher for production
+        value: genesis-os-engine.onrender.com,www.genesis-os-engine.onrender.com,.onrender.com
+      # --- Database: Turso (Production SQLite) ---
+      - key: TURSO_CONNECTION_URL
+        value: libsql://multitenantschooldatabase-jaguarxcape-boop.aws-eu-west-1.turso.io
+      - key: TURSO_AUTH_TOKEN
+        # CRITICAL: Set this to your actual Turso auth token from .env.prod
+        value: eyJhbGciOiJFZERTQSIsInR5cCI6IkpXVCJ9.eyJhIjoicnciLCJpYXQiOjE3NzgwODY4MzYsImlkIjoiMDE5ZGZlMzEtNjcwMS03ZTUwLTg0OWEtMjEzM2EzYzVjODNkIiwicmlkIjoiYmUwZTI1NTEtNTVlZC00ZmY0LWEwYTAtMzM1M2FkZmY0OTM0In0.P6yHF7y19yLKVOgXMhB80dq7kymXEEOIfH8HlG-PUuQXbCgqEoasWso16yM2UKRx7ZICm84kO-serSCiuQKzDQ
+      # --- Email Configuration ---
+      - key: DEFAULT_FROM_EMAIL
+        value: noreply@your-domain.com
+      - key: BREVO_API_KEY
+        value: your_brevo_api_key_here
+      # --- Media Storage (Cloudinary) ---
+      - key: CLOUDINARY_CLOUD_NAME
+        value: dkmx6obzo
+      - key: CLOUDINARY_API_KEY
+        value: 654867791413156
+      - key: CLOUDINARY_API_SECRET
+        value: M43T04_Q1dXr8kAfzUYBclhYijA
+      # --- Payment Processing (Paystack) ---
+      - key: PAYSTACK_PUBLIC_KEY
+        value: pk_live_5d5b370f4fd27585269008cc00ea5d997fd34f82
+      - key: PAYSTACK_SECRET_KEY
+        value: sk_live_f124513cbd55b23c77751a58ec259a473140dc37
