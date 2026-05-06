@@ -75,18 +75,20 @@ elif not DEBUG:
 
 default_hosts = ['localhost', '.localhost', '127.0.0.1', 'testserver'] if DEBUG else []
 ALLOWED_HOSTS = env_list('DJANGO_ALLOWED_HOSTS', default=default_hosts)
-if not DEBUG:
-    # Add Render's default host if not already present
-    render_external_hostname = os.environ.get('RENDER_EXTERNAL_HOSTNAME')
-    if render_external_hostname:
-        if render_external_hostname not in ALLOWED_HOSTS:
-            ALLOWED_HOSTS.append(render_external_hostname)
+# Automatically trust Render domains
+IS_ON_RENDER = os.environ.get('RENDER') == 'true'
+render_external_hostname = os.environ.get('RENDER_EXTERNAL_HOSTNAME')
+
+if IS_ON_RENDER or not DEBUG:
+    if render_external_hostname and render_external_hostname not in ALLOWED_HOSTS:
+        ALLOWED_HOSTS.append(render_external_hostname)
     
     # Generic allow-all for subdomains on render.com to prevent DisallowedHost errors
     if '.onrender.com' not in ALLOWED_HOSTS:
         ALLOWED_HOSTS.append('.onrender.com')
 
 if not DEBUG and not ALLOWED_HOSTS:
+
 
     raise ImproperlyConfigured('DJANGO_ALLOWED_HOSTS must be set when DEBUG is False.')
 
@@ -165,22 +167,25 @@ TURSO_AUTH_TOKEN = os.environ.get('TURSO_AUTH_TOKEN')
 
 if TURSO_CONNECTION_URL:
     # Turso: SQLite-compatible distributed database
-    # Access via HTTP API using direct TURSO_CONNECTION_URL
+    # Custom backend located in Website_Portal/turso_backend.py
     DATABASES = {
         'default': {
-            'ENGINE': 'django.db.backends.sqlite3',
-            'NAME': ':memory:',  # Placeholder; actual connection via HTTP API in middleware
+            'ENGINE': 'Website_Portal.turso_backend.TursoDatabaseWrapper',
+            'NAME': ':memory:',  # Placeholder; actual connection managed by TursoDatabaseWrapper
+            'TURSO_URL': TURSO_CONNECTION_URL,
+            'TURSO_TOKEN': TURSO_AUTH_TOKEN,
             'OPTIONS': {
                 'timeout': 20,
                 'check_same_thread': False,
             }
         }
     }
-    # Store Turso credentials for use by custom middleware/connection handler
+    # Store Turso credentials for use by other components if needed
     TURSO_DB_CONFIG = {
         'url': TURSO_CONNECTION_URL,
         'auth_token': TURSO_AUTH_TOKEN,
     }
+
 else:
     DATABASE_URL = os.environ.get('DATABASE_URL')
     if DATABASE_URL:
