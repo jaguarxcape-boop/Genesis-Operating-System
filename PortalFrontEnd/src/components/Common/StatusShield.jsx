@@ -48,7 +48,7 @@ const StatusShield = ({ status }) => {
         </div>
 
         <div className="shield-footer">
-          <p>© {new Date().getFullYear()} St. Francis Governance Suite</p>
+          <p>© {new Date().getFullYear()} Genesis Governance Suite</p>
         </div>
       </div>
     </div>
@@ -56,3 +56,4 @@ const StatusShield = ({ status }) => {
 };
 
 export default StatusShield;
+

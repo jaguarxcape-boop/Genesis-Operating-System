@@ -87,3 +87,4 @@ const ReadinessGauge = ({ score = 0, label = "Institutional Readiness" }) => {
 };
 
 export default ReadinessGauge;
+

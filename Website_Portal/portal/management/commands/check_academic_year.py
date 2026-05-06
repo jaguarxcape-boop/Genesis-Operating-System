@@ -30,8 +30,7 @@ class Command(BaseCommand):
                 # 2. Lock and Close all associated terms
                 AcademicTerm.objects.filter(year=year).update(
                     is_active=False,
-                    is_locked=True,
-                    term_status=AcademicTerm.AcademicTermStatus.INACTIVE
+                    is_locked=True
                 )
                 
                 self.stdout.write(self.style.SUCCESS(f'  → Archived {year.year} and locked all terms.'))

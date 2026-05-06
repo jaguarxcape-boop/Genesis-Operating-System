@@ -3,39 +3,56 @@ from .models import (
     AcademicYear, AcademicTerm, Department, SchoolForm, Subject, GradingCriteria, 
     Timetable, ClassTeacherRemark, GradeResult, GradeAuditLog
 )
+from portal.api_mixins import TenantAwareSerializerMixin
 
-class AcademicYearSerializer(serializers.ModelSerializer):
+class AcademicYearSerializer(TenantAwareSerializerMixin, serializers.ModelSerializer):
     year_status_display = serializers.CharField(source='get_year_status_display', read_only=True)
     class Meta:
         model = AcademicYear
         fields = '__all__'
         read_only_fields = ['school']
 
-class GradingCriteriaSerializer(serializers.ModelSerializer):
+class GradingCriteriaSerializer(TenantAwareSerializerMixin, serializers.ModelSerializer):
     class Meta:
         model = GradingCriteria
         fields = '__all__'
         read_only_fields = ['school']
 
-class AcademicTermSerializer(serializers.ModelSerializer):
+class AcademicTermSerializer(TenantAwareSerializerMixin, serializers.ModelSerializer):
     year_detail = AcademicYearSerializer(source='year', read_only=True)
     grading_criteria_detail = GradingCriteriaSerializer(source='grading_criteria', read_only=True)
 
     term_display = serializers.CharField(source='get_term_display', read_only=True)
-    term_status_display = serializers.CharField(source='get_term_status_display', read_only=True)
 
     class Meta:
         model = AcademicTerm
         fields = '__all__'
         read_only_fields = ['school']
 
-class DepartmentSerializer(serializers.ModelSerializer):
+    def validate(self, attrs):
+        # Determine target active state and starts_on (consider partial updates)
+        target_is_active = attrs.get('is_active', getattr(self.instance, 'is_active', False))
+        starts_on = attrs.get('starts_on', getattr(self.instance, 'starts_on', None))
+
+        if target_is_active and not starts_on:
+            raise serializers.ValidationError({'starts_on': 'Active academic terms must have a start date.'})
+
+        return super().validate(attrs)
+
+class DepartmentSerializer(TenantAwareSerializerMixin, serializers.ModelSerializer):
+    head_of_department_name = serializers.SerializerMethodField()
+
     class Meta:
         model = Department
         fields = '__all__'
         read_only_fields = ['school']
 
-class SchoolFormSerializer(serializers.ModelSerializer):
+    def get_head_of_department_name(self, obj):
+        if obj.head_of_department and obj.head_of_department.user:
+            return obj.head_of_department.user.get_full_name()
+        return "Unassigned"
+
+class SchoolFormSerializer(TenantAwareSerializerMixin, serializers.ModelSerializer):
     department_detail = DepartmentSerializer(source='department', read_only=True)
     
     class Meta:
@@ -43,7 +60,7 @@ class SchoolFormSerializer(serializers.ModelSerializer):
         fields = '__all__'
         read_only_fields = ['school']
 
-class SubjectSerializer(serializers.ModelSerializer):
+class SubjectSerializer(TenantAwareSerializerMixin, serializers.ModelSerializer):
     department_detail = DepartmentSerializer(source='department', read_only=True)
     forms = SchoolFormSerializer(many=True, read_only=True)
     
@@ -52,7 +69,7 @@ class SubjectSerializer(serializers.ModelSerializer):
         fields = '__all__'
         read_only_fields = ['school']
 
-class TimetableSerializer(serializers.ModelSerializer):
+class TimetableSerializer(TenantAwareSerializerMixin, serializers.ModelSerializer):
     form_detail = SchoolFormSerializer(source='form', read_only=True)
     subject_detail = SubjectSerializer(source='subject', read_only=True)
     class_teacher_name = serializers.CharField(source='teacher.user.get_full_name', read_only=True)
@@ -62,7 +79,7 @@ class TimetableSerializer(serializers.ModelSerializer):
         fields = '__all__'
         read_only_fields = ['school']
 
-class ClassTeacherRemarkSerializer(serializers.ModelSerializer):
+class ClassTeacherRemarkSerializer(TenantAwareSerializerMixin, serializers.ModelSerializer):
     student_name = serializers.CharField(source='student.user.get_full_name', read_only=True)
     
     class Meta:
@@ -70,7 +87,7 @@ class ClassTeacherRemarkSerializer(serializers.ModelSerializer):
         fields = '__all__'
         read_only_fields = ['school']
 
-class GradeResultSerializer(serializers.ModelSerializer):
+class GradeResultSerializer(TenantAwareSerializerMixin, serializers.ModelSerializer):
     student_name = serializers.CharField(source='student.user.get_full_name', read_only=True)
     subject_name = serializers.CharField(source='subject.name', read_only=True)
     
@@ -79,7 +96,7 @@ class GradeResultSerializer(serializers.ModelSerializer):
         fields = '__all__'
         read_only_fields = ['school']
 
-class GradeAuditLogSerializer(serializers.ModelSerializer):
+class GradeAuditLogSerializer(TenantAwareSerializerMixin, serializers.ModelSerializer):
     teacher_name = serializers.CharField(source='teacher.user.get_full_name', read_only=True)
     
     class Meta:

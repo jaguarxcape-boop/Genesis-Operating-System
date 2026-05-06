@@ -15,7 +15,7 @@ const GlassCard = ({ children, className = '', hover = true, illuminated = false
         scale: 1.01,
         transition: { duration: 0.4, ease: "easeOut" } 
       } : {}}
-      className={`glass-card ${illuminated ? 'stfrancis-illuminated' : ''} ${className}`}
+      className={`glass-card ${illuminated ? 'genesis-illuminated' : ''} ${className}`}
       {...props}
     >
       {/* Premium Noise Overlay */}
@@ -26,3 +26,4 @@ const GlassCard = ({ children, className = '', hover = true, illuminated = false
 };
 
 export default GlassCard;
+

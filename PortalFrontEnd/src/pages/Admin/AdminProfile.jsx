@@ -170,7 +170,7 @@ export default function AdminProfile() {
               )}
               <label className="avatar-upload-trigger">
                 <Camera size={16} />
-                <input type="file" u-hidden onChange={handleImageChange} accept="image/*" />
+                <input type="file" className="u-hidden" onChange={handleImageChange} accept="image/*" />
               </label>
             </div>
           </div>
@@ -440,3 +440,4 @@ export default function AdminProfile() {
     </div>
   );
 }
+

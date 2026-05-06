@@ -156,6 +156,34 @@
   animation: pulse 2s infinite;
 }
 
+.btn-magic-fill {
+  background: linear-gradient(135deg, #7c3aed, #4f46e5);
+  color: white;
+  padding: 8px 16px;
+  border-radius: 10px;
+  font-weight: 600;
+  border: none;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+  transition: all 0.3s;
+  box-shadow: 0 4px 12px rgba(124, 58, 237, 0.2);
+}
+
+.btn-magic-fill:hover:not(:disabled) {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 15px rgba(124, 58, 237, 0.4);
+  filter: brightness(1.1);
+}
+
+.btn-magic-fill:disabled {
+  background: var(--color-surface-soft);
+  color: var(--color-text-muted);
+  box-shadow: none;
+  cursor: not-allowed;
+}
+
 /* Metrics */
 .metrics-grid {
   display: grid;
@@ -420,3 +448,4 @@
   .register-table { min-width: 100%; border: 1px solid #000; }
   .sticky-col { position: relative; left: 0; background: white !important; }
 }
+

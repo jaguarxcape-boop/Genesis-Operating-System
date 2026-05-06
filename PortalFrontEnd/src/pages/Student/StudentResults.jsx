@@ -99,10 +99,10 @@ export default function StudentResults() {
               <section key={tIdx} className="results-detail-panel glass-card">
                 <div className="panel-header">
                   <div className="term-info-bundle">
-                    <div className="term-indicator">TERM {tIdx + 1}</div>
+                    <div className="term-indicator">{termGroup.term_name.toUpperCase()}</div>
                     <div className="term-details">
                       <h3>{termGroup.term_name}</h3>
-                      <p>Completed on {termGroup.results.length > 0 ? 'Schedule' : 'N/A'}</p>
+                      <p>{termGroup.completion_status === 'ongoing' ? 'Session Ongoing' : 'Completed Archive'}</p>
                     </div>
                   </div>
                   
@@ -136,7 +136,7 @@ export default function StudentResults() {
                             </div>
                           </td>
                           <td className="score-cell text-center">
-                            <span className="score-val">{res.total.toFixed(1)}</span>
+                            <span className="score-val">{res.total != null ? res.total.toFixed(1) : '—'}</span>
                           </td>
                           <td className="grade-cell text-center">
                             <span className={`grade-chip grade-${res.grade.charAt(0).toLowerCase()}`}>
@@ -159,3 +159,4 @@ export default function StudentResults() {
     </div>
   )
 }
+

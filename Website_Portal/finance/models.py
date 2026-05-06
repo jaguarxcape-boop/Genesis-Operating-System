@@ -1,5 +1,6 @@
 from django.conf import settings
 from decimal import Decimal
+from django.core.exceptions import ValidationError
 from portal.mixins import TenantAwareModel
 from django.db import models
 
@@ -29,16 +30,72 @@ class FeeStructure(TenantAwareModel):
 
     category = models.ForeignKey(FeeCategory, on_delete=models.CASCADE, related_name='structures')
     academic_year = models.ForeignKey('academics.AcademicYear', on_delete=models.CASCADE)
-    form = models.ForeignKey('academics.SchoolForm', on_delete=models.CASCADE)
+    department = models.ForeignKey('academics.Department', on_delete=models.CASCADE, null=True, blank=True, related_name='fee_structures')
+    form = models.ForeignKey('academics.SchoolForm', on_delete=models.CASCADE, null=True, blank=True)
     amount = models.DecimalField(max_digits=12, decimal_places=2, help_text="Amount in GH₵")
     applicability = models.CharField(max_length=20, choices=Applicability.choices, default=Applicability.ALL)
-    
+
+    def clean(self):
+        super().clean()
+        errors = {}
+
+        if self.category_id and self.category.school_id != self.school_id:
+            errors['category'] = "The selected fee category belongs to a different institution."
+        if self.academic_year_id and self.academic_year.school_id != self.school_id:
+            errors['academic_year'] = "The selected academic year belongs to a different institution."
+        if self.form_id and self.form.school_id != self.school_id:
+            errors['form'] = "The selected form belongs to a different institution."
+        if self.department_id and self.department.school_id != self.school_id:
+            errors['department'] = "The selected department belongs to a different institution."
+
+        if self.form_id and self.department_id and self.form.department_id != self.department_id:
+            errors['department'] = "Fee structure department must match the selected form's department."
+
+        if not errors and self.school_id and self.category_id and self.academic_year_id:
+            duplicate = FeeStructure.unfiltered_objects.filter(
+                school_id=self.school_id,
+                category_id=self.category_id,
+                academic_year_id=self.academic_year_id,
+                form_id=self.form_id,
+                department_id=self.department_id,
+            ).exclude(pk=self.pk)
+            if duplicate.exists():
+                target = self.form.name if self.form_id else (self.department.name if self.department_id else "all students")
+                raise ValidationError(
+                    f"A fee structure for {self.category.name} already exists for {target} in {self.academic_year.year}."
+                )
+
+        if errors:
+            raise ValidationError(errors)
+
     class Meta:
         db_table = 'finance_feestructure'
-        unique_together = ('school', 'category', 'academic_year', 'form')
+        constraints = [
+            models.UniqueConstraint(
+                fields=['school', 'category', 'academic_year'],
+                condition=models.Q(form__isnull=True, department__isnull=True),
+                name='uniq_fee_structure_general',
+            ),
+            models.UniqueConstraint(
+                fields=['school', 'category', 'academic_year', 'department'],
+                condition=models.Q(form__isnull=True, department__isnull=False),
+                name='uniq_fee_structure_department',
+            ),
+            models.UniqueConstraint(
+                fields=['school', 'category', 'academic_year', 'form'],
+                condition=models.Q(form__isnull=False, department__isnull=True),
+                name='uniq_fee_structure_form',
+            ),
+            models.UniqueConstraint(
+                fields=['school', 'category', 'academic_year', 'form', 'department'],
+                condition=models.Q(form__isnull=False, department__isnull=False),
+                name='uniq_fee_structure_form_department',
+            ),
+        ]
 
     def __str__(self):
-        return f"{self.category.name} - {self.form.name} ({self.academic_year.year})"
+        target = self.form.name if self.form else (self.department.name if self.department else "Unassigned")
+        return f"{self.category.name} - {target} ({self.academic_year.year})"
 
 class StudentLedgerAccount(TenantAwareModel):
     """
@@ -143,3 +200,35 @@ class SalaryPayment(TenantAwareModel):
 
     def __str__(self):
         return f"Salary: {self.profile.staff.user.last_name} ({self.month.strftime('%B %Y')})"
+
+class BillingOperation(TenantAwareModel):
+    """
+    Tracks the status and outcome of a bulk billing (invoicing) task.
+    Prevents duplicate runs and provides progress feedback.
+    """
+    class Status(models.TextChoices):
+        PENDING = 'PENDING', 'Pending'
+        PROCESSING = 'PROCESSING', 'Processing'
+        COMPLETED = 'COMPLETED', 'Completed'
+        FAILED = 'FAILED', 'Failed'
+
+    term = models.ForeignKey('academics.AcademicTerm', on_delete=models.CASCADE)
+    operation_type = models.CharField(max_length=50, default="TERM_INVOICE")
+    status = models.CharField(max_length=20, choices=Status.choices, default=Status.PENDING)
+    
+    total_students = models.PositiveIntegerField(default=0)
+    processed_students = models.PositiveIntegerField(default=0)
+    total_billed = models.DecimalField(max_digits=15, decimal_places=2, default=Decimal('0.00'))
+    
+    error_log = models.TextField(blank=True, null=True)
+    performed_by = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True)
+    
+    created_at = models.DateTimeField(auto_now_add=True)
+    completed_at = models.DateTimeField(null=True, blank=True)
+
+    class Meta:
+        db_table = 'finance_billingoperation'
+        ordering = ['-created_at']
+
+    def __str__(self):
+        return f"Billing: {self.term} ({self.status})"

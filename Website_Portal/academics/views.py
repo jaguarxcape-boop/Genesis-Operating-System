@@ -1,4 +1,5 @@
-from django.db import IntegrityError
+import logging
+from django.db import IntegrityError, transaction
 from rest_framework import viewsets, status
 from rest_framework.response import Response
 from rest_framework.permissions import IsAuthenticated
@@ -48,7 +49,12 @@ class AcademicYearViewSet(viewsets.ModelViewSet):
     permission_classes = [InternalAdminPermission]
 
     def get_queryset(self):
-        return AcademicYear.objects.all().order_by('-year')
+        queryset = AcademicYear.objects.all()
+        # By default, hide all years except the active one to keep the UI clean.
+        # Admins can explicitly request all years (e.g. for Lifecycle Management)
+        if self.request.query_params.get('include_all') != 'true':
+            queryset = queryset.filter(is_active=True)
+        return queryset.order_by('-year')
 
     def create(self, request, *args, **kwargs):
         try:
@@ -100,7 +106,11 @@ class AcademicTermViewSet(viewsets.ModelViewSet):
     permission_classes = [InternalAdminPermission]
 
     def get_queryset(self):
-        return AcademicTerm.objects.all().order_by('-year__year', '-id')
+        queryset = AcademicTerm.objects.all()
+        # Default to only showing active terms to prevent clutter
+        if self.request.query_params.get('include_all') != 'true':
+            queryset = queryset.filter(is_active=True)
+        return queryset.order_by('-year__year', '-id')
 
     def create(self, request, *args, **kwargs):
         try:
@@ -118,17 +128,72 @@ class AcademicTermViewSet(viewsets.ModelViewSet):
             # Ensure activation if requested
             if request.data.get('is_active'):
                 instance.is_active = True
-                instance.term_status = 'ACTIVE'
                 instance.save()
 
             serializer = self.get_serializer(instance)
             return Response(serializer.data, status=status.HTTP_200_OK)
 
-    @action(detail=True, methods=['get'], url_path='validate-deactivation')
-    def validate_deactivation(self, request, pk=None):
+    @action(detail=True, methods=['post'], url_path='generate-calendar-days')
+    def generate_calendar_days(self, request, pk=None):
+        from datetime import timedelta
+        from attendance.models import SchoolCalendarDay
+        
         term = self.get_object()
-        checklist = TermRolloverManager.get_deactivation_checklist(term)
-        return Response(checklist)
+        if not term.starts_on or not term.ends_on:
+            return Response({'detail': 'Term must have start and end dates defined.'}, status=400)
+
+        # Safety: Prevent accidental generation when term dates equal the parent academic year's bounds
+        year = term.year
+        if getattr(year, 'starts_at', None) and getattr(year, 'ended_at', None):
+            if term.starts_on == year.starts_at and term.ends_on == year.ended_at:
+                return Response({
+                    'detail': 'Term date range matches the academic year. Please verify term start/end dates before generating calendar days.'
+                }, status=400)
+
+        # Safety: Reject obviously oversized term ranges which likely indicate misconfiguration
+        duration_days = (term.ends_on - term.starts_on).days + 1
+        MAX_REASONABLE_TERM_DAYS = 200
+        if duration_days > MAX_REASONABLE_TERM_DAYS:
+            return Response({
+                'detail': f'Term length ({duration_days} days) is unusually long. Verify term dates before generating calendar days.'
+            }, status=400)
+            
+        current_date = term.starts_on
+        created_count = 0
+        skipped_count = 0
+        
+        while current_date <= term.ends_on:
+            # Skip weekends (Saturday=5, Sunday=6)
+            if current_date.weekday() < 5:
+                # Check if day already exists
+                exists = SchoolCalendarDay.unfiltered_objects.filter(
+                    school=term.school,
+                    term=term,
+                    date=current_date
+                ).exists()
+                
+                if not exists:
+                    SchoolCalendarDay.objects.create(
+                        school=term.school,
+                        term=term,
+                        date=current_date,
+                        day_status=SchoolCalendarDay.DayStatus.OPEN
+                    )
+                    created_count += 1
+                else:
+                    skipped_count += 1
+            current_date += timedelta(days=1)
+
+        # Update term's total_attendance_possible based on OPEN days
+        total_open = SchoolCalendarDay.objects.filter(term=term, day_status=SchoolCalendarDay.DayStatus.OPEN).count()
+        term.total_attendance_possible = total_open
+        term.save(update_fields=['total_attendance_possible'])
+
+        return Response({
+            'success': True,
+            'detail': f'Generated {created_count} operational days. Skipped {skipped_count} existing days.',
+            'total_open_days': total_open
+        })
 
 class DepartmentViewSet(viewsets.ModelViewSet):
     serializer_class = DepartmentSerializer
@@ -209,13 +274,161 @@ class FormPerformanceViewSet(viewsets.ViewSet):
 class AcademicLifecycleViewSet(viewsets.ViewSet):
     permission_classes = [InternalAdminPermission]
 
+    TERM_ORDER = ['FIRST_TERM', 'SECOND_TERM', 'THIRD_TERM']
+
+    @action(detail=False, methods=['get'], url_path='status')
+    def lifecycle_status(self, request):
+        """
+        GET /api/academics/lifecycle/status/
+        Returns a full snapshot of the academic lifecycle for the End Cycle dashboard.
+        Survives post-seal state by returning both active and last-sealed terms.
+        """
+        school = request.user.school
+        if not school:
+            return Response({'detail': 'No school context.'}, status=400)
+
+        active_year = AcademicYear.objects.filter(school=school, is_active=True).first()
+        active_term = AcademicTerm.objects.filter(year__school=school, is_active=True).first()
+
+        # Gather all terms for the active year (including sealed ones)
+        year_terms = []
+        last_sealed_term = None
+        next_term_options = []
+
+        if active_year:
+            all_terms = AcademicTerm.unfiltered_objects.filter(year=active_year).order_by('id')
+            for t in all_terms:
+                year_terms.append({
+                    'id': t.id,
+                    'term': t.term,
+                    'term_display': t.get_term_display(),
+                    'is_active': t.is_active,
+                    'is_locked': t.is_locked,
+                    'starts_on': t.starts_on,
+                    'ends_on': t.ends_on,
+                    'ended_at': t.ended_at,
+                })
+
+            # Last sealed term = most recently locked term for this year
+            last_sealed = all_terms.filter(is_locked=True).order_by('-ended_at', '-id').first()
+            if last_sealed:
+                last_sealed_term = {
+                    'id': last_sealed.id,
+                    'term': last_sealed.term,
+                    'term_display': last_sealed.get_term_display(),
+                    'ended_at': last_sealed.ended_at,
+                }
+
+            # Next term options = terms for this year that are not locked and not active
+            for t in all_terms:
+                if not t.is_locked and not t.is_active:
+                    next_term_options.append({
+                        'id': t.id,
+                        'term': t.term,
+                        'term_display': t.get_term_display(),
+                    })
+
+        # Check if ALL terms for the year are locked (for archive readiness)
+        all_terms_locked = False
+        if active_year:
+            total_terms = AcademicTerm.unfiltered_objects.filter(year=active_year).count()
+            locked_terms = AcademicTerm.unfiltered_objects.filter(year=active_year, is_locked=True).count()
+            all_terms_locked = total_terms > 0 and total_terms == locked_terms
+
+        # Determine lifecycle phase
+        if active_term and not active_term.is_locked:
+            phase = 'TERM_ACTIVE'
+        elif active_year and not all_terms_locked:
+            phase = 'TERM_SEALED'
+        elif active_year and all_terms_locked:
+            phase = 'YEAR_READY_TO_ARCHIVE'
+        else:
+            phase = 'NO_ACTIVE_SESSION'
+
+        return Response({
+            'phase': phase,
+            'active_year': {
+                'id': active_year.id,
+                'year': active_year.year,
+                'year_status': active_year.year_status,
+                'starts_at': active_year.starts_at,
+                'ended_at': active_year.ended_at,
+            } if active_year else None,
+            'active_term': {
+                'id': active_term.id,
+                'term': active_term.term,
+                'term_display': active_term.get_term_display(),
+                'is_active': active_term.is_active,
+                'is_locked': active_term.is_locked,
+                'starts_on': active_term.starts_on,
+                'ends_on': active_term.ends_on,
+                'ended_at': active_term.ended_at,
+            } if active_term else None,
+            'last_sealed_term': last_sealed_term,
+            'year_terms': year_terms,
+            'next_term_options': next_term_options,
+            'all_terms_locked': all_terms_locked,
+        })
+
+    @action(detail=False, methods=['post'], url_path='activate-next-term')
+    def activate_next_term(self, request):
+        """
+        POST /api/academics/lifecycle/activate-next-term/
+        Activates a specific term by ID. Requires starts_on date.
+        """
+        term_id = request.data.get('term_id')
+        starts_on = request.data.get('starts_on')
+
+        if not term_id:
+            return Response({'detail': 'term_id is required.'}, status=400)
+        if not starts_on:
+            return Response({'detail': 'starts_on date is required.'}, status=400)
+
+        school = request.user.school
+        try:
+            term = AcademicTerm.unfiltered_objects.get(pk=term_id, school=school)
+        except AcademicTerm.DoesNotExist:
+            return Response({'detail': 'Term not found.'}, status=404)
+
+        if term.is_locked:
+            return Response({'detail': 'This term has already been locked and cannot be reactivated.'}, status=400)
+
+        # Check no other term is currently active
+        existing_active = AcademicTerm.objects.filter(school=school, is_active=True).exclude(pk=term.pk)
+        if existing_active.exists():
+            return Response({
+                'detail': f'{existing_active.first().get_term_display()} is still active. Seal it first.'
+            }, status=400)
+
+        term.is_active = True
+        term.starts_on = starts_on
+        term.save()
+
+        return Response({
+            'success': True,
+            'detail': f'{term.get_term_display()} has been activated successfully.'
+        })
+
     @action(detail=False, methods=['get'], url_path='term/(?P<term_id>[^/.]+)/integrity')
     def integrity(self, request, term_id=None):
         term = AcademicTerm.objects.get(pk=term_id)
         school = request.user.school
         
         # 1. Grading Integrity
-        assignments = SubjectAssignmentToTeacher.objects.filter(term=term)
+        from students.models import StudentEnrollment
+        from staff.models import SubjectAssignmentToTeacher
+        from .models import GradeResult
+
+        # We only care about grading for forms that actually have students
+        active_forms = StudentEnrollment.objects.filter(
+            academic_year=term.year,
+            status='ACTIVE'
+        ).values_list('form_id', flat=True).distinct()
+
+        assignments = SubjectAssignmentToTeacher.objects.filter(
+            term=term,
+            form_id__in=active_forms
+        )
         total_assignments = assignments.count()
         completed_assignments = assignments.filter(
             pk__in=GradeResult.objects.filter(term=term, entry_status='COMPLETE').values_list('assignment_id', flat=True)
@@ -224,18 +437,24 @@ class AcademicLifecycleViewSet(viewsets.ViewSet):
         grading_score = (completed_assignments / total_assignments * 100) if total_assignments > 0 else 100
         
         # 2. Attendance Health
-        from .models import SchoolCalendarDay, ClassAttendanceSession
+        from attendance.models import SchoolCalendarDay, ClassAttendanceSession
         total_teaching_days = SchoolCalendarDay.objects.filter(term=term, day_status='OPEN').count()
-        actual_sessions = ClassAttendanceSession.objects.filter(term=term).dates('date', 'day').count()
+        actual_sessions = ClassAttendanceSession.objects.filter(term=term).values('calendar_day').distinct().count()
         
         attendance_score = (actual_sessions / total_teaching_days * 100) if total_teaching_days > 0 else 0
         
         # 3. Sorting & Enrollment Integrity
-        students = User.objects.filter(school=school, role='STUDENT')
-        total_students = students.count()
+        # Count students who have a profile (the real student population)
+        from students.models import StudentProfile
+        total_students = StudentProfile.objects.filter(
+            school=school, is_active=True, user__is_active=True
+        ).count()
+        
+        # Count active enrollments for this academic year
         enrolled_students = StudentEnrollment.objects.filter(
+            school=school,
             academic_year=term.year, 
-            is_current=True
+            status='ACTIVE'
         ).count()
         
         orphan_count = max(0, total_students - enrolled_students)
@@ -243,11 +462,32 @@ class AcademicLifecycleViewSet(viewsets.ViewSet):
         
         # 4. Promotion Readiness
         from students.models import PromotionDecision
-        promotions_total = students.count()
-        promotions_decided = PromotionDecision.objects.filter(is_applied=False).count() # Pending for next cycle
+        promotions_total = total_students
+        promotions_decided = PromotionDecision.objects.filter(is_applied=False).count()
+
+        # 5. Financial Health (Term Collection Rate)
+        from finance.models import Transaction
+        from django.db.models import Sum
+        
+        term_invoiced = Transaction.objects.filter(
+            school=school,
+            term=term,
+            transaction_type='INVOICE'
+        ).aggregate(Sum('amount'))['amount__sum'] or 0
+        
+        term_collected = Transaction.objects.filter(
+            school=school,
+            term=term,
+            transaction_type='PAYMENT'
+        ).aggregate(Sum('amount'))['amount__sum'] or 0
+        
+        finance_score = (float(term_collected) / float(term_invoiced) * 100) if term_invoiced > 0 else 0
         
         return Response({
+            'term_id': term.id,
+            'term_enum': term.term,
             'term_label': term.get_term_display(),
+            'is_locked': term.is_locked,
             'grading': {
                 'score': round(grading_score, 1),
                 'completed': completed_assignments,
@@ -266,6 +506,12 @@ class AcademicLifecycleViewSet(viewsets.ViewSet):
                 'total': total_students,
                 'status': 'HEALTHY' if orphan_count == 0 else 'CRITICAL'
             },
+            'finance': {
+                'score': round(finance_score, 1),
+                'collected': float(term_collected),
+                'invoiced': float(term_invoiced),
+                'status': 'HEALTHY' if finance_score > 70 else 'WARNING'
+            },
             'promotions': {
                 'ready_count': promotions_decided,
                 'total_candidates': promotions_total
@@ -275,7 +521,8 @@ class AcademicLifecycleViewSet(viewsets.ViewSet):
     @action(detail=False, methods=['post'], url_path='term/(?P<term_id>[^/.]+)/close')
     def close_term(self, request, term_id=None):
         term = AcademicTerm.objects.get(pk=term_id)
-        success, message = TermRolloverManager.close_term(term, request.user)
+        transition_date = request.data.get('ended_at')
+        success, message = TermRolloverManager.close_term(term, request.user, transition_date)
         return Response({'success': success, 'detail': message})
 
     @action(detail=False, methods=['post'], url_path='year/(?P<year_id>[^/.]+)/recommend-promotions')
@@ -359,6 +606,10 @@ class OnboardingViewSet(viewsets.ViewSet):
         from accounts.models import School
         return School.objects.get(id=school_id)
 
+    def list(self, request):
+        """Default list action acts as an alias to the status endpoint."""
+        return self.status(request)
+
     @action(detail=False, methods=['get'])
     def status(self, request):
         school = self._get_school(request)
@@ -381,18 +632,46 @@ class OnboardingViewSet(viewsets.ViewSet):
         has_subject_assign = SubjectAssignmentToTeacher.objects.filter(school=school).exists()
         has_form_assign = FormAssignmentToTeacher.objects.filter(school=school).exists()
         
+        from finance.models import FeeCategory, FeeStructure
+        has_fee_cats = FeeCategory.objects.filter(school=school).exists()
+        has_fee_structs = FeeStructure.objects.filter(school=school).exists()
+        has_grading = GradingCriteria.objects.filter(school=school).exists()
+        has_enrollments = StudentEnrollment.objects.filter(student__school=school).exists()
+        has_hods = Department.unfiltered_objects.filter(school=school, head_of_department__isnull=False).exists()
+        
         # 3. Granular Roadmap Synthesis
         roadmap = {
+            'id_ready': has_identity,
+            'logo_ready': bool(school.logo),
+            'contact_ready': bool(school.phone_number or school.contact_email),
+            'year_ready': has_year,
+            'term_ready': has_term,
+            'depts_ready': has_depts,
+            'forms_ready': has_forms,
+            'subjects_ready': has_subjects,
+            'staff_ready': count_teachers > 0,
+            
+            # Advanced Configurations
+            'tutors_ready': has_form_assign,
+            'hods_ready': has_hods,
+            'grading_ready': has_grading,
+            'assignments_ready': has_subject_assign,
+            'fee_cats_ready': has_fee_cats,
+            'fee_structs_ready': has_fee_structs,
+            'students_ready': count_students > 0,
+            'enrollment_ready': has_enrollments,
+            
+            # Aggregates
             'identity_ready': has_identity,
             'temporal_ready': bool(has_year and has_term),
             'structural_ready': bool(has_depts and has_forms),
             'curriculum_ready': has_subjects,
-            'staff_ready': count_teachers > 0,
-            'deployment_ready': bool(has_subject_assign and has_form_assign),
             'population_ready': count_students > 0
         }
         
-        setup_complete = all([has_identity, has_year, has_term, has_depts, has_forms])
+        # Structural components (depts/forms) are recommended but no longer mandatory 
+        # for entering the command center if the user chose manual configuration.
+        setup_complete = all([has_identity, has_year, has_term])
         
         # 4. Temporal Context Extraction
         active_year = AcademicYear.unfiltered_objects.filter(school=school, is_active=True).first()
@@ -415,6 +694,10 @@ class OnboardingViewSet(viewsets.ViewSet):
             'school_details': {
                 'name': school.name,
                 'motto': school.motto,
+                'tagline': school.tagline,
+                'phone_number': school.phone_number,
+                'contact_email': school.contact_email,
+                'address': school.address,
                 'logo': school.logo.url if school.logo else None,
                 'primary_color': school.primary_color,
                 'secondary_color': school.secondary_color
@@ -429,6 +712,51 @@ class OnboardingViewSet(viewsets.ViewSet):
                 'term_end': active_term.ends_on if active_term else None,
             }
         })
+
+    @action(detail=False, methods=['post'])
+    def setup(self, request):
+        school = self._get_school(request)
+        if not school:
+            return Response({'success': False, 'detail': 'School context missing.'}, status=400)
+
+        with transaction.atomic():
+            # 1. Identity
+            school.motto = request.data.get('motto', school.motto)
+            school.phone_number = request.data.get('phone', school.phone_number)
+            school.contact_email = request.data.get('email', school.contact_email)
+            school.address = request.data.get('address', school.address)
+            school.save()
+
+            # 2. Temporal Infrastructure
+            year_val = request.data.get('academic_year')
+            if year_val:
+                # Normalize year label
+                year_val = AcademicYear.normalize_year_label(year_val)
+                year_obj, _ = AcademicYear.unfiltered_objects.update_or_create(
+                    school=school, year=year_val,
+                    defaults={
+                        'is_active': True,
+                        'year_status': 'ACTIVE',
+                        'starts_at': AcademicYear.infer_start_date(year_val)
+                    }
+                )
+                
+                term_val = request.data.get('academic_term')
+                if term_val:
+                    AcademicTerm.unfiltered_objects.update_or_create(
+                        year=year_obj, term=term_val,
+                        defaults={
+                            'is_active': True,
+                            'school': school
+                        }
+                    )
+
+            # 3. Anchor Admin User
+            if not request.user.school:
+                request.user.school = school
+                request.user.save()
+
+        return Response({'success': True, 'detail': 'Institutional configuration synchronized.'})
 
     @action(detail=False, methods=['post'])
     def bypass(self, request):
@@ -460,7 +788,6 @@ class OnboardingViewSet(viewsets.ViewSet):
             latest_term = AcademicTerm.unfiltered_objects.filter(year=active_year).order_by('-id').first()
             if latest_term:
                 latest_term.is_active = True
-                latest_term.term_status = 'ACTIVE'
                 latest_term.save()
 
         # Self-Healing: Fill in minimum required gaps
@@ -469,16 +796,7 @@ class OnboardingViewSet(viewsets.ViewSet):
             school.motto = "Knowledge is Power"
             school.save()
         
-        # 2. Structure (Department & Form)
-        # Check if any exist
-        if not Department.unfiltered_objects.filter(school=school).exists():
-            Department.objects.create(name="General Education", school=school)
-        
-        if not SchoolForm.unfiltered_objects.filter(school=school).exists():
-            dept = Department.objects.filter(school=school).first()
-            SchoolForm.objects.create(name="Basic 1", school=school, department=dept)
-
-        # 3. Ensure superuser is anchored
+        # 2. Ensure superuser is anchored
         if not request.user.school:
             request.user.school = school
             request.user.save()
@@ -495,6 +813,9 @@ class OnboardingViewSet(viewsets.ViewSet):
         school.tagline = request.data.get('tagline', school.tagline)
         school.primary_color = request.data.get('primary_color', school.primary_color)
         school.secondary_color = request.data.get('secondary_color', school.secondary_color)
+        school.phone_number = request.data.get('phone_number', school.phone_number)
+        school.contact_email = request.data.get('contact_email', school.contact_email)
+        school.address = request.data.get('address', school.address)
         
         if 'logo' in request.FILES:
             school.logo = request.FILES['logo']
@@ -520,3 +841,82 @@ class OnboardingViewSet(viewsets.ViewSet):
         success, message = apply_ges_template(school)
         return Response({'success': success, 'detail': message})
 
+    @action(detail=False, methods=['post'])
+    def sync_assignments(self, request):
+        """
+        Clones teacher-subject and teacher-form assignments from the previous session 
+        to the currently active one.
+        """
+        school = self._get_school(request)
+        active_year = AcademicYear.objects.filter(school=school, is_active=True).first()
+        active_term = AcademicTerm.objects.filter(year=active_year, is_active=True).first()
+
+        if not active_term:
+            return Response({'detail': 'No active term found to sync into.'}, status=400)
+
+        # 1. Identify Source Term
+        source_term = None
+        term_order = ['FIRST_TERM', 'SECOND_TERM', 'THIRD_TERM']
+        
+        try:
+            curr_idx = term_order.index(active_term.term)
+            if curr_idx > 0:
+                # Same Year, previous term
+                source_term = AcademicTerm.unfiltered_objects.filter(
+                    year=active_year, 
+                    term=term_order[curr_idx - 1]
+                ).first()
+            else:
+                # New Year, find Third Term of previous year
+                prev_year = AcademicYear.unfiltered_objects.filter(
+                    school=school, 
+                    year__lt=active_year.year
+                ).order_by('-year').first()
+                if prev_year:
+                    source_term = AcademicTerm.unfiltered_objects.filter(
+                        year=prev_year, 
+                        term='THIRD_TERM'
+                    ).first()
+        except ValueError:
+            pass
+
+        if not source_term:
+            return Response({'detail': 'No previous academic session found to synchronize from.'}, status=404)
+
+        from staff.models import SubjectAssignmentToTeacher, FormAssignmentToTeacher
+        
+        counts = {'subjects': 0, 'classes': 0}
+        
+        with transaction.atomic():
+            # 2. Sync Subject Assignments
+            prev_subject_assignments = SubjectAssignmentToTeacher.objects.filter(term=source_term)
+            for sa in prev_subject_assignments:
+                # Check for existing to avoid duplicates
+                if not SubjectAssignmentToTeacher.objects.filter(term=active_term, subject=sa.subject, form=sa.form).exists():
+                    SubjectAssignmentToTeacher.objects.create(
+                        school=school,
+                        teacher=sa.teacher,
+                        subject=sa.subject,
+                        form=sa.form,
+                        term=active_term
+                    )
+                    counts['subjects'] += 1
+
+            # 3. Sync Form Assignments (Tutors)
+            prev_form_assignments = FormAssignmentToTeacher.objects.filter(term=source_term, is_active=True)
+            for fa in prev_form_assignments:
+                if not FormAssignmentToTeacher.objects.filter(term=active_term, form=fa.form, is_active=True).exists():
+                    FormAssignmentToTeacher.objects.create(
+                        school=school,
+                        teacher=fa.teacher,
+                        form=fa.form,
+                        term=active_term,
+                        is_active=True
+                    )
+                    counts['classes'] += 1
+
+        return Response({
+            'success': True, 
+            'detail': f"Synchronization complete. Carried forward {counts['subjects']} subject assignments and {counts['classes']} class tutors from {source_term}.",
+            'counts': counts
+        })

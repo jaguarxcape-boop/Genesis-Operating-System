@@ -1,6 +1,6 @@
 {% extends "portal/base_with_sidebar.html" %}
 
-{% block title %}Session Inactive | St. Francis Portal{% endblock %}
+{% block title %}Session Inactive | {{ current_school.name|default:'Genesis' }} Portal{% endblock %}
 
 {% block content %}
 <div class="inactive-session-container" style="display: flex; align-items: center; justify-content: center; min-height: 70vh; padding: 2rem;">
@@ -79,3 +79,4 @@
     }
 </style>
 {% endblock %}
+

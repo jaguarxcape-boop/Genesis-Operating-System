@@ -798,17 +798,17 @@
         <!-- Official Register Identity Corner -->
         <div class="register-identity">
             <div class="register-identity__year-tag">{{ class_attendance.academic_year_label }}</div>
-            <div class="register-identity__school">St. Francis Complex School</div>
+            <div class="register-identity__school">{{ request.user.school.name|default:"Genesis Engine" }}</div>
             <div class="register-identity__title">REGISTER OF ATTENDANCE AND FEES</div>
             
             <div class="register-identity__grid">
                 <div class="register-identity__item">
                     <span class="register-identity__label">Town/City</span>
-                    <span class="register-identity__value">JASIKAN</span>
+                    <span class="register-identity__value">{{ request.user.school.address|default:"Institutional Location" }}</span>
                 </div>
                 <div class="register-identity__item">
                     <span class="register-identity__label">Local Authority / District</span>
-                    <span class="register-identity__value">JASIKAN</span>
+                    <span class="register-identity__value">{{ request.user.school.address|default:"Institutional Location" }}</span>
                 </div>
                 <div class="register-identity__item">
                     <span class="register-identity__label">Class / Form</span>
@@ -1098,3 +1098,4 @@
     });
 </script>
 {% endblock %}
+

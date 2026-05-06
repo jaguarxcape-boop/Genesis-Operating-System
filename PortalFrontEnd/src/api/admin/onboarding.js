@@ -14,8 +14,6 @@ export const getOnboardingStatus = async () => {
  * Note: Uses FormData because of the Logo file upload
  */
 export const updateInstitutionalIdentity = async (formData) => {
-    // Standardized apiPost handles the token and base URL
-    // client.js is updated to allow FormData for multipart/form-data requests
     return await apiPost(`${API_BASE}/update_identity/`, formData);
 };
 
@@ -25,9 +23,17 @@ export const updateInstitutionalIdentity = async (formData) => {
 export const applyAcademicTemplate = async () => {
     return await apiPost(`${API_BASE}/apply_template/`);
 };
+
 /**
  * Bypass the onboarding wizard if academic records already exist
  */
 export const bypassOnboarding = async () => {
     return await apiPost(`${API_BASE}/bypass/`);
+};
+
+/**
+ * Clone assignments from the previous session to the active one
+ */
+export const syncAssignments = async () => {
+    return await apiPost(`${API_BASE}/sync_assignments/`);
 };

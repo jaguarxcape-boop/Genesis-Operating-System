@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Teacher Dashboard | St. Francis' Complex School</title>
+    <title>Teacher Dashboard | {{ current_school.name|default:'Genesis' }}</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
     <style>
@@ -274,7 +274,7 @@
         <div class="sf-header-brand">
             <div class="sf-logo-mark">SF</div>
             <div class="sf-brand-text">
-                <strong>St. Francis' Complex School</strong>
+                <strong>{{ current_school.name|default:'Genesis' }}</strong>
                 <small>Teacher Portal</small>
             </div>
         </div>
@@ -335,3 +335,4 @@
     </div>
 </body>
 </html>
+

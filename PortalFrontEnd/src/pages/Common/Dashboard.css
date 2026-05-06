@@ -16,7 +16,7 @@
   width: 3rem;
   height: 3rem;
   border-radius: 50%;
-  border-bottom: 2px solid var(--stfrancis-gold);
+  border-bottom: 2px solid var(--genesis-gold);
   animation: setup-spin 1s linear infinite;
 }
 
@@ -37,3 +37,4 @@
   0%, 100% { opacity: 1; }
   50% { opacity: 0.5; }
 }
+

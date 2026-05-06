@@ -1,7 +1,7 @@
 /* St. Francis Admin Dashboard - Imperial Glassmorphism */
 @import '../../styles/variables.css';
 
-.stfrancis-dashboard {
+.genesis-dashboard {
   position: relative;
   min-height: 100vh;
   padding: 2rem;
@@ -34,12 +34,12 @@
 }
 
 /* Illuminated Variation */
-.stfrancis-illuminated {
+.genesis-illuminated {
   border: 1px solid transparent;
   background-clip: padding-box;
 }
 
-.stfrancis-illuminated::after {
+.genesis-illuminated::after {
   content: '';
   position: absolute;
   top: -1px;
@@ -53,12 +53,12 @@
   transition: opacity 0.5s;
 }
 
-.stfrancis-illuminated:hover::after {
+.genesis-illuminated:hover::after {
   opacity: 0.8;
 }
 
 /* KPI Cards */
-.stfrancis-kpi-halo {
+.genesis-kpi-halo {
   padding: 1.5rem;
   display: flex;
   flex-direction: column;
@@ -519,13 +519,54 @@
   width: 6px;
   height: 6px;
   border-radius: 50%;
-  background: var(--stfrancis-gold);
+  background: var(--genesis-gold);
   margin-top: 6px;
-  box-shadow: 0 0 8px var(--stfrancis-gold);
+  box-shadow: 0 0 8px var(--genesis-gold);
 }
 
 .audit-event { font-size: 0.85rem; color: var(--color-text-primary); font-weight: 500; margin: 0; }
 .audit-meta { font-size: 0.75rem; color: var(--text-muted); margin: 0; }
+
+/* Financial Hub Search Styling */
+.financial-search-box-premium {
+  margin-top: 1.5rem;
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.financial-search-box-premium .search-icon-premium {
+  position: absolute;
+  left: 12px;
+  width: 14px;
+  height: 14px;
+  color: var(--text-muted);
+  z-index: 2;
+}
+
+.financial-search-box-premium .search-input-premium {
+  width: 100%;
+  background: rgba(15, 23, 42, 0.6);
+  border: 1px solid var(--glass-border);
+  border-radius: 12px;
+  padding: 10px 12px 10px 36px;
+  color: var(--color-text-primary);
+  font-size: 0.85rem;
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  backdrop-filter: blur(4px);
+}
+
+.financial-search-box-premium .search-input-premium:focus {
+  outline: none;
+  border-color: var(--primary-accent);
+  background: rgba(30, 41, 59, 0.8);
+  box-shadow: 0 0 20px rgba(56, 189, 248, 0.15);
+}
+
+.financial-search-box-premium .search-input-premium::placeholder {
+  color: var(--text-muted);
+  opacity: 0.6;
+}
 
 /* Responsive */
 @media (max-width: 1200px) {
@@ -537,3 +578,4 @@
   .dashboard-header-container { flex-direction: column; align-items: flex-start; gap: 2rem; }
   .kpi-grid-premium { grid-template-columns: 1fr; }
 }
+

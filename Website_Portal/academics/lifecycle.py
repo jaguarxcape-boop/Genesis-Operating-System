@@ -9,7 +9,7 @@ class TermRolloverManager:
     """
 
     @staticmethod
-    def close_term(term, operator_user):
+    def close_term(term, operator_user, transition_date=None):
         """
         Officially closes and LOCKS a term.
         """
@@ -20,8 +20,10 @@ class TermRolloverManager:
             # 1. Update term status
             term.is_active = False
             term.is_locked = True
-            term.term_status = AcademicTerm.AcademicTermStatus.INACTIVE
-            term.ended_at = timezone.now().date()
+            if transition_date:
+                term.ended_at = transition_date
+            else:
+                term.ended_at = timezone.now().date()
             term.save()
 
             # 2. Strict Locking of all grades
@@ -67,8 +69,7 @@ class YearRolloverManager:
             # Close all terms in the year
             AcademicTerm.objects.filter(year=year).update(
                 is_active=False,
-                is_locked=True,
-                term_status=AcademicTerm.AcademicTermStatus.INACTIVE
+                is_locked=True
             )
 
             # Archive the year

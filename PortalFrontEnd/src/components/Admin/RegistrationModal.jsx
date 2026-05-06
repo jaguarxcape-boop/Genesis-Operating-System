@@ -798,3 +798,4 @@ export default function RegistrationModal({ isOpen, onClose, onSuccess }) {
     </PremiumModal>
   );
 }
+

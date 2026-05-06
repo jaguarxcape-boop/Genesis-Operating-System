@@ -60,7 +60,7 @@
   background: rgba(212, 160, 23, 0.1);
   border: 1px solid rgba(212, 160, 23, 0.2);
   border-radius: 50px;
-  color: var(--stfrancis-gold-light);
+  color: var(--genesis-gold-light);
   font-size: 0.75rem;
   font-weight: 700;
   text-transform: uppercase;
@@ -77,7 +77,7 @@
 }
 
 .text-gradient {
-  background: linear-gradient(135deg, var(--stfrancis-gold-light), #fff);
+  background: linear-gradient(135deg, var(--genesis-gold-light), #fff);
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
 }
@@ -147,7 +147,7 @@
   right: 0;
   width: 80px;
   height: 80px;
-  background: linear-gradient(135deg, var(--stfrancis-gold), transparent);
+  background: linear-gradient(135deg, var(--genesis-gold), transparent);
   opacity: 0.1;
   clip-path: polygon(0 0, 100% 0, 100% 100%);
 }
@@ -176,7 +176,7 @@
 
 .class-level-premium {
   font-size: 1rem;
-  color: var(--stfrancis-gold-light);
+  color: var(--genesis-gold-light);
   font-weight: 600;
   margin-bottom: 2rem;
 }
@@ -194,7 +194,7 @@
 .teacher-avatar-premium {
   width: 44px;
   height: 44px;
-  background: linear-gradient(135deg, var(--stfrancis-gold), #b48a12);
+  background: linear-gradient(135deg, var(--genesis-gold), #b48a12);
   border-radius: 12px;
   display: flex;
   align-items: center;
@@ -245,7 +245,7 @@
 .stat-card-premium:hover {
   transform: translateY(-8px) scale(1.02);
   background: var(--glass-bg-hover);
-  border-color: var(--stfrancis-gold);
+  border-color: var(--genesis-gold);
   box-shadow: 0 20px 40px rgba(0, 0, 0, 0.4), 
               0 0 30px rgba(212, 160, 23, 0.15);
 }
@@ -265,7 +265,7 @@
 }
 
 .stat-icon-wrapper.subjects { background: rgba(8, 145, 178, 0.1); color: #06b6d4; }
-.stat-icon-wrapper.average { background: rgba(212, 160, 23, 0.1); color: var(--stfrancis-gold-light); }
+.stat-icon-wrapper.average { background: rgba(212, 160, 23, 0.1); color: var(--genesis-gold-light); }
 .stat-icon-wrapper.attendance { background: rgba(16, 185, 129, 0.1); color: #10b981; }
 .stat-icon-wrapper.progress { background: rgba(139, 92, 246, 0.1); color: #8b5cf6; }
 .stat-icon-wrapper.finance { background: rgba(248, 113, 113, 0.1); color: #f87171; }
@@ -353,7 +353,7 @@
   margin: 0;
 }
 
-.icon-gold { color: var(--stfrancis-gold); }
+.icon-gold { color: var(--genesis-gold); }
 .icon-cyan { color: #0891b2; }
 .icon-green { color: #10b981; }
 
@@ -403,7 +403,7 @@
 .btn-premium-action {
   margin-top: 1rem;
   width: 100%;
-  background: linear-gradient(135deg, var(--stfrancis-gold), #b48a12);
+  background: linear-gradient(135deg, var(--genesis-gold), #b48a12);
   border: none;
   border-radius: 16px;
   padding: 1.25rem;
@@ -459,12 +459,12 @@
 .attribution-line {
   height: 1px;
   width: 60px;
-  background: linear-gradient(90deg, transparent, var(--stfrancis-gold));
+  background: linear-gradient(90deg, transparent, var(--genesis-gold));
 }
 
 .note-attribution span {
   font-weight: 700;
-  color: var(--stfrancis-gold-light);
+  color: var(--genesis-gold-light);
   font-size: 1rem;
 }
 
@@ -637,3 +637,4 @@
   transform: none;
   box-shadow: none;
 }
+

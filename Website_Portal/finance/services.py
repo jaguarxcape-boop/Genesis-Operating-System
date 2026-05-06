@@ -1,6 +1,11 @@
 from django.db import transaction
-from django.utils import timezone
-from .models import StudentLedgerAccount, Transaction, AcademicYear, AcademicTerm
+from django.db.models import F
+
+from academics.models import AcademicTerm, AcademicYear
+
+from .engine import RolloverService
+from .models import StudentLedgerAccount
+
 
 class FinancialRolloverManager:
     """
@@ -11,44 +16,49 @@ class FinancialRolloverManager:
     @transaction.atomic
     def carry_forward_balances(school, target_year, performed_by):
         """
-        Calculates all outstanding balances and carries them forward as starting 
-        transactions in the new academic year.
+        Carries outstanding balances into an active target year as close/open
+        accounting pairs, preserving the net StudentLedgerAccount balance.
         """
-        if target_year.year_status != 'ACTIVE':
+        if target_year.year_status != AcademicYear.AcademicYearStatus.ACTIVE:
             return False, "Target year must be active to carry forward balances."
 
-        # Get the first term of the new year
-        target_term = AcademicTerm.objects.filter(year=target_year, term='FIRST_TERM').first()
+        target_term = AcademicTerm.objects.filter(
+            year=target_year,
+            term=AcademicTerm.AcademicTermChoices.FIRST_TERM,
+        ).order_by(
+            F('starts_on').asc(nulls_last=True),
+            'id',
+        ).first()
         if not target_term:
             return False, "First term of the new year must be configured before rollover."
 
-        ledgers = StudentLedgerAccount.objects.filter(school=school)
+        source_year = AcademicYear.objects.filter(
+            school=school,
+            starts_at__lt=target_year.starts_at,
+        ).order_by('-starts_at').first()
+        source_label = source_year.year if source_year else "previous session"
+        closing_term = None
+        if source_year:
+            closing_term = AcademicTerm.objects.filter(year=source_year).order_by(
+                F('starts_on').desc(nulls_last=True),
+                F('ends_on').desc(nulls_last=True),
+                '-id',
+            ).first()
+
         processed_count = 0
+        ledgers = StudentLedgerAccount.objects.filter(school=school).exclude(balance=0)
 
         for ledger in ledgers:
-            current_balance = ledger.balance
-            
-            if current_balance == 0:
-                continue
-            
-            # Create a "Carried Forward" transaction
-            # If balance is negative (-200), it's a DEBT (INVOICE type)
-            # If balance is positive (50), it's a CREDIT (PAYMENT type)
-            
-            description = f"Balance Carried Forward from previous session ({current_balance} GH₵)"
-            
-            # We don't actually CHANGE the ledger balance (it's cumulative), 
-            # but we create an audit transaction to mark the transition in the new term.
-            Transaction.objects.create(
-                school=school,
+            posted = RolloverService.carry_forward_balance(
                 ledger=ledger,
-                amount=abs(current_balance),
-                transaction_type=Transaction.TransactionType.INVOICE if current_balance < 0 else Transaction.TransactionType.PAYMENT,
-                description=description,
-                term=target_term,
-                recorded_by=performed_by,
-                status=Transaction.TransactionStatus.SUCCESS
+                closing_term=closing_term,
+                opening_term=target_term,
+                source_label=source_label,
+                target_label=target_year.year,
+                reference_base=f"YEAR-ROLLOVER:{target_year.id}:LEDGER:{ledger.id}",
+                operator=performed_by,
             )
-            processed_count += 1
+            if posted:
+                processed_count += 1
 
         return True, f"Successfully carried forward {processed_count} balances to {target_year.year}."

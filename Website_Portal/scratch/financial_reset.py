@@ -3,6 +3,7 @@ import django
 import sys
 from decimal import Decimal
 from finance.models import Transaction, StudentLedgerAccount, FeeStructure
+from finance.engine import TransactionService
 from students.models import StudentProfile
 from academics.models import AcademicYear
 from django.db import transaction
@@ -50,24 +51,16 @@ def reset_and_rebill():
             student_debt = Decimal('0.00')
             
             for fs in structures:
-                # Create the fresh invoice
-                Transaction.objects.create(
-                    school=student.school,
+                TransactionService.process_transaction(
                     ledger=student.ledger,
                     transaction_type=Transaction.TransactionType.INVOICE,
                     amount=fs.amount,
                     category=fs.category,
                     description=f"Automated Billing | {fs.category.name} | {active_year.year}",
-                    recorded_by=None # System automation
+                    operator=None
                 )
                 student_debt += fs.amount
                 invoiced_total += 1
-            
-            # Update the ledger balance
-            # Balance = -Debt (since negative means debt in this model)
-            if student_debt > 0:
-                student.ledger.balance = -student_debt
-                student.ledger.save()
             
             processed += 1
             if processed % 100 == 0:

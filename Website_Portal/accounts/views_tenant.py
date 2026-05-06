@@ -33,4 +33,7 @@ class TenantConfigView(APIView):
             "logoUrl": request.build_absolute_uri(school.logo.url) if school.logo else None,
             "primaryColor": getattr(school, 'primary_color', '#06b6d4'),
             "motto": getattr(school, 'motto', ''),
+            "address": getattr(school, 'address', ''),
+            "phone": getattr(school, 'phone_number', ''),
+            "email": getattr(school, 'contact_email', ''),
         })

@@ -16,6 +16,7 @@ import GlassCard from '../Common/GlassCard';
 import PremiumButton from '../Common/PremiumButton';
 import './ReadinessCommandCenter.css';
 import { useNavigate } from 'react-router-dom';
+import { PATHS } from '../../routes/paths';
 
 const ReadinessCommandCenter = ({ readiness, roadmap, onLaunchGuide, counts, session_status }) => {
   const navigate = useNavigate();
@@ -143,7 +144,7 @@ const ReadinessCommandCenter = ({ readiness, roadmap, onLaunchGuide, counts, ses
                   variant="secondary" 
                   size="sm" 
                   className="u-w-full u-mt-3"
-                  onClick={() => navigate('/admin/finance/rollover')}
+                  onClick={() => navigate(PATHS.ADMIN.FINANCE_ROLLOVER)}
                 >
                   Transfer Balances
                 </PremiumButton>
@@ -191,3 +192,4 @@ const ReadinessCommandCenter = ({ readiness, roadmap, onLaunchGuide, counts, ses
 };
 
 export default ReadinessCommandCenter;
+

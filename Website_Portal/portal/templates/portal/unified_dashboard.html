@@ -1,6 +1,6 @@
 {% extends 'portal/base_with_sidebar.html' %}
 
-{% block title %}St. Francis Portal - Dashboard{% endblock %}
+{% block title %}{{ current_school.name|default:'Genesis' }} Portal - Dashboard{% endblock %}
 
 {% block content %}
     <div class="content-header">
@@ -141,3 +141,4 @@
         {% endif %}
     {% endif %}
 {% endblock %}
+

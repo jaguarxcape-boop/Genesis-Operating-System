@@ -8,6 +8,7 @@ from django.shortcuts import get_object_or_404
 import datetime
 from django.utils import timezone
 from django.db.models import Q
+from django.db import models
 from django.contrib.auth.password_validation import validate_password
 from accounts.models import SecurityAuditLog
 from accounts.security import record_security_event
@@ -27,6 +28,7 @@ from ..models import (
     ClassAttendanceSession, SchoolCalendarDay, Department, GradeAuditLog,
     GradingCriteria, PredefinedConductOption
 )
+from students.models import PromotionDecision
 from ..audit import create_grade_audit_log
 from django.contrib.auth import update_session_auth_hash
 from .permissions import IsTeacherUser, IsAcademicSessionActive
@@ -490,7 +492,7 @@ class StudentProfileView(APIView):
         }
         return Response(data)
 """
-Auth API Views for the St. Francis Portal REST API.
+Auth API Views for the Portal REST API.
 
 Endpoints provided:
   GET  /api/auth/me/           → Returns the logged-in user's profile + role-specific details
@@ -517,7 +519,7 @@ from rest_framework.views import APIView
 from rest_framework.response import Response
 from rest_framework.permissions import IsAuthenticated, AllowAny
 from rest_framework import status
-from django.db.models import Avg, Q
+from django.db.models import Avg, Q, Sum
 from datetime import datetime, timedelta
 from rest_framework_simplejwt.tokens import RefreshToken
 from .api_serializers import MeSerializer
@@ -1083,53 +1085,49 @@ class DashboardView(APIView):
         fee_cats_ready = FeeCategory.objects.filter(school=school).exists()
         fee_structs_ready = FeeStructure.objects.filter(school=school).exists()
 
-        # Pillar 7: Population
+        # Pillar 7: Population & Engagement
         students_ready = count_students > 0
-        enrollment_ready = StudentEnrollment.unfiltered_objects.filter(academic_year__school=school).exists()
+        enrollment_ready = count_enrollments > 0
 
-        # 3. Score Calculation (Weighted)
-        # Total items: 16
-        checks = [
-            logo_ready, id_ready, contact_ready,
-            year_ready, term_ready,
-            depts_ready, forms_ready, subjects_ready,
-            staff_ready, hods_ready, tutors_ready,
-            grading_ready, assignments_ready,
-            fee_cats_ready, fee_structs_ready,
-            enrollment_ready
-        ]
-        ready_count = sum(1 for c in checks if c)
-        score = int((ready_count / len(checks)) * 100)
-
-        # 4. Roadmap Synthesis (For Frontend Checklist)
+        # 3. Roadmap Synthesis (For Frontend Checklist)
         roadmap = {
-            # Foundation
             'id_ready': id_ready,
             'logo_ready': logo_ready,
             'contact_ready': contact_ready,
-            # Temporal
             'year_ready': year_ready,
             'term_ready': term_ready,
             'calendar_ready': calendar_ready,
-            # Structure
             'depts_ready': depts_ready,
             'forms_ready': forms_ready,
             'subjects_ready': subjects_ready,
-            # Governance
             'staff_ready': staff_ready,
             'hods_ready': hods_ready,
             'tutors_ready': tutors_ready,
-            # Operations
             'grading_ready': grading_ready,
             'mapping_ready': mapping_ready,
             'assignments_ready': assignments_ready,
-            # Financial
             'fee_cats_ready': fee_cats_ready,
             'fee_structs_ready': fee_structs_ready,
-            # Population
             'students_ready': students_ready,
             'enrollment_ready': enrollment_ready,
+            'structural_ready': depts_ready and forms_ready,
+            'temporal_ready': year_ready and term_ready,
+            'curriculum_ready': subjects_ready
         }
+
+        # Calculate score based on atomic pillars
+        atomic_keys = [
+            'id_ready', 'contact_ready', 'year_ready', 'term_ready', 
+            'depts_ready', 'forms_ready', 'subjects_ready', 'staff_ready', 
+            'grading_ready', 'fee_structs_ready', 'students_ready'
+        ]
+        score = int(sum(roadmap[k] for k in atomic_keys) / len(atomic_keys) * 100)
+
+        # Add convenience aggregate keys for sequence grouping
+        roadmap.update({
+            'identity_ready': id_ready and logo_ready and contact_ready,
+            'population_ready': enrollment_ready,
+        })
 
         # 5. Rollover Specific Intelligence
         # Find students from the PREVIOUS year who need decisions
@@ -1142,14 +1140,14 @@ class DashboardView(APIView):
 
         # Financial Arrears Summary
         from finance.models import StudentLedgerAccount
-        unsettled_arrears = StudentLedgerAccount.objects.filter(school=school, balance__lt=0).aggregate(total=models.Sum('balance'))['total'] or 0
+        unsettled_arrears = StudentLedgerAccount.objects.filter(school=school, balance__lt=0).aggregate(total=Sum('balance'))['total'] or 0
         
         # 6. Suggested Tasks (Strategic Core)
         tasks = []
-        if not term_ready: tasks.append({"id": "setup_calendar", "label": "Configure Academic Calendar", "path": "/admin/academic-setup"})
-        if pending_promotions > 0: tasks.append({"id": "promote_students", "label": f"Promote {pending_promotions} Students", "path": "/admin/promotions"})
-        if not fee_structs_ready: tasks.append({"id": "setup_fees", "label": "Define New Fee Structures", "path": "/admin/finance/setup"})
-        if unsettled_arrears < 0: tasks.append({"id": "carry_arrears", "label": "Perform Financial Rollover", "path": "/admin/finance/rollover"})
+        if not term_ready: tasks.append({"id": "setup_calendar", "label": "Configure Academic Calendar", "path": "/admin/academics?tab=calendar"})
+        if pending_promotions > 0: tasks.append({"id": "promote_students", "label": f"Promote {pending_promotions} Students", "path": "/admin/lifecycle?tab=promotions"})
+        if not fee_structs_ready: tasks.append({"id": "setup_fees", "label": "Define New Fee Structures", "path": "/admin/finance?tab=setup"})
+        if unsettled_arrears < 0: tasks.append({"id": "carry_arrears", "label": "Perform Financial Rollover", "path": "/admin/finance?tab=rollover"})
 
         dashboard_data = {
             'role': 'ADMIN',
@@ -1272,6 +1270,7 @@ class TeacherClassStudentsView(APIView):
                 # We use get_or_create with (student, subject, term) which is unique.
                 # However, we must ensure 'assignment' and 'enrollment' are linked if they are currently null.
                 grade, created = GradeResult.objects.get_or_create(
+                    school=school,
                     student=enr.student,
                     subject=assignment.subject,
                     term=term,
@@ -1329,6 +1328,7 @@ class TeacherClassStudentsView(APIView):
             for enr in enrollments:
                 # 3. Find or Create Remark Record for this specific term/assignment
                 remark_obj, _ = ClassTeacherRemark.objects.get_or_create(
+                    school=school,
                     student=enr.student,
                     term=term,
                     defaults={
@@ -1413,6 +1413,103 @@ class TeacherAssignmentDetailView(APIView):
             'students': student_list
         }
         return Response(data)
+
+class TeacherClassAnalyticsView(APIView):
+    permission_classes = [IsTeacherUser, IsAcademicSessionActive]
+
+    def get(self, request):
+        assignment_id = request.query_params.get('assignment_id')
+        assignment_type = request.query_params.get('type')
+
+        if not assignment_id or not assignment_type:
+            return Response({'error': 'assignment_id and type are required'}, status=400)
+
+        teacher = request.user.teacher_profile
+        school = teacher.school
+
+        if assignment_type == 'SUBJECT':
+            assignment = get_object_or_404(SubjectAssignmentToTeacher, pk=assignment_id, teacher=teacher)
+            form = assignment.form
+            subject = assignment.subject
+            term = assignment.term
+        else:
+            assignment = get_object_or_404(FormAssignmentToTeacher, pk=assignment_id, teacher=teacher)
+            form = assignment.form
+            subject = None
+            term = assignment.term
+
+        from django.db.models import Avg, Count, Q
+
+        # 1. Base Query
+        grades_query = GradeResult.objects.filter(term=term, school=school)
+        if subject:
+            grades_query = grades_query.filter(subject=subject)
+        
+        enrollments = StudentEnrollment.objects.filter(form=form, is_current=True).values_list('student_id', flat=True)
+        grades = grades_query.filter(student_id__in=enrollments).select_related('student__user')
+
+        # 2. Aggregates
+        stats = grades.aggregate(
+            avg_score=Avg('total_score'),
+            pass_count=Count('id', filter=Q(total_score__gte=50)),
+            total_count=Count('id')
+        )
+        
+        avg_score = float(stats['avg_score']) if stats['avg_score'] else 0
+        total_count = stats['total_count']
+        pass_rate = (stats['pass_count'] / total_count * 100) if total_count > 0 else 0
+
+        # 3. Distribution
+        distribution = grades.values('grade_letter').annotate(count=Count('id')).order_by('grade_letter')
+        
+        # 4. Student Lists
+        at_risk = grades.filter(total_score__lt=50).order_by('total_score')[:10]
+        top_performers = grades.order_by('-total_score')[:5]
+
+        # 5. Trend (Same subject/form over time)
+        trend = []
+        if subject:
+            past_grades = GradeResult.objects.filter(
+                school=school,
+                subject=subject,
+                enrollment__form=form
+            ).values('term__term', 'term__year__year').annotate(avg=Avg('total_score')).order_by('term__year__starts_at', 'term__id')
+            
+            for pg in past_grades:
+                label = f"{pg['term__term'].split('_')[0].capitalize()} {pg['term__year__year']}"
+                trend.append({
+                    'label': label,
+                    'value': float(pg['avg']) if pg['avg'] else 0
+                })
+
+        return Response({
+            'overview': {
+                'average': round(avg_score, 1),
+                'pass_rate': round(pass_rate, 1),
+                'total_students': total_count
+            },
+            'distribution': [
+                {'grade': (d['grade_letter'] or 'N/A'), 'count': d['count']} 
+                for d in distribution
+            ],
+            'at_risk': [
+                {
+                    'id': g.student.id,
+                    'name': g.student.user.get_full_name(),
+                    'subject': g.subject.name if not subject else None,
+                    'score': float(g.total_score) if g.total_score else 0
+                } for g in at_risk
+            ],
+            'top_performers': [
+                {
+                    'id': g.student.id,
+                    'name': g.student.user.get_full_name(),
+                    'subject': g.subject.name if not subject else None,
+                    'score': float(g.total_score) if g.total_score else 0
+                } for g in top_performers
+            ],
+            'trend': trend
+        })
 
 class TeacherGradeSubmitView(APIView):
     """
@@ -1515,6 +1612,7 @@ class TeacherAttendanceSubmitView(APIView):
             return Response({'detail': 'Missing data.'}, status=400)
             
         teacher = request.user.teacher_profile
+        school = teacher.school
         # Obtain context from the FormAssignment record
         # Note: form_id from request is actually the FormAssignmentToTeacher ID
         form_assign = get_object_or_404(FormAssignmentToTeacher, pk=form_id, teacher=teacher, is_active=True)
@@ -1523,6 +1621,7 @@ class TeacherAttendanceSubmitView(APIView):
         
         # 2. Resolve Calendar Day
         day_obj, _ = SchoolCalendarDay.objects.get_or_create(
+            school=school,
             term=active_term,
             date=date_str,
             defaults={'day_status': SchoolCalendarDay.DayStatus.OPEN}
@@ -1530,6 +1629,7 @@ class TeacherAttendanceSubmitView(APIView):
         
         # 3. Resolve Session
         session, _ = ClassAttendanceSession.objects.get_or_create(
+            school=school,
             form_assignment=form_assign,
             calendar_day=day_obj,
             term=active_term,
@@ -1551,6 +1651,7 @@ class TeacherAttendanceSubmitView(APIView):
             
             # Record saving logic (get_or_create then update)
             record, created = StudentAttendanceRecord.objects.get_or_create(
+                school=school,
                 session=session,
                 student_id=student_id,
                 defaults={
@@ -2072,11 +2173,16 @@ class TeacherClassExcelImportView(APIView):
         grade_obj.exam_score = exam
         
         # Auto-Completion is handled by GradeResult's save() -> recalculate_totals()
-        grade_obj.save()
-        if grade_obj.entry_status == GradeResult.EntryStatus.COMPLETE:
-            results['finalized'] += 1
-            
-        results['updated'] += 1
+        try:
+            grade_obj.save()
+            if grade_obj.entry_status == GradeResult.EntryStatus.COMPLETE:
+                results['finalized'] += 1
+            results['updated'] += 1
+        except Exception as e:
+            msg = str(e)
+            if hasattr(e, 'message_dict'):
+                msg = "; ".join([f"{k}: {', '.join(v)}" for k, v in e.message_dict.items()])
+            results['errors'].append(f"Student {enrollment.student.admission_number}: {msg}")
 
     def _process_remarks(self, row, enrollment, assignment, term, results):
         # row: [Adm, Name, Gender, Conduct, Interests, Narrative]
@@ -2104,5 +2210,11 @@ class TeacherClassExcelImportView(APIView):
             # Recompute draft status using model method
             remark_obj.recompute_status()
             
-        remark_obj.save()
-        results['updated'] += 1
+        try:
+            remark_obj.save()
+            results['updated'] += 1
+        except Exception as e:
+            msg = str(e)
+            if hasattr(e, 'message_dict'):
+                msg = "; ".join([f"{k}: {', '.join(v)}" for k, v in e.message_dict.items()])
+            results['errors'].append(f"Student {enrollment.student.admission_number} Remarks: {msg}")

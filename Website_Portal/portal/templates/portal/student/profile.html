@@ -20,7 +20,7 @@
                     <dt>Form</dt>
                     <dd>{{ current_enrollment.form.name|default:student.form.name|default:"Not assigned" }}</dd>
                     <dt>Department</dt>
-                    <dd>{{ current_enrollment.department.get_name_display|default:student.department.get_name_display|default:"Not assigned" }}</dd>
+                    <dd>{{ current_enrollment.department.name|default:student.department.name|default:"Not assigned" }}</dd>
                     <dt>Academic Year</dt>
                     <dd>{{ active_year.year|default:"Not set" }}</dd>
                     <dt>Class Teacher</dt>
@@ -92,3 +92,4 @@
         <a href="{% url 'student:grades' %}" class="btn btn-outline-primary">View Grades</a>
     </div>
 {% endblock %}
+

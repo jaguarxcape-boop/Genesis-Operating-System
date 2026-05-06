@@ -22,7 +22,7 @@
                 <div class="info-panel p-3" style="background: rgba(255,255,255,0.12); border-color: rgba(255,255,255,0.18); box-shadow: none;">
                     <div class="small text-uppercase fw-semibold mb-2" style="letter-spacing: 0.08em; color: rgba(255,255,255,0.7);">Current Placement</div>
                     <div class="fw-semibold">{{ current_enrollment.form.name|default:student.form.name|default:"Not assigned" }}</div>
-                    <div style="color: rgba(255,255,255,0.78);">{{ current_enrollment.department.get_name_display|default:student.department.get_name_display|default:"Department pending" }}</div>
+                    <div style="color: rgba(255,255,255,0.78);">{{ current_enrollment.department.name|default:student.department.name|default:"Department pending" }}</div>
                     <hr style="border-color: rgba(255,255,255,0.12);">
                     <div class="small" style="color: rgba(255,255,255,0.78);">
                         Class teacher:
@@ -133,7 +133,7 @@
                 <p class="section-copy">Your latest pastoral update for the active term.</p>
                 {% if current_remark %}
                     <div class="mb-3">
-                        <span class="badge rounded-pill badge-soft-primary">{{ current_remark.get_conduct_rating_display|default:"Conduct pending" }}</span>
+                        <span class="badge rounded-pill badge-soft-primary">{{ current_remark.conduct_rating|default:"Conduct pending" }}</span>
                     </div>
                     <p class="mb-2">{{ current_remark.remark|default:"No written remark yet." }}</p>
                     <small class="text-muted">
@@ -163,3 +163,4 @@
         </div>
     </div>
 {% endblock %}
+

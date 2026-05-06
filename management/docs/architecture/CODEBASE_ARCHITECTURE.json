@@ -949,7 +949,6 @@
             "term (FIRST_TERM, SECOND_TERM, THIRD_TERM choice)",
             "starts_on, ends_on (DateFields)",
             "ended_at (actual close date, locks data)",
-            "term_status (ACTIVE, INACTIVE choice)",
             "is_active (boolean flag)",
             "is_locked (admin freeze on grade edits)",
             "grading_criteria (FK to GradingCriteria)",

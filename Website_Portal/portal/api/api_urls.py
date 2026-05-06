@@ -13,12 +13,10 @@ from students.api.views import (
     StudentProfileView, StudentAttendanceView, StudentSubjectsView,
     StudentGradesView, StudentResultsView, StudentRemarksView
 )
-from staff.api.views import (
-    TeacherAssignmentsView, TeacherClassStudentsView
-)
 # Re-importing everything else from api_views for stability
 from .api_views import (
     StudentReportCardView,
+    TeacherAssignmentsView, TeacherClassStudentsView, TeacherClassAnalyticsView,
     TeacherGradeSubmitView, TeacherAttendanceSubmitView, TeacherRemarksSubmitView,
     TeacherProfileView, TeacherAssignmentDetailView, TeacherAuditLogView, TeacherPasswordChangeView,
     TeacherAttendanceRegisterView, TeacherBulkAttendanceView,
@@ -56,6 +54,7 @@ urlpatterns = [
     # --- Teacher Features ---
     path('teacher/assignments/', TeacherAssignmentsView.as_view(), name='api_teacher_assignments'),
     path('teacher/class-students/', TeacherClassStudentsView.as_view(), name='api_teacher_class_students'),
+    path('teacher/class-analytics/', TeacherClassAnalyticsView.as_view(), name='api_teacher_class_analytics'),
     path('teacher/submit-grades/', TeacherGradeSubmitView.as_view(), name='api_teacher_submit_grades'),
     path('teacher/submit-attendance/', TeacherAttendanceSubmitView.as_view(), name='api_teacher_submit_attendance'),
     path('teacher/submit-remarks/', TeacherRemarksSubmitView.as_view(), name='api_teacher_submit_remarks'),

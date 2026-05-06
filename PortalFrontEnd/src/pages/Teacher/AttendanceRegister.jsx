@@ -5,6 +5,8 @@ import {
   teacherSubmitAttendance,
   teacherBulkMarkAttendance 
 } from '../../api/teacher/teacher';
+import { CheckCircle2 } from 'lucide-react';
+import { usePremiumNotification } from '../../context/PremiumNotificationProvider';
 import './AttendanceRegister.css';
 
 const ATTENDANCE_STATES = [
@@ -18,6 +20,7 @@ const ATTENDANCE_STATES = [
 export default function AttendanceRegister() {
   const { formId } = useParams();
   const navigate = useNavigate();
+  const { notify } = usePremiumNotification();
   const [data, setData] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
@@ -97,7 +100,7 @@ export default function AttendanceRegister() {
 
   const handleBulkMark = async () => {
     if (selectedStudents.length === 0 || selectedDays.length === 0) {
-      alert("Please select at least one student and one day.");
+      notify("Please select at least one student and one day.", 'warning');
       return;
     }
 
@@ -107,9 +110,9 @@ export default function AttendanceRegister() {
       await fetchData(); // Refresh data
       setSelectedStudents([]);
       setSelectedDays([]);
-      alert("Bulk attendance updated!");
+      notify("Bulk attendance updated!", 'success');
     } catch (err) {
-      alert("Bulk marking failed: " + err.message);
+      notify("Bulk marking failed: " + err.message, 'error');
     } finally {
       setSaving(false);
     }
@@ -140,13 +143,36 @@ export default function AttendanceRegister() {
         await teacherSubmitAttendance(formId, day.date, dayRecords);
       }
 
-      alert('Attendance for the week saved successfully!');
+      notify('Attendance for the week saved successfully!', 'success');
       fetchData();
     } catch (err) {
-      alert('Save failed: ' + err.message);
+      notify('Save failed: ' + err.message, 'error');
     } finally {
       setSaving(false);
     }
+  };
+
+  const handleMagicFill = () => {
+    if (data?.term_locked || !hasWeekPanels) return;
+
+    setData(prev => {
+      const newData = { ...prev };
+      const panel = newData.week_panels?.[safeWeekIndex];
+      if (!panel) return prev;
+
+      panel.student_rows.forEach(row => {
+        row.day_cells.forEach(cell => {
+          if (cell.is_editable && cell.is_open) {
+            cell.status = 'PRESENT';
+            cell.status_code = '/';
+            cell.status_label = 'Present';
+            cell.status_tone = 'success';
+          }
+        });
+      });
+
+      return newData;
+    });
   };
 
   const toggleStudentSelection = (id) => {
@@ -164,7 +190,7 @@ export default function AttendanceRegister() {
     <div className="attendance-register-container">
       <div className="register-identity">
         <div className="register-identity__year-tag">{data.academic_year_label}</div>
-        <div className="register-identity__school">{data.school_name || 'St. Francis Complex School'}</div>
+        <div className="register-identity__school">{data.school_name || 'Your Institution'}</div>
         <div className="register-identity__title">REGISTER OF ATTENDANCE AND FEES</div>
         
         <div className="register-identity__grid">
@@ -191,6 +217,15 @@ export default function AttendanceRegister() {
             <p className="subtitle">Weekly closings = attended days ÷ active school days</p>
           </div>
           <div className="header-actions">
+             <button 
+               className="btn-magic-fill" 
+               onClick={handleMagicFill}
+               disabled={saving || data.term_locked || !activePanel.editable_day_count}
+               title="Mark everyone present for the week"
+             >
+               <CheckCircle2 size={18} />
+               <span>Magic Fill</span>
+             </button>
              <button className="btn-premium-secondary" onClick={() => navigate(-1)} style={{ padding: '8px 16px', borderRadius: '10px' }}>Back</button>
              <button className="btn-premium-secondary" onClick={() => window.print()} style={{ padding: '8px 16px', borderRadius: '10px' }}>Print View</button>
              {selectedStudents.length > 0 && selectedDays.length > 0 && (
@@ -324,3 +359,4 @@ export default function AttendanceRegister() {
     </div>
   );
 }
+

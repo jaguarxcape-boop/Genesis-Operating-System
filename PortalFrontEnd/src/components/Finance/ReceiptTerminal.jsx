@@ -49,8 +49,11 @@ const ReceiptTerminal = ({ transaction, school, onClose }) => {
               </div>
             </div>
             <div className="receipt-type-badge">
-              <div className={`heavy-stamp ${transaction.transaction_type === 'PAYMENT' ? 'is-paid' : 'is-bill'}`}>
-                {transaction.transaction_type === 'PAYMENT' ? 'SETTLED' : 'BILLED'}
+              <div className={`heavy-stamp ${transaction.status === 'SUCCESS' ? (transaction.transaction_type === 'PAYMENT' ? 'is-paid' : 'is-bill') : 'is-failed'}`}>
+                {transaction.status === 'SUCCESS' 
+                  ? (transaction.transaction_type === 'PAYMENT' ? 'SETTLED' : 'BILLED')
+                  : (transaction.status === 'PENDING' ? 'PENDING' : 'FAILED')
+                }
               </div>
               <p className="document-type">{transaction.transaction_type_display || "Official Document"}</p>
             </div>
@@ -90,8 +93,8 @@ const ReceiptTerminal = ({ transaction, school, onClose }) => {
             </div>
             <div className="detail-row">
               <span className="detail-label">Current Status</span>
-              <span className={`status-pill ${transaction.transaction_type === 'PAYMENT' ? 'success' : 'warning'}`}>
-                {transaction.transaction_type === 'PAYMENT' ? 'Verified Settlement' : 'Authorized Charge'}
+              <span className={`status-pill ${transaction.status.toLowerCase()}`}>
+                {transaction.status_display || transaction.status}
               </span>
             </div>
           </div>
@@ -99,7 +102,7 @@ const ReceiptTerminal = ({ transaction, school, onClose }) => {
           <div className="receipt-total-section">
             <div className="total-amount-box">
               <span className="total-label">{transaction.transaction_type === 'PAYMENT' ? 'TOTAL AMOUNT RECEIVED' : 'TOTAL AMOUNT DUE'}</span>
-              <span className="total-value">GH₵ {parseFloat(transaction.amount).toFixed(2)}</span>
+              <span className="total-value">GH₵ {(parseFloat(transaction.amount) || 0).toFixed(2)}</span>
             </div>
             <div className="verification-area">
               <div className="qr-placeholder">
@@ -111,9 +114,12 @@ const ReceiptTerminal = ({ transaction, school, onClose }) => {
               </div>
               <div className="disclosure-text">
                 <p>
-                  * {transaction.transaction_type === 'PAYMENT' 
-                      ? "This amount has been fully credited to the student's institutional ledger." 
-                      : "This amount represents an institutional obligation and has been debited from the ledger."}
+                  * {transaction.status === 'SUCCESS' 
+                      ? (transaction.transaction_type === 'PAYMENT' 
+                          ? "This amount has been fully credited to the student's institutional ledger." 
+                          : "This amount represents an institutional obligation and has been debited from the ledger.")
+                      : `This transaction is currently ${transaction.status}. No balance updates have been applied.`
+                    }
                 </p>
                 <p className="authorized-signature">Authorized Signature: ______________________</p>
               </div>
@@ -126,7 +132,7 @@ const ReceiptTerminal = ({ transaction, school, onClose }) => {
             </div>
             <p className="fine-print">
               LEGAL NOTICE: This document is an official digital record of the transaction. 
-              The platform fee of GH₵ { (transaction.amount / 50 * 0.6).toFixed(2) } is included as a convenience charge for electronic processing. 
+              The platform fee of GH₵ { ((transaction.amount || 0) / 50 * 0.6).toFixed(2) } is included as a convenience charge for electronic processing. 
               All payments are final and non-refundable once verified by the institutional gateway. 
               Fraudulent chargebacks will lead to immediate portal deactivation.
             </p>
@@ -142,3 +148,4 @@ const ReceiptTerminal = ({ transaction, school, onClose }) => {
 };
 
 export default ReceiptTerminal;
+

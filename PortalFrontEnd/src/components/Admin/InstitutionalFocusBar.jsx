@@ -19,6 +19,27 @@ const InstitutionalFocusBar = () => {
         hydrateFocus();
     }, []);
 
+    const today = new Date();
+    const isYearDisabled = (y) => {
+        if (!y) return false;
+        if (y.year_status === 'ARCHIVED') return true;
+        if (y.starts_at) {
+            const s = new Date(y.starts_at);
+            return s > today;
+        }
+        return false;
+    };
+
+    const isTermDisabled = (t) => {
+        if (!t) return false;
+        if (t.is_locked || t.ended_at) return true;
+        if (t.starts_on) {
+            const s = new Date(t.starts_on);
+            return s > today;
+        }
+        return false;
+    };
+
     const isSynchronized = focusYearId === activeYearId && focusTermId === activeTermId;
 
     return (
@@ -40,36 +61,31 @@ const InstitutionalFocusBar = () => {
                 </div>
 
                 <div className="focus-controls">
-                    {/* Year Selector */}
+                    {/* Year Selector (guarded) */}
                     <div className="focus-select-group">
                         <label><Calendar className="icon-xs" /> Academic Year</label>
-                        <select 
-                            value={focusYearId || ''} 
+                        <select
+                            value={focusYearId || ''}
                             onChange={(e) => setFocusYear(parseInt(e.target.value))}
                             className="focus-select"
                         >
                             {availableYears.map(y => (
-                                <option key={y.id} value={y.id}>
+                                <option
+                                    key={y.id}
+                                    value={y.id}
+                                    disabled={isYearDisabled(y)}
+                                    title={isYearDisabled(y) ? (y.year_status === 'ARCHIVED' ? 'Archived year' : 'Not yet started') : ''}
+                                >
                                     {y.year} {y.is_active ? '(Active)' : ''}
                                 </option>
                             ))}
                         </select>
                     </div>
 
-                    {/* Term Selector */}
-                    <div className="focus-select-group">
+                    {/* Term Display: show as static label (no dropdown) */}
+                    <div className="focus-select-group focus-static-group">
                         <label><Zap className="icon-xs" /> Operating Term</label>
-                        <select 
-                            value={focusTermId || ''} 
-                            onChange={(e) => setFocusTerm(parseInt(e.target.value))}
-                            className="focus-select"
-                        >
-                            {availableTerms.map(t => (
-                                <option key={t.id} value={t.id}>
-                                    {t.term_display || t.term} {t.is_active ? '(Active)' : ''}
-                                </option>
-                            ))}
-                        </select>
+                        <div className="focus-static-value">{focusTermLabel || 'N/A'}</div>
                     </div>
 
                     {!isSynchronized && (

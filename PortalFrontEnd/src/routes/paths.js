@@ -14,6 +14,7 @@ export const PATHS = {
   // Common Authorized Paths
   COMMON: {
     DASHBOARD: '/dashboard', // Redirects natively downwards based on user.role
+    FAQ: '/support/faq',
   },
 
   // Student Paths (e.g. user.role === 'STUDENT')
@@ -51,7 +52,8 @@ export const PATHS = {
     GRADING_SETTINGS: '/admin/grading-settings',
     FINANCE: '/admin/finance/*',
     FINANCE_BASE: '/admin/finance',
-    LIFECYCLE: '/admin/lifecycle',
+    FINANCE_ROLLOVER: '/admin/finance/rollover',
+    END_CYCLE: '/admin/end-cycle',
     ASSIGNMENTS: '/admin/assignments',
     ENROLLMENTS: '/admin/enrollments',
     PEOPLE: '/admin/people/*',

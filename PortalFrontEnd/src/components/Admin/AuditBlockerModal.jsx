@@ -1,18 +1,21 @@
 import React from 'react';
+import { useNavigate } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import { 
   AlertCircle, 
   X, 
-  ArrowRight, 
   CheckCircle2, 
   Lock,
   ChevronRight,
   ShieldAlert
 } from 'lucide-react';
 import PremiumButton from '../Common/PremiumButton';
+import { PATHS } from '../../routes/paths';
 import './AuditBlockerModal.css';
 
 const AuditBlockerModal = ({ isOpen, onClose, blockers, type = "Year" }) => {
+  const navigate = useNavigate();
+
   if (!isOpen) return null;
 
   const blockerItems = [
@@ -22,7 +25,7 @@ const AuditBlockerModal = ({ isOpen, onClose, blockers, type = "Year" }) => {
       value: blockers?.unlocked_terms,
       desc: 'All academic terms must be officially locked and archived.',
       actionLabel: 'Lock Terms',
-      path: '/admin/lifecycle'
+      path: PATHS.ADMIN.END_CYCLE
     },
     {
         id: 'pending_promotions',
@@ -30,7 +33,7 @@ const AuditBlockerModal = ({ isOpen, onClose, blockers, type = "Year" }) => {
         value: blockers?.pending_promotions,
         desc: 'Every active student must have a recorded promotion or repeat decision.',
         actionLabel: 'Resolve Promotions',
-        path: '/admin/lifecycle'
+        path: PATHS.ADMIN.END_CYCLE
     },
     {
         id: 'draft_grades',
@@ -38,7 +41,7 @@ const AuditBlockerModal = ({ isOpen, onClose, blockers, type = "Year" }) => {
         value: blockers?.draft_grades,
         desc: 'There are still subject records in Draft mode. All grades must be finalized.',
         actionLabel: 'Audit Grading',
-        path: '/admin/academics/grading'
+        path: PATHS.ADMIN.ACADEMICS_BASE
     },
     {
         id: 'pending_payments',
@@ -46,9 +49,14 @@ const AuditBlockerModal = ({ isOpen, onClose, blockers, type = "Year" }) => {
         value: blockers?.pending_payments,
         desc: 'Pending bank deposits or unverified transactions detected.',
         actionLabel: 'Verify Payments',
-        path: '/admin/finance'
+        path: PATHS.ADMIN.FINANCE_BASE
     }
   ].filter(item => item.value !== undefined && item.value > 0);
+
+  const handleResolve = (path) => {
+    onClose();
+    navigate(path);
+  };
 
   return (
     <AnimatePresence>
@@ -94,7 +102,10 @@ const AuditBlockerModal = ({ isOpen, onClose, blockers, type = "Year" }) => {
                     </div>
                     <p className="blocker-desc">{item.desc}</p>
                   </div>
-                  <button className="blocker-action-link u-group">
+                  <button 
+                    className="blocker-action-link u-group"
+                    onClick={() => handleResolve(item.path)}
+                  >
                     <span>Resolve</span>
                     <ChevronRight size={14} className="u-transition-transform u-group-hover-translate-x-1" />
                   </button>

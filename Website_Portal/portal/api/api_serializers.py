@@ -1,5 +1,5 @@
 """
-API Serializers for the St. Francis Portal REST API.
+API Serializers for the Genesis OS Portal REST API.
 Each serializer controls what data shape is sent to / accepted from the React frontend.
 """
 from django.contrib.auth.password_validation import validate_password
@@ -56,6 +56,7 @@ class StudentProfileSummarySerializer(serializers.ModelSerializer):
 class TeacherProfileSummarySerializer(serializers.ModelSerializer):
     """Lightweight teacher profile — included inside /api/auth/me/ for teacher users."""
     department_name = serializers.CharField(source='department.name', read_only=True)
+    is_hod = serializers.SerializerMethodField()
 
     class Meta:
         model = TeacherProfile
@@ -66,7 +67,11 @@ class TeacherProfileSummarySerializer(serializers.ModelSerializer):
             'specialization',
             'status',
             'is_active',
+            'is_hod',
         ]
+
+    def get_is_hod(self, obj):
+        return obj.department_headed.exists()
 
 
 class AdminProfileSummarySerializer(serializers.ModelSerializer):

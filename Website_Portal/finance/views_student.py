@@ -6,11 +6,15 @@ from django.shortcuts import get_object_or_404
 from django.db import transaction as db_transaction
 from decimal import Decimal
 import json
+import logging
+import uuid
 from .models import StudentLedgerAccount, Transaction
 from .serializers import StudentLedgerAccountSerializer, TransactionSerializer
 from .paystack import PaystackService
 from .engine import TransactionService
 from django.conf import settings
+
+logger = logging.getLogger(__name__)
 
 class StudentFinanceViewSet(viewsets.ViewSet):
     """
@@ -22,7 +26,26 @@ class StudentFinanceViewSet(viewsets.ViewSet):
     def _get_student_ledger(self, user):
         if not hasattr(user, 'student_profile'):
             return None
-        return StudentLedgerAccount.objects.filter(student=user.student_profile).first()
+        return StudentLedgerAccount.objects.filter(student=user.student_profile, school=user.school).first()
+
+    def _resolve_payment_email(self, user):
+        email = (user.email or "").strip().lower()
+        if (not email or "@" not in email) and hasattr(user, 'student_profile'):
+            email = (user.student_profile.guardian_email or "").strip().lower()
+        return email if email and "@" in email else None
+
+    def _build_payment_reference(self, school, student_profile):
+        return f"PAY-{school.id}-{student_profile.id}-{uuid.uuid4().hex}"
+
+    def _parse_payment_reference(self, reference):
+        parts = (reference or "").split("-")
+        if len(parts) != 4 or parts[0] != "PAY" or not parts[1].isdigit() or not parts[2].isdigit() or not parts[3]:
+            return None
+        return {
+            "school_id": int(parts[1]),
+            "student_profile_id": int(parts[2]),
+            "nonce": parts[3],
+        }
 
     @action(detail=False, methods=['get'], url_path='dashboard')
     def dashboard(self, request):
@@ -40,7 +63,7 @@ class StudentFinanceViewSet(viewsets.ViewSet):
         
         # 1. Identify Student's Context
         profile = request.user.student_profile
-        active_year = AcademicYear.objects.filter(is_active=True).first()
+        active_year = AcademicYear.objects.filter(school=request.user.school, is_active=True).first()
         
         # 2. Identify Authorized Categories (Assigned to Class)
         # Use unfiltered_objects to ensure we don't miss assignments due to context switches
@@ -48,7 +71,8 @@ class StudentFinanceViewSet(viewsets.ViewSet):
         if active_year and profile.form:
             authorized_categories = list(FeeStructure.unfiltered_objects.filter(
                 academic_year=active_year,
-                form=profile.form
+                form=profile.form,
+                school=request.user.school
             ).values_list('category_id', flat=True))
 
         # 3. Calculate Category-wise Breakdown
@@ -126,59 +150,54 @@ class StudentFinanceViewSet(viewsets.ViewSet):
             return Response({'detail': 'Invalid payment amount detected.'}, status=400)
 
         ledger = self._get_student_ledger(request.user)
+        if not ledger:
+            return Response({'detail': 'Institutional Account (Ledger) not found for this profile.'}, status=400)
         school = request.user.school
         
         if not settings.PAYSTACK_SECRET_KEY:
             return Response({'detail': 'System Alert: Payment gateway is currently under maintenance.'}, status=400)
 
+        email = self._resolve_payment_email(request.user)
+        if not email:
+            logger.warning(
+                "Paystack initialization blocked because student email is missing.",
+                extra={
+                    "student_user_id": request.user.id,
+                    "student_profile_id": getattr(getattr(request.user, "student_profile", None), "id", None),
+                    "school_id": getattr(school, "id", None),
+                },
+            )
+            return Response({
+                'detail': 'A valid student or guardian email is required before online payment can be initialized.'
+            }, status=400)
+
         paystack = PaystackService() # Uses global settings key
+        reference = self._build_payment_reference(school, request.user.student_profile)
         
         metadata = {
-            "student_id": request.user.id,
+            "student_user_id": request.user.id,
+            "student_profile_id": request.user.student_profile.id,
             "student_name": request.user.get_full_name(),
             "ledger_id": ledger.id,
             "school_id": school.id,
             "custom_amount": float(amount)
         }
-        
-        # Determine email for Paystack (Prioritized Hierarchy)
-        # 1. User's primary email
-        # 2. Guardian's email address
-        # 3. Verified system fallback
-        email = (request.user.email or "").strip().lower()
-        
-        if (not email or "@" not in email) and hasattr(request.user, 'student_profile'):
-            email = (request.user.student_profile.guardian_email or "").strip().lower()
-            
-        if not email or "@" not in email:
-            # Verified Global Fallback for institutional transactions
-            email = "nanayawfreduah@gmail.com"
-        
+
         response = paystack.initialize_transaction(
             email=email,
             amount=amount,
-            metadata=metadata
+            metadata=metadata,
+            reference=reference
         )
 
         if response.get('status'):
             # Pass back the fee so the frontend can display it
             fee = paystack.calculate_fee(amount)
             data = response['data']
+            data.setdefault('reference', reference)
             data['fee'] = float(fee)
             data['total_payable'] = float(amount + fee)
             data['email'] = email 
-
-            # Record as PENDING attempt for administrative visibility
-            TransactionService.process_transaction(
-                ledger=ledger,
-                amount=amount,
-                transaction_type=Transaction.TransactionType.PAYMENT,
-                status=Transaction.TransactionStatus.PENDING,
-                description=f"Online Payment Initialized | Ref: {data.get('reference')}",
-                payment_method=Transaction.PaymentMethod.MOBILE_MONEY,
-                reference=data.get('reference'),
-                operator=None
-            )
 
             return Response(data)
             
@@ -194,6 +213,19 @@ class StudentFinanceViewSet(viewsets.ViewSet):
         if not reference:
             return Response({'detail': 'Transaction reference is missing.'}, status=400)
 
+        reference_context = self._parse_payment_reference(reference)
+        if not reference_context:
+            return Response({'detail': 'Invalid payment reference format.'}, status=400)
+
+        if not hasattr(request.user, 'student_profile'):
+            return Response({'detail': 'Student profile not found for this account.'}, status=400)
+
+        if (
+            reference_context["school_id"] != request.user.school_id or
+            reference_context["student_profile_id"] != request.user.student_profile.id
+        ):
+            return Response({'detail': 'Security Alert: Transaction reference identity mismatch.'}, status=403)
+
         paystack = PaystackService() # Uses global settings key
         response = paystack.verify_transaction(reference)
         
@@ -201,8 +233,14 @@ class StudentFinanceViewSet(viewsets.ViewSet):
             data = response['data']
             
             # Idempotency: Prevent double-counting of SUCCESSFUL payments
-            if Transaction.objects.filter(reference_number=reference, status=Transaction.TransactionStatus.SUCCESS).exists():
-                return Response({'detail': 'Payment already verified and recorded.'}, status=200)
+            existing_success = Transaction.objects.filter(reference_number=reference, status=Transaction.TransactionStatus.SUCCESS).first()
+            if existing_success:
+                ledger = self._get_student_ledger(request.user)
+                return Response({
+                    'detail': 'Payment already verified and recorded.',
+                    'transaction': TransactionSerializer(existing_success).data,
+                    'new_balance': float(ledger.balance) if ledger else None
+                }, status=200)
 
             # Defensive Metadata extraction
             metadata = data.get('metadata')
@@ -212,8 +250,14 @@ class StudentFinanceViewSet(viewsets.ViewSet):
             if not isinstance(metadata, dict): metadata = {}
             
             # SECURITY CHECK
-            m_student_id = metadata.get('student_id')
-            if m_student_id and str(m_student_id) != str(request.user.id):
+            m_school_id = metadata.get('school_id')
+            m_student_profile_id = metadata.get('student_profile_id')
+            m_student_user_id = metadata.get('student_user_id') or metadata.get('student_id')
+            if m_school_id and str(m_school_id) != str(request.user.school_id):
+                return Response({'detail': 'Security Alert: Transaction verification school mismatch.'}, status=403)
+            if m_student_profile_id and str(m_student_profile_id) != str(request.user.student_profile.id):
+                return Response({'detail': 'Security Alert: Transaction verification student mismatch.'}, status=403)
+            if m_student_user_id and str(m_student_user_id) != str(request.user.id):
                 return Response({'detail': 'Security Alert: Transaction verification identity mismatch.'}, status=403)
             
             with db_transaction.atomic():
@@ -230,28 +274,16 @@ class StudentFinanceViewSet(viewsets.ViewSet):
                 else:
                     base_amount = Decimal(str(raw_amount))
                 
-                # Check for existing PENDING transaction to update it
-                tx = Transaction.objects.filter(reference_number=reference, status=Transaction.TransactionStatus.PENDING).first()
-                
-                if tx:
-                    tx.status = Transaction.TransactionStatus.SUCCESS
-                    tx.amount = base_amount # Update to exact confirmed amount
-                    tx.save()
-                    # Apply balance update manually since we aren't using process_transaction for update
-                    ledger.balance += base_amount
-                    ledger.save()
-                else:
-                    # Fallback: Create new success transaction if pending wasn't found
-                    tx = TransactionService.process_transaction(
-                        ledger=ledger,
-                        amount=base_amount,
-                        transaction_type=Transaction.TransactionType.PAYMENT,
-                        status=Transaction.TransactionStatus.SUCCESS,
-                        description=f"Online Payment | Reference: {reference}",
-                        payment_method=Transaction.PaymentMethod.MOBILE_MONEY,
-                        reference=reference,
-                        operator=None
-                    )
+                tx = TransactionService.process_transaction(
+                    ledger=ledger,
+                    amount=base_amount,
+                    transaction_type=Transaction.TransactionType.PAYMENT,
+                    status=Transaction.TransactionStatus.SUCCESS,
+                    description=f"Online Payment | Reference: {reference}",
+                    payment_method=Transaction.PaymentMethod.MOBILE_MONEY,
+                    reference=reference,
+                    operator=None
+                )
 
                 # Register it in the genesis_root dashboard (Global Audit Log)
                 from accounts.security import record_security_event
@@ -274,12 +306,7 @@ class StudentFinanceViewSet(viewsets.ViewSet):
         # --- Failure Recording Path ---
         ledger = self._get_student_ledger(request.user)
         if ledger:
-            # Update existing PENDING or create new FAILED
-            tx = Transaction.objects.filter(reference_number=reference, status=Transaction.TransactionStatus.PENDING).first()
-            if tx:
-                tx.status = Transaction.TransactionStatus.FAILED
-                tx.save()
-            else:
+            if not Transaction.objects.filter(reference_number=reference, status=Transaction.TransactionStatus.FAILED).exists():
                 TransactionService.process_transaction(
                     ledger=ledger,
                     amount=Decimal('0.00'),

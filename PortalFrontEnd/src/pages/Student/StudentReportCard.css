@@ -62,6 +62,52 @@
   background: #0e1f32;
   transform: translateY(-1px);
 }
+
+.action-center {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.term-switcher {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: rgba(255, 255, 255, 0.1);
+  padding: 4px 12px;
+  border-radius: 8px;
+  border: 1px solid var(--border-color);
+}
+
+.term-switcher label {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--color-text-secondary);
+}
+
+.term-select-dropdown {
+  background: transparent;
+  border: none;
+  color: var(--report-navy);
+  font-weight: 700;
+  font-size: 14px;
+  cursor: pointer;
+  padding: 4px;
+  outline: none;
+}
+
+.term-select-dropdown optgroup {
+  font-weight: 700;
+  color: var(--color-text-muted);
+  background: var(--color-surface);
+}
+
+.term-select-dropdown option {
+  font-weight: 500;
+  color: var(--color-text-primary);
+  background: var(--color-surface);
+}
+
 /* Subject name */
 .subject-name{
   color:black
@@ -480,3 +526,4 @@
     background-color: #f8fafc !important;
   }
 }
+

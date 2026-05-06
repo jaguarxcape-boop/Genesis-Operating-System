@@ -13,7 +13,7 @@ export default function Layout() {
 
   // Proactive Security Hydration
   // If a teacher logs in but their personnel profile/status is missing from the local state
-  // (usually due to stale localStorage), we force a background verification.
+  // (usually due to stale sessionStorage), we force a background verification.
   useEffect(() => {
     if (user?.role === 'TEACHER' && !user.teacher_profile) {
       console.log('[Security] Personnel details missing for faculty. Triggering hydration...');
@@ -57,7 +57,6 @@ export default function Layout() {
   return (
     <div className="layout">
       {isRestricted && <StatusShield status={personnelStatus} />}
-      <Navbar onToggleSidebar={toggleSidebar} />
       
       {/* Mobile Overlay */}
       {sidebarOpen && (
@@ -67,6 +66,7 @@ export default function Layout() {
       <div className="layout-body">
         <Sidebar isOpen={sidebarOpen} onClose={closeSidebar} />
         <main className="layout-main">
+          <Navbar onToggleSidebar={toggleSidebar} />
           <div className="layout-content">
             <Outlet />
           </div>
@@ -75,5 +75,6 @@ export default function Layout() {
     </div>
   )
 }
+
 
 

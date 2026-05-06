@@ -29,8 +29,39 @@ def global_exception_handler(exc, context):
     # If DRF doesn't know about the exception (Response is None), it means we still have a potential 500
     if response is None:
         import logging
+        from django.conf import settings
+        
         logger = logging.getLogger('portal')
-        logger.error(f"UNHANDLED_EXCEPTION: {str(exc)}", exc_info=True)
-        return None
+        exc_str = str(exc)
+        logger.error(f"UNHANDLED_EXCEPTION: {exc_str}", exc_info=True)
+        
+        # Institutional Error Mapping
+        # Maps technical exceptions to user-friendly institutional codes and messages
+        error_code = "INTERNAL_ERROR"
+        message = "An unexpected institutional error occurred."
+        
+        # Detection logic for common infrastructure failures
+        if "cloudinary" in exc_str.lower() or "connection" in exc_str.lower():
+            error_code = "UPLINK_FAILURE"
+            message = "Institutional uplink to cloud services failed. Please check your network connection."
+        elif "timeout" in exc_str.lower():
+            error_code = "OPERATION_TIMEOUT"
+            message = "The requested institutional operation timed out."
+        elif "permission" in exc_str.lower() or "not authorized" in exc_str.lower():
+            error_code = "SECURITY_CLEARANCE_DENIED"
+            message = "You do not have the required security clearance for this operation."
+
+        detail = message
+        technical_details = exc_str if settings.DEBUG else None
+            
+        return Response(
+            {
+                "status": "error",
+                "code": error_code,
+                "message": message,
+                "technical_details": technical_details
+            },
+            status=status.HTTP_500_INTERNAL_SERVER_ERROR
+        )
 
     return response

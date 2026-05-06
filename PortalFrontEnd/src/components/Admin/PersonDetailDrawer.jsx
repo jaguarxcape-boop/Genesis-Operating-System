@@ -1,12 +1,21 @@
 import { useState, useEffect } from 'react';
-import { X, User, Mail, Phone, MapPin, GraduationCap, Briefcase, ShieldCheck, ShieldAlert, History, Save, RotateCcw, Calendar, Clock, Fingerprint, BookOpen, UserCheck, AlertCircle, KeyRound, ShieldBan, Eye, EyeOff, Trash2, Loader2, RefreshCw } from 'lucide-react';
+import { useNavigate } from 'react-router-dom';
+import { X, User, Mail, Phone, MapPin, GraduationCap, Briefcase, ShieldCheck, ShieldAlert, History, Save, RotateCcw, Calendar, Clock, Fingerprint, BookOpen, UserCheck, AlertCircle, KeyRound, ShieldBan, Eye, EyeOff, Trash2, Loader2, RefreshCw, CreditCard } from 'lucide-react';
 import GlassCard from '../Common/GlassCard';
 import PremiumButton from '../Common/PremiumButton';
 import { updateStudentProfile, updateTeacherProfile, assignSubjectToTeacher, assignFormToTeacher, updateUserAuth, fetchTeacherLoad, deassignSubject, deassignForm } from '../../api/admin/people';
-import { getSubjects, getForms, getTerms } from '../../api/admin/academics';
+import { getSubjects, getForms, getTerms, getDepartments } from '../../api/admin/academics';
+import { usePremiumNotification } from '../../context/PremiumNotificationProvider';
+import { PATHS } from '../../routes/paths';
+import useTenantStore from '../../store/tenantStore';
 
 export default function PersonDetailDrawer({ person, onClose, role, onUpdateSuccess }) {
-  const [view, setView] = useState('info'); // 'info' or 'audit'
+  const navigate = useNavigate();
+  const { notify, confirm } = usePremiumNotification();
+  const { schoolId } = useTenantStore();
+  const [view, setView] = useState('info'); // 'info', 'audit', 'finance', 'security'
+  const [ledger, setLedger] = useState(null);
+  const [ledgerLoading, setLedgerLoading] = useState(false);
   const [isEditing, setIsEditing] = useState(false);
   const [formData, setFormData] = useState({});
   const [loading, setLoading] = useState(false);
@@ -52,8 +61,25 @@ export default function PersonDetailDrawer({ person, onClose, role, onUpdateSucc
         fetchAcademics();
         loadTeacherData(person.id);
       }
+      if (role === 'STUDENT') {
+        fetchStudentLedger(person.admission_number);
+      }
     }
   }, [person]);
+
+  const fetchStudentLedger = async (admissionNumber) => {
+    if (!admissionNumber) return;
+    setLedgerLoading(true);
+    try {
+      const res = await apiGet(`/finance/ledgers/?search=${admissionNumber}`);
+      const l = res?.results?.find(x => x.admission_number === admissionNumber) || (Array.isArray(res) ? res.find(x => x.admission_number === admissionNumber) : null);
+      setLedger(l);
+    } catch (e) {
+      console.error('Failed to fetch ledger', e);
+    } finally {
+      setLedgerLoading(false);
+    }
+  };
 
   const loadTeacherData = async (tid) => {
     try {
@@ -66,7 +92,12 @@ export default function PersonDetailDrawer({ person, onClose, role, onUpdateSucc
   };
 
   const handleRemoveAssignment = async (type, id) => {
-    if (!window.confirm('Are you sure you want to remove this academic assignment? This cannot be undone.')) return;
+    const isConfirmed = await confirm(
+      "Confirm Removal",
+      'Are you sure you want to remove this academic assignment? This cannot be undone.',
+      { variant: 'danger' }
+    );
+    if (!isConfirmed) return;
     
     try {
       setAssignmentState(prev => ({ ...prev, submitting: true }));
@@ -75,11 +106,12 @@ export default function PersonDetailDrawer({ person, onClose, role, onUpdateSucc
       } else {
         await deassignForm(id);
       }
+      notify('Assignment removed successfully.', 'success');
       // Refresh load
       loadTeacherData(person.id);
     } catch (e) {
       console.error('Failed to remove assignment', e);
-      alert('Operation failed: ' + e.message);
+      notify('Operation failed: ' + e.message, 'error');
     } finally {
       setAssignmentState(prev => ({ ...prev, submitting: false }));
     }
@@ -87,11 +119,12 @@ export default function PersonDetailDrawer({ person, onClose, role, onUpdateSucc
 
   const fetchAcademics = async () => {
     try {
-      const [s, f, t] = await Promise.all([getSubjects(), getForms(), getTerms()]);
+      const [s, f, t, d] = await Promise.all([getSubjects(), getForms(), getTerms(), getDepartments()]);
       setAcademics({
         subjects: s?.results || [],
         forms: f?.results || [],
-        term: t?.results?.find(x => x.is_active) || null
+        term: t?.results?.find(x => x.is_active) || null,
+        departments: d?.results || []
       });
     } catch (err) {
       console.error('Academics lookup failed', err);
@@ -112,7 +145,7 @@ export default function PersonDetailDrawer({ person, onClose, role, onUpdateSucc
       if (onUpdateSuccess) onUpdateSuccess();
     } catch (err) {
       console.error('Failed to update profile', err);
-      alert('Failed to save changes. Please check your network or try again.');
+      notify('Failed to save changes. Please check your network or try again.', 'error');
     } finally {
       setLoading(false);
     }
@@ -160,6 +193,7 @@ export default function PersonDetailDrawer({ person, onClose, role, onUpdateSucc
     try {
       if (assignmentState.type === 'subject') {
         await assignSubjectToTeacher({
+          school: schoolId,
           teacher: person.id,
           subject: assignmentState.targetId,
           form: assignmentState.subTargetId,
@@ -167,6 +201,7 @@ export default function PersonDetailDrawer({ person, onClose, role, onUpdateSucc
         });
       } else {
         await assignFormToTeacher({
+          school: schoolId,
           teacher: person.id,
           form: assignmentState.targetId,
           term: academics.term.id
@@ -175,7 +210,27 @@ export default function PersonDetailDrawer({ person, onClose, role, onUpdateSucc
       setAssignmentState(prev => ({ ...prev, type: null, feedback: { type: 'success', message: 'Assignment saved.' } }));
       setTimeout(() => setAssignmentState(prev => ({ ...prev, feedback: null })), 3000);
     } catch (err) {
-      setAssignmentState(prev => ({ ...prev, feedback: { type: 'error', message: 'Assignment failed.' } }));
+      let errorMsg = err.response?.data?.form || err.response?.data?.teacher || err.message || 'Assignment failed.';
+      if (Array.isArray(errorMsg)) errorMsg = errorMsg[0];
+
+      // Smart Troubleshooting Tip
+      if (errorMsg.toLowerCase().includes('not assigned to this subject')) {
+        errorMsg = `Troubleshooting Tip: The subject "${academics.subjects.find(s => s.id == assignmentState.targetId)?.name}" must be added to the curriculum for "${academics.forms.find(f => f.id == assignmentState.subTargetId)?.name}" in the Academics Manager first.`;
+        setAssignmentState(prev => ({ 
+          ...prev, 
+          feedback: { 
+            type: 'error', 
+            message: errorMsg,
+            action: () => {
+              onClose(); // Close drawer
+              navigate(PATHS.ADMIN.ACADEMICS_BASE); // Route to academics portal
+            }
+          } 
+        }));
+        return;
+      }
+
+      setAssignmentState(prev => ({ ...prev, feedback: { type: 'error', message: errorMsg } }));
     } finally {
       setAssignmentState(prev => ({ ...prev, submitting: false }));
     }
@@ -434,7 +489,20 @@ export default function PersonDetailDrawer({ person, onClose, role, onUpdateSucc
                   <div className="info-modern-list">
                     <div className="info-row u-text-sm">
                       <span className="info-label">Department</span>
-                      <span className="info-value">{person.department_name || person.department || 'Unassigned'}</span>
+                      {isEditing ? (
+                        <select 
+                          className="premium-input-sm u-text-right" 
+                          value={formData.department || ''} 
+                          onChange={e => setFormData({...formData, department: e.target.value})}
+                        >
+                          <option value="">Unassigned</option>
+                          {academics.departments?.map(dept => (
+                            <option key={dept.id} value={dept.id}>{dept.name}</option>
+                          ))}
+                        </select>
+                      ) : (
+                        <span className="info-value">{person.department_name || 'Unassigned'}</span>
+                      )}
                     </div>
                     {role === 'STUDENT' ? (
                       <>
@@ -689,17 +757,98 @@ export default function PersonDetailDrawer({ person, onClose, role, onUpdateSucc
                     )}
 
                     {assignmentState.feedback && (
-                      <div className={`ft-feedback ${assignmentState.feedback.type}`}>
-                        {assignmentState.feedback.type === 'success' ? <ShieldCheck className="u-w-3 u-h-3" /> : <AlertCircle className="u-w-3 u-h-3" />}
-                        {assignmentState.feedback.message}
-                      </div>
+                       <div className={`alert-banner ${assignmentState.feedback.type === 'error' ? 'error' : 'success'}`}>
+                         <AlertCircle size={18} />
+                         <div className="alert-content-group">
+                           <span>{assignmentState.feedback.message}</span>
+                           {assignmentState.feedback.action && (
+                             <button 
+                               className="alert-action-btn" 
+                               onClick={assignmentState.feedback.action}
+                             >
+                               Fix in Academics Manager
+                             </button>
+                           )}
+                         </div>
+                       </div>
                     )}
                    </>
                 )}
               </div>
             )}
           </>
-        ) : view === 'audit' ? (
+            ) : view === 'finance' ? (
+              <div className="finance-drawer-view fade-in">
+                 <div className="drawer-section">
+                    <h3 className="section-label">Financial Portfolio</h3>
+                    {ledgerLoading ? (
+                       <div className="u-py-8 u-text-center">
+                          <Loader2 className="u-w-6 u-h-6 u-text-accent-gold u-animate-spin u-mx-auto u-mb-2" />
+                          <p className="u-text-xs u-text-text-muted">Synchronizing Ledger...</p>
+                       </div>
+                    ) : ledger ? (
+                       <div className="ledger-summary-card">
+                          <div className="u-flex u-justify-between u-items-center u-mb-6">
+                             <div>
+                                <p className="u-text-10px u-uppercase u-font-bold u-opacity-60 u-mb-1">Current Balance</p>
+                                <h2 className={`u-text-2xl u-font-black ${ledger.balance >= 0 ? 'u-text-emerald' : 'u-text-red-400'}`}>
+                                   GH₵ {Math.abs(ledger.balance).toFixed(2)}
+                                   <span className="u-text-xs u-ml-2 u-font-bold">
+                                      {ledger.balance >= 0 ? 'CREDIT' : 'DEBT'}
+                                   </span>
+                                </h2>
+                             </div>
+                             <PremiumButton 
+                                variant="primary" 
+                                size="sm"
+                                onClick={() => {
+                                  onClose();
+                                  navigate(`${PATHS.ADMIN.FINANCE_BASE}?tab=ledger&search=${person.admission_number}`);
+                                }}
+                             >
+                                Post Payment / Adjustment
+                             </PremiumButton>
+                          </div>
+
+                          <div className="info-modern-list">
+                             <div className="info-row">
+                                <span className="info-label">Last Activity</span>
+                                <span className="info-value">{ledger.last_transaction_date ? new Date(ledger.last_transaction_date).toLocaleDateString() : 'None'}</span>
+                             </div>
+                             <div className="info-row">
+                                <span className="info-label">Billing Status</span>
+                                <span className={`info-value u-font-bold ${ledger.balance >= 0 ? 'u-text-emerald' : 'u-text-red-400'}`}>
+                                   {ledger.balance >= 0 ? 'Fully Settled' : 'Outstanding Dues'}
+                                </span>
+                             </div>
+                          </div>
+
+                          <div className="u-mt-6">
+                             <PremiumButton 
+                                variant="glass" 
+                                size="sm" 
+                                fullWidth
+                                onClick={() => {
+                                  onClose();
+                                  navigate(`${PATHS.ADMIN.FINANCE_BASE}?tab=ledger&search=${person.admission_number}`);
+                                }}
+                             >
+                                <History className="u-w-4 u-h-4 u-mr-2" /> View Full Ledger History
+                             </PremiumButton>
+                          </div>
+                       </div>
+                    ) : (
+                       <div className="ft-lockout-notice">
+                          <AlertCircle className="u-w-5 u-h-5 u-text-accent-gold" />
+                          <div>
+                             <p className="u-font-bold u-text-accent-gold">No Ledger Found</p>
+                             <p className="u-text-10px u-opacity-80">A financial ledger has not been initialized for this student. This usually happens if they haven't been enrolled in an active term.</p>
+                          </div>
+                       </div>
+                    )}
+                 </div>
+              </div>
+            ) : view === 'audit' ? (
               <div className="audit-timeline">
                 <div className="drawer-section">
                   <h3 className="section-label">Historical Metadata</h3>
@@ -821,8 +970,18 @@ export default function PersonDetailDrawer({ person, onClose, role, onUpdateSucc
             ) : (
               <>
                 <div className="u-flex u-gap-2 u-w-full">
+                  {role === 'STUDENT' && (
+                    <PremiumButton 
+                      onClick={() => setView(view === 'finance' ? 'info' : 'finance')} 
+                      variant="glass" 
+                      className={`u-flex-1 ${view === 'finance' ? 'u-border-accent-gold u-text-accent-gold' : ''}`}
+                      size="sm"
+                    >
+                      <CreditCard className="u-w-4 u-h-4 u-mr-2" /> Finance
+                    </PremiumButton>
+                  )}
                   <PremiumButton 
-                    onClick={() => setView('audit')} 
+                    onClick={() => setView(view === 'audit' ? 'info' : 'audit')} 
                     variant="glass" 
                     className={`u-flex-1 ${view === 'audit' ? 'u-border-accent-gold u-text-accent-gold' : ''}`}
                     size="sm"
@@ -856,3 +1015,4 @@ export default function PersonDetailDrawer({ person, onClose, role, onUpdateSucc
     </div>
   );
 }
+

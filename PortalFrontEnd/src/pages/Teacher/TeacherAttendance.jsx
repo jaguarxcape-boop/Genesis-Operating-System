@@ -1,9 +1,11 @@
 import React, { useState, useEffect } from 'react'
 import { useParams, useNavigate } from 'react-router-dom'
 import { teacherGetClassStudents, teacherSubmitAttendance } from '../../api/teacher/teacher'
+import { usePremiumNotification } from '../../context/PremiumNotificationProvider'
 import './TeacherAttendance.css'
 
 export default function TeacherAttendance() {
+  const { notify } = usePremiumNotification()
   const { formId } = useParams()
   const [students, setStudents] = useState([])
   const [date, setDate] = useState(new Date().toISOString().split('T')[0])
@@ -48,9 +50,9 @@ export default function TeacherAttendance() {
         status: s.status
       }))
       await teacherSubmitAttendance(formId, date, records)
-      alert('Attendance saved successfully!')
+      notify('Attendance saved successfully!', 'success')
     } catch (err) {
-      setError('Save failed: ' + err.message)
+      notify('Save failed: ' + err.message, 'error')
     } finally {
       setSaving(false)
     }
@@ -125,3 +127,4 @@ export default function TeacherAttendance() {
     </div>
   )
 }
+

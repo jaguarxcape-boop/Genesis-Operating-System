@@ -88,7 +88,6 @@ def apply_academic_rollover(*, today=None):
         AcademicTerm.objects.filter(year=active_year).update(
             is_active=False,
             is_locked=True,
-            term_status=AcademicTerm.AcademicTermStatus.INACTIVE,
         )
         AcademicTerm.objects.filter(pk=rollover_term.pk, ended_at__isnull=True).update(
             ended_at=term_end_date,

@@ -250,3 +250,4 @@ tr:hover .table-arrow { transform: translateX(4px); color: var(--accent-teal); }
   .panel-header { flex-direction: column; align-items: flex-start; gap: 1.5rem; }
   .btn-report-card-premium { width: 100%; justify-content: center; }
 }
+

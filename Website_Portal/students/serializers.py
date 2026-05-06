@@ -17,7 +17,7 @@ class StudentProfileAdminSerializer(serializers.ModelSerializer):
     user_password = serializers.CharField(write_only=True, required=False, allow_null=True, allow_blank=True)
     send_credentials_email = serializers.BooleanField(write_only=True, default=True)
     
-    department_name = serializers.CharField(source='department.get_name_display', read_only=True)
+    department_name = serializers.CharField(source='department.name', read_only=True)
     form_name = serializers.CharField(source='form.name', read_only=True)
 
     class Meta:
@@ -217,7 +217,7 @@ class StudentEnrollmentSerializer(serializers.ModelSerializer):
     form_name = serializers.CharField(source='form.name', read_only=True)
     academic_year_label = serializers.CharField(source='academic_year.year', read_only=True)
     status_display = serializers.CharField(source='get_status_display', read_only=True)
-    department_name = serializers.CharField(source='department.get_name_display', read_only=True, allow_null=True)
+    department_name = serializers.CharField(source='department.name', read_only=True, allow_null=True)
 
     class Meta:
         model = StudentEnrollment

@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Error - St. Francis</title>
+    <title>Error - {{ current_school.name|default:'Genesis' }}</title>
     <style>
         body { font-family: 'Inter', sans-serif; background: #fdfdfd; display: flex; align-items: center; justify-content: center; height: 100vh; margin: 0; }
         .card { background: white; padding: 3rem; border-radius: 16px; box-shadow: 0 10px 30px rgba(0,0,0,0.05); text-align: center; max-width: 400px; }
@@ -22,3 +22,4 @@
     </div>
 </body>
 </html>
+

@@ -3,9 +3,11 @@ import { useNavigate } from 'react-router-dom'
 import { teacherGetProfile, teacherUpdateProfile, teacherGetAssignments } from '../../api/teacher/teacher'
 import { PATHS } from '../../routes/paths'
 import PremiumModal from '../../components/Common/PremiumModal'
+import { usePremiumNotification } from '../../context/PremiumNotificationProvider'
 import './TeacherProfile.css'
 
 export default function TeacherProfile() {
+  const { notify } = usePremiumNotification()
   const [profile, setProfile] = useState(null)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState(null)
@@ -53,9 +55,9 @@ export default function TeacherProfile() {
       setProfile({ ...profile, ...persistedFormData })
       setFormData(prev => ({ ...prev, current_password: '' }))
       setIsModalOpen(false)
-      alert('Profile updated successfully!')
+      notify('Profile updated successfully!', 'success')
     } catch (err) {
-      setError(err.message)
+      notify(err.message || 'Failed to update profile.', 'error')
     } finally {
       setLoading(false)
     }
@@ -380,3 +382,4 @@ export default function TeacherProfile() {
     </main>
   )
 }
+

@@ -64,14 +64,14 @@ export const useAuthStore = create((set, get) => ({
   },
 
   /**
-   * Restore tokens and user data from localStorage (called on app load)
+   * Restore tokens and user data from sessionStorage (called on app load)
    */
   bootstrapAuth: () => {
     set({ isLoading: true })
     try {
-      const storedAccessToken = localStorage.getItem('accessToken')
-      const storedRefreshToken = localStorage.getItem('refreshToken')
-      const storedUser = localStorage.getItem('user')
+      const storedAccessToken = sessionStorage.getItem('accessToken')
+      const storedRefreshToken = sessionStorage.getItem('refreshToken')
+      const storedUser = sessionStorage.getItem('user')
 
       if (storedAccessToken && storedRefreshToken) {
         // Safely parse user - check if storedUser exists and is not the string "undefined"
@@ -94,7 +94,7 @@ export const useAuthStore = create((set, get) => ({
         
         // Security Hardening: We always trigger a background profile refresh 
         // to ensure the 'Personnel Status' (Active/Leave/etc) is up-to-date,
-        // even if stale data exists in localStorage.
+        // even if stale data exists in sessionStorage.
         get().fetchUserProfile();
 
         // If Admin, trigger a background status check
@@ -105,9 +105,9 @@ export const useAuthStore = create((set, get) => ({
       }
 
       // No valid tokens found - ensure cleared state
-      localStorage.removeItem('accessToken')
-      localStorage.removeItem('refreshToken')
-      localStorage.removeItem('user')
+      sessionStorage.removeItem('accessToken')
+      sessionStorage.removeItem('refreshToken')
+      sessionStorage.removeItem('user')
       set({ user: null, accessToken: null, refreshToken: null, isAuthenticated: false })
     } finally {
       set({ isLoading: false })
@@ -144,8 +144,8 @@ export const useAuthStore = create((set, get) => ({
 
       const user = await response.json()
 
-      // Store user data in localStorage and Zustand
-      localStorage.setItem('user', JSON.stringify(user))
+      // Store user data in sessionStorage and Zustand
+      sessionStorage.setItem('user', JSON.stringify(user))
       set({ user })
 
       return user
@@ -180,9 +180,9 @@ export const useAuthStore = create((set, get) => ({
       const tokenData = await tokenResponse.json()
       const { access, refresh } = tokenData
 
-      // Step 2: Store tokens in localStorage and Zustand
-      localStorage.setItem('accessToken', access)
-      localStorage.setItem('refreshToken', refresh)
+      // Step 2: Store tokens in sessionStorage and Zustand
+      sessionStorage.setItem('accessToken', access)
+      sessionStorage.setItem('refreshToken', refresh)
 
       set({
         accessToken: access,
@@ -200,9 +200,9 @@ export const useAuthStore = create((set, get) => ({
       const errorMessage = err.message || 'Login failed'
       set({ error: errorMessage, isAuthenticated: false, user: null })
       // Clear tokens on login failure
-      localStorage.removeItem('accessToken')
-      localStorage.removeItem('refreshToken')
-      localStorage.removeItem('user')
+      sessionStorage.removeItem('accessToken')
+      sessionStorage.removeItem('refreshToken')
+      sessionStorage.removeItem('user')
       return { success: false, error: errorMessage }
     } finally {
       set({ isLoading: false })
@@ -233,7 +233,7 @@ export const useAuthStore = create((set, get) => ({
       const data = await response.json()
       const { access, refresh } = data
 
-      // Update tokens in Store and localStorage
+      // Update tokens in Store and sessionStorage
       setTokens(access, refresh)
       return true
     } catch (err) {
@@ -244,11 +244,11 @@ export const useAuthStore = create((set, get) => ({
   },
 
   /**
-   * Update tokens in state and localStorage
+   * Update tokens in state and sessionStorage
    */
   setTokens: (accessToken, refreshToken) => {
-    localStorage.setItem('accessToken', accessToken)
-    localStorage.setItem('refreshToken', refreshToken)
+    sessionStorage.setItem('accessToken', accessToken)
+    sessionStorage.setItem('refreshToken', refreshToken)
     set({ accessToken, refreshToken })
   },
 
@@ -272,10 +272,10 @@ export const useAuthStore = create((set, get) => ({
     } catch (err) {
       console.error('Logout API error:', err)
     } finally {
-      // Clear localStorage and state regardless of API response
-      localStorage.removeItem('accessToken')
-      localStorage.removeItem('refreshToken')
-      localStorage.removeItem('user')
+      // Clear sessionStorage and state regardless of API response
+      sessionStorage.removeItem('accessToken')
+      sessionStorage.removeItem('refreshToken')
+      sessionStorage.removeItem('user')
 
       set({
         user: null,
@@ -286,8 +286,7 @@ export const useAuthStore = create((set, get) => ({
       })
 
       if (isExpired) {
-        window.alert('Your session has expired. Please login again to continue.');
-        window.location.href = '/';
+        window.location.href = '/?expired=true';
       }
     }
   },
@@ -322,7 +321,7 @@ export const useAuthStore = create((set, get) => ({
       }
 
       const user = await response.json()
-      localStorage.setItem('user', JSON.stringify(user))
+      sessionStorage.setItem('user', JSON.stringify(user))
       set({ user })
       return user
     } catch (err) {

@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { Users, UserPlus, CheckCircle2, Search, Filter, ShieldAlert, RefreshCw, BookOpen, Building2 } from 'lucide-react';
 import { useAuthStore } from '../../store/authStore';
 import GlassCard from '../../components/Common/GlassCard';
@@ -9,9 +10,11 @@ import { getDepartments, getForms } from '../../api/admin/academics';
 import RegistrationModal from '../../components/Admin/RegistrationModal';
 import PersonDetailDrawer from '../../components/Admin/PersonDetailDrawer';
 import './PeopleManager.css';
+import './AdminCommon.css';
 
 export default function PeopleManager() {
-  const [activeTab, setActiveTab] = useState('approvals');
+  const [searchParams, setSearchParams] = useSearchParams();
+  const [activeTab, setActiveTab] = useState(searchParams.get('tab') || 'approvals');
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedPerson, setSelectedPerson] = useState(null);
   
@@ -28,6 +31,13 @@ export default function PeopleManager() {
 
   const { roadmap, bootstrapAuth } = useAuthStore();
   const isArchitectureReady = roadmap?.structural_ready && roadmap?.curriculum_ready;
+
+  useEffect(() => {
+    const tab = searchParams.get('tab');
+    if (tab && tab !== activeTab) {
+      setActiveTab(tab);
+    }
+  }, [searchParams]);
 
   useEffect(() => {
     fetchData();
@@ -170,7 +180,9 @@ export default function PeopleManager() {
         ) : (
           <div className="governance-warning-badge">
             <ShieldAlert className="u-w-4 u-h-4 u-text-accent-gold" />
-            <span className="u-text-xs u-font-bold u-text-accent-gold u-uppercase u-tracking-tighter">Registration Locked: Define Subjects</span>
+            <span className="u-text-xs u-font-bold u-text-accent-gold u-uppercase u-tracking-tighter">
+              Registration Locked: {!roadmap?.structural_ready ? "Define Classes" : "Define Subjects"}
+            </span>
           </div>
         )}
       </div>
@@ -246,15 +258,48 @@ export default function PeopleManager() {
               ) : (
                 pending.map(user => (
                   <div key={user.uuid || user.id} className="approval-card">
-                    <div className="approval-user-info">
-                      <div className="user-avatar-placeholder">
-                        {user.first_name?.[0]}
+                    <div className="u-flex-1">
+                      <div className="approval-user-info">
+                        <div className="user-avatar-placeholder">
+                          {user.first_name?.[0]}
+                        </div>
+                        <div>
+                          <h4 className="u-font-semibold u-text-white">{user.first_name} {user.last_name}</h4>
+                          <p className="u-text-xs u-text-text-muted">{user.email} • Requested Role: <span className="role-badge">{user.role}</span></p>
+                        </div>
                       </div>
-                      <div>
-                        <h4 className="u-font-semibold u-text-white">{user.first_name} {user.last_name}</h4>
-                        <p className="u-text-xs u-text-text-muted">{user.email} • Requested Role: <span className="role-badge">{user.role}</span></p>
-                      </div>
+
+                      {user.role === 'TEACHER' && (
+                        <div className="approval-restrictions">
+                          <p className="u-text-xs u-text-accent-gold u-mt-2 u-flex u-items-center u-font-bold">
+                            <ShieldAlert className="u-w-3 u-h-3 u-mr-1" /> Governance Lockdown:
+                          </p>
+                          <ul className="restrictions-list">
+                            <li>Cannot login to the portal or access assigned classes.</li>
+                            <li>Restricted from recording attendance or academic marks.</li>
+                            <li>No access to institutional reports or student rosters.</li>
+                            <li>Cannot communicate with parents or students via the system.</li>
+                            <li>Profile remains invisible in the institutional directory.</li>
+                          </ul>
+                        </div>
+                      )}
+
+                      {user.role === 'STUDENT' && (
+                        <div className="approval-restrictions">
+                          <p className="u-text-xs u-text-accent-gold u-mt-2 u-flex u-items-center u-font-bold">
+                            <ShieldAlert className="u-w-3 u-h-3 u-mr-1" /> Enrollment Pending:
+                          </p>
+                          <ul className="restrictions-list">
+                            <li>Portal access is disabled for this student.</li>
+                            <li>Cannot view report cards or academic results.</li>
+                            <li>Restricted from viewing financial ledger or paying fees.</li>
+                            <li>Invisible to teachers in class lists and attendance registers.</li>
+                            <li>Institutional identity remains 'Pending' in the registry.</li>
+                          </ul>
+                        </div>
+                      )}
                     </div>
+
                     <PremiumButton onClick={() => handleApprove(user.uuid)} variant="glass" size="sm">
                       <CheckCircle2 className="icon-sm u-mr-2" /> Approve Access
                     </PremiumButton>
@@ -348,3 +393,4 @@ export default function PeopleManager() {
     </div>
   );
 }
+

@@ -17,9 +17,12 @@ import {
   ShieldCheck,
   FileDown,
   Upload,
-  X
+  X,
+  PieChart as ChartIcon,
+  Table as TableIcon
 } from 'lucide-react'
 import './TeacherGradeEntry.css'
+import ClassAnalyticsTab from './components/ClassAnalyticsTab'
 export default function TeacherGradeEntry() {
   const { assignmentId } = useParams()
   const navigate = useNavigate()
@@ -35,6 +38,11 @@ export default function TeacherGradeEntry() {
   const [isExporting, setIsExporting] = useState(false)
   const [isImporting, setIsImporting] = useState(false)
   const [importResult, setImportResult] = useState(null)
+  const [activeTab, setActiveTab] = useState('ENTRY') // 'ENTRY' or 'ANALYTICS'
+  
+  // Pagination State
+  const [currentPage, setCurrentPage] = useState(1)
+  const itemsPerPage = 25
 
   const criteriaLabels = criteria?.labels || {
     test_1: 'Test 1',
@@ -63,6 +71,10 @@ export default function TeacherGradeEntry() {
   useEffect(() => {
     fetchData()
   }, [assignmentId])
+
+  useEffect(() => {
+    setCurrentPage(1)
+  }, [searchTerm])
 
   const handleDownloadTemplate = async () => {
     setIsExporting(true)
@@ -204,9 +216,44 @@ export default function TeacherGradeEntry() {
     }
   }
 
+  const handleMagicFill = () => {
+    if (!criteria || isLocked) return
+
+    setStudents(prev => prev.map(s => {
+      const randomScore = (max) => Math.floor(Math.random() * (max * 0.4)) + Math.floor(max * 0.6) // 60% to 100%
+      
+      const updatedScores = {
+        test_1: randomScore(criteria.test_1_max),
+        test_2: randomScore(criteria.test_2_max),
+        group_work: randomScore(criteria.group_work_max),
+        project_work: randomScore(criteria.project_work_max),
+        exam_score: randomScore(criteria.exam_max)
+      }
+
+      const { caSubtotal, total } = calculatePreviewTotals(updatedScores)
+      
+      return { 
+        ...s, 
+        scores: updatedScores, 
+        caSubtotal,
+        total,
+        isDirty: true 
+      }
+    }))
+
+    setNotification({ type: 'success', message: 'Magic! All students populated with random scores. Don\'t forget to save.' })
+    setTimeout(() => setNotification(null), 3000)
+  }
+
   const filteredStudents = students.filter(s => 
     s.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
     s.admission_number.toLowerCase().includes(searchTerm.toLowerCase())
+  )
+
+  const totalPages = Math.ceil(filteredStudents.length / itemsPerPage)
+  const paginatedStudents = filteredStudents.slice(
+    (currentPage - 1) * itemsPerPage,
+    currentPage * itemsPerPage
   )
 
   const dirtyCount = students.filter(s => s.isDirty).length
@@ -242,19 +289,49 @@ export default function TeacherGradeEntry() {
         </div>
 
         <div className="header-actions">
-           {dirtyCount > 0 && (
-             <span className="unsaved-badge">
-               {dirtyCount} unsaved changes
-             </span>
+           <div className="tab-switcher-premium">
+             <button 
+               className={`tab-btn ${activeTab === 'ENTRY' ? 'active' : ''}`}
+               onClick={() => setActiveTab('ENTRY')}
+             >
+               <TableIcon size={16} />
+               <span>Grade Entry</span>
+             </button>
+             <button 
+               className={`tab-btn ${activeTab === 'ANALYTICS' ? 'active' : ''}`}
+               onClick={() => setActiveTab('ANALYTICS')}
+             >
+               <ChartIcon size={16} />
+               <span>Academic Intelligence</span>
+             </button>
+           </div>
+
+           {activeTab === 'ENTRY' && (
+             <>
+               <button 
+                 className="btn-magic-fill" 
+                 onClick={handleMagicFill}
+                 disabled={saving || isLocked}
+                 title="Auto-populate with random passing scores"
+               >
+                 <ShieldCheck size={18} />
+                 <span>Magic Fill</span>
+               </button>
+               {dirtyCount > 0 && (
+                 <span className="unsaved-badge">
+                   {dirtyCount} unsaved changes
+                 </span>
+               )}
+               <button 
+                 className="btn-save-premium" 
+                 onClick={handleSave}
+                 disabled={saving || dirtyCount === 0 || isLocked}
+               >
+                 {saving ? <Loader2 className="spinner" size={18} /> : <Save size={18} />}
+                 <span>{saving ? 'Saving...' : 'Commit All Grades'}</span>
+               </button>
+             </>
            )}
-           <button 
-             className="btn-save-premium" 
-             onClick={handleSave}
-             disabled={saving || dirtyCount === 0 || isLocked}
-           >
-             {saving ? <Loader2 className="spinner" size={18} /> : <Save size={18} />}
-             <span>{saving ? 'Saving...' : 'Commit All Grades'}</span>
-           </button>
         </div>
       </header>
 
@@ -347,135 +424,176 @@ export default function TeacherGradeEntry() {
         )}
       </div>
 
-      <section className="grade-tools">
-        <div className="search-box-premium">
-          <Search size={18} />
-          <input 
-            type="text" 
-            placeholder="Search students..." 
-            value={searchTerm}
-            onChange={(e) => setSearchTerm(e.target.value)}
-          />
-        </div>
-        <div className="tool-stats">
-           <span>Class Size: <strong>{students.length}</strong></span>
-           <span>Incomplete: <strong>{incompleteCount}</strong></span>
-        </div>
-      </section>
+      {activeTab === 'ENTRY' ? (
+        <>
+          <section className="grade-tools">
+            <div className="search-box-premium">
+              <Search size={18} />
+              <input 
+                type="text" 
+                placeholder="Search students..." 
+                value={searchTerm}
+                onChange={(e) => setSearchTerm(e.target.value)}
+              />
+            </div>
+            <div className="tool-stats">
+               <span>Class Size: <strong>{students.length}</strong></span>
+               <span>Incomplete: <strong>{incompleteCount}</strong></span>
+            </div>
+          </section>
 
-      <div className="spreadsheet-wrapper">
-        <div className="table-scroll">
-          <table className="grade-table-premium">
-            <thead>
-              <tr>
-                <th className="sticky-col">Student Identity</th>
-                <th>{criteriaLabels.test_1} ({criteria?.test_1_max || 15})</th>
-                <th>{criteriaLabels.group_work} ({criteria?.group_work_max || 15})</th>
-                <th>{criteriaLabels.test_2} ({criteria?.test_2_max || 15})</th>
-                <th>{criteriaLabels.project_work} ({criteria?.project_work_max || 15})</th>
-                <th className="ca-total-cell">CA ({criteria?.ca_total_max || 60})</th>
-                <th>{criteriaLabels.exam_score} ({criteria?.exam_max || 100})</th>
-                <th className="grand-total-cell">Total ({criteria?.total_weight || 100})</th>
-                <th>Status</th>
-              </tr>
-            </thead>
-            <tbody>
-              {filteredStudents.length > 0 ? filteredStudents.map((s) => {
-                // Determine current CA subtotal
-                const currentCA = s.isDirty ? (s.caSubtotal || 0) : (parseFloat(s.scores.test_1 || 0) + parseFloat(s.scores.test_2 || 0) + parseFloat(s.scores.group_work || 0) + parseFloat(s.scores.project_work || 0))
-                const statusClass = s.status === 'COMPLETE' ? 'complete' : s.status === 'IN_PROGRESS' ? 'draft' : 'pending'
-                const statusLabel = s.status === 'COMPLETE' ? 'Complete' : s.status === 'IN_PROGRESS' ? 'In Progress' : 'Empty'
-                
-                return (
-                  <tr key={s.id} className={`row-entry ${s.isDirty ? 'is-dirty' : ''}`}>
-                    <td className="sticky-col">
-                      <div className="student-info-mini">
-                        <div className="avatar-mini">{s.name.charAt(0)}</div>
-                        <div className="name-group">
-                          <h4>{s.name}</h4>
-                          <code>{s.admission_number}</code>
-                        </div>
-                      </div>
-                    </td>
-                    <td className="input-cell">
-                      <div className="score-input-container">
-                        <input 
-                          className={`score-field ${s.isDirty ? 'dirty' : ''}`}
-                          type="number" 
-                          value={s.scores.test_1 ?? ''} 
-                          onChange={(e) => handleScoreChange(s.id, 'test_1', e.target.value)}
-                          disabled={isLocked}
-                        />
-                      </div>
-                    </td>
-                    <td className="input-cell">
-                      <div className="score-input-container">
-                        <input 
-                          className={`score-field ${s.isDirty ? 'dirty' : ''}`}
-                          type="number" 
-                          value={s.scores.group_work ?? ''} 
-                          onChange={(e) => handleScoreChange(s.id, 'group_work', e.target.value)}
-                          disabled={isLocked}
-                        />
-                      </div>
-                    </td>
-                    <td className="input-cell">
-                      <div className="score-input-container">
-                        <input 
-                          className={`score-field ${s.isDirty ? 'dirty' : ''}`}
-                          type="number" 
-                          value={s.scores.test_2 ?? ''} 
-                          onChange={(e) => handleScoreChange(s.id, 'test_2', e.target.value)}
-                          disabled={isLocked}
-                        />
-                      </div>
-                    </td>
-                    <td className="input-cell">
-                      <div className="score-input-container">
-                        <input 
-                          className={`score-field ${s.isDirty ? 'dirty' : ''}`}
-                          type="number" 
-                          value={s.scores.project_work ?? ''} 
-                          onChange={(e) => handleScoreChange(s.id, 'project_work', e.target.value)}
-                          disabled={isLocked}
-                        />
-                      </div>
-                    </td>
-                    <td className="ca-total-cell">
-                      {currentCA.toFixed(1)}
-                    </td>
-                    <td className="input-cell">
-                      <div className="score-input-container">
-                        <input 
-                          className={`score-field ${s.isDirty ? 'dirty' : ''}`}
-                          type="number" 
-                          value={s.scores.exam_score ?? ''} 
-                          onChange={(e) => handleScoreChange(s.id, 'exam_score', e.target.value)}
-                          disabled={isLocked}
-                        />
-                      </div>
-                    </td>
-                    <td className="grand-total-cell">
-                      {s.total !== undefined ? s.total : '—'}
-                    </td>
-                    <td>
-                      <span className={`badge ${statusClass}`}>
-                        {statusLabel}
-                      </span>
-                    </td>
+          <div className="spreadsheet-wrapper">
+            <div className="table-scroll">
+              <table className="grade-table-premium">
+                <thead>
+                  <tr>
+                    <th className="sticky-col">Student Identity</th>
+                    <th>{criteriaLabels.test_1} ({criteria?.test_1_max || 15})</th>
+                    <th>{criteriaLabels.group_work} ({criteria?.group_work_max || 15})</th>
+                    <th>{criteriaLabels.test_2} ({criteria?.test_2_max || 15})</th>
+                    <th>{criteriaLabels.project_work} ({criteria?.project_work_max || 15})</th>
+                    <th className="ca-total-cell">CA ({criteria?.ca_total_max || 60})</th>
+                    <th>{criteriaLabels.exam_score} ({criteria?.exam_max || 100})</th>
+                    <th className="grand-total-cell">Total ({criteria?.total_weight || 100})</th>
+                    <th>Status</th>
                   </tr>
-                )
-              }) : (
-                <tr>
-                  <td colSpan="9" style={{ textAlign: 'center', padding: '40px', color: '#64748b' }}>
-                    No students found matching your search.
-                  </td>
-                </tr>
-              )}
-            </tbody>
-          </table>
-        </div>
-      </div>
+                </thead>
+                <tbody>
+                  {paginatedStudents.length > 0 ? paginatedStudents.map((s) => {
+                    // Determine current CA subtotal
+                    const currentCA = s.isDirty ? (s.caSubtotal || 0) : (parseFloat(s.scores.test_1 || 0) + parseFloat(s.scores.test_2 || 0) + parseFloat(s.scores.group_work || 0) + parseFloat(s.scores.project_work || 0))
+                    const statusClass = s.status === 'COMPLETE' ? 'complete' : s.status === 'IN_PROGRESS' ? 'draft' : 'pending'
+                    const statusLabel = s.status === 'COMPLETE' ? 'Complete' : s.status === 'IN_PROGRESS' ? 'In Progress' : 'Empty'
+                    
+                    return (
+                      <tr key={s.id} className={`row-entry ${s.isDirty ? 'is-dirty' : ''}`}>
+                        <td className="sticky-col">
+                          <div className="student-info-mini">
+                            <div className="avatar-mini">{s.name.charAt(0)}</div>
+                            <div className="name-group">
+                              <h4>{s.name}</h4>
+                              <code>{s.admission_number}</code>
+                            </div>
+                          </div>
+                        </td>
+                        <td className="input-cell">
+                          <div className="score-input-container">
+                            <input 
+                              className={`score-field ${s.isDirty ? 'dirty' : ''}`}
+                              type="number" 
+                              value={s.scores.test_1 ?? ''} 
+                              onChange={(e) => handleScoreChange(s.id, 'test_1', e.target.value)}
+                              disabled={isLocked}
+                            />
+                          </div>
+                        </td>
+                        <td className="input-cell">
+                          <div className="score-input-container">
+                            <input 
+                              className={`score-field ${s.isDirty ? 'dirty' : ''}`}
+                              type="number" 
+                              value={s.scores.group_work ?? ''} 
+                              onChange={(e) => handleScoreChange(s.id, 'group_work', e.target.value)}
+                              disabled={isLocked}
+                            />
+                          </div>
+                        </td>
+                        <td className="input-cell">
+                          <div className="score-input-container">
+                            <input 
+                              className={`score-field ${s.isDirty ? 'dirty' : ''}`}
+                              type="number" 
+                              value={s.scores.test_2 ?? ''} 
+                              onChange={(e) => handleScoreChange(s.id, 'test_2', e.target.value)}
+                              disabled={isLocked}
+                            />
+                          </div>
+                        </td>
+                        <td className="input-cell">
+                          <div className="score-input-container">
+                            <input 
+                              className={`score-field ${s.isDirty ? 'dirty' : ''}`}
+                              type="number" 
+                              value={s.scores.project_work ?? ''} 
+                              onChange={(e) => handleScoreChange(s.id, 'project_work', e.target.value)}
+                              disabled={isLocked}
+                            />
+                          </div>
+                        </td>
+                        <td className="ca-total-cell">
+                          {currentCA.toFixed(1)}
+                        </td>
+                        <td className="input-cell">
+                          <div className="score-input-container">
+                            <input 
+                              className={`score-field ${s.isDirty ? 'dirty' : ''}`}
+                              type="number" 
+                              value={s.scores.exam_score ?? ''} 
+                              onChange={(e) => handleScoreChange(s.id, 'exam_score', e.target.value)}
+                              disabled={isLocked}
+                            />
+                          </div>
+                        </td>
+                        <td className="grand-total-cell">
+                          {s.total !== undefined ? s.total : '—'}
+                        </td>
+                        <td>
+                          <span className={`badge ${statusClass}`}>
+                            {statusLabel}
+                          </span>
+                        </td>
+                      </tr>
+                    )
+                  }) : (
+                    <tr>
+                      <td colSpan="9" style={{ textAlign: 'center', padding: '40px', color: '#64748b' }}>
+                        No students found matching your search.
+                      </td>
+                    </tr>
+                  )}
+                </tbody>
+              </table>
+            </div>
+
+            {totalPages > 1 && (
+              <div className="pagination-premium">
+                <div className="pagination-info">
+                  Showing <strong>{Math.min(filteredStudents.length, (currentPage - 1) * itemsPerPage + 1)}</strong> - <strong>{Math.min(filteredStudents.length, currentPage * itemsPerPage)}</strong> of <strong>{filteredStudents.length}</strong> students
+                </div>
+                <div className="pagination-controls">
+                  <button 
+                    className="p-btn" 
+                    disabled={currentPage === 1}
+                    onClick={() => setCurrentPage(prev => prev - 1)}
+                  >
+                    Previous
+                  </button>
+                  <div className="p-numbers">
+                    {[...Array(totalPages)].map((_, i) => (
+                      <button 
+                        key={i + 1}
+                        className={`p-num ${currentPage === i + 1 ? 'active' : ''}`}
+                        onClick={() => setCurrentPage(i + 1)}
+                      >
+                        {i + 1}
+                      </button>
+                    ))}
+                  </div>
+                  <button 
+                    className="p-btn" 
+                    disabled={currentPage === totalPages}
+                    onClick={() => setCurrentPage(prev => prev + 1)}
+                  >
+                    Next
+                  </button>
+                </div>
+              </div>
+            )}
+          </div>
+        </>
+      ) : (
+        <ClassAnalyticsTab assignmentId={assignmentId} type="SUBJECT" />
+      )}
     </div>
   )
 }

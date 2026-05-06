@@ -521,7 +521,7 @@ def build_class_teacher_cards(teacher_profile, active_year, active_term):
                 'form_name': form_assignment.form.name,
                 'form_code': form_assignment.form.code,
                 'department_name': (
-                    form_assignment.form.department.get_name_display()
+                    form_assignment.form.department.name
                     if form_assignment.form.department
                     else 'No department'
                 ),
@@ -596,7 +596,7 @@ def build_class_overview(form_assignment):
         'form_assignment': form_assignment,
         'form': form_assignment.form,
         'department_name': (
-            form_assignment.form.department.get_name_display()
+            form_assignment.form.department.name
             if form_assignment.form.department
             else 'No department'
         ),
@@ -664,7 +664,7 @@ def build_class_contacts_context(form_assignment):
         'form_assignment': form_assignment,
         'form': form_assignment.form,
         'department_name': (
-            form_assignment.form.department.get_name_display()
+            form_assignment.form.department.name
             if form_assignment.form.department
             else 'No department'
         ),
@@ -737,7 +737,7 @@ def build_class_marks_context(form_assignment):
         'form_assignment': form_assignment,
         'form': form_assignment.form,
         'department_name': (
-            form_assignment.form.department.get_name_display()
+            form_assignment.form.department.name
             if form_assignment.form.department
             else 'No department'
         ),
@@ -771,7 +771,7 @@ def build_class_remarks_context(form_assignment):
         'form_assignment': form_assignment,
         'form': form_assignment.form,
         'department_name': (
-            form_assignment.form.department.get_name_display()
+            form_assignment.form.department.name
             if form_assignment.form.department
             else 'No department'
         ),
@@ -1056,7 +1056,7 @@ def build_class_attendance_context(form_assignment, today=None):
         'form_assignment': form_assignment,
         'form': form_assignment.form,
         'department_name': (
-            form_assignment.form.department.get_name_display()
+            form_assignment.form.department.name
             if form_assignment.form.department
             else 'No department'
         ),

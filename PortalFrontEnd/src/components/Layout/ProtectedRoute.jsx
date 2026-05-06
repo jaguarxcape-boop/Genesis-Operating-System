@@ -15,7 +15,7 @@ import './ProtectedRoute.css'
 export default function ProtectedRoute({ children, requiredRole = null }) {
   const { isAuthenticated, user, isLoading } = useAuth()
 
-  // Still loading auth state from localStorage
+  // Still loading auth state from sessionStorage
   if (isLoading) {
     return (
       <div className="loading-container">
@@ -45,3 +45,4 @@ export default function ProtectedRoute({ children, requiredRole = null }) {
   // All checks passed - render children
   return children
 }
+

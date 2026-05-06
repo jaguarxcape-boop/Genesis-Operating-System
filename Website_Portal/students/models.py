@@ -145,36 +145,43 @@ class StudentProfile(TenantAwareModel):
                 self.user.save(update_fields=['school', 'username_handle', 'other_names'])
 
         if not self.admission_number:
-            year = timezone.now().year
-            
-            # Resolve institutional prefix
-            prefix_code = "GEN" # Platform fallback
-            if self.school:
-                if self.school.abbreviation:
-                    prefix_code = self.school.abbreviation.upper()
-                else:
-                    # Generate initials from name (e.g. "St. Francis Complex" -> "SFC")
-                    # Filters out small words and dots
-                    name_parts = [w.strip('.').upper() for w in self.school.name.split() if len(w) > 1]
-                    if not name_parts: name_parts = [w.upper() for w in self.school.name.split()]
-                    prefix_code = "".join([p[0] for p in name_parts])
+            from django.db import transaction
+            with transaction.atomic():
+                if self.school_id:
+                    from accounts.models import School
+                    # Lock the school to prevent concurrent admission number generation
+                    School.objects.select_for_update().get(id=self.school_id)
 
-            prefix = f"{prefix_code}/S/{year}/"
-            last_student = StudentProfile.objects.filter(
-                school=self.school, # Critical for multi-tenant isolation
-                admission_number__startswith=prefix
-            ).order_by('-admission_number').first()
-            
-            if last_student:
-                try:
-                    last_num = int(last_student.admission_number.split('/')[-1])
-                    new_num = last_num + 1
-                except (ValueError, IndexError):
+                year = timezone.now().year
+                
+                # Resolve institutional prefix
+                prefix_code = "GEN" # Platform fallback
+                if self.school:
+                    if self.school.abbreviation:
+                        prefix_code = self.school.abbreviation.upper()
+                    else:
+                        # Generate initials from name (e.g. "St. Francis Complex" -> "SFC")
+                        # Filters out small words and dots
+                        name_parts = [w.strip('.').upper() for w in self.school.name.split() if len(w) > 1]
+                        if not name_parts: name_parts = [w.upper() for w in self.school.name.split()]
+                        prefix_code = "".join([p[0] for p in name_parts])
+
+                prefix = f"{prefix_code}/S/{year}/"
+                last_student = StudentProfile.objects.filter(
+                    school=self.school, # Critical for multi-tenant isolation
+                    admission_number__startswith=prefix
+                ).order_by('-admission_number').first()
+                
+                if last_student:
+                    try:
+                        last_num = int(last_student.admission_number.split('/')[-1])
+                        new_num = last_num + 1
+                    except (ValueError, IndexError):
+                        new_num = 1
+                else:
                     new_num = 1
-            else:
-                new_num = 1
-            
-            self.admission_number = f"{prefix}{new_num:04d}"
+                
+                self.admission_number = f"{prefix}{new_num:04d}"
         super().save(*args, **kwargs)
 
     def __str__(self):

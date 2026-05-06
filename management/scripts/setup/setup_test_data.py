@@ -115,11 +115,11 @@ for u in all_users:
     form = ""
     if role == User.Role.STUDENT:
         p = u.student_profile
-        dept = p.department.get_name_display() if p.department else ""
+        dept = p.department.name if p.department else ""
         form = p.form.name if p.form else ""
     elif role == User.Role.TEACHER:
         p = u.teacher_profile
-        dept = p.department.get_name_display() if p.department else ""
+        dept = p.department.name if p.department else ""
     
     export_data.append({
         "username": u.username,

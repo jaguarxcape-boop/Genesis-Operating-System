@@ -24,11 +24,13 @@ import {
   CheckCircle2
 } from 'lucide-react'
 import { PATHS } from '../../routes/paths'
+import { usePremiumNotification } from '../../context/PremiumNotificationProvider'
 import './TeacherClassOverview.css'
 
 export default function TeacherClassOverview() {
   const { faId } = useParams()
   const navigate = useNavigate()
+  const { notify } = usePremiumNotification()
   const [loading, setLoading] = useState(true)
   const [data, setData] = useState({ students: [] })
   const [searchTerm, setSearchTerm] = useState('')
@@ -78,7 +80,7 @@ export default function TeacherClassOverview() {
       await teacherGetAssessmentTemplate(faId, filename)
     } catch (error) {
       console.error('Download failed:', error)
-      alert('Failed to generate assessment template. Please try again.')
+      notify('Failed to generate assessment template. Please try again.', 'error')
     } finally {
       setIsExporting(false)
     }
@@ -377,3 +379,4 @@ export default function TeacherClassOverview() {
     </div>
   )
 }
+

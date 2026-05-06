@@ -100,6 +100,7 @@ INSTALLED_APPS = [
     'django.contrib.staticfiles',
     # API & CORS
     'rest_framework',
+    'django_filters',
     'rest_framework_simplejwt.token_blacklist',
     'corsheaders',
     # Cloud media storage
@@ -143,6 +144,7 @@ TEMPLATES = [
                 'django.template.context_processors.request',
                 'django.contrib.auth.context_processors.auth',
                 'django.contrib.messages.context_processors.messages',
+                'portal.context_processors.school_context',
             ],
         },
     },
@@ -152,39 +154,60 @@ WSGI_APPLICATION = 'Website_Portal.wsgi.application'
 
 
 # Database configuration
-# Priority: DATABASE_URL (Render/Production) > DB_ENGINE (Legacy/Manual) > SQLite (Local)
+# Priority: TURSO_CONNECTION_URL (Turso) > DATABASE_URL (Render/Prod) > DB_ENGINE (Legacy) > SQLite (Local)
 
-DATABASE_URL = os.environ.get('DATABASE_URL')
+TURSO_CONNECTION_URL = os.environ.get('TURSO_CONNECTION_URL')
+TURSO_AUTH_TOKEN = os.environ.get('TURSO_AUTH_TOKEN')
 
-if DATABASE_URL:
+if TURSO_CONNECTION_URL:
+    # Turso: SQLite-compatible distributed database
+    # Access via HTTP API using direct TURSO_CONNECTION_URL
     DATABASES = {
-        'default': dj_database_url.config(
-            default=DATABASE_URL,
-            conn_max_age=600,
-            conn_health_checks=True,
-            ssl_require=True,
-        )
+        'default': {
+            'ENGINE': 'django.db.backends.sqlite3',
+            'NAME': ':memory:',  # Placeholder; actual connection via HTTP API in middleware
+            'OPTIONS': {
+                'timeout': 20,
+                'check_same_thread': False,
+            }
+        }
+    }
+    # Store Turso credentials for use by custom middleware/connection handler
+    TURSO_DB_CONFIG = {
+        'url': TURSO_CONNECTION_URL,
+        'auth_token': TURSO_AUTH_TOKEN,
     }
 else:
-    db_engine = os.environ.get('DB_ENGINE', 'sqlite3').strip().lower()
-    if db_engine in {'postgres', 'postgresql', 'django.db.backends.postgresql'}:
+    DATABASE_URL = os.environ.get('DATABASE_URL')
+    if DATABASE_URL:
         DATABASES = {
-            'default': {
-                'ENGINE': 'django.db.backends.postgresql',
-                'NAME': os.environ.get('DB_NAME', ''),
-                'USER': os.environ.get('DB_USER', ''),
-                'PASSWORD': os.environ.get('DB_PASSWORD', ''),
-                'HOST': os.environ.get('DB_HOST', 'localhost'),
-                'PORT': os.environ.get('DB_PORT', '5432'),
-            }
+            'default': dj_database_url.config(
+                default=DATABASE_URL,
+                conn_max_age=600,
+                conn_health_checks=True,
+                ssl_require=True,
+            )
         }
     else:
-        DATABASES = {
-            'default': {
-                'ENGINE': 'django.db.backends.sqlite3',
-                'NAME': BASE_DIR / os.environ.get('SQLITE_NAME', 'db.sqlite3'),
+        db_engine = os.environ.get('DB_ENGINE', 'sqlite3').strip().lower()
+        if db_engine in {'postgres', 'postgresql', 'django.db.backends.postgresql'}:
+            DATABASES = {
+                'default': {
+                    'ENGINE': 'django.db.backends.postgresql',
+                    'NAME': os.environ.get('DB_NAME', ''),
+                    'USER': os.environ.get('DB_USER', ''),
+                    'PASSWORD': os.environ.get('DB_PASSWORD', ''),
+                    'HOST': os.environ.get('DB_HOST', 'localhost'),
+                    'PORT': os.environ.get('DB_PORT', '5432'),
+                }
             }
-        }
+        else:
+            DATABASES = {
+                'default': {
+                    'ENGINE': 'django.db.backends.sqlite3',
+                    'NAME': BASE_DIR / os.environ.get('SQLITE_NAME', 'db.sqlite3'),
+                }
+            }
 
 
 # Password validation
@@ -449,6 +472,7 @@ SECURE_REFERRER_POLICY = os.environ.get('DJANGO_SECURE_REFERRER_POLICY', 'same-o
 # ---------------------------------------------------------------------------
 BREVO_API_KEY = os.environ.get('BREVO_API_KEY', '')
 DEFAULT_FROM_EMAIL = os.environ.get('DEFAULT_FROM_EMAIL', 'support@genesisos.com')
+PARENT_HOST = os.environ.get('PARENT_HOST', 'genesisengine.net')
  
 # ---------------------------------------------------------------------------
 # Payment Gateway - Paystack

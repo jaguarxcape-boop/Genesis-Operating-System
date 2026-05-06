@@ -157,22 +157,41 @@ class TeacherProfile(TenantAwareModel):
             User.objects.filter(id=self.user_id).update(is_active=is_login_allowed)
 
         if not self.employee_id:
-            year = timezone.now().year
-            prefix = f"SF/T/{year}/"
-            last_teacher = TeacherProfile.objects.filter(
-                employee_id__startswith=prefix
-            ).order_by('-employee_id').first()
-            
-            if last_teacher:
-                try:
-                    last_num = int(last_teacher.employee_id.split('/')[-1])
-                    new_num = last_num + 1
-                except (ValueError, IndexError):
+            from django.db import transaction
+            with transaction.atomic():
+                if self.school_id:
+                    from accounts.models import School
+                    # Lock the school to prevent concurrent employee ID generation
+                    School.objects.select_for_update().get(id=self.school_id)
+
+                year = timezone.now().year
+                
+                # Resolve institutional prefix
+                prefix_code = "GEN" # Platform fallback
+                if self.school:
+                    if self.school.abbreviation:
+                        prefix_code = self.school.abbreviation.upper()
+                    else:
+                        name_parts = [w.strip('.').upper() for w in self.school.name.split() if len(w) > 1]
+                        if not name_parts: name_parts = [w.upper() for w in self.school.name.split()]
+                        prefix_code = "".join([p[0] for p in name_parts])
+
+                prefix = f"{prefix_code}/T/{year}/"
+                last_teacher = TeacherProfile.objects.filter(
+                    school=self.school,
+                    employee_id__startswith=prefix
+                ).order_by('-employee_id').first()
+                
+                if last_teacher:
+                    try:
+                        last_num = int(last_teacher.employee_id.split('/')[-1])
+                        new_num = last_num + 1
+                    except (ValueError, IndexError):
+                        new_num = 1
+                else:
                     new_num = 1
-            else:
-                new_num = 1
-            
-            self.employee_id = f"{prefix}{new_num:04d}"
+                
+                self.employee_id = f"{prefix}{new_num:04d}"
         super().save(*args, **kwargs)
 
     def __str__(self):
@@ -214,10 +233,6 @@ class SubjectAssignmentToTeacher(TenantAwareModel):
 
         if errors:
             raise ValidationError(errors)
-
-    def save(self, *args, **kwargs):
-        self.full_clean()
-        super().save(*args, **kwargs)
 
     def __str__(self):
         return f"{self.teacher} - {self.subject} - {self.form} - {self.term}"
@@ -262,10 +277,6 @@ class FormAssignmentToTeacher(TenantAwareModel):
 
         if errors:
             raise ValidationError(errors)
-
-    def save(self, *args, **kwargs):
-        self.full_clean()
-        super().save(*args, **kwargs)
 
     def __str__(self):
         status = "Active" if self.is_active else "Inactive"

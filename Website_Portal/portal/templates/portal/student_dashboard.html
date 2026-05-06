@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Student Portal | St. Francis' Complex School</title>
+    <title>Student Portal | {{ current_school.name|default:'Genesis' }}</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
     <style>
@@ -164,7 +164,7 @@
         <div class="sf-header-brand">
             <div class="sf-logo-mark">SF</div>
             <div class="sf-brand-text">
-                <strong>St. Francis' Complex School</strong>
+                <strong>{{ current_school.name|default:'Genesis' }}</strong>
                 <small>Student Portal</small>
             </div>
         </div>
@@ -193,7 +193,7 @@
                 </div>
                 <div class="info-row">
                     <span class="info-label">Department</span>
-                    <span class="info-value">{{ student.department.get_name_display|default:"—" }}</span>
+                    <span class="info-value">{{ student.department.name|default:"—" }}</span>
                 </div>
             </div>
             {% endif %}
@@ -203,3 +203,4 @@
     </main>
 </body>
 </html>
+

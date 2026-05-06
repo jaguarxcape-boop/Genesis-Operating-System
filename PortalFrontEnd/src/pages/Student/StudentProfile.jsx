@@ -2,9 +2,11 @@ import React, { useEffect, useState } from 'react';
 import { fetchStudentProfile, updateStudentProfile } from '../../api/student/profile';
 import { useNavigate } from 'react-router-dom';
 import { PATHS } from '../../routes/paths';
+import { usePremiumNotification } from '../../context/PremiumNotificationProvider';
 import './StudentProfile.css';
 
 export default function StudentProfile() {
+  const { notify } = usePremiumNotification();
   const [profile, setProfile] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
@@ -47,9 +49,9 @@ export default function StudentProfile() {
       const updated = await fetchStudentProfile();
       setProfile(updated);
       setEditMode(false);
-      alert('Profile metrics updated successfully!');
+      notify('Profile metrics updated successfully!', 'success');
     } catch (err) {
-      alert(err.message || 'Failed to update profile.');
+      notify(err.message || 'Failed to update profile.', 'error');
     } finally {
       setLoading(false);
     }
@@ -230,8 +232,9 @@ export default function StudentProfile() {
       </div>
 
       <footer className="portal-footer">
-        <p>© {new Date().getFullYear()} St. Francis' Complex School. Lead Don't Be Led.</p>
+        <p>© {new Date().getFullYear()} {student?.school_name || 'Genesis Engine'}. Institutional Excellence.</p>
       </footer>
     </div>
   );
 }
+

@@ -11,6 +11,7 @@ import {
 import PremiumModal from '../Common/PremiumModal';
 import PremiumButton from '../Common/PremiumButton';
 import { getPromotionDecisions, applyPromotions } from '../../api/admin/academics';
+import { usePremiumNotification } from '../../context/PremiumNotificationProvider';
 import './PromotionReviewModal.css';
 
 const DECISION_CONFIG = {
@@ -22,9 +23,9 @@ const DECISION_CONFIG = {
 export default function PromotionReviewModal({ isOpen, onClose, yearId, onSuccess }) {
   const [decisions, setDecisions] = useState([]);
   const [nextYear, setNextYear] = useState(null);
+  const { notify, confirm } = usePremiumNotification();
   const [loading, setLoading] = useState(true);
   const [applying, setApplying] = useState(false);
-  const [result, setResult] = useState(null);
 
   useEffect(() => {
     if (isOpen && yearId) {
@@ -34,7 +35,6 @@ export default function PromotionReviewModal({ isOpen, onClose, yearId, onSucces
 
   const fetchDecisions = async () => {
     setLoading(true);
-    setResult(null);
     try {
       const res = await getPromotionDecisions(yearId);
       setDecisions(res.decisions || []);
@@ -48,18 +48,21 @@ export default function PromotionReviewModal({ isOpen, onClose, yearId, onSucces
 
   const handleApply = async () => {
     const pendingCount = decisions.filter(d => !d.is_applied).length;
-    if (!window.confirm(
-      `You are about to execute ${pendingCount} student transitions. This will create new enrollment records for ${nextYear}. Continue?`
-    )) return;
+    const isConfirmed = await confirm(
+      "Execute Transitions",
+      `You are about to execute ${pendingCount} student transitions. This will create new enrollment records for ${nextYear}. Continue?`,
+      { confirmText: 'Execute Engine' }
+    );
+    if (!isConfirmed) return;
 
     setApplying(true);
     try {
       const res = await applyPromotions(yearId);
-      setResult({ type: 'success', text: res.detail });
+      notify(res.detail, 'success');
       fetchDecisions(); // Refresh to show applied states
       if (onSuccess) onSuccess();
     } catch (err) {
-      setResult({ type: 'error', text: err.message || 'Failed to apply promotions.' });
+      notify(err.message || 'Failed to apply promotions.', 'error');
     } finally {
       setApplying(false);
     }
@@ -110,13 +113,7 @@ export default function PromotionReviewModal({ isOpen, onClose, yearId, onSucces
             )}
           </div>
 
-          {/* Result Toast */}
-          {result && (
-            <div className={`promo-result-toast ${result.type}`}>
-              {result.type === 'success' ? <CheckCircle2 size={16} /> : <AlertTriangle size={16} />}
-              <span>{result.text}</span>
-            </div>
-          )}
+          {/* Global Toasts will handle messaging */}
 
           {/* Decision Table */}
           {loading ? (
@@ -183,3 +180,4 @@ export default function PromotionReviewModal({ isOpen, onClose, yearId, onSucces
     </>
   );
 }
+

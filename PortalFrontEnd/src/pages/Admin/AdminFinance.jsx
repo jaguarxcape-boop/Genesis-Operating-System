@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
-import { motion } from 'framer-motion';
+import { useSearchParams } from 'react-router-dom';
+import { motion, AnimatePresence } from 'framer-motion';
 import { 
   CreditCard, 
   Wallet, 
@@ -15,8 +16,26 @@ import {
   Zap,
   Target,
   BarChart3,
-  RefreshCw
+  RefreshCw,
+  Check,
+  CheckCircle,
+  Layers,
+  Send,
+  ArrowRight,
+  Trash2,
+  Edit,
+  LayoutDashboard,
+  Users,
+  History,
+  Building,
+  User,
+  PieChart as PieIcon,
+  LineChart as LineIcon
 } from 'lucide-react';
+import { 
+  AreaChart, Area, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer,
+  PieChart, Pie, Cell, BarChart, Bar, Legend
+} from 'recharts';
 import GlassCard from '../../components/Common/GlassCard';
 import PremiumButton from '../../components/Common/PremiumButton';
 import PremiumModal from '../../components/Common/PremiumModal';
@@ -28,14 +47,25 @@ import {
   createFeeStructure,
   updateFeeStructure,
   createFeeCategory,
+  updateFeeCategory,
+  deleteFeeCategory,
   createTransaction,
   getFinanceStats,
+  getFinanceReports,
+  getTermProgression,
+  getYearComparison,
+  closeYear,
   invoiceTerm
 } from '../../api/admin/finance';
 import { getYears, getForms, getTerms, getDepartments } from '../../api/admin/academics';
+import { usePremiumNotification } from '../../context/PremiumNotificationProvider';
 import './AdminFinance.css';
 
-const FinanceDashboard = () => {
+const AdminFinance = () => {
+  const { notify, confirm } = usePremiumNotification();
+  const [searchParams, setSearchParams] = useSearchParams();
+  const activeTab = searchParams.get('tab') || 'dashboard';
+
   const [ledgers, setLedgers] = useState([]);
   const [structures, setStructures] = useState([]);
   const [transactions, setTransactions] = useState([]);
@@ -46,1112 +76,1638 @@ const FinanceDashboard = () => {
   const [terms, setTerms] = useState([]);
   const [loading, setLoading] = useState(true);
   const [fetchError, setFetchError] = useState(null);
-  const [searchTerm, setSearchTerm] = useState('');
-  const [showModal, setShowModal] = useState(null); // 'structure', 'category', 'payment', 'details'
+  const [stats, setStats] = useState(null);
+  const [reportData, setReportData] = useState(null);
+  const [termProgressionData, setTermProgressionData] = useState(null);
+  const [yearComparisonData, setYearComparisonData] = useState(null);
+
+  // UI State
+  const [showModal, setShowModal] = useState(null);
   const [editingItem, setEditingItem] = useState(null);
+  const [selectedDept, setSelectedDept] = useState(null);
+  const [selectedForm, setSelectedForm] = useState(null);
   const [selectedLedger, setSelectedLedger] = useState(null);
-  const [selectedForms, setSelectedForms] = useState([]);
+  const [ledgerSearchTerm, setLedgerSearchTerm] = useState('');
+  const [txSearchTerm, setTxSearchTerm] = useState('');
+  const [txTypeFilter, setTxTypeFilter] = useState('ALL');
+  const [ledgerPage, setLedgerPage] = useState(1);
+  const itemsPerPage = 25;
   const [submitting, setSubmitting] = useState(false);
   const [formError, setFormError] = useState(null);
-  const [selectedClassId, setSelectedClassId] = useState(null);
-  const [bulkConfigData, setBulkConfigData] = useState([]); // For unified category editing
-
-  // Temporal Automation Context
-  const [sessionYear, setSessionYear] = useState(null);
-  const [sessionTerm, setSessionTerm] = useState(null);
-  const [stats, setStats] = useState(null);
-  const [billingSummary, setBillingSummary] = useState(null);
-  const [paymentSearchTerm, setPaymentSearchTerm] = useState('');
-  const [paymentSelectedLedger, setPaymentSelectedLedger] = useState(null);
-  const [paymentReference, setPaymentReference] = useState('');
-
-  const generateReference = () => {
-    const date = new Date().toISOString().slice(0, 10).replace(/-/g, '');
-    const random = Math.random().toString(36).substring(2, 7).toUpperCase();
-    return `SFC-PAY-${date}-${random}`;
-  };
-
+  const [sidebarOpen, setSidebarOpen] = useState(false);
   const activeYear = years.find(y => y.is_active);
   const activeTerm = terms.find(t => t.is_active);
-
-  useEffect(() => {
-    setFormError(null);
-    if (showModal !== 'payment') {
-      setPaymentSearchTerm('');
-      setPaymentSelectedLedger(null);
-      setPaymentReference('');
-    } else {
-      setPaymentReference(generateReference());
-    }
-  }, [showModal]);
 
   const fetchData = async () => {
     setLoading(true);
     setFetchError(null);
+    
+    // Helper: attempt a fetch, return fallback on failure
+    const safeFetch = async (fn, fallback = []) => {
+      try {
+        const res = await fn();
+        return res?.results || (Array.isArray(res) ? res : (res || fallback));
+      } catch (err) {
+        console.warn('Finance fetch partial failure:', err);
+        return fallback;
+      }
+    };
+
     try {
-      const [lData, sData, tData, catData, yData, fData, termData, deptData, statsData] = await Promise.all([
-        getLedgers(),
-        getFeeStructures(),
-        getTransactions(),
-        getFeeCategories(),
-        getYears(),
-        getForms(),
-        getTerms(),
-        getDepartments(),
-        getFinanceStats()
+      // Core data (departments, years, terms, forms) — these must succeed
+      const [lData, sData, tData, catData, yData, fData, termData, deptData] = await Promise.all([
+        safeFetch(getLedgers),
+        safeFetch(getFeeStructures),
+        safeFetch(getTransactions),
+        safeFetch(getFeeCategories),
+        safeFetch(() => getYears({ include_all: 'true' })),
+        safeFetch(getForms),
+        safeFetch(() => getTerms({ include_all: 'true' })),
+        safeFetch(getDepartments),
       ]);
-      setLedgers(lData?.results || (Array.isArray(lData) ? lData : []));
-      setStructures(sData?.results || (Array.isArray(sData) ? sData : []));
-      setTransactions(tData?.results || (Array.isArray(tData) ? tData : []));
-      setCategories(catData?.results || (Array.isArray(catData) ? catData : []));
-      setYears(yData?.results || (Array.isArray(yData) ? yData : []));
-      setForms(fData?.results || (Array.isArray(fData) ? fData : []));
-      setTerms(termData?.results || (Array.isArray(termData) ? termData : []));
-      setDepartments(deptData?.results || (Array.isArray(deptData) ? deptData : []));
+      setLedgers(lData);
+      setStructures(sData);
+      setTransactions(tData);
+      setCategories(catData);
+      setYears(yData);
+      setForms(fData);
+      setTerms(termData);
+      setDepartments(deptData);
+
+      // Analytics data — these can fail without breaking the page
+      const [statsData, reportRes, termProgRes, yearCompRes] = await Promise.all([
+        safeFetch(getFinanceStats, null),
+        safeFetch(getFinanceReports, null),
+        safeFetch(getTermProgression, null),
+        safeFetch(getYearComparison, null),
+      ]);
       setStats(statsData);
+      setReportData(reportRes);
+      setTermProgressionData(termProgRes);
+      setYearComparisonData(yearCompRes);
     } catch (err) {
       console.error('Failed to fetch finance data:', err);
-      setFetchError('Network failure detected. We couldn\'t synchronize the institutional ledger.');
+      setFetchError('System synchronization failure. Please verify connection to the institutional ledger.');
     } finally {
       setLoading(false);
     }
   };
 
   useEffect(() => {
+    setLedgerPage(1);
+  }, [ledgerSearchTerm]);
+
+  useEffect(() => {
     fetchData();
   }, []);
 
-  // --- Render Helpers ---
-  const FinanceSkeleton = () => (
-    <div className="finance-skeleton">
-      <div className="genesis-loading-brand">
-        <Activity size={20} className="genesis-pulse-icon" />
-        <span>Genesis Operating System | Synchronizing Financial Intelligence...</span>
-      </div>
-      <div className="skeleton-kpi-grid">
-        {[1, 2, 3, 4].map(i => (
-          <div key={i} className="skeleton-card shimmer"></div>
-        ))}
-      </div>
-      <div className="skeleton-breakdown shimmer"></div>
-      <div className="skeleton-content-grid">
-        <div className="skeleton-side shimmer"></div>
-        <div className="skeleton-main">
-          <div className="skeleton-table-header shimmer"></div>
-          {[1, 2, 3, 4, 5].map(i => (
-            <div key={i} className="skeleton-table-row shimmer"></div>
-          ))}
-        </div>
-      </div>
-    </div>
-  );
+  useEffect(() => {
+    const search = searchParams.get('search');
+    if (search) {
+      if (activeTab === 'ledger') setLedgerSearchTerm(search);
+      if (activeTab === 'transactions') setTxSearchTerm(search);
+    }
+  }, [searchParams, activeTab]);
 
-  const FinanceErrorView = () => (
-    <div className="finance-error-view">
-      <GlassCard className="error-card-premium">
-        <div className="u-flex-col u-items-center u-text-center u-py-8">
-          <AlertTriangle size={48} className="u-text-warning u-mb-4" />
-          <h2 className="u-text-xl u-font-bold u-text-white u-mb-2">Synchronization Failed</h2>
-          <p className="u-text-sm u-text-text-muted u-mb-6 max-width-320">
-            {fetchError}
-          </p>
-          <PremiumButton variant="primary" onClick={fetchData}>
-            Retry Connection
-          </PremiumButton>
-        </div>
-      </GlassCard>
-    </div>
-  );
-
-  if (loading) return (
-    <div className="finance-hub-container">
-      <div className="finance-hub-header">
-        <h1 className="finance-hub-title">Financial Hub</h1>
-        <div className="finance-hub-actions">
-           <div className="skeleton-btn shimmer"></div>
-           <div className="skeleton-btn shimmer"></div>
-        </div>
-      </div>
-      <FinanceSkeleton />
-    </div>
-  );
-
-  if (fetchError) return (
-    <div className="finance-hub-container">
-       <div className="finance-hub-header">
-        <h1 className="finance-hub-title">Financial Hub</h1>
-      </div>
-      <FinanceErrorView />
-    </div>
-  );
-
-  const filteredLedgers = ledgers.filter(l => {
-    const matchesSearch = l.student_name?.toLowerCase().includes(searchTerm.toLowerCase()) ||
-                        l.id?.toString().toLowerCase().includes(searchTerm.toLowerCase()) ||
-                        l.admission_number?.toLowerCase().includes(searchTerm.toLowerCase());
-    const matchesClass = selectedClassId ? l.student_form === parseInt(selectedClassId) : true;
-    return matchesSearch && matchesClass;
-  }).sort((a, b) => new Date(b.last_updated) - new Date(a.last_updated));
-
-  const paymentFilteredResults = paymentSearchTerm.length > 0 
-    ? ledgers.filter(l => 
-        l.student_name?.toLowerCase().includes(paymentSearchTerm.toLowerCase()) ||
-        l.admission_number?.toLowerCase().includes(paymentSearchTerm.toLowerCase())
-      ).slice(0, 8)
-    : [];
-
-  const handleEditStructure = (structure) => {
-    setEditingItem(structure);
-    setSelectedForms([structure.form]);
-    setShowModal('structure');
+  const changeTab = (tab) => {
+    setSearchParams({ tab });
+    setSidebarOpen(false);
   };
 
-  const handleSubmitStructure = async (e) => {
+  // --- Actions ---
+  const handleDeployBilling = async () => {
+    if (!activeTerm) {
+      notify("No active academic term found. Billing requires a temporal anchor.", 'error');
+      return;
+    }
+    const isConfirmed = await confirm(
+      "Deploy Global Billing",
+      `Deploy global billing for ${activeTerm.name}? This will generate invoices for all active students.`,
+      { variant: 'primary', confirmText: 'Deploy Now' }
+    );
+    if (!isConfirmed) return;
+
+    setSubmitting(true);
+    try {
+      await invoiceTerm(activeTerm.id);
+      notify("Institutional billing deployment successful.", 'success');
+      fetchData();
+    } catch (err) {
+      notify(err.message || "Billing deployment failed.", 'error');
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  const handleSaveFee = async (e) => {
     e.preventDefault();
     setSubmitting(true);
     const formData = new FormData(e.target);
     const payload = Object.fromEntries(formData.entries());
     
     try {
-      if (editingItem) {
+      if (editingItem?.id) {
         await updateFeeStructure(editingItem.id, payload);
       } else {
-        // Bulk distribution logic
-        const requests = selectedForms.map(formId => {
-          // Check if structure already exists for this (category, year, form)
-          const existing = structures.find(s => 
-            s.category === parseInt(payload.category) && 
-            s.academic_year === parseInt(payload.academic_year) && 
-            s.form === parseInt(formId)
-          );
-
-          if (existing) {
-            return updateFeeStructure(existing.id, { ...payload, form: formId });
-          }
-          return createFeeStructure({ ...payload, form: formId });
-        });
-        
-        await Promise.all(requests);
+        await createFeeStructure(payload);
       }
       setShowModal(null);
-      setEditingItem(null);
-      setSelectedForms([]);
-      // Refresh
-      const sData = await getFeeStructures();
-      setStructures(sData?.results || (Array.isArray(sData) ? sData : []));
+      fetchData();
     } catch (err) {
-      console.error('Failed to submit structure:', err);
-      setFormError(err.message || 'Institutional deployment failed. Please verify architectural targets.');
+      setFormError(err.message || "Operation failed.");
     } finally {
       setSubmitting(false);
     }
   };
 
-  const handleSubmitPayment = async (e) => {
+  const handleSaveTransaction = async (e) => {
     e.preventDefault();
-    if (!paymentSelectedLedger) {
-      setFormError("Institutional Alert: Student selection is required to anchor this financial record.");
-      return;
-    }
     setSubmitting(true);
     const formData = new FormData(e.target);
     const payload = Object.fromEntries(formData.entries());
-    payload.transaction_type = 'PAYMENT';
-
+    
     try {
       await createTransaction(payload);
       setShowModal(null);
-      // Refresh
-      const [lData, tData, statsData] = await Promise.all([
-        getLedgers(), 
-        getTransactions(), 
-        getFinanceStats()
-      ]);
-      setLedgers(lData?.results || (Array.isArray(lData) ? lData : []));
-      setTransactions(tData?.results || (Array.isArray(tData) ? tData : []));
-      setStats(statsData);
+      setEditingItem(null);
+      fetchData();
+      notify("Transaction processed successfully.", 'success');
     } catch (err) {
-      console.error('Failed to record payment:', err);
-      setFormError(err.message || 'Transaction reconciliation failed. Please verify student ledger.');
+      setFormError(err.message || "Failed to process transaction.");
     } finally {
       setSubmitting(false);
     }
   };
 
-  const handleCreateCategory = async (e) => {
+  const handleSaveCategory = async (e) => {
     e.preventDefault();
     setSubmitting(true);
     const formData = new FormData(e.target);
-    const payload = Object.fromEntries(formData.entries());
+    const payload = {
+      name: formData.get('name'),
+      description: formData.get('description'),
+      is_compulsory: formData.get('is_compulsory') === 'on'
+    };
 
     try {
-      await createFeeCategory(payload);
-      setShowModal(null);
-      const catData = await getFeeCategories();
-      setCategories(catData?.results || (Array.isArray(catData) ? catData : []));
-    } catch (err) {
-      console.error('Failed to create category:', err);
-      setFormError(err.message || 'Failed to establish revenue category. Ensure the name is unique.');
-    } finally {
-      setSubmitting(false);
-    }
-  };
-
-  const handleBulkClassUpdate = async (e) => {
-    e.preventDefault();
-    setSubmitting(true);
-    setFormError(null);
-
-    const formData = new FormData(e.target);
-    const updates = [];
-
-    categories.forEach(cat => {
-      const amount = formData.get(`cat_${cat.id}`);
-      if (amount === null || amount === undefined || amount === '') return;
-
-      const existing = structures.find(s => 
-        s.category === cat.id && 
-        s.form === editingItem?.form &&
-        s.academic_year === (sessionYear ? parseInt(sessionYear) : activeYear?.id)
-      );
-
-      const payload = {
-        category: cat.id,
-        form: editingItem?.form,
-        academic_year: sessionYear ? parseInt(sessionYear) : activeYear?.id,
-        amount: parseFloat(amount),
-        is_active: true
-      };
-
-      if (existing) {
-        updates.push(updateFeeStructure(existing.id, payload));
+      if (editingItem?.id && editingItem.type === 'category') {
+        await updateFeeCategory(editingItem.id, payload);
       } else {
-        updates.push(createFeeStructure(payload));
+        await createFeeCategory(payload);
       }
-    });
-
-    try {
-      await Promise.all(updates);
       setShowModal(null);
       setEditingItem(null);
-      const sData = await getFeeStructures();
-      setStructures(sData?.results || (Array.isArray(sData) ? sData : []));
+      fetchData();
     } catch (err) {
-      console.error('Bulk update failed:', err);
-      setFormError('Failed to synchronize class billing matrix. Please verify all amounts.');
+      setFormError(err.message || "Failed to save category.");
     } finally {
       setSubmitting(false);
     }
   };
 
-  const handleAudit = () => {
-    alert("Audit Logic Initiated: Generating institutional financial summary...");
-    // Future: Trigger PDF generation or redirect to audit view
-  };
-
-  const handleShowDetails = (ledger) => {
-    setSelectedLedger(ledger);
-    setShowModal('details');
-  };
-
-  const handleInitializeBilling = async () => {
-    if (!activeTerm) {
-      setFormError("Platform Alert: Active Academic Term is required as a temporal anchor for global billing.");
-      return;
-    }
-
-    if (!window.confirm(`Initialize Global Billing Cycle for ${activeTerm.name}? This will generate invoices for all enrolled students based on their class billing matrix.`)) {
-      return;
-    }
-
-    setSubmitting(true);
-    setFormError(null);
+  const handleDeleteCategory = async (id) => {
+    const isConfirmed = await confirm(
+      "Confirm Deletion",
+      "Delete this category? This may affect billing deployment if it is currently in use.",
+      { variant: 'danger', confirmText: 'Delete Category' }
+    );
+    if (!isConfirmed) return;
     try {
-      const result = await invoiceTerm(activeTerm.id);
-      setBillingSummary(result);
-      setShowModal('billing-success');
-      
-      // Refresh all financial data
-      const [lData, tData, statsData] = await Promise.all([
-        getLedgers(),
-        getTransactions(),
-        getFinanceStats()
-      ]);
-      setLedgers(lData?.results || (Array.isArray(lData) ? lData : []));
-      setTransactions(tData?.results || (Array.isArray(tData) ? tData : []));
-      setStats(statsData);
+      await deleteFeeCategory(id);
+      notify("Category deleted successfully.", 'success');
+      fetchData();
     } catch (err) {
-      console.error('Global billing failed:', err);
-      setFormError(err.message || 'Institutional billing failed. Please verify that all classes have defined fee structures.');
-    } finally {
-      setSubmitting(false);
+      notify("Cannot delete category as it is currently linked to active fee structures.", 'error');
     }
   };
 
-  const renderAlert = () => {
-    if (!formError) return null;
-    return (
-      <div className="finance-error-alert">
-        <AlertTriangle className="icon-sm" />
-        <span>{formError}</span>
+
+
+  // --- Sub-components ---
+  const Sidebar = () => (
+    <aside className={`finance-sidebar-v2 ${sidebarOpen ? 'open' : ''}`}>
+      <div className="sidebar-brand">
+        <Wallet className="brand-icon" />
+        <div>
+          <h3>Finance Hub</h3>
+          <span>Genesis OS v2.4</span>
+        </div>
       </div>
+      
+      <div className="sidebar-nav">
+        {[
+          { id: 'dashboard', label: 'Dashboard', icon: <LayoutDashboard size={18} /> },
+          { id: 'insights', label: 'Financial Insights', icon: <PieIcon size={18} /> },
+          { id: 'reports', label: 'Historical Reports', icon: <LineIcon size={18} /> },
+          { id: 'departments', label: 'Departments', icon: <Building size={18} /> },
+          { id: 'ledger', label: 'Student Ledger', icon: <Users size={18} /> },
+          { id: 'transactions', label: 'Transaction History', icon: <History size={18} /> },
+          { id: 'settings', label: 'Revenue Settings', icon: <Settings size={18} /> },
+        ].map(item => (
+          <button 
+            key={item.id}
+            className={`nav-item ${activeTab === item.id ? 'active' : ''}`}
+            onClick={() => changeTab(item.id)}
+          >
+            {item.icon}
+            <span>{item.label}</span>
+            {activeTab === item.id && <motion.div layoutId="activeTab" className="active-indicator" />}
+          </button>
+        ))}
+      </div>
+
+      <div className="sidebar-footer">
+        <PremiumButton variant="primary" size="sm" className="full-width" onClick={handleDeployBilling} loading={submitting}>
+          <Zap size={14} className="u-mr-2" />
+          Deploy Billing
+        </PremiumButton>
+      </div>
+    </aside>
+  );
+
+  const InsightsTab = () => {
+    const COLORS = ['#10b981', '#38bdf8', '#f59e0b', '#f43f5e', '#8b5cf6'];
+    
+    return (
+      <motion.div initial={{ opacity: 0, scale: 0.98 }} animate={{ opacity: 1, scale: 1 }} className="tab-content-v2">
+        <div className="insights-grid">
+          {/* Collection Trend */}
+          <GlassCard className="chart-card-large">
+            <div className="card-header-v2">
+              <h4>Collection Pulse (Last 30 Days)</h4>
+              <span className="u-text-tiny u-text-muted">Daily cash-flow performance</span>
+            </div>
+            <div className="chart-container-v2">
+              <ResponsiveContainer width="100%" height={300}>
+                <AreaChart data={reportData?.collection_trend || []}>
+                  <defs>
+                    <linearGradient id="colorAmount" x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="5%" stopColor="#10b981" stopOpacity={0.3}/>
+                      <stop offset="95%" stopColor="#10b981" stopOpacity={0}/>
+                    </linearGradient>
+                  </defs>
+                  <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.05)" vertical={false} />
+                  <XAxis dataKey="date" stroke="#64748b" fontSize={10} tickLine={false} axisLine={false} />
+                  <YAxis stroke="#64748b" fontSize={10} tickLine={false} axisLine={false} tickFormatter={(v) => `₵${v}`} />
+                  <Tooltip 
+                    contentStyle={{ background: '#0f172a', border: '1px solid rgba(255,255,255,0.1)', borderRadius: '12px' }}
+                    itemStyle={{ color: '#10b981', fontWeight: 'bold' }}
+                  />
+                  <Area type="monotone" dataKey="amount" stroke="#10b981" fillOpacity={1} fill="url(#colorAmount)" strokeWidth={3} />
+                </AreaChart>
+              </ResponsiveContainer>
+            </div>
+          </GlassCard>
+
+          <div className="insights-secondary-grid">
+            {/* Revenue Mix */}
+            <GlassCard className="chart-card">
+              <div className="card-header-v2">
+                <h4>Revenue Mix</h4>
+                <span className="u-text-tiny u-text-muted">Contribution per category</span>
+              </div>
+              <div className="chart-container-v2">
+                <ResponsiveContainer width="100%" height={250}>
+                  <PieChart>
+                    <Pie
+                      data={reportData?.revenue_mix || []}
+                      cx="50%"
+                      cy="50%"
+                      innerRadius={60}
+                      outerRadius={80}
+                      paddingAngle={5}
+                      dataKey="value"
+                    >
+                      {reportData?.revenue_mix?.map((entry, index) => (
+                        <Cell key={`cell-${index}`} fill={COLORS[index % COLORS.length]} />
+                      ))}
+                    </Pie>
+                    <Tooltip />
+                    <Legend verticalAlign="bottom" height={36}/>
+                  </PieChart>
+                </ResponsiveContainer>
+              </div>
+            </GlassCard>
+
+            {/* Debt Aging */}
+            <GlassCard className="chart-card">
+              <div className="card-header-v2">
+                <h4>Debt Aging Analysis</h4>
+                <span className="u-text-tiny u-text-muted">Arrears by duration</span>
+              </div>
+              <div className="chart-container-v2">
+                <ResponsiveContainer width="100%" height={250}>
+                  <BarChart data={reportData?.debt_aging || []}>
+                    <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.05)" vertical={false} />
+                    <XAxis dataKey="name" stroke="#64748b" fontSize={10} tickLine={false} axisLine={false} />
+                    <YAxis stroke="#64748b" fontSize={10} tickLine={false} axisLine={false} />
+                    <Tooltip 
+                       contentStyle={{ background: '#0f172a', border: '1px solid rgba(255,255,255,0.1)', borderRadius: '12px' }}
+                    />
+                    <Bar dataKey="value" radius={[4, 4, 0, 0]}>
+                      {reportData?.debt_aging?.map((entry, index) => (
+                        <Cell key={`cell-${index}`} fill={entry.name === 'Current' ? '#38bdf8' : '#f43f5e'} />
+                      ))}
+                    </Bar>
+                  </BarChart>
+                </ResponsiveContainer>
+              </div>
+            </GlassCard>
+          </div>
+        </div>
+      </motion.div>
     );
   };
 
-  return (
-    <div className="container-premium finance-hub-container">
-      {/* Header */}
-      <div className="admin-header">
-        <div>
-          <h1 className="admin-title u-text-white">Financial Hub</h1>
-          <p className="admin-subtitle">Manage student accounts, fee structures, and school revenue.</p>
-        </div>
-        <div className="admin-btn-group">
-          <PremiumButton variant="glass" size="md" onClick={() => setShowModal('category')}>
-            <Settings className="icon-sm u-mr-2" />
-            Categories
-          </PremiumButton>
-          <PremiumButton 
-            variant="glass-emerald" 
-            size="md" 
-            onClick={handleInitializeBilling}
-            loading={submitting}
-          >
-            <Zap className="icon-sm u-mr-2" />
-            Run Term Billing
-          </PremiumButton>
-          <PremiumButton variant="primary" size="md" onClick={() => setShowModal('payment')}>
-            <Plus className="icon-sm u-mr-2" />
-            Record Payment
-          </PremiumButton>
-        </div>
+  const DashboardTab = () => (
+    <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="tab-content-v2">
+      <div className="stats-grid-v2">
+        <GlassCard className="stats-card-v2 primary">
+          <div className="stats-icon"><BarChart3 /></div>
+          <div className="stats-info">
+            <span className="label">Total Invoiced</span>
+            <h2 className="value">GH₵ {stats?.total_invoiced?.toLocaleString() || '0'}</h2>
+            <span className="sub">{activeTerm?.name || 'Current Term'}</span>
+          </div>
+        </GlassCard>
+
+        <GlassCard className="stats-card-v2 success">
+          <div className="stats-icon"><CheckCircle /></div>
+          <div className="stats-info">
+            <span className="label">Collection Rate</span>
+            <h2 className="value">{stats?.collection_rate || '0'}%</h2>
+            <div className="progress-mini">
+              <div className="fill" style={{ width: `${stats?.collection_rate || 0}%` }}></div>
+            </div>
+          </div>
+        </GlassCard>
+
+        <GlassCard className="stats-card-v2 danger">
+          <div className="stats-icon"><AlertTriangle /></div>
+          <div className="stats-info">
+            <span className="label">Outstanding Debt</span>
+            <h2 className="value">GH₵ {stats?.total_debt?.toLocaleString() || '0'}</h2>
+            <span className="sub">Awaiting Reconciliation</span>
+          </div>
+        </GlassCard>
       </div>
 
-      {/* Performance Pulse Dashboard */}
-      <section className="performance-pulse-header">
-        <div className="kpi-card revenue">
-           <div className="kpi-label">Revenue Potential</div>
-           <div className="kpi-value-row">
-              <span className="kpi-value">GH₵ {stats?.total_invoiced?.toLocaleString() || '0'}</span>
-              <span className="kpi-currency">TOTAL BILLABLE</span>
-           </div>
-           <div className="kpi-footer">
-              <BarChart3 size={12} className="u-opacity-60" />
-              <span className="trend-none">Active Term Cycle</span>
-           </div>
-           <Activity className="kpi-bg-icon" />
-        </div>
-
-        <div className="kpi-card collection">
-           <div className="kpi-label">Collection Rate</div>
-           <div className="kpi-value-row">
-              <span className="kpi-value">{stats?.collection_rate || '0'}%</span>
-              <span className="kpi-currency">RECONCILED</span>
-           </div>
-           <div className="kpi-footer">
-              <div className="collection-rate-indicator">
-                 <motion.div 
-                    initial={{ width: 0 }}
-                    animate={{ width: `${stats?.collection_rate || 0}%` }}
-                    className="collection-bar" 
-                 />
-              </div>
-              <span className="trend-up">Collection Pulse</span>
-           </div>
-           <Target className="kpi-bg-icon" />
-        </div>
-
-        <div className="kpi-card debt">
-           <div className="kpi-label">Student Debt</div>
-           <div className="kpi-value-row">
-              <span className="kpi-value">GH₵ {stats?.total_debt?.toLocaleString() || '0'}</span>
-              <span className="kpi-currency">OUTSTANDING</span>
-           </div>
-           <div className="kpi-footer">
-              <TrendingDown size={12} className="u-text-warning" />
-              <span className="u-text-warning u-font-bold">Arrears Impact</span>
-           </div>
-           <AlertTriangle className="kpi-bg-icon" />
-        </div>
-
-        <div className="kpi-card gap">
-           <div className="kpi-label">Revenue Gap</div>
-           <div className="kpi-value-row">
-              <span className="kpi-value">GH₵ {stats?.revenue_gap?.toLocaleString() || '0'}</span>
-              <span className="kpi-currency">RECONCILED GAP</span>
-           </div>
-           <div className="kpi-footer">
-              <span className="trend-none">Outstanding Deficit</span>
-           </div>
-           <FileText className="kpi-bg-icon" />
-        </div>
-      </section>
-
-      {/* Revenue Breakdown Section - Elite Governance View */}
-      {stats?.category_breakdown?.length > 0 && (
-        <section className="revenue-breakdown-bar u-mb-8">
-           <GlassCard hover={false} className="u-p-6">
-              <div className="u-flex-center-between u-mb-6">
-                 <div>
-                    <h3 className="card-title-main u-mb-1">Revenue Breakdown</h3>
-                    <p className="u-text-xs u-text-text-muted">Institutional income distribution across fee categories</p>
-                 </div>
-                 <div className="collection-summary-pill">
-                    <Activity size={14} className="u-mr-2" />
-                    Live Pulse
-                 </div>
-              </div>
-              <div className="breakdown-grid">
-                 {stats.category_breakdown.map((cat, idx) => (
-                    <div key={idx} className="breakdown-item">
-                       <div className="u-flex-center-between u-mb-2">
-                          <span className="breakdown-cat-name">{cat.name}</span>
-                          <span className="breakdown-cat-val">GH₵ {cat.amount.toLocaleString()}</span>
-                       </div>
-                       <div className="breakdown-progress-track">
-                          <motion.div 
-                             initial={{ width: 0 }}
-                             animate={{ width: `${(cat.amount / stats.total_invoiced) * 100}%` }}
-                             className="breakdown-progress-fill"
-                             style={{ backgroundColor: `hsl(${200 + (idx * 40)}, 70%, 60%)` }}
-                          />
-                       </div>
-                    </div>
-                 ))}
-              </div>
-           </GlassCard>
-        </section>
-      )}
-
-      <div className="finance-dashboard-grid">
-        {/* Sidebar / Filters / Summary */}
-        <aside className="finance-sidebar">
-          <GlassCard hover={false} className="fee-structures-card">
-            <div className="u-flex-center-between u-mb-4">
-               <h3 className="card-title-premium no-margin">Billing Index</h3>
-               {selectedClassId && (
-                 <button className="u-text-tiny text-btn" onClick={() => setSelectedClassId(null)}>Clear Focus</button>
-               )}
+      <div className="dashboard-actions-v2 u-mb-6">
+        <GlassCard className="action-banner-v2">
+          <div className="action-content">
+            <div className="action-icon"><Zap size={24} /></div>
+            <div className="action-text">
+              <h4>Ready to generate invoices?</h4>
+              <p>Deploy billing to apply allocated fees to all {ledgers.length} active students for {activeTerm?.name || 'this term'}.</p>
             </div>
+          </div>
+          <PremiumButton variant="primary" onClick={handleDeployBilling} loading={submitting}>
+            <Zap size={16} className="u-mr-2" />
+            Deploy Billing Now
+          </PremiumButton>
+        </GlassCard>
+      </div>
 
-            <div className="departmental-billing-index">
-              {departments.map(dept => {
-                const deptForms = forms.filter(f => f.department === dept.id);
-                if (deptForms.length === 0) return null;
-
-                return (
-                  <div key={dept.id} className="dept-billing-group">
-                    <div className="dept-billing-header">
-                      <span>{dept.name}</span>
-                    </div>
-                    <div className="class-billing-list">
-                      {deptForms.map(form => {
-                        const isActive = selectedClassId === form.id;
-                        return (
-                          <div 
-                            key={form.id} 
-                            className={`class-billing-item ${isActive ? 'active' : ''}`}
-                            onClick={() => setSelectedClassId(form.id)}
-                          >
-                            <span className="class-name">{form.name}</span>
-                            <div className="class-actions">
-                              <button 
-                                className="class-action-btn config" 
-                                title="Configure all fees"
-                                onClick={(e) => {
-                                  e.stopPropagation();
-                                  setEditingItem({ form: form.id });
-                                  setShowModal('bulk-configure');
-                                }}
-                              >
-                                <Settings size={14} />
-                              </button>
-                              <button 
-                                className="class-action-btn record" 
-                                title="Record fees for this class"
-                                onClick={(e) => {
-                                  e.stopPropagation();
-                                  setSelectedClassId(form.id);
-                                }}
-                              >
-                                <CreditCard size={14} />
-                              </button>
-                            </div>
-                          </div>
-                        );
-                      })}
-                    </div>
+      <div className="dashboard-grid-v2">
+        <GlassCard className="main-chart-card">
+          <div className="card-header-v2">
+            <h3>Revenue Breakdown</h3>
+            <div className="actions">
+              <PremiumButton variant="glass" size="xs">Weekly</PremiumButton>
+              <PremiumButton variant="glass" size="xs">Monthly</PremiumButton>
+            </div>
+          </div>
+          <div className="chart-placeholder">
+            <div className="simple-bars">
+              {stats?.category_breakdown?.map((cat, i) => (
+                <div key={i} className="bar-row">
+                  <span className="bar-label">{cat.name}</span>
+                  <div className="bar-track">
+                    <motion.div 
+                      initial={{ width: 0 }} 
+                      animate={{ width: `${(cat.amount / (stats.total_invoiced || 1)) * 100}%` }} 
+                      className="bar-fill"
+                    />
                   </div>
-                );
-              })}
+                  <span className="bar-value">GH₵ {cat.amount.toLocaleString()}</span>
+                </div>
+              ))}
             </div>
+          </div>
+        </GlassCard>
 
-            <div className="finance-sidebar-footer u-mt-4 u-gap-2 u-flex-col">
-              <PremiumButton 
-                variant="glass" 
-                size="sm" 
-                className="full-width"
-                onClick={() => { setEditingItem(null); setSelectedForms([]); setShowModal('structure'); }}
-              >
-                Manual Entry
-              </PremiumButton>
-              <PremiumButton 
-                variant="glass" 
-                size="sm" 
-                className="full-width"
-                onClick={() => setShowModal('category')}
-              >
-                Fee Categories
-              </PremiumButton>
-            </div>
-          </GlassCard>
-
-          <GlassCard hover={false} className="reminders-card">
-            <h3 className="card-title-premium">Reminders</h3>
-            <div className="reminder-alert">
-              <AlertTriangle className="icon-sm u-text-warning u-shrink-none" />
-              <div>
-                <p className="u-text-xs u-font-semibold u-text-white">Pending Invoices</p>
-                <p className="u-text-10px u-text-text-secondary u-mt-1">Basic 7 PTA fees haven't been applied for Term 2.</p>
+        <GlassCard className="recent-activity-card">
+          <div className="card-header-v2">
+            <h3>Recent Collections</h3>
+            <button className="text-link" onClick={() => changeTab('transactions')}>View All</button>
+          </div>
+          <div className="activity-list">
+            {transactions.slice(0, 5).map(tx => (
+              <div key={tx.id} className="activity-item">
+                <div className={`icon ${tx.transaction_type.toLowerCase()}`}><CreditCard size={14}/></div>
+                <div className="details">
+                  <span className="title">{tx.description}</span>
+                  <span className="time">{new Date(tx.timestamp).toLocaleTimeString()}</span>
+                </div>
+                <span className={`amount ${tx.transaction_type === 'PAYMENT' ? 'plus' : 'minus'}`}>
+                  {tx.transaction_type === 'PAYMENT' ? '+' : '-'} GH₵ {tx.amount}
+                </span>
               </div>
-            </div>
-          </GlassCard>
-        </aside>
+            ))}
+          </div>
+        </GlassCard>
+      </div>
 
-        {/* Main Ledger Table */}
-        <main className="finance-main-content">
-          <GlassCard hover={false} className="u-overflow-hidden">
-            <div className="ledger-search-bar">
-              <h2 className="card-title-main">Student Ledgers</h2>
-              <div className="search-input-wrapper">
-                <Search className="search-icon-fixed" />
-                <input 
-                  type="text" 
-                  placeholder="Student name or ID..."
-                  value={searchTerm}
-                  onChange={(e) => setSearchTerm(e.target.value)}
-                  className="search-input-premium"
-                />
+      {termProgressionData && <TermProgressionWidget />}
+    </motion.div>
+  );
+
+  const TermProgressionWidget = () => (
+    <motion.div
+      initial={{ opacity: 0, y: 10 }}
+      animate={{ opacity: 1, y: 0 }}
+      className="term-progression-widget"
+    >
+      <div className="widget-header">
+        <h3>Term Performance Progression</h3>
+        <span className="subtitle">{activeYear?.year} Academic Year</span>
+      </div>
+      
+      <div className="term-pills-container">
+        {termProgressionData?.terms?.map((term, idx) => (
+          <motion.div
+            key={term.id}
+            className={`term-pill ${term.status.toLowerCase()}`}
+            initial={{ opacity: 0, x: -20 }}
+            animate={{ opacity: 1, x: 0 }}
+            transition={{ delay: idx * 0.1 }}
+          >
+            <div className="pill-header">
+              <div className="term-info">
+                <h4>{term.name}</h4>
+                <span className={`status-badge ${term.status.toLowerCase()}`}>
+                  {term.status === 'ACTIVE' ? '● Active' : term.status === 'CLOSED' ? '✓ Closed' : '○ Not Started'}
+                </span>
+              </div>
+              <div className="collection-indicator">
+                <div className="circle-progress" style={{
+                  background: `conic-gradient(#4f46e5 ${term.collection_rate}%, #e5e7eb ${term.collection_rate}%)`
+                }}>
+                  <span>{Math.round(term.collection_rate)}%</span>
+                </div>
               </div>
             </div>
             
-            <div className="table-scroll-container">
-              <table className="premium-ledger-table">
+            <div className="pill-stats">
+              <div className="stat">
+                <span className="label">Invoiced</span>
+                <span className="value">GH₵ {term.total_invoiced.toLocaleString('en-US', {maximumFractionDigits: 0})}</span>
+              </div>
+              <div className="stat">
+                <span className="label">Collected</span>
+                <span className="value">GH₵ {term.total_collected.toLocaleString('en-US', {maximumFractionDigits: 0})}</span>
+              </div>
+              <div className="stat">
+                <span className="label">Outstanding</span>
+                <span className="value">GH₵ {term.outstanding.toLocaleString('en-US', {maximumFractionDigits: 0})}</span>
+              </div>
+            </div>
+          </motion.div>
+        ))}
+      </div>
+    </motion.div>
+  );
+
+  const HistoricalReportsTab = () => {
+    const [expandedYears, setExpandedYears] = useState(new Set());
+    const [searchTerm, setSearchTerm] = useState('');
+    
+    const toggleYear = (yearId) => {
+      const newExpanded = new Set(expandedYears);
+      if (newExpanded.has(yearId)) newExpanded.delete(yearId);
+      else newExpanded.add(yearId);
+      setExpandedYears(newExpanded);
+    };
+
+    // Prepare chart data
+    const chartData = years.map(year => {
+      const yearTermIds = new Set(terms.filter(term => term.year === year.id).map(term => term.id));
+      const yearTransactions = transactions.filter(tx => yearTermIds.has(tx.term));
+      const invoiced = yearTransactions
+        .filter(tx => tx.transaction_type === 'INVOICE')
+        .reduce((sum, tx) => sum + Number(tx.amount || 0), 0);
+      const collected = yearTransactions
+        .filter(tx => tx.transaction_type === 'PAYMENT')
+        .reduce((sum, tx) => sum + Number(tx.amount || 0), 0);
+      return {
+        name: year.year,
+        invoiced,
+        collected
+      };
+    }).reverse().slice(-5); // Last 5 years
+
+    // Filter transactions for read-only table
+    const filteredArchiveTx = transactions.filter(tx => 
+      !searchTerm || 
+      (tx.student_name?.toLowerCase() || '').includes(searchTerm.toLowerCase()) ||
+      (tx.reference_number?.toLowerCase() || '').includes(searchTerm.toLowerCase())
+    );
+
+    return (
+    <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="tab-content-v2">
+      <div className="section-header-v2 u-mb-6">
+        <div className="u-flex-col">
+          <h2 className="u-text-2xl u-font-black">Historical Financial Reports</h2>
+          <p className="u-text-muted u-text-sm">School administrators have read-only access to archived financial records and year-over-year analysis.</p>
+        </div>
+      </div>
+
+      {/* Recharts Visualization */}
+      {chartData.length > 0 && (
+        <GlassCard className="u-mb-6">
+          <div className="card-header-v2">
+            <h3>Revenue History (Last 5 Years)</h3>
+          </div>
+          <div className="historical-chart-container">
+            <ResponsiveContainer width="100%" height="100%">
+              <BarChart data={chartData} margin={{ top: 20, right: 30, left: 20, bottom: 5 }}>
+                <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.1)" vertical={false} />
+                <XAxis dataKey="name" axisLine={false} tickLine={false} />
+                <YAxis tickFormatter={(val) => `GH₵${val >= 1000 ? (val/1000).toFixed(1)+'k' : val}`} axisLine={false} tickLine={false} />
+                <Tooltip cursor={{ fill: 'rgba(255,255,255,0.05)' }} content={({ active, payload, label }) => {
+                  if (active && payload && payload.length) {
+                    return (
+                      <div className="custom-chart-tooltip">
+                        <p className="label">{label}</p>
+                        <p className="tooltip-item"><span style={{color: payload[0].color}}>Invoiced:</span> GH₵ {payload[0].value.toLocaleString()}</p>
+                        <p className="tooltip-item"><span style={{color: payload[1].color}}>Collected:</span> GH₵ {payload[1].value.toLocaleString()}</p>
+                      </div>
+                    );
+                  }
+                  return null;
+                }} />
+                <Legend iconType="circle" wrapperStyle={{ paddingTop: '10px' }} />
+                <Bar dataKey="invoiced" name="Total Invoiced" fill="#38bdf8" radius={[4, 4, 0, 0]} barSize={40} />
+                <Bar dataKey="collected" name="Total Collected" fill="#10b981" radius={[4, 4, 0, 0]} barSize={40} />
+              </BarChart>
+            </ResponsiveContainer>
+          </div>
+        </GlassCard>
+      )}
+
+      {/* Year-over-Year Comparison */}
+      {yearComparisonData && (
+        <GlassCard className="u-mb-6">
+          <div className="card-header-v2">
+            <h3>Year-over-Year Comparison</h3>
+          </div>
+          
+          <div className="yoy-comparison-grid">
+            <div className="yoy-column">
+              <h4>{yearComparisonData.current_year?.year} (Current)</h4>
+              <div className="yoy-stats">
+                <div className="yoy-stat">
+                  <span className="label">Total Invoiced</span>
+                  <span className="value">GH₵ {yearComparisonData.current_year?.total_invoiced?.toLocaleString('en-US', {maximumFractionDigits: 0})}</span>
+                </div>
+                <div className="yoy-stat">
+                  <span className="label">Total Collected</span>
+                  <span className="value">GH₵ {yearComparisonData.current_year?.total_collected?.toLocaleString('en-US', {maximumFractionDigits: 0})}</span>
+                </div>
+                <div className="yoy-stat">
+                  <span className="label">Collection Rate</span>
+                  <span className="value">{yearComparisonData.current_year?.collection_rate}%</span>
+                </div>
+                <div className="yoy-stat">
+                  <span className="label">Outstanding</span>
+                  <span className="value">GH₵ {yearComparisonData.current_year?.outstanding?.toLocaleString('en-US', {maximumFractionDigits: 0})}</span>
+                </div>
+              </div>
+            </div>
+
+            {yearComparisonData.previous_year && (
+              <>
+                <div className="yoy-divider"></div>
+                <div className="yoy-column">
+                  <h4>{yearComparisonData.previous_year?.year} (Previous)</h4>
+                  <div className="yoy-stats">
+                    <div className="yoy-stat">
+                      <span className="label">Total Invoiced</span>
+                      <span className="value">GH₵ {yearComparisonData.previous_year?.total_invoiced?.toLocaleString('en-US', {maximumFractionDigits: 0})}</span>
+                    </div>
+                    <div className="yoy-stat">
+                      <span className="label">Total Collected</span>
+                      <span className="value">GH₵ {yearComparisonData.previous_year?.total_collected?.toLocaleString('en-US', {maximumFractionDigits: 0})}</span>
+                    </div>
+                    <div className="yoy-stat">
+                      <span className="label">Collection Rate</span>
+                      <span className="value">{yearComparisonData.previous_year?.collection_rate}%</span>
+                    </div>
+                    <div className="yoy-stat">
+                      <span className="label">Outstanding</span>
+                      <span className="value">GH₵ {yearComparisonData.previous_year?.outstanding?.toLocaleString('en-US', {maximumFractionDigits: 0})}</span>
+                    </div>
+                  </div>
+                </div>
+              </>
+            )}
+          </div>
+
+          {yearComparisonData.deltas && (
+            <div className="yoy-deltas">
+              <h4>Change vs Previous Year</h4>
+              <div className="delta-grid">
+                <div className={`delta-item ${yearComparisonData.deltas.invoiced_delta >= 0 ? 'positive' : 'negative'}`}>
+                  <span className="label">Invoiced Change</span>
+                  <span className="delta">
+                    {yearComparisonData.deltas.invoiced_delta >= 0 ? '↑' : '↓'} GH₵ {Math.abs(yearComparisonData.deltas.invoiced_delta).toLocaleString('en-US', {maximumFractionDigits: 0})}
+                  </span>
+                </div>
+                <div className={`delta-item ${yearComparisonData.deltas.collected_delta >= 0 ? 'positive' : 'negative'}`}>
+                  <span className="label">Collected Change</span>
+                  <span className="delta">
+                    {yearComparisonData.deltas.collected_delta >= 0 ? '↑' : '↓'} GH₵ {Math.abs(yearComparisonData.deltas.collected_delta).toLocaleString('en-US', {maximumFractionDigits: 0})}
+                  </span>
+                </div>
+                <div className={`delta-item ${yearComparisonData.deltas.collection_rate_delta >= 0 ? 'positive' : 'negative'}`}>
+                  <span className="label">Collection Rate Change</span>
+                  <span className="delta">
+                    {yearComparisonData.deltas.collection_rate_delta >= 0 ? '↑' : '↓'} {Math.abs(yearComparisonData.deltas.collection_rate_delta).toFixed(1)}%
+                  </span>
+                </div>
+              </div>
+            </div>
+          )}
+        </GlassCard>
+      )}
+
+      <GlassCard>
+        <div className="card-header-v2">
+          <h3>Report Archive</h3>
+          <span className="subtitle">Interactive school financial history</span>
+        </div>
+        <div className="archive-summary-grid">
+          {years.map(year => {
+            const yearTerms = terms.filter(term => term.year === year.id);
+            const yearTermIds = new Set(yearTerms.map(term => term.id));
+            const yearTransactions = transactions.filter(tx => yearTermIds.has(tx.term));
+            
+            const invoiced = yearTransactions
+              .filter(tx => tx.transaction_type === 'INVOICE')
+              .reduce((sum, tx) => sum + Number(tx.amount || 0), 0);
+            const collected = yearTransactions
+              .filter(tx => tx.transaction_type === 'PAYMENT')
+              .reduce((sum, tx) => sum + Number(tx.amount || 0), 0);
+            const rate = invoiced > 0 ? (collected / invoiced) * 100 : 0;
+            
+            let fillClass = 'fill-danger';
+            if (rate >= 90) fillClass = 'fill-success';
+            else if (rate >= 75) fillClass = 'fill-warning';
+
+            const isExpanded = expandedYears.has(year.id);
+
+            return (
+              <div key={year.id}>
+                <div 
+                  className="archive-summary-row glass-panel u-mb-2" 
+                  style={{ borderRadius: isExpanded ? '12px 12px 0 0' : '12px', borderBottom: isExpanded ? 'none' : '' }}
+                  onClick={() => toggleYear(year.id)}
+                >
+                  <div className="archive-summary-top">
+                    <div>
+                      <h4 className="u-flex u-items-center u-gap-2">
+                        {year.year} 
+                        {isExpanded ? <ChevronRight size={16} style={{transform: 'rotate(90deg)', transition: 'transform 0.2s'}}/> : <ChevronRight size={16} style={{transition: 'transform 0.2s'}}/>}
+                      </h4>
+                      <span>{yearTermIds.size} term(s) / {yearTransactions.length} transaction(s)</span>
+                    </div>
+                    <span className={`status-badge ${year.is_active ? 'active' : 'historical'}`} style={{background: year.is_active ? 'rgba(16, 185, 129, 0.15)' : 'rgba(255, 255, 255, 0.1)', color: year.is_active ? '#10b981' : '#94a3b8'}}>
+                      {year.is_active ? '● LIVE' : 'ARCHIVED'}
+                    </span>
+                  </div>
+                  <div className="archive-summary-stats">
+                    <div>
+                      <span>Invoiced</span>
+                      <strong>GHS {invoiced.toLocaleString('en-US', { maximumFractionDigits: 0 })}</strong>
+                    </div>
+                    <div>
+                      <span>Collected</span>
+                      <strong>GHS {collected.toLocaleString('en-US', { maximumFractionDigits: 0 })}</strong>
+                    </div>
+                    <div>
+                      <span>Outstanding</span>
+                      <strong>GHS {(invoiced - collected).toLocaleString('en-US', { maximumFractionDigits: 0 })}</strong>
+                    </div>
+                    <div>
+                      <span>Collection Rate</span>
+                      <strong>{rate.toFixed(1)}%</strong>
+                      <div className="collection-progress-wrapper">
+                        <div className="collection-progress-bar">
+                          <div className={`collection-progress-fill ${fillClass}`} style={{ width: `${Math.min(rate, 100)}%` }}></div>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+                
+                {/* Accordion Drill-Down */}
+                <AnimatePresence>
+                  {isExpanded && (
+                    <motion.div 
+                      initial={{ height: 0, opacity: 0 }}
+                      animate={{ height: 'auto', opacity: 1 }}
+                      exit={{ height: 0, opacity: 0 }}
+                      className="u-overflow-hidden"
+                    >
+                      <div className="term-breakdown-container u-mb-4">
+                        <div className="term-breakdown-header">Term-by-Term Breakdown</div>
+                        {yearTerms.length > 0 ? (
+                          <div className="term-breakdown-grid">
+                            {yearTerms.map(term => {
+                              const termTxs = transactions.filter(tx => tx.term === term.id);
+                              const termInvoiced = termTxs.filter(tx => tx.transaction_type === 'INVOICE').reduce((s, tx) => s + Number(tx.amount || 0), 0);
+                              const termCollected = termTxs.filter(tx => tx.transaction_type === 'PAYMENT').reduce((s, tx) => s + Number(tx.amount || 0), 0);
+                              
+                              return (
+                                <div key={term.id} className="term-stat-card">
+                                  <h5>{term.term_display || term.term}</h5>
+                                  <div className="term-metrics">
+                                    <div><span className="label">Invoiced</span><span className="value">GH₵ {termInvoiced.toLocaleString()}</span></div>
+                                    <div><span className="label">Collected</span><span className="value u-text-emerald-400">GH₵ {termCollected.toLocaleString()}</span></div>
+                                    <div className="u-mt-1"><span className="label">Debt Added</span><span className="value debt">GH₵ {(termInvoiced - termCollected).toLocaleString()}</span></div>
+                                  </div>
+                                </div>
+                              );
+                            })}
+                          </div>
+                        ) : (
+                          <div className="u-text-sm u-text-muted">No terms defined for this year.</div>
+                        )}
+                      </div>
+                    </motion.div>
+                  )}
+                </AnimatePresence>
+              </div>
+            );
+          })}
+          {years.length === 0 && (
+            <div className="archive-empty-state">
+              <FileText size={22} />
+              <span>No academic years are available for financial reporting yet.</span>
+            </div>
+          )}
+        </div>
+      </GlassCard>
+
+      <GlassCard className="u-mt-6">
+        <div className="card-header-v2 u-flex u-justify-between u-items-center">
+          <div>
+            <h3>Read-Only Transaction Records</h3>
+            <span className="subtitle">Latest {filteredArchiveTx.length > 75 ? 75 : filteredArchiveTx.length} matching records across available academic years</span>
+          </div>
+          <div className="u-flex u-items-center">
+            <Search size={16} className="u-text-muted-v2 u-absolute u-ml-3" />
+            <input 
+              type="text" 
+              className="search-filter-v2 u-pl-9" 
+              placeholder="Search by student or ref no..." 
+              value={searchTerm}
+              onChange={(e) => setSearchTerm(e.target.value)}
+            />
+          </div>
+        </div>
+        <div className="table-responsive u-mt-4">
+          <table className="v2-table elite archive-table">
+            <thead>
+              <tr>
+                <th>Date</th>
+                <th>Student</th>
+                <th>Year / Term</th>
+                <th>Type</th>
+                <th>Description</th>
+                <th>Ref No.</th>
+                <th className="u-text-right">Amount</th>
+              </tr>
+            </thead>
+            <tbody>
+              {[...filteredArchiveTx]
+                .sort((a, b) => new Date(b.timestamp || 0) - new Date(a.timestamp || 0))
+                .slice(0, 75)
+                .map(tx => {
+                  const term = terms.find(t => t.id === tx.term);
+                  return (
+                    <tr key={tx.id}>
+                      <td>{tx.timestamp ? new Date(tx.timestamp).toLocaleDateString() : 'N/A'}</td>
+                      <td className="u-font-bold u-text-primary">{tx.student_name || 'N/A'}</td>
+                      <td>{term?.year_detail?.year || 'Unassigned'} / {tx.term_name || term?.term_display || 'N/A'}</td>
+                      <td><span className={`tx-badge ${tx.transaction_type?.toLowerCase() || 'unknown'}`}>{tx.transaction_type_display || tx.transaction_type || 'Unknown'}</span></td>
+                      <td>{tx.description || 'N/A'}</td>
+                      <td>{tx.reference_number || '-'}</td>
+                      <td className={`u-text-right u-font-bold ${tx.transaction_type === 'PAYMENT' ? 'u-text-emerald-400' : ''}`}>
+                        GHS {Number(tx.amount || 0).toLocaleString('en-US', { maximumFractionDigits: 0 })}
+                      </td>
+                    </tr>
+                  );
+                })}
+              {filteredArchiveTx.length === 0 && (
+                <tr>
+                  <td colSpan="7" className="u-text-center u-text-muted u-py-8">
+                    No matching financial transactions found.
+                  </td>
+                </tr>
+              )}
+            </tbody>
+          </table>
+        </div>
+      </GlassCard>
+    </motion.div>
+  );
+  };
+
+  const TransactionsTab = () => {
+    const filteredTransactions = transactions.filter(tx => {
+      const matchesSearch = (tx.student_name?.toLowerCase() || '').includes(txSearchTerm.toLowerCase()) || 
+                           (tx.reference_number?.toLowerCase() || '').includes(txSearchTerm.toLowerCase()) ||
+                           (tx.description?.toLowerCase() || '').includes(txSearchTerm.toLowerCase());
+      const matchesType = txTypeFilter === 'ALL' || tx.transaction_type === txTypeFilter;
+      return matchesSearch && matchesType;
+    });
+
+    return (
+      <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="tab-content-v2">
+        <div className="section-header-v2 u-mb-6">
+          <div className="u-flex-col">
+            <h2 className="u-text-2xl u-font-black">Global Transaction History</h2>
+            <p className="u-text-muted u-text-sm">Complete audit trail of all institutional financial movements.</p>
+          </div>
+          <div className="u-flex u-gap-4 u-items-center">
+             <PremiumButton 
+               variant="primary" 
+               size="sm"
+               onClick={() => {
+                 changeTab('ledger');
+                 notify('Please select a student from the ledger to record a transaction.', 'info');
+               }}
+             >
+               <Plus size={16} className="u-mr-2" /> Record Transaction
+             </PremiumButton>
+             <div className="u-h-8 u-w-1px u-bg-white-10"></div>
+             <select 
+              className="v2-select filter-select" 
+              value={txTypeFilter}
+              onChange={(e) => setTxTypeFilter(e.target.value)}
+            >
+              <option value="ALL">All Types</option>
+              <option value="PAYMENT">Payments Only</option>
+              <option value="INVOICE">Invoices Only</option>
+              <option value="ADJUSTMENT">Adjustments Only</option>
+              <option value="REFUND">Refunds Only</option>
+            </select>
+            <div className="search-box-v2 premium">
+              <Search size={18} className="search-icon" />
+              <input 
+                type="text" 
+                placeholder="Search by student, ref, or description..." 
+                value={txSearchTerm}
+                onChange={(e) => setTxSearchTerm(e.target.value)}
+              />
+            </div>
+          </div>
+        </div>
+
+        <GlassCard className="ledger-card-v2 elite-border">
+          <div className="table-responsive">
+            <table className="v2-table elite">
+              <thead>
+                <tr>
+                  <th>Student</th>
+                  <th>Date & Time</th>
+                  <th>Type</th>
+                  <th>Description</th>
+                  <th>Method</th>
+                  <th>Ref No.</th>
+                  <th>Auth By</th>
+                  <th className="u-text-right">Amount</th>
+                </tr>
+              </thead>
+              <tbody>
+                {filteredTransactions.map(tx => (
+                  <tr key={tx.id}>
+                    <td className="u-font-bold u-text-primary">{tx.student_name}</td>
+                    <td className="u-text-tiny u-text-muted">
+                      {new Date(tx.timestamp).toLocaleString([], { dateStyle: 'short', timeStyle: 'short' })}
+                    </td>
+                    <td>
+                      <span className={`badge ${tx.transaction_type.toLowerCase()}`}>
+                        {tx.transaction_type}
+                      </span>
+                    </td>
+                    <td className="u-text-tiny">{tx.description}</td>
+                    <td className="u-text-tiny u-text-muted">{tx.payment_method_display || '—'}</td>
+                    <td className="u-text-tiny u-font-mono">{tx.reference_number || '—'}</td>
+                    <td className="u-text-tiny">
+                       <span className="u-flex u-items-center u-gap-1">
+                          <User size={10}/> {tx.recorded_by_name || 'System'}
+                       </span>
+                    </td>
+                    <td className={`u-text-right u-font-bold ${tx.transaction_type === 'PAYMENT' || tx.transaction_type === 'ADJUSTMENT' ? 'u-text-emerald' : 'u-text-rose'}`}>
+                      {tx.transaction_type === 'PAYMENT' || tx.transaction_type === 'ADJUSTMENT' ? '+' : '-'} GH₵ {tx.amount}
+                    </td>
+                  </tr>
+                ))}
+                {filteredTransactions.length === 0 && (
+                  <tr>
+                    <td colSpan="8" className="u-text-center u-text-muted u-py-12">
+                      No transactions found matching your criteria.
+                    </td>
+                  </tr>
+                )}
+              </tbody>
+            </table>
+          </div>
+        </GlassCard>
+      </motion.div>
+    );
+  };
+
+  const DepartmentsTab = () => (
+    <motion.div initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }} className="tab-content-v2">
+      <div className="section-header-v2">
+        <h2>Departmental Billing Manager</h2>
+        <p>Set standard fees at the department level to apply them to all classes within that department.</p>
+      </div>
+
+      <div className="dept-grid-v2">
+        {departments.length > 0 ? (
+          departments.map(dept => {
+            const deptFees = structures.filter(s => s.department === dept.id && s.academic_year === activeYear?.id);
+            const totalDeptFee = deptFees.reduce((sum, f) => sum + parseFloat(f.amount), 0);
+            
+            return (
+              <GlassCard key={dept.id} className="dept-card-v2" onClick={() => setSelectedDept(dept)}>
+                <div className="dept-icon"><Building /></div>
+                <div className="dept-info">
+                  <h3>{dept.name}</h3>
+                  <span className="count">{forms.filter(f => f.department === dept.id).length} Classes</span>
+                </div>
+                <div className="dept-price">
+                  <span className="label">Total Fees</span>
+                  <span className="value">GH₵ {totalDeptFee.toLocaleString()}</span>
+                </div>
+                <ChevronRight className="arrow" />
+              </GlassCard>
+            );
+          })
+        ) : (
+          <GlassCard className="empty-state-card-v2">
+            <div className="empty-content">
+              <Building size={48} className="u-mb-4 u-text-muted" />
+              <h3>No Departments Found</h3>
+              <p>You haven't defined any departments in the Academics Hub yet. Fees are managed at the departmental level.</p>
+              <PremiumButton variant="primary" onClick={() => window.location.href = '/static/admin/academics?tab=departments'}>
+                Go to Academics Setup
+              </PremiumButton>
+            </div>
+          </GlassCard>
+        )}
+      </div>
+
+      {selectedDept && (
+        <PremiumModal 
+          isOpen={!!selectedDept} 
+          onClose={() => setSelectedDept(null)}
+          title={`Billing: ${selectedDept.name}`}
+          size="lg"
+        >
+          <div className="dept-settings-modal">
+            <div className="modal-actions-v2">
+              <PremiumButton variant="primary" size="sm" onClick={() => {
+                setEditingItem({ department: selectedDept.id, academic_year: activeYear?.id });
+                setShowModal('edit-fee');
+              }}>
+                <Plus size={14} className="u-mr-2" /> Add Department Fee
+              </PremiumButton>
+            </div>
+
+            <div className="fee-list-v2">
+              <table className="v2-table">
                 <thead>
                   <tr>
-                    <th>Student</th>
-                    <th>Admission No.</th>
-                    <th>Current Balance</th>
-                    <th>Status</th>
-                    <th className="u-text-right">Actions</th>
+                    <th>Fee Category</th>
+                    <th>Applicability</th>
+                    <th>Amount</th>
+                    <th>Actions</th>
                   </tr>
                 </thead>
                 <tbody>
-                  {loading ? (
-                    <tr>
-                      <td colSpan="5" className="table-empty-state">Loading financial records...</td>
-                    </tr>
-                  ) : filteredLedgers.map((ledger) => (
-                    <tr key={ledger.id}>
+                  {structures.filter(s => s.department === selectedDept.id && s.academic_year === activeYear?.id).map(fee => (
+                    <tr key={fee.id}>
+                      <td className="u-font-bold">{fee.category_name}</td>
+                      <td>{fee.applicability}</td>
+                      <td className="u-text-accent">GH₵ {fee.amount}</td>
                       <td>
-                        <div className="student-info-cell">
-                          <div className="student-avatar-mini">
-                            <span>{ledger.student_name.charAt(0)}</span>
-                          </div>
-                          <span className="ledger-student-name">{ledger.student_name}</span>
+                        <div className="u-flex u-gap-2">
+                          <button className="icon-btn" onClick={() => {
+                            setEditingItem(fee);
+                            setShowModal('edit-fee');
+                          }}><Edit size={14}/></button>
+                          <button className="icon-btn delete" onClick={async () => {
+                            const isConfirmed = await confirm(
+                              "Delete Fee",
+                              "Delete this department fee?",
+                              { variant: 'danger' }
+                            );
+                            if (isConfirmed) {
+                              await deleteFeeStructure(fee.id);
+                              fetchData();
+                            }
+                          }}><Trash2 size={14}/></button>
                         </div>
-                      </td>
-                      <td className="u-text-text-secondary">
-                        {ledger.admission_number}
-                      </td>
-                      <td>
-                        <span className={`balance-ticker ${parseFloat(ledger.balance) < 0 ? 'negative' : 'positive'}`}>
-                          GH₵ {Math.abs(ledger.balance).toLocaleString()} {parseFloat(ledger.balance) < 0 ? '(Debt)' : '(Credit)'}
-                        </span>
-                      </td>
-                      <td>
-                        <span className={`status-pill ${parseFloat(ledger.balance) < 0 ? 'pending' : 'cleared'}`}>
-                          {parseFloat(ledger.balance) < 0 ? 'Pending' : 'Cleared'}
-                        </span>
-                      </td>
-                      <td className="u-text-right">
-                        <button className="text-btn u-transition-colors" onClick={() => handleShowDetails(ledger)}>Details</button>
                       </td>
                     </tr>
                   ))}
                 </tbody>
               </table>
             </div>
-          </GlassCard>
 
-          {/* Recent Auditable Transactions */}
-          <GlassCard hover={false}>
-            <div className="transactions-header">
-              <h2 className="card-title-main">Recent Transactions</h2>
-              <PremiumButton variant="glass" size="sm">View All</PremiumButton>
-            </div>
-            <div className="transaction-list">
-              {transactions.slice(0, 5).map(tx => (
-                <div key={tx.id} className="transaction-item">
-                  <div className="tx-main-info">
-                    <div className={`tx-icon-badge ${tx.transaction_type === 'PAYMENT' ? 'payment' : 'bill'}`}>
-                      {tx.transaction_type === 'PAYMENT' ? <Wallet className="icon-sm" /> : <FileText className="icon-sm" />}
-                    </div>
-                    <div>
-                      <p className="tx-desc">{tx.description}</p>
-                      <p className="tx-meta">{new Date(tx.timestamp).toLocaleDateString()} • {tx.payment_method_display || 'Debit'}</p>
-                    </div>
-                  </div>
-                  <div className="tx-amount-col">
-                    <p className="tx-amount-value">
-                      {tx.transaction_type === 'PAYMENT' ? '+' : '-'} {tx.amount} GH₵
-                    </p>
-                    <p className="tx-ref">{tx.reference_number || 'Internal system'}</p>
-                  </div>
-                </div>
-              ))}
-            </div>
-          </GlassCard>
-        </main>
-      </div>
-
-      <PremiumModal 
-        isOpen={showModal === 'structure'} 
-        onClose={() => setShowModal(null)} 
-        title={editingItem ? "Refine Fee Structure" : "Establish Fee Structure"}
-        footer={
-          <PremiumButton type="submit" form="fee-structure-form" loading={submitting} variant="primary" className="full-width">
-            {editingItem ? "Commit Refinement" : `Deploy Structure for ${sessionYear ? years.find(y => y.id.toString() === sessionYear)?.year : activeYear?.year || 'Selection'}`}
-          </PremiumButton>
-        }
-      >
-        <form id="fee-structure-form" onSubmit={handleSubmitStructure} className="finance-form-stack">
-          {renderAlert()}
-          <div className="finance-input-group">
-            <label className="finance-label">Fee Category</label>
-            <select name="category" required className="finance-input-premium" defaultValue={editingItem?.category}>
-              <option value="">Select Category</option>
-              {categories.map(c => <option key={c.id} value={c.id}>{c.name}</option>)}
-            </select>
-          </div>
-          
-          <div className="finance-grid-compact">
-            <div className="finance-input-group">
-              <label className="finance-label">
-                Academic Year 
-                {!editingItem && !sessionYear && activeYear && <span className="auto-fill-badge">Active Preferred</span>}
-              </label>
-              <select 
-                name="academic_year" 
-                required 
-                className="finance-input-premium" 
-                defaultValue={editingItem?.academic_year || sessionYear || activeYear?.id || ''}
-                onChange={(e) => setSessionYear(e.target.value)}
-              >
-                <option value="">Select Year</option>
-                {years.map(y => <option key={y.id} value={y.id}>{y.year} {y.is_active ? '(Active)' : ''}</option>)}
-              </select>
-              {sessionYear && sessionYear !== activeYear?.id?.toString() && (
-                <p className="u-text-tiny u-text-warning u-mt-1">Note: You are deploying to a non-active year.</p>
-              )}
-            </div>
-            <div className="finance-input-group">
-              <label className="finance-label">Target Classes (Bulk Selector)</label>
-              <div className="class-selection-matrix">
-                <div className="matrix-header">
-                    <span className="u-text-tiny u-opacity-60">{selectedForms.length} selected</span>
-                    <button 
-                      type="button" 
-                      className="text-btn u-text-tiny"
-                      onClick={() => {
-                          if (selectedForms.length === forms.length) setSelectedForms([]);
-                          else setSelectedForms(forms.map(f => f.id));
-                      }}
-                    >
-                      {selectedForms.length === forms.length ? 'Deselect All' : 'Select All Institutional Classes'}
-                    </button>
-                </div>
-                <div className="matrix-scroll-area">
-                    {departments.map(dept => {
-                      const deptForms = forms.filter(f => f.department === dept.id);
-                      if (deptForms.length === 0) return null;
-                      return (
-                          <div key={dept.id} className="matrix-dept-group">
-                            <p className="matrix-dept-label">{dept.name}</p>
-                            <div className="matrix-grid">
-                                {deptForms.map(f => (
-                                  <div 
-                                      key={f.id} 
-                                      className={`matrix-item ${selectedForms.includes(f.id) ? 'active' : ''}`}
-                                      onClick={() => {
-                                          if (selectedForms.includes(f.id)) setSelectedForms(prev => prev.filter(id => id !== f.id));
-                                          else setSelectedForms(prev => [...prev, f.id]);
-                                      }}
-                                  >
-                                    {f.name}
-                                  </div>
-                                ))}
-                            </div>
-                          </div>
-                      );
-                    })}
-                </div>
-              </div>
-            </div>
-          </div>
-
-          <div className="finance-input-group">
-            <label className="finance-label">Amount (GH₵)</label>
-            <input 
-              name="amount" 
-              type="number" 
-              step="0.01" 
-              required 
-              placeholder="0.00" 
-              className="finance-input-premium" 
-              defaultValue={editingItem?.amount} 
-            />
-          </div>
-
-          </form>
-      </PremiumModal>
-
-      {/* Record Payment Modal */}
-      <PremiumModal 
-        isOpen={showModal === 'payment'} 
-        onClose={() => setShowModal(null)} 
-        title="Record Student Payment"
-        footer={
-          <PremiumButton type="submit" form="payment-form" loading={submitting} variant="primary" className="full-width">
-            Record Payment for {sessionTerm ? terms.find(t => t.id.toString() === sessionTerm)?.name : activeTerm?.name || 'Selection'}
-          </PremiumButton>
-        }
-      >
-        <form id="payment-form" onSubmit={handleSubmitPayment} className="finance-form-stack">
-          {renderAlert()}
-          <div className="finance-input-group">
-            <label className="finance-label">Student Ledger</label>
-            <div className="search-dropdown-container">
-              {paymentSelectedLedger ? (
-                <div className="selected-student-pill">
-                  <div className="u-flex u-items-center u-gap-3">
-                    <div className="student-avatar-mini">
-                      <span>{paymentSelectedLedger.student_name.charAt(0)}</span>
-                    </div>
-                    <div>
-                      <p className="u-font-bold u-text-white u-text-sm">{paymentSelectedLedger.student_name}</p>
-                      <p className="u-text-10px u-text-text-muted">{paymentSelectedLedger.admission_number} • Bal: GH₵ {paymentSelectedLedger.balance}</p>
-                    </div>
-                  </div>
-                  <button 
-                    type="button" 
-                    className="text-btn u-text-tiny" 
-                    onClick={() => {
-                        setPaymentSelectedLedger(null);
-                        setPaymentSearchTerm('');
-                    }}
-                  >
-                    Clear Selection
-                  </button>
-                  <input type="hidden" name="ledger" value={paymentSelectedLedger.id} required />
-                </div>
-              ) : (
-                <div className="search-input-wrapper-modal">
-                  <Search className="search-icon-fixed" />
-                  <input 
-                    type="text" 
-                    placeholder="Search name or ID..."
-                    value={paymentSearchTerm}
-                    onChange={(e) => setPaymentSearchTerm(e.target.value)}
-                    className="search-input-premium"
-                    autoComplete="off"
-                  />
-                  {paymentFilteredResults.length > 0 && (
-                    <div className="search-results-floating">
-                      {paymentFilteredResults.map(l => (
-                        <div 
-                          key={l.id} 
-                          className="search-result-item"
-                          onClick={() => {
-                            setPaymentSelectedLedger(l);
-                            setPaymentSearchTerm('');
-                          }}
-                        >
-                          <div className="student-avatar-mini">
-                            <span>{l.student_name.charAt(0)}</span>
-                          </div>
-                          <div className="u-flex-col">
-                            <span className="u-font-semibold u-text-sm u-text-white">{l.student_name}</span>
-                            <span className="u-text-10px u-text-text-muted">{l.admission_number} • Bal: {l.balance}</span>
-                          </div>
-                        </div>
-                      ))}
-                    </div>
-                  )}
-                </div>
-              )}
-            </div>
-          </div>
-
-          <div className="finance-grid-compact">
-            <div className="finance-input-group">
-              <label className="finance-label">Amount (GH₵)</label>
-              <input name="amount" type="number" step="0.01" required className="finance-input-premium" />
-            </div>
-            <div className="finance-input-group">
-              <label className="finance-label">Payment Method</label>
-              <select name="payment_method" required className="finance-input-premium">
-                <option value="CASH">Cash</option>
-                <option value="BANK_TRANSFER">Bank Transfer</option>
-                <option value="MOBILE_MONEY">Mobile Money</option>
-                <option value="CHEQUE">Cheque</option>
-              </select>
-            </div>
-          </div>
-
-          <div className="finance-input-group">
-            <label className="finance-label">
-                Academic Term
-                {!sessionTerm && activeTerm && <span className="auto-fill-badge">Active Preferred</span>}
-            </label>
-            <select 
-                name="term" 
-                required 
-                className="finance-input-premium"
-                defaultValue={sessionTerm || activeTerm?.id || ''}
-                onChange={(e) => setSessionTerm(e.target.value)}
-            >
-              <option value="">Select Term</option>
-              {terms.map(t => (
-                <option key={t.id} value={t.id}>{t.name} - {t.academic_year_name} {t.is_active ? '(Active)' : ''}</option>
-              ))}
-            </select>
-            {sessionTerm && sessionTerm !== activeTerm?.id?.toString() && (
-                <p className="u-text-tiny u-text-warning u-mt-1">Historical/Future period selected.</p>
-            )}
-          </div>
-
-          <div className="finance-input-group">
-            <label className="finance-label">Reference / Receipt No.</label>
-            <div className="u-flex u-gap-2">
-              <input 
-                name="reference_number" 
-                type="text" 
-                value={paymentReference} 
-                onChange={(e) => setPaymentReference(e.target.value)}
-                placeholder="TXN-123..." 
-                className="finance-input-premium" 
-              />
-              <button 
-                type="button" 
-                className="class-action-btn config u-shrink-none"
-                title="Regenerate Reference"
-                onClick={() => setPaymentReference(generateReference())}
-              >
-                <RefreshCw size={18} />
-              </button>
-            </div>
-          </div>
-
-          <div className="finance-input-group">
-            <label className="finance-label">Additional Notes / Comments</label>
-            <textarea 
-              name="description" 
-              defaultValue="Fee Payment" 
-              className="finance-input-premium u-min-h-100"
-              placeholder="Provide context for this transaction..."
-            />
-          </div>
-
-          </form>
-      </PremiumModal>
-
-      {/* Fee Category Modal */}
-      <PremiumModal 
-        isOpen={showModal === 'category'} 
-        onClose={() => setShowModal(null)} 
-        title="Institutional Fee Categories"
-        footer={
-          <PremiumButton type="submit" form="category-form" loading={submitting} variant="primary" className="full-width">
-            Establish Revenue Category
-          </PremiumButton>
-        }
-      >
-        <form id="category-form" onSubmit={handleCreateCategory} className="finance-form-stack">
-          {renderAlert()}
-          <div className="finance-input-group">
-            <label className="finance-label">Category Name</label>
-            <input name="name" type="text" placeholder="e.g. Tuition, PTA, Library" required className="finance-input-premium" />
-          </div>
-          <div className="finance-input-group">
-            <label className="finance-label">Description</label>
-            <input name="description" type="text" placeholder="Brief explanation..." className="finance-input-premium" />
-          </div>
-          <div className="u-flex-items-center u-gap-2 u-mt-2">
-            <input name="is_compulsory" type="checkbox" defaultChecked />
-            <span className="u-text-xs u-text-white">Compulsory institutional fee</span>
-          </div>
-          </form>
-      </PremiumModal>
-
-      {/* Ledger Details Modal */}
-      <PremiumModal 
-        isOpen={showModal === 'details'} 
-        onClose={() => setShowModal(null)} 
-        title="Student Financial Statement"
-      >
-        {selectedLedger && (
-          <div className="u-flex-col u-gap-4">
-            <div className="entity-info-group u-border-b-glass u-pb-4">
-               <h4 className="admin-text-large">{selectedLedger.student_name}</h4>
-               <p className="u-text-xs u-text-text-muted u-mt-1">{selectedLedger.admission_number}</p>
-            </div>
-            
-            <div className="finance-grid-compact u-mt-2">
-               <div className="stat-item glass-mini u-p-3 u-rounded-lg">
-                  <p className="u-text-tiny u-uppercase u-opacity-60">Closing Balance</p>
-                  <p className={`u-text-lg u-font-bold ${parseFloat(selectedLedger.balance) < 0 ? 'u-text-danger' : 'u-text-success'}`}>
-                     GH₵ {Math.abs(selectedLedger.balance).toLocaleString()}
-                  </p>
-               </div>
-               <div className="stat-item glass-mini u-p-3 u-rounded-lg">
-                  <p className="u-text-tiny u-uppercase u-opacity-60">Account Status</p>
-                  <p className="u-text-sm u-font-medium u-text-white">
-                     {parseFloat(selectedLedger.balance) < 0 ? 'Outstanding Debt' : 'Account Cleared'}
-                  </p>
-               </div>
-            </div>
-
-            <div className="u-mt-4">
-               <p className="u-text-xs u-font-bold u-uppercase u-tracking-widest u-text-text-muted u-mb-2">History Summary</p>
-               <div className="transaction-mini-list u-max-h-60 u-overflow-y-auto">
-                  {transactions
-                    .filter(tx => tx.ledger === selectedLedger.id)
-                    .map(tx => (
-                      <div key={tx.id} className="u-flex-center-between u-py-2 u-border-b-glass u-text-tiny">
-                         <div className="u-flex-col">
-                            <span className="u-text-white">{tx.description}</span>
-                            <span className="u-opacity-60">{new Date(tx.timestamp).toLocaleDateString()}</span>
-                         </div>
-                         <span className={tx.transaction_type === 'PAYMENT' ? 'u-text-success' : 'u-text-danger'}>
-                            {tx.transaction_type === 'PAYMENT' ? '+' : '-'} {tx.amount}
-                         </span>
-                      </div>
-                    ))
-                  }
-               </div>
-            </div>
-
-            <PremiumButton variant="glass" className="full-width u-mt-4" onClick={() => setShowModal(null)}>
-               Close Statement
-            </PremiumButton>
-          </div>
-        )}
-      </PremiumModal>
-
-      {/* Bulk Configuration Matrix Modal */}
-      <PremiumModal 
-        isOpen={showModal === 'bulk-configure'} 
-        onClose={() => setShowModal(null)} 
-        title={`Billing Matrix: ${forms.find(f => f.id === editingItem?.form)?.name || 'Class'}`}
-        maxWidth="650px"
-        footer={
-          <PremiumButton type="submit" form="bulk-config-form" loading={submitting} variant="primary" className="full-width">
-            Synchronize Class Billing
-          </PremiumButton>
-        }
-      >
-        <form id="bulk-config-form" onSubmit={handleBulkClassUpdate} className="finance-form-stack">
-          {renderAlert()}
-          <p className="u-text-tiny u-text-text-muted u-mb-4 u-italic"> Adjust amounts for all fee categories below. Unchanged values will remain in their current state. </p>
-          
-          <div className="bulk-matrix-container">
-            <table className="bulk-matrix-table">
-              <thead>
-                <tr>
-                  <th className="u-text-left u-text-tiny u-opacity-60">Category</th>
-                  <th className="u-text-left u-text-tiny u-opacity-60">Amount (GHS)</th>
-                </tr>
-              </thead>
-              <tbody>
-                {categories.map(cat => {
-                  const current = structures.find(s => 
-                    s.category === cat.id && 
-                    s.form === editingItem?.form &&
-                    s.academic_year === (sessionYear ? parseInt(sessionYear) : activeYear?.id)
-                  );
-                  
+            <div className="overrides-section">
+              <h4>Class Overrides</h4>
+              <p className="u-text-tiny u-text-text-muted u-mb-4">Fees specific to individual classes in this department (e.g. Graduation fees for final year).</p>
+              <div className="override-grid">
+                {forms.filter(f => f.department === selectedDept.id).map(form => {
+                  const formFees = structures.filter(s => s.form === form.id && s.academic_year === activeYear?.id);
                   return (
-                    <tr key={cat.id} className="bulk-matrix-row">
-                      <td className="bulk-matrix-cell">
-                        <span className="u-font-semibold u-text-sm u-text-white">{cat.name}</span>
-                      </td>
-                      <td className="bulk-matrix-cell">
-                        <input 
-                          name={`cat_${cat.id}`}
-                          type="number" 
-                          step="0.01"
-                          defaultValue={current?.amount || 0}
-                          className="finance-input-premium u-text-sm u-p-2"
-                        />
-                      </td>
-                    </tr>
-                  );
+                    <div key={form.id} className="override-card">
+                      <span className="form-name">{form.name}</span>
+                      <span className="override-count">{formFees.length} Custom Fees</span>
+                      <button className="text-btn" onClick={() => setSelectedForm(form)}>Manage</button>
+                    </div>
+                  )
                 })}
-              </tbody>
-            </table>
+              </div>
+            </div>
           </div>
-        </form>
-      </PremiumModal>
+        </PremiumModal>
+      )}
 
-      {/* Global Billing Success Modal - Premium Financial Victory */}
-      <PremiumModal
-        isOpen={showModal === 'billing-success'}
-        onClose={() => setShowModal(null)}
-        title="Institutional Billing Cycle"
-        maxWidth="480px"
-      >
-        {billingSummary && (
-          <div className="success-modal-content">
-            <div className="victory-icon-container">
-              <div className="pulsar-emerald"></div>
-              <div className="victory-icon-badge">
-                <Zap size={40} fill="currentColor" />
-              </div>
-            </div>
-
-            <h3 className="victory-title">Cycle Complete</h3>
-            <p className="victory-subtitle">
-              The institutional billing for <span className="u-text-white u-font-bold">{activeTerm?.name}</span> has been synchronized and deployed across all student ledgers.
-            </p>
-            
-            <div className="billing-receipt-card">
-              <div className="receipt-header">
-                <span>Transaction Recap</span>
-                <span>{new Date().toLocaleDateString()}</span>
-              </div>
-              <div className="receipt-body">
-                <div className="receipt-line">
-                  <span className="label">Students Processed</span>
-                  <span className="value">{billingSummary.students_invoiced} Accounts</span>
-                </div>
-                <div className="receipt-line total">
-                  <span className="label">Total Invoiced</span>
-                  <span className="value">GH₵ {billingSummary.total_billed.toLocaleString(undefined, {minimumFractionDigits: 2})}</span>
-                </div>
-              </div>
-            </div>
-
-            <div className="victory-action">
-              <PremiumButton variant="primary" className="full-width" onClick={() => setShowModal(null)}>
-                Finalize & Close
+      {selectedForm && (
+        <PremiumModal 
+          isOpen={!!selectedForm} 
+          onClose={() => setSelectedForm(null)}
+          title={`Class Fees: ${selectedForm.name}`}
+        >
+          <div className="dept-settings-modal">
+            <div className="modal-actions-v2">
+              <PremiumButton variant="primary" size="sm" onClick={() => {
+                setEditingItem({ form: selectedForm.id, academic_year: activeYear?.id });
+                setShowModal('edit-fee');
+              }}>
+                <Plus size={14} className="u-mr-2" /> Add Class Fee
               </PremiumButton>
             </div>
+
+            <div className="fee-list-v2">
+              <table className="v2-table">
+                <thead>
+                  <tr>
+                    <th>Category</th>
+                    <th>Amount</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {structures.filter(s => s.form === selectedForm.id && s.academic_year === activeYear?.id).map(fee => (
+                    <tr key={fee.id}>
+                      <td className="u-font-bold">{fee.category_name}</td>
+                      <td className="u-text-accent">GH₵ {fee.amount}</td>
+                      <td>
+                        <div className="u-flex u-gap-2">
+                          <button className="icon-btn" onClick={() => {
+                            setEditingItem(fee);
+                            setShowModal('edit-fee');
+                          }}><Edit size={14}/></button>
+                          <button className="icon-btn delete" onClick={async () => {
+                            const isConfirmed = await confirm(
+                              "Delete Fee",
+                              "Delete this class fee?",
+                              { variant: 'danger' }
+                            );
+                            if (isConfirmed) {
+                              await deleteFeeStructure(fee.id);
+                              fetchData();
+                            }
+                          }}><Trash2 size={14}/></button>
+                        </div>
+                      </td>
+                    </tr>
+                  ))}
+                  {structures.filter(s => s.form === selectedForm.id && s.academic_year === activeYear?.id).length === 0 && (
+                    <tr>
+                      <td colSpan="3" className="u-text-center u-text-muted u-py-4">No custom fees for this class.</td>
+                    </tr>
+                  )}
+                </tbody>
+              </table>
+            </div>
           </div>
+        </PremiumModal>
+      )}
+
+      {showModal === 'edit-fee' && (
+        <PremiumModal 
+          isOpen={true} 
+          onClose={() => setShowModal(null)}
+          title={editingItem?.id ? "Update Fee Structure" : "Add New Fee Structure"}
+        >
+          <form onSubmit={handleSaveFee} className="finance-form-v2">
+            <input type="hidden" name="academic_year" value={editingItem.academic_year} />
+            {editingItem.department && <input type="hidden" name="department" value={editingItem.department} />}
+            {editingItem.form && <input type="hidden" name="form" value={editingItem.form} />}
+
+            <div className="form-group-v2">
+              <div className="u-flex-center-between u-mb-2">
+                <label>Fee Category</label>
+                <button 
+                  type="button" 
+                  className="text-btn u-text-tiny"
+                  onClick={() => setShowModal('category')}
+                >
+                  <Plus size={10} className="u-mr-1" /> New Category
+                </button>
+              </div>
+              <select name="category" defaultValue={editingItem.category} required className="v2-select">
+                <option value="">Select Category...</option>
+                {categories.map(cat => <option key={cat.id} value={cat.id}>{cat.name}</option>)}
+              </select>
+            </div>
+
+            <div className="form-group-v2">
+              <label>Applicability</label>
+              <select name="applicability" defaultValue={editingItem.applicability || 'ALL'} className="v2-select">
+                <option value="ALL">All Students</option>
+                <option value="DAY_ONLY">Day Students Only</option>
+                <option value="BOARDING_ONLY">Boarding Only</option>
+              </select>
+            </div>
+
+            <div className="form-group-v2">
+              <label>Amount (GH₵)</label>
+              <input 
+                type="number" 
+                name="amount" 
+                step="0.01" 
+                defaultValue={editingItem.amount} 
+                required 
+                className="v2-input"
+                placeholder="0.00"
+              />
+            </div>
+
+            <div className="modal-footer-v2">
+              <PremiumButton variant="glass" onClick={() => setShowModal(null)}>Cancel</PremiumButton>
+              <PremiumButton variant="primary" type="submit" loading={submitting}>Save Fee</PremiumButton>
+            </div>
+          </form>
+        </PremiumModal>
+      )}
+    </motion.div>
+  );
+
+  const SettingsTab = () => (
+    <motion.div initial={{ opacity: 0, x: -20 }} animate={{ opacity: 1, x: 0 }} className="tab-content-v2">
+      <div className="section-header-v2">
+        <div className="u-flex-col">
+          <h2>Revenue Categories</h2>
+          <p>Define the standard financial streams for the institution (e.g., Tuition, PTA, Lab Fees).</p>
+        </div>
+        <PremiumButton variant="primary" size="md" onClick={() => {
+          setEditingItem(null);
+          setShowModal('category');
+        }}>
+          <Plus size={16} className="u-mr-2" /> New Category
+        </PremiumButton>
+      </div>
+
+      <div className="category-grid-v2">
+        {categories.map(cat => (
+          <GlassCard key={cat.id} className="category-card-v2">
+            <div className="card-top">
+              <div className={`icon-box ${cat.is_compulsory ? 'compulsory' : 'optional'}`}>
+                <Layers size={20} />
+              </div>
+              <div className="actions">
+                <button className="icon-btn" onClick={() => {
+                  setEditingItem({ ...cat, type: 'category' });
+                  setShowModal('category');
+                }}><Edit size={14}/></button>
+                <button className="icon-btn delete" onClick={() => handleDeleteCategory(cat.id)}><Trash2 size={14}/></button>
+              </div>
+            </div>
+            <div className="card-body">
+              <h3>{cat.name}</h3>
+              <p>{cat.description || 'No description provided.'}</p>
+            </div>
+            <div className="card-footer">
+              <span className={`badge ${cat.is_compulsory ? 'compulsory' : 'optional'}`}>
+                {cat.is_compulsory ? 'Compulsory' : 'Optional'}
+              </span>
+              <span className="usage-stat">{structures.filter(s => s.category === cat.id).length} Active Fees</span>
+            </div>
+          </GlassCard>
+        ))}
+      </div>
+
+
+    </motion.div>
+  );
+
+  const LedgerTab = () => (
+    <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="tab-content-v2">
+       <div className="section-header-v2 u-mb-8">
+        <div className="u-flex-col">
+          <h2 className="u-text-2xl u-font-black u-tracking-tight">Institutional Ledger</h2>
+          <p className="u-text-muted u-text-sm">Real-time financial status of all registered students.</p>
+        </div>
+        <div className="search-box-v2 premium">
+          <Search size={18} className="search-icon" />
+          <input 
+            type="text" 
+            placeholder="Search student name or admission number..." 
+            value={ledgerSearchTerm}
+            onChange={(e) => setLedgerSearchTerm(e.target.value)}
+          />
+        </div>
+      </div>
+
+      <div className="ledger-guidance-elite u-mb-8">
+        {[
+          { type: 'Payment', color: 'emerald', icon: <Wallet size={20}/>, desc: 'Record cash/digital funds received. Reduces debt.' },
+          { type: 'Invoice', color: 'rose', icon: <FileText size={20}/>, desc: 'Add new charges or fix underbilling. Increases debt.' },
+          { type: 'Adjustment', color: 'blue', icon: <Settings size={20}/>, desc: 'Fix overbilling or issue waivers. No cash involved.' }
+        ].map((item, i) => (
+          <GlassCard key={i} className={`guidance-pill-v2 ${item.color}`}>
+            <div className={`icon-shield ${item.color}`}>{item.icon}</div>
+            <div className="content">
+              <span className="tag">{item.type}</span>
+              <p className="desc">{item.desc}</p>
+            </div>
+          </GlassCard>
+        ))}
+      </div>
+
+      <GlassCard className="ledger-card-v2 elite-border">
+        <div className="table-responsive">
+          <table className="v2-table elite">
+            <thead>
+              <tr>
+                <th>Student</th>
+                <th>Admission No.</th>
+                <th>Department</th>
+                <th>Current Balance</th>
+                <th>Status</th>
+                <th className="u-text-right">Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              {(() => {
+                const filtered = ledgers.filter(l => 
+                  l.student_name.toLowerCase().includes(ledgerSearchTerm.toLowerCase()) ||
+                  l.admission_number.toLowerCase().includes(ledgerSearchTerm.toLowerCase())
+                );
+                const totalPages = Math.ceil(filtered.length / itemsPerPage);
+                const paginated = filtered.slice((ledgerPage - 1) * itemsPerPage, ledgerPage * itemsPerPage);
+
+                if (paginated.length === 0) {
+                  return (
+                    <tr>
+                      <td colSpan="6" className="u-text-center u-text-muted u-py-12">No students found in the ledger.</td>
+                    </tr>
+                  );
+                }
+
+                return (
+                  <>
+                    {paginated.map(ledger => (
+                      <tr key={ledger.id}>
+                        <td>
+                          <div className="student-profile-mini">
+                            <div className="avatar">{ledger.student_name.charAt(0)}</div>
+                            <div className="info">
+                              <span className="name">{ledger.student_name}</span>
+                              <span className="class">{forms.find(f => f.id === ledger.student_form)?.name || 'N/A'}</span>
+                            </div>
+                          </div>
+                        </td>
+                        <td><span className="id-tag">{ledger.admission_number}</span></td>
+                        <td>{departments.find(d => d.id === forms.find(f => f.id === ledger.student_form)?.department)?.name || 'N/A'}</td>
+                        <td>
+                          <span className={`balance-chip ${parseFloat(ledger.balance) < 0 ? 'debt' : 'credit'}`}>
+                            GH₵ {Math.abs(parseFloat(ledger.balance)).toLocaleString()}
+                            {parseFloat(ledger.balance) < 0 ? ' (Dr)' : ' (Cr)'}
+                          </span>
+                        </td>
+                        <td>
+                          <span className={`status-v2 ${parseFloat(ledger.balance) >= 0 ? 'cleared' : 'pending'}`}>
+                            {parseFloat(ledger.balance) >= 0 ? 'Fully Paid' : 'Owing'}
+                          </span>
+                        </td>
+                        <td className="u-text-right">
+                          <div className="ledger-actions">
+                            <PremiumButton 
+                              variant="primary" 
+                              size="xs" 
+                              onClick={() => {
+                                setEditingItem({ ledger: ledger.id, student_name: ledger.student_name });
+                                setShowModal('transaction');
+                              }}
+                            >
+                              Record Payment / Fee
+                            </PremiumButton>
+                            <PremiumButton 
+                              variant="glass" 
+                              size="xs"
+                              onClick={() => setSelectedLedger(ledger)}
+                            >
+                              View History
+                            </PremiumButton>
+                          </div>
+                        </td>
+                      </tr>
+                    ))}
+                    {totalPages > 1 && (
+                      <tr>
+                        <td colSpan="6">
+                          <div className="pagination-premium u-flex-center-between u-py-4">
+                            <div className="page-info">
+                              Showing <strong>{(ledgerPage - 1) * itemsPerPage + 1}</strong> to <strong>{Math.min(ledgerPage * itemsPerPage, filtered.length)}</strong> of <strong>{filtered.length}</strong> students
+                            </div>
+                            <div className="page-controls u-flex u-gap-2">
+                              <PremiumButton 
+                                variant="glass" 
+                                size="xs" 
+                                disabled={ledgerPage === 1}
+                                onClick={() => setLedgerPage(prev => prev - 1)}
+                              >
+                                Previous
+                              </PremiumButton>
+                              <div className="current-page">Page {ledgerPage} of {totalPages}</div>
+                              <PremiumButton 
+                                variant="glass" 
+                                size="xs" 
+                                disabled={ledgerPage === totalPages}
+                                onClick={() => setLedgerPage(prev => prev + 1)}
+                              >
+                                Next
+                              </PremiumButton>
+                            </div>
+                          </div>
+                        </td>
+                      </tr>
+                    )}
+                  </>
+                );
+              })()}
+            </tbody>
+          </table>
+        </div>
+      </GlassCard>
+    </motion.div>
+  );
+
+  if (loading) return (
+    <div className="finance-loading-container">
+      <div className="genesis-loader">
+        <div className="circle"></div>
+        <Wallet className="loader-icon" />
+      </div>
+      <span>Initializing Financial Hub...</span>
+    </div>
+  );
+
+  return (
+    <div className="finance-layout-v2">
+      <button 
+        className="mobile-hub-toggle" 
+        onClick={() => setSidebarOpen(!sidebarOpen)}
+      >
+        {sidebarOpen ? <Plus size={24} style={{ transform: 'rotate(45deg)' }} /> : <Layers size={24} />}
+      </button>
+      <Sidebar />
+      <main className="finance-main-v2">
+        <header className="finance-top-bar">
+          <div className="temporal-context">
+            <span className="year">{activeYear?.year || (loading ? 'Syncing...' : 'No Active Year')}</span>
+            <span className="dot">•</span>
+            <span className="term">{activeTerm?.term_display || activeTerm?.term || (loading ? '...' : 'No Active Term')}</span>
+          </div>
+          <div className="user-profile-mini">
+            <button className="icon-btn-v2" onClick={fetchData} title="Refresh Financial Data">
+              <RefreshCw size={18} className={loading ? 'fa-spin' : ''} />
+            </button>
+            <div className="notification-bell"><Activity size={18}/></div>
+            <div className="divider"></div>
+            <span>Administrator</span>
+          </div>
+        </header>
+
+        <AnimatePresence mode="wait">
+          {activeTab === 'dashboard' && <DashboardTab key="dashboard" />}
+          {activeTab === 'insights' && <InsightsTab key="insights" />}
+          {activeTab === 'reports' && <HistoricalReportsTab key="reports" />}
+          {activeTab === 'departments' && <DepartmentsTab key="departments" />}
+          {activeTab === 'ledger' && <LedgerTab key="ledger" />}
+          {activeTab === 'transactions' && <TransactionsTab key="transactions" />}
+          {activeTab === 'settings' && <SettingsTab key="settings" />}
+        </AnimatePresence>
+
+        {showModal === 'transaction' && (
+          <PremiumModal 
+            isOpen={true} 
+            onClose={() => setShowModal(null)}
+            title={`Record Transaction: ${editingItem?.student_name}`}
+          >
+            <form onSubmit={handleSaveTransaction} className="finance-form-v2">
+              <input type="hidden" name="ledger" value={editingItem.ledger} />
+              
+              <div className="form-group-v2">
+                <label>Transaction Type</label>
+                <select name="transaction_type" required className="v2-select">
+                  <option value="PAYMENT">Payment (Credit - Funds Received)</option>
+                  <option value="INVOICE">Invoice (Debit - New Charges)</option>
+                  <option value="ADJUSTMENT">Adjustment / Waiver (Credit - Reduce Debt)</option>
+                  <option value="REFUND">Refund (Debit - Return Funds)</option>
+                </select>
+              </div>
+
+              <div className="form-group-v2">
+                <label>Context: Fee Category (Optional)</label>
+                <select name="category" className="v2-select">
+                  <option value="">N/A (General Balance)</option>
+                  {categories.map(cat => (
+                    <option key={cat.id} value={cat.id}>{cat.name}</option>
+                  ))}
+                </select>
+              </div>
+
+              <div className="form-group-v2">
+                <label>Context: Academic Term (Optional)</label>
+                <select name="term" className="v2-select" defaultValue={activeTerm?.id}>
+                  <option value="">N/A</option>
+                  {terms.map(t => (
+                    <option key={t.id} value={t.id}>{t.term_display} ({t.year_detail?.year})</option>
+                  ))}
+                </select>
+              </div>
+
+              <div className="form-group-v2">
+                <label>Amount (GH₵)</label>
+                <input type="number" name="amount" step="0.01" required className="v2-input" placeholder="0.00" />
+              </div>
+
+              <div className="form-group-v2">
+                <label>Description / Reason</label>
+                <input type="text" name="description" required className="v2-input" placeholder="e.g. Tuition Waiver or Term 1 Fees" />
+              </div>
+
+              <div className="form-group-v2">
+                <label>Payment Method (If Payment)</label>
+                <select name="payment_method" className="v2-select">
+                  <option value="CASH">Cash</option>
+                  <option value="MOBILE_MONEY">Mobile Money / Digital</option>
+                  <option value="BANK_TRANSFER">Bank Transfer</option>
+                  <option value="CHEQUE">Cheque</option>
+                  <option value="SCHOLARSHIP">Scholarship / Grant</option>
+                  <option value="OTHER">Other Adjustment</option>
+                </select>
+              </div>
+
+              <div className="modal-footer-v2">
+                <PremiumButton variant="glass" onClick={() => setShowModal(null)}>Cancel</PremiumButton>
+                <PremiumButton variant="primary" type="submit" loading={submitting}>Process Transaction</PremiumButton>
+              </div>
+            </form>
+          </PremiumModal>
         )}
-      </PremiumModal>
+
+        {selectedLedger && (
+          <PremiumModal 
+            isOpen={!!selectedLedger} 
+            onClose={() => setSelectedLedger(null)}
+            title={`Transaction History: ${selectedLedger.student_name}`}
+          >
+            <div className="ledger-history-modal">
+              <div className="history-summary u-mb-6">
+                <div className="summary-item">
+                  <span className="label">Current Balance</span>
+                  <span className={`value ${selectedLedger.balance >= 0 ? 'u-text-emerald' : 'u-text-rose'}`}>
+                    GH₵ {Math.abs(selectedLedger.balance)} {selectedLedger.balance >= 0 ? '(Cr)' : '(Dr)'}
+                  </span>
+                </div>
+              </div>
+
+              <div className="table-responsive u-overflow-x-auto">
+                <table className="v2-table elite" style={{ minWidth: '800px' }}>
+                  <thead>
+                    <tr>
+                      <th>Date & Time</th>
+                      <th>Type</th>
+                      <th>Description</th>
+                      <th>Method</th>
+                      <th>Ref. No.</th>
+                      <th>Auth. By</th>
+                      <th className="u-text-right">Amount</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {transactions.filter(tx => tx.ledger === selectedLedger.id).map(tx => (
+                      <tr key={tx.id}>
+                        <td className="u-text-tiny u-text-muted">
+                          {new Date(tx.timestamp).toLocaleString([], { dateStyle: 'short', timeStyle: 'short' })}
+                        </td>
+                        <td>
+                          <span className={`badge ${tx.transaction_type.toLowerCase()}`}>
+                            {tx.transaction_type}
+                          </span>
+                        </td>
+                        <td className="u-text-tiny">{tx.description}</td>
+                        <td className="u-text-tiny u-text-muted">{tx.payment_method_display || '—'}</td>
+                        <td className="u-text-tiny u-font-mono">{tx.reference_number || '—'}</td>
+                        <td className="u-text-tiny">
+                          {tx.recorded_by_name ? (
+                            <span className="u-flex u-items-center u-gap-1">
+                              <User size={10}/> {tx.recorded_by_name}
+                            </span>
+                          ) : (
+                            <span className="u-text-muted">System/Portal</span>
+                          )}
+                        </td>
+                        <td className={`u-text-right u-font-bold ${tx.transaction_type === 'PAYMENT' || tx.transaction_type === 'ADJUSTMENT' ? 'u-text-emerald' : 'u-text-rose'}`}>
+                          {tx.transaction_type === 'PAYMENT' || tx.transaction_type === 'ADJUSTMENT' ? '+' : '-'} GH₵ {tx.amount}
+                        </td>
+                      </tr>
+                    ))}
+                    {transactions.filter(tx => tx.ledger === selectedLedger.id).length === 0 && (
+                      <tr>
+                        <td colSpan="4" className="u-text-center u-text-muted u-py-8">No transactions recorded for this student.</td>
+                      </tr>
+                    )}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </PremiumModal>
+        )}
+
+        {showModal === 'category' && (
+          <PremiumModal 
+            isOpen={true} 
+            onClose={() => setShowModal(null)}
+            title={editingItem?.type === 'category' ? "Update Revenue Category" : "New Revenue Category"}
+          >
+            <form onSubmit={handleSaveCategory} className="finance-form-v2">
+              <div className="form-group-v2">
+                <label>Category Name</label>
+                <input 
+                  type="text" 
+                  name="name" 
+                  defaultValue={editingItem?.type === 'category' ? editingItem.name : ''} 
+                  required 
+                  className="v2-input"
+                  placeholder="e.g. Tuition Fees"
+                />
+              </div>
+
+              <div className="form-group-v2">
+                <label>Description</label>
+                <textarea 
+                  name="description" 
+                  defaultValue={editingItem?.type === 'category' ? editingItem.description : ''} 
+                  className="v2-input"
+                  rows="3"
+                  placeholder="Internal description of this revenue stream..."
+                />
+              </div>
+
+              <div className="form-group-v2 u-flex-row u-items-center u-gap-3">
+                <input 
+                  type="checkbox" 
+                  name="is_compulsory" 
+                  id="is_compulsory"
+                  defaultChecked={editingItem?.type === 'category' ? editingItem.is_compulsory : true} 
+                />
+                <label htmlFor="is_compulsory" className="u-mb-0">Compulsory for all applicable students</label>
+              </div>
+
+              <div className="modal-footer-v2">
+                <PremiumButton variant="glass" onClick={() => setShowModal(null)}>Cancel</PremiumButton>
+                <PremiumButton variant="primary" type="submit" loading={submitting}>Save Category</PremiumButton>
+              </div>
+            </form>
+          </PremiumModal>
+        )}
+      </main>
     </div>
   );
 };
 
-export default FinanceDashboard;
+export default AdminFinance;

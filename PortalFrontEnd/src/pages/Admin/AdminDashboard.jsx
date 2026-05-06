@@ -92,63 +92,8 @@ const AdminDashboard = () => {
   };
 
   return (
-    <div className="stfrancis-dashboard">
-      <motion.div 
-        initial={{ opacity: 0, y: -20 }}
-        animate={{ opacity: 1, y: 0 }}
-        className="dashboard-header-container"
-      >
-        <div className="institutional-intelligence-hub">
-            <div className="u-hidden u-lg-block">
-                <ReadinessGauge score={stats.readiness_score} />
-            </div>
-            <div className="header-titles">
-                <h1 className="header-primary-title">
-                    <span className="u-text-gradient-imperial">{schoolName}</span>
-                </h1>
-                <div className="u-flex u-items-center u-gap-3 u-mt-1">
-                  <p className="header-subtitle u-m-0">Institutional Governance Command Center</p>
-                  {stats.active_year && (
-                    <div className="u-flex u-items-center u-gap-2 u-px-2 u-py-0-5 u-rounded-full u-bg-white-5 u-border u-border-white-10 u-text-10px u-font-bold u-tracking-wider u-text-primary-accent u-uppercase">
-                      <span>{stats.active_year}</span>
-                      <span className="u-opacity-30">•</span>
-                      <span>{stats.active_term}</span>
-                    </div>
-                  )}
-                </div>
-            </div>
-        </div>
-
-        <div className="header-controls">
-          <div className="pivot-controls">
-            <button 
-              onClick={toggleTheme}
-              className={`pivot-btn ${theme === 'dark' ? 'active' : ''}`}
-            >
-              {theme === 'dark' ? <Moon className="u-w-4 u-h-4" /> : <Sun className="u-w-4 u-h-4" />}
-            </button>
-          </div>
-
-          <div className="search-premium-box">
-            <Search className="search-icon-premium" />
-            <input 
-              type="text" 
-              placeholder={`Search ${schoolName}...`}
-              className="search-input-premium"
-              style={{ maxWidth: '300px' }}
-            />
-          </div>
-          <PremiumButton 
-            variant="primary" 
-            size="md" 
-            className="action-center-btn"
-            onClick={() => navigate(PATHS.ADMIN.LIFECYCLE)}
-          >
-            <Zap className="u-w-4 u-h-4 u-mr-1" /> <span className="u-whitespace-nowrap">Quick Action</span>
-          </PremiumButton>
-        </div>
-      </motion.div>
-
+    <div className="genesis-dashboard">
+   
       <motion.div 
         variants={containerVariants}
         initial="u-hidden"
@@ -184,7 +129,7 @@ const AdminDashboard = () => {
                 illuminated 
                 className="kpi-card-premium u-cursor-pointer" 
                 hover
-                onClick={() => navigate(PATHS.ADMIN.PEOPLE_BASE)}
+                onClick={() => navigate(PATHS.ADMIN.PEOPLE_BASE + '?tab=students')}
                 style={{ '--orb-color': 'var(--primary-accent)' }}
               >
                 <div className="kpi-indicator" style={{ color: 'var(--primary-accent)' }} />
@@ -208,9 +153,9 @@ const AdminDashboard = () => {
                 className="kpi-card-premium u-cursor-pointer" 
                 hover
                 onClick={() => navigate(PATHS.ADMIN.ENROLLMENTS)}
-                style={{ '--orb-color': 'var(--stfrancis-gold-imperial)' }}
+                style={{ '--orb-color': 'var(--genesis-gold-imperial)' }}
               >
-                <div className="kpi-indicator" style={{ color: 'var(--stfrancis-gold-imperial)' }} />
+                <div className="kpi-indicator" style={{ color: 'var(--genesis-gold-imperial)' }} />
                 <div className="kpi-label">
                   <TrendingUp className="u-w-4 u-h-4" /> TOTAL ENROLLMENTS
                 </div>
@@ -227,8 +172,9 @@ const AdminDashboard = () => {
           {stats?.counts?.total_teachers > 0 && (
             <motion.div variants={itemVariants}>
               <GlassCard 
-                className="kpi-card-premium" 
+                className="kpi-card-premium u-cursor-pointer" 
                 hover
+                onClick={() => navigate(PATHS.ADMIN.PEOPLE_BASE + '?tab=staff')}
                 style={{ '--orb-color': 'var(--accent-emerald)' }}
               >
                 <div className="kpi-indicator" style={{ color: 'var(--accent-emerald)' }} />
@@ -250,7 +196,7 @@ const AdminDashboard = () => {
               <GlassCard 
                 className="kpi-card-premium u-cursor-pointer" 
                 hover
-                onClick={() => navigate(PATHS.ADMIN.PEOPLE_BASE)}
+                onClick={() => navigate(PATHS.ADMIN.PEOPLE_BASE + '?tab=approvals')}
                 style={{ '--orb-color': 'var(--accent-gold)' }}
               >
                 <div className="kpi-indicator" style={{ color: 'var(--accent-gold)' }} />
@@ -298,16 +244,33 @@ const AdminDashboard = () => {
                 </div>
               </div>
               
-              <div className="health-empty-state">
-                  <p className="empty-state-text">Population metrics will appear as you onboard your first batch of students.</p>
-                  <PremiumButton 
-                      variant="secondary" 
-                      size="sm" 
-                      onClick={() => navigate('/admin/students')}
-                  >
-                      Begin Enrollment
-                  </PremiumButton>
-              </div>
+              {stats?.counts?.total_students === 0 ? (
+                <div className="health-empty-state">
+                    <p className="empty-state-text">Population metrics will appear as you onboard your first batch of students.</p>
+                    <PremiumButton 
+                        variant="secondary" 
+                        size="sm" 
+                        onClick={() => navigate(PATHS.ADMIN.PEOPLE_BASE + '?tab=students')}
+                    >
+                        Begin Enrollment
+                    </PremiumButton>
+                </div>
+              ) : (
+                <div className="health-active-state u-p-6">
+                    <div className="u-flex u-flex-col u-items-center u-justify-center u-h-48 u-bg-white-5 u-rounded-xl u-border u-border-white-10">
+                       <TrendingUp className="u-w-10 u-h-10 u-text-genesis-gold-imperial u-mb-4" />
+                       <h4 className="u-text-white u-font-medium u-text-lg u-mb-2">Population Metrics Active</h4>
+                       <p className="u-text-gray-400 u-text-sm u-mb-6">The institution currently manages {stats.counts.total_students} active student records.</p>
+                       <PremiumButton 
+                           variant="primary" 
+                           size="sm" 
+                           onClick={() => navigate(PATHS.ADMIN.ENROLLMENTS)}
+                       >
+                           View Enrollment Intel
+                       </PremiumButton>
+                    </div>
+                </div>
+              )}
             </GlassCard>
           </motion.div>
 
@@ -378,12 +341,12 @@ const AdminDashboard = () => {
               </div>
 
               {/* Financial Hub Search Bar */}
-              <div className="financial-hub-search">
-                <Search className="search-icon" />
+              <div className="financial-search-box-premium">
+                <Search className="search-icon-premium" />
                 <input 
                   type="text" 
                   placeholder="Search payments by Reference ID..." 
-                  className="search-input"
+                  className="search-input-premium"
                   onChange={(e) => console.log('Searching for:', e.target.value)}
                 />
               </div>
@@ -409,3 +372,4 @@ const AdminDashboard = () => {
 };
 
 export default AdminDashboard;
+

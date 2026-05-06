@@ -8,9 +8,9 @@ import {
 } from 'lucide-react';
 import GlassCard from '../../components/Common/GlassCard';
 import PremiumButton from '../../components/Common/PremiumButton';
-import { getStaff } from '../../api/admin/people';
+import { getStaff, assignSubjectToTeacher } from '../../api/admin/people';
 import { getDepartments, getForms, getSubjects, getTerms } from '../../api/admin/academics';
-import { apiPost, apiGet } from '../../api/auth/client';
+import { apiGet } from '../../api/auth/client';
 import './AdminCommon.css';
 import './AssignmentManager.css';
 
@@ -61,7 +61,7 @@ const AssignmentManager = () => {
       }
 
       const promises = currentAssignments.map(node => {
-         return apiPost('/staff/subject-assignments/', {
+         return assignSubjectToTeacher({
             teacher: selectedTeacher.id,
             subject: node.subjectId,
             form: node.formId,
@@ -251,3 +251,4 @@ const AssignmentManager = () => {
 };
 
 export default AssignmentManager;
+

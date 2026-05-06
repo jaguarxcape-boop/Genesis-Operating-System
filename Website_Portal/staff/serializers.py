@@ -1,8 +1,9 @@
 from rest_framework import serializers
 from .models import TeacherProfile, SubjectAssignmentToTeacher, FormAssignmentToTeacher
 from accounts.models import User
+from portal.api_mixins import TenantAwareSerializerMixin
 
-class TeacherProfileAdminSerializer(serializers.ModelSerializer):
+class TeacherProfileAdminSerializer(TenantAwareSerializerMixin, serializers.ModelSerializer):
     user_email = serializers.EmailField(required=False)
     user_username = serializers.CharField(required=False)
     user_first_name = serializers.CharField(required=False)
@@ -10,7 +11,8 @@ class TeacherProfileAdminSerializer(serializers.ModelSerializer):
     user_other_names = serializers.CharField(required=False, allow_null=True, allow_blank=True)
     user_role = serializers.ChoiceField(choices=User.Role.choices, required=False)
     user_is_approved = serializers.BooleanField(required=False)
-    department_name = serializers.CharField(source='department.get_name_display', read_only=True)
+    employee_id = serializers.CharField(required=False, allow_null=True, allow_blank=True)
+    department_name = serializers.CharField(source='department.name', read_only=True)
     status_display = serializers.CharField(source='get_status_display', read_only=True)
     nationality_display = serializers.CharField(source='get_nationality_display', read_only=True)
     marital_status_display = serializers.CharField(source='get_marital_status_display', read_only=True)
@@ -39,6 +41,7 @@ class TeacherProfileAdminSerializer(serializers.ModelSerializer):
             'assigned_forms', 'assigned_form_names',
             'created_at', 'updated_at'
         ]
+        validators = []  # Bypass strict UniqueTogetherValidator for auto-generated employee_id
 
     def get_assigned_forms(self, obj):
         # Fetch IDs of forms the teacher is assigned to in active terms
@@ -66,6 +69,7 @@ class TeacherProfileAdminSerializer(serializers.ModelSerializer):
             data['user_first_name'] = user.first_name
             data['user_last_name'] = user.last_name
             data['user_other_names'] = user.other_names
+            data['full_name'] = user.get_full_name()
             data['user_role'] = user.role
             data['user_is_approved'] = user.is_approved
             data['user_uuid'] = str(user.uuid)
@@ -173,13 +177,19 @@ class TeacherProfileAdminSerializer(serializers.ModelSerializer):
         # 3. Update the Profile metadata
         return super().update(instance, validated_data)
 
-class SubjectAssignmentToTeacherSerializer(serializers.ModelSerializer):
+class SubjectAssignmentToTeacherSerializer(TenantAwareSerializerMixin, serializers.ModelSerializer):
     subject_name = serializers.SerializerMethodField()
     form_name = serializers.SerializerMethodField()
+    teacher_name = serializers.SerializerMethodField()
     
     class Meta:
         model = SubjectAssignmentToTeacher
-        fields = ['id', 'teacher', 'subject', 'subject_name', 'form', 'form_name', 'term']
+        fields = ['id', 'teacher', 'teacher_name', 'subject', 'subject_name', 'form', 'form_name', 'term']
+
+    def get_teacher_name(self, obj):
+        if obj.teacher and obj.teacher.user:
+            return obj.teacher.user.get_full_name()
+        return "Not Assigned"
 
     def get_subject_name(self, obj):
         return obj.subject.name if obj.subject else "Unspecified Subject"
@@ -187,8 +197,9 @@ class SubjectAssignmentToTeacherSerializer(serializers.ModelSerializer):
     def get_form_name(self, obj):
         return obj.form.name if obj.form else "Unspecified Class"
 
-class FormAssignmentToTeacherSerializer(serializers.ModelSerializer):
+class FormAssignmentToTeacherSerializer(TenantAwareSerializerMixin, serializers.ModelSerializer):
     form_name = serializers.SerializerMethodField()
+    is_active = serializers.BooleanField(default=True)
 
     class Meta:
         model = FormAssignmentToTeacher

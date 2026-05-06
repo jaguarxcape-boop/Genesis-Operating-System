@@ -207,8 +207,85 @@
 .status-dot.complete { background: #10b981; box-shadow: 0 0 10px rgba(16, 185, 129, 0.5); }
 .status-dot.pending { background: #f59e0b; box-shadow: 0 0 10px rgba(245, 158, 11, 0.5); }
 
+/* Premium Empty States */
+.empty-state-premium {
+    padding: 6rem 4rem;
+    text-align: center;
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    overflow: visible !important; /* Prevent clipping of glow effects */
+    background: radial-gradient(circle at top, rgba(255, 255, 255, 0.03), transparent);
+}
+
+.empty-state-decoration {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23ffffff' fill-opacity='0.02'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4v-4H4v4H0v2h4v4h2v-4h4v-2H6zm30 0v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+    opacity: 0.5;
+    pointer-events: none;
+}
+
+.empty-icon-luminous {
+    width: 120px;
+    height: 120px;
+    background: rgba(255, 255, 255, 0.03);
+    border-radius: 40px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 2.5rem;
+    position: relative;
+    border: 1px solid rgba(255, 255, 255, 0.05);
+    box-shadow: 0 0 40px rgba(0, 0, 0, 0.2);
+}
+
+.empty-icon-luminous::after {
+    content: '';
+    position: absolute;
+    inset: -20px;
+    background: radial-gradient(circle, var(--primary-accent), transparent 70%);
+    opacity: 0.1;
+    z-index: -1;
+}
+
+.icon-glow {
+    color: var(--primary-accent);
+    filter: drop-shadow(0 0 15px rgba(56, 189, 248, 0.4));
+}
+
+.empty-state-description {
+    max-width: 500px;
+    color: #94a3b8;
+    line-height: 1.8;
+    font-size: 1.1rem;
+    margin-bottom: 2.5rem;
+}
+
+.empty-state-footer {
+    margin-top: 1rem;
+}
+
+.status-pill-subtle {
+    padding: 0.5rem 1.5rem;
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 50px;
+    color: #64748b;
+    font-size: 0.75rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+}
+
 @media (max-width: 768px) {
     .student-pages-container { padding: 1.5rem; }
     .page-header { flex-direction: column; align-items: flex-start; gap: 1.5rem; }
     .subjects-grid { grid-template-columns: 1fr; }
+    .empty-state-premium { padding: 4rem 2rem; }
 }
+

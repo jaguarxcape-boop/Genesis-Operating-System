@@ -153,7 +153,7 @@ const AdminEnrollments = () => {
         {/* KPI Row */}
         <div className="admin-grid-4">
           <motion.div variants={itemVariants}>
-            <GlassCard illuminated className="kpi-card-detailed" style={{ '--orb-color': 'var(--stfrancis-gold-imperial)' }}>
+            <GlassCard illuminated className="kpi-card-detailed" style={{ '--orb-color': 'var(--genesis-gold-imperial)' }}>
               <div className="kpi-content">
                 <p className="kpi-label"><Users className="u-w-4 u-h-4 u-mr-2" /> TOTAL ENROLLED</p>
                 <h2 className="kpi-value">{summary?.totals?.total || 0}</h2>
@@ -203,15 +203,15 @@ const AdminEnrollments = () => {
                   <h3 className="section-title">Institutional Growth Trend</h3>
                   <p className="section-subtitle">Enrollment spikes over the last 12 months</p>
                 </div>
-                <TrendingUp className="u-w-6 u-h-6 u-text-stfrancis-gold-imperial u-opacity-50" />
+                <TrendingUp className="u-w-6 u-h-6 u-text-genesis-gold-imperial u-opacity-50" />
               </div>
               <div className="u-h-250px u-w-full">
                 <ResponsiveContainer width="100%" height="100%">
                   <AreaChart data={trendData}>
                     <defs>
                       <linearGradient id="colorCount" x1="0" y1="0" x2="0" y2="1">
-                        <stop offset="5%" stopColor="var(--stfrancis-gold-imperial)" stopOpacity={0.3}/>
-                        <stop offset="95%" stopColor="var(--stfrancis-gold-imperial)" stopOpacity={0}/>
+                        <stop offset="5%" stopColor="var(--genesis-gold-imperial)" stopOpacity={0.3}/>
+                        <stop offset="95%" stopColor="var(--genesis-gold-imperial)" stopOpacity={0}/>
                       </linearGradient>
                     </defs>
                     <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.05)" vertical={false} />
@@ -224,12 +224,12 @@ const AdminEnrollments = () => {
                     <YAxis stroke="rgba(255,255,255,0.3)" fontSize={10} />
                     <Tooltip 
                       contentStyle={{ background: 'rgba(15, 23, 42, 0.9)', border: '1px solid rgba(255,255,255,0.1)', color: 'white' }}
-                      itemStyle={{ color: 'var(--stfrancis-gold-imperial)' }}
+                      itemStyle={{ color: 'var(--genesis-gold-imperial)' }}
                     />
                     <Area 
                       type="monotone" 
                       dataKey="count" 
-                      stroke="var(--stfrancis-gold-imperial)" 
+                      stroke="var(--genesis-gold-imperial)" 
                       fillOpacity={1} 
                       fill="url(#colorCount)" 
                       strokeWidth={3}
@@ -354,3 +354,4 @@ const AdminEnrollments = () => {
 };
 
 export default AdminEnrollments;
+

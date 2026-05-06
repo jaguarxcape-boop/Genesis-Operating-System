@@ -12,10 +12,12 @@ import {
 } from 'lucide-react';
 import { getStudentDashboard, initializePayment, verifyPayment } from '../../api/student/finance';
 import { motion, AnimatePresence } from 'framer-motion';
+import { usePremiumNotification } from '../../context/PremiumNotificationProvider';
 import ReceiptTerminal from '../../components/Finance/ReceiptTerminal';
 import './StudentFinance.css';
 
 export default function StudentFinance() {
+  const { notify } = usePremiumNotification();
   const [data, setData] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
@@ -66,7 +68,7 @@ export default function StudentFinance() {
     const amountToPay = payType === 'full' ? Math.abs(data.ledger.balance) : parseFloat(customAmount);
     
     if (!amountToPay || amountToPay <= 0) {
-      alert("Institutional Alert: Please specify a valid payment amount.");
+      notify("Institutional Alert: Please specify a valid payment amount.", 'warning');
       return;
     }
 
@@ -98,12 +100,12 @@ export default function StudentFinance() {
                 setLatestTx(res.transaction);
                 setShowSuccess(true);
               } else {
-                alert("Payment Institutionalized Successfully!");
+                notify("Payment Institutionalized Successfully!", 'success');
               }
               fetchDashboard();
             })
             .catch(() => {
-              alert("Verification Lag: Please refresh your ledger in 60 seconds.");
+              notify("Verification Lag: Please refresh your ledger in 60 seconds.", 'warning');
             })
             .finally(() => {
               setSubmitting(false);
@@ -115,7 +117,7 @@ export default function StudentFinance() {
       });
       handler.openIframe();
     } catch (err) {
-      alert(err.message || "Financial initialization failed.");
+      notify(err.message || "Financial initialization failed.", 'error');
       setSubmitting(false);
     }
   };
@@ -138,24 +140,46 @@ export default function StudentFinance() {
     </div>
   );
 
-  if (error || !data) return (
-    <div className="finance-error-state premium-container">
-      <div className="glass-panel u-text-center u-p-3">
-        <AlertCircle size={48} className="u-text-red u-mb-1" />
-        <h2>Institutional Connection Error</h2>
-        <p className="u-text-muted u-mb-2">
-          {error || "We encountered an issue synchronizing your financial portfolio. Please ensure your session is active."}
-        </p>
-        <button 
-          className="btn-paystack-premium" 
-          onClick={fetchDashboard}
-          style={{ width: 'auto', display: 'inline-flex' }}
-        >
-          Retry Synchronization
-        </button>
+  if (error || !data) {
+    const errorMessage = error || "We encountered an issue synchronizing your financial portfolio. Please ensure your session is active.";
+    
+    // Lifecycle Closed State (Term Sealed or Year Inactive)
+    const isLifecycleClosed = errorMessage.toLowerCase().includes('term') || 
+                              errorMessage.toLowerCase().includes('year is inactive') || 
+                              errorMessage.toLowerCase().includes('restricted');
+
+    return (
+      <div className="student-finance premium-container" style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', minHeight: '70vh' }}>
+        <div className="glass-panel" style={{ padding: '3rem', textAlign: 'center', maxWidth: '460px', width: '100%', borderColor: isLifecycleClosed ? 'var(--border-glass)' : 'rgba(239, 68, 68, 0.3)' }}>
+          <div style={{ 
+            margin: '0 auto 1.5rem', 
+            width: '72px', 
+            height: '72px', 
+            borderRadius: '50%', 
+            background: isLifecycleClosed ? 'rgba(56, 189, 248, 0.1)' : 'rgba(239, 68, 68, 0.1)', 
+            color: isLifecycleClosed ? 'var(--primary-accent)' : 'var(--color-danger)', 
+            display: 'flex', 
+            alignItems: 'center', 
+            justifyContent: 'center', 
+            fontSize: '2rem' 
+          }}>
+            {isLifecycleClosed ? '⏳' : '⚠️'}
+          </div>
+          <h2 style={{ fontSize: '1.5rem', marginBottom: '1rem', color: 'var(--color-text-primary)', fontWeight: '700' }}>
+            {isLifecycleClosed ? 'Session Transition' : 'System Error'}
+          </h2>
+          <p style={{ color: 'var(--text-muted)', marginBottom: '2rem', lineHeight: '1.6' }}>
+            {isLifecycleClosed 
+              ? "The academic session is currently sealed for term-end processing. Financial synchronization will automatically resume once administration initializes the next cycle." 
+              : errorMessage}
+          </p>
+          <button className={isLifecycleClosed ? "btn-paystack-premium" : "btn-paystack-premium"} style={{ width: 'auto', display: 'inline-flex' }} onClick={() => window.location.reload()}>
+            {isLifecycleClosed ? 'Refresh Status' : 'Retry Synchronization'}
+          </button>
+        </div>
       </div>
-    </div>
-  );
+    );
+  }
 
   const balance = parseFloat(data?.ledger?.balance || 0);
   const isInDebt = balance < 0;
@@ -172,7 +196,7 @@ export default function StudentFinance() {
         <div className="balance-hero glass-panel">
           <div className="balance-label">CURRENT PORTFOLIO BALANCE</div>
           <div className={`balance-value ${isInDebt ? 'negative' : 'positive'}`}>
-            GH₵ {Math.abs(balance).toFixed(2)}
+            GH₵ {Math.abs(balance || 0).toFixed(2)}
             <span className="balance-suffix">{isInDebt ? 'DEBT' : 'CREDIT'}</span>
           </div>
         </div>
@@ -230,7 +254,7 @@ export default function StudentFinance() {
             <div className="fee-disclosure-box">
               <div className="disclosure-row">
                 <span>Convenience Fee</span>
-                <span>GH₵ {currentFee.toFixed(2)}</span>
+                <span>GH₵ {(currentFee || 0).toFixed(2)}</span>
               </div>
               <p className="disclosure-text">
                 Incremental service charge of GH₵ 0.60 per GH₵ 50 block.
@@ -269,7 +293,7 @@ export default function StudentFinance() {
                       </span>
                     </div>
                     <div className="billing-amount">
-                      GH₵ {item.outstanding.toFixed(2)}
+                      GH₵ {(item.outstanding || 0).toFixed(2)}
                     </div>
                   </div>
                 ))
@@ -314,10 +338,12 @@ export default function StudentFinance() {
                         </div>
                       </td>
                       <td className={`tx-amt ${tx.transaction_type === 'PAYMENT' ? 'success' : 'danger'}`}>
-                        {tx.transaction_type === 'PAYMENT' ? '+' : '-'} {parseFloat(tx.amount).toFixed(2)}
+                        {tx.transaction_type === 'PAYMENT' ? '+' : '-'} {(parseFloat(tx.amount) || 0).toFixed(2)}
                       </td>
                       <td>
-                        <span className="badge-verified">Verified</span>
+                        <span className={`status-badge-premium ${tx.status.toLowerCase()}`}>
+                          {tx.status_display || tx.status}
+                        </span>
                       </td>
                       <td>
                         <button 
@@ -363,7 +389,7 @@ export default function StudentFinance() {
               <div className="success-stats">
                 <div className="stat-item">
                   <small>AMOUNT PAID</small>
-                  <span>GH₵ {parseFloat(latestTx.amount).toFixed(2)}</span>
+                  <span>GH₵ {(parseFloat(latestTx.amount) || 0).toFixed(2)}</span>
                 </div>
                 <div className="stat-item">
                   <small>REFERENCE</small>
@@ -408,3 +434,4 @@ export default function StudentFinance() {
     </div>
   );
 }
+

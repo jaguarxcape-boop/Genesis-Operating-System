@@ -15,8 +15,8 @@ class School(models.Model):
     """
     uuid = models.UUIDField(default=uuid.uuid4, editable=False, unique=True)
     name = models.CharField(max_length=255)
-    abbreviation = models.CharField(max_length=10, blank=True, null=True, help_text="e.g. SFC for St. Francis Complex")
-    subdomain = models.CharField(max_length=100, unique=True, help_text="e.g. stfrancis for stfrancis.portal.com")
+    abbreviation = models.CharField(max_length=10, blank=True, null=True, help_text="e.g. ADA for Advanced Dominion Academy")
+    subdomain = models.CharField(max_length=100, unique=True, help_text="e.g. adacademy for adacademy.genesisengine.net")
     logo = models.ImageField(upload_to=school_logo_path, blank=True, null=True)
     motto = models.CharField(max_length=255, blank=True, null=True)
     tagline = models.CharField(max_length=255, blank=True, null=True)
@@ -96,13 +96,13 @@ class User(AbstractUser, TenantAwareModel):
     uuid = models.UUIDField(default=uuid.uuid4, editable=False, unique=True)
     
     # Globally unique identifier used by Django Auth
-    # Format: username@subdomain (e.g. admin@stfrancis)
+    # Format: username@subdomain (e.g. admin@adacademy)
     username_handle = models.CharField(
         max_length=255, 
         unique=True,
         null=True,
         blank=True,
-        help_text="System-generated unique handle for institutional mapping. e.g. admin@yourschool"
+        help_text="The formal institutional title (e.g., Advanced Dominion Academy).",
     )
 
     # Overriding the school field to allow NULL for global platform administrators

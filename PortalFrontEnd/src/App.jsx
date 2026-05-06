@@ -7,6 +7,7 @@ import UnknownSchool from './pages/Common/UnknownSchool'
 import { router } from './routes' 
 import LandingPage from './pages/Marketing/LandingPage'
 import { Crown } from 'lucide-react'
+import { PremiumNotificationProvider } from './context/PremiumNotificationProvider'
 import './App.css'
 
 /**
@@ -20,17 +21,31 @@ function App() {
   const setSchoolId = useTenantStore(state => state.setSchoolId)
   const checkAuth = useAuthStore(state => state.bootstrapAuth)
   const isCheckingAuth = useAuthStore(state => state.isLoading)
+  // Track whether the INITIAL bootstrap has ever completed.
+  // We only want to show the full-screen loader during the first cold boot,
+  // NOT during subsequent login/logout actions (which also flip isLoading).
+  const [hasBootstrapped, setHasBootstrapped] = React.useState(false)
 
   // Initialize auth and tenant on app load
   useEffect(() => {
     hydrateTenant()
-    checkAuth()
-  }, [hydrateTenant, checkAuth])
+    Promise.resolve(checkAuth()).finally(() => setHasBootstrapped(true))
+  }, [])
 
   // Theme Sync: Apply the current theme to the document element for CSS selection
   useEffect(() => {
     document.documentElement.setAttribute('data-theme', theme)
   }, [theme])
+
+  // Favicon Sync: Update browser favicon if school logo is present
+  const schoolDetails = useAuthStore(state => state.schoolDetails)
+  useEffect(() => {
+    const favicon = document.getElementById('dynamic-favicon')
+    if (favicon && schoolDetails?.logo) {
+      favicon.href = schoolDetails.logo
+      favicon.type = "image/x-icon" // Fallback to standard icon type
+    }
+  }, [schoolDetails])
 
   // Context Sync: If auth finds a school but subdomain doesn't, sync them.
   useEffect(() => {
@@ -40,7 +55,9 @@ function App() {
     }
   }, [isAuthenticated, user, schoolId, setSchoolId])
 
-  if (isTenantLoading || isCheckingAuth) {
+  // Only show the full-screen boot loader during the very first cold start.
+  // After that, individual pages manage their own loading states.
+  if (!hasBootstrapped && (isTenantLoading || isCheckingAuth)) {
     return (
       <div className="genesis-setup-guard">
         <div className="genesis-calibration-content">
@@ -62,13 +79,17 @@ function App() {
     return <UnknownSchool />
   }
 
-  // Fork: Marketing Site vs School Portal
-  if (isMarketingSite) {
-    return <LandingPage />
-  }
-
   // The entire application tree is now dictated securely by src/routes/index.jsx
-  return <RouterProvider router={router} />
+  return (
+    <PremiumNotificationProvider>
+      {isMarketingSite ? (
+        <LandingPage />
+      ) : (
+        <RouterProvider router={router} />
+      )}
+    </PremiumNotificationProvider>
+  )
 }
 
 export default App
+

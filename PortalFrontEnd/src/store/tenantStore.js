@@ -33,6 +33,15 @@ const useTenantStore = create((set) => ({
                     schoolName: 'Genesis Operating System' 
                 });
                 document.title = "Genesis OS - Institutional Grade School Management";
+                let oldLink = document.querySelector("link[rel~='icon']");
+                if (oldLink) {
+                    const newLink = document.createElement('link');
+                    newLink.rel = 'icon';
+                    newLink.type = 'image/svg+xml';
+                    newLink.href = '/favicon.svg';
+                    document.head.removeChild(oldLink);
+                    document.head.appendChild(newLink);
+                }
                 return;
             }
 
@@ -61,11 +70,27 @@ const useTenantStore = create((set) => ({
                 subdomain: data.subdomain,
                 logoUrl: data.logoUrl,
                 primaryColor: data.primaryColor || '#06b6d4',
+                motto: data.motto || '',
+                address: data.address || '',
+                phone: data.phone || '',
+                email: data.email || '',
                 isLoading: false,
                 tenantNotFound: false
             });
             
             document.title = `${data.name} | Genesis OS`;
+            
+            let oldLink = document.querySelector("link[rel~='icon']");
+            if (oldLink) {
+                const newLink = document.createElement('link');
+                newLink.rel = 'icon';
+                if (!data.logoUrl) {
+                    newLink.type = 'image/svg+xml';
+                }
+                newLink.href = data.logoUrl || '/favicon.svg';
+                document.head.removeChild(oldLink);
+                document.head.appendChild(newLink);
+            }
             
         } catch (error) {
             console.error("Critical: Failed to hydrate SaaS tenant configuration", error);

@@ -116,3 +116,4 @@ const ParticlesCanvas = ({ className = '' }) => {
 };
 
 export default ParticlesCanvas;
+

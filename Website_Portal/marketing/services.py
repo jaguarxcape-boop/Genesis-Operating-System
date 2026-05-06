@@ -5,7 +5,7 @@ from django.utils import timezone
 from django.utils.text import slugify
 from django.contrib.auth import get_user_model
 from accounts.models import School
-from academics.models import AcademicYear, AcademicTerm
+
 from portal.services.messaging import BrevoMessagingService
 
 User = get_user_model()
@@ -88,33 +88,8 @@ class GenesisSeedingService:
                 admin_user.save()
                 password = "[ENCRYPTED / UNCHANGED]"
             
-            # 3. Seed the Academic Cycle
-            now = timezone.now()
-            current_year = now.year
-            year_label = f"{current_year}/{current_year + 1}" if now.month >= 8 else f"{current_year - 1}/{current_year}"
-            
-            academic_year, _ = AcademicYear.unfiltered_objects.get_or_create(
-                school=school,
-                year=year_label,
-                defaults={
-                    'starts_at': now.date(),
-                    'year_status': AcademicYear.AcademicYearStatus.ACTIVE,
-                    'is_active': True
-                }
-            )
-            
-            AcademicTerm.unfiltered_objects.get_or_create(
-                school=school,
-                year=academic_year,
-                term=AcademicTerm.AcademicTermChoices.FIRST_TERM,
-                defaults={
-                    'term_status': AcademicTerm.AcademicTermStatus.ACTIVE,
-                    'starts_on': now.date(),
-                    'is_active': True
-                }
-            )
-            
             # 4. Finalize lead status
+            now = timezone.now()
             lead.status = 'APPROVED'
             deploy_msg = f"[Genesis Engine] Verified/Deployed on {now.strftime('%Y-%m-%d')}. Subdomain: {subdomain}."
             if deploy_msg not in (lead.notes or ""):

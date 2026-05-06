@@ -1,6 +1,6 @@
 /* ============================================================
-   ST. FRANCIS SCHOOL — ADMIN DESIGN SYSTEM
-   Navy + Gold | Inter Font | Professional School Portal
+   GENESIS OPERATING SYSTEM — ADMIN DESIGN SYSTEM
+   Professional Institutional Governance Portal
    ============================================================ */
 
 /* --- 1. DESIGN TOKENS --- */
@@ -150,7 +150,7 @@ body.change-form {
 }
 
 #branding h1::after {
-    content: 'Jasikan — School Management Portal';
+    content: 'Genesis Engine — Institutional Management Portal';
     display: block;
     font-size: 11px;
     font-weight: 400;

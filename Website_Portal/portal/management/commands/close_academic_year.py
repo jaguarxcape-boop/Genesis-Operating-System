@@ -104,7 +104,6 @@ class Command(BaseCommand):
                 locked = AcademicTerm.objects.filter(year=year).update(
                     is_active=False,
                     is_locked=True,
-                    term_status=AcademicTerm.AcademicTermStatus.INACTIVE,
                 )
 
             archived_count += 1
@@ -175,7 +174,7 @@ class Command(BaseCommand):
 
             for year in approaching_years:
                 days_left = (year.ended_at - timezone.now().date()).days
-                subject = f'[St. Francis Portal] Academic Year "{year.year}" ends in {days_left} day(s)'
+                subject = f'[Genesis OS] Academic Year "{year.year}" ends in {days_left} day(s)'
                 body = (
                     f'This is an automated reminder.\n\n'
                     f'The academic year "{year.year}" is scheduled to end on {year.ended_at} '
@@ -186,7 +185,7 @@ class Command(BaseCommand):
                     f'  • Prevent further grade edits for that year\n\n'
                     f'Please ensure all grades, remarks, and attendance records are finalised '
                     f'before the end date.\n\n'
-                    f'— St. Francis School Portal (automated)'
+                    f'— Institutional Management Platform (automated)'
                 )
                 send_mail(
                     subject=subject,

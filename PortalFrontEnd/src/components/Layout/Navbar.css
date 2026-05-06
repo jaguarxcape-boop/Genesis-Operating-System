@@ -59,7 +59,7 @@
 .logo-icon-premium {
   width: 1.25rem;
   height: 1.25rem;
-  color: var(--stfrancis-gold);
+  color: var(--genesis-gold);
 }
 
 .logo-jewel {
@@ -112,7 +112,7 @@
 
 .role-admin {
   background: rgba(212, 160, 23, 0.1);
-  color: var(--stfrancis-gold-light);
+  color: var(--genesis-gold-light);
   border: 1px solid rgba(212, 160, 23, 0.2);
 }
 
@@ -144,7 +144,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  color: var(--stfrancis-gold);
+  color: var(--genesis-gold);
   transition: all 0.3s ease;
   cursor: pointer;
 }
@@ -156,7 +156,7 @@
 
 .theme-toggle-btn:hover {
   background: var(--color-surface-mixed);
-  border-color: var(--stfrancis-gold);
+  border-color: var(--genesis-gold);
   transform: rotate(15deg) scale(1.1);
   box-shadow: var(--shadow-sm);
 }
@@ -183,5 +183,13 @@
     gap: 1rem;
   }
 }
+
+/* Desktop fixes */
+@media (min-width: 1025px) {
+  .logo-premium {
+    display: none;
+  }
+}
+
 
 

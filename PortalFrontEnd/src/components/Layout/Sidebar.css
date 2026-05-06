@@ -35,7 +35,7 @@
 .logo-icon-premium {
   width: 2rem;
   height: 2rem;
-  color: var(--stfrancis-gold);
+  color: var(--genesis-gold);
   filter: drop-shadow(0 0 8px rgba(212, 160, 23, 0.4));
   transition: transform 0.3s ease;
 }
@@ -76,7 +76,7 @@
   text-transform: uppercase;
   letter-spacing: 0.1em;
   line-height: 1.2;
-  color: var(--stfrancis-gold-light);
+  color: var(--genesis-gold-light);
 }
 
 @keyframes shimmer {
@@ -125,15 +125,15 @@
 
 .nav-link-premium.active {
   background: linear-gradient(90deg, rgba(212, 160, 23, 0.1), transparent);
-  color: var(--stfrancis-gold-light);
-  border-left: 4px solid var(--stfrancis-gold);
+  color: var(--genesis-gold-light);
+  border-left: 4px solid var(--genesis-gold);
   border-radius: 4px 12px 12px 4px;
   box-shadow: 10px 0 20px rgba(0, 0, 0, 0.1);
   padding-left: 1.5rem;
 }
 
 .nav-link-premium.active svg {
-  color: var(--stfrancis-gold-light);
+  color: var(--genesis-gold-light);
   filter: drop-shadow(0 0 8px rgba(212, 160, 23, 0.6));
 }
 
@@ -264,4 +264,5 @@
 }
 
 /* Tooltip like effect for text on collapsed? (Future expansion) */
+
 

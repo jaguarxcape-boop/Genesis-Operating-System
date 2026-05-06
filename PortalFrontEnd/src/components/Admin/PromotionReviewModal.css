@@ -39,7 +39,7 @@
   margin-left: auto;
   font-size: 0.75rem;
   font-weight: 700;
-  color: var(--stfrancis-gold);
+  color: var(--genesis-gold);
   background: rgba(212, 160, 23, 0.1);
   padding: 0.3rem 0.75rem;
   border-radius: var(--radius-full);
@@ -174,7 +174,7 @@
 }
 
 .promo-arrow-cell {
-  color: var(--stfrancis-gold);
+  color: var(--genesis-gold);
   text-align: center;
 }
 
@@ -224,3 +224,4 @@
   padding-top: 0.5rem;
   border-top: 1px solid var(--glass-border);
 }
+

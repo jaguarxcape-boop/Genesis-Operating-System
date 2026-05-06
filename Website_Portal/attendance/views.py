@@ -1,6 +1,7 @@
 from rest_framework import viewsets
 from rest_framework.permissions import IsAuthenticated
 from .models import SchoolCalendarDay, ClassAttendanceSession, StudentAttendanceRecord, AttendanceAuditLog
+from portal.tenant_context import get_current_school_id
 from .serializers import (
     SchoolCalendarDaySerializer, ClassAttendanceSessionSerializer,
     StudentAttendanceRecordSerializer, AttendanceAuditLogSerializer
@@ -15,6 +16,23 @@ class SchoolCalendarDayViewSet(viewsets.ModelViewSet):
     queryset = SchoolCalendarDay.objects.all().order_by('date')
     serializer_class = SchoolCalendarDaySerializer
     permission_classes = [InternalAdminPermission]
+
+    def get_queryset(self):
+        qs = SchoolCalendarDay.objects.all().order_by('date')
+        # Prefer explicit tenant from request user, fallback to tenant context
+        school_id = getattr(self.request.user, 'school_id', None) or get_current_school_id()
+        if school_id:
+            qs = qs.filter(school_id=school_id)
+
+        # Allow optional filtering by term via query param
+        term_param = self.request.query_params.get('term')
+        if term_param:
+            try:
+                qs = qs.filter(term_id=int(term_param))
+            except (ValueError, TypeError):
+                pass
+
+        return qs
 
 class ClassAttendanceSessionViewSet(viewsets.ModelViewSet):
     queryset = ClassAttendanceSession.objects.all().order_by('-calendar_day__date')

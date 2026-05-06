@@ -684,7 +684,7 @@ def teacher_profile(request):
         'first_name': request.user.first_name,
         'last_name': request.user.last_name,
         'employee_id': teacher_profile.employee_id or '',
-        'department': teacher_profile.department.get_name_display() if teacher_profile.department else '',
+        'department': teacher_profile.department.name if teacher_profile.department else '',
     })
     
     context = {

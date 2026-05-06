@@ -101,22 +101,17 @@ class TenantAwareModel(models.Model):
     def save(self, *args, **kwargs):
         from .tenant_context import get_current_school_id, is_genesis_root
         
-        # 1. Enforce ID assignment
-        if is_genesis_root():
-            # Genesis root can explicitly set any school or leave as None for platform data
-            pass
-        else:
-            # For all other users (Admins, Teachers, Students):
-            # The session context ALWAYS takes priority over the payload to prevent tenant-injection.
-            # However, if the context is missing (e.g. system task), we allow the manually set ID to persist.
+        # 1. Institutional Context Injection (CRITICAL: MUST HAPPEN BEFORE VALIDATION)
+        if not is_genesis_root():
+            # For Institutional Users: The session context ALWAYS overrides payloads
             context_school_id = get_current_school_id()
             if context_school_id:
                 self.school_id = context_school_id
-            # Safety: If both context and self.school_id are missing, full_clean() below will catch it.
-            
+        
         # 2. Global Validation Enforcement
         # We call full_clean() here to ensure that all multi-tenant isolation rules 
         # (defined in clean() methods) are enforced regardless of how the object is saved.
+        # This catch-all ensures data integrity for both API and programmatic saves.
         self.full_clean()
             
         super().save(*args, **kwargs)

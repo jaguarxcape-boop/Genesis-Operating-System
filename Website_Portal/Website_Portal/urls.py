@@ -17,7 +17,7 @@ from accounts.views import TenantTokenObtainPairView, TenantTokenRefreshView, Cu
 
 urlpatterns = [
     # Genesis Command Center
-    path('genesis-admin/', admin_site.urls),
+    path('genesis-admin/', admin.site.urls),
 
     # --- REST API ---
     # Auth: obtain and refresh JWT tokens

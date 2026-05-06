@@ -2,16 +2,18 @@ import { apiGet, apiPost, apiPatch } from '../auth/client';
 
 const API_BASE = '/academics';
 
-export const getYears = async () => {
-    return await apiGet(`${API_BASE}/years/`);
+export const getYears = async (params = {}) => {
+    const query = new URLSearchParams(params).toString();
+    return await apiGet(`${API_BASE}/years/${query ? `?${query}` : ''}`);
 };
 
 export const createYear = async (payload) => {
     return await apiPost(`${API_BASE}/years/`, payload);
 };
 
-export const getTerms = async () => {
-    return await apiGet(`${API_BASE}/terms/`);
+export const getTerms = async (params = {}) => {
+    const query = new URLSearchParams(params).toString();
+    return await apiGet(`${API_BASE}/terms/${query ? `?${query}` : ''}`);
 };
 
 export const createTerm = async (payload) => {
@@ -24,6 +26,10 @@ export const updateYear = async (id, payload) => {
 
 export const updateTerm = async (id, payload) => {
     return await apiPatch(`${API_BASE}/terms/${id}/`, payload);
+};
+
+export const generateCalendarDays = async (termId) => {
+    return await apiPost(`${API_BASE}/terms/${termId}/generate-calendar-days/`);
 };
 
 export const validateYearDeactivation = async (id) => {
@@ -71,8 +77,8 @@ export const updateSubject = async (id, payload) => {
     return await apiPatch(`${API_BASE}/subjects/${id}/`, payload);
 };
 
-export const closeTerm = async (termId) => {
-    return await apiPost(`${API_BASE}/lifecycle/term/${termId}/close/`);
+export const closeTerm = async (termId, payload) => {
+    return await apiPost(`${API_BASE}/lifecycle/term/${termId}/close/`, payload);
 };
 
 export const archiveYear = async (yearId) => {
@@ -81,6 +87,14 @@ export const archiveYear = async (yearId) => {
 
 export const getIntegrityStats = async (termId) => {
     return await apiGet(`${API_BASE}/lifecycle/term/${termId}/integrity/`);
+};
+
+export const getLifecycleStatus = async () => {
+    return await apiGet(`${API_BASE}/lifecycle/status/`);
+};
+
+export const activateNextTerm = async (payload) => {
+    return await apiPost(`${API_BASE}/lifecycle/activate-next-term/`, payload);
 };
 
 // --- Promotion Engine ---

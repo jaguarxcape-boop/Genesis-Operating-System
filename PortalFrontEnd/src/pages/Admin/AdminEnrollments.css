@@ -52,7 +52,7 @@
 }
 
 .stat-badge.success { color: var(--accent-emerald); border: 1px solid rgba(16, 185, 129, 0.2); }
-.stat-badge.info { color: var(--stfrancis-gold-imperial); border: 1px solid rgba(212, 160, 23, 0.2); }
+.stat-badge.info { color: var(--genesis-gold-imperial); border: 1px solid rgba(212, 160, 23, 0.2); }
 .stat-badge.warning { color: var(--accent-gold); border: 1px solid rgba(245, 158, 11, 0.2); }
 .stat-badge.danger { color: var(--color-danger); border: 1px solid rgba(239, 68, 68, 0.2); }
 
@@ -114,7 +114,7 @@
 
 .hub-search-input:focus {
     outline: none;
-    border-color: var(--stfrancis-gold-imperial);
+    border-color: var(--genesis-gold-imperial);
     box-shadow: 0 0 15px rgba(212, 160, 23, 0.1);
     background: rgba(15, 23, 42, 0.6);
 }
@@ -188,7 +188,7 @@
     width: 40px;
     height: 40px;
     border-radius: 12px;
-    background: linear-gradient(135deg, var(--stfrancis-gold-imperial), var(--stfrancis-gold-sunset));
+    background: linear-gradient(135deg, var(--genesis-gold-imperial), var(--genesis-gold-sunset));
     display: flex;
     align-items: center;
     justify-content: center;
@@ -212,7 +212,7 @@
 .id-cell {
     font-family: 'JetBrains Mono', monospace;
     font-size: 0.85rem;
-    color: var(--stfrancis-gold-imperial);
+    color: var(--genesis-gold-imperial);
 }
 
 .form-tag {
@@ -253,3 +253,4 @@
     color: white;
     transform: translateX(-2px);
 }
+

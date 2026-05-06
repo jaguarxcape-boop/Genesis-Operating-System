@@ -110,12 +110,12 @@ class BrevoMessagingService:
         Sends student/parent credentials via Brevo and returns a structured delivery result.
         """
         school = getattr(user, "school", None)
-        parent_host = getattr(settings, "PARENT_HOST", "stfranciscomplex.com")
-        login_url = "https://portal.stfranciscomplex.com"
+        parent_host = getattr(settings, "PARENT_HOST", "genesisengine.net")
+        login_url = f"https://portal.{parent_host}"
         if school and getattr(school, "subdomain", None):
             login_url = f"https://{school.subdomain}.{parent_host}"
 
-        school_name = getattr(school, "name", "St. Francis Complex")
+        school_name = getattr(school, "name", "Your Institution")
         username_handle = getattr(user, "username_handle", "") or user.username
         first_name = user.first_name or "Student"
 
@@ -173,12 +173,12 @@ class BrevoMessagingService:
         Sends teacher/staff credentials via Brevo and returns a structured delivery result.
         """
         school = getattr(user, "school", None)
-        parent_host = getattr(settings, "PARENT_HOST", "stfranciscomplex.com")
-        login_url = "https://portal.stfranciscomplex.com"
+        parent_host = getattr(settings, "PARENT_HOST", "genesisengine.net")
+        login_url = f"https://portal.{parent_host}"
         if school and getattr(school, "subdomain", None):
             login_url = f"https://{school.subdomain}.{parent_host}"
 
-        school_name = getattr(school, "name", "St. Francis Complex")
+        school_name = getattr(school, "name", "Your Institution")
         username_handle = getattr(user, "username_handle", "") or user.username
         first_name = user.first_name or "Colleague"
 
@@ -195,7 +195,7 @@ class BrevoMessagingService:
         html_content = f"""
         <div style="font-family: 'Segoe UI', Arial, sans-serif; max-width: 640px; margin: 0 auto; color: #0f172a; line-height: 1.6;">
             <div style="padding: 32px; background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 100%); border-radius: 18px 18px 0 0; text-align: center;">
-                <h1 style="margin: 0; color: #f8fafc; font-size: 28px;">St. Francis Complex School</h1>
+                <h1 style="margin: 0; color: #f8fafc; font-size: 28px;">{school_name}</h1>
                 <p style="margin: 10px 0 0; color: #cbd5e1; font-size: 13px; letter-spacing: 0.08em; text-transform: uppercase;">Staff Access Credentials</p>
             </div>
             <div style="padding: 32px; background: #ffffff; border: 1px solid #e2e8f0; border-top: none; border-radius: 0 0 18px 18px;">
@@ -207,13 +207,13 @@ class BrevoMessagingService:
                     <p style="margin: 0;"><strong>Login URL:</strong> <a href="{login_url}" style="color: #0f766e;">{login_url}</a></p>
                 </div>
                 <p>Please sign in immediately and change your password to a private one only you know.</p>
-                <p style="margin-bottom: 0;">Regards,<br><strong>St. Francis Complex ICT Team</strong></p>
+                <p style="margin-bottom: 0;">Regards,<br><strong>{school_name} Administration</strong></p>
             </div>
         </div>
         """
 
         payload = {
-            "sender": {"name": "St. Francis Complex School", "email": settings.DEFAULT_FROM_EMAIL},
+            "sender": {"name": f"{school_name} Administration", "email": settings.DEFAULT_FROM_EMAIL},
             "to": [{"email": user.email}],
             "subject": f"{school_name}: Your Staff Portal Credentials",
             "htmlContent": html_content,

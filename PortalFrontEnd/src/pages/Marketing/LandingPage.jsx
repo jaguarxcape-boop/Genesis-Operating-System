@@ -25,6 +25,7 @@ import {
 } from 'lucide-react';
 import './LandingPage.css';
 import { API_BASE_URL, getInstitutionalUrl } from '../../api/config';
+import { usePremiumNotification } from '../../context/PremiumNotificationProvider';
 
 // Project Assets
 import heroImage from '../../assets/marketing/hero.png';
@@ -33,6 +34,7 @@ import academicPreview from '../../assets/marketing/academics.png';
 import debtPreview from '../../assets/marketing/debt.png';
 
 export default function LandingPage() {
+  const { notify } = usePremiumNotification();
   const [activeModal, setActiveModal] = useState('none'); // none, lead, search, specs
   const [formData, setFormData] = useState({
     schoolName: '',
@@ -94,7 +96,7 @@ export default function LandingPage() {
 
     } catch (error) {
       console.error('Lead Capture Error:', error);
-      alert(error.message);
+      notify(error.data || error.message, 'error');
       setIsDeploying(false);
     }
   };
@@ -604,3 +606,4 @@ export default function LandingPage() {
     </div>
   );
 }
+

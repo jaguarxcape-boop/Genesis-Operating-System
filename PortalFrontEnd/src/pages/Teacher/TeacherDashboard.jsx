@@ -42,18 +42,42 @@ export default function TeacherDashboard() {
 
   if (error || !data) {
     const errorMessage = error || "We couldn't retrieve your dashboard data right now.";
-    // Hard Lockdown: YEAR_INACTIVE from backend
-    if (errorMessage.includes('year is inactive') || errorMessage.includes('restricted during rollover')) {
-      return <SessionInactive message={errorMessage} />
-    }
+    
+    // Lifecycle Closed State (Term Sealed or Year Inactive)
+    const isLifecycleClosed = errorMessage.toLowerCase().includes('term') || 
+                              errorMessage.toLowerCase().includes('year is inactive') || 
+                              errorMessage.toLowerCase().includes('restricted');
+
     return (
-      <div className="error-screen">
-        <h2>Error loading dashboard</h2>
-        <p>{errorMessage}</p>
-        <button className="btn-premium-secondary" onClick={() => window.location.reload()}>
-          Retry
-        </button>
-      </div>
+      <main className="teacher-dashboard" style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', minHeight: '70vh' }}>
+        <div className="glass-card" style={{ padding: '3rem', textAlign: 'center', maxWidth: '460px', width: '100%', borderColor: isLifecycleClosed ? 'var(--border-glass)' : 'rgba(239, 68, 68, 0.3)' }}>
+          <div style={{ 
+            margin: '0 auto 1.5rem', 
+            width: '72px', 
+            height: '72px', 
+            borderRadius: '50%', 
+            background: isLifecycleClosed ? 'rgba(56, 189, 248, 0.1)' : 'rgba(239, 68, 68, 0.1)', 
+            color: isLifecycleClosed ? 'var(--primary-accent)' : 'var(--color-danger)', 
+            display: 'flex', 
+            alignItems: 'center', 
+            justifyContent: 'center', 
+            fontSize: '2rem' 
+          }}>
+            {isLifecycleClosed ? '⏳' : '⚠️'}
+          </div>
+          <h2 style={{ fontSize: '1.5rem', marginBottom: '1rem', color: 'var(--color-text-primary)', fontWeight: '700' }}>
+            {isLifecycleClosed ? 'Session Transition' : 'System Error'}
+          </h2>
+          <p style={{ color: 'var(--text-muted)', marginBottom: '2rem', lineHeight: '1.6' }}>
+            {isLifecycleClosed 
+              ? "The academic session is currently sealed for term-end processing. Your dashboard will automatically unlock once administration initializes the next cycle." 
+              : errorMessage}
+          </p>
+          <button className={isLifecycleClosed ? "btn-premium-cyan" : "btn-premium-secondary"} onClick={() => window.location.reload()}>
+            {isLifecycleClosed ? 'Refresh Status' : 'Retry Connection'}
+          </button>
+        </div>
+      </main>
     )
   }
 
@@ -126,7 +150,12 @@ export default function TeacherDashboard() {
       <header className="hero-header">
         <div className="hero-content">
           <div className="hero-text">
-            <h1 className="hero-title">Welcome Back, {user?.full_name || 'Teacher'}</h1>
+            <div style={{ display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: '12px' }}>
+              <h1 className="hero-title" style={{ margin: 0, marginBottom: user?.teacher_profile?.is_hod ? 'var(--spacing-sm)' : 0 }}>
+                Welcome Back, {user?.full_name || 'Teacher'}
+              </h1>
+              {user?.teacher_profile?.is_hod && <span className="hod-tag">HOD</span>}
+            </div>
             <p className="hero-subtitle">
               Active Term: <strong>{active_term} ({active_year})</strong>
             </p>
@@ -343,4 +372,5 @@ export default function TeacherDashboard() {
     </main>
   )
 }
+
 

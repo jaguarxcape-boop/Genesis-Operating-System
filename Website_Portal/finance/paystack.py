@@ -34,7 +34,7 @@ class PaystackService:
         fee = Decimal(str(blocks * 0.60))
         return fee
 
-    def initialize_transaction(self, email, amount, metadata=None):
+    def initialize_transaction(self, email, amount, metadata=None, reference=None):
         """
         Initializes a transaction on Paystack.
         Returns the authorization URL and reference.
@@ -60,6 +60,8 @@ class PaystackService:
             "metadata": metadata,
             "channels": ["card", "mobile_money"]
         }
+        if reference:
+            payload["reference"] = reference
 
         response = requests.post(url, headers=self.headers, json=payload)
         return response.json()

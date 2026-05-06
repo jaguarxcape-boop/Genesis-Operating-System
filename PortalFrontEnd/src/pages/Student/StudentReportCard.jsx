@@ -1,20 +1,28 @@
 import React, { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
-import { studentGetReportCard } from '../../api/student/student';
+import { studentGetReportCard, studentGetResults } from '../../api/student/student';
+import { PATHS } from '../../routes/paths';
 import useTenantStore from '../../store/tenantStore';
 import logo from '../../assets/logo.png';
 import './StudentReportCard.css';
 
 export default function StudentReportCard() {
-  const { termId } = useParams();
+  const { termId: urlTermId } = useParams();
+  const termId = urlTermId || 'active';
   const navigate = useNavigate();
   const schoolName = useTenantStore(state => state.schoolName);
   const motto = useTenantStore(state => state.motto);
+  const address = useTenantStore(state => state.address);
+  const phone = useTenantStore(state => state.phone);
+  const email = useTenantStore(state => state.email);
   const [data, setData] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
 
+  const [history, setHistory] = useState([]);
+
   useEffect(() => {
+    // Removed infinite redirect loop. termId now defaults to 'active' if missing from URL params.
     const fetchReport = async () => {
       try {
         setLoading(true);
@@ -28,10 +36,29 @@ export default function StudentReportCard() {
       }
     };
     fetchReport();
-  }, [termId]);
+  }, [termId, navigate]);
+
+  useEffect(() => {
+    const fetchHistory = async () => {
+      try {
+        const response = await studentGetResults();
+        setHistory(response.years || []);
+      } catch (err) {
+        console.error('Failed to fetch history:', err);
+      }
+    };
+    fetchHistory();
+  }, []);
 
   const handlePrint = () => {
     window.print();
+  };
+
+  const handleTermSwitch = (e) => {
+    const selectedTermId = e.target.value;
+    if (selectedTermId) {
+      navigate(`/student/report-card/${selectedTermId}`);
+    }
   };
 
   if (loading) return (
@@ -62,6 +89,29 @@ export default function StudentReportCard() {
         <button onClick={() => navigate(-1)} className="btn-back">
           <span className="icon">←</span> Back to Results
         </button>
+        
+        <div className="action-center">
+          <div className="term-switcher">
+            <label htmlFor="term-select">View Another Term:</label>
+            <select 
+              id="term-select" 
+              value={term.id} 
+              onChange={handleTermSwitch}
+              className="term-select-dropdown"
+            >
+              {history.map(year => (
+                <optgroup key={year.year} label={year.year}>
+                  {year.terms.map(t => (
+                    <option key={t.term_id} value={t.term_id}>
+                      {t.term_name}
+                    </option>
+                  ))}
+                </optgroup>
+              ))}
+            </select>
+          </div>
+        </div>
+
         <div className="action-right">
           <button onClick={handlePrint} className="btn-print">
             <span className="icon">🖨️</span> Print Official Report
@@ -78,11 +128,11 @@ export default function StudentReportCard() {
               <h1 className="school-name">{schoolName}</h1>
               <p className="school-motto">{motto || "LEAD DON'T BE LED"}</p>
               <div className="school-contact-info">
-                <span>P.O. Box 86, Jasikan B/A</span>
+                <span>{address || "P.O. Box 86, Jasikan B/A"}</span>
                 <span className="sep">|</span>
-                <span>Tel: 032991808, 034660604</span>
+                <span>Tel: {phone || "032991808, 034660604"}</span>
                 <span className="sep">|</span>
-                <span>jasikanstfrancis@yahoo.com</span>
+                <span>{email || "jasikanstfrancis@yahoo.com"}</span>
               </div>
             </div>
             <img src={logo} alt="School Logo" className="school-logo" />
@@ -270,3 +320,4 @@ export default function StudentReportCard() {
     </div>
   );
 }
+

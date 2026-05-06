@@ -75,28 +75,57 @@ class AcademicYear(TenantAwareModel):
             if same_end.exists():
                 errors['ended_at'] = f"Another academic year ({same_end.first().year}) already ends on this date."
                 
+        # Enforce complete date ranges for new academic years
+        if not self.pk and (self.starts_at or self.ended_at):
+            # Creating a new academic year: require BOTH start and end dates to be defined
+            if not self.starts_at or not self.ended_at:
+                errors['ended_at'] = "Both start date and end date are required when creating a new academic year."
+        
+        # When creating a new year, ensure the existing active year is properly closed
+        existing_active = AcademicYear.unfiltered_objects.filter(
+            school_id=self.school_id,
+            is_active=True
+        ).exclude(pk=self.pk)
+        
+        if not self.pk and self.starts_at and existing_active.exists():
+            # This is a NEW academic year, and there's already an active one
+            old_year = existing_active.first()
+            if not old_year.ended_at:
+                errors['starts_at'] = (
+                    f"Cannot create a new academic year while {old_year.year} (active) lacks a defined end date. "
+                    f"Please set the end date for {old_year.year} first."
+                )
+
         if self.starts_at and self.ended_at:
+            # Standard overlap check: only between years with defined boundaries
             overlapping = AcademicYear.unfiltered_objects.filter(
                 school_id=self.school_id,
+                ended_at__isnull=False,  # Only consider years with defined end dates
             ).exclude(pk=self.pk).filter(
-                Q(ended_at__isnull=False, starts_at__lte=self.ended_at, ended_at__gte=self.starts_at) |
-                Q(ended_at__isnull=True, starts_at__lte=self.ended_at)
+                # Check if intervals overlap: existing_start <= new_end AND existing_end >= new_start
+                starts_at__lte=self.ended_at, 
+                ended_at__gte=self.starts_at
             )
             if overlapping.exists():
                 errors['starts_at'] = f"The date range overlaps with another academic year ({overlapping.first().year})."
 
         if self.is_active:
-            # 4. Singleton Constraint
+            # 4. Singleton Constraint (Conditional for rollover)
             existing_active = AcademicYear.unfiltered_objects.filter(
                 school_id=self.school_id, 
                 is_active=True
             ).exclude(pk=self.pk)
             
             if existing_active.exists():
-                errors['is_active'] = (
-                    f"Academic Year {existing_active.first().year} is already marked as ACTIVE. "
-                    "A school can only have one active academic year. Please deactivate the current one first."
-                )
+                old_year = existing_active.first()
+                # Check if the third term is fulfilled (locked/ended)
+                has_third_term_fulfilled = old_year.terms.filter(term='THIRD_TERM', is_locked=True).exists()
+                
+                if not has_third_term_fulfilled:
+                    errors['is_active'] = (
+                        f"Academic Year {old_year.year} is still active and its Third Term is not yet fulfilled. "
+                        "You cannot activate a new year until the current session is ready to be closed."
+                    )
 
             # 5. Archive Immortality
             if self.year_status == self.AcademicYearStatus.ARCHIVED:
@@ -105,6 +134,21 @@ class AcademicYear(TenantAwareModel):
                     "It cannot be set to active again."
                 )
                 
+        # 2. Temporal Validity: Prevent activation of concluded years
+        if self.is_active:
+            today = timezone.now().date()
+            if self.ended_at and today > self.ended_at:
+                errors['is_active'] = (
+                    f"Historical Conflict: This academic year ended on {self.ended_at}. "
+                    "Concluded years cannot be reactivated; they must be ARCHIVED."
+                )
+
+        # 3. Archive Lock: Prevent any modifications if the year is archived
+        if self.pk and self.year_status == self.AcademicYearStatus.ARCHIVED:
+            # We allow the archive action itself, but not subsequent edits
+            if not getattr(self, '_archiving_in_progress', False):
+                raise ValidationError("Institutional Lock: This academic year is ARCHIVED and read-only.")
+
         if errors:
             raise ValidationError(errors)
 
@@ -113,12 +157,24 @@ class AcademicYear(TenantAwareModel):
             from portal.tenant_context import get_current_school_id
             self.school_id = get_current_school_id()
             
-        # Identify if this is a deactivation event
+        # Identify if this is a deactivation event (for cascading terms)
         is_deactivating = False
         if self.pk:
             was_active = AcademicYear.unfiltered_objects.filter(pk=self.pk, is_active=True).exists()
             if was_active and not self.is_active:
                 is_deactivating = True
+
+        # Automatic Deactivation of previous cycle (Respecting Tenant)
+        if self.is_active:
+            other_active = AcademicYear.unfiltered_objects.filter(
+                school_id=self.school_id, 
+                is_active=True
+            ).exclude(pk=self.pk)
+            
+            for other in other_active:
+                # Triggering deactivation on the old year
+                other.is_active = False
+                other.save() # This recursive-like call is safe as it won't re-trigger 'self'
 
         super().save(*args, **kwargs)
 
@@ -143,22 +199,13 @@ class AcademicYear(TenantAwareModel):
 
     @classmethod
     def get_year_suggestions(cls):
-        """Returns a list of tuples (value, label) for the next few years."""
-        from django.utils import timezone
-        current_year = timezone.now().year
-        # If we are late in the year (August+), suggest starting from this year
-        if timezone.now().month >= 8:
-            start_source = current_year
-        else:
-            start_source = current_year - 1
-            
-        suggestions = []
-        for i in range(3):
-            y1 = start_source + i
-            y2 = y1 + 1
-            label = f"{y1}/{y2}"
-            suggestions.append((label, label))
-        return suggestions
+        """
+        Returns only the current active year or upcoming years.
+        Hides archived years from general selection.
+        """
+        return cls.objects.filter(
+            models.Q(is_active=True) | models.Q(year_status='ACTIVE')
+        ).values_list('year', 'year')
 
     @classmethod
     def infer_start_date(cls, label):
@@ -209,10 +256,6 @@ class GradingCriteria(TenantAwareModel):
             models.UniqueConstraint(fields=['school', 'name'], name='unique_criteria_per_school')
         ]
 class AcademicTerm(TenantAwareModel):
-    class AcademicTermStatus(models.TextChoices):
-        ACTIVE = 'ACTIVE', 'Active'
-        INACTIVE = 'INACTIVE', 'Inactive'
-
     class AcademicTermChoices(models.TextChoices):
         FIRST_TERM = 'FIRST_TERM', 'First Term'
         SECOND_TERM = 'SECOND_TERM', 'Second Term'
@@ -220,7 +263,6 @@ class AcademicTerm(TenantAwareModel):
 
     year = models.ForeignKey(AcademicYear, on_delete=models.CASCADE, related_name='terms')
     term = models.CharField(choices=AcademicTermChoices.choices, max_length=100)
-    term_status = models.CharField(choices=AcademicTermStatus.choices, max_length=20, blank=True, null=True)
     starts_on = models.DateField(blank=True, null=True, help_text="Inclusive first date covered by this term.")
     ends_on = models.DateField(blank=True, null=True, help_text="Inclusive last date covered by this term.")
     created_at = models.DateTimeField(auto_now_add=True) 
@@ -264,7 +306,7 @@ class AcademicTerm(TenantAwareModel):
         if self.pk:
             orig = AcademicTerm.unfiltered_objects.get(pk=self.pk)
             # 4. Date Immutability
-            if orig.is_active or orig.term_status == self.AcademicTermStatus.ACTIVE or orig.is_locked:
+            if orig.is_active or orig.is_locked:
                 if orig.starts_on != self.starts_on:
                     errors['starts_on'] = "Start date is immutable once the academic term becomes active."
                 if orig.ends_on != self.ends_on:
@@ -314,6 +356,9 @@ class AcademicTerm(TenantAwareModel):
                     "This term has been officially CLOSED or LOCKED. "
                     "Historical records cannot be set to active again."
                 )
+            # 8. Start date requirement
+            if not self.starts_on:
+                errors['starts_on'] = "Active academic terms must have a start date."
                 
         if errors:
             raise ValidationError(errors)
@@ -333,11 +378,11 @@ class Department(TenantAwareModel):
         UPPER_PRIMARY = 'UPPER_PRIMARY', 'Upper Primary'
         JHS = 'JHS', 'Jhs'
 
-    name = models.CharField(choices=DepartmentChoices.choices, max_length=50)
+    name = models.CharField(max_length=100, help_text="e.g. EARLY_GRADE, JHS, or a custom name")
     head_of_department = models.ForeignKey('staff.TeacherProfile', on_delete=models.SET_NULL, blank=True, null=True, related_name='department_headed')
     
     def __str__(self):
-        return self.get_name_display()
+        return self.name
 
     class Meta:
         db_table = 'portal_department'
@@ -353,6 +398,7 @@ class SchoolForm(TenantAwareModel):
     next_form = models.ForeignKey(
         'self', on_delete=models.SET_NULL, blank=True, null=True, related_name='previous_forms', help_text="Default next class/form for annual promotion."
     )
+    capacity = models.IntegerField(default=40, help_text="Maximum number of students for this class.")
 
     def __str__(self):
         dept_code = self.department.name if self.department else "NO DEPT"
@@ -583,7 +629,6 @@ class ClassTeacherRemark(TenantAwareModel):
         self.remark = remark_text
 
     def save(self, *args, **kwargs):
-        self.full_clean()
         self.recompute_status()
         super().save(*args, **kwargs)
 
@@ -748,8 +793,25 @@ class GradeResult(TenantAwareModel):
         if self.term_id and self.term.school_id != self.school_id:
             raise ValidationError("The selected term belongs to a different institution.")
 
+        # Score Validation against Grading Criteria
+        criteria = self.term.grading_criteria or GradingCriteria.objects.filter(school=self.school, is_active=True).first()
+        if criteria:
+            errors = {}
+            if self.test_1 is not None and self.test_1 > criteria.test_1_max:
+                errors['test_1'] = f"Score ({self.test_1}) exceeds maximum allowed ({criteria.test_1_max}) for Test 1."
+            if self.test_2 is not None and self.test_2 > criteria.test_2_max:
+                errors['test_2'] = f"Score ({self.test_2}) exceeds maximum allowed ({criteria.test_2_max}) for Test 2."
+            if self.group_work is not None and self.group_work > criteria.group_work_max:
+                errors['group_work'] = f"Score ({self.group_work}) exceeds maximum allowed ({criteria.group_work_max}) for Group Work."
+            if self.project_work is not None and self.project_work > criteria.project_work_max:
+                errors['project_work'] = f"Score ({self.project_work}) exceeds maximum allowed ({criteria.project_work_max}) for Project Work."
+            if self.exam_score is not None and self.exam_score > criteria.exam_max:
+                errors['exam_score'] = f"Score ({self.exam_score}) exceeds maximum allowed ({criteria.exam_max}) for Exam."
+            
+            if errors:
+                raise ValidationError(errors)
+
     def save(self, *args, **kwargs):
-        self.full_clean()
         self.recalculate_totals()
         super().save(*args, **kwargs)
 

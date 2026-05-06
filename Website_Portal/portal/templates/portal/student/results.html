@@ -73,7 +73,7 @@
                     <div class="p-4 border-top">
                         <div class="section-title">Class Teacher Remark</div>
                         <p class="section-copy mb-2">
-                            Conduct: {{ group.remark.get_conduct_rating_display|default:"Not provided" }}
+                            Conduct: {{ group.remark.conduct_rating|default:"Not provided" }}
                         </p>
                         <p class="mb-0">{{ group.remark.remark|default:"No remark provided." }}</p>
                     </div>
@@ -84,3 +84,4 @@
         <div class="alert alert-info">No completed results are available yet.</div>
     {% endif %}
 {% endblock %}
+

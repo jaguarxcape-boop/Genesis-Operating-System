@@ -29,8 +29,8 @@ const SetupGuideSidebar = ({ isOpen, onClose, roadmap, readiness }) => {
       title: 'Temporal Infrastructure',
       icon: <Calendar className="u-w-5 u-h-5 u-text-accent-gold" />,
       items: [
-        { id: 'year', label: 'Initialize Academic Year', ready: roadmap?.year_ready, path: PATHS.ADMIN.ACADEMICS_BASE },
-        { id: 'term', label: 'Select Active Term', ready: roadmap?.term_ready, path: PATHS.ADMIN.ACADEMICS_BASE }
+        { id: 'year', label: 'Initialize Academic Year', ready: roadmap?.year_ready, path: PATHS.ADMIN.ACADEMICS_BASE + '?tab=years' },
+        { id: 'term', label: 'Select Active Term', ready: roadmap?.term_ready, path: PATHS.ADMIN.ACADEMICS_BASE + '?tab=years' }
       ]
     },
     {
@@ -38,9 +38,9 @@ const SetupGuideSidebar = ({ isOpen, onClose, roadmap, readiness }) => {
       title: 'Academic Structure',
       icon: <Library className="u-w-5 u-h-5 u-text-accent-emerald" />,
       items: [
-        { id: 'depts', label: 'Define Departments', ready: roadmap?.depts_ready, path: PATHS.ADMIN.ACADEMICS_BASE },
-        { id: 'forms', label: 'Register Classes', ready: roadmap?.forms_ready, path: PATHS.ADMIN.ACADEMICS_BASE },
-        { id: 'subjects', label: 'Deploy Subjects', ready: roadmap?.subjects_ready, path: PATHS.ADMIN.ACADEMICS_BASE }
+        { id: 'depts', label: 'Define Departments', ready: roadmap?.depts_ready, path: PATHS.ADMIN.ACADEMICS_BASE + '?tab=depts' },
+        { id: 'forms', label: 'Register Classes', ready: roadmap?.forms_ready, path: PATHS.ADMIN.ACADEMICS_BASE + '?tab=forms' },
+        { id: 'subjects', label: 'Deploy Subjects', ready: roadmap?.subjects_ready, path: PATHS.ADMIN.ACADEMICS_BASE + '?tab=subjects' }
       ]
     },
     {
@@ -48,9 +48,9 @@ const SetupGuideSidebar = ({ isOpen, onClose, roadmap, readiness }) => {
       title: 'Governance & Faculty',
       icon: <Users className="u-w-5 u-h-5 u-text-accent-purple" />,
       items: [
-        { id: 'staff', label: 'Onboard Faculty', ready: roadmap?.staff_ready, path: PATHS.ADMIN.PEOPLE_BASE },
-        { id: 'hods', label: 'Appoint HODs', ready: roadmap?.hods_ready, path: PATHS.ADMIN.ACADEMICS_BASE },
-        { id: 'tutors', label: 'Assign Class Tutors', ready: roadmap?.tutors_ready, path: PATHS.ADMIN.ACADEMICS_BASE }
+        { id: 'staff', label: 'Onboard Faculty', ready: roadmap?.staff_ready, path: PATHS.ADMIN.PEOPLE_BASE + '?tab=staff' },
+        { id: 'hods', label: 'Appoint HODs', ready: roadmap?.hods_ready, path: PATHS.ADMIN.ACADEMICS_BASE + '?tab=depts' },
+        { id: 'tutors', label: 'Assign Class Tutors', ready: roadmap?.tutors_ready, path: PATHS.ADMIN.ACADEMICS_BASE + '?tab=forms' }
       ]
     },
     {
@@ -58,7 +58,7 @@ const SetupGuideSidebar = ({ isOpen, onClose, roadmap, readiness }) => {
       title: 'Operational Protocols',
       icon: <Network className="u-w-5 u-h-5 u-text-accent-gold" />,
       items: [
-        { id: 'grading', label: 'Grading Weighting', ready: roadmap?.grading_ready, path: PATHS.ADMIN.ACADEMICS_BASE },
+        { id: 'grading', label: 'Grading Weighting', ready: roadmap?.grading_ready, path: PATHS.ADMIN.GRADING_SETTINGS },
         { id: 'mapping', label: 'Course Assignments', ready: roadmap?.assignments_ready, path: PATHS.ADMIN.ASSIGNMENTS }
       ]
     },
@@ -67,8 +67,8 @@ const SetupGuideSidebar = ({ isOpen, onClose, roadmap, readiness }) => {
       title: 'Financial Architecture',
       icon: <Wallet className="u-w-5 u-h-5 u-text-accent-emerald" />,
       items: [
-        { id: 'fee_cats', label: 'Fee Categories', ready: roadmap?.fee_cats_ready, path: PATHS.ADMIN.FINANCE_BASE },
-        { id: 'fee_structs', label: 'Fee Structures', ready: roadmap?.fee_structs_ready, path: PATHS.ADMIN.FINANCE_BASE }
+        { id: 'fee_cats', label: 'Fee Categories', ready: roadmap?.fee_cats_ready, path: PATHS.ADMIN.FINANCE_BASE + '?tab=categories' },
+        { id: 'fee_structs', label: 'Fee Structures', ready: roadmap?.fee_structs_ready, path: PATHS.ADMIN.FINANCE_BASE + '?tab=structures' }
       ]
     },
     {
@@ -76,8 +76,8 @@ const SetupGuideSidebar = ({ isOpen, onClose, roadmap, readiness }) => {
       title: 'Institutional Population',
       icon: <GraduationCap className="u-w-5 u-h-5 u-text-primary-accent" />,
       items: [
-        { id: 'students', label: 'Register Students', ready: roadmap?.students_ready, path: PATHS.ADMIN.PEOPLE_BASE },
-        { id: 'enrollment', label: 'Class Placement', ready: roadmap?.enrollment_ready, path: PATHS.ADMIN.PEOPLE_BASE }
+        { id: 'students', label: 'Register Students', ready: roadmap?.students_ready, path: PATHS.ADMIN.PEOPLE_BASE + '?tab=students' },
+        { id: 'enrollment', label: 'Class Placement', ready: roadmap?.enrollment_ready, path: PATHS.ADMIN.ENROLLMENTS }
       ]
     }
   ];
@@ -172,3 +172,4 @@ const SetupGuideSidebar = ({ isOpen, onClose, roadmap, readiness }) => {
 };
 
 export default SetupGuideSidebar;
+

@@ -1,12 +1,13 @@
 import React, { useState } from 'react'
-import { useNavigate } from 'react-router-dom'
-import { Crown } from 'lucide-react'
+import { useNavigate, useSearchParams } from 'react-router-dom'
+import { Crown, AlertCircle, Eye, EyeOff } from 'lucide-react'
 import { useAuth } from '../../hooks/useAuth'
 import { useTitle } from '../../hooks/useTitle'
 import useTenantStore from '../../store/tenantStore'
 import { PATHS } from '../../routes/paths'
 import './Login.css'
 import { getInstitutionalUrl } from '../../api/config'
+import { usePremiumNotification } from '../../context/PremiumNotificationProvider'
 
 /**
  * Login Page
@@ -16,6 +17,8 @@ import { getInstitutionalUrl } from '../../api/config'
 export default function Login() {
   useTitle('Portal Login')
   const navigate = useNavigate()
+  const [searchParams] = useSearchParams()
+  const { notify } = usePremiumNotification()
   const { login, isLoading, error, clearError } = useAuth()
   const schoolName = useTenantStore(state => state.schoolName)
   const schoolId = useTenantStore(state => state.schoolId)
@@ -27,6 +30,13 @@ export default function Login() {
     role: 'STUDENT', // Default to student
   })
   const [localError, setLocalError] = useState(null)
+  const [showPassword, setShowPassword] = useState(false)
+
+  React.useEffect(() => {
+    if (searchParams.get('expired')) {
+      notify('Your session has expired. Please login again to continue.', 'warning');
+    }
+  }, []);
 
   const handleInputChange = (e) => {
     const { name, value } = e.target
@@ -53,11 +63,15 @@ export default function Login() {
 
     // Validation
     if (!formData.username.trim()) {
-      setLocalError('Please enter your email or username')
+      const msg = 'Please enter your email or username'
+      setLocalError(msg)
+      notify(msg, 'error')
       return
     }
     if (!formData.password) {
-      setLocalError('Please enter your password')
+      const msg = 'Please enter your password'
+      setLocalError(msg)
+      notify(msg, 'error')
       return
     }
 
@@ -66,10 +80,10 @@ export default function Login() {
       const targetSubdomain = formData.username.split('@').pop()
       const currentSubdomain = useTenantStore.getState().subdomain
       
-      // ONLY redirect if we are currently on a school subdomain and it mismatches the handle.
-      // If we are on the root domain (currentSubdomain is null), we allow handle-based login.
       if (currentSubdomain && targetSubdomain !== currentSubdomain) {
-        setLocalError(`Institutional Mismatch: Redirecting you to ${targetSubdomain.replace(/-/g, ' ').toUpperCase()} portal...`)
+        const msg = `Institutional Mismatch: Redirecting you to ${targetSubdomain.replace(/-/g, ' ').toUpperCase()} portal...`
+        setLocalError(msg)
+        notify(msg, 'warning')
         setTimeout(() => {
           window.location.href = getInstitutionalUrl(targetSubdomain, '/login')
         }, 2000)
@@ -81,10 +95,13 @@ export default function Login() {
     const result = await login(formData.username, formData.password, formData.role)
 
     if (result.success) {
-      // Login successful - redirect to dashboard natively
       navigate(PATHS.COMMON.DASHBOARD)
     } else {
-      setLocalError(result.error || 'Login failed')
+      const errMsg = typeof result.error === 'string'
+        ? result.error
+        : result.error?.detail || result.error?.message || 'Invalid credentials. Please check your username and password.'
+      setLocalError(errMsg)
+      notify(errMsg, 'error')
     }
   }
 
@@ -111,9 +128,28 @@ export default function Login() {
           <h2>Sign In</h2>
 
           {displayError && (
-            <div className="error-message">
-              <span className="error-icon">⚠️</span>
-              {displayError}
+            <div
+              className="error-message"
+              style={{
+                background: 'rgba(239,68,68,0.12)',
+                color: '#fca5a5',
+                border: '1px solid rgba(239,68,68,0.3)',
+                borderRadius: '10px',
+                padding: '12px 16px',
+                marginBottom: '20px',
+                display: 'flex',
+                alignItems: 'center',
+                gap: '10px',
+                fontSize: '13px',
+                fontWeight: 500,
+              }}
+            >
+              <AlertCircle size={16} style={{ flexShrink: 0 }} />
+              <span>
+                {typeof displayError === 'string' ? displayError : (
+                  displayError?.detail || displayError?.message || 'Login failed'
+                )}
+              </span>
             </div>
           )}
 
@@ -134,18 +170,26 @@ export default function Login() {
 
           <div className="form-group">
             <label htmlFor="password">Password</label>
-            <input
-              type="password"
-              id="password"
-              name="password"
-              value={formData.password}
-              onChange={handleInputChange}
-              placeholder="Enter your password"
-              disabled={isLoading}
-       
-
-              required
-            />
+            <div className="u-relative">
+              <input
+                type={showPassword ? "text" : "password"}
+                id="password"
+                name="password"
+                value={formData.password}
+                onChange={handleInputChange}
+                placeholder="Enter your password"
+                disabled={isLoading}
+                required
+              />
+              <button 
+                type="button"
+                className="password-toggle-btn"
+                onClick={() => setShowPassword(!showPassword)}
+                tabIndex="-1"
+              >
+                {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
+              </button>
+            </div>
           </div>
 
           <div className="form-group role-toggle-group">
@@ -198,3 +242,4 @@ export default function Login() {
     </div>
   )
 }
+

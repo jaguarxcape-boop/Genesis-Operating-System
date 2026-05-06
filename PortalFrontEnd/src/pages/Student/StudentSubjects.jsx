@@ -66,17 +66,24 @@ export default function StudentSubjects() {
         </div>
       ) : data.subjects.length === 0 ? (
         <motion.div 
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          className="glass-panel u-p-12 u-text-center"
+          initial={{ opacity: 0, scale: 0.95 }}
+          animate={{ opacity: 1, scale: 1 }}
+          className="glass-panel empty-state-premium"
         >
-          <div className="u-flex-center u-mb-6">
-            <div className="u-w-20 u-h-20 u-rounded-full u-bg-slate-800 u-flex-center">
-              <BookOpen className="u-w-10 u-h-10 u-text-slate-500" />
-            </div>
+          <div className="empty-state-decoration"></div>
+          <div className="empty-icon-luminous">
+            <BookOpen size={48} className="icon-glow" />
           </div>
-          <h2 className="u-text-2xl u-font-bold u-mb-2">No Subjects Found</h2>
-          <p className="u-text-slate-400">Your subject registrations for this term haven't been finalized yet.</p>
+          <h2 className="u-text-3xl u-font-extrabold u-mb-4">
+            <span className="text-gradient">No Subjects Found</span>
+          </h2>
+          <p className="empty-state-description">
+            Your academic portfolio for the <strong>{data.term || 'Current Term'}</strong> hasn't been finalized yet. 
+            Assignments and curriculum details will appear here once your Class Teacher completes the registration.
+          </p>
+          <div className="empty-state-footer">
+            <span className="status-pill-subtle">Awaiting Finalization</span>
+          </div>
         </motion.div>
       ) : (
         <motion.div 
@@ -120,3 +127,4 @@ export default function StudentSubjects() {
     </div>
   );
 }
+

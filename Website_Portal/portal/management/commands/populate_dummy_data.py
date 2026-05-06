@@ -63,7 +63,6 @@ class Command(BaseCommand):
             year=self.active_year,
             term=AcademicTerm.AcademicTermChoices.SECOND_TERM,
             defaults={
-                'term_status': AcademicTerm.AcademicTermStatus.ACTIVE,
                 'starts_on': datetime.date(2026, 1, 10),
                 'ends_on': datetime.date(2026, 4, 15),
                 'is_active': True
@@ -72,7 +71,6 @@ class Command(BaseCommand):
         if not term.is_active:
              AcademicTerm.objects.filter(is_active=True).update(is_active=False)
              term.is_active = True
-             term.term_status = AcademicTerm.AcademicTermStatus.ACTIVE
              term.save()
         self.active_term = term
 

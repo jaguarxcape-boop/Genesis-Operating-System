@@ -140,3 +140,12 @@ export async function teacherChangePassword(oldPassword, newPassword) {
     new_password: newPassword
   })
 }
+
+/**
+ * Get class performance analytics
+ * @param {number|string} assignmentId 
+ * @param {string} type - 'SUBJECT' or 'FORM'
+ */
+export async function teacherGetClassAnalytics(assignmentId, type) {
+  return apiGet(`/teacher/class-analytics/?assignment_id=${assignmentId}&type=${type}`)
+}

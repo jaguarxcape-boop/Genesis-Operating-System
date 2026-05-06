@@ -19,6 +19,7 @@ const FallbackLoader = () => (
 // -------------------------------------------------------------
 const Login = lazy(() => import('../pages/Auth/Login'));
 const Dashboard = lazy(() => import('../pages/Common/Dashboard'));
+const FAQPage = lazy(() => import('../pages/Common/FAQPage'));
 const NotFound = lazy(() => import('../pages/Common/NotFound')); // Ensure this exists
 
 // Student Pages
@@ -48,7 +49,8 @@ const AdminDashboard = lazy(() => import('../pages/Admin/AdminDashboard'));
 const SetupWizardPage = lazy(() => import('../pages/Admin/SetupWizardPage'));
 const AdminGradingSettings = lazy(() => import('../pages/Admin/AdminGradingSettings'));
 const AdminFinance = lazy(() => import('../pages/Admin/AdminFinance'));
-const AcademicLifecycle = lazy(() => import('../pages/Admin/AcademicLifecycle'));
+const FinanceRollover = lazy(() => import('../pages/Admin/FinanceRollover'));
+const EndCycleDashboard = lazy(() => import('../pages/Admin/EndCycleDashboard'));
 const PeopleManager = lazy(() => import('../pages/Admin/PeopleManager'));
 const AcademicsManager = lazy(() => import('../pages/Admin/AcademicsManager'));
 const AssignmentManager = lazy(() => import('../pages/Admin/AssignmentManager'));
@@ -99,6 +101,7 @@ export const router = createBrowserRouter([
         children: [
             // Common
             { path: PATHS.COMMON.DASHBOARD, element: <SuspenseWrapper><Dashboard /></SuspenseWrapper> },
+            { path: PATHS.COMMON.FAQ, element: <SuspenseWrapper><FAQPage /></SuspenseWrapper> },
 
             // Student Routing Domain
             {
@@ -145,7 +148,8 @@ export const router = createBrowserRouter([
                     { path: PATHS.ADMIN.DASHBOARD, element: <SuspenseWrapper><AdminDashboard /></SuspenseWrapper> },
                     { path: PATHS.ADMIN.GRADING_SETTINGS, element: <SuspenseWrapper><AdminGradingSettings /></SuspenseWrapper> },
                     { path: PATHS.ADMIN.FINANCE, element: <SuspenseWrapper><AdminFinance /></SuspenseWrapper> },
-                    { path: PATHS.ADMIN.LIFECYCLE, element: <SuspenseWrapper><AcademicLifecycle /></SuspenseWrapper> },
+                    { path: PATHS.ADMIN.FINANCE_ROLLOVER, element: <SuspenseWrapper><FinanceRollover /></SuspenseWrapper> },
+                    { path: PATHS.ADMIN.END_CYCLE, element: <SuspenseWrapper><EndCycleDashboard /></SuspenseWrapper> },
                     { path: PATHS.ADMIN.PEOPLE, element: <SuspenseWrapper><PeopleManager /></SuspenseWrapper> },
                     { path: PATHS.ADMIN.ACADEMICS, element: <SuspenseWrapper><AcademicsManager /></SuspenseWrapper> },
                     { path: PATHS.ADMIN.ASSIGNMENTS, element: <SuspenseWrapper><AssignmentManager /></SuspenseWrapper> },
@@ -170,3 +174,4 @@ export const router = createBrowserRouter([
 ], {
     basename: routerBasename
 });
+

@@ -91,6 +91,46 @@ export default function TeacherRemarks() {
     }
   }
 
+  const handleMagicFill = () => {
+    if (data.is_locked) return
+
+    const randomRemarks = [
+      "A highly disciplined student who shows great promise in academic pursuits.",
+      "Continues to show steady improvement in all areas. Encouraged to keep it up.",
+      "Very attentive in class and participates actively in group discussions.",
+      "A respectful and hardworking student. Maintain the standard.",
+      "Needs to put in more effort in core subjects. Potential is there.",
+      "Exhibits good leadership qualities and works well with peers.",
+      "Consistent performance throughout the term. Keep working hard.",
+      "A creative thinker who approaches problems with unique solutions."
+    ]
+
+    const randomInterests = [
+      "Football, Chess", "Music, Reading", "Drawing, Gaming", "Swimming, Basketball",
+      "Science Club, Debate", "Singing, Dancing", "Coding, Robotics", "Athletics"
+    ]
+
+    setData(prev => ({
+      ...prev,
+      students: prev.students.map(s => {
+        const randomConduct = conductRatings[Math.floor(Math.random() * 3)] // Top 3 ratings
+        const randomRemark = randomRemarks[Math.floor(Math.random() * randomRemarks.length)]
+        const randomInterest = randomInterests[Math.floor(Math.random() * randomInterests.length)]
+        
+        return { 
+          ...s, 
+          conduct: randomConduct,
+          remark: randomRemark,
+          interest: randomInterest,
+          isDirty: true 
+        }
+      })
+    }))
+
+    setNotification({ type: 'success', message: 'Magic! Class remarks populated. Please review and save.' })
+    setTimeout(() => setNotification(null), 3000)
+  }
+
   if (loading) {
     return (
       <div className="remarks-loading">
@@ -156,6 +196,15 @@ export default function TeacherRemarks() {
         </div>
 
         <div className="header-actions">
+           <button 
+             className="btn-magic-fill" 
+             onClick={handleMagicFill}
+             disabled={saving || data.is_locked}
+             title="Auto-generate remarks for all students"
+           >
+             <Star size={18} />
+             <span>Magic Fill</span>
+           </button>
            {dirtyCount > 0 && (
              <span className="unsaved-badge animate-pulse">
                {dirtyCount} unsaved changes
@@ -258,3 +307,4 @@ export default function TeacherRemarks() {
     </div>
   )
 }
+

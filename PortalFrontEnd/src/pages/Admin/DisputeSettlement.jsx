@@ -14,7 +14,8 @@ import {
 import GlassCard from '../../components/Common/GlassCard';
 import PremiumButton from '../../components/Common/PremiumButton';
 import { getTransactions } from '../../api/admin/finance';
-import './AdminFinance.css'; // Reuse existing styles or create new ones
+import './AdminFinance.css';
+import './AdminCommon.css';
 
 const DisputeSettlement = () => {
   const [transactions, setTransactions] = useState([]);
@@ -69,7 +70,7 @@ const DisputeSettlement = () => {
   });
 
   return (
-    <div className="container-premium">
+    <div className="container-premium u-pt-10">
       <div className="admin-header u-mb-10">
         <div>
           <h1 className="admin-title u-text-white">Settle Disputes</h1>
@@ -221,3 +222,4 @@ const DisputeSettlement = () => {
 };
 
 export default DisputeSettlement;
+

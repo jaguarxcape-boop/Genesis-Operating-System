@@ -4,11 +4,11 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Report Card — {{ student.user.get_full_name }} | St. Francis Portal</title>
+    <title>Report Card — {{ student.full_name }} | {{ school.name|default:"Genesis Portal" }}</title>
     <style>
         /* ================================================================
            TERMINAL REPORT SHEET — Print-Optimized Stylesheet
-           Matches the physical St. Francis' Complex School report card
+           Matches the physical {{ current_school.name|default:'Genesis' }} report card
            ================================================================ */
 
         @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
@@ -455,17 +455,25 @@
         <!-- ─── School Header ──────────────────────────────── -->
         <div class="school-header">
             <div class="school-header-top">
-                <img src="{% static 'admin/img/sf_logo.png' %}" alt="School Logo" class="school-logo">
+                {% if school.logo %}
+                    <img src="{{ school.logo.url }}" alt="School Logo" class="school-logo">
+                {% else %}
+                    <img src="{% static 'admin/img/sf_logo.png' %}" alt="School Logo" class="school-logo">
+                {% endif %}
                 <div>
-                    <div class="school-name">St. Francis' Complex School</div>
-                    <div class="school-motto">Lead Don't Be Led</div>
+                    <div class="school-name">{{ school.name }}</div>
+                    <div class="school-motto">{{ school.motto }}</div>
                 </div>
-                <img src="{% static 'admin/img/sf_logo.png' %}" alt="School Logo" class="school-logo">
+                {% if school.logo %}
+                    <img src="{{ school.logo.url }}" alt="School Logo" class="school-logo">
+                {% else %}
+                    <img src="{% static 'admin/img/sf_logo.png' %}" alt="School Logo" class="school-logo">
+                {% endif %}
             </div>
             <div class="school-contacts">
-                P.O. Box 86, Jasikan B/A &nbsp;|&nbsp;
-                Tel: 032991808, 034660604, 024940027 &nbsp;|&nbsp;
-                Email: jasikanstfrancis@yahoo.com
+                {{ school.address|default:"Institutional Address" }} &nbsp;|&nbsp;
+                Tel: {{ school.phone_number|default:"Contact Phone" }} &nbsp;|&nbsp;
+                Email: {{ school.contact_email|default:"Contact Email" }}
             </div>
             <div class="report-title">Terminal Report Sheet</div>
         </div>
@@ -683,3 +691,4 @@
 
 </body>
 </html>
+

@@ -55,18 +55,42 @@ export default function StudentDashboard() {
 
   if (error || !data) {
     const errorMessage = error || "We couldn't retrieve your dashboard data right now.";
-    // Hard Lockdown: YEAR_INACTIVE from backend
-    if (errorMessage.includes('year is inactive') || errorMessage.includes('restricted during rollover')) {
-      return <SessionInactive message={errorMessage} />
-    }
+    
+    // Lifecycle Closed State (Term Sealed or Year Inactive)
+    const isLifecycleClosed = errorMessage.toLowerCase().includes('term') || 
+                              errorMessage.toLowerCase().includes('year is inactive') || 
+                              errorMessage.toLowerCase().includes('restricted');
+
     return (
-      <div className="dashboard-error-outer">
-        <div className="error-card">
-          <h2>Oops! Connection Error</h2>
-          <p>{errorMessage}</p>
-          <button onClick={() => window.location.reload()} className="btn-retry">Try Again</button>
+      <main className="student-dashboard premium-container" style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', minHeight: '70vh' }}>
+        <div className="glass-panel" style={{ padding: '3rem', textAlign: 'center', maxWidth: '460px', width: '100%', borderColor: isLifecycleClosed ? 'var(--border-glass)' : 'rgba(239, 68, 68, 0.3)' }}>
+          <div style={{ 
+            margin: '0 auto 1.5rem', 
+            width: '72px', 
+            height: '72px', 
+            borderRadius: '50%', 
+            background: isLifecycleClosed ? 'rgba(56, 189, 248, 0.1)' : 'rgba(239, 68, 68, 0.1)', 
+            color: isLifecycleClosed ? 'var(--primary-accent)' : 'var(--color-danger)', 
+            display: 'flex', 
+            alignItems: 'center', 
+            justifyContent: 'center', 
+            fontSize: '2rem' 
+          }}>
+            {isLifecycleClosed ? '⏳' : '⚠️'}
+          </div>
+          <h2 style={{ fontSize: '1.5rem', marginBottom: '1rem', color: 'var(--color-text-primary)', fontWeight: '700' }}>
+            {isLifecycleClosed ? 'Session Transition' : 'System Error'}
+          </h2>
+          <p style={{ color: 'var(--text-muted)', marginBottom: '2rem', lineHeight: '1.6' }}>
+            {isLifecycleClosed 
+              ? "The academic session is currently sealed for term-end processing. Your dashboard will automatically unlock once administration initializes the next cycle." 
+              : errorMessage}
+          </p>
+          <button className={isLifecycleClosed ? "btn-glass" : "btn-retry"} onClick={() => window.location.reload()}>
+            {isLifecycleClosed ? 'Refresh Status' : 'Try Again'}
+          </button>
         </div>
-      </div>
+      </main>
     )
   }
 
@@ -205,7 +229,7 @@ export default function StudentDashboard() {
           </div>
           <div className="stat-content">
             <div className={`stat-value ${ledger_balance < 0 ? 'u-text-danger' : 'u-text-success'}`}>
-              GH₵ {Math.abs(ledger_balance).toFixed(2)}
+              GH₵ {Math.abs(ledger_balance || 0).toFixed(2)}
             </div>
             <div className="stat-label">{ledger_balance < 0 ? 'Pending Debt' : 'Account Credit'}</div>
             <div className="stat-subtext">Click to Settlement Hub</div>
@@ -315,5 +339,6 @@ export default function StudentDashboard() {
     </div>
   )
 }
+
 
 

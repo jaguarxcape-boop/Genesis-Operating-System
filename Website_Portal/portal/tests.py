@@ -46,9 +46,27 @@ class IdentitySignalTests(TestCase):
 
 class AcademicAutomationTests(TestCase):
     def setUp(self):
+        self.school = School.objects.create(
+            name='Academic Automation Test School',
+            subdomain='academic-automation-test-school',
+        )
+        set_current_school_id(self.school.id)
+
         # 1. Setup Academic Context
-        self.year = AcademicYear.objects.create(year='2025/2026', is_active=True, year_status='ACTIVE')
-        self.term = AcademicTerm.objects.create(term='FIRST_TERM', year=self.year, is_active=True, term_status='ACTIVE')
+        self.year = AcademicYear.objects.create(
+            year='2025/2026',
+            starts_at=date(2025, 9, 1),
+            ended_at=date(2026, 8, 15),
+            is_active=True,
+            year_status='ACTIVE',
+        )
+        self.term = AcademicTerm.objects.create(
+            term='FIRST_TERM',
+            year=self.year,
+            is_active=True,
+            starts_on=date(2025, 9, 1),
+            ends_on=date(2025, 12, 15),
+        )
         
         # 2. Setup Form & Subject
         self.dept = Department.objects.create(name=Department.DepartmentChoices.JHS)
@@ -69,11 +87,16 @@ class AcademicAutomationTests(TestCase):
         self.teacher_profile.department = self.dept
         self.teacher_profile.save()
         self.assignment = SubjectAssignmentToTeacher.objects.create(
+            school=self.school,
             teacher=self.teacher_profile,
             subject=self.subject,
             form=self.form,
             term=self.term,
         )
+
+    def tearDown(self):
+        clear_current_school_id()
+        super().tearDown()
 
     def test_automatic_subject_assignment(self):
         """Verify that when a student is assigned to a form with a teacher assignment, GradeResults are created automatically."""
@@ -180,19 +203,32 @@ class StudentEnrollmentSyncTests(TestCase):
 class StudentEnrollmentAdminAccessTests(TestCase):
     def setUp(self):
         self.client = Client()
+        self.school = School.objects.create(
+            name='Enrollment Admin Test School',
+            subdomain='enrollment-admin-test-school',
+        )
+        set_current_school_id(self.school.id)
+
         self.admin_user = User.objects.create_superuser(
             username='admin',
             email='admin@test.com',
             password='adminpass123',
         )
-        self.year = AcademicYear.objects.create(year='2025/2026', is_active=True, year_status='ACTIVE')
+        self.year = AcademicYear.objects.create(
+            year='2025/2026',
+            starts_at=date(2025, 9, 1),
+            ended_at=date(2026, 8, 15),
+            is_active=True,
+            year_status='ACTIVE',
+        )
         self.department = Department.objects.create(name=Department.DepartmentChoices.JHS)
         self.form = SchoolForm.objects.create(name='Basic 7', code='B7', department=self.department)
         self.term = AcademicTerm.objects.create(
             year=self.year,
             term=AcademicTerm.AcademicTermChoices.FIRST_TERM,
             is_active=True,
-            term_status=AcademicTerm.AcademicTermStatus.ACTIVE,
+            starts_on=date(2025, 9, 1),
+            ends_on=date(2025, 12, 15),
         )
         self.subject = Subject.objects.create(
             name='Mathematics',
@@ -214,6 +250,10 @@ class StudentEnrollmentAdminAccessTests(TestCase):
         self.profile.form = self.form
         self.profile.department = self.department
         self.profile.save()
+
+    def tearDown(self):
+        clear_current_school_id()
+        super().tearDown()
 
     def test_admin_index_exposes_student_enrollment_navigation(self):
         self.client.login(username='admin', password='adminpass123')
@@ -946,6 +986,12 @@ class AttendanceAdminAccessTests(TestCase):
 class AcademicRolloverTests(TestCase):
     def setUp(self):
         self.client = Client()
+        self.school = School.objects.create(
+            name='Academic Rollover Test School',
+            subdomain='academic-rollover-test-school',
+        )
+        set_current_school_id(self.school.id)
+
         self.admin_user = User.objects.create_superuser(
             username='rollover.admin',
             email='rollover.admin@test.com',
@@ -953,6 +999,8 @@ class AcademicRolloverTests(TestCase):
         )
         self.year = AcademicYear.objects.create(
             year='2025/2026',
+            starts_at=date(2025, 9, 1),
+            ended_at=date(2026, 8, 15),
             is_active=True,
             year_status=AcademicYear.AcademicYearStatus.ACTIVE,
         )
@@ -960,10 +1008,13 @@ class AcademicRolloverTests(TestCase):
             year=self.year,
             term=AcademicTerm.AcademicTermChoices.THIRD_TERM,
             is_active=True,
-            term_status=AcademicTerm.AcademicTermStatus.ACTIVE,
             starts_on=date(2026, 4, 1),
             ends_on=date(2026, 4, 10),
         )
+
+    def tearDown(self):
+        clear_current_school_id()
+        super().tearDown()
 
     def test_apply_academic_rollover_archives_year_after_third_term_end(self):
         status = apply_academic_rollover(today=date(2026, 4, 11))
@@ -977,7 +1028,6 @@ class AcademicRolloverTests(TestCase):
         self.assertEqual(self.year.year_status, AcademicYear.AcademicYearStatus.ARCHIVED)
         self.assertFalse(self.term.is_active)
         self.assertTrue(self.term.is_locked)
-        self.assertEqual(self.term.term_status, AcademicTerm.AcademicTermStatus.INACTIVE)
         self.assertEqual(self.term.ended_at, date(2026, 4, 10))
 
     def test_setup_wizard_rolls_over_ended_third_term_and_starts_with_year_step(self):
@@ -1018,12 +1068,13 @@ class AcademicRolloverTests(TestCase):
         warning_term = AcademicTerm.objects.create(
             year=AcademicYear.objects.create(
                 year='2026/2027',
+                starts_at=date(2026, 9, 1),
+                ended_at=date(2027, 8, 15),
                 is_active=True,
                 year_status=AcademicYear.AcademicYearStatus.ACTIVE,
             ),
             term=AcademicTerm.AcademicTermChoices.THIRD_TERM,
             is_active=True,
-            term_status=AcademicTerm.AcademicTermStatus.ACTIVE,
             starts_on=date(2027, 7, 1),
             ends_on=date(2027, 7, 7),
         )
@@ -1039,7 +1090,6 @@ class AcademicRolloverTests(TestCase):
 
     def test_apply_academic_rollover_closes_year_when_third_term_exists_but_is_not_active(self):
         self.term.is_active = False
-        self.term.term_status = AcademicTerm.AcademicTermStatus.INACTIVE
         self.term.ended_at = date(2026, 4, 10)
         self.term.save()
 
@@ -1052,7 +1102,6 @@ class AcademicRolloverTests(TestCase):
 
     def test_setup_wizard_post_does_not_reactivate_ended_term(self):
         self.term.is_active = False
-        self.term.term_status = AcademicTerm.AcademicTermStatus.INACTIVE
         self.term.ended_at = date(2026, 4, 10)
         self.term.save()
 

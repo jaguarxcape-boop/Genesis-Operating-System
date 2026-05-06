@@ -148,11 +148,24 @@ class StudentGradesView(APIView):
 class StudentResultsView(APIView):
     permission_classes = [IsAuthenticated, IsAcademicSessionActive]
     def get(self, request):
+        from django.db.models import Count, Q
         student = request.user.student_profile
-        all_grades = GradeResult.objects.filter(student=student, entry_status='COMPLETE').select_related('term__year', 'subject').order_by('-term__year__year', '-term__id', 'subject__name')
+        
+        # Get all grade records for this student, grouped by term
+        all_grades = GradeResult.objects.filter(student=student).select_related('term__year', 'subject').order_by('-term__year__year', '-term__id', 'subject__name')
+        
+        # Industry Standard: Only show terms with at least one COMPLETE grade result
+        # This prevents empty/placeholder terms while allowing in-progress data to be viewed
+        complete_grades = all_grades.filter(entry_status='COMPLETE')
+        
+        if not complete_grades.exists():
+            # Fallback: If no complete grades exist, show terms with any grades (data entry in progress)
+            displayable_grades = all_grades
+        else:
+            displayable_grades = complete_grades
         
         years_dict = {}
-        for g in all_grades:
+        for g in displayable_grades:
             year_val = g.term.year.year if g.term and g.term.year else "Other"
             if year_val not in years_dict:
                 years_dict[year_val] = {'year': year_val, 'terms': {}}
@@ -163,12 +176,13 @@ class StudentResultsView(APIView):
                     'term_id': term_id, 
                     'term_name': g.term.get_term_display(),
                     'year_label': year_val,
-                    'results': []
+                    'results': [],
+                    'completion_status': 'ongoing' if g.term.is_active else 'complete'
                 }
             
             years_dict[year_val]['terms'][term_id]['results'].append({
                 'subject': g.subject.name, 
-                'total': float(g.total_score), 
+                'total': float(g.total_score) if g.total_score else None, 
                 'grade': g.grade_letter
             })
             
@@ -184,9 +198,9 @@ class StudentResultsView(APIView):
             })
             
         # Calculate Institutional Stats
-        total_subjects = all_grades.values('subject').distinct().count()
-        years_count = all_grades.values('term__year').distinct().count()
-        terms_count = all_grades.values('term').distinct().count()
+        total_subjects = displayable_grades.values('subject').distinct().count()
+        years_count = displayable_grades.values('term__year').distinct().count()
+        terms_count = displayable_grades.values('term').distinct().count()
             
         return Response({
             'years': formatted_years,
