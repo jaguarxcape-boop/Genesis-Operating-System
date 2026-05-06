@@ -162,27 +162,29 @@ WSGI_APPLICATION = "Website_Portal.wsgi.application"
 # Database configuration
 # Priority: TURSO_CONNECTION_URL (Turso) > DATABASE_URL (Render/Prod) > DB_ENGINE (Legacy) > SQLite (Local)
 
-TURSO_CONNECTION_URL = os.environ.get('TURSO_CONNECTION_URL')
-TURSO_AUTH_TOKEN = os.environ.get('TURSO_AUTH_TOKEN')
+TURSO_CONNECTION_URL = os.environ.get("TURSO_CONNECTION_URL")
+TURSO_AUTH_TOKEN = os.environ.get("TURSO_AUTH_TOKEN")
+
+# Normalize Turso URL: convert https:// to libsql:// if needed
+if TURSO_CONNECTION_URL:
+    if TURSO_CONNECTION_URL.startswith("https://"):
+        TURSO_CONNECTION_URL = TURSO_CONNECTION_URL.replace("https://", "libsql://", 1)
+    elif TURSO_CONNECTION_URL.startswith("http://"):
+        TURSO_CONNECTION_URL = TURSO_CONNECTION_URL.replace("http://", "libsql://", 1)
 
 if TURSO_CONNECTION_URL:
-    # Render Outbound Proxy Fix: Convert libsql:// to https:// to use HTTP instead of WebSocket
-    # This prevents 'HTTP 505' or WebSocket upgrade failures on Render
-    effective_url = TURSO_CONNECTION_URL
-    if effective_url.startswith('libsql://'):
-        effective_url = effective_url.replace('libsql://', 'https://', 1)
-
+    # Turso: Distributed SQLite via django-libsql
+    # Providing token in both URL and OPTIONS for maximum compatibility
     DATABASES = {
-        'default': {
-            'ENGINE': 'libsql.db.backends.sqlite3',
-            'NAME': f"{effective_url}?authToken={TURSO_AUTH_TOKEN}",
-            'OPTIONS': {
-                'auth_token': TURSO_AUTH_TOKEN,
-                'timeout': 20,
-            }
+        "default": {
+            "ENGINE": "libsql.db.backends.sqlite3",
+            "NAME": f"{TURSO_CONNECTION_URL}?authToken={TURSO_AUTH_TOKEN}",
+            "OPTIONS": {
+                "auth_token": TURSO_AUTH_TOKEN,
+                "timeout": 20,
+            },
         }
     }
-
 
     # Store Turso credentials for reference
     TURSO_DB_CONFIG = {
