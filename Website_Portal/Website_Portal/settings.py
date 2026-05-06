@@ -79,11 +79,15 @@ if not DEBUG:
     # Add Render's default host if not already present
     render_external_hostname = os.environ.get('RENDER_EXTERNAL_HOSTNAME')
     if render_external_hostname:
-        ALLOWED_HOSTS.append(render_external_hostname)
-    # Generic allow-all for subdomains on render.com if needed
-    # ALLOWED_HOSTS.append('.onrender.com')
+        if render_external_hostname not in ALLOWED_HOSTS:
+            ALLOWED_HOSTS.append(render_external_hostname)
+    
+    # Generic allow-all for subdomains on render.com to prevent DisallowedHost errors
+    if '.onrender.com' not in ALLOWED_HOSTS:
+        ALLOWED_HOSTS.append('.onrender.com')
 
 if not DEBUG and not ALLOWED_HOSTS:
+
     raise ImproperlyConfigured('DJANGO_ALLOWED_HOSTS must be set when DEBUG is False.')
 
 CSRF_TRUSTED_ORIGINS = env_list('DJANGO_CSRF_TRUSTED_ORIGINS', default=[])
