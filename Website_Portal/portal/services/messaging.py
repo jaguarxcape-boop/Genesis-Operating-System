@@ -57,7 +57,10 @@ class BrevoMessagingService:
         """
         Sends a high-fidelity welcome email to a new school administrator.
         """
-        portal_url = f"http://{subdomain}.localhost:5173/login"
+        parent_host = getattr(settings, "PARENT_HOST", "genesisengine.net")
+        protocol = "https" if not settings.DEBUG else "http"
+        domain = f"{subdomain}.{parent_host}" if not settings.DEBUG else f"{subdomain}.localhost:5173"
+        portal_url = f"{protocol}://{domain}/login"
 
         html_content = f"""
         <div style="font-family: 'Inter', sans-serif; max-width: 600px; margin: 0 auto; color: #1e293b; line-height: 1.6;">
