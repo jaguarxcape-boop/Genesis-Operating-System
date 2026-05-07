@@ -28,9 +28,11 @@ def send_student_enrollment_email(student, raw_password):
 
     # 2. Prepare Context
     # Construct the login URL based on the school subdomain
-    parent_host = getattr(settings, 'PARENT_HOST', 'genesisengine.net')
-    protocol = "https" if not settings.DEBUG else "http"
-    domain = f"{school.subdomain}.{parent_host}" if not settings.DEBUG else "localhost:5173"
+    parent_host = settings.PARENT_HOST
+    protocol = settings.PORTAL_PROTOCOL
+    local_dev = settings.LOCAL_DEV_URL
+    
+    domain = f"{school.subdomain}.{parent_host}" if not settings.DEBUG else local_dev
     login_url = f"{protocol}://{domain}/"
 
     context = {

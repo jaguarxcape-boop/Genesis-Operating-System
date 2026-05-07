@@ -473,7 +473,14 @@ SECURE_REFERRER_POLICY = os.environ.get("DJANGO_SECURE_REFERRER_POLICY", "same-o
 # ---------------------------------------------------------------------------
 BREVO_API_KEY = os.environ.get("BREVO_API_KEY", "")
 DEFAULT_FROM_EMAIL = os.environ.get("DEFAULT_FROM_EMAIL", "support@genesisos.com")
+
+# ---------------------------------------------------------------------------
+# Portal URL Configuration
+# ---------------------------------------------------------------------------
 PARENT_HOST = os.environ.get("PARENT_HOST", "genesisengine.net")
+PORTAL_PROTOCOL = os.environ.get("PORTAL_PROTOCOL", "https" if not DEBUG else "http")
+# Used for local development redirecting (e.g. localhost:5173)
+LOCAL_DEV_URL = os.environ.get("LOCAL_DEV_URL", "localhost:5173")
 
 # ---------------------------------------------------------------------------
 # Payment Gateway - Paystack

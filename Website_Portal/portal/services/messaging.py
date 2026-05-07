@@ -57,9 +57,11 @@ class BrevoMessagingService:
         """
         Sends a high-fidelity welcome email to a new school administrator.
         """
-        parent_host = getattr(settings, "PARENT_HOST", "genesisengine.net")
-        protocol = "https" if not settings.DEBUG else "http"
-        domain = f"{subdomain}.{parent_host}" if not settings.DEBUG else f"{subdomain}.localhost:5173"
+        protocol = settings.PORTAL_PROTOCOL
+        parent_host = settings.PARENT_HOST
+        local_dev = settings.LOCAL_DEV_URL
+        
+        domain = f"{subdomain}.{parent_host}" if not settings.DEBUG else f"{subdomain}.{local_dev}"
         portal_url = f"{protocol}://{domain}/login"
 
         html_content = f"""
@@ -113,10 +115,12 @@ class BrevoMessagingService:
         Sends student/parent credentials via Brevo and returns a structured delivery result.
         """
         school = getattr(user, "school", None)
-        parent_host = getattr(settings, "PARENT_HOST", "genesisengine.net")
-        login_url = f"https://portal.{parent_host}"
+        protocol = settings.PORTAL_PROTOCOL
+        parent_host = settings.PARENT_HOST
+        
+        login_url = f"{protocol}://portal.{parent_host}"
         if school and getattr(school, "subdomain", None):
-            login_url = f"https://{school.subdomain}.{parent_host}"
+            login_url = f"{protocol}://{school.subdomain}.{parent_host}"
 
         school_name = getattr(school, "name", "Your Institution")
         username_handle = getattr(user, "username_handle", "") or user.username
@@ -176,10 +180,12 @@ class BrevoMessagingService:
         Sends teacher/staff credentials via Brevo and returns a structured delivery result.
         """
         school = getattr(user, "school", None)
-        parent_host = getattr(settings, "PARENT_HOST", "genesisengine.net")
-        login_url = f"https://portal.{parent_host}"
+        protocol = settings.PORTAL_PROTOCOL
+        parent_host = settings.PARENT_HOST
+        
+        login_url = f"{protocol}://portal.{parent_host}"
         if school and getattr(school, "subdomain", None):
-            login_url = f"https://{school.subdomain}.{parent_host}"
+            login_url = f"{protocol}://{school.subdomain}.{parent_host}"
 
         school_name = getattr(school, "name", "Your Institution")
         username_handle = getattr(user, "username_handle", "") or user.username
