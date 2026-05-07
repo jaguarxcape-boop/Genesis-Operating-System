@@ -33,21 +33,32 @@ const getPlatformDomain = () => {
 export const PLATFORM_DOMAIN = getPlatformDomain();
 
 const getApiBaseUrl = () => {
-  const protocol = import.meta.env.VITE_API_PROTOCOL || 'http';
-  const platformDomain = import.meta.env.VITE_PLATFORM_DOMAIN || 'localhost:8000';
-
+  const protocol = window.location.protocol.replace(':', '');
   const hostname = window.location.hostname;
-  
-  // If we are on a subdomain (e.g. school.genesisos.com)
+  const currentHost = window.location.host;
+
+  // 1. Respect explicit Environment Variable
+  let base = import.meta.env.VITE_PLATFORM_DOMAIN;
+
+  // 2. Intelligent Auto-Discovery
+  if (!base) {
+      if (hostname === 'localhost' || hostname === '127.0.0.1') {
+          base = 'localhost:8000'; // Default local Django port
+      } else {
+          base = currentHost; // Default for Render/Production (same-domain API)
+      }
+  }
+
+  // 3. Subdomain Logic
   if (hostname.endsWith(`.${PLATFORM_DOMAIN}`) && hostname !== PLATFORM_DOMAIN) {
     const subdomain = hostname.replace(`.${PLATFORM_DOMAIN}`, '');
     if (subdomain !== 'www') {
-      return `${protocol}://${subdomain}.${platformDomain}/api`;
+      return `${protocol}://${subdomain}.${base}/api`;
     }
   }
 
   // Fallback to root API
-  return `${protocol}://${platformDomain}/api`;
+  return `${protocol}://${base}/api`;
 };
 
 const getMediaBaseUrl = () => {
@@ -55,10 +66,16 @@ const getMediaBaseUrl = () => {
     if (envUrl) return envUrl;
     
     if (import.meta.env.PROD) return ''; 
-    const protocol = import.meta.env.VITE_API_PROTOCOL || 'http';
-    const platformDomain = import.meta.env.VITE_PLATFORM_DOMAIN || 'localhost:8000';
-    return `${protocol}://${platformDomain}`;
+
+    // Mirror the API base logic for local dev
+    const protocol = window.location.protocol.replace(':', '');
+    const hostname = window.location.hostname;
+    if (hostname === 'localhost' || hostname === '127.0.0.1') {
+        return `${protocol}://localhost:8000`;
+    }
+    return '';
 };
+
 
 export const API_BASE_URL = getApiBaseUrl();
 export const MEDIA_BASE_URL = getMediaBaseUrl();
