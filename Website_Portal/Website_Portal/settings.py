@@ -83,9 +83,8 @@ for domain in ["genesisengine.org", "genesisengine.net"]:
     if domain not in ALLOWED_HOSTS:
         ALLOWED_HOSTS.append(domain)
     # Also allow subdomains
-    dot_domain = f".{domain}"
-    if dot_domain not in ALLOWED_HOSTS:
-        ALLOWED_HOSTS.append(dot_domain)
+    if f".{domain}" not in ALLOWED_HOSTS:
+        ALLOWED_HOSTS.append(f".{domain}")
 
 # Automatically trust Render domains
 IS_ON_RENDER = os.environ.get("RENDER") == "true"
@@ -95,14 +94,12 @@ if IS_ON_RENDER or not DEBUG:
     if render_external_hostname and render_external_hostname not in ALLOWED_HOSTS:
         ALLOWED_HOSTS.append(render_external_hostname)
 
+    # Generic allow-all for subdomains on render.com to prevent DisallowedHost errors
     if ".onrender.com" not in ALLOWED_HOSTS:
         ALLOWED_HOSTS.append(".onrender.com")
 
 if not DEBUG and not ALLOWED_HOSTS:
     raise ImproperlyConfigured("DJANGO_ALLOWED_HOSTS must be set when DEBUG is False.")
-
-# Clean up duplicates
-ALLOWED_HOSTS = list(set(ALLOWED_HOSTS))
 
 CSRF_TRUSTED_ORIGINS = env_list("DJANGO_CSRF_TRUSTED_ORIGINS", default=[])
 
@@ -246,18 +243,9 @@ STATIC_ROOT = BASE_DIR / "staticfiles"
 # Extra places for collectstatic to find static files.
 # We point this to our React "dist" folder so WhiteNoise can serve the frontend.
 FRONTEND_DIST = BASE_DIR.parent / "PortalFrontEnd" / "dist"
-# Fallback for specific Render build environments
-RENDER_FRONTEND_DIST = Path("/opt/render/project/src/PortalFrontEnd/dist")
-
 STATICFILES_DIRS = []
 if FRONTEND_DIST.exists():
-    print(f"[STATIC_CONFIG] Found Frontend Dist at: {FRONTEND_DIST}")
     STATICFILES_DIRS.append(FRONTEND_DIST)
-elif RENDER_FRONTEND_DIST.exists():
-    print(f"[STATIC_CONFIG] Found Render Frontend Dist at: {RENDER_FRONTEND_DIST}")
-    STATICFILES_DIRS.append(RENDER_FRONTEND_DIST)
-else:
-    print(f"[STATIC_CONFIG] WARNING: Frontend dist folder NOT FOUND. Tried: {FRONTEND_DIST} and {RENDER_FRONTEND_DIST}")
 
 
 # ---------------------------------------------------------------------------
@@ -425,19 +413,10 @@ CSRF_TRUSTED_ORIGINS += ["http://*.localhost:8000", "http://*.localhost:5173"]
 # Production Domains for CSRF
 if not DEBUG:
     for domain in ["genesisengine.org", "genesisengine.net"]:
-        urls = [
-            f"https://{domain}", 
-            f"https://www.{domain}", 
-            f"https://*.{domain}",
-            f"http://{domain}", # Fallback for some proxies
-            f"http://www.{domain}"
-        ]
+        urls = [f"https://{domain}", f"https://www.{domain}", f"https://*.{domain}"]
         for url in urls:
             if url not in CSRF_TRUSTED_ORIGINS:
                 CSRF_TRUSTED_ORIGINS.append(url)
-
-# Final cleanup of CSRF origins
-CSRF_TRUSTED_ORIGINS = list(set([o.rstrip('/') for o in CSRF_TRUSTED_ORIGINS]))
 
 # ---------------------------------------------------------------------------
 # Caching - Redis in production, LocMemCache in local development

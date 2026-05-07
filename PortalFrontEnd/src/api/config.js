@@ -45,20 +45,19 @@ const getApiBaseUrl = () => {
   const hostname = window.location.hostname;
   const currentHost = window.location.host;
 
-  // 1. Intelligent Auto-Discovery for same-domain API (Production standard)
-  // If we are not on localhost, use relative paths or the current host.
-  if (hostname !== 'localhost' && hostname !== '127.0.0.1') {
-      // In production, same-domain API calls are most reliable
-      return `${protocol}://${currentHost}/api`;
-  }
-
-  // 2. Local Development Fallback
+  // 1. Respect explicit Environment Variable
   let base = import.meta.env.VITE_PLATFORM_DOMAIN;
-  if (!base || base === 'localhost') {
-      base = 'localhost:8000'; 
+
+  // 2. Intelligent Auto-Discovery
+  if (!base) {
+      if (hostname === 'localhost' || hostname === '127.0.0.1') {
+          base = 'localhost:8000'; // Default local Django port
+      } else {
+          base = currentHost; // Default for Render/Production (same-domain API)
+      }
   }
 
-  // 3. Subdomain Logic (Dev only or specialized multi-domain)
+  // 3. Subdomain Logic
   if (hostname.endsWith(`.${PLATFORM_DOMAIN}`) && hostname !== PLATFORM_DOMAIN) {
     const subdomain = hostname.replace(`.${PLATFORM_DOMAIN}`, '');
     if (subdomain !== 'www') {
@@ -66,6 +65,7 @@ const getApiBaseUrl = () => {
     }
   }
 
+  // Fallback to root API
   return `${protocol}://${base}/api`;
 };
 
