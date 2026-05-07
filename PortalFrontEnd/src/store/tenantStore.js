@@ -1,5 +1,5 @@
 import { create } from 'zustand';
-import { ENDPOINTS } from '../api/config';
+import { ENDPOINTS, PLATFORM_DOMAIN } from '../api/config';
 
 const useTenantStore = create((set) => ({
     schoolId: null,
@@ -19,12 +19,11 @@ const useTenantStore = create((set) => ({
             set({ isLoading: true, error: null });
             
             const hostname = window.location.hostname;
-            const parts = hostname.split('.');
             
             // 1. Identify if we are on the root domain (Marketing Site Mode)
-            // Bare localhost or a generic 'sms.com' without a leading school subdomain
-            const isRoot = (parts.length === 1 && parts[0] === 'localhost') || 
-                           (parts.length === 2 && (parts[1] === 'com' || parts[1] === 'io')); 
+            // If hostname matches the PLATFORM_DOMAIN exactly or is 'www' prefix
+            const isRoot = (hostname === PLATFORM_DOMAIN) || (hostname === `www.${PLATFORM_DOMAIN}`);
+
 
             if (isRoot) {
                 set({ 
@@ -46,8 +45,10 @@ const useTenantStore = create((set) => ({
             }
 
             // 2. Extract subdomain for Portal Mode
-            let targetSubdomain = parts[0];
+            // Strips the platform domain suffix to get the school unique handle
+            let targetSubdomain = hostname.replace(`.${PLATFORM_DOMAIN}`, '');
             set({ isMarketingSite: false });
+
 
             // Hit the real backend endpoint
             const response = await fetch(`${ENDPOINTS.TENANT_CONFIG}?subdomain=${targetSubdomain}`);

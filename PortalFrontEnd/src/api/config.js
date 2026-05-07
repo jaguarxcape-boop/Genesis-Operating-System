@@ -4,23 +4,49 @@
  */
 
 const getPlatformDomain = () => {
-  return import.meta.env.VITE_PLATFORM_DOMAIN || 'localhost:8000';
+  // 1. Explicit environment variable takes precedence (for custom domains)
+  const envDomain = import.meta.env.VITE_PLATFORM_DOMAIN;
+  if (envDomain) {
+      return envDomain.replace(/^https?:\/\//, '').split(':')[0];
+  }
+
+  // 2. Auto-Discovery for Render: 
+  // If we are on an .onrender.com address, treat the primary hostname as the platform root.
+  const hostname = window.location.hostname;
+  if (hostname.endsWith('.onrender.com')) {
+      // If it's a 3-part name (xxx.onrender.com), it's the platform root.
+      // If it's 4-part (school.xxx.onrender.com), we'll extract the platform root.
+      const parts = hostname.split('.');
+      if (parts.length === 3) return hostname;
+      if (parts.length > 3) return parts.slice(-3).join('.');
+  }
+
+  // 3. Local Development Fallback
+  return 'localhost';
 };
+
+
+/**
+ * Robust Platform Domain Identification
+ * Stripped of ports and protocol for logical comparison.
+ */
+export const PLATFORM_DOMAIN = getPlatformDomain();
 
 const getApiBaseUrl = () => {
   const protocol = import.meta.env.VITE_API_PROTOCOL || 'http';
-  const platformDomain = getPlatformDomain();
+  const platformDomain = import.meta.env.VITE_PLATFORM_DOMAIN || 'localhost:8000';
 
   const hostname = window.location.hostname;
-  const parts = hostname.split('.');
   
-  if (parts.length > 1) {
-    const subdomain = parts[0];
-    if (subdomain !== 'localhost' && subdomain !== 'www') {
+  // If we are on a subdomain (e.g. school.genesisos.com)
+  if (hostname.endsWith(`.${PLATFORM_DOMAIN}`) && hostname !== PLATFORM_DOMAIN) {
+    const subdomain = hostname.replace(`.${PLATFORM_DOMAIN}`, '');
+    if (subdomain !== 'www') {
       return `${protocol}://${subdomain}.${platformDomain}/api`;
     }
   }
 
+  // Fallback to root API
   return `${protocol}://${platformDomain}/api`;
 };
 
@@ -30,41 +56,36 @@ const getMediaBaseUrl = () => {
     
     if (import.meta.env.PROD) return ''; 
     const protocol = import.meta.env.VITE_API_PROTOCOL || 'http';
-    return `${protocol}://${getPlatformDomain()}`;
+    const platformDomain = import.meta.env.VITE_PLATFORM_DOMAIN || 'localhost:8000';
+    return `${protocol}://${platformDomain}`;
 };
 
-export const PLATFORM_DOMAIN = getPlatformDomain();
 export const API_BASE_URL = getApiBaseUrl();
 export const MEDIA_BASE_URL = getMediaBaseUrl();
 
+/**
+ * Returns the full URL for an institutional portal.
+ */
 export const getInstitutionalUrl = (subdomain, path = '') => {
     const protocol = window.location.protocol;
-    const hostname = window.location.hostname;
     const port = window.location.port ? `:${window.location.port}` : '';
     
-    // In development with localhost
-    if (hostname === 'localhost' || hostname === '127.0.0.1') {
+    // In development or if using localhost
+    if (PLATFORM_DOMAIN === 'localhost') {
         return `${protocol}//${subdomain}.localhost${port}${path}`;
     }
     
-    // In production, assume we are on the platform domain
-    const domainParts = hostname.split('.');
-    const baseDomain = domainParts.length > 2 ? domainParts.slice(-2).join('.') : hostname;
-    return `${protocol}//${subdomain}.${baseDomain}${path}`;
+    // In production, use the platform domain
+    return `${protocol}//${subdomain}.${PLATFORM_DOMAIN}${port}${path}`;
 };
 
+/**
+ * Returns the root URL of the Genesis OS platform (Landing Page).
+ */
 export const getPlatformRootUrl = () => {
     const protocol = window.location.protocol;
-    const hostname = window.location.hostname;
     const port = window.location.port ? `:${window.location.port}` : '';
-    
-    if (hostname === 'localhost' || hostname === '127.0.0.1') {
-        return `${protocol}//localhost${port}`;
-    }
-    
-    const domainParts = hostname.split('.');
-    const baseDomain = domainParts.length > 2 ? domainParts.slice(-2).join('.') : hostname;
-    return `${protocol}//${baseDomain}`;
+    return `${protocol}//${PLATFORM_DOMAIN}${port}`;
 };
 
 export const ENDPOINTS = {
@@ -74,3 +95,4 @@ export const ENDPOINTS = {
     ME: `${API_BASE_URL}/auth/me/`,
     TENANT_CONFIG: `${API_BASE_URL}/accounts/tenants/config/`,
 };
+
