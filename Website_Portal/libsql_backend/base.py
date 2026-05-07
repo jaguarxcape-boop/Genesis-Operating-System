@@ -3,6 +3,7 @@ Finalized Native libSQL Backend for Django
 Architected for stability on Render/Turso using the Rust-backed 'libsql' SDK.
 """
 import libsql
+import sys
 from django.db.backends.sqlite3.base import DatabaseWrapper as SQLiteDatabaseWrapper
 
 class DatabaseWrapper(SQLiteDatabaseWrapper):
@@ -59,20 +60,25 @@ class LibSQLCursorWrapper:
 
     def execute(self, sql, params=None):
         # Native libSQL SDK prefers lists/dicts for params. 
-        # Django often passes tuples; we normalize to list for maximum driver compatibility.
         if params is not None and not isinstance(params, (list, dict)):
             params = list(params)
+
+        # DEBUG: Log every query to catch the exact moment of failure
+        # We use stderr to bypass some buffering and flush immediately.
+        sys.stderr.write(f"\n[LIB_SQL EXEC] {sql}\n")
+        if params:
+            sys.stderr.write(f"[LIB_SQL PARAMS] {params}\n")
+        sys.stderr.flush()
 
         try:
             return self.cursor.execute(sql, params)
         except Exception as e:
             # Detailed diagnostic logging for any SQL failures
-            # This helps distinguish between syntax errors and connectivity issues.
-            print(f"\n[LIB_SQL SQL_ERROR] Query: {sql}")
+            sys.stderr.write(f"\n[LIB_SQL SQL_ERROR] Query: {sql}\n")
             if params:
-                # We log params to help debug "None" vs NULL stringification issues
-                print(f"[LIB_SQL SQL_ERROR] Params: {params}")
-            print(f"[LIB_SQL SQL_ERROR] Message: {str(e)}\n")
+                sys.stderr.write(f"[LIB_SQL SQL_ERROR] Params: {params}\n")
+            sys.stderr.write(f"[LIB_SQL SQL_ERROR] Message: {str(e)}\n\n")
+            sys.stderr.flush()
             raise
 
     def executemany(self, sql, param_list):
@@ -81,13 +87,17 @@ class LibSQLCursorWrapper:
             try:
                 param_list = [list(p) if isinstance(p, tuple) else p for p in param_list]
             except Exception:
-                pass # Fallback to original if something goes wrong during normalization
+                pass
+
+        sys.stderr.write(f"\n[LIB_SQL BATCH] {sql}\n")
+        sys.stderr.flush()
 
         try:
             return self.cursor.executemany(sql, param_list)
         except Exception as e:
-            print(f"\n[LIB_SQL SQL_ERROR] Batch Query: {sql}")
-            print(f"[LIB_SQL SQL_ERROR] Message: {str(e)}\n")
+            sys.stderr.write(f"\n[LIB_SQL SQL_ERROR] Batch Query: {sql}\n")
+            sys.stderr.write(f"[LIB_SQL SQL_ERROR] Message: {str(e)}\n\n")
+            sys.stderr.flush()
             raise
 
     def __getattr__(self, name):
