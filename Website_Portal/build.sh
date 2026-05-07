@@ -20,4 +20,8 @@ python manage.py collectstatic --no-input
 echo "Running Migrations..."
 python manage.py migrate
 
+echo "Seeding Platform Administrator..."
+python seed_admin.py
+
 echo "Build Complete!"
+

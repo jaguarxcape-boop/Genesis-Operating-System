@@ -225,6 +225,23 @@ else:
                 }
             }
 
+# ---------------------------------------------------------------------------
+# Database Diagnostic Logging
+# Prints to Render console during startup to verify Turso connectivity.
+# ---------------------------------------------------------------------------
+_active_engine = DATABASES['default'].get('ENGINE', 'unknown')
+if 'libsql' in _active_engine:
+    print("\n[DATABASE CONFIG] STATUS: ACTIVE")
+    print(f"[DATABASE CONFIG] ENGINE: Turso (libsql)")
+    print(f"[DATABASE CONFIG] TARGET: {TURSO_CONNECTION_URL}")
+elif 'sqlite3' in _active_engine:
+    print("\n[DATABASE CONFIG] STATUS: WARNING")
+    print(f"[DATABASE CONFIG] ENGINE: Local SQLite")
+    print(f"[DATABASE CONFIG] NOTE: Data is ephemeral and will be lost on redeploy.\n")
+else:
+    print(f"\n[DATABASE CONFIG] ENGINE: {_active_engine}\n")
+
+
 
 # Password validation
 # https://docs.djangoproject.com/en/6.0/ref/settings/#auth-password-validators
