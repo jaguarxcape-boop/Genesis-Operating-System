@@ -82,11 +82,12 @@ class GenesisSeedingService:
                     last_name="Administrator"
                 )
             else:
-                # If they already exist, we just ensure they are approved/staff
+                # If they already exist, we ensure they are approved/staff and RESET the password 
+                # so it can be sent in the welcome email for this provisioning run.
                 admin_user.is_staff = True
                 admin_user.is_approved = True
+                admin_user.set_password(password)
                 admin_user.save()
-                password = "[ENCRYPTED / UNCHANGED]"
             
             # 4. Finalize lead status
             now = timezone.now()
