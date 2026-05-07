@@ -62,3 +62,11 @@ class DatabaseWrapper(SQLiteDatabaseWrapper):
                 # native driver's default transaction behavior.
                 pass
 
+    def create_cursor(self, name=None):
+        """
+        Overridden because the native libsql driver's cursor() method 
+        does not accept keyword arguments like 'factory'.
+        """
+        return self.connection.cursor()
+
+
