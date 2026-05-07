@@ -26,8 +26,6 @@ packaging==26.1
 six==1.17.0
 typing_extensions==4.15.0
 urllib3==2.6.3
-django-libsql
-libsql>=0.1.11
 
 
 

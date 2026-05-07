@@ -160,92 +160,33 @@ WSGI_APPLICATION = "Website_Portal.wsgi.application"
 
 
 # Database configuration
-# Priority: TURSO_CONNECTION_URL (Turso) > DATABASE_URL (Render/Prod) > DB_ENGINE (Legacy) > SQLite (Local)
+# Priority: DATABASE_URL (Render/Neon) > SQLite (Local)
+DATABASE_URL = os.environ.get("DATABASE_URL")
 
-# Normalize Turso URL: Use libsql:// (required by the driver) with strict sanitization
-TURSO_CONNECTION_URL = os.environ.get("TURSO_CONNECTION_URL", "").strip()
-TURSO_AUTH_TOKEN = os.environ.get("TURSO_AUTH_TOKEN", "").strip()
-
-if TURSO_CONNECTION_URL:
-    # Ensure scheme is libsql://
-    if TURSO_CONNECTION_URL.startswith("https://"):
-        TURSO_CONNECTION_URL = TURSO_CONNECTION_URL.replace("https://", "libsql://", 1)
-    elif TURSO_CONNECTION_URL.startswith("wss://"):
-        TURSO_CONNECTION_URL = TURSO_CONNECTION_URL.replace("wss://", "libsql://", 1)
-    elif not TURSO_CONNECTION_URL.startswith("libsql://"):
-        TURSO_CONNECTION_URL = f"libsql://{TURSO_CONNECTION_URL}"
-    
-    # Remove trailing slashes which can cause handshake errors
-    TURSO_CONNECTION_URL = TURSO_CONNECTION_URL.rstrip('/')
-
-
-
-if TURSO_CONNECTION_URL:
-    # Turso: Native Integration via project-owned 'libsql_backend'
-    # Uses the high-performance native 'libsql' SDK.
+if DATABASE_URL:
+    DATABASES = {
+        "default": dj_database_url.config(
+            default=DATABASE_URL,
+            conn_max_age=600,
+            conn_health_checks=True,
+            ssl_require=True,
+        )
+    }
+else:
+    # Local development fallback
     DATABASES = {
         "default": {
-            "ENGINE": "libsql_backend",
-            "NAME": TURSO_CONNECTION_URL,
-            "OPTIONS": {
-                "auth_token": TURSO_AUTH_TOKEN,
-                "timeout": 30,
-            },
+            "ENGINE": "django.db.backends.sqlite3",
+            "NAME": BASE_DIR / os.environ.get("SQLITE_NAME", "db.sqlite3"),
         }
     }
-
-
-
-    # Store Turso credentials for reference
-    TURSO_DB_CONFIG = {
-        "url": TURSO_CONNECTION_URL,
-        "auth_token": TURSO_AUTH_TOKEN,
-    }
-
-
-else:
-    DATABASE_URL = os.environ.get("DATABASE_URL")
-    if DATABASE_URL:
-        DATABASES = {
-            "default": dj_database_url.config(
-                default=DATABASE_URL,
-                conn_max_age=600,
-                conn_health_checks=True,
-                ssl_require=True,
-            )
-        }
-    else:
-        db_engine = os.environ.get("DB_ENGINE", "sqlite3").strip().lower()
-        if db_engine in {"postgres", "postgresql", "django.db.backends.postgresql"}:
-            DATABASES = {
-                "default": {
-                    "ENGINE": "django.db.backends.postgresql",
-                    "NAME": os.environ.get("DB_NAME", ""),
-                    "USER": os.environ.get("DB_USER", ""),
-                    "PASSWORD": os.environ.get("DB_PASSWORD", ""),
-                    "HOST": os.environ.get("DB_HOST", "localhost"),
-                    "PORT": os.environ.get("DB_PORT", "5432"),
-                }
-            }
-        else:
-            DATABASES = {
-                "default": {
-                    "ENGINE": "django.db.backends.sqlite3",
-                    "NAME": BASE_DIR / os.environ.get("SQLITE_NAME", "db.sqlite3"),
-                }
-            }
 
 # ---------------------------------------------------------------------------
 # Database Diagnostic Logging
-# Prints to Render console during startup to verify Turso connectivity.
 # ---------------------------------------------------------------------------
 _active_engine = DATABASES['default'].get('ENGINE', 'unknown')
-if 'libsql' in _active_engine:
+if 'sqlite3' in _active_engine:
     print("\n[DATABASE CONFIG] STATUS: ACTIVE")
-    print(f"[DATABASE CONFIG] ENGINE: Turso (libsql)")
-    print(f"[DATABASE CONFIG] TARGET: {TURSO_CONNECTION_URL}")
-elif 'sqlite3' in _active_engine:
-    print("\n[DATABASE CONFIG] STATUS: WARNING")
     print(f"[DATABASE CONFIG] ENGINE: Local SQLite")
     print(f"[DATABASE CONFIG] NOTE: Data is ephemeral and will be lost on redeploy.\n")
 else:
