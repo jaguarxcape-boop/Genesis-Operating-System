@@ -58,16 +58,31 @@ class LibSQLCursorWrapper:
         self.cursor = cursor
 
     def execute(self, sql, params=None):
+        # Native libSQL SDK prefers lists/dicts for params. 
+        # Django often passes tuples; we normalize to list for maximum driver compatibility.
+        if params is not None and not isinstance(params, (list, dict)):
+            params = list(params)
+
         try:
             return self.cursor.execute(sql, params)
         except Exception as e:
             # Detailed diagnostic logging for any SQL failures
             # This helps distinguish between syntax errors and connectivity issues.
             print(f"\n[LIB_SQL SQL_ERROR] Query: {sql}")
+            if params:
+                # We log params to help debug "None" vs NULL stringification issues
+                print(f"[LIB_SQL SQL_ERROR] Params: {params}")
             print(f"[LIB_SQL SQL_ERROR] Message: {str(e)}\n")
             raise
 
     def executemany(self, sql, param_list):
+        # Normalize all params in the batch if they are tuples
+        if param_list:
+            try:
+                param_list = [list(p) if isinstance(p, tuple) else p for p in param_list]
+            except Exception:
+                pass # Fallback to original if something goes wrong during normalization
+
         try:
             return self.cursor.executemany(sql, param_list)
         except Exception as e:
