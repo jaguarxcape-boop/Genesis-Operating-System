@@ -64,9 +64,47 @@ class DatabaseWrapper(SQLiteDatabaseWrapper):
 
     def create_cursor(self, name=None):
         """
-        Overridden because the native libsql driver's cursor() method 
-        does not accept keyword arguments like 'factory'.
+        Overridden to remove unsupported keyword arguments and add 
+        diagnostic error reporting.
         """
-        return self.connection.cursor()
+        cursor = self.connection.cursor()
+        return LibSQLCursorWrapper(cursor)
+
+class LibSQLCursorWrapper:
+    """
+    Diagnostic wrapper to reveal the real errors hidden by TransactionManagementError.
+    """
+    def __init__(self, cursor):
+        self.cursor = cursor
+
+    def execute(self, sql, params=None):
+        try:
+            return self.cursor.execute(sql, params)
+        except Exception as e:
+            print(f"\n[LIB_SQL ERROR] SQL: {sql}")
+            print(f"[LIB_SQL ERROR] PARAMS: {params}")
+            print(f"[LIB_SQL ERROR] MESSAGE: {str(e)}\n")
+            raise
+
+    def executemany(self, sql, param_list):
+        try:
+            return self.cursor.executemany(sql, param_list)
+        except Exception as e:
+            print(f"\n[LIB_SQL ERROR] SQL: {sql}")
+            print(f"[LIB_SQL ERROR] MESSAGE: {str(e)}\n")
+            raise
+
+    def __getattr__(self, name):
+        return getattr(self.cursor, name)
+
+    def __iter__(self):
+        return iter(self.cursor)
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, exc_type, exc_val, exc_tb):
+        self.cursor.close()
+
 
 
