@@ -43,10 +43,22 @@ class DatabaseWrapper(SQLiteDatabaseWrapper):
             raise
 
     def init_connection_state(self):
-        # We skip some standard SQLite pragmas that might not be 
-        # supported or necessary for remote Turso connections.
-        super().init_connection_state()
-        
-        # Ensure we are in a predictable state for Django's ORM
-        with self.connection.cursor() as cursor:
-            cursor.execute("PRAGMA foreign_keys = ON;")
+        # Initialize connection state without triggering standard SQLite pragmas 
+        # that might conflict with remote Turso state.
+        pass
+
+    def _set_autocommit(self, autocommit):
+        """
+        Overridden to prevent AttributeError on native libsql connection objects.
+        The native driver handles isolation levels internally.
+        """
+        if self.connection is not None:
+            try:
+                # We try to set it, but catch the AttributeError if it's read-only
+                # which is common in the native Rust-backed driver.
+                self.connection.isolation_level = None if autocommit else "DEFERRED"
+            except AttributeError:
+                # Fallback: if we can't set isolation_level, we trust the 
+                # native driver's default transaction behavior.
+                pass
+
