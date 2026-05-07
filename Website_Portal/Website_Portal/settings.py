@@ -165,12 +165,16 @@ WSGI_APPLICATION = "Website_Portal.wsgi.application"
 TURSO_CONNECTION_URL = os.environ.get("TURSO_CONNECTION_URL")
 TURSO_AUTH_TOKEN = os.environ.get("TURSO_AUTH_TOKEN")
 
-# Normalize Turso URL: convert https:// to libsql:// if needed
+# Normalize Turso URL: force https:// for REST protocol stability (avoids 505 WebSocket errors)
 if TURSO_CONNECTION_URL:
-    if TURSO_CONNECTION_URL.startswith("https://"):
-        TURSO_CONNECTION_URL = TURSO_CONNECTION_URL.replace("https://", "libsql://", 1)
-    elif TURSO_CONNECTION_URL.startswith("http://"):
-        TURSO_CONNECTION_URL = TURSO_CONNECTION_URL.replace("http://", "libsql://", 1)
+    if TURSO_CONNECTION_URL.startswith("libsql://"):
+        TURSO_CONNECTION_URL = TURSO_CONNECTION_URL.replace("libsql://", "https://", 1)
+    elif TURSO_CONNECTION_URL.startswith("wss://"):
+        TURSO_CONNECTION_URL = TURSO_CONNECTION_URL.replace("wss://", "https://", 1)
+    # Ensure it starts with https:// if no scheme provided
+    elif not TURSO_CONNECTION_URL.startswith("http"):
+        TURSO_CONNECTION_URL = f"https://{TURSO_CONNECTION_URL}"
+
 
 if TURSO_CONNECTION_URL:
     # Turso: Distributed SQLite via django-libsql
