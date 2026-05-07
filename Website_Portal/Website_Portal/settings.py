@@ -181,17 +181,19 @@ if TURSO_CONNECTION_URL:
 
 
 if TURSO_CONNECTION_URL:
-    # Turso: Distributed SQLite via django-libsql
-    # Consolidate token into URL for maximum compatibility with Render/Turso handshake
+    # Turso: Native Integration via project-owned 'libsql_backend'
+    # Uses the high-performance native 'libsql' SDK.
     DATABASES = {
         "default": {
-            "ENGINE": "libsql.db.backends.sqlite3",
-            "NAME": f"{TURSO_CONNECTION_URL}?authToken={TURSO_AUTH_TOKEN}",
+            "ENGINE": "libsql_backend",
+            "NAME": TURSO_CONNECTION_URL,
             "OPTIONS": {
+                "auth_token": TURSO_AUTH_TOKEN,
                 "timeout": 30,
             },
         }
     }
+
 
 
     # Store Turso credentials for reference
