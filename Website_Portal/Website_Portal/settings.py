@@ -77,6 +77,15 @@ elif not DEBUG:
 
 default_hosts = ["localhost", ".localhost", "127.0.0.1", "testserver"] if DEBUG else []
 ALLOWED_HOSTS = env_list("DJANGO_ALLOWED_HOSTS", default=default_hosts)
+
+# Explicitly allow Genesis domains if not already in env vars
+for domain in ["genesisengine.org", "genesisengine.net"]:
+    if domain not in ALLOWED_HOSTS:
+        ALLOWED_HOSTS.append(domain)
+    # Also allow subdomains
+    if f".{domain}" not in ALLOWED_HOSTS:
+        ALLOWED_HOSTS.append(f".{domain}")
+
 # Automatically trust Render domains
 IS_ON_RENDER = os.environ.get("RENDER") == "true"
 render_external_hostname = os.environ.get("RENDER_EXTERNAL_HOSTNAME")
@@ -401,6 +410,14 @@ CSRF_TRUSTED_ORIGINS = env_list("DJANGO_CSRF_TRUSTED_ORIGINS", default=default_c
 # Add support for dynamic subdomains in CSRF
 CSRF_TRUSTED_ORIGINS += ["http://*.localhost:8000", "http://*.localhost:5173"]
 
+# Production Domains for CSRF
+if not DEBUG:
+    for domain in ["genesisengine.org", "genesisengine.net"]:
+        urls = [f"https://{domain}", f"https://www.{domain}", f"https://*.{domain}"]
+        for url in urls:
+            if url not in CSRF_TRUSTED_ORIGINS:
+                CSRF_TRUSTED_ORIGINS.append(url)
+
 # ---------------------------------------------------------------------------
 # Caching - Redis in production, LocMemCache in local development
 # ---------------------------------------------------------------------------
@@ -477,7 +494,7 @@ DEFAULT_FROM_EMAIL = os.environ.get("DEFAULT_FROM_EMAIL", "support@genesisos.com
 # ---------------------------------------------------------------------------
 # Portal URL Configuration
 # ---------------------------------------------------------------------------
-PARENT_HOST = os.environ.get("PARENT_HOST", "genesisengine.net")
+PARENT_HOST = os.environ.get("PARENT_HOST", "genesisengine.org")
 PORTAL_PROTOCOL = os.environ.get("PORTAL_PROTOCOL", "https" if not DEBUG else "http")
 # Used for local development redirecting (e.g. localhost:5173)
 LOCAL_DEV_URL = os.environ.get("LOCAL_DEV_URL", "localhost:5173")

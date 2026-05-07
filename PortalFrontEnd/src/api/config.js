@@ -4,18 +4,26 @@
  */
 
 const getPlatformDomain = () => {
-  // 1. Explicit environment variable takes precedence (for custom domains)
-  const envDomain = import.meta.env.VITE_PLATFORM_DOMAIN;
-  if (envDomain) {
-      return envDomain.replace(/^https?:\/\//, '').split(':')[0];
+  const hostname = window.location.hostname;
+
+  // 1. Explicit environment variable (supports comma-separated list)
+  const envDomains = import.meta.env.VITE_PLATFORM_DOMAIN;
+  if (envDomains) {
+      const domains = envDomains.split(',').map(d => d.trim().replace(/^https?:\/\//, '').split(':')[0]);
+      
+      // If our current hostname ends with one of these domains, use that as the primary PLATFORM_DOMAIN
+      for (const domain of domains) {
+          if (hostname === domain || hostname.endsWith(`.${domain}`)) {
+              return domain;
+          }
+      }
+      
+      // Default to the first one if no match (fallback)
+      return domains[0];
   }
 
-  // 2. Auto-Discovery for Render: 
-  // If we are on an .onrender.com address, treat the primary hostname as the platform root.
-  const hostname = window.location.hostname;
+  // 2. Auto-Discovery for Render
   if (hostname.endsWith('.onrender.com')) {
-      // If it's a 3-part name (xxx.onrender.com), it's the platform root.
-      // If it's 4-part (school.xxx.onrender.com), we'll extract the platform root.
       const parts = hostname.split('.');
       if (parts.length === 3) return hostname;
       if (parts.length > 3) return parts.slice(-3).join('.');
