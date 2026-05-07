@@ -162,33 +162,37 @@ WSGI_APPLICATION = "Website_Portal.wsgi.application"
 # Database configuration
 # Priority: TURSO_CONNECTION_URL (Turso) > DATABASE_URL (Render/Prod) > DB_ENGINE (Legacy) > SQLite (Local)
 
-TURSO_CONNECTION_URL = os.environ.get("TURSO_CONNECTION_URL")
-TURSO_AUTH_TOKEN = os.environ.get("TURSO_AUTH_TOKEN")
+# Normalize Turso URL: Use libsql:// (required by the driver) with strict sanitization
+TURSO_CONNECTION_URL = os.environ.get("TURSO_CONNECTION_URL", "").strip()
+TURSO_AUTH_TOKEN = os.environ.get("TURSO_AUTH_TOKEN", "").strip()
 
-# Normalize Turso URL: force https:// for REST protocol stability (avoids 505 WebSocket errors)
 if TURSO_CONNECTION_URL:
-    if TURSO_CONNECTION_URL.startswith("libsql://"):
-        TURSO_CONNECTION_URL = TURSO_CONNECTION_URL.replace("libsql://", "https://", 1)
+    # Ensure scheme is libsql://
+    if TURSO_CONNECTION_URL.startswith("https://"):
+        TURSO_CONNECTION_URL = TURSO_CONNECTION_URL.replace("https://", "libsql://", 1)
     elif TURSO_CONNECTION_URL.startswith("wss://"):
-        TURSO_CONNECTION_URL = TURSO_CONNECTION_URL.replace("wss://", "https://", 1)
-    # Ensure it starts with https:// if no scheme provided
-    elif not TURSO_CONNECTION_URL.startswith("http"):
-        TURSO_CONNECTION_URL = f"https://{TURSO_CONNECTION_URL}"
+        TURSO_CONNECTION_URL = TURSO_CONNECTION_URL.replace("wss://", "libsql://", 1)
+    elif not TURSO_CONNECTION_URL.startswith("libsql://"):
+        TURSO_CONNECTION_URL = f"libsql://{TURSO_CONNECTION_URL}"
+    
+    # Remove trailing slashes which can cause handshake errors
+    TURSO_CONNECTION_URL = TURSO_CONNECTION_URL.rstrip('/')
+
 
 
 if TURSO_CONNECTION_URL:
     # Turso: Distributed SQLite via django-libsql
-    # Providing token in both URL and OPTIONS for maximum compatibility
+    # Consolidate token into URL for maximum compatibility with Render/Turso handshake
     DATABASES = {
         "default": {
             "ENGINE": "libsql.db.backends.sqlite3",
             "NAME": f"{TURSO_CONNECTION_URL}?authToken={TURSO_AUTH_TOKEN}",
             "OPTIONS": {
-                "auth_token": TURSO_AUTH_TOKEN,
-                "timeout": 20,
+                "timeout": 30,
             },
         }
     }
+
 
     # Store Turso credentials for reference
     TURSO_DB_CONFIG = {
