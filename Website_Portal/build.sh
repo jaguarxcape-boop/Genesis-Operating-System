@@ -4,10 +4,12 @@ set -o errexit
 
 # --- 1. Frontend Build ---
 echo "Building Frontend..."
-cd ../PortalFrontEnd
+# Get the directory where this script is located
+SCRIPT_DIR="$( cd "$( dirname "${BASH_SOURCE[0]}" )" && pwd )"
+cd "$SCRIPT_DIR/../PortalFrontEnd"
 npm install
 npm run build
-cd ../Website_Portal
+cd "$SCRIPT_DIR"
 
 # --- 2. Backend Build ---
 echo "Installing Backend Dependencies..."

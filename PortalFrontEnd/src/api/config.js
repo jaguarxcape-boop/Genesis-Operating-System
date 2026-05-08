@@ -8,28 +8,35 @@ const getPlatformDomain = () => {
 
   // 1. Explicit environment variable (supports comma-separated list)
   const envDomains = import.meta.env.VITE_PLATFORM_DOMAIN;
-  if (envDomains) {
+  if (envDomains && envDomains !== 'localhost') {
       const domains = envDomains.split(',').map(d => d.trim().replace(/^https?:\/\//, '').split(':')[0]);
-      
-      // If our current hostname ends with one of these domains, use that as the primary PLATFORM_DOMAIN
       for (const domain of domains) {
           if (hostname === domain || hostname.endsWith(`.${domain}`)) {
               return domain;
           }
       }
-      
-      // Default to the first one if no match (fallback)
-      return domains[0];
   }
 
-  // 2. Auto-Discovery for Render
+  // 2. Auto-Discovery for Render & Custom Domains
+  if (hostname === 'localhost' || hostname === '127.0.0.1') return 'localhost';
+
+  const parts = hostname.split('.');
+  
+  // Handle .onrender.com
   if (hostname.endsWith('.onrender.com')) {
-      const parts = hostname.split('.');
       if (parts.length === 3) return hostname;
       if (parts.length > 3) return parts.slice(-3).join('.');
   }
 
-  // 3. Local Development Fallback
+  // Handle Custom Domains (e.g. genesisengine.org or school.genesisengine.org)
+  // We assume the last two parts are the platform apex (works for .org, .com, .net, etc.)
+  if (parts.length >= 2) {
+      // Basic check to avoid IP addresses
+      if (!/^\d/.test(hostname)) {
+          return parts.slice(-2).join('.');
+      }
+  }
+
   return 'localhost';
 };
 

@@ -3,7 +3,7 @@ services:
   - type: web
     name: genesis-os
     runtime: python
-    buildCommand: bash ./build.sh
+    buildCommand: cd Website_Portal && bash build.sh
     startCommand: cd Website_Portal && python manage.py migrate && gunicorn Website_Portal.wsgi:application
 
     envVars:

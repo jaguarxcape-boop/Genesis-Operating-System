@@ -24,11 +24,17 @@ class TenantMiddleware:
             from accounts.models import School
             host = request.get_host().split(':')[0].lower()
             
-            # Extract subdomain correctly (handle 'advanced-dominion-academy.localhost')
-            parts = host.split('.')
-            if len(parts) > 1 and parts[-1] == 'localhost':
-                subdomain = parts[0]
+            # Extract subdomain correctly
+            from django.conf import settings
+            parent_host = getattr(settings, 'PARENT_HOST', 'genesisengine.org')
+            
+            if host == parent_host or host == f"www.{parent_host}":
+                subdomain = 'www'
+            elif host.endswith(f".{parent_host}"):
+                subdomain = host.replace(f".{parent_host}", "")
             else:
+                # Fallback for localhost or other domains
+                parts = host.split('.')
                 subdomain = parts[0]
                 
             if subdomain not in ['localhost', 'www', '127', '0']:
