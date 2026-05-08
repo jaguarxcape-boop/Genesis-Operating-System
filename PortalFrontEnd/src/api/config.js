@@ -52,27 +52,32 @@ const getApiBaseUrl = () => {
   const hostname = window.location.hostname;
   const currentHost = window.location.host;
 
-  // 1. Respect explicit Environment Variable
+  // 1. Explicit Environment Variable (if provided and single)
   let base = import.meta.env.VITE_PLATFORM_DOMAIN;
+  if (base && base.includes(',')) base = null; // List of domains, not an API host
 
   // 2. Intelligent Auto-Discovery
   if (!base) {
       if (hostname === 'localhost' || hostname === '127.0.0.1') {
-          base = 'localhost:8000'; // Default local Django port
+          // Special case for local dev: API is usually on 8000, Frontend on 5173
+          // If we are on a subdomain (e.g. school.localhost:5173), we want school.localhost:8000/api
+          const port = window.location.port;
+          if (port === '5173') {
+              return `${protocol}://${hostname}:8000/api`;
+          }
+          return `${protocol}://localhost:8000/api`;
       } else {
           base = currentHost; // Default for Render/Production (same-domain API)
       }
   }
 
-  // 3. Subdomain Logic
-  if (hostname.endsWith(`.${PLATFORM_DOMAIN}`) && hostname !== PLATFORM_DOMAIN) {
-    const subdomain = hostname.replace(`.${PLATFORM_DOMAIN}`, '');
-    if (subdomain !== 'www') {
-      return `${protocol}://${subdomain}.${base}/api`;
-    }
+  // 3. Final Construction
+  // If we are already on the same host as the API, just return it
+  if (base === currentHost) {
+      return `${protocol}://${currentHost}/api`;
   }
 
-  // Fallback to root API
+  // Fallback for cases where API is on a different root domain (explicitly set)
   return `${protocol}://${base}/api`;
 };
 
