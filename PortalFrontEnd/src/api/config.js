@@ -18,7 +18,8 @@ const getPlatformDomain = () => {
   }
 
   // 2. Auto-Discovery for Render & Custom Domains
-  if (hostname === 'localhost' || hostname === '127.0.0.1') return 'localhost';
+  // Handle localhost (including subdomains like school.localhost)
+  if (hostname === 'localhost' || hostname.endsWith('.localhost') || hostname === '127.0.0.1') return 'localhost';
 
   const parts = hostname.split('.');
   
@@ -58,7 +59,8 @@ const getApiBaseUrl = () => {
 
   // 2. Intelligent Auto-Discovery
   if (!base) {
-      if (hostname === 'localhost' || hostname === '127.0.0.1') {
+      const isLocalhostEnv = hostname === 'localhost' || hostname.endsWith('.localhost') || hostname === '127.0.0.1';
+      if (isLocalhostEnv) {
           // Special case for local dev: API is usually on 8000, Frontend on 5173
           // If we are on a subdomain (e.g. school.localhost:5173), we want school.localhost:8000/api
           const port = window.location.port;
@@ -90,7 +92,8 @@ const getMediaBaseUrl = () => {
     // Mirror the API base logic for local dev
     const protocol = window.location.protocol.replace(':', '');
     const hostname = window.location.hostname;
-    if (hostname === 'localhost' || hostname === '127.0.0.1') {
+    const isLocalhostEnv = hostname === 'localhost' || hostname.endsWith('.localhost') || hostname === '127.0.0.1';
+    if (isLocalhostEnv) {
         return `${protocol}://localhost:8000`;
     }
     return '';

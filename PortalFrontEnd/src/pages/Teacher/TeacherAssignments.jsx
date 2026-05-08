@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { teacherGetAssignments } from '../../api/teacher/teacher'
 import { PATHS } from '../../routes/paths'
+import { Inbox } from 'lucide-react'
 import './TeacherAssignments.css'
 
 export default function TeacherAssignments() {
@@ -25,8 +26,20 @@ export default function TeacherAssignments() {
     fetchAssignments()
   }, [])
 
-  if (loading) return <div className="loading">Loading assignments...</div>
-  if (error) return <div className="error">Error: {error}</div>
+  if (loading) return (
+    <div className="loading-screen">
+      <div className="spinner"></div>
+      <p>Loading assignments...</p>
+    </div>
+  )
+  
+  if (error) return (
+    <div className="error-screen">
+      <h2>Error loading assignments</h2>
+      <p>{error}</p>
+      <button className="btn-primary" onClick={() => window.location.reload()}>Retry</button>
+    </div>
+  )
 
   const hasSubjects = data?.subjects && data.subjects.length > 0
   const hasForms = data?.forms && data.forms.length > 0
@@ -36,21 +49,24 @@ export default function TeacherAssignments() {
       <header className="assignments-header">
         <div className="header-left">
           <h1>Assignments</h1>
-          <p className="subtitle">Assignments ready for grading</p>
+          <p className="subtitle">Classes ready for grading</p>
         </div>
         <div className="active-term-display">
-          Active Term: <strong>{data?.term || 'N/A'} ({data?.academic_year || 'N/A'})</strong>
+          <span>{data?.term || 'Current Term'}</span>
+          <strong>{data?.academic_year || ''}</strong>
         </div>
       </header>
 
       {!hasSubjects && !hasForms ? (
-        <div className="empty-state-card">
+        <div className="empty-state-card glass-panel">
           <div className="empty-state-content">
-            <span className="empty-emoji" role="img" aria-label="Inbox">📥</span>
+            <div className="empty-icon-glow">
+              <Inbox size={48} className="empty-icon-premium" />
+            </div>
             <h2>No Active Assignments Found</h2>
             <p>You haven't been assigned any subjects or form tutor roles for the current term yet.</p>
-            <p className="helper-text">Contact the school administration if you think this is a mistake.</p>
-            <button className="btn-premium-secondary" onClick={() => navigate(PATHS.COMMON.DASHBOARD)}>Back to Dashboard</button>
+            <p className="helper-text">Contact the school administration for updates.</p>
+            <button className="btn-premium-cyan" onClick={() => navigate(PATHS.COMMON.DASHBOARD)}>Return to Dashboard</button>
           </div>
         </div>
       ) : (

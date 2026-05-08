@@ -667,99 +667,124 @@ section {
 /* Responsive Design - Mobile First */
 @media (max-width: 768px) {
   .teacher-dashboard {
-    padding: var(--spacing-xl) var(--container-padding);
+    padding: var(--spacing-xl) var(--container-padding) calc(var(--mobile-nav-height) + var(--spacing-xl));
   }
 
   .hero-header {
-    padding: var(--spacing-xl);
-    margin-bottom: var(--spacing-2xl);
+    background: var(--gradient-primary);
+    padding: var(--spacing-2xl) var(--container-padding);
+    margin-bottom: var(--spacing-xl);
+    border-radius: 0 0 var(--radius-xl) var(--radius-xl);
+    margin-left: calc(var(--container-padding) * -1);
+    margin-right: calc(var(--container-padding) * -1);
+    margin-top: 0; /* Removed negative margin to prevent hiding under navbar */
+    border: none;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-xl);
+    text-align: center;
+  }
+
+  .hero-content {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--spacing-md);
   }
 
   .hero-title {
-    font-size: var(--font-size-2xl);
+    font-size: 1.5rem !important;
+    line-height: 1.2;
+    margin: 0;
+    -webkit-text-fill-color: white !important; /* Ensure visibility on blue */
+    color: white !important;
+  }
+
+  .hero-subtitle {
+    font-size: 0.85rem;
+    color: rgba(255, 255, 255, 0.9);
   }
 
   .hero-stats {
+    display: grid;
     grid-template-columns: repeat(2, 1fr);
-    gap: var(--spacing-md);
+    gap: var(--spacing-sm);
+    width: 100%;
   }
 
   .stat-card {
-    flex-direction: column;
-    text-align: center;
+    background: rgba(255, 255, 255, 0.1);
+    border: 1px solid rgba(255, 255, 255, 0.2);
     padding: var(--spacing-md);
-    gap: var(--spacing-sm);
+    border-radius: var(--radius-lg);
+    flex-direction: column;
+    align-items: center;
+    gap: var(--spacing-xs);
+    box-shadow: none;
   }
 
   .stat-icon {
-    width: 40px;
-    height: 40px;
-    font-size: 1.5rem;
+    width: 36px;
+    height: 36px;
+    font-size: 1rem;
+    margin: 0;
+    background: rgba(255, 255, 255, 0.15);
+    color: white;
   }
 
+  .stat-info .stat-label {
+    font-size: 0.6rem;
+    color: rgba(255, 255, 255, 0.8);
+  }
+
+  .stat-info .stat-value {
+    font-size: 1rem;
+    color: white;
+  }
+
+  /* Section Styling */
   .section-header {
-    flex-direction: column;
-    gap: var(--spacing-xl);
-    text-align: center;
-  }
-
-  .badge-group {
-    flex-direction: row;
-    justify-content: center;
-    flex-wrap: wrap;
+    text-align: left;
+    margin-bottom: var(--spacing-lg);
   }
 
   .responsibility-grid {
-    grid-template-columns: 1fr;
-    gap: var(--spacing-xl);
-  }
-
-  .metrics-grid {
-    grid-template-columns: repeat(2, 1fr);
+    display: flex;
+    flex-direction: column;
     gap: var(--spacing-md);
   }
 
-  .card-actions {
-    flex-direction: column;
-    width: 100%;
+  .responsibility-card {
+    background: var(--glass-bg);
+    border: 1px solid var(--glass-border);
+    border-radius: var(--radius-xl);
+    padding: var(--spacing-xl);
+    position: relative;
+    overflow: hidden;
   }
 
-  .card-actions button {
-    width: 100%;
-  }
-
-  .attendance-box {
-    flex-direction: column;
-    align-items: flex-start;
-    gap: var(--spacing-md);
-  }
-
-  .subject-grid {
-    grid-template-columns: 1fr;
-  }
-
-  .class-teacher-banner {
-    padding: var(--spacing-md);
-  }
-
-  .banner-content {
-    flex-direction: column;
-    text-align: center;
-    gap: var(--spacing-lg);
-    padding: var(--spacing-lg);
-  }
-
-  .banner-icon {
-    font-size: 2.5rem;
+  .responsibility-card .card-icon {
+    position: absolute;
+    right: -10px;
+    top: -10px;
+    opacity: 0.1;
+    font-size: 4rem;
   }
 }
 
 @media (max-width: 480px) {
-  .metrics-grid {
+  .hero-stats {
     grid-template-columns: 1fr;
   }
+}
 
+@media (max-width: 480px) {
   .hero-stats {
+    grid-template-columns: 1fr;
+  }
+  
+  .metrics-grid {
     grid-template-columns: 1fr;
   }
 }

@@ -3,6 +3,7 @@ import { Outlet, useLocation } from 'react-router-dom'
 import { useAuth } from '../../hooks/useAuth'
 import Navbar from './Navbar'
 import Sidebar from './Sidebar'
+import MobileNav from './MobileNav'
 import StatusShield from '../Common/StatusShield'
 import './Layout.css'
 
@@ -72,6 +73,7 @@ export default function Layout() {
           </div>
         </main>
       </div>
+      <MobileNav onToggleSidebar={toggleSidebar} role={user?.role} />
     </div>
   )
 }

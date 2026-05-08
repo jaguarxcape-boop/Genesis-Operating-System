@@ -60,8 +60,23 @@
   border: 1px solid var(--glass-border);
 }
 
-@media (max-width: 640px) {
+@media (max-width: 768px) {
   .breadcrumbs-premium {
-    display: none; /* Hide breadcrumbs on very small screens to save space */
+    margin-left: 0;
+    padding-left: 0;
+    border-left: none;
+    height: auto;
+  }
+  
+  .breadcrumb-link.root {
+    display: none; /* Hide home icon on mobile to save space */
+  }
+
+  .breadcrumb-item:not(:last-child) {
+    display: none; /* Only show the last item or a truncated path */
+  }
+
+  .breadcrumb-item:last-child .breadcrumb-separator {
+    display: none;
   }
 }

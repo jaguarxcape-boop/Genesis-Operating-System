@@ -146,11 +146,15 @@
   --transition-fast: 0.15s ease;
   --transition-premium: 0.5s cubic-bezier(0.16, 1, 0.3, 1);
   --z-dropdown: 1000;
+  
+  /* Mobile Specific Layout */
+  --mobile-nav-height: 70px;
+  --mobile-safe-bottom: env(safe-area-inset-bottom, 0px);
 }
 
 @media (max-width: 768px) {
   :root {
-    --container-padding: 1rem;
+    --container-padding: 1.25rem;
   }
 }
 

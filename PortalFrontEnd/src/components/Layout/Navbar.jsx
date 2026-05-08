@@ -19,28 +19,28 @@ export default function Navbar({ onToggleSidebar }) {
   return (
     <nav className="navbar">
       <div className="navbar-left">
-        <button 
-          className="hamburger-btn-premium" 
-          onClick={onToggleSidebar}
-          aria-label="Toggle Sidebar"
-        >
-          <span></span>
-          <span></span>
-          <span></span>
-        </button>
-        <Breadcrumbs />
-      </div>
-
-      <div className="navbar-center">
-        {/* Central Hub navigation moved to Sidebar for all roles */}
+        <div className="nav-controls-premium">
+          <button 
+            className="hamburger-btn-premium" 
+            onClick={onToggleSidebar}
+            aria-label="Toggle Sidebar"
+          >
+            <span></span>
+            <span></span>
+            <span></span>
+          </button>
+          <div className="breadcrumb-wrapper-mobile" onClick={onToggleSidebar}>
+            <Breadcrumbs />
+          </div>
+        </div>
       </div>
 
       <div className="navbar-right">
-        <button className="theme-toggle-btn" onClick={toggleTheme} title={`Switch to ${theme === 'light' ? 'dark' : 'light'} mode`}>
-          {theme === 'light' ? <Moon /> : <Sun />}
+        <button className="theme-toggle-btn-mobile" onClick={toggleTheme}>
+          {theme === 'light' ? <Moon size={18} /> : <Sun size={18} />}
         </button>
 
-        <div className="user-info">
+        <div className="user-info desktop-only">
           <div className="user-details">
             <span className="user-name">{user.full_name || user.username}</span>
             <span className={`role-badge role-${user.role?.toLowerCase()}`}>
@@ -48,7 +48,8 @@ export default function Navbar({ onToggleSidebar }) {
             </span>
           </div>
         </div>
-        <button className="logout-btn" onClick={logout}>
+        
+        <button className="logout-btn desktop-only" onClick={logout}>
           Logout
         </button>
       </div>
