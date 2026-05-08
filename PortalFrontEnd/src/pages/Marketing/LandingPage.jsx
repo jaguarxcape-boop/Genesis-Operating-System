@@ -206,7 +206,7 @@ export default function LandingPage() {
           className="hero-3d-preview"
         >
           <div className="preview-base glass-panel">
-            <img src={heroImage} alt="Dashboard Preview" className="preview-img" />
+            <img src={heroImage} alt="Genesis OS Elite Dashboard Preview" className="preview-img" />
             
             {/* Floating UI Elements for depth */}
             <motion.div 
@@ -241,7 +241,7 @@ export default function LandingPage() {
                     transition={{ duration: 0.8 }}
                     className="glass-panel u-p-4"
                 >
-                    <img src={academicPreview} alt="Genesis Engine" className="u-rounded-xl preview-img" />
+                    <img src={academicPreview} alt="Genesis Engine Academic Management Interface" className="u-rounded-xl preview-img" />
                 </motion.div>
             </div>
             <div className="genesis-text">
@@ -300,7 +300,7 @@ export default function LandingPage() {
                         <div className="u-text-white u-text-sm">Transfer Clearance Pending</div>
                     </div>
                 </motion.div>
-                <img src={financePreview} alt="Finance Backdrop" className="u-absolute u-top-neg-10 u-right-neg-10 u-w-two-thirds u-opacity-20 u-z-neg-10 u-rounded-lg u-blur-sm" />
+                <img src={financePreview} alt="Revenue and Debt Management Analytics" className="u-absolute u-top-neg-10 u-right-neg-10 u-w-two-thirds u-opacity-20 u-z-neg-10 u-rounded-lg u-blur-sm" />
             </div>
           </div>
         </div>
