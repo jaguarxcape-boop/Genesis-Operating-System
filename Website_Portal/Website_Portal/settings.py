@@ -237,28 +237,32 @@ USE_TZ = True
 # Static files (CSS, JavaScript, Images)
 # https://docs.djangoproject.com/en/6.0/howto/static-files/
 
+# Static files (CSS, JavaScript, Images)
+# https://docs.djangoproject.com/en/6.0/howto/static-files/
+
 STATIC_URL = "/static/"
 STATIC_ROOT = BASE_DIR / "staticfiles"
 
 # Extra places for collectstatic to find static files.
-# We point this to our React "dist" folder so WhiteNoise can serve the frontend.
-FRONTEND_DIST = BASE_DIR.parent / "PortalFrontEnd" / "dist"
+# We use absolute paths to ensure the React "dist" folder is found on Render.
+import os
+FRONTEND_DIST = os.path.abspath(os.path.join(BASE_DIR, "..", "PortalFrontEnd", "dist"))
+
 STATICFILES_DIRS = []
-if FRONTEND_DIST.exists():
+if os.path.exists(FRONTEND_DIST):
     STATICFILES_DIRS.append(FRONTEND_DIST)
+    print(f"DEBUG: Static files found at {FRONTEND_DIST}")
+else:
+    print(f"DEBUG: Static files NOT found at {FRONTEND_DIST}")
 
 
 # ---------------------------------------------------------------------------
 # Storage backends
-# Cloudinary handles all uploaded media files (school logos, profile photos, etc.)
-# This stops uploads from being wiped on every Render deploy.
-# Credentials are read from environment variables set in .env (dev) or Render (prod).
 # ---------------------------------------------------------------------------
 CLOUDINARY_CLOUD_NAME = os.environ.get("CLOUDINARY_CLOUD_NAME")
 CLOUDINARY_API_KEY = os.environ.get("CLOUDINARY_API_KEY")
 CLOUDINARY_API_SECRET = os.environ.get("CLOUDINARY_API_SECRET")
 
-# django-cloudinary-storage reads from this dict
 CLOUDINARY_STORAGE = {
     "CLOUD_NAME": CLOUDINARY_CLOUD_NAME,
     "API_KEY": CLOUDINARY_API_KEY,
@@ -271,39 +275,27 @@ _cloudinary_configured = all(
 
 if _cloudinary_configured:
     STORAGES = {
-        # All model FileField / ImageField uploads → Cloudinary
         "default": {
             "BACKEND": "cloudinary_storage.storage.MediaCloudinaryStorage",
         },
-        # Static files (CSS/JS/fonts) → WhiteNoise (gzipped + cached)
         "staticfiles": {
-            "BACKEND": "whitenoise.storage.CompressedManifestStaticFilesStorage",
+            "BACKEND": "whitenoise.storage.StaticFilesStorage",
         },
     }
 else:
-    # Local development without credentials: serve everything from disk
     STORAGES = {
         "default": {
             "BACKEND": "django.core.files.storage.FileSystemStorage",
         },
         "staticfiles": {
-            "BACKEND": "whitenoise.storage.CompressedManifestStaticFilesStorage",
+            "BACKEND": "whitenoise.storage.StaticFilesStorage",
         },
     }
 
-# ---------------------------------------------------------------------------
-# WhiteNoise Performance & SPA Optimization
-# ---------------------------------------------------------------------------
-# Maximize caching for hashed static files (1 year)
+# WhiteNoise settings
 WHITENOISE_MAX_AGE = 31536000
-
-# Ensure index.html is served for the root path if WhiteNoise handles it
 WHITENOISE_INDEX_FILE = True
-
-# Optional: Remove old, non-hashed versions of files from staticfiles
-WHITENOISE_KEEP_ONLY_HASHED_FILES = True
-
-# Handle missing manifest entries gracefully (prevents 500 errors if a file is missing from manifest)
+WHITENOISE_KEEP_ONLY_HASHED_FILES = False
 WHITENOISE_MANIFEST_STRICT = False
 
 

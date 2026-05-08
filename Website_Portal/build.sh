@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Exit on error
-set -o errexit
+set -e
 
 # --- 1. Frontend Build ---
 echo "Building Frontend..."
