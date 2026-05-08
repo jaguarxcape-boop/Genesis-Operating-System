@@ -1,4 +1,3 @@
-import React, { useState, useEffect } from 'react';
 import React, { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { 
@@ -13,13 +12,10 @@ import {
   Search, 
   School, 
   X, 
-  Mail, 
-  GraduationCap, 
-  MapPin, 
-  Phone 
+  GraduationCap 
 } from 'lucide-react';
 import './LandingPage.css';
-import { getInstitutionalUrl } from '../../api/config';
+import { API_BASE_URL, getInstitutionalUrl } from '../../api/config';
 import { usePremiumNotification } from '../../context/PremiumNotificationProvider';
 
 // Project Assets
@@ -31,6 +27,37 @@ export default function LandingPage() {
   const [formData, setFormData] = useState({ schoolName: '', level: '', email: '', phone: '', location: '' });
   const [isDeploying, setIsDeploying] = useState(false);
   const [isSuccess, setIsSuccess] = useState(false);
+
+  const handleDeploy = async (e) => {
+    e.preventDefault();
+    setIsDeploying(true);
+    
+    try {
+      const response = await fetch(`${API_BASE_URL}/marketing/leads/`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          school_name: formData.schoolName,
+          institution_level: 'comprehensive',
+          admin_email: 'pending@genesisos.com', // Simplified for now
+          phone_number: 'pending',
+          location: 'pending'
+        }),
+      });
+
+      if (!response.ok) throw new Error('Calibration failed.');
+
+      setIsSuccess(true);
+      setTimeout(() => {
+        setIsSuccess(false);
+        setActiveModal('none');
+      }, 3000);
+    } catch (error) {
+      notify('Deployment failed. Please contact support.', 'error');
+    } finally {
+      setIsDeploying(false);
+    }
+  };
 
   const pillars = [
     {
@@ -162,12 +189,24 @@ export default function LandingPage() {
                 <div className="modal-view">
                    <h2 className="modal-title">Institutional Genesis</h2>
                    <p className="modal-subtitle">Configure your school to the Genesis Standard. Zero upfront cost.</p>
-                   <form className="modal-form">
+                   <form className="modal-form" onSubmit={handleDeploy}>
                       <div className="input-group">
                         <School className="input-icon" size={18} />
-                        <input type="text" placeholder="School Name" required />
+                        <input 
+                          type="text" 
+                          placeholder="School Name" 
+                          required 
+                          value={formData.schoolName}
+                          onChange={(e) => setFormData({...formData, schoolName: e.target.value})}
+                        />
                       </div>
-                      <button type="submit" className="btn-primary u-w-full u-justify-center">Deploy My School</button>
+                      <button 
+                        type="submit" 
+                        className={`btn-primary u-w-full u-justify-center ${isDeploying ? 'u-opacity-50' : ''}`}
+                        disabled={isDeploying}
+                      >
+                        {isDeploying ? 'Seeding Engine...' : 'Deploy My School'}
+                      </button>
                    </form>
                 </div>
               )}
