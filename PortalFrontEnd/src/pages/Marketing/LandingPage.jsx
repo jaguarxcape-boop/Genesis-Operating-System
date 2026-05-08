@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { 
   ShieldCheck, 
@@ -12,7 +12,10 @@ import {
   Search, 
   School, 
   X, 
-  GraduationCap 
+  GraduationCap,
+  Sparkles,
+  Lock,
+  ChevronRight
 } from 'lucide-react';
 import './LandingPage.css';
 import { API_BASE_URL, getInstitutionalUrl } from '../../api/config';
@@ -27,7 +30,15 @@ export default function LandingPage() {
   const [formData, setFormData] = useState({ schoolName: '', level: '', email: '', phone: '', location: '' });
   const [isDeploying, setIsDeploying] = useState(false);
   const [isSuccess, setIsSuccess] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
 
+  useEffect(() => {
+    const handleScroll = () => setScrolled(window.scrollY > 50);
+    window.addEventListener('scroll', handleScroll);
+    return () => window.removeEventListener('scroll', handleScroll);
+  }, []);
+
+  // MAINTAINED LOGIC: handleDeploy
   const handleDeploy = async (e) => {
     e.preventDefault();
     setIsDeploying(true);
@@ -48,6 +59,7 @@ export default function LandingPage() {
       if (!response.ok) throw new Error('Calibration failed.');
 
       setIsSuccess(true);
+      notify('Genesis Engine initialized successfully.', 'success');
       setTimeout(() => {
         setIsSuccess(false);
         setActiveModal('none');
@@ -64,51 +76,76 @@ export default function LandingPage() {
       role: 'Proprietors',
       vibe: 'Revenue Security',
       highlight: 'The Inter-School Debt Ledger identifies high-risk enrollments before you sign a single paper.',
-      icon: <LineChart className="u-text-emerald-400" />
+      icon: <LineChart className="u-text-emerald-500" size={32} />,
+      color: 'emerald'
     },
     {
       role: 'Administrators',
       vibe: 'Total Control',
       highlight: 'Calibrate your entire institution—classes, subjects, and GES standards—in exactly 60 seconds.',
-      icon: <ShieldCheck className="u-text-cyan-400" />
+      icon: <ShieldCheck className="u-text-cyan-500" size={32} />,
+      color: 'cyan'
     },
     {
       role: 'Teachers',
       vibe: 'Zero Friction',
       highlight: 'Automated report cards and narrative grading that sounds human. Focus on teaching, not typing.',
-      icon: <Zap className="u-text-amber-400" />
+      icon: <Zap className="u-text-amber-500" size={32} />,
+      color: 'amber'
     }
   ];
+
+  const containerVariants = {
+    hidden: { opacity: 0 },
+    visible: {
+      opacity: 1,
+      transition: {
+        staggerChildren: 0.15
+      }
+    }
+  };
+
+  const itemVariants = {
+    hidden: { opacity: 0, y: 20 },
+    visible: { opacity: 1, y: 0 }
+  };
 
   return (
     <div className="marketing-container">
       {/* Navigation */}
-      <nav className="marketing-nav">
+      <nav className={`marketing-nav ${scrolled ? 'nav-scrolled' : ''}`}>
         <div className="marketing-logo">
-          <Globe className="u-text-cyan-500" />
+          <Globe className="u-text-cyan-400" />
           <span>Genesis <span className="u-text-gradient">Engine</span></span>
         </div>
         <div className="nav-links">
           <a href="#security">Security</a>
           <a href="#governance">Governance</a>
           <button className="btn-secondary" onClick={() => setActiveModal('search')}>Sign In</button>
-          <button className="btn-primary" onClick={() => setActiveModal('lead')}>Deploy Now</button>
+          <button className="btn-primary" onClick={() => setActiveModal('lead')}>
+            Deploy Now <ChevronRight size={16} />
+          </button>
         </div>
       </nav>
 
       {/* Hero Section */}
       <section className="marketing-hero">
-        <div className="hero-content">
+        <motion.div 
+          className="hero-content"
+          initial={{ opacity: 0, x: -30 }}
+          animate={{ opacity: 1, x: 0 }}
+          transition={{ duration: 0.8 }}
+        >
           <div className="hero-badge">
-            <Activity size={14} className="u-mr-2" /> 
-            Ghanaian Institutional Standard
+            <Sparkles size={14} className="u-mr-2" /> 
+            The New Ghanaian Standard
           </div>
           <h1 className="hero-title">
             The Operating System for <span className="u-text-gradient">Elite</span> Institutions.
           </h1>
           <p className="hero-subtitle">
             Secure your revenue, automate your governance, and scale your institution with 
-            industrial-grade tools. Zero upfront cost.
+            industrial-grade tools. Engineered for the future of Ghanaian education.
           </p>
           <div className="hero-actions">
             <button className="btn-primary" onClick={() => setActiveModal('lead')}>
@@ -118,58 +155,76 @@ export default function LandingPage() {
               Find My Portal
             </button>
           </div>
-        </div>
+        </motion.div>
 
-        <div className="hero-3d-preview">
+        <motion.div 
+          className="hero-3d-preview"
+          initial={{ opacity: 0, scale: 0.9 }}
+          animate={{ opacity: 1, scale: 1 }}
+          transition={{ duration: 1, delay: 0.2 }}
+        >
           <div className="preview-base">
-            <img src={heroImage} alt="Genesis OS Elite Dashboard Preview" className="preview-img" />
+            <img src={heroImage} alt="Genesis OS Dashboard" className="preview-img" />
             <div className="float-ui ui-left">
               <Fingerprint className="u-text-cyan-400" />
-              <span>Biometric Sync</span>
+              <span>Identity Secure</span>
             </div>
             <div className="float-ui ui-right">
-              <Activity className="u-text-emerald-400" />
-              <span>Revenue Secure</span>
+              <Activity className="u-text-emerald-500" />
+              <span>Revenue Sync</span>
             </div>
           </div>
-        </div>
+        </motion.div>
       </section>
 
       {/* Value Pillars */}
-      <section className="marketing-grid">
+      <motion.section 
+        className="marketing-grid"
+        variants={containerVariants}
+        initial="hidden"
+        whileInView="visible"
+        viewport={{ once: true, margin: "-100px" }}
+      >
         {pillars.map((p, i) => (
           <motion.div 
             key={i}
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            transition={{ delay: i * 0.1 }}
+            variants={itemVariants}
             className="persona-card"
           >
             <div className="u-mb-6">{p.icon}</div>
-            <div className="u-text-cyan-400 u-text-xs u-font-black u-uppercase u-mb-2">{p.vibe}</div>
-            <h3 className="u-text-2xl u-font-serif u-mb-4">{p.role}</h3>
-            <p className="u-text-slate-400 u-text-sm u-leading-relaxed">{p.highlight}</p>
+            <div className={`u-text-${p.color}-500 u-text-xs u-font-black u-uppercase u-mb-2`}>{p.vibe}</div>
+            <h3 className="u-mb-4">{p.role}</h3>
+            <p className="u-text-secondary u-text-sm u-leading-relaxed">{p.highlight}</p>
           </motion.div>
         ))}
+      </motion.section>
+
+      {/* Social Proof / Security Section */}
+      <section className="u-py-20 u-text-center">
+         <div className="u-mb-10">
+            <Lock className="u-text-cyan-500 u-mb-4" size={40} />
+            <h2 className="u-font-serif u-text-2xl">Industrial Grade Security</h2>
+            <p className="u-text-secondary u-max-w-md u-mx-auto">Your data is encrypted with military-grade protocols and stored in high-availability clusters.</p>
+         </div>
       </section>
 
       {/* Footer */}
-      <footer className="marketing-footer u-py-20 u-border-t u-border-slate-900">
+      <footer className="marketing-footer">
         <div className="u-text-center">
           <div className="marketing-logo u-justify-center u-mb-6">
-            <Globe className="u-text-cyan-500" />
+            <Globe className="u-text-cyan-400" />
             <span>Genesis Engine</span>
           </div>
-          <p className="u-text-slate-500 u-text-sm u-mb-10">© 2026 Genesis Engine Platform. Built for the Genesis Standard.</p>
-          <div className="u-flex u-justify-center u-gap-8 u-text-xs u-uppercase u-tracking-widest u-text-slate-600">
+          <p className="u-text-muted u-text-sm u-mb-10">© 2026 Genesis Engine Platform. Developed for the West African Educational Standard.</p>
+          <div className="u-flex u-justify-center u-gap-8 u-text-xs u-uppercase u-tracking-widest u-text-muted">
             <a href="#">Privacy</a>
             <a href="#">Terms</a>
-            <a href="#">Security Atlas</a>
+            <a href="#">Security</a>
           </div>
         </div>
       </footer>
 
-      {/* Modals (Simplified Lead Capture) */}
+      {/* Modals */}
       <AnimatePresence>
         {activeModal !== 'none' && (
           <motion.div 
@@ -180,6 +235,9 @@ export default function LandingPage() {
             onClick={() => setActiveModal('none')}
           >
             <motion.div 
+              initial={{ scale: 0.9, opacity: 0, y: 20 }}
+              animate={{ scale: 1, opacity: 1, y: 0 }}
+              exit={{ scale: 0.9, opacity: 0, y: 20 }}
               className="modal-container"
               onClick={(e) => e.stopPropagation()}
             >
@@ -188,13 +246,13 @@ export default function LandingPage() {
               {activeModal === 'lead' && (
                 <div className="modal-view">
                    <h2 className="modal-title">Institutional Genesis</h2>
-                   <p className="modal-subtitle">Configure your school to the Genesis Standard. Zero upfront cost.</p>
+                   <p className="modal-subtitle">Configure your school to the Genesis Standard. Start your deployment below.</p>
                    <form className="modal-form" onSubmit={handleDeploy}>
                       <div className="input-group">
                         <School className="input-icon" size={18} />
                         <input 
                           type="text" 
-                          placeholder="School Name" 
+                          placeholder="Legal School Name" 
                           required 
                           value={formData.schoolName}
                           onChange={(e) => setFormData({...formData, schoolName: e.target.value})}
@@ -205,7 +263,7 @@ export default function LandingPage() {
                         className={`btn-primary u-w-full u-justify-center ${isDeploying ? 'u-opacity-50' : ''}`}
                         disabled={isDeploying}
                       >
-                        {isDeploying ? 'Seeding Engine...' : 'Deploy My School'}
+                        {isDeploying ? 'Seeding Engine...' : 'Initialize Deployment'}
                       </button>
                    </form>
                 </div>
@@ -213,17 +271,18 @@ export default function LandingPage() {
 
               {activeModal === 'search' && (
                 <div className="modal-view">
-                  <h2 className="modal-title">Find Your Institution</h2>
+                  <h2 className="modal-title">Find Your Portal</h2>
+                  <p className="modal-subtitle">Search for your institution to access the secure portal.</p>
                   <div className="search-box u-mb-8">
-                    <input type="text" placeholder="Search school name..." className="u-w-full" />
+                    <input type="text" placeholder="Enter school name..." className="u-w-full" />
                     <Search className="search-icon" size={18} />
                   </div>
-                  <div className="result-item u-flex u-justify-between u-items-center u-p-4 u-bg-white-5 u-rounded-xl">
+                  <div className="result-item u-flex u-justify-between u-items-center">
                       <div className="u-flex u-items-center u-gap-3">
-                        <GraduationCap className="u-text-cyan-500" />
+                        <GraduationCap className="u-text-cyan-400" />
                         <span className="u-font-bold">St. Francis Academy</span>
                       </div>
-                      <a href={getInstitutionalUrl('stfrancis')} className="u-text-cyan-400 u-text-xs u-font-black">Enter Portal</a>
+                      <a href={getInstitutionalUrl('stfrancis')} className="u-text-cyan-400 u-text-xs u-font-black">Open Portal</a>
                   </div>
                 </div>
               )}
