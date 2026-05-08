@@ -15,6 +15,8 @@ export default function TeacherProfile() {
   const [editMode, setEditMode] = useState(false)
   const [isModalOpen, setIsModalOpen] = useState(false)
   const [formData, setFormData] = useState({})
+  const [photoPreview, setPhotoPreview] = useState(null)
+  const [selectedFile, setSelectedFile] = useState(null)
   const [assignments, setAssignments] = useState({ subject_assignments: [], form_tutor_assignments: [] })
   const navigate = useNavigate()
   const activeCriteria = profile?.grading_criteria
@@ -46,14 +48,39 @@ export default function TeacherProfile() {
     })
   }
 
+  const handleFileChange = (e) => {
+    const file = e.target.files[0]
+    if (file) {
+      setSelectedFile(file)
+      const reader = new FileReader()
+      reader.onloadend = () => {
+        setPhotoPreview(reader.result)
+      }
+      reader.readAsDataURL(file)
+    }
+  }
+
   const handleSubmit = async (e) => {
     if (e) e.preventDefault()
     setLoading(true)
     try {
-      await teacherUpdateProfile(formData)
+      const submissionData = { ...formData }
+      if (selectedFile) {
+        submissionData.profile_picture = selectedFile
+      }
+
+      await teacherUpdateProfile(submissionData)
       const { current_password, ...persistedFormData } = formData
-      setProfile({ ...profile, ...persistedFormData })
+      
+      // Update local profile state
+      setProfile({ 
+        ...profile, 
+        ...persistedFormData,
+        photo_url: photoPreview || profile.photo_url 
+      })
+      
       setFormData(prev => ({ ...prev, current_password: '' }))
+      setSelectedFile(null)
       setIsModalOpen(false)
       notify('Profile updated successfully!', 'success')
     } catch (err) {
@@ -96,13 +123,16 @@ export default function TeacherProfile() {
       <header className="profile-hero">
         <div className="hero-avatar">
           <div className="avatar-placeholder">
-            {profile.photo_url ? (
-              <img src={profile.photo_url} alt={`${profile.first_name} ${profile.last_name}`} />
+            {photoPreview || profile.photo_url ? (
+              <img src={photoPreview || profile.photo_url} alt={`${profile.first_name} ${profile.last_name}`} />
             ) : (
               <span className="avatar-initials">
                 {profile.first_name?.[0]}{profile.last_name?.[0]}
               </span>
             )}
+            <button className="avatar-edit-overlay" onClick={() => setIsModalOpen(true)}>
+              <span>📷</span>
+            </button>
           </div>
         </div>
         <div className="hero-info">
@@ -289,6 +319,31 @@ export default function TeacherProfile() {
         size="large"
       >
         <form onSubmit={handleSubmit} className="modal-profile-form">
+          <div className="profile-upload-section">
+            <div className="preview-container-modal">
+              {photoPreview || profile.photo_url ? (
+                <img src={photoPreview || profile.photo_url} className="modal-avatar-preview" />
+              ) : (
+                <div className="modal-avatar-initials">
+                  {profile.first_name?.[0]}{profile.last_name?.[0]}
+                </div>
+              )}
+            </div>
+            <div className="upload-controls">
+              <label htmlFor="profile-upload" className="btn-secondary btn-sm">
+                Choose New Photo
+              </label>
+              <input 
+                id="profile-upload"
+                type="file" 
+                accept="image/*" 
+                onChange={handleFileChange}
+                style={{ display: 'none' }}
+              />
+              <p className="upload-hint">JPG, PNG or GIF. Max 2MB.</p>
+            </div>
+          </div>
+
           <div className="form-grid">
             <div className="form-group">
               <label>Official Email</label>

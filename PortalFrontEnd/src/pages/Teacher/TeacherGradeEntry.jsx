@@ -34,6 +34,16 @@ export default function TeacherGradeEntry() {
   const [searchTerm, setSearchTerm] = useState('')
   const [saving, setSaving] = useState(false)
   const [notification, setNotification] = useState(null)
+  const [isMobile, setIsMobile] = useState(window.innerWidth <= 768)
+  
+  // Robust mobile detection
+  useEffect(() => {
+    const handleResize = () => {
+      setIsMobile(window.innerWidth <= 768)
+    }
+    window.addEventListener('resize', handleResize)
+    return () => window.removeEventListener('resize', handleResize)
+  }, [])
   
   const [isExporting, setIsExporting] = useState(false)
   const [isImporting, setIsImporting] = useState(false)
@@ -284,42 +294,41 @@ export default function TeacherGradeEntry() {
           </button>
           <div className="title-group">
             <h1>Grade Entry</h1>
-            <p>Subject Academic Performance Tracking</p>
+            <p className="subtitle-mobile-hide">Subject Academic Performance Tracking</p>
           </div>
         </div>
 
-        <div className="header-actions">
-           <div className="tab-switcher-premium">
-             <button 
-               className={`tab-btn ${activeTab === 'ENTRY' ? 'active' : ''}`}
-               onClick={() => setActiveTab('ENTRY')}
-             >
-               <TableIcon size={16} />
-               <span>Grade Entry</span>
-             </button>
-             <button 
-               className={`tab-btn ${activeTab === 'ANALYTICS' ? 'active' : ''}`}
-               onClick={() => setActiveTab('ANALYTICS')}
-             >
-               <ChartIcon size={16} />
-               <span>Academic Intelligence</span>
-             </button>
-           </div>
+        <div className="tab-switcher-premium">
+          <button 
+            className={`tab-btn ${activeTab === 'ENTRY' ? 'active' : ''}`}
+            onClick={() => setActiveTab('ENTRY')}
+          >
+            <TableIcon size={16} />
+            <span>Grade Entry</span>
+          </button>
+          <button 
+            className={`tab-btn ${activeTab === 'ANALYTICS' ? 'active' : ''}`}
+            onClick={() => setActiveTab('ANALYTICS')}
+          >
+            <ChartIcon size={16} />
+            <span>Analytics</span>
+          </button>
+        </div>
 
+        <div className="header-actions">
            {activeTab === 'ENTRY' && (
              <>
                <button 
                  className="btn-magic-fill" 
                  onClick={handleMagicFill}
                  disabled={saving || isLocked}
-                 title="Auto-populate with random passing scores"
                >
                  <ShieldCheck size={18} />
                  <span>Magic Fill</span>
                </button>
                {dirtyCount > 0 && (
                  <span className="unsaved-badge">
-                   {dirtyCount} unsaved changes
+                   {dirtyCount}
                  </span>
                )}
                <button 
@@ -328,23 +337,23 @@ export default function TeacherGradeEntry() {
                  disabled={saving || dirtyCount === 0 || isLocked}
                >
                  {saving ? <Loader2 className="spinner" size={18} /> : <Save size={18} />}
-                 <span>{saving ? 'Saving...' : 'Commit All Grades'}</span>
+                 <span>{saving ? 'Saving...' : 'Commit All'}</span>
                </button>
              </>
            )}
         </div>
       </header>
 
+      {/* Criteria Card */}
       {criteria && (
         <section className="criteria-summary-card">
-          <div>
+          <div className="criteria-info">
             <h2>{criteria.name}</h2>
-            <p>Active grading scheme from the database for this class and term.</p>
+            <p>Institutional Grading Scheme • Active Term</p>
           </div>
           <div className="criteria-summary-metrics">
             <span>CA: {criteria.ca_total_max} marks</span>
             <span>Weights: {criteria.ca_weightage}% / {criteria.exam_weightage}%</span>
-            <span>Total: {criteria.total_weight}</span>
           </div>
         </section>
       )}
@@ -365,15 +374,14 @@ export default function TeacherGradeEntry() {
               <p style={{ margin: 0, fontSize: '0.85rem', color: '#64748b' }}>Bulk import student scores via Microsoft Excel</p>
             </div>
           </div>
-          <div className="portal-actions" style={{ display: 'flex', gap: '12px' }}>
+          <div className="portal-actions">
             <button 
               className="btn-premium-secondary" 
               onClick={handleDownloadTemplate}
               disabled={isExporting}
-              style={{ fontSize: '0.85rem', padding: '8px 16px' }}
             >
               <FileDown size={16} />
-              <span>{isExporting ? 'Generating...' : 'Export Template'}</span>
+              <span>{isExporting ? '...' : 'Export'}</span>
             </button>
             <div className="upload-wrapper">
               <input 
@@ -384,13 +392,9 @@ export default function TeacherGradeEntry() {
                 hidden
                 disabled={isImporting}
               />
-              <label htmlFor="assessment-upload" className={`btn-premium-cyan ${isImporting ? 'disabled' : ''}`} style={{ 
-                cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '8px', 
-                fontSize: '0.85rem', padding: '8px 16px', borderRadius: '8px',
-                background: '#0891b2', color: 'white'
-              }}>
+              <label htmlFor="assessment-upload" className={`btn-premium-cyan ${isImporting ? 'disabled' : ''}`}>
                 <Upload size={16} />
-                <span>{isImporting ? 'Processing...' : 'Import Scores'}</span>
+                <span>{isImporting ? '...' : 'Import'}</span>
               </label>
             </div>
           </div>
@@ -443,117 +447,211 @@ export default function TeacherGradeEntry() {
           </section>
 
           <div className="spreadsheet-wrapper">
-            <div className="table-scroll">
-              <table className="grade-table-premium">
-                <thead>
-                  <tr>
-                    <th className="sticky-col">Student Identity</th>
-                    <th>{criteriaLabels.test_1} ({criteria?.test_1_max || 15})</th>
-                    <th>{criteriaLabels.group_work} ({criteria?.group_work_max || 15})</th>
-                    <th>{criteriaLabels.test_2} ({criteria?.test_2_max || 15})</th>
-                    <th>{criteriaLabels.project_work} ({criteria?.project_work_max || 15})</th>
-                    <th className="ca-total-cell">CA ({criteria?.ca_total_max || 60})</th>
-                    <th>{criteriaLabels.exam_score} ({criteria?.exam_max || 100})</th>
-                    <th className="grand-total-cell">Total ({criteria?.total_weight || 100})</th>
-                    <th>Status</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {paginatedStudents.length > 0 ? paginatedStudents.map((s) => {
-                    // Determine current CA subtotal
-                    const currentCA = s.isDirty ? (s.caSubtotal || 0) : (parseFloat(s.scores.test_1 || 0) + parseFloat(s.scores.test_2 || 0) + parseFloat(s.scores.group_work || 0) + parseFloat(s.scores.project_work || 0))
-                    const statusClass = s.status === 'COMPLETE' ? 'complete' : s.status === 'IN_PROGRESS' ? 'draft' : 'pending'
-                    const statusLabel = s.status === 'COMPLETE' ? 'Complete' : s.status === 'IN_PROGRESS' ? 'In Progress' : 'Empty'
-                    
-                    return (
-                      <tr key={s.id} className={`row-entry ${s.isDirty ? 'is-dirty' : ''}`}>
-                        <td className="sticky-col">
-                          <div className="student-info-mini">
-                            <div className="avatar-mini">{s.name.charAt(0)}</div>
-                            <div className="name-group">
-                              <h4>{s.name}</h4>
-                              <code>{s.admission_number}</code>
+            {isMobile ? (
+              <div className="mobile-grade-list">
+                {paginatedStudents.length > 0 ? paginatedStudents.map((s) => {
+                  const currentCA = s.isDirty ? (s.caSubtotal || 0) : (parseFloat(s.scores.test_1 || 0) + parseFloat(s.scores.test_2 || 0) + parseFloat(s.scores.group_work || 0) + parseFloat(s.scores.project_work || 0))
+                  const statusClass = s.status === 'COMPLETE' ? 'complete' : s.status === 'IN_PROGRESS' ? 'draft' : 'pending'
+                  
+                  return (
+                    <div key={s.id} className={`student-grade-card ${s.isDirty ? 'is-dirty' : ''}`}>
+                      <div className="card-header">
+                        <div className="student-main">
+                          <div className="avatar-mini">{s.name.charAt(0)}</div>
+                          <div className="name-meta">
+                            <h4>{s.name}</h4>
+                            <code>{s.admission_number}</code>
+                          </div>
+                        </div>
+                        <span className={`badge ${statusClass}`}>
+                          {s.status === 'COMPLETE' ? 'Done' : 'Draft'}
+                        </span>
+                      </div>
+
+                      <div className="card-inputs-grid">
+                        <div className="input-group">
+                          <label>{criteriaLabels.test_1}</label>
+                          <input 
+                            type="number" 
+                            value={s.scores.test_1 ?? ''} 
+                            onChange={(e) => handleScoreChange(s.id, 'test_1', e.target.value)}
+                            disabled={isLocked}
+                            placeholder="0"
+                          />
+                        </div>
+                        <div className="input-group">
+                          <label>{criteriaLabels.test_2}</label>
+                          <input 
+                            type="number" 
+                            value={s.scores.test_2 ?? ''} 
+                            onChange={(e) => handleScoreChange(s.id, 'test_2', e.target.value)}
+                            disabled={isLocked}
+                            placeholder="0"
+                          />
+                        </div>
+                        <div className="input-group">
+                          <label>{criteriaLabels.group_work}</label>
+                          <input 
+                            type="number" 
+                            value={s.scores.group_work ?? ''} 
+                            onChange={(e) => handleScoreChange(s.id, 'group_work', e.target.value)}
+                            disabled={isLocked}
+                            placeholder="0"
+                          />
+                        </div>
+                        <div className="input-group">
+                          <label>{criteriaLabels.project_work}</label>
+                          <input 
+                            type="number" 
+                            value={s.scores.project_work ?? ''} 
+                            onChange={(e) => handleScoreChange(s.id, 'project_work', e.target.value)}
+                            disabled={isLocked}
+                            placeholder="0"
+                          />
+                        </div>
+                        <div className="input-group full">
+                          <label>{criteriaLabels.exam_score}</label>
+                          <input 
+                            className="exam-input-mobile"
+                            type="number" 
+                            value={s.scores.exam_score ?? ''} 
+                            onChange={(e) => handleScoreChange(s.id, 'exam_score', e.target.value)}
+                            disabled={isLocked}
+                            placeholder="Exam Score"
+                          />
+                        </div>
+                      </div>
+
+                      <div className="card-footer-metrics">
+                        <div className="metric">
+                          <span className="label">CA Total</span>
+                          <span className="value">{currentCA.toFixed(1)}</span>
+                        </div>
+                        <div className="metric highlight">
+                          <span className="label">Grand Total</span>
+                          <span className="value">{s.total !== undefined ? s.total : '—'}</span>
+                        </div>
+                      </div>
+                    </div>
+                  )
+                }) : (
+                  <div className="empty-results-mobile">No students found.</div>
+                )}
+              </div>
+            ) : (
+              <div className="table-scroll">
+                <table className="grade-table-premium">
+                  <thead>
+                    <tr>
+                      <th className="sticky-col">Student Identity</th>
+                      <th>{criteriaLabels.test_1} ({criteria?.test_1_max || 15})</th>
+                      <th>{criteriaLabels.group_work} ({criteria?.group_work_max || 15})</th>
+                      <th>{criteriaLabels.test_2} ({criteria?.test_2_max || 15})</th>
+                      <th>{criteriaLabels.project_work} ({criteria?.project_work_max || 15})</th>
+                      <th className="ca-total-cell">CA ({criteria?.ca_total_max || 60})</th>
+                      <th>{criteriaLabels.exam_score} ({criteria?.exam_max || 100})</th>
+                      <th className="grand-total-cell">Total ({criteria?.total_weight || 100})</th>
+                      <th>Status</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {paginatedStudents.length > 0 ? paginatedStudents.map((s) => {
+                      // Determine current CA subtotal
+                      const currentCA = s.isDirty ? (s.caSubtotal || 0) : (parseFloat(s.scores.test_1 || 0) + parseFloat(s.scores.test_2 || 0) + parseFloat(s.scores.group_work || 0) + parseFloat(s.scores.project_work || 0))
+                      const statusClass = s.status === 'COMPLETE' ? 'complete' : s.status === 'IN_PROGRESS' ? 'draft' : 'pending'
+                      const statusLabel = s.status === 'COMPLETE' ? 'Complete' : s.status === 'IN_PROGRESS' ? 'In Progress' : 'Empty'
+                      
+                      return (
+                        <tr key={s.id} className={`row-entry ${s.isDirty ? 'is-dirty' : ''}`}>
+                          <td className="sticky-col">
+                            <div className="student-info-mini">
+                              <div className="avatar-mini">{s.name.charAt(0)}</div>
+                              <div className="name-group">
+                                <h4>{s.name}</h4>
+                                <code>{s.admission_number}</code>
+                              </div>
                             </div>
-                          </div>
-                        </td>
-                        <td className="input-cell">
-                          <div className="score-input-container">
-                            <input 
-                              className={`score-field ${s.isDirty ? 'dirty' : ''}`}
-                              type="number" 
-                              value={s.scores.test_1 ?? ''} 
-                              onChange={(e) => handleScoreChange(s.id, 'test_1', e.target.value)}
-                              disabled={isLocked}
-                            />
-                          </div>
-                        </td>
-                        <td className="input-cell">
-                          <div className="score-input-container">
-                            <input 
-                              className={`score-field ${s.isDirty ? 'dirty' : ''}`}
-                              type="number" 
-                              value={s.scores.group_work ?? ''} 
-                              onChange={(e) => handleScoreChange(s.id, 'group_work', e.target.value)}
-                              disabled={isLocked}
-                            />
-                          </div>
-                        </td>
-                        <td className="input-cell">
-                          <div className="score-input-container">
-                            <input 
-                              className={`score-field ${s.isDirty ? 'dirty' : ''}`}
-                              type="number" 
-                              value={s.scores.test_2 ?? ''} 
-                              onChange={(e) => handleScoreChange(s.id, 'test_2', e.target.value)}
-                              disabled={isLocked}
-                            />
-                          </div>
-                        </td>
-                        <td className="input-cell">
-                          <div className="score-input-container">
-                            <input 
-                              className={`score-field ${s.isDirty ? 'dirty' : ''}`}
-                              type="number" 
-                              value={s.scores.project_work ?? ''} 
-                              onChange={(e) => handleScoreChange(s.id, 'project_work', e.target.value)}
-                              disabled={isLocked}
-                            />
-                          </div>
-                        </td>
-                        <td className="ca-total-cell">
-                          {currentCA.toFixed(1)}
-                        </td>
-                        <td className="input-cell">
-                          <div className="score-input-container">
-                            <input 
-                              className={`score-field ${s.isDirty ? 'dirty' : ''}`}
-                              type="number" 
-                              value={s.scores.exam_score ?? ''} 
-                              onChange={(e) => handleScoreChange(s.id, 'exam_score', e.target.value)}
-                              disabled={isLocked}
-                            />
-                          </div>
-                        </td>
-                        <td className="grand-total-cell">
-                          {s.total !== undefined ? s.total : '—'}
-                        </td>
-                        <td>
-                          <span className={`badge ${statusClass}`}>
-                            {statusLabel}
-                          </span>
+                          </td>
+                          <td className="input-cell">
+                            <div className="score-input-container">
+                              <input 
+                                className={`score-field ${s.isDirty ? 'dirty' : ''}`}
+                                type="number" 
+                                value={s.scores.test_1 ?? ''} 
+                                onChange={(e) => handleScoreChange(s.id, 'test_1', e.target.value)}
+                                disabled={isLocked}
+                              />
+                            </div>
+                          </td>
+                          <td className="input-cell">
+                            <div className="score-input-container">
+                              <input 
+                                className={`score-field ${s.isDirty ? 'dirty' : ''}`}
+                                type="number" 
+                                value={s.scores.group_work ?? ''} 
+                                onChange={(e) => handleScoreChange(s.id, 'group_work', e.target.value)}
+                                disabled={isLocked}
+                              />
+                            </div>
+                          </td>
+                          <td className="input-cell">
+                            <div className="score-input-container">
+                              <input 
+                                className={`score-field ${s.isDirty ? 'dirty' : ''}`}
+                                type="number" 
+                                value={s.scores.test_2 ?? ''} 
+                                onChange={(e) => handleScoreChange(s.id, 'test_2', e.target.value)}
+                                disabled={isLocked}
+                              />
+                            </div>
+                          </td>
+                          <td className="input-cell">
+                            <div className="score-input-container">
+                              <input 
+                                className={`score-field ${s.isDirty ? 'dirty' : ''}`}
+                                type="number" 
+                                value={s.scores.project_work ?? ''} 
+                                onChange={(e) => handleScoreChange(s.id, 'project_work', e.target.value)}
+                                disabled={isLocked}
+                              />
+                            </div>
+                          </td>
+                          <td className="ca-total-cell">
+                            {currentCA.toFixed(1)}
+                          </td>
+                          <td className="input-cell">
+                            <div className="score-input-container">
+                              <input 
+                                className={`score-field ${s.isDirty ? 'dirty' : ''}`}
+                                type="number" 
+                                value={s.scores.exam_score ?? ''} 
+                                onChange={(e) => handleScoreChange(s.id, 'exam_score', e.target.value)}
+                                disabled={isLocked}
+                              />
+                            </div>
+                          </td>
+                          <td className="grand-total-cell">
+                            {s.total !== undefined ? s.total : '—'}
+                          </td>
+                          <td>
+                            <span className={`badge ${statusClass}`}>
+                              {statusLabel}
+                            </span>
+                          </td>
+                        </tr>
+                      )
+                    }) : (
+                      <tr>
+                        <td colSpan="9" style={{ textAlign: 'center', padding: '40px', color: '#64748b' }}>
+                          No students found matching your search.
                         </td>
                       </tr>
-                    )
-                  }) : (
-                    <tr>
-                      <td colSpan="9" style={{ textAlign: 'center', padding: '40px', color: '#64748b' }}>
-                        No students found matching your search.
-                      </td>
-                    </tr>
-                  )}
-                </tbody>
-              </table>
-            </div>
+                    )}
+                  </tbody>
+                </table>
+              </div>
+            )}
+          </div>
 
             {totalPages > 1 && (
               <div className="pagination-premium">
@@ -589,10 +687,33 @@ export default function TeacherGradeEntry() {
                 </div>
               </div>
             )}
-          </div>
         </>
       ) : (
         <ClassAnalyticsTab assignmentId={assignmentId} type="SUBJECT" />
+      )}
+      {activeTab === 'ENTRY' && isMobile && (
+        <div className="sticky-action-bar-mobile">
+          <div className="bar-info">
+            {dirtyCount > 0 ? (
+              <span className="unsaved-badge-bar">{dirtyCount} changes</span>
+            ) : (
+              <span className="safe-badge">All synced</span>
+            )}
+          </div>
+          <div className="bar-actions">
+            <button className="btn-magic-bar" onClick={handleMagicFill} disabled={isLocked}>
+              <ShieldCheck size={18} />
+            </button>
+            <button 
+              className="btn-save-bar" 
+              onClick={handleSave} 
+              disabled={saving || dirtyCount === 0 || isLocked}
+            >
+              {saving ? <Loader2 className="spinner" size={18} /> : <Save size={18} />}
+              <span>Commit</span>
+            </button>
+          </div>
+        </div>
       )}
     </div>
   )

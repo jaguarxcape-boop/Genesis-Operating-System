@@ -619,3 +619,104 @@
   * { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
 }
 
+/* Avatar Edit Overlay */
+.avatar-edit-overlay {
+  position: absolute;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.4);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  opacity: 0;
+  transition: opacity 0.3s ease;
+  border: none;
+  cursor: pointer;
+  border-radius: 50%;
+}
+
+.avatar-placeholder:hover .avatar-edit-overlay {
+  opacity: 1;
+}
+
+.avatar-edit-overlay span {
+  font-size: 2rem;
+  filter: drop-shadow(0 2px 4px rgba(0,0,0,0.3));
+}
+
+/* Modal Upload Section */
+.profile-upload-section {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-2xl);
+  margin-bottom: var(--spacing-3xl);
+  padding: var(--spacing-xl);
+  background: var(--color-surface-hover);
+  border-radius: var(--radius-xl);
+  border: 1px solid var(--glass-border);
+}
+
+.preview-container-modal {
+  width: 100px;
+  height: 100px;
+  border-radius: 50%;
+  overflow: hidden;
+  border: 3px solid var(--color-primary);
+  box-shadow: var(--shadow-md);
+  flex-shrink: 0;
+}
+
+.modal-avatar-preview {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.modal-avatar-initials {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--gradient-primary);
+  color: white;
+  font-size: 2rem;
+  font-weight: 700;
+}
+
+.upload-controls {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-sm);
+}
+
+.btn-sm {
+  padding: 8px 16px !important;
+  font-size: 0.85rem !important;
+  width: fit-content;
+}
+
+.upload-hint {
+  font-size: 0.75rem;
+  color: var(--color-text-muted);
+}
+
+/* Responsive fixes */
+@media (max-width: 768px) {
+  .profile-upload-section {
+    flex-direction: column;
+    text-align: center;
+  }
+  
+  .avatar-edit-overlay {
+    opacity: 1;
+    background: rgba(0, 0, 0, 0.2);
+    height: 30px;
+    top: auto;
+    border-radius: 0;
+  }
+  
+  .avatar-edit-overlay span {
+    font-size: 1rem;
+  }
+}
+

@@ -108,9 +108,20 @@ export async function teacherGetProfile() {
 
 /**
  * Update teacher profile (nested user + profile fields)
- * @param {object} data - { first_name, last_name, other_names, email, username, phone_number, ... }
+ * @param {object} data - { first_name, last_name, other_names, email, username, phone_number, profile_picture, ... }
  */
 export async function teacherUpdateProfile(data) {
+  // If data contains a File object (profile_picture), we must use FormData
+  if (data.profile_picture instanceof File) {
+    const formData = new FormData()
+    Object.keys(data).forEach(key => {
+      if (data[key] !== undefined && data[key] !== null) {
+        formData.append(key, data[key])
+      }
+    })
+    return apiPatch('/auth/me/', formData)
+  }
+  
   return apiPatch('/auth/me/', data)
 }
 

@@ -65,6 +65,7 @@ class TeacherProfileSummarySerializer(serializers.ModelSerializer):
             'department_name',
             'qualification',
             'specialization',
+            'profile_picture',
             'status',
             'is_active',
             'is_hod',

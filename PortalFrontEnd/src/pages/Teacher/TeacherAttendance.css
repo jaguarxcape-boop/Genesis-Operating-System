@@ -1,45 +1,77 @@
+/* ============================================================================
+   TEACHER ATTENDANCE - MOBILE FIRST RESPONSIVE DESIGN
+   ============================================================================ */
+
+:root {
+  --spacing-xs: 0.5rem;
+  --spacing-sm: 0.75rem;
+  --spacing-md: 1rem;
+  --spacing-lg: 1.5rem;
+  --spacing-xl: 2rem;
+  --spacing-2xl: 3rem;
+
+  --font-size-xs: clamp(0.65rem, 1.5vw, 0.75rem);
+  --font-size-sm: clamp(0.8rem, 2vw, 0.875rem);
+  --font-size-base: clamp(0.95rem, 2.2vw, 1rem);
+  --font-size-lg: clamp(1.1rem, 2.5vw, 1.25rem);
+  --font-size-xl: clamp(1.25rem, 3vw, 1.5rem);
+
+  --touch-target-min: 44px;
+  --touch-target-optimal: 48px;
+}
+
 .teacher-attendance {
-  max-width: 1100px;
+  width: 100%;
   margin: 0 auto;
-  padding: 32px;
+  padding: var(--spacing-lg);
+  box-sizing: border-box;
 }
 
 .teacher-attendance .page-header {
   display: flex;
   justify-content: space-between;
   align-items: flex-end;
-  margin-bottom: 40px;
+  margin-bottom: var(--spacing-2xl);
   border-bottom: 2px solid var(--border-color);
-  padding-bottom: 20px;
+  padding-bottom: var(--spacing-lg);
+  flex-wrap: wrap;
+  gap: var(--spacing-lg);
+  width: 100%;
 }
 
 .attendance-controls {
   display: flex;
-  gap: 32px;
+  gap: var(--spacing-2xl);
   align-items: flex-end;
+  flex-wrap: wrap;
+  width: 100%;
 }
 
 .date-picker-group {
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: var(--spacing-sm);
+  flex: 1;
+  min-width: 200px;
 }
 
 .date-picker-group label {
   font-weight: 700;
-  font-size: 0.875rem;
+  font-size: var(--font-size-sm);
   color: var(--color-text-muted);
 }
 
 .date-picker-group input {
-  padding: 12px 20px;
+  padding: var(--spacing-md) var(--spacing-lg);
   border: 1px solid var(--border-color);
   border-radius: var(--radius-md);
   font-family: inherit;
-  font-size: 1rem;
+  font-size: var(--font-size-base);
   background: var(--color-surface);
   box-shadow: var(--shadow-sm);
   color: var(--color-text-primary);
+  min-height: var(--touch-target-min);
+  box-sizing: border-box;
 }
 
 .attendance-table {
@@ -54,21 +86,25 @@
 
 .attendance-table th {
   background: var(--color-surface-soft);
-  padding: 20px;
+  padding: var(--spacing-lg);
   text-align: left;
   font-weight: 700;
   color: var(--color-text-primary);
   border-bottom: 2px solid var(--border-color);
+  font-size: var(--font-size-sm);
 }
 
 .attendance-table td {
-  padding: 20px;
+  padding: var(--spacing-lg);
   border-bottom: 1px solid var(--border-color);
+  font-size: var(--font-size-sm);
 }
 
 .status-options {
   display: flex;
-  gap: 12px;
+  gap: var(--spacing-md);
+  flex-wrap: wrap;
+  min-height: var(--touch-target-min);
 }
 
 .status-pill {
@@ -76,15 +112,16 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 10px 18px;
+  padding: var(--spacing-md) var(--spacing-lg);
   border-radius: 20px;
   background: var(--color-surface-soft);
   cursor: pointer;
   transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
-  font-size: 0.75rem;
+  font-size: var(--font-size-xs);
   font-weight: 700;
   color: var(--color-text-muted);
   border: 1px solid var(--border-color);
+  white-space: nowrap;
 }
 
 .status-pill input {
