@@ -48,18 +48,18 @@
   --text-on-header: #ffffff; /* Default for headers with dark bg */
   --header-bg-gradient: var(--header-grad);
 
-  /* Glassmorphism Defaults (Light) */
-  --glass-bg: rgba(255, 255, 255, 0.7);
-  --glass-border: rgba(148, 163, 184, 0.15);
-  --glass-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.07);
-  --gradient-glass: linear-gradient(135deg, rgba(255, 255, 255, 0.8), rgba(255, 255, 255, 0.4));
+  /* Glassmorphism Defaults (Dark) */
+  --glass-bg: rgba(15, 23, 42, 0.7);
+  --glass-border: rgba(255, 255, 255, 0.08);
+  --glass-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.4);
+  --gradient-glass: linear-gradient(135deg, rgba(30, 41, 59, 0.8), rgba(15, 23, 42, 0.4));
   --border-color: var(--glass-border);
 
-  /* Feature Specific (Light) */
-  --card-bg-success: #f0fdf4;
-  --card-bg-warning: #fffbeb;
-  --card-bg-danger: #fef2f2;
-  --card-bg-primary: rgba(26, 84, 144, 0.1);
+  /* Feature Specific (Dark) */
+  --card-bg-success: rgba(22, 163, 74, 0.1);
+  --card-bg-warning: rgba(217, 119, 6, 0.1);
+  --card-bg-danger: rgba(220, 38, 38, 0.1);
+  --card-bg-primary: rgba(56, 189, 248, 0.1);
   --card-bg-secondary: rgba(245, 130, 58, 0.1);
 
   /* Legacy Aliases for backward compatibility */
@@ -174,25 +174,19 @@
   --parchment-glow: drop-shadow(0 0 10px rgba(244, 191, 36, 0.3));
   --cross-pattern: radial-gradient(circle at 25% 25%, var(--genesis-gold) 2px, transparent 2px), radial-gradient(circle at 75% 75%, var(--genesis-gold) 2px, transparent 2px), radial-gradient(circle at 25% 75%, var(--genesis-gold) 1px, transparent 1px), radial-gradient(circle at 75% 25%, var(--genesis-gold) 1px, transparent 1px);
   
-  /* Border & Glass (Dark) */
-  --glass-bg: rgba(15, 23, 42, 0.7);
-  --glass-border: rgba(255, 255, 255, 0.08);
-  --glass-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.4);
-  --border-color: rgba(255, 255, 255, 0.1);
-  --gradient-glass: linear-gradient(135deg, rgba(30, 41, 59, 0.8), rgba(15, 23, 42, 0.4));
-  --glass-noise: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E");
+  /* Border & Glass (Light) */
+  --glass-bg: rgba(255, 255, 255, 0.7);
+  --glass-border: rgba(148, 163, 184, 0.15);
+  --glass-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.07);
+  --border-color: var(--glass-border);
+  --gradient-glass: linear-gradient(135deg, rgba(255, 255, 255, 0.8), rgba(255, 255, 255, 0.4));
 
-  /* Shadows (Dark) */
-  --shadow-xs: 0 1px 3px rgba(0, 0, 0, 0.3);
-  --shadow-sm: 0 4px 12px rgba(0, 0, 0, 0.4);
-  --shadow-md: 0 10px 30px rgba(0, 0, 0, 0.5);
-  --shadow-lg: 0 20px 50px rgba(0, 0, 0, 0.6);
-  --shadow-glass: 0 8px 32px rgba(0, 0, 0, 0.4);
-
-  /* Feature Specific (Dark) */
-  --card-bg-success: rgba(22, 163, 74, 0.1);
-  --card-bg-warning: rgba(217, 119, 6, 0.1);
-  --card-bg-danger: rgba(220, 38, 38, 0.1);
+  /* Feature Specific (Light) */
+  --card-bg-success: #f0fdf4;
+  --card-bg-warning: #fffbeb;
+  --card-bg-danger: #fef2f2;
+  --card-bg-primary: rgba(26, 84, 144, 0.1);
+  --card-bg-secondary: rgba(245, 130, 58, 0.1);
   
   /* Legacy Override compat */
   --primary-navy: var(--color-text-primary);
@@ -204,19 +198,7 @@
 }
 
 /* Also support system preference as a fallback if no attribute is set yet */
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme='light']) {
-    /* (Re-using dark variables logic via @media for seamless initial load) */
-    --color-text-primary: #f8fafc;
-    --color-text-secondary: #e2e8f0;
-    --color-background: #020617;
-    --color-surface: #0f172a;
-    --color-surface-hover: #1e293b;
-    --glass-bg: rgba(15, 23, 42, 0.8);
-    --glass-border: rgba(255, 255, 255, 0.08);
-    --border-color: rgba(255, 255, 255, 0.1);
-  }
-}
+/* Redundant system media query removed - source of truth is now data-theme attribute */
 
 /* Global Styles */
 *,

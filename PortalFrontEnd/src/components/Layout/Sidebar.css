@@ -45,16 +45,21 @@
 }
 
 .sidebar-title-premium {
-  font-size: 0.85rem;
+  font-size: 0.95rem;
   font-weight: 800;
-  letter-spacing: 0.1em;
+  letter-spacing: 0.05em;
   text-transform: uppercase;
-  color: var(--text-primary);
+  color: var(--color-text-primary);
   margin: 0;
-  background: linear-gradient(90deg, var(--text-primary), var(--text-muted), var(--text-primary));
-  background-size: 200% 100%;
+  background: linear-gradient(90deg, 
+    var(--color-text-primary) 0%, 
+    var(--platform-gold-light) 50%, 
+    var(--color-text-primary) 100%
+  );
+  background-size: 200% auto;
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
+  background-clip: text;
   animation: shimmer 4s infinite linear;
 }
 

@@ -49,10 +49,10 @@
 }
 
 .nav-title-premium {
-  font-size: 1.5rem;
+  font-size: 1.25rem;
   font-weight: 800;
-  color: var(--text-primary);
-  letter-spacing: -0.03em;
+  color: var(--color-text-primary);
+  letter-spacing: -0.02em;
   margin: 0;
 }
 
@@ -186,7 +186,7 @@
 
 /* Desktop fixes */
 @media (min-width: 1025px) {
-  .logo-premium {
+  .hamburger-btn-premium {
     display: none;
   }
 }
