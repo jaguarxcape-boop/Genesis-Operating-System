@@ -1,0 +1,67 @@
+.breadcrumbs-premium {
+  display: flex;
+  align-items: center;
+  margin-left: 1rem;
+  padding-left: 1rem;
+  border-left: 1px solid var(--glass-border);
+  height: 32px;
+}
+
+.breadcrumb-list {
+  display: flex;
+  align-items: center;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  gap: 0.5rem;
+}
+
+.breadcrumb-item {
+  display: flex;
+  align-items: center;
+  color: var(--color-text-muted);
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+}
+
+.breadcrumb-link {
+  color: var(--color-text-muted);
+  text-decoration: none;
+  transition: all var(--transition-fast);
+  display: flex;
+  align-items: center;
+  padding: 4px 8px;
+  border-radius: 6px;
+}
+
+.breadcrumb-link:hover {
+  color: var(--color-primary-accent);
+  background: var(--color-primary-glass);
+}
+
+.breadcrumb-link.root {
+  padding: 6px;
+}
+
+.breadcrumb-separator {
+  margin: 0 0.25rem;
+  opacity: 0.4;
+  color: var(--color-text-light);
+}
+
+.breadcrumb-current {
+  color: var(--color-text-primary);
+  font-weight: 800;
+  padding: 4px 8px;
+  background: var(--color-primary-glass);
+  border-radius: 6px;
+  border: 1px solid var(--glass-border);
+}
+
+@media (max-width: 640px) {
+  .breadcrumbs-premium {
+    display: none; /* Hide breadcrumbs on very small screens to save space */
+  }
+}

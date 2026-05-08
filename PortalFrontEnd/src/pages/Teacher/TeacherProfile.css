@@ -488,16 +488,56 @@
 
 /* Responsive */
 @media (max-width: 768px) {
+  .teacher-profile {
+    padding: var(--spacing-xl) var(--container-padding);
+  }
+
   .profile-hero {
-    grid-template-columns: 100px 1fr;
+    grid-template-columns: 1fr;
+    text-align: center;
     padding: var(--spacing-2xl);
-    gap: var(--spacing-2xl);
+    gap: var(--spacing-xl);
+  }
+
+  .hero-avatar {
+    display: flex;
+    justify-content: center;
+  }
+
+  .avatar-placeholder {
+    width: 100px;
+    height: 100px;
+  }
+
+  .hero-info h1 {
+    font-size: var(--font-size-2xl);
+  }
+
+  .hero-stats {
+    justify-content: center;
+    gap: var(--spacing-sm);
+  }
+
+  .stat {
+    font-size: 0.7rem;
+    padding: 4px 12px;
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
   }
 
   .hero-actions {
-    grid-column: 1 / -1;
     flex-direction: row;
     justify-content: center;
+    gap: var(--spacing-md);
+    width: 100%;
+  }
+
+  .hero-actions button {
+    flex: 1;
+    padding: var(--spacing-md);
+    font-size: var(--font-size-xs);
   }
 
   .form-grid {
@@ -505,11 +545,38 @@
   }
 
   .profile-tabs {
-    flex-direction: column;
+    flex-direction: row;
+    gap: var(--spacing-sm);
+    padding: var(--spacing-sm);
+    overflow-x: auto;
   }
 
   .tab-btn {
-    justify-content: center;
+    min-width: 120px;
+    padding: var(--spacing-md);
+    font-size: var(--font-size-xs);
+  }
+
+  .info-item {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--spacing-xs);
+    padding: var(--spacing-md);
+  }
+
+  .info-item .label {
+    margin-bottom: 2px;
+  }
+
+  .info-item span:not(.label) {
+    word-break: break-all;
+    font-size: var(--font-size-sm);
+  }
+}
+
+@media (max-width: 480px) {
+  .hero-actions {
+    flex-direction: column;
   }
 }
 

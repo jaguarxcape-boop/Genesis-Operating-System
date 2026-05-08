@@ -7,7 +7,7 @@ import StatusShield from '../Common/StatusShield'
 import './Layout.css'
 
 export default function Layout() {
-  const [sidebarOpen, setSidebarOpen] = useState(false)
+  const [sidebarOpen, setSidebarOpen] = useState(true)
   const { user, fetchUserProfile } = useAuth()
   const location = useLocation()
 

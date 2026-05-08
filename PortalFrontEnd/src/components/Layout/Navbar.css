@@ -187,7 +187,7 @@
 /* Desktop fixes */
 @media (min-width: 1025px) {
   .hamburger-btn-premium {
-    display: none;
+    display: flex;
   }
 }
 

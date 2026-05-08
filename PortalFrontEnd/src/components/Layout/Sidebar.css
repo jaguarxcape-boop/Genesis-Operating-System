@@ -252,6 +252,21 @@
   width: fit-content;
 }
 
+@media (min-width: 1025px) {
+  .sidebar-premium {
+    width: 280px;
+    margin-left: 0;
+    transition: all var(--transition-premium);
+  }
+
+  .sidebar-premium:not(.open) {
+    width: 0;
+    margin-left: -280px;
+    opacity: 0;
+    pointer-events: none;
+  }
+}
+
 @media (max-width: 1024px) {
   .sidebar-premium {
     position: fixed;
