@@ -33,17 +33,17 @@
   --color-slate-900: #0f172a;
   --color-slate-950: #020617;
 
-  /* --- Theme System (Light Default) --- */
-  --color-text-primary: #020617; /* Deepest blue for max contrast */
-  --color-text-secondary: #0f172a;
-  --color-text-muted: #475569;
+  /* --- Theme System (Dark Default) --- */
+  --color-text-primary: #f8fafc; 
+  --color-text-secondary: #e2e8f0;
+  --color-text-muted: #94a3b8;
   --color-text-light: #64748b;
 
-  --color-background: #f1f5f9; /* Slate 100 for a softer but clean bg */
-  --color-surface: #ffffff;
-  --color-surface-hover: #f8fafc;
-  --color-surface-soft: #f1f5f9;
-  --color-surface-mixed: #e2e8f0;
+  --color-background: #020617; 
+  --color-surface: #0f172a;
+  --color-surface-hover: #1e293b;
+  --color-surface-soft: #1e293b;
+  --color-surface-mixed: #0f172a;
   
   --text-on-header: #ffffff; /* Default for headers with dark bg */
   --header-bg-gradient: var(--header-grad);
@@ -139,20 +139,19 @@
   --radius-full: 9999px;
 }
 
-/* --- Dark Mode Theme --- */
-[data-theme='dark'] {
-  /* Typography (Dark) */
-  --color-text-primary: #f8fafc;
-  --color-text-secondary: #e2e8f0;
-  --color-text-muted: #94a3b8;
+/* --- Light Mode Theme --- */
+[data-theme='light'] {
+  /* Neutrals (Light Overrides) */
+  --color-text-primary: #020617;
+  --color-text-secondary: #0f172a;
+  --color-text-muted: #475569;
   --color-text-light: #64748b;
 
-  /* Neutrals (Dark) */
-  --color-background: #020617; /* Deepest blue/black */
-  --color-surface: #0b0f1a;
-  --color-surface-hover: #161d2f;
-  --color-surface-soft: #161d2f;
-  --color-surface-mixed: #0b0f1a;
+  --color-background: #f1f5f9;
+  --color-surface: #ffffff;
+  --color-surface-hover: #f8fafc;
+  --color-surface-soft: #f1f5f9;
+  --color-surface-mixed: #e2e8f0;
 
   --text-on-header: #f8fafc;
   --header-bg-gradient: linear-gradient(135deg, #0b0f1a 0%, #161d2f 100%);

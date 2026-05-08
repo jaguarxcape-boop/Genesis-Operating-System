@@ -17,9 +17,8 @@ export default function SetupWizardPage() {
   };
 
   return (
-    <div className="u-min-h-screen u-bg-slate-900-solid u-text-white u-flex u-flex-col u-justify-center u-items-center">
+    <div className="u-min-h-screen u-flex u-flex-col u-justify-center u-items-center" style={{ background: 'var(--bg-main)' }}>
       <SetupWizard initialStep={initialStep} onComplete={handleSetupComplete} />
     </div>
   );
 }
-
