@@ -388,7 +388,8 @@ body {
   margin-bottom: 1.5rem;
 }
 
-.modal-form input {
+.modal-form input,
+.modal-form select {
   width: 100%;
   padding: 1.125rem 1.25rem 1.125rem 3.5rem;
   background: hsla(0, 0%, 100%, 0.04);
@@ -398,13 +399,20 @@ body {
   font-family: var(--font-main);
   font-size: 1rem;
   transition: all 0.3s ease;
+  appearance: none;
 }
 
-.modal-form input:focus {
+.modal-form input:focus,
+.modal-form select:focus {
   outline: none;
   border-color: hsl(var(--cyan-400));
   background: hsla(0, 0%, 100%, 0.08);
   box-shadow: 0 0 0 4px hsla(var(--cyan-400), 0.1);
+}
+
+.modal-form option {
+  background: hsl(var(--bg-surface));
+  color: hsl(var(--text-primary));
 }
 
 .search-box {
@@ -445,6 +453,9 @@ body {
 }
 
 /* --- Utility Classes --- */
+.u-grid { display: grid; }
+.u-grid-2 { grid-template-columns: 1fr 1fr; }
+.u-gap-4 { gap: 1rem; }
 .u-mb-2 { margin-bottom: 0.5rem; }
 .u-mb-4 { margin-bottom: 1rem; }
 .u-mb-6 { margin-bottom: 1.5rem; }

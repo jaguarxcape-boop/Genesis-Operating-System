@@ -15,7 +15,11 @@ import {
   GraduationCap,
   Sparkles,
   Lock,
-  ChevronRight
+  ChevronRight,
+  Mail,
+  Phone,
+  MapPin,
+  Layers
 } from 'lucide-react';
 import './LandingPage.css';
 import { API_BASE_URL, getInstitutionalUrl } from '../../api/config';
@@ -49,10 +53,10 @@ export default function LandingPage() {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           school_name: formData.schoolName,
-          institution_level: 'comprehensive',
-          admin_email: 'pending@genesisos.com', // Simplified for now
-          phone_number: 'pending',
-          location: 'pending'
+          institution_level: formData.level || 'comprehensive',
+          admin_email: formData.email,
+          phone_number: formData.phone,
+          location: formData.location
         }),
       });
 
@@ -258,6 +262,59 @@ export default function LandingPage() {
                           onChange={(e) => setFormData({...formData, schoolName: e.target.value})}
                         />
                       </div>
+
+                      <div className="u-grid u-grid-2 u-gap-4">
+                        <div className="input-group">
+                          <Layers className="input-icon" size={18} />
+                          <select 
+                            required 
+                            value={formData.level}
+                            onChange={(e) => setFormData({...formData, level: e.target.value})}
+                            className="u-w-full"
+                          >
+                            <option value="">Institution Level</option>
+                            <option value="creche">Creche/Pre-School</option>
+                            <option value="primary">Primary School</option>
+                            <option value="junior-high">Junior High (JHS)</option>
+                            <option value="senior-high">Senior High (SHS)</option>
+                            <option value="comprehensive">Comprehensive (K-12)</option>
+                          </select>
+                        </div>
+                        <div className="input-group">
+                          <Mail className="input-icon" size={18} />
+                          <input 
+                            type="email" 
+                            placeholder="Admin Email" 
+                            required 
+                            value={formData.email}
+                            onChange={(e) => setFormData({...formData, email: e.target.value})}
+                          />
+                        </div>
+                      </div>
+
+                      <div className="u-grid u-grid-2 u-gap-4">
+                        <div className="input-group">
+                          <Phone className="input-icon" size={18} />
+                          <input 
+                            type="tel" 
+                            placeholder="Phone Number" 
+                            required 
+                            value={formData.phone}
+                            onChange={(e) => setFormData({...formData, phone: e.target.value})}
+                          />
+                        </div>
+                        <div className="input-group">
+                          <MapPin className="input-icon" size={18} />
+                          <input 
+                            type="text" 
+                            placeholder="Location (City/Region)" 
+                            required 
+                            value={formData.location}
+                            onChange={(e) => setFormData({...formData, location: e.target.value})}
+                          />
+                        </div>
+                      </div>
+
                       <button 
                         type="submit" 
                         className={`btn-primary u-w-full u-justify-center ${isDeploying ? 'u-opacity-50' : ''}`}
