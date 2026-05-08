@@ -1,7 +1,39 @@
 import { create } from 'zustand';
 import { ENDPOINTS, PLATFORM_DOMAIN } from '../api/config';
 
-const useTenantStore = create((set) => ({
+const updateDynamicManifest = (name, color, logo) => {
+    const manifest = {
+        "name": name || "Genesis Operating System",
+        "short_name": name ? name.split(' ')[0] : "Genesis OS",
+        "description": `Official Institutional Portal for ${name || "Genesis OS"}`,
+        "start_url": window.location.origin,
+        "display": "standalone",
+        "background_color": "#020617",
+        "theme_color": color || "#0f172a",
+        "icons": [
+            {
+                "src": logo || "/icon-512.png",
+                "sizes": "512x512",
+                "type": "image/png"
+            },
+            {
+                "src": logo || "/icon-512.png",
+                "sizes": "192x192",
+                "type": "image/png"
+            }
+        ],
+        "orientation": "portrait"
+    };
+    const stringManifest = JSON.stringify(manifest);
+    const blob = new Blob([stringManifest], {type: 'application/json'});
+    const manifestURL = URL.createObjectURL(blob);
+    const manifestLink = document.querySelector('#dynamic-manifest');
+    if (manifestLink) {
+        manifestLink.setAttribute('href', manifestURL);
+    }
+};
+
+const useTenantStore = create((set, get) => ({
     schoolId: null,
     schoolName: 'Genesis Operating System',
     subdomain: null,
@@ -13,6 +45,7 @@ const useTenantStore = create((set) => ({
     isMarketingSite: false,
     
     setSchoolId: (id) => set({ schoolId: id }),
+
 
     hydrateTenant: async () => {
         try {
@@ -31,6 +64,7 @@ const useTenantStore = create((set) => ({
                     isLoading: false,
                     schoolName: 'Genesis Operating System' 
                 });
+                updateDynamicManifest('Genesis Operating System', '#0f172a', '/icon-512.png');
                 document.title = "Genesis Operating System | Elite Institutional Governance & Revenue Security";
                 const metaDescription = document.querySelector('meta[name="description"]');
                 if (metaDescription) {
@@ -83,6 +117,7 @@ const useTenantStore = create((set) => ({
                 tenantNotFound: false
             });
             
+            updateDynamicManifest(data.name, data.primaryColor, data.logoUrl);
             document.title = `${data.name} | Genesis OS`;
             
             // Dynamic Meta Description for Schools

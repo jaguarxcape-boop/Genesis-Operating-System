@@ -10,3 +10,12 @@ createRoot(document.getElementById('root')).render(
   </StrictMode>,
 )
 
+// Register Service Worker for PWA Installability
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('/sw.js')
+      .then(reg => console.log('Genesis OS Service Worker Registered', reg))
+      .catch(err => console.log('Service Worker Registration Failed', err));
+  });
+}
+
