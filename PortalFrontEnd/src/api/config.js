@@ -100,15 +100,16 @@ export const MEDIA_BASE_URL = getMediaBaseUrl();
  */
 export const getInstitutionalUrl = (subdomain, path = '') => {
     const protocol = window.location.protocol;
+    const hostname = window.location.hostname;
     const port = window.location.port ? `:${window.location.port}` : '';
     
-    // In development or if using localhost
-    if (PLATFORM_DOMAIN === 'localhost') {
-        return `${protocol}//${subdomain}.localhost${port}${path}`;
+    // 1. If we are on a production domain, always use that domain for links
+    if (PLATFORM_DOMAIN !== 'localhost') {
+        return `${protocol}//${subdomain}.${PLATFORM_DOMAIN}${port}${path}`;
     }
     
-    // In production, use the platform domain
-    return `${protocol}//${subdomain}.${PLATFORM_DOMAIN}${port}${path}`;
+    // 2. Development Fallback (localhost)
+    return `${protocol}//${subdomain}.localhost${port}${path}`;
 };
 
 /**
