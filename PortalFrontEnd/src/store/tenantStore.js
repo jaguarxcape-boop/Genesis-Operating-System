@@ -141,7 +141,7 @@ const useTenantStore = create((set, get) => ({
         } catch (error) {
             console.error("Critical: Failed to hydrate SaaS tenant configuration", error);
             // On hard error (network), still fallback to generic
-            set({ 
+            set({
                 error: null, 
                 isLoading: false,
                 schoolName: 'Genesis Operating System'
@@ -149,5 +149,4 @@ const useTenantStore = create((set, get) => ({
         }
     }
 }));
-
 export default useTenantStore;

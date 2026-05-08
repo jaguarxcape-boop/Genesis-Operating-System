@@ -273,11 +273,12 @@ export default function LandingPage() {
                             className="u-w-full"
                           >
                             <option value="">Institution Level</option>
-                            <option value="creche">Creche/Pre-School</option>
-                            <option value="primary">Primary School</option>
-                            <option value="junior-high">Junior High (JHS)</option>
-                            <option value="senior-high">Senior High (SHS)</option>
-                            <option value="comprehensive">Comprehensive (K-12)</option>
+                            <option value="early_childhood">Pre-School (Creche/Nursery/KG)</option>
+                            <option value="primary">Primary Only (Basic 1-6)</option>
+                            <option value="jhs">Junior High Only (JHS 1-3)</option>
+                            <option value="shs">Senior High Only (SHS 1-3)</option>
+                            <option value="basic">Basic School (Pre-School to JHS)</option>
+                            <option value="comprehensive">Comprehensive (Pre-School to SHS)</option>
                           </select>
                         </div>
                         <div className="input-group">
