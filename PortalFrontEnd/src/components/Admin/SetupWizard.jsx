@@ -574,27 +574,30 @@ export default function SetupWizard({ onComplete }) {
                   </div>
                ) : (
                  <>
-                   <button 
-                    onClick={() => handleTemplateSelection(true)}
-                    className="calibration-card calibration-card-primary"
-                   >
-                     <Sparkles className="sparkle-icon-bg" size={120} />
-                     <span className="card-title">Apply GES Standard Template</span>
-                     <p className="card-description">
-                       Recommended. Instantly creates JHS/Primary departments, Basic 1-9 forms, and all core subjects.
-                     </p>
-                     {loading && <Loader2 className="u-animate-spin u-absolute u-bottom-4 u-right-4 u-text-cyan-500" />}
-                   </button>
+                    <button 
+                     onClick={() => handleTemplateSelection(true)}
+                     className="calibration-card calibration-card-primary"
+                     disabled={loading}
+                    >
+                      <Sparkles className="sparkle-icon-bg" size={120} />
+                      <span className="card-title">Apply GES Standard Template</span>
+                      <p className="card-description">
+                        Recommended. Instantly creates JHS/Primary departments, Basic 1-9 forms, and all core subjects.
+                      </p>
+                      {loading && <Loader2 className="u-animate-spin u-absolute u-bottom-4 u-right-4 u-text-cyan-500" />}
+                    </button>
 
-                   <button 
-                    onClick={() => handleTemplateSelection(false)}
-                    className="calibration-card"
-                   >
-                     <span className="card-title">Manual Configuration</span>
-                     <p className="card-description">
-                       I will create my own custom departments and forms later.
-                     </p>
-                   </button>
+                    <button 
+                     onClick={() => handleTemplateSelection(false)}
+                     className="calibration-card"
+                     disabled={loading}
+                    >
+                      <span className="card-title">Manual Configuration</span>
+                      <p className="card-description">
+                        I will create my own custom departments and forms later.
+                      </p>
+                      {loading && <Loader2 className="u-animate-spin u-absolute u-bottom-4 u-right-4 u-text-slate-500" />}
+                    </button>
                  </>
                )}
             </div>
@@ -898,6 +901,36 @@ export default function SetupWizard({ onComplete }) {
   return (
     <div className="setup-wizard-overlay">
       <div className="setup-wizard-modal">
+        {/* Processing Overlay */}
+        <AnimatePresence>
+          {loading && (
+            <motion.div 
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              className="setup-processing-overlay"
+            >
+              <div className="processing-loader-box">
+                 <div className="processing-loader-ring"></div>
+                 <Loader2 className="u-animate-spin u-text-cyan-500" size={32} />
+              </div>
+              <div className="processing-text-box">
+                 <h3 className="processing-title">
+                    {currentStep === 1 ? 'Saving Identity' : 
+                     currentStep === 2 ? 'Applying Brand' :
+                     currentStep === 3 ? 'Deploying Template' :
+                     currentStep === 4 ? 'Finalizing Timeline' :
+                     currentStep === 5 ? 'Synchronizing Data' : 'Completing Setup'}
+                 </h3>
+                 <p className="processing-desc">
+                    {currentStep === 3 ? 'Building school structure, departments, and subjects...' :
+                     currentStep === 4 ? 'Establishing institutional operating cycles and permanent records...' :
+                     'Please wait while we optimize your institutional framework...'}
+                 </p>
+              </div>
+            </motion.div>
+          )}
+        </AnimatePresence>
         <div className="setup-wizard-status-header">
             <div className="status-badge">
                 <div className="status-dot"></div>
