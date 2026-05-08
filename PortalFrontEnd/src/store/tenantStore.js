@@ -31,7 +31,11 @@ const useTenantStore = create((set) => ({
                     isLoading: false,
                     schoolName: 'Genesis Operating System' 
                 });
-                document.title = "Genesis OS - Institutional Grade School Management";
+                document.title = "Genesis Operating System | Elite Institutional Governance & Revenue Security";
+                const metaDescription = document.querySelector('meta[name="description"]');
+                if (metaDescription) {
+                    metaDescription.setAttribute('content', "The high-fidelity operating system for modern Ghanaian institutions. Secure your revenue with our Inter-School Debt Ledger and automate your GES compliance.");
+                }
                 let oldLink = document.querySelector("link[rel~='icon']");
                 if (oldLink) {
                     const newLink = document.createElement('link');
@@ -80,6 +84,12 @@ const useTenantStore = create((set) => ({
             });
             
             document.title = `${data.name} | Genesis OS`;
+            
+            // Dynamic Meta Description for Schools
+            const metaDescription = document.querySelector('meta[name="description"]');
+            if (metaDescription) {
+                metaDescription.setAttribute('content', `Welcome to the official portal for ${data.name}. Manage academics, finance, and institutional governance powered by Genesis OS.`);
+            }
             
             let oldLink = document.querySelector("link[rel~='icon']");
             if (oldLink) {
