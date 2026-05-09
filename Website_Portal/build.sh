@@ -25,5 +25,8 @@ python manage.py migrate
 echo "Seeding Platform Administrator..."
 python seed_admin.py
 
+echo "Seeding Students Across Classes..."
+python seed_students.py
+
 echo "Build Complete!"
 
