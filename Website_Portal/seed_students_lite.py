@@ -51,6 +51,10 @@ def seed_students_lite(limit_per_class=10):
     form_counts = {} # Track how many students seeded per class
     
     from django.db import transaction
+    from django.contrib.auth.hashers import make_password
+    
+    # Pre-hash the default password to avoid expensive hashing in the loop
+    hashed_password = make_password('1234')
     
     with transaction.atomic():
         for entry in user_data:
@@ -110,11 +114,9 @@ def seed_students_lite(limit_per_class=10):
                     'last_name': last_name,
                     'role': User.Role.STUDENT,
                     'is_approved': True,
+                    'password': hashed_password
                 }
             )
-            if created:
-                user.set_unusable_password()
-                user.save()
 
             # D. Create Student Profile
             profile, _ = StudentProfile.objects.get_or_create(
