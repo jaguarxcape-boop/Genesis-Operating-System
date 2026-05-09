@@ -223,7 +223,7 @@ export default function PersonDetailDrawer({ person, onClose, role, onUpdateSucc
             message: errorMsg,
             action: () => {
               onClose(); // Close drawer
-              navigate(PATHS.ADMIN.ACADEMICS_BASE); // Route to academics portal
+              navigate(`${PATHS.ADMIN.ACADEMICS_BASE}?tab=subjects`); // Route to curriculum portal
             }
           } 
         }));
@@ -587,6 +587,9 @@ export default function PersonDetailDrawer({ person, onClose, role, onUpdateSucc
                               <BookOpen className="u-w-3 u-h-3 u-text-accent-gold" />
                               <span>{s.subject_name}</span>
                               <span className="load-tag">{s.form_name}</span>
+                              <span className="u-text-10px u-text-text-muted u-ml-auto u-mr-2">
+                                {academics.subjects.find(sub => sub.id === s.subject)?.department_detail?.name || 'N/A'}
+                              </span>
                               <button 
                                 onClick={() => handleRemoveAssignment('subject', s.id)}
                                 className="u-opacity-0 u-group-hover-opacity-100 u-p-1 u-hover-bg-red-500-20 u-hover-text-red-400 u-rounded u-transition-all u-ml-2"
@@ -705,7 +708,7 @@ export default function PersonDetailDrawer({ person, onClose, role, onUpdateSucc
                             <option value="">Select Subject</option>
                             {academics.subjects
                               .filter(s => s.department === person.department)
-                              .map(s => <option key={s.id} value={s.id}>{s.name}</option>)}
+                              .map(s => <option key={s.id} value={s.id}>{s.name} ({s.department_detail?.name || 'N/A'})</option>)}
                          </select>
                          <select 
                             className="premium-input-sm"
@@ -715,7 +718,7 @@ export default function PersonDetailDrawer({ person, onClose, role, onUpdateSucc
                             <option value="">Select Form / Class</option>
                             {academics.forms
                               .filter(f => f.department === person.department)
-                              .map(f => <option key={f.id} value={f.id}>{f.name}</option>)}
+                              .map(f => <option key={f.id} value={f.id}>{f.name} ({f.department_detail?.name || 'N/A'})</option>)}
                          </select>
                          <PremiumButton 
                             variant="primary" 
@@ -741,7 +744,7 @@ export default function PersonDetailDrawer({ person, onClose, role, onUpdateSucc
                             <option value="">Select Class</option>
                             {academics.forms
                               .filter(f => f.department === person.department)
-                              .map(f => <option key={f.id} value={f.id}>{f.name}</option>)}
+                              .map(f => <option key={f.id} value={f.id}>{f.name} ({f.department_detail?.name || 'N/A'})</option>)}
                          </select>
                          <PremiumButton 
                             variant="primary" 

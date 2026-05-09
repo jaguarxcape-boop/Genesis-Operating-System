@@ -560,6 +560,11 @@
   background: rgba(255, 255, 255, 0.08);
 }
 
+.premium-input-sm option {
+  background: #1a1a2e;
+  color: white;
+}
+
 .premium-input-sm.text-right {
   text-align: right;
 }

@@ -10,6 +10,7 @@ import { getDepartments, getForms } from '../../api/admin/academics';
 import RegistrationModal from '../../components/Admin/RegistrationModal';
 import PersonDetailDrawer from '../../components/Admin/PersonDetailDrawer';
 import Pagination from '../../components/Common/Pagination';
+import GenesisLoader from '../../components/Common/GenesisLoader';
 import './PeopleManager.css';
 import './AdminCommon.css';
 
@@ -61,16 +62,18 @@ export default function PeopleManager() {
         setForms(formRes?.results || (Array.isArray(formRes) ? formRes : []));
       }
 
+      const delay = new Promise(resolve => setTimeout(resolve, 1200)); // Simulation delay
+
       if (activeTab === 'approvals') {
-        const res = await getPendingUsers();
+        const [res] = await Promise.all([getPendingUsers(), delay]);
         setPending(res?.results || (Array.isArray(res) ? res : []));
       }
       if (activeTab === 'students') {
-        const res = await getStudents();
+        const [res] = await Promise.all([getStudents(), delay]);
         setStudents(res?.results || (Array.isArray(res) ? res : []));
       }
       if (activeTab === 'staff') {
-        const res = await getStaff();
+        const [res] = await Promise.all([getStaff(), delay]);
         setStaff(res?.results || (Array.isArray(res) ? res : []));
       }
     } catch (err) {
@@ -257,9 +260,11 @@ export default function PeopleManager() {
           </div>
         )}
 
-        <div className="directory-content">
+        <div className="directory-content" style={{ position: 'relative', minHeight: '400px' }}>
+          <GenesisLoader loading={loading} message={`Retrieving ${activeTab} metadata...`} />
+          
           {loading ? (
-            <div className="u-text-center u-text-text-muted u-py-8">Loading records...</div>
+            <div className="u-text-center u-text-text-muted u-py-8">Synchronizing with Genesis Core...</div>
           ) : activeTab === 'approvals' ? (
             <div className="approvals-list">
               {pending.length === 0 ? (

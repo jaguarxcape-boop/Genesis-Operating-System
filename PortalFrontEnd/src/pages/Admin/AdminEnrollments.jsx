@@ -36,6 +36,7 @@ import { getForms } from '../../api/admin/academics';
 import { PATHS } from '../../routes/paths';
 import { useTitle } from '../../hooks/useTitle';
 import Pagination from '../../components/Common/Pagination';
+import GenesisLoader from '../../components/Common/GenesisLoader';
 
 import './AdminCommon.css';
 import './AdminEnrollments.css';
@@ -69,7 +70,8 @@ const AdminEnrollments = () => {
       const [summaryRes, enrollRes, formRes] = await Promise.all([
         getEnrollmentSummary(),
         getEnrollments(),
-        getForms()
+        getForms(),
+        new Promise(resolve => setTimeout(resolve, 1500)) // Simulation delay
       ]);
       
       setSummary(summaryRes);
@@ -113,15 +115,8 @@ const AdminEnrollments = () => {
     show: { opacity: 1, y: 0 }
   };
 
-  if (loading) {
-    return (
-      <div className="admin-container u-flex-center u-min-h-60vh">
-        <div className="loading-content">
-          <div className="loading-spinner-outer"></div>
-          <div className="loading-text">Synchronizing Enrollment Intelligence...</div>
-        </div>
-      </div>
-    );
+  if (loading && !summary) {
+    return <GenesisLoader fullScreen loading={true} message="Accessing Enrollment Vault..." />;
   }
 
   return (
