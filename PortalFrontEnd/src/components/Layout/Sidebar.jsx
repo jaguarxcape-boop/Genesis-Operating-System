@@ -14,7 +14,8 @@ import {
   PieChart,
   MessagesSquare,
   FileText,
-  HelpCircle
+  HelpCircle,
+  LogOut
 } from 'lucide-react'
 import { Link, useLocation } from 'react-router-dom'
 import { useAuth } from '../../hooks/useAuth'
@@ -152,10 +153,15 @@ const AdminNav = () => {
 }
 
 export default function Sidebar({ isOpen, onClose }) {
-  const { user } = useAuth()
+  const { user, logout } = useAuth()
   const { temporalDetails } = useAuthStore()
   const { schoolName, logoUrl } = useTenantStore()
   const location = useLocation()
+
+  const handleLogout = async () => {
+    await logout()
+    onClose()
+  }
 
   const renderNav = () => {
     switch (user?.role) {
@@ -186,6 +192,11 @@ export default function Sidebar({ isOpen, onClose }) {
       <nav className="sidebar-nav-container">
         <div className="nav-group-premium">
           {renderNav()}
+        </div>
+        <div className="nav-group-logout">
+          <button onClick={handleLogout} className="nav-link-logout">
+            <LogOut size={20} /> <span>Logout</span>
+          </button>
         </div>
       </nav>
       {/* Footer Branding */}

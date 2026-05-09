@@ -49,6 +49,16 @@ export default function TeacherGradeEntry() {
   const [isImporting, setIsImporting] = useState(false)
   const [importResult, setImportResult] = useState(null)
   const [activeTab, setActiveTab] = useState('ENTRY') // 'ENTRY' or 'ANALYTICS'
+  const [expandedStudents, setExpandedStudents] = useState(new Set())
+  
+  const toggleExpand = (id) => {
+    setExpandedStudents(prev => {
+      const next = new Set(prev)
+      if (next.has(id)) next.delete(id)
+      else next.add(id)
+      return next
+    })
+  }
   
   // Pagination State
   const [currentPage, setCurrentPage] = useState(1)
@@ -288,100 +298,87 @@ export default function TeacherGradeEntry() {
       )}
 
       <header className="grade-header">
-        <div className="header-left">
-          <button className="btn-back-circle" onClick={() => navigate(PATHS.TEACHER.ASSIGNMENTS)}>
-            <ChevronLeft size={24} />
+        <div className="header-zone-nav">
+          <button className="btn-back-circle" onClick={() => navigate(PATHS.TEACHER.ASSIGNMENTS)} title="Back">
+            <ChevronLeft size={20} />
           </button>
-          <div className="title-group">
-            <h1>Grade Entry</h1>
-            <p className="subtitle-mobile-hide">Academic Performance Tracking</p>
+        </div>
+
+        <div className="header-zone-tabs">
+          <div className="tab-switcher-premium">
+            <button 
+              className={`tab-btn ${activeTab === 'ENTRY' ? 'active' : ''}`}
+              onClick={() => setActiveTab('ENTRY')}
+            >
+              <TableIcon size={16} />
+              <span>Entry</span>
+            </button>
+            <button 
+              className={`tab-btn ${activeTab === 'ANALYTICS' ? 'active' : ''}`}
+              onClick={() => setActiveTab('ANALYTICS')}
+            >
+              <ChartIcon size={16} />
+              <span>Analytics</span>
+            </button>
           </div>
         </div>
 
-        <div className="tab-switcher-premium">
-          <button 
-            className={`tab-btn ${activeTab === 'ENTRY' ? 'active' : ''}`}
-            onClick={() => setActiveTab('ENTRY')}
-          >
-            <TableIcon size={16} />
-            <span>Entry</span>
-          </button>
-          <button 
-            className={`tab-btn ${activeTab === 'ANALYTICS' ? 'active' : ''}`}
-            onClick={() => setActiveTab('ANALYTICS')}
-          >
-            <ChartIcon size={16} />
-            <span>Analytics</span>
-          </button>
-        </div>
-
-        <div className="header-actions">
+        <div className="header-zone-actions">
            {activeTab === 'ENTRY' && (
-             <>
-               <button 
-                 className="btn-magic-fill" 
-                 onClick={handleMagicFill}
-                 disabled={saving || isLocked}
-                 title="Magic Fill (Demo)"
-               >
-                 <ShieldCheck size={18} />
-                 <span className="btn-text-desktop">Magic Fill</span>
-               </button>
-               <button 
-                 className="btn-save-premium" 
-                 onClick={handleSave}
-                 disabled={saving || dirtyCount === 0 || isLocked}
-               >
-                 {saving ? <Loader2 className="spinner" size={18} /> : <Save size={18} />}
-                 <span>{saving ? 'Saving...' : 'Commit All'}</span>
-               </button>
-             </>
+             <div className="action-group">
+                <div className="action-group-sub">
+                  <button 
+                    className="btn-item-action" 
+                    onClick={handleDownloadTemplate}
+                    disabled={isExporting}
+                    title="Export Excel Template"
+                  >
+                    <FileDown size={16} />
+                    <span className="btn-text-desktop">Template</span>
+                  </button>
+                  <div className="upload-wrapper">
+                    <input 
+                      type="file" 
+                      id="header-upload" 
+                      accept=".xlsx" 
+                      onChange={handleImportExcel}
+                      hidden
+                      disabled={isImporting}
+                    />
+                    <label htmlFor="header-upload" className={`btn-item-action ${isImporting ? 'disabled' : ''}`}>
+                      <Upload size={16} />
+                      <span className="btn-text-desktop">Import</span>
+                    </label>
+                  </div>
+                </div>
+
+               <div className="divider-v"></div>
+
+               <div className="action-group-sub">
+                 <button 
+                   className="btn-magic-fill" 
+                   onClick={handleMagicFill}
+                   disabled={saving || isLocked}
+                   title="Magic Fill - Auto-populate random scores"
+                 >
+                   <ShieldCheck size={16} />
+                   <span className="btn-text-desktop">Fill</span>
+                 </button>
+                 <button 
+                   className="btn-save-premium" 
+                   onClick={handleSave}
+                   disabled={saving || dirtyCount === 0 || isLocked}
+                 >
+                   {saving ? <Loader2 className="spinner" size={16} /> : <Save size={16} />}
+                   <span>{saving ? 'Saving...' : 'Commit'}</span>
+                 </button>
+               </div>
+             </div>
            )}
         </div>
       </header>
 
-      {activeTab === 'ENTRY' && (
-        <div className="entry-management-row">
-          {/* Criteria & Scheme - COMPACT */}
-          {criteria && (
-            <div className="scheme-context-card">
-              <div className="scheme-icon">
-                <ShieldCheck size={18} />
-              </div>
-              <div className="scheme-details">
-                <h3>{criteria.name}</h3>
-                <p>Scheme: {criteria.ca_total_max} CA / {criteria.exam_max} Exam • Weights: {criteria.ca_weightage}%/{criteria.exam_weightage}%</p>
-              </div>
-            </div>
-          )}
-
-          {/* Utility Portal - COMPACT */}
-          <div className="utility-portal-mini">
-            <button 
-              className="btn-utility" 
-              onClick={handleDownloadTemplate}
-              disabled={isExporting}
-            >
-              <FileDown size={16} />
-              <span>{isExporting ? 'Exporting...' : 'Excel Template'}</span>
-            </button>
-            <div className="upload-wrapper">
-              <input 
-                type="file" 
-                id="assessment-upload" 
-                accept=".xlsx" 
-                onChange={handleImportExcel}
-                hidden
-                disabled={isImporting}
-              />
-              <label htmlFor="assessment-upload" className={`btn-utility primary ${isImporting ? 'disabled' : ''}`}>
-                <Upload size={16} />
-                <span>{isImporting ? 'Importing...' : 'Upload Scores'}</span>
-              </label>
-            </div>
-          </div>
-        </div>
-      )}
+   
 
       {importResult && (
         <div className={`import-feedback-banner ${importResult.success ? 'success' : 'error'}`}>
@@ -421,8 +418,8 @@ export default function TeacherGradeEntry() {
                   const statusClass = s.status === 'COMPLETE' ? 'complete' : s.status === 'IN_PROGRESS' ? 'draft' : 'pending'
                   
                   return (
-                    <div key={s.id} className={`student-grade-card ${s.isDirty ? 'is-dirty' : ''}`}>
-                      <div className="card-header">
+                    <div key={s.id} className={`student-grade-card ${s.isDirty ? 'is-dirty' : ''} ${expandedStudents.has(s.id) ? 'expanded' : 'collapsed'}`}>
+                      <div className="card-header" onClick={() => toggleExpand(s.id)}>
                         <div className="student-main">
                           <div className="avatar-mini">{s.name.charAt(0)}</div>
                           <div className="name-meta">
@@ -430,75 +427,95 @@ export default function TeacherGradeEntry() {
                             <code>{s.admission_number}</code>
                           </div>
                         </div>
-                        <span className={`badge ${statusClass}`}>
-                          {s.status === 'COMPLETE' ? 'Done' : 'Draft'}
-                        </span>
-                      </div>
-
-                      <div className="card-inputs-grid">
-                        <div className="input-group">
-                          <label>{criteriaLabels.test_1}</label>
-                          <input 
-                            type="number" 
-                            value={s.scores.test_1 ?? ''} 
-                            onChange={(e) => handleScoreChange(s.id, 'test_1', e.target.value)}
-                            disabled={isLocked}
-                            placeholder="0"
-                          />
-                        </div>
-                        <div className="input-group">
-                          <label>{criteriaLabels.test_2}</label>
-                          <input 
-                            type="number" 
-                            value={s.scores.test_2 ?? ''} 
-                            onChange={(e) => handleScoreChange(s.id, 'test_2', e.target.value)}
-                            disabled={isLocked}
-                            placeholder="0"
-                          />
-                        </div>
-                        <div className="input-group">
-                          <label>{criteriaLabels.group_work}</label>
-                          <input 
-                            type="number" 
-                            value={s.scores.group_work ?? ''} 
-                            onChange={(e) => handleScoreChange(s.id, 'group_work', e.target.value)}
-                            disabled={isLocked}
-                            placeholder="0"
-                          />
-                        </div>
-                        <div className="input-group">
-                          <label>{criteriaLabels.project_work}</label>
-                          <input 
-                            type="number" 
-                            value={s.scores.project_work ?? ''} 
-                            onChange={(e) => handleScoreChange(s.id, 'project_work', e.target.value)}
-                            disabled={isLocked}
-                            placeholder="0"
-                          />
-                        </div>
-                        <div className="input-group full">
-                          <label>{criteriaLabels.exam_score}</label>
-                          <input 
-                            className="exam-input-mobile"
-                            type="number" 
-                            value={s.scores.exam_score ?? ''} 
-                            onChange={(e) => handleScoreChange(s.id, 'exam_score', e.target.value)}
-                            disabled={isLocked}
-                            placeholder="Exam Score"
-                          />
+                        
+                        <div className="header-right-meta">
+                          {!expandedStudents.has(s.id) && (
+                            <div className="collapsed-stats">
+                              <span className="mini-total">{s.total !== undefined ? s.total : '—'}</span>
+                              <span className={`badge ${statusClass}`}>
+                                {s.status === 'COMPLETE' ? 'Done' : 'Draft'}
+                              </span>
+                            </div>
+                          )}
+                          <div className={`expand-chevron ${expandedStudents.has(s.id) ? 'up' : ''}`}>
+                            <ChevronLeft size={18} />
+                          </div>
                         </div>
                       </div>
 
-                      <div className="card-footer-metrics">
-                        <div className="metric">
-                          <span className="label">CA Total</span>
-                          <span className="value">{currentCA.toFixed(1)}</span>
-                        </div>
-                        <div className="metric highlight">
-                          <span className="label">Grand Total</span>
-                          <span className="value">{s.total !== undefined ? s.total : '—'}</span>
-                        </div>
-                      </div>
+                      {expandedStudents.has(s.id) && (
+                        <>
+                          <div className="card-inputs-grid">
+                            <div className="input-group">
+                              <label>{criteriaLabels.test_1}</label>
+                              <input 
+                                type="number" 
+                                value={s.scores.test_1 ?? ''} 
+                                onChange={(e) => handleScoreChange(s.id, 'test_1', e.target.value)}
+                                onClick={(e) => e.stopPropagation()}
+                                disabled={isLocked}
+                                placeholder="0"
+                              />
+                            </div>
+                            <div className="input-group">
+                              <label>{criteriaLabels.test_2}</label>
+                              <input 
+                                type="number" 
+                                value={s.scores.test_2 ?? ''} 
+                                onChange={(e) => handleScoreChange(s.id, 'test_2', e.target.value)}
+                                onClick={(e) => e.stopPropagation()}
+                                disabled={isLocked}
+                                placeholder="0"
+                              />
+                            </div>
+                            <div className="input-group">
+                              <label>{criteriaLabels.group_work}</label>
+                              <input 
+                                type="number" 
+                                value={s.scores.group_work ?? ''} 
+                                onChange={(e) => handleScoreChange(s.id, 'group_work', e.target.value)}
+                                onClick={(e) => e.stopPropagation()}
+                                disabled={isLocked}
+                                placeholder="0"
+                              />
+                            </div>
+                            <div className="input-group">
+                              <label>{criteriaLabels.project_work}</label>
+                              <input 
+                                type="number" 
+                                value={s.scores.project_work ?? ''} 
+                                onChange={(e) => handleScoreChange(s.id, 'project_work', e.target.value)}
+                                onClick={(e) => e.stopPropagation()}
+                                disabled={isLocked}
+                                placeholder="0"
+                              />
+                            </div>
+                            <div className="input-group full">
+                              <label>{criteriaLabels.exam_score}</label>
+                              <input 
+                                className="exam-input-mobile"
+                                type="number" 
+                                value={s.scores.exam_score ?? ''} 
+                                onChange={(e) => handleScoreChange(s.id, 'exam_score', e.target.value)}
+                                onClick={(e) => e.stopPropagation()}
+                                disabled={isLocked}
+                                placeholder="Exam Score"
+                              />
+                            </div>
+                          </div>
+
+                          <div className="card-footer-metrics">
+                            <div className="metric">
+                              <span className="label">CA Total</span>
+                              <span className="value">{currentCA.toFixed(1)}</span>
+                            </div>
+                            <div className="metric highlight">
+                              <span className="label">Grand Total</span>
+                              <span className="value">{s.total !== undefined ? s.total : '—'}</span>
+                            </div>
+                          </div>
+                        </>
+                      )}
                     </div>
                   )
                 }) : (

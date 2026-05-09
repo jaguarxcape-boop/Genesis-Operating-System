@@ -59,91 +59,81 @@ export default function ClassAnalyticsTab({ assignmentId, type }) {
     <div className="class-analytics-tab">
       {/* Overview Cards */}
       <div className="analytics-overview-grid" style={{ 
-        display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', 
-        gap: '20px', marginBottom: '32px' 
+        display: 'grid', 
+        gridTemplateColumns: window.innerWidth < 768 ? 'repeat(2, 1fr)' : 'repeat(auto-fit, minmax(200px, 1fr))', 
+        gap: window.innerWidth < 768 ? '10px' : '20px', 
+        marginBottom: '24px' 
       }}>
-        <div className="stat-card glass-panel" style={{ padding: '20px' }}>
+        <div className="stat-card glass-panel" style={{ padding: window.innerWidth < 768 ? '15px' : '20px' }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
             <div>
-              <p style={{ margin: 0, fontSize: '0.85rem', color: '#64748b', fontWeight: 600 }}>CLASS AVERAGE</p>
-              <h2 style={{ margin: '8px 0', fontSize: '1.75rem', fontWeight: 800 }}>{overview.average}%</h2>
+              <p style={{ margin: 0, fontSize: '0.7rem', color: '#64748b', fontWeight: 600 }}>CLASS AVG</p>
+              <h2 style={{ margin: '4px 0', fontSize: window.innerWidth < 768 ? '1.25rem' : '1.75rem', fontWeight: 800 }}>{overview.average}%</h2>
             </div>
-            <div style={{ padding: '10px', borderRadius: '10px', background: 'rgba(8, 145, 178, 0.1)', color: '#0891b2' }}>
-              <TrendingUp size={20} />
+            <div style={{ padding: '6px', borderRadius: '8px', background: 'rgba(8, 145, 178, 0.1)', color: '#0891b2' }}>
+              <TrendingUp size={16} />
             </div>
-          </div>
-          <div style={{ marginTop: '12px', fontSize: '0.8rem', color: '#0891b2', fontWeight: 600 }}>
-             Global Engine Average: 64.2%
           </div>
         </div>
 
-        <div className="stat-card glass-panel" style={{ padding: '20px' }}>
+        <div className="stat-card glass-panel" style={{ padding: window.innerWidth < 768 ? '15px' : '20px' }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
             <div>
-              <p style={{ margin: 0, fontSize: '0.85rem', color: '#64748b', fontWeight: 600 }}>PASS RATE</p>
-              <h2 style={{ margin: '8px 0', fontSize: '1.75rem', fontWeight: 800 }}>{overview.pass_rate}%</h2>
+              <p style={{ margin: 0, fontSize: '0.7rem', color: '#64748b', fontWeight: 600 }}>PASS RATE</p>
+              <h2 style={{ margin: '4px 0', fontSize: window.innerWidth < 768 ? '1.25rem' : '1.75rem', fontWeight: 800 }}>{overview.pass_rate}%</h2>
             </div>
-            <div style={{ padding: '10px', borderRadius: '10px', background: 'rgba(16, 185, 129, 0.1)', color: '#10b981' }}>
-              <Target size={20} />
+            <div style={{ padding: '6px', borderRadius: '8px', background: 'rgba(16, 185, 129, 0.1)', color: '#10b981' }}>
+              <Target size={16} />
             </div>
-          </div>
-          <div style={{ marginTop: '12px', height: '6px', background: '#e2e8f0', borderRadius: '3px', overflow: 'hidden' }}>
-            <div style={{ width: `${overview.pass_rate}%`, height: '100%', background: '#10b981' }}></div>
           </div>
         </div>
 
-        <div className="stat-card glass-panel" style={{ padding: '20px' }}>
+        <div className="stat-card glass-panel" style={{ padding: window.innerWidth < 768 ? '15px' : '20px' }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
             <div>
-              <p style={{ margin: 0, fontSize: '0.85rem', color: '#64748b', fontWeight: 600 }}>STUDENTS AT RISK</p>
-              <h2 style={{ margin: '8px 0', fontSize: '1.75rem', fontWeight: 800, color: at_risk.length > 0 ? '#ef4444' : '#10b981' }}>
+              <p style={{ margin: 0, fontSize: '0.7rem', color: '#64748b', fontWeight: 600 }}>AT RISK</p>
+              <h2 style={{ margin: '4px 0', fontSize: window.innerWidth < 768 ? '1.25rem' : '1.75rem', fontWeight: 800, color: at_risk.length > 0 ? '#ef4444' : '#10b981' }}>
                 {at_risk.length}
               </h2>
             </div>
-            <div style={{ padding: '10px', borderRadius: '10px', background: 'rgba(239, 68, 68, 0.1)', color: '#ef4444' }}>
-              <AlertTriangle size={20} />
+            <div style={{ padding: '6px', borderRadius: '8px', background: 'rgba(239, 68, 68, 0.1)', color: '#ef4444' }}>
+              <AlertTriangle size={16} />
             </div>
           </div>
-          <p style={{ margin: '12px 0 0', fontSize: '0.8rem', color: '#64748b' }}>
-            {at_risk.length > 0 ? 'Requires immediate intervention' : 'Healthy performance'}
-          </p>
         </div>
 
-        <div className="stat-card glass-panel" style={{ padding: '20px' }}>
+        <div className="stat-card glass-panel" style={{ padding: window.innerWidth < 768 ? '15px' : '20px' }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
             <div>
-              <p style={{ margin: 0, fontSize: '0.85rem', color: '#64748b', fontWeight: 600 }}>TOTAL ROSTER</p>
-              <h2 style={{ margin: '8px 0', fontSize: '1.75rem', fontWeight: 800 }}>{overview.total_students}</h2>
+              <p style={{ margin: 0, fontSize: '0.7rem', color: '#64748b', fontWeight: 600 }}>ROSTER</p>
+              <h2 style={{ margin: '4px 0', fontSize: window.innerWidth < 768 ? '1.25rem' : '1.75rem', fontWeight: 800 }}>{overview.total_students}</h2>
             </div>
-            <div style={{ padding: '10px', borderRadius: '10px', background: 'rgba(71, 85, 105, 0.1)', color: '#475569' }}>
-              <Users size={20} />
+            <div style={{ padding: '6px', borderRadius: '8px', background: 'rgba(71, 85, 105, 0.1)', color: '#475569' }}>
+              <Users size={16} />
             </div>
           </div>
-          <p style={{ margin: '12px 0 0', fontSize: '0.8rem', color: '#64748b' }}>
-            Verified enrollments for this term
-          </p>
         </div>
       </div>
 
       <div className="analytics-charts-grid" style={{ 
-        display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(400px, 1fr))', 
+        display: 'grid', gridTemplateColumns: window.innerWidth < 768 ? '1fr' : 'repeat(auto-fit, minmax(400px, 1fr))', 
         gap: '24px', marginBottom: '32px' 
       }}>
         {/* Grade Distribution */}
-        <div className="chart-card glass-panel" style={{ padding: '24px' }}>
-          <h3 style={{ marginTop: 0, fontSize: '1rem', fontWeight: 700, marginBottom: '20px', display: 'flex', alignItems: 'center', gap: '8px' }}>
+        <div className="chart-card glass-panel" style={{ padding: window.innerWidth < 768 ? '16px' : '24px', overflow: 'hidden' }}>
+          <h3 style={{ marginTop: 0, fontSize: '0.9rem', fontWeight: 700, marginBottom: '20px', display: 'flex', alignItems: 'center', gap: '8px' }}>
              <Activity size={18} className="text-cyan-600" />
-             Grade Distribution (Bell Curve)
+             Grade Distribution
           </h3>
-          <div style={{ height: '250px', width: '100%' }}>
-            <ResponsiveContainer width="100%" height="100%">
-              <BarChart data={distribution}>
-                <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#e2e8f0" />
-                <XAxis dataKey="grade" axisLine={false} tickLine={false} tick={{ fontSize: 12, fontWeight: 600 }} />
+          <div style={{ height: '220px', width: '100%' }}>
+            <ResponsiveContainer width="99%" height="100%">
+              <BarChart data={distribution} margin={{ top: 0, right: 0, left: -20, bottom: 0 }}>
+                <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="rgba(255,255,255,0.05)" />
+                <XAxis dataKey="grade" axisLine={false} tickLine={false} tick={{ fontSize: 11, fontWeight: 600, fill: '#64748b' }} />
                 <YAxis hide />
                 <Tooltip 
-                  cursor={{ fill: 'rgba(0,0,0,0.05)' }}
-                  contentStyle={{ borderRadius: '12px', border: 'none', boxShadow: '0 10px 15px -3px rgba(0,0,0,0.1)' }}
+                  cursor={{ fill: 'rgba(255,255,255,0.05)' }}
+                  contentStyle={{ borderRadius: '12px', background: '#0f172a', border: '1px solid rgba(255,255,255,0.1)', boxShadow: '0 10px 15px -3px rgba(0,0,0,0.1)' }}
                 />
                 <Bar dataKey="count" radius={[6, 6, 0, 0]}>
                   {distribution.map((entry, index) => (
@@ -156,33 +146,33 @@ export default function ClassAnalyticsTab({ assignmentId, type }) {
         </div>
 
         {/* Term-on-Term Trend */}
-        <div className="chart-card glass-panel" style={{ padding: '24px' }}>
-          <h3 style={{ marginTop: 0, fontSize: '1rem', fontWeight: 700, marginBottom: '20px', display: 'flex', alignItems: 'center', gap: '8px' }}>
+        <div className="chart-card glass-panel" style={{ padding: window.innerWidth < 768 ? '16px' : '24px', overflow: 'hidden' }}>
+          <h3 style={{ marginTop: 0, fontSize: '0.9rem', fontWeight: 700, marginBottom: '20px', display: 'flex', alignItems: 'center', gap: '8px' }}>
              <TrendingUp size={18} className="text-cyan-600" />
-             Class Performance History
+             Performance History
           </h3>
-          <div style={{ height: '250px', width: '100%' }}>
+          <div style={{ height: '220px', width: '100%' }}>
             {trend.length > 0 ? (
-              <ResponsiveContainer width="100%" height="100%">
-                <AreaChart data={trend}>
+              <ResponsiveContainer width="99%" height="100%">
+                <AreaChart data={trend} margin={{ top: 0, right: 10, left: -20, bottom: 0 }}>
                   <defs>
                     <linearGradient id="colorValue" x1="0" y1="0" x2="0" y2="1">
                       <stop offset="5%" stopColor="#0891b2" stopOpacity={0.3}/>
                       <stop offset="95%" stopColor="#0891b2" stopOpacity={0}/>
                     </linearGradient>
                   </defs>
-                  <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#e2e8f0" />
-                  <XAxis dataKey="label" axisLine={false} tickLine={false} tick={{ fontSize: 10 }} />
+                  <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="rgba(255,255,255,0.05)" />
+                  <XAxis dataKey="label" axisLine={false} tickLine={false} tick={{ fontSize: 9, fill: '#64748b' }} />
                   <YAxis domain={[0, 100]} hide />
                   <Tooltip 
-                    contentStyle={{ borderRadius: '12px', border: 'none', boxShadow: '0 10px 15px -3px rgba(0,0,0,0.1)' }}
+                    contentStyle={{ borderRadius: '12px', background: '#0f172a', border: '1px solid rgba(255,255,255,0.1)', boxShadow: '0 10px 15px -3px rgba(0,0,0,0.1)' }}
                   />
                   <Area type="monotone" dataKey="value" stroke="#0891b2" strokeWidth={3} fillOpacity={1} fill="url(#colorValue)" />
                 </AreaChart>
               </ResponsiveContainer>
             ) : (
               <div style={{ height: '100%', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#94a3b8', fontSize: '0.85rem' }}>
-                Insufficient historical data for trend analysis.
+                No historical data.
               </div>
             )}
           </div>
@@ -191,17 +181,17 @@ export default function ClassAnalyticsTab({ assignmentId, type }) {
 
       {/* Student Segments */}
       <div className="analytics-segments-grid" style={{ 
-        display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))', 
+        display: 'grid', gridTemplateColumns: window.innerWidth < 1024 ? '1fr' : 'repeat(auto-fit, minmax(300px, 1fr))', 
         gap: '24px' 
       }}>
         {/* At Risk List */}
-        <div className="segment-card glass-panel" style={{ padding: '24px' }}>
+        <div className="segment-card glass-panel" style={{ padding: window.innerWidth < 768 ? '16px' : '24px' }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '20px' }}>
-            <h3 style={{ margin: 0, fontSize: '1rem', fontWeight: 700, display: 'flex', alignItems: 'center', gap: '8px' }}>
+            <h3 style={{ margin: 0, fontSize: '0.9rem', fontWeight: 700, display: 'flex', alignItems: 'center', gap: '8px' }}>
               <AlertTriangle size={18} color="#ef4444" />
-              Critical Attention Needed
+              Critical Attention
             </h3>
-            <span style={{ fontSize: '0.75rem', fontWeight: 700, color: '#ef4444', background: 'rgba(239, 68, 68, 0.1)', padding: '2px 8px', borderRadius: '12px' }}>
+            <span style={{ fontSize: '0.7rem', fontWeight: 700, color: '#ef4444', background: 'rgba(239, 68, 68, 0.1)', padding: '2px 8px', borderRadius: '12px' }}>
               {at_risk.length} FLAG
             </span>
           </div>
@@ -209,7 +199,7 @@ export default function ClassAnalyticsTab({ assignmentId, type }) {
             {at_risk.length > 0 ? at_risk.map(s => (
               <div key={s.id} style={{ 
                 display: 'flex', justifyContent: 'space-between', alignItems: 'center', 
-                padding: '12px 0', borderBottom: '1px solid #f1f5f9'
+                padding: '12px 0', borderBottom: '1px solid rgba(255,255,255,0.05)'
               }}>
                 <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
                   <div style={{ width: '32px', height: '32px', borderRadius: '50%', background: '#fee2e2', color: '#ef4444', display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: 700, fontSize: '0.8rem' }}>
@@ -218,7 +208,6 @@ export default function ClassAnalyticsTab({ assignmentId, type }) {
                   <div>
                     <p style={{ margin: 0, fontSize: '0.875rem', fontWeight: 600 }}>{s.name}</p>
                     <p style={{ margin: 0, fontSize: '0.75rem', color: '#64748b' }}>
-                      {s.subject && <span style={{ marginRight: '8px', color: '#0891b2', fontWeight: 700 }}>{s.subject}</span>}
                       Score: {s.score}%
                     </p>
                   </div>
@@ -228,19 +217,19 @@ export default function ClassAnalyticsTab({ assignmentId, type }) {
                 </div>
               </div>
             )) : (
-              <p style={{ textAlign: 'center', padding: '20px', color: '#94a3b8', fontSize: '0.85rem' }}>No students currently at risk.</p>
+              <p style={{ textAlign: 'center', padding: '20px', color: '#94a3b8', fontSize: '0.85rem' }}>No students at risk.</p>
             )}
           </div>
         </div>
 
         {/* Top Performers */}
-        <div className="segment-card glass-panel" style={{ padding: '24px' }}>
+        <div className="segment-card glass-panel" style={{ padding: window.innerWidth < 768 ? '16px' : '24px' }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '20px' }}>
-            <h3 style={{ margin: 0, fontSize: '1rem', fontWeight: 700, display: 'flex', alignItems: 'center', gap: '8px' }}>
+            <h3 style={{ margin: 0, fontSize: '0.9rem', fontWeight: 700, display: 'flex', alignItems: 'center', gap: '8px' }}>
               <Award size={18} color="#0891b2" />
               Elite Performers
             </h3>
-            <span style={{ fontSize: '0.75rem', fontWeight: 700, color: '#0891b2', background: 'rgba(8, 145, 178, 0.1)', padding: '2px 8px', borderRadius: '12px' }}>
+            <span style={{ fontSize: '0.7rem', fontWeight: 700, color: '#0891b2', background: 'rgba(8, 145, 178, 0.1)', padding: '2px 8px', borderRadius: '12px' }}>
               TOP 5
             </span>
           </div>
@@ -248,7 +237,7 @@ export default function ClassAnalyticsTab({ assignmentId, type }) {
             {top_performers.map((s, idx) => (
               <div key={s.id} style={{ 
                 display: 'flex', justifyContent: 'space-between', alignItems: 'center', 
-                padding: '12px 0', borderBottom: '1px solid #f1f5f9'
+                padding: '12px 0', borderBottom: '1px solid rgba(255,255,255,0.05)'
               }}>
                 <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
                   <div style={{ width: '32px', height: '32px', borderRadius: '50%', background: '#ecfeff', color: '#0891b2', display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: 700, fontSize: '0.8rem' }}>

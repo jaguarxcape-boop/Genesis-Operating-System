@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { teacherGetAssignments } from '../../api/teacher/teacher'
 import { PATHS } from '../../routes/paths'
-import { Inbox } from 'lucide-react'
+import { Inbox, Calendar, LayoutDashboard } from 'lucide-react'
 import './TeacherAssignments.css'
 
 export default function TeacherAssignments() {
@@ -32,7 +32,7 @@ export default function TeacherAssignments() {
       <p>Loading assignments...</p>
     </div>
   )
-  
+
   if (error) return (
     <div className="error-screen">
       <h2>Error loading assignments</h2>
@@ -47,13 +47,11 @@ export default function TeacherAssignments() {
   return (
     <div className="teacher-assignments">
       <header className="assignments-header">
-        <div className="header-left">
-          <h1>Assignments</h1>
-          <p className="subtitle">Classes ready for grading</p>
-        </div>
-        <div className="active-term-display">
-          <span>{data?.term || 'Current Term'}</span>
-          <strong>{data?.academic_year || ''}</strong>
+        <div className="header-right">
+          <div className="temporal-badge-premium">
+            <span className="term-text">{data?.term || 'Current Term'} </span>
+            <span className="year-text">{data?.academic_year || ''}</span>
+          </div>
         </div>
       </header>
 
@@ -74,8 +72,7 @@ export default function TeacherAssignments() {
           {hasSubjects && (
             <section className="assignment-section">
               <div className="section-title-bar">
-                <h2>Subject Teacher Assignments</h2>
-                <span className="count-pill">{data.subjects.length} Assignments</span>
+                <span className="count-pill">{data.subjects.length} Assignment {data.subjects.length > 1 && 's'}</span>
               </div>
               <div className="assignment-grid">
                 {data.subjects.map(s => (
@@ -95,7 +92,7 @@ export default function TeacherAssignments() {
 
           {hasForms && (
             <section className="assignment-section">
-               <div className="section-title-bar">
+              <div className="section-title-bar">
                 <h2>Form Tutor Roles</h2>
                 <span className="count-pill">{data.forms.length} Classes</span>
               </div>
