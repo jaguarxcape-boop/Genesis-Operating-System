@@ -1377,3 +1377,55 @@ select.academics-input-premium {
   }
 }
 
+
+/* --- Curriculum Checkbox Grid --- */
+.curriculum-checkbox-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: 1rem;
+  max-height: 400px;
+  overflow-y: auto;
+  padding: 0.5rem;
+  scrollbar-width: thin;
+}
+
+.curriculum-checkbox-item {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding: 1rem;
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid rgba(255, 255, 255, 0.05);
+  border-radius: 12px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.curriculum-checkbox-item:hover {
+  background: rgba(255, 255, 255, 0.05);
+  border-color: rgba(56, 189, 248, 0.2);
+}
+
+.curriculum-checkbox-item input[type="checkbox"] {
+  width: 18px;
+  height: 18px;
+  accent-color: var(--primary-accent);
+  cursor: pointer;
+}
+
+.curriculum-checkbox-item .item-label-group {
+  display: flex;
+  flex-direction: column;
+}
+
+.curriculum-checkbox-item .item-name {
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: white;
+}
+
+.curriculum-checkbox-item .item-code {
+  font-size: 0.7rem;
+  color: var(--text-muted);
+  font-family: var(--font-mono);
+}

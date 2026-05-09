@@ -62,7 +62,12 @@ class SchoolFormSerializer(TenantAwareSerializerMixin, serializers.ModelSerializ
 
 class SubjectSerializer(TenantAwareSerializerMixin, serializers.ModelSerializer):
     department_detail = DepartmentSerializer(source='department', read_only=True)
-    forms = SchoolFormSerializer(many=True, read_only=True)
+    forms_detail = SchoolFormSerializer(source='forms', many=True, read_only=True)
+    forms = serializers.PrimaryKeyRelatedField(
+        many=True, 
+        queryset=SchoolForm.unfiltered_objects.all(),
+        required=False
+    )
     
     class Meta:
         model = Subject
