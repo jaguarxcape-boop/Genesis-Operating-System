@@ -863,11 +863,13 @@ export default function AcademicsManager() {
                                     <span>{deptSubjects} Subjects</span>
                                  </div>
                               </div>
-                              <div className="u-flex-center-between u-mt-auto u-pt-4 u-border-t-glass">
-                                 <PremiumButton variant="glass" size="sm" className="config-btn" onClick={(e) => { e.stopPropagation(); handleEdit(d, 'dept'); }}>
-                                    <Settings className="icon-xs icon-margin" /> Modify Dept
+                              <div className="u-flex-row u-gap-2 u-mt-auto u-pt-4 u-border-t-glass">
+                                 <PremiumButton variant="glass" size="sm" onClick={(e) => { e.stopPropagation(); handleEdit(d, 'dept'); }}>
+                                    <Settings className="icon-xs icon-margin" /> Modify
                                  </PremiumButton>
-                                 <span className="u-text-tiny u-uppercase u-text-text-muted">View Details &rarr;</span>
+                                 <PremiumButton variant="primary" size="sm" onClick={(e) => { e.stopPropagation(); setSelectedDeptId(d.id); openAddModal('subject'); }}>
+                                    <GraduationCap className="icon-xs icon-margin" /> Manage Subjects
+                                 </PremiumButton>
                               </div>
                             </div>
                           );
@@ -1596,7 +1598,7 @@ export default function AcademicsManager() {
         <form id="subject-form" onSubmit={(e) => handleSubmit(e, 'subject')} className="academics-form-stack">
           <div className="academics-input-group">
             <label className="academics-label">Parent Department</label>
-            <select name="department" required className="academics-input-premium" defaultValue={editingItem?.department}>
+            <select name="department" required className="academics-input-premium" defaultValue={editingItem?.department || selectedDeptId || ''}>
               <option value="">Select Department</option>
               {data.depts.map(d => <option key={d.id} value={d.id}>{d.name}</option>)}
             </select>
@@ -1663,7 +1665,8 @@ export default function AcademicsManager() {
         <form id="class-form" onSubmit={(e) => handleSubmit(e, 'form')} className="academics-form-stack">
           <div className="academics-input-group">
             <label className="academics-label">Department</label>
-            <select name="department" required className="academics-input-premium" defaultValue={editingItem?.department}>
+            <select name="department" required className="academics-input-premium" defaultValue={editingItem?.department || selectedDeptId || ''}>
+              <option value="">Select Department</option>
               {data.depts.map(d => <option key={d.id} value={d.id}>{d.name}</option>)}
             </select>
           </div>
