@@ -9,6 +9,7 @@ import { getDepartments, getForms } from '../../api/admin/academics';
 
 import RegistrationModal from '../../components/Admin/RegistrationModal';
 import PersonDetailDrawer from '../../components/Admin/PersonDetailDrawer';
+import Pagination from '../../components/Common/Pagination';
 import './PeopleManager.css';
 import './AdminCommon.css';
 
@@ -29,6 +30,9 @@ export default function PeopleManager() {
   const [selectedDept, setSelectedDept] = useState('all');
   const [selectedForm, setSelectedForm] = useState('all');
 
+  const [currentPage, setCurrentPage] = useState(1);
+  const itemsPerPage = 20;
+
   const { roadmap, bootstrapAuth } = useAuthStore();
   const isArchitectureReady = roadmap?.structural_ready && roadmap?.curriculum_ready;
 
@@ -42,6 +46,10 @@ export default function PeopleManager() {
   useEffect(() => {
     fetchData();
   }, [activeTab]);
+
+  useEffect(() => {
+    setCurrentPage(1);
+  }, [searchQuery, selectedDept, selectedForm, activeTab]);
 
   const fetchData = async () => {
     setLoading(true);
@@ -128,6 +136,7 @@ export default function PeopleManager() {
   };
 
   const filteredData = getFilteredData();
+  const paginatedData = filteredData.slice((currentPage - 1) * itemsPerPage, currentPage * itemsPerPage);
 
   if (!roadmap?.structural_ready && !loading) {
     return (
@@ -321,12 +330,12 @@ export default function PeopleManager() {
                   </tr>
                 </thead>
                 <tbody>
-                  {filteredData.length === 0 ? (
+                  {paginatedData.length === 0 ? (
                     <tr>
                       <td colSpan="6" className="u-text-center u-py-8 u-text-text-muted">No students found matching your filters.</td>
                     </tr>
                   ) : (
-                    filteredData.map(s => (
+                    paginatedData.map(s => (
                       <tr key={s.id} onClick={() => setSelectedPerson(s)}>
                         <td className="id-cell">{s.admission_number}</td>
                         <td className="name-cell">
@@ -346,6 +355,12 @@ export default function PeopleManager() {
                   )}
                 </tbody>
               </table>
+              <Pagination 
+                currentPage={currentPage}
+                totalItems={filteredData.length}
+                itemsPerPage={itemsPerPage}
+                onPageChange={setCurrentPage}
+              />
             </div>
           ) : (
             <div className="table-scroll-container">
@@ -361,12 +376,12 @@ export default function PeopleManager() {
                   </tr>
                 </thead>
                 <tbody>
-                  {filteredData.length === 0 ? (
+                  {paginatedData.length === 0 ? (
                     <tr>
                       <td colSpan="5" className="u-text-center u-py-8 u-text-text-muted">No staff found matching your filters.</td>
                     </tr>
                   ) : (
-                    filteredData.map(t => (
+                    paginatedData.map(t => (
                       <tr key={t.id} onClick={() => setSelectedPerson(t)}>
                         <td className="id-cell">{t.employee_id}</td>
                         <td className="name-cell">
@@ -386,6 +401,12 @@ export default function PeopleManager() {
                   )}
                 </tbody>
               </table>
+              <Pagination 
+                currentPage={currentPage}
+                totalItems={filteredData.length}
+                itemsPerPage={itemsPerPage}
+                onPageChange={setCurrentPage}
+              />
             </div>
           )}
         </div>
@@ -393,4 +414,3 @@ export default function PeopleManager() {
     </div>
   );
 }
-

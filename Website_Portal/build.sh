@@ -22,11 +22,11 @@ python manage.py collectstatic --no-input
 echo "Running Migrations..."
 python manage.py migrate
 
-echo "Seeding Platform Administrator..."
-python seed_admin.py
+# echo "Seeding Platform Administrator..."
+# python seed_admin.py
 
-echo "Seeding Students (Lite)..."
-python seed_students_lite.py
+# echo "Seeding Students (Lite)..."
+# python seed_students_lite.py
 
 echo "Build Complete!"
 

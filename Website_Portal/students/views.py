@@ -17,6 +17,7 @@ class StudentProfileViewSet(viewsets.ModelViewSet):
     serializer_class = StudentProfileAdminSerializer
     permission_classes = [InternalAdminPermission]
     lookup_field = 'uuid'
+    pagination_class = None
 
     def get_queryset(self):
         # Enforce Multi-Tenancy Sandbox
@@ -60,6 +61,7 @@ class StudentProfileViewSet(viewsets.ModelViewSet):
 class StudentEnrollmentViewSet(viewsets.ModelViewSet):
     serializer_class = StudentEnrollmentSerializer
     permission_classes = [InternalAdminPermission]
+    pagination_class = None
 
     def get_queryset(self):
         user = self.request.user

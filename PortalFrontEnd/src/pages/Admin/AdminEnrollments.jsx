@@ -35,6 +35,7 @@ import { getEnrollments, getEnrollmentSummary } from '../../api/admin/people';
 import { getForms } from '../../api/admin/academics';
 import { PATHS } from '../../routes/paths';
 import { useTitle } from '../../hooks/useTitle';
+import Pagination from '../../components/Common/Pagination';
 
 import './AdminCommon.css';
 import './AdminEnrollments.css';
@@ -51,10 +52,16 @@ const AdminEnrollments = () => {
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedForm, setSelectedForm] = useState('all');
   const [selectedStatus, setSelectedStatus] = useState('all');
+  const [currentPage, setCurrentPage] = useState(1);
+  const itemsPerPage = 20;
 
   useEffect(() => {
     fetchInitialData();
   }, []);
+
+  useEffect(() => {
+    setCurrentPage(1);
+  }, [searchQuery, selectedForm, selectedStatus]);
 
   const fetchInitialData = async () => {
     setLoading(true);
@@ -318,8 +325,10 @@ const AdminEnrollments = () => {
                            </td>
                          </tr>
                        ) : (
-                         filteredEnrollments.map(e => (
-                           <tr key={e.id} className="hub-row">
+                         filteredEnrollments
+                           .slice((currentPage - 1) * itemsPerPage, currentPage * itemsPerPage)
+                           .map(e => (
+                            <tr key={e.id} className="hub-row">
                               <td className="identity-cell">
                                  <div className="identity-avatar">{e.student_name?.[0]}</div>
                                  <div>
@@ -341,11 +350,18 @@ const AdminEnrollments = () => {
                                  {new Date(e.created_at).toLocaleDateString()}
                               </td>
                            </tr>
-                         ))
+                          ))
                        )}
                     </tbody>
                  </table>
               </div>
+
+              <Pagination 
+                currentPage={currentPage}
+                totalItems={filteredEnrollments.length}
+                itemsPerPage={itemsPerPage}
+                onPageChange={setCurrentPage}
+              />
            </GlassCard>
         </motion.div>
       </motion.div>
@@ -354,4 +370,3 @@ const AdminEnrollments = () => {
 };
 
 export default AdminEnrollments;
-

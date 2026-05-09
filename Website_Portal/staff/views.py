@@ -18,6 +18,7 @@ class TeacherProfileViewSet(TenantAwareViewSetMixin, viewsets.ModelViewSet):
     serializer_class = TeacherProfileAdminSerializer
     permission_classes = [InternalAdminPermission]
     lookup_field = 'uuid'
+    pagination_class = None
 
     def create(self, request, *args, **kwargs):
         serializer = self.get_serializer(data=request.data)
