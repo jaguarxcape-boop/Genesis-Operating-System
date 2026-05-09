@@ -49,10 +49,6 @@ def seed_students():
     # 4. Iterate and Seed
     seeded_count = 0
     from django.db import transaction
-    from django.contrib.auth.hashers import make_password
-    
-    # Pre-hash the default password to avoid expensive hashing in the loop
-    hashed_password = make_password('1234')
     
     with transaction.atomic():
         for i, entry in enumerate(user_data):
@@ -92,9 +88,6 @@ def seed_students():
             # C. Create/Get User
             username = entry.get('username')
             email = entry.get('email')
-            # Use pre-hashed password if it's the default '1234'
-            pwd = entry.get('password')
-            user_pwd = hashed_password if pwd == '1234' else make_password(pwd)
             
             first_name = entry.get('first_name', '')
             last_name = entry.get('last_name', '')
@@ -108,9 +101,11 @@ def seed_students():
                     'last_name': last_name,
                     'role': User.Role.STUDENT,
                     'is_approved': True,
-                    'password': user_pwd
                 }
             )
+            if created:
+                user.set_unusable_password()
+                user.save()
 
             # D. Create Student Profile
             profile, _ = StudentProfile.objects.get_or_create(
