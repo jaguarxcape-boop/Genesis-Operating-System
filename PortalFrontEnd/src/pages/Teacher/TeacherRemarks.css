@@ -364,51 +364,130 @@
 .spinner-small { animation: spin 1s linear infinite; width: 14px; height: 14px; }
 
 /* Responsive */
-@media (max-width: 768px) {
-  .input-row { grid-template-columns: 1fr; }
-  .header-actions span { display: none; }
+@media (max-width: 500px) {
+  .premium-remarks {
+    padding: 12px 10px 100px;
+  }
+
+  .remarks-header {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 15px;
+    margin-bottom: 20px;
+  }
+
+  .header-left {
+    gap: 12px;
+  }
+
+  .btn-back-circle {
+    width: 36px;
+    height: 36px;
+    flex-shrink: 0;
+  }
+
+  .title-group h1 { 
+    font-size: 1.4rem !important; 
+    line-height: 1.2;
+  }
+  
+  .title-group p { font-size: 0.75rem; }
+
+  .header-actions {
+    display: flex;
+    justify-content: flex-start;
+    gap: 8px;
+  }
+
+  .btn-magic-fill, .btn-save-premium {
+    padding: 8px 14px;
+    font-size: 0.8rem;
+    border-radius: 10px;
+  }
+
+  .remarks-tools {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 12px;
+    padding: 12px;
+    margin-bottom: 20px;
+  }
+
+  .search-box-premium {
+    max-width: 100%;
+    padding: 8px 12px;
+  }
+
+  .tool-stats {
+    justify-content: space-between;
+    gap: 10px;
+    font-size: 0.75rem;
+    padding: 0 5px;
+  }
+
+  /* Remark Card Responsive Fixes */
+  .premium-remark-card {
+    padding: 16px 12px;
+    border-radius: 16px;
+  }
+
+  .card-top {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 12px;
+    margin-bottom: 16px;
+  }
+
+  .student-profile-mini {
+    width: 100%;
+  }
+
+  .names h3 { 
+    font-size: 1rem;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 200px;
+  }
+
+  .input-row {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+
+  .card-body {
+    gap: 16px;
+  }
+
+  .input-group label {
+    font-size: 0.65rem;
+    margin-bottom: 4px;
+  }
+
+  .input-group select,
+  .input-group input,
+  .input-group textarea {
+    padding: 10px;
+    font-size: 0.85rem;
+  }
+
+  .textarea-footer {
+    font-size: 0.65rem;
+  }
 }
 
-/* Form Selection Empty View */
-.empty-selection {
-  grid-column: 1 / -1;
-  text-align: center;
-  padding: 40px;
-  color: #94a3b8;
-}
+@media (max-width: 350px) {
+  .title-group h1 { font-size: 1.2rem !important; }
+  
+  .header-actions {
+    flex-wrap: wrap;
+  }
 
-.notification {
-  position: fixed;
-  top: 24px;
-  right: 24px;
-  z-index: 1000;
-  padding: 16px 24px;
-  border-radius: 12px;
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  font-weight: 600;
-  box-shadow: 0 10px 15px -3px rgba(0,0,0,0.1);
-}
+  .btn-magic-fill, .btn-save-premium {
+    flex: 1;
+    justify-content: center;
+  }
 
-.notification.success { background: #10b981; color: white; }
-.notification.error { background: #ef4444; color: white; }
-
-.slide-in {
-  animation: slideIn 0.3s ease-out;
-}
-
-@keyframes slideIn {
-  from { transform: translateX(100%); opacity: 0; }
-  to { transform: translateX(0); opacity: 1; }
-}
-
-@keyframes pulse {
-  0%, 100% { opacity: 1; }
-  50% { opacity: 0.5; }
-}
-
-.animate-pulse {
-  animation: pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+  .names h3 { max-width: 160px; }
 }
 

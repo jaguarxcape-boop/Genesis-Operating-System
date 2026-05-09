@@ -72,14 +72,14 @@ export default function TeacherAssignments() {
           {hasSubjects && (
             <section className="assignment-section">
               <div className="section-title-bar">
-                <span className="count-pill">{data.subjects.length} Assignment {data.subjects.length > 1 && 's'}</span>
+                <span className="count-pill">{data.subjects.length} Assignment{data.subjects.length !== 1 ? 's' : ''}</span>
               </div>
               <div className="assignment-grid">
                 {data.subjects.map(s => (
                   <div key={s.id} className="assignment-item">
                     <div className="item-info">
                       <h3>{s.subject_name}</h3>
-                      <p>{s.form_name} | {s.student_count} Students</p>
+                      <p>{s.form_name} | {s.student_count} Student{s.student_count !== 1 ? 's' : ''}</p>
                     </div>
                     <button className="btn-premium-cyan" onClick={() => navigate(PATHS.TEACHER.GRADES(s.id))}>
                       Manage Grades
@@ -94,14 +94,14 @@ export default function TeacherAssignments() {
             <section className="assignment-section">
               <div className="section-title-bar">
                 <h2>Form Tutor Roles</h2>
-                <span className="count-pill">{data.forms.length} Classes</span>
+                <span className="count-pill">{data.forms.length} Class{data.forms.length !== 1 ? 'es' : ''}</span>
               </div>
               <div className="assignment-grid">
                 {data.forms.map(f => (
                   <div key={f.id} className="assignment-item tutor">
                     <div className="item-info">
                       <h3>{f.form_name}</h3>
-                      <p>{f.student_count} Students | Form Tutor</p>
+                      <p>{f.student_count} Student{f.student_count !== 1 ? 's' : ''} | Form Tutor</p>
                     </div>
                     <div className="item-actions">
                       <button className="btn-premium-cyan" onClick={() => navigate(PATHS.TEACHER.ATTENDANCE(f.id))}>Attendance</button>

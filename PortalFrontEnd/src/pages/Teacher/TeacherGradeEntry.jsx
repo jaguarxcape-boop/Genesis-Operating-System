@@ -23,6 +23,7 @@ import {
 } from 'lucide-react'
 import './TeacherGradeEntry.css'
 import ClassAnalyticsTab from './components/ClassAnalyticsTab'
+import { useMediaQuery } from '../../hooks/useMediaQuery'
 export default function TeacherGradeEntry() {
   const { assignmentId } = useParams()
   const navigate = useNavigate()
@@ -34,16 +35,7 @@ export default function TeacherGradeEntry() {
   const [searchTerm, setSearchTerm] = useState('')
   const [saving, setSaving] = useState(false)
   const [notification, setNotification] = useState(null)
-  const [isMobile, setIsMobile] = useState(window.innerWidth <= 768)
-  
-  // Robust mobile detection
-  useEffect(() => {
-    const handleResize = () => {
-      setIsMobile(window.innerWidth <= 768)
-    }
-    window.addEventListener('resize', handleResize)
-    return () => window.removeEventListener('resize', handleResize)
-  }, [])
+  const isMobile = useMediaQuery('(max-width: 768px)')
   
   const [isExporting, setIsExporting] = useState(false)
   const [isImporting, setIsImporting] = useState(false)
@@ -679,7 +671,7 @@ export default function TeacherGradeEntry() {
         <div className="sticky-action-bar-mobile">
           <div className="bar-info">
             {dirtyCount > 0 ? (
-              <span className="unsaved-badge-bar">{dirtyCount} changes</span>
+              <span className="unsaved-badge-bar">{dirtyCount} change{dirtyCount !== 1 ? 's' : ''}</span>
             ) : (
               <span className="safe-badge">All synced</span>
             )}

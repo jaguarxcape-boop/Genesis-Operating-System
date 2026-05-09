@@ -5,6 +5,7 @@ import { useTitle } from '../../hooks/useTitle'
 import { getDashboard } from '../../api/common/dashboard'
 import { PATHS } from '../../routes/paths'
 import SessionInactive from '../Common/SessionInactive'
+import { ChevronRight } from 'lucide-react'
 import './TeacherDashboard.css'
 
 export default function TeacherDashboard() {
@@ -99,18 +100,24 @@ export default function TeacherDashboard() {
     term_active
   } = data
 
-  const isArchived = session_status === 'TERM_INACTIVE';
+  const isClassTeacher = form_tutor_assignments && form_tutor_assignments.length > 0
+  const totalClasses = form_tutor_assignments.length
+  
+  const totalPendingMarks = form_tutor_assignments.reduce((sum, fa) => {
+    return sum + (fa.marks_stats?.pending || 0)
+  }, 0)
 
-  // Aggregate stats for hero section
-  // Aggregate stats for hero section from backend metadata
-  const totalClasses = data.classes_count || 0
+  const attendancePending = form_tutor_assignments.some(fa => !fa.today_attendance_marked && fa.active_students > 0)
+
+  const isArchived = session_status === 'archived' || session_status === 'TERM_INACTIVE' || !term_active
+
   const totalStudents = data.students_count || 0
-  const totalPendingMarks = data.pending_corrections || 0
-  const attendancePending = data.attendance_pending_count > 0 || form_tutor_assignments.some(fa => (fa.active_students > 0 && !fa.today_attendance_marked))
 
-  // Toggle dropdown
   const toggleDropdown = (id) => {
-    setOpenDropdowns(prev => ({ ...prev, [id]: !prev[id] }))
+    setOpenDropdowns(prev => ({
+      ...prev,
+      [id]: !prev[id]
+    }))
   }
 
   // Progress Bar Component
@@ -191,164 +198,56 @@ export default function TeacherDashboard() {
         </div>
       </header>
 
-      {/* Prominent Class Teacher Banner */}
-      {totalClasses >1 && (
-        <div className="class-teacher-banner">
-          <div className="banner-content">
-            <span className="banner-icon">👑</span>
-            <div className="banner-text">
-              <h3>CLASS TEACHER</h3>
-            
-              <p>{totalClasses} class{totalClasses > 1 ? 'es' : ''} this term</p>
-            </div>
-            <button 
-              className="btn-premium-cyan"
-              onClick={() => navigate(PATHS.TEACHER.CLASS_OVERVIEW(form_tutor_assignments[0]?.id))}
-            >
-              Open First Class →
-            </button>
-          </div>
-        </div>
-      )}
+      {/* Class Teacher Hub - Re-imagined Compact UI */}
+      {isClassTeacher && (
+        <section className="class-hub-section">
+          <div className="section-tag-premium">Class Management Hub</div>
+          
+          <div className="class-hub-list">
+            {form_tutor_assignments.map((fa, index) => {
+              const totalMarks = (fa.marks_stats?.finalized || 0) + (fa.marks_stats?.draft || 0) + (fa.marks_stats?.pending || 0);
+              const progress = totalMarks > 0 ? Math.round(((fa.marks_stats?.finalized || 0) / totalMarks) * 100) : 0;
 
-      {/* Class Teacher Responsibilities */}
-      <section className="responsibility-section">
-
-        <div className="section-header glass">
-          <div className="title-group">
-            <h2>Class Teacher Responsibilities</h2>
-            <p className="section-description">
-              {totalClasses > 0 && (
-                <h5>
-                  You are the class teacher for {
-                    form_tutor_assignments.length === 1 
-                      ? <span className="highlight-text">{form_tutor_assignments[0].name} </span>
-                      : form_tutor_assignments.slice(0, -1).map(fa => fa.name).join(', ') + 
-                        (form_tutor_assignments.length > 2 ? ', and ' : ' and ') + 
-                        form_tutor_assignments[form_tutor_assignments.length - 1].name
-                  }
-                </h5>
-              )}
-              You are class teacher for {totalClasses} class{totalClasses !== 1 ? 'es' : ''} this term.
-            </p>
-          </div>
-          <div className="badge-group">
-            <span className="badge warning">{totalPendingMarks} pending marks</span>
-            <span className={`badge ${attendancePending ? 'warning' : 'success'}`}>
-              {attendancePending ? 'Attendance pending' : "Attendance current"}
-            </span>
-          </div>
-        </div>
-
-        <div className="responsibility-grid">
-          {form_tutor_assignments.map((fa, index) => {
-            const totalMarks = (fa.marks_stats?.finalized || 0) + (fa.marks_stats?.draft || 0) + (fa.marks_stats?.pending || 0)
-            return (
-              <article key={fa.id} className="responsibility-card glass-card" style={{ animationDelay: `${index * 0.1}s` }}>
-                {/* Card Header */}
-                <div className="card-header">
-                  <div className="class-identity">
-                    <h3>{fa.name}</h3>
-                    <p>{fa.department} • {active_term} ({active_year})</p>
-                  </div>
-                  <span className="role-badge">Class Teacher</span>
-                </div>
-
-                {/* Metrics */}
-                <div className="metrics-grid">
-                  <div className="metric-item">
-                    <svg className="metric-icon" viewBox="0 0 24 24" fill="currentColor">
-                      <path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/>
-                    </svg>
-                    <span className="metric-label">Active Students</span>
-                    <span className="metric-value">{fa.active_students || 0}</span>
-                  </div>
-                  <div className="metric-item">
-                    <svg className="metric-icon" viewBox="0 0 24 24" fill="currentColor">
-                      <path d="M20 4H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 14H4V8l8 5 8-5v10zm-8-7L4 6v2l8 5 8-5V6l-8 5z"/>
-                    </svg>
-                    <span className="metric-label">Subjects</span>
-                    <span className="metric-value">{fa.subjects_this_term || 0}</span>
-                  </div>
-                  <div className="metric-item success">
-                    <span className="metric-label">Finalized</span>
-                    <span className="metric-value">{fa.marks_stats?.finalized || 0}</span>
-                  </div>
-                  <div className="metric-item warning">
-                    <span className="metric-label">Draft</span>
-                    <span className="metric-value">{fa.marks_stats?.draft || 0}</span>
-                  </div>
-                  <div className="metric-item danger">
-                    <span className="metric-label">Pending</span>
-                    <span className="metric-value">{fa.marks_stats?.pending || 0}</span>
-                  </div>
-                </div>
-
-                {/* Progress Bar */}
-                <div className="progress-section">
-                  <label>Marks Completion</label>
-                  <ProgressBar 
-                    finalized={fa.marks_stats?.finalized || 0}
-                    draft={fa.marks_stats?.draft || 0}
-                    pending={fa.marks_stats?.pending || 0}
-                    total={totalMarks}
-                  />
-                </div>
-
-                {/* Attendance & Footer */}
-                <div className="card-footer">
-                  <div className="attendance-box">
-                    <div>
-                      <label>Today's Attendance</label>
-                      {fa.active_students === 0 ? (
-                        <p className="muted">No active students</p>
-                      ) : fa.today_attendance_marked ? (
-                        <p className="success-text">✅ Marked today</p>
-                      ) : (
-                        <p className="warning-text">⚠️ Mark today</p>
-                      )}
+              return (
+                <div key={fa.id} className="class-row-premium glass-card" style={{ animationDelay: `${index * 0.1}s` }}>
+                  <div className="row-main">
+                    <div className="class-info">
+                      <h3>{fa.name}</h3>
+                      <div className="class-meta-pills">
+                        <span className="meta-pill">{fa.active_students || 0} Students</span>
+                        <span className={`meta-pill ${fa.marks_stats?.pending > 0 ? 'warning' : 'success'}`}>
+                          {fa.marks_stats?.pending || 0} Pending Marks
+                        </span>
+                        {!fa.today_attendance_marked && fa.active_students > 0 && (
+                          <span className="meta-pill danger">Attendance Pending</span>
+                        )}
+                      </div>
                     </div>
-                    <span className={`attendance-badge ${fa.today_attendance_marked || fa.active_students === 0 ? 'success' : 'warning'}`}>
-                      {fa.today_attendance_marked || fa.active_students === 0 ? 'OK' : 'PENDING'}
-                    </span>
-                  </div>
-                  <div className="card-actions">
-                    <div className="quick-actions">
+                    
+                    <div className="row-actions">
+                      <div className="progress-mini">
+                        <div className="progress-bar-inner" style={{ width: `${progress}%` }}></div>
+                        <span>{progress}%</span>
+                      </div>
                       <button 
-                        className="quick-toggle" 
-                        onClick={() => toggleDropdown(fa.id)}
-                        aria-expanded={openDropdowns[fa.id]}
+                        className="btn-manage-class"
+                        onClick={() => navigate(PATHS.TEACHER.CLASS_OVERVIEW(fa.id))}
                       >
-                        Actions <span className={`arrow ${openDropdowns[fa.id] ? 'up' : ''}`}>▼</span>
+                        Manage <ChevronRight size={16} />
                       </button>
-                      {openDropdowns[fa.id] && (
-                        <div className="dropdown-menu">
-                          <button onClick={() => !isArchived && navigate(PATHS.TEACHER.ATTENDANCE(fa.id))} disabled={isArchived}>Take Attendance</button>
-                          <button onClick={() => !isArchived && navigate(PATHS.TEACHER.REMARKS(fa.id))} disabled={isArchived}>Student Remarks</button>
-                          <button onClick={() => navigate(PATHS.TEACHER.GRADES_FORM(fa.id))}>View All Marks</button>
-                        </div>
-                      )}
                     </div>
-                    <button className="btn-premium-cyan" onClick={() => navigate(PATHS.TEACHER.CLASS_OVERVIEW(fa.id))}>
-                      Open Class
-                    </button>
                   </div>
                 </div>
-              </article>
-            )
-          })}
-        </div>
-      </section>
+              );
+            })}
+          </div>
+        </section>
+      )}
 
       {/* Subject Assignments */}
       {subject_assignments.length > 0 && (
         <section className="subject-section">
-          <div className="section-header glass">
-            <div>
-              <h2>Subject Teaching Assignments</h2>
-              <p>Grade entry for your subjects this term</p>
-            </div>
-          </div>
+          <div className="section-tag-premium">Subjects Assigned</div>
           <div className="subject-grid">
             {subject_assignments.map((sa, index) => (
               <div key={sa.id} className="subject-card glass-card" style={{ animationDelay: `${0.2 + index * 0.05}s` }}>

@@ -184,40 +184,86 @@
   cursor: not-allowed;
 }
 
-/* Metrics */
-.metrics-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
-  gap: var(--spacing-xl);
-  margin-bottom: var(--spacing-3xl);
+.overview-stats-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 24px;
 }
 
-.metric-card {
-  background: var(--color-surface-soft);
-  padding: var(--spacing-xl);
-  border-radius: var(--radius-lg);
-  border: 1px solid var(--border-color);
+.stat-pill {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 16px;
+  background: var(--glass-bg);
+  backdrop-filter: var(--glass-blur);
+  border: 1px solid var(--glass-border);
+  border-radius: 99px;
+  color: var(--color-text-primary);
+  font-size: 0.85rem;
+  transition: all 0.3s ease;
 }
 
-.metric-card .label {
-  display: block;
-  font-size: var(--font-size-xs);
+.stat-pill .label {
   color: var(--color-text-secondary);
-  text-transform: uppercase;
-  margin-bottom: var(--spacing-xs);
+  font-weight: 500;
 }
 
-.metric-card .value {
-  display: block;
-  font-size: var(--font-size-2xl);
-  font-weight: var(--font-weight-black);
+.stat-pill .value {
+  font-weight: 700;
 }
 
-.metric-card .value.success { color: var(--color-success); }
-
-.metric-card .hint {
-  font-size: var(--font-size-xs);
+.stat-pill .hint {
+  font-size: 0.75rem;
   color: var(--color-text-muted);
+}
+
+@media (max-width: 450px) {
+  .attendance-register-container {
+    padding: 15px 10px 100px;
+  }
+
+  .register-identity {
+    padding: 15px;
+    margin-bottom: 20px;
+  }
+
+  .register-identity__school { font-size: 1.4rem; }
+
+  .register-controls {
+    padding: 15px;
+    margin-bottom: 15px;
+  }
+
+  .register-header {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 15px;
+    margin-bottom: 15px;
+  }
+
+  .header-info h1 { font-size: 1.5rem; }
+
+  .overview-stats-pills {
+    gap: 8px;
+    margin-bottom: 15px;
+  }
+
+  .stat-pill {
+    padding: 6px 12px;
+    font-size: 0.75rem;
+    flex: 1 1 auto;
+    justify-content: center;
+  }
+
+  .week-switcher {
+    gap: 15px;
+    padding: 8px;
+  }
+
+  .week-info { min-width: auto; }
+  .week-label { font-size: 0.9rem; }
 }
 
 /* Week Switcher */

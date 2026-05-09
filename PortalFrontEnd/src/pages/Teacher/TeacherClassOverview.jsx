@@ -1,9 +1,7 @@
 import React, { useState, useEffect } from 'react'
 import { useParams, useNavigate } from 'react-router-dom'
 import { 
-  teacherGetClassStudents, 
-  teacherGetAssessmentTemplate, 
-  teacherImportAssessments 
+  teacherGetClassStudents
 } from '../../api/teacher/teacher'
 import { 
   Users, 
@@ -16,12 +14,7 @@ import {
   ShieldAlert,
   Mail,
   Calendar,
-  ShieldCheck,
-  X,
-  FileDown,
-  Upload,
-  Download,
-  CheckCircle2
+  X
 } from 'lucide-react'
 import { PATHS } from '../../routes/paths'
 import { usePremiumNotification } from '../../context/PremiumNotificationProvider'
@@ -35,9 +28,6 @@ export default function TeacherClassOverview() {
   const [data, setData] = useState({ students: [] })
   const [searchTerm, setSearchTerm] = useState('')
   const [selectedStudent, setSelectedStudent] = useState(null)
-  const [isExporting, setIsExporting] = useState(false)
-  const [isImporting, setIsImporting] = useState(false)
-  const [importResult, setImportResult] = useState(null)
 
   useEffect(() => {
     async function loadData() {
@@ -73,48 +63,7 @@ export default function TeacherClassOverview() {
     )
   }
 
-  const handleDownloadTemplate = async () => {
-    setIsExporting(true)
-    try {
-      const filename = `Assessment_${data.form_code}_${new Date().toISOString().split('T')[0]}.xlsx`
-      await teacherGetAssessmentTemplate(faId, filename)
-    } catch (error) {
-      console.error('Download failed:', error)
-      notify('Failed to generate assessment template. Please try again.', 'error')
-    } finally {
-      setIsExporting(false)
-    }
-  }
 
-  const handleImportExcel = async (e) => {
-    const file = e.target.files[0]
-    if (!file) return
-
-    setIsImporting(true)
-    setImportResult(null)
-    
-    try {
-      const response = await teacherImportAssessments(file)
-      setImportResult({
-        success: true,
-        message: response.summary,
-        errors: response.errors
-      })
-      // Refresh data to show updated statuses
-      const updatedData = await teacherGetClassStudents(faId, 'FORM')
-      setData(updatedData)
-    } catch (error) {
-      console.error('Import failed:', error)
-      setImportResult({
-        success: false,
-        message: error.message || 'Failed to process assessment file.'
-      })
-    } finally {
-      setIsImporting(false)
-      // Reset input
-      e.target.value = ''
-    }
-  }
 
   const filteredStudents = data.students.filter(s => 
     s.name.toLowerCase().includes(searchTerm.toLowerCase()) || 
@@ -145,89 +94,39 @@ export default function TeacherClassOverview() {
         </div>
       </div>
 
-      <div className="stats-grid">
-        <div className="stat-card">
-          <div className="stat-icon students">
-            <Users size={24} />
-          </div>
-          <div className="stat-info">
-            <label>Total Enrolled</label>
-            <span className="value">{data.students.length}</span>
-          </div>
+      <div className="quick-actions-bar">
+        <button 
+          className="btn-action-primary"
+          onClick={() => navigate(PATHS.TEACHER.ATTENDANCE(faId))}
+        >
+          <Calendar size={18} />
+          <span>Mark Register</span>
+        </button>
+        <button 
+          className="btn-action-secondary"
+          onClick={() => navigate(PATHS.TEACHER.REMARKS(faId))}
+        >
+          <MessageSquare size={18} />
+          <span>Input Remarks</span>
+        </button>
+      </div>
+
+      <div className="overview-stats-pills">
+        <div className="stat-pill">
+          <Users size={16} />
+          <span className="label">Enrolled:</span>
+          <span className="value">{data.students.length}</span>
         </div>
-        <div className="stat-card">
-          <div className="stat-icon remarks">
-            <MessageSquare size={24} />
-          </div>
-          <div className="stat-info">
-            <label>Remarks Pending</label>
-            <span className="value">{pendingRemarks}</span>
-          </div>
+        <div className="stat-pill">
+          <MessageSquare size={16} />
+          <span className="label">Remarks:</span>
+          <span className="value">{pendingRemarks} Pending</span>
           {pendingRemarks > 0 && (
-            <button className="btn-premium-cyan" style={{ padding: '6px 12px', borderRadius: '8px', fontSize: '0.75rem', position: 'absolute', right: '24px' }} onClick={() => navigate(PATHS.TEACHER.REMARKS(faId))}>
-              Finalize All
+            <button className="btn-finalize-mini" onClick={() => navigate(PATHS.TEACHER.REMARKS(faId))}>
+              Finish
             </button>
           )}
         </div>
-      </div>
-
-      {/* Imperial Assessment Portal - NEW */}
-      <div className="assessment-portal-card glass-panel">
-        <div className="portal-header">
-          <div className="portal-title">
-            <div className="portal-icon">
-              <ShieldCheck size={20} />
-            </div>
-            <div>
-              <h3>Imperial Assessment Portal</h3>
-              <p>Bulk manage terminal evaluations and narratives via Microsoft Excel</p>
-            </div>
-          </div>
-          <div className="portal-actions">
-            <button 
-              className="btn-premium-secondary" 
-              onClick={handleDownloadTemplate}
-              disabled={isExporting}
-            >
-              <FileDown size={18} />
-              <span>{isExporting ? 'Generating...' : 'Export Template'}</span>
-            </button>
-            <div className="upload-wrapper">
-              <input 
-                type="file" 
-                id="assessment-upload" 
-                accept=".xlsx" 
-                onChange={handleImportExcel}
-                hidden
-                disabled={isImporting}
-              />
-              <label htmlFor="assessment-upload" className={`btn-premium-cyan ${isImporting ? 'disabled' : ''}`}>
-                <Upload size={18} />
-                <span>{isImporting ? 'Processing...' : 'Import Assessments'}</span>
-              </label>
-            </div>
-          </div>
-        </div>
-
-        {importResult && (
-          <div className={`import-feedback ${importResult.success ? 'success' : 'error'}`}>
-            <div className="feedback-content">
-              {importResult.success ? <CheckCircle2 size={18} /> : <ShieldAlert size={18} />}
-              <p>{importResult.message}</p>
-            </div>
-            {importResult.errors?.length > 0 && (
-              <div className="error-list">
-                {importResult.errors.slice(0, 3).map((err, i) => (
-                  <span key={i} className="error-item">• {err}</span>
-                ))}
-                {importResult.errors.length > 3 && <span>...and {importResult.errors.length - 3} more</span>}
-              </div>
-            )}
-            <button className="close-feedback" onClick={() => setImportResult(null)}>
-              <X size={14} />
-            </button>
-          </div>
-        )}
       </div>
 
       <div className="roster-container">

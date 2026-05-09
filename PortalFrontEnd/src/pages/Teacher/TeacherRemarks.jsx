@@ -15,6 +15,7 @@ import {
   Users
 } from 'lucide-react'
 import './TeacherRemarks.css'
+import { useMediaQuery } from '../../hooks/useMediaQuery'
 
 const conductRatings = [
   'EXCELLENT', 'VERY GOOD', 'GOOD', 'FAIR', 'NEEDS IMPROVEMENT'
@@ -23,6 +24,7 @@ const conductRatings = [
 export default function TeacherRemarks() {
   const { formId } = useParams()
   const navigate = useNavigate()
+  const isMobile = useMediaQuery('(max-width: 768px)')
   
   const [loading, setLoading] = useState(true)
   const [data, setData] = useState({ students: [], is_locked: false })
@@ -202,21 +204,16 @@ export default function TeacherRemarks() {
              disabled={saving || data.is_locked}
              title="Auto-generate remarks for all students"
            >
-             <Star size={18} />
-             <span>Magic Fill</span>
+             <Star size={16} />
+             <span className="btn-text-desktop">Magic Fill</span>
            </button>
-           {dirtyCount > 0 && (
-             <span className="unsaved-badge animate-pulse">
-               {dirtyCount} unsaved changes
-             </span>
-           )}
            <button 
              className="btn-save-premium" 
              onClick={handleSave}
              disabled={saving || dirtyCount === 0 || data.is_locked}
            >
-             {saving ? <Loader2 className="spinner-small" /> : <Save size={18} />}
-             <span>{saving ? 'Saving...' : 'Save All Changes'}</span>
+             {saving ? <Loader2 className="spinner-small" /> : <Save size={16} />}
+             <span className="btn-text-desktop">{saving ? 'Saving...' : 'Save All'}</span>
            </button>
         </div>
       </header>
@@ -304,6 +301,31 @@ export default function TeacherRemarks() {
           </div>
         )}
       </div>
+
+      {isMobile && (
+        <div className="sticky-action-bar-mobile">
+          <div className="bar-info">
+            {dirtyCount > 0 ? (
+              <span className="unsaved-badge-bar">{dirtyCount} change{dirtyCount !== 1 ? 's' : ''}</span>
+            ) : (
+              <span className="safe-badge">All synced</span>
+            )}
+          </div>
+          <div className="bar-actions">
+            <button className="btn-magic-bar" onClick={handleMagicFill} disabled={data.is_locked}>
+              <Star size={18} />
+            </button>
+            <button 
+              className="btn-save-bar" 
+              onClick={handleSave} 
+              disabled={saving || dirtyCount === 0 || data.is_locked}
+            >
+              {saving ? <Loader2 className="spinner" size={18} /> : <Save size={18} />}
+              <span>Save</span>
+            </button>
+          </div>
+        </div>
+      )}
     </div>
   )
 }

@@ -277,13 +277,30 @@
   }
 
   .item-actions {
-    margin-top: 0.5rem;
+    margin-top: 1rem;
+    display: flex;
+    gap: 10px;
+    width: 100%;
   }
 
-  .btn-item-action {
-    padding: 0.8rem;
-    font-size: 0.9rem;
-    border-radius: 12px;
+  .item-actions button,
+  .assignment-item > button {
+    flex: 1;
+    padding: 0.85rem !important;
+    font-size: 0.9rem !important;
+    border-radius: 12px !important;
+    white-space: nowrap;
+  }
+}
+
+@media (max-width: 350px) {
+  .item-actions {
+    flex-direction: column;
+    gap: 8px;
+  }
+  
+  .item-actions button {
+    width: 100%;
   }
 }
 

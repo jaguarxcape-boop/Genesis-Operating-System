@@ -236,21 +236,19 @@ export default function AttendanceRegister() {
           </div>
         </header>
 
-        <div className="metrics-grid">
-          <div className="metric-card">
-            <span className="label">Class Enrollment</span>
+        <div className="overview-stats-pills">
+          <div className="stat-pill">
+            <span className="label">Enrolled:</span>
             <span className="value">{data.class_enrollment.total}</span>
-            <span className="hint">{data.class_enrollment.boys} Boys, {data.class_enrollment.girls} Girls</span>
+            <span className="hint">({data.class_enrollment.boys}B, {data.class_enrollment.girls}G)</span>
           </div>
-          <div className="metric-card">
-            <span className="label">Attendance Rate</span>
+          <div className="stat-pill">
+            <span className="label">Rate:</span>
             <span className="value success">{activePanel.summary.attendance_rate_label}</span>
-            <span className="hint">{activePanel.summary.attended_count}/{activePanel.summary.total_expected_marks} marks</span>
           </div>
-          <div className="metric-card">
-            <span className="label">Status</span>
+          <div className="stat-pill">
+            <span className="label">Status:</span>
             <span className="value">{activePanel.editable_day_count > 0 ? 'Open' : 'Closed'}</span>
-            <span className="hint">{activePanel.editable_day_count} editable days</span>
           </div>
         </div>
 
