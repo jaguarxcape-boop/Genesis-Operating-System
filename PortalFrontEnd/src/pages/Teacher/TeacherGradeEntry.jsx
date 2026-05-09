@@ -294,7 +294,7 @@ export default function TeacherGradeEntry() {
           </button>
           <div className="title-group">
             <h1>Grade Entry</h1>
-            <p className="subtitle-mobile-hide">Subject Academic Performance Tracking</p>
+            <p className="subtitle-mobile-hide">Academic Performance Tracking</p>
           </div>
         </div>
 
@@ -304,7 +304,7 @@ export default function TeacherGradeEntry() {
             onClick={() => setActiveTab('ENTRY')}
           >
             <TableIcon size={16} />
-            <span>Grade Entry</span>
+            <span>Entry</span>
           </button>
           <button 
             className={`tab-btn ${activeTab === 'ANALYTICS' ? 'active' : ''}`}
@@ -322,15 +322,11 @@ export default function TeacherGradeEntry() {
                  className="btn-magic-fill" 
                  onClick={handleMagicFill}
                  disabled={saving || isLocked}
+                 title="Magic Fill (Demo)"
                >
                  <ShieldCheck size={18} />
-                 <span>Magic Fill</span>
+                 <span className="btn-text-desktop">Magic Fill</span>
                </button>
-               {dirtyCount > 0 && (
-                 <span className="unsaved-badge">
-                   {dirtyCount}
-                 </span>
-               )}
                <button 
                  className="btn-save-premium" 
                  onClick={handleSave}
@@ -344,44 +340,30 @@ export default function TeacherGradeEntry() {
         </div>
       </header>
 
-      {/* Criteria Card */}
-      {criteria && (
-        <section className="criteria-summary-card">
-          <div className="criteria-info">
-            <h2>{criteria.name}</h2>
-            <p>Institutional Grading Scheme • Active Term</p>
-          </div>
-          <div className="criteria-summary-metrics">
-            <span>CA: {criteria.ca_total_max} marks</span>
-            <span>Weights: {criteria.ca_weightage}% / {criteria.exam_weightage}%</span>
-          </div>
-        </section>
-      )}
+      {activeTab === 'ENTRY' && (
+        <div className="entry-management-row">
+          {/* Criteria & Scheme - COMPACT */}
+          {criteria && (
+            <div className="scheme-context-card">
+              <div className="scheme-icon">
+                <ShieldCheck size={18} />
+              </div>
+              <div className="scheme-details">
+                <h3>{criteria.name}</h3>
+                <p>Scheme: {criteria.ca_total_max} CA / {criteria.exam_max} Exam • Weights: {criteria.ca_weightage}%/{criteria.exam_weightage}%</p>
+              </div>
+            </div>
+          )}
 
-      {/* Imperial Assessment Portal - NEW */}
-      <div className="assessment-portal-card glass-panel" style={{ marginBottom: '24px', padding: '20px' }}>
-        <div className="portal-header" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-          <div className="portal-title" style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
-            <div className="portal-icon" style={{ 
-              width: '40px', height: '40px', borderRadius: '10px', 
-              background: 'linear-gradient(135deg, #0891b2, #0e7490)', 
-              color: 'white', display: 'flex', alignItems: 'center', justifyContent: 'center' 
-            }}>
-              <ShieldCheck size={20} />
-            </div>
-            <div>
-              <h3 style={{ margin: 0, fontSize: '1rem', fontWeight: 700 }}>Imperial Grading Portal</h3>
-              <p style={{ margin: 0, fontSize: '0.85rem', color: '#64748b' }}>Bulk import student scores via Microsoft Excel</p>
-            </div>
-          </div>
-          <div className="portal-actions">
+          {/* Utility Portal - COMPACT */}
+          <div className="utility-portal-mini">
             <button 
-              className="btn-premium-secondary" 
+              className="btn-utility" 
               onClick={handleDownloadTemplate}
               disabled={isExporting}
             >
               <FileDown size={16} />
-              <span>{isExporting ? '...' : 'Export'}</span>
+              <span>{isExporting ? 'Exporting...' : 'Excel Template'}</span>
             </button>
             <div className="upload-wrapper">
               <input 
@@ -392,41 +374,26 @@ export default function TeacherGradeEntry() {
                 hidden
                 disabled={isImporting}
               />
-              <label htmlFor="assessment-upload" className={`btn-premium-cyan ${isImporting ? 'disabled' : ''}`}>
+              <label htmlFor="assessment-upload" className={`btn-utility primary ${isImporting ? 'disabled' : ''}`}>
                 <Upload size={16} />
-                <span>{isImporting ? '...' : 'Import'}</span>
+                <span>{isImporting ? 'Importing...' : 'Upload Scores'}</span>
               </label>
             </div>
           </div>
         </div>
+      )}
 
-        {importResult && (
-          <div className={`import-feedback ${importResult.success ? 'success' : 'error'}`} style={{ 
-            marginTop: '16px', padding: '12px', borderRadius: '8px', 
-            background: importResult.success ? 'rgba(16, 185, 129, 0.1)' : 'rgba(239, 68, 68, 0.1)',
-            border: `1px solid ${importResult.success ? '#10b981' : '#ef4444'}`,
-            position: 'relative'
-          }}>
-            <div className="feedback-content" style={{ display: 'flex', alignItems: 'center', gap: '8px', color: importResult.success ? '#059669' : '#dc2626' }}>
-              {importResult.success ? <CheckCircle2 size={16} /> : <AlertCircle size={16} />}
-              <p style={{ margin: 0, fontSize: '0.875rem', fontWeight: 600 }}>{importResult.message}</p>
-            </div>
-            {importResult.errors?.length > 0 && (
-              <div className="error-list" style={{ marginTop: '8px', fontSize: '0.8rem', color: '#dc2626', paddingLeft: '24px' }}>
-                {importResult.errors.slice(0, 2).map((err, i) => (
-                  <div key={i}>• {err}</div>
-                ))}
-                {importResult.errors.length > 2 && <div>...and {importResult.errors.length - 2} more errors</div>}
-              </div>
-            )}
-            <button className="close-feedback" onClick={() => setImportResult(null)} style={{ 
-              position: 'absolute', top: '8px', right: '8px', background: 'none', border: 'none', cursor: 'pointer', color: '#64748b' 
-            }}>
-              <X size={14} />
-            </button>
+      {importResult && (
+        <div className={`import-feedback-banner ${importResult.success ? 'success' : 'error'}`}>
+          <div className="feedback-content">
+            {importResult.success ? <CheckCircle2 size={16} /> : <AlertCircle size={16} />}
+            <p>{importResult.message}</p>
           </div>
-        )}
-      </div>
+          <button className="close-feedback" onClick={() => setImportResult(null)}>
+            <X size={14} />
+          </button>
+        </div>
+      )}
 
       {activeTab === 'ENTRY' ? (
         <>

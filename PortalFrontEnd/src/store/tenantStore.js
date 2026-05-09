@@ -1,6 +1,5 @@
 import { create } from 'zustand';
 import { ENDPOINTS, PLATFORM_DOMAIN } from '../api/config';
-
 const updateDynamicManifest = (name, color, logo) => {
     const manifest = {
         "name": name || "Genesis Operating System",
@@ -25,14 +24,13 @@ const updateDynamicManifest = (name, color, logo) => {
         "orientation": "portrait"
     };
     const stringManifest = JSON.stringify(manifest);
-    const blob = new Blob([stringManifest], {type: 'application/json'});
+    const blob = new Blob([stringManifest], { type: 'application/json' });
     const manifestURL = URL.createObjectURL(blob);
     const manifestLink = document.querySelector('#dynamic-manifest');
     if (manifestLink) {
         manifestLink.setAttribute('href', manifestURL);
     }
 };
-
 const useTenantStore = create((set, get) => ({
     schoolId: null,
     schoolName: 'Genesis Operating System',
@@ -43,26 +41,26 @@ const useTenantStore = create((set, get) => ({
     error: null,
     tenantNotFound: false,
     isMarketingSite: false,
-    
+
     setSchoolId: (id) => set({ schoolId: id }),
 
 
     hydrateTenant: async () => {
         try {
             set({ isLoading: true, error: null });
-            
+
             const hostname = window.location.hostname;
-            
+
             // 1. Identify if we are on the root domain (Marketing Site Mode)
             // If hostname matches the PLATFORM_DOMAIN exactly or is 'www' prefix
             const isRoot = (hostname === PLATFORM_DOMAIN) || (hostname === `www.${PLATFORM_DOMAIN}`);
 
 
             if (isRoot) {
-                set({ 
-                    isMarketingSite: true, 
+                set({
+                    isMarketingSite: true,
                     isLoading: false,
-                    schoolName: 'Genesis Operating System' 
+                    schoolName: 'Genesis Operating System'
                 });
                 updateDynamicManifest('Genesis Operating System', '#0f172a', '/icon-512.png');
                 document.title = "Genesis Operating System | Elite Institutional Governance & Revenue Security";
@@ -90,13 +88,13 @@ const useTenantStore = create((set, get) => ({
 
             // Hit the real backend endpoint
             const response = await fetch(`${ENDPOINTS.TENANT_CONFIG}?subdomain=${targetSubdomain}`);
-            
+
             if (!response.ok) {
                 // If school not found, trigger the invalid tenant flow
-                set({ 
-                    isLoading: false, 
+                set({
+                    isLoading: false,
                     tenantNotFound: true,
-                    isMarketingSite: false 
+                    isMarketingSite: false
                 });
                 return;
             }
@@ -116,16 +114,16 @@ const useTenantStore = create((set, get) => ({
                 isLoading: false,
                 tenantNotFound: false
             });
-            
+
             updateDynamicManifest(data.name, data.primaryColor, data.logoUrl);
             document.title = `${data.name} | Genesis OS`;
-            
+
             // Dynamic Meta Description for Schools
             const metaDescription = document.querySelector('meta[name="description"]');
             if (metaDescription) {
                 metaDescription.setAttribute('content', `Welcome to the official portal for ${data.name}. Manage academics, finance, and institutional governance powered by Genesis OS.`);
             }
-            
+
             let oldLink = document.querySelector("link[rel~='icon']");
             if (oldLink) {
                 const newLink = document.createElement('link');
@@ -137,12 +135,12 @@ const useTenantStore = create((set, get) => ({
                 document.head.removeChild(oldLink);
                 document.head.appendChild(newLink);
             }
-            
+
         } catch (error) {
             console.error("Critical: Failed to hydrate SaaS tenant configuration", error);
             // On hard error (network), still fallback to generic
             set({
-                error: null, 
+                error: null,
                 isLoading: false,
                 schoolName: 'Genesis Operating System'
             });
