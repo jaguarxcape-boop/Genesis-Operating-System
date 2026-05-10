@@ -444,13 +444,35 @@
   background: var(--bg-surface);
   border: 1px solid var(--glass-border);
   border-radius: 24px;
-  overflow: hidden;
+  overflow-x: auto; /* Enable horizontal scroll */
+  overflow-y: hidden;
   box-shadow: var(--shadow-glass);
+  -webkit-overflow-scrolling: touch; /* Smooth scroll on iOS */
 }
 
 .grade-table-premium {
   width: 100%;
   border-collapse: collapse;
+  min-width: 800px; /* Ensure table doesn't squish too much */
+}
+
+/* Custom Scrollbar for Spreadsheet */
+.spreadsheet-wrapper::-webkit-scrollbar {
+  height: 6px;
+}
+
+.spreadsheet-wrapper::-webkit-scrollbar-track {
+  background: rgba(255, 255, 255, 0.02);
+  border-radius: 10px;
+}
+
+.spreadsheet-wrapper::-webkit-scrollbar-thumb {
+  background: rgba(56, 189, 248, 0.2);
+  border-radius: 10px;
+}
+
+.spreadsheet-wrapper::-webkit-scrollbar-thumb:hover {
+  background: var(--primary-accent);
 }
 
 .grade-table-premium th {
@@ -477,6 +499,21 @@
   align-items: center;
   gap: 1rem;
   min-width: 200px;
+}
+
+/* Sticky Student Identity Column */
+.grade-table-premium th:first-child,
+.grade-table-premium td:first-child {
+  position: sticky;
+  left: 0;
+  z-index: 20;
+  background: #0f172a; /* solid background for sticky column */
+  box-shadow: 4px 0 10px rgba(0, 0, 0, 0.3);
+}
+
+.grade-table-premium th:first-child {
+  z-index: 21;
+  background: #1e293b;
 }
 
 .avatar-mini {
@@ -594,6 +631,34 @@
 .p-btn:disabled {
   opacity: 0.3;
   cursor: not-allowed;
+}
+
+/* Status Tags & Badges */
+.status-pill, .badge {
+  padding: 4px 10px;
+  border-radius: 8px;
+  font-size: 0.7rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid transparent;
+  white-space: nowrap;
+  min-width: 65px;
+}
+
+.status-pill.draft, .badge.draft {
+  background: rgba(245, 158, 11, 0.12);
+  color: #fbbf24;
+  border-color: rgba(245, 158, 11, 0.2);
+}
+
+.status-pill.complete, .badge.complete {
+  background: rgba(16, 185, 129, 0.12);
+  color: #34d399;
+  border-color: rgba(16, 185, 129, 0.2);
 }
 
 /* 9. Mobile Overrides - AGGRESSIVE */

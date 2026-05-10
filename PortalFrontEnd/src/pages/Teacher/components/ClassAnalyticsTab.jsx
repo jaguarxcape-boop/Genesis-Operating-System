@@ -129,11 +129,28 @@ export default function ClassAnalyticsTab({ assignmentId, type }) {
             <ResponsiveContainer width="99%" height="100%">
               <BarChart data={distribution} margin={{ top: 0, right: 0, left: -20, bottom: 0 }}>
                 <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="rgba(255,255,255,0.05)" />
-                <XAxis dataKey="grade" axisLine={false} tickLine={false} tick={{ fontSize: 11, fontWeight: 600, fill: '#64748b' }} />
-                <YAxis hide />
+                <XAxis 
+                  dataKey="grade" 
+                  axisLine={false} 
+                  tickLine={false} 
+                  tick={{ fontSize: 11, fontWeight: 600, fill: '#64748b' }} 
+                />
+                <YAxis 
+                  axisLine={false} 
+                  tickLine={false} 
+                  tick={{ fontSize: 10, fontWeight: 600, fill: '#64748b' }}
+                  allowDecimals={false}
+                />
                 <Tooltip 
                   cursor={{ fill: 'rgba(255,255,255,0.05)' }}
-                  contentStyle={{ borderRadius: '12px', background: '#0f172a', border: '1px solid rgba(255,255,255,0.1)', boxShadow: '0 10px 15px -3px rgba(0,0,0,0.1)' }}
+                  contentStyle={{ 
+                    borderRadius: '12px', 
+                    background: '#1e293b', 
+                    border: '1px solid rgba(255,255,255,0.1)', 
+                    boxShadow: '0 10px 25px -5px rgba(0,0,0,0.5)' 
+                  }}
+                  labelStyle={{ color: '#fff', fontWeight: 800, marginBottom: '4px' }}
+                  itemStyle={{ color: 'var(--primary-accent)', fontSize: '0.85rem', fontWeight: 600 }}
                 />
                 <Bar dataKey="count" radius={[6, 6, 0, 0]}>
                   {distribution.map((entry, index) => (
@@ -163,9 +180,21 @@ export default function ClassAnalyticsTab({ assignmentId, type }) {
                   </defs>
                   <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="rgba(255,255,255,0.05)" />
                   <XAxis dataKey="label" axisLine={false} tickLine={false} tick={{ fontSize: 9, fill: '#64748b' }} />
-                  <YAxis domain={[0, 100]} hide />
+                  <YAxis 
+                    domain={[0, 100]} 
+                    axisLine={false} 
+                    tickLine={false} 
+                    tick={{ fontSize: 10, fontWeight: 600, fill: '#64748b' }}
+                  />
                   <Tooltip 
-                    contentStyle={{ borderRadius: '12px', background: '#0f172a', border: '1px solid rgba(255,255,255,0.1)', boxShadow: '0 10px 15px -3px rgba(0,0,0,0.1)' }}
+                    contentStyle={{ 
+                      borderRadius: '12px', 
+                      background: '#1e293b', 
+                      border: '1px solid rgba(255,255,255,0.1)', 
+                      boxShadow: '0 10px 25px -5px rgba(0,0,0,0.5)' 
+                    }}
+                    labelStyle={{ color: '#fff', fontWeight: 800 }}
+                    itemStyle={{ color: 'var(--primary-accent)', fontWeight: 600 }}
                   />
                   <Area type="monotone" dataKey="value" stroke="#0891b2" strokeWidth={3} fillOpacity={1} fill="url(#colorValue)" />
                 </AreaChart>

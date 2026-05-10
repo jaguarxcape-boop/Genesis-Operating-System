@@ -1,6 +1,6 @@
 import io
 from openpyxl import Workbook
-from openpyxl.styles import Font, PatternFill, Alignment, Border, Side
+from openpyxl.styles import Font, PatternFill, Alignment, Border, Side, Protection
 from openpyxl.worksheet.datavalidation import DataValidation
 from django.utils import timezone
 from academics.models import GradingCriteria, PredefinedConductOption
@@ -15,8 +15,11 @@ def generate_assessment_template(school, assignment, students, conduct_options, 
     # --- Styling ---
     header_fill = PatternFill(start_color="1A365D", end_color="1A365D", fill_type="solid")
     header_font = Font(color="FFFFFF", bold=True, size=12)
+    locked_fill = PatternFill(start_color="F1F5F9", end_color="F1F5F9", fill_type="solid") # Light Slate
+    input_fill = PatternFill(start_color="FFFFFF", end_color="FFFFFF", fill_type="solid")
     border = Border(left=Side(style='thin'), right=Side(style='thin'), top=Side(style='thin'), bottom=Side(style='thin'))
     align_center = Alignment(horizontal="center", vertical="center")
+    align_left = Alignment(horizontal="left", vertical="center")
 
     # --- Setup Grading Sheet ---
     ws_grades = wb.active
@@ -83,14 +86,28 @@ def generate_assessment_template(school, assignment, students, conduct_options, 
         )
     )
 
-    for student in sorted_students:
+    for idx, student in enumerate(sorted_students, start=4):
+        # Grade Sheet Rows
         ws_grades.append([
             student.get('admission_number'), 
             student.get('student_name'), 
             student.get('gender'),
             "", "", "", "", ""
         ])
-        
+        # Style Data Rows
+        zebra_fill = PatternFill(start_color="F8FAFC", end_color="F8FAFC", fill_type="solid") if idx % 2 == 0 else input_fill
+        for col_idx in range(1, 9):
+            cell = ws_grades.cell(row=idx, column=col_idx)
+            cell.border = border
+            if col_idx <= 3: # Locked columns (Adm, Name, Gender)
+                cell.fill = locked_fill
+                cell.font = Font(color="475569")
+                cell.protection = Protection(locked=True)
+            else: # Input columns (Scores)
+                cell.fill = zebra_fill
+                cell.protection = Protection(locked=False)
+                cell.alignment = align_center
+
         if ws_remarks:
             ws_remarks.append([
                 student.get('admission_number'), 
@@ -98,19 +115,48 @@ def generate_assessment_template(school, assignment, students, conduct_options, 
                 student.get('gender'),
                 "", "", ""
             ])
+            for col_idx in range(1, 7):
+                cell = ws_remarks.cell(row=idx, column=col_idx)
+                cell.border = border
+                if col_idx <= 3:
+                    cell.fill = locked_fill
+                    cell.font = Font(color="475569")
+                    cell.protection = Protection(locked=True)
+                else:
+                    cell.fill = zebra_fill
+                    cell.protection = Protection(locked=False)
+                    cell.alignment = align_left if col_idx == 6 else align_center
 
     # --- Data Validation (Conduct Dropdown - Only for FORM mode) ---
     if mode == 'FORM' and conduct_options:
         conduct_list = [opt.label for opt in conduct_options]
         dv = DataValidation(type="list", formula1=f'"{",".join(conduct_list)}"', allow_blank=True)
-        dv.error = 'Your selection is not in the list. Please select from the dropdown.'
-        dv.errorTitle = 'Invalid Selection'
+        dv.error = 'Please select a valid conduct rating from the list.'
+        dv.errorTitle = 'Invalid Rating'
         ws_remarks.add_data_validation(dv)
-        
-        # Apply to column D (index 4) for all student rows
-        start_row = 4
-        end_row = start_row + len(sorted_students) - 1
-        dv.add(f"D{start_row}:D{end_row}")
+        dv.add(f"D4:D{4 + len(sorted_students) - 1}")
+
+    # --- Data Validation (Numeric Scores - SUBJECT mode) ---
+    if mode == 'SUBJECT' and criteria:
+        score_cols = [
+            ('D', criteria.test_1_max, aliases.get("test_1", "Test 1")),
+            ('E', criteria.group_work_max, aliases.get("group_work", "Group Work")),
+            ('F', criteria.test_2_max, aliases.get("test_2", "Test 2")),
+            ('G', criteria.project_work_max, aliases.get("project_work", "Project Work")),
+            ('H', criteria.exam_max, aliases.get("exam_score", "Exam Score"))
+        ]
+        for col_letter, max_val, field_name in score_cols:
+            dv_score = DataValidation(
+                type="decimal", 
+                operator="between", 
+                formula1=0, 
+                formula2=max_val, 
+                allow_blank=True
+            )
+            dv_score.error = f'Value must be between 0 and {max_val} for {field_name}.'
+            dv_score.errorTitle = 'Invalid Entry'
+            ws_grades.add_data_validation(dv_score)
+            dv_score.add(f"{col_letter}4:{col_letter}{4 + len(sorted_students) - 1}")
 
     # Finalize Layout
     for ws in [ws_grades, ws_remarks]:
@@ -137,6 +183,12 @@ def generate_assessment_template(school, assignment, students, conduct_options, 
         ws[f'A{cert_row}'] = f"Certified by Genesis Operating System | Institutional Governance Standard v2.4 | Generated on {timezone.now().strftime('%Y-%m-%d %H:%M')}"
         ws[f'A{cert_row}'].font = cert_font
         ws[f'A{cert_row}'].alignment = Alignment(horizontal="left")
+
+    # --- Finalize Protection & Output ---
+    for ws in [ws_grades, ws_remarks]:
+        if not ws: continue
+        ws.protection.sheet = True
+        ws.protection.password = "st-francis-safe" # Internal safety, not for high-sec encryption
 
     output = io.BytesIO()
     wb.save(output)
