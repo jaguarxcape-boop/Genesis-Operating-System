@@ -29,7 +29,7 @@ def is_genesis_root_admin(user):
     )
 
 
-class SchoolViewSet(viewsets.ReadOnlyModelViewSet):
+class SchoolViewSet(viewsets.ModelViewSet):
     """
     Standard school management ViewSet.
     """

@@ -117,6 +117,10 @@ class StudentProfile(TenantAwareModel):
     # --- Legacy Migration ---
     legacy_id = models.CharField(max_length=50, blank=True, null=True, help_text="Legacy ID from old database")
     extra_data = models.JSONField(default=dict, blank=True, help_text="Extra data from legacy system")
+    
+    # --- Results Withholding ---
+    manual_results_block = models.BooleanField(default=False, help_text="Manually block this student from seeing results.")
+    withholding_message = models.TextField(blank=True, null=True, help_text="Reason shown to student when results are withheld.")
 
     # --- Metadata ---
     created_at = models.DateTimeField(auto_now_add=True)

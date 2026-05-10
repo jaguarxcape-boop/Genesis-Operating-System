@@ -57,6 +57,7 @@ const AssignmentManager = lazy(() => import('../pages/Admin/AssignmentManager'))
 const AdminEnrollments = lazy(() => import('../pages/Admin/AdminEnrollments'));
 const AdminProfile = lazy(() => import('../pages/Admin/AdminProfile'));
 const DisputeSettlement = lazy(() => import('../pages/Admin/DisputeSettlement'));
+const ResultsClearance = lazy(() => import('../pages/Admin/ResultsClearance'));
 
 
 // Helper Wrapper for Suspense Injection
@@ -156,6 +157,7 @@ export const router = createBrowserRouter([
                     { path: PATHS.ADMIN.ENROLLMENTS, element: <SuspenseWrapper><AdminEnrollments /></SuspenseWrapper> },
                     { path: PATHS.ADMIN.PROFILE, element: <SuspenseWrapper><AdminProfile /></SuspenseWrapper> },
                     { path: PATHS.ADMIN.DISPUTES, element: <SuspenseWrapper><DisputeSettlement /></SuspenseWrapper> },
+                    { path: PATHS.ADMIN.RESULTS_CLEARANCE, element: <SuspenseWrapper><ResultsClearance /></SuspenseWrapper> },
                     { path: "/admin", element: <Navigate to={PATHS.ADMIN.DASHBOARD} replace /> }
                 ]
             }

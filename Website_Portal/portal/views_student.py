@@ -665,7 +665,15 @@ def get_report_card_context(student, term, enrollment):
         
         if grade:
             if use_standards:
-                grade_code, remark_text = grade.get_standards_grade()
+                score = grade.total_score or 0
+                if score >= 80:
+                    grade_code, remark_text = 'P', 'Proficient'
+                elif score >= 70:
+                    grade_code, remark_text = 'AP', 'Approaching Proficient'
+                elif score >= 65:
+                    grade_code, remark_text = 'D', 'Developing'
+                else:
+                    grade_code, remark_text = 'B', 'Beginning'
             else:
                 grade_code = grade.grade_letter or ''
                 remark_text = ''

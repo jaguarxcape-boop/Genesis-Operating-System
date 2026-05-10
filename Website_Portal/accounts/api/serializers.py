@@ -7,7 +7,7 @@ from staff.models import TeacherProfile
 class SchoolSerializer(serializers.ModelSerializer):
     class Meta:
         model = School
-        fields = ['id', 'name', 'subdomain', 'primary_color']
+        fields = ['id', 'name', 'subdomain', 'primary_color', 'results_withholding_threshold']
 
 class UserSerializer(serializers.ModelSerializer):
     password = serializers.CharField(write_only=True, required=False, allow_null=True)
@@ -141,5 +141,9 @@ class StudentProfileSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = StudentProfile
-        fields = ['id', 'user', 'user_first_name', 'user_last_name', 'user_email', 'admission_number', 'gender', 'is_active', 'date_of_birth']
+        fields = [
+            'id', 'user', 'user_first_name', 'user_last_name', 'user_email', 
+            'admission_number', 'gender', 'is_active', 'date_of_birth',
+            'manual_results_block', 'withholding_message'
+        ]
         read_only_fields = ['id']

@@ -119,6 +119,33 @@ const EndCycleDashboard = () => {
     }
   };
 
+  const handleToggleRelease = async (field, currentValue) => {
+    const termId = activeTerm?.id || lastSealed?.id;
+    if (!termId) return;
+    
+    const actionLabel = currentValue ? 'RETRACT' : 'RELEASE';
+    const fieldLabel = field === 'results_released' ? 'Subject Results' : 'Report Cards';
+    
+    const ok = await confirm(
+      `Confirm ${fieldLabel} ${actionLabel}`,
+      `Are you sure you want to ${actionLabel.toLowerCase()} ${fieldLabel.toLowerCase()} for ${displayTerm?.term_display}?`,
+      { variant: currentValue ? 'danger' : 'primary' }
+    );
+    
+    if (!ok) return;
+    
+    setProcessing(true);
+    try {
+      await updateTerm(termId, { [field]: !currentValue });
+      notify(`${fieldLabel} ${currentValue ? 'retracted' : 'released'} successfully.`, 'success');
+      await fetchData();
+    } catch (err) {
+      notify(err.message || "Operation failed.", 'error');
+    } finally {
+      setProcessing(false);
+    }
+  };
+
   const handleRecommendPromotions = async () => {
     const year = lifecycle?.active_year;
     if (!year) return;
@@ -335,12 +362,52 @@ const EndCycleDashboard = () => {
                 </div>
               </div>
 
+              {/* Publication Toggles */}
+              <div className="publication-controls u-mt-8 u-pt-6 u-border-t-glass">
+                <h4 className="admin-subtitle u-mb-4 u-flex u-items-center">
+                  <ShieldCheck size={18} className="u-mr-2" />
+                  Publication & Access Control
+                </h4>
+                <div className="publication-grid">
+                  <div className={`publication-toggle-card ${displayTerm?.results_released ? 'active' : ''}`}>
+                    <div className="toggle-info">
+                      <span className="toggle-label">Subject Results</span>
+                      <p className="toggle-desc">Toggle student portal visibility for subject scores.</p>
+                    </div>
+                    <PremiumButton 
+                      variant={displayTerm?.results_released ? 'success' : 'glass'} 
+                      size="sm"
+                      loading={processing}
+                      onClick={() => handleToggleRelease('results_released', displayTerm?.results_released)}
+                    >
+                      {displayTerm?.results_released ? 'Results Released' : 'Release Results'}
+                    </PremiumButton>
+                  </div>
+
+                  <div className={`publication-toggle-card ${displayTerm?.report_cards_released ? 'active' : ''}`}>
+                    <div className="toggle-info">
+                      <span className="toggle-label">Formal Report Cards</span>
+                      <p className="toggle-desc">Enable downloading of official term report card PDFs.</p>
+                    </div>
+                    <PremiumButton 
+                      variant={displayTerm?.report_cards_released ? 'success' : 'glass'} 
+                      size="sm"
+                      loading={processing}
+                      onClick={() => handleToggleRelease('report_cards_released', displayTerm?.report_cards_released)}
+                    >
+                      {displayTerm?.report_cards_released ? 'Cards Published' : 'Publish Cards'}
+                    </PremiumButton>
+                  </div>
+                </div>
+              </div>
+
               <div className="u-flex u-justify-end u-mt-8">
                 <PremiumButton
                   variant="primary"
                   size="lg"
                   onClick={() => setActiveStep(1)}
-                  disabled={!activeTerm || activeTerm.is_locked}
+                  disabled={!activeTerm || activeTerm.is_locked || !displayTerm?.results_released || !displayTerm?.report_cards_released}
+                  title={(!displayTerm?.results_released || !displayTerm?.report_cards_released) ? "Results and Report Cards must be fully published before sealing the term." : ""}
                 >
                   Proceed to Seal <ArrowRight size={18} className="u-ml-2" />
                 </PremiumButton>

@@ -36,4 +36,5 @@ class TenantConfigView(APIView):
             "address": getattr(school, 'address', ''),
             "phone": getattr(school, 'phone_number', ''),
             "email": getattr(school, 'contact_email', ''),
+            "resultsWithholdingThreshold": float(school.results_withholding_threshold),
         })

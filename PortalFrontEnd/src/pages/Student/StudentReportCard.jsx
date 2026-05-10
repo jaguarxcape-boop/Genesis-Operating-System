@@ -3,6 +3,7 @@ import { useParams, useNavigate } from 'react-router-dom';
 import { studentGetReportCard, studentGetResults } from '../../api/student/student';
 import { PATHS } from '../../routes/paths';
 import useTenantStore from '../../store/tenantStore';
+import { Lock, AlertCircle, ShieldCheck } from 'lucide-react';
 import logo from '../../assets/logo.png';
 import './StudentReportCard.css';
 
@@ -15,9 +16,11 @@ export default function StudentReportCard() {
   const address = useTenantStore(state => state.address);
   const phone = useTenantStore(state => state.phone);
   const email = useTenantStore(state => state.email);
+  const logoUrl = useTenantStore(state => state.logoUrl);
   const [data, setData] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
+  const [withheldData, setWithheldData] = useState(null);
 
   const [history, setHistory] = useState([]);
 
@@ -29,8 +32,12 @@ export default function StudentReportCard() {
         const response = await studentGetReportCard(null, termId);
         setData(response);
       } catch (err) {
-        console.error('Failed to fetch report card:', err);
-        setError('Failed to load report card. Please try again later.');
+        if (err.status === 403 && err.data?.withheld) {
+          setWithheldData(err.data);
+        } else {
+          console.error('Failed to fetch report card:', err);
+          setError(err.message || 'Failed to load report card. Please try again later.');
+        }
       } finally {
         setLoading(false);
       }
@@ -68,15 +75,37 @@ export default function StudentReportCard() {
     </div>
   );
 
-  if (error) return (
-    <div className="report-error">
-      <div className="error-card">
-        <h3>Archive Access</h3>
-        <p>{error.includes('restricted') ? 'The portal is currently in rollover mode, but historical report cards remain accessible.' : error}</p>
-        <button onClick={() => navigate(-1)} className="btn-modern">Go Back</button>
+  if (error || withheldData) {
+    const isLocked = error?.toLowerCase().includes('not been released') || error?.toLowerCase().includes('not released');
+    
+    return (
+      <div className="report-error u-flex-center u-min-h-80vh">
+        <div className={`glass-card u-p-8 u-max-w-md u-w-full u-text-center ${isLocked || withheldData ? 'locked' : ''}`} style={isLocked || withheldData ? { background: 'rgba(245, 158, 11, 0.05)', borderColor: 'rgba(245, 158, 11, 0.2)' } : {}}>
+          <div className="u-flex-center u-mb-6">
+            <div className={`u-w-20 u-h-20 u-rounded-full u-flex-center ${isLocked || withheldData ? 'u-bg-amber-500/10' : 'u-bg-slate-800'}`}>
+              {withheldData ? <Lock className="u-w-10 u-h-10 u-text-red-400" /> : isLocked ? <Lock className="u-w-10 u-h-10 u-text-amber-400" /> : <AlertCircle className="u-w-10 u-h-10 u-text-slate-400" />}
+            </div>
+          </div>
+          <h3 className="u-text-2xl u-font-bold u-mb-2 u-text-white">
+            {withheldData ? 'Access Restricted' : isLocked ? 'Report Cards Pending' : 'Archive Access'}
+          </h3>
+          <p className="u-text-slate-400 u-mb-8">
+            {withheldData ? (
+               <>
+                 <span className="u-block u-text-lg u-text-slate-300 u-mb-2">{withheldData.message}</span>
+                 {withheldData.balance && (
+                    <span className="u-block u-text-red-400 u-font-bold">Current Arrears: GH₵{Math.abs(withheldData.balance).toFixed(2)}</span>
+                 )}
+               </>
+            ) : isLocked 
+              ? "Official report cards for this term are currently undergoing final auditing by the school administration and have not yet been released. Please check back later."
+              : (error?.includes('restricted') ? 'The portal is currently in rollover mode, but historical report cards remain accessible.' : error)}
+          </p>
+          <button onClick={() => navigate(-1)} className="btn-modern u-w-full u-justify-center">Go Back</button>
+        </div>
       </div>
-    </div>
-  );
+    );
+  }
 
   if (!data) return null;
 
@@ -123,7 +152,7 @@ export default function StudentReportCard() {
         {/* School Header */}
         <header className="report-header">
           <div className="header-top">
-            <img src={logo} alt="School Logo" className="school-logo" />
+            <img src={logoUrl || logo} alt="School Logo" className="school-logo" />
             <div className="school-details">
               <h1 className="school-name">{schoolName}</h1>
               <p className="school-motto">{motto || "LEAD DON'T BE LED"}</p>
@@ -135,7 +164,7 @@ export default function StudentReportCard() {
                 <span>{email || "jasikanstfrancis@yahoo.com"}</span>
               </div>
             </div>
-            <img src={logo} alt="School Logo" className="school-logo" />
+            <img src={logoUrl || logo} alt="School Logo" className="school-logo" />
           </div>
           <div className="report-title-strip">
             <h2>TERMINAL REPORT SHEET</h2>
@@ -156,7 +185,7 @@ export default function StudentReportCard() {
               </div>
               <div className="info-row">
                 <span className="label">END OF TERM:</span>
-                <span className="value">{term.ends_on ? new Date(term.ends_on).toLocaleDateString('en-GB') : '—'}</span>
+                <span className="value">{term.ends_on ? new Date(term.ends_on).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' }) : '—'}</span>
               </div>
               <div className="info-row">
                 <span className="label">NAME:</span>

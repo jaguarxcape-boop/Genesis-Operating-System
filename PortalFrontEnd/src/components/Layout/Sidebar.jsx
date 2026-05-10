@@ -15,7 +15,8 @@ import {
   MessagesSquare,
   FileText,
   HelpCircle,
-  LogOut
+  LogOut,
+  ShieldCheck
 } from 'lucide-react'
 import { Link, useLocation } from 'react-router-dom'
 import { useAuth } from '../../hooks/useAuth'
@@ -137,6 +138,9 @@ const AdminNav = () => {
 
       <Link to={PATHS.ADMIN.DISPUTES} className={`nav-link-premium ${isActive(PATHS.ADMIN.DISPUTES) ? 'active' : ''}`}>
         <History size={20} /> <span>Settle Disputes</span>
+      </Link>
+      <Link to={PATHS.ADMIN.RESULTS_CLEARANCE} className={`nav-link-premium ${isActive(PATHS.ADMIN.RESULTS_CLEARANCE) ? 'active' : ''}`}>
+        <ShieldCheck size={20} /> <span>Results Clearance</span>
       </Link>
 
       <Link to={PATHS.ADMIN.GRADING_SETTINGS} className={`nav-link-premium ${isActive(PATHS.ADMIN.GRADING_SETTINGS) ? 'active' : ''}`}>

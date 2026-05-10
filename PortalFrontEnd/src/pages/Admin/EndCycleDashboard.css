@@ -473,3 +473,297 @@
   letter-spacing: 0.02em;
   font-weight: 700;
 }
+
+/* Publication Controls - Enhanced Styling */
+.publication-controls {
+  background: linear-gradient(135deg, rgba(56, 189, 248, 0.02), rgba(16, 185, 129, 0.02));
+  border-radius: 16px;
+  padding: 1.75rem;
+  position: relative;
+  border: 1px solid rgba(56, 189, 248, 0.08);
+}
+
+.publication-controls::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 2px;
+  background: linear-gradient(90deg, rgba(56, 189, 248, 0.3), rgba(16, 185, 129, 0.3), transparent);
+  border-radius: 16px 16px 0 0;
+  pointer-events: none;
+}
+
+.publication-controls h4 {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  color: var(--color-text-primary);
+  font-size: 1.1rem;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  margin-bottom: 1.5rem;
+  position: relative;
+  z-index: 1;
+}
+
+.publication-controls h4 svg {
+  color: var(--primary-accent);
+  opacity: 0.8;
+}
+
+
+.publication-toggle-card {
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.04), rgba(255, 255, 255, 0.02));
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 14px;
+  padding: 1.75rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+  transition: all 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+  min-height: 160px;
+}
+
+.publication-toggle-card::before {
+  content: '';
+  position: absolute;
+  top: -50%;
+  right: -50%;
+  width: 300px;
+  height: 300px;
+  background: radial-gradient(circle, rgba(56, 189, 248, 0.08), transparent 70%);
+  opacity: 0;
+  transition: opacity 0.5s ease;
+  pointer-events: none;
+  border-radius: 50%;
+}
+
+.publication-toggle-card:hover {
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.07), rgba(255, 255, 255, 0.04));
+  border-color: rgba(255, 255, 255, 0.15);
+  transform: translateY(-2px);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3);
+}
+
+.publication-toggle-card:hover::before {
+  opacity: 1;
+}
+
+.publication-toggle-card.active {
+  background: linear-gradient(135deg, rgba(16, 185, 129, 0.08), rgba(16, 185, 129, 0.04));
+  border-color: rgba(16, 185, 129, 0.25);
+  box-shadow: 0 0 20px rgba(16, 185, 129, 0.1);
+}
+
+.publication-toggle-card.active::before {
+  background: radial-gradient(circle, rgba(16, 185, 129, 0.1), transparent 70%);
+  opacity: 1;
+}
+
+.toggle-info {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.toggle-label {
+  font-weight: 700;
+  color: var(--color-text-primary);
+  font-size: 1.05rem;
+  letter-spacing: 0.01em;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.toggle-label::before {
+  content: '';
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: rgba(56, 189, 248, 0.5);
+  transition: all 0.3s ease;
+  flex-shrink: 0;
+}
+
+.publication-toggle-card.active .toggle-label::before {
+  background: var(--accent-emerald);
+  box-shadow: 0 0 12px rgba(16, 185, 129, 0.6);
+}
+
+.toggle-desc {
+  font-size: 0.95rem;
+  color: var(--text-muted);
+  line-height: 1.5;
+}
+
+/* Responsive layout for publication cards */
+@media (min-width: 768px) {
+  .publication-toggle-card {
+    flex-direction: row;
+    justify-content: space-between;
+    align-items: center;
+    gap: 2rem;
+  }
+  
+  .toggle-info {
+    flex: 1;
+  }
+}
+
+.publication-toggle-card button {
+  white-space: nowrap;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  flex-shrink: 0;
+}
+
+/* Ensure the grid layout works well for publication controls */
+.publication-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 1.25rem;
+}
+
+@media (min-width: 768px) {
+  .publication-grid {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+/* Additional responsive improvements */
+@media (max-width: 767px) {
+  .publication-controls {
+    padding: 1.5rem;
+  }
+  
+  .publication-toggle-card {
+    padding: 1.5rem;
+    min-height: auto;
+  }
+  
+  .toggle-label {
+    font-size: 1rem;
+  }
+  
+  .toggle-desc {
+    font-size: 0.9rem;
+  }
+}
+
+/* Enhanced mobile-first design with smooth transitions */
+@media (max-width: 640px) {
+  .publication-controls {
+    padding: 1.25rem;
+  }
+  
+  .publication-controls h4 {
+    font-size: 0.95rem;
+  }
+  
+  .publication-toggle-card {
+    padding: 1.25rem;
+    gap: 1rem;
+  }
+  
+  .toggle-label {
+    font-size: 0.95rem;
+  }
+  
+  .toggle-desc {
+    font-size: 0.85rem;
+  }
+  
+  .publication-toggle-card button {
+    width: 100%;
+    margin-top: 0.5rem;
+  }
+}
+
+/* Enhanced focus and accessibility states */
+.publication-toggle-card:focus-within {
+  outline: 2px solid rgba(56, 189, 248, 0.5);
+  outline-offset: 2px;
+}
+
+/* Loading state enhancement */
+.publication-toggle-card button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+/* Animation for active state transition */
+.publication-toggle-card {
+  animation: fadeInUp 0.4s ease-out;
+}
+
+@keyframes fadeInUp {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Smooth glow effect for active cards */
+@keyframes pulseGlow {
+  0% {
+    box-shadow: 0 0 20px rgba(16, 185, 129, 0.1);
+  }
+  50% {
+    box-shadow: 0 0 30px rgba(16, 185, 129, 0.15);
+  }
+  100% {
+    box-shadow: 0 0 20px rgba(16, 185, 129, 0.1);
+  }
+}
+
+.publication-toggle-card.active {
+  animation: fadeInUp 0.4s ease-out, pulseGlow 3s ease-in-out infinite;
+}
+
+ / *   P u b l i c a t i o n   C o n t r o l s   * / 
+ . p u b l i c a t i o n - t o g g l e - c a r d   { 
+     b a c k g r o u n d :   r g b a ( 2 5 5 ,   2 5 5 ,   2 5 5 ,   0 . 0 3 ) ; 
+     b o r d e r :   1 p x   s o l i d   r g b a ( 2 5 5 ,   2 5 5 ,   2 5 5 ,   0 . 0 5 ) ; 
+     b o r d e r - r a d i u s :   1 2 p x ; 
+     p a d d i n g :   1 . 2 5 r e m ; 
+     d i s p l a y :   f l e x ; 
+     j u s t i f y - c o n t e n t :   s p a c e - b e t w e e n ; 
+     a l i g n - i t e m s :   c e n t e r ; 
+     t r a n s i t i o n :   a l l   0 . 3 s   e a s e ; 
+ } 
+ 
+ . p u b l i c a t i o n - t o g g l e - c a r d . a c t i v e   { 
+     b a c k g r o u n d :   r g b a ( 1 6 ,   1 8 5 ,   1 2 9 ,   0 . 0 5 ) ; 
+     b o r d e r - c o l o r :   r g b a ( 1 6 ,   1 8 5 ,   1 2 9 ,   0 . 2 ) ; 
+ } 
+ 
+ . t o g g l e - i n f o   { 
+     d i s p l a y :   f l e x ; 
+     f l e x - d i r e c t i o n :   c o l u m n ; 
+     g a p :   0 . 2 5 r e m ; 
+ } 
+ 
+ . t o g g l e - l a b e l   { 
+     f o n t - w e i g h t :   6 0 0 ; 
+     c o l o r :   v a r ( - - t e x t - p r i m a r y ) ; 
+     f o n t - s i z e :   0 . 9 5 r e m ; 
+ } 
+ 
+ . t o g g l e - d e s c   { 
+     f o n t - s i z e :   0 . 8 r e m ; 
+     c o l o r :   v a r ( - - t e x t - d i m ) ; 
+     l i n e - h e i g h t :   1 . 4 ; 
+     m a x - w i d t h :   2 0 0 p x ; 
+ } 
+ 
+ 
+ 

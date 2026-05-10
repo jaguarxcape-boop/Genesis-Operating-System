@@ -104,7 +104,9 @@ export default function StudentDashboard() {
     attendance_summary,
     ledger_balance,
     session_status,
-    term_active
+    term_active,
+    results_released,
+    report_cards_released
   } = data
 
   const isArchived = session_status === 'TERM_INACTIVE';
@@ -172,14 +174,18 @@ export default function StudentDashboard() {
             <BookOpen size={24} />
           </div>
           <div className="stat-content">
-            <div className="stat-value">{subjects_completed || 0} / {subjects_total || 0}</div>
-            <div className="stat-label">Academic Subjects</div>
-            <div className="stat-progress-bar">
-               <div 
-                 className="progress-fill" 
-                 style={{ width: `${subjects_total > 0 ? (subjects_completed / subjects_total) * 100 : 0}%` }}
-               ></div>
+            <div className="stat-value">
+              {results_released ? `${subjects_completed || 0} / ${subjects_total || 0}` : 'Auditing...'}
             </div>
+            <div className="stat-label">Academic Subjects</div>
+            {results_released && (
+              <div className="stat-progress-bar">
+                 <div 
+                   className="progress-fill" 
+                   style={{ width: `${subjects_total > 0 ? (subjects_completed / subjects_total) * 100 : 0}%` }}
+                 ></div>
+              </div>
+            )}
           </div>
         </div>
         
@@ -188,18 +194,28 @@ export default function StudentDashboard() {
             <TrendingUp size={24} />
           </div>
           <div className="stat-content">
-            <div className="stat-value">{(avg_grade !== null && avg_grade !== undefined) ? avg_grade.toFixed(1) : '—'}</div>
+            <div className="stat-value">
+              {results_released ? (
+                (avg_grade !== null && avg_grade !== undefined) ? avg_grade.toFixed(1) : '—'
+              ) : (
+                <span className="status-badge-pending-mini">Pending Release</span>
+              )}
+            </div>
             <div className="stat-label">Current Average</div>
-            {performance_trend !== null && performance_trend !== undefined ? (
-              <div className={`stat-trend ${performance_trend >= 0 ? 'positive' : 'negative'}`}>
-                {performance_trend >= 0 ? <TrendingUp size={12} /> : <TrendingDown size={12} />}
-                <span>{Math.abs(performance_trend).toFixed(1)}% vs last term</span>
-              </div>
+            {results_released ? (
+              performance_trend !== null && performance_trend !== undefined ? (
+                <div className={`stat-trend ${performance_trend >= 0 ? 'positive' : 'negative'}`}>
+                  {performance_trend >= 0 ? <TrendingUp size={12} /> : <TrendingDown size={12} />}
+                  <span>{Math.abs(performance_trend).toFixed(1)}% vs last term</span>
+                </div>
+              ) : (
+                <div className="stat-trend neutral">
+                  <Minus size={12} />
+                  <span>Stable vs last term</span>
+                </div>
+              )
             ) : (
-              <div className="stat-trend neutral">
-                <Minus size={12} />
-                <span>Stable vs last term</span>
-              </div>
+              <div className="stat-subtext-mini">Vetting in progress...</div>
             )}
           </div>
         </div>
@@ -241,8 +257,14 @@ export default function StudentDashboard() {
           <div className="snapshot-body">
             <div className="logistics-item">
               <span className="l-label">Term Status</span>
-              <span className={`status-badge-premium ${is_term_locked ? 'locked' : 'active'}`}>
-                {is_term_locked ? 'Term Finalized' : 'Active Session'}
+              <span className={`status-badge-premium ${is_term_locked ? 'locked' : (results_released ? 'active' : 'auditing')}`}>
+                {is_term_locked ? 'Term Finalized' : (results_released ? 'Active Session' : 'Auditing Results')}
+              </span>
+            </div>
+            <div className="logistics-item">
+              <span className="l-label">Release Phase</span>
+              <span className={`status-badge-premium ${results_released ? 'active' : 'locked'}`}>
+                {results_released ? 'Published' : 'Confidential'}
               </span>
             </div>
             <div className="logistics-item">

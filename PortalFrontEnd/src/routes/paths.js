@@ -62,5 +62,6 @@ export const PATHS = {
     ACADEMICS_BASE: '/admin/academics',
     PROFILE: '/admin/profile',
     DISPUTES: '/admin/disputes',
+    RESULTS_CLEARANCE: '/admin/clearance',
   }
 };

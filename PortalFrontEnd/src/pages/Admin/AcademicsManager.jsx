@@ -1,8 +1,8 @@
 import React, { useState, useEffect } from 'react';
-import { useSearchParams } from 'react-router-dom';
+import { useSearchParams, useNavigate } from 'react-router-dom';
 import { 
   BookOpen, Map, GraduationCap, Building2, Layers, Plus, Calendar, Hash, User, Info, 
-  Settings, Search, Filter, TrendingUp, Zap, Briefcase, Users, UserCheck, ShieldCheck, Check, Menu, X, AlertCircle
+  Settings, Search, Filter, TrendingUp, Zap, Briefcase, Users, UserCheck, ShieldCheck, Check, Menu, X, AlertCircle, RefreshCcw
 } from 'lucide-react';
 import GlassCard from '../../components/Common/GlassCard';
 import PremiumButton from '../../components/Common/PremiumButton';
@@ -20,6 +20,7 @@ import useTenantStore from '../../store/tenantStore';
 import useAcademicStore from '../../store/academicStore';
 import InstitutionalFocusBar from '../../components/Admin/InstitutionalFocusBar';
 import AuditBlockerModal from '../../components/Admin/AuditBlockerModal';
+import { PATHS } from '../../routes/paths';
 import './AcademicsManager.css';
 
 import { useAuthStore } from '../../store/authStore';
@@ -53,6 +54,7 @@ function getTermStatusLabel(term) {
 }
 
 export default function AcademicsManager() {
+  const navigate = useNavigate();
   const { isAuthenticated, roadmap, bootstrapAuth } = useAuthStore();
   const { schoolId } = useTenantStore();
   const [searchParams, setSearchParams] = useSearchParams();
@@ -511,6 +513,17 @@ export default function AcademicsManager() {
               <Building2 size={18}/>
               <span>Departments</span>
             </button>
+
+            <div className="sidebar-divider u-my-2" style={{ borderTop: '1px solid rgba(255,255,255,0.05)' }} />
+
+            <button 
+              className="sidebar-nav-item lifecycle-nav-btn"
+              onClick={() => navigate(PATHS.ADMIN.END_CYCLE)}
+              style={{ color: 'var(--accent-gold)' }}
+            >
+              <RefreshCcw size={18}/>
+              <span>Academic Lifecycle</span>
+            </button>
           </nav>
 
           <div className="sidebar-footer-info">
@@ -841,6 +854,32 @@ export default function AcademicsManager() {
                                              <span className="u-text-accent">This is the current operating term.</span>
                                           </div>
                                         )}
+                                     </GlassCard>
+
+                                     <GlassCard className="academics-entity-card">
+                                        <h4 className="admin-subtitle u-mb-2">Publication Status</h4>
+                                        <div className="u-flex-col u-gap-2 u-mb-4">
+                                           <div className="u-flex-center-between">
+                                              <span className="u-text-tiny u-text-muted">Subject Results:</span>
+                                              <span className={`academic-status-badge ${termData.results_released ? 'active' : ''}`}>
+                                                 {termData.results_released ? 'RELEASED' : 'PENDING'}
+                                              </span>
+                                           </div>
+                                           <div className="u-flex-center-between">
+                                              <span className="u-text-tiny u-text-muted">Formal Reports:</span>
+                                              <span className={`academic-status-badge ${termData.report_cards_released ? 'active' : ''}`}>
+                                                 {termData.report_cards_released ? 'PUBLISHED' : 'PENDING'}
+                                              </span>
+                                           </div>
+                                        </div>
+                                        <PremiumButton 
+                                           variant="glass" 
+                                           size="sm" 
+                                           fullWidth
+                                           onClick={() => navigate(PATHS.ADMIN.END_CYCLE)}
+                                        >
+                                           <RefreshCcw size={14} className="u-mr-2" /> Manage Publication
+                                        </PremiumButton>
                                      </GlassCard>
                                   </div>
                                </div>

@@ -16,6 +16,9 @@ class TermRolloverManager:
         if term.is_locked:
             return False, "Term is already locked."
 
+        if not term.results_released or not term.report_cards_released:
+            return False, "Cannot seal term: Results and Report Cards must be formally published to students first."
+
         with transaction.atomic():
             # 1. Update term status
             term.is_active = False

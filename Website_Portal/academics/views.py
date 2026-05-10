@@ -307,6 +307,8 @@ class AcademicLifecycleViewSet(viewsets.ViewSet):
                     'starts_on': t.starts_on,
                     'ends_on': t.ends_on,
                     'ended_at': t.ended_at,
+                    'results_released': t.results_released,
+                    'report_cards_released': t.report_cards_released,
                 })
 
             # Last sealed term = most recently locked term for this year
@@ -363,6 +365,8 @@ class AcademicLifecycleViewSet(viewsets.ViewSet):
                 'starts_on': active_term.starts_on,
                 'ends_on': active_term.ends_on,
                 'ended_at': active_term.ended_at,
+                'results_released': active_term.results_released,
+                'report_cards_released': active_term.report_cards_released,
             } if active_term else None,
             'last_sealed_term': last_sealed_term,
             'year_terms': year_terms,

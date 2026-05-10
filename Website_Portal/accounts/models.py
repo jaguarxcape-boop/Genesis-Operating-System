@@ -26,6 +26,12 @@ class School(models.Model):
     secondary_color = models.CharField(max_length=20, default="#0f172a")
     contact_email = models.EmailField(blank=True, null=True)
     mission_statement = models.TextField(blank=True, null=True)
+    results_withholding_threshold = models.DecimalField(
+        max_digits=12, 
+        decimal_places=2, 
+        default=0.00, 
+        help_text="Debt amount at which results are automatically withheld."
+    )
     
     created_at = models.DateTimeField(auto_now_add=True)
 

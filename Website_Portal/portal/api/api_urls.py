@@ -11,7 +11,8 @@ from .api_views import (
 )
 from students.api.views import (
     StudentProfileView, StudentAttendanceView, StudentSubjectsView,
-    StudentGradesView, StudentResultsView, StudentRemarksView
+    StudentGradesView, StudentResultsView, StudentRemarksView,
+    AdminClearanceView, AdminClearanceToggleView
 )
 # Re-importing everything else from api_views for stability
 from .api_views import (
@@ -69,4 +70,6 @@ urlpatterns = [
 
     # --- Admin Settings ---
     path('admin/grading-criteria/', AdminGradingCriteriaView.as_view(), name='api_admin_grading_criteria'),
+    path('admin/clearance/', AdminClearanceView.as_view(), name='api_admin_clearance'),
+    path('admin/clearance/toggle/', AdminClearanceToggleView.as_view(), name='api_admin_clearance_toggle'),
 ]

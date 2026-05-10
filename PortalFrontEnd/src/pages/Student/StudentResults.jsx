@@ -1,7 +1,7 @@
 import { studentGetResults } from '../../api/student/student'
 import { useNavigate } from 'react-router-dom'
 import { PATHS } from '../../routes/paths'
-import { Clock, BookOpen, Calendar, FileText, ChevronRight, Download } from 'lucide-react'
+import { Clock, BookOpen, Calendar, FileText, ChevronRight, Download, Lock, ShieldCheck } from 'lucide-react'
 import './StudentResults.css'
 import { useState, useEffect } from 'react'
 
@@ -10,6 +10,7 @@ export default function StudentResults() {
   const [data, setData] = useState(null)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState(null)
+  const [withheldData, setWithheldData] = useState(null)
 
   useEffect(() => {
     const fetchResults = async () => {
@@ -18,7 +19,11 @@ export default function StudentResults() {
         const response = await studentGetResults()
         setData(response)
       } catch (err) {
-        setError(err.message)
+        if (err.status === 403 && err.data?.withheld) {
+          setWithheldData(err.data)
+        } else {
+          setError(err.message)
+        }
       } finally {
         setLoading(false)
       }
@@ -35,14 +40,37 @@ export default function StudentResults() {
     )
   }
 
-  if (error) {
+  if (error || withheldData) {
     return (
       <div className="results-error-container">
-        <div className="error-card">
-          <h2>Archive Access</h2>
-          <p>{error.includes('restricted') ? 'The portal is currently in rollover mode, but you can still view your historical archives.' : error}</p>
-          <button onClick={() => window.location.reload()} className="btn-retry">Retry Load</button>
-        </div>
+        {withheldData ? (
+          <div className="u-flex-col u-flex-center u-py-24 u-px-6 u-text-center">
+            <div className="u-w-20 u-h-20 u-rounded-full u-bg-red-500/10 u-flex-center u-mb-6">
+              <Lock className="u-w-10 u-h-10 u-text-red-400" />
+            </div>
+            <h3 className="u-text-2xl u-font-bold u-text-white u-mb-2">Archive Access Restricted</h3>
+            <div className="u-bg-slate-800/50 u-p-6 u-rounded-2xl u-border u-border-slate-700 u-max-w-md u-w-full">
+              <p className="u-text-slate-300 u-mb-4 u-text-lg">
+                {withheldData.message}
+              </p>
+              {withheldData.balance && (
+                <div className="u-flex u-justify-between u-items-center u-pt-4 u-border-t u-border-slate-700">
+                   <span className="u-text-slate-400 u-text-sm">Current Arrears:</span>
+                   <span className="u-text-red-400 u-font-bold u-text-xl">GH₵{Math.abs(withheldData.balance).toFixed(2)}</span>
+                </div>
+              )}
+            </div>
+            <p className="u-text-slate-500 u-mt-6 u-text-sm">
+              Please contact the bursar or administration office to resolve this hold.
+            </p>
+          </div>
+        ) : (
+          <div className="error-card">
+            <h2>Archive Access</h2>
+            <p>{error.includes('restricted') ? 'The portal is currently in rollover mode, but you can still view your historical archives.' : error}</p>
+            <button onClick={() => window.location.reload()} className="btn-retry">Retry Load</button>
+          </div>
+        )}
       </div>
     )
   }

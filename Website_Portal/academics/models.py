@@ -272,6 +272,8 @@ class AcademicTerm(TenantAwareModel):
     total_attendance_possible = models.IntegerField(default=0, help_text="Maximum possible attendance for this term")
     is_active = models.BooleanField(default=False)
     is_locked = models.BooleanField(default=False, help_text="Admin freeze: prevents all grade edits.")
+    results_released = models.BooleanField(default=False, help_text="Visibility toggle: When True, students can see their subject grades in the portal.")
+    report_cards_released = models.BooleanField(default=False, help_text="Visibility toggle: When True, students can download their formal report card PDFs.")
     grading_criteria = models.ForeignKey(GradingCriteria, on_delete=models.SET_NULL, null=True, blank=True, related_name='terms')
 
     class Meta:
@@ -367,6 +369,10 @@ class AcademicTerm(TenantAwareModel):
         if not self.school_id:
             from portal.tenant_context import get_current_school_id
             self.school_id = get_current_school_id()
+
+        # Safegaurd: Report cards cannot be released if underlying results are withheld
+        if not self.results_released:
+            self.report_cards_released = False
 
         super().save(*args, **kwargs)
 

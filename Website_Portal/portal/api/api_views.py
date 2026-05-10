@@ -17,6 +17,7 @@ from rest_framework.response import Response
 from rest_framework.permissions import AllowAny
 from django.utils import timezone
 from portal.tenant_context import get_current_school_id
+from portal.utils.clearance import get_student_clearance
 
 # ...existing code...
 
@@ -168,8 +169,22 @@ class StudentGradesView(APIView):
             return Response({'detail': 'No student profile found.'}, status=404)
         student = user.student_profile
         school = student.school
-        active_year = AcademicYear.objects.filter(school=school, is_active=True).order_by('-updated_at', '-pk').first()
         active_term = AcademicTerm.objects.filter(school=school, is_active=True, year=active_year).order_by('-updated_at', '-pk').first() if active_year else None
+
+        if not active_term or not active_term.results_released:
+            return Response({'grades': [], 'released': False, 'message': 'Results for this term have not yet been officially released.'})
+        
+        # --- Clearance Check ---
+        clearance = get_student_clearance(student)
+        if not clearance['cleared']:
+            return Response({
+                'grades': [], 
+                'released': True, 
+                'withheld': True, 
+                'withholding_type': clearance['type'],
+                'message': clearance['message'],
+                'balance': clearance.get('balance')
+            }, status=403)
         
         grades = GradeResult.objects.filter(student=student, term=active_term).select_related('subject', 'term')
         
@@ -194,7 +209,7 @@ class StudentGradesView(APIView):
             }
             for g in grades
         ]
-        return Response({'grades': grade_list})
+        return Response({'grades': grade_list, 'released': True})
 
 class StudentResultsView(APIView):
     permission_classes = [IsAuthenticated, IsAcademicSessionActive]
@@ -203,8 +218,25 @@ class StudentResultsView(APIView):
         if not hasattr(user, 'student_profile'):
             return Response({'detail': 'No student profile found.'}, status=404)
         student = user.student_profile
+        
+        # --- Clearance Check ---
+        clearance = get_student_clearance(student)
+        if not clearance['cleared']:
+            return Response({
+                'years': [], 
+                'withheld': True, 
+                'withholding_type': clearance['type'],
+                'message': clearance['message'],
+                'balance': clearance.get('balance')
+            }, status=403)
+
         # Results grouped by Year -> Term
-        all_grades = GradeResult.objects.filter(student=student, entry_status=GradeResult.EntryStatus.COMPLETE).select_related('term__year', 'subject', 'assignment__teacher__user').order_by('-term__year__year', '-term__id', 'subject__name')
+        # Filter: Only show results for terms where results_released is True
+        all_grades = GradeResult.objects.filter(
+            student=student, 
+            entry_status=GradeResult.EntryStatus.COMPLETE,
+            term__results_released=True
+        ).select_related('term__year', 'subject', 'assignment__teacher__user').order_by('-term__year__year', '-term__id', 'subject__name')
         
         years_dict = {}
         for g in all_grades:
@@ -331,6 +363,16 @@ class StudentReportCardView(APIView):
 
         term = get_object_or_404(AcademicTerm.objects.select_related('year'), pk=term_id)
 
+        # --- Clearance Check ---
+        clearance = get_student_clearance(student)
+        if not clearance['cleared']:
+            return Response({
+                'withheld': True, 
+                'withholding_type': clearance['type'],
+                'message': clearance['message'],
+                'balance': clearance.get('balance')
+            }, status=403)
+
         # Resolve enrollment for this term's academic year
         enrollment = (
             student.enrollments
@@ -342,6 +384,19 @@ class StudentReportCardView(APIView):
 
         if enrollment is None:
             return Response({'detail': 'No enrollment found for this term.'}, status=404)
+
+        if not term.report_cards_released:
+            return Response({'detail': 'Report cards for this term have not been released yet.'}, status=403)
+
+        # --- Clearance Check ---
+        clearance = get_student_clearance(student)
+        if not clearance['cleared']:
+            return Response({
+                'detail': clearance['message'],
+                'withheld': True,
+                'withholding_type': clearance['type'],
+                'balance': clearance.get('balance')
+            }, status=403)
 
         context = get_report_card_context(student, term, enrollment)
         return Response(context)
@@ -781,12 +836,14 @@ class DashboardView(APIView):
 
         # 3. Stats Calculations
         # Average grade (using latest results)
-        avg_grade_agg = GradeResult.objects.filter(
-            student=student,
-            term=active_term,
-            entry_status=GradeResult.EntryStatus.COMPLETE
-        ).aggregate(avg=Avg('total_score'))
-        avg_grade = avg_grade_agg['avg'] # Distinguish 0.0 from None
+        avg_grade = None
+        if active_term and active_term.results_released:
+            avg_grade_agg = GradeResult.objects.filter(
+                student=student,
+                term=active_term,
+                entry_status=GradeResult.EntryStatus.COMPLETE
+            ).aggregate(avg=Avg('total_score'))
+            avg_grade = avg_grade_agg['avg'] # Distinguish 0.0 from None
 
         # 4. Historical Trend Calculation
         # Look for the immediate previous term to calculate performance delta
@@ -838,13 +895,17 @@ class DashboardView(APIView):
         attendance_percentage = (attended_count / total_sessions * 100) if total_sessions > 0 else 0
 
         # Subjects count and status
-        grade_results = GradeResult.objects.filter(
-            student=student,
-            term=active_term
-        )
-        subjects_recorded = grade_results.count()
-        subjects_completed = grade_results.filter(entry_status=GradeResult.EntryStatus.COMPLETE).count()
-        wip_count = subjects_recorded - subjects_completed
+        subjects_recorded = 0
+        subjects_completed = 0
+        wip_count = 0
+        if active_term and active_term.results_released:
+            grade_results = GradeResult.objects.filter(
+                student=student,
+                term=active_term
+            )
+            subjects_recorded = grade_results.count()
+            subjects_completed = grade_results.filter(entry_status=GradeResult.EntryStatus.COMPLETE).count()
+            wip_count = subjects_recorded - subjects_completed
 
         # Total assigned subjects for this form
         total_assigned = 0
@@ -862,16 +923,19 @@ class DashboardView(APIView):
                 academic_level = "Primary School"
 
         # Class teacher remark
-        remark_obj = ClassTeacherRemark.objects.filter(
-            student=student,
-            term=active_term
-        ).first()
-        term_remark = remark_obj.remark if remark_obj else None
+        term_remark = None
+        if active_term and active_term.results_released:
+            remark_obj = ClassTeacherRemark.objects.filter(
+                student=student,
+                term=active_term
+            ).first()
+            term_remark = remark_obj.remark if remark_obj else None
 
-        # Recent grades (last 5)
+        # Recent grades (last 5) - only from released terms
         recent_grades_qs = GradeResult.objects.filter(
             student=student,
-            entry_status=GradeResult.EntryStatus.COMPLETE
+            entry_status=GradeResult.EntryStatus.COMPLETE,
+            term__results_released=True
         ).select_related('term', 'subject').order_by('-term__year__year', '-term__id', '-id')[:5]
         
         recent_grades = [
@@ -889,6 +953,8 @@ class DashboardView(APIView):
             'active_term': active_term.get_term_display() if active_term else 'N/A',
             'active_term_id': active_term.id if active_term else None,
             'is_term_locked': active_term.is_locked if active_term else False,
+            'results_released': active_term.results_released if active_term else False,
+            'report_cards_released': active_term.report_cards_released if active_term else False,
             'current_form': current_form,
             'academic_level': academic_level,
             'form_teacher': {

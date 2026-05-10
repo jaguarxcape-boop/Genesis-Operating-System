@@ -41,6 +41,7 @@ const useTenantStore = create((set, get) => ({
     error: null,
     tenantNotFound: false,
     isMarketingSite: false,
+    resultsWithholdingThreshold: 0,
 
     setSchoolId: (id) => set({ schoolId: id }),
 
@@ -111,6 +112,7 @@ const useTenantStore = create((set, get) => ({
                 address: data.address || '',
                 phone: data.phone || '',
                 email: data.email || '',
+                resultsWithholdingThreshold: data.resultsWithholdingThreshold || 0,
                 isLoading: false,
                 tenantNotFound: false
             });

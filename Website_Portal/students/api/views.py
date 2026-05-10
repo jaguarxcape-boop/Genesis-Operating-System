@@ -16,6 +16,7 @@ from academics.models import (
 from staff.models import SubjectAssignmentToTeacher, FormAssignmentToTeacher
 from attendance.models import StudentAttendanceRecord, SchoolCalendarDay
 from finance.models import StudentLedgerAccount
+from portal.utils.clearance import get_student_clearance
 from portal.api.api_serializers import StudentProfileSummarySerializer
 from portal.api.permissions import IsAcademicSessionActive
 
@@ -171,6 +172,22 @@ class StudentGradesView(APIView):
     def get(self, request):
         student = request.user.student_profile
         active_term = AcademicTerm.objects.filter(school=student.school, is_active=True).first()
+        
+        if not active_term or not active_term.results_released:
+            return Response({'grades': [], 'released': False, 'message': 'Results for this term have not yet been officially released.'})
+
+        # --- Clearance Check ---
+        clearance = get_student_clearance(student)
+        if not clearance['cleared']:
+            return Response({
+                'grades': [], 
+                'released': True, 
+                'withheld': True, 
+                'withholding_type': clearance['type'],
+                'message': clearance['message'],
+                'balance': clearance.get('balance')
+            }, status=403)
+
         grades = GradeResult.objects.filter(student=student, term=active_term).select_related('subject', 'term')
         
         def get_remark(letter):
@@ -189,7 +206,7 @@ class StudentGradesView(APIView):
             }
             for g in grades
         ]
-        return Response({'grades': grade_list})
+        return Response({'grades': grade_list, 'released': True})
 
 class StudentResultsView(APIView):
     permission_classes = [IsAuthenticated, IsAcademicSessionActive]
@@ -197,8 +214,22 @@ class StudentResultsView(APIView):
         from django.db.models import Count, Q
         student = request.user.student_profile
         
+        # --- Clearance Check ---
+        clearance = get_student_clearance(student)
+        if not clearance['cleared']:
+            return Response({
+                'years': [], 
+                'withheld': True, 
+                'withholding_type': clearance['type'],
+                'message': clearance['message'],
+                'balance': clearance.get('balance')
+            }, status=403)
+
         # Get all grade records for this student, grouped by term
-        all_grades = GradeResult.objects.filter(student=student).select_related('term__year', 'subject').order_by('-term__year__year', '-term__id', 'subject__name')
+        all_grades = GradeResult.objects.filter(
+            student=student,
+            term__results_released=True
+        ).select_related('term__year', 'subject').order_by('-term__year__year', '-term__id', 'subject__name')
         
         # Industry Standard: Only show terms with at least one COMPLETE grade result
         # This prevents empty/placeholder terms while allowing in-progress data to be viewed
@@ -269,3 +300,45 @@ class StudentRemarksView(APIView):
                 'teacher': r.form_assignment.teacher.user.get_full_name() if r.form_assignment else 'System'
             } for r in remarks
         ]})
+class AdminClearanceView(APIView):
+    permission_classes = [IsAuthenticated]
+
+    def get(self, request):
+        if request.user.role != 'ADMIN':
+            return Response({'detail': 'Forbidden'}, status=403)
+        
+        school = request.user.school
+        students = StudentProfile.objects.filter(school=school, is_active=True).select_related('user', 'form', 'ledger')
+        
+        data = []
+        for s in students:
+            balance = s.ledger.balance if hasattr(s, 'ledger') else 0
+            data.append({
+                'id': s.id,
+                'name': s.user.get_full_name(),
+                'admission_number': s.admission_number,
+                'form': s.form.name if s.form else 'N/A',
+                'balance': float(balance),
+                'manual_block': s.manual_results_block,
+                'withholding_message': s.withholding_message
+            })
+        
+        return Response({'students': data})
+
+class AdminClearanceToggleView(APIView):
+    permission_classes = [IsAuthenticated]
+
+    def post(self, request):
+        if request.user.role != 'ADMIN':
+            return Response({'detail': 'Forbidden'}, status=403)
+        
+        student_id = request.data.get('student_id')
+        manual_block = request.data.get('manual_block')
+        message = request.data.get('message', '')
+        
+        student = get_object_or_404(StudentProfile, id=student_id, school=request.user.school)
+        student.manual_results_block = manual_block
+        student.withholding_message = message
+        student.save()
+        
+        return Response({'success': True})
