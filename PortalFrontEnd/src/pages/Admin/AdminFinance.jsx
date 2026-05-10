@@ -58,6 +58,7 @@ import {
   invoiceTerm
 } from '../../api/admin/finance';
 import { getYears, getForms, getTerms, getDepartments } from '../../api/admin/academics';
+import { getOnboardingStatus, updateInstitutionalIdentity } from '../../api/admin/onboarding';
 import { usePremiumNotification } from '../../context/PremiumNotificationProvider';
 import './AdminFinance.css';
 
@@ -100,6 +101,7 @@ const AdminFinance = () => {
   const [reportData, setReportData] = useState(null);
   const [termProgressionData, setTermProgressionData] = useState(null);
   const [yearComparisonData, setYearComparisonData] = useState(null);
+  const [schoolDetails, setSchoolDetails] = useState(null);
 
   // UI State
   const [showModal, setShowModal] = useState(null);
@@ -135,7 +137,7 @@ const AdminFinance = () => {
 
     try {
       // Core data (departments, years, terms, forms) — these must succeed
-      const [lData, sData, tData, catData, yData, fData, termData, deptData] = await Promise.all([
+      const [lData, sData, tData, catData, yData, fData, termData, deptData, onboardData] = await Promise.all([
         safeFetch(getLedgers),
         safeFetch(getFeeStructures),
         safeFetch(getTransactions),
@@ -144,6 +146,7 @@ const AdminFinance = () => {
         safeFetch(getForms),
         safeFetch(() => getTerms({ include_all: 'true' })),
         safeFetch(getDepartments),
+        safeFetch(getOnboardingStatus, null)
       ]);
       setLedgers(lData);
       setStructures(sData);
@@ -153,6 +156,7 @@ const AdminFinance = () => {
       setForms(fData);
       setTerms(termData);
       setDepartments(deptData);
+      if (onboardData) setSchoolDetails(onboardData.school_details);
 
       // Analytics data — these can fail without breaking the page
       const [statsData, reportRes, termProgRes, yearCompRes] = await Promise.all([
@@ -1303,14 +1307,85 @@ const AdminFinance = () => {
     </motion.div>
   );
 
+  const handleSaveThreshold = async (e) => {
+    e.preventDefault();
+    setSubmitting(true);
+    try {
+      const formData = new FormData(e.target);
+      await updateInstitutionalIdentity(formData);
+      notify('Institutional financial policy updated successfully.', 'success');
+      fetchData();
+    } catch (err) {
+      notify(err.message || 'Failed to update policy.', 'error');
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
   const SettingsTab = () => (
     <motion.div initial={{ opacity: 0, x: -20 }} animate={{ opacity: 1, x: 0 }} className="tab-content-v2">
-      <div className="section-header-v2">
+      <div className="section-header-v2 u-mb-8">
         <div className="u-flex-col">
-          <h2>Revenue Categories</h2>
-          <p>Define the standard financial streams for the institution (e.g., Tuition, PTA, Lab Fees).</p>
+          <h2 className="u-text-2xl u-font-black">Global Finance Governance</h2>
+          <p className="u-text-muted u-text-sm">Configure institutional-wide financial policies and revenue streams.</p>
         </div>
-        <PremiumButton variant="primary" size="md" onClick={() => {
+      </div>
+
+      <div className="u-grid u-grid-cols-1 md:u-grid-cols-2 u-gap-8 u-mb-12">
+        <GlassCard className="elite-border u-p-6">
+          <div className="u-flex u-items-center u-gap-3 u-mb-6">
+            <div className="icon-shield blue"><Settings size={20} /></div>
+            <div>
+              <h3 className="u-text-lg u-font-bold">Clearance Threshold</h3>
+              <p className="u-text-tiny u-text-muted">Students with debt above this amount are blocked from viewing results.</p>
+            </div>
+          </div>
+          
+          <form onSubmit={handleSaveThreshold} className="u-flex u-flex-col u-gap-4">
+            <div className="form-group-v2">
+              <label>Debt Tolerance (GH₵)</label>
+              <input 
+                type="number" 
+                name="results_withholding_threshold" 
+                defaultValue={schoolDetails?.results_withholding_threshold || 0}
+                step="0.01"
+                className="v2-input"
+                placeholder="0.00"
+              />
+              <span className="u-text-tiny u-text-muted u-mt-1">
+                E.g., if set to 10.00, students owing GH₵10.01 or more will be blocked.
+              </span>
+            </div>
+            <PremiumButton variant="primary" type="submit" loading={submitting}>
+              Update Financial Policy
+            </PremiumButton>
+          </form>
+        </GlassCard>
+
+        <GlassCard className="elite-border u-p-6">
+          <div className="u-flex u-items-center u-gap-3 u-mb-6">
+            <div className="icon-shield emerald"><Target size={20} /></div>
+            <div>
+              <h3 className="u-text-lg u-font-bold">System Integrity</h3>
+              <p className="u-text-tiny u-text-muted">Ensure financial synchronization across academic terms.</p>
+            </div>
+          </div>
+          <div className="u-flex u-flex-col u-gap-4">
+             <div className="u-bg-white-5 u-p-3 u-border-radius-lg">
+                <span className="u-text-tiny u-font-bold u-text-muted">Current Target</span>
+                <p className="u-text-sm u-font-bold">{activeTerm?.name || 'No Active Term'}</p>
+             </div>
+             <p className="u-text-tiny u-text-muted">All automated billing operations and debt calculations are currently scoped to the term above.</p>
+          </div>
+        </GlassCard>
+      </div>
+
+      <div className="section-header-v2 u-mb-6">
+        <div className="u-flex-col">
+          <h3>Revenue Categories</h3>
+          <p className="u-text-muted u-text-sm">Standard financial streams for the institution.</p>
+        </div>
+        <PremiumButton variant="primary" size="sm" onClick={() => {
           setEditingItem(null);
           setShowModal('category');
         }}>

@@ -704,7 +704,8 @@ class OnboardingViewSet(viewsets.ViewSet):
                 'address': school.address,
                 'logo': school.logo.url if school.logo else None,
                 'primary_color': school.primary_color,
-                'secondary_color': school.secondary_color
+                'secondary_color': school.secondary_color,
+                'results_withholding_threshold': float(school.results_withholding_threshold)
             },
             'temporal_details': {
                 'year_id': active_year.id if active_year else None,
@@ -820,6 +821,7 @@ class OnboardingViewSet(viewsets.ViewSet):
         school.phone_number = request.data.get('phone_number', school.phone_number)
         school.contact_email = request.data.get('contact_email', school.contact_email)
         school.address = request.data.get('address', school.address)
+        school.results_withholding_threshold = request.data.get('results_withholding_threshold', school.results_withholding_threshold)
         
         if 'logo' in request.FILES:
             school.logo = request.FILES['logo']
