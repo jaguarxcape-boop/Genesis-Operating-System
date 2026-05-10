@@ -56,6 +56,10 @@ export default function TeacherGradeEntry() {
   const [currentPage, setCurrentPage] = useState(1)
   const itemsPerPage = 25
 
+  // Derived State
+  const dirtyCount = students.filter(s => s.isDirty).length
+  const incompleteCount = students.filter(s => s.status !== 'COMPLETE').length
+
   const criteriaLabels = criteria?.labels || {
     test_1: 'Test 1',
     group_work: 'Group Work',
@@ -87,6 +91,18 @@ export default function TeacherGradeEntry() {
   useEffect(() => {
     setCurrentPage(1)
   }, [searchTerm])
+  
+  // Refresh Protection: Handle habitual refreshers
+  useEffect(() => {
+    const handleBeforeUnload = (e) => {
+      if (dirtyCount > 0) {
+        e.preventDefault()
+        e.returnValue = '' // Modern browsers require this to trigger confirmation
+      }
+    }
+    window.addEventListener('beforeunload', handleBeforeUnload)
+    return () => window.removeEventListener('beforeunload', handleBeforeUnload)
+  }, [dirtyCount])
 
   const handleDownloadTemplate = async () => {
     setIsExporting(true)
@@ -268,8 +284,7 @@ export default function TeacherGradeEntry() {
     currentPage * itemsPerPage
   )
 
-  const dirtyCount = students.filter(s => s.isDirty).length
-  const incompleteCount = students.filter(s => s.status !== 'COMPLETE').length
+
 
   if (loading) {
     return (

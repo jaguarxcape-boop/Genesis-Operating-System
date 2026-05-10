@@ -17,9 +17,17 @@ const PremiumModal = ({
   title, 
   children, 
   footer, 
-  maxWidth = '500px',
+  size = 'medium',
+  maxWidth: customMaxWidth,
   closeOnOverlayClick = true 
 }) => {
+  const sizeMap = {
+    small: '400px',
+    medium: '600px',
+    large: '900px'
+  };
+
+  const maxWidth = customMaxWidth || sizeMap[size] || sizeMap.medium;
   const modalContent = (
     <AnimatePresence>
       {isOpen && (

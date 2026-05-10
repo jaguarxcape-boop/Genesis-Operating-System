@@ -92,8 +92,7 @@ export default function TeacherProfile() {
 
   const tabs = [
     { id: 'personal', label: 'Personal Info', icon: '👤' },
-    { id: 'work', label: 'Work Details', icon: '💼' },
-    { id: 'assignments', label: 'Current Assignments', icon: '📚' }
+    { id: 'work', label: 'Work Details', icon: '💼' }
   ]
 
   if (loading) {
@@ -141,13 +140,17 @@ export default function TeacherProfile() {
           </h1>
           <p className="profile-role">Teacher - {profile.department}</p>
           <div className="hero-stats">
-            <span className="stat">ID: {profile.employee_id}</span>
-            <span className="stat">Email: {profile.email}</span>
-            {profile.hire_date && <span className="stat">Since: {new Date(profile.hire_date).getFullYear()}</span>}
+            <span className="stat" data-label="ID">{profile.employee_id}</span>
+            <span className="stat" data-label="Email">{profile.email}</span>
+            {profile.hire_date && (
+              <span className="stat" data-label="Since">
+                {new Date(profile.hire_date).getFullYear()}
+              </span>
+            )}
           </div>
         </div>
         <div className="hero-actions">
-          <button className="btn-premium-secondary" onClick={() => setIsModalOpen(true)}>
+          <button className="btn-premium-cyan" onClick={() => setIsModalOpen(true)}>
             Edit Details
           </button>
           <button className="btn-secondary" onClick={() => navigate(PATHS.TEACHER.AUDIT_LOG)}>
@@ -260,56 +263,6 @@ export default function TeacherProfile() {
           </section>
         )}
 
-        {activeTab === 'assignments' && (
-          <section className="tab-panel assignments-panel">
-            <h3>Current Term Assignments ({profile.active_term?.year})</h3>
-            <p className="muted">Detailed list of your subject teaching and class tutor roles for the active term.</p>
-            
-            {assignments.form_tutor_assignments?.length > 0 && (
-              <div className="assignment-group">
-                <h4>Class Teacher Roles</h4>
-                <div className="assignment-grid-mini">
-                  {assignments.form_tutor_assignments.map(form => (
-                    <div key={form.id} className="assignment-card-mini glass-card">
-                      <div className="card-top">
-                        <span className="role-tag tutor">Class Teacher</span>
-                        <span className="dept-tag">{form.department}</span>
-                      </div>
-                      <h5 className="form-name">{form.name}</h5>
-                      <div className="card-stats">
-                        <span>{form.active_students || 0} Students</span>
-                        <span>{form.subjects_this_term || 0} Subjects</span>
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              </div>
-            )}
-
-            {assignments.subject_assignments?.length > 0 && (
-              <div className="assignment-group">
-                <h4>Subject Teaching</h4>
-                <div className="assignment-grid-mini">
-                  {assignments.subject_assignments.map(sub => (
-                    <div key={sub.id} className="assignment-card-mini glass-card">
-                      <div className="card-top">
-                        <span className="role-tag subject">Subject Teacher</span>
-                      </div>
-                      <h5 className="subject-title">{sub.subject}</h5>
-                      <p className="subject-form">{sub.form}</p>
-                    </div>
-                  ))}
-                </div>
-              </div>
-            )}
-
-            {!assignments.form_tutor_assignments?.length && !assignments.subject_assignments?.length && (
-              <div className="empty-state">
-                <p>No active assignments found for the current term.</p>
-              </div>
-            )}
-          </section>
-        )}
       </div>
       {/* Edit Profile Modal */}
       <PremiumModal
