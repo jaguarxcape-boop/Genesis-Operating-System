@@ -180,6 +180,17 @@ class UserUpdateSerializer(serializers.ModelSerializer):
                     'current_password': 'Current password is incorrect.'
                 })
 
+        # --- Student Restriction ---
+        if instance.role == User.Role.STUDENT:
+            # Students are not allowed to edit their profile fields via this API
+            # List of fields students might try to change
+            restricted_fields = ['first_name', 'last_name', 'other_names', 'email', 'username', 'phone_number', 'bio', 'profile_picture']
+            for field in restricted_fields:
+                if field in attrs and attrs[field] != getattr(instance, field, None):
+                     raise serializers.ValidationError({
+                        field: 'Students are not permitted to modify their profile details. Please contact the administration for corrections.'
+                    })
+
         return attrs
 
     def update(self, instance, validated_data):

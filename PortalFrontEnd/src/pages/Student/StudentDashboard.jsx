@@ -62,26 +62,18 @@ export default function StudentDashboard() {
                               errorMessage.toLowerCase().includes('restricted');
 
     return (
-      <main className="student-dashboard premium-container" style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', minHeight: '70vh' }}>
-        <div className="glass-panel" style={{ padding: '3rem', textAlign: 'center', maxWidth: '460px', width: '100%', borderColor: isLifecycleClosed ? 'var(--border-glass)' : 'rgba(239, 68, 68, 0.3)' }}>
-          <div style={{ 
-            margin: '0 auto 1.5rem', 
-            width: '72px', 
-            height: '72px', 
-            borderRadius: '50%', 
+      <main className="student-dashboard premium-container error-state-container">
+        <div className="glass-panel error-card-premium" style={{ borderColor: isLifecycleClosed ? 'var(--border-glass)' : 'rgba(239, 68, 68, 0.3)' }}>
+          <div className="error-icon-wrapper" style={{ 
             background: isLifecycleClosed ? 'rgba(56, 189, 248, 0.1)' : 'rgba(239, 68, 68, 0.1)', 
-            color: isLifecycleClosed ? 'var(--primary-accent)' : 'var(--color-danger)', 
-            display: 'flex', 
-            alignItems: 'center', 
-            justifyContent: 'center', 
-            fontSize: '2rem' 
+            color: isLifecycleClosed ? 'var(--primary-accent)' : 'var(--color-danger)'
           }}>
             {isLifecycleClosed ? '⏳' : '⚠️'}
           </div>
-          <h2 style={{ fontSize: '1.5rem', marginBottom: '1rem', color: 'var(--color-text-primary)', fontWeight: '700' }}>
+          <h2 className="error-title-premium">
             {isLifecycleClosed ? 'Session Transition' : 'System Error'}
           </h2>
-          <p style={{ color: 'var(--text-muted)', marginBottom: '2rem', lineHeight: '1.6' }}>
+          <p className="error-body-premium">
             {isLifecycleClosed 
               ? "The academic session is currently sealed for term-end processing. Your dashboard will automatically unlock once administration initializes the next cycle." 
               : errorMessage}

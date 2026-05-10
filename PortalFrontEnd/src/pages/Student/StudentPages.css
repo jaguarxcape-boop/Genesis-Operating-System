@@ -289,3 +289,49 @@
     .empty-state-premium { padding: 4rem 2rem; }
 }
 
+@media (max-width: 480px) {
+    .student-pages-container { padding: 1rem; }
+    
+    .header-meta h1 {
+        font-size: 2rem;
+    }
+
+    .pill-premium {
+        padding: 0.4rem 1rem;
+        font-size: 0.7rem;
+    }
+
+    .subject-card {
+        padding: 1.5rem;
+    }
+
+    .summary-tile {
+        padding: 1rem;
+    }
+
+    .summary-value {
+        font-size: 1.5rem;
+    }
+}
+
+@media (max-width: 360px) {
+    .student-pages-container { padding: 0.75rem; }
+
+    .header-meta h1 {
+        font-size: 1.75rem;
+    }
+
+    .context-pills {
+        flex-wrap: wrap;
+    }
+
+    .premium-grades-table th, 
+    .premium-grades-table td {
+        padding: 1rem 0.75rem;
+    }
+
+    .score-text-large {
+        font-size: 1.1rem;
+    }
+}
+

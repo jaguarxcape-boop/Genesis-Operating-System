@@ -13,7 +13,7 @@ from academics.models import (
     AcademicYear, AcademicTerm, 
     ClassTeacherRemark, GradeResult
 )
-from staff.models import SubjectAssignmentToTeacher
+from staff.models import SubjectAssignmentToTeacher, FormAssignmentToTeacher
 from attendance.models import StudentAttendanceRecord, SchoolCalendarDay
 from finance.models import StudentLedgerAccount
 from portal.api.api_serializers import StudentProfileSummarySerializer
@@ -36,12 +36,47 @@ class StudentProfileView(APIView):
         active_year = AcademicYear.objects.filter(school=school, is_active=True).order_by('-updated_at', '-pk').first()
         active_term = AcademicTerm.objects.filter(school=school, is_active=True, year=active_year).order_by('-updated_at', '-pk').first() if active_year else None
         
-        # 2. Resolve Enrollment & Teacher
+        # 2. Resolve Enrollment
         current_enrollment = student.enrollments.select_related('academic_year', 'form', 'department').filter(academic_year=active_year).first()
         if not current_enrollment:
              current_enrollment = student.enrollments.select_related('academic_year', 'form', 'department').order_by('-is_current', '-updated_at').first()
 
-        # 3. Attendance Calculation
+        # 3. Resolve Form Teacher
+        form_teacher_data = None
+        if current_enrollment and active_term:
+            teacher_assignment = FormAssignmentToTeacher.objects.select_related('teacher__user').filter(
+                form=current_enrollment.form,
+                term=active_term,
+                is_active=True
+            ).first()
+            if teacher_assignment:
+                teacher = teacher_assignment.teacher
+                form_teacher_data = {
+                    'name': teacher.user.get_full_name(),
+                    'email': teacher.user.email,
+                    'phone': getattr(teacher, 'phone_number', 'N/A'),
+                    'avatar': teacher.profile_picture.url if teacher.profile_picture else None
+                }
+
+        # 4. Resolve Current Remark
+        current_remark = None
+        if active_term:
+            remark_obj = ClassTeacherRemark.objects.filter(student=student, term=active_term).first()
+            if remark_obj:
+                current_remark = remark_obj.remark
+
+        # 5. Enrollment History
+        enrollment_history = []
+        all_enrollments = student.enrollments.select_related('academic_year', 'form', 'department').order_by('-academic_year__year', '-is_current')
+        for enr in all_enrollments:
+            enrollment_history.append({
+                'year': enr.academic_year.year if enr.academic_year else 'N/A',
+                'form': enr.form.name if enr.form else 'N/A',
+                'department': enr.department.name if enr.department else 'N/A',
+                'status': 'Current' if enr.is_current else 'Previous'
+            })
+
+        # 6. Attendance Calculation
         attendance_summary = None
         if active_term and current_enrollment:
             records = StudentAttendanceRecord.objects.filter(
@@ -65,10 +100,18 @@ class StudentProfileView(APIView):
                 'id': student.id,
                 'admission_number': student.admission_number,
                 'full_name': user.get_full_name(),
+                'username': user.username,
+                'username_handle': user.username_handle,
                 'email': user.email,
                 'admission_date': student.admission_date,
                 'gender': student.get_gender_display(),
                 'profile_picture': student.profile_picture.url if student.profile_picture else None,
+                'nationality': student.get_nationality_display() if hasattr(student, 'get_nationality_display') else 'N/A',
+                'religion': student.get_religion_display() if hasattr(student, 'get_religion_display') else 'N/A',
+                'residential_address': student.residential_address,
+                'guardian_name': student.guardian_name,
+                'guardian_phone': student.guardian_phone,
+                'guardian_email': student.guardian_email,
             },
             'active_year': getattr(active_year, 'year', None),
             'active_term': getattr(active_term, 'term', None),
@@ -76,6 +119,9 @@ class StudentProfileView(APIView):
                 'form': current_enrollment.form.name if current_enrollment and current_enrollment.form else None,
                 'department': current_enrollment.department.name if current_enrollment and current_enrollment.department else None,
             } if current_enrollment else None,
+            'form_teacher': form_teacher_data,
+            'current_remark': current_remark,
+            'enrollment_history': enrollment_history,
             'attendance_summary': attendance_summary,
         })
 

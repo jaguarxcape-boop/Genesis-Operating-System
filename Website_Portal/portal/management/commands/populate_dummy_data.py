@@ -3,11 +3,17 @@ import datetime
 from django.core.management.base import BaseCommand
 from django.db import transaction
 from django.utils import timezone
-from portal.models import (
-    User, AcademicYear, AcademicTerm, Department, SchoolForm, Subject,
-    TeacherProfile, StudentProfile, StudentEnrollment,
-    SubjectAssignmentToTeacher, FormAssignmentToTeacher
+from accounts.models import User, School
+from academics.models import (
+    AcademicYear, AcademicTerm, Department, SchoolForm, Subject, ClassTeacherRemark
 )
+from students.models import (
+    StudentProfile, StudentEnrollment
+)
+from staff.models import (
+    TeacherProfile, SubjectAssignmentToTeacher, FormAssignmentToTeacher
+)
+from portal.tenant_context import set_current_school_id, set_genesis_context
 
 # Realistic Ghanaian Name Pools
 FIRST_NAMES = [
@@ -24,8 +30,25 @@ LAST_NAMES = [
 class Command(BaseCommand):
     help = 'Populates the database with realistic dummy data for testing.'
 
-    def handle(self, *args, **kwargs):
+    def add_arguments(self, parser):
+        parser.add_argument('--school_id', type=int, help='ID of the school to seed. Defaults to the first school.')
+
+    def handle(self, *args, **options):
         self.stdout.write("Starting database population...")
+        
+        # 1. Resolve School Context
+        school_id = options.get('school_id')
+        if school_id:
+            school = School.objects.get(pk=school_id)
+        else:
+            school = School.objects.first()
+            if not school:
+                self.stdout.write(self.style.ERROR('No school found. Please create a school first.'))
+                return
+        
+        self.school = school
+        set_current_school_id(school.id)
+        set_genesis_context(True) # Allow unfiltered access for seeding
 
         try:
             with transaction.atomic():
@@ -143,9 +166,10 @@ class Command(BaseCommand):
         for i in range(count):
             fname = random.choice(FIRST_NAMES)
             lname = random.choice(LAST_NAMES)
-            email = f"teacher{i}_{random.randint(100,999)}@stfrancis.edu.gh".lower()
+            email = f"teacher{i}_{random.randint(100,999)}@{self.school.subdomain}.edu.gh".lower()
             
             user, created = User.objects.get_or_create(
+                school=self.school,
                 email=email,
                 defaults={
                     'first_name': fname,
@@ -163,6 +187,7 @@ class Command(BaseCommand):
             if not hasattr(user, 'teacher_profile'):
                 dept = random.choice(dept_list)
                 prof = TeacherProfile.objects.create(
+                    school=self.school,
                     user=user,
                     department=dept,
                     hire_date=datetime.date(random.randint(2015, 2024), random.randint(1, 12), random.randint(1, 28)),
@@ -209,9 +234,10 @@ class Command(BaseCommand):
             fname = random.choice(FIRST_NAMES)
             lname = random.choice(LAST_NAMES)
             uname = f"student_{random.randint(10000,9999999)}"
-            email = f"{uname}@student.stfrancis.edu.gh"
+            email = f"{uname}@{self.school.subdomain}.edu.gh"
 
             user = User(
+                school=self.school,
                 username=uname,
                 email=email,
                 first_name=fname,
