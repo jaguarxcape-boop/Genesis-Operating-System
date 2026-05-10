@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import { 
@@ -60,6 +60,26 @@ import {
 import { getYears, getForms, getTerms, getDepartments } from '../../api/admin/academics';
 import { usePremiumNotification } from '../../context/PremiumNotificationProvider';
 import './AdminFinance.css';
+
+const DebouncedInput = ({ value: initialValue, onChange, debounce = 300, ...props }) => {
+  const [value, setValue] = useState(initialValue);
+
+  useEffect(() => {
+    setValue(initialValue);
+  }, [initialValue]);
+
+  useEffect(() => {
+    const timeout = setTimeout(() => {
+      onChange(value);
+    }, debounce);
+
+    return () => clearTimeout(timeout);
+  }, [value]);
+
+  return (
+    <input {...props} value={value} onChange={e => setValue(e.target.value)} />
+  );
+};
 
 const AdminFinance = () => {
   const { notify, confirm } = usePremiumNotification();
@@ -152,6 +172,24 @@ const AdminFinance = () => {
       setLoading(false);
     }
   };
+
+  // Memoized Filtered Data
+  const filteredLedgers = useMemo(() => {
+    return ledgers.filter(l => 
+      l.student_name.toLowerCase().includes(ledgerSearchTerm.toLowerCase()) ||
+      l.admission_number.toLowerCase().includes(ledgerSearchTerm.toLowerCase())
+    );
+  }, [ledgers, ledgerSearchTerm]);
+
+  const filteredTransactions = useMemo(() => {
+    return transactions.filter(tx => {
+      const matchesSearch = (tx.student_name?.toLowerCase() || '').includes(txSearchTerm.toLowerCase()) || 
+                           (tx.reference_number?.toLowerCase() || '').includes(txSearchTerm.toLowerCase()) ||
+                           (tx.description?.toLowerCase() || '').includes(txSearchTerm.toLowerCase());
+      const matchesType = txTypeFilter === 'ALL' || tx.transaction_type === txTypeFilter;
+      return matchesSearch && matchesType;
+    });
+  }, [transactions, txSearchTerm, txTypeFilter]);
 
   useEffect(() => {
     setLedgerPage(1);
@@ -472,7 +510,7 @@ const AdminFinance = () => {
         <GlassCard className="main-chart-card">
           <div className="card-header-v2">
             <h3>Revenue Breakdown</h3>
-            <div className="actions">
+            <div className="actions u-flex u-gap-2">
               <PremiumButton variant="glass" size="xs">Weekly</PremiumButton>
               <PremiumButton variant="glass" size="xs">Monthly</PremiumButton>
             </div>
@@ -860,12 +898,12 @@ const AdminFinance = () => {
       </GlassCard>
 
       <GlassCard className="u-mt-6">
-        <div className="card-header-v2 u-flex u-justify-between u-items-center">
+        <div className="card-header-v2 u-mb-4">
           <div>
             <h3>Read-Only Transaction Records</h3>
             <span className="subtitle">Latest {filteredArchiveTx.length > 75 ? 75 : filteredArchiveTx.length} matching records across available academic years</span>
           </div>
-          <div className="u-flex u-items-center">
+          <div className="u-flex u-items-center u-gap-2">
             <Search size={16} className="u-text-muted-v2 u-absolute u-ml-3" />
             <input 
               type="text" 
@@ -925,14 +963,6 @@ const AdminFinance = () => {
   };
 
   const TransactionsTab = () => {
-    const filteredTransactions = transactions.filter(tx => {
-      const matchesSearch = (tx.student_name?.toLowerCase() || '').includes(txSearchTerm.toLowerCase()) || 
-                           (tx.reference_number?.toLowerCase() || '').includes(txSearchTerm.toLowerCase()) ||
-                           (tx.description?.toLowerCase() || '').includes(txSearchTerm.toLowerCase());
-      const matchesType = txTypeFilter === 'ALL' || tx.transaction_type === txTypeFilter;
-      return matchesSearch && matchesType;
-    });
-
     return (
       <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="tab-content-v2">
         <div className="section-header-v2 u-mb-6">
@@ -965,11 +995,11 @@ const AdminFinance = () => {
             </select>
             <div className="search-box-v2 premium">
               <Search size={18} className="search-icon" />
-              <input 
+              <DebouncedInput 
                 type="text" 
                 placeholder="Search by student, ref, or description..." 
                 value={txSearchTerm}
-                onChange={(e) => setTxSearchTerm(e.target.value)}
+                onChange={(val) => setTxSearchTerm(val)}
               />
             </div>
           </div>
@@ -1330,11 +1360,11 @@ const AdminFinance = () => {
         </div>
         <div className="search-box-v2 premium">
           <Search size={18} className="search-icon" />
-          <input 
+          <DebouncedInput 
             type="text" 
             placeholder="Search student name or admission number..." 
             value={ledgerSearchTerm}
-            onChange={(e) => setLedgerSearchTerm(e.target.value)}
+            onChange={(val) => setLedgerSearchTerm(val)}
           />
         </div>
       </div>
@@ -1370,12 +1400,8 @@ const AdminFinance = () => {
             </thead>
             <tbody>
               {(() => {
-                const filtered = ledgers.filter(l => 
-                  l.student_name.toLowerCase().includes(ledgerSearchTerm.toLowerCase()) ||
-                  l.admission_number.toLowerCase().includes(ledgerSearchTerm.toLowerCase())
-                );
-                const totalPages = Math.ceil(filtered.length / itemsPerPage);
-                const paginated = filtered.slice((ledgerPage - 1) * itemsPerPage, ledgerPage * itemsPerPage);
+                const totalPages = Math.ceil(filteredLedgers.length / itemsPerPage);
+                const paginated = filteredLedgers.slice((ledgerPage - 1) * itemsPerPage, ledgerPage * itemsPerPage);
 
                 if (paginated.length === 0) {
                   return (
@@ -1439,7 +1465,7 @@ const AdminFinance = () => {
                         <td colSpan="6">
                           <div className="pagination-premium u-flex-center-between u-py-4">
                             <div className="page-info">
-                              Showing <strong>{(ledgerPage - 1) * itemsPerPage + 1}</strong> to <strong>{Math.min(ledgerPage * itemsPerPage, filtered.length)}</strong> of <strong>{filtered.length}</strong> students
+                              Showing <strong>{(ledgerPage - 1) * itemsPerPage + 1}</strong> to <strong>{Math.min(ledgerPage * itemsPerPage, filteredLedgers.length)}</strong> of <strong>{filteredLedgers.length}</strong> students
                             </div>
                             <div className="page-controls u-flex u-gap-2">
                               <PremiumButton 

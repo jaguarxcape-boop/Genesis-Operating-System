@@ -385,75 +385,73 @@ class InvoiceGenerator:
     def generate_term_invoices(term, operator=None, billing_op=None):
         """
         Invoices all students in the school based on their form's fee structure for the year.
-        Highly optimized for bulk execution.
+        Highly optimized for bulk execution and memory efficiency.
         """
-        # 1. Fetch ALL active enrollments
-        active_enrollments = StudentEnrollment.objects.filter(
-            school=term.school,
-            academic_year=term.year,
-            status='ACTIVE'
-        ).select_related('student__user', 'form', 'form__department')
-
-        # 2. Fetch ALL relevant FeeStructures for the year once
+        # 1. Fetch ALL relevant FeeStructures for the year once
         all_fee_structures = list(FeeStructure.objects.filter(
             school=term.school,
             academic_year=term.year
         ).select_related('category', 'form', 'department'))
 
-        # 3. Fetch ALL existing Invoices for this term to avoid duplicate queries
+        # 2. Fetch ALL existing Invoices for this term to avoid duplicate queries
+        # We use values_list for memory efficiency
         existing_invoices = set(Transaction.objects.filter(
             school=term.school,
             term=term,
             transaction_type=Transaction.TransactionType.INVOICE
         ).values_list('ledger_id', 'description', 'term_id'))
 
-        # 4. Fetch all existing ledgers to avoid get_or_create in a loop
-        student_ids = [e.student_id for e in active_enrollments]
-        ledger_list = StudentLedgerAccount.unfiltered_objects.filter(student_id__in=student_ids)
-        ledgers_by_student = {l.student_id: l for l in ledger_list}
+        # 3. Identify students to be billed
+        enrollment_qs = StudentEnrollment.objects.filter(
+            school=term.school,
+            academic_year=term.year,
+            status='ACTIVE'
+        ).select_related('student__user', 'form', 'form__department')
+        
+        total_students = enrollment_qs.count()
+        
+        if billing_op:
+            billing_op.status = BillingOperation.Status.PROCESSING
+            billing_op.total_students = total_students
+            billing_op.save(update_fields=['status', 'total_students'])
 
         total_count = 0
         total_billed = Decimal('0.00')
         
-        if billing_op:
-            billing_op.status = BillingOperation.Status.PROCESSING
-            billing_op.total_students = active_enrollments.count()
-            billing_op.save(update_fields=['status', 'total_students'])
+        # 4. Process in chunks to prevent memory spikes (SIGKILL on low-tier hosting)
+        CHUNK_SIZE = 50
+        
+        for i in range(0, total_students, CHUNK_SIZE):
+            chunk = enrollment_qs[i:i + CHUNK_SIZE]
+            
+            # Atomic transaction per chunk ensures database integrity without locking the whole table
+            with transaction.atomic():
+                for enrollment in chunk:
+                    try:
+                        # 1. Apply current term fees (it handles ledger creation internally if missing)
+                        count, billed = InvoiceGenerator.apply_fees_to_student(
+                            student=enrollment.student,
+                            term=term,
+                            form=enrollment.form,
+                            operator=operator,
+                            all_structures=all_fee_structures,
+                            existing_invoices=existing_invoices,
+                            ledger=None # Let it fetch/create per student to stay memory safe
+                        )
+                        total_count += count
+                        total_billed += billed
+                    except Exception as e:
+                        if billing_op:
+                            billing_op.error_log = (billing_op.error_log or "") + f"\nError Student {enrollment.student_id}: {str(e)}"
+                            billing_op.save(update_fields=['error_log'])
+                        continue
 
-        for i, enrollment in enumerate(active_enrollments):
-            try:
-                # Get or pre-fetch ledger
-                ledger = ledgers_by_student.get(enrollment.student_id)
-                if not ledger:
-                    ledger, _ = StudentLedgerAccount.objects.get_or_create(
-                        student=enrollment.student,
-                        defaults={'school': term.school}
-                    )
-                    ledgers_by_student[enrollment.student_id] = ledger
-
-                # 1. Apply current term fees using pre-fetched data
-                count, billed = InvoiceGenerator.apply_fees_to_student(
-                    student=enrollment.student,
-                    term=term,
-                    form=enrollment.form,
-                    operator=operator,
-                    all_structures=all_fee_structures,
-                    existing_invoices=existing_invoices,
-                    ledger=ledger
-                )
-                total_count += count
-                total_billed += billed
-                
-                # Update progress every 25 students or at the end
-                if billing_op and (i % 25 == 0 or i == billing_op.total_students - 1):
-                    billing_op.processed_students = i + 1
-                    billing_op.total_billed = total_billed
-                    billing_op.save(update_fields=['processed_students', 'total_billed'])
-            except Exception as e:
-                if billing_op:
-                    billing_op.error_log = (billing_op.error_log or "") + f"\nError Student {enrollment.student_id}: {str(e)}"
-                    billing_op.save(update_fields=['error_log'])
-                continue
+            # Update progress after each chunk
+            if billing_op:
+                processed = min(i + CHUNK_SIZE, total_students)
+                billing_op.processed_students = processed
+                billing_op.total_billed = total_billed
+                billing_op.save(update_fields=['processed_students', 'total_billed'])
 
         if billing_op:
             billing_op.status = BillingOperation.Status.COMPLETED

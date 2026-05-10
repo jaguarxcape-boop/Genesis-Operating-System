@@ -21,6 +21,38 @@ import useTenantStore from '../../store/tenantStore';
 import './AdminCommon.css';
 import './ResultsClearance.css';
 
+// Sub-component to prevent parent re-renders on every keystroke
+const MessageInput = ({ initialValue, onUpdate }) => {
+  const [localValue, setLocalValue] = useState(initialValue || '');
+
+  // Keep in sync if parent value changes externally
+  useEffect(() => {
+    setLocalValue(initialValue || '');
+  }, [initialValue]);
+
+  return (
+    <div className="message-input">
+      <MessageSquare size={14} />
+      <input 
+        type="text" 
+        placeholder="Add reason/message..."
+        value={localValue}
+        onChange={(e) => setLocalValue(e.target.value)}
+        onBlur={() => {
+          if (localValue !== initialValue) {
+            onUpdate(localValue);
+          }
+        }}
+        onKeyDown={(e) => {
+          if (e.key === 'Enter') {
+            e.target.blur();
+          }
+        }}
+      />
+    </div>
+  );
+};
+
 export default function ResultsClearance() {
   const [loading, setLoading] = useState(true);
   const [students, setStudents] = useState([]);
@@ -291,19 +323,10 @@ export default function ResultsClearance() {
                         </PremiumButton>
                       </div>
                       {s.manual_block && (
-                        <div className="message-input">
-                          <MessageSquare size={14} />
-                          <input 
-                            type="text" 
-                            placeholder="Add reason/message..."
-                            value={s.withholding_message || ''}
-                            onChange={e => {
-                               const val = e.target.value;
-                               setStudents(prev => prev.map(std => std.id === s.id ? {...std, withholding_message: val} : std));
-                            }}
-                            onBlur={e => handleUpdateMessage(s.id, e.target.value)}
-                          />
-                        </div>
+                        <MessageInput 
+                          initialValue={s.withholding_message} 
+                          onUpdate={(val) => handleUpdateMessage(s.id, val)} 
+                        />
                       )}
                     </div>
                   </td>
