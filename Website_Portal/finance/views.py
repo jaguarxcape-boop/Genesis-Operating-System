@@ -16,6 +16,41 @@ from .serializers import (
 from .engine import TransactionService, InvoiceGenerator, RolloverService, DebtAgingService
 from academics.models import AcademicTerm
 from rest_framework.pagination import PageNumberPagination
+import threading
+from portal.tenant_context import set_current_school_id
+from django.db import connections
+
+def run_billing_task(term_id, school_id, operator_id, billing_op_id):
+    """
+    Background worker for bulk invoicing. Ensures the process doesn't time out 
+    the web request and correctly maintains institutional isolation.
+    """
+    try:
+        # Re-establish institutional context in the new thread
+        set_current_school_id(school_id)
+        
+        term = AcademicTerm.objects.get(pk=term_id)
+        from accounts.models import User
+        operator = User.objects.get(pk=operator_id)
+        billing_op = BillingOperation.objects.get(pk=billing_op_id)
+        
+        InvoiceGenerator.generate_term_invoices(
+            term=term,
+            operator=operator,
+            billing_op=billing_op
+        )
+    except Exception as e:
+        try:
+            # Attempt to record the failure if the DB is still responsive
+            op = BillingOperation.objects.get(pk=billing_op_id)
+            op.status = BillingOperation.Status.FAILED
+            op.error_log = f"Critical background error: {str(e)}"
+            op.save()
+        except:
+            pass
+    finally:
+        # Clean up DB connections for the thread
+        connections.close_all()
 
 class LargeResultsSetPagination(PageNumberPagination):
     page_size = 1000
@@ -154,22 +189,24 @@ class FinanceOperationsViewSet(viewsets.ViewSet):
         )
         
         try:
-            count, total = InvoiceGenerator.generate_term_invoices(
-                term=term,
-                operator=request.user,
-                billing_op=billing_op
+            # Offload to background thread to prevent Gunicorn timeouts
+            thread = threading.Thread(
+                target=run_billing_task,
+                args=(term.id, request.user.school_id, request.user.id, billing_op.id)
             )
+            thread.daemon = True  # Ensure it doesn't block process exit
+            thread.start()
+
             return Response({
-                'message': f'Successfully generated {count} invoices totaling GH₵ {total}.',
-                'count': count,
-                'total': float(total),
+                'message': 'Billing operation started in the background.',
+                'status': 'PROCESSING',
                 'operation_id': billing_op.id
-            })
+            }, status=status.HTTP_202_ACCEPTED)
         except Exception as e:
             billing_op.status = BillingOperation.Status.FAILED
             billing_op.error_log = str(e)
             billing_op.save()
-            return Response({'error': f'Billing failed: {str(e)}'}, status=500)
+            return Response({'error': f'Failed to start billing: {str(e)}'}, status=500)
 
     @action(detail=False, methods=['post'], url_path='close_year')
     def close_year(self, request):

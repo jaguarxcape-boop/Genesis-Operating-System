@@ -208,25 +208,38 @@ class InvoiceGenerator:
     """
 
     @staticmethod
-    def apply_fees_to_student(student, term, form, operator=None):
+    def apply_fees_to_student(student, term, form, operator=None, all_structures=None, existing_invoices=None, ledger=None):
         """
         Applies all applicable fee structures for a specific student, term, and form.
         Ensures idempotency (won't double-invoice the same category in the same term).
-        """
-        # Get ledger or create it
-        ledger, _ = StudentLedgerAccount.objects.get_or_create(
-            student=student,
-            defaults={'school': student.school}
-        )
         
-        # Pick the most specific applicable fee structure per category:
-        # form+department, form-only, department-only, then general.
-        from django.db.models import Q
-        candidates = FeeStructure.objects.filter(
-            Q(form=form) | Q(form__isnull=True),
-            Q(department=form.department) | Q(department__isnull=True),
-            academic_year=term.year
-        ).select_related('category', 'form', 'department')
+        Optional optimization parameters:
+        - all_structures: List of FeeStructure records for the entire year.
+        - existing_invoices: Set of (ledger_id, description, term_id) tuples.
+        - ledger: Pre-fetched StudentLedgerAccount for the student.
+        """
+        # 1. Get ledger
+        if not ledger:
+            ledger, _ = StudentLedgerAccount.objects.get_or_create(
+                student=student,
+                defaults={'school': student.school}
+            )
+        
+        # 2. Pick applicable fee structures
+        if all_structures is not None:
+            # Optimized filtering in memory
+            candidates = [
+                s for s in all_structures 
+                if (s.form_id == form.id or s.form_id is None) and
+                   (s.department_id == form.department_id or s.department_id is None)
+            ]
+        else:
+            from django.db.models import Q
+            candidates = FeeStructure.objects.filter(
+                Q(form=form) | Q(form__isnull=True),
+                Q(department=form.department) | Q(department__isnull=True),
+                academic_year=term.year
+            ).select_related('category', 'form', 'department')
 
         selected_by_category = {}
         for struct in sorted(
@@ -253,13 +266,17 @@ class InvoiceGenerator:
         for struct in structures:
             description = f"{struct.category.name} - {term.get_term_display()}"
             
-            # Prevent duplicate invoicing for the same category/term/student
-            already_invoiced = Transaction.objects.filter(
-                ledger=ledger,
-                transaction_type=Transaction.TransactionType.INVOICE,
-                description=description,
-                term=term
-            ).exists()
+            # Prevent duplicate invoicing
+            if existing_invoices is not None:
+                # Optimized check in memory
+                already_invoiced = (ledger.id, description, term.id) in existing_invoices
+            else:
+                already_invoiced = Transaction.objects.filter(
+                    ledger=ledger,
+                    transaction_type=Transaction.TransactionType.INVOICE,
+                    description=description,
+                    term=term
+                ).exists()
 
             if not already_invoiced:
                 TransactionService.process_transaction(
@@ -273,6 +290,10 @@ class InvoiceGenerator:
                 )
                 count += 1
                 billed += struct.amount
+                
+                # Update in-memory existing_invoices if provided
+                if existing_invoices is not None:
+                    existing_invoices.add((ledger.id, description, term.id))
         
         return count, billed
 
@@ -364,13 +385,32 @@ class InvoiceGenerator:
     def generate_term_invoices(term, operator=None, billing_op=None):
         """
         Invoices all students in the school based on their form's fee structure for the year.
-        Typically run at the start of a term.
+        Highly optimized for bulk execution.
         """
+        # 1. Fetch ALL active enrollments
         active_enrollments = StudentEnrollment.objects.filter(
             school=term.school,
             academic_year=term.year,
             status='ACTIVE'
         ).select_related('student__user', 'form', 'form__department')
+
+        # 2. Fetch ALL relevant FeeStructures for the year once
+        all_fee_structures = list(FeeStructure.objects.filter(
+            school=term.school,
+            academic_year=term.year
+        ).select_related('category', 'form', 'department'))
+
+        # 3. Fetch ALL existing Invoices for this term to avoid duplicate queries
+        existing_invoices = set(Transaction.objects.filter(
+            school=term.school,
+            term=term,
+            transaction_type=Transaction.TransactionType.INVOICE
+        ).values_list('ledger_id', 'description', 'term_id'))
+
+        # 4. Fetch all existing ledgers to avoid get_or_create in a loop
+        student_ids = [e.student_id for e in active_enrollments]
+        ledger_list = StudentLedgerAccount.unfiltered_objects.filter(student_id__in=student_ids)
+        ledgers_by_student = {l.student_id: l for l in ledger_list}
 
         total_count = 0
         total_billed = Decimal('0.00')
@@ -382,18 +422,30 @@ class InvoiceGenerator:
 
         for i, enrollment in enumerate(active_enrollments):
             try:
-                # 1. Apply current term fees
+                # Get or pre-fetch ledger
+                ledger = ledgers_by_student.get(enrollment.student_id)
+                if not ledger:
+                    ledger, _ = StudentLedgerAccount.objects.get_or_create(
+                        student=enrollment.student,
+                        defaults={'school': term.school}
+                    )
+                    ledgers_by_student[enrollment.student_id] = ledger
+
+                # 1. Apply current term fees using pre-fetched data
                 count, billed = InvoiceGenerator.apply_fees_to_student(
                     student=enrollment.student,
                     term=term,
                     form=enrollment.form,
-                    operator=operator
+                    operator=operator,
+                    all_structures=all_fee_structures,
+                    existing_invoices=existing_invoices,
+                    ledger=ledger
                 )
                 total_count += count
                 total_billed += billed
                 
-                # Update progress every 10 students or at the end
-                if billing_op and (i % 10 == 0 or i == billing_op.total_students - 1):
+                # Update progress every 25 students or at the end
+                if billing_op and (i % 25 == 0 or i == billing_op.total_students - 1):
                     billing_op.processed_students = i + 1
                     billing_op.total_billed = total_billed
                     billing_op.save(update_fields=['processed_students', 'total_billed'])

@@ -16,15 +16,19 @@ import {
 } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { PATHS } from '../../routes/paths';
+import { useAuthStore } from '../../store/authStore';
 import GlassCard from '../../components/Common/GlassCard';
 import './FAQPage.css';
 
 const FAQPage = () => {
+  const { user } = useAuthStore();
+  const userRole = user?.role || 'STUDENT';
+
   const [searchTerm, setSearchTerm] = useState('');
   const [activeCategory, setActiveCategory] = useState('ALL');
   const [expandedId, setExpandedId] = useState(null);
 
-  const categories = [
+  const allCategories = [
     { id: 'ALL', name: 'All Topics', icon: <HelpCircle size={18}/> },
     { id: 'ADMIN', name: 'Administrators', icon: <Settings size={18}/> },
     { id: 'TEACHER', name: 'Teachers', icon: <BookOpen size={18}/> },
@@ -32,6 +36,13 @@ const FAQPage = () => {
     { id: 'FINANCE', name: 'Finance & Billing', icon: <CreditCard size={18}/> },
     { id: 'SECURITY', name: 'Security & Access', icon: <ShieldCheck size={18}/> },
   ];
+
+  const categories = allCategories.filter(cat => {
+    if (userRole === 'ADMIN') return true;
+    if (userRole === 'TEACHER') return ['ALL', 'TEACHER', 'SECURITY'].includes(cat.id);
+    if (userRole === 'STUDENT') return ['ALL', 'STUDENT', 'FINANCE', 'SECURITY'].includes(cat.id);
+    return cat.id === 'ALL';
+  });
 
   const faqs = [
     // Administrator FAQs
@@ -170,11 +181,16 @@ const FAQPage = () => {
   ];
 
   const filteredFaqs = faqs.filter(faq => {
+    // Role-based visibility check
+    const isVisibleToRole = (
+      userRole === 'ADMIN' || 
+      (userRole === 'TEACHER' && ['TEACHER', 'SECURITY'].includes(faq.category)) ||
+      (userRole === 'STUDENT' && ['STUDENT', 'FINANCE', 'SECURITY'].includes(faq.category))
+    );
+
+    if (!isVisibleToRole) return false;
+
     const questionText = faq.question.toLowerCase();
-    const answerText = React.isValidElement(faq.answer) 
-      ? "" // Skip complex elements for search for now or extract text
-      : faq.answer.toLowerCase();
-    
     const matchesSearch = questionText.includes(searchTerm.toLowerCase()) || 
                          (typeof faq.answer === 'string' && faq.answer.toLowerCase().includes(searchTerm.toLowerCase()));
     const matchesCategory = activeCategory === 'ALL' || faq.category === activeCategory;
