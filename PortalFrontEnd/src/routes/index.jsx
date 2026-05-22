@@ -43,6 +43,7 @@ const TeacherProfile = lazy(() => import('../pages/Teacher/TeacherProfile'));
 const TeacherAuditLog = lazy(() => import('../pages/Teacher/TeacherAuditLog'));
 const TeacherClassOverview = lazy(() => import('../pages/Teacher/TeacherClassOverview'));
 const TeacherAssignmentAnalytics = lazy(() => import('../pages/Teacher/TeacherAssignmentAnalytics'));
+const TeacherMockExamManager = lazy(() => import('../pages/Teacher/TeacherMockExamManager'));
 
 // Admin Pages
 const AdminDashboard = lazy(() => import('../pages/Admin/AdminDashboard'));
@@ -58,6 +59,7 @@ const AdminEnrollments = lazy(() => import('../pages/Admin/AdminEnrollments'));
 const AdminProfile = lazy(() => import('../pages/Admin/AdminProfile'));
 const DisputeSettlement = lazy(() => import('../pages/Admin/DisputeSettlement'));
 const ResultsClearance = lazy(() => import('../pages/Admin/ResultsClearance'));
+const MockExamManager = lazy(() => import('../pages/Admin/MockExamManager'));
 
 
 // Helper Wrapper for Suspense Injection
@@ -135,6 +137,7 @@ export const router = createBrowserRouter([
                     { path: PATHS.TEACHER.ANALYTICS(), element: <SuspenseWrapper><TeacherAssignmentAnalytics /></SuspenseWrapper> },
                     { path: PATHS.TEACHER.PROFILE, element: <SuspenseWrapper><TeacherProfile /></SuspenseWrapper> },
                     { path: PATHS.TEACHER.AUDIT_LOG, element: <SuspenseWrapper><TeacherAuditLog /></SuspenseWrapper> },
+                    { path: PATHS.TEACHER.MOCK_EXAMS, element: <SuspenseWrapper><TeacherMockExamManager /></SuspenseWrapper> },
                 ]
             },
 
@@ -158,6 +161,7 @@ export const router = createBrowserRouter([
                     { path: PATHS.ADMIN.PROFILE, element: <SuspenseWrapper><AdminProfile /></SuspenseWrapper> },
                     { path: PATHS.ADMIN.DISPUTES, element: <SuspenseWrapper><DisputeSettlement /></SuspenseWrapper> },
                     { path: PATHS.ADMIN.RESULTS_CLEARANCE, element: <SuspenseWrapper><ResultsClearance /></SuspenseWrapper> },
+                    { path: PATHS.ADMIN.MOCK_EXAMS, element: <SuspenseWrapper><MockExamManager /></SuspenseWrapper> },
                     { path: "/admin", element: <Navigate to={PATHS.ADMIN.DASHBOARD} replace /> }
                 ]
             }

@@ -95,6 +95,9 @@ const TeacherNav = () => {
       <Link to={PATHS.TEACHER.PROFILE} className={`nav-link-premium ${isActive(PATHS.TEACHER.PROFILE) ? 'active' : ''}`}>
         <UserCircle size={20} /> <span>Profile</span>
       </Link>
+      <Link to={PATHS.TEACHER.MOCK_EXAMS} className={`nav-link-premium ${isActive(PATHS.TEACHER.MOCK_EXAMS) ? 'active' : ''}`}>
+        <PieChart size={20} /> <span>Mock Exams</span>
+      </Link>
       <Link to={PATHS.COMMON.FAQ} className={`nav-link-premium ${isActive(PATHS.COMMON.FAQ) ? 'active' : ''}`}>
         <HelpCircle size={20} /> <span>Help Hub (FAQ)</span>
       </Link>
@@ -122,6 +125,9 @@ const AdminNav = () => {
       </Link>
       <Link to={PATHS.ADMIN.ACADEMICS_BASE} className={`nav-link-premium ${isActive(PATHS.ADMIN.ACADEMICS_BASE) ? 'active' : ''}`}>
         <BookOpen size={20} /> <span>Academics Core</span>
+      </Link>
+      <Link to={PATHS.ADMIN.MOCK_EXAMS} className={`nav-link-premium ${isActive(PATHS.ADMIN.MOCK_EXAMS) ? 'active' : ''}`}>
+        <PieChart size={20} /> <span>Mock Examinations</span>
       </Link>
       
       {roadmap?.structural_ready && (

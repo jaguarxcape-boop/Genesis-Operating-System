@@ -80,5 +80,17 @@
   to { opacity: 1; }
 }
 
+@media (max-width: 768px) {
+  .layout-content {
+    padding: 1rem;
+  }
+}
+
+@media (max-width: 400px) {
+  .layout-content {
+    padding: 0.5rem;
+  }
+}
+
 
 

@@ -15,12 +15,6 @@
   gap: 1.5rem;
 }
 
-.header-text h1 {
-  font-size: 1.875rem;
-  font-weight: 700;
-  color: var(--color-text-primary);
-  margin-bottom: 0.25rem;
-}
 
 .header-text p {
   color: var(--color-text-muted);
@@ -49,8 +43,20 @@
   border-radius: 10px;
   display: flex;
   align-items: center;
+
   gap: 10px;
   width: 300px;
+}
+@media(max-width: 450px) {
+  .audit-log-controls {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 1rem;
+  }
+
+  .audit-log-search {
+    width: 100%;
+  }
 }
 
 .audit-log-search input {
@@ -64,6 +70,7 @@
 
 .audit-log-summary {
   font-size: 0.875rem;
+
   color: var(--color-text-muted);
 }
 

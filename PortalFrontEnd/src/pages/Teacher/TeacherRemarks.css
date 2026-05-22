@@ -491,3 +491,9 @@
   .names h3 { max-width: 160px; }
 }
 
+@media(max-width:450px){
+  .bar-actions{
+    display:'flex'
+    /* display: none !important; */
+  }
+}

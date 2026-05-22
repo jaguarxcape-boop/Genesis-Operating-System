@@ -1,5 +1,6 @@
 import logging
 from django.db import IntegrityError, transaction
+from django.db.models import Q
 from rest_framework import viewsets, status
 from rest_framework.response import Response
 from rest_framework.permissions import IsAuthenticated
@@ -37,6 +38,22 @@ class InternalAdminPermission(IsAuthenticated):
     def has_permission(self, request, view):
         is_authenticated = super().has_permission(request, view)
         return is_authenticated and getattr(request.user, 'role', '') == 'ADMIN'
+
+
+class IsAdminOrTeacherReadOnly(IsAuthenticated):
+    """
+    Allow GET/HEAD/OPTIONS for both Teachers and Admins, but restrict writes (POST/PUT/PATCH/DELETE) to Admins only.
+    """
+    def has_permission(self, request, view):
+        is_authenticated = super().has_permission(request, view)
+        if not is_authenticated:
+            return False
+        role = getattr(request.user, 'role', '')
+        if role == 'ADMIN':
+            return True
+        if role == 'TEACHER' and request.method in ('GET', 'HEAD', 'OPTIONS'):
+            return True
+        return False
 
 
 from rest_framework.decorators import action
@@ -204,17 +221,51 @@ class DepartmentViewSet(viewsets.ModelViewSet):
 
 class SchoolFormViewSet(viewsets.ModelViewSet):
     serializer_class = SchoolFormSerializer
-    permission_classes = [InternalAdminPermission]
+    permission_classes = [IsAdminOrTeacherReadOnly]
 
     def get_queryset(self):
-        return SchoolForm.objects.all().order_by('department', 'name')
+        user = self.request.user
+        queryset = SchoolForm.objects.all().order_by('department', 'name')
+        if getattr(user, 'role', '') == 'TEACHER':
+            try:
+                teacher_profile = user.teacher_profile
+                teacher_dept = teacher_profile.department
+                assigned_forms = list(
+                    teacher_profile.form_assignments.filter(is_active=True).values_list('form_id', flat=True)
+                ) + list(
+                    teacher_profile.subjectassignmenttoteacher_set.values_list('form_id', flat=True)
+                )
+                q_filter = Q(id__in=assigned_forms)
+                if teacher_dept:
+                    q_filter |= Q(department=teacher_dept)
+                queryset = queryset.filter(q_filter)
+            except AttributeError:
+                queryset = queryset.none()
+        return queryset
 
 class SubjectViewSet(viewsets.ModelViewSet):
     serializer_class = SubjectSerializer
-    permission_classes = [InternalAdminPermission]
+    permission_classes = [IsAdminOrTeacherReadOnly]
 
     def get_queryset(self):
-        return Subject.objects.all().order_by('department', 'name')
+        user = self.request.user
+        queryset = Subject.objects.all().order_by('department', 'name')
+        if getattr(user, 'role', '') == 'TEACHER':
+            try:
+                teacher_profile = user.teacher_profile
+                teacher_dept = teacher_profile.department
+                assigned_forms = list(
+                    teacher_profile.form_assignments.filter(is_active=True).values_list('form_id', flat=True)
+                ) + list(
+                    teacher_profile.subjectassignmenttoteacher_set.values_list('form_id', flat=True)
+                )
+                q_filter = Q(forms__id__in=assigned_forms)
+                if teacher_dept:
+                    q_filter |= Q(department=teacher_dept)
+                queryset = queryset.filter(q_filter).distinct()
+            except AttributeError:
+                queryset = queryset.none()
+        return queryset
 
 class TimetableViewSet(viewsets.ModelViewSet):
     serializer_class = TimetableSerializer
@@ -599,6 +650,14 @@ class AcademicLifecycleViewSet(viewsets.ViewSet):
             }, status=400)
         success, message = YearRolloverManager.archive_year(year)
         return Response({'success': success, 'detail': message})
+
+    @action(detail=False, methods=['post'], url_path='year/(?P<year_id>[^/.]+)/force-archive')
+    def force_archive(self, request, year_id=None):
+        """Emergency Archival with auto-locking and auto-promotion."""
+        year = AcademicYear.objects.get(pk=year_id)
+        success, message = YearRolloverManager.force_archive(year)
+        status_code = 200 if success else 400
+        return Response({'success': success, 'detail': message}, status=status_code)
 
 class OnboardingViewSet(viewsets.ViewSet):
     permission_classes = [InternalAdminPermission]

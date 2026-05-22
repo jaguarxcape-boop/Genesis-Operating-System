@@ -50,8 +50,8 @@ export default function TeacherDashboard() {
                               errorMessage.toLowerCase().includes('restricted');
 
     return (
-      <main className="teacher-dashboard" style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', minHeight: '70vh' }}>
-        <div className="glass-card" style={{ padding: '3rem', textAlign: 'center', maxWidth: '460px', width: '100%', borderColor: isLifecycleClosed ? 'var(--border-glass)' : 'rgba(239, 68, 68, 0.3)' }}>
+      <main className="teacher-dashboard error-state-container" style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', minHeight: '70vh' }}>
+        <div className="glass-card error-card-premium" style={{ borderColor: isLifecycleClosed ? 'var(--border-glass)' : 'rgba(239, 68, 68, 0.3)' }}>
           <div style={{ 
             margin: '0 auto 1.5rem', 
             width: '72px', 
@@ -154,7 +154,7 @@ export default function TeacherDashboard() {
         </div>
       )}
       {/* Hero Header */}
-      <header className="hero-header">
+      <header className="hero-header" style={{ backgroundImage: `url('/assets/teacher-hero-bg.jpg')` }}>
         <div className="hero-content">
           <div className="hero-text">
             <div style={{ display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: '12px' }}>

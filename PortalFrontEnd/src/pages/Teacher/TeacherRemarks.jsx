@@ -312,16 +312,17 @@ export default function TeacherRemarks() {
             )}
           </div>
           <div className="bar-actions">
-            <button className="btn-magic-bar" onClick={handleMagicFill} disabled={data.is_locked}>
+            {/* <button className="btn-magic-fill" 
+            onClick={handleMagicFill} disabled={data.is_locked}>
               <Star size={18} />
-            </button>
+            </button> */}
             <button 
-              className="btn-save-bar" 
+              className="btn-save-premium" 
               onClick={handleSave} 
               disabled={saving || dirtyCount === 0 || data.is_locked}
             >
               {saving ? <Loader2 className="spinner" size={18} /> : <Save size={18} />}
-              <span>Save</span>
+            
             </button>
           </div>
         </div>

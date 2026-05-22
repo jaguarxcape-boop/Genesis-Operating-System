@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react';
+import { createPortal } from 'react-dom';
 import { useNavigate } from 'react-router-dom';
 import { X, User, Mail, Phone, MapPin, GraduationCap, Briefcase, ShieldCheck, ShieldAlert, History, Save, RotateCcw, Calendar, Clock, Fingerprint, BookOpen, UserCheck, AlertCircle, KeyRound, ShieldBan, Eye, EyeOff, Trash2, Loader2, RefreshCw, CreditCard } from 'lucide-react';
 import GlassCard from '../Common/GlassCard';
@@ -265,7 +266,7 @@ export default function PersonDetailDrawer({ person, onClose, role, onUpdateSucc
     }
   };
 
-  return (
+  const drawerContent = (
     <div className="drawer-overlay" onClick={onClose}>
       <div className="drawer-content-wrapper" onClick={e => e.stopPropagation()}>
         <GlassCard className="drawer-card" hover={false}>
@@ -801,16 +802,6 @@ export default function PersonDetailDrawer({ person, onClose, role, onUpdateSucc
                                    </span>
                                 </h2>
                              </div>
-                             <PremiumButton 
-                                variant="primary" 
-                                size="sm"
-                                onClick={() => {
-                                  onClose();
-                                  navigate(`${PATHS.ADMIN.FINANCE_BASE}?tab=ledger&search=${person.admission_number}`);
-                                }}
-                             >
-                                Post Payment / Adjustment
-                             </PremiumButton>
                           </div>
 
                           <div className="info-modern-list">
@@ -1017,5 +1008,7 @@ export default function PersonDetailDrawer({ person, onClose, role, onUpdateSucc
       </div>
     </div>
   );
+
+  return createPortal(drawerContent, document.body);
 }
 

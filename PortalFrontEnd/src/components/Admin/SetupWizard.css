@@ -379,7 +379,8 @@
    ========================================================================== */
 
 .genesis-success-container {
-    padding: 4rem 2.5rem;
+    padding: 0rem 2.5rem;
+    height:100vh;
     text-align: center;
 }
 

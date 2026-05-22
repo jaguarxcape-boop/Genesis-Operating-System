@@ -40,6 +40,7 @@ urlpatterns = [
     path('api/admin/accounts/', include('accounts.urls')),
     path('api/admin/students/', include('students.urls')),
     path('api/admin/staff/', include('staff.urls')),
+    path('api/exams/', include('exams.urls')),
     path('api/marketing/', include('marketing.urls')),
 
     # API 404 Catch-all (Ensures invalid API calls return JSON, not HTML)

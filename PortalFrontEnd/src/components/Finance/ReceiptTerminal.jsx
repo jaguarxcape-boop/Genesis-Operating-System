@@ -1,4 +1,5 @@
 import { FileText, Printer, CheckCircle, FileDown, X } from 'lucide-react';
+import { createPortal } from 'react-dom';
 import './ReceiptTerminal.css';
 
 const ReceiptTerminal = ({ transaction, school, onClose }) => {
@@ -14,7 +15,7 @@ const ReceiptTerminal = ({ transaction, school, onClose }) => {
     window.print();
   };
 
-  return (
+  const drawerContent = (
     <div className="receipt-drawer-overlay" onClick={onClose}>
       <div className="receipt-drawer" onClick={(e) => e.stopPropagation()}>
         <div className="drawer-header no-print">
@@ -145,6 +146,8 @@ const ReceiptTerminal = ({ transaction, school, onClose }) => {
       </div>
     </div>
   );
+
+  return createPortal(drawerContent, document.body);
 };
 
 export default ReceiptTerminal;

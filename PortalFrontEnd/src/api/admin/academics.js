@@ -85,6 +85,10 @@ export const archiveYear = async (yearId) => {
     return await apiPost(`${API_BASE}/lifecycle/year/${yearId}/archive/`);
 };
 
+export const forceArchiveYear = async (yearId) => {
+    return await apiPost(`${API_BASE}/lifecycle/year/${yearId}/force-archive/`);
+};
+
 export const getIntegrityStats = async (termId) => {
     return await apiGet(`${API_BASE}/lifecycle/term/${termId}/integrity/`);
 };

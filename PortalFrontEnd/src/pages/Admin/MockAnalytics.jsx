@@ -1,0 +1,422 @@
+import React, { useState, useEffect } from 'react';
+import {
+  BarChart,
+  Bar,
+  XAxis,
+  YAxis,
+  CartesianGrid,
+  Tooltip,
+  ResponsiveContainer,
+  AreaChart,
+  Area,
+  Cell,
+  Legend,
+  LineChart,
+  Line
+} from 'recharts';
+import {
+  TrendingUp,
+  Award,
+  Target,
+  Loader2,
+  BookOpen,
+  ArrowUpRight,
+  ArrowDownRight,
+  Filter,
+  BarChart3,
+  Users,
+  Trophy,
+  Layers
+} from 'lucide-react';
+import examApi from '../../api/admin/exams';
+import { useAuthStore } from '../../store/authStore';
+
+const COLORS = ['#6366f1', '#8b5cf6', '#ec4899', '#f43f5e', '#f59e0b', '#10b981'];
+
+export default function MockAnalytics() {
+  const [data, setData] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const [selectedSubject, setSelectedSubject] = useState(null);
+  const [selectedForm, setSelectedForm] = useState(null);
+  const [forms, setForms] = useState([]);
+  const { temporalDetails } = useAuthStore();
+
+  useEffect(() => {
+    fetchForms();
+  }, [temporalDetails]);
+
+  const fetchForms = async () => {
+    try {
+      setLoading(true);
+      const { getForms } = await import('../../api/admin/academics');
+      const formRes = await getForms();
+      const formsList = Array.isArray(formRes) ? formRes : (formRes.results || []);
+      setForms(formsList);
+      if (formsList.length > 0) {
+        setSelectedForm(formsList[0].id);
+      } else {
+        setLoading(false);
+      }
+    } catch (err) {
+      console.error(err);
+      setLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    if (selectedForm) {
+      fetchAnalytics(selectedForm);
+    }
+  }, [selectedForm, temporalDetails]);
+
+  const fetchAnalytics = async (formId) => {
+    try {
+      setLoading(true);
+      const res = await examApi.getMockAnalytics(temporalDetails?.year_id, formId);
+      setData(res);
+      if (res.subjects && res.subjects.length > 0) {
+        setSelectedSubject('overview');
+      } else {
+        setSelectedSubject(null);
+      }
+    } catch (err) {
+      console.error("Analytics failed:", err);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  if (loading) return <div className="admin-loading"><Loader2 className="spinner" size={40} /><p>Calculating insights...</p></div>;
+
+  if (!data || data.subjects.length === 0) {
+    return (
+      <div className="analytics-breathe-container">
+        <div className="analytics-top-bar premium-glass mgb-xl">
+          <div className="selector-group">
+            <label><Users size={16} /> Target Class:</label>
+            <select
+              className="premium-select"
+              value={selectedForm || ''}
+              onChange={e => setSelectedForm(e.target.value)}
+              style={{ width: '200px' }}
+            >
+              {forms.map(f => (
+                <option key={f.id} value={f.id}>{f.name}</option>
+              ))}
+            </select>
+          </div>
+        </div>
+        <div className="empty-state">
+          <Target size={64} />
+          <h3>No Data to Analyze for this Class</h3>
+          <p>Once you upload results for this specific class, trends will appear here.</p>
+        </div>
+      </div>
+    );
+  }
+
+  const subjectTrend = selectedSubject !== 'overview' ? (data.trends[selectedSubject] || []) : [];
+  const subjectDistribution = selectedSubject !== 'overview' ? (data.distributions[selectedSubject] || []) : [];
+  const subjectLeaderboard = selectedSubject !== 'overview' ? (data.leaderboards[selectedSubject] || { top: [], bottom: [] }) : { top: [], bottom: [] };
+
+  // Calculate Overview Data
+  const overviewData = data.subjects.map(sub => {
+    const trend = data.trends[sub.name] || [];
+    const latestAvg = trend.length > 0 ? trend[trend.length - 1].average : 0;
+    return {
+      name: sub.name,
+      average: latestAvg
+    };
+  }).sort((a, b) => b.average - a.average);
+
+  return (
+    <div className="analytics-breathe-container">
+      {/* Top Navigation & Selector */}
+      <div className="analytics-top-bar premium-glass mgb-xl" style={{ display: 'flex', flexDirection: 'column', gap: '1rem', alignItems: 'flex-start' }}>
+        <div className="selector-group w-full" style={{ borderBottom: '1px solid rgba(255,255,255,0.1)', paddingBottom: '1rem', width: '100%' }}>
+          <label><Users size={16} /> Target Class:</label>
+          <select
+            className="premium-select"
+            value={selectedForm || ''}
+            onChange={e => setSelectedForm(e.target.value)}
+            style={{ width: '250px' }}
+          >
+            {forms.map(f => (
+              <option key={f.id} value={f.id}>{f.name}</option>
+            ))}
+          </select>
+        </div>
+
+        <div className="selector-group">
+          <label><Filter size={16} /> Filter by Subject:</label>
+          <div className="subject-pills">
+            <button
+              className={`pill ${selectedSubject === 'overview' ? 'active' : ''}`}
+              onClick={() => setSelectedSubject('overview')}
+            >
+              General Overview
+            </button>
+            {data.subjects.map(sub => (
+              <button
+                key={sub.id}
+                className={`pill ${selectedSubject === sub.name ? 'active' : ''}`}
+                onClick={() => setSelectedSubject(sub.name)}
+              >
+                {sub.name}
+              </button>
+            ))}
+          </div>
+        </div>
+      </div>
+
+      <div className="analytics-detailed-view">
+        {selectedSubject === 'overview' ? (
+          <>
+            <div className="subject-hero-header mgb-xl">
+              <div className="title-block">
+                <h1>Class Performance Overview</h1>
+                <p>Comparative analysis across all subjects for the {temporalDetails?.year_label} Academic Year</p>
+              </div>
+
+              <div className="hero-stats">
+                <div className="h-stat premium-glass">
+                  <TrendingUp className="stat-icon text-purple" size={32} />
+                  <span className="h-label">Global Class Average</span>
+                  <span className="h-value purple">
+                    {(overviewData.reduce((acc, curr) => acc + curr.average, 0) / (overviewData.length || 1)).toFixed(1)}%
+                  </span>
+                </div>
+                <div className="h-stat premium-glass">
+                  <Trophy className="stat-icon text-blue" size={32} />
+                  <span className="h-label">Best Performing Subject</span>
+                  <span className="h-value blue">{overviewData[0]?.name || 'N/A'}</span>
+                </div>
+                <div className="h-stat premium-glass">
+                  <Layers className="stat-icon text-green" size={32} />
+                  <span className="h-label">Tracked Subjects</span>
+                  <span className="h-value green">{data.subjects.length}</span>
+                </div>
+              </div>
+            </div>
+
+            <div className="big-chart-card premium-glass mgb-xl">
+              <div className="card-header-expanded">
+                <div className="header-info">
+                  <TrendingUp className="text-purple" size={24} />
+                  <div>
+                    <h3>Subject Comparison</h3>
+                    <p>Average performance scores across the current curriculum</p>
+                  </div>
+                </div>
+              </div>
+              <div className="chart-body-wide">
+                <ResponsiveContainer width="100%" height={400}>
+                  <LineChart data={overviewData} margin={{ top: 20, right: 30, left: 20, bottom: 40 }}>
+                    <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.05)" vertical={false} />
+                    <XAxis
+                      dataKey="name"
+                      stroke="rgba(255,255,255,0.3)"
+                      fontSize={11}
+                      tickMargin={10}
+                      interval={0}
+                      angle={-15}
+                      textAnchor="end"
+                    />
+                    <YAxis
+                      stroke="rgba(255,255,255,0.3)"
+                      fontSize={12}
+                      domain={[0, 100]}
+                      axisLine={false}
+                    />
+                    <Tooltip
+                      cursor={{ stroke: 'rgba(255,255,255,0.1)', strokeWidth: 1 }}
+                      contentStyle={{ background: '#1a1b1e', border: '1px solid rgba(255,255,255,0.1)', borderRadius: '16px' }}
+                      labelStyle={{ color: '#ffffff', fontWeight: 600 }}
+                      itemStyle={{ color: '#cbd5e1' }}
+                    />
+                    <Line 
+                      type="monotone" 
+                      dataKey="average" 
+                      stroke="#8b5cf6" 
+                      strokeWidth={4}
+                      dot={{ fill: '#8b5cf6', strokeWidth: 2, r: 6 }}
+                      activeDot={{ r: 8, strokeWidth: 0 }}
+                    />
+                  </LineChart>
+                </ResponsiveContainer>
+              </div>
+            </div>
+          </>
+        ) : (
+          <>
+            <div className="subject-hero-header mgb-xl">
+              <div className="title-block">
+                <h1>{selectedSubject}</h1>
+                <div className="u-flex u-items-center u-gap-2">
+                  <p>Comprehensive performance tracking for the {temporalDetails?.year_label} Academic Year</p>
+                  {subjectLeaderboard.mock_name && (
+                    <span className="premium-badge-sm u-ml-2">
+                      Analyzing: {subjectLeaderboard.mock_name}
+                    </span>
+                  )}
+                </div>
+              </div>
+
+              <div className="hero-stats">
+                <div className="h-stat premium-glass">
+                  <TrendingUp className="stat-icon text-purple" size={32} />
+                  <span className="h-label">Class Average</span>
+                  <span className="h-value purple">{subjectTrend[subjectTrend.length - 1]?.average || 0}%</span>
+                </div>
+                <div className="h-stat premium-glass">
+                  <Trophy className="stat-icon text-blue" size={32} />
+                  <span className="h-label">Highest Score</span>
+                  <span className="h-value blue">{subjectLeaderboard.top[0]?.score || 0}%</span>
+                </div>
+                <div className="h-stat premium-glass">
+                  <Layers className="stat-icon text-green" size={32} />
+                  <span className="h-label">Total Submissions</span>
+                  <span className="h-value green">{subjectTrend.length} Files</span>
+                </div>
+              </div>
+            </div>
+
+            {/* 1. Large Trend Chart - Only show if 2 or more points exist */}
+            {subjectTrend.length >= 2 && (
+              <div className="big-chart-card premium-glass mgb-xl">
+                <div className="card-header-expanded">
+                  <div className="header-info">
+                    <TrendingUp className="text-purple" size={24} />
+                    <div>
+                      <h3>Performance Trajectory</h3>
+                      <p>Tracking the fluctuation of class averages across all mock files</p>
+                    </div>
+                  </div>
+                </div>
+                <div className="chart-body-wide">
+                  <ResponsiveContainer width="100%" height={400}>
+                    <LineChart data={subjectTrend} margin={{ top: 20, right: 30, left: 20, bottom: 40 }}>
+                      <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.05)" vertical={false} />
+                      <XAxis
+                        dataKey="mock_name"
+                        stroke="rgba(255,255,255,0.3)"
+                        fontSize={12}
+                        tickMargin={10}
+                        label={{ value: 'Mock Exam Sessions', position: 'insideBottom', offset: -25, fill: 'rgba(255,255,255,0.4)', fontSize: 13, fontWeight: 600 }}
+                      />
+                      <YAxis
+                        stroke="rgba(255,255,255,0.3)"
+                        fontSize={12}
+                        domain={[0, 100]}
+                        axisLine={false}
+                        label={{ value: 'Score (%)', angle: -90, position: 'insideLeft', offset: -5, fill: 'rgba(255,255,255,0.4)', fontSize: 13, fontWeight: 600 }}
+                      />
+                      <Tooltip
+                        contentStyle={{ background: '#1a1b1e', border: '1px solid rgba(255,255,255,0.1)', borderRadius: '16px', padding: '15px' }}
+                        labelStyle={{ color: '#ffffff', fontWeight: 600 }}
+                        itemStyle={{ color: '#cbd5e1' }}
+                      />
+                      <Line
+                        type="monotone"
+                        dataKey="average"
+                        stroke="#6366f1"
+                        strokeWidth={4}
+                        dot={{ fill: '#6366f1', strokeWidth: 2, r: 6 }}
+                        activeDot={{ r: 8, strokeWidth: 0 }}
+                      />
+                    </LineChart>
+                  </ResponsiveContainer>
+                </div>
+              </div>
+            )}
+
+            {/* 2. Grade Distribution (Full Width) */}
+            <div className="big-chart-card premium-glass mgb-xl">
+              <div className="card-header-expanded">
+                <div className="header-info">
+                  <TrendingUp className="text-blue" size={24} />
+                  <div>
+                    <h3>Grade Distribution Analysis</h3>
+                    <p>Visualizing the spread of student grades in <strong>{subjectLeaderboard.mock_name || 'the most recent session'}</strong></p>
+                  </div>
+                </div>
+              </div>
+              <div className="chart-body-wide">
+                <ResponsiveContainer width="100%" height={350}>
+                  <LineChart data={subjectDistribution} margin={{ top: 20, right: 30, left: 20, bottom: 40 }}>
+                    <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.05)" vertical={false} />
+                    <XAxis
+                      dataKey="grade"
+                      stroke="rgba(255,255,255,0.3)"
+                      fontSize={12}
+                      tickMargin={10}
+                      label={{ value: 'Grade Awarded', position: 'insideBottom', offset: -25, fill: 'rgba(255,255,255,0.4)', fontSize: 13, fontWeight: 600 }}
+                    />
+                    <YAxis
+                      stroke="rgba(255,255,255,0.3)"
+                      fontSize={12}
+                      axisLine={false}
+                      label={{ value: 'Student Count', angle: -90, position: 'insideLeft', offset: -5, fill: 'rgba(255,255,255,0.4)', fontSize: 13, fontWeight: 600 }}
+                    />
+                    <Tooltip cursor={{ stroke: 'rgba(255,255,255,0.1)', strokeWidth: 1 }} contentStyle={{ background: '#1a1b1e', border: '1px solid rgba(255,255,255,0.1)', borderRadius: '16px' }} labelStyle={{ color: '#ffffff', fontWeight: 600 }} itemStyle={{ color: '#cbd5e1' }} />
+                    <Line 
+                      type="monotone" 
+                      dataKey="count" 
+                      stroke="#3b82f6" 
+                      strokeWidth={4}
+                      dot={{ fill: '#3b82f6', strokeWidth: 2, r: 6 }}
+                      activeDot={{ r: 8, strokeWidth: 0 }}
+                    />
+                  </LineChart>
+                </ResponsiveContainer>
+              </div>
+            </div>
+
+            {/* 3. Students - Large & Side-by-Side */}
+            <div className="leaderboards-row-expanded">
+              <div className="leader-panel premium-glass">
+                <div className="panel-head">
+                  <ArrowUpRight className="text-green" size={24} />
+                  <div>
+                    <h3>Excellence Leaderboard</h3>
+                    <p className="u-text-10px u-opacity-50">{subjectLeaderboard.mock_name}</p>
+                  </div>
+                </div>
+                <div className="leader-grid">
+                  {subjectLeaderboard.top.map((student, i) => (
+                    <div key={i} className="leader-row-item">
+                      <span className="rank">#{i + 1}</span>
+                      <div className="s-avatar">{student.name.charAt(0)}</div>
+                      <span className="s-name">{student.name}</span>
+                      <span className="s-score text-green">{student.score}%</span>
+                    </div>
+                  ))}
+                </div>
+              </div>
+
+              <div className="leader-panel premium-glass">
+                <div className="panel-head">
+                  <ArrowDownRight className="text-red" size={24} />
+                  <div>
+                    <h3>Improvement Required</h3>
+                    <p className="u-text-10px u-opacity-50">{subjectLeaderboard.mock_name}</p>
+                  </div>
+                </div>
+                <div className="leader-grid">
+                  {subjectLeaderboard.bottom.map((student, i) => (
+                    <div key={i} className="leader-row-item">
+                      <span className="rank">#{i + 1}</span>
+                      <div className="s-avatar dark">{student.name.charAt(0)}</div>
+                      <span className="s-name">{student.name}</span>
+                      <span className="s-score text-red">{student.score}%</span>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            </div>
+          </>
+        )}
+      </div>
+    </div>
+  );
+}

@@ -2,20 +2,20 @@ import React, { useState, useEffect } from 'react'
 import { useParams, useNavigate } from 'react-router-dom'
 import { teacherGetAssignmentDetail } from '../../api/teacher/teacher'
 import { PATHS } from '../../routes/paths'
-import { 
-  BarChart, 
-  Bar, 
-  XAxis, 
-  YAxis, 
-  CartesianGrid, 
-  Tooltip, 
+import {
+  BarChart,
+  Bar,
+  XAxis,
+  YAxis,
+  CartesianGrid,
+  Tooltip,
   ResponsiveContainer,
   Cell
 } from 'recharts'
-import { 
-  ChevronLeft, 
-  TrendingUp, 
-  Award, 
+import {
+  ChevronLeft,
+  TrendingUp,
+  Award,
   Target,
   PieChart as PieChartIcon,
   Search,
@@ -77,8 +77,8 @@ export default function TeacherAssignmentAnalytics() {
       fill: GRADE_COLORS[key] || '#94a3b8'
     }))
 
-  const filteredStudents = data.students.filter(s => 
-    s.name.toLowerCase().includes(search.toLowerCase()) || 
+  const filteredStudents = data.students.filter(s =>
+    s.name.toLowerCase().includes(search.toLowerCase()) ||
     s.admission_number.toLowerCase().includes(search.toLowerCase())
   )
 
@@ -95,9 +95,9 @@ export default function TeacherAssignmentAnalytics() {
             <p className="subtitle">{data.form} • {data.term}</p>
           </div>
           <div className="header-actions">
-             <button className="btn-premium-cyan" onClick={() => navigate(PATHS.TEACHER.GRADES(assignmentId))}>
-               <TrendingUp size={16} /> Update Marks
-             </button>
+            <button className="btn-premium-cyan" onClick={() => navigate(PATHS.TEACHER.GRADES(assignmentId))}>
+              <TrendingUp size={16} /> Update Marks
+            </button>
           </div>
         </div>
       </div>
@@ -107,10 +107,10 @@ export default function TeacherAssignmentAnalytics() {
           <div className="metric-label">Class Average</div>
           <div className="metric-value-large">{data.analytics.overall_average}%</div>
           <div className="metric-footer">
-             <span className={data.analytics.overall_average >= 50 ? 'tag-up' : 'tag-down'}>
-               {data.analytics.overall_average >= 50 ? <ArrowUpRight size={14}/> : <ArrowDownRight size={14} />} 
-               vs target
-             </span>
+            <span className={data.analytics.overall_average >= 50 ? 'tag-up' : 'tag-down'}>
+              {data.analytics.overall_average >= 50 ? <ArrowUpRight size={14} /> : <ArrowDownRight size={14} />}
+              vs target
+            </span>
           </div>
         </div>
         <div className="metric-card">
@@ -144,19 +144,19 @@ export default function TeacherAssignmentAnalytics() {
           <div className="chart-container">
             <ResponsiveContainer width="100%" height={300}>
               <BarChart data={chartData}>
-                <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#f1f5f9" />
-                <XAxis 
-                  dataKey="name" 
-                  axisLine={false} 
-                  tickLine={false} 
+                <CartesianGrid strokeDasharray="33" vertical={false} stroke="#f1f5f9" />
+                <XAxis
+                  dataKey="name"
+                  axisLine={false}
+                  tickLine={false}
                   tick={{ fill: '#64748b', fontSize: 12 }}
                 />
-                <YAxis 
-                  axisLine={false} 
-                  tickLine={false} 
+                <YAxis
+                  axisLine={false}
+                  tickLine={false}
                   tick={{ fill: '#64748b', fontSize: 12 }}
                 />
-                <Tooltip 
+                <Tooltip
                   cursor={{ fill: '#f8fafc' }}
                   contentStyle={{ borderRadius: '12px', border: 'none', boxShadow: '0 10px 15px -3px rgba(0,0,0,0.1)' }}
                 />
@@ -171,54 +171,57 @@ export default function TeacherAssignmentAnalytics() {
         </div>
 
         <div className="performance-card">
-           <div className="card-header">
-             <div className="header-row">
-               <h3>Student Performance</h3>
-               <div className="search-box">
-                 <Search size={14} />
-                 <input 
-                  type="text" 
-                  placeholder="Filter name..." 
+          <div className="card-header">
+            <div className="header-row">
+              <h3>Student Performance</h3>
+              <div className="search-box">
+                <Search size={12} />
+                <input
+                  type="text"
+                  placeholder="Filter name..."
                   value={search}
                   onChange={(e) => setSearch(e.target.value)}
-                 />
-               </div>
-             </div>
-           </div>
-           <div className="student-perf-list">
-             <table>
-               <thead>
-                 <tr>
-                   <th>Student</th>
-                   <th>Total</th>
-                   <th>Grade</th>
-                   <th>Status</th>
-                 </tr>
-               </thead>
-               <tbody>
-                 {filteredStudents.map(student => (
-                   <tr key={student.admission_number}>
-                     <td>
-                       <div className="name-cell">
-                         <span className="name">{student.name}</span>
-                         <span className="adm">{student.admission_number}</span>
-                       </div>
-                     </td>
-                     <td className="score-cell">{student.total_score || '-'}</td>
-                     <td>
-                        <span className="grade-pill" style={{backgroundColor: `${GRADE_COLORS[student.grade]}15`, color: GRADE_COLORS[student.grade]}}>
-                          {student.grade || 'N/A'}
-                        </span>
-                     </td>
-                     <td>
-                        <span className={`status-dot ${student.status.toLowerCase()}`}></span>
+                />
+              </div>
+            </div>
+          </div>
+          <div className="student-perf-list">
+            <table>
+              <thead>
+                <tr>
+                  <th>Student</th>
+                  <th>Total</th>
+                  <th>Grade</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody>
+                {filteredStudents.map(student => (
+                  <tr key={student.admission_number}>
+                    <td>
+                      <div className="name-cell">
+                        <span className="name">{student.name}</span>
+                        <span className="adm">{student.admission_number}</span>
+                      </div>
+                    </td>
+                    <td className="score-cell">{student.total_score || '-'}</td>
+                    <td>
+                      <span className="grade-pill" style={{ backgroundColor: `${GRADE_COLORS[student.grade]}15`, color: GRADE_COLORS[student.grade] }}>
+                        {student.grade || 'N/A'}
+                      </span>
+                    </td>
+                    <td>
+                      <span className={`status-dot ${student.status.toLowerCase()}`}></span>
+                      <span id='status-dot-text'>
                         {student.status}
-                     </td>
-                   </tr>
-                 ))}
-               </tbody>
-             </table>
-           </div>
+                      </span>
+
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
         </div>
       </div>
     </div>

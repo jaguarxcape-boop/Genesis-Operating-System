@@ -13,6 +13,7 @@ https://docs.djangoproject.com/en/6.0/ref/settings/
 import os
 import sys
 from pathlib import Path
+from corsheaders.defaults import default_headers
 
 from django.core.exceptions import ImproperlyConfigured
 import dj_database_url
@@ -129,6 +130,7 @@ INSTALLED_APPS = [
     "attendance",
     "finance",
     "marketing",
+    "exams",
 ]
 
 MIDDLEWARE = [
@@ -378,10 +380,12 @@ CORS_ALLOWED_ORIGIN_REGEXES = [
 ]
 CORS_ALLOW_CREDENTIALS = True
 
-from corsheaders.defaults import default_headers
-
 CORS_ALLOW_HEADERS = list(default_headers) + [
     "x-school-id",
+]
+
+CORS_EXPOSE_HEADERS = [
+    "Content-Disposition",
 ]
 
 # ---------------------------------------------------------------------------

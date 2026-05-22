@@ -1,12 +1,12 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
-import { 
-  CreditCard, 
-  Wallet, 
-  Search, 
-  Plus, 
-  Filter, 
+import {
+  CreditCard,
+  Wallet,
+  Search,
+  Plus,
+  Filter,
   FileText,
   AlertTriangle,
   Settings,
@@ -32,16 +32,16 @@ import {
   PieChart as PieIcon,
   LineChart as LineIcon
 } from 'lucide-react';
-import { 
+import {
   AreaChart, Area, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer,
   PieChart, Pie, Cell, BarChart, Bar, Legend
 } from 'recharts';
 import GlassCard from '../../components/Common/GlassCard';
 import PremiumButton from '../../components/Common/PremiumButton';
 import PremiumModal from '../../components/Common/PremiumModal';
-import { 
-  getLedgers, 
-  getFeeStructures, 
+import {
+  getLedgers,
+  getFeeStructures,
   getTransactions,
   getFeeCategories,
   createFeeStructure,
@@ -123,7 +123,7 @@ const AdminFinance = () => {
   const fetchData = async () => {
     setLoading(true);
     setFetchError(null);
-    
+
     // Helper: attempt a fetch, return fallback on failure
     const safeFetch = async (fn, fallback = []) => {
       try {
@@ -179,7 +179,7 @@ const AdminFinance = () => {
 
   // Memoized Filtered Data
   const filteredLedgers = useMemo(() => {
-    return ledgers.filter(l => 
+    return ledgers.filter(l =>
       l.student_name.toLowerCase().includes(ledgerSearchTerm.toLowerCase()) ||
       l.admission_number.toLowerCase().includes(ledgerSearchTerm.toLowerCase())
     );
@@ -187,9 +187,9 @@ const AdminFinance = () => {
 
   const filteredTransactions = useMemo(() => {
     return transactions.filter(tx => {
-      const matchesSearch = (tx.student_name?.toLowerCase() || '').includes(txSearchTerm.toLowerCase()) || 
-                           (tx.reference_number?.toLowerCase() || '').includes(txSearchTerm.toLowerCase()) ||
-                           (tx.description?.toLowerCase() || '').includes(txSearchTerm.toLowerCase());
+      const matchesSearch = (tx.student_name?.toLowerCase() || '').includes(txSearchTerm.toLowerCase()) ||
+        (tx.reference_number?.toLowerCase() || '').includes(txSearchTerm.toLowerCase()) ||
+        (tx.description?.toLowerCase() || '').includes(txSearchTerm.toLowerCase());
       const matchesType = txTypeFilter === 'ALL' || tx.transaction_type === txTypeFilter;
       return matchesSearch && matchesType;
     });
@@ -224,7 +224,7 @@ const AdminFinance = () => {
     }
     const isConfirmed = await confirm(
       "Deploy Global Billing",
-      `Deploy global billing for ${activeTerm.name}? This will generate invoices for all active students.`,
+      `Deploy global billing for ${activeTerm.name || activeTerm.term_display || 'the active term'}? This will generate invoices for all active students.`,
       { variant: 'primary', confirmText: 'Deploy Now' }
     );
     if (!isConfirmed) return;
@@ -246,7 +246,7 @@ const AdminFinance = () => {
     setSubmitting(true);
     const formData = new FormData(e.target);
     const payload = Object.fromEntries(formData.entries());
-    
+
     try {
       if (editingItem?.id) {
         await updateFeeStructure(editingItem.id, payload);
@@ -267,7 +267,7 @@ const AdminFinance = () => {
     setSubmitting(true);
     const formData = new FormData(e.target);
     const payload = Object.fromEntries(formData.entries());
-    
+
     try {
       await createTransaction(payload);
       setShowModal(null);
@@ -335,7 +335,7 @@ const AdminFinance = () => {
           <span>Genesis OS v2.4</span>
         </div>
       </div>
-      
+
       <div className="sidebar-nav">
         {[
           { id: 'dashboard', label: 'Dashboard', icon: <LayoutDashboard size={18} /> },
@@ -346,7 +346,7 @@ const AdminFinance = () => {
           { id: 'transactions', label: 'Transaction History', icon: <History size={18} /> },
           { id: 'settings', label: 'Revenue Settings', icon: <Settings size={18} /> },
         ].map(item => (
-          <button 
+          <button
             key={item.id}
             className={`nav-item ${activeTab === item.id ? 'active' : ''}`}
             onClick={() => changeTab(item.id)}
@@ -369,7 +369,7 @@ const AdminFinance = () => {
 
   const InsightsTab = () => {
     const COLORS = ['#10b981', '#38bdf8', '#f59e0b', '#f43f5e', '#8b5cf6'];
-    
+
     return (
       <motion.div initial={{ opacity: 0, scale: 0.98 }} animate={{ opacity: 1, scale: 1 }} className="tab-content-v2">
         <div className="insights-grid">
@@ -384,14 +384,14 @@ const AdminFinance = () => {
                 <AreaChart data={reportData?.collection_trend || []}>
                   <defs>
                     <linearGradient id="colorAmount" x1="0" y1="0" x2="0" y2="1">
-                      <stop offset="5%" stopColor="#10b981" stopOpacity={0.3}/>
-                      <stop offset="95%" stopColor="#10b981" stopOpacity={0}/>
+                      <stop offset="5%" stopColor="#10b981" stopOpacity={0.3} />
+                      <stop offset="95%" stopColor="#10b981" stopOpacity={0} />
                     </linearGradient>
                   </defs>
                   <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.05)" vertical={false} />
                   <XAxis dataKey="date" stroke="#64748b" fontSize={10} tickLine={false} axisLine={false} />
                   <YAxis stroke="#64748b" fontSize={10} tickLine={false} axisLine={false} tickFormatter={(v) => `₵${v}`} />
-                  <Tooltip 
+                  <Tooltip
                     contentStyle={{ background: '#0f172a', border: '1px solid rgba(255,255,255,0.1)', borderRadius: '12px' }}
                     itemStyle={{ color: '#10b981', fontWeight: 'bold' }}
                   />
@@ -425,7 +425,7 @@ const AdminFinance = () => {
                       ))}
                     </Pie>
                     <Tooltip />
-                    <Legend verticalAlign="bottom" height={36}/>
+                    <Legend verticalAlign="bottom" height={36} />
                   </PieChart>
                 </ResponsiveContainer>
               </div>
@@ -443,8 +443,8 @@ const AdminFinance = () => {
                     <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.05)" vertical={false} />
                     <XAxis dataKey="name" stroke="#64748b" fontSize={10} tickLine={false} axisLine={false} />
                     <YAxis stroke="#64748b" fontSize={10} tickLine={false} axisLine={false} />
-                    <Tooltip 
-                       contentStyle={{ background: '#0f172a', border: '1px solid rgba(255,255,255,0.1)', borderRadius: '12px' }}
+                    <Tooltip
+                      contentStyle={{ background: '#0f172a', border: '1px solid rgba(255,255,255,0.1)', borderRadius: '12px' }}
                     />
                     <Bar dataKey="value" radius={[4, 4, 0, 0]}>
                       {reportData?.debt_aging?.map((entry, index) => (
@@ -469,7 +469,7 @@ const AdminFinance = () => {
           <div className="stats-info">
             <span className="label">Total Invoiced</span>
             <h2 className="value">GH₵ {stats?.total_invoiced?.toLocaleString() || '0'}</h2>
-            <span className="sub">{activeTerm?.name || 'Current Term'}</span>
+            <span className="sub">{activeTerm?.name || activeTerm?.term_display || 'Current Term'}</span>
           </div>
         </GlassCard>
 
@@ -500,7 +500,7 @@ const AdminFinance = () => {
             <div className="action-icon"><Zap size={24} /></div>
             <div className="action-text">
               <h4>Ready to generate invoices?</h4>
-              <p>Deploy billing to apply allocated fees to all {ledgers.length} active students for {activeTerm?.name || 'this term'}.</p>
+              <p>Deploy billing to apply allocated fees to all {ledgers.length} active students for {activeTerm?.name || activeTerm?.term_display || 'this term'}.</p>
             </div>
           </div>
           <PremiumButton variant="primary" onClick={handleDeployBilling} loading={submitting}>
@@ -525,9 +525,9 @@ const AdminFinance = () => {
                 <div key={i} className="bar-row">
                   <span className="bar-label">{cat.name}</span>
                   <div className="bar-track">
-                    <motion.div 
-                      initial={{ width: 0 }} 
-                      animate={{ width: `${(cat.amount / (stats.total_invoiced || 1)) * 100}%` }} 
+                    <motion.div
+                      initial={{ width: 0 }}
+                      animate={{ width: `${(cat.amount / (stats.total_invoiced || 1)) * 100}%` }}
                       className="bar-fill"
                     />
                   </div>
@@ -546,7 +546,7 @@ const AdminFinance = () => {
           <div className="activity-list">
             {transactions.slice(0, 5).map(tx => (
               <div key={tx.id} className="activity-item">
-                <div className={`icon ${tx.transaction_type.toLowerCase()}`}><CreditCard size={14}/></div>
+                <div className={`icon ${tx.transaction_type.toLowerCase()}`}><CreditCard size={14} /></div>
                 <div className="details">
                   <span className="title">{tx.description}</span>
                   <span className="time">{new Date(tx.timestamp).toLocaleTimeString()}</span>
@@ -574,7 +574,7 @@ const AdminFinance = () => {
         <h3>Term Performance Progression</h3>
         <span className="subtitle">{activeYear?.year} Academic Year</span>
       </div>
-      
+
       <div className="term-pills-container">
         {termProgressionData?.terms?.map((term, idx) => (
           <motion.div
@@ -599,19 +599,19 @@ const AdminFinance = () => {
                 </div>
               </div>
             </div>
-            
+
             <div className="pill-stats">
               <div className="stat">
                 <span className="label">Invoiced</span>
-                <span className="value">GH₵ {term.total_invoiced.toLocaleString('en-US', {maximumFractionDigits: 0})}</span>
+                <span className="value">GH₵ {term.total_invoiced.toLocaleString('en-US', { maximumFractionDigits: 0 })}</span>
               </div>
               <div className="stat">
                 <span className="label">Collected</span>
-                <span className="value">GH₵ {term.total_collected.toLocaleString('en-US', {maximumFractionDigits: 0})}</span>
+                <span className="value">GH₵ {term.total_collected.toLocaleString('en-US', { maximumFractionDigits: 0 })}</span>
               </div>
               <div className="stat">
                 <span className="label">Outstanding</span>
-                <span className="value">GH₵ {term.outstanding.toLocaleString('en-US', {maximumFractionDigits: 0})}</span>
+                <span className="value">GH₵ {term.outstanding.toLocaleString('en-US', { maximumFractionDigits: 0 })}</span>
               </div>
             </div>
           </motion.div>
@@ -623,7 +623,7 @@ const AdminFinance = () => {
   const HistoricalReportsTab = () => {
     const [expandedYears, setExpandedYears] = useState(new Set());
     const [searchTerm, setSearchTerm] = useState('');
-    
+
     const toggleYear = (yearId) => {
       const newExpanded = new Set(expandedYears);
       if (newExpanded.has(yearId)) newExpanded.delete(yearId);
@@ -649,321 +649,321 @@ const AdminFinance = () => {
     }).reverse().slice(-5); // Last 5 years
 
     // Filter transactions for read-only table
-    const filteredArchiveTx = transactions.filter(tx => 
-      !searchTerm || 
+    const filteredArchiveTx = transactions.filter(tx =>
+      !searchTerm ||
       (tx.student_name?.toLowerCase() || '').includes(searchTerm.toLowerCase()) ||
       (tx.reference_number?.toLowerCase() || '').includes(searchTerm.toLowerCase())
     );
 
     return (
-    <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="tab-content-v2">
-      <div className="section-header-v2 u-mb-6">
-        <div className="u-flex-col">
-          <h2 className="u-text-2xl u-font-black">Historical Financial Reports</h2>
-          <p className="u-text-muted u-text-sm">School administrators have read-only access to archived financial records and year-over-year analysis.</p>
+      <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="tab-content-v2">
+        <div className="section-header-v2 u-mb-6">
+          <div className="u-flex-col">
+            <h2 className="u-text-2xl u-font-black">Historical Financial Reports</h2>
+            <p className="u-text-muted u-text-sm">School administrators have read-only access to archived financial records and year-over-year analysis.</p>
+          </div>
         </div>
-      </div>
 
-      {/* Recharts Visualization */}
-      {chartData.length > 0 && (
-        <GlassCard className="u-mb-6">
-          <div className="card-header-v2">
-            <h3>Revenue History (Last 5 Years)</h3>
-          </div>
-          <div className="historical-chart-container">
-            <ResponsiveContainer width="100%" height="100%">
-              <BarChart data={chartData} margin={{ top: 20, right: 30, left: 20, bottom: 5 }}>
-                <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.1)" vertical={false} />
-                <XAxis dataKey="name" axisLine={false} tickLine={false} />
-                <YAxis tickFormatter={(val) => `GH₵${val >= 1000 ? (val/1000).toFixed(1)+'k' : val}`} axisLine={false} tickLine={false} />
-                <Tooltip cursor={{ fill: 'rgba(255,255,255,0.05)' }} content={({ active, payload, label }) => {
-                  if (active && payload && payload.length) {
-                    return (
-                      <div className="custom-chart-tooltip">
-                        <p className="label">{label}</p>
-                        <p className="tooltip-item"><span style={{color: payload[0].color}}>Invoiced:</span> GH₵ {payload[0].value.toLocaleString()}</p>
-                        <p className="tooltip-item"><span style={{color: payload[1].color}}>Collected:</span> GH₵ {payload[1].value.toLocaleString()}</p>
-                      </div>
-                    );
-                  }
-                  return null;
-                }} />
-                <Legend iconType="circle" wrapperStyle={{ paddingTop: '10px' }} />
-                <Bar dataKey="invoiced" name="Total Invoiced" fill="#38bdf8" radius={[4, 4, 0, 0]} barSize={40} />
-                <Bar dataKey="collected" name="Total Collected" fill="#10b981" radius={[4, 4, 0, 0]} barSize={40} />
-              </BarChart>
-            </ResponsiveContainer>
-          </div>
-        </GlassCard>
-      )}
+        {/* Recharts Visualization */}
+        {chartData.length > 0 && (
+          <GlassCard className="u-mb-6">
+            <div className="card-header-v2">
+              <h3>Revenue History (Last 5 Years)</h3>
+            </div>
+            <div className="historical-chart-container">
+              <ResponsiveContainer width="100%" height="100%">
+                <BarChart data={chartData} margin={{ top: 20, right: 30, left: 20, bottom: 5 }}>
+                  <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.1)" vertical={false} />
+                  <XAxis dataKey="name" axisLine={false} tickLine={false} />
+                  <YAxis tickFormatter={(val) => `GH₵${val >= 1000 ? (val / 1000).toFixed(1) + 'k' : val}`} axisLine={false} tickLine={false} />
+                  <Tooltip cursor={{ fill: 'rgba(255,255,255,0.05)' }} content={({ active, payload, label }) => {
+                    if (active && payload && payload.length) {
+                      return (
+                        <div className="custom-chart-tooltip">
+                          <p className="label">{label}</p>
+                          <p className="tooltip-item"><span style={{ color: payload[0].color }}>Invoiced:</span> GH₵ {payload[0].value.toLocaleString()}</p>
+                          <p className="tooltip-item"><span style={{ color: payload[1].color }}>Collected:</span> GH₵ {payload[1].value.toLocaleString()}</p>
+                        </div>
+                      );
+                    }
+                    return null;
+                  }} />
+                  <Legend iconType="circle" wrapperStyle={{ paddingTop: '10px' }} />
+                  <Bar dataKey="invoiced" name="Total Invoiced" fill="#38bdf8" radius={[4, 4, 0, 0]} barSize={40} />
+                  <Bar dataKey="collected" name="Total Collected" fill="#10b981" radius={[4, 4, 0, 0]} barSize={40} />
+                </BarChart>
+              </ResponsiveContainer>
+            </div>
+          </GlassCard>
+        )}
 
-      {/* Year-over-Year Comparison */}
-      {yearComparisonData && (
-        <GlassCard className="u-mb-6">
-          <div className="card-header-v2">
-            <h3>Year-over-Year Comparison</h3>
-          </div>
-          
-          <div className="yoy-comparison-grid">
-            <div className="yoy-column">
-              <h4>{yearComparisonData.current_year?.year} (Current)</h4>
-              <div className="yoy-stats">
-                <div className="yoy-stat">
-                  <span className="label">Total Invoiced</span>
-                  <span className="value">GH₵ {yearComparisonData.current_year?.total_invoiced?.toLocaleString('en-US', {maximumFractionDigits: 0})}</span>
-                </div>
-                <div className="yoy-stat">
-                  <span className="label">Total Collected</span>
-                  <span className="value">GH₵ {yearComparisonData.current_year?.total_collected?.toLocaleString('en-US', {maximumFractionDigits: 0})}</span>
-                </div>
-                <div className="yoy-stat">
-                  <span className="label">Collection Rate</span>
-                  <span className="value">{yearComparisonData.current_year?.collection_rate}%</span>
-                </div>
-                <div className="yoy-stat">
-                  <span className="label">Outstanding</span>
-                  <span className="value">GH₵ {yearComparisonData.current_year?.outstanding?.toLocaleString('en-US', {maximumFractionDigits: 0})}</span>
-                </div>
-              </div>
+        {/* Year-over-Year Comparison */}
+        {yearComparisonData && (
+          <GlassCard className="u-mb-6">
+            <div className="card-header-v2">
+              <h3>Year-over-Year Comparison</h3>
             </div>
 
-            {yearComparisonData.previous_year && (
-              <>
-                <div className="yoy-divider"></div>
-                <div className="yoy-column">
-                  <h4>{yearComparisonData.previous_year?.year} (Previous)</h4>
-                  <div className="yoy-stats">
-                    <div className="yoy-stat">
-                      <span className="label">Total Invoiced</span>
-                      <span className="value">GH₵ {yearComparisonData.previous_year?.total_invoiced?.toLocaleString('en-US', {maximumFractionDigits: 0})}</span>
-                    </div>
-                    <div className="yoy-stat">
-                      <span className="label">Total Collected</span>
-                      <span className="value">GH₵ {yearComparisonData.previous_year?.total_collected?.toLocaleString('en-US', {maximumFractionDigits: 0})}</span>
-                    </div>
-                    <div className="yoy-stat">
-                      <span className="label">Collection Rate</span>
-                      <span className="value">{yearComparisonData.previous_year?.collection_rate}%</span>
-                    </div>
-                    <div className="yoy-stat">
-                      <span className="label">Outstanding</span>
-                      <span className="value">GH₵ {yearComparisonData.previous_year?.outstanding?.toLocaleString('en-US', {maximumFractionDigits: 0})}</span>
-                    </div>
+            <div className="yoy-comparison-grid">
+              <div className="yoy-column">
+                <h4>{yearComparisonData.current_year?.year} (Current)</h4>
+                <div className="yoy-stats">
+                  <div className="yoy-stat">
+                    <span className="label">Total Invoiced</span>
+                    <span className="value">GH₵ {yearComparisonData.current_year?.total_invoiced?.toLocaleString('en-US', { maximumFractionDigits: 0 })}</span>
+                  </div>
+                  <div className="yoy-stat">
+                    <span className="label">Total Collected</span>
+                    <span className="value">GH₵ {yearComparisonData.current_year?.total_collected?.toLocaleString('en-US', { maximumFractionDigits: 0 })}</span>
+                  </div>
+                  <div className="yoy-stat">
+                    <span className="label">Collection Rate</span>
+                    <span className="value">{yearComparisonData.current_year?.collection_rate}%</span>
+                  </div>
+                  <div className="yoy-stat">
+                    <span className="label">Outstanding</span>
+                    <span className="value">GH₵ {yearComparisonData.current_year?.outstanding?.toLocaleString('en-US', { maximumFractionDigits: 0 })}</span>
                   </div>
                 </div>
-              </>
-            )}
-          </div>
-
-          {yearComparisonData.deltas && (
-            <div className="yoy-deltas">
-              <h4>Change vs Previous Year</h4>
-              <div className="delta-grid">
-                <div className={`delta-item ${yearComparisonData.deltas.invoiced_delta >= 0 ? 'positive' : 'negative'}`}>
-                  <span className="label">Invoiced Change</span>
-                  <span className="delta">
-                    {yearComparisonData.deltas.invoiced_delta >= 0 ? '↑' : '↓'} GH₵ {Math.abs(yearComparisonData.deltas.invoiced_delta).toLocaleString('en-US', {maximumFractionDigits: 0})}
-                  </span>
-                </div>
-                <div className={`delta-item ${yearComparisonData.deltas.collected_delta >= 0 ? 'positive' : 'negative'}`}>
-                  <span className="label">Collected Change</span>
-                  <span className="delta">
-                    {yearComparisonData.deltas.collected_delta >= 0 ? '↑' : '↓'} GH₵ {Math.abs(yearComparisonData.deltas.collected_delta).toLocaleString('en-US', {maximumFractionDigits: 0})}
-                  </span>
-                </div>
-                <div className={`delta-item ${yearComparisonData.deltas.collection_rate_delta >= 0 ? 'positive' : 'negative'}`}>
-                  <span className="label">Collection Rate Change</span>
-                  <span className="delta">
-                    {yearComparisonData.deltas.collection_rate_delta >= 0 ? '↑' : '↓'} {Math.abs(yearComparisonData.deltas.collection_rate_delta).toFixed(1)}%
-                  </span>
-                </div>
               </div>
-            </div>
-          )}
-        </GlassCard>
-      )}
 
-      <GlassCard>
-        <div className="card-header-v2">
-          <h3>Report Archive</h3>
-          <span className="subtitle">Interactive school financial history</span>
-        </div>
-        <div className="archive-summary-grid">
-          {years.map(year => {
-            const yearTerms = terms.filter(term => term.year === year.id);
-            const yearTermIds = new Set(yearTerms.map(term => term.id));
-            const yearTransactions = transactions.filter(tx => yearTermIds.has(tx.term));
-            
-            const invoiced = yearTransactions
-              .filter(tx => tx.transaction_type === 'INVOICE')
-              .reduce((sum, tx) => sum + Number(tx.amount || 0), 0);
-            const collected = yearTransactions
-              .filter(tx => tx.transaction_type === 'PAYMENT')
-              .reduce((sum, tx) => sum + Number(tx.amount || 0), 0);
-            const rate = invoiced > 0 ? (collected / invoiced) * 100 : 0;
-            
-            let fillClass = 'fill-danger';
-            if (rate >= 90) fillClass = 'fill-success';
-            else if (rate >= 75) fillClass = 'fill-warning';
-
-            const isExpanded = expandedYears.has(year.id);
-
-            return (
-              <div key={year.id}>
-                <div 
-                  className="archive-summary-row glass-panel u-mb-2" 
-                  style={{ borderRadius: isExpanded ? '12px 12px 0 0' : '12px', borderBottom: isExpanded ? 'none' : '' }}
-                  onClick={() => toggleYear(year.id)}
-                >
-                  <div className="archive-summary-top">
-                    <div>
-                      <h4 className="u-flex u-items-center u-gap-2">
-                        {year.year} 
-                        {isExpanded ? <ChevronRight size={16} style={{transform: 'rotate(90deg)', transition: 'transform 0.2s'}}/> : <ChevronRight size={16} style={{transition: 'transform 0.2s'}}/>}
-                      </h4>
-                      <span>{yearTermIds.size} term(s) / {yearTransactions.length} transaction(s)</span>
+              {yearComparisonData.previous_year && (
+                <>
+                  <div className="yoy-divider"></div>
+                  <div className="yoy-column">
+                    <h4>{yearComparisonData.previous_year?.year} (Previous)</h4>
+                    <div className="yoy-stats">
+                      <div className="yoy-stat">
+                        <span className="label">Total Invoiced</span>
+                        <span className="value">GH₵ {yearComparisonData.previous_year?.total_invoiced?.toLocaleString('en-US', { maximumFractionDigits: 0 })}</span>
+                      </div>
+                      <div className="yoy-stat">
+                        <span className="label">Total Collected</span>
+                        <span className="value">GH₵ {yearComparisonData.previous_year?.total_collected?.toLocaleString('en-US', { maximumFractionDigits: 0 })}</span>
+                      </div>
+                      <div className="yoy-stat">
+                        <span className="label">Collection Rate</span>
+                        <span className="value">{yearComparisonData.previous_year?.collection_rate}%</span>
+                      </div>
+                      <div className="yoy-stat">
+                        <span className="label">Outstanding</span>
+                        <span className="value">GH₵ {yearComparisonData.previous_year?.outstanding?.toLocaleString('en-US', { maximumFractionDigits: 0 })}</span>
+                      </div>
                     </div>
-                    <span className={`status-badge ${year.is_active ? 'active' : 'historical'}`} style={{background: year.is_active ? 'rgba(16, 185, 129, 0.15)' : 'rgba(255, 255, 255, 0.1)', color: year.is_active ? '#10b981' : '#94a3b8'}}>
-                      {year.is_active ? '● LIVE' : 'ARCHIVED'}
+                  </div>
+                </>
+              )}
+            </div>
+
+            {yearComparisonData.deltas && (
+              <div className="yoy-deltas">
+                <h4>Change vs Previous Year</h4>
+                <div className="delta-grid">
+                  <div className={`delta-item ${yearComparisonData.deltas.invoiced_delta >= 0 ? 'positive' : 'negative'}`}>
+                    <span className="label">Invoiced Change</span>
+                    <span className="delta">
+                      {yearComparisonData.deltas.invoiced_delta >= 0 ? '↑' : '↓'} GH₵ {Math.abs(yearComparisonData.deltas.invoiced_delta).toLocaleString('en-US', { maximumFractionDigits: 0 })}
                     </span>
                   </div>
-                  <div className="archive-summary-stats">
-                    <div>
-                      <span>Invoiced</span>
-                      <strong>GHS {invoiced.toLocaleString('en-US', { maximumFractionDigits: 0 })}</strong>
+                  <div className={`delta-item ${yearComparisonData.deltas.collected_delta >= 0 ? 'positive' : 'negative'}`}>
+                    <span className="label">Collected Change</span>
+                    <span className="delta">
+                      {yearComparisonData.deltas.collected_delta >= 0 ? '↑' : '↓'} GH₵ {Math.abs(yearComparisonData.deltas.collected_delta).toLocaleString('en-US', { maximumFractionDigits: 0 })}
+                    </span>
+                  </div>
+                  <div className={`delta-item ${yearComparisonData.deltas.collection_rate_delta >= 0 ? 'positive' : 'negative'}`}>
+                    <span className="label">Collection Rate Change</span>
+                    <span className="delta">
+                      {yearComparisonData.deltas.collection_rate_delta >= 0 ? '↑' : '↓'} {Math.abs(yearComparisonData.deltas.collection_rate_delta).toFixed(1)}%
+                    </span>
+                  </div>
+                </div>
+              </div>
+            )}
+          </GlassCard>
+        )}
+
+        <GlassCard>
+          <div className="card-header-v2">
+            <h3>Report Archive</h3>
+            <span className="subtitle">Interactive school financial history</span>
+          </div>
+          <div className="archive-summary-grid">
+            {years.map(year => {
+              const yearTerms = terms.filter(term => term.year === year.id);
+              const yearTermIds = new Set(yearTerms.map(term => term.id));
+              const yearTransactions = transactions.filter(tx => yearTermIds.has(tx.term));
+
+              const invoiced = yearTransactions
+                .filter(tx => tx.transaction_type === 'INVOICE')
+                .reduce((sum, tx) => sum + Number(tx.amount || 0), 0);
+              const collected = yearTransactions
+                .filter(tx => tx.transaction_type === 'PAYMENT')
+                .reduce((sum, tx) => sum + Number(tx.amount || 0), 0);
+              const rate = invoiced > 0 ? (collected / invoiced) * 100 : 0;
+
+              let fillClass = 'fill-danger';
+              if (rate >= 90) fillClass = 'fill-success';
+              else if (rate >= 75) fillClass = 'fill-warning';
+
+              const isExpanded = expandedYears.has(year.id);
+
+              return (
+                <div key={year.id}>
+                  <div
+                    className="archive-summary-row glass-panel u-mb-2"
+                    style={{ borderRadius: isExpanded ? '12px 12px 0 0' : '12px', borderBottom: isExpanded ? 'none' : '' }}
+                    onClick={() => toggleYear(year.id)}
+                  >
+                    <div className="archive-summary-top">
+                      <div>
+                        <h4 className="u-flex u-items-center u-gap-2">
+                          {year.year}
+                          {isExpanded ? <ChevronRight size={16} style={{ transform: 'rotate(90deg)', transition: 'transform 0.2s' }} /> : <ChevronRight size={16} style={{ transition: 'transform 0.2s' }} />}
+                        </h4>
+                        <span>{yearTermIds.size} term(s) / {yearTransactions.length} transaction(s)</span>
+                      </div>
+                      <span className={`status-badge ${year.is_active ? 'active' : 'historical'}`} style={{ background: year.is_active ? 'rgba(16, 185, 129, 0.15)' : 'rgba(255, 255, 255, 0.1)', color: year.is_active ? '#10b981' : '#94a3b8' }}>
+                        {year.is_active ? '● LIVE' : 'ARCHIVED'}
+                      </span>
                     </div>
-                    <div>
-                      <span>Collected</span>
-                      <strong>GHS {collected.toLocaleString('en-US', { maximumFractionDigits: 0 })}</strong>
-                    </div>
-                    <div>
-                      <span>Outstanding</span>
-                      <strong>GHS {(invoiced - collected).toLocaleString('en-US', { maximumFractionDigits: 0 })}</strong>
-                    </div>
-                    <div>
-                      <span>Collection Rate</span>
-                      <strong>{rate.toFixed(1)}%</strong>
-                      <div className="collection-progress-wrapper">
-                        <div className="collection-progress-bar">
-                          <div className={`collection-progress-fill ${fillClass}`} style={{ width: `${Math.min(rate, 100)}%` }}></div>
+                    <div className="archive-summary-stats">
+                      <div>
+                        <span>Invoiced</span>
+                        <strong>GHS {invoiced.toLocaleString('en-US', { maximumFractionDigits: 0 })}</strong>
+                      </div>
+                      <div>
+                        <span>Collected</span>
+                        <strong>GHS {collected.toLocaleString('en-US', { maximumFractionDigits: 0 })}</strong>
+                      </div>
+                      <div>
+                        <span>Outstanding</span>
+                        <strong>GHS {(invoiced - collected).toLocaleString('en-US', { maximumFractionDigits: 0 })}</strong>
+                      </div>
+                      <div>
+                        <span>Collection Rate</span>
+                        <strong>{rate.toFixed(1)}%</strong>
+                        <div className="collection-progress-wrapper">
+                          <div className="collection-progress-bar">
+                            <div className={`collection-progress-fill ${fillClass}`} style={{ width: `${Math.min(rate, 100)}%` }}></div>
+                          </div>
                         </div>
                       </div>
                     </div>
                   </div>
-                </div>
-                
-                {/* Accordion Drill-Down */}
-                <AnimatePresence>
-                  {isExpanded && (
-                    <motion.div 
-                      initial={{ height: 0, opacity: 0 }}
-                      animate={{ height: 'auto', opacity: 1 }}
-                      exit={{ height: 0, opacity: 0 }}
-                      className="u-overflow-hidden"
-                    >
-                      <div className="term-breakdown-container u-mb-4">
-                        <div className="term-breakdown-header">Term-by-Term Breakdown</div>
-                        {yearTerms.length > 0 ? (
-                          <div className="term-breakdown-grid">
-                            {yearTerms.map(term => {
-                              const termTxs = transactions.filter(tx => tx.term === term.id);
-                              const termInvoiced = termTxs.filter(tx => tx.transaction_type === 'INVOICE').reduce((s, tx) => s + Number(tx.amount || 0), 0);
-                              const termCollected = termTxs.filter(tx => tx.transaction_type === 'PAYMENT').reduce((s, tx) => s + Number(tx.amount || 0), 0);
-                              
-                              return (
-                                <div key={term.id} className="term-stat-card">
-                                  <h5>{term.term_display || term.term}</h5>
-                                  <div className="term-metrics">
-                                    <div><span className="label">Invoiced</span><span className="value">GH₵ {termInvoiced.toLocaleString()}</span></div>
-                                    <div><span className="label">Collected</span><span className="value u-text-emerald-400">GH₵ {termCollected.toLocaleString()}</span></div>
-                                    <div className="u-mt-1"><span className="label">Debt Added</span><span className="value debt">GH₵ {(termInvoiced - termCollected).toLocaleString()}</span></div>
-                                  </div>
-                                </div>
-                              );
-                            })}
-                          </div>
-                        ) : (
-                          <div className="u-text-sm u-text-muted">No terms defined for this year.</div>
-                        )}
-                      </div>
-                    </motion.div>
-                  )}
-                </AnimatePresence>
-              </div>
-            );
-          })}
-          {years.length === 0 && (
-            <div className="archive-empty-state">
-              <FileText size={22} />
-              <span>No academic years are available for financial reporting yet.</span>
-            </div>
-          )}
-        </div>
-      </GlassCard>
 
-      <GlassCard className="u-mt-6">
-        <div className="card-header-v2 u-mb-4">
-          <div>
-            <h3>Read-Only Transaction Records</h3>
-            <span className="subtitle">Latest {filteredArchiveTx.length > 75 ? 75 : filteredArchiveTx.length} matching records across available academic years</span>
+                  {/* Accordion Drill-Down */}
+                  <AnimatePresence>
+                    {isExpanded && (
+                      <motion.div
+                        initial={{ height: 0, opacity: 0 }}
+                        animate={{ height: 'auto', opacity: 1 }}
+                        exit={{ height: 0, opacity: 0 }}
+                        className="u-overflow-hidden"
+                      >
+                        <div className="term-breakdown-container u-mb-4">
+                          <div className="term-breakdown-header">Term-by-Term Breakdown</div>
+                          {yearTerms.length > 0 ? (
+                            <div className="term-breakdown-grid">
+                              {yearTerms.map(term => {
+                                const termTxs = transactions.filter(tx => tx.term === term.id);
+                                const termInvoiced = termTxs.filter(tx => tx.transaction_type === 'INVOICE').reduce((s, tx) => s + Number(tx.amount || 0), 0);
+                                const termCollected = termTxs.filter(tx => tx.transaction_type === 'PAYMENT').reduce((s, tx) => s + Number(tx.amount || 0), 0);
+
+                                return (
+                                  <div key={term.id} className="term-stat-card">
+                                    <h5>{term.term_display || term.term}</h5>
+                                    <div className="term-metrics">
+                                      <div><span className="label">Invoiced</span><span className="value">GH₵ {termInvoiced.toLocaleString()}</span></div>
+                                      <div><span className="label">Collected</span><span className="value u-text-emerald-400">GH₵ {termCollected.toLocaleString()}</span></div>
+                                      <div className="u-mt-1"><span className="label">Debt Added</span><span className="value debt">GH₵ {(termInvoiced - termCollected).toLocaleString()}</span></div>
+                                    </div>
+                                  </div>
+                                );
+                              })}
+                            </div>
+                          ) : (
+                            <div className="u-text-sm u-text-muted">No terms defined for this year.</div>
+                          )}
+                        </div>
+                      </motion.div>
+                    )}
+                  </AnimatePresence>
+                </div>
+              );
+            })}
+            {years.length === 0 && (
+              <div className="archive-empty-state">
+                <FileText size={22} />
+                <span>No academic years are available for financial reporting yet.</span>
+              </div>
+            )}
           </div>
-          <div className="u-flex u-items-center u-gap-2">
-            <Search size={16} className="u-text-muted-v2 u-absolute u-ml-3" />
-            <input 
-              type="text" 
-              className="search-filter-v2 u-pl-9" 
-              placeholder="Search by student or ref no..." 
-              value={searchTerm}
-              onChange={(e) => setSearchTerm(e.target.value)}
-            />
+        </GlassCard>
+
+        <GlassCard className="u-mt-6">
+          <div className="card-header-v2 u-mb-4">
+            <div>
+              <h3>Read-Only Transaction Records</h3>
+              <span className="subtitle">Latest {filteredArchiveTx.length > 75 ? 75 : filteredArchiveTx.length} matching records across available academic years</span>
+            </div>
+            <div className="u-flex u-items-center u-gap-2">
+              <Search size={16} className="u-text-muted-v2 u-absolute u-ml-3" />
+              <input
+                type="text"
+                className="search-filter-v2 u-pl-9"
+                placeholder="Search by student or ref no..."
+                value={searchTerm}
+                onChange={(e) => setSearchTerm(e.target.value)}
+              />
+            </div>
           </div>
-        </div>
-        <div className="table-responsive u-mt-4">
-          <table className="v2-table elite archive-table">
-            <thead>
-              <tr>
-                <th>Date</th>
-                <th>Student</th>
-                <th>Year / Term</th>
-                <th>Type</th>
-                <th>Description</th>
-                <th>Ref No.</th>
-                <th className="u-text-right">Amount</th>
-              </tr>
-            </thead>
-            <tbody>
-              {[...filteredArchiveTx]
-                .sort((a, b) => new Date(b.timestamp || 0) - new Date(a.timestamp || 0))
-                .slice(0, 75)
-                .map(tx => {
-                  const term = terms.find(t => t.id === tx.term);
-                  return (
-                    <tr key={tx.id}>
-                      <td>{tx.timestamp ? new Date(tx.timestamp).toLocaleDateString() : 'N/A'}</td>
-                      <td className="u-font-bold u-text-primary">{tx.student_name || 'N/A'}</td>
-                      <td>{term?.year_detail?.year || 'Unassigned'} / {tx.term_name || term?.term_display || 'N/A'}</td>
-                      <td><span className={`tx-badge ${tx.transaction_type?.toLowerCase() || 'unknown'}`}>{tx.transaction_type_display || tx.transaction_type || 'Unknown'}</span></td>
-                      <td>{tx.description || 'N/A'}</td>
-                      <td>{tx.reference_number || '-'}</td>
-                      <td className={`u-text-right u-font-bold ${tx.transaction_type === 'PAYMENT' ? 'u-text-emerald-400' : ''}`}>
-                        GHS {Number(tx.amount || 0).toLocaleString('en-US', { maximumFractionDigits: 0 })}
-                      </td>
-                    </tr>
-                  );
-                })}
-              {filteredArchiveTx.length === 0 && (
+          <div className="table-responsive u-mt-4">
+            <table className="v2-table elite archive-table">
+              <thead>
                 <tr>
-                  <td colSpan="7" className="u-text-center u-text-muted u-py-8">
-                    No matching financial transactions found.
-                  </td>
+                  <th>Date</th>
+                  <th>Student</th>
+                  <th>Year / Term</th>
+                  <th>Type</th>
+                  <th>Description</th>
+                  <th>Ref No.</th>
+                  <th className="u-text-right">Amount</th>
                 </tr>
-              )}
-            </tbody>
-          </table>
-        </div>
-      </GlassCard>
-    </motion.div>
-  );
+              </thead>
+              <tbody>
+                {[...filteredArchiveTx]
+                  .sort((a, b) => new Date(b.timestamp || 0) - new Date(a.timestamp || 0))
+                  .slice(0, 75)
+                  .map(tx => {
+                    const term = terms.find(t => t.id === tx.term);
+                    return (
+                      <tr key={tx.id}>
+                        <td>{tx.timestamp ? new Date(tx.timestamp).toLocaleDateString() : 'N/A'}</td>
+                        <td className="u-font-bold u-text-primary">{tx.student_name || 'N/A'}</td>
+                        <td>{term?.year_detail?.year || 'Unassigned'} / {tx.term_name || term?.term_display || 'N/A'}</td>
+                        <td><span className={`tx-badge ${tx.transaction_type?.toLowerCase() || 'unknown'}`}>{tx.transaction_type_display || tx.transaction_type || 'Unknown'}</span></td>
+                        <td>{tx.description || 'N/A'}</td>
+                        <td>{tx.reference_number || '-'}</td>
+                        <td className={`u-text-right u-font-bold ${tx.transaction_type === 'PAYMENT' ? 'u-text-emerald-400' : ''}`}>
+                          GHS {Number(tx.amount || 0).toLocaleString('en-US', { maximumFractionDigits: 0 })}
+                        </td>
+                      </tr>
+                    );
+                  })}
+                {filteredArchiveTx.length === 0 && (
+                  <tr>
+                    <td colSpan="7" className="u-text-center u-text-muted u-py-8">
+                      No matching financial transactions found.
+                    </td>
+                  </tr>
+                )}
+              </tbody>
+            </table>
+          </div>
+        </GlassCard>
+      </motion.div>
+    );
   };
 
   const TransactionsTab = () => {
@@ -975,19 +975,19 @@ const AdminFinance = () => {
             <p className="u-text-muted u-text-sm">Complete audit trail of all institutional financial movements.</p>
           </div>
           <div className="u-flex u-gap-4 u-items-center">
-             <PremiumButton 
-               variant="primary" 
-               size="sm"
-               onClick={() => {
-                 changeTab('ledger');
-                 notify('Please select a student from the ledger to record a transaction.', 'info');
-               }}
-             >
-               <Plus size={16} className="u-mr-2" /> Record Transaction
-             </PremiumButton>
-             <div className="u-h-8 u-w-1px u-bg-white-10"></div>
-             <select 
-              className="v2-select filter-select" 
+            <PremiumButton
+              variant="primary"
+              size="sm"
+              onClick={() => {
+                changeTab('ledger');
+                notify('Please select a student from the ledger to record a transaction.', 'info');
+              }}
+            >
+              <Plus size={16} className="u-mr-2" /> Record Transaction
+            </PremiumButton>
+            <div className="u-h-8 u-w-1px u-bg-white-10"></div>
+            <select
+              className="v2-select filter-select"
               value={txTypeFilter}
               onChange={(e) => setTxTypeFilter(e.target.value)}
             >
@@ -999,9 +999,9 @@ const AdminFinance = () => {
             </select>
             <div className="search-box-v2 premium">
               <Search size={18} className="search-icon" />
-              <DebouncedInput 
-                type="text" 
-                placeholder="Search by student, ref, or description..." 
+              <DebouncedInput
+                type="text"
+                placeholder="Search by student, ref, or description..."
                 value={txSearchTerm}
                 onChange={(val) => setTxSearchTerm(val)}
               />
@@ -1040,9 +1040,9 @@ const AdminFinance = () => {
                     <td className="u-text-tiny u-text-muted">{tx.payment_method_display || '—'}</td>
                     <td className="u-text-tiny u-font-mono">{tx.reference_number || '—'}</td>
                     <td className="u-text-tiny">
-                       <span className="u-flex u-items-center u-gap-1">
-                          <User size={10}/> {tx.recorded_by_name || 'System'}
-                       </span>
+                      <span className="u-flex u-items-center u-gap-1">
+                        <User size={10} /> {tx.recorded_by_name || 'System'}
+                      </span>
                     </td>
                     <td className={`u-text-right u-font-bold ${tx.transaction_type === 'PAYMENT' || tx.transaction_type === 'ADJUSTMENT' ? 'u-text-emerald' : 'u-text-rose'}`}>
                       {tx.transaction_type === 'PAYMENT' || tx.transaction_type === 'ADJUSTMENT' ? '+' : '-'} GH₵ {tx.amount}
@@ -1076,7 +1076,7 @@ const AdminFinance = () => {
           departments.map(dept => {
             const deptFees = structures.filter(s => s.department === dept.id && s.academic_year === activeYear?.id);
             const totalDeptFee = deptFees.reduce((sum, f) => sum + parseFloat(f.amount), 0);
-            
+
             return (
               <GlassCard key={dept.id} className="dept-card-v2" onClick={() => setSelectedDept(dept)}>
                 <div className="dept-icon"><Building /></div>
@@ -1107,8 +1107,8 @@ const AdminFinance = () => {
       </div>
 
       {selectedDept && (
-        <PremiumModal 
-          isOpen={!!selectedDept} 
+        <PremiumModal
+          isOpen={!!selectedDept}
           onClose={() => setSelectedDept(null)}
           title={`Billing: ${selectedDept.name}`}
           size="lg"
@@ -1144,7 +1144,7 @@ const AdminFinance = () => {
                           <button className="icon-btn" onClick={() => {
                             setEditingItem(fee);
                             setShowModal('edit-fee');
-                          }}><Edit size={14}/></button>
+                          }}><Edit size={14} /></button>
                           <button className="icon-btn delete" onClick={async () => {
                             const isConfirmed = await confirm(
                               "Delete Fee",
@@ -1155,7 +1155,7 @@ const AdminFinance = () => {
                               await deleteFeeStructure(fee.id);
                               fetchData();
                             }
-                          }}><Trash2 size={14}/></button>
+                          }}><Trash2 size={14} /></button>
                         </div>
                       </td>
                     </tr>
@@ -1185,8 +1185,8 @@ const AdminFinance = () => {
       )}
 
       {selectedForm && (
-        <PremiumModal 
-          isOpen={!!selectedForm} 
+        <PremiumModal
+          isOpen={!!selectedForm}
           onClose={() => setSelectedForm(null)}
           title={`Class Fees: ${selectedForm.name}`}
         >
@@ -1219,7 +1219,7 @@ const AdminFinance = () => {
                           <button className="icon-btn" onClick={() => {
                             setEditingItem(fee);
                             setShowModal('edit-fee');
-                          }}><Edit size={14}/></button>
+                          }}><Edit size={14} /></button>
                           <button className="icon-btn delete" onClick={async () => {
                             const isConfirmed = await confirm(
                               "Delete Fee",
@@ -1230,7 +1230,7 @@ const AdminFinance = () => {
                               await deleteFeeStructure(fee.id);
                               fetchData();
                             }
-                          }}><Trash2 size={14}/></button>
+                          }}><Trash2 size={14} /></button>
                         </div>
                       </td>
                     </tr>
@@ -1248,8 +1248,8 @@ const AdminFinance = () => {
       )}
 
       {showModal === 'edit-fee' && (
-        <PremiumModal 
-          isOpen={true} 
+        <PremiumModal
+          isOpen={true}
           onClose={() => setShowModal(null)}
           title={editingItem?.id ? "Update Fee Structure" : "Add New Fee Structure"}
         >
@@ -1261,8 +1261,8 @@ const AdminFinance = () => {
             <div className="form-group-v2">
               <div className="u-flex-center-between u-mb-2">
                 <label>Fee Category</label>
-                <button 
-                  type="button" 
+                <button
+                  type="button"
                   className="text-btn u-text-tiny"
                   onClick={() => setShowModal('category')}
                 >
@@ -1286,12 +1286,12 @@ const AdminFinance = () => {
 
             <div className="form-group-v2">
               <label>Amount (GH₵)</label>
-              <input 
-                type="number" 
-                name="amount" 
-                step="0.01" 
-                defaultValue={editingItem.amount} 
-                required 
+              <input
+                type="number"
+                name="amount"
+                step="0.01"
+                defaultValue={editingItem.amount}
+                required
                 className="v2-input"
                 placeholder="0.00"
               />
@@ -1340,13 +1340,13 @@ const AdminFinance = () => {
               <p className="u-text-tiny u-text-muted">Students with debt above this amount are blocked from viewing results.</p>
             </div>
           </div>
-          
+
           <form onSubmit={handleSaveThreshold} className="u-flex u-flex-col u-gap-4">
             <div className="form-group-v2">
               <label>Debt Tolerance (GH₵)</label>
-              <input 
-                type="number" 
-                name="results_withholding_threshold" 
+              <input
+                type="number"
+                name="results_withholding_threshold"
                 defaultValue={schoolDetails?.results_withholding_threshold || 0}
                 step="0.01"
                 className="v2-input"
@@ -1371,11 +1371,11 @@ const AdminFinance = () => {
             </div>
           </div>
           <div className="u-flex u-flex-col u-gap-4">
-             <div className="u-bg-white-5 u-p-3 u-border-radius-lg">
-                <span className="u-text-tiny u-font-bold u-text-muted">Current Target</span>
-                <p className="u-text-sm u-font-bold">{activeTerm?.name || 'No Active Term'}</p>
-             </div>
-             <p className="u-text-tiny u-text-muted">All automated billing operations and debt calculations are currently scoped to the term above.</p>
+            <div className="u-bg-white-5 u-p-3 u-border-radius-lg">
+              <span className="u-text-tiny u-font-bold u-text-muted">Current Target</span>
+              <p className="u-text-sm u-font-bold">{activeTerm?.name || 'No Active Term'}</p>
+            </div>
+            <p className="u-text-tiny u-text-muted">All automated billing operations and debt calculations are currently scoped to the term above.</p>
           </div>
         </GlassCard>
       </div>
@@ -1404,8 +1404,8 @@ const AdminFinance = () => {
                 <button className="icon-btn" onClick={() => {
                   setEditingItem({ ...cat, type: 'category' });
                   setShowModal('category');
-                }}><Edit size={14}/></button>
-                <button className="icon-btn delete" onClick={() => handleDeleteCategory(cat.id)}><Trash2 size={14}/></button>
+                }}><Edit size={14} /></button>
+                <button className="icon-btn delete" onClick={() => handleDeleteCategory(cat.id)}><Trash2 size={14} /></button>
               </div>
             </div>
             <div className="card-body">
@@ -1428,16 +1428,16 @@ const AdminFinance = () => {
 
   const LedgerTab = () => (
     <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="tab-content-v2">
-       <div className="section-header-v2 u-mb-8">
+      <div className="section-header-v2 u-mb-8">
         <div className="u-flex-col">
           <h2 className="u-text-2xl u-font-black u-tracking-tight">Institutional Ledger</h2>
           <p className="u-text-muted u-text-sm">Real-time financial status of all registered students.</p>
         </div>
         <div className="search-box-v2 premium">
           <Search size={18} className="search-icon" />
-          <DebouncedInput 
-            type="text" 
-            placeholder="Search student name or admission number..." 
+          <DebouncedInput
+            type="text"
+            placeholder="Search student name or admission number..."
             value={ledgerSearchTerm}
             onChange={(val) => setLedgerSearchTerm(val)}
           />
@@ -1446,9 +1446,9 @@ const AdminFinance = () => {
 
       <div className="ledger-guidance-elite u-mb-8">
         {[
-          { type: 'Payment', color: 'emerald', icon: <Wallet size={20}/>, desc: 'Record cash/digital funds received. Reduces debt.' },
-          { type: 'Invoice', color: 'rose', icon: <FileText size={20}/>, desc: 'Add new charges or fix underbilling. Increases debt.' },
-          { type: 'Adjustment', color: 'blue', icon: <Settings size={20}/>, desc: 'Fix overbilling or issue waivers. No cash involved.' }
+          { type: 'Payment', color: 'emerald', icon: <Wallet size={20} />, desc: 'Record cash/digital funds received. Reduces debt.' },
+          { type: 'Invoice', color: 'rose', icon: <FileText size={20} />, desc: 'Add new charges or fix underbilling. Increases debt.' },
+          { type: 'Adjustment', color: 'blue', icon: <Settings size={20} />, desc: 'Fix overbilling or issue waivers. No cash involved.' }
         ].map((item, i) => (
           <GlassCard key={i} className={`guidance-pill-v2 ${item.color}`}>
             <div className={`icon-shield ${item.color}`}>{item.icon}</div>
@@ -1514,9 +1514,9 @@ const AdminFinance = () => {
                         </td>
                         <td className="u-text-right">
                           <div className="ledger-actions">
-                            <PremiumButton 
-                              variant="primary" 
-                              size="xs" 
+                            <PremiumButton
+                              variant="primary"
+                              size="xs"
                               onClick={() => {
                                 setEditingItem({ ledger: ledger.id, student_name: ledger.student_name });
                                 setShowModal('transaction');
@@ -1524,8 +1524,8 @@ const AdminFinance = () => {
                             >
                               Record Payment / Fee
                             </PremiumButton>
-                            <PremiumButton 
-                              variant="glass" 
+                            <PremiumButton
+                              variant="glass"
                               size="xs"
                               onClick={() => setSelectedLedger(ledger)}
                             >
@@ -1543,18 +1543,18 @@ const AdminFinance = () => {
                               Showing <strong>{(ledgerPage - 1) * itemsPerPage + 1}</strong> to <strong>{Math.min(ledgerPage * itemsPerPage, filteredLedgers.length)}</strong> of <strong>{filteredLedgers.length}</strong> students
                             </div>
                             <div className="page-controls u-flex u-gap-2">
-                              <PremiumButton 
-                                variant="glass" 
-                                size="xs" 
+                              <PremiumButton
+                                variant="glass"
+                                size="xs"
                                 disabled={ledgerPage === 1}
                                 onClick={() => setLedgerPage(prev => prev - 1)}
                               >
                                 Previous
                               </PremiumButton>
                               <div className="current-page">Page {ledgerPage} of {totalPages}</div>
-                              <PremiumButton 
-                                variant="glass" 
-                                size="xs" 
+                              <PremiumButton
+                                variant="glass"
+                                size="xs"
                                 disabled={ledgerPage === totalPages}
                                 onClick={() => setLedgerPage(prev => prev + 1)}
                               >
@@ -1587,8 +1587,8 @@ const AdminFinance = () => {
 
   return (
     <div className="finance-layout-v2">
-      <button 
-        className="mobile-hub-toggle" 
+      <button
+        className="mobile-hub-toggle"
         onClick={() => setSidebarOpen(!sidebarOpen)}
       >
         {sidebarOpen ? <Plus size={24} style={{ transform: 'rotate(45deg)' }} /> : <Layers size={24} />}
@@ -1605,7 +1605,7 @@ const AdminFinance = () => {
             <button className="icon-btn-v2" onClick={fetchData} title="Refresh Financial Data">
               <RefreshCw size={18} className={loading ? 'fa-spin' : ''} />
             </button>
-            <div className="notification-bell"><Activity size={18}/></div>
+            <div className="notification-bell"><Activity size={18} /></div>
             <div className="divider"></div>
             <span>Administrator</span>
           </div>
@@ -1622,14 +1622,14 @@ const AdminFinance = () => {
         </AnimatePresence>
 
         {showModal === 'transaction' && (
-          <PremiumModal 
-            isOpen={true} 
+          <PremiumModal
+            isOpen={true}
             onClose={() => setShowModal(null)}
             title={`Record Transaction: ${editingItem?.student_name}`}
           >
             <form onSubmit={handleSaveTransaction} className="finance-form-v2">
               <input type="hidden" name="ledger" value={editingItem.ledger} />
-              
+
               <div className="form-group-v2">
                 <label>Transaction Type</label>
                 <select name="transaction_type" required className="v2-select">
@@ -1691,8 +1691,8 @@ const AdminFinance = () => {
         )}
 
         {selectedLedger && (
-          <PremiumModal 
-            isOpen={!!selectedLedger} 
+          <PremiumModal
+            isOpen={!!selectedLedger}
             onClose={() => setSelectedLedger(null)}
             title={`Transaction History: ${selectedLedger.student_name}`}
           >
@@ -1736,7 +1736,7 @@ const AdminFinance = () => {
                         <td className="u-text-tiny">
                           {tx.recorded_by_name ? (
                             <span className="u-flex u-items-center u-gap-1">
-                              <User size={10}/> {tx.recorded_by_name}
+                              <User size={10} /> {tx.recorded_by_name}
                             </span>
                           ) : (
                             <span className="u-text-muted">System/Portal</span>
@@ -1760,19 +1760,19 @@ const AdminFinance = () => {
         )}
 
         {showModal === 'category' && (
-          <PremiumModal 
-            isOpen={true} 
+          <PremiumModal
+            isOpen={true}
             onClose={() => setShowModal(null)}
             title={editingItem?.type === 'category' ? "Update Revenue Category" : "New Revenue Category"}
           >
             <form onSubmit={handleSaveCategory} className="finance-form-v2">
               <div className="form-group-v2">
                 <label>Category Name</label>
-                <input 
-                  type="text" 
-                  name="name" 
-                  defaultValue={editingItem?.type === 'category' ? editingItem.name : ''} 
-                  required 
+                <input
+                  type="text"
+                  name="name"
+                  defaultValue={editingItem?.type === 'category' ? editingItem.name : ''}
+                  required
                   className="v2-input"
                   placeholder="e.g. Tuition Fees"
                 />
@@ -1780,9 +1780,9 @@ const AdminFinance = () => {
 
               <div className="form-group-v2">
                 <label>Description</label>
-                <textarea 
-                  name="description" 
-                  defaultValue={editingItem?.type === 'category' ? editingItem.description : ''} 
+                <textarea
+                  name="description"
+                  defaultValue={editingItem?.type === 'category' ? editingItem.description : ''}
                   className="v2-input"
                   rows="3"
                   placeholder="Internal description of this revenue stream..."
@@ -1790,11 +1790,11 @@ const AdminFinance = () => {
               </div>
 
               <div className="form-group-v2 u-flex-row u-items-center u-gap-3">
-                <input 
-                  type="checkbox" 
-                  name="is_compulsory" 
+                <input
+                  type="checkbox"
+                  name="is_compulsory"
                   id="is_compulsory"
-                  defaultChecked={editingItem?.type === 'category' ? editingItem.is_compulsory : true} 
+                  defaultChecked={editingItem?.type === 'category' ? editingItem.is_compulsory : true}
                 />
                 <label htmlFor="is_compulsory" className="u-mb-0">Compulsory for all applicable students</label>
               </div>

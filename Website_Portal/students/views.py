@@ -13,6 +13,18 @@ class InternalAdminPermission(IsAuthenticated):
         is_authenticated = super().has_permission(request, view)
         return is_authenticated and getattr(request.user, 'role', '') == 'ADMIN'
 
+class IsAdminOrTeacherReadOnly(IsAuthenticated):
+    def has_permission(self, request, view):
+        is_authenticated = super().has_permission(request, view)
+        if not is_authenticated:
+            return False
+        role = getattr(request.user, 'role', '')
+        if role == 'ADMIN':
+            return True
+        if role == 'TEACHER' and request.method in ('GET', 'HEAD', 'OPTIONS'):
+            return True
+        return False
+
 class StudentProfileViewSet(viewsets.ModelViewSet):
     serializer_class = StudentProfileAdminSerializer
     permission_classes = [InternalAdminPermission]
@@ -60,7 +72,7 @@ class StudentProfileViewSet(viewsets.ModelViewSet):
 
 class StudentEnrollmentViewSet(viewsets.ModelViewSet):
     serializer_class = StudentEnrollmentSerializer
-    permission_classes = [InternalAdminPermission]
+    permission_classes = [IsAdminOrTeacherReadOnly]
     pagination_class = None
 
     def get_queryset(self):
@@ -68,6 +80,38 @@ class StudentEnrollmentViewSet(viewsets.ModelViewSet):
         qs = StudentEnrollment.objects.all().select_related('student__user', 'academic_year', 'form', 'department')
         if hasattr(user, 'school') and user.school:
             qs = qs.filter(school=user.school)
+            
+        if getattr(user, 'role', '') == 'TEACHER':
+            try:
+                teacher_profile = user.teacher_profile
+                teacher_dept = teacher_profile.department
+                assigned_forms = list(
+                    teacher_profile.form_assignments.filter(is_active=True).values_list('form_id', flat=True)
+                ) + list(
+                    teacher_profile.subjectassignmenttoteacher_set.values_list('form_id', flat=True)
+                )
+                
+                # Teachers can only view enrollments in their assigned forms or within their department
+                q_filter = Q(form_id__in=assigned_forms)
+                if teacher_dept:
+                    q_filter |= Q(form__department=teacher_dept)
+                    
+                qs = qs.filter(q_filter)
+            except AttributeError:
+                qs = qs.none()
+            
+        form_id = self.request.query_params.get('form_id')
+        if form_id:
+            qs = qs.filter(form_id=form_id)
+            
+        status_param = self.request.query_params.get('status')
+        if status_param:
+            qs = qs.filter(status=status_param)
+            
+        is_current = self.request.query_params.get('is_current')
+        if is_current:
+            qs = qs.filter(is_current=is_current == 'true')
+            
         return qs
 
     def perform_create(self, serializer):

@@ -71,7 +71,7 @@ export default function TeacherAuditLog() {
              <ChevronLeft size={24} />
            </button>
            <div className="header-text">
-             <h1>Audit History</h1>
+         
              <p>Transparency and tracking for every grade change you make.</p>
            </div>
         </div>

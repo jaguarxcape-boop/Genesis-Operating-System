@@ -181,11 +181,20 @@ export async function apiDownload(endpoint, filename) {
     throw new Error(errorData.detail || 'Download failed')
   }
 
+  const contentDisposition = response.headers.get('Content-Disposition')
+  let actualFilename = filename
+  if (contentDisposition) {
+    const filenameMatch = contentDisposition.match(/filename="?([^"]+)"?/i)
+    if (filenameMatch && filenameMatch[1]) {
+      actualFilename = filenameMatch[1]
+    }
+  }
+
   const blob = await response.blob()
   const downloadUrl = window.URL.createObjectURL(blob)
   const link = document.createElement('a')
   link.href = downloadUrl
-  link.setAttribute('download', filename)
+  link.setAttribute('download', actualFilename)
   document.body.appendChild(link)
   link.click()
   link.parentNode.removeChild(link)

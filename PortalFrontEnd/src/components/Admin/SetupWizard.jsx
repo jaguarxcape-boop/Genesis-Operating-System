@@ -1,4 +1,4 @@
-import React, { useState, useRef } from 'react';
+import React, { useState, useRef, useMemo } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { 
   Building2, 
@@ -20,7 +20,7 @@ import {
   Edit2
 } from 'lucide-react';
 import { updateInstitutionalIdentity, applyAcademicTemplate, bypassOnboarding, syncAssignments } from '../../api/admin/onboarding';
-import { createYear, createTerm, getYears, getTerms, updateYear, updateTerm } from '../../api/admin/academics';
+import { createYear, createTerm, getYears, getTerms, updateYear, updateTerm, forceArchiveYear, closeTerm } from '../../api/admin/academics';
 import { useAuthStore } from '../../store/authStore';
 import './SetupWizard.css';
 
@@ -112,6 +112,7 @@ export default function SetupWizard({ onComplete }) {
     return terms.some(t => t.term === 'THIRD_TERM');
   };
 
+
   const isTermFulfilled = (tEnum) => {
     if (!selectedYearId) return false;
     return availableTerms.some(t => t.year === selectedYearId && t.term === tEnum);
@@ -193,6 +194,18 @@ export default function SetupWizard({ onComplete }) {
   const [termEnum, setTermEnum] = useState(temporalDetails?.term_enum || 'FIRST_TERM');
   const [termStartsOn, setTermStartsOn] = useState('');
   const [termEndsOn, setTermEndsOn] = useState('');
+
+  // Broadened Deadlock Detection: Any active year that isn't the one we are currently trying to set up
+  const conflictYear = useMemo(() => 
+    availableYears.find(y => y.is_active && y.year !== yearLabel),
+    [availableYears, yearLabel]
+  );
+
+  // A term is a "zombie" if it's in the conflict year and NOT locked yet
+  const zombiedTerm = useMemo(() => 
+    conflictYear ? availableTerms.find(t => t.year === conflictYear.id && !t.is_locked) : null,
+    [conflictYear, availableTerms]
+  );
 
   const handleLogoChange = (e) => {
     const file = e.target.files[0];
@@ -381,6 +394,51 @@ export default function SetupWizard({ onComplete }) {
     }
   };
 
+
+  const handleSealZombiedTerm = async () => {
+    if (!zombiedTerm) return;
+    setLoading(true);
+    setError('');
+    try {
+      // Force-seal the term (assuming results/reports are published in this emergency context)
+      // Note: We use a simple payload; the backend close_term handles the logic.
+      await closeTerm(zombiedTerm.id, { transition_date: new Date().toISOString().split('T')[0] });
+      setSuccess(`${zombiedTerm.term} has been sealed.`);
+      // Refresh state
+      const [yData, tData] = await Promise.all([
+        getYears({ include_all: 'true' }), 
+        getTerms({ include_all: 'true' })
+      ]);
+      setAvailableYears(yData?.results || (Array.isArray(yData) ? yData : []));
+      setAvailableTerms(tData?.results || (Array.isArray(tData) ? tData : []));
+    } catch (err) {
+      setError(err.response?.data?.detail || "Failed to seal the term. Please ensure results are released.");
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleArchiveZombiedYear = async () => {
+    if (!conflictYear) return;
+    setLoading(true);
+    setError('');
+    try {
+      await forceArchiveYear(conflictYear.id);
+      setSuccess(`${conflictYear.year} has been force-closed. Operational lock released.`);
+      // Re-fetch calendar to clear the zombied state
+      const [yData, tData] = await Promise.all([
+        getYears({ include_all: 'true' }), 
+        getTerms({ include_all: 'true' })
+      ]);
+      setAvailableYears(yData?.results || (Array.isArray(yData) ? yData : []));
+      setAvailableTerms(tData?.results || (Array.isArray(tData) ? tData : []));
+    } catch (err) {
+      const detail = err.response?.data?.detail || err.response?.data?.__all__?.[0] || "Failed to archive. Institutional lock remains active.";
+      setError(detail);
+    } finally {
+      setLoading(false);
+    }
+  };
 
   const handleFinalize = async () => {
     setLoading(true);
@@ -678,6 +736,41 @@ export default function SetupWizard({ onComplete }) {
                       <ShieldAlert size={14} />
                       <span>Notice: Session and term dates are permanent once set.</span>
                     </div>
+
+                    {conflictYear && (
+                      <div className="context-alert-box u-mb-6" style={{ background: 'rgba(239, 68, 68, 0.05)', borderColor: 'rgba(239, 68, 68, 0.2)' }}>
+                        <ShieldAlert className="u-text-red-500" size={24} />
+                        <div className="context-alert-content">
+                          <h4 className="context-alert-title u-text-red-400">Institutional Lock: {conflictYear.year} is Active</h4>
+                          <p className="context-alert-desc">
+                            The academic year <strong>{conflictYear.year}</strong> is currently holding the system lock. You cannot activate <strong>{yearLabel}</strong> until the previous session is concluded.
+                          </p>
+                          <div style={{ display: 'flex', gap: '1rem', flexWrap: 'wrap' }}>
+                            {zombiedTerm && (
+                                <button 
+                                    type="button" 
+                                    onClick={handleSealZombiedTerm}
+                                    disabled={loading}
+                                    className="context-resume-btn"
+                                    style={{ background: '#06b6d4' }}
+                                >
+                                    {loading ? <Loader2 className="u-animate-spin" size={12} /> : <>Seal {zombiedTerm.term} <ArrowRight size={12} /></>}
+                                </button>
+                            )}
+                            <button 
+                                type="button" 
+                                onClick={handleArchiveZombiedYear}
+                                disabled={loading || !!zombiedTerm}
+                                className="context-resume-btn"
+                                style={{ background: '#ef4444', opacity: zombiedTerm ? 0.5 : 1 }}
+                                title={zombiedTerm ? "Please seal the active term first" : "Archive the entire year"}
+                            >
+                                {loading ? <Loader2 className="u-animate-spin" size={12} /> : <>Archive {conflictYear.year} & Release Lock <ArrowRight size={12} /></>}
+                            </button>
+                          </div>
+                        </div>
+                      </div>
+                    )}
 
                     {/* Year Section */}
                     <div className="calibration-section-card">

@@ -370,7 +370,7 @@ class FinanceOperationsViewSet(viewsets.ViewSet):
             'total_ledgers': ledgers.count()
         })
 
-    @action(detail=False, methods=['get'])
+    @action(detail=False, methods=['get'], url_path='term-progression')
     def term_progression(self, request):
         """
         Returns financial stats for all terms in the active academic year.
@@ -421,7 +421,7 @@ class FinanceOperationsViewSet(viewsets.ViewSet):
             'terms': term_stats
         })
 
-    @action(detail=False, methods=['get'])
+    @action(detail=False, methods=['get'], url_path='year-comparison')
     def year_comparison(self, request):
         """
         Compares financial metrics between current and previous academic year.

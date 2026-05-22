@@ -23,6 +23,7 @@ class AcademicTermSerializer(TenantAwareSerializerMixin, serializers.ModelSerial
     grading_criteria_detail = GradingCriteriaSerializer(source='grading_criteria', read_only=True)
 
     term_display = serializers.CharField(source='get_term_display', read_only=True)
+    name = serializers.CharField(source='get_term_display', read_only=True)
 
     class Meta:
         model = AcademicTerm

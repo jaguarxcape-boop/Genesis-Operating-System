@@ -659,3 +659,23 @@
   }
 }
 
+.error-state-container {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 70vh;
+}
+
+.error-card-premium {
+  padding: 3rem;
+  text-align: center;
+  max-width: 460px;
+  width: 100%;
+}
+
+@media (max-width: 480px) {
+  .error-card-premium {
+    padding: 2rem 1.25rem;
+  }
+}
+

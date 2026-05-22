@@ -1,4 +1,5 @@
 import React from 'react';
+import { createPortal } from 'react-dom';
 import { useNavigate } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import { 
@@ -58,7 +59,7 @@ const AuditBlockerModal = ({ isOpen, onClose, blockers, type = "Year" }) => {
     navigate(path);
   };
 
-  return (
+  const modalContent = (
     <AnimatePresence>
       <div className="audit-modal-overlay">
         <motion.div 
@@ -129,6 +130,8 @@ const AuditBlockerModal = ({ isOpen, onClose, blockers, type = "Year" }) => {
       </div>
     </AnimatePresence>
   );
+
+  return createPortal(modalContent, document.body);
 };
 
 export default AuditBlockerModal;

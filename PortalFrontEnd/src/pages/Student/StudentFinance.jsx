@@ -149,8 +149,8 @@ export default function StudentFinance() {
                               errorMessage.toLowerCase().includes('restricted');
 
     return (
-      <div className="student-finance premium-container" style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', minHeight: '70vh' }}>
-        <div className="glass-panel" style={{ padding: '3rem', textAlign: 'center', maxWidth: '460px', width: '100%', borderColor: isLifecycleClosed ? 'var(--border-glass)' : 'rgba(239, 68, 68, 0.3)' }}>
+      <div className="student-finance premium-container error-state-container" style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', minHeight: '70vh' }}>
+        <div className="glass-panel error-card-premium" style={{ borderColor: isLifecycleClosed ? 'var(--border-glass)' : 'rgba(239, 68, 68, 0.3)' }}>
           <div style={{ 
             margin: '0 auto 1.5rem', 
             width: '72px', 

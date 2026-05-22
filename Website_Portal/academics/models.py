@@ -81,20 +81,20 @@ class AcademicYear(TenantAwareModel):
             if not self.starts_at or not self.ended_at:
                 errors['ended_at'] = "Both start date and end date are required when creating a new academic year."
         
-        # When creating a new year, ensure the existing active year is properly closed
-        existing_active = AcademicYear.unfiltered_objects.filter(
-            school_id=self.school_id,
-            is_active=True
-        ).exclude(pk=self.pk)
-        
-        if not self.pk and self.starts_at and existing_active.exists():
-            # This is a NEW academic year, and there's already an active one
-            old_year = existing_active.first()
-            if not old_year.ended_at:
-                errors['starts_at'] = (
-                    f"Cannot create a new academic year while {old_year.year} (active) lacks a defined end date. "
-                    f"Please set the end date for {old_year.year} first."
-                )
+        # 5. Singleton Active Year Enforcement
+        if self.is_active:
+            existing_active = AcademicYear.unfiltered_objects.filter(
+                school_id=self.school_id,
+                is_active=True
+            ).exclude(pk=self.pk)
+            
+            if existing_active.exists():
+                old_year = existing_active.first()
+                if not old_year.ended_at:
+                    errors['is_active'] = (
+                        f"Institutional Lock: Cannot activate {self.year} while {old_year.year} is still ACTIVE. "
+                        f"Please Archive {old_year.year} first to release the operational lock."
+                    )
 
         if self.starts_at and self.ended_at:
             # Standard overlap check: only between years with defined boundaries

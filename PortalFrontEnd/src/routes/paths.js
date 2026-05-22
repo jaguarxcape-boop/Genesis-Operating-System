@@ -43,6 +43,7 @@ export const PATHS = {
     ANALYTICS: (assignmentId = ':assignmentId') => `/teacher/analytics/${assignmentId}`,
     PROFILE: '/teacher/profile',
     AUDIT_LOG: '/teacher/audit-log',
+    MOCK_EXAMS: '/teacher/mock-exams',
   },
 
   // Admin Paths (e.g. user.role === 'ADMIN')
@@ -63,5 +64,6 @@ export const PATHS = {
     PROFILE: '/admin/profile',
     DISPUTES: '/admin/disputes',
     RESULTS_CLEARANCE: '/admin/clearance',
+    MOCK_EXAMS: '/admin/mock-exams',
   }
 };

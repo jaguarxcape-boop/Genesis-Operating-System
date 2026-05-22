@@ -19,6 +19,32 @@ class TermRolloverManager:
         if not term.results_released or not term.report_cards_released:
             return False, "Cannot seal term: Results and Report Cards must be formally published to students first."
 
+        # 3. Third Term Strict Progression Policy
+        if term.term == 'THIRD_TERM':
+            # End-of-year closure REQUIRES promotion decisions for all students
+            students_count = StudentEnrollment.objects.filter(
+                academic_year=term.year, 
+                is_current=True, 
+                status='ACTIVE'
+            ).count()
+            
+            decided_count = PromotionDecision.objects.filter(
+                from_enrollment__academic_year=term.year
+            ).count()
+
+            if decided_count < students_count:
+                return False, f"Strict Progression Failure: {students_count - decided_count} students are missing promotion decisions. The Third Term cannot be sealed until every student has a defined destination for the next academic year."
+
+            # Verify that those marked for promotion have a 'to_form' assigned
+            orphaned_promotions = PromotionDecision.objects.filter(
+                from_enrollment__academic_year=term.year,
+                decision='PROMOTE',
+                to_form__isnull=True
+            ).count()
+            
+            if orphaned_promotions > 0:
+                return False, f"Incomplete Promotion Data: {orphaned_promotions} students are marked for promotion but have no 'Next Form' assigned. Please calibrate the promotion path before sealing the term."
+
         with transaction.atomic():
             # 1. Update term status
             term.is_active = False
@@ -68,6 +94,11 @@ class YearRolloverManager:
         if year.year_status == AcademicYear.AcademicYearStatus.ARCHIVED:
             return False, "Year is already archived."
 
+        # Strict Progression Validation: ONLY block on pending promotions
+        checklist = YearRolloverManager.get_deactivation_checklist(year)
+        if checklist['blockers']['pending_promotions'] > 0:
+            return False, f"Strict Progression Failure: {checklist['blockers']['pending_promotions']} students are missing promotion decisions. All students must be promoted or repeated before total archiving."
+
         with transaction.atomic():
             # Close all terms in the year
             AcademicTerm.objects.filter(year=year).update(
@@ -80,9 +111,69 @@ class YearRolloverManager:
             year.year_status = AcademicYear.AcademicYearStatus.ARCHIVED
             year.archived_at = timezone.now()
             year.ended_at = timezone.now().date()
+            year._archiving_in_progress = True
             year.save()
 
         return True, f"Academic Year {year} has been archived."
+
+    @staticmethod
+    def force_archive(year):
+        """
+        Emergency Archival: Force-locks everything and auto-promotes missing students.
+        Used for recovering from deadlocks in setup or transitions.
+        """
+        if year.year_status == AcademicYear.AcademicYearStatus.ARCHIVED:
+            return False, "Year is already archived."
+
+        with transaction.atomic():
+            # 1. Force Lock all terms
+            AcademicTerm.objects.filter(year=year).update(
+                is_active=False,
+                is_locked=True
+            )
+
+            # 2. Handle missing promotions
+            # Identify current students missing decisions
+            current_students_count = StudentEnrollment.objects.filter(academic_year=year, is_current=True, status='ACTIVE').count()
+            decided_count = PromotionDecision.objects.filter(from_enrollment__academic_year=year).count()
+            
+            if decided_count < current_students_count:
+                # We need a next year to generate recommendations. 
+                # If none exists, we create a placeholder for the immediate next session.
+                next_year = AcademicYear.objects.filter(year__gt=year.year).order_by('year').first()
+                if not next_year:
+                    # Construct a guess for the next year label and bounds
+                    import re
+                    from datetime import timedelta
+                    match = re.search(r'(\d{4})/(\d{4})', year.year)
+                    if match:
+                        next_label = f"{int(match.group(1))+1}/{int(match.group(2))+1}"
+                    else:
+                        next_label = f"{timezone.now().year}/{timezone.now().year+1}"
+                    
+                    s_date = year.ended_at or timezone.now().date()
+                    e_date = s_date + timedelta(days=365)
+                    
+                    next_year = AcademicYear.objects.create(
+                        school=year.school,
+                        year=next_label,
+                        is_active=False,
+                        year_status='INACTIVE',
+                        starts_at=s_date,
+                        ended_at=e_date
+                    )
+                
+                YearRolloverManager.generate_recommendations(year)
+
+            # 3. Archive the year
+            year.is_active = False
+            year.year_status = AcademicYear.AcademicYearStatus.ARCHIVED
+            year.archived_at = timezone.now()
+            year.ended_at = timezone.now().date()
+            year._archiving_in_progress = True
+            year.save()
+
+        return True, f"Emergency Archival Complete: {year} is now closed and student progressions have been initialized."
 
     @staticmethod
     def generate_recommendations(year):
@@ -208,9 +299,9 @@ class YearRolloverManager:
         pending_promotions = students_count - decided_count
 
         return {
-            'is_safe': unlocked_terms == 0 and pending_promotions == 0,
+            'is_safe': pending_promotions == 0,
             'blockers': {
-                'unlocked_terms': unlocked_terms,
+                'unlocked_terms': unlocked_terms, # Kept for UI info, but not a strict blocker for archive_year
                 'pending_promotions': max(0, pending_promotions)
             }
         }

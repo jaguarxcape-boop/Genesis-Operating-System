@@ -184,6 +184,12 @@
   cursor: pointer;
 }
 
+@media (min-width: 1025px) {
+  .breadcrumb-wrapper-mobile {
+    cursor: default;
+  }
+}
+
 .theme-toggle-btn-mobile {
   background: var(--glass-bg);
   border: 1px solid var(--glass-border);

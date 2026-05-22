@@ -103,6 +103,26 @@
 .error-screen h2 { color: var(--color-danger); }
 .empty-state h2 { color: var(--color-text-secondary); }
 
+.error-state-container {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 70vh;
+}
+
+.error-card-premium {
+  padding: 3rem;
+  text-align: center;
+  max-width: 460px;
+  width: 100%;
+}
+
+@media (max-width: 480px) {
+  .error-card-premium {
+    padding: 2rem 1.25rem;
+  }
+}
+
 /* Hero Header */
 .hero-header {
   background: var(--gradient-glass), var(--gradient-primary);
@@ -976,7 +996,7 @@ section {
   }
 }
 
-@media (max-width: 350px) {
+@media (max-width: 480px) {
   .teacher-dashboard {
     padding: 10px 8px calc(var(--mobile-nav-height) + 15px);
   }

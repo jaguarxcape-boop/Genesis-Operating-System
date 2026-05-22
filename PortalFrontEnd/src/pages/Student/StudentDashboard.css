@@ -628,7 +628,7 @@
 
 @media (max-width: 480px) {
   .premium-container {
-    padding: 1.5rem 1rem;
+    padding: 1.5rem 0.5rem;
   }
 
   .dashboard-hero-premium {
@@ -680,7 +680,7 @@
 
 @media (max-width: 360px) {
   .premium-container {
-    padding: 1rem 0.75rem;
+    padding: 1rem 0.25rem;
   }
 
   .dashboard-hero-premium {
@@ -804,7 +804,7 @@
 
 @media (max-width: 480px) {
   .error-card-premium {
-    padding: 2rem 1.5rem;
+    padding: 2rem 1.25rem;
   }
   
   .error-title-premium {
@@ -812,36 +812,9 @@
   }
 }
 
+@media (max-width: 360px) {
+  .error-card-premium {
+    padding: 1.5rem 1rem;
+  }
+}
 
- . s t a t u s - b a d g e - p r e m i u m . a u d i t i n g   { 
-     b a c k g r o u n d :   r g b a ( 2 4 5 ,   1 5 8 ,   1 1 ,   0 . 2 ) ; 
-     c o l o r :   # f b b f 2 4 ; 
-     b o r d e r :   1 p x   s o l i d   r g b a ( 2 4 5 ,   1 5 8 ,   1 1 ,   0 . 3 ) ; 
-     a n i m a t i o n :   p u l s e - s o f t   2 s   i n f i n i t e ; 
- } 
- 
- @ k e y f r a m e s   p u l s e - s o f t   { 
-     0 %   {   o p a c i t y :   0 . 8 ;   t r a n s f o r m :   s c a l e ( 1 ) ;   } 
-     5 0 %   {   o p a c i t y :   1 ;   t r a n s f o r m :   s c a l e ( 1 . 0 2 ) ;   } 
-     1 0 0 %   {   o p a c i t y :   0 . 8 ;   t r a n s f o r m :   s c a l e ( 1 ) ;   } 
- } 
- 
- . s t a t u s - b a d g e - p e n d i n g - m i n i   { 
-     f o n t - s i z e :   0 . 7 5 r e m ; 
-     f o n t - w e i g h t :   6 0 0 ; 
-     c o l o r :   # a 1 a 1 a a ; 
-     b a c k g r o u n d :   r g b a ( 2 5 5 ,   2 5 5 ,   2 5 5 ,   0 . 0 5 ) ; 
-     p a d d i n g :   2 p x   8 p x ; 
-     b o r d e r - r a d i u s :   4 p x ; 
-     l e t t e r - s p a c i n g :   0 . 5 p x ; 
-     t e x t - t r a n s f o r m :   u p p e r c a s e ; 
- } 
- 
- . s t a t - s u b t e x t - m i n i   { 
-     f o n t - s i z e :   0 . 7 r e m ; 
-     c o l o r :   # 7 1 7 1 7 a ; 
-     m a r g i n - t o p :   4 p x ; 
-     f o n t - s t y l e :   i t a l i c ; 
- } 
-  
- 

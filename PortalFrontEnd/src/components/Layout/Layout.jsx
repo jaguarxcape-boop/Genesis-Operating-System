@@ -38,19 +38,24 @@ export default function Layout() {
     setSidebarOpen(false)
   }
 
-  // Close sidebar on route change
+  // Close sidebar on route change ONLY for mobile/tablet
   useEffect(() => {
     if (window.innerWidth <= 1024) {
       closeSidebar()
     }
   }, [location.pathname])
 
+  // Responsive synchronization: Ensure sidebar is open on desktop by default
   useEffect(() => {
     const handleResize = () => {
       if (window.innerWidth > 1024) {
-        closeSidebar() // Ensure mobile state is cleared on desktop
+        setSidebarOpen(true) // Sidebar stays open on desktop
       }
     }
+    
+    // Initial check
+    handleResize()
+    
     window.addEventListener('resize', handleResize)
     return () => window.removeEventListener('resize', handleResize)
   }, [])
