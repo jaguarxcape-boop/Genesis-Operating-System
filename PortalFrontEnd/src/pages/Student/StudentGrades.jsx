@@ -18,7 +18,7 @@ export default function StudentGrades() {
     studentGetGrades()
       .then(data => {
         setGrades(data.grades || []);
-        setIsReleased(data.released !== false); 
+        setIsReleased(data.released !== false);
         if (data.message) setReleaseMessage(data.message);
       })
       .catch(err => {
@@ -42,7 +42,7 @@ export default function StudentGrades() {
     return 'pass';
   };
 
-  const filteredGrades = grades.filter(g => 
+  const filteredGrades = grades.filter(g =>
     g.subject?.toLowerCase().includes(search.toLowerCase())
   );
 
@@ -70,101 +70,114 @@ export default function StudentGrades() {
             <span className="pill-premium">Certified Records</span>
           </div>
         </div>
-        
-        <div className="glass-panel u-flex u-items-center u-px-4 u-h-12 u-w-full u-max-w-md">
-            <Search className="u-text-slate-500 u-w-5 u-h-5 u-mr-3" />
-            <input 
-                type="text" 
-                placeholder="Search subject results..." 
-                className="u-bg-transparent u-border-none u-text-white u-w-full u-outline-none"
-                value={search}
-                onChange={(e) => setSearch(e.target.value)}
-            />
+
+        <div className="glass-panel u-flex u-items-center u-px-4 u-h-12 u-w-full u-max-w-md" style={{ "padding": "10px" }}>
+          <Search className="u-text-slate-500 u-w-5 u-h-5 u-mr-3" />
+          <input
+            type="text"
+            placeholder="Search subject results..."
+            className="u-bg-transparent u-border-none u-text-white u-w-full u-outline
+                search-input-premium
+                "
+            value={search}
+            style={{ backgroundColor: "inherit", width: "inherit", height: "inherit", outline: "none", border: "none", color: "white", padding: "10px" }}
+            onChange={(e) => setSearch(e.target.value)}
+          />
         </div>
       </header>
 
       <div className="grades-summary">
-        <motion.div 
-            initial={{ opacity: 0, x: -20 }}
-            animate={{ opacity: 1, x: 0 }}
-            className={`glass-card summary-tile ${!isReleased ? 'locked' : ''}`}
+        <motion.div
+          initial={{ opacity: 0, x: -20 }}
+          animate={{ opacity: 1, x: 0 }}
+          className={`glass-card summary-tile ${!isReleased ? 'locked' : ''}`}
         >
+          {isReleased ? (
+            <div className="summary-value text-gradient">{avgScore}</div>
+          ) : (
+            <div className="summary-value locked-value">
+              <Lock size={16} /> SECURED
+            </div>
+          )}
+          <div className="summary-label">Average Score</div>
+          <div className="u-flex-center u-gap-2 u-mt-2 u-text-10px u-text-accent-emerald">
             {isReleased ? (
-              <div className="summary-value text-gradient">{avgScore}</div>
+              <>
+                <TrendingUp className="u-w-3 u-h-3" />
+                <span>Top 15% of Class</span>
+              </>
             ) : (
-              <div className="summary-value locked-value">
-                <Lock size={16} /> SECURED
+              <div className="locked-badge">
+                <ShieldCheck className="u-w-3 u-h-3" />
+                <span>Auditing Phase</span>
               </div>
             )}
-            <div className="summary-label">Average Score</div>
-            <div className="u-flex-center u-gap-2 u-mt-2 u-text-10px u-text-accent-emerald">
-                {isReleased ? (
-                  <>
-                    <TrendingUp className="u-w-3 u-h-3" />
-                    <span>Top 15% of Class</span>
-                  </>
-                ) : (
-                  <div className="locked-badge">
-                    <ShieldCheck className="u-w-3 u-h-3" />
-                    <span>Auditing Phase</span>
-                  </div>
-                )}
-            </div>
+          </div>
         </motion.div>
 
-        <motion.div 
-            initial={{ opacity: 0, x: -20 }}
-            animate={{ opacity: 1, x: 0 }}
-            transition={{ delay: 0.1 }}
-            className={`glass-card summary-tile ${!isReleased ? 'locked' : ''}`}
+        <motion.div
+          initial={{ opacity: 0, x: -20 }}
+          animate={{ opacity: 1, x: 0 }}
+          transition={{ delay: 0.1 }}
+          className={`glass-card summary-tile ${!isReleased ? 'locked' : ''}`}
         >
+          {isReleased ? (
+            <div className="summary-value u-text-primary-accent">{completedCount} / {grades.length}</div>
+          ) : (
+            <div className="
+            summary-value 
+            locked-value
+            ">
+              <Lock size={16} /> SECURED
+            </div>
+          )}
+          <div className="summary-label">Subjects Completed</div>
+          <div className="u-flex-center u-gap-2 u-mt-2 u-text-10px u-text-slate-500">
             {isReleased ? (
-              <div className="summary-value u-text-primary-accent">{completedCount} / {grades.length}</div>
+              <>
+                <CheckCircle className="u-w-3 u-h-3" />
+                <span>Records Synchronized</span>
+              </>
             ) : (
-              <div className="summary-value locked-value">
-                <Lock size={16} /> SECURED
+              <div className="locked-badge">
+                <Lock className="u-w-3 u-h-3" />
+                <span>Pending Release</span>
               </div>
             )}
-            <div className="summary-label">Subjects Completed</div>
-            <div className="u-flex-center u-gap-2 u-mt-2 u-text-10px u-text-slate-500">
-                {isReleased ? (
-                  <>
-                    <CheckCircle className="u-w-3 u-h-3" />
-                    <span>Records Synchronized</span>
-                  </>
-                ) : (
-                  <div className="locked-badge">
-                    <Lock className="u-w-3 u-h-3" />
-                    <span>Pending Release</span>
-                  </div>
-                )}
-            </div>
+          </div>
         </motion.div>
 
-        <motion.div 
-            initial={{ opacity: 0, x: -20 }}
-            animate={{ opacity: 1, x: 0 }}
-            transition={{ delay: 0.2 }}
-            className="glass-card summary-tile"
+        <motion.div
+          initial={{ opacity: 0, x: -20 }}
+          animate={{ opacity: 1, x: 0 }}
+          transition={{ delay: 0.2 }}
+          className="glass-card summary-tile"
         >
-            <div className="summary-value u-text-accent-gold">2026</div>
-            <div className="summary-label">Academic Year</div>
-            <div className="u-flex-center u-gap-2 u-mt-2 u-text-10px u-text-slate-500">
-                <Clock className="u-w-3 u-h-3" />
-                <span>Third Term Active</span>
+          <div className="summary-value u-text-accent-gold">2026</div>
+          <div className="summary-label">Academic Year</div>
+          <div className="u-flex-center u-gap-2 u-mt-2 u-text-10px u-text-slate-500">
+            <div className="locked-badge">
+              <Clock className="u-w-3 u-h-3" />
+              {/* CHANGE THE HARDCODED THIRD TERM TO DYNAMIC DATA. */}
+              <span>Third Term Active</span>
             </div>
+
+          </div>
         </motion.div>
       </div>
 
-      <motion.div 
+      <motion.div
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
         className="glass-panel u-overflow-hidden"
       >
         {!isReleased ? (
-          <div className="u-flex-col u-flex-center u-py-24 u-px-6 u-text-center">
+          <div className="u-flex-col u-flex-center u-py-24 u-px-6 u-text-center" >
             <div className="u-w-20 u-h-20 u-rounded-full u-bg-amber-500/10 u-flex-center u-mb-6">
-              <ShieldCheck className="u-w-10 u-h-10 u-text-amber-400" />
+              <div className="locked-badge">
+                <ShieldCheck className="u-w-10 u-h-10 u-text-amber-400" />
+              </div>
+
             </div>
             <h3 className="u-text-2xl u-font-bold u-text-white u-mb-2">Results Pending Publication</h3>
             <p className="u-text-slate-400 u-max-w-md">
@@ -183,8 +196,8 @@ export default function StudentGrades() {
               </p>
               {withheldData.balance && (
                 <div className="u-flex u-justify-between u-items-center u-pt-4 u-border-t u-border-slate-700">
-                   <span className="u-text-slate-400 u-text-sm">Current Arrears:</span>
-                   <span className="u-text-red-400 u-font-bold u-text-xl">GH₵{Math.abs(withheldData.balance).toFixed(2)}</span>
+                  <span className="u-text-slate-400 u-text-sm">Current Arrears:</span>
+                  <span className="u-text-red-400 u-font-bold u-text-xl">GH₵{Math.abs(withheldData.balance).toFixed(2)}</span>
                 </div>
               )}
             </div>
@@ -209,10 +222,10 @@ export default function StudentGrades() {
                   <tr key={idx}>
                     <td>
                       <div className="u-flex u-items-center u-gap-3">
-                          <div className="u-w-8 u-h-8 u-rounded-lg u-bg-slate-800 u-flex-center">
-                              <BarChart2 className="u-w-4 u-h-4 u-text-primary-accent" />
-                          </div>
-                          <span className="u-font-bold u-text-lg">{grade.subject}</span>
+                        <div className="u-w-8 u-h-8 u-rounded-lg u-bg-slate-800 u-flex-center">
+                          <BarChart2 className="u-w-4 u-h-4 u-text-primary-accent" />
+                        </div>
+                        <span className="u-font-bold u-text-lg">{grade.subject}</span>
                       </div>
                     </td>
                     <td>
@@ -224,14 +237,14 @@ export default function StudentGrades() {
                     </td>
                     <td>
                       <span className={`grade-pill ${getPillClass(grade.remark)}`}>
-                          <Award className="u-w-3.5 u-h-3.5" />
-                          {grade.remark}
+                        <Award className="u-w-3.5 u-h-3.5" />
+                        {grade.remark}
                       </span>
                     </td>
                     <td>
                       <div className="u-flex u-items-center u-gap-2">
-                          <div className={`status-dot ${grade.is_complete ? 'complete' : 'pending'}`}></div>
-                          <span className="u-text-xs u-font-bold u-text-slate-400 u-uppercase">{grade.status || (grade.is_complete ? 'Complete' : 'Pending')}</span>
+                        <div className={`status-dot ${grade.is_complete ? 'complete' : 'pending'}`}></div>
+                        <span className="u-text-xs u-font-bold u-text-slate-400 u-uppercase">{grade.status || (grade.is_complete ? 'Complete' : 'Pending')}</span>
                       </div>
                     </td>
                   </tr>

@@ -55,8 +55,8 @@ export default function StudentResults() {
               </p>
               {withheldData.balance && (
                 <div className="u-flex u-justify-between u-items-center u-pt-4 u-border-t u-border-slate-700">
-                   <span className="u-text-slate-400 u-text-sm">Current Arrears:</span>
-                   <span className="u-text-red-400 u-font-bold u-text-xl">GH₵{Math.abs(withheldData.balance).toFixed(2)}</span>
+                  <span className="u-text-slate-400 u-text-sm">Current Arrears:</span>
+                  <span className="u-text-red-400 u-font-bold u-text-xl">GH₵{Math.abs(withheldData.balance).toFixed(2)}</span>
                 </div>
               )}
             </div>
@@ -83,8 +83,7 @@ export default function StudentResults() {
       {/* Hero Section */}
       <div className="results-hero">
         <div className="hero-content">
-          <div className="summary-tag">ACADEMIC SUMMARY</div>
-          <h1>My Results Archive</h1>
+          <h1>Results Archive</h1>
           <p className="hero-subtext">
             Consolidated results for every term with completed scores.
           </p>
@@ -121,7 +120,7 @@ export default function StudentResults() {
             <span className="year-dot"></span>
             {yearGroup.year} Academic Year
           </h2>
-          
+
           <div className="year-content">
             {yearGroup.terms.map((termGroup, tIdx) => (
               <section key={tIdx} className="results-detail-panel glass-card">
@@ -133,9 +132,9 @@ export default function StudentResults() {
                       <p>{termGroup.completion_status === 'ongoing' ? 'Session Ongoing' : 'Completed Archive'}</p>
                     </div>
                   </div>
-                  
+
                   <div className="panel-actions">
-                    <button 
+                    <button
                       className="btn-report-card-premium"
                       onClick={() => navigate(PATHS.STUDENT.REPORT_CARD(termGroup.term_id))}
                     >
@@ -172,7 +171,7 @@ export default function StudentResults() {
                             </span>
                           </td>
                           <td className="action-cell text-right">
-                             <ChevronRight size={16} className="table-arrow" />
+                            <ChevronRight size={16} className="table-arrow" />
                           </td>
                         </tr>
                       ))}
