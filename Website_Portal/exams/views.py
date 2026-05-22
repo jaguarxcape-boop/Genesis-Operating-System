@@ -1,4 +1,5 @@
 import openpyxl
+import gc  # ADD: Explicit garbage collection
 from rest_framework import viewsets, status
 from rest_framework.decorators import action
 from rest_framework.response import Response
@@ -297,8 +298,12 @@ class MockResultViewSet(viewsets.ModelViewSet):
 
     @action(detail=False, methods=['post'], url_path='import-excel')
     def import_excel(self, request):
+        """
+        Import mock results from Excel with BATCH PROCESSING to avoid memory overload.
+        Processes records in chunks of 500 to minimize memory footprint on Render.
+        """
         mock_id = request.data.get('mock_id')
-        subject_id = request.data.get('subject_id') # New: optional subject_id
+        subject_id = request.data.get('subject_id')
         excel_file = request.FILES.get('file')
         
         if not mock_id or not excel_file:
@@ -317,185 +322,224 @@ class MockResultViewSet(viewsets.ModelViewSet):
                 return Response({'detail': 'Target subject not found.'}, status=404)
 
         try:
-            wb = openpyxl.load_workbook(excel_file, data_only=True)
-            ws = wb.active
-            
             dry_run = request.data.get('dry_run') == 'true'
             results_created = 0
             results_updated = 0
             preview_data = []
             errors = []
+            batch_size = 500  # Process in chunks to prevent memory overload
             
-            # Atomic transaction only if NOT a dry run
-            if dry_run:
-                from contextlib import nullcontext
-                ctx = nullcontext()
-            else:
-                ctx = transaction.atomic()
-
-            with ctx:
-                if target_subject:
-                    # SINGLE SUBJECT MODE: [Admission Number, Score]
-                    for row_idx, row in enumerate(ws.iter_rows(min_row=2, values_only=True), start=2):
-                        admission_number = str(row[0]) if row[0] else None
-                        score = row[1] if len(row) > 1 else None
-                        
-                        if not admission_number or score is None: continue
-                        
-                        student = StudentProfile.objects.filter(admission_number__iexact=admission_number).first()
-                        if not student:
-                            errors.append(f"Row {row_idx}: Student '{admission_number}' not found.")
-                            continue
-                            
-                        # NEW CHECK: Is student in the target_form?
-                        enrollment_exists = StudentEnrollment.objects.filter(
-                            student=student,
-                            form_id=mock_exam.target_form_id,
-                            academic_year_id=mock_exam.academic_year_id,
-                            status='ACTIVE'
-                        ).exists()
-                        
-                        if not enrollment_exists:
-                            errors.append(f"Row {row_idx}: Student '{admission_number}' is not enrolled in {mock_exam.target_form.name} for this academic year.")
-                            continue
-                            
-                        try:
-                            score_val = float(score)
-                        except ValueError: continue
-                            
-                        # Use a more robust update_or_create pattern
-                        # We use the raw IDs to avoid any manager filtering issues
-                        result_query = MockResult.objects.filter(
-                            mock_exam_id=mock_exam.id,
-                            student_id=student.id,
-                            subject_id=target_subject.id
-                        )
-                        
-                        if result_query.exists():
-                            if dry_run:
-                                preview_data.append({
-                                    'admission_number': admission_number,
-                                    'student_name': student.user.get_full_name(),
-                                    'subject': target_subject.name,
-                                    'score': score_val,
-                                    'action': 'Update'
-                                })
-                                continue
-                            result_query.update(score=score_val, grade=None)
+            # Load workbook with data_only to minimize memory
+            wb = openpyxl.load_workbook(excel_file, data_only=True)
+            ws = wb.active
+            
+            if target_subject:
+                # SINGLE SUBJECT MODE: Process in batches
+                batch_to_create = []
+                batch_to_update = []
+                batch_updates_ids = []
+                
+                for row_idx, row in enumerate(ws.iter_rows(min_row=2, values_only=True), start=2):
+                    admission_number = str(row[0]).strip() if row[0] else None
+                    score = row[1] if len(row) > 1 else None
+                    
+                    if not admission_number or score is None: 
+                        continue
+                    
+                    # Get student
+                    student = StudentProfile.objects.filter(
+                        admission_number__iexact=admission_number
+                    ).first()
+                    
+                    if not student:
+                        errors.append(f"Row {row_idx}: Student '{admission_number}' not found.")
+                        continue
+                    
+                    # Verify enrollment
+                    enrollment_exists = StudentEnrollment.objects.filter(
+                        student=student,
+                        form_id=mock_exam.target_form_id,
+                        academic_year_id=mock_exam.academic_year_id,
+                        status='ACTIVE'
+                    ).exists()
+                    
+                    if not enrollment_exists:
+                        errors.append(f"Row {row_idx}: Student '{admission_number}' not enrolled in {mock_exam.target_form.name}.")
+                        continue
+                    
+                    try:
+                        score_val = float(score)
+                    except (ValueError, TypeError):
+                        errors.append(f"Row {row_idx}: Invalid score '{score}' for student '{admission_number}'.")
+                        continue
+                    
+                    # Check if result exists
+                    existing = MockResult.objects.filter(
+                        mock_exam_id=mock_exam.id,
+                        student_id=student.id,
+                        subject_id=target_subject.id
+                    ).first()
+                    
+                    if dry_run:
+                        preview_data.append({
+                            'admission_number': admission_number,
+                            'student_name': student.user.get_full_name(),
+                            'subject': target_subject.name,
+                            'score': score_val,
+                            'action': 'Update' if existing else 'Create'
+                        })
+                    else:
+                        if existing:
+                            batch_to_update.append(existing)
+                            existing.score = score_val
+                            existing.grade = None
+                            batch_updates_ids.append(existing)
                             results_updated += 1
-                            # Trigger save() to recalculate grade
-                            obj = result_query.first()
-                            obj.grade = None # Force recalculation
-                            obj.save()
                         else:
-                            if dry_run:
-                                preview_data.append({
-                                    'admission_number': admission_number,
-                                    'student_name': student.user.get_full_name(),
-                                    'subject': target_subject.name,
-                                    'score': score_val,
-                                    'action': 'Create'
-                                })
-                                continue
-                            MockResult.objects.create(
+                            batch_to_create.append(MockResult(
                                 mock_exam=mock_exam,
                                 student=student,
                                 subject=target_subject,
                                 score=score_val,
-                                school=mock_exam.school # Explicitly link to the same school as the mock
-                            )
+                                school=mock_exam.school
+                            ))
                             results_created += 1
-                else:
-                    # MULTI SUBJECT MODE (Dynamic Headers)
-                    headers = [cell.value for cell in ws[1]]
-                    subject_map = {}
-                    for i, header in enumerate(headers[2:], start=2):
-                        if not header: continue
-                        subject = Subject.objects.filter(
-                            Q(code__iexact=str(header)) | Q(name__iexact=str(header))
+                    
+                    # Process batches when they reach batch_size
+                    if len(batch_to_create) >= batch_size or len(batch_to_update) >= batch_size:
+                        if batch_to_create:
+                            MockResult.objects.bulk_create(batch_to_create, ignore_conflicts=True)
+                            batch_to_create = []
+                        if batch_to_update:
+                            MockResult.objects.bulk_update(batch_updates_ids, ['score', 'grade'], batch_size=batch_size)
+                            batch_to_update = []
+                            batch_updates_ids = []
+                
+                # Process remaining records
+                if not dry_run:
+                    if batch_to_create:
+                        MockResult.objects.bulk_create(batch_to_create, ignore_conflicts=True)
+                    if batch_to_update:
+                        MockResult.objects.bulk_update(batch_updates_ids, ['score', 'grade'], batch_size=batch_size)
+                
+            else:
+                # MULTI SUBJECT MODE: Process in batches
+                headers = [cell.value for cell in ws[1]]
+                subject_map = {}
+                
+                for i, header in enumerate(headers[2:], start=2):
+                    if not header: 
+                        continue
+                    subject = Subject.objects.filter(
+                        Q(code__iexact=str(header)) | Q(name__iexact=str(header))
+                    ).first()
+                    if subject:
+                        subject_map[i] = subject
+                
+                batch_to_create = []
+                batch_to_update = []
+                batch_updates_ids = []
+                batch_record_count = 0
+                
+                for row_idx, row in enumerate(ws.iter_rows(min_row=2, values_only=True), start=2):
+                    admission_number = str(row[0]).strip() if row[0] else None
+                    if not admission_number: 
+                        continue
+                    
+                    student = StudentProfile.objects.filter(
+                        admission_number__iexact=admission_number
+                    ).first()
+                    
+                    if not student:
+                        errors.append(f"Row {row_idx}: Student '{admission_number}' not found.")
+                        continue
+                    
+                    enrollment_exists = StudentEnrollment.objects.filter(
+                        student=student,
+                        form_id=mock_exam.target_form_id,
+                        academic_year_id=mock_exam.academic_year_id,
+                        status='ACTIVE'
+                    ).exists()
+                    
+                    if not enrollment_exists:
+                        errors.append(f"Row {row_idx}: Student '{admission_number}' not enrolled.")
+                        continue
+                    
+                    for col_idx, score in enumerate(row[2:], start=2):
+                        if col_idx not in subject_map or score is None or score == '':
+                            continue
+                        
+                        try:
+                            score_val = float(score)
+                        except (ValueError, TypeError):
+                            continue
+                        
+                        subject = subject_map[col_idx]
+                        existing = MockResult.objects.filter(
+                            mock_exam_id=mock_exam.id,
+                            student_id=student.id,
+                            subject_id=subject.id
                         ).first()
-                        if subject:
-                            subject_map[i] = subject
-
-                    for row_idx, row in enumerate(ws.iter_rows(min_row=2, values_only=True), start=2):
-                        admission_number = str(row[0]) if row[0] else None
-                        if not admission_number: continue
                         
-                        student = StudentProfile.objects.filter(admission_number__iexact=admission_number).first()
-                        if not student:
-                            errors.append(f"Row {row_idx}: Student '{admission_number}' not found.")
-                            continue
-                            
-                        # NEW CHECK: Is student in the target_form?
-                        enrollment_exists = StudentEnrollment.objects.filter(
-                            student=student,
-                            form_id=mock_exam.target_form_id,
-                            academic_year_id=mock_exam.academic_year_id,
-                            status='ACTIVE'
-                        ).exists()
-                        
-                        if not enrollment_exists:
-                            errors.append(f"Row {row_idx}: Student '{admission_number}' is not enrolled in {mock_exam.target_form.name} for this academic year.")
-                            continue
-                            
-                        for col_idx, score in enumerate(row[2:], start=2):
-                            if col_idx not in subject_map: continue
-                            if score is None or score == '': continue
-                            
-                            try:
-                                score_val = float(score)
-                            except ValueError: continue
-                                
-                            # Robust update/create for multi-subject
-                            res_q = MockResult.objects.filter(
-                                mock_exam_id=mock_exam.id,
-                                student_id=student.id,
-                                subject_id=subject_map[col_idx].id
-                            )
-                            
-                            if res_q.exists():
-                                if dry_run:
-                                    preview_data.append({
-                                        'admission_number': admission_number,
-                                        'student_name': student.user.get_full_name(),
-                                        'subject': subject_map[col_idx].name,
-                                        'score': score_val,
-                                        'action': 'Update'
-                                    })
-                                    continue
-                                res_q.update(score=score_val, grade=None)
+                        if dry_run:
+                            preview_data.append({
+                                'admission_number': admission_number,
+                                'student_name': student.user.get_full_name(),
+                                'subject': subject.name,
+                                'score': score_val,
+                                'action': 'Update' if existing else 'Create'
+                            })
+                        else:
+                            if existing:
+                                existing.score = score_val
+                                existing.grade = None
+                                batch_to_update.append(existing)
+                                batch_updates_ids.append(existing)
                                 results_updated += 1
-                                # Trigger recalculation
-                                obj = res_q.first()
-                                obj.grade = None
-                                obj.save()
                             else:
-                                if dry_run:
-                                    preview_data.append({
-                                        'admission_number': admission_number,
-                                        'student_name': student.user.get_full_name(),
-                                        'subject': subject_map[col_idx].name,
-                                        'score': score_val,
-                                        'action': 'Create'
-                                    })
-                                    continue
-                                MockResult.objects.create(
+                                batch_to_create.append(MockResult(
                                     mock_exam=mock_exam,
                                     student=student,
-                                    subject=subject_map[col_idx],
+                                    subject=subject,
                                     score=score_val,
                                     school=mock_exam.school
-                                )
+                                ))
                                 results_created += 1
                             
+                            batch_record_count += 1
+                        
+                        # Process batches when they reach batch_size
+                        if batch_record_count >= batch_size:
+                            if batch_to_create:
+                                MockResult.objects.bulk_create(batch_to_create, ignore_conflicts=True)
+                                batch_to_create = []
+                            if batch_to_update:
+                                MockResult.objects.bulk_update(batch_updates_ids, ['score', 'grade'], batch_size=batch_size)
+                                batch_to_update = []
+                                batch_updates_ids = []
+                            batch_record_count = 0
+                
+                # Process remaining records
+                if not dry_run:
+                    if batch_to_create:
+                        MockResult.objects.bulk_create(batch_to_create, ignore_conflicts=True)
+                    if batch_to_update:
+                        MockResult.objects.bulk_update(batch_updates_ids, ['score', 'grade'], batch_size=batch_size)
+            
+            # Close workbook to free memory
+            wb.close()
+            
             return Response({
-                'success': True, 
-                'created': results_created, 
-                'updated': results_updated, 
-                'preview': preview_data,
-                'errors': errors
+                'success': True,
+                'created': results_created,
+                'updated': results_updated,
+                'preview': preview_data[:100],  # Limit preview to first 100 for memory safety
+                'errors': errors[:100]  # Limit errors to first 100
             })
+        
         except Exception as e:
+            import traceback
+            traceback.print_exc()
             return Response({'detail': f'Error: {str(e)}'}, status=500)
                             
             return Response({'success': True, 'created': results_created, 'updated': results_updated, 'errors': errors})

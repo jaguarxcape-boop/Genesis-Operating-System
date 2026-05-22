@@ -552,6 +552,19 @@ export default function MockSessions({ readOnly = false }) {
 
             {activeSubTab === 'upload' && !readOnly ? (
               <>
+                <div style={{
+                  background: 'rgba(99, 102, 241, 0.1)',
+                  border: '1px solid rgba(99, 102, 241, 0.2)',
+                  borderRadius: '16px',
+                  padding: '1rem 1.5rem',
+                  marginBottom: '1.5rem',
+                  fontSize: '0.9rem',
+                  color: 'rgba(255, 255, 255, 0.7)'
+                }}>
+                  <p style={{margin: '0 0 0.5rem 0'}}>💡 <strong>File Size Recommendation:</strong></p>
+                  <p style={{margin: '0'}}>Maximum file size is 50MB. If uploading many students (1000+), consider splitting into multiple files for faster processing.</p>
+                </div>
+                
                 <div className="template-download-card mgb-lg">
                   <div className="card-header">
                     <Download size={20} />
@@ -614,7 +627,19 @@ export default function MockSessions({ readOnly = false }) {
                         type="file" 
                         accept=".xlsx" 
                         onChange={e => {
-                          setSelectedFile(e.target.files[0]);
+                          const file = e.target.files[0];
+                          if (!file) return;
+                          
+                          // File size validation (max 50MB to prevent memory overload on Render)
+                          const maxSize = 50 * 1024 * 1024; // 50MB
+                          if (file.size > maxSize) {
+                            setError(`File too large! Maximum size is 50MB. Your file is ${(file.size / 1024 / 1024).toFixed(2)}MB. Please split into multiple files.`);
+                            setSelectedFile(null);
+                            return;
+                          }
+                          
+                          setError(null);
+                          setSelectedFile(file);
                           setPreviewData(null);
                           setImportResults(null);
                         }}
