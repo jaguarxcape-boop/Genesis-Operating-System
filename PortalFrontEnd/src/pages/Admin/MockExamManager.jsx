@@ -3,7 +3,7 @@ import {
   BarChart3, 
   Settings, 
   BookOpen, 
-  FileSpreadsheet,
+  FileSpreadsheet, 
   LineChart,
   Users
 } from 'lucide-react';

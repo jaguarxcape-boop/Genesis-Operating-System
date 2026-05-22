@@ -9,7 +9,7 @@
     from { opacity: 0; transform: translateY(20px); }
     to { opacity: 1; transform: translateY(0); }
 }
-
+ 
 .mock-header-premium {
     display: flex;
     justify-content: space-between;
@@ -1402,6 +1402,65 @@
         font-size: 2.5rem;
     }
 }
+
+/* ==========================================================================
+   TINY SCREENS (<= 380px) - optimize for responsiveness under ~360px
+   ========================================================================== */
+@media (max-width: 380px) {
+    .mock-manager-container {
+        padding: 1rem;
+    }
+
+    .mock-header-premium {
+        margin-bottom: 1.5rem;
+        padding: 1.25rem;
+        border-radius: 18px;
+    }
+
+    .mock-header-premium .header-info {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 0.85rem;
+    }
+
+    .mock-header-premium .icon-wrapper {
+        width: 48px;
+        height: 48px;
+    }
+
+    .mock-header-premium h1 {
+        font-size: 1.55rem;
+    }
+
+    .mock-header-premium p {
+        font-size: 0.95rem;
+        max-width: 100%;
+    }
+
+    .mock-tabs {
+        width: 100%;
+        overflow-x: auto;
+        overflow-y: hidden;
+        scrollbar-width: none;
+        margin-bottom: 1.25rem;
+    }
+
+    .mock-tabs::-webkit-scrollbar {
+        display: none;
+    }
+
+    .mock-tab {
+        padding: 0.65rem 1rem;
+        border-radius: 10px;
+        font-size: 0.95rem;
+        white-space: nowrap;
+    }
+
+    .mock-tab svg {
+        flex: 0 0 auto;
+    }
+}
+
 
 .session-sub-tabs {
     display: flex;

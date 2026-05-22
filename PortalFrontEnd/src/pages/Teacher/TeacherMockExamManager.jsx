@@ -9,7 +9,7 @@ import MockSessions from '../Admin/MockSessions';
 import MockAnalytics from '../Admin/MockAnalytics';
 import MockStudentProgress from '../Admin/MockStudentProgress';
 import '../Admin/MockExamManager.css';
-
+  
 export default function TeacherMockExamManager() {
   const [activeTab, setActiveTab] = useState('sessions'); // Default to sessions
 
