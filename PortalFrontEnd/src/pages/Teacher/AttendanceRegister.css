@@ -219,6 +219,7 @@
   color: var(--color-text-muted);
 }
 
+/* ─── 450px breakpoint ─────────────────────────────────────── */
 @media (max-width: 450px) {
   .attendance-register-container {
     padding: 15px 10px 100px;
@@ -245,6 +246,11 @@
 
   .header-info h1 { font-size: 1.5rem; }
 
+  .header-actions {
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
   .overview-stats-pills {
     gap: 8px;
     margin-bottom: 15px;
@@ -264,6 +270,251 @@
 
   .week-info { min-width: auto; }
   .week-label { font-size: 0.9rem; }
+}
+
+/* ─── Sub-360px breakpoint ─────────────────────────────────── */
+@media (max-width: 359px) {
+  .attendance-register-container {
+    padding: 10px 8px 100px;
+  }
+
+  /* Identity panel */
+  .register-identity {
+    padding: 12px 10px;
+    margin-bottom: 14px;
+  }
+
+  .register-identity__school {
+    font-size: 1.1rem;
+    letter-spacing: 0.02em;
+  }
+
+  .register-identity__title {
+    font-size: 0.8rem;
+  }
+
+  .register-identity__year-tag {
+    font-size: 0.6rem;
+    padding: 0.2rem 2.5rem;
+    top: 1rem;
+    right: -2rem;
+  }
+
+  .register-identity__grid {
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+
+  /* Controls panel */
+  .register-controls {
+    padding: 10px;
+    margin-bottom: 12px;
+    border-radius: var(--radius-lg);
+  }
+
+  .register-header {
+    gap: 10px;
+    margin-bottom: 10px;
+  }
+
+  .header-info .kicker {
+    font-size: 0.6rem;
+    padding: 3px 8px;
+  }
+
+  .header-info h1 {
+    font-size: 1.2rem;
+    margin-bottom: 4px;
+  }
+
+  .header-info .subtitle {
+    font-size: 0.7rem;
+    line-height: 1.4;
+  }
+
+  /* Action buttons: stack into a 2-column grid */
+  .header-actions {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px;
+    width: 100%;
+  }
+
+  .btn-magic-fill {
+    padding: 7px 10px;
+    font-size: 0.72rem;
+    gap: 5px;
+    border-radius: 8px;
+    justify-content: center;
+    grid-column: 1 / -1; /* Magic Fill spans full width */
+  }
+
+  .btn-magic-fill svg {
+    width: 14px;
+    height: 14px;
+  }
+
+  /* Back & Print View share a row */
+  .btn-premium-secondary {
+    padding: 7px 0 !important;
+    font-size: 0.72rem !important;
+    border-radius: 8px !important;
+    text-align: center;
+    width: 100%;
+  }
+
+  .btn-bulk {
+    grid-column: 1 / -1;
+    padding: 7px 10px;
+    font-size: 0.72rem;
+    text-align: center;
+  }
+
+  /* Stats pills: 3 pills on one row */
+  .overview-stats-pills {
+    gap: 5px;
+    margin-bottom: 10px;
+    flex-wrap: nowrap; /* keep all 3 on one line */
+  }
+
+  .stat-pill {
+    flex: 1 1 0;
+    padding: 5px 6px;
+    font-size: 0.68rem;
+    gap: 4px;
+    justify-content: center;
+    border-radius: 99px;
+  }
+
+  .stat-pill .hint {
+    display: none; /* hide "(1B, 0G)" to save space */
+  }
+
+  /* Week switcher */
+  .week-switcher {
+    gap: 8px;
+    padding: 6px;
+  }
+
+  .week-switcher button {
+    width: 32px;
+    height: 32px;
+    font-size: 1rem;
+    flex-shrink: 0;
+  }
+
+  .week-info {
+    min-width: 0;
+    flex: 1;
+  }
+
+  .week-label {
+    font-size: 0.8rem;
+  }
+
+  .week-range {
+    font-size: 0.65rem;
+  }
+
+  /* Table: tighten sticky columns so day columns have breathing room */
+  .select-col {
+    width: 28px;
+  }
+
+  .student-col {
+    width: 130px;
+    left: 28px;
+  }
+
+  .register-table th,
+  .register-table td {
+    padding: 8px 5px;
+  }
+
+  .student-info {
+    gap: 5px;
+  }
+
+  .avatar {
+    width: 26px;
+    height: 26px;
+    font-size: 0.6rem;
+    flex-shrink: 0;
+    border-radius: 6px;
+  }
+
+  .name {
+    font-size: 0.7rem;
+    font-weight: 600;
+    white-space: normal;
+    word-break: break-word;
+    line-height: 1.3;
+  }
+
+  .adm-col {
+    font-size: 0.68rem;
+    min-width: 70px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 80px;
+  }
+
+  .day-col {
+    min-width: 44px;
+  }
+
+  .day-code {
+    font-size: 0.7rem;
+  }
+
+  .day-date {
+    font-size: 0.65rem;
+  }
+
+  .day-header {
+    gap: 2px;
+  }
+
+  .day-header input[type="checkbox"] {
+    width: 12px;
+    height: 12px;
+  }
+
+  .mark-btn {
+    width: 36px;
+    height: 34px;
+    font-size: 0.85rem;
+    border-radius: 6px;
+  }
+
+  .closing-col {
+    width: 52px;
+    font-size: 0.65rem;
+  }
+
+  .closing-pill {
+    padding: 2px 5px;
+    font-size: 0.62rem;
+  }
+
+  /* Footer */
+  .register-footer {
+    text-align: center;
+  }
+
+  .save-hint {
+    font-size: 0.68rem;
+    line-height: 1.5;
+    margin-bottom: 10px;
+  }
+
+  .btn-save {
+    padding: 10px 20px;
+    font-size: 0.85rem;
+    width: 100%;
+    border-radius: var(--radius-lg);
+  }
 }
 
 /* Week Switcher */
@@ -320,6 +571,8 @@
   background: var(--color-surface);
   box-shadow: var(--shadow-lg);
   margin-bottom: var(--spacing-3xl);
+  /* Smoother scroll on iOS */
+  -webkit-overflow-scrolling: touch;
 }
 
 .register-table {
@@ -494,4 +747,3 @@
   .register-table { min-width: 100%; border: 1px solid #000; }
   .sticky-col { position: relative; left: 0; background: white !important; }
 }
-
