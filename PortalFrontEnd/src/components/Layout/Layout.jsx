@@ -52,10 +52,10 @@ export default function Layout() {
         setSidebarOpen(true) // Sidebar stays open on desktop
       }
     }
-    
+
     // Initial check
     handleResize()
-    
+
     window.addEventListener('resize', handleResize)
     return () => window.removeEventListener('resize', handleResize)
   }, [])
@@ -63,7 +63,7 @@ export default function Layout() {
   return (
     <div className="layout">
       {isRestricted && <StatusShield status={personnelStatus} />}
-      
+
       {/* Mobile Overlay */}
       {sidebarOpen && (
         <div className="sidebar-mobile-overlay" onClick={closeSidebar} />
@@ -82,6 +82,3 @@ export default function Layout() {
     </div>
   )
 }
-
-
-

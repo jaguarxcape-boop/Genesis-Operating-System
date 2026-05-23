@@ -11,6 +11,7 @@
   border-top: 1px solid var(--glass-border);
   z-index: 1000;
   display: none; /* Hidden by default, shown in media query */
+ 
 }
 
 .mobile-nav-content {

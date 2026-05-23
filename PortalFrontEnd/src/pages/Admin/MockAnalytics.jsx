@@ -39,7 +39,64 @@ export default function MockAnalytics() {
   const [selectedSubject, setSelectedSubject] = useState(null);
   const [selectedForm, setSelectedForm] = useState(null);
   const [forms, setForms] = useState([]);
+  const [windowWidth, setWindowWidth] = useState(typeof window !== 'undefined' ? window.innerWidth : 1024);
   const { temporalDetails } = useAuthStore();
+
+  // Track window width for responsive design
+  useEffect(() => {
+    const handleResize = () => setWindowWidth(window.innerWidth);
+    window.addEventListener('resize', handleResize);
+    return () => window.removeEventListener('resize', handleResize);
+  }, []);
+
+  // Calculate responsive chart margins
+  const getChartMargins = () => {
+    if (windowWidth < 480) {
+      return { top: 5, right: 30, left: 50, bottom: 5 };
+    } else if (windowWidth < 768) {
+      return { top: 10, right: 60, left: 90, bottom: 10 };
+    } else {
+      return { top: 10, right: 80, left: 120, bottom: 10 };
+    }
+  };
+
+  const getChartFontSize = () => {
+    if (windowWidth < 480) return 8;
+    if (windowWidth < 768) return 11;
+    return 12;
+  };
+
+  const getYAxisWidth = () => {
+    if (windowWidth < 480) return 48;
+    if (windowWidth < 768) return 85;
+    return 115;
+  };
+
+  const getLineChartMargins = () => {
+    if (windowWidth < 480) {
+      return { top: 15, right: 15, left: 15, bottom: 30 };
+    } else if (windowWidth < 768) {
+      return { top: 15, right: 20, left: 20, bottom: 35 };
+    } else {
+      return { top: 20, right: 30, left: 20, bottom: 40 };
+    }
+  };
+
+  const getLineChartFontSize = () => {
+    if (windowWidth < 480) return 9;
+    if (windowWidth < 768) return 10;
+    return 12;
+  };
+
+  const getChartHeight = () => {
+    if (windowWidth < 480) {
+      return Math.max(180, overviewData.length * 22);
+    } else if (windowWidth < 768) {
+      return Math.max(250, overviewData.length * 32);
+    } else {
+      return Math.max(300, overviewData.length * 40);
+    }
+  };
 
   useEffect(() => {
     fetchForms();
@@ -202,7 +259,7 @@ export default function MockAnalytics() {
             <div className="big-chart-card premium-glass mgb-xl">
               <div className="card-header-expanded">
                 <div className="header-info">
-                  <TrendingUp className="text-purple" size={24} />
+                  <BarChart3 className="text-purple" size={24} />
                   <div>
                     <h3>Subject Comparison</h3>
                     <p>Average performance scores across the current curriculum</p>
@@ -210,40 +267,59 @@ export default function MockAnalytics() {
                 </div>
               </div>
               <div className="chart-body-wide">
-                <ResponsiveContainer width="100%" height={400}>
-                  <LineChart data={overviewData} margin={{ top: 20, right: 30, left: 20, bottom: 40 }}>
-                    <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.05)" vertical={false} />
+                <ResponsiveContainer width="100%" height={getChartHeight()}>
+                  <BarChart 
+                    data={overviewData} 
+                    layout="vertical"
+                    margin={getChartMargins()}
+                  >
+                    <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.05)" vertical={true} />
                     <XAxis
-                      dataKey="name"
+                      type="number"
                       stroke="rgba(255,255,255,0.3)"
-                      fontSize={11}
-                      tickMargin={10}
-                      interval={0}
-                      angle={-15}
-                      textAnchor="end"
+                      fontSize={getChartFontSize() - 1}
+                      domain={[0, 100]}
                     />
                     <YAxis
+                      dataKey="name"
+                      type="category"
                       stroke="rgba(255,255,255,0.3)"
-                      fontSize={12}
-                      domain={[0, 100]}
-                      axisLine={false}
+                      fontSize={getChartFontSize()}
+                      width={getYAxisWidth()}
                     />
                     <Tooltip
-                      cursor={{ stroke: 'rgba(255,255,255,0.1)', strokeWidth: 1 }}
+                      cursor={{ fill: 'rgba(255,255,255,0.05)' }}
                       contentStyle={{ background: '#1a1b1e', border: '1px solid rgba(255,255,255,0.1)', borderRadius: '16px' }}
                       labelStyle={{ color: '#ffffff', fontWeight: 600 }}
                       itemStyle={{ color: '#cbd5e1' }}
+                      formatter={(value) => `${value}%`}
                     />
-                    <Line 
-                      type="monotone" 
+                    <Bar 
                       dataKey="average" 
-                      stroke="#8b5cf6" 
-                      strokeWidth={4}
-                      dot={{ fill: '#8b5cf6', strokeWidth: 2, r: 6 }}
-                      activeDot={{ r: 8, strokeWidth: 0 }}
+                      fill="#8b5cf6" 
+                      radius={[0, 8, 8, 0]}
+                      label={{ 
+                        position: 'right', 
+                        fill: '#ffffff', 
+                        formatter: (value) => `${value}%`,
+                        fontSize: getChartFontSize() - 1,
+                        fontWeight: 600
+                      }}
                     />
-                  </LineChart>
+                  </BarChart>
                 </ResponsiveContainer>
+
+                {/* Summary Stats */}
+                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1rem', marginTop: '2rem', paddingTop: '1.5rem', borderTop: '1px solid rgba(255,255,255,0.1)' }}>
+                  <div className="summary-stat">
+                    <span className="stat-label">Top subject</span>
+                    <span className="stat-value">{overviewData[0]?.average || 0}%</span>
+                  </div>
+                  <div className="summary-stat">
+                    <span className="stat-label">Needs focus</span>
+                    <span className="stat-value">{overviewData[overviewData.length - 1]?.average || 0}%</span>
+                  </div>
+                </div>
               </div>
             </div>
           </>
@@ -295,21 +371,21 @@ export default function MockAnalytics() {
                 </div>
                 <div className="chart-body-wide">
                   <ResponsiveContainer width="100%" height={400}>
-                    <LineChart data={subjectTrend} margin={{ top: 20, right: 30, left: 20, bottom: 40 }}>
+                    <LineChart data={subjectTrend} margin={getLineChartMargins()}>
                       <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.05)" vertical={false} />
                       <XAxis
                         dataKey="mock_name"
                         stroke="rgba(255,255,255,0.3)"
-                        fontSize={12}
+                        fontSize={getLineChartFontSize()}
                         tickMargin={10}
-                        label={{ value: 'Mock Exam Sessions', position: 'insideBottom', offset: -25, fill: 'rgba(255,255,255,0.4)', fontSize: 13, fontWeight: 600 }}
+                        label={{ value: 'Mock Exam Sessions', position: 'insideBottom', offset: windowWidth < 480 ? -15 : -25, fill: 'rgba(255,255,255,0.4)', fontSize: getLineChartFontSize() + 1, fontWeight: 600 }}
                       />
                       <YAxis
                         stroke="rgba(255,255,255,0.3)"
-                        fontSize={12}
+                        fontSize={getLineChartFontSize()}
                         domain={[0, 100]}
                         axisLine={false}
-                        label={{ value: 'Score (%)', angle: -90, position: 'insideLeft', offset: -5, fill: 'rgba(255,255,255,0.4)', fontSize: 13, fontWeight: 600 }}
+                        label={{ value: 'Score (%)', angle: -90, position: 'insideLeft', offset: -5, fill: 'rgba(255,255,255,0.4)', fontSize: getLineChartFontSize() + 1, fontWeight: 600 }}
                       />
                       <Tooltip
                         contentStyle={{ background: '#1a1b1e', border: '1px solid rgba(255,255,255,0.1)', borderRadius: '16px', padding: '15px' }}
@@ -343,20 +419,20 @@ export default function MockAnalytics() {
               </div>
               <div className="chart-body-wide">
                 <ResponsiveContainer width="100%" height={350}>
-                  <LineChart data={subjectDistribution} margin={{ top: 20, right: 30, left: 20, bottom: 40 }}>
+                  <LineChart data={subjectDistribution} margin={getLineChartMargins()}>
                     <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.05)" vertical={false} />
                     <XAxis
                       dataKey="grade"
                       stroke="rgba(255,255,255,0.3)"
-                      fontSize={12}
+                      fontSize={getLineChartFontSize()}
                       tickMargin={10}
-                      label={{ value: 'Grade Awarded', position: 'insideBottom', offset: -25, fill: 'rgba(255,255,255,0.4)', fontSize: 13, fontWeight: 600 }}
+                      label={{ value: 'Grade Awarded', position: 'insideBottom', offset: windowWidth < 480 ? -15 : -25, fill: 'rgba(255,255,255,0.4)', fontSize: getLineChartFontSize() + 1, fontWeight: 600 }}
                     />
                     <YAxis
                       stroke="rgba(255,255,255,0.3)"
-                      fontSize={12}
+                      fontSize={getLineChartFontSize()}
                       axisLine={false}
-                      label={{ value: 'Student Count', angle: -90, position: 'insideLeft', offset: -5, fill: 'rgba(255,255,255,0.4)', fontSize: 13, fontWeight: 600 }}
+                      label={{ value: 'Student Count', angle: -90, position: 'insideLeft', offset: -5, fill: 'rgba(255,255,255,0.4)', fontSize: getLineChartFontSize() + 1, fontWeight: 600 }}
                     />
                     <Tooltip cursor={{ stroke: 'rgba(255,255,255,0.1)', strokeWidth: 1 }} contentStyle={{ background: '#1a1b1e', border: '1px solid rgba(255,255,255,0.1)', borderRadius: '16px' }} labelStyle={{ color: '#ffffff', fontWeight: 600 }} itemStyle={{ color: '#cbd5e1' }} />
                     <Line 
