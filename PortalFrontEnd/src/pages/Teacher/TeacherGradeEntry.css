@@ -137,7 +137,7 @@
   margin: 0;
   font-size: 0.9rem;
   font-weight: 700;
-  color: #fff;
+  color: var(--color-text-primary);
 }
 
 .scheme-details p {

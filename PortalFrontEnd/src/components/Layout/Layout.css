@@ -83,12 +83,16 @@
 @media (max-width: 768px) {
   .layout-content {
     padding: 1rem;
+    padding-bottom: calc(1rem + var(--mobile-nav-height) + var(--mobile-safe-bottom));
+    /* Ensures content doesn't get hidden under fixed mobile nav */
   }
 }
 
 @media (max-width: 400px) {
   .layout-content {
     padding: 0.5rem;
+    padding-bottom: calc(0.5rem + var(--mobile-nav-height) + var(--mobile-safe-bottom));
+    /* Ensures content doesn't get hidden under fixed mobile nav */
   }
 }
 

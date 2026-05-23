@@ -80,6 +80,8 @@
   border: 1px solid var(--border-color);
   transition: all 0.3s;
   overflow: hidden;
+  display: flex;
+  flex-direction: column;
 }
 
 .criteria-card:hover {
@@ -192,13 +194,16 @@
   background: var(--color-surface-hover);
   border: 1px solid var(--border-color);
   color: var(--color-text-secondary);
-  padding: 8px;
+  padding: 8px 10px;
   border-radius: 10px;
   cursor: pointer;
   transition: all 0.2s;
   display: flex;
   align-items: center;
   justify-content: center;
+  flex-shrink: 0;
+  min-width: 36px;
+  height: 36px;
 }
 
 .btn-edit-criteria:hover {
@@ -214,10 +219,25 @@
   margin-top: 24px;
   padding-top: 20px;
   border-top: 1px solid var(--border-color);
+  flex-wrap: wrap;
 }
 
 .btn-activate {
   flex: 1;
+  min-width: 140px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.active-indicator {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--color-success);
+  white-space: nowrap;
 }
 
 /* Alias Configuration Styling */
@@ -505,7 +525,60 @@
   font-weight: 500;
 }
 
+@media (max-width: 1024px) {
+  .criteria-grid {
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 1.5rem;
+  }
+  
+  .admin-header-premium {
+    flex-direction: column;
+    gap: 16px;
+  }
+  
+  .admin-header-premium .header-info {
+    width: 100%;
+  }
+  
+  .btn-add-criteria {
+    width: 100%;
+    justify-content: center;
+  }
+}
+
 @media (max-width: 768px) {
+  .admin-grading-container {
+    padding: 16px;
+    gap: 16px;
+  }
+  
+  .criteria-grid {
+    grid-template-columns: 1fr;
+    gap: 1rem;
+  }
+  
+  .criteria-card {
+    padding: 16px;
+  }
+  
+  .card-actions {
+    gap: 8px;
+    margin-top: 16px;
+    padding-top: 16px;
+  }
+  
+  .btn-activate {
+    min-width: auto;
+    flex: 1;
+    font-size: 13px;
+    padding: 10px 12px;
+  }
+  
+  .btn-edit-criteria {
+    min-width: 40px;
+    height: 40px;
+  }
+  
   .policy-input-group {
     flex-direction: column;
     align-items: flex-start;
@@ -514,9 +587,40 @@
   
   .input-with-button {
     width: 100%;
+    gap: 8px;
   }
   
   .input-with-button input {
     flex: 1;
+    min-width: 80px;
+  }
+  
+  .policy-card {
+    padding: 16px;
+  }
+  
+  .admin-header-premium {
+    flex-direction: column;
+    gap: 16px;
+    padding: 16px;
+  }
+  
+  .admin-header-premium .header-info {
+    width: 100%;
+  }
+  
+  .btn-add-criteria {
+    width: 100%;
+    justify-content: center;
+  }
+  
+  .weight-group {
+    flex-direction: column;
+    gap: 8px;
+  }
+  
+  .weight-divider {
+    width: 100%;
+    height: 1px;
   }
 }

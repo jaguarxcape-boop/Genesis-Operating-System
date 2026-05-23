@@ -73,11 +73,11 @@
   font-weight: 800;
   margin: 0 0 1rem 0;
   letter-spacing: -0.02em;
-  color: #fff;
+  color: var(--color-text-primary);
 }
 
 .text-gradient {
-  background: linear-gradient(135deg, var(--genesis-gold-light), #fff);
+  background: linear-gradient(135deg, var(--genesis-gold-light), var(--color-text-primary));
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
 }
@@ -87,16 +87,16 @@
   align-items: center;
   gap: 1rem;
   font-size: 1.1rem;
-  color: #94a3b8;
+  color: var(--color-text-muted);
   font-weight: 500;
 }
 
 .pulse-dot {
   width: 10px;
   height: 10px;
-  background: #10b981;
+  background: var(--color-success);
   border-radius: 50%;
-  box-shadow: 0 0 15px rgba(16, 185, 129, 0.5);
+  box-shadow: 0 0 15px rgba(76, 175, 80, 0.5);
   animation: pulse-glow 2s infinite;
 }
 
@@ -107,8 +107,8 @@
 }
 
 .pulse-dot.locked {
-  background: #64748b;
-  box-shadow: 0 0 15px rgba(100, 116, 139, 0.5);
+  background: var(--color-text-muted);
+  box-shadow: 0 0 15px rgba(148, 163, 184, 0.5);
   animation: none;
 }
 
@@ -117,9 +117,9 @@
 }
 
 .btn-glass {
-  background: rgba(255, 255, 255, 0.05);
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  color: #fff;
+  background: var(--glass-bg);
+  border: 1px solid var(--glass-border);
+  color: var(--color-text-primary);
   padding: 0.85rem 2rem;
   border-radius: 14px;
   font-size: 0.9rem;
@@ -131,7 +131,7 @@
 .btn-glass:hover {
   background: rgba(255, 255, 255, 0.1);
   transform: translateY(-2px);
-  border-color: rgba(255, 255, 255, 0.2);
+  border-color: var(--glass-border);
 }
 
 /* Placement Card */

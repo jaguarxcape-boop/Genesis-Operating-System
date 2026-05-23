@@ -9,10 +9,13 @@
   outline: none;
   position: relative;
   overflow: hidden;
+  flex-shrink: 0;
+  white-space: nowrap;
 }
 
 .premium-button.full-width {
   width: 100%;
+  flex-shrink: 1;
 }
 
 .premium-button:disabled {
@@ -93,5 +96,22 @@
 
 @keyframes spin {
   to { transform: rotate(360deg); }
+}
+
+@media (max-width: 768px) {
+  .premium-button.sm {
+    padding: 0.35rem 0.8rem;
+    font-size: 0.75rem;
+  }
+  
+  .premium-button.md {
+    padding: 0.5rem 1rem;
+    font-size: 0.9rem;
+  }
+  
+  .premium-button.lg {
+    padding: 0.75rem 1.5rem;
+    font-size: 1rem;
+  }
 }
 

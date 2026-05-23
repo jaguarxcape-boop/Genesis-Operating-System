@@ -74,7 +74,7 @@
   display: flex;
   align-items: center;
   gap: 8px;
-  background: linear-gradient(135deg, #2563eb 0%, #1e40af 100%);
+  background: linear-gradient(135deg, var(--color-primary) 0%, var(--color-primary-dark) 100%);
   color: white;
   border: none;
   padding: 12px 24px;
@@ -91,7 +91,8 @@
 }
 
 .btn-save-premium:disabled {
-  background: #cbd5e1;
+  background: var(--color-surface-hover);
+  color: var(--color-text-muted);
   box-shadow: none;
   cursor: not-allowed;
 }

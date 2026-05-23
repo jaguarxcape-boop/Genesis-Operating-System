@@ -66,6 +66,8 @@
   --primary-navy: var(--color-slate-900);
   --accent-teal: var(--color-primary);
   --accent-teal-light: var(--color-primary-light);
+  --accent-emerald: var(--color-success);
+  --accent-gold: var(--genesis-gold);
   --bg-gray: var(--color-background);
   --card-bg: var(--color-surface);
   --text-main: var(--color-text-primary);
@@ -206,13 +208,19 @@
   --card-bg-danger: #fef2f2;
   --card-bg-primary: rgba(26, 84, 144, 0.1);
   --card-bg-secondary: rgba(245, 130, 58, 0.1);
+  --color-success: #22c55e;
+  --color-danger: #ef4444;
+  --color-warning: #eab308;
   
   /* Legacy Override compat */
   --primary-navy: var(--color-text-primary);
+  --accent-teal: var(--color-primary);
+  --accent-teal-light: var(--color-primary-light);
+  --accent-emerald: var(--color-success);
+  --accent-gold: var(--genesis-gold);
   --bg-gray: var(--color-background);
   --card-bg: var(--color-surface);
   --border-color: rgba(255, 255, 255, 0.1);
-  --header-grad: linear-gradient(135deg, #0f172a 0%, #1e293b 100%); /* Even deeper for dark mode */
   --hero-text-color: #f8fafc;
 }
 
