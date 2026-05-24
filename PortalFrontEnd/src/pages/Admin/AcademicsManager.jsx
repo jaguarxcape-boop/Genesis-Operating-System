@@ -9,8 +9,8 @@ import PremiumButton from '../../components/Common/PremiumButton';
 import PremiumModal from '../../components/Common/PremiumModal';
 import { 
   getYears, getTerms, getDepartments, getForms, getSubjects, 
-  createYear, createTerm, createDepartment, createForm, createSubject,
-  updateYear, updateTerm, updateDepartment, updateForm, updateSubject,
+  createTerm, createDepartment, createForm, createSubject,
+  updateTerm, updateDepartment, updateForm, updateSubject,
   generateCalendarDays
 } from '../../api/admin/academics';
 import { getCalendarDays, updateCalendarDay } from '../../api/admin/attendance';
@@ -65,8 +65,7 @@ export default function AcademicsManager() {
     enrollments: [], assignments: [], staff: [] 
   });
   const { focusYearId, focusTermId, hydrateFocus } = useAcademicStore();
-  const hasActiveYear = data.years.some(y => y.is_active);
-  const [modalOpen, setModalOpen] = useState(null); // 'year', 'term', 'dept', 'form', 'subject'
+  const [modalOpen, setModalOpen] = useState(null); // 'term', 'dept', 'form', 'subject'
   const [editingItem, setEditingItem] = useState(null);
   const [loading, setLoading] = useState(true);
   const [submitting, setSubmitting] = useState(false);
@@ -143,6 +142,11 @@ export default function AcademicsManager() {
   const handleSubmit = async (e, type) => {
     if (submitting) return;
     e.preventDefault();
+
+    if (type === 'year') {
+      setError('Academic year creation and editing is disabled from this page.');
+      return;
+    }
     
     setSubmitting(true);
     setError(null);
@@ -224,7 +228,6 @@ export default function AcademicsManager() {
       // Lifecycle triggers moved to End Cycle dashboard
       if (editingItem) {
         // UPDATE MODE (PATCH)
-        if (type === 'year') await updateYear(editingItem.id, payload);
         if (type === 'term') await updateTerm(editingItem.id, payload);
         if (type === 'dept') await updateDepartment(editingItem.id, payload);
         if (type === 'form') await updateForm(editingItem.id, payload);
@@ -234,7 +237,6 @@ export default function AcademicsManager() {
         }
       } else {
         // CREATE MODE (POST)
-        if (type === 'year') await createYear(payload);
         if (type === 'term') await createTerm(payload);
         if (type === 'dept') await createDepartment(payload);
         if (type === 'form') await createForm(payload);
@@ -297,11 +299,19 @@ export default function AcademicsManager() {
   };
 
   const handleEdit = (item, type) => {
+    if (type === 'year') {
+      setError('Academic year editing is disabled from this page.');
+      return;
+    }
     setEditingItem(item);
     setModalOpen(type);
   };
 
    const openAddModal = (type) => {
+    if (type === 'year') {
+      setError('Academic year creation is disabled from this page.');
+      return;
+    }
     setEditingItem(null);
     setModalOpen(type);
     
@@ -495,12 +505,20 @@ export default function AcademicsManager() {
           <div className="sidebar-brand">
              <ShieldCheck size={20} className="u-text-cyan-400" />
              <span>GOVERNANCE</span>
+             <button
+               type="button"
+               className="sidebar-close-btn"
+               onClick={() => setSidebarOpen(false)}
+               aria-label="Close academics navigation"
+             >
+               <X size={16} />
+             </button>
           </div>
 
           <nav className="sidebar-nav-group">
             <button 
               className={`sidebar-nav-item ${activeTab === 'years' ? 'active' : ''}`}
-              onClick={() => { setActiveTab('years'); setSelectedYearId(null); setSelectedTermId(null); }}
+              onClick={() => { setActiveTab('years'); setSelectedYearId(null); setSelectedTermId(null); setSidebarOpen(false); }}
             >
               <Map size={18}/>
               <span>Sessions</span>
@@ -508,7 +526,7 @@ export default function AcademicsManager() {
 
             <button 
               className={`sidebar-nav-item ${activeTab === 'depts' ? 'active' : ''}`}
-              onClick={() => { setActiveTab('depts'); setSelectedDeptId(null); setSelectedFormId(null); setSelectedSubjectId(null); }}
+              onClick={() => { setActiveTab('depts'); setSelectedDeptId(null); setSelectedFormId(null); setSelectedSubjectId(null); setSidebarOpen(false); }}
             >
               <Building2 size={18}/>
               <span>Departments</span>
@@ -569,17 +587,6 @@ export default function AcademicsManager() {
                <button className="sidebar-toggle-btn" onClick={toggleSidebar} aria-label="Toggle sidebar">
                  {sidebarOpen ? <X size={16} /> : <Menu size={16} />}
                </button>
-                {activeTab === 'years' && !selectedYearId && !selectedTermId && (
-                  <PremiumButton
-                    onClick={() => !hasActiveYear && openAddModal('year')}
-                    size="sm"
-                    variant="primary"
-                    disabled={hasActiveYear}
-                    title={hasActiveYear ? 'Cannot add a new session while an academic year is active' : ''}
-                  >
-                    <Plus size={16}/> Add Year
-                  </PremiumButton>
-                )}
                 {activeTab === 'depts' && !selectedDeptId && <PremiumButton onClick={() => openAddModal('dept')} size="sm" variant="primary"><Plus size={16}/> New Dept</PremiumButton>}
              </div>
           </header>
@@ -607,18 +614,6 @@ export default function AcademicsManager() {
                                {y.is_active ? 'ACTIVE' : (y.year_status || 'INACTIVE')}
                              </span>
                           </div>
-                          {y.year_status !== 'ARCHIVED' && (
-                            <div className="u-flex-row u-gap-2 u-mt-4">
-                              <PremiumButton 
-                                variant="glass" 
-                                size="sm" 
-                                onClick={(e) => { e.stopPropagation(); handleEdit(y, 'year'); }}
-                                style={{ width: 'fit-content' }}
-                              >
-                                <Settings className="icon-xs u-mr-1" /> Modify
-                              </PremiumButton>
-                            </div>
-                          )}
                           <div className="u-flex-center-between u-mt-auto u-pt-4 u-border-t-glass">
                               <span className="u-text-tiny u-uppercase u-text-text-muted u-font-bold u-tracking-widest">
                                   {data.terms.filter(t => t.year === y.id).length} Terms
@@ -651,6 +646,7 @@ export default function AcademicsManager() {
                                <PremiumButton variant="glass" size="sm" onClick={() => setSelectedYearId(null)}>
                                  &larr; Back to Sessions
                                </PremiumButton>
+                               {/*
                                <PremiumButton
                                  onClick={() => { if (!isArchived && !hasActiveTerm) openAddModal('term'); }}
                                  size="sm"
@@ -660,6 +656,7 @@ export default function AcademicsManager() {
                                >
                                  <Plus className="icon-sm icon-margin"/> Add Term
                                </PremiumButton>
+                               */}
                             </div>
 
                             <div className="subjects-stats-banner u-mb-6">
@@ -1268,30 +1265,6 @@ export default function AcademicsManager() {
       </GlassCard>
 
       {/* MODALS */}
-      <PremiumModal 
-        isOpen={modalOpen === 'year'} 
-        onClose={() => setModalOpen(null)} 
-        title={editingItem ? "Modify Academic Year" : "Add Academic Year"}
-        footer={
-          <PremiumButton type="submit" form="year-form" loading={submitting} variant="primary" className="full-width">
-            {editingItem ? "Commit Changes" : "Initialize Year"}
-          </PremiumButton>
-        }
-      >
-        <form id="year-form" onSubmit={(e) => handleSubmit(e, 'year')} className="academics-form-stack">
-          {error && <div className="academics-form-error">{error}</div>}
-          <div className="academics-input-group">
-            <label className="academics-label">Year Label (e.g. 2026/2027)</label>
-            <input name="year" required className="academics-input-premium" defaultValue={editingItem?.year} />
-          </div>
-          <div className="academics-input-group">
-            <label className="academics-label">Start Date</label>
-            <input name="starts_at" type="date" required className="academics-input-premium" defaultValue={editingItem?.starts_at} />
-          </div>
-          {/* Activation trigger moved to End Cycle dashboard */}
-        </form>
-      </PremiumModal>
-
       <PremiumModal 
         isOpen={modalOpen === 'term'} 
         onClose={() => setModalOpen(null)} 

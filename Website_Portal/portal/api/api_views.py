@@ -777,7 +777,6 @@ class DashboardView(APIView):
             elif not term_exists:
                 session_status = 'TERM_INACTIVE'
                 term_active = False
-
         if user_role == 'STUDENT':
             response = self._get_student_dashboard(request.user)
         elif user_role == 'TEACHER':

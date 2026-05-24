@@ -1,0 +1,549 @@
+/* ========================================
+   PersonDetailDrawer Responsive Styles
+   ======================================== */
+
+/* Override grid layouts for better responsiveness in drawer */
+.drawer-body .u-grid {
+  display: grid !important;
+  width: 100% !important;
+  gap: 1rem !important;
+}
+
+/* Form field groups - responsive - SINGLE COLUMN by default */
+.drawer-body .u-grid.u-grid-cols-2 {
+  grid-template-columns: 1fr !important;
+  gap: 1rem !important;
+}
+
+/* Input and select styling */
+.premium-input-sm,
+.drawer-body select {
+  width: 100% !important;
+  padding: 0.75rem !important;
+  background: rgba(255, 255, 255, 0.05) !important;
+  border: 1px solid rgba(255, 255, 255, 0.1) !important;
+  border-radius: 8px !important;
+  color: white !important;
+  font-size: 0.9rem !important;
+  transition: all 0.2s ease !important;
+  min-height: 42px !important;
+}
+
+.premium-input-sm::placeholder,
+.drawer-body select::placeholder {
+  color: rgba(255, 255, 255, 0.4) !important;
+}
+
+.premium-input-sm:focus,
+.drawer-body select:focus {
+  background: rgba(255, 255, 255, 0.08) !important;
+  border-color: var(--genesis-gold-imperial) !important;
+  outline: none !important;
+}
+
+/* Form groups with labels */
+.drawer-body .u-flex.u-flex-col.u-gap-1 {
+  gap: 0.75rem !important;
+  margin-bottom: 0.25rem;
+}
+
+.drawer-body label {
+  display: block !important;
+  font-size: 0.75rem !important;
+  text-transform: uppercase !important;
+  letter-spacing: 0.05em !important;
+  font-weight: 600 !important;
+  color: var(--text-muted) !important;
+  margin-bottom: 0.5rem !important;
+}
+
+/* Form field gap overrides */
+.drawer-body .u-gap-1 {
+  gap: 0.75rem !important;
+}
+
+.drawer-body .u-gap-2 {
+  gap: 1rem !important;
+}
+
+.drawer-body .u-gap-3 {
+  gap: 1.5rem !important;
+}
+
+.drawer-body .u-gap-4 {
+  gap: 1.75rem !important;
+}
+
+/* Account Details Section - Better organization */
+.drawer-section:has(.contact-grid) {
+  padding: 1.5rem 0;
+}
+
+.drawer-section:has(> .u-flex.u-flex-col.u-gap-4) {
+  padding: 1.5rem 0;
+}
+
+.contact-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 0.875rem;
+}
+
+.contact-item {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.75rem;
+  background: rgba(255, 255, 255, 0.02);
+  border-radius: 8px;
+  color: white;
+  font-size: 0.9375rem;
+  border-left: 2px solid rgba(255, 167, 38, 0.3);
+  transition: all 0.2s ease;
+}
+
+.contact-item:hover {
+  background: rgba(255, 255, 255, 0.04);
+  border-left-color: var(--genesis-gold-imperial);
+}
+
+.contact-item svg {
+  flex-shrink: 0;
+  opacity: 0.8;
+}
+
+/* Section headers - better visual hierarchy */
+.drawer-section h3.section-label {
+  padding-bottom: 0.875rem;
+  margin-bottom: 1rem;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+/* Editing mode - improved layout */
+.drawer-body.editing-mode {
+  padding: 0 1.5rem 1.5rem;
+}
+
+.drawer-body .u-flex.u-flex-col.u-gap-4 > .u-grid {
+  margin-bottom: 1rem !important;
+}
+
+.drawer-body .u-flex.u-flex-col.u-gap-4 > .u-flex.u-flex-col.u-gap-1 {
+  margin-bottom: 0.75rem !important;
+}
+
+/* Margin and padding overrides for better spacing */
+.drawer-body .u-mt-2 {
+  margin-top: 1.25rem !important;
+}
+
+.drawer-body .u-pt-4 {
+  padding-top: 1.75rem !important;
+}
+
+.drawer-body .u-mb-4 {
+  margin-bottom: 1.75rem !important;
+}
+
+/* Two-column fields on wider drawers */
+@media (min-width: 550px) {
+  .drawer-body .u-grid.u-grid-cols-2 {
+    grid-template-columns: repeat(2, 1fr) !important;
+    gap: 1.25rem !important;
+  }
+}
+
+/* Status select styling */
+.status-select-premium {
+  width: 100%;
+  padding: 0.625rem 0.75rem;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 8px;
+  color: white;
+  font-size: 0.9rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  text-transform: capitalize;
+}
+
+.status-select-premium:hover {
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.status-select-premium:focus {
+  outline: none;
+  border-color: var(--genesis-gold-imperial);
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.status-select-premium.active {
+  border-color: rgba(16, 185, 129, 0.5);
+}
+
+.status-select-premium.on_leave {
+  border-color: rgba(59, 130, 246, 0.5);
+}
+
+.status-select-premium.sabbatical {
+  border-color: rgba(251, 146, 60, 0.5);
+}
+
+.status-select-premium.resigned {
+  border-color: rgba(239, 68, 68, 0.5);
+}
+
+/* Info modern list - better spacing */
+.info-modern-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.875rem;
+  padding: 0.5rem 0;
+}
+
+.info-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0.75rem;
+  background: rgba(255, 255, 255, 0.02);
+  border-radius: 8px;
+  border-left: 2px solid rgba(255, 167, 38, 0.2);
+  transition: all 0.2s ease;
+}
+
+.info-row:hover {
+  background: rgba(255, 255, 255, 0.04);
+  border-left-color: var(--genesis-gold-imperial);
+}
+
+.info-label {
+  font-size: 0.8rem;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+}
+
+.info-value {
+  color: white;
+  font-weight: 500;
+  font-size: 0.9rem;
+}
+
+/* Guardian card styling */
+.guardian-card-mini {
+  background: rgba(0, 0, 0, 0.3);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 12px;
+  padding: 1rem;
+  margin-top: 0.75rem;
+  transition: all 0.2s ease;
+}
+
+.guardian-card-mini:hover {
+  border-color: rgba(255, 167, 38, 0.4);
+  background: rgba(0, 0, 0, 0.4);
+}
+
+/* Assignment lists - better organization */
+.assignment-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.assignment-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0.875rem;
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 8px;
+  transition: all 0.2s ease;
+}
+
+.assignment-item:hover {
+  background: rgba(255, 255, 255, 0.06);
+  border-color: rgba(255, 167, 38, 0.3);
+}
+
+/* Feedback messages */
+.feedback-message {
+  padding: 0.875rem;
+  border-radius: 8px;
+  font-size: 0.85rem;
+  margin: 0.75rem 0;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.feedback-message.success {
+  background: rgba(16, 185, 129, 0.1);
+  color: #6ee7b7;
+  border-left: 3px solid #10b981;
+}
+
+.feedback-message.error {
+  background: rgba(239, 68, 68, 0.1);
+  color: #fca5a5;
+  border-left: 3px solid #ef4444;
+}
+
+.feedback-message.warning {
+  background: rgba(251, 146, 60, 0.1);
+  color: #fdba74;
+  border-left: 3px solid #fb923c;
+}
+
+/* Divider styling */
+.u-border-t {
+  border-top: 1px solid rgba(255, 255, 255, 0.08) !important;
+  margin-top: 1.75rem !important;
+  padding-top: 1.75rem !important;
+}
+
+/* ========================================
+   Responsive Drawer Adjustments
+   ======================================== */
+
+/* Mobile (< 480px) */
+@media (max-width: 479px) {
+  .drawer-content-wrapper {
+    max-width: 100% !important;
+    width: 100% !important;
+  }
+
+  .drawer-header {
+    padding: 1.5rem 1.25rem !important;
+  }
+
+  .drawer-body {
+    padding: 0 1.25rem 1.25rem !important;
+  }
+
+  .drawer-section {
+    padding: 1.5rem 0 !important;
+  }
+
+  .drawer-name {
+    font-size: 1.25rem !important;
+  }
+
+  .drawer-avatar-large {
+    width: 56px !important;
+    height: 56px !important;
+    font-size: 1.3rem !important;
+  }
+
+  /* SINGLE COLUMN on mobile */
+  .drawer-body .u-grid.u-grid-cols-2 {
+    grid-template-columns: 1fr !important;
+    gap: 1.5rem !important;
+  }
+
+  .contact-grid,
+  .info-modern-list {
+    gap: 0.875rem !important;
+  }
+
+  .contact-item,
+  .info-row {
+    font-size: 0.9rem !important;
+    padding: 0.875rem !important;
+  }
+
+  .premium-input-sm,
+  .status-select-premium {
+    font-size: 0.9rem !important;
+    padding: 0.75rem !important;
+    min-height: 44px !important;
+  }
+
+  .section-label {
+    font-size: 0.7rem !important;
+    margin-bottom: 1.25rem !important;
+  }
+}
+
+/* Small Tablet (480px - 767px) */
+@media (min-width: 480px) and (max-width: 767px) {
+  .drawer-content-wrapper {
+    max-width: 100% !important;
+    width: 100% !important;
+  }
+
+  .drawer-header {
+    padding: 1.75rem !important;
+  }
+
+  .drawer-body {
+    padding: 0 1.75rem 1.75rem !important;
+  }
+
+  .drawer-section {
+    padding: 1.75rem 0 !important;
+  }
+
+  .drawer-name {
+    font-size: 1.4rem !important;
+  }
+
+  .drawer-avatar-large {
+    width: 64px !important;
+    height: 64px !important;
+  }
+
+  /* Still single column for better readability on smaller drawers */
+  .drawer-body .u-grid.u-grid-cols-2 {
+    grid-template-columns: 1fr !important;
+    gap: 1.75rem !important;
+  }
+
+  .contact-grid,
+  .info-modern-list {
+    gap: 1rem !important;
+  }
+
+  .contact-item,
+  .info-row {
+    font-size: 0.95rem !important;
+    padding: 1rem !important;
+  }
+
+  .premium-input-sm,
+  .status-select-premium {
+    font-size: 0.95rem !important;
+    padding: 0.8rem !important;
+    min-height: 44px !important;
+  }
+}
+
+/* Tablet (768px - 1023px) - Full width drawer can now use 2 columns */
+@media (min-width: 768px) {
+  .drawer-content-wrapper {
+    max-width: 90vw !important;
+    width: 90vw !important;
+    max-height: 95vh !important;
+  }
+
+  .drawer-body .u-grid.u-grid-cols-2 {
+    grid-template-columns: repeat(2, 1fr) !important;
+    gap: 1.75rem !important;
+  }
+
+  .drawer-header {
+    padding: 2rem !important;
+  }
+
+  .drawer-body {
+    padding: 0 2rem 2rem !important;
+  }
+
+  .drawer-section {
+    padding: 2rem 0 !important;
+  }
+
+  .contact-grid,
+  .info-modern-list {
+    gap: 1.25rem !important;
+  }
+
+  .premium-input-sm,
+  .status-select-premium {
+    font-size: 1rem !important;
+    padding: 0.875rem !important;
+    min-height: 46px !important;
+  }
+}
+
+/* Tablet Landscape (1024px - 1199px) */
+@media (min-width: 1024px) and (max-width: 1199px) {
+  .drawer-content-wrapper {
+    max-width: 70vw !important;
+    width: 70vw !important;
+  }
+
+  .drawer-body .u-grid.u-grid-cols-2 {
+    grid-template-columns: repeat(2, 1fr) !important;
+    gap: 2rem !important;
+  }
+
+  .drawer-header {
+    padding: 2.25rem !important;
+  }
+
+  .drawer-body {
+    padding: 0 2.25rem 2.25rem !important;
+  }
+}
+
+/* Desktop (1200px+) - Standard layout */
+@media (min-width: 1200px) {
+  .drawer-content-wrapper {
+    max-width: 520px !important;
+    width: 520px !important;
+  }
+
+  .drawer-body .u-grid.u-grid-cols-2 {
+    grid-template-columns: repeat(2, 1fr) !important;
+    gap: 1.75rem !important;
+  }
+
+  .drawer-header {
+    padding: 2.25rem !important;
+  }
+
+  .drawer-body {
+    padding: 0 2.25rem 2.25rem !important;
+  }
+}
+
+/* Large Desktop (1400px+) */
+@media (min-width: 1400px) {
+  .drawer-content-wrapper {
+    max-width: 580px !important;
+    width: 580px !important;
+  }
+
+  .drawer-header {
+    padding: 2.5rem !important;
+  }
+
+  .drawer-body {
+    padding: 0 2.5rem 2.5rem !important;
+  }
+
+  .contact-grid {
+    gap: 1.25rem !important;
+  }
+}
+
+/* ========================================
+   Accessibility & Animation
+   ======================================== */
+
+@media (prefers-reduced-motion: reduce) {
+  .contact-item,
+  .info-row,
+  .premium-input-sm,
+  .status-select-premium,
+  .assignment-item,
+  .guardian-card-mini {
+    transition: none;
+  }
+}
+
+/* Dark mode specific adjustments */
+@media (prefers-color-scheme: dark) {
+  .premium-input-sm:placeholder-shown,
+  .status-select-premium:placeholder-shown {
+    color: rgba(255, 255, 255, 0.4);
+  }
+}

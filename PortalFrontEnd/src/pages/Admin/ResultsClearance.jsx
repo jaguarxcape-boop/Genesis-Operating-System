@@ -13,6 +13,7 @@ import {
   ArrowUpDown,
   ChevronLeft,
   ChevronRight,
+  ChevronDown,
   ArrowUp,
   ArrowDown
 } from 'lucide-react';
@@ -60,6 +61,7 @@ export default function ResultsClearance() {
   const [filter, setFilter] = useState('ALL'); // ALL, BLOCKED, CLEARED
   const [notification, setNotification] = useState(null);
   const [updatingId, setUpdatingId] = useState(null);
+  const [expandedStudentIds, setExpandedStudentIds] = useState(() => new Set());
   
   // Sorting State
   const [sortKey, setSortKey] = useState('name');
@@ -138,6 +140,18 @@ export default function ResultsClearance() {
     }
   };
 
+  const toggleStudentCard = (studentId) => {
+    setExpandedStudentIds(prev => {
+      const next = new Set(prev);
+      if (next.has(studentId)) {
+        next.delete(studentId);
+      } else {
+        next.add(studentId);
+      }
+      return next;
+    });
+  };
+
   const sortedAndFilteredStudents = useMemo(() => {
     let result = students.filter(s => {
       const matchesSearch = s.name.toLowerCase().includes(search.toLowerCase()) || 
@@ -179,6 +193,7 @@ export default function ResultsClearance() {
 
   useEffect(() => {
     setCurrentPage(1);
+    setExpandedStudentIds(new Set());
   }, [search, filter]);
 
   if (loading) {
@@ -277,16 +292,31 @@ export default function ResultsClearance() {
             {paginatedStudents.map(s => {
               const isAutoBlocked = s.balance < -resultsWithholdingThreshold;
               const isBlocked = s.manual_block || isAutoBlocked;
+              const isExpanded = expandedStudentIds.has(s.id);
 
               return (
-                <tr key={s.id} className={isBlocked ? 'row-blocked' : ''}>
+                <tr
+                  key={s.id}
+                  className={`${isBlocked ? 'row-blocked' : ''} ${isExpanded ? 'mobile-card-expanded' : 'mobile-card-collapsed'}`}
+                >
                   <td>
-                    <div className="student-cell">
-                      <div className="avatar-placeholder">{s.name.charAt(0)}</div>
-                      <div className="info">
-                        <span className="name">{s.name}</span>
-                        <span className="id">{s.admission_number}</span>
+                    <div className="mobile-card-summary">
+                      <div className="student-cell">
+                        <div className="avatar-placeholder">{s.name.charAt(0)}</div>
+                        <div className="info">
+                          <span className="name">{s.name}</span>
+                          <span className="id">{s.admission_number}</span>
+                        </div>
                       </div>
+                      <button
+                        type="button"
+                        className="mobile-card-toggle"
+                        aria-label={`${isExpanded ? 'Collapse' : 'Expand'} clearance details for ${s.name}`}
+                        aria-expanded={isExpanded}
+                        onClick={() => toggleStudentCard(s.id)}
+                      >
+                        <ChevronDown size={18} />
+                      </button>
                     </div>
                   </td>
                   <td>

@@ -467,12 +467,20 @@ export default function SetupWizard({ onComplete }) {
 
   const handleBypass = async () => {
     setLoading(true);
+    setError('');
     try {
-      await bypassOnboarding();
-      await checkOnboardingStatus();
+      const bypassResult = await bypassOnboarding();
+      const status = await checkOnboardingStatus();
+
+      if (status?.setup_complete === false && !bypassResult?.success) {
+        setError(status?.detail || 'Resume failed because institutional setup is still incomplete.');
+        return;
+      }
+
       onComplete();
     } catch (err) {
-      setError(err.data || err.message);
+      const detail = err?.data?.detail || err?.detail || err?.message || 'Resume failed. Please re-verify the institutional setup.';
+      setError(detail);
     } finally {
       setLoading(false);
     }

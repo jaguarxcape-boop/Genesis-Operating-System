@@ -1,0 +1,281 @@
+# Assistant Headmaster Dashboard — Implementation Plan
+
+## Background
+
+The Assistant Headmaster is a **senior teacher** with institution-wide supervisory oversight. Rather than creating a new `User.Role`, this dashboard extends the existing `TEACHER` role by leveraging the `TeacherProfile.Designation.VICE_PRINCIPAL` designation — the same pattern used for HODs today.
+
+The assistant headmaster logs in as a **TEACHER**, and the frontend detects their designation to conditionally show the VP dashboard and sidebar links.
+
+---
+
+## User Review Required
+
+> [!IMPORTANT]
+> **Designation field exposure**: The `TeacherProfileSummarySerializer` currently does not expose the `designation` field to the frontend. We need to add it to [api_serializers.py](file:///c:/Users/user/Documents/GitHub/St_Francis_Website_And_Portal/Website_Portal/portal/api/api_serializers.py#L56-L75). This will be sent with every `/api/auth/me/` response for teacher users.
+
+> [!IMPORTANT]
+> **Routing approach**: The VP dashboard will live at `/teacher/vp-dashboard` under the existing TEACHER routing domain. The teacher's regular dashboard will still be accessible — they can switch between their personal teacher view and the institutional oversight view. Confirm this is the desired UX.
+
+> [!WARNING]
+> **Phase 2 features** (Discipline, Announcements, Substitutions) require **new Django models, migrations, serializers, and API endpoints**. These are out of scope for Phase 1 but documented below for future planning.
+
+---
+
+## Open Questions
+
+> [!IMPORTANT]
+> **Naming**: Should the sidebar label say "Assistant Head Dashboard" or "Vice Principal Dashboard" or "Oversight Center"? The backend uses `VICE_PRINCIPAL` as the designation.
+
+> [!IMPORTANT]
+> **Access scope**: Should the VP see data across ALL departments, or only departments they are connected to? Current recommendation: **all departments** (institution-wide visibility), since the role is institution-level, not department-level like HOD.
+
+---
+
+## Phase 1 — Proposed Changes (Using Existing Data)
+
+Builds the complete dashboard frontend + backend endpoint using data that **already exists** in the database.
+
+---
+
+### Backend — Serializer Enhancement
+
+#### [MODIFY] [api_serializers.py](file:///c:/Users/user/Documents/GitHub/St_Francis_Website_And_Portal/Website_Portal/portal/api/api_serializers.py)
+
+Add `designation` to `TeacherProfileSummarySerializer` fields so the frontend can detect VP status:
+
+```diff
+ class TeacherProfileSummarySerializer(serializers.ModelSerializer):
+     department_name = serializers.CharField(source='department.name', read_only=True)
+     is_hod = serializers.SerializerMethodField()
+
+     class Meta:
+         model = TeacherProfile
+         fields = [
+             'employee_id',
+             'department_name',
++            'designation',
+             'qualification',
+             'specialization',
+             'profile_picture',
+             'status',
+             'is_active',
+             'is_hod',
+         ]
+```
+
+---
+
+### Backend — New VP Dashboard API Endpoint
+
+#### [MODIFY] [api_views.py](file:///c:/Users/user/Documents/GitHub/St_Francis_Website_And_Portal/Website_Portal/portal/api/api_views.py)
+
+Add a new `AssistantHeadDashboardView` class that aggregates institution-wide data:
+
+**Endpoint:** `GET /api/teacher/vp-dashboard/`  
+**Permission:** `IsTeacherUser` + designation check (`VICE_PRINCIPAL`)
+
+**Response payload:**
+
+```json
+{
+  "role": "VICE_PRINCIPAL",
+  "active_year": "2025/2026",
+  "active_term": "Second Term",
+
+  "institution_summary": {
+    "total_students": 450,
+    "total_teachers": 28,
+    "total_forms": 12,
+    "total_departments": 4
+  },
+
+  "department_overview": [
+    {
+      "id": 1,
+      "name": "Lower Primary",
+      "hod_name": "Mrs. Adjei",
+      "teacher_count": 8,
+      "student_count": 120,
+      "forms_count": 3,
+      "grading_progress": {
+        "complete": 340,
+        "in_progress": 50,
+        "empty": 10,
+        "completion_pct": 85
+      }
+    }
+  ],
+
+  "grading_health": {
+    "total_grade_records": 1600,
+    "complete": 1200,
+    "in_progress": 300,
+    "empty": 100,
+    "completion_pct": 75
+  },
+
+  "staff_overview": {
+    "active_count": 25,
+    "on_leave_count": 2,
+    "resigned_count": 1,
+    "unassigned_teachers": 3,
+    "forms_without_tutors": ["Basic 2", "JHS 3"]
+  },
+
+  "attendance_summary": {
+    "total_sessions_today": 10,
+    "submitted_today": 7,
+    "pending_today": 3,
+    "forms_pending": ["Basic 3", "JHS 1", "JHS 2"]
+  },
+
+  "enrollment_snapshot": {
+    "total_enrolled": 450,
+    "by_department": [
+      { "name": "Lower Primary", "count": 120 },
+      { "name": "Upper Primary", "count": 150 },
+      { "name": "JHS", "count": 180 }
+    ],
+    "forms_at_capacity": ["Basic 6"],
+    "forms_under_capacity": [
+      { "name": "JHS 3", "enrolled": 25, "capacity": 40 }
+    ]
+  }
+}
+```
+
+**Data sources** (all from existing models):
+- `Department` → department listing + HOD names
+- `TeacherProfile` → staff counts, statuses, unassigned detection
+- `FormAssignmentToTeacher` → form tutor coverage
+- `SubjectAssignmentToTeacher` → subject assignment coverage
+- `StudentEnrollment` → enrollment counts per form/department
+- `SchoolForm` → capacity checks
+- `GradeResult` → grading progress per department
+- `ClassAttendanceSession` → today's attendance submission status
+
+#### [MODIFY] [api_urls.py](file:///c:/Users/user/Documents/GitHub/St_Francis_Website_And_Portal/Website_Portal/portal/api/api_urls.py)
+
+```diff
++ path('teacher/vp-dashboard/', AssistantHeadDashboardView.as_view(), name='api_vp_dashboard'),
+```
+
+---
+
+### Frontend — Route Registration
+
+#### [MODIFY] [paths.js](file:///c:/Users/user/Documents/GitHub/St_Francis_Website_And_Portal/PortalFrontEnd/src/routes/paths.js)
+
+```diff
+ TEACHER: {
+     DASHBOARD: '/teacher/dashboard',
++    VP_DASHBOARD: '/teacher/vp-dashboard',
+     ASSIGNMENTS: '/teacher/assignments',
+```
+
+#### [MODIFY] [index.jsx](file:///c:/Users/user/Documents/GitHub/St_Francis_Website_And_Portal/PortalFrontEnd/src/routes/index.jsx)
+
+Add lazy import and route entry:
+
+```diff
++ const VPDashboard = lazy(() => import('../pages/Teacher/VPDashboard'));
+
+ // Inside Teacher Routing Domain children:
++ { path: PATHS.TEACHER.VP_DASHBOARD, element: <SuspenseWrapper><VPDashboard /></SuspenseWrapper> },
+```
+
+---
+
+### Frontend — Dashboard Dispatcher Enhancement
+
+#### [MODIFY] [Dashboard.jsx](file:///c:/Users/user/Documents/GitHub/St_Francis_Website_And_Portal/PortalFrontEnd/src/pages/Common/Dashboard.jsx)
+
+When the user is a `TEACHER` with `designation === 'VICE_PRINCIPAL'`, redirect to the VP dashboard instead of the regular teacher dashboard:
+
+```diff
+ case 'TEACHER':
+-  targetPath = PATHS.TEACHER.DASHBOARD;
++  targetPath = user?.teacher_profile?.designation === 'VICE_PRINCIPAL'
++    ? PATHS.TEACHER.VP_DASHBOARD
++    : PATHS.TEACHER.DASHBOARD;
+   break;
+```
+
+---
+
+### Frontend — Sidebar Navigation
+
+#### [MODIFY] [Sidebar.jsx](file:///c:/Users/user/Documents/GitHub/St_Francis_Website_And_Portal/PortalFrontEnd/src/components/Layout/Sidebar.jsx)
+
+Add a conditional VP dashboard link at the top of `TeacherNav` when the user's designation is `VICE_PRINCIPAL`:
+
+```diff
+ const TeacherNav = () => {
+   const location = useLocation()
++  const { user } = useAuth()
+   const { temporalDetails } = useAuthStore()
+   const isActive = (path) => location.pathname.startsWith(path)
+   const isTermActive = temporalDetails?.phase === 'TERM_ACTIVE'
++  const isVP = user?.teacher_profile?.designation === 'VICE_PRINCIPAL'
+
+   return (
+     <>
++      {isVP && (
++        <Link to={PATHS.TEACHER.VP_DASHBOARD} className={`nav-link-premium ${isActive(PATHS.TEACHER.VP_DASHBOARD) ? 'active' : ''}`}>
++          <ShieldCheck size={20} /> <span>Oversight Center</span>
++        </Link>
++      )}
+       <Link to={PATHS.TEACHER.DASHBOARD} ...>
+```
+
+---
+
+### Frontend — VP Dashboard Page (New Files)
+
+#### [NEW] [VPDashboard.jsx](file:///c:/Users/user/Documents/GitHub/St_Francis_Website_And_Portal/PortalFrontEnd/src/pages/Teacher/VPDashboard.jsx)
+
+The main dashboard component with these sections:
+
+1. **Hero Header** — Welcome message with VP badge, active term/year, institution-level KPIs
+2. **Institution KPI Cards** — Total students, total teachers, departments, grading health (glass card grid)
+3. **Department Oversight Grid** — Cards per department showing HOD, teacher count, student count, grading progress bar
+4. **Staff Monitoring Panel** — Teacher status breakdown (active/leave/resigned), unassigned teachers, forms without tutors
+5. **Attendance Command** — Today's attendance submission status, pending forms highlighted
+6. **Enrollment Intelligence** — Enrollment by department chart, capacity alerts for over/under-filled classes
+
+**Design approach:** Follows the existing premium dark glass morphism aesthetic with cyan/gold accents consistent with AdminDashboard and TeacherDashboard. Uses `GlassCard`, `motion`, and `lucide-react` icons.
+
+#### [NEW] [VPDashboard.css](file:///c:/Users/user/Documents/GitHub/St_Francis_Website_And_Portal/PortalFrontEnd/src/pages/Teacher/VPDashboard.css)
+
+Custom styles for the VP dashboard layout, department cards, progress indicators, and responsive grid.
+
+---
+
+## Phase 2 — Future Features (New Models Required)
+
+These features require **new Django models, migrations, and API endpoints**. They are out of scope for Phase 1 but documented here for planning.
+
+| Feature | New Models Needed | Description |
+|---------|-------------------|-------------|
+| **Student Discipline & Welfare** | `DisciplinaryRecord`, `WelfareCase` | Log incidents, assign consequences, track resolution. Parent communication triggers. |
+| **Communication & Announcements** | `Announcement`, `AnnouncementRecipient` | Create school-wide or targeted memos with read-receipts. |
+| **Substitution Management** | `SubstitutionAssignment` | Track teacher absences and assign substitutes for specific periods/classes. |
+| **Report Card Approval Workflow** | `ReportCardApproval` (or flag on `AcademicTerm`) | VP approval step before `report_cards_released` can be toggled by Admin. |
+
+---
+
+## Verification Plan
+
+### Automated Tests
+1. **Backend**: Run existing test suite to ensure serializer changes don't break `MeSerializer` responses:
+   ```bash
+   python manage.py test portal.api --verbosity=2
+   ```
+2. **Frontend**: `npm run build` to verify no compilation errors from new routes and components.
+
+### Manual Verification
+1. Log in as a teacher with `VICE_PRINCIPAL` designation → confirm redirect to VP dashboard
+2. Log in as a regular teacher → confirm they still see the normal teacher dashboard
+3. Verify all VP dashboard sections load data correctly
+4. Test sidebar: VP teacher sees "Oversight Center" link; regular teacher does not
+5. Test responsive layout on mobile viewport

@@ -10,7 +10,8 @@ import {
   Calendar,
   School,
   PieChart as PieChartIcon,
-  Download
+  Download,
+  ChevronDown
 } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
@@ -54,6 +55,7 @@ const AdminEnrollments = () => {
   const [selectedForm, setSelectedForm] = useState('all');
   const [selectedStatus, setSelectedStatus] = useState('all');
   const [currentPage, setCurrentPage] = useState(1);
+  const [expandedEnrollmentIds, setExpandedEnrollmentIds] = useState(() => new Set());
   const itemsPerPage = 20;
 
   useEffect(() => {
@@ -62,7 +64,20 @@ const AdminEnrollments = () => {
 
   useEffect(() => {
     setCurrentPage(1);
+    setExpandedEnrollmentIds(new Set());
   }, [searchQuery, selectedForm, selectedStatus]);
+
+  const toggleEnrollmentCard = (enrollmentId) => {
+    setExpandedEnrollmentIds(prev => {
+      const next = new Set(prev);
+      if (next.has(enrollmentId)) {
+        next.delete(enrollmentId);
+      } else {
+        next.add(enrollmentId);
+      }
+      return next;
+    });
+  };
 
   const fetchInitialData = async () => {
     setLoading(true);
@@ -322,30 +337,50 @@ const AdminEnrollments = () => {
                   ) : (
                     filteredEnrollments
                       .slice((currentPage - 1) * itemsPerPage, currentPage * itemsPerPage)
-                      .map(e => (
-                        <tr key={e.id} className="hub-row">
-                          <td className="identity-cell">
-                            <div className="identity-avatar">{e.student_name?.[0]}</div>
-                            <div>
-                              <p className="primary-text">{e.student_name}</p>
-                              <p className="secondary-text u-uppercase u-text-10px u-tracking-widest">{e.gender}</p>
-                            </div>
-                          </td>
-                          <td className="id-cell">{e.admission_number}</td>
-                          <td className="form-cell">
-                            <span className="form-tag">{e.form_name}</span>
-                          </td>
-                          <td className="year-cell u-text-text-secondary">{e.academic_year_label}</td>
-                          <td>
-                            <span className={`status-pill ${e.status?.toLowerCase()}`}>
-                              {e.status_display}
-                            </span>
-                          </td>
-                          <td className="date-cell u-text-text-secondary">
-                            {new Date(e.created_at).toLocaleDateString()}
-                          </td>
-                        </tr>
-                      ))
+                      .map(e => {
+                        const isExpanded = expandedEnrollmentIds.has(e.id);
+
+                        return (
+                          <tr
+                            key={e.id}
+                            className={`hub-row ${isExpanded ? 'hub-card-expanded' : 'hub-card-collapsed'}`}
+                          >
+                            <td className="identity-cell">
+                              <div className="enrollment-card-summary">
+                                <div className="identity-main">
+                                  <div className="identity-avatar">{e.student_name?.[0]}</div>
+                                  <div>
+                                    <p className="primary-text">{e.student_name}</p>
+                                    <p className="secondary-text u-uppercase u-text-10px u-tracking-widest">{e.gender}</p>
+                                  </div>
+                                </div>
+                                <button
+                                  type="button"
+                                  className="enrollment-card-toggle"
+                                  aria-label={`${isExpanded ? 'Collapse' : 'Expand'} enrollment details for ${e.student_name}`}
+                                  aria-expanded={isExpanded}
+                                  onClick={() => toggleEnrollmentCard(e.id)}
+                                >
+                                  <ChevronDown size={18} />
+                                </button>
+                              </div>
+                            </td>
+                            <td className="id-cell">{e.admission_number}</td>
+                            <td className="form-cell">
+                              <span className="form-tag">{e.form_name}</span>
+                            </td>
+                            <td className="year-cell u-text-text-secondary">{e.academic_year_label}</td>
+                            <td>
+                              <span className={`status-pill ${e.status?.toLowerCase()}`}>
+                                {e.status_display}
+                              </span>
+                            </td>
+                            <td className="date-cell u-text-text-secondary">
+                              {new Date(e.created_at).toLocaleDateString()}
+                            </td>
+                          </tr>
+                        );
+                      })
                   )}
                 </tbody>
               </table>

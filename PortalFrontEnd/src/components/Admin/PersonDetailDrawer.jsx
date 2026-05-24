@@ -588,9 +588,7 @@ export default function PersonDetailDrawer({ person, onClose, role, onUpdateSucc
                               <BookOpen className="u-w-3 u-h-3 u-text-accent-gold" />
                               <span>{s.subject_name}</span>
                               <span className="load-tag">{s.form_name}</span>
-                              <span className="u-text-10px u-text-text-muted u-ml-auto u-mr-2">
-                                {academics.subjects.find(sub => sub.id === s.subject)?.department_detail?.name || 'N/A'}
-                              </span>
+                           
                               <button 
                                 onClick={() => handleRemoveAssignment('subject', s.id)}
                                 className="u-opacity-0 u-group-hover-opacity-100 u-p-1 u-hover-bg-red-500-20 u-hover-text-red-400 u-rounded u-transition-all u-ml-2"
