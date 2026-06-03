@@ -57,22 +57,28 @@ class TeacherProfileSummarySerializer(serializers.ModelSerializer):
     """Lightweight teacher profile — included inside /api/auth/me/ for teacher users."""
     department_name = serializers.CharField(source='department.name', read_only=True)
     is_hod = serializers.SerializerMethodField()
+    vp_permissions = serializers.SerializerMethodField()
 
     class Meta:
         model = TeacherProfile
         fields = [
             'employee_id',
             'department_name',
+            'designation',
             'qualification',
             'specialization',
             'profile_picture',
             'status',
             'is_active',
             'is_hod',
+            'vp_permissions',
         ]
 
     def get_is_hod(self, obj):
         return obj.department_headed.exists()
+
+    def get_vp_permissions(self, obj):
+        return obj.get_all_vp_permissions()
 
 
 class AdminProfileSummarySerializer(serializers.ModelSerializer):

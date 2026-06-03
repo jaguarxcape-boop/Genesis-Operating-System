@@ -1982,6 +1982,595 @@ class TeacherPasswordChangeView(APIView):
         update_session_auth_hash(request, user)
         
         return Response({'success': True})
+
+
+class AssistantHeadDashboardView(APIView):
+    """
+    GET /api/teacher/vp-dashboard/
+    Vice Principal (Assistant Headmaster) institution-wide oversight dashboard.
+
+    Permission:
+      - Authenticated teacher
+      - designation check: VICE_PRINCIPAL
+    """
+    permission_classes = [IsAuthenticated]
+
+    def get(self, request):
+        if getattr(request.user, 'role', None) != 'TEACHER':
+            return Response({'detail': 'Teacher access only.'}, status=403)
+
+        teacher_profile = getattr(request.user, 'teacher_profile', None)
+        if not teacher_profile:
+            return Response({'detail': 'Teacher profile not found.'}, status=403)
+
+        if getattr(teacher_profile, 'designation', None) != 'VICE_PRINCIPAL':
+            return Response({'detail': 'VP access only.'}, status=403)
+
+        school = teacher_profile.school
+
+        active_year = AcademicYear.objects.filter(school=school, is_active=True).order_by('-updated_at', '-pk').first()
+        active_term = AcademicTerm.objects.filter(school=school, is_active=True, year=active_year).order_by('-updated_at', '-pk').first() if active_year else None
+        if not active_term:
+            return Response({'detail': 'No active term set.'}, status=400)
+
+        today = timezone.now().date()
+
+        # Institution summary
+        total_departments = Department.objects.filter(school=school).count()
+        total_teachers = TeacherProfile.objects.filter(school=school, is_active=True).count()
+        total_students = StudentEnrollment.objects.filter(academic_year=active_year, is_current=True).count() if active_year else StudentEnrollment.objects.filter(is_current=True).count()
+        total_forms = SchoolForm.objects.filter(school=school).count()
+
+        # Department overview + grading progress (best-effort)
+        departments = Department.objects.filter(school=school).order_by('name')
+        department_overview = []
+        for dept in departments:
+            dept_teacher_qs = TeacherProfile.objects.filter(school=school, department=dept, is_active=True)
+            teacher_count = dept_teacher_qs.count()
+
+            hod_name = 'N/A'
+            try:
+                head = getattr(dept, 'head_of_department', None)
+                if head and getattr(head, 'user', None):
+                    hod_name = head.user.get_full_name()
+            except Exception:
+                pass
+
+            students_in_dept = StudentEnrollment.objects.filter(
+                is_current=True,
+                academic_year=active_year,
+                form__department=dept
+            ).count() if active_year else StudentEnrollment.objects.filter(
+                is_current=True,
+                form__department=dept
+            ).count()
+
+            forms_in_dept = SchoolForm.objects.filter(school=school, department=dept).count()
+
+            dept_form_ids = SchoolForm.objects.filter(school=school, department=dept).values_list('id', flat=True)
+            grading_qs = GradeResult.objects.filter(
+                term=active_term,
+                entry_status__in=[
+                    GradeResult.EntryStatus.COMPLETE,
+                    GradeResult.EntryStatus.IN_PROGRESS,
+                    GradeResult.EntryStatus.EMPTY,
+                ],
+                enrollment__form_id__in=list(dept_form_ids)
+            )
+
+            total_grades = grading_qs.count()
+            complete_cnt = grading_qs.filter(entry_status=GradeResult.EntryStatus.COMPLETE).count() if total_grades else 0
+            in_progress_cnt = grading_qs.filter(entry_status=GradeResult.EntryStatus.IN_PROGRESS).count() if total_grades else 0
+            empty_cnt = grading_qs.filter(entry_status=GradeResult.EntryStatus.EMPTY).count() if total_grades else 0
+            completion_pct = round((complete_cnt / total_grades * 100), 1) if total_grades else 0.0
+
+            department_overview.append({
+                'department_id': dept.id,
+                'department_name': dept.name,
+                'hod_name': hod_name,
+                'teacher_count': teacher_count,
+                'student_count': students_in_dept,
+                'forms_count': forms_in_dept,
+                'grading_progress': {
+                    'total': total_grades,
+                    'complete': complete_cnt,
+                    'in_progress': in_progress_cnt,
+                    'empty': empty_cnt,
+                    'completion_pct': completion_pct,
+                }
+            })
+
+        # Grading health (whole school)
+        all_grades = GradeResult.objects.filter(
+            term=active_term,
+            entry_status__in=[
+                GradeResult.EntryStatus.COMPLETE,
+                GradeResult.EntryStatus.IN_PROGRESS,
+                GradeResult.EntryStatus.EMPTY,
+            ]
+        )
+        total_grades = all_grades.count()
+        complete_cnt = all_grades.filter(entry_status=GradeResult.EntryStatus.COMPLETE).count() if total_grades else 0
+        in_progress_cnt = all_grades.filter(entry_status=GradeResult.EntryStatus.IN_PROGRESS).count() if total_grades else 0
+        empty_cnt = all_grades.filter(entry_status=GradeResult.EntryStatus.EMPTY).count() if total_grades else 0
+
+        grading_health = {
+            'total': total_grades,
+            'complete': complete_cnt,
+            'in_progress': in_progress_cnt,
+            'empty': empty_cnt,
+            'completion_pct': round((complete_cnt / total_grades * 100), 1) if total_grades else 0.0,
+        }
+
+        # Staff overview (best-effort using TeacherProfile.status)
+        staff_overview = {
+            'active': TeacherProfile.objects.filter(school=school, status='ACTIVE', is_active=True).count(),
+            'on_leave': TeacherProfile.objects.filter(school=school, status='ON_LEAVE', is_active=True).count(),
+            'resigned': TeacherProfile.objects.filter(school=school, status='RESIGNED', is_active=True).count(),
+        }
+
+        # Unassigned teachers (best-effort)
+        assigned_teacher_ids = set(
+            FormAssignmentToTeacher.objects.filter(term=active_term, is_active=True).values_list('teacher_id', flat=True)
+        )
+        unassigned_teachers_qs = TeacherProfile.objects.filter(school=school, is_active=True).exclude(id__in=list(assigned_teacher_ids))
+        unassigned_teachers = [
+            {
+                'id': t.id,
+                'name': t.user.get_full_name() if getattr(t, 'user', None) else 'N/A',
+                'department': t.department.name if getattr(t, 'department', None) else 'N/A'
+            }
+            for t in list(unassigned_teachers_qs[:20])
+        ]
+
+        # Attendance submission summary (today)
+        attendance_sessions_today = ClassAttendanceSession.objects.filter(
+            form_assignment__term=active_term,
+            calendar_day__date=today
+        )
+        attendance_summary = {
+            'today': str(today),
+            'submitted': attendance_sessions_today.filter(is_submitted=True).count(),
+            'pending': attendance_sessions_today.filter(is_submitted=False).count(),
+        }
+
+        response = {
+            'role': 'VICE_PRINCIPAL',
+            'active_year': active_year.year if active_year else 'N/A',
+            'active_term': active_term.get_term_display() if active_term else 'N/A',
+            'institution_summary': {
+                'departments': total_departments,
+                'teachers': total_teachers,
+                'students': total_students,
+                'forms': total_forms,
+            },
+            'department_overview': department_overview,
+            'grading_health': grading_health,
+            'staff_overview': staff_overview,
+            'unassigned_teachers': unassigned_teachers,
+            'attendance_summary': attendance_summary,
+            'enrollment_snapshot': {
+                'total_enrolled': total_students,
+                'by_department': [
+                    {'department_name': d['department_name'], 'student_count': d['student_count']}
+                    for d in department_overview
+                ],
+            },
+            'generated_at': timezone.now().isoformat(),
+        }
+
+        return Response(response)
+
+
+class VPGradingMonitorView(APIView):
+    """
+    GET /api/teacher/vp-grading-monitor/
+    Returns teacher-level grading sheet progress for the active academic term.
+    """
+    permission_classes = [IsAuthenticated]
+
+    def get(self, request):
+        if getattr(request.user, 'role', None) != 'TEACHER':
+            return Response({'detail': 'Teacher access only.'}, status=403)
+
+        teacher_profile = getattr(request.user, 'teacher_profile', None)
+        if not teacher_profile:
+            return Response({'detail': 'Teacher profile not found.'}, status=403)
+
+        if getattr(teacher_profile, 'designation', None) != 'VICE_PRINCIPAL':
+            return Response({'detail': 'VP access only.'}, status=403)
+
+        if not teacher_profile.get_vp_permission('can_manage_grading'):
+            return Response({'detail': 'Grading monitor permission required.'}, status=403)
+
+        school = teacher_profile.school
+        active_year = AcademicYear.objects.filter(
+            school=school,
+            is_active=True,
+        ).order_by('-updated_at', '-pk').first()
+        active_term = AcademicTerm.objects.filter(
+            school=school,
+            is_active=True,
+            year=active_year,
+        ).order_by('-updated_at', '-pk').first() if active_year else None
+
+        if not active_term:
+            return Response({'detail': 'No active term set.'}, status=400)
+
+        assignments = SubjectAssignmentToTeacher.objects.filter(
+            school=school,
+            term=active_term,
+        ).select_related(
+            'teacher__user',
+            'teacher__department',
+            'subject',
+            'form',
+            'form__department',
+        ).order_by(
+            'teacher__user__last_name',
+            'teacher__user__first_name',
+            'form__name',
+            'subject__name',
+        )
+
+        teacher_map = {}
+        department_map = {}
+        forms = set()
+        summary = {
+            'total': 0,
+            'complete': 0,
+            'in_progress': 0,
+            'empty': 0,
+            'completion_pct': 0.0,
+        }
+
+        for assignment in assignments:
+            teacher = assignment.teacher
+            user = teacher.user if teacher else None
+            department_name = (
+                teacher.department.name
+                if teacher and teacher.department
+                else assignment.form.department.name
+                if assignment.form and assignment.form.department
+                else 'Unassigned'
+            )
+            teacher_key = teacher.pk if teacher else f'unassigned-{assignment.pk}'
+            teacher_row = teacher_map.setdefault(
+                teacher_key,
+                {
+                    'id': teacher.pk if teacher else None,
+                    'uuid': str(teacher.uuid) if teacher else f'unassigned-{assignment.pk}',
+                    'name': user.get_full_name() if user else 'Unassigned Teacher',
+                    'employee_id': teacher.employee_id if teacher else '-',
+                    'department': department_name,
+                    'forms': set(),
+                    'subjects': set(),
+                    'total': 0,
+                    'complete': 0,
+                    'in_progress': 0,
+                    'empty': 0,
+                    'last_submitted_at': None,
+                    'status': 'NOT_STARTED',
+                },
+            )
+
+            form_name = assignment.form.name if assignment.form else 'Unassigned Form'
+            subject_name = assignment.subject.name if assignment.subject else 'Unassigned Subject'
+            teacher_row['forms'].add(form_name)
+            teacher_row['subjects'].add(subject_name)
+            forms.add(form_name)
+
+            enrollments = StudentEnrollment.objects.filter(
+                school=school,
+                form=assignment.form,
+                academic_year=active_year,
+                is_current=True,
+            ).values_list('student_id', flat=True)
+            student_ids = list(enrollments)
+
+            grade_qs = GradeResult.objects.filter(
+                school=school,
+                term=active_term,
+                subject=assignment.subject,
+                student_id__in=student_ids,
+            ).filter(
+                Q(assignment=assignment) | Q(assignment__isnull=True)
+            )
+
+            expected_count = len(student_ids)
+            complete_count = grade_qs.filter(entry_status=GradeResult.EntryStatus.COMPLETE).count()
+            started_qs = grade_qs.exclude(entry_status=GradeResult.EntryStatus.EMPTY)
+            has_started = started_qs.exists()
+
+            if expected_count > 0 and complete_count >= expected_count:
+                status_field = 'complete'
+            elif has_started:
+                status_field = 'in_progress'
+            else:
+                status_field = 'empty'
+
+            last_submitted_at = GradeAuditLog.objects.filter(
+                school=school,
+                assignment=assignment,
+                term=active_term,
+            ).aggregate(last=models.Max('changed_at'))['last']
+
+            teacher_row['total'] += 1
+            teacher_row[status_field] += 1
+            if last_submitted_at and (
+                teacher_row['last_submitted_at'] is None
+                or last_submitted_at > teacher_row['last_submitted_at']
+            ):
+                teacher_row['last_submitted_at'] = last_submitted_at
+
+            summary['total'] += 1
+            summary[status_field] += 1
+
+            dept_row = department_map.setdefault(
+                department_name,
+                {
+                    'name': department_name,
+                    'complete': 0,
+                    'in_progress': 0,
+                    'empty': 0,
+                    'total': 0,
+                    'completion_pct': 0.0,
+                },
+            )
+            dept_row['total'] += 1
+            dept_row[status_field] += 1
+
+        for row in teacher_map.values():
+            if row['complete'] == row['total'] and row['total'] > 0:
+                row['status'] = 'COMPLETE'
+            elif row['in_progress'] > 0 or row['complete'] > 0:
+                row['status'] = 'IN_PROGRESS'
+            else:
+                row['status'] = 'NOT_STARTED'
+
+            row['forms'] = sorted(row['forms'])
+            row['subjects'] = sorted(row['subjects'])
+            row['last_submitted_at'] = (
+                row['last_submitted_at'].isoformat()
+                if row['last_submitted_at']
+                else None
+            )
+
+        for row in department_map.values():
+            row['completion_pct'] = round((row['complete'] / row['total'] * 100), 1) if row['total'] else 0.0
+
+        summary['completion_pct'] = round((summary['complete'] / summary['total'] * 100), 1) if summary['total'] else 0.0
+
+        return Response({
+            'active_year': active_year.year if active_year else 'N/A',
+            'active_term': active_term.get_term_display(),
+            'summary': summary,
+            'teachers': list(teacher_map.values()),
+            'departments': sorted(department_map.values(), key=lambda row: row['name']),
+            'forms': sorted(forms),
+            'generated_at': timezone.now().isoformat(),
+        })
+
+
+class VPAssignmentDeficitMonitorView(APIView):
+    """
+    GET /api/teacher/vp-assignment-deficits/
+    Returns subject-class teacher assignment coverage for the active academic term.
+    """
+    permission_classes = [IsAuthenticated]
+
+    def get(self, request):
+        if getattr(request.user, 'role', None) != 'TEACHER':
+            return Response({'detail': 'Teacher access only.'}, status=403)
+
+        teacher_profile = getattr(request.user, 'teacher_profile', None)
+        if not teacher_profile:
+            return Response({'detail': 'Teacher profile not found.'}, status=403)
+
+        if getattr(teacher_profile, 'designation', None) != 'VICE_PRINCIPAL':
+            return Response({'detail': 'VP access only.'}, status=403)
+
+        school = teacher_profile.school
+        active_year = AcademicYear.objects.filter(
+            school=school,
+            is_active=True,
+        ).order_by('-updated_at', '-pk').first()
+        active_term = AcademicTerm.objects.filter(
+            school=school,
+            is_active=True,
+            year=active_year,
+        ).order_by('-updated_at', '-pk').first() if active_year else None
+
+        if not active_term:
+            return Response({'detail': 'No active term set.'}, status=400)
+
+        department_id = request.query_params.get('department_id')
+        form_id = request.query_params.get('form_id')
+
+        # Get ALL active forms in the school to check coverage of all subject-form combinations.
+        # This ensures we capture deficits for:
+        # 1. Forms with ZERO assignments (completely unassigned classes like Early Grade)
+        # 2. Forms with incomplete assignments (some subjects assigned, others missing)
+        # Note: TenantAwareManager automatically filters out soft-deleted forms (is_deleted=False)
+        assignment_form_ids = list(
+            SchoolForm.objects.filter(
+                school=school,
+            ).values_list('id', flat=True)
+        )
+
+        # Apply filters at the form-id level
+        filter_form_ids = assignment_form_ids
+        if department_id and department_id != 'ALL':
+            filter_form_ids = [
+                fid for fid in filter_form_ids
+                if str(SchoolForm.objects.filter(id=fid, school=school).values_list('department_id', flat=True).first() or '') == str(department_id)
+            ]
+
+        if form_id and form_id != 'ALL':
+            filter_form_ids = [int(form_id)] if str(form_id).isdigit() else []
+
+        # Student counts are still based on current enrollments
+        enrollment_counts = {
+            row['form_id']: row['student_count']
+            for row in StudentEnrollment.objects.filter(
+                school=school,
+                academic_year=active_year,
+                is_current=True,
+                form__isnull=False,
+                form_id__in=filter_form_ids,
+            ).values('form_id').annotate(student_count=models.Count('id'))
+        }
+
+        all_active_forms = list(SchoolForm.objects.filter(
+            school=school,
+            id__in=filter_form_ids,
+        ).select_related('department').order_by('department__name', 'name'))
+
+        forms_qs = SchoolForm.objects.filter(
+            school=school,
+            id__in=filter_form_ids,
+        ).select_related('department').prefetch_related('subjects').order_by('department__name', 'name')
+
+        assignments = {
+            (assignment.form_id, assignment.subject_id): assignment
+            for assignment in SubjectAssignmentToTeacher.objects.filter(
+                school=school,
+                term=active_term,
+                form_id__in=filter_form_ids,
+            ).select_related('teacher__user', 'teacher__department', 'subject', 'form')
+        }
+
+        eligible_teacher_counts = {}
+        for row in TeacherProfile.objects.filter(
+            school=school,
+            is_active=True,
+            status='ACTIVE',
+        ).values('department_id').annotate(count=models.Count('id')):
+            eligible_teacher_counts[row['department_id']] = row['count']
+
+        rows = []
+        department_map = {}
+        affected_form_ids = set()
+        summary = {
+            'expected': 0,
+            'assigned': 0,
+            'deficit': 0,
+            'missing': 0,
+            'inactive_teacher': 0,
+            'coverage_pct': 0.0,
+            'affected_students': 0,
+        }
+
+        for form in forms_qs:
+            subjects = sorted(form.subjects.all(), key=lambda subject: subject.name)
+            student_count = enrollment_counts.get(form.id, 0)
+            department_name = form.department.name if form.department else 'Unassigned'
+
+            dept_row = department_map.setdefault(
+                department_name,
+                {
+                    'name': department_name,
+                    'expected': 0,
+                    'assigned': 0,
+                    'deficit': 0,
+                    'coverage_pct': 0.0,
+                },
+            )
+
+            for subject in subjects:
+                assignment = assignments.get((form.id, subject.id))
+                teacher = assignment.teacher if assignment else None
+                teacher_active = bool(
+                    teacher
+                    and teacher.is_active
+                    and teacher.status == TeacherProfile.EmploymentStatus.ACTIVE
+                )
+
+                if assignment is None:
+                    row_status = 'MISSING_ASSIGNMENT'
+                    summary['missing'] += 1
+                elif not teacher_active:
+                    row_status = 'INACTIVE_TEACHER'
+                    summary['inactive_teacher'] += 1
+                else:
+                    row_status = 'COVERED'
+
+                is_deficit = row_status != 'COVERED'
+                if is_deficit:
+                    affected_form_ids.add(form.id)
+
+                summary['expected'] += 1
+                dept_row['expected'] += 1
+                if is_deficit:
+                    summary['deficit'] += 1
+                    dept_row['deficit'] += 1
+                else:
+                    summary['assigned'] += 1
+                    dept_row['assigned'] += 1
+
+                rows.append({
+                    'id': f'{form.id}-{subject.id}',
+                    'department_id': form.department_id,
+                    'department': department_name,
+                    'form_id': form.id,
+                    'form': form.name,
+                    'form_code': form.code,
+                    'subject_id': subject.id,
+                    'subject': subject.name,
+                    'subject_code': subject.code,
+                    'student_count': student_count,
+                    'status': row_status,
+                    'teacher': {
+                        'id': teacher.id,
+                        'uuid': str(teacher.uuid),
+                        'name': teacher.user.get_full_name() if teacher.user else 'Unknown Teacher',
+                        'employee_id': teacher.employee_id,
+                        'status': teacher.status,
+                    } if teacher else None,
+                    'assignment_id': assignment.id if assignment else None,
+                    'eligible_teacher_count': eligible_teacher_counts.get(form.department_id, 0),
+                })
+
+        for row in department_map.values():
+            row['coverage_pct'] = round((row['assigned'] / row['expected'] * 100), 1) if row['expected'] else 0.0
+
+        summary['coverage_pct'] = round((summary['assigned'] / summary['expected'] * 100), 1) if summary['expected'] else 0.0
+        summary['affected_students'] = sum(enrollment_counts.get(form_id, 0) for form_id in affected_form_ids)
+
+        department_options = {}
+        for form in all_active_forms:
+            if form.department_id and form.department_id not in department_options:
+                department_options[form.department_id] = {
+                    'id': form.department_id,
+                    'name': form.department.name,
+                }
+
+        form_options = [
+            {
+                'id': form.id,
+                'name': form.name,
+                'code': form.code,
+                'department_id': form.department_id,
+                'department': form.department.name if form.department else 'Unassigned',
+            }
+            for form in all_active_forms
+        ]
+
+        return Response({
+            'active_year': active_year.year if active_year else 'N/A',
+            'active_term': active_term.get_term_display(),
+            'summary': summary,
+            'deficits': rows,
+            'departments': sorted(department_map.values(), key=lambda row: row['name']),
+            'forms': sorted({row['form'] for row in rows}),
+            'filter_options': {
+                'departments': sorted(department_options.values(), key=lambda row: row['name']),
+                'forms': form_options,
+            },
+            'generated_at': timezone.now().isoformat(),
+        })
+
+
 class AdminGradingCriteriaView(APIView):
     """
     Administrative API for managing grading schemes.
@@ -2283,3 +2872,104 @@ class TeacherClassExcelImportView(APIView):
             if hasattr(e, 'message_dict'):
                 msg = "; ".join([f"{k}: {', '.join(v)}" for k, v in e.message_dict.items()])
             results['errors'].append(f"Student {enrollment.student.admission_number} Remarks: {msg}")
+
+
+# --- Vice Principal Permissions Management ---
+class AdminVPPermissionsView(APIView):
+    """
+    Admin API for managing Vice Principal granular permissions.
+    
+    GET  /api/admin/staff/<uuid>/vp-permissions/   → Fetch VP permissions
+    PATCH /api/admin/staff/<uuid>/vp-permissions/  → Update VP permissions
+    """
+    permission_classes = [IsAuthenticated]
+    
+    def get(self, request, staff_uuid=None):
+        """Fetch VP permissions for a staff member."""
+        if request.user.role != 'ADMIN':
+            return Response({'detail': 'Admin access required.'}, status=status.HTTP_403_FORBIDDEN)
+        
+        if not staff_uuid:
+            return Response({'detail': 'staff_uuid is required.'}, status=status.HTTP_400_BAD_REQUEST)
+        
+        try:
+            teacher = TeacherProfile.objects.get(uuid=staff_uuid)
+            
+            # Only VPs can have granular permissions
+            if teacher.designation != teacher.Designation.VICE_PRINCIPAL:
+                return Response(
+                    {'detail': 'This staff member is not a Vice Principal.'},
+                    status=status.HTTP_400_BAD_REQUEST
+                )
+            
+            return Response({
+                'vp_permissions': teacher.get_all_vp_permissions(),
+                'designation': teacher.designation,
+                'full_name': teacher.user.get_full_name()
+            })
+        except TeacherProfile.DoesNotExist:
+            return Response({'detail': 'Staff member not found.'}, status=status.HTTP_404_NOT_FOUND)
+    
+    def patch(self, request, staff_uuid=None):
+        """Update VP permissions for a staff member."""
+        if request.user.role != 'ADMIN':
+            return Response({'detail': 'Admin access required.'}, status=status.HTTP_403_FORBIDDEN)
+        
+        if not staff_uuid:
+            return Response({'detail': 'staff_uuid is required.'}, status=status.HTTP_400_BAD_REQUEST)
+        
+        try:
+            teacher = TeacherProfile.objects.get(uuid=staff_uuid)
+            
+            # Only VPs can have granular permissions
+            if teacher.designation != teacher.Designation.VICE_PRINCIPAL:
+                return Response(
+                    {'detail': 'This staff member is not a Vice Principal.'},
+                    status=status.HTTP_400_BAD_REQUEST
+                )
+            
+            # Extract the vp_permissions dict from request
+            new_permissions = request.data.get('vp_permissions', {})
+            
+            if not isinstance(new_permissions, dict):
+                return Response(
+                    {'detail': 'vp_permissions must be a dictionary.'},
+                    status=status.HTTP_400_BAD_REQUEST
+                )
+            
+            # Validate that only known permission keys are being set
+            valid_keys = set(teacher.VP_PERMISSIONS_DEFAULT.keys())
+            provided_keys = set(new_permissions.keys())
+            
+            if not provided_keys.issubset(valid_keys):
+                invalid_keys = provided_keys - valid_keys
+                return Response(
+                    {'detail': f'Invalid permission keys: {invalid_keys}'},
+                    status=status.HTTP_400_BAD_REQUEST
+                )
+            
+            # Update the permissions
+            teacher.vp_permissions = new_permissions
+            teacher.save(update_fields=['vp_permissions'])
+            
+            # Record audit log
+            record_security_event(
+                event_type='VP_PERMISSIONS_UPDATED',
+                outcome='SUCCESS',
+                request=request,
+                user=request.user,
+                description=f'Updated VP permissions for {teacher.user.get_full_name()}',
+                metadata={
+                    'affected_user_uuid': str(teacher.user.uuid),
+                    'affected_staff_uuid': str(teacher.uuid),
+                    'updated_permissions': list(new_permissions.keys()),
+                },
+            )
+            
+            return Response({
+                'detail': 'VP permissions updated successfully.',
+                'vp_permissions': teacher.get_all_vp_permissions()
+            }, status=status.HTTP_200_OK)
+        
+        except TeacherProfile.DoesNotExist:
+            return Response({'detail': 'Staff member not found.'}, status=status.HTTP_404_NOT_FOUND)

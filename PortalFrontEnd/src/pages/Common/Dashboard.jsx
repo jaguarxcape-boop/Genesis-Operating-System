@@ -23,9 +23,15 @@ export default function Dashboard() {
         case 'ADMIN':
           targetPath = PATHS.ADMIN.DASHBOARD;
           break;
-        case 'TEACHER':
-          targetPath = PATHS.TEACHER.DASHBOARD;
+        case 'TEACHER': {
+          const designation = user?.teacher_profile?.designation || user?.designation;
+          if (designation === 'VICE_PRINCIPAL') {
+            targetPath = PATHS.TEACHER.VP_DASHBOARD;
+          } else {
+            targetPath = PATHS.TEACHER.DASHBOARD;
+          }
           break;
+        }
         case 'STUDENT':
           targetPath = PATHS.STUDENT.DASHBOARD;
           break;

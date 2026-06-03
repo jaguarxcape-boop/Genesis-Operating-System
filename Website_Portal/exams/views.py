@@ -14,6 +14,7 @@ from .serializers import (
 )
 from academics.models import Subject, SchoolForm
 from students.models import StudentProfile, StudentEnrollment
+from portal.api.permissions import IsAdminOrVPReadOnly
 
 
 class IsAdminOrTeacherReadOnly(IsAuthenticated):
@@ -46,7 +47,7 @@ class MockGradingScaleViewSet(viewsets.ModelViewSet):
 
 class MockExaminationViewSet(viewsets.ModelViewSet):
     serializer_class = MockExaminationSerializer
-    permission_classes = [IsAdminOrTeacherReadOnly]
+    permission_classes = [IsAdminOrVPReadOnly]
     
     def get_queryset(self):
         user = self.request.user
@@ -153,7 +154,7 @@ class MockExaminationViewSet(viewsets.ModelViewSet):
 
 class MockResultViewSet(viewsets.ModelViewSet):
     serializer_class = MockResultSerializer
-    permission_classes = [IsAdminOrTeacherReadOnly]
+    permission_classes = [IsAdminOrVPReadOnly]
     
     def get_queryset(self):
         queryset = MockResult.objects.all()

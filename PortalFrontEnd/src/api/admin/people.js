@@ -26,6 +26,14 @@ export const updateTeacherProfile = async (uuid, data) => {
     return await apiPatch(`${API_BASE}/staff/profiles/${uuid}/`, data);
 };
 
+export const getVPPermissions = async (uuid) => {
+    return await apiGet(`${API_BASE}/staff/${uuid}/vp-permissions/`);
+};
+
+export const updateVPPermissions = async (uuid, data) => {
+    return await apiPatch(`${API_BASE}/staff/${uuid}/vp-permissions/`, { vp_permissions: data });
+};
+
 export const registerUser = async (userData) => {
     return await apiPost(`${API_BASE}/accounts/users/`, userData);
 };
@@ -66,6 +74,10 @@ export const updateUserAuth = async (userId, payload) => {
     return await apiPatch(`${API_BASE}/accounts/users/${userId}/`, payload);
 };
 
+export const getUser = async (userId) => {
+    return await apiGet(`${API_BASE}/accounts/users/${userId}/`);
+};
+
 export const fetchTeacherLoad = async (teacherId) => {
     const [subjects, forms] = await Promise.all([
         apiGet(`${API_BASE}/staff/subject-assignments/?teacher=${teacherId}`),
@@ -84,3 +96,6 @@ export const deassignSubject = async (assignmentId) => {
 export const deassignForm = async (assignmentId) => {
     return apiDelete(`${API_BASE}/staff/form-assignments/${assignmentId}/`);
 };
+
+// Re-export role helpers from roles module for convenience
+export { listRoles } from './roles';

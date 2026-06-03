@@ -1,6 +1,7 @@
 import logging
 from django.db import IntegrityError, transaction
 from django.db.models import Q
+from django.shortcuts import get_object_or_404
 from rest_framework import viewsets, status
 from rest_framework.response import Response
 from rest_framework.permissions import IsAuthenticated
@@ -18,6 +19,7 @@ from .serializers import (
 from staff.models import SubjectAssignmentToTeacher, FormAssignmentToTeacher
 from students.models import StudentEnrollment
 from portal.tenant_context import get_current_school_id
+from portal.api.permissions import IsAdminOrViceOfficialPermission, IsAdminOrVPReadOnly
 
 class IsTeacherOrAdminPermission(IsAuthenticated):
     """
@@ -63,7 +65,7 @@ from .lifecycle import TermRolloverManager, YearRolloverManager
 
 class AcademicYearViewSet(viewsets.ModelViewSet):
     serializer_class = AcademicYearSerializer
-    permission_classes = [InternalAdminPermission]
+    permission_classes = [IsAdminOrViceOfficialPermission]
 
     def get_queryset(self):
         queryset = AcademicYear.objects.all()
@@ -120,7 +122,7 @@ class AcademicYearViewSet(viewsets.ModelViewSet):
 
 class AcademicTermViewSet(viewsets.ModelViewSet):
     serializer_class = AcademicTermSerializer
-    permission_classes = [InternalAdminPermission]
+    permission_classes = [IsAdminOrViceOfficialPermission]
 
     def get_queryset(self):
         queryset = AcademicTerm.objects.all()
@@ -214,14 +216,97 @@ class AcademicTermViewSet(viewsets.ModelViewSet):
 
 class DepartmentViewSet(viewsets.ModelViewSet):
     serializer_class = DepartmentSerializer
-    permission_classes = [InternalAdminPermission]
+    permission_classes = [IsAdminOrViceOfficialPermission]
 
     def get_queryset(self):
         return Department.objects.all()
 
+    @action(detail=True, methods=['get'], url_path='subject-matrix')
+    def subject_matrix(self, request, pk=None):
+        """
+        Returns a matrix of subjects and forms for the department.
+        Used to streamline the curriculum mapping process (assigning subjects to classes).
+        """
+        department = self.get_object()
+        school = request.user.school
+
+        # Get all forms and subjects within this specific department scope
+        forms = SchoolForm.objects.filter(department=department, school=school).order_by('name')
+        subjects = Subject.objects.filter(department=department, school=school).order_by('name')
+
+        form_data = [{'id': f.id, 'name': f.name, 'code': f.code} for f in forms]
+        subject_data = []
+
+        for s in subjects:
+            # Find which forms (within this department) are currently assigned this subject
+            # Uses the M2M relationship 'forms' on the Subject model
+            assigned_form_ids = list(s.forms.filter(department=department).values_list('id', flat=True))
+            subject_data.append({
+                'id': s.id,
+                'name': s.name,
+                'code': s.code,
+                'assigned_form_ids': assigned_form_ids
+            })
+
+        return Response({
+            'department_id': department.id,
+            'department_name': department.get_name_display(),
+            'forms': form_data,
+            'subjects': subject_data
+        })
+
+    @action(detail=True, methods=['post'], url_path='bulk-assign-subjects')
+    def bulk_assign_subjects(self, request, pk=None):
+        """
+        Atomic bulk update of subject-to-form mappings for a department.
+        Reduces the 'tedious' nature of one-by-one assignments.
+        Expects: { "matrix": { "subject_id": [form_id, ...], ... } }
+        """
+        department = self.get_object()
+        matrix = request.data.get('matrix', {})
+
+        if not isinstance(matrix, dict):
+            return Response({'detail': 'Matrix must be a dictionary mapping subject IDs to lists of form IDs.'}, status=status.HTTP_400_BAD_REQUEST)
+
+        with transaction.atomic():
+            for subject_id, form_ids in matrix.items():
+                # Security: Ensure the subject belongs to the department context
+                subject = get_object_or_404(Subject, pk=subject_id, department=department)
+                
+                # Filter form_ids to only include those that actually belong to this department
+                # This prevents cross-department data corruption via malformed requests
+                valid_forms = SchoolForm.objects.filter(department=department, id__in=form_ids)
+                subject.forms.set(valid_forms)
+
+        return Response({'success': True, 'detail': 'Curriculum matrix updated successfully.'})
+
+    @action(detail=True, methods=['post'], url_path='clone-form-curriculum')
+    def clone_form_curriculum(self, request, pk=None):
+        """
+        Copies all subject assignments from one form to another within the same department.
+        """
+        from_form_id = request.data.get('from_form_id')
+        to_form_id = request.data.get('to_form_id')
+        
+        if not from_form_id or not to_form_id:
+            return Response({'detail': 'Both from_form_id and to_form_id are required.'}, status=status.HTTP_400_BAD_REQUEST)
+            
+        department = self.get_object()
+        from_form = get_object_or_404(SchoolForm, pk=from_form_id, department=department)
+        to_form = get_object_or_404(SchoolForm, pk=to_form_id, department=department)
+        
+        with transaction.atomic():
+            # Sync the M2M relationship
+            to_form.subjects.set(from_form.subjects.all())
+            
+        return Response({
+            'success': True, 
+            'detail': f'Curriculum successfully cloned from {from_form.name} to {to_form.name}.'
+        })
+
 class SchoolFormViewSet(viewsets.ModelViewSet):
     serializer_class = SchoolFormSerializer
-    permission_classes = [IsAdminOrTeacherReadOnly]
+    permission_classes = [IsAdminOrVPReadOnly]
 
     def get_queryset(self):
         user = self.request.user
@@ -245,7 +330,7 @@ class SchoolFormViewSet(viewsets.ModelViewSet):
 
 class SubjectViewSet(viewsets.ModelViewSet):
     serializer_class = SubjectSerializer
-    permission_classes = [IsAdminOrTeacherReadOnly]
+    permission_classes = [IsAdminOrVPReadOnly]
 
     def get_queryset(self):
         user = self.request.user
@@ -269,41 +354,41 @@ class SubjectViewSet(viewsets.ModelViewSet):
 
 class TimetableViewSet(viewsets.ModelViewSet):
     serializer_class = TimetableSerializer
-    permission_classes = [InternalAdminPermission]
+    permission_classes = [IsAdminOrViceOfficialPermission]
 
     def get_queryset(self):
         return Timetable.objects.all().order_by('term', 'form', 'day_of_week', 'start_time')
 
 class GradingCriteriaViewSet(viewsets.ModelViewSet):
     serializer_class = GradingCriteriaSerializer
-    permission_classes = [InternalAdminPermission]
+    permission_classes = [IsAdminOrViceOfficialPermission]
 
     def get_queryset(self):
         return GradingCriteria.objects.all().order_by('-is_active', '-created_at')
 
 class GradeResultViewSet(viewsets.ModelViewSet):
     serializer_class = GradeResultSerializer
-    permission_classes = [InternalAdminPermission]
+    permission_classes = [IsAdminOrViceOfficialPermission]
 
     def get_queryset(self):
         return GradeResult.objects.all().order_by('term', 'subject', 'student')
 
 class GradeAuditLogViewSet(viewsets.ReadOnlyModelViewSet):
     serializer_class = GradeAuditLogSerializer
-    permission_classes = [InternalAdminPermission]
+    permission_classes = [IsAdminOrViceOfficialPermission]
 
     def get_queryset(self):
         return GradeAuditLog.objects.all().order_by('-changed_at')
 
 class ClassTeacherRemarkViewSet(viewsets.ModelViewSet):
     serializer_class = ClassTeacherRemarkSerializer
-    permission_classes = [InternalAdminPermission]
+    permission_classes = [IsAdminOrViceOfficialPermission]
 
     def get_queryset(self):
         return ClassTeacherRemark.objects.all().order_by('term', 'student')
 
 class AcademicReportViewSet(viewsets.ViewSet):
-    permission_classes = [InternalAdminPermission]
+    permission_classes = [IsAdminOrViceOfficialPermission]
 
     @action(detail=False, methods=['get'], url_path='student/(?P<student_id>[^/.]+)/term/(?P<term_id>[^/.]+)')
     def student_terminal_report(self, request, student_id=None, term_id=None):
@@ -313,7 +398,7 @@ class AcademicReportViewSet(viewsets.ViewSet):
         return Response(data)
 
 class FormPerformanceViewSet(viewsets.ViewSet):
-    permission_classes = [InternalAdminPermission]
+    permission_classes = [IsAdminOrViceOfficialPermission]
 
     @action(detail=False, methods=['get'], url_path='form/(?P<form_id>[^/.]+)/term/(?P<term_id>[^/.]+)/ranking')
     def class_ranking(self, request, form_id=None, term_id=None):
@@ -323,7 +408,7 @@ class FormPerformanceViewSet(viewsets.ViewSet):
         return Response(ranking)
 
 class AcademicLifecycleViewSet(viewsets.ViewSet):
-    permission_classes = [InternalAdminPermission]
+    permission_classes = [IsAdminOrViceOfficialPermission]
 
     TERM_ORDER = ['FIRST_TERM', 'SECOND_TERM', 'THIRD_TERM']
 

@@ -1,0 +1,319 @@
+.vp-page-wrap {
+  min-height: 60vh;
+  padding: 18px 0;
+}
+
+.vp-page-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+
+.vp-page-title {
+  font-size: 20px;
+  font-weight: 700;
+  margin: 0 0 6px 0;
+}
+
+.vp-page-subtitle {
+  margin: 0;
+  opacity: 0.9;
+  font-size: 13px;
+}
+
+.vp-page-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.vp-cta-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 8px 12px;
+  border-radius: 10px;
+  background: rgba(56, 189, 248, 0.12);
+  border: 1px solid rgba(56, 189, 248, 0.35);
+  color: rgba(255, 255, 255, 0.95);
+  font-weight: 600;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.vp-cta-link:hover {
+  background: rgba(56, 189, 248, 0.18);
+}
+
+.vp-tabs-row {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-bottom: 12px;
+}
+
+.vp-tab-btn {
+  cursor: pointer;
+  border-radius: 12px;
+  padding: 10px 12px;
+  border: 1px solid rgba(148, 163, 184, 0.22);
+  background: rgba(2, 6, 23, 0.2);
+  color: rgba(255, 255, 255, 0.88);
+  font-weight: 700;
+  display: inline-flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.vp-tab-btn.active {
+  border-color: rgba(56, 189, 248, 0.6);
+  background: rgba(56, 189, 248, 0.12);
+  color: rgba(255, 255, 255, 0.98);
+}
+
+.vp-tab-count {
+  font-size: 12px;
+  opacity: 0.9;
+  padding: 2px 8px;
+  border-radius: 999px;
+  border: 1px solid rgba(148, 163, 184, 0.22);
+}
+
+.vp-filter-grid {
+  display: grid;
+  grid-template-columns: 1fr 220px 220px;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+@media (max-width: 900px) {
+  .vp-filter-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.vp-filter-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: rgba(2, 6, 23, 0.15);
+  border: 1px solid rgba(148, 163, 184, 0.18);
+  border-radius: 12px;
+  padding: 10px 12px;
+}
+
+.vp-filter-input {
+  width: 100%;
+  outline: none;
+  border: none;
+  background: transparent;
+  color: rgba(255, 255, 255, 0.92);
+  font-size: 14px;
+}
+
+.vp-filter-select {
+  width: 100%;
+  outline: none;
+  border: none;
+  background: transparent;
+  color: rgba(255, 255, 255, 0.92);
+  font-size: 14px;
+}
+
+.vp-loader-wrap {
+  padding: 18px 0;
+  display: flex;
+  justify-content: center;
+}
+
+.vp-error-state {
+  min-height: 220px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.85rem;
+  padding: 2rem;
+  color: var(--text-muted);
+  text-align: center;
+}
+
+.vp-error-state svg {
+  color: #f87171;
+}
+
+.vp-error-state p {
+  max-width: 420px;
+  margin: 0;
+  color: rgba(255, 255, 255, 0.74);
+  font-size: 0.92rem;
+  line-height: 1.5;
+}
+
+/* --- Admin-like table styles (reuse same classnames as PeopleManager.css) --- */
+.table-scroll-container {
+  width: 100%;
+  overflow-x: auto;
+}
+
+.vp-table-scroll {
+  overflow-x: auto;
+}
+
+/* VP page currently renders with .directory-table in the JSX, so style it here */
+.directory-table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+}
+
+.directory-table th {
+  padding-bottom: 0.75rem;
+  padding-right: 1rem;
+  font-size: 0.75rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--text-muted);
+  border-bottom: 1px solid var(--border-glass);
+}
+
+.directory-table td {
+  padding: 1rem 1rem 1rem 0;
+  font-size: 0.875rem;
+  border-bottom: 1px solid var(--border-glass);
+}
+
+.directory-table tr:hover {
+  background: rgba(255, 255, 255, 0.05);
+}
+
+.id-cell {
+  color: var(--primary-accent);
+  font-weight: 500;
+}
+
+.name-cell p {
+  margin: 0;
+}
+
+.name-cell .subtext {
+  font-size: 0.75rem;
+  color: var(--text-muted);
+}
+
+/* --- Admin-like tab styles --- */
+.directory-tabs {
+  display: flex;
+  border-bottom: 1px solid var(--border-glass);
+  overflow-x: auto;
+}
+
+.tab-trigger {
+  padding: 0.75rem 1.5rem;
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: var(--text-muted);
+  background: transparent;
+  border: none;
+  border-bottom: 2px solid transparent;
+  cursor: pointer;
+  transition: var(--transition-smooth);
+  white-space: nowarp;
+}
+
+.tab-trigger:hover {
+  color: var(--text-primary);
+}
+
+.tab-trigger.active {
+  color: var(--primary-accent);
+  border-bottom-color: var(--primary-accent);
+}
+
+.status-indicator {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-weight: 700;
+  font-size: 12px;
+}
+
+.status-indicator.active {
+  background: rgba(34, 197, 94, 0.16);
+  color: rgba(134, 239, 172, 0.95);
+  border: 1px solid rgba(34, 197, 94, 0.35);
+}
+
+.status-indicator.on_leave {
+  background: rgba(245, 158, 11, 0.16);
+  color: rgba(251, 191, 36, 0.95);
+  border: 1px solid rgba(245, 158, 11, 0.35);
+}
+
+.status-indicator.sabbatical {
+  background: rgba(99, 102, 241, 0.16);
+  color: rgba(165, 180, 252, 0.95);
+  border: 1px solid rgba(99, 102, 241, 0.35);
+}
+
+.status-indicator.resigned {
+  background: rgba(239, 68, 68, 0.16);
+  color: rgba(248, 113, 113, 0.95);
+  border: 1px solid rgba(239, 68, 68, 0.35);
+}
+
+.status-indicator.inactive {
+  background: rgba(249, 115, 22, 0.16);
+  color: rgba(253, 186, 116, 0.95);
+  border: 1px solid rgba(249, 115, 22, 0.35);
+}
+
+/* Approvals List */
+.approvals-list {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.approval-card {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 1rem;
+  background: rgba(30, 41, 59, 0.2);
+  border: 1px solid var(--border-glass);
+  border-radius: 12px;
+  transition: var(--transition-smooth);
+}
+
+.approval-card:hover {
+  background: rgba(30, 41, 59, 0.4);
+}
+
+.approval-user-info {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+
+.user-avatar-placeholder {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: rgba(56, 189, 248, 0.1);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+  color: var(--primary-accent);
+}
+
+.role-badge {
+  font-weight: 700;
+  color: var(--accent-gold);
+}

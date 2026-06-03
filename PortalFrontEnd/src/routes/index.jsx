@@ -44,6 +44,10 @@ const TeacherAuditLog = lazy(() => import('../pages/Teacher/TeacherAuditLog'));
 const TeacherClassOverview = lazy(() => import('../pages/Teacher/TeacherClassOverview'));
 const TeacherAssignmentAnalytics = lazy(() => import('../pages/Teacher/TeacherAssignmentAnalytics'));
 const TeacherMockExamManager = lazy(() => import('../pages/Teacher/TeacherMockExamManager'));
+const VPDashboard = lazy(() => import('../pages/Teacher/VPDashboard'));
+const VPAdmissions = lazy(() => import('../pages/Teacher/VPAdmissions'));
+const VPGradingOverview = lazy(() => import('../pages/Teacher/VPGradingOverview'));
+const VPAssignmentDeficitMonitor = lazy(() => import('../pages/Teacher/VPAssignmentDeficitMonitor'));
 
 // Admin Pages
 const AdminDashboard = lazy(() => import('../pages/Admin/AdminDashboard'));
@@ -53,6 +57,8 @@ const AdminFinance = lazy(() => import('../pages/Admin/AdminFinance'));
 const FinanceRollover = lazy(() => import('../pages/Admin/FinanceRollover'));
 const EndCycleDashboard = lazy(() => import('../pages/Admin/EndCycleDashboard'));
 const PeopleManager = lazy(() => import('../pages/Admin/PeopleManager'));
+const AdminRoles = lazy(() => import('../pages/Admin/AdminRoles'));
+const AdminPermissions = lazy(() => import('../pages/Admin/AdminPermissions'));
 const AcademicsManager = lazy(() => import('../pages/Admin/AcademicsManager'));
 const AssignmentManager = lazy(() => import('../pages/Admin/AssignmentManager'));
 const AdminEnrollments = lazy(() => import('../pages/Admin/AdminEnrollments'));
@@ -137,6 +143,10 @@ export const router = createBrowserRouter([
                     { path: PATHS.TEACHER.ANALYTICS(), element: <SuspenseWrapper><TeacherAssignmentAnalytics /></SuspenseWrapper> },
                     { path: PATHS.TEACHER.PROFILE, element: <SuspenseWrapper><TeacherProfile /></SuspenseWrapper> },
                     { path: PATHS.TEACHER.AUDIT_LOG, element: <SuspenseWrapper><TeacherAuditLog /></SuspenseWrapper> },
+                    { path: PATHS.TEACHER.VP_DASHBOARD, element: <SuspenseWrapper><VPDashboard /></SuspenseWrapper> },
+                    { path: PATHS.TEACHER.VP_ADMISSIONS, element: <SuspenseWrapper><VPAdmissions /></SuspenseWrapper> },
+                    { path: PATHS.TEACHER.VP_GRADING, element: <SuspenseWrapper><VPGradingOverview /></SuspenseWrapper> },
+                    { path: PATHS.TEACHER.VP_ASSIGNMENT_DEFICITS, element: <SuspenseWrapper><VPAssignmentDeficitMonitor /></SuspenseWrapper> },
                     { path: PATHS.TEACHER.MOCK_EXAMS, element: <SuspenseWrapper><TeacherMockExamManager /></SuspenseWrapper> },
                 ]
             },
@@ -155,6 +165,8 @@ export const router = createBrowserRouter([
                     { path: PATHS.ADMIN.FINANCE_ROLLOVER, element: <SuspenseWrapper><FinanceRollover /></SuspenseWrapper> },
                     { path: PATHS.ADMIN.END_CYCLE, element: <SuspenseWrapper><EndCycleDashboard /></SuspenseWrapper> },
                     { path: PATHS.ADMIN.PEOPLE, element: <SuspenseWrapper><PeopleManager /></SuspenseWrapper> },
+                    { path: PATHS.ADMIN.ROLES, element: <SuspenseWrapper><AdminRoles /></SuspenseWrapper> },
+                    { path: PATHS.ADMIN.PERMISSIONS, element: <SuspenseWrapper><AdminPermissions /></SuspenseWrapper> },
                     { path: PATHS.ADMIN.ACADEMICS, element: <SuspenseWrapper><AcademicsManager /></SuspenseWrapper> },
                     { path: PATHS.ADMIN.ASSIGNMENTS, element: <SuspenseWrapper><AssignmentManager /></SuspenseWrapper> },
                     { path: PATHS.ADMIN.ENROLLMENTS, element: <SuspenseWrapper><AdminEnrollments /></SuspenseWrapper> },
@@ -180,4 +192,3 @@ export const router = createBrowserRouter([
 ], {
     basename: routerBasename
 });
-

@@ -122,6 +122,49 @@ class TeacherProfile(TenantAwareModel):
     # --- Legacy Migration ---
     extra_data = models.JSONField(default=dict, blank=True)
 
+    # --- Vice Principal Governance Permissions ---
+    # Only meaningful when designation == VICE_PRINCIPAL.
+    # The Admin (Headmaster) can toggle each permission from the portal.
+    VP_PERMISSIONS_DEFAULT = {
+        # Admissions & Users
+        'can_approve_users': False,
+        'can_manage_students': False,
+        'can_manage_staff': False,
+        'can_deactivate_users': False,
+        'can_reset_passwords': False,
+        # Academics & Operations
+        'can_manage_academics': False,
+        'can_assign_teachers': False,
+        'can_manage_grading': False,
+        'can_manage_clearance': False,
+        'can_export_data': False,
+        'can_manage_disputes': False,
+        # Oversight & Finance
+        'can_view_finance': False,
+        'can_manage_finance': False,
+        'can_view_audit_logs': False,
+        'can_view_analytics': False,
+    }
+
+    vp_permissions = models.JSONField(
+        default=dict,
+        blank=True,
+        help_text="Granular VP permissions set by the Headmaster. Only used when designation is VICE_PRINCIPAL."
+    )
+
+    def get_vp_permission(self, perm_key):
+        """Return the effective value of a VP permission, falling back to the default (False)."""
+        if self.designation != self.Designation.VICE_PRINCIPAL:
+            return False
+        return self.vp_permissions.get(perm_key, self.VP_PERMISSIONS_DEFAULT.get(perm_key, False))
+
+    def get_all_vp_permissions(self):
+        """Return the full permissions dict with defaults merged in."""
+        merged = dict(self.VP_PERMISSIONS_DEFAULT)
+        if self.designation == self.Designation.VICE_PRINCIPAL:
+            merged.update(self.vp_permissions)
+        return merged
+
     # --- Metadata ---
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)

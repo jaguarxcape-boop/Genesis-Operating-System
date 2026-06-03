@@ -11,8 +11,12 @@ import {
   getYears, getTerms, getDepartments, getForms, getSubjects, 
   createTerm, createDepartment, createForm, createSubject,
   updateTerm, updateDepartment, updateForm, updateSubject,
-  generateCalendarDays
+  generateCalendarDays,
+  getSubjectMatrix,
+  bulkAssignSubjects,
+  cloneFormCurriculum
 } from '../../api/admin/academics';
+
 import { getCalendarDays, updateCalendarDay } from '../../api/admin/attendance';
 import { apiGet } from '../../api/auth/client';
 import { getEnrollments, getSubjectAssignments, getStaff } from '../../api/admin/people';
@@ -94,6 +98,12 @@ export default function AcademicsManager() {
   const [rangeTo, setRangeTo] = useState('');
   const [bulkStatus, setBulkStatus] = useState('HOLIDAY');
   const [selectedCurriculumIds, setSelectedCurriculumIds] = useState([]);
+
+  // Bulk matrix snapshot for selected department
+  const [matrixSnapshot, setMatrixSnapshot] = useState(null);
+  const [cloneFromFormId, setCloneFromFormId] = useState('');
+  const [cloneToFormId, setCloneToFormId] = useState('');
+
 
   const toggleSidebar = () => setSidebarOpen(v => !v);
 
@@ -314,62 +324,85 @@ export default function AcademicsManager() {
     }
     setEditingItem(null);
     setModalOpen(type);
-    
-    if (type === 'class_curriculum' && selectedFormId) {
-      const currentSubjects = data.subjects
-        .filter(s => s.forms?.some(f => f.id === selectedFormId))
-        .map(s => s.id);
-      setSelectedCurriculumIds(currentSubjects);
+
+    // Curriculum modal is department-wide
+    if (type === 'class_curriculum') {
+      const deptId = selectedDeptId;
+      if (!deptId) return;
+
+      setMatrixSnapshot(null);
+      setSelectedCurriculumIds([]);
+
+      (async () => {
+        try {
+          const res = await getSubjectMatrix(deptId);
+          setMatrixSnapshot(res);
+
+          const subjectRows = res?.subjects || [];
+          const formsInDept = res?.forms || [];
+          const formIdsInDept = new Set(formsInDept.map(f => String(f.id)));
+
+          // Seed checkbox selection for the “assign to all forms in dept” meaning
+          const selected = subjectRows
+            .filter(sr => {
+              const assigned = (sr.assigned_form_ids || []).map(String);
+              return assigned.length > 0 && assigned.every(fid => formIdsInDept.has(fid));
+            })
+            .map(sr => sr.id);
+
+          setSelectedCurriculumIds(selected);
+
+          if (formsInDept.length >= 2) {
+            setCloneFromFormId(String(formsInDept[0].id));
+            setCloneToFormId(String(formsInDept[1].id));
+          } else {
+            setCloneFromFormId('');
+            setCloneToFormId('');
+          }
+        } catch (err) {
+          console.error('Failed to load curriculum matrix', err);
+          setError(err.response?.data?.detail || err.message || 'Failed to load curriculum matrix');
+        }
+      })();
     }
   }
 
+
   const handleBulkCurriculumSave = async () => {
-    if (!selectedFormId) return;
-    const formId = parseInt(selectedFormId);
+    const deptId = selectedDeptId;
+    if (!deptId) return;
+
     setSubmitting(true);
     try {
-      // Find subjects currently assigned to this class
-      const currentSubjects = data.subjects.filter(s => s.forms?.some(f => (f.id || f) == formId));
-      const currentIds = currentSubjects.map(s => s.id);
-      
-      // Calculate changes
-      const toAdd = selectedCurriculumIds.filter(id => !currentIds.includes(id));
-      const toRemove = currentIds.filter(id => !selectedCurriculumIds.includes(id));
+      const snapshot = matrixSnapshot;
+      const subjects = snapshot?.subjects || [];
+      const forms = snapshot?.forms || data.forms.filter(f => f.department === deptId);
+      const formIdsInDept = (forms || []).map(f => f.id);
 
-      if (toAdd.length === 0 && toRemove.length === 0) {
-        setModalOpen(null);
-        return;
+      if (!Array.isArray(subjects) || subjects.length === 0) {
+        throw new Error('No subjects loaded for this department.');
       }
 
-      // We need to update each subject
-      // For toAdd: Get subject's current forms and add this class
-      for (const sId of toAdd) {
-        const subject = data.subjects.find(s => s.id === sId);
-        const currentFormIds = subject.forms?.map(f => parseInt(f.id || f)) || [];
-        const newForms = [...currentFormIds, formId];
-        await updateSubject(sId, { forms: newForms });
+      const matrix = {};
+      for (const s of subjects) {
+        const isSelected = selectedCurriculumIds.includes(s.id);
+        matrix[s.id] = isSelected ? formIdsInDept : [];
       }
 
-      // For toRemove: Get subject's current forms and remove this class
-      for (const sId of toRemove) {
-        const subject = data.subjects.find(s => s.id === sId);
-        const currentFormIds = subject.forms?.map(f => parseInt(f.id || f)) || [];
-        const newForms = currentFormIds.filter(id => id !== formId);
-        await updateSubject(sId, { forms: newForms });
-      }
-
-      notify(`Curriculum updated: ${toAdd.length} added, ${toRemove.length} removed.`, 'success');
+      const res = await bulkAssignSubjects(deptId, matrix);
+      notify(res?.detail || 'Curriculum matrix updated successfully.', 'success');
       setModalOpen(null);
       await fetchAll();
     } catch (err) {
       console.error(err);
-      const msg = err.response?.data?.forms?.[0] || err.message || "Failed to sync curriculum changes.";
+      const msg = err.response?.data?.detail || err.message || 'Failed to sync curriculum changes.';
       notify(msg, 'error');
       setError(msg);
     } finally {
       setSubmitting(false);
     }
   };
+
 
   // handleToggleActive moved to EndCycleDashboard
 
@@ -1497,21 +1530,82 @@ export default function AcademicsManager() {
       <PremiumModal 
         isOpen={modalOpen === 'class_curriculum'} 
         onClose={() => setModalOpen(null)} 
-        title="Manage Class Curriculum"
+        title="Manage Class Curriculum (Department Bulk)"
         footer={
           <PremiumButton onClick={() => handleBulkCurriculumSave()} loading={submitting} variant="primary" className="full-width">
-            Save Curriculum
+            Save Curriculum (Bulk)
           </PremiumButton>
         }
       >
         <div className="academics-form-stack">
            <p className="u-text-tiny u-text-muted u-mb-4">
-             Select subjects to be offered in this class. Changes will update the institutional subject registry.
+             Select multiple subjects. Selected subjects will be assigned across <strong>all forms in this department</strong>.
            </p>
+
+           <div className="u-flex-col u-gap-3 u-mb-5" style={{ padding: '12px', borderRadius: 14, border: '1px solid rgba(255,255,255,0.08)', background: 'rgba(255,255,255,0.02)' }}>
+             <div className="u-flex-center-between">
+               <h4 className="admin-subtitle" style={{ margin: 0 }}>Clone Form Curriculum</h4>
+               <span className="u-text-tiny u-text-muted">Department-safe</span>
+             </div>
+             <div className="u-grid u-grid-cols-3 u-gap-3">
+               <div className="academics-input-group" style={{ margin: 0 }}>
+                 <label className="academics-label">From</label>
+                 <select className="academics-input-premium" value={cloneFromFormId} onChange={(e) => setCloneFromFormId(e.target.value)}>
+                   {(matrixSnapshot?.forms || data.forms.filter(f => f.department === selectedDeptId)).map(f => (
+                     <option key={f.id} value={f.id}>{f.name}</option>
+                   ))}
+                 </select>
+               </div>
+               <div className="academics-input-group" style={{ margin: 0 }}>
+                 <label className="academics-label">To</label>
+                 <select className="academics-input-premium" value={cloneToFormId} onChange={(e) => setCloneToFormId(e.target.value)}>
+                   {(matrixSnapshot?.forms || data.forms.filter(f => f.department === selectedDeptId)).map(f => (
+                     <option key={f.id} value={f.id}>{f.name}</option>
+                   ))}
+                 </select>
+               </div>
+               <div className="academics-input-group" style={{ margin: 0, display: 'flex', alignItems: 'flex-end' }}>
+                 <PremiumButton
+                   variant="glass"
+                   loading={submitting}
+                   onClick={async () => {
+                     try {
+                       if (!selectedDeptId) return;
+                       if (!cloneFromFormId || !cloneToFormId) {
+                         notify('Select both From and To forms.', 'warning');
+                         return;
+                       }
+                       const res = await cloneFormCurriculum(selectedDeptId, cloneFromFormId, cloneToFormId);
+                       notify(res?.detail || 'Curriculum cloned successfully.', 'success');
+
+                       const fresh = await getSubjectMatrix(selectedDeptId);
+                       setMatrixSnapshot(fresh);
+
+                       const subjectRows = fresh?.subjects || [];
+                       const formsInDept = fresh?.forms || [];
+                       const formIdsInDept = new Set(formsInDept.map(ff => String(ff.id)));
+                       const selected = subjectRows
+                         .filter(sr => {
+                           const assigned = (sr.assigned_form_ids || []).map(String);
+                           return assigned.length > 0 && assigned.every(fid => formIdsInDept.has(fid));
+                         })
+                         .map(sr => sr.id);
+                       setSelectedCurriculumIds(selected);
+                     } catch (err) {
+                       const msg = err.response?.data?.detail || err.message || 'Failed to clone curriculum.';
+                       notify(msg, 'error');
+                       setError(msg);
+                     }
+                   }}
+                 >
+                   Clone
+                 </PremiumButton>
+               </div>
+             </div>
+           </div>
+
            <div className="curriculum-checkbox-grid">
-              {data.subjects
-                .filter(s => s.department === selectedDeptId)
-                .map(s => (
+              {(matrixSnapshot?.subjects || data.subjects.filter(s => s.department === selectedDeptId)).map(s => (
                   <label key={s.id} className="curriculum-checkbox-item">
                      <input 
                        type="checkbox" 
@@ -1532,6 +1626,7 @@ export default function AcademicsManager() {
                   </label>
                 ))}
            </div>
+
            {error && (
              <div className="ft-feedback error u-mt-4">
                 <AlertCircle size={14} />
@@ -1540,6 +1635,7 @@ export default function AcademicsManager() {
            )}
         </div>
       </PremiumModal>
+
 
       {/* Deactivation confirmation modal */}
       {/* Deactivation modal moved to End Cycle dashboard */}

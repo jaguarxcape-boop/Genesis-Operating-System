@@ -7,11 +7,14 @@ from django.db.models.functions import TruncMonth
 from .models import StudentProfile, StudentEnrollment
 from .serializers import StudentProfileAdminSerializer, StudentEnrollmentSerializer
 from academics.models import AcademicYear
+from portal.api.permissions import IsAdminOrViceOfficialPermission, IsAdminOrVPReadOnly
+
 
 class InternalAdminPermission(IsAuthenticated):
     def has_permission(self, request, view):
         is_authenticated = super().has_permission(request, view)
         return is_authenticated and getattr(request.user, 'role', '') == 'ADMIN'
+
 
 class IsAdminOrTeacherReadOnly(IsAuthenticated):
     def has_permission(self, request, view):
@@ -27,7 +30,7 @@ class IsAdminOrTeacherReadOnly(IsAuthenticated):
 
 class StudentProfileViewSet(viewsets.ModelViewSet):
     serializer_class = StudentProfileAdminSerializer
-    permission_classes = [InternalAdminPermission]
+    permission_classes = [IsAdminOrViceOfficialPermission]
     lookup_field = 'uuid'
     pagination_class = None
 
@@ -72,7 +75,7 @@ class StudentProfileViewSet(viewsets.ModelViewSet):
 
 class StudentEnrollmentViewSet(viewsets.ModelViewSet):
     serializer_class = StudentEnrollmentSerializer
-    permission_classes = [IsAdminOrTeacherReadOnly]
+    permission_classes = [IsAdminOrVPReadOnly]
     pagination_class = None
 
     def get_queryset(self):

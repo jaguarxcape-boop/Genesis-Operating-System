@@ -16,7 +16,9 @@ import {
   FileText,
   HelpCircle,
   LogOut,
-  ShieldCheck
+  Shield,
+  ShieldCheck,
+  AlertCircle
 } from 'lucide-react'
 import { Link, useLocation } from 'react-router-dom'
 import { useAuth } from '../../hooks/useAuth'
@@ -74,14 +76,51 @@ const StudentNav = () => {
 const TeacherNav = () => {
   const location = useLocation()
   const { temporalDetails } = useAuthStore()
+  const { user } = useAuth()
   const isActive = (path) => location.pathname.startsWith(path)
   const isTermActive = temporalDetails?.phase === 'TERM_ACTIVE'
+  const isVP = user?.teacher_profile?.designation === 'VICE_PRINCIPAL'
+  const vpPermissions = user?.teacher_profile?.vp_permissions || {}
 
   return (
     <>
       <Link to={PATHS.TEACHER.DASHBOARD} className={`nav-link-premium ${isActive(PATHS.TEACHER.DASHBOARD) ? 'active' : ''}`}>
         <LayoutDashboard size={20} /> <span>Dashboard</span>
       </Link>
+      {isVP && (
+        <>
+          <Link
+            to={PATHS.TEACHER.VP_DASHBOARD}
+            className={`nav-link-premium ${isActive(PATHS.TEACHER.VP_DASHBOARD) ? 'active' : ''}`}
+          >
+            <ShieldCheck size={20} /> <span>Oversight Center</span>
+          </Link>
+
+          <Link
+            to={PATHS.TEACHER.VP_ADMISSIONS}
+            className={`nav-link-premium ${isActive(PATHS.TEACHER.VP_ADMISSIONS) ? 'active' : ''}`}
+          >
+            <Users size={20} /> <span>Admissions</span>
+          </Link>
+
+          {vpPermissions.can_manage_grading && (
+            <Link
+              to={PATHS.TEACHER.VP_GRADING}
+              className={`nav-link-premium ${isActive(PATHS.TEACHER.VP_GRADING) ? 'active' : ''}`}
+            >
+              <CheckCircle2 size={20} /> <span>Grading Monitor</span>
+            </Link>
+          )}
+
+          <Link
+            to={PATHS.TEACHER.VP_ASSIGNMENT_DEFICITS}
+            className={`nav-link-premium ${isActive(PATHS.TEACHER.VP_ASSIGNMENT_DEFICITS) ? 'active' : ''}`}
+          >
+            <AlertCircle size={20} /> <span>Assignment Deficits</span>
+          </Link>
+        </>
+      )}
+
       {isTermActive && (
         <>
           <Link to={PATHS.TEACHER.ASSIGNMENTS} className={`nav-link-premium ${isActive(PATHS.TEACHER.ASSIGNMENTS) ? 'active' : ''}`}>
@@ -118,6 +157,16 @@ const AdminNav = () => {
       {roadmap?.structural_ready && (
         <Link to={PATHS.ADMIN.PEOPLE_BASE} className={`nav-link-premium ${isActive(PATHS.ADMIN.PEOPLE_BASE) ? 'active' : ''}`}>
           <Users size={20} /> <span>People & Identity</span>
+        </Link>
+      )}
+      {roadmap?.structural_ready && (
+        <Link to={PATHS.ADMIN.ROLES} className={`nav-link-premium ${isActive(PATHS.ADMIN.ROLES) ? 'active' : ''}`}>
+          <ShieldCheck size={20} /> <span>Role Definitions</span>
+        </Link>
+      )}
+      {roadmap?.structural_ready && (
+        <Link to={PATHS.ADMIN.PERMISSIONS} className={`nav-link-premium ${isActive(PATHS.ADMIN.PERMISSIONS) ? 'active' : ''}`}>
+          <Shield size={20} /> <span>Permissions</span>
         </Link>
       )}
       <Link to={PATHS.ADMIN.ENROLLMENTS} className={`nav-link-premium ${isActive(PATHS.ADMIN.ENROLLMENTS) ? 'active' : ''}`}>
@@ -166,7 +215,6 @@ export default function Sidebar({ isOpen, onClose }) {
   const { user, logout } = useAuth()
   const { temporalDetails } = useAuthStore()
   const { schoolName, logoUrl } = useTenantStore()
-  const location = useLocation()
 
   const handleLogout = async () => {
     await logout()

@@ -1,6 +1,7 @@
 from rest_framework import serializers
 from django.db import transaction
-from accounts.models import User, School
+from accounts.models import User, School, Role as RoleModel
+from django.contrib.auth.models import Permission
 from students.models import StudentProfile
 from staff.models import TeacherProfile
 
@@ -16,12 +17,13 @@ class UserSerializer(serializers.ModelSerializer):
     school = serializers.PrimaryKeyRelatedField(
         queryset=School.objects.all(), required=False, allow_null=True
     )
+    roles = serializers.PrimaryKeyRelatedField(many=True, queryset=RoleModel.objects.all(), required=False)
     
     class Meta:
         model = User
         fields = [
             'id', 'uuid', 'username', 'email', 'first_name', 'last_name', 'other_names', 
-            'role', 'is_approved', 'password', 'profile_data', 'school'
+            'role', 'is_approved', 'password', 'profile_data', 'school', 'roles'
         ]
         read_only_fields = ['id']
 
@@ -36,6 +38,7 @@ class UserSerializer(serializers.ModelSerializer):
             validated_data.pop('school', None)
 
         password = validated_data.pop('password', None)
+        roles = validated_data.pop('roles', None)
         # Update standard fields
         for attr, value in validated_data.items():
             setattr(instance, attr, value)
@@ -43,6 +46,9 @@ class UserSerializer(serializers.ModelSerializer):
         # Securely set password if provided
         if password:
             instance.set_password(password)
+        if roles is not None:
+            # assign roles within tenant scope
+            instance.roles.set(roles)
         
         instance.save()
         return instance
@@ -90,7 +96,14 @@ class UserSerializer(serializers.ModelSerializer):
             if password:
                 user.set_password(password)
             user.save()
-            
+            # Assign roles if provided
+            roles_payload = self.initial_data.get('roles')
+            if roles_payload:
+                try:
+                    role_objs = RoleModel.objects.filter(id__in=roles_payload, school=active_school)
+                    user.roles.set(role_objs)
+                except Exception:
+                    pass
             if profile_data:
                 if user.role == 'STUDENT':
                     profile = StudentProfile.objects.create(
@@ -147,3 +160,29 @@ class StudentProfileSerializer(serializers.ModelSerializer):
             'manual_results_block', 'withholding_message'
         ]
         read_only_fields = ['id']
+
+
+class PermissionSerializer(serializers.ModelSerializer):
+    content_type = serializers.CharField(source='content_type.app_label', read_only=True)
+    model = serializers.CharField(source='content_type.model', read_only=True)
+
+    class Meta:
+        model = Permission
+        fields = ['id', 'content_type', 'model', 'codename', 'name']
+
+
+class RoleSerializer(serializers.ModelSerializer):
+    permissions = serializers.PrimaryKeyRelatedField(
+        many=True, queryset=Permission.objects.all(), required=False
+    )
+    school = serializers.PrimaryKeyRelatedField(queryset=School.objects.all(), required=False, allow_null=True)
+
+    class Meta:
+        model = None  # set dynamically below to avoid import cycles
+        fields = ['id', 'name', 'slug', 'description', 'permissions', 'school', 'created_at']
+        read_only_fields = ['id', 'created_at']
+
+
+# Import Role model here to avoid circular imports at module load time
+from accounts.models import Role as RoleModel
+RoleSerializer.Meta.model = RoleModel
