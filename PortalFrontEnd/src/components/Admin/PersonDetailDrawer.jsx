@@ -4,7 +4,7 @@ import { useNavigate } from 'react-router-dom';
 import { X, User, Mail, Phone, MapPin, GraduationCap, Briefcase, ShieldCheck, ShieldAlert, History, Save, RotateCcw, Calendar, Clock, Fingerprint, BookOpen, UserCheck, AlertCircle, KeyRound, ShieldBan, Eye, EyeOff, Trash2, Loader2, RefreshCw, CreditCard } from 'lucide-react';
 import GlassCard from '../Common/GlassCard';
 import PremiumButton from '../Common/PremiumButton';
-import { updateStudentProfile, updateTeacherProfile, assignSubjectToTeacher, assignFormToTeacher, updateUserAuth, getUser, listRoles, fetchTeacherLoad, deassignSubject, deassignForm, getVPPermissions, updateVPPermissions } from '../../api/admin/people';
+import { updateStudentProfile, updateTeacherProfile, assignSubjectToTeacher, assignFormToTeacher, updateUserAuth, getUser, listRoles, fetchTeacherLoad, deassignSubject, deassignForm } from '../../api/admin/people';
 import {
   updateStudentProfile as vpUpdateStudentProfile,
   updateTeacherProfile as vpUpdateTeacherProfile
@@ -91,11 +91,6 @@ export default function PersonDetailDrawer({ person, onClose, role, onUpdateSucc
   const [selectedRoleIds, setSelectedRoleIds] = useState([]);
   const [rolesLoading, setRolesLoading] = useState(false);
 
-  // VP Permissions State
-  const [vpPermissions, setVpPermissions] = useState(null);
-  const [vpPermissionsLoading, setVpPermissionsLoading] = useState(false);
-  const [vpPermissionsSaving, setVpPermissionsSaving] = useState(false);
-
   useEffect(() => {
     if (person) {
       setFormData({ ...person });
@@ -151,35 +146,11 @@ export default function PersonDetailDrawer({ person, onClose, role, onUpdateSucc
   };
 
   useEffect(() => {
-    if (view === 'permissions' && role === 'STAFF' && person.designation === 'VICE_PRINCIPAL') {
-      loadVpPermissions();
-    }
-  }, [view]);
-
-  const loadVpPermissions = async () => {
-    setVpPermissionsLoading(true);
-    try {
-      const res = await getVPPermissions(person.uuid);
-      setVpPermissions(res.vp_permissions);
-    } catch (e) {
-      notify('Failed to load VP permissions.', 'error');
-    } finally {
-      setVpPermissionsLoading(false);
-    }
-  };
-
-  const handleSaveVPPermissions = async () => {
-    setVpPermissionsSaving(true);
-    try {
-      await updateVPPermissions(person.uuid, vpPermissions);
-      notify('VP permissions updated successfully.', 'success');
+    if (view === 'permissions' && role === 'STAFF' && selectedRoleIds.length === 0) {
+      // Permissions view only available for staff with assigned roles
       setView('info');
-    } catch (e) {
-      notify('Failed to save VP permissions.', 'error');
-    } finally {
-      setVpPermissionsSaving(false);
     }
-  };
+  }, [view, selectedRoleIds]);
 
   const handleRemoveAssignment = async (type, id) => {
     const isConfirmed = await confirm(
@@ -280,25 +251,6 @@ export default function PersonDetailDrawer({ person, onClose, role, onUpdateSucc
     };
     loadRoles();
   }, [person]);
-
-  const fetchVPData = async (uuid) => {
-    setVpPermissionsLoading(true);
-    try {
-      const res = await getVPPermissions(uuid);
-      setVpPermissions(res.vp_permissions);
-    } catch (e) {
-      console.error('Failed to fetch VP permissions', e);
-      notify('Failed to load VP permissions.', 'error');
-    } finally {
-      setVpPermissionsLoading(false);
-    }
-  };
-
-  useEffect(() => {
-    if (view === 'permissions' && person?.designation === 'VICE_PRINCIPAL' && !vpPermissions) {
-      fetchVPData(person.uuid);
-    }
-  }, [view, person]);
 
   if (!person) return null;
 

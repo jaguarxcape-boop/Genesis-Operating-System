@@ -26,14 +26,6 @@ export const updateTeacherProfile = async (uuid, data) => {
     return await apiPatch(`${API_BASE}/staff/profiles/${uuid}/`, data);
 };
 
-export const getVPPermissions = async (uuid) => {
-    return await apiGet(`${API_BASE}/staff/${uuid}/vp-permissions/`);
-};
-
-export const updateVPPermissions = async (uuid, data) => {
-    return await apiPatch(`${API_BASE}/staff/${uuid}/vp-permissions/`, { vp_permissions: data });
-};
-
 export const registerUser = async (userData) => {
     return await apiPost(`${API_BASE}/accounts/users/`, userData);
 };

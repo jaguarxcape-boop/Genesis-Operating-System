@@ -37,68 +37,6 @@ class TeacherProfileViewSet(TenantAwareViewSetMixin, viewsets.ModelViewSet):
         # TenantAwareModel.objects.all() already filters by school
         return TeacherProfile.objects.all().select_related('user', 'department').order_by('-created_at')
 
-    @action(detail=True, methods=['get', 'patch'], url_path='vp-permissions')
-    def vp_permissions(self, request, uuid=None):
-        """
-        GET:   Returns the merged VP permissions (defaults + overrides).
-        PATCH: Updates the VP permissions. Only the Headmaster (Admin) can do this.
-        """
-        teacher = self.get_object()
-
-        # Only Admin can manage VP permissions
-        if getattr(request.user, 'role', '') != 'ADMIN':
-            return Response(
-                {'detail': 'Only the Headmaster (Admin) can manage VP permissions.'},
-                status=status.HTTP_403_FORBIDDEN,
-            )
-
-        # Ensure the teacher is a Vice Principal
-        if teacher.designation != TeacherProfile.Designation.VICE_PRINCIPAL:
-            return Response(
-                {'detail': 'VP permissions can only be managed for teachers with the Vice Principal designation.'},
-                status=status.HTTP_400_BAD_REQUEST,
-            )
-
-        if request.method == 'GET':
-            return Response({
-                'uuid': str(teacher.uuid),
-                'name': teacher.user.get_full_name(),
-                'designation': teacher.designation,
-                'vp_permissions': teacher.get_all_vp_permissions(),
-            })
-
-        # PATCH — update permissions
-        incoming = request.data
-        if not isinstance(incoming, dict):
-            return Response(
-                {'detail': 'Expected a JSON object of permission keys.'},
-                status=status.HTTP_400_BAD_REQUEST,
-            )
-
-        valid_keys = set(TeacherProfile.VP_PERMISSIONS_DEFAULT.keys())
-        invalid_keys = set(incoming.keys()) - valid_keys
-        if invalid_keys:
-            return Response(
-                {'detail': f'Unknown permission keys: {", ".join(sorted(invalid_keys))}'},
-                status=status.HTTP_400_BAD_REQUEST,
-            )
-
-        # Merge into existing
-        current = dict(teacher.vp_permissions or {})
-        for key, value in incoming.items():
-            if isinstance(value, bool):
-                current[key] = value
-
-        teacher.vp_permissions = current
-        teacher.save(update_fields=['vp_permissions', 'updated_at'])
-
-        return Response({
-            'uuid': str(teacher.uuid),
-            'name': teacher.user.get_full_name(),
-            'designation': teacher.designation,
-            'vp_permissions': teacher.get_all_vp_permissions(),
-        })
-
 class SubjectAssignmentToTeacherViewSet(TenantAwareViewSetMixin, viewsets.ModelViewSet):
     serializer_class = SubjectAssignmentToTeacherSerializer
     permission_classes = [IsAdminOrViceOfficialPermission]
