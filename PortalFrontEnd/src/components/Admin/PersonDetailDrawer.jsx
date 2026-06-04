@@ -112,8 +112,8 @@ export default function PersonDetailDrawer({ person, onClose, role, onUpdateSucc
       setSelectedRoleIds(person.roles?.map((r) => (typeof r === 'object' ? r.id : r)) || []);
       loadRoleOptions();
 
-      if (!person.roles?.length && person.uuid) {
-        loadUserRoleAssignments(person.uuid);
+      if (!person.roles?.length && getUserLookupId()) {
+        loadUserRoleAssignments();
       }
 
       if (role === 'STAFF') {
@@ -234,10 +234,22 @@ export default function PersonDetailDrawer({ person, onClose, role, onUpdateSucc
     }
   };
 
-  const loadUserRoleAssignments = async (uuid) => {
+  const getUserLookupId = () => {
+    const userId = person?.user_uuid || person?.user_id || person?.uuid;
+    console.debug('[PersonDetailDrawer] resolved user account identifier:', userId, { person });
+    return userId;
+  };
+
+  const loadUserRoleAssignments = async () => {
+    const userId = getUserLookupId();
+    if (!userId) {
+      console.debug('[PersonDetailDrawer] no user account identifier available for role assignments', { person });
+      return;
+    }
+
     try {
-      const userData = await getUser(uuid);
-      setSelectedRoleIds(userData.roles?.map((r) => (typeof r === 'object' ? r.id : r)) || []);
+      const userData = await getUser(userId);
+      setSelectedRoleIds((userData.roles || []).map((r) => Number(typeof r === 'object' ? r.id : r)).filter((id) => !Number.isNaN(id)));
     } catch (err) {
       console.error('Failed to load user role assignments', err);
     }
@@ -307,8 +319,9 @@ export default function PersonDetailDrawer({ person, onClose, role, onUpdateSucc
         const apiUpdateTeacher = isVP ? vpUpdateTeacherProfile : updateTeacherProfile;
         await apiUpdateTeacher(person.uuid, formData);
       }
-      if (person?.uuid) {
-        await updateUserAuth(person.uuid, { roles: selectedRoleIds });
+      const userId = getUserLookupId();
+      if (userId) {
+        await updateUserAuth(userId, { roles: selectedRoleIds.map((id) => Number(id)) });
       }
       setIsEditing(false);
       if (onUpdateSuccess) onUpdateSuccess();
@@ -424,8 +437,8 @@ export default function PersonDetailDrawer({ person, onClose, role, onUpdateSucc
         password: authFormData.password
       };
 
-      // Extract User UUID - for the lookup field 'uuid'
-      const userId = person.user_uuid || person.user_id;
+      const userId = getUserLookupId();
+      if (!userId) throw new Error('Unable to resolve user account identifier.');
       await updateUserAuth(userId, payload);
       setAuthFeedback({ type: 'success', message: 'Password updated successfully!' });
       setAuthFormData(prev => ({ ...prev, password: '', confirmPassword: '' }));
@@ -445,8 +458,15 @@ export default function PersonDetailDrawer({ person, onClose, role, onUpdateSucc
     setSavingAssignment(true);
     try {
       // Combine existing selected roles with the new role, ensuring uniqueness
-      const newRoles = Array.from(new Set([...selectedRoleIds, selectedRoleId]));
-      await updateUserAuth(person.uuid, { roles: newRoles });
+      const selectedId = Number(selectedRoleId);
+      if (!selectedId) throw new Error('Unable to resolve a valid role identifier.');
+      const newRoles = Array.from(new Set([...
+        selectedRoleIds.map((id) => Number(id)),
+        selectedId
+      ]));
+      const userId = getUserLookupId();
+      if (!userId) throw new Error('Unable to resolve user account identifier.');
+      await updateUserAuth(userId, { roles: newRoles });
       setSelectedRoleIds(newRoles);
       setSelectedRoleId(null);
       notify('Role assigned successfully.', 'success');
@@ -844,7 +864,7 @@ export default function PersonDetailDrawer({ person, onClose, role, onUpdateSucc
                       <div className="role-assignment u-mt-2 u-mb-4">
                         <select
                           value={selectedRoleId || ''}
-                          onChange={(e) => setSelectedRoleId(e.target.value)}
+                          onChange={(e) => setSelectedRoleId(e.target.value ? Number(e.target.value) : null)}
                           disabled={loadingRoles || savingAssignment}
                           className="premium-input-sm"
                         >

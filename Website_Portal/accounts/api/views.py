@@ -11,7 +11,7 @@ from accounts.views import InternalAdminPermission, is_genesis_root_admin
 
 class RoleViewSet(viewsets.ModelViewSet):
     """CRUD for tenant-scoped Roles with permission assignment."""
-    queryset = Role.objects.all()
+    queryset = Role.unfiltered_objects.all()
     serializer_class = RoleSerializer
     permission_classes = [InternalAdminPermission]
 
@@ -37,9 +37,9 @@ class RoleViewSet(viewsets.ModelViewSet):
     def get_queryset(self):
         school_id = getattr(self.request.user, 'school_id', None)
         if not school_id:
-            return Role.objects.none()
+            return Role.unfiltered_objects.none()
 
-        return Role.objects.filter(school_id=school_id).order_by('name')
+        return Role.unfiltered_objects.filter(school_id=school_id, is_deleted=False).order_by('name')
 
     def get_serializer(self, *args, **kwargs):
         if 'data' in kwargs:

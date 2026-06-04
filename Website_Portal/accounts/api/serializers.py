@@ -17,7 +17,27 @@ class UserSerializer(serializers.ModelSerializer):
     school = serializers.PrimaryKeyRelatedField(
         queryset=School.objects.all(), required=False, allow_null=True
     )
-    roles = serializers.PrimaryKeyRelatedField(many=True, queryset=RoleModel.objects.all(), required=False)
+    roles = serializers.PrimaryKeyRelatedField(many=True, queryset=RoleModel.unfiltered_objects.all(), required=False)
+    
+    def get_fields(self):
+        """
+        Dynamically scope the roles queryset to the current user's school.
+        Uses unfiltered_objects to bypass TenantAwareManager's automatic
+        tenant filtering — the explicit school_id filter provides isolation.
+        """
+        fields = super().get_fields()
+        request = self.context.get('request')
+        if request and hasattr(request, 'user'):
+            school_id = getattr(request.user, 'school_id', None)
+            if school_id:
+                # Restrict roles to the current school
+                fields['roles'].queryset = RoleModel.unfiltered_objects.filter(
+                    school_id=school_id, is_deleted=False
+                )
+            else:
+                # No school context - return empty queryset (fail-closed)
+                fields['roles'].queryset = RoleModel.unfiltered_objects.none()
+        return fields
     
     class Meta:
         model = User
@@ -100,7 +120,9 @@ class UserSerializer(serializers.ModelSerializer):
             roles_payload = self.initial_data.get('roles')
             if roles_payload:
                 try:
-                    role_objs = RoleModel.objects.filter(id__in=roles_payload, school=active_school)
+                    role_objs = RoleModel.unfiltered_objects.filter(
+                        id__in=roles_payload, school=active_school, is_deleted=False
+                    )
                     user.roles.set(role_objs)
                 except Exception:
                     pass
