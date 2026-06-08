@@ -253,7 +253,6 @@ export default function LandingPage() {
                    <p className="modal-subtitle">Configure your school to the Genesis Standard. Start your deployment below.</p>
                    <form className="modal-form" onSubmit={handleDeploy}>
                       <div className="input-group">
-                        <School className="input-icon" size={18} />
                         <input 
                           type="text" 
                           placeholder="Legal School Name" 
@@ -261,11 +260,11 @@ export default function LandingPage() {
                           value={formData.schoolName}
                           onChange={(e) => setFormData({...formData, schoolName: e.target.value})}
                         />
+                        <School className="input-icon" size={18} />
                       </div>
 
                       <div className="u-grid u-grid-2 u-gap-4">
                         <div className="input-group">
-                          <Layers className="input-icon" size={18} />
                           <select 
                             required 
                             value={formData.level}
@@ -280,9 +279,9 @@ export default function LandingPage() {
                             <option value="basic">Basic School (Pre-School to JHS)</option>
                             <option value="comprehensive">Comprehensive (Pre-School to SHS)</option>
                           </select>
+                          <Layers className="input-icon" size={18} />
                         </div>
                         <div className="input-group">
-                          <Mail className="input-icon" size={18} />
                           <input 
                             type="email" 
                             placeholder="Admin Email" 
@@ -290,12 +289,12 @@ export default function LandingPage() {
                             value={formData.email}
                             onChange={(e) => setFormData({...formData, email: e.target.value})}
                           />
+                          <Mail className="input-icon" size={18} />
                         </div>
                       </div>
 
                       <div className="u-grid u-grid-2 u-gap-4">
                         <div className="input-group">
-                          <Phone className="input-icon" size={18} />
                           <input 
                             type="tel" 
                             placeholder="Phone Number" 
@@ -303,9 +302,9 @@ export default function LandingPage() {
                             value={formData.phone}
                             onChange={(e) => setFormData({...formData, phone: e.target.value})}
                           />
+                          <Phone className="input-icon" size={18} />
                         </div>
                         <div className="input-group">
-                          <MapPin className="input-icon" size={18} />
                           <input 
                             type="text" 
                             placeholder="Location (City/Region)" 
@@ -313,6 +312,7 @@ export default function LandingPage() {
                             value={formData.location}
                             onChange={(e) => setFormData({...formData, location: e.target.value})}
                           />
+                          <MapPin className="input-icon" size={18} />
                         </div>
                       </div>
 
@@ -321,7 +321,17 @@ export default function LandingPage() {
                         className={`btn-primary u-w-full u-justify-center ${isDeploying ? 'u-opacity-50' : ''}`}
                         disabled={isDeploying}
                       >
-                        {isDeploying ? 'Seeding Engine...' : 'Initialize Deployment'}
+                        {isDeploying ? (
+                          <>
+                            <Sparkles size={18} className="loading" />
+                            Seeding Engine...
+                          </>
+                        ) : (
+                          <>
+                            Initialize Deployment
+                            <ArrowUpRight size={16} />
+                          </>
+                        )}
                       </button>
                    </form>
                 </div>
@@ -331,8 +341,8 @@ export default function LandingPage() {
                 <div className="modal-view">
                   <h2 className="modal-title">Find Your Portal</h2>
                   <p className="modal-subtitle">Search for your institution to access the secure portal.</p>
-                  <div className="search-box u-mb-8">
-                    <input type="text" placeholder="Enter school name..." className="u-w-full" />
+                  <div className="search-box">
+                    <input type="text" placeholder="Enter school name..." />
                     <Search className="search-icon" size={18} />
                   </div>
                   <div className="result-item u-flex u-justify-between u-items-center">
