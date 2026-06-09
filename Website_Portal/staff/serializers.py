@@ -38,6 +38,7 @@ class TeacherProfileAdminSerializer(TenantAwareSerializerMixin, serializers.Mode
             'emergency_contact_name', 'emergency_contact_phone',
             'user_email', 'user_username', 'user_password', 'user_first_name', 'user_last_name', 'user_other_names',
             'user_role', 'user_is_approved', 'send_credentials_email',
+            'vp_permissions',
             'assigned_forms', 'assigned_form_names',
             'created_at', 'updated_at'
         ]

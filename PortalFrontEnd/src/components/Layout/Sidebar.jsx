@@ -18,9 +18,11 @@ import {
   LogOut,
   Shield,
   ShieldCheck,
-  AlertCircle
+  AlertCircle,
+  ChevronDown
 } from 'lucide-react'
 import { Link, useLocation } from 'react-router-dom'
+import { useState } from 'react'
 import { useAuth } from '../../hooks/useAuth'
 import { useAuthStore } from '../../store/authStore'
 import { PATHS } from '../../routes/paths'
@@ -148,65 +150,135 @@ const AdminNav = () => {
   const location = useLocation()
   const { roadmap } = useAuthStore()
   const isActive = (path) => location.pathname.startsWith(path)
+  
+  // Section state management
+  const [openSections, setOpenSections] = useState({
+    quickLaunch: true,
+    setup: true,
+    academic: true,
+    finance: false,
+    operations: false,
+    account: false,
+    support: false
+  })
+
+  const toggleSection = (section) => {
+    setOpenSections(prev => ({
+      ...prev,
+      [section]: !prev[section]
+    }))
+  }
+
+  const SectionHeader = ({ id, icon: Icon, label }) => (
+    <button
+      onClick={() => toggleSection(id)}
+      className="nav-section-header"
+    >
+      <div className="section-header-left">
+        <Icon size={18} />
+        <span>{label}</span>
+      </div>
+      <ChevronDown
+        size={16}
+        className={`section-chevron ${openSections[id] ? 'open' : ''}`}
+      />
+    </button>
+  )
+
+  const SectionContent = ({ id, children }) => (
+    <div className={`nav-section-content ${openSections[id] ? 'open' : ''}`}>
+      {children}
+    </div>
+  )
 
   return (
     <>
-      <Link to={PATHS.ADMIN.DASHBOARD} className={`nav-link-premium ${isActive(PATHS.ADMIN.DASHBOARD) ? 'active' : ''}`}>
-        <LayoutDashboard size={20} /> <span>Command Center</span>
-      </Link>
-      {roadmap?.structural_ready && (
-        <Link to={PATHS.ADMIN.PEOPLE_BASE} className={`nav-link-premium ${isActive(PATHS.ADMIN.PEOPLE_BASE) ? 'active' : ''}`}>
-          <Users size={20} /> <span>People & Identity</span>
+      {/* Quick Launch */}
+      <SectionHeader id="quickLaunch" icon={LayoutDashboard} label="Quick Launch" />
+      <SectionContent id="quickLaunch">
+        <Link to={PATHS.ADMIN.DASHBOARD} className={`nav-link-premium ${isActive(PATHS.ADMIN.DASHBOARD) ? 'active' : ''}`}>
+          <LayoutDashboard size={20} /> <span>Command Center</span>
         </Link>
-      )}
-      {roadmap?.structural_ready && (
-        <Link to={PATHS.ADMIN.ROLES} className={`nav-link-premium ${isActive(PATHS.ADMIN.ROLES) ? 'active' : ''}`}>
-          <ShieldCheck size={20} /> <span>Role Definitions</span>
+      </SectionContent>
+
+      {/* System Setup */}
+      <SectionHeader id="setup" icon={Shield} label="System Setup" />
+      <SectionContent id="setup">
+        {roadmap?.structural_ready && (
+          <>
+            <Link to={PATHS.ADMIN.PEOPLE_BASE} className={`nav-link-premium ${isActive(PATHS.ADMIN.PEOPLE_BASE) ? 'active' : ''}`}>
+              <Users size={20} /> <span>People & Identity</span>
+            </Link>
+            <Link to={PATHS.ADMIN.ROLES} className={`nav-link-premium ${isActive(PATHS.ADMIN.ROLES) ? 'active' : ''}`}>
+              <ShieldCheck size={20} /> <span>Role Definitions</span>
+            </Link>
+            <Link to={PATHS.ADMIN.PERMISSIONS} className={`nav-link-premium ${isActive(PATHS.ADMIN.PERMISSIONS) ? 'active' : ''}`}>
+              <Shield size={20} /> <span>Permissions</span>
+            </Link>
+          </>
+        )}
+        <Link to={PATHS.ADMIN.GRADING_SETTINGS} className={`nav-link-premium ${isActive(PATHS.ADMIN.GRADING_SETTINGS) ? 'active' : ''}`}>
+          <Settings size={20} /> <span>System Calibrations</span>
         </Link>
-      )}
-      {roadmap?.structural_ready && (
-        <Link to={PATHS.ADMIN.PERMISSIONS} className={`nav-link-premium ${isActive(PATHS.ADMIN.PERMISSIONS) ? 'active' : ''}`}>
-          <Shield size={20} /> <span>Permissions</span>
+      </SectionContent>
+
+      {/* Academic Management */}
+      <SectionHeader id="academic" icon={BookOpen} label="Academic" />
+      <SectionContent id="academic">
+        <Link to={PATHS.ADMIN.ENROLLMENTS} className={`nav-link-premium ${isActive(PATHS.ADMIN.ENROLLMENTS) ? 'active' : ''}`}>
+          <BarChart3 size={20} /> <span>Enrollment Hub</span>
         </Link>
-      )}
-      <Link to={PATHS.ADMIN.ENROLLMENTS} className={`nav-link-premium ${isActive(PATHS.ADMIN.ENROLLMENTS) ? 'active' : ''}`}>
-        <BarChart3 size={20} /> <span>Enrollment Hub</span>
-      </Link>
-      <Link to={PATHS.ADMIN.ACADEMICS_BASE} className={`nav-link-premium ${isActive(PATHS.ADMIN.ACADEMICS_BASE) ? 'active' : ''}`}>
-        <BookOpen size={20} /> <span>Academics Core</span>
-      </Link>
-      <Link to={PATHS.ADMIN.MOCK_EXAMS} className={`nav-link-premium ${isActive(PATHS.ADMIN.MOCK_EXAMS) ? 'active' : ''}`}>
-        <PieChart size={20} /> <span>Mock Examinations</span>
-      </Link>
-      
-      {roadmap?.structural_ready && (
-        <Link to={PATHS.ADMIN.FINANCE_BASE} className={`nav-link-premium ${isActive(PATHS.ADMIN.FINANCE_BASE) ? 'active' : ''}`}>
-          <CreditCard size={20} /> <span>Financial Hub</span>
+        <Link to={PATHS.ADMIN.ACADEMICS_BASE} className={`nav-link-premium ${isActive(PATHS.ADMIN.ACADEMICS_BASE) ? 'active' : ''}`}>
+          <BookOpen size={20} /> <span>Academics Core</span>
         </Link>
+        <Link to={PATHS.ADMIN.MOCK_EXAMS} className={`nav-link-premium ${isActive(PATHS.ADMIN.MOCK_EXAMS) ? 'active' : ''}`}>
+          <PieChart size={20} /> <span>Mock Examinations</span>
+        </Link>
+      </SectionContent>
+
+      {/* Finance */}
+      {roadmap?.structural_ready && (
+        <>
+          <SectionHeader id="finance" icon={CreditCard} label="Finance" />
+          <SectionContent id="finance">
+            <Link to={PATHS.ADMIN.FINANCE_BASE} className={`nav-link-premium ${isActive(PATHS.ADMIN.FINANCE_BASE) ? 'active' : ''}`}>
+              <CreditCard size={20} /> <span>Financial Hub</span>
+            </Link>
+          </SectionContent>
+        </>
       )}
 
-      {roadmap?.temporal_ready && (
-        <Link to={PATHS.ADMIN.END_CYCLE} className={`nav-link-premium ${isActive(PATHS.ADMIN.END_CYCLE) ? 'active' : ''}`}>
-          <RefreshCw size={20} /> <span>End Cycle</span>
+      {/* Operations */}
+      <SectionHeader id="operations" icon={RefreshCw} label="Operations" />
+      <SectionContent id="operations">
+        {roadmap?.temporal_ready && (
+          <Link to={PATHS.ADMIN.END_CYCLE} className={`nav-link-premium ${isActive(PATHS.ADMIN.END_CYCLE) ? 'active' : ''}`}>
+            <RefreshCw size={20} /> <span>End Cycle</span>
+          </Link>
+        )}
+        <Link to={PATHS.ADMIN.DISPUTES} className={`nav-link-premium ${isActive(PATHS.ADMIN.DISPUTES) ? 'active' : ''}`}>
+          <History size={20} /> <span>Settle Disputes</span>
         </Link>
-      )}
+        <Link to={PATHS.ADMIN.RESULTS_CLEARANCE} className={`nav-link-premium ${isActive(PATHS.ADMIN.RESULTS_CLEARANCE) ? 'active' : ''}`}>
+          <ShieldCheck size={20} /> <span>Results Clearance</span>
+        </Link>
+      </SectionContent>
 
-      <Link to={PATHS.ADMIN.DISPUTES} className={`nav-link-premium ${isActive(PATHS.ADMIN.DISPUTES) ? 'active' : ''}`}>
-        <History size={20} /> <span>Settle Disputes</span>
-      </Link>
-      <Link to={PATHS.ADMIN.RESULTS_CLEARANCE} className={`nav-link-premium ${isActive(PATHS.ADMIN.RESULTS_CLEARANCE) ? 'active' : ''}`}>
-        <ShieldCheck size={20} /> <span>Results Clearance</span>
-      </Link>
+      {/* Account */}
+      <SectionHeader id="account" icon={UserCircle} label="Account" />
+      <SectionContent id="account">
+        <Link to={PATHS.ADMIN.PROFILE} className={`nav-link-premium ${isActive(PATHS.ADMIN.PROFILE) ? 'active' : ''}`}>
+          <UserCircle size={20} /> <span>My Profile</span>
+        </Link>
+      </SectionContent>
 
-      <Link to={PATHS.ADMIN.GRADING_SETTINGS} className={`nav-link-premium ${isActive(PATHS.ADMIN.GRADING_SETTINGS) ? 'active' : ''}`}>
-        <Settings size={20} /> <span>System Calibrations</span>
-      </Link>
-      <Link to={PATHS.ADMIN.PROFILE} className={`nav-link-premium ${isActive(PATHS.ADMIN.PROFILE) ? 'active' : ''}`}>
-        <UserCircle size={20} /> <span>My Profile</span>
-      </Link>
-      <Link to={PATHS.COMMON.FAQ} className={`nav-link-premium ${isActive(PATHS.COMMON.FAQ) ? 'active' : ''}`}>
-        <HelpCircle size={20} /> <span>Help Hub (FAQ)</span>
-      </Link>
+      {/* Support */}
+      <SectionHeader id="support" icon={HelpCircle} label="Support" />
+      <SectionContent id="support">
+        <Link to={PATHS.COMMON.FAQ} className={`nav-link-premium ${isActive(PATHS.COMMON.FAQ) ? 'active' : ''}`}>
+          <HelpCircle size={20} /> <span>Help Hub (FAQ)</span>
+        </Link>
+      </SectionContent>
     </>
   )
 }

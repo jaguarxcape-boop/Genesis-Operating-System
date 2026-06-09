@@ -122,9 +122,35 @@ class TeacherProfile(TenantAwareModel):
     # --- Legacy Migration ---
     extra_data = models.JSONField(default=dict, blank=True)
 
+    # --- Vice Principal Permissions ---
+    vp_permissions = models.JSONField(
+        default=dict, 
+        blank=True, 
+        help_text='Granular VP permissions set by the Headmaster. Only used when designation is VICE_PRINCIPAL.'
+    )
+
     # --- Metadata ---
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
+
+    # --- Default VP Permissions (All disabled by default) ---
+    VP_PERMISSIONS_DEFAULT = {
+        'can_approve_users': False,
+        'can_manage_students': False,
+        'can_manage_staff': False,
+        'can_deactivate_users': False,
+        'can_reset_passwords': False,
+        'can_manage_academics': False,
+        'can_assign_teachers': False,
+        'can_manage_grading': False,
+        'can_manage_clearance': False,
+        'can_export_data': False,
+        'can_manage_disputes': False,
+        'can_view_finance': False,
+        'can_manage_finance': False,
+        'can_view_audit_logs': False,
+        'can_view_analytics': False,
+    }
 
     class Meta:
         db_table = 'portal_teacherprofile'
@@ -193,6 +219,29 @@ class TeacherProfile(TenantAwareModel):
                 
                 self.employee_id = f"{prefix}{new_num:04d}"
         super().save(*args, **kwargs)
+
+    def get_vp_permission(self, perm_key):
+        """
+        Check whether this VP teacher holds a specific permission.
+        Returns False if designation is not VICE_PRINCIPAL, or if permission is not granted.
+        """
+        if self.designation != self.Designation.VICE_PRINCIPAL:
+            return False
+        if not self.vp_permissions:
+            return False
+        return self.vp_permissions.get(perm_key, False)
+
+    def get_all_vp_permissions(self):
+        """
+        Return all VP permissions for this teacher, merged with defaults.
+        Ensures all keys are present even if not explicitly set.
+        """
+        if self.designation != self.Designation.VICE_PRINCIPAL:
+            return {}
+        result = dict(self.VP_PERMISSIONS_DEFAULT)
+        if self.vp_permissions:
+            result.update(self.vp_permissions)
+        return result
 
     def __str__(self):
         return f"{self.user.get_full_name()} ({self.employee_id}) -- DEPT {self.department}"
