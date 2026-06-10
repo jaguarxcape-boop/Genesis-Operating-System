@@ -37,6 +37,58 @@ class TeacherProfileViewSet(TenantAwareViewSetMixin, viewsets.ModelViewSet):
         # TenantAwareModel.objects.all() already filters by school
         return TeacherProfile.objects.all().select_related('user', 'department').order_by('-created_at')
 
+    @action(detail=False, methods=['post'], url_path='bulk-import')
+    def bulk_import(self, request):
+        """
+        Accepts a list of teacher profiles to register in bulk.
+        Payload: { 'profiles': [...], 'send_credentials_email': false }
+        """
+        from django.db import transaction
+        profiles_data = request.data.get('profiles', [])
+        send_email = request.data.get('send_credentials_email', False)
+        
+        results = []
+        school = getattr(request.user, 'school', None)
+        
+        for idx, item in enumerate(profiles_data):
+            item['send_credentials_email'] = send_email
+            first_name = item.get('user_first_name', '')
+            last_name = item.get('user_last_name', '')
+            
+            try:
+                with transaction.atomic():
+                    serializer = self.get_serializer(data=item)
+                    if serializer.is_valid():
+                        profile = serializer.save(school=school)
+                        
+                        rep = serializer.data
+                        results.append({
+                            'index': idx,
+                            'success': True,
+                            'name': f"{first_name} {last_name}",
+                            'username': rep.get('user_username'),
+                            'password': rep.get('user_password') or 'Already set',
+                            'error': None
+                        })
+                    else:
+                        errors = serializer.errors
+                        err_msg = "; ".join([f"{k}: {v[0] if isinstance(v, list) else v}" for k, v in errors.items()])
+                        results.append({
+                            'index': idx,
+                            'success': False,
+                            'name': f"{first_name} {last_name}",
+                            'error': err_msg
+                        })
+            except Exception as e:
+                results.append({
+                    'index': idx,
+                    'success': False,
+                    'name': f"{first_name} {last_name}",
+                    'error': str(e)
+                })
+                
+        return Response({'results': results})
+
 class SubjectAssignmentToTeacherViewSet(TenantAwareViewSetMixin, viewsets.ModelViewSet):
     serializer_class = SubjectAssignmentToTeacherSerializer
     permission_classes = [IsAdminOrViceOfficialPermission]

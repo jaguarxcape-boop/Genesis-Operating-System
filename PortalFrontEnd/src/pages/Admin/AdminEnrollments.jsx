@@ -110,6 +110,35 @@ const AdminEnrollments = () => {
     return matchesSearch && matchesForm && matchesStatus;
   });
 
+  const handleExportReport = () => {
+    if (filteredEnrollments.length === 0) return;
+
+    const headers = ['Student Name', 'Gender', 'Admission ID', 'Form / Class', 'Academic Year', 'Enrollment Status', 'Joined Date'];
+    const rows = filteredEnrollments.map(e => [
+      e.student_name || '',
+      e.gender || '',
+      e.admission_number || '',
+      e.form_name || '',
+      e.academic_year_label || '',
+      e.status_display || e.status || '',
+      e.created_at ? new Date(e.created_at).toLocaleDateString() : ''
+    ]);
+
+    const csvContent = [
+      headers.join(','),
+      ...rows.map(row => row.map(val => `"${val.replace(/"/g, '""')}"`).join(','))
+    ].join('\n');
+
+    const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.setAttribute('href', url);
+    link.setAttribute('download', `Enrollment_Report_${new Date().toISOString().split('T')[0]}.csv`);
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+  };
+
   // Prepare Chart Data
   const trendData = summary?.trend_data || [];
   const formDistribution = Object.entries(summary?.form_distribution || {}).map(([name, value]) => ({ name, value }));
@@ -152,10 +181,10 @@ const AdminEnrollments = () => {
         </div>
 
         <div className="admin-btn-group">
-          <PremiumButton variant="glass" size="md">
+          <PremiumButton variant="glass" size="md" onClick={handleExportReport} disabled={filteredEnrollments.length === 0}>
             <Download className="u-w-4 u-h-4 u-mr-2" /> Export Report
           </PremiumButton>
-          <PremiumButton variant="primary" size="md" onClick={() => navigate(PATHS.ADMIN.PEOPLE_BASE)}>
+          <PremiumButton variant="primary" size="md" onClick={() => navigate(PATHS.ADMIN.PEOPLE_BASE + '?batch=true')}>
             <Users className="u-w-4 u-h-4 u-mr-2" /> Batch Onboarding
           </PremiumButton>
         </div>

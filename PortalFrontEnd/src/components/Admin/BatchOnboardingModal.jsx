@@ -1,0 +1,610 @@
+import React, { useState, useRef } from 'react';
+import { ShieldAlert, ArrowRight, ArrowLeft, Copy, CheckCircle, FileText, Upload, AlertTriangle, Loader2 } from 'lucide-react';
+import PremiumButton from '../Common/PremiumButton';
+import PremiumModal from '../Common/PremiumModal';
+import { bulkImportStudents, bulkImportStaff } from '../../api/admin/people';
+import './BatchOnboardingModal.css';
+
+export default function BatchOnboardingModal({ isOpen, onClose, onSuccess, departments = [], forms = [] }) {
+  const [role, setRole] = useState('STUDENT');
+  const [file, setFile] = useState(null);
+  const [parsedRows, setParsedRows] = useState([]);
+  const [warnings, setWarnings] = useState([]);
+  const [hasCriticalErrors, setHasCriticalErrors] = useState(false);
+  const [step, setStep] = useState(1); // 1: Upload & Map, 2: Importing, 3: Completed Summary
+  const [isImporting, setIsImporting] = useState(false);
+  const [progress, setProgress] = useState(0);
+  const [results, setResults] = useState([]);
+  const [copyFeedback, setCopyFeedback] = useState(false);
+  const fileInputRef = useRef(null);
+
+  const downloadTemplate = (targetRole) => {
+    const deptNames = departments.map(d => d.name).join(' | ');
+    const formNames = forms.map(f => f.name).join(' | ');
+
+    const studentHeaders = [
+      'first_name', 'last_name', 'other_names', 'email', 'gender', 'date_of_birth',
+      'enrollment_type', 'department', 'form', 'guardian_name', 'guardian_phone',
+      'residential_address', 'previous_school'
+    ];
+    const studentHints = [
+      '[HINT] First Name', 'Last Name', 'Other Names', 'Email Address', 'MALE or FEMALE', 'DD/MM/YYYY or YYYY-MM-DD',
+      'DAY or BOARDING', `Match exactly: ${deptNames || 'None'}`, `Match exactly: ${formNames || 'None'}`, 'Guardian Name', 'Guardian Phone',
+      'Address', 'Previous School'
+    ];
+    const studentSample = [
+      '[SAMPLE] John', 'Doe', 'Kofi', 'john.doe@example.com', 'MALE', '2010-05-15',
+      'DAY', departments[0]?.name || 'JHS', forms[0]?.name || 'JHS 1A', 'Robert Doe', '0240000000',
+      '123 Genesis St', 'Legacy Prep'
+    ];
+
+    const teacherHeaders = [
+      'first_name', 'last_name', 'other_names', 'email', 'gender', 'date_of_birth',
+      'nationality', 'national_id', 'marital_status', 'designation', 'employment_type',
+      'qualification', 'specialization', 'department', 'emergency_contact_name', 'emergency_contact_phone'
+    ];
+    const teacherHints = [
+      '[HINT] First Name', 'Last Name', 'Other Names', 'Email Address', 'MALE or FEMALE', 'DD/MM/YYYY or YYYY-MM-DD',
+      'e.g. GHANAIAN', 'ID Number', 'SINGLE or MARRIED', 'e.g. SUBJECT_TEACHER', 'FULL_TIME or PART_TIME',
+      'e.g. DEGREE', 'Subject area', `Match exactly: ${deptNames || 'None'}`, 'Contact Name', 'Contact Phone'
+    ];
+    const teacherSample = [
+      '[SAMPLE] Jane', 'Smith', 'Ama', 'jane.smith@example.com', 'FEMALE', '1985-09-20',
+      'GHANAIAN', 'GHA-123456-7', 'MARRIED', 'SUBJECT_TEACHER', 'FULL_TIME',
+      'DEGREE', 'MATHEMATICS', departments[0]?.name || 'JHS', 'John Smith', '0240000001'
+    ];
+
+    const headers = targetRole === 'STUDENT' ? studentHeaders : teacherHeaders;
+    const hints = targetRole === 'STUDENT' ? studentHints : teacherHints;
+    const sample = targetRole === 'STUDENT' ? studentSample : teacherSample;
+
+    const toCsvRow = (row) => row.map(val => `"${(val || '').toString().replace(/"/g, '""')}"`).join(',');
+
+    const csvContent = [toCsvRow(headers), toCsvRow(hints), toCsvRow(sample)].join('\n');
+    const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.setAttribute('download', `${targetRole.toLowerCase()}_onboarding_template.csv`);
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+  };
+
+  const parseSmartDate = (dateStr) => {
+    if (!dateStr) return null;
+    const clean = dateStr.trim().replace(/\//g, '-');
+    
+    // YYYY-MM-DD
+    if (/^\d{4}-\d{1,2}-\d{1,2}$/.test(clean)) {
+      const [y, m, d] = clean.split('-');
+      return `${y}-${m.padStart(2, '0')}-${d.padStart(2, '0')}`;
+    }
+
+    // DD-MM-YYYY or MM-DD-YYYY
+    if (/^\d{1,2}-\d{1,2}-\d{4}$/.test(clean)) {
+      let [p1, p2, y] = clean.split('-');
+      let day, month;
+
+      if (parseInt(p2, 10) > 12) {
+        month = p1;
+        day = p2;
+      } else if (parseInt(p1, 10) > 12) {
+         day = p1;
+         month = p2;
+      } else {
+         // Ambiguous, assume DD-MM-YYYY for UK/Ghana locale
+         day = p1;
+         month = p2;
+      }
+      return `${y}-${month.padStart(2, '0')}-${day.padStart(2, '0')}`;
+    }
+
+    return null;
+  };
+
+  const parseCSV = (text) => {
+    const lines = [];
+    let row = [""];
+    let insideQuote = false;
+    for (let i = 0; i < text.length; i++) {
+      const char = text[i];
+      const nextChar = text[i + 1];
+      if (char === '"') {
+        if (insideQuote && nextChar === '"') {
+          row[row.length - 1] += '"';
+          i++;
+        } else {
+          insideQuote = !insideQuote;
+        }
+      } else if (char === ',' && !insideQuote) {
+        row.push("");
+      } else if ((char === '\r' || char === '\n') && !insideQuote) {
+        if (char === '\r' && nextChar === '\n') i++;
+        lines.push(row);
+        row = [""];
+      } else {
+        row[row.length - 1] += char;
+      }
+    }
+    if (row.length > 1 || row[0] !== "") {
+      lines.push(row);
+    }
+    return lines;
+  };
+
+  const handleFileChange = (e) => {
+    const selectedFile = e.target.files[0];
+    if (!selectedFile) return;
+    setFile(selectedFile);
+    processFile(selectedFile);
+  };
+
+  const processFile = (selectedFile) => {
+    const reader = new FileReader();
+    reader.onload = (event) => {
+      const text = event.target.result;
+      const parsed = parseCSV(text);
+      if (parsed.length <= 1) {
+        setWarnings(["The selected CSV file appears to be empty or contains only headers."]);
+        return;
+      }
+
+      const rawHeaders = parsed[0].map(h => h.trim().toLowerCase());
+      const rawRows = parsed.slice(1).filter(row => {
+        if (!row.some(cell => cell.trim() !== '')) return false;
+        const firstCell = row[0].trim().toUpperCase();
+        if (firstCell.startsWith('[HINT]') || firstCell.startsWith('[SAMPLE]')) return false;
+        return true;
+      });
+
+      const requiredFields = role === 'STUDENT' 
+        ? ['first_name', 'last_name', 'department', 'form']
+        : ['first_name', 'last_name', 'department'];
+
+      const missing = requiredFields.filter(field => !rawHeaders.includes(field));
+      if (missing.length > 0) {
+        setWarnings([`Validation Error: Missing required columns in CSV: ${missing.join(', ')}`]);
+        setParsedRows([]);
+        return;
+      }
+
+      // Pre-validation and lookup resolution
+      const resolvedRows = [];
+      const currentWarnings = [];
+      let criticalErrorFound = false;
+
+      rawRows.forEach((row, index) => {
+        const item = {};
+        rawHeaders.forEach((header, colIdx) => {
+          item[header] = (row[colIdx] || '').trim();
+        });
+
+        const rowNum = index + 2; // CSV index is 2-based (1-based + header)
+        
+        // Find matching Department ID
+        let resolvedDept = '';
+        if (item.department) {
+          const deptMatch = departments.find(d => d.name?.toLowerCase() === item.department.toLowerCase());
+          if (deptMatch) {
+            resolvedDept = deptMatch.id;
+          } else {
+            currentWarnings.push(`Row ${rowNum}: Department "${item.department}" could not be matched. Please fix and re-upload.`);
+            criticalErrorFound = true;
+          }
+        } else {
+          currentWarnings.push(`Row ${rowNum}: Department is empty. This is a required field.`);
+          criticalErrorFound = true;
+        }
+
+        // Find matching Form ID (if student)
+        let resolvedForm = '';
+        if (role === 'STUDENT') {
+          if (item.form) {
+            const formMatch = forms.find(f => f.name?.toLowerCase() === item.form.toLowerCase());
+            if (formMatch) {
+              resolvedForm = formMatch.id;
+            } else {
+              currentWarnings.push(`Row ${rowNum}: Form/Class "${item.form}" could not be matched. Please fix and re-upload.`);
+              criticalErrorFound = true;
+            }
+          } else {
+            currentWarnings.push(`Row ${rowNum}: Form/Class is empty. This is a required field for Students.`);
+            criticalErrorFound = true;
+          }
+        }
+
+        // Validate Date of Birth if provided
+        let resolvedDateOfBirth = '';
+        if (item.date_of_birth) {
+          const smartDate = parseSmartDate(item.date_of_birth);
+          if (!smartDate) {
+            currentWarnings.push(`Row ${rowNum}: Date of Birth "${item.date_of_birth}" is an invalid format. Use DD/MM/YYYY or YYYY-MM-DD.`);
+            criticalErrorFound = true;
+          } else {
+            const d = new Date(smartDate);
+            if (isNaN(d.getTime())) {
+              currentWarnings.push(`Row ${rowNum}: Date of Birth "${item.date_of_birth}" is not a real calendar date.`);
+              criticalErrorFound = true;
+            } else {
+              resolvedDateOfBirth = smartDate;
+            }
+          }
+        }
+
+        // Format student or staff payload structure
+        const mapped = {};
+        if (role === 'STUDENT') {
+          mapped.user_first_name = item.first_name || '';
+          mapped.user_last_name = item.last_name || '';
+          mapped.user_other_names = item.other_names || '';
+          mapped.user_email = item.email || '';
+          mapped.other_names = item.other_names || '';
+          mapped.gender = (item.gender || 'MALE').toUpperCase();
+          mapped.date_of_birth = resolvedDateOfBirth;
+          mapped.enrollment_type = (item.enrollment_type || 'DAY').toUpperCase();
+          mapped.department = resolvedDept;
+          mapped.form = resolvedForm;
+          mapped.guardian_title = 'Mr.';
+          mapped.guardian_name = item.guardian_name || 'Guardian';
+          mapped.guardian_relationship = 'GUARDIAN';
+          mapped.guardian_phone = item.guardian_phone || '';
+          mapped.residential_address = item.residential_address || '';
+          mapped.previous_school = item.previous_school || '';
+        } else {
+          mapped.user_first_name = item.first_name || '';
+          mapped.user_last_name = item.last_name || '';
+          mapped.user_other_names = item.other_names || '';
+          mapped.user_email = item.email || '';
+          mapped.gender = (item.gender || 'MALE').toUpperCase();
+          mapped.date_of_birth = resolvedDateOfBirth;
+          mapped.nationality = (item.nationality || 'GHANAIAN').toUpperCase();
+          mapped.national_id = item.national_id || '';
+          mapped.marital_status = (item.marital_status || 'SINGLE').toUpperCase();
+          mapped.designation = (item.designation || 'SUBJECT_TEACHER').toUpperCase();
+          mapped.employment_type = (item.employment_type || 'FULL_TIME').toUpperCase();
+          mapped.qualification = (item.qualification || 'DEGREE').toUpperCase();
+          mapped.specialization = (item.specialization || 'GENERAL').toUpperCase();
+          mapped.department = resolvedDept;
+          mapped.emergency_contact_name = item.emergency_contact_name || 'Emergency Contact';
+          mapped.emergency_contact_phone = item.emergency_contact_phone || '';
+        }
+
+        resolvedRows.push(mapped);
+      });
+
+      setWarnings(currentWarnings);
+      setParsedRows(resolvedRows);
+      setHasCriticalErrors(criticalErrorFound);
+    };
+    reader.readAsText(selectedFile);
+  };
+
+  const handleStartImport = async () => {
+    if (parsedRows.length === 0) return;
+    setIsImporting(true);
+    setStep(2);
+    setProgress(0);
+
+    const batchSize = 50;
+    const allResults = [];
+
+    const totalBatches = Math.ceil(parsedRows.length / batchSize);
+
+    for (let i = 0; i < totalBatches; i++) {
+      const start = i * batchSize;
+      const end = Math.min(start + batchSize, parsedRows.length);
+      const batch = parsedRows.slice(start, end);
+
+      try {
+        const importApi = role === 'STUDENT' ? bulkImportStudents : bulkImportStaff;
+        const response = await importApi(batch, false); // Explicitly pass sendEmail = false to prevent Brevo overhead
+        
+        // Collate results
+        const batchResults = response.results || [];
+        batchResults.forEach(res => {
+          allResults.push({
+            name: res.name || 'Unknown',
+            success: res.success,
+            username: res.username || '',
+            password: res.password || '',
+            error: res.error || ''
+          });
+        });
+      } catch (err) {
+        // Entire batch request failed
+        batch.forEach(item => {
+          allResults.push({
+            name: `${item.user_first_name} ${item.user_last_name}`,
+            success: false,
+            username: '',
+            password: '',
+            error: err.message || 'Network batch request failed.'
+          });
+        });
+      }
+
+      const calculatedProgress = Math.round(((i + 1) / totalBatches) * 100);
+      setProgress(calculatedProgress);
+      // Brief sleep to yield CPU and throttle requests slightly
+      await new Promise(resolve => setTimeout(resolve, 200));
+    }
+
+    setResults(allResults);
+    setIsImporting(false);
+    setStep(3);
+    if (onSuccess) onSuccess();
+  };
+
+  const downloadCredentialsReport = () => {
+    if (results.length === 0) return;
+    const headers = ['Full Name', 'Role', 'Username', 'Temporary Password', 'Status', 'Message'];
+    const rows = results.map(r => [
+      r.name,
+      role,
+      r.username || '',
+      r.password || '',
+      r.success ? 'SUCCESS' : 'FAILED',
+      r.error || ''
+    ]);
+
+    const csvContent = [headers.join(','), ...rows.map(row => row.map(val => `"${val.replace(/"/g, '""')}"`).join(','))].join('\n');
+    const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.setAttribute('download', `Imported_${role.toLowerCase()}s_credentials_${new Date().toISOString().split('T')[0]}.csv`);
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+  };
+
+  const downloadFailedRowsOnly = () => {
+    const failedResults = results.map((r, i) => ({ result: r, index: i })).filter(x => !x.result.success);
+    if (failedResults.length === 0) return;
+
+    // Get the headers used for the parsed template
+    const headers = role === 'STUDENT'
+      ? ['first_name', 'last_name', 'other_names', 'email', 'gender', 'date_of_birth', 'enrollment_type', 'department', 'form', 'guardian_name', 'guardian_phone', 'residential_address', 'previous_school']
+      : ['first_name', 'last_name', 'other_names', 'email', 'gender', 'date_of_birth', 'nationality', 'national_id', 'marital_status', 'designation', 'employment_type', 'qualification', 'specialization', 'department', 'emergency_contact_name', 'emergency_contact_phone'];
+
+    const rows = failedResults.map(({ index }) => {
+      const origin = parsedRows[index];
+      if (role === 'STUDENT') {
+        return [
+          origin.user_first_name, origin.user_last_name, origin.user_other_names, origin.user_email,
+          origin.gender, origin.date_of_birth, origin.enrollment_type,
+          departments.find(d => d.id === origin.department)?.name || '',
+          forms.find(f => f.id === origin.form)?.name || '',
+          origin.guardian_name, origin.guardian_phone, origin.residential_address, origin.previous_school
+        ];
+      } else {
+        return [
+          origin.user_first_name, origin.user_last_name, origin.user_other_names, origin.user_email,
+          origin.gender, origin.date_of_birth, origin.nationality, origin.national_id, origin.marital_status,
+          origin.designation, origin.employment_type, origin.qualification, origin.specialization,
+          departments.find(d => d.id === origin.department)?.name || '',
+          origin.emergency_contact_name, origin.emergency_contact_phone
+        ];
+      }
+    });
+
+    const csvContent = [headers.join(','), ...rows.map(row => row.map(val => `"${(val || '').toString().replace(/"/g, '""')}"`).join(','))].join('\n');
+    const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.setAttribute('download', `Failed_Onboarding_Rows_${new Date().toISOString().split('T')[0]}.csv`);
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+  };
+
+  const copyToClipboard = (text) => {
+    navigator.clipboard.writeText(text);
+    setCopyFeedback(true);
+    setTimeout(() => setCopyFeedback(false), 2000);
+  };
+
+  const resetState = () => {
+    setFile(null);
+    setParsedRows([]);
+    setWarnings([]);
+    setHasCriticalErrors(false);
+    setResults([]);
+    setStep(1);
+    setProgress(0);
+    if (fileInputRef.current) fileInputRef.current.value = '';
+  };
+
+  const handleClose = () => {
+    if (isImporting) return;
+    resetState();
+    onClose();
+  };
+
+  const successCount = results.filter(r => r.success).length;
+  const failureCount = results.filter(r => !r.success).length;
+
+  return (
+    <PremiumModal
+      isOpen={isOpen}
+      onClose={handleClose}
+      title={`Batch Onboard ${role === 'STUDENT' ? 'Students' : 'Staff'}`}
+      maxWidth="750px"
+      closeOnOverlayClick={false}
+    >
+      <div className="batch-progress-indicators">
+        <div className={`progress-bar-segment ${step >= 1 ? 'active' : ''}`} />
+        <div className={`progress-bar-segment ${step >= 2 ? 'active' : ''}`} />
+        <div className={`progress-bar-segment ${step >= 3 ? 'active' : ''}`} />
+      </div>
+
+      {step === 1 && (
+        <div className="batch-step-container step-slide-in">
+          <div className="role-selector-group">
+            <button
+              type="button"
+              disabled={file !== null}
+              onClick={() => { setRole('STUDENT'); resetState(); }}
+              className={`role-tab-btn ${role === 'STUDENT' ? 'active' : ''}`}
+            >
+              Student Batch
+            </button>
+            <button
+              type="button"
+              disabled={file !== null}
+              onClick={() => { setRole('TEACHER'); resetState(); }}
+              className={`role-tab-btn ${role === 'TEACHER' ? 'active' : ''}`}
+            >
+              Teacher/Staff Batch
+            </button>
+          </div>
+
+          <div className="batch-instructions-card">
+            <h4 className="card-title">Institutional Formatting Rules</h4>
+            <p className="card-desc">
+              Prepare a CSV file according to the template columns. The template includes <strong>[HINT]</strong> and <strong>[SAMPLE]</strong> rows with valid options for departments and classes—you can safely leave them in, the system will ignore them!
+            </p>
+            <PremiumButton type="button" variant="glass" size="sm" onClick={() => downloadTemplate(role)}>
+              <FileText className="icon-sm u-mr-2" /> Download Sample Template CSV
+            </PremiumButton>
+          </div>
+
+          <div className="csv-upload-zone">
+            <input
+              ref={fileInputRef}
+              type="file"
+              id="csv-file-upload"
+              accept=".csv"
+              onChange={handleFileChange}
+              hidden
+            />
+            <label htmlFor="csv-file-upload" className={`upload-drop-zone ${file ? 'has-file' : ''}`}>
+              <Upload className="upload-icon-pulse" size={32} />
+              <span>{file ? `File Ready: ${file.name}` : 'Drag & Drop CSV File here or Click to Browse'}</span>
+            </label>
+          </div>
+
+          {warnings.length > 0 && (
+            <div className="warnings-display-box">
+              <div className="warnings-header u-flex u-items-center u-gap-2">
+                <AlertTriangle size={18} className="u-text-accent-gold" />
+                <span className="u-text-sm u-font-bold u-uppercase">Validation & Parsing Diagnostics</span>
+              </div>
+              <ul className="warnings-list">
+                {warnings.slice(0, 5).map((w, idx) => (
+                  <li key={idx}>{w}</li>
+                ))}
+                {warnings.length > 5 && (
+                  <li className="more-warnings">...and {warnings.length - 5} more diagnostic warnings.</li>
+                )}
+              </ul>
+            </div>
+          )}
+
+          <div className="modal-action-row u-mt-6">
+            <PremiumButton type="button" variant="glass" style={{ flex: 1 }} onClick={handleClose}>
+              Cancel
+            </PremiumButton>
+            <PremiumButton
+              type="button"
+              variant="primary"
+              style={{ flex: 2 }}
+              disabled={parsedRows.length === 0 || hasCriticalErrors}
+              onClick={handleStartImport}
+            >
+              Start Import ({parsedRows.length} Records) <ArrowRight className="u-ml-2 icon-sm" />
+            </PremiumButton>
+          </div>
+        </div>
+      )}
+
+      {step === 2 && (
+        <div className="batch-step-container step-slide-in u-py-12 u-text-center">
+          <Loader2 className="u-animate-spin spinner u-text-accent-gold u-mx-auto u-mb-6" size={48} />
+          <h3 className="u-text-xl u-font-bold u-mb-2">Ingesting Batch Records</h3>
+          <p className="u-text-text-muted u-max-w-md u-mx-auto u-mb-8">
+            Injecting accounts safely in chunks of 50. Do not close this browser window or refresh the page.
+          </p>
+          <div className="progress-bar-container">
+            <div className="progress-bar-fill" style={{ width: `${progress}%` }} />
+          </div>
+          <span className="progress-text-label u-text-sm u-font-mono u-text-accent-gold">{progress}% Completed</span>
+        </div>
+      )}
+
+      {step === 3 && (
+        <div className="batch-step-container step-slide-in">
+          <div className="import-success-header u-text-center u-mb-6">
+            <CheckCircle className="u-text-green-500 u-w-16 u-h-16 u-mx-auto u-mb-4" />
+            <h3 className="u-text-xl u-font-bold">Onboarding Execution Completed</h3>
+            <p className="u-text-sm u-text-text-muted">
+              Successfully registered <strong>{successCount}</strong> accounts. <strong>{failureCount}</strong> items reported errors.
+            </p>
+          </div>
+
+          {successCount > 0 && (
+            <div className="credentials-action-bar u-flex-between u-gap-4 u-mb-4 u-p-3 u-bg-white-5 u-rounded">
+              <span className="u-text-xs u-font-bold u-text-accent-gold u-uppercase">Auto-Generated Credentials Vault</span>
+              <PremiumButton type="button" variant="primary" size="sm" onClick={downloadCredentialsReport}>
+                <FileText className="icon-sm u-mr-2" /> Download Credentials List CSV
+              </PremiumButton>
+            </div>
+          )}
+
+          <div className="results-grid-table-container">
+            <table className="results-grid-table">
+              <thead>
+                <tr>
+                  <th>Row</th>
+                  <th>Name</th>
+                  <th>Username</th>
+                  <th>Temporary Password</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody>
+                {results.map((res, idx) => (
+                  <tr key={idx} className={res.success ? 'row-success' : 'row-error'}>
+                    <td className="u-text-center u-font-mono">{idx + 2}</td>
+                    <td className="u-font-semibold">{res.name}</td>
+                    <td className="u-font-mono u-text-xs">{res.success ? res.username : '—'}</td>
+                    <td className="u-font-mono u-text-xs">
+                      {res.success ? (
+                        <div className="u-flex u-items-center u-gap-1">
+                          <span>{res.password}</span>
+                          <button type="button" className="inline-copy-btn" onClick={() => copyToClipboard(res.password)}>
+                            {copyFeedback ? <CheckCircle className="u-text-green-500" size={12} /> : <Copy size={12} />}
+                          </button>
+                        </div>
+                      ) : '—'}
+                    </td>
+                    <td>
+                      {res.success ? (
+                        <span className="badge success">Onboarded</span>
+                      ) : (
+                        <span className="badge error" title={res.error}>Failed</span>
+                      )}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+
+          <div className="modal-action-row u-mt-6">
+            {failureCount > 0 && (
+              <PremiumButton type="button" variant="glass" style={{ flex: 1 }} onClick={downloadFailedRowsOnly}>
+                <AlertTriangle className="icon-sm u-mr-2 u-text-accent-gold" /> Download Failed Rows CSV
+              </PremiumButton>
+            )}
+            <PremiumButton type="button" variant="primary" style={{ flex: 2 }} onClick={handleClose}>
+              Close & Finish
+            </PremiumButton>
+          </div>
+        </div>
+      )}
+    </PremiumModal>
+  );
+}

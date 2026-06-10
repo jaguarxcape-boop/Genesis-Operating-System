@@ -334,22 +334,24 @@ export default function Sidebar({ isOpen, onClose }) {
         {temporalDetails?.year_label && (
           <div className="sidebar-temporal-context">
             <div className="temporal-tag">
-               <Calendar size={12} style={{ marginRight: '8px' }} />
+               <Calendar size={14} />
                <span>{temporalDetails.year_label}</span>
             </div>
             <div className="temporal-badge">
-               {temporalDetails.term_label}
+               📚 {temporalDetails.term_label}
             </div>
           </div>
         )}
+        
         <div className="genesis-engine-status">
           <div className="status-indicator">
             <div className="heartbeat-dot"></div>
-            <span>Genesis Engine | Healthy</span>
+            <span>System Healthy</span>
           </div>
-          <div className="calibration-tag">GES Calibrated</div>
+          <div className="calibration-tag">✓ Calibrated</div>
         </div>
-        <p className="footer-version-text">Genesis OS v2.4</p>
+        
+        <p className="footer-version-text">v2.4</p>
       </div>
     </aside>
   )

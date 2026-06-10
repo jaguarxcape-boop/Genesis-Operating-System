@@ -89,5 +89,13 @@ export const deassignForm = async (assignmentId) => {
     return apiDelete(`${API_BASE}/staff/form-assignments/${assignmentId}/`);
 };
 
+export const bulkImportStudents = async (profiles, sendEmail = false) => {
+    return await apiPost(`${API_BASE}/students/profiles/bulk-import/`, { profiles, send_credentials_email: sendEmail });
+};
+
+export const bulkImportStaff = async (profiles, sendEmail = false) => {
+    return await apiPost(`${API_BASE}/staff/profiles/bulk-import/`, { profiles, send_credentials_email: sendEmail });
+};
+
 // Re-export role helpers from roles module for convenience
 export { listRoles } from './roles';
