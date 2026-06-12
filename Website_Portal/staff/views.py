@@ -42,15 +42,175 @@ class TeacherProfileViewSet(TenantAwareViewSetMixin, viewsets.ModelViewSet):
         """
         Accepts a list of teacher profiles to register in bulk.
         Payload: { 'profiles': [...], 'send_credentials_email': false }
+        
+        Uniqueness constraint: Ghana Card (national_id) must be unique per school (tenant-aware).
+        Usernames are auto-generated based on first_name.last_name for convenience.
+        Collision handling: If username exists, append numeric suffix (john.doe1, john.doe2, etc.)
         """
-        from django.db import transaction
+        from django.db import transaction, IntegrityError
+        from django.core.exceptions import ValidationError
+        from accounts.models import User
+        from django.contrib.auth.models import make_password
+        import secrets
+        import string
+        
+        def generate_unique_username(first_name, last_name, school, existing_usernames=None):
+            """
+            Generate a unique username per school.
+            If collision occurs, append numeric suffix: john.doe, john.doe1, john.doe2, etc.
+            """
+            base = f"{first_name.lower().strip()}.{last_name.lower().strip()}"
+            base = base.replace(' ', '')  # Remove spaces if any
+            
+            if existing_usernames is None:
+                existing_usernames = set(
+                    User.objects.filter(school=school).values_list('username', flat=True)
+                )
+            
+            # Check if base username is available
+            if base not in existing_usernames:
+                return base
+            
+            # Append numeric suffix until we find an available one
+            counter = 1
+            while True:
+                candidate = f"{base}{counter}"
+                if candidate not in existing_usernames:
+                    return candidate
+                counter += 1
+        
+        def generate_temporary_password(length=12):
+            """Generate a secure temporary password."""
+            characters = string.ascii_letters + string.digits + string.punctuation.replace("'", "").replace('"', '')
+            password = ''.join(secrets.choice(characters) for _ in range(length))
+            return password
+        
+        def format_serializer_errors(errors_dict):
+            """Format serializer validation errors for user display."""
+            error_messages = []
+            
+            for field, errors in errors_dict.items():
+                error_text = errors[0] if isinstance(errors, list) else errors
+                error_text = str(error_text).strip("'\"")
+                
+                # Add field context if not already in error message
+                if field.lower() not in error_text.lower():
+                    # Map field names to user-friendly labels
+                    field_labels = {
+                        'user_username': 'Username',
+                        'user_email': 'Email',
+                        'user_first_name': 'First Name',
+                        'user_last_name': 'Last Name',
+                        'department': 'Department',
+                        'specialization': 'Specialization/Subject',
+                        'gender': 'Gender',
+                        'date_of_birth': 'Date of Birth',
+                        'national_id': 'Ghana Card / National ID',
+                    }
+                    label = field_labels.get(field, field.replace('_', ' ').title())
+                    error_messages.append(f"{label}: {error_text}")
+                else:
+                    error_messages.append(error_text)
+            
+            return "; ".join(error_messages) if error_messages else "Validation error"
+        
+        def format_error_message(exc):
+            """Format exception messages for user display."""
+            exc_str = str(exc)
+            
+            # Handle IntegrityError (duplicate national_id, email, etc.)
+            if isinstance(exc, IntegrityError):
+                if 'national_id' in exc_str.lower() or 'ghana' in exc_str.lower():
+                    return "Ghana Card (National ID) already exists in the system. Each teacher must have a unique Ghana Card."
+                elif 'email' in exc_str.lower():
+                    return "Email address already exists. Please use a unique email."
+                elif 'unique' in exc_str.lower():
+                    return "This record violates a unique constraint. Check Ghana Card and email fields."
+                return f"Database constraint violation: {exc_str}"
+            
+            # Handle ValidationError
+            if isinstance(exc, ValidationError):
+                if hasattr(exc, 'message_dict'):
+                    return format_serializer_errors(exc.message_dict)
+                return exc_str
+            
+            # Generic error with length limit
+            if len(exc_str) > 200:
+                return exc_str[:200] + "..."
+            return exc_str if exc_str else "Unknown error occurred"
+        
         profiles_data = request.data.get('profiles', [])
         send_email = request.data.get('send_credentials_email', False)
         
         results = []
         school = getattr(request.user, 'school', None)
         
+        # Pre-fetch all existing usernames for this school (for collision detection)
+        existing_usernames = set(
+            User.objects.filter(school=school).values_list('username', flat=True)
+        )
+        
+        # STEP 1: Fetch all existing Ghana Cards for this school (tenant-aware uniqueness)
+        existing_national_ids = set(
+            TeacherProfile.objects.filter(school=school).values_list('national_id', flat=True)
+        )
+        
+        # STEP 2: Check for duplicate Ghana Cards in the current batch
+        batch_national_ids = {}  # Maps national_id to index for duplicate detection
+        
         for idx, item in enumerate(profiles_data):
+            national_id = item.get('national_id', '').strip()
+            
+            if national_id:
+                # Check if Ghana Card is already in system
+                if national_id in existing_national_ids:
+                    first_name = item.get('user_first_name', '')
+                    last_name = item.get('user_last_name', '')
+                    results.append({
+                        'index': idx,
+                        'success': False,
+                        'name': f"{first_name} {last_name}",
+                        'error': f"Ghana Card ({national_id}) already exists in the system. This teacher may already be registered."
+                    })
+                    continue
+                
+                # Check for duplicates within this batch
+                if national_id in batch_national_ids:
+                    first_name = item.get('user_first_name', '')
+                    last_name = item.get('user_last_name', '')
+                    prev_idx = batch_national_ids[national_id]
+                    results.append({
+                        'index': idx,
+                        'success': False,
+                        'name': f"{first_name} {last_name}",
+                        'error': f"Ghana Card ({national_id}) is duplicated in this batch. Appears at rows {prev_idx + 2} and {idx + 2}. Each teacher needs a unique Ghana Card."
+                    })
+                    continue
+                
+                batch_national_ids[national_id] = idx
+        
+        # STEP 3: Generate usernames and passwords for all items with collision handling
+        for idx, item in enumerate(profiles_data):
+            first_name = item.get('user_first_name', '').strip()
+            last_name = item.get('user_last_name', '').strip()
+            
+            # Auto-generate username if not provided, with collision resolution
+            if not item.get('user_username', '').strip():
+                username = generate_unique_username(first_name, last_name, school, existing_usernames)
+                item['user_username'] = username
+                existing_usernames.add(username)  # Track for within-batch collisions
+            
+            # Auto-generate temporary password if not provided
+            if not item.get('user_password', '').strip():
+                password = generate_temporary_password()
+                item['user_password'] = password
+        
+        # STEP 4: Import profiles that passed uniqueness check
+        for idx, item in enumerate(profiles_data):
+            # Skip if already marked as failed (duplicate Ghana Card)
+            if any(r.get('index') == idx and not r.get('success') for r in results):
+                continue
+            
             item['send_credentials_email'] = send_email
             first_name = item.get('user_first_name', '')
             last_name = item.get('user_last_name', '')
@@ -61,18 +221,20 @@ class TeacherProfileViewSet(TenantAwareViewSetMixin, viewsets.ModelViewSet):
                     if serializer.is_valid():
                         profile = serializer.save(school=school)
                         
-                        rep = serializer.data
+                        # Get password from serializer instance (stored during create)
+                        password = getattr(serializer, '_generated_password', None) or 'Already set'
+                        
                         results.append({
                             'index': idx,
                             'success': True,
                             'name': f"{first_name} {last_name}",
-                            'username': rep.get('user_username'),
-                            'password': rep.get('user_password') or 'Already set',
+                            'username': serializer.data.get('user_username') or item.get('user_username'),
+                            'password': password,
                             'error': None
                         })
                     else:
                         errors = serializer.errors
-                        err_msg = "; ".join([f"{k}: {v[0] if isinstance(v, list) else v}" for k, v in errors.items()])
+                        err_msg = format_serializer_errors(errors)
                         results.append({
                             'index': idx,
                             'success': False,
@@ -80,13 +242,17 @@ class TeacherProfileViewSet(TenantAwareViewSetMixin, viewsets.ModelViewSet):
                             'error': err_msg
                         })
             except Exception as e:
+                formatted_error = format_error_message(e)
                 results.append({
                     'index': idx,
                     'success': False,
                     'name': f"{first_name} {last_name}",
-                    'error': str(e)
+                    'error': formatted_error
                 })
-                
+        
+        # Sort results by index to maintain order
+        results.sort(key=lambda x: x.get('index', 0))
+        
         return Response({'results': results})
 
 class SubjectAssignmentToTeacherViewSet(TenantAwareViewSetMixin, viewsets.ModelViewSet):

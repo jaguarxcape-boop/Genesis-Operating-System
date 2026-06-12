@@ -1,4 +1,5 @@
 from django.db import models
+from django.db.models import Q
 from django.core.exceptions import ValidationError
 from django.utils import timezone
 from accounts.models import User
@@ -155,7 +156,12 @@ class TeacherProfile(TenantAwareModel):
     class Meta:
         db_table = 'portal_teacherprofile'
         constraints = [
-            models.UniqueConstraint(fields=['school', 'employee_id'], name='unique_employee_id_per_school')
+            models.UniqueConstraint(fields=['school', 'employee_id'], name='unique_employee_id_per_school'),
+            models.UniqueConstraint(
+                fields=['school', 'national_id'], 
+                name='unique_national_id_per_school',
+                condition=models.Q(national_id__isnull=False)
+            )
         ]
 
     def save(self, *args, **kwargs):
