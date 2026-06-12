@@ -16,11 +16,18 @@ export default function BatchOnboardingModal({ isOpen, onClose, onSuccess, depar
   const [progress, setProgress] = useState(0);
   const [results, setResults] = useState([]);
   const [copyFeedback, setCopyFeedback] = useState(false);
+  const [expandedErrorRow, setExpandedErrorRow] = useState(null);
   const fileInputRef = useRef(null);
 
   const downloadTemplate = (targetRole) => {
     const deptNames = departments.map(d => d.name).join(' | ');
     const formNames = forms.map(f => f.name).join(' | ');
+
+    // Get first actual department/form for sample data (tenant-aware)
+    const firstDept = departments.length > 0 ? departments[0] : null;
+    const firstForm = forms.length > 0 ? forms[0] : null;
+    const firstDeptName = firstDept?.name || '[NO DEPARTMENTS CONFIGURED]';
+    const firstFormName = firstForm?.name || '[NO FORMS CONFIGURED]';
 
     const studentHeaders = [
       'first_name', 'last_name', 'other_names', 'email', 'gender', 'date_of_birth',
@@ -28,13 +35,13 @@ export default function BatchOnboardingModal({ isOpen, onClose, onSuccess, depar
       'residential_address', 'previous_school'
     ];
     const studentHints = [
-      '[HINT] First Name', 'Last Name', 'Other Names', 'Email Address', 'MALE or FEMALE', 'DD/MM/YYYY or YYYY-MM-DD',
-      'DAY or BOARDING', `Match exactly: ${deptNames || 'None'}`, `Match exactly: ${formNames || 'None'}`, 'Guardian Name', 'Guardian Phone',
-      'Address', 'Previous School'
+      '[HINT] John (Required)', 'Doe (Required)', 'Kofi (Optional)', 'john.doe@example.com (Required, Unique)', 'MALE or FEMALE (Required)', 'DD/MM/YYYY or YYYY-MM-DD',
+      'DAY or BOARDING (Required)', `REQUIRED - Choose from: ${deptNames || 'None configured'}`, `REQUIRED - Choose from: ${formNames || 'None configured'}`, 'Parent/Guardian Name', 'Parent Phone +233...',
+      'Home Address', 'Name of Previous School'
     ];
     const studentSample = [
       '[SAMPLE] John', 'Doe', 'Kofi', 'john.doe@example.com', 'MALE', '2010-05-15',
-      'DAY', departments[0]?.name || 'JHS', forms[0]?.name || 'JHS 1A', 'Robert Doe', '0240000000',
+      'DAY', firstDeptName, firstFormName, 'Robert Doe', '0240000000',
       '123 Genesis St', 'Legacy Prep'
     ];
 
@@ -44,14 +51,14 @@ export default function BatchOnboardingModal({ isOpen, onClose, onSuccess, depar
       'qualification', 'specialization', 'department', 'emergency_contact_name', 'emergency_contact_phone'
     ];
     const teacherHints = [
-      '[HINT] First Name', 'Last Name', 'Other Names', 'Email Address', 'MALE or FEMALE', 'DD/MM/YYYY or YYYY-MM-DD',
-      'e.g. GHANAIAN', 'ID Number', 'SINGLE or MARRIED', 'e.g. SUBJECT_TEACHER', 'FULL_TIME or PART_TIME',
-      'e.g. DEGREE', 'Subject area', `Match exactly: ${deptNames || 'None'}`, 'Contact Name', 'Contact Phone'
+      '[HINT] Jane (Required)', 'Smith (Required)', 'Ama (Optional)', 'jane.smith@example.com (Required, Unique)', 'MALE or FEMALE (Required)', 'DD/MM/YYYY or YYYY-MM-DD',
+      'GHANAIAN or other (Required)', 'UNIQUE - Ghana Card or Passport (Required)', 'SINGLE or MARRIED', 'SUBJECT_TEACHER or CLASS_TEACHER', 'FULL_TIME or PART_TIME',
+      'DEGREE or DIPLOMA', 'Subject area e.g., MATHEMATICS', `REQUIRED - Choose from: ${deptNames || 'None configured'}`, 'Emergency Contact Name', 'Emergency Contact Phone +233...'
     ];
     const teacherSample = [
       '[SAMPLE] Jane', 'Smith', 'Ama', 'jane.smith@example.com', 'FEMALE', '1985-09-20',
       'GHANAIAN', 'GHA-123456-7', 'MARRIED', 'SUBJECT_TEACHER', 'FULL_TIME',
-      'DEGREE', 'MATHEMATICS', departments[0]?.name || 'JHS', 'John Smith', '0240000001'
+      'DEGREE', 'MATHEMATICS', firstDeptName, 'John Smith', '0240000001'
     ];
 
     const headers = targetRole === 'STUDENT' ? studentHeaders : teacherHeaders;
@@ -414,6 +421,7 @@ export default function BatchOnboardingModal({ isOpen, onClose, onSuccess, depar
     setResults([]);
     setStep(1);
     setProgress(0);
+    setExpandedErrorRow(null);
     if (fileInputRef.current) fileInputRef.current.value = '';
   };
 
@@ -469,6 +477,82 @@ export default function BatchOnboardingModal({ isOpen, onClose, onSuccess, depar
             <PremiumButton type="button" variant="glass" size="sm" onClick={() => downloadTemplate(role)}>
               <FileText className="icon-sm u-mr-2" /> Download Sample Template CSV
             </PremiumButton>
+          </div>
+
+          <div className="template-validation-guide">
+            <h4 className="guide-title">✓ Template Field Validation Guide</h4>
+            <div className="guide-sections">
+              {role === 'STUDENT' ? (
+                <>
+                  <div className="guide-section">
+                    <span className="section-header">Required Fields:</span>
+                    <ul className="guide-list">
+                      <li><strong>First Name</strong> - Student's given name (e.g., John)</li>
+                      <li><strong>Last Name</strong> - Student's family name (e.g., Doe)</li>
+                      <li><strong>Email</strong> - Unique email address (e.g., john.doe@example.com)</li>
+                      <li><strong>Gender</strong> - Must be MALE or FEMALE</li>
+                      <li><strong>Department</strong> - Must match exactly: {departments.map(d => d.name).join(' | ') || 'None configured'}</li>
+                      <li><strong>Form/Class</strong> - Must match exactly: {forms.map(f => f.name).join(' | ') || 'None configured'}</li>
+                    </ul>
+                  </div>
+                  <div className="guide-section">
+                    <span className="section-header">Optional Fields:</span>
+                    <ul className="guide-list">
+                      <li><strong>Date of Birth</strong> - Use DD/MM/YYYY or YYYY-MM-DD format</li>
+                      <li><strong>Guardian Name</strong> - Parent or guardian's full name</li>
+                      <li><strong>Guardian Phone</strong> - Phone number with country code (e.g., +233240000000)</li>
+                      <li><strong>Residential Address</strong> - Student's home address</li>
+                    </ul>
+                  </div>
+                  <div className="guide-section">
+                    <span className="section-header">Common Errors to Avoid:</span>
+                    <ul className="guide-list error-list">
+                      <li>✗ Typos in Department or Form names (must match EXACTLY)</li>
+                      <li>✗ Invalid date formats (use DD/MM/YYYY or YYYY-MM-DD)</li>
+                      <li>✗ Duplicate emails (each email must be unique)</li>
+                      <li>✗ Missing required fields (leave no blanks in required columns)</li>
+                      <li>✗ Gender values other than MALE or FEMALE</li>
+                    </ul>
+                  </div>
+                </>
+              ) : (
+                <>
+                  <div className="guide-section">
+                    <span className="section-header">Required Fields:</span>
+                    <ul className="guide-list">
+                      <li><strong>First Name</strong> - Staff member's given name (e.g., Jane)</li>
+                      <li><strong>Last Name</strong> - Staff member's family name (e.g., Smith)</li>
+                      <li><strong>Email</strong> - Unique email address (e.g., jane.smith@example.com)</li>
+                      <li><strong>Gender</strong> - Must be MALE or FEMALE</li>
+                      <li><strong>Department</strong> - Must match exactly: {departments.map(d => d.name).join(' | ') || 'None configured'}</li>
+                      <li><strong>National ID / Ghana Card</strong> - <em style={{color: '#FFB800'}}>UNIQUE identifier per staff member</em> (e.g., GHA-123456-7 or passport number)</li>
+                    </ul>
+                  </div>
+                  <div className="guide-section">
+                    <span className="section-header">Optional/Enumerated Fields:</span>
+                    <ul className="guide-list">
+                      <li><strong>Date of Birth</strong> - Use DD/MM/YYYY or YYYY-MM-DD format</li>
+                      <li><strong>Marital Status</strong> - SINGLE or MARRIED (default: SINGLE)</li>
+                      <li><strong>Designation</strong> - SUBJECT_TEACHER, CLASS_TEACHER, etc.</li>
+                      <li><strong>Employment Type</strong> - FULL_TIME or PART_TIME (default: FULL_TIME)</li>
+                      <li><strong>Qualification</strong> - DEGREE, DIPLOMA, etc. (default: DEGREE)</li>
+                      <li><strong>Specialization</strong> - Subject area (e.g., MATHEMATICS, ENGLISH)</li>
+                    </ul>
+                  </div>
+                  <div className="guide-section">
+                    <span className="section-header">Common Errors to Avoid:</span>
+                    <ul className="guide-list error-list">
+                      <li>✗ Typos in Department name (must match EXACTLY)</li>
+                      <li>✗ Invalid date formats (use DD/MM/YYYY or YYYY-MM-DD)</li>
+                      <li>✗ Duplicate emails (each email must be unique)</li>
+                      <li>✗ <strong>Duplicate Ghana Cards / National IDs</strong> (each staff member must have a UNIQUE National ID)</li>
+                      <li>✗ Missing required fields (leave no blanks in required columns)</li>
+                      <li>✗ Invalid enumerated values (check Gender, Marital Status, Employment Type)</li>
+                    </ul>
+                  </div>
+                </>
+              )}
+            </div>
           </div>
 
           <div className="csv-upload-zone">
@@ -544,6 +628,34 @@ export default function BatchOnboardingModal({ isOpen, onClose, onSuccess, depar
             </p>
           </div>
 
+          {failureCount > 0 && (
+            <div className="error-troubleshooting-box">
+              <h4 className="troubleshooting-title">🔍 Common Issues & Solutions</h4>
+              <div className="troubleshooting-items">
+                <div className="troubleshooting-item">
+                  <span className="issue-label">Ghana Card / National ID already exists</span>
+                  <span className="solution-label">→ Each staff member's National ID must be unique. Verify the Ghana Card is not already registered.</span>
+                </div>
+                <div className="troubleshooting-item">
+                  <span className="issue-label">Email already exists</span>
+                  <span className="solution-label">→ Email must be unique. Use a different email address.</span>
+                </div>
+                <div className="troubleshooting-item">
+                  <span className="issue-label">Department not matched</span>
+                  <span className="solution-label">→ Department name must match exactly (check spelling & case). Download template to see valid departments.</span>
+                </div>
+                <div className="troubleshooting-item">
+                  <span className="issue-label">Form/Class not matched</span>
+                  <span className="solution-label">→ Form name must match exactly. For students, this field is required.</span>
+                </div>
+                <div className="troubleshooting-item">
+                  <span className="issue-label">Invalid date format</span>
+                  <span className="solution-label">→ Use DD/MM/YYYY or YYYY-MM-DD format for dates (e.g., 15/05/2010 or 2010-05-15).</span>
+                </div>
+              </div>
+            </div>
+          )}
+
           {successCount > 0 && (
             <div className="credentials-action-bar u-flex-between u-gap-4 u-mb-4 u-p-3 u-bg-white-5 u-rounded">
               <span className="u-text-xs u-font-bold u-text-accent-gold u-uppercase">Auto-Generated Credentials Vault</span>
@@ -566,28 +678,40 @@ export default function BatchOnboardingModal({ isOpen, onClose, onSuccess, depar
               </thead>
               <tbody>
                 {results.map((res, idx) => (
-                  <tr key={idx} className={res.success ? 'row-success' : 'row-error'}>
-                    <td className="u-text-center u-font-mono">{idx + 2}</td>
-                    <td className="u-font-semibold">{res.name}</td>
-                    <td className="u-font-mono u-text-xs">{res.success ? res.username : '—'}</td>
-                    <td className="u-font-mono u-text-xs">
-                      {res.success ? (
-                        <div className="u-flex u-items-center u-gap-1">
-                          <span>{res.password}</span>
-                          <button type="button" className="inline-copy-btn" onClick={() => copyToClipboard(res.password)}>
-                            {copyFeedback ? <CheckCircle className="u-text-green-500" size={12} /> : <Copy size={12} />}
-                          </button>
-                        </div>
-                      ) : '—'}
-                    </td>
-                    <td>
-                      {res.success ? (
-                        <span className="badge success">Onboarded</span>
-                      ) : (
-                        <span className="badge error" title={res.error}>Failed</span>
-                      )}
-                    </td>
-                  </tr>
+                  <React.Fragment key={idx}>
+                    <tr className={res.success ? 'row-success' : 'row-error'} style={{ cursor: !res.success ? 'pointer' : 'default' }} onClick={() => !res.success && setExpandedErrorRow(expandedErrorRow === idx ? null : idx)}>
+                      <td className="u-text-center u-font-mono">{idx + 2}</td>
+                      <td className="u-font-semibold">{res.name}</td>
+                      <td className="u-font-mono u-text-xs">{res.success ? res.username : '—'}</td>
+                      <td className="u-font-mono u-text-xs">
+                        {res.success ? (
+                          <div className="u-flex u-items-center u-gap-1">
+                            <span>{res.password}</span>
+                            <button type="button" className="inline-copy-btn" onClick={() => copyToClipboard(res.password)}>
+                              {copyFeedback ? <CheckCircle className="u-text-green-500" size={12} /> : <Copy size={12} />}
+                            </button>
+                          </div>
+                        ) : '—'}
+                      </td>
+                      <td>
+                        {res.success ? (
+                          <span className="badge success">Onboarded</span>
+                        ) : (
+                          <span className="badge error" title={res.error}>{expandedErrorRow === idx ? '▼ Show Details' : '▶ Show Details'}</span>
+                        )}
+                      </td>
+                    </tr>
+                    {!res.success && expandedErrorRow === idx && (
+                      <tr className="error-detail-row">
+                        <td colSpan="5">
+                          <div className="error-detail-container">
+                            <div className="error-label u-mb-2">Error Details:</div>
+                            <div className="error-message-box">{res.error}</div>
+                          </div>
+                        </td>
+                      </tr>
+                    )}
+                  </React.Fragment>
                 ))}
               </tbody>
             </table>

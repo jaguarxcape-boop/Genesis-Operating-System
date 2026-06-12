@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { Link } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import { 
   ShieldCheck, 
@@ -221,7 +222,7 @@ export default function LandingPage() {
           </div>
           <p className="u-text-muted u-text-sm u-mb-10">© 2026 Genesis Engine Platform. Developed for the West African Educational Standard.</p>
           <div className="u-flex u-justify-center u-gap-8 u-text-xs u-uppercase u-tracking-widest u-text-muted">
-            <a href="#">Privacy</a>
+            <Link to="/privacy" id="footer-privacy-link">Privacy</Link>
             <a href="#">Terms</a>
             <a href="#">Security</a>
           </div>
