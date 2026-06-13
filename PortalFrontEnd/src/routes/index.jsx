@@ -21,6 +21,7 @@ const Login = lazy(() => import('../pages/Auth/Login'));
 const Dashboard = lazy(() => import('../pages/Common/Dashboard'));
 const FAQPage = lazy(() => import('../pages/Common/FAQPage'));
 const NotFound = lazy(() => import('../pages/Common/NotFound')); // Ensure this exists
+const PrivacyPolicy = lazy(() => import('../pages/Marketing/PrivacyPolicy'));
 
 // Student Pages
 const StudentDashboard = lazy(() => import('../pages/Student/StudentDashboard'));
@@ -87,6 +88,7 @@ export const router = createBrowserRouter([
     // Public / Fallback
     { path: "/", element: <Navigate to={PATHS.COMMON.DASHBOARD} replace /> },
     { path: PATHS.AUTH.LOGIN, element: <SuspenseWrapper><Login /></SuspenseWrapper> },
+    { path: "/privacy", element: <SuspenseWrapper><PrivacyPolicy /></SuspenseWrapper> },
     
     // Admin Setup Wizard (Secured but bypasses layout/guard)
     {
