@@ -42,6 +42,7 @@ class AcademicTermSerializer(TenantAwareSerializerMixin, serializers.ModelSerial
 
 class DepartmentSerializer(TenantAwareSerializerMixin, serializers.ModelSerializer):
     head_of_department_name = serializers.SerializerMethodField()
+    student_count = serializers.IntegerField(read_only=True, required=False)
 
     class Meta:
         model = Department
@@ -55,6 +56,7 @@ class DepartmentSerializer(TenantAwareSerializerMixin, serializers.ModelSerializ
 
 class SchoolFormSerializer(TenantAwareSerializerMixin, serializers.ModelSerializer):
     department_detail = DepartmentSerializer(source='department', read_only=True)
+    student_count = serializers.IntegerField(read_only=True, required=False)
     
     class Meta:
         model = SchoolForm

@@ -142,6 +142,7 @@ class TeacherProfile(TenantAwareModel):
         'can_deactivate_users': False,
         'can_reset_passwords': False,
         'can_manage_academics': False,
+        'can_delete_academics': False,
         'can_assign_teachers': False,
         'can_manage_grading': False,
         'can_manage_clearance': False,

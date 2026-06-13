@@ -171,6 +171,7 @@ HasVPPermManageStaff      = make_vp_permission_class('can_manage_staff', 'Manage
 HasVPPermDeactivateUsers  = make_vp_permission_class('can_deactivate_users', 'Deactivate Users')
 HasVPPermResetPasswords   = make_vp_permission_class('can_reset_passwords', 'Reset Passwords')
 HasVPPermManageAcademics  = make_vp_permission_class('can_manage_academics', 'Manage Academics')
+HasVPPermDeleteAcademics  = make_vp_permission_class('can_delete_academics', 'Delete Academics')
 HasVPPermAssignTeachers   = make_vp_permission_class('can_assign_teachers', 'Assign Teachers')
 HasVPPermManageGrading    = make_vp_permission_class('can_manage_grading', 'Manage Grading')
 HasVPPermManageClearance  = make_vp_permission_class('can_manage_clearance', 'Manage Clearance')

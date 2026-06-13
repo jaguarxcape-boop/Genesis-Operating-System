@@ -1,4 +1,4 @@
-import { apiGet, apiPost, apiPatch } from '../auth/client';
+import { apiGet, apiPost, apiPatch, apiDelete } from '../auth/client';
 
 const API_BASE = '/academics';
 
@@ -62,6 +62,14 @@ export const createForm = async (payload) => {
 
 export const updateForm = async (id, payload) => {
     return await apiPatch(`${API_BASE}/forms/${id}/`, payload);
+};
+
+export const deleteDepartment = async (id) => {
+    return await apiDelete(`${API_BASE}/departments/${id}/`);
+};
+
+export const deleteForm = async (id) => {
+    return await apiDelete(`${API_BASE}/forms/${id}/`);
 };
 
 // --- Subjects ---

@@ -1,6 +1,6 @@
 import logging
 from django.db import IntegrityError, transaction
-from django.db.models import Q
+from django.db.models import Q, ProtectedError, Count
 from django.shortcuts import get_object_or_404
 from rest_framework import viewsets, status
 from rest_framework.response import Response
@@ -19,7 +19,7 @@ from .serializers import (
 from staff.models import SubjectAssignmentToTeacher, FormAssignmentToTeacher
 from students.models import StudentEnrollment
 from portal.tenant_context import get_current_school_id
-from portal.api.permissions import IsAdminOrViceOfficialPermission, IsAdminOrVPReadOnly
+from portal.api.permissions import IsAdminOrViceOfficialPermission, IsAdminOrVPReadOnly, has_vp_permission
 
 class IsTeacherOrAdminPermission(IsAuthenticated):
     """
@@ -219,7 +219,21 @@ class DepartmentViewSet(viewsets.ModelViewSet):
     permission_classes = [IsAdminOrViceOfficialPermission]
 
     def get_queryset(self):
-        return Department.objects.all()
+        return Department.objects.all().annotate(student_count=Count('student_enrollments', distinct=True))
+
+    def destroy(self, request, *args, **kwargs):
+        if getattr(request.user, 'role', '') != 'ADMIN' and not has_vp_permission(request.user, 'can_delete_academics'):
+            return Response({'detail': 'You do not have permission to delete academic records.'}, status=status.HTTP_403_FORBIDDEN)
+            
+        instance = self.get_object()
+        try:
+            self.perform_destroy(instance)
+            return Response(status=status.HTTP_204_NO_CONTENT)
+        except ProtectedError:
+            return Response(
+                {"detail": "Cannot delete this department because there are active classes or students assigned to it."},
+                status=status.HTTP_400_BAD_REQUEST
+            )
 
     @action(detail=True, methods=['get'], url_path='subject-matrix')
     def subject_matrix(self, request, pk=None):
@@ -310,7 +324,7 @@ class SchoolFormViewSet(viewsets.ModelViewSet):
 
     def get_queryset(self):
         user = self.request.user
-        queryset = SchoolForm.objects.all().order_by('department', 'name')
+        queryset = SchoolForm.objects.all().annotate(student_count=Count('student_enrollments', distinct=True)).order_by('department', 'name')
         if getattr(user, 'role', '') == 'TEACHER':
             try:
                 teacher_profile = user.teacher_profile
@@ -327,6 +341,20 @@ class SchoolFormViewSet(viewsets.ModelViewSet):
             except AttributeError:
                 queryset = queryset.none()
         return queryset
+
+    def destroy(self, request, *args, **kwargs):
+        if getattr(request.user, 'role', '') != 'ADMIN' and not has_vp_permission(request.user, 'can_delete_academics'):
+            return Response({'detail': 'You do not have permission to delete academic records.'}, status=status.HTTP_403_FORBIDDEN)
+            
+        instance = self.get_object()
+        try:
+            self.perform_destroy(instance)
+            return Response(status=status.HTTP_204_NO_CONTENT)
+        except ProtectedError:
+            return Response(
+                {"detail": "Cannot delete this class because there are students currently or previously enrolled in it."},
+                status=status.HTTP_400_BAD_REQUEST
+            )
 
 class SubjectViewSet(viewsets.ModelViewSet):
     serializer_class = SubjectSerializer

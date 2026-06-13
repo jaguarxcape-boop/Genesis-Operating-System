@@ -50,6 +50,10 @@ export const getEnrollmentSummary = async () => {
     return await apiGet(`${API_BASE}/students/enrollments/summary/`);
 };
 
+export const deleteEnrollment = async (enrollmentId) => {
+    return await apiDelete(`${API_BASE}/students/enrollments/${enrollmentId}/`);
+};
+
 export const getSubjectAssignments = async () => {
     return await apiGet(`${API_BASE}/staff/subject-assignments/`);
 };
