@@ -1,4 +1,4 @@
-import React, { useEffect } from 'react';
+import React, { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import {
@@ -16,6 +16,8 @@ import {
   ChevronRight,
   ArrowLeft,
   FileText,
+  List,
+  X,
   Baby,
   Globe2,
 } from 'lucide-react';
@@ -46,6 +48,7 @@ const fadeUp = {
 
 export default function PrivacyPolicy() {
   const navigate = useNavigate();
+  const [isTocOpen, setIsTocOpen] = useState(false);
 
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -87,16 +90,57 @@ export default function PrivacyPolicy() {
       <nav className="pp-topbar">
         <button className="pp-back-btn" onClick={() => navigate('/')} id="pp-back-btn">
           <ArrowLeft size={16} />
-          Back to Home
+          <span className="pp-back-label">Back to Home</span>
         </button>
         <div className="pp-topbar-brand">
           <Globe className="pp-brand-icon" size={18} />
           <span>Genesis <span className="pp-gradient-text">Engine</span></span>
         </div>
+        {/* Mobile TOC toggle — only visible on small screens */}
+        <button
+          className="pp-toc-toggle"
+          onClick={() => setIsTocOpen(true)}
+          id="pp-toc-toggle-btn"
+          aria-label="Open table of contents"
+        >
+          <List size={18} />
+          <span>Sections</span>
+        </button>
       </nav>
 
+      {/* ── Mobile TOC drawer ── */}
+      {isTocOpen && (
+        <div className="pp-toc-overlay" onClick={() => setIsTocOpen(false)}>
+          <div className="pp-toc-drawer" onClick={e => e.stopPropagation()}>
+            <div className="pp-toc-drawer-header">
+              <span>Jump to Section</span>
+              <button className="pp-toc-drawer-close" onClick={() => setIsTocOpen(false)} aria-label="Close">
+                <X size={18} />
+              </button>
+            </div>
+            <nav className="pp-toc-drawer-nav">
+              {sections.map(({ id, label, icon: Icon }) => (
+                <button
+                  key={id}
+                  className="pp-toc-drawer-item"
+                  onClick={() => { scrollTo(id); setIsTocOpen(false); }}
+                >
+                  <Icon size={15} className="pp-toc-icon" />
+                  {label}
+                  <ChevronRight size={13} className="pp-toc-arrow" />
+                </button>
+              ))}
+            </nav>
+            <div className="pp-sidebar-badge pp-toc-drawer-badge">
+              <Shield size={13} />
+              Ghana DPA 2012 Compliant
+            </div>
+          </div>
+        </div>
+      )}
+
       <div className="pp-layout">
-        {/* ── Sticky sidebar TOC ── */}
+        {/* ── Sticky sidebar TOC (desktop/tablet) ── */}
         <aside className="pp-sidebar">
           <p className="pp-sidebar-label">On this page</p>
           <nav className="pp-toc">
