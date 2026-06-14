@@ -2744,9 +2744,12 @@ class TeacherClassExcelImportView(APIView):
     permission_classes = [IsTeacherUser, IsAcademicSessionActive]
 
     def post(self, request):
+        if 'rows' in request.data:
+            return self._handle_json_payload(request)
+            
         file_obj = request.FILES.get('file')
         if not file_obj:
-            return Response({'detail': 'No file uploaded'}, status=400)
+            return Response({'detail': 'No file or data provided'}, status=400)
 
         try:
             wb = openpyxl.load_workbook(file_obj, data_only=True)
@@ -2795,6 +2798,49 @@ class TeacherClassExcelImportView(APIView):
                 elif meta_type == "REMARKS":
                     self._process_remarks(row, enrollment, assignment, term, results)
 
+        return Response({
+            'success': True,
+            'summary': f"Updated {results['updated']} records. {results['finalized']} students finalized.",
+            'errors': results['errors']
+        })
+
+    def _handle_json_payload(self, request):
+        meta_type = request.data.get('meta_type')
+        assignment_id = request.data.get('assignment_id')
+        rows = request.data.get('rows', [])
+        
+        if not meta_type or not assignment_id:
+            return Response({'detail': 'Missing meta_type or assignment_id'}, status=400)
+            
+        results = {'updated': 0, 'finalized': 0, 'errors': []}
+        
+        # Resolve Assignment Context
+        if "SUBJECT" in meta_type:
+            assignment = get_object_or_404(SubjectAssignmentToTeacher, id=assignment_id, teacher__user=request.user)
+        else:
+            assignment = get_object_or_404(FormAssignmentToTeacher, id=assignment_id, teacher__user=request.user)
+        
+        term = assignment.term
+        
+        for row in rows:
+            if not row or not row[0]: continue
+            adm_no = row[0]
+            
+            enrollment = StudentEnrollment.objects.filter(
+                student__admission_number=adm_no,
+                form=assignment.form,
+                academic_year=term.year
+            ).first()
+            
+            if not enrollment:
+                results['errors'].append(f"Row {adm_no}: Student not found in this class context.")
+                continue
+            
+            if meta_type == "GRADING_SUBJECT":
+                self._process_subject_grading(row, enrollment, assignment, term, results)
+            elif meta_type == "REMARKS":
+                self._process_remarks(row, enrollment, assignment, term, results)
+                
         return Response({
             'success': True,
             'summary': f"Updated {results['updated']} records. {results['finalized']} students finalized.",

@@ -457,28 +457,114 @@ export default function PersonDetailDrawer({ person, onClose, role, onUpdateSucc
               </div>
             </div>
             <button className="drawer-close-btn" onClick={onClose}>
-              <X className="u-w-6 u-h-6" />
+              <X className="drawer-close-icon" />
+            </button>
+          </div>
+
+          <div className="drawer-tabs">
+            <button 
+              className={`drawer-tab-btn ${view === 'info' ? 'active' : ''}`}
+              onClick={() => setView('info')}
+            >
+              Profile Info
+            </button>
+            <button 
+              className={`drawer-tab-btn ${view === 'security' ? 'active' : ''}`}
+              onClick={() => setView('security')}
+            >
+              Security
+            </button>
+            <button 
+              className={`drawer-tab-btn ${view === 'audit' ? 'active' : ''}`}
+              onClick={() => setView('audit')}
+            >
+              Audit
             </button>
           </div>
 
           {/* Drawer Body */}
           <div className="drawer-body">
-            {view === 'info' ? (
+            {view === 'security' ? (
+              <div className="drawer-section slide-in-bottom">
+                <div className="drawer-security-header">
+                  <div className="drawer-security-icon-wrapper">
+                    <ShieldBan className="drawer-security-icon" />
+                  </div>
+                  <div>
+                    <h3 className="section-label drawer-section-title">Security &amp; Authentication</h3>
+                    <p className="drawer-security-desc">Manage access credentials and security policies</p>
+                  </div>
+                </div>
+
+                <div className="drawer-form-stack">
+                  <div className="drawer-form-subgroup">
+                    <label className="drawer-form-label">Reset Password</label>
+                    <div className="drawer-password-field">
+                      <input
+                        type={showPassword ? 'text' : 'password'}
+                        className="premium-input-sm"
+                        placeholder="New Password"
+                        value={authFormData.password}
+                        onChange={(e) => setAuthFormData(prev => ({ ...prev, password: e.target.value }))}
+                      />
+                      <button
+                        type="button"
+                        className="drawer-password-toggle"
+                        onClick={() => setShowPassword(!showPassword)}
+                      >
+                        {showPassword ? <EyeOff /> : <Eye />}
+                      </button>
+                    </div>
+                  </div>
+
+                  <div className="drawer-form-subgroup">
+                    <label className="drawer-form-label">Confirm Password</label>
+                    <input
+                      type={showPassword ? 'text' : 'password'}
+                      className="premium-input-sm"
+                      placeholder="Confirm New Password"
+                      value={authFormData.confirmPassword}
+                      onChange={(e) => setAuthFormData(prev => ({ ...prev, confirmPassword: e.target.value }))}
+                    />
+                  </div>
+
+                  {authFeedback && (
+                    <div className={`ft-feedback ${authFeedback.type} drawer-feedback-mt`}>
+                      {authFeedback.type === 'success' ? <ShieldCheck className="drawer-icon-xs" /> : <AlertCircle className="drawer-icon-xs" />}
+                      {authFeedback.message}
+                    </div>
+                  )}
+
+                  <PremiumButton
+                    variant="primary"
+                    size="sm"
+                    className="drawer-feedback-mt"
+                    fullWidth
+                    onClick={handleUpdateAuth}
+                    loading={loading}
+                    disabled={!authFormData.password || !authFormData.confirmPassword}
+                  >
+                    <KeyRound className="drawer-btn-icon" />
+                    Force Password Reset
+                  </PremiumButton>
+                </div>
+              </div>
+            ) : view === 'info' ? (
               <>
                 {/* Status Section */}
                 <div className="drawer-section">
                   <div className="drawer-status-bar">
                     {role === 'STUDENT' ? (
                       <div
-                        className={`status-pill ${formData.is_active ? 'active' : 'inactive'} u-cursor-pointer u-hover-saturate-150 u-transition-all`}
+                        className={`status-pill ${formData.is_active ? 'active' : 'inactive'}`}
                         onClick={handleToggleStatus}
                         title="Click to toggle account status"
                       >
-                        {formData.is_active ? <ShieldCheck className="u-w-3 u-h-3 u-mr-1" /> : <ShieldAlert className="u-w-3 u-h-3 u-mr-1" />}
+                        {formData.is_active ? <ShieldCheck className="drawer-icon-xs" style={{marginRight:'4px'}} /> : <ShieldAlert className="drawer-icon-xs" style={{marginRight:'4px'}} />}
                         {formData.is_active ? 'Active Institution Status' : 'Inactive / Access Denied'}
                       </div>
                     ) : (
-                      <div className="u-flex u-items-center u-gap-2">
+                      <div className="drawer-status-controls">
                         <select
                           className={`status-select-premium ${formData.status?.toLowerCase()}`}
                           value={formData.status}
@@ -492,21 +578,21 @@ export default function PersonDetailDrawer({ person, onClose, role, onUpdateSucc
                         </select>
 
                         {statusUpdating && (
-                          <div className="u-flex u-items-center u-gap-1-5 u-ml-2">
-                            <Loader2 className="u-w-3 u-h-3 u-text-accent-gold u-animate-spin" />
-                            <span className="u-text-10px u-text-accent-gold u-font-bold">Syncing...</span>
+                          <div className="drawer-status-sync">
+                            <Loader2 className="drawer-status-sync-icon" />
+                            <span className="drawer-status-sync-label">Syncing...</span>
                           </div>
                         )}
 
                         {statusError && !statusUpdating && (
-                          <div className="u-flex u-items-center u-gap-1-5 u-ml-2 u-group u-cursor-pointer" onClick={() => handleStatusChange(statusError)}>
-                            <RefreshCw className="u-w-3 u-h-3 u-text-red-400 u-group-hover-rotate-180 u-transition-all" />
-                            <span className="u-text-10px u-text-red-400 u-font-bold">Retry?</span>
+                          <div className="drawer-status-retry" onClick={() => handleStatusChange(statusError)}>
+                            <RefreshCw className="drawer-status-retry-icon" />
+                            <span className="drawer-status-retry-label">Retry?</span>
                           </div>
                         )}
 
                         {!formData.is_active && !statusUpdating && !statusError && (
-                          <ShieldAlert className="u-w-4 u-h-4 u-text-red-500" title="Account Locked" />
+                          <ShieldAlert className="drawer-status-locked-icon" title="Account Locked" />
                         )}
                       </div>
                     )}
@@ -516,16 +602,16 @@ export default function PersonDetailDrawer({ person, onClose, role, onUpdateSucc
 
                 {/* Account Details */}
                 <div className="drawer-section">
-                  <div className="u-flex u-items-center u-justify-between u-mb-4">
-                    <h3 className="section-label u-m-0">Account Details</h3>
+                  <div className="drawer-section-header">
+                    <h3 className="section-label drawer-section-title">Account Details</h3>
                   </div>
 
                   {isEditing ? (
-                    <div className="u-flex u-flex-col u-gap-4">
+                    <div className="drawer-form-stack">
                       {/* Name Fields */}
-                      <div className="u-grid u-grid-cols-2 u-gap-3">
-                        <div className="u-flex u-flex-col u-gap-1">
-                          <label className="u-text-10px u-uppercase u-font-bold u-opacity-60">First Name</label>
+                      <div className="drawer-form-group">
+                        <div className="drawer-form-subgroup">
+                          <label className="drawer-form-label">First Name</label>
                           <input
                             className="premium-input-sm"
                             value={formData.user_first_name || ''}
@@ -533,8 +619,8 @@ export default function PersonDetailDrawer({ person, onClose, role, onUpdateSucc
                             placeholder="First Name"
                           />
                         </div>
-                        <div className="u-flex u-flex-col u-gap-1">
-                          <label className="u-text-10px u-uppercase u-font-bold u-opacity-60">Last Name</label>
+                        <div className="drawer-form-subgroup">
+                          <label className="drawer-form-label">Last Name</label>
                           <input
                             className="premium-input-sm"
                             value={formData.user_last_name || ''}
@@ -544,8 +630,8 @@ export default function PersonDetailDrawer({ person, onClose, role, onUpdateSucc
                         </div>
                       </div>
 
-                      <div className="u-flex u-flex-col u-gap-1">
-                        <label className="u-text-10px u-uppercase u-font-bold u-opacity-60">Other Names (Optional)</label>
+                      <div className="drawer-form-subgroup">
+                        <label className="drawer-form-label">Other Names (Optional)</label>
                         <input
                           className="premium-input-sm"
                           value={formData.user_other_names || ''}
@@ -555,9 +641,9 @@ export default function PersonDetailDrawer({ person, onClose, role, onUpdateSucc
                       </div>
 
                       {/* Account Fields */}
-                      <div className="u-grid u-grid-cols-2 u-gap-3">
-                        <div className="u-flex u-flex-col u-gap-1">
-                          <label className="u-text-10px u-uppercase u-font-bold u-opacity-60">Username</label>
+                      <div className="drawer-form-group">
+                        <div className="drawer-form-subgroup">
+                          <label className="drawer-form-label">Username</label>
                           <input
                             className="premium-input-sm"
                             value={formData.user_username || ''}
@@ -565,8 +651,8 @@ export default function PersonDetailDrawer({ person, onClose, role, onUpdateSucc
                             placeholder="Username"
                           />
                         </div>
-                        <div className="u-flex u-flex-col u-gap-1">
-                          <label className="u-text-10px u-uppercase u-font-bold u-opacity-60">Email Address</label>
+                        <div className="drawer-form-subgroup">
+                          <label className="drawer-form-label">Email Address</label>
                           <input
                             className="premium-input-sm"
                             value={formData.user_email || ''}
@@ -576,9 +662,9 @@ export default function PersonDetailDrawer({ person, onClose, role, onUpdateSucc
                         </div>
                       </div>
 
-                      <div className="u-grid u-grid-cols-2 u-gap-3">
-                        <div className="u-flex u-flex-col u-gap-1">
-                          <label className="u-text-10px u-uppercase u-font-bold u-opacity-60">User Role</label>
+                      <div className="drawer-form-group">
+                        <div className="drawer-form-subgroup">
+                          <label className="drawer-form-label">User Role</label>
                           <select
                             className="premium-input-sm"
                             value={formData.user_role}
@@ -589,8 +675,8 @@ export default function PersonDetailDrawer({ person, onClose, role, onUpdateSucc
                             <option value="ADMIN">Administrator</option>
                           </select>
                         </div>
-                        <div className="u-flex u-flex-col u-gap-1">
-                          <label className="u-text-10px u-uppercase u-font-bold u-opacity-60">Approval Status</label>
+                        <div className="drawer-form-subgroup">
+                          <label className="drawer-form-label">Approval Status</label>
                           <select
                             className="premium-input-sm"
                             value={formData.user_is_approved}
@@ -602,16 +688,16 @@ export default function PersonDetailDrawer({ person, onClose, role, onUpdateSucc
                         </div>
                       </div>
 
-                      <div className="u-flex u-flex-col u-gap-1 u-mt-3">
-                        <label className="u-text-10px u-uppercase u-font-bold u-opacity-60">Assigned School Roles</label>
+                      <div className="drawer-form-mt">
+                        <label className="drawer-form-label">Assigned School Roles</label>
                         {rolesLoading ? (
-                          <div className="u-text-text-muted">Loading available roles...</div>
+                          <div className="drawer-muted-text">Loading available roles...</div>
                         ) : availableRoles.length === 0 ? (
-                          <div className="u-text-text-muted">No custom roles are defined yet.</div>
+                          <div className="drawer-muted-text">No custom roles are defined yet.</div>
                         ) : (
-                          <div className="u-grid u-grid-cols-1 md:u-grid-cols-2 u-gap-2 u-max-h-48 u-overflow-y-auto u-p-3 u-rounded-lg u-border u-border-white/10">
+                          <div className="drawer-roles-grid">
                             {availableRoles.map((roleOption) => (
-                              <label key={roleOption.id} className="u-flex u-items-center u-gap-2 u-text-sm u-cursor-pointer u-select-none">
+                              <label key={roleOption.id} className="drawer-role-check-label">
                                 <input
                                   type="checkbox"
                                   checked={selectedRoleIds.includes(roleOption.id)}
@@ -626,9 +712,9 @@ export default function PersonDetailDrawer({ person, onClose, role, onUpdateSucc
                       </div>
 
                       {/* Contact & Gender */}
-                      <div className="u-grid u-grid-cols-2 u-gap-3 u-mt-2 u-pt-4 u-border-t u-border-white-5">
-                        <div className="u-flex u-flex-col u-gap-1">
-                          <label className="u-text-10px u-uppercase u-font-bold u-opacity-60">Personal Contact</label>
+                      <div className="drawer-form-divider">
+                        <div className="drawer-form-subgroup">
+                          <label className="drawer-form-label">Personal Contact</label>
                           <input
                             className="premium-input-sm"
                             value={role === 'STUDENT' ? (formData.guardian_phone || '') : (formData.phone_number || '')}
@@ -639,8 +725,8 @@ export default function PersonDetailDrawer({ person, onClose, role, onUpdateSucc
                             placeholder="Contact Phone"
                           />
                         </div>
-                        <div className="u-flex u-flex-col u-gap-1">
-                          <label className="u-text-10px u-uppercase u-font-bold u-opacity-60">Gender</label>
+                        <div className="drawer-form-subgroup">
+                          <label className="drawer-form-label">Gender</label>
                           <select
                             className="premium-input-sm"
                             value={formData.gender}
@@ -653,29 +739,29 @@ export default function PersonDetailDrawer({ person, onClose, role, onUpdateSucc
                       </div>
                     </div>
                   ) : (
-                    <div className="contact-grid">
+                    <div className="drawer-form-stack">
                       <div className="contact-item">
-                        <User className="u-w-4 u-h-4 u-text-accent-gold" />
+                        <User className="drawer-icon-sm drawer-icon-gold" />
                         <span>{person.user_first_name} {person.user_last_name} {person.user_other_names ? `(${person.user_other_names})` : ''}</span>
                       </div>
                       <div className="contact-item">
-                        <Mail className="u-w-4 u-h-4 u-text-accent-gold" />
+                        <Mail className="drawer-icon-sm drawer-icon-gold" />
                         <span>{person.user_email || person.email}</span>
                       </div>
                       <div className="contact-item">
-                        <Fingerprint className="u-w-4 u-h-4 u-text-accent-gold" />
+                        <Fingerprint className="drawer-icon-sm drawer-icon-gold" />
                         <span>Handle: @{person.user_username}</span>
                       </div>
                       <div className="contact-item">
-                        <Phone className="u-w-4 u-h-4 u-text-accent-gold" />
+                        <Phone className="drawer-icon-sm drawer-icon-gold" />
                         <span>{role === 'STUDENT' ? (formData.guardian_phone || 'No phone') : (formData.phone_number || 'No phone')}</span>
                       </div>
                       <div className="contact-item">
-                        <ShieldCheck className="u-w-4 u-h-4 u-text-accent-gold" />
+                        <ShieldCheck className="drawer-icon-sm drawer-icon-gold" />
                         <span>{formData.user_is_approved ? 'Verified Access' : 'Awaiting Approval'}</span>
                       </div>
                       <div className="contact-item">
-                        <ShieldCheck className="u-w-4 u-h-4 u-text-accent-gold" />
+                        <ShieldCheck className="drawer-icon-sm drawer-icon-gold" />
                         <span>{assignedRoleNames.length > 0 ? assignedRoleNames.join(', ') : 'No custom roles assigned'}</span>
                       </div>
                     </div>
@@ -686,11 +772,11 @@ export default function PersonDetailDrawer({ person, onClose, role, onUpdateSucc
                 <div className="drawer-section">
                   <h3 className="section-label">{role === 'STUDENT' ? 'Academic Placement' : 'Professional Record'}</h3>
                   <div className="info-modern-list">
-                    <div className="info-row u-text-sm">
+                    <div className="info-row">
                       <span className="info-label">Department</span>
                       {isEditing ? (
                         <select
-                          className="premium-input-sm u-text-right"
+                          className="premium-input-sm text-right"
                           value={formData.department || ''}
                           onChange={e => setFormData({ ...formData, department: e.target.value })}
                         >
@@ -705,15 +791,15 @@ export default function PersonDetailDrawer({ person, onClose, role, onUpdateSucc
                     </div>
                     {role === 'STUDENT' ? (
                       <>
-                        <div className="info-row u-text-sm">
+                        <div className="info-row">
                           <span className="info-label">Current Form</span>
                           <span className="info-value">{person.form_name || 'N/A'}</span>
                         </div>
-                        <div className="info-row u-text-sm">
+                        <div className="info-row">
                           <span className="info-label">Alma Mater</span>
                           {isEditing ? (
                             <input
-                              className="premium-input-sm u-text-right"
+                              className="premium-input-sm text-right"
                               value={formData.previous_school || ''}
                               onChange={e => setFormData({ ...formData, previous_school: e.target.value })}
                               placeholder="Previous School"
@@ -725,11 +811,11 @@ export default function PersonDetailDrawer({ person, onClose, role, onUpdateSucc
                       </>
                     ) : (
                       <>
-                        <div className="info-row u-text-sm">
-                          <span className="info-label">Qualification</span>
+                        <div className="info-row">
+                           <span className="info-label">Qualification</span>
                           {isEditing ? (
                             <select
-                              className="premium-input-sm u-text-right"
+                              className="premium-input-sm text-right"
                               value={formData.qualification}
                               onChange={e => setFormData({ ...formData, qualification: e.target.value })}
                             >
@@ -743,11 +829,11 @@ export default function PersonDetailDrawer({ person, onClose, role, onUpdateSucc
                             <span className="info-value">{formData.qualification || 'Not Specified'}</span>
                           )}
                         </div>
-                        <div className="info-row u-text-sm">
-                          <span className="info-label">Specialization</span>
+                        <div className="info-row">
+                           <span className="info-label">Specialization</span>
                           {isEditing ? (
                             <select
-                              className="premium-input-sm u-text-right"
+                              className="premium-input-sm text-right"
                               value={formData.specialization}
                               onChange={e => setFormData({ ...formData, specialization: e.target.value })}
                             >
@@ -773,35 +859,35 @@ export default function PersonDetailDrawer({ person, onClose, role, onUpdateSucc
                 {/* TEACHER ONLY - Current Load Summary */}
                 {role === 'STAFF' && (
                   <div className="drawer-section career-load-summary slide-in-bottom">
-                    <h3 className="section-label u-flex u-justify-between u-items-center u-gap-4">
+                    <h3 className="section-label drawer-load-header">
                       <span>Current Teaching Load</span>
-                      <span className="u-text-10px u-font-mono u-opacity-50 u-uppercase u-tracking-widest">{academics.term?.term.replace('_', ' ')}</span>
+                      <span className="drawer-load-term">{academics.term?.term.replace('_', ' ')}</span>
                     </h3>
 
                     <div className="load-grid">
                       {teacherLoad.subjects.length > 0 || teacherLoad.forms.length > 0 ? (
                         <>
                           {teacherLoad.subjects.map(s => (
-                            <div key={`s-${s.id}`} className="load-item u-group">
-                              <BookOpen className="u-w-3 u-h-3 u-text-accent-gold" />
+                            <div key={`s-${s.id}`} className="load-item">
+                              <BookOpen className="drawer-load-icon" />
                               <span>{s.subject_name}</span>
-                              <button onClick={() => handleRemoveAssignment('subject', s.id)} className="u-ml-auto u-opacity-0 group-hover:u-opacity-100 u-transition-all">
-                                <Trash2 className="u-w-3 u-h-3 u-text-red-400 hover:u-text-red-500" />
+                              <button onClick={() => handleRemoveAssignment('subject', s.id)} className="drawer-load-remove-btn">
+                                <Trash2 className="drawer-load-remove-icon" />
                               </button>
                             </div>
                           ))}
                           {teacherLoad.forms.map(f => (
-                            <div key={`f-${f.id}`} className="load-item u-group">
-                              <UserCheck className="u-w-3 u-h-3 u-text-accent-gold" />
+                            <div key={`f-${f.id}`} className="load-item">
+                              <UserCheck className="drawer-load-icon" />
                               <span>Form Master: {f.form_name}</span>
-                              <button onClick={() => handleRemoveAssignment('form', f.id)} className="u-ml-auto u-opacity-0 group-hover:u-opacity-100 u-transition-all">
-                                <Trash2 className="u-w-3 u-h-3 u-text-red-400 hover:u-text-red-500" />
+                              <button onClick={() => handleRemoveAssignment('form', f.id)} className="drawer-load-remove-btn">
+                                <Trash2 className="drawer-load-remove-icon" />
                               </button>
                             </div>
                           ))}
                         </>
                       ) : (
-                        <p className="u-text-xs u-opacity-50 u-italic">No active teaching load assigned for this term.</p>
+                        <p className="drawer-load-empty">No active teaching load assigned for this term.</p>
                       )}
                     </div>
                   </div>
@@ -810,10 +896,10 @@ export default function PersonDetailDrawer({ person, onClose, role, onUpdateSucc
                 {/* TEACHER ONLY - Assignment Controls */}
                 {role === 'STAFF' && (
                   <div className="drawer-section assignment-controls slide-in-bottom">
-                    <h3 className="section-label u-flex u-justify-between u-items-center u-gap-4">
+                    <h3 className="section-label drawer-assignment-header">
                       <span>Quick Assignments</span>
                       {/* Role Assignment */}
-                      <div className="role-assignment u-mt-2 u-mb-4">
+                      <div className="drawer-role-assignment">
                         <select
                           value={selectedRoleId || ''}
                           onChange={(e) => setSelectedRoleId(e.target.value ? Number(e.target.value) : null)}
@@ -838,22 +924,22 @@ export default function PersonDetailDrawer({ person, onClose, role, onUpdateSucc
                           Assign Role
                         </PremiumButton>
                       </div>
-                      <span className="u-text-10px u-font-mono u-opacity-50 u-uppercase u-tracking-widest">{academics.term?.term.replace('_', ' ')}</span>
+                      <span className="drawer-load-term">{academics.term?.term.replace('_', ' ')}</span>
                     </h3>
 
                     {/* Assignment Toggle Buttons */}
-                    <div className="u-flex u-gap-2 u-mb-4">
+                    <div className="drawer-assignment-actions">
                       <button
                         className={`ft-action-btn ${assignmentState.type === 'subject' ? 'active' : ''}`}
                         onClick={() => setAssignmentState(prev => ({ ...prev, type: prev.type === 'subject' ? null : 'subject', feedback: null }))}
                       >
-                        <BookOpen className="u-w-4 u-h-4" /> Assign Subject
+                        <BookOpen className="drawer-icon-sm" /> Assign Subject
                       </button>
                       <button
                         className={`ft-action-btn ${assignmentState.type === 'form' ? 'active' : ''}`}
                         onClick={() => setAssignmentState(prev => ({ ...prev, type: prev.type === 'form' ? null : 'form', feedback: null }))}
                       >
-                        <UserCheck className="u-w-4 u-h-4" /> Appoint Form Tutor
+                        <UserCheck className="drawer-icon-sm" /> Appoint Form Tutor
                       </button>
                     </div>
 
@@ -896,7 +982,7 @@ export default function PersonDetailDrawer({ person, onClose, role, onUpdateSucc
                     {/* Form Tutor Assignment Form */}
                     {assignmentState.type === 'form' && (
                       <div className="ft-form-compact slide-in-bottom">
-                        <p className="u-text-10px u-text-text-muted u-mb-2">Assign {person.user_first_name} as the primary Form Tutor for selected class.</p>
+                        <p className="drawer-form-tutor-hint">Assign {person.user_first_name} as the primary Form Tutor for selected class.</p>
                         <select
                           className="premium-input-sm"
                           value={assignmentState.targetId}
@@ -924,9 +1010,9 @@ export default function PersonDetailDrawer({ person, onClose, role, onUpdateSucc
                     {assignmentState.feedback && (
                       <div className={`ft-feedback ${assignmentState.feedback.type}`}>
                         {assignmentState.feedback.type === 'success' ? (
-                          <ShieldCheck className="u-w-3 u-h-3" />
+                          <ShieldCheck className="drawer-icon-xs" />
                         ) : (
-                          <AlertCircle className="u-w-3 u-h-3" />
+                          <AlertCircle className="drawer-icon-xs" />
                         )}
                         {assignmentState.feedback.message}
                       </div>
@@ -935,7 +1021,7 @@ export default function PersonDetailDrawer({ person, onClose, role, onUpdateSucc
                 )}
               </>
             ) : (
-              <div className="u-p-4 u-text-center u-text-sm u-opacity-60">
+              <div className="drawer-coming-soon">
                 View "{view}" coming soon or restricted.
               </div>
             )}
@@ -947,15 +1033,15 @@ export default function PersonDetailDrawer({ person, onClose, role, onUpdateSucc
               isEditing ? (
                 <>
                   <PremiumButton variant="secondary" size="sm" onClick={() => setIsEditing(false)} disabled={loading}>
-                    <RotateCcw className="u-w-4 u-h-4 u-mr-2" /> Cancel
+                    <RotateCcw className="drawer-btn-icon" /> Cancel
                   </PremiumButton>
                   <PremiumButton variant="primary" size="sm" onClick={handleSave} loading={loading}>
-                    <Save className="u-w-4 u-h-4 u-mr-2" /> Save Changes
+                    <Save className="drawer-btn-icon" /> Save Changes
                   </PremiumButton>
                 </>
               ) : (
-                <PremiumButton variant="secondary" size="sm" className="u-ml-auto" onClick={() => setIsEditing(true)}>
-                  <Briefcase className="u-w-4 u-h-4 u-mr-2" /> Edit Profile
+                <PremiumButton variant="secondary" size="sm" className="drawer-btn-ml-auto" onClick={() => setIsEditing(true)}>
+                  <Briefcase className="drawer-btn-icon" /> Edit Profile
                 </PremiumButton>
               )
             )}
