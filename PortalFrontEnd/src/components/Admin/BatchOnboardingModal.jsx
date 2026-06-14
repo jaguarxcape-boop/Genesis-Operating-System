@@ -81,7 +81,7 @@ export default function BatchOnboardingModal({ isOpen, onClose, onSuccess, depar
   const parseSmartDate = (dateStr) => {
     if (!dateStr) return null;
     const clean = dateStr.trim().replace(/\//g, '-');
-    
+
     // YYYY-MM-DD
     if (/^\d{4}-\d{1,2}-\d{1,2}$/.test(clean)) {
       const [y, m, d] = clean.split('-');
@@ -97,12 +97,12 @@ export default function BatchOnboardingModal({ isOpen, onClose, onSuccess, depar
         month = p1;
         day = p2;
       } else if (parseInt(p1, 10) > 12) {
-         day = p1;
-         month = p2;
+        day = p1;
+        month = p2;
       } else {
-         // Ambiguous, assume DD-MM-YYYY for UK/Ghana locale
-         day = p1;
-         month = p2;
+        // Ambiguous, assume DD-MM-YYYY for UK/Ghana locale
+        day = p1;
+        month = p2;
       }
       return `${y}-${month.padStart(2, '0')}-${day.padStart(2, '0')}`;
     }
@@ -165,7 +165,7 @@ export default function BatchOnboardingModal({ isOpen, onClose, onSuccess, depar
         return true;
       });
 
-      const requiredFields = role === 'STUDENT' 
+      const requiredFields = role === 'STUDENT'
         ? ['first_name', 'last_name', 'department', 'form']
         : ['first_name', 'last_name', 'department'];
 
@@ -188,7 +188,7 @@ export default function BatchOnboardingModal({ isOpen, onClose, onSuccess, depar
         });
 
         const rowNum = index + 2; // CSV index is 2-based (1-based + header)
-        
+
         // Find matching Department ID
         let resolvedDept = '';
         if (item.department) {
@@ -293,7 +293,7 @@ export default function BatchOnboardingModal({ isOpen, onClose, onSuccess, depar
     setStep(2);
     setProgress(0);
 
-    const batchSize = 50;
+    const batchSize = 2;
     const allResults = [];
 
     const totalBatches = Math.ceil(parsedRows.length / batchSize);
@@ -306,7 +306,7 @@ export default function BatchOnboardingModal({ isOpen, onClose, onSuccess, depar
       try {
         const importApi = role === 'STUDENT' ? bulkImportStudents : bulkImportStaff;
         const response = await importApi(batch, false); // Explicitly pass sendEmail = false to prevent Brevo overhead
-        
+
         // Collate results
         const batchResults = response.results || [];
         batchResults.forEach(res => {
@@ -525,7 +525,7 @@ export default function BatchOnboardingModal({ isOpen, onClose, onSuccess, depar
                       <li><strong>Email</strong> - Unique email address (e.g., jane.smith@example.com)</li>
                       <li><strong>Gender</strong> - Must be MALE or FEMALE</li>
                       <li><strong>Department</strong> - Must match exactly: {departments.map(d => d.name).join(' | ') || 'None configured'}</li>
-                      <li><strong>National ID / Ghana Card</strong> - <em style={{color: '#FFB800'}}>UNIQUE identifier per staff member</em> (e.g., GHA-123456-7 or passport number)</li>
+                      <li><strong>National ID / Ghana Card</strong> - <em style={{ color: '#FFB800' }}>UNIQUE identifier per staff member</em> (e.g., GHA-123456-7 or passport number)</li>
                     </ul>
                   </div>
                   <div className="guide-section">

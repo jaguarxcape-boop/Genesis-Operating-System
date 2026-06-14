@@ -17,6 +17,7 @@ redis==7.4.0
 cloudinary==1.44.2
 django-cloudinary-storage==0.3.0
 dj-database-url==2.3.0
+sentry-sdk[django]==2.47.0
 certifi==2026.2.25
 charset-normalizer==3.4.7
 et_xmlfile==2.0.0
