@@ -4,7 +4,7 @@ import {
   teacherGetClassStudents, 
   teacherSubmitGrades,
   teacherGetAssessmentTemplate,
-  teacherImportAssessments
+  teacherImportAssessmentsChunked
 } from '../../api/teacher/teacher'
 import { PATHS } from '../../routes/paths'
 import { 
@@ -24,9 +24,22 @@ import {
 import './TeacherGradeEntry.css'
 import ClassAnalyticsTab from './components/ClassAnalyticsTab'
 import { useMediaQuery } from '../../hooks/useMediaQuery'
+
+const SCORE_FIELDS = ['test_1', 'group_work', 'test_2', 'project_work', 'exam_score']
+
+const toNumber = (value) => {
+  const parsed = Number.parseFloat(value)
+  return Number.isFinite(parsed) ? parsed : 0
+}
+
+const displayScore = (value) => (
+  value === null || value === undefined || value === '' ? '-' : value
+)
+
 export default function TeacherGradeEntry() {
-  const { assignmentId } = useParams()
+  const { assignmentId, formId } = useParams()
   const navigate = useNavigate()
+  const activeAssignmentId = assignmentId || formId
   
   const [loading, setLoading] = useState(true)
   const [students, setStudents] = useState([])
@@ -40,6 +53,8 @@ export default function TeacherGradeEntry() {
   const [isExporting, setIsExporting] = useState(false)
   const [isImporting, setIsImporting] = useState(false)
   const [importResult, setImportResult] = useState(null)
+  const [importSuccess, setImportSuccess] = useState(false)
+  const [importProgress, setImportProgress] = useState({ current: 0, total: 0 })
   const [activeTab, setActiveTab] = useState('ENTRY') // 'ENTRY' or 'ANALYTICS'
   const [expandedStudents, setExpandedStudents] = useState(new Set())
   
@@ -69,14 +84,18 @@ export default function TeacherGradeEntry() {
   }
 
   const fetchData = async () => {
+    if (!activeAssignmentId) {
+      setNotification({ type: 'error', message: 'No subject assignment selected.' })
+      setLoading(false)
+      return
+    }
+
     try {
       setLoading(true)
-      const res = await teacherGetClassStudents(assignmentId, 'SUBJECT')
+      const res = await teacherGetClassStudents(activeAssignmentId, 'SUBJECT')
       setStudents(res.students.map(s => ({ ...s, isDirty: false })))
       setIsLocked(res.is_locked)
-      if (res.criteria) {
-        setCriteria(res.criteria)
-      }
+      setCriteria(res.criteria || null)
     } catch (err) {
       setNotification({ type: 'error', message: 'Failed to load grade sheet.' })
     } finally {
@@ -86,7 +105,7 @@ export default function TeacherGradeEntry() {
 
   useEffect(() => {
     fetchData()
-  }, [assignmentId])
+  }, [activeAssignmentId])
 
   useEffect(() => {
     setCurrentPage(1)
@@ -109,7 +128,7 @@ export default function TeacherGradeEntry() {
     try {
       const subjectName = criteria?.name?.split(' - ')[0] || 'Subject'
       const filename = `Grading_${subjectName}_${new Date().toISOString().split('T')[0]}.xlsx`
-      await teacherGetAssessmentTemplate(assignmentId, filename, 'subject')
+      await teacherGetAssessmentTemplate(activeAssignmentId, filename, 'subject')
     } catch (error) {
       console.error('Download failed:', error)
       setNotification({ type: 'error', message: 'Failed to generate grading template.' })
@@ -124,14 +143,39 @@ export default function TeacherGradeEntry() {
 
     setIsImporting(true)
     setImportResult(null)
+    setImportSuccess(false)
+    setImportProgress({ current: 0, total: 0 })
     
     try {
-      const response = await teacherImportAssessments(file)
+      const response = await teacherImportAssessmentsChunked(file, (current, total) => {
+        setImportProgress({ current, total })
+      }, activeAssignmentId)
+      
+      // Aggregate results from chunked responses
+      let totalUpdated = 0;
+      let totalErrors = 0;
+      let allErrors = [];
+
+      response.forEach(res => {
+        if (res.updated_count) totalUpdated += res.updated_count;
+        if (res.error_count !== undefined) totalErrors += res.error_count;
+        else if (res.errors) totalErrors += res.errors.length;
+        if (res.errors) allErrors = allErrors.concat(res.errors);
+      });
+
+      let message = `Successfully processed ${totalUpdated} students.`;
+      if (totalErrors > 0) {
+        message += ` ${totalErrors} students had errors.`;
+      }
+
       setImportResult({
-        success: true,
-        message: response.summary,
-        errors: response.errors
+        success: totalErrors === 0,
+        message: message,
+        errors: allErrors
       })
+      // Show success state on button briefly
+      setImportSuccess(true)
+      setTimeout(() => setImportSuccess(false), 2500)
       // Refresh data to show updated scores
       await fetchData()
     } catch (error) {
@@ -142,6 +186,7 @@ export default function TeacherGradeEntry() {
       })
     } finally {
       setIsImporting(false)
+      setImportProgress({ current: 0, total: 0 }) // Reset progress
       e.target.value = ''
     }
   }
@@ -151,18 +196,18 @@ export default function TeacherGradeEntry() {
   const calculatePreviewTotals = (scores) => {
     if (!criteria) return { caSubtotal: 0, total: 0 }
 
-    const s1 = parseFloat(scores.test_1) || 0
-    const s2 = parseFloat(scores.test_2) || 0
-    const gw = parseFloat(scores.group_work) || 0
-    const pw = parseFloat(scores.project_work) || 0
-    const exam = parseFloat(scores.exam_score) || 0
+    const s1 = toNumber(scores.test_1)
+    const s2 = toNumber(scores.test_2)
+    const gw = toNumber(scores.group_work)
+    const pw = toNumber(scores.project_work)
+    const exam = toNumber(scores.exam_score)
     
     const caSubtotal = s1 + s2 + gw + pw
     const caMax = criteria.test_1_max + criteria.test_2_max + criteria.group_work_max + criteria.project_work_max
     
     // Dynamic weighted logic: (CA / caMax * caWeightage) + (Exam / examMax * examWeightage)
-    const caWeighted = (caSubtotal / caMax) * criteria.ca_weightage
-    const examWeighted = (exam / criteria.exam_max) * criteria.exam_weightage
+    const caWeighted = caMax ? (caSubtotal / caMax) * criteria.ca_weightage : 0
+    const examWeighted = criteria.exam_max ? (exam / criteria.exam_max) * criteria.exam_weightage : 0
     const total = Math.round(caWeighted + examWeighted)
     
     return { caSubtotal, total }
@@ -188,7 +233,7 @@ export default function TeacherGradeEntry() {
         
         // Check if all components are present for a full total preview
         const isSet = (f) => updatedScores[f] !== null && updatedScores[f] !== undefined && updatedScores[f] !== ''
-        const allSet = isSet('test_1') && isSet('test_2') && isSet('group_work') && isSet('project_work') && isSet('exam_score')
+        const allSet = SCORE_FIELDS.every(isSet)
 
         return { 
           ...s, 
@@ -211,7 +256,7 @@ export default function TeacherGradeEntry() {
       const payload = dirtyStudents.map(s => ({
         grade_id: s.grade_id,
         scores: s.scores
-      }))
+      })).filter(g => g.grade_id)
       
       const res = await teacherSubmitGrades(payload)
       
@@ -248,7 +293,7 @@ export default function TeacherGradeEntry() {
     if (!criteria || isLocked) return
 
     setStudents(prev => prev.map(s => {
-      const randomScore = (max) => Math.floor(Math.random() * (max * 0.4)) + Math.floor(max * 0.6) // 60% to 100%
+      const randomScore = (max) => Math.round((Math.random() * (max * 0.4) + (max * 0.6)) * 10) / 10 // 60% to 100%
       
       const updatedScores = {
         test_1: randomScore(criteria.test_1_max),
@@ -274,8 +319,8 @@ export default function TeacherGradeEntry() {
   }
 
   const filteredStudents = students.filter(s => 
-    s.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-    s.admission_number.toLowerCase().includes(searchTerm.toLowerCase())
+    (s.name || '').toLowerCase().includes(searchTerm.toLowerCase()) ||
+    (s.admission_number || '').toLowerCase().includes(searchTerm.toLowerCase())
   )
 
   const totalPages = Math.ceil(filteredStudents.length / itemsPerPage)
@@ -283,6 +328,9 @@ export default function TeacherGradeEntry() {
     (currentPage - 1) * itemsPerPage,
     currentPage * itemsPerPage
   )
+  const importProgressPercent = importProgress.total
+    ? Math.min(100, Math.round((importProgress.current / importProgress.total) * 100))
+    : 0
 
 
 
@@ -352,9 +400,17 @@ export default function TeacherGradeEntry() {
                       hidden
                       disabled={isImporting}
                     />
-                    <label htmlFor="header-upload" className={`btn-item-action ${isImporting ? 'disabled' : ''}`}>
-                      <Upload size={16} />
-                      <span className="btn-text-desktop">Import</span>
+                    <label htmlFor="header-upload" className={`btn-item-action ${isImporting ? 'importing disabled' : ''} ${importSuccess ? 'import-success' : ''}`}>
+                      {isImporting ? (
+                        <Loader2 className="spinner" size={16} />
+                      ) : importSuccess ? (
+                        <CheckCircle2 size={16} />
+                      ) : (
+                        <Upload size={16} />
+                      )}
+                      <span className="btn-text-desktop">
+                        {isImporting ? 'Importing...' : importSuccess ? 'Done!' : 'Import'}
+                      </span>
                     </label>
                   </div>
                 </div>
@@ -386,6 +442,23 @@ export default function TeacherGradeEntry() {
       </header>
 
    
+
+      {/* Import Loading Overlay */}
+      {isImporting && (
+        <div className="import-overlay">
+          <div className="import-overlay-content">
+            <Loader2 className="spinner" size={32} />
+            <p>Processing {importProgress.current}/{importProgress.total} students...</p>
+            <div className="progress-bar-container">
+              <div 
+                className="progress-bar-fill" 
+                style={{ width: `${importProgressPercent}%` }}
+              ></div>
+            </div>
+            <span>Please wait while scores are being imported</span>
+          </div>
+        </div>
+      )}
 
       {importResult && (
         <div className={`import-feedback-banner ${importResult.success ? 'success' : 'error'}`}>
@@ -421,7 +494,7 @@ export default function TeacherGradeEntry() {
             {isMobile ? (
               <div className="mobile-grade-list">
                 {paginatedStudents.length > 0 ? paginatedStudents.map((s) => {
-                  const currentCA = s.isDirty ? (s.caSubtotal || 0) : (parseFloat(s.scores.test_1 || 0) + parseFloat(s.scores.test_2 || 0) + parseFloat(s.scores.group_work || 0) + parseFloat(s.scores.project_work || 0))
+                  const currentCA = s.isDirty ? (s.caSubtotal || 0) : (toNumber(s.scores.test_1) + toNumber(s.scores.test_2) + toNumber(s.scores.group_work) + toNumber(s.scores.project_work))
                   const statusClass = s.status === 'COMPLETE' ? 'complete' : s.status === 'IN_PROGRESS' ? 'draft' : 'pending'
                   
                   return (
@@ -438,7 +511,7 @@ export default function TeacherGradeEntry() {
                         <div className="header-right-meta">
                           {!expandedStudents.has(s.id) && (
                             <div className="collapsed-stats">
-                              <span className="mini-total">{s.total !== undefined ? s.total : '—'}</span>
+                              <span className="mini-total">{displayScore(s.total)}</span>
                               <span className={`badge ${statusClass}`}>
                                 {s.status === 'COMPLETE' ? 'Done' : 'Draft'}
                               </span>
@@ -518,7 +591,7 @@ export default function TeacherGradeEntry() {
                             </div>
                             <div className="metric highlight">
                               <span className="label">Grand Total</span>
-                              <span className="value">{s.total !== undefined ? s.total : '—'}</span>
+                              <span className="value">{displayScore(s.total)}</span>
                             </div>
                           </div>
                         </>
@@ -548,7 +621,7 @@ export default function TeacherGradeEntry() {
                   <tbody>
                     {paginatedStudents.length > 0 ? paginatedStudents.map((s) => {
                       // Determine current CA subtotal
-                      const currentCA = s.isDirty ? (s.caSubtotal || 0) : (parseFloat(s.scores.test_1 || 0) + parseFloat(s.scores.test_2 || 0) + parseFloat(s.scores.group_work || 0) + parseFloat(s.scores.project_work || 0))
+                      const currentCA = s.isDirty ? (s.caSubtotal || 0) : (toNumber(s.scores.test_1) + toNumber(s.scores.test_2) + toNumber(s.scores.group_work) + toNumber(s.scores.project_work))
                       const statusClass = s.status === 'COMPLETE' ? 'complete' : s.status === 'IN_PROGRESS' ? 'draft' : 'pending'
                       const statusLabel = s.status === 'COMPLETE' ? 'Complete' : s.status === 'IN_PROGRESS' ? 'In Progress' : 'Empty'
                       
@@ -622,7 +695,7 @@ export default function TeacherGradeEntry() {
                             </div>
                           </td>
                           <td className="grand-total-cell">
-                            {s.total !== undefined ? s.total : '—'}
+                            {displayScore(s.total)}
                           </td>
                           <td>
                             <span className={`badge ${statusClass}`}>
@@ -680,7 +753,7 @@ export default function TeacherGradeEntry() {
             )}
         </>
       ) : (
-        <ClassAnalyticsTab assignmentId={assignmentId} type="SUBJECT" />
+      <ClassAnalyticsTab assignmentId={activeAssignmentId} type="SUBJECT" />
       )}
       {activeTab === 'ENTRY' && isMobile && (
         <div className="sticky-action-bar-mobile">

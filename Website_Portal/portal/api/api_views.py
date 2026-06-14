@@ -10,6 +10,7 @@ from django.utils import timezone
 from django.db.models import Q
 from django.db import models
 from django.contrib.auth.password_validation import validate_password
+from django.core.exceptions import ValidationError
 from accounts.models import SecurityAuditLog
 from accounts.security import record_security_event
 from rest_framework import status, views
@@ -104,6 +105,39 @@ def _serialize_grading_criteria(criteria):
         },
         'extra_config': criteria.extra_config or {} if criteria else {},
     }
+
+
+def _get_or_create_grade_for_assignment(assignment, enrollment):
+    grade, _ = GradeResult.objects.get_or_create(
+        school=assignment.school,
+        student=enrollment.student,
+        subject=assignment.subject,
+        term=assignment.term,
+        defaults={
+            'assignment': assignment,
+            'enrollment': enrollment,
+        }
+    )
+
+    needs_save = False
+    if grade.assignment_id != assignment.id:
+        grade.assignment = assignment
+        needs_save = True
+    if grade.enrollment_id != enrollment.id:
+        grade.enrollment = enrollment
+        needs_save = True
+    if needs_save:
+        grade.save()
+
+    return grade
+
+
+def _validation_message(exc):
+    if hasattr(exc, 'message_dict'):
+        return "; ".join([f"{k}: {', '.join(v)}" for k, v in exc.message_dict.items()])
+    if hasattr(exc, 'messages'):
+        return "; ".join(exc.messages)
+    return str(exc)
 
 
 class StudentSubjectsView(APIView):
@@ -1334,28 +1368,7 @@ class TeacherClassStudentsView(APIView):
                 # 3. Find or Create Grade Record for this specific term
                 # We use get_or_create with (student, subject, term) which is unique.
                 # However, we must ensure 'assignment' and 'enrollment' are linked if they are currently null.
-                grade, created = GradeResult.objects.get_or_create(
-                    school=school,
-                    student=enr.student,
-                    subject=assignment.subject,
-                    term=term,
-                    defaults={
-                        'assignment': assignment,
-                        'enrollment': enr
-                    }
-                )
-                
-                # Critical Fix: If record already existed but lacked assignment/enrollment, link them now.
-                # This ensures the TeacherGradeSubmitView (which filters by assignment) can find these records.
-                needs_save = False
-                if not grade.assignment:
-                    grade.assignment = assignment
-                    needs_save = True
-                if not grade.enrollment:
-                    grade.enrollment = enr
-                    needs_save = True
-                if needs_save:
-                    grade.save()
+                grade = _get_or_create_grade_for_assignment(assignment, enr)
 
                 students_data.append({
                     'id': enr.student.id,
@@ -1370,7 +1383,7 @@ class TeacherClassStudentsView(APIView):
                         'exam_score': float(grade.exam_score) if grade.exam_score is not None else None,
                     },
                     'status': grade.entry_status,
-                    'total': float(grade.total_score) if grade.total_score else 0,
+                    'total': float(grade.total_score) if grade.total_score is not None else None,
                     'is_complete': grade.is_complete,
                     'can_edit': not term.is_locked
                 })
@@ -1588,6 +1601,7 @@ class TeacherGradeSubmitView(APIView):
         
         updated_count = 0
         error_count = 0
+        errors = []
         
         teacher = request.user.teacher_profile
         
@@ -1631,7 +1645,8 @@ class TeacherGradeSubmitView(APIView):
                         changed_fields.append((field, old_val, new_val))
                 
                 if changed_fields:
-                    # grade.save() triggers recalculate_totals which also calls full_clean()
+                    grade.full_clean()
+                    # grade.save() triggers recalculation of derived totals/status.
                     grade.save() 
                     
                     # Create audit logs
@@ -1648,15 +1663,19 @@ class TeacherGradeSubmitView(APIView):
                             user_agent=request.META.get('HTTP_USER_AGENT')
                         )
                     updated_count += 1
-            except (GradeResult.DoesNotExist, Exception) as e:
-                # Log specific errors if needed, but continue bulk operation
+            except GradeResult.DoesNotExist:
                 error_count += 1
+                errors.append(f"Grade {grade_id}: not found for this teacher.")
+            except (ValidationError, Exception) as e:
+                error_count += 1
+                errors.append(f"Grade {grade_id}: {_validation_message(e)}")
                 continue
                 
         return Response({
             'success': True, 
             'updated_count': updated_count,
-            'error_count': error_count
+            'error_count': error_count,
+            'errors': errors
         })
 
 class TeacherAttendanceSubmitView(APIView):
@@ -2779,11 +2798,13 @@ class TeacherClassExcelImportView(APIView):
             for row in ws.iter_rows(min_row=4, values_only=True):
                 adm_no = row[0]
                 if not adm_no: continue
+                adm_no = str(adm_no).strip()
                 
                 enrollment = StudentEnrollment.objects.filter(
                     student__admission_number=adm_no,
                     form=assignment.form,
-                    academic_year=term.year
+                    academic_year=term.year,
+                    is_current=True
                 ).first()
                 
                 if not enrollment:
@@ -2810,14 +2831,7 @@ class TeacherClassExcelImportView(APIView):
         exam = row[7]
         
         # Fetch or create GradeResult
-        grade_obj, created = GradeResult.objects.get_or_create(
-            school=assignment.school,
-            student=enrollment.student,
-            enrollment=enrollment,
-            subject=assignment.subject,
-            term=term,
-            assignment=assignment
-        )
+        grade_obj = _get_or_create_grade_for_assignment(assignment, enrollment)
         
         # Update fields
         grade_obj.test_1 = t1
@@ -2828,15 +2842,13 @@ class TeacherClassExcelImportView(APIView):
         
         # Auto-Completion is handled by GradeResult's save() -> recalculate_totals()
         try:
+            grade_obj.full_clean()
             grade_obj.save()
             if grade_obj.entry_status == GradeResult.EntryStatus.COMPLETE:
                 results['finalized'] += 1
             results['updated'] += 1
         except Exception as e:
-            msg = str(e)
-            if hasattr(e, 'message_dict'):
-                msg = "; ".join([f"{k}: {', '.join(v)}" for k, v in e.message_dict.items()])
-            results['errors'].append(f"Student {enrollment.student.admission_number}: {msg}")
+            results['errors'].append(f"Student {enrollment.student.admission_number}: {_validation_message(e)}")
 
     def _process_remarks(self, row, enrollment, assignment, term, results):
         # row: [Adm, Name, Gender, Conduct, Interests, Narrative]
@@ -2875,6 +2887,145 @@ class TeacherClassExcelImportView(APIView):
 
 
 # --- Vice Principal Permissions Management ---
+class TeacherChunkedImportView(APIView):
+    """
+    POST /api/teacher/class-students/import-chunk/
+    Receives chunks of student assessment data for bulk updates.
+    """
+    permission_classes = [IsTeacherUser, IsAcademicSessionActive]
+
+    def post(self, request):
+        data = request.data
+        meta_type = data.get('meta_type')
+        assignment_id = data.get('assignment_id')
+        students_data = data.get('students')
+
+        if not all([meta_type, assignment_id, students_data]):
+            return Response({'detail': 'Missing data in payload.'}, status=status.HTTP_400_BAD_REQUEST)
+
+        results = {'updated_count': 0, 'finalized_count': 0, 'errors': []}
+
+        try:
+            if "SUBJECT" in meta_type:
+                assignment = get_object_or_404(SubjectAssignmentToTeacher, id=assignment_id, teacher__user=request.user)
+            else:
+                assignment = get_object_or_404(FormAssignmentToTeacher, id=assignment_id, teacher__user=request.user)
+            
+            term = assignment.term
+
+            for student_row_data in students_data:
+                adm_no = student_row_data.get('admission_number')
+                if not adm_no:
+                    results['errors'].append(f"Student data missing admission_number: {student_row_data}")
+                    continue
+                adm_no = str(adm_no).strip()
+                
+                enrollment = StudentEnrollment.objects.filter(
+                    student__admission_number=adm_no,
+                    form=assignment.form,
+                    academic_year=term.year,
+                    is_current=True
+                ).first()
+                
+                if not enrollment:
+                    results['errors'].append(f"Student {adm_no}: Not found in this class context.")
+                    continue
+
+                # Adapt the row data to match the _process_subject_grading and _process_remarks expected format
+                # The frontend sends an object, the old functions expect a list/tuple
+                if meta_type == "GRADING_SUBJECT":
+                    # Reconstruct a row-like structure for _process_subject_grading
+                    row_for_processing = [
+                        adm_no, # Admission Number
+                        None, # Name (not used by processor)
+                        None, # Gender (not used by processor)
+                        student_row_data.get('test_1'),
+                        student_row_data.get('group_work'),
+                        student_row_data.get('test_2'),
+                        student_row_data.get('project_work'),
+                        student_row_data.get('exam_score'),
+                    ]
+                    self._process_subject_grading(row_for_processing, enrollment, assignment, term, results)
+                elif meta_type == "REMARKS":
+                    # Reconstruct a row-like structure for _process_remarks
+                    row_for_processing = [
+                        adm_no, # Admission Number
+                        None, # Name (not used by processor)
+                        None, # Gender (not used by processor)
+                        student_row_data.get('conduct'),
+                        student_row_data.get('interest'),
+                        student_row_data.get('narrative'),
+                    ]
+                    self._process_remarks(row_for_processing, enrollment, assignment, term, results)
+
+            return Response({
+                'success': True,
+                'updated_count': results['updated_count'],
+                'finalized_count': results['finalized_count'],
+                'error_count': len(results['errors']),
+                'errors': results['errors']
+            })
+
+        except Exception as e:
+            return Response({'detail': str(e)}, status=status.HTTP_500_INTERNAL_SERVER_ERROR)
+
+    def _process_subject_grading(self, row, enrollment, assignment, term, results):
+        t1 = row[3]
+        gw = row[4]
+        t2 = row[5]
+        pw = row[6]
+        exam = row[7]
+        
+        grade_obj = _get_or_create_grade_for_assignment(assignment, enrollment)
+        
+        grade_obj.test_1 = t1
+        grade_obj.group_work = gw
+        grade_obj.test_2 = t2
+        grade_obj.project_work = pw
+        grade_obj.exam_score = exam
+        
+        try:
+            grade_obj.full_clean()
+            grade_obj.save()
+            if grade_obj.entry_status == GradeResult.EntryStatus.COMPLETE:
+                results['finalized_count'] += 1
+            results['updated_count'] += 1
+        except Exception as e:
+            results['errors'].append(f"Student {enrollment.student.admission_number}: {_validation_message(e)}")
+
+    def _process_remarks(self, row, enrollment, assignment, term, results):
+        conduct = row[3]
+        interests = row[4]
+        narrative = str(row[5] or "").strip()
+        
+        remark_obj, created = ClassTeacherRemark.objects.get_or_create(
+            school=assignment.school,
+            student=enrollment.student,
+            enrollment=enrollment,
+            term=term,
+            form_assignment=assignment
+        )
+        
+        remark_obj.conduct_rating = conduct or ''
+        remark_obj.interest = interests or ''
+        remark_obj.remark = narrative or ''
+        
+        if remark_obj.conduct_rating and remark_obj.remark:
+            remark_obj.status = ClassTeacherRemark.EntryStatus.COMPLETE
+            results['finalized_count'] += 1
+        else:
+            remark_obj.recompute_status()
+            
+        try:
+            remark_obj.save()
+            results['updated_count'] += 1
+        except Exception as e:
+            msg = str(e)
+            if hasattr(e, 'message_dict'):
+                msg = "; ".join([f"{k}: {', '.join(v)}" for k, v in e.message_dict.items()])
+            results['errors'].append(f"Student {enrollment.student.admission_number} Remarks: {msg}")
+
+
 class AdminVPPermissionsView(APIView):
     """
     Admin API for managing Vice Principal granular permissions.

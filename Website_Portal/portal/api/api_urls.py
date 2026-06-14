@@ -31,7 +31,8 @@ from .api_views import (
     TeacherGradeSubmitView, TeacherAttendanceSubmitView, TeacherRemarksSubmitView,
     TeacherProfileView, TeacherAssignmentDetailView, TeacherAuditLogView, TeacherPasswordChangeView,
     TeacherAttendanceRegisterView, TeacherBulkAttendanceView,
-    TeacherClassExcelExportView, TeacherClassExcelImportView
+    TeacherClassExcelExportView, TeacherClassExcelImportView,
+    TeacherChunkedImportView
 )
 
 urlpatterns = [
@@ -77,6 +78,7 @@ urlpatterns = [
     path('teacher/bulk-attendance/', TeacherBulkAttendanceView.as_view(), name='api_teacher_bulk_attendance'),
     path('teacher/class-students/export/', TeacherClassExcelExportView.as_view(), name='api_teacher_class_export'),
     path('teacher/class-students/import/', TeacherClassExcelImportView.as_view(), name='api_teacher_class_import'),
+    path('teacher/class-students/import-chunk/', TeacherChunkedImportView.as_view(), name='api_teacher_class_import_chunk'),
 
     path('teacher/vp-dashboard/', AssistantHeadDashboardView.as_view(), name='api_vp_dashboard'),
     path('teacher/vp-grading-monitor/', VPGradingMonitorView.as_view(), name='api_vp_grading_monitor'),
