@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
 import { createPortal } from 'react-dom';
 import { useNavigate } from 'react-router-dom';
-import { X, User, Mail, Phone, MapPin, GraduationCap, Briefcase, ShieldCheck, ShieldAlert, History, Save, RotateCcw, Calendar, Clock, Fingerprint, BookOpen, UserCheck, AlertCircle, KeyRound, ShieldBan, Eye, EyeOff, Trash2, Loader2, RefreshCw, CreditCard } from 'lucide-react';
+import { X, User, Mail, Phone, MapPin, GraduationCap, Briefcase, ShieldCheck, ShieldAlert, History, Save, RotateCcw, Calendar, Clock, Fingerprint, BookOpen, UserCheck, AlertCircle, KeyRound, ShieldBan, Eye, EyeOff, Trash2, Loader2, RefreshCw, CreditCard, Lock } from 'lucide-react';
 import GlassCard from '../Common/GlassCard';
 import PremiumButton from '../Common/PremiumButton';
 import { updateStudentProfile, updateTeacherProfile, assignSubjectToTeacher, assignFormToTeacher, updateUserAuth, getUser, listRoles, fetchTeacherLoad, deassignSubject, deassignForm } from '../../api/admin/people';
@@ -53,7 +53,7 @@ export default function PersonDetailDrawer({ person, onClose, role, onUpdateSucc
     return labels[status] || status || 'Status Unknown';
   };
 
-  const [view, setView] = useState('info'); // 'info', 'audit', 'finance', 'security', 'permissions'
+  const [view, setView] = useState('info'); // 'info', 'security', 'finance'
   const [ledger, setLedger] = useState(null);
   const [ledgerLoading, setLedgerLoading] = useState(false);
   const [isEditing, setIsEditing] = useState(false);
@@ -81,6 +81,7 @@ export default function PersonDetailDrawer({ person, onClose, role, onUpdateSucc
     confirmPassword: ''
   });
   const [showPassword, setShowPassword] = useState(false);
+  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [authFeedback, setAuthFeedback] = useState(null);
 
   const [availablePermissions, setAvailablePermissions] = useState([]);
@@ -147,7 +148,6 @@ export default function PersonDetailDrawer({ person, onClose, role, onUpdateSucc
 
   useEffect(() => {
     if (view === 'permissions' && role === 'STAFF' && selectedRoleIds.length === 0) {
-      // Permissions view only available for staff with assigned roles
       setView('info');
     }
   }, [view, selectedRoleIds]);
@@ -168,7 +168,6 @@ export default function PersonDetailDrawer({ person, onClose, role, onUpdateSucc
         await deassignForm(id);
       }
       notify('Assignment removed successfully.', 'success');
-      // Refresh load
       loadTeacherData(person.id);
     } catch (e) {
       console.error('Failed to remove assignment', e);
@@ -196,7 +195,6 @@ export default function PersonDetailDrawer({ person, onClose, role, onUpdateSucc
     setRolesLoading(true);
     try {
       const res = await listRoles('page_size=200');
-      // Ensure we store an array of roles; API may return { results: [...] }
       setAvailableRoles(res?.results || []);
     } catch (err) {
       console.error('Failed to load role options', err);
@@ -236,12 +234,10 @@ export default function PersonDetailDrawer({ person, onClose, role, onUpdateSucc
 
   useEffect(() => {
     if (!person) return;
-    // Load roles for assignment UI
     const loadRoles = async () => {
       try {
         setLoadingRoles(true);
         const data = await listRoles();
-        // Normalize to array of role objects
         setAvailableRoles(data?.results || []);
       } catch (e) {
         console.error('Failed to load roles', e);
@@ -257,9 +253,6 @@ export default function PersonDetailDrawer({ person, onClose, role, onUpdateSucc
   const assignedRoleNames = (Array.isArray(availableRoles) ? availableRoles
     .filter((roleOption) => selectedRoleIds.includes(roleOption.id))
     .map((roleOption) => roleOption.name) : []);
-
-
-
 
   const handleSave = async () => {
     setLoading(true);
@@ -288,7 +281,6 @@ export default function PersonDetailDrawer({ person, onClose, role, onUpdateSucc
   const handleToggleStatus = async () => {
     const newStatus = !formData.is_active;
     setFormData({ ...formData, is_active: newStatus });
-    // Proactively save status toggle
     try {
       if (role === 'STUDENT') {
         const apiUpdateStudent = isVP ? vpUpdateStudentProfile : updateStudentProfile;
@@ -301,7 +293,7 @@ export default function PersonDetailDrawer({ person, onClose, role, onUpdateSucc
       }
       if (onUpdateSuccess) onUpdateSuccess();
     } catch (e) {
-      setFormData({ ...formData, is_active: !newStatus }); // Revert on failure
+      setFormData({ ...formData, is_active: !newStatus });
     }
   };
 
@@ -314,8 +306,8 @@ export default function PersonDetailDrawer({ person, onClose, role, onUpdateSucc
       await apiUpdateTeacher(person.uuid, { status: newStatus });
       if (onUpdateSuccess) onUpdateSuccess();
     } catch (e) {
-      setFormData({ ...formData, status: person.status }); // Revert
-      setStatusError(newStatus); // Store the failed status for retry
+      setFormData({ ...formData, status: person.status });
+      setStatusError(newStatus);
     } finally {
       setStatusUpdating(false);
     }
@@ -350,7 +342,6 @@ export default function PersonDetailDrawer({ person, onClose, role, onUpdateSucc
       let errorMsg = err.response?.data?.form || err.response?.data?.teacher || err.message || 'Assignment failed.';
       if (Array.isArray(errorMsg)) errorMsg = errorMsg[0];
 
-      // Smart Troubleshooting Tip
       if (errorMsg.toLowerCase().includes('not assigned to this subject')) {
         errorMsg = `Troubleshooting Tip: The subject "${academics.subjects.find(s => s.id == assignmentState.targetId)?.name}" must be added to the curriculum for "${academics.forms.find(f => f.id == assignmentState.subTargetId)?.name}" in the Academics Manager first.`;
         setAssignmentState(prev => ({
@@ -359,8 +350,8 @@ export default function PersonDetailDrawer({ person, onClose, role, onUpdateSucc
             type: 'error',
             message: errorMsg,
             action: () => {
-              onClose(); // Close drawer
-              navigate(`${PATHS.ADMIN.ACADEMICS_BASE}?tab=subjects`); // Route to curriculum portal
+              onClose();
+              navigate(`${PATHS.ADMIN.ACADEMICS_BASE}?tab=subjects`);
             }
           }
         }));
@@ -385,10 +376,7 @@ export default function PersonDetailDrawer({ person, onClose, role, onUpdateSucc
     setLoading(true);
     setAuthFeedback(null);
     try {
-      const payload = {
-        password: authFormData.password
-      };
-
+      const payload = { password: authFormData.password };
       const userId = getUserLookupId();
       if (!userId) throw new Error('Unable to resolve user account identifier.');
       await updateUserAuth(userId, payload);
@@ -396,12 +384,12 @@ export default function PersonDetailDrawer({ person, onClose, role, onUpdateSucc
       setAuthFormData(prev => ({ ...prev, password: '', confirmPassword: '' }));
       if (onUpdateSuccess) onUpdateSuccess();
     } catch (err) {
-      setAuthFeedback({ type: 'error', message: 'Failed to update password.' });
+      setAuthFeedback({ type: 'error', message: 'Failed to update password. Please try again.' });
     } finally {
       setLoading(false);
     }
   };
-  // Assign a role to the person
+
   const handleAssignRole = async () => {
     if (!selectedRoleId) {
       notify('Please select a role to assign.', 'error');
@@ -409,7 +397,6 @@ export default function PersonDetailDrawer({ person, onClose, role, onUpdateSucc
     }
     setSavingAssignment(true);
     try {
-      // Combine existing selected roles with the new role, ensuring uniqueness
       const selectedId = Number(selectedRoleId);
       if (!selectedId) throw new Error('Unable to resolve a valid role identifier.');
       const newRoles = Array.from(new Set([...
@@ -430,57 +417,83 @@ export default function PersonDetailDrawer({ person, onClose, role, onUpdateSucc
     }
   };
 
+  // --- View Tab Config ---
+  const tabs = [
+    { id: 'info', label: 'Profile', icon: <User size={14} /> },
+    { id: 'security', label: 'Security', icon: <Lock size={14} /> },
+    ...(role === 'STUDENT' ? [{ id: 'finance', label: 'Finance', icon: <CreditCard size={14} /> }] : []),
+  ];
 
   const drawerContent = (
-    <div className="drawer-overlay person-detail-drawer" onClick={onClose}>
-      <div className="drawer-content-wrapper" onClick={e => e.stopPropagation()}>
-        <GlassCard className="drawer-card person-detail-drawer__card" hover={false}>
+    <div className="pdd-overlay" onClick={onClose}>
+      <div className="pdd-wrapper" onClick={e => e.stopPropagation()}>
+        <GlassCard className="pdd-card" hover={false}>
 
-          {/* Drawer Header */}
-          <div className="drawer-header">
-            <div className="drawer-title-group">
-              <div className="drawer-avatar-large">
+          {/* ── Header ── */}
+          <div className="pdd-header">
+            <div className="pdd-title-group">
+              <div className="pdd-avatar">
                 {person.user_first_name?.[0] || person.first_name?.[0] || 'U'}
               </div>
-              <div>
-                <h2 className="drawer-name">
+              <div className="pdd-title-text">
+                <h2 className="pdd-name">
                   {person.user_first_name || person.first_name} {person.user_last_name || person.last_name}
                 </h2>
-                <p className="drawer-id">
-                  {role === 'STUDENT' ? `Admission ID: ${person.admission_number || 'N/A'}` : `Employee ID: ${person.employee_id || 'N/A'}`}
+                <p className="pdd-id">
+                  {role === 'STUDENT'
+                    ? `Admission ID: ${person.admission_number || 'N/A'}`
+                    : `Employee ID: ${person.employee_id || 'N/A'}`}
                 </p>
                 {role === 'STAFF' && (
-                  <span className={`teacher-status-tag ${(formData.status || person.status || 'unknown').toLowerCase()}`}>
+                  <span className={`pdd-status-tag pdd-status-tag--${(formData.status || person.status || 'unknown').toLowerCase()}`}>
                     {getTeacherStatusLabel(formData.status || person.status)}
                   </span>
                 )}
               </div>
             </div>
-            <button className="drawer-close-btn" onClick={onClose}>
-              <X className="u-w-6 u-h-6" />
+            <button className="pdd-close-btn" onClick={onClose} aria-label="Close drawer">
+              <X size={20} />
             </button>
           </div>
 
-          {/* Drawer Body */}
-          <div className="drawer-body">
-            {view === 'info' ? (
+          {/* ── Tab Navigation ── */}
+          <div className="pdd-tab-nav">
+            {tabs.map(tab => (
+              <button
+                key={tab.id}
+                className={`pdd-tab-btn${view === tab.id ? ' pdd-tab-btn--active' : ''}`}
+                onClick={() => setView(tab.id)}
+              >
+                {tab.icon}
+                <span>{tab.label}</span>
+              </button>
+            ))}
+          </div>
+
+          {/* ── Body ── */}
+          <div className="pdd-body">
+
+            {/* ════════ INFO VIEW ════════ */}
+            {view === 'info' && (
               <>
                 {/* Status Section */}
-                <div className="drawer-section">
-                  <div className="drawer-status-bar">
+                <div className="pdd-section">
+                  <div className="pdd-status-bar">
                     {role === 'STUDENT' ? (
-                      <div
-                        className={`status-pill ${formData.is_active ? 'active' : 'inactive'} u-cursor-pointer u-hover-saturate-150 u-transition-all`}
+                      <button
+                        className={`pdd-status-pill pdd-status-pill--${formData.is_active ? 'active' : 'inactive'}`}
                         onClick={handleToggleStatus}
                         title="Click to toggle account status"
                       >
-                        {formData.is_active ? <ShieldCheck className="u-w-3 u-h-3 u-mr-1" /> : <ShieldAlert className="u-w-3 u-h-3 u-mr-1" />}
+                        {formData.is_active
+                          ? <ShieldCheck size={12} />
+                          : <ShieldAlert size={12} />}
                         {formData.is_active ? 'Active Institution Status' : 'Inactive / Access Denied'}
-                      </div>
+                      </button>
                     ) : (
-                      <div className="u-flex u-items-center u-gap-2">
+                      <div className="pdd-staff-status-row">
                         <select
-                          className={`status-select-premium ${formData.status?.toLowerCase()}`}
+                          className={`pdd-status-select pdd-status-select--${(formData.status || '').toLowerCase()}`}
                           value={formData.status}
                           onChange={(e) => handleStatusChange(e.target.value)}
                           disabled={statusUpdating}
@@ -492,51 +505,54 @@ export default function PersonDetailDrawer({ person, onClose, role, onUpdateSucc
                         </select>
 
                         {statusUpdating && (
-                          <div className="u-flex u-items-center u-gap-1-5 u-ml-2">
-                            <Loader2 className="u-w-3 u-h-3 u-text-accent-gold u-animate-spin" />
-                            <span className="u-text-10px u-text-accent-gold u-font-bold">Syncing...</span>
+                          <div className="pdd-sync-badge">
+                            <Loader2 size={12} className="pdd-spin" />
+                            <span>Syncing…</span>
                           </div>
                         )}
 
                         {statusError && !statusUpdating && (
-                          <div className="u-flex u-items-center u-gap-1-5 u-ml-2 u-group u-cursor-pointer" onClick={() => handleStatusChange(statusError)}>
-                            <RefreshCw className="u-w-3 u-h-3 u-text-red-400 u-group-hover-rotate-180 u-transition-all" />
-                            <span className="u-text-10px u-text-red-400 u-font-bold">Retry?</span>
-                          </div>
+                          <button
+                            className="pdd-retry-badge"
+                            onClick={() => handleStatusChange(statusError)}
+                          >
+                            <RefreshCw size={12} />
+                            <span>Retry?</span>
+                          </button>
                         )}
 
                         {!formData.is_active && !statusUpdating && !statusError && (
-                          <ShieldAlert className="u-w-4 u-h-4 u-text-red-500" title="Account Locked" />
+                          <ShieldAlert size={16} className="pdd-locked-icon" title="Account Locked" />
                         )}
                       </div>
                     )}
-                    <div className="role-tag">{role}</div>
+                    <span className="pdd-role-tag">{role}</span>
                   </div>
                 </div>
 
                 {/* Account Details */}
-                <div className="drawer-section">
-                  <div className="u-flex u-items-center u-justify-between u-mb-4">
-                    <h3 className="section-label u-m-0">Account Details</h3>
+                <div className="pdd-section">
+                  <div className="pdd-section-header-row">
+                    <h3 className="pdd-section-label">Account Details</h3>
                   </div>
 
                   {isEditing ? (
-                    <div className="u-flex u-flex-col u-gap-4">
+                    <div className="pdd-edit-form">
                       {/* Name Fields */}
-                      <div className="u-grid u-grid-cols-2 u-gap-3">
-                        <div className="u-flex u-flex-col u-gap-1">
-                          <label className="u-text-10px u-uppercase u-font-bold u-opacity-60">First Name</label>
+                      <div className="pdd-form-grid pdd-form-grid--2">
+                        <div className="pdd-field">
+                          <label className="pdd-field-label">First Name</label>
                           <input
-                            className="premium-input-sm"
+                            className="pdd-input"
                             value={formData.user_first_name || ''}
                             onChange={e => setFormData({ ...formData, user_first_name: e.target.value })}
                             placeholder="First Name"
                           />
                         </div>
-                        <div className="u-flex u-flex-col u-gap-1">
-                          <label className="u-text-10px u-uppercase u-font-bold u-opacity-60">Last Name</label>
+                        <div className="pdd-field">
+                          <label className="pdd-field-label">Last Name</label>
                           <input
-                            className="premium-input-sm"
+                            className="pdd-input"
                             value={formData.user_last_name || ''}
                             onChange={e => setFormData({ ...formData, user_last_name: e.target.value })}
                             placeholder="Last Name"
@@ -544,10 +560,10 @@ export default function PersonDetailDrawer({ person, onClose, role, onUpdateSucc
                         </div>
                       </div>
 
-                      <div className="u-flex u-flex-col u-gap-1">
-                        <label className="u-text-10px u-uppercase u-font-bold u-opacity-60">Other Names (Optional)</label>
+                      <div className="pdd-field">
+                        <label className="pdd-field-label">Other Names (Optional)</label>
                         <input
-                          className="premium-input-sm"
+                          className="pdd-input"
                           value={formData.user_other_names || ''}
                           onChange={e => setFormData({ ...formData, user_other_names: e.target.value })}
                           placeholder="Other Names"
@@ -555,20 +571,20 @@ export default function PersonDetailDrawer({ person, onClose, role, onUpdateSucc
                       </div>
 
                       {/* Account Fields */}
-                      <div className="u-grid u-grid-cols-2 u-gap-3">
-                        <div className="u-flex u-flex-col u-gap-1">
-                          <label className="u-text-10px u-uppercase u-font-bold u-opacity-60">Username</label>
+                      <div className="pdd-form-grid pdd-form-grid--2">
+                        <div className="pdd-field">
+                          <label className="pdd-field-label">Username</label>
                           <input
-                            className="premium-input-sm"
+                            className="pdd-input"
                             value={formData.user_username || ''}
                             onChange={e => setFormData({ ...formData, user_username: e.target.value })}
                             placeholder="Username"
                           />
                         </div>
-                        <div className="u-flex u-flex-col u-gap-1">
-                          <label className="u-text-10px u-uppercase u-font-bold u-opacity-60">Email Address</label>
+                        <div className="pdd-field">
+                          <label className="pdd-field-label">Email Address</label>
                           <input
-                            className="premium-input-sm"
+                            className="pdd-input"
                             value={formData.user_email || ''}
                             onChange={e => setFormData({ ...formData, user_email: e.target.value })}
                             placeholder="Email Address"
@@ -576,11 +592,11 @@ export default function PersonDetailDrawer({ person, onClose, role, onUpdateSucc
                         </div>
                       </div>
 
-                      <div className="u-grid u-grid-cols-2 u-gap-3">
-                        <div className="u-flex u-flex-col u-gap-1">
-                          <label className="u-text-10px u-uppercase u-font-bold u-opacity-60">User Role</label>
+                      <div className="pdd-form-grid pdd-form-grid--2">
+                        <div className="pdd-field">
+                          <label className="pdd-field-label">User Role</label>
                           <select
-                            className="premium-input-sm"
+                            className="pdd-input"
                             value={formData.user_role}
                             onChange={e => setFormData({ ...formData, user_role: e.target.value })}
                           >
@@ -589,10 +605,10 @@ export default function PersonDetailDrawer({ person, onClose, role, onUpdateSucc
                             <option value="ADMIN">Administrator</option>
                           </select>
                         </div>
-                        <div className="u-flex u-flex-col u-gap-1">
-                          <label className="u-text-10px u-uppercase u-font-bold u-opacity-60">Approval Status</label>
+                        <div className="pdd-field">
+                          <label className="pdd-field-label">Approval Status</label>
                           <select
-                            className="premium-input-sm"
+                            className="pdd-input"
                             value={formData.user_is_approved}
                             onChange={e => setFormData({ ...formData, user_is_approved: e.target.value === 'true' })}
                           >
@@ -602,16 +618,16 @@ export default function PersonDetailDrawer({ person, onClose, role, onUpdateSucc
                         </div>
                       </div>
 
-                      <div className="u-flex u-flex-col u-gap-1 u-mt-3">
-                        <label className="u-text-10px u-uppercase u-font-bold u-opacity-60">Assigned School Roles</label>
+                      <div className="pdd-field">
+                        <label className="pdd-field-label">Assigned School Roles</label>
                         {rolesLoading ? (
-                          <div className="u-text-text-muted">Loading available roles...</div>
+                          <p className="pdd-muted-text">Loading available roles…</p>
                         ) : availableRoles.length === 0 ? (
-                          <div className="u-text-text-muted">No custom roles are defined yet.</div>
+                          <p className="pdd-muted-text">No custom roles are defined yet.</p>
                         ) : (
-                          <div className="u-grid u-grid-cols-1 md:u-grid-cols-2 u-gap-2 u-max-h-48 u-overflow-y-auto u-p-3 u-rounded-lg u-border u-border-white/10">
+                          <div className="pdd-roles-checklist">
                             {availableRoles.map((roleOption) => (
-                              <label key={roleOption.id} className="u-flex u-items-center u-gap-2 u-text-sm u-cursor-pointer u-select-none">
+                              <label key={roleOption.id} className="pdd-role-check-item">
                                 <input
                                   type="checkbox"
                                   checked={selectedRoleIds.includes(roleOption.id)}
@@ -626,11 +642,11 @@ export default function PersonDetailDrawer({ person, onClose, role, onUpdateSucc
                       </div>
 
                       {/* Contact & Gender */}
-                      <div className="u-grid u-grid-cols-2 u-gap-3 u-mt-2 u-pt-4 u-border-t u-border-white-5">
-                        <div className="u-flex u-flex-col u-gap-1">
-                          <label className="u-text-10px u-uppercase u-font-bold u-opacity-60">Personal Contact</label>
+                      <div className="pdd-form-grid pdd-form-grid--2 pdd-form-divider-top">
+                        <div className="pdd-field">
+                          <label className="pdd-field-label">Personal Contact</label>
                           <input
-                            className="premium-input-sm"
+                            className="pdd-input"
                             value={role === 'STUDENT' ? (formData.guardian_phone || '') : (formData.phone_number || '')}
                             onChange={e => setFormData(prev => ({
                               ...prev,
@@ -639,10 +655,10 @@ export default function PersonDetailDrawer({ person, onClose, role, onUpdateSucc
                             placeholder="Contact Phone"
                           />
                         </div>
-                        <div className="u-flex u-flex-col u-gap-1">
-                          <label className="u-text-10px u-uppercase u-font-bold u-opacity-60">Gender</label>
+                        <div className="pdd-field">
+                          <label className="pdd-field-label">Gender</label>
                           <select
-                            className="premium-input-sm"
+                            className="pdd-input"
                             value={formData.gender}
                             onChange={e => setFormData({ ...formData, gender: e.target.value })}
                           >
@@ -653,29 +669,29 @@ export default function PersonDetailDrawer({ person, onClose, role, onUpdateSucc
                       </div>
                     </div>
                   ) : (
-                    <div className="contact-grid">
-                      <div className="contact-item">
-                        <User className="u-w-4 u-h-4 u-text-accent-gold" />
+                    <div className="pdd-contact-grid">
+                      <div className="pdd-contact-item">
+                        <User size={16} className="pdd-contact-icon" />
                         <span>{person.user_first_name} {person.user_last_name} {person.user_other_names ? `(${person.user_other_names})` : ''}</span>
                       </div>
-                      <div className="contact-item">
-                        <Mail className="u-w-4 u-h-4 u-text-accent-gold" />
+                      <div className="pdd-contact-item">
+                        <Mail size={16} className="pdd-contact-icon" />
                         <span>{person.user_email || person.email}</span>
                       </div>
-                      <div className="contact-item">
-                        <Fingerprint className="u-w-4 u-h-4 u-text-accent-gold" />
+                      <div className="pdd-contact-item">
+                        <Fingerprint size={16} className="pdd-contact-icon" />
                         <span>Handle: @{person.user_username}</span>
                       </div>
-                      <div className="contact-item">
-                        <Phone className="u-w-4 u-h-4 u-text-accent-gold" />
+                      <div className="pdd-contact-item">
+                        <Phone size={16} className="pdd-contact-icon" />
                         <span>{role === 'STUDENT' ? (formData.guardian_phone || 'No phone') : (formData.phone_number || 'No phone')}</span>
                       </div>
-                      <div className="contact-item">
-                        <ShieldCheck className="u-w-4 u-h-4 u-text-accent-gold" />
+                      <div className="pdd-contact-item">
+                        <ShieldCheck size={16} className="pdd-contact-icon" />
                         <span>{formData.user_is_approved ? 'Verified Access' : 'Awaiting Approval'}</span>
                       </div>
-                      <div className="contact-item">
-                        <ShieldCheck className="u-w-4 u-h-4 u-text-accent-gold" />
+                      <div className="pdd-contact-item">
+                        <KeyRound size={16} className="pdd-contact-icon" />
                         <span>{assignedRoleNames.length > 0 ? assignedRoleNames.join(', ') : 'No custom roles assigned'}</span>
                       </div>
                     </div>
@@ -683,14 +699,16 @@ export default function PersonDetailDrawer({ person, onClose, role, onUpdateSucc
                 </div>
 
                 {/* Academic / Professional Details */}
-                <div className="drawer-section">
-                  <h3 className="section-label">{role === 'STUDENT' ? 'Academic Placement' : 'Professional Record'}</h3>
-                  <div className="info-modern-list">
-                    <div className="info-row u-text-sm">
-                      <span className="info-label">Department</span>
+                <div className="pdd-section">
+                  <h3 className="pdd-section-label">
+                    {role === 'STUDENT' ? 'Academic Placement' : 'Professional Record'}
+                  </h3>
+                  <div className="pdd-info-list">
+                    <div className="pdd-info-row">
+                      <span className="pdd-info-label">Department</span>
                       {isEditing ? (
                         <select
-                          className="premium-input-sm u-text-right"
+                          className="pdd-input pdd-input--right"
                           value={formData.department || ''}
                           onChange={e => setFormData({ ...formData, department: e.target.value })}
                         >
@@ -700,36 +718,36 @@ export default function PersonDetailDrawer({ person, onClose, role, onUpdateSucc
                           ))}
                         </select>
                       ) : (
-                        <span className="info-value">{person.department_name || 'Unassigned'}</span>
+                        <span className="pdd-info-value">{person.department_name || 'Unassigned'}</span>
                       )}
                     </div>
                     {role === 'STUDENT' ? (
                       <>
-                        <div className="info-row u-text-sm">
-                          <span className="info-label">Current Form</span>
-                          <span className="info-value">{person.form_name || 'N/A'}</span>
+                        <div className="pdd-info-row">
+                          <span className="pdd-info-label">Current Form</span>
+                          <span className="pdd-info-value">{person.form_name || 'N/A'}</span>
                         </div>
-                        <div className="info-row u-text-sm">
-                          <span className="info-label">Alma Mater</span>
+                        <div className="pdd-info-row">
+                          <span className="pdd-info-label">Alma Mater</span>
                           {isEditing ? (
                             <input
-                              className="premium-input-sm u-text-right"
+                              className="pdd-input pdd-input--right"
                               value={formData.previous_school || ''}
                               onChange={e => setFormData({ ...formData, previous_school: e.target.value })}
                               placeholder="Previous School"
                             />
                           ) : (
-                            <span className="info-value">{formData.previous_school || 'N/A'}</span>
+                            <span className="pdd-info-value">{formData.previous_school || 'N/A'}</span>
                           )}
                         </div>
                       </>
                     ) : (
                       <>
-                        <div className="info-row u-text-sm">
-                          <span className="info-label">Qualification</span>
+                        <div className="pdd-info-row">
+                          <span className="pdd-info-label">Qualification</span>
                           {isEditing ? (
                             <select
-                              className="premium-input-sm u-text-right"
+                              className="pdd-input pdd-input--right"
                               value={formData.qualification}
                               onChange={e => setFormData({ ...formData, qualification: e.target.value })}
                             >
@@ -740,14 +758,14 @@ export default function PersonDetailDrawer({ person, onClose, role, onUpdateSucc
                               <option value="OTHER">Other</option>
                             </select>
                           ) : (
-                            <span className="info-value">{formData.qualification || 'Not Specified'}</span>
+                            <span className="pdd-info-value">{formData.qualification || 'Not Specified'}</span>
                           )}
                         </div>
-                        <div className="info-row u-text-sm">
-                          <span className="info-label">Specialization</span>
+                        <div className="pdd-info-row">
+                          <span className="pdd-info-label">Specialization</span>
                           {isEditing ? (
                             <select
-                              className="premium-input-sm u-text-right"
+                              className="pdd-input pdd-input--right"
                               value={formData.specialization}
                               onChange={e => setFormData({ ...formData, specialization: e.target.value })}
                             >
@@ -762,7 +780,7 @@ export default function PersonDetailDrawer({ person, onClose, role, onUpdateSucc
                               <option value="OTHER">Other</option>
                             </select>
                           ) : (
-                            <span className="info-value">{formData.specialization || 'General'}</span>
+                            <span className="pdd-info-value">{formData.specialization || 'General'}</span>
                           )}
                         </div>
                       </>
@@ -770,98 +788,107 @@ export default function PersonDetailDrawer({ person, onClose, role, onUpdateSucc
                   </div>
                 </div>
 
-                {/* TEACHER ONLY - Current Load Summary */}
+                {/* STAFF ONLY – Teaching Load */}
                 {role === 'STAFF' && (
-                  <div className="drawer-section career-load-summary slide-in-bottom">
-                    <h3 className="section-label u-flex u-justify-between u-items-center u-gap-4">
+                  <div className="pdd-section pdd-career-load slide-in-bottom">
+                    <h3 className="pdd-section-label pdd-section-label--row">
                       <span>Current Teaching Load</span>
-                      <span className="u-text-10px u-font-mono u-opacity-50 u-uppercase u-tracking-widest">{academics.term?.term.replace('_', ' ')}</span>
+                      <span className="pdd-term-badge">{academics.term?.term.replace('_', ' ')}</span>
                     </h3>
 
-                    <div className="load-grid">
+                    <div className="pdd-load-grid">
                       {teacherLoad.subjects.length > 0 || teacherLoad.forms.length > 0 ? (
                         <>
                           {teacherLoad.subjects.map(s => (
-                            <div key={`s-${s.id}`} className="load-item u-group">
-                              <BookOpen className="u-w-3 u-h-3 u-text-accent-gold" />
+                            <div key={`s-${s.id}`} className="pdd-load-item pdd-load-item--hoverable">
+                              <BookOpen size={12} className="pdd-contact-icon" />
                               <span>{s.subject_name}</span>
-                              <button onClick={() => handleRemoveAssignment('subject', s.id)} className="u-ml-auto u-opacity-0 group-hover:u-opacity-100 u-transition-all">
-                                <Trash2 className="u-w-3 u-h-3 u-text-red-400 hover:u-text-red-500" />
+                              <button
+                                onClick={() => handleRemoveAssignment('subject', s.id)}
+                                className="pdd-load-remove-btn"
+                                title="Remove assignment"
+                              >
+                                <Trash2 size={12} />
                               </button>
                             </div>
                           ))}
                           {teacherLoad.forms.map(f => (
-                            <div key={`f-${f.id}`} className="load-item u-group">
-                              <UserCheck className="u-w-3 u-h-3 u-text-accent-gold" />
+                            <div key={`f-${f.id}`} className="pdd-load-item pdd-load-item--hoverable">
+                              <UserCheck size={12} className="pdd-contact-icon" />
                               <span>Form Master: {f.form_name}</span>
-                              <button onClick={() => handleRemoveAssignment('form', f.id)} className="u-ml-auto u-opacity-0 group-hover:u-opacity-100 u-transition-all">
-                                <Trash2 className="u-w-3 u-h-3 u-text-red-400 hover:u-text-red-500" />
+                              <button
+                                onClick={() => handleRemoveAssignment('form', f.id)}
+                                className="pdd-load-remove-btn"
+                                title="Remove assignment"
+                              >
+                                <Trash2 size={12} />
                               </button>
                             </div>
                           ))}
                         </>
                       ) : (
-                        <p className="u-text-xs u-opacity-50 u-italic">No active teaching load assigned for this term.</p>
+                        <p className="pdd-muted-text pdd-muted-text--italic">No active teaching load assigned for this term.</p>
                       )}
                     </div>
                   </div>
                 )}
 
-                {/* TEACHER ONLY - Assignment Controls */}
+                {/* STAFF ONLY – Assignment Controls */}
                 {role === 'STAFF' && (
-                  <div className="drawer-section assignment-controls slide-in-bottom">
-                    <h3 className="section-label u-flex u-justify-between u-items-center u-gap-4">
-                      <span>Quick Assignments</span>
-                      {/* Role Assignment */}
-                      <div className="role-assignment u-mt-2 u-mb-4">
-                        <select
-                          value={selectedRoleId || ''}
-                          onChange={(e) => setSelectedRoleId(e.target.value ? Number(e.target.value) : null)}
-                          disabled={loadingRoles || savingAssignment}
-                          className="premium-input-sm"
-                        >
-                          <option value="">Select Role</option>
-                          {availableRoles.map((r) => (
-                            <option key={r.id} value={r.id}>
-                              {r.name}
-                            </option>
-                          ))}
-                        </select>
-                        <PremiumButton
-                          type="button"
-                          variant="primary"
-                          size="sm"
-                          onClick={handleAssignRole}
-                          disabled={!selectedRoleId || loadingRoles || savingAssignment}
-                          loading={savingAssignment}
-                        >
-                          Assign Role
-                        </PremiumButton>
-                      </div>
-                      <span className="u-text-10px u-font-mono u-opacity-50 u-uppercase u-tracking-widest">{academics.term?.term.replace('_', ' ')}</span>
-                    </h3>
+                  <div className="pdd-section pdd-assignment-controls slide-in-bottom">
+                    <div className="pdd-section-header-row">
+                      <h3 className="pdd-section-label">Quick Assignments</h3>
+                      <span className="pdd-term-badge">{academics.term?.term.replace('_', ' ')}</span>
+                    </div>
+
+                    {/* Role Assignment Row */}
+                    <div className="pdd-role-assignment-row">
+                      <select
+                        value={selectedRoleId || ''}
+                        onChange={(e) => setSelectedRoleId(e.target.value ? Number(e.target.value) : null)}
+                        disabled={loadingRoles || savingAssignment}
+                        className="pdd-input"
+                      >
+                        <option value="">Select Role to Assign</option>
+                        {availableRoles.map((r) => (
+                          <option key={r.id} value={r.id}>{r.name}</option>
+                        ))}
+                      </select>
+                      <PremiumButton
+                        type="button"
+                        variant="primary"
+                        size="sm"
+                        onClick={handleAssignRole}
+                        disabled={!selectedRoleId || loadingRoles || savingAssignment}
+                        loading={savingAssignment}
+                      >
+                        Assign Role
+                      </PremiumButton>
+                    </div>
 
                     {/* Assignment Toggle Buttons */}
-                    <div className="u-flex u-gap-2 u-mb-4">
+                    <div className="pdd-ft-actions">
                       <button
-                        className={`ft-action-btn ${assignmentState.type === 'subject' ? 'active' : ''}`}
+                        className={`pdd-ft-btn${assignmentState.type === 'subject' ? ' pdd-ft-btn--active' : ''}`}
                         onClick={() => setAssignmentState(prev => ({ ...prev, type: prev.type === 'subject' ? null : 'subject', feedback: null }))}
                       >
-                        <BookOpen className="u-w-4 u-h-4" /> Assign Subject
+                        <BookOpen size={16} />
+                        Assign Subject
                       </button>
                       <button
-                        className={`ft-action-btn ${assignmentState.type === 'form' ? 'active' : ''}`}
+                        className={`pdd-ft-btn${assignmentState.type === 'form' ? ' pdd-ft-btn--active' : ''}`}
                         onClick={() => setAssignmentState(prev => ({ ...prev, type: prev.type === 'form' ? null : 'form', feedback: null }))}
                       >
-                        <UserCheck className="u-w-4 u-h-4" /> Appoint Form Tutor
+                        <UserCheck size={16} />
+                        Appoint Form Tutor
                       </button>
                     </div>
 
                     {/* Subject Assignment Form */}
                     {assignmentState.type === 'subject' && (
-                      <div className="ft-form-compact slide-in-bottom">
+                      <div className="pdd-ft-form slide-in-bottom">
                         <select
-                          className="premium-input-sm"
+                          className="pdd-input"
                           value={assignmentState.targetId}
                           onChange={(e) => setAssignmentState(prev => ({ ...prev, targetId: e.target.value }))}
                         >
@@ -871,7 +898,7 @@ export default function PersonDetailDrawer({ person, onClose, role, onUpdateSucc
                             .map(s => <option key={s.id} value={s.id}>{s.name}</option>)}
                         </select>
                         <select
-                          className="premium-input-sm"
+                          className="pdd-input"
                           value={assignmentState.subTargetId}
                           onChange={(e) => setAssignmentState(prev => ({ ...prev, subTargetId: e.target.value }))}
                         >
@@ -895,10 +922,12 @@ export default function PersonDetailDrawer({ person, onClose, role, onUpdateSucc
 
                     {/* Form Tutor Assignment Form */}
                     {assignmentState.type === 'form' && (
-                      <div className="ft-form-compact slide-in-bottom">
-                        <p className="u-text-10px u-text-text-muted u-mb-2">Assign {person.user_first_name} as the primary Form Tutor for selected class.</p>
+                      <div className="pdd-ft-form slide-in-bottom">
+                        <p className="pdd-muted-text">
+                          Assign {person.user_first_name} as the primary Form Tutor for selected class.
+                        </p>
                         <select
-                          className="premium-input-sm"
+                          className="pdd-input"
                           value={assignmentState.targetId}
                           onChange={(e) => setAssignmentState(prev => ({ ...prev, targetId: e.target.value }))}
                         >
@@ -922,44 +951,270 @@ export default function PersonDetailDrawer({ person, onClose, role, onUpdateSucc
 
                     {/* Feedback Message */}
                     {assignmentState.feedback && (
-                      <div className={`ft-feedback ${assignmentState.feedback.type}`}>
-                        {assignmentState.feedback.type === 'success' ? (
-                          <ShieldCheck className="u-w-3 u-h-3" />
-                        ) : (
-                          <AlertCircle className="u-w-3 u-h-3" />
+                      <div className={`pdd-ft-feedback pdd-ft-feedback--${assignmentState.feedback.type}`}>
+                        {assignmentState.feedback.type === 'success'
+                          ? <ShieldCheck size={12} />
+                          : <AlertCircle size={12} />}
+                        <span>{assignmentState.feedback.message}</span>
+                        {assignmentState.feedback.action && (
+                          <button className="pdd-alert-action-btn" onClick={assignmentState.feedback.action}>
+                            Go to Curriculum
+                          </button>
                         )}
-                        {assignmentState.feedback.message}
                       </div>
                     )}
                   </div>
                 )}
               </>
-            ) : (
-              <div className="u-p-4 u-text-center u-text-sm u-opacity-60">
-                View "{view}" coming soon or restricted.
+            )}
+
+            {/* ════════ SECURITY VIEW ════════ */}
+            {view === 'security' && (
+              <div className="pdd-security-view slide-in-bottom">
+
+                {/* Account Identity Banner */}
+                <div className="pdd-security-identity">
+                  <div className="pdd-security-identity-icon">
+                    <ShieldCheck size={20} />
+                  </div>
+                  <div className="pdd-security-identity-info">
+                    <p className="pdd-security-identity-name">
+                      {person.user_first_name} {person.user_last_name}
+                    </p>
+                    <p className="pdd-security-identity-handle">@{person.user_username}</p>
+                  </div>
+                  <span className={`pdd-security-badge${formData.is_active ? ' pdd-security-badge--active' : ' pdd-security-badge--inactive'}`}>
+                    {formData.is_active ? 'Active' : 'Locked Out'}
+                  </span>
+                </div>
+
+                {/* Account Status Control */}
+                <div className="pdd-section">
+                  <h3 className="pdd-section-label">Account Access Control</h3>
+
+                  <div className="pdd-security-control-card">
+                    <div className="pdd-security-control-info">
+                      <ShieldBan size={18} className="pdd-security-control-icon" />
+                      <div>
+                        <p className="pdd-security-control-title">
+                          {formData.is_active ? 'Account Active' : 'Account Suspended'}
+                        </p>
+                        <p className="pdd-security-control-desc">
+                          {formData.is_active
+                            ? 'This user can log in and access the portal.'
+                            : 'This user is blocked from logging in.'}
+                        </p>
+                      </div>
+                    </div>
+                    <button
+                      className={`pdd-toggle-access-btn${formData.is_active ? ' pdd-toggle-access-btn--deactivate' : ' pdd-toggle-access-btn--activate'}`}
+                      onClick={handleToggleStatus}
+                    >
+                      {formData.is_active ? 'Suspend Access' : 'Restore Access'}
+                    </button>
+                  </div>
+                </div>
+
+                {/* Password Reset */}
+                <div className="pdd-section">
+                  <h3 className="pdd-section-label">
+                    <KeyRound size={14} style={{ marginRight: '0.5rem', opacity: 0.7 }} />
+                    Reset Password
+                  </h3>
+
+                  <div className="pdd-security-separator" />
+
+                  <div className="pdd-auth-form">
+                    {/* New Password */}
+                    <div className="pdd-field">
+                      <label className="pdd-field-label">New Password</label>
+                      <div className="pdd-password-input-wrapper">
+                        <input
+                          type={showPassword ? 'text' : 'password'}
+                          className="pdd-input pdd-input--password"
+                          value={authFormData.password}
+                          onChange={e => setAuthFormData(prev => ({ ...prev, password: e.target.value }))}
+                          placeholder="Enter new password"
+                          autoComplete="new-password"
+                        />
+                        <button
+                          type="button"
+                          className="pdd-password-toggle"
+                          onClick={() => setShowPassword(v => !v)}
+                          aria-label="Toggle password visibility"
+                        >
+                          {showPassword ? <EyeOff size={15} /> : <Eye size={15} />}
+                        </button>
+                      </div>
+                    </div>
+
+                    {/* Confirm Password */}
+                    <div className="pdd-field">
+                      <label className="pdd-field-label">Confirm Password</label>
+                      <div className="pdd-password-input-wrapper">
+                        <input
+                          type={showConfirmPassword ? 'text' : 'password'}
+                          className="pdd-input pdd-input--password"
+                          value={authFormData.confirmPassword}
+                          onChange={e => setAuthFormData(prev => ({ ...prev, confirmPassword: e.target.value }))}
+                          placeholder="Repeat new password"
+                          autoComplete="new-password"
+                        />
+                        <button
+                          type="button"
+                          className="pdd-password-toggle"
+                          onClick={() => setShowConfirmPassword(v => !v)}
+                          aria-label="Toggle confirm password visibility"
+                        >
+                          {showConfirmPassword ? <EyeOff size={15} /> : <Eye size={15} />}
+                        </button>
+                      </div>
+                    </div>
+
+                    {/* Password strength hint */}
+                    {authFormData.password && (
+                      <div className="pdd-password-match-hint">
+                        {authFormData.password === authFormData.confirmPassword && authFormData.confirmPassword
+                          ? <><ShieldCheck size={12} /> Passwords match</>
+                          : authFormData.confirmPassword
+                            ? <><ShieldAlert size={12} /> Passwords do not match</>
+                            : null}
+                      </div>
+                    )}
+
+                    {/* Auth Feedback */}
+                    {authFeedback && (
+                      <div className={`pdd-auth-feedback pdd-auth-feedback--${authFeedback.type}`}>
+                        {authFeedback.type === 'success'
+                          ? <ShieldCheck size={14} />
+                          : <AlertCircle size={14} />}
+                        <span>{authFeedback.message}</span>
+                      </div>
+                    )}
+
+                    <PremiumButton
+                      variant="primary"
+                      size="sm"
+                      fullWidth
+                      onClick={handleUpdateAuth}
+                      loading={loading}
+                      disabled={!authFormData.password || !authFormData.confirmPassword}
+                    >
+                      <KeyRound size={14} style={{ marginRight: '0.5rem' }} />
+                      Update Password
+                    </PremiumButton>
+                  </div>
+                </div>
+
+                {/* Approval Status */}
+                <div className="pdd-section">
+                  <h3 className="pdd-section-label">Approval Status</h3>
+                  <div className="pdd-security-control-card">
+                    <div className="pdd-security-control-info">
+                      <ShieldCheck size={18} className="pdd-security-control-icon" />
+                      <div>
+                        <p className="pdd-security-control-title">
+                          {formData.user_is_approved ? 'Account Approved' : 'Pending Approval'}
+                        </p>
+                        <p className="pdd-security-control-desc">
+                          {formData.user_is_approved
+                            ? 'This account has been verified by an administrator.'
+                            : 'This account is awaiting administrator verification.'}
+                        </p>
+                      </div>
+                    </div>
+                    <button
+                      className={`pdd-toggle-access-btn${formData.user_is_approved ? ' pdd-toggle-access-btn--deactivate' : ' pdd-toggle-access-btn--activate'}`}
+                      onClick={async () => {
+                        const newVal = !formData.user_is_approved;
+                        setFormData(prev => ({ ...prev, user_is_approved: newVal }));
+                        try {
+                          const userId = getUserLookupId();
+                          if (userId) await updateUserAuth(userId, { is_approved: newVal });
+                          if (onUpdateSuccess) onUpdateSuccess();
+                        } catch (e) {
+                          setFormData(prev => ({ ...prev, user_is_approved: !newVal }));
+                          notify('Failed to update approval status.', 'error');
+                        }
+                      }}
+                    >
+                      {formData.user_is_approved ? 'Revoke Approval' : 'Approve Account'}
+                    </button>
+                  </div>
+                </div>
+
               </div>
             )}
+
+            {/* ════════ FINANCE VIEW ════════ */}
+            {view === 'finance' && role === 'STUDENT' && (
+              <div className="pdd-finance-view slide-in-bottom">
+                <div className="pdd-section">
+                  <h3 className="pdd-section-label">
+                    <CreditCard size={14} style={{ marginRight: '0.5rem', opacity: 0.7 }} />
+                    Financial Ledger
+                  </h3>
+
+                  {ledgerLoading ? (
+                    <div className="pdd-loading-state">
+                      <Loader2 size={20} className="pdd-spin" />
+                      <span>Loading financial records…</span>
+                    </div>
+                  ) : ledger ? (
+                    <div className="pdd-ledger-card">
+                      <div className="pdd-ledger-stat">
+                        <span className="pdd-ledger-stat-label">Total Fees</span>
+                        <span className="pdd-ledger-stat-value">{ledger.currency || 'GHS'} {Number(ledger.total_fees || 0).toLocaleString()}</span>
+                      </div>
+                      <div className="pdd-ledger-stat">
+                        <span className="pdd-ledger-stat-label">Total Paid</span>
+                        <span className="pdd-ledger-stat-value pdd-ledger-stat-value--paid">{ledger.currency || 'GHS'} {Number(ledger.total_paid || 0).toLocaleString()}</span>
+                      </div>
+                      <div className="pdd-ledger-stat">
+                        <span className="pdd-ledger-stat-label">Balance Due</span>
+                        <span className={`pdd-ledger-stat-value${Number(ledger.balance || 0) > 0 ? ' pdd-ledger-stat-value--owed' : ' pdd-ledger-stat-value--clear'}`}>
+                          {ledger.currency || 'GHS'} {Number(ledger.balance || 0).toLocaleString()}
+                        </span>
+                      </div>
+                      {Number(ledger.balance || 0) > 0 && (
+                        <div className="pdd-ledger-notice">
+                          <AlertCircle size={14} />
+                          <span>Outstanding balance must be cleared to access term results.</span>
+                        </div>
+                      )}
+                    </div>
+                  ) : (
+                    <div className="pdd-empty-state">
+                      <CreditCard size={32} style={{ opacity: 0.3, marginBottom: '0.75rem' }} />
+                      <p>No ledger record found for this student.</p>
+                    </div>
+                  )}
+                </div>
+              </div>
+            )}
+
           </div>
 
-          {/* Drawer Actions / Footer */}
-          <div className="drawer-footer">
+          {/* ── Footer ── */}
+          <div className="pdd-footer">
             {view === 'info' && (
               isEditing ? (
                 <>
                   <PremiumButton variant="secondary" size="sm" onClick={() => setIsEditing(false)} disabled={loading}>
-                    <RotateCcw className="u-w-4 u-h-4 u-mr-2" /> Cancel
+                    <RotateCcw size={14} style={{ marginRight: '0.5rem' }} /> Cancel
                   </PremiumButton>
                   <PremiumButton variant="primary" size="sm" onClick={handleSave} loading={loading}>
-                    <Save className="u-w-4 u-h-4 u-mr-2" /> Save Changes
+                    <Save size={14} style={{ marginRight: '0.5rem' }} /> Save Changes
                   </PremiumButton>
                 </>
               ) : (
-                <PremiumButton variant="secondary" size="sm" className="u-ml-auto" onClick={() => setIsEditing(true)}>
-                  <Briefcase className="u-w-4 u-h-4 u-mr-2" /> Edit Profile
+                <PremiumButton variant="secondary" size="sm" className="pdd-footer-edit-btn" onClick={() => setIsEditing(true)}>
+                  <Briefcase size={14} style={{ marginRight: '0.5rem' }} /> Edit Profile
                 </PremiumButton>
               )
             )}
           </div>
+
         </GlassCard>
       </div>
     </div>
