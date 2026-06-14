@@ -617,382 +617,20 @@
 }
 
 /* ========================================
-   PersonDetailDrawer Semantic Classes
-   (replaces u-* utility classes)
-   ======================================== */
-
-/* --- Drawer Tabs --- */
-.drawer-tabs {
-  display: flex;
-  align-items: center;
-  gap: 1rem;
-  padding: 0 1.5rem;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
-  margin-top: 1rem;
-}
-
-.drawer-tab-btn {
-  font-size: 0.75rem;
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
-  padding-bottom: 0.75rem;
-  border-bottom: 2px solid transparent;
-  background: transparent;
-  border-top: none;
-  border-left: none;
-  border-right: none;
-  color: rgba(255, 255, 255, 0.5);
-  cursor: pointer;
-  transition: color 0.2s ease, border-color 0.2s ease;
-}
-
-.drawer-tab-btn:hover {
-  color: white;
-}
-
-.drawer-tab-btn.active {
-  color: var(--accent-gold, #d4a017);
-  border-bottom-color: var(--accent-gold, #d4a017);
-}
-
-/* --- Security Section Header --- */
-.drawer-security-header {
-  display: flex;
-  align-items: center;
-  gap: 0.75rem;
-  margin-bottom: 1.5rem;
-}
-
-.drawer-security-icon-wrapper {
-  padding: 0.5rem;
-  background: rgba(239, 68, 68, 0.1);
-  border-radius: 8px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.drawer-security-icon {
-  width: 1.25rem;
-  height: 1.25rem;
-  color: #f87171;
-}
-
-.drawer-security-desc {
-  font-size: 0.625rem;
-  color: var(--text-muted);
-}
-
-/* --- Form Stacks (editing mode) --- */
-.drawer-form-stack {
-  display: flex;
-  flex-direction: column;
-  gap: 1rem;
-}
-
-.drawer-form-group {
-  display: flex;
-  flex-direction: column;
-  gap: 0.75rem;
-}
-
-.drawer-form-subgroup {
-  display: flex;
-  flex-direction: column;
-  gap: 0.25rem;
-}
-
-.drawer-form-label {
-  font-size: 0.625rem;
-  text-transform: uppercase;
-  font-weight: 700;
-  opacity: 0.6;
-  letter-spacing: 0.06em;
-  color: white;
-}
-
-.drawer-form-divider {
-  display: flex;
-  flex-direction: column;
-  gap: 0.75rem;
-  margin-top: 0.5rem;
-  padding-top: 1rem;
-  border-top: 1px solid rgba(255, 255, 255, 0.05);
-}
-
-.drawer-form-mt {
-  display: flex;
-  flex-direction: column;
-  gap: 0.25rem;
-  margin-top: 0.75rem;
-}
-
-/* Roles checklist grid */
-.drawer-roles-grid {
-  display: grid;
-  grid-template-columns: 1fr;
-  gap: 0.5rem;
-  max-height: 12rem;
-  overflow-y: auto;
-  padding: 0.75rem;
-  border-radius: 8px;
-  border: 1px solid rgba(255, 255, 255, 0.1);
-}
-
-.drawer-role-check-label {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-  font-size: 0.875rem;
-  cursor: pointer;
-  user-select: none;
-}
-
-.drawer-muted-text {
-  color: var(--text-muted);
-  font-size: 0.875rem;
-}
-
-/* --- Password field wrapper --- */
-.drawer-password-field {
-  position: relative;
-}
-
-.drawer-password-toggle {
-  position: absolute;
-  right: 0.75rem;
-  top: 50%;
-  transform: translateY(-50%);
-  background: transparent;
-  border: none;
-  color: var(--text-muted);
-  cursor: pointer;
-  padding: 0;
-  display: flex;
-  align-items: center;
-  transition: color 0.2s ease;
-}
-
-.drawer-password-toggle:hover {
-  color: white;
-}
-
-.drawer-password-toggle svg {
-  width: 1rem;
-  height: 1rem;
-}
-
-.drawer-icon-sm {
-  width: 1rem;
-  height: 1rem;
-}
-
-.drawer-icon-xs {
-  width: 0.75rem;
-  height: 0.75rem;
-}
-
-.drawer-icon-gold {
-  color: var(--accent-gold, #d4a017);
-}
-
-.drawer-icon-red {
-  color: #f87171;
-}
-
-.drawer-close-icon {
-  width: 1.5rem;
-  height: 1.5rem;
-}
-
-/* --- Status Controls (staff) --- */
-.drawer-status-controls {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-}
-
-.drawer-status-sync {
-  display: flex;
-  align-items: center;
-  gap: 0.375rem;
-  margin-left: 0.5rem;
-}
-
-.drawer-status-sync-icon {
-  width: 0.75rem;
-  height: 0.75rem;
-  color: var(--accent-gold, #d4a017);
-  animation: spin 1s linear infinite;
-}
-
-.drawer-status-sync-label {
-  font-size: 0.625rem;
-  color: var(--accent-gold, #d4a017);
-  font-weight: 700;
-}
-
-.drawer-status-retry {
-  display: flex;
-  align-items: center;
-  gap: 0.375rem;
-  margin-left: 0.5rem;
-  cursor: pointer;
-}
-
-.drawer-status-retry-icon {
-  width: 0.75rem;
-  height: 0.75rem;
-  color: #f87171;
-  transition: transform 0.3s ease;
-}
-
-.drawer-status-retry:hover .drawer-status-retry-icon {
-  transform: rotate(180deg);
-}
-
-.drawer-status-retry-label {
-  font-size: 0.625rem;
-  color: #f87171;
-  font-weight: 700;
-}
-
-.drawer-status-locked-icon {
-  width: 1rem;
-  height: 1rem;
-  color: #ef4444;
-}
-
-/* --- Account Details Header row --- */
-.drawer-section-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  margin-bottom: 1rem;
-}
-
-.drawer-section-title {
-  margin: 0;
-}
-
-/* --- Teaching Load --- */
-.drawer-load-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 1rem;
-}
-
-.drawer-load-term {
-  font-size: 0.625rem;
-  font-family: monospace;
-  opacity: 0.5;
-  text-transform: uppercase;
-  letter-spacing: 0.12em;
-}
-
-.drawer-load-empty {
-  font-size: 0.75rem;
-  opacity: 0.5;
-  font-style: italic;
-}
-
-.drawer-load-remove-btn {
-  margin-left: auto;
-  background: transparent;
-  border: none;
-  padding: 0;
-  cursor: pointer;
-  opacity: 0;
-  transition: opacity 0.2s ease;
-  display: flex;
-  align-items: center;
-}
-
-.load-item:hover .drawer-load-remove-btn {
-  opacity: 1;
-}
-
-.drawer-load-remove-icon {
-  width: 0.75rem;
-  height: 0.75rem;
-  color: #f87171;
-  transition: color 0.2s ease;
-}
-
-.drawer-load-remove-btn:hover .drawer-load-remove-icon {
-  color: #ef4444;
-}
-
-.drawer-load-icon {
-  width: 0.75rem;
-  height: 0.75rem;
-  color: var(--accent-gold, #d4a017);
-}
-
-/* --- Assignment Controls --- */
-.drawer-assignment-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 1rem;
-}
-
-.drawer-role-assignment {
-  margin-top: 0.5rem;
-  margin-bottom: 1rem;
-  display: flex;
-  flex-direction: column;
-  gap: 0.5rem;
-}
-
-.drawer-assignment-actions {
-  display: flex;
-  gap: 0.5rem;
-  margin-bottom: 1rem;
-}
-
-.drawer-form-tutor-hint {
-  font-size: 0.625rem;
-  color: var(--text-muted);
-  margin-bottom: 0.5rem;
-}
-
-/* --- Misc button/icon utilities (scoped) --- */
-.drawer-btn-icon {
-  width: 1rem;
-  height: 1rem;
-  margin-right: 0.5rem;
-}
-
-.drawer-btn-ml-auto {
-  margin-left: auto;
-}
-
-.drawer-feedback-mt {
-  margin-top: 0.5rem;
-}
-
-.drawer-coming-soon {
-  padding: 1rem;
-  text-align: center;
-  font-size: 0.875rem;
-  opacity: 0.6;
-}
-
-@keyframes spin {
-  from { transform: rotate(0deg); }
-  to { transform: rotate(360deg); }
-}
-
-/* ========================================
    PersonDetailDrawer Responsive Styles
    ======================================== */
 
+/* Override grid layouts for better responsiveness in drawer */
+.person-detail-drawer .drawer-body .u-grid {
+  display: grid !important;
+  width: 100% !important;
+  gap: 1rem !important;
+}
+
 /* Form field groups - responsive - SINGLE COLUMN by default */
-.person-detail-drawer .drawer-body .drawer-roles-grid {
-  grid-template-columns: 1fr;
+.person-detail-drawer .drawer-body .u-grid.u-grid-cols-2 {
+  grid-template-columns: 1fr !important;
+  gap: 1rem !important;
 }
 
 /* Input and select styling */
@@ -1023,6 +661,11 @@
 }
 
 /* Form groups with labels */
+.drawer-body .u-flex.u-flex-col.u-gap-1 {
+  gap: 0.75rem !important;
+  margin-bottom: 0.25rem;
+}
+
 .drawer-body label {
   display: block !important;
   font-size: 0.75rem !important;
@@ -1031,6 +674,23 @@
   font-weight: 600 !important;
   color: var(--text-muted) !important;
   margin-bottom: 0.5rem !important;
+}
+
+/* Form field gap overrides */
+.drawer-body .u-gap-1 {
+  gap: 0.75rem !important;
+}
+
+.drawer-body .u-gap-2 {
+  gap: 1rem !important;
+}
+
+.drawer-body .u-gap-3 {
+  gap: 1.5rem !important;
+}
+
+.drawer-body .u-gap-4 {
+  gap: 1.75rem !important;
 }
 
 /* Account Details Section - Better organization */
@@ -1095,6 +755,35 @@
 /* Editing mode - improved layout */
 .drawer-body.editing-mode {
   padding: 0 1.5rem 1.5rem;
+}
+
+.drawer-body .u-flex.u-flex-col.u-gap-4 > .u-grid {
+  margin-bottom: 1rem !important;
+}
+
+.drawer-body .u-flex.u-flex-col.u-gap-4 > .u-flex.u-flex-col.u-gap-1 {
+  margin-bottom: 0.75rem !important;
+}
+
+/* Margin and padding overrides for better spacing */
+.drawer-body .u-mt-2 {
+  margin-top: 1.25rem !important;
+}
+
+.drawer-body .u-pt-4 {
+  padding-top: 1.75rem !important;
+}
+
+.drawer-body .u-mb-4 {
+  margin-bottom: 1.75rem !important;
+}
+
+/* Two-column fields on wider drawers */
+@media (min-width: 550px) {
+  .drawer-body .u-grid.u-grid-cols-2 {
+    grid-template-columns: repeat(2, 1fr) !important;
+    gap: 1.25rem !important;
+  }
 }
 
 /* Status select styling */
@@ -1243,7 +932,7 @@
   border-left: 3px solid #fb923c;
 }
 
-/* Divider styling — kept for any global usage */
+/* Divider styling */
 .u-border-t {
   border-top: 1px solid rgba(255, 255, 255, 0.08) !important;
   margin-top: 1.75rem !important;
@@ -1284,7 +973,7 @@
   }
 
   /* SINGLE COLUMN on mobile */
-  .drawer-body .drawer-roles-grid {
+  .drawer-body .u-grid.u-grid-cols-2 {
     grid-template-columns: 1fr !important;
     gap: 1.5rem !important;
   }
@@ -1342,7 +1031,7 @@
   }
 
   /* Still single column for better readability on smaller drawers */
-  .drawer-body .drawer-roles-grid {
+  .drawer-body .u-grid.u-grid-cols-2 {
     grid-template-columns: 1fr !important;
     gap: 1.75rem !important;
   }
@@ -1374,7 +1063,7 @@
     max-height: 95vh !important;
   }
 
-  .drawer-body .drawer-roles-grid {
+  .drawer-body .u-grid.u-grid-cols-2 {
     grid-template-columns: repeat(2, 1fr) !important;
     gap: 1.75rem !important;
   }
@@ -1411,7 +1100,7 @@
     width: 70vw !important;
   }
 
-  .drawer-body .drawer-roles-grid {
+  .drawer-body .u-grid.u-grid-cols-2 {
     grid-template-columns: repeat(2, 1fr) !important;
     gap: 2rem !important;
   }
@@ -1432,7 +1121,7 @@
     width: 520px !important;
   }
 
-  .drawer-body .drawer-roles-grid {
+  .drawer-body .u-grid.u-grid-cols-2 {
     grid-template-columns: repeat(2, 1fr) !important;
     gap: 1.75rem !important;
   }

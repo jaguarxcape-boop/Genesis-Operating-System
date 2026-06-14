@@ -4,10 +4,8 @@ import {
   teacherGetClassStudents, 
   teacherSubmitGrades,
   teacherGetAssessmentTemplate,
-  teacherImportAssessments,
-  teacherImportAssessmentsJSON
+  teacherImportAssessments
 } from '../../api/teacher/teacher'
-import * as XLSX from 'xlsx'
 import { PATHS } from '../../routes/paths'
 import { 
   ChevronLeft, 
@@ -128,56 +126,11 @@ export default function TeacherGradeEntry() {
     setImportResult(null)
     
     try {
-      const data = await file.arrayBuffer()
-      const workbook = XLSX.read(data, { type: 'array' })
-      
-      let totalUpdated = 0
-      let totalFinalized = 0
-      let allErrors = []
-      
-      for (const sheetName of workbook.SheetNames) {
-        const worksheet = workbook.Sheets[sheetName]
-        const jsonData = XLSX.utils.sheet_to_json(worksheet, { header: 1, defval: null })
-        
-        if (jsonData.length === 0) continue
-        
-        const metaRow = jsonData[0]
-        if (!metaRow || metaRow[0] !== 'META_TYPE') continue
-        
-        const metaType = metaRow[1]
-        const assignmentId = metaRow[3]
-        
-        const rowsToProcess = jsonData.slice(3).filter(row => row && row[0]) // Start from row 4, ensure admission number exists
-        
-        // Chunk into batches of 5
-        const chunkSize = 5
-        for (let i = 0; i < rowsToProcess.length; i += chunkSize) {
-          const chunk = rowsToProcess.slice(i, i + chunkSize)
-          
-          const payload = {
-            meta_type: metaType,
-            assignment_id: assignmentId,
-            rows: chunk
-          }
-          
-          const response = await teacherImportAssessmentsJSON(payload)
-          
-          if (response.summary) {
-             const updatedMatch = response.summary.match(/Updated (\d+)/)
-             const finalizedMatch = response.summary.match(/(\d+) students finalized/)
-             if (updatedMatch) totalUpdated += parseInt(updatedMatch[1])
-             if (finalizedMatch) totalFinalized += parseInt(finalizedMatch[1])
-          }
-          if (response.errors && response.errors.length > 0) {
-            allErrors = [...allErrors, ...response.errors]
-          }
-        }
-      }
-      
+      const response = await teacherImportAssessments(file)
       setImportResult({
-        success: allErrors.length === 0,
-        message: `Updated ${totalUpdated} records. ${totalFinalized} students finalized.`,
-        errors: allErrors
+        success: true,
+        message: response.summary,
+        errors: response.errors
       })
       // Refresh data to show updated scores
       await fetchData()

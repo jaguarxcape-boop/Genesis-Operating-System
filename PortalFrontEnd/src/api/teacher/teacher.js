@@ -16,21 +16,13 @@ export async function teacherGetAssessmentTemplate(assignmentId, filename, type 
 }
 
 /**
- * Import student assessments from Excel (Legacy File Upload)
+ * Import student assessments from Excel
  * @param {File} file 
  */
 export async function teacherImportAssessments(file) {
   const formData = new FormData()
   formData.append('file', file)
   return apiPost('/teacher/class-students/import/', formData)
-}
-
-/**
- * Import student assessments via chunked JSON payload
- * @param {object} payload - { meta_type, assignment_id, rows: [...] }
- */
-export async function teacherImportAssessmentsJSON(payload) {
-  return apiPost('/teacher/class-students/import/', payload)
 }
 
 /**
