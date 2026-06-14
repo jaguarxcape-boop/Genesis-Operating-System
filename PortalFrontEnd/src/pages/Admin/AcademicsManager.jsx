@@ -2,20 +2,28 @@ import React, { useState, useEffect } from 'react';
 import { useSearchParams, useNavigate } from 'react-router-dom';
 import { 
   BookOpen, Map, GraduationCap, Building2, Layers, Plus, Calendar, Hash, User, Info, 
-  Settings, Search, Filter, TrendingUp, Zap, Briefcase, Users, UserCheck, ShieldCheck, Check, Menu, X, AlertCircle, RefreshCcw
+  Settings, Search, Filter, TrendingUp, Zap, Briefcase, Users, UserCheck, ShieldCheck, Check, Menu, X, AlertCircle, RefreshCcw,
+  ArrowUpDown, ArrowUp, ArrowDown, MoreVertical, Eye, Edit2, Trash2, Download
 } from 'lucide-react';
 import GlassCard from '../../components/Common/GlassCard';
 import PremiumButton from '../../components/Common/PremiumButton';
 import PremiumModal from '../../components/Common/PremiumModal';
+import Pagination from '../../components/Common/Pagination';
+import PersonDetailDrawer from '../../components/Admin/PersonDetailDrawer';
 import { 
   getYears, getTerms, getDepartments, getForms, getSubjects, 
   createTerm, createDepartment, createForm, createSubject,
   updateTerm, updateDepartment, updateForm, updateSubject,
-  generateCalendarDays
+  deleteDepartment, deleteForm,
+  generateCalendarDays,
+  getSubjectMatrix,
+  bulkAssignSubjects,
+  cloneFormCurriculum
 } from '../../api/admin/academics';
+
 import { getCalendarDays, updateCalendarDay } from '../../api/admin/attendance';
 import { apiGet } from '../../api/auth/client';
-import { getEnrollments, getSubjectAssignments, getStaff } from '../../api/admin/people';
+import { getEnrollments, getSubjectAssignments, getStaff, deleteEnrollment } from '../../api/admin/people';
 import useTenantStore from '../../store/tenantStore';
 import useAcademicStore from '../../store/academicStore';
 import InstitutionalFocusBar from '../../components/Admin/InstitutionalFocusBar';
@@ -55,7 +63,8 @@ function getTermStatusLabel(term) {
 
 export default function AcademicsManager() {
   const navigate = useNavigate();
-  const { isAuthenticated, roadmap, bootstrapAuth } = useAuthStore();
+  const { isAuthenticated, roadmap, bootstrapAuth, user } = useAuthStore();
+  const canDeleteAcademics = user?.role === 'ADMIN' || user?.vp_permissions?.can_delete_academics;
   const { schoolId } = useTenantStore();
   const [searchParams, setSearchParams] = useSearchParams();
   const [activeTab, setActiveTab] = useState(searchParams.get('tab') || 'years');
@@ -94,6 +103,22 @@ export default function AcademicsManager() {
   const [rangeTo, setRangeTo] = useState('');
   const [bulkStatus, setBulkStatus] = useState('HOLIDAY');
   const [selectedCurriculumIds, setSelectedCurriculumIds] = useState([]);
+  const [studentSearch, setStudentSearch] = useState('');
+  const [recentSearchInput, setRecentSearchInput] = useState('');
+  const [recentSearchQuery, setRecentSearchQuery] = useState('');
+  const [recentSortKey, setRecentSortKey] = useState('student'); // 'student' | 'date_enrolled'
+  const [recentSortDir, setRecentSortDir] = useState('asc'); // 'asc' | 'desc'
+  const [recentPage, setRecentPage] = useState(1);
+  const recentPageSize = 10;
+
+  const [profileDrawerOpen, setProfileDrawerOpen] = useState(false);
+  const [profileDrawerPerson, setProfileDrawerPerson] = useState(null);
+
+  // Bulk matrix snapshot for selected department
+  const [matrixSnapshot, setMatrixSnapshot] = useState(null);
+  const [cloneFromFormId, setCloneFromFormId] = useState('');
+  const [cloneToFormId, setCloneToFormId] = useState('');
+
 
   const toggleSidebar = () => setSidebarOpen(v => !v);
 
@@ -138,6 +163,117 @@ export default function AcademicsManager() {
       fetchAll();
     }
   }, [schoolId, isAuthenticated, focusYearId, focusTermId]);
+
+  useEffect(() => {
+    const timer = window.setTimeout(() => {
+      setRecentSearchQuery(recentSearchInput.trim().toLowerCase());
+      setRecentPage(1);
+    }, 300);
+
+    return () => window.clearTimeout(timer);
+  }, [recentSearchInput]);
+
+  useEffect(() => {
+    setRecentPage(1);
+  }, [selectedFormId, recentSortKey, recentSortDir]);
+
+  const getStudentInitials = (name = '') => {
+    const parts = String(name).trim().split(/\s+/).filter(Boolean);
+    if (parts.length === 0) return 'ST';
+    if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
+    return `${parts[0][0]}${parts[parts.length - 1][0]}`.toUpperCase();
+  };
+
+  const normalizeEnrollmentStatus = (enrollment) => {
+    const raw = enrollment?.status_display || enrollment?.status || (enrollment?.is_current ? 'Active' : 'Transferred');
+    const label = String(raw || 'Pending').replace(/_/g, ' ').toLowerCase();
+    if (label.includes('active') || label.includes('current')) return 'Active';
+    if (label.includes('transfer') || label.includes('alumni') || label.includes('inactive')) return 'Transferred';
+    if (label.includes('pending')) return 'Pending';
+    return label.replace(/^./, (char) => char.toUpperCase()) || 'Pending';
+  };
+
+  const getEnrollmentDateValue = (enrollment) => enrollment?.created_at || enrollment?.date_enrolled || enrollment?.admission_date || enrollment?.updated_at || '';
+
+  const buildStudentProfileFromEnrollment = (enrollment) => {
+    const [firstName = '', ...restNames] = String(enrollment?.student_name || '').trim().split(/\s+/).filter(Boolean);
+    return {
+      id: enrollment?.student,
+      uuid: enrollment?.student_uuid || enrollment?.uuid,
+      user_first_name: enrollment?.user_first_name || firstName,
+      user_last_name: enrollment?.user_last_name || restNames.join(' '),
+      user_email: enrollment?.user_email || enrollment?.email || '',
+      user_username: enrollment?.user_username || enrollment?.admission_number || '',
+      admission_number: enrollment?.admission_number,
+      gender: enrollment?.gender,
+      form: enrollment?.form,
+      form_name: enrollment?.form_name,
+      department: enrollment?.department,
+      department_name: enrollment?.department_name,
+      is_active: normalizeEnrollmentStatus(enrollment) === 'Active',
+      ...enrollment,
+    };
+  };
+
+  const handleRecentSort = (key) => {
+    if (recentSortKey === key) {
+      setRecentSortDir((dir) => (dir === 'asc' ? 'desc' : 'asc'));
+    } else {
+      setRecentSortKey(key);
+      setRecentSortDir(key === 'date_enrolled' ? 'desc' : 'asc');
+    }
+  };
+
+  const openEnrollmentProfile = (enrollment) => {
+    setProfileDrawerPerson(buildStudentProfileFromEnrollment(enrollment));
+    setProfileDrawerOpen(true);
+  };
+
+  const handleEditEnrollment = (enrollment) => {
+    openEnrollmentProfile(enrollment);
+  };
+
+  const handleRemoveEnrollment = async (enrollment) => {
+    const isConfirmed = await confirm(
+      'Remove Enrollment',
+      `Remove ${enrollment.student_name || 'this student'} from this class enrollment list? This action cannot be undone.`,
+      { confirmText: 'Remove', variant: 'danger' }
+    );
+    if (!isConfirmed) return;
+
+    setSubmitting(true);
+    try {
+      await deleteEnrollment(enrollment.id);
+      notify('Enrollment removed successfully.', 'success');
+      await fetchAll();
+    } catch (err) {
+      notify(err.message || 'Failed to remove enrollment.', 'error');
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  const exportEnrollmentsCsv = (enrollments, formName = 'class') => {
+    const headers = ['Student', 'Admission Number', 'Gender', 'Date Enrolled', 'Status'];
+    const rows = enrollments.map((enrollment) => [
+      enrollment.student_name || '',
+      enrollment.admission_number || '',
+      enrollment.gender || '',
+      formatDate(getEnrollmentDateValue(enrollment)) || '',
+      normalizeEnrollmentStatus(enrollment),
+    ]);
+    const escapeCell = (value) => `"${String(value ?? '').replace(/"/g, '""')}"`;
+    const csv = [headers, ...rows].map((row) => row.map(escapeCell).join(',')).join('\n');
+    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = `${String(formName || 'class').replace(/[^a-z0-9]+/gi, '-').toLowerCase()}-enrollments.csv`;
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    URL.revokeObjectURL(url);
+  };
 
   const handleSubmit = async (e, type) => {
     if (submitting) return;
@@ -259,6 +395,48 @@ export default function AcademicsManager() {
     }
   };
 
+  const handleDeleteDept = async (dept) => {
+    const isConfirmed = await confirm(
+      "Delete Department",
+      `Are you sure you want to delete ${dept.name}? This action cannot be undone.`,
+      { confirmText: 'Yes, Delete', variant: 'danger' }
+    );
+    if (!isConfirmed) return;
+    
+    setSubmitting(true);
+    try {
+      await deleteDepartment(dept.id);
+      notify("Department deleted successfully.", "success");
+      setSelectedDeptId(null);
+      await fetchAll();
+    } catch (err) {
+      notify(err.message || "Failed to delete department.", "error");
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  const handleDeleteForm = async (form) => {
+    const isConfirmed = await confirm(
+      "Delete Class",
+      `Are you sure you want to delete ${form.name}? This action cannot be undone.`,
+      { confirmText: 'Yes, Delete', variant: 'danger' }
+    );
+    if (!isConfirmed) return;
+    
+    setSubmitting(true);
+    try {
+      await deleteForm(form.id);
+      notify("Class deleted successfully.", "success");
+      setSelectedFormId(null);
+      await fetchAll();
+    } catch (err) {
+      notify(err.message || "Failed to delete class.", "error");
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
   const handleGenerateCalendar = async (termId) => {
     // Ensure term has start and end dates before generating days
     const term = data.terms.find(t => t.id === termId);
@@ -314,62 +492,85 @@ export default function AcademicsManager() {
     }
     setEditingItem(null);
     setModalOpen(type);
-    
-    if (type === 'class_curriculum' && selectedFormId) {
-      const currentSubjects = data.subjects
-        .filter(s => s.forms?.some(f => f.id === selectedFormId))
-        .map(s => s.id);
-      setSelectedCurriculumIds(currentSubjects);
+
+    // Curriculum modal is department-wide
+    if (type === 'class_curriculum') {
+      const deptId = selectedDeptId;
+      if (!deptId) return;
+
+      setMatrixSnapshot(null);
+      setSelectedCurriculumIds([]);
+
+      (async () => {
+        try {
+          const res = await getSubjectMatrix(deptId);
+          setMatrixSnapshot(res);
+
+          const subjectRows = res?.subjects || [];
+          const formsInDept = res?.forms || [];
+          const formIdsInDept = new Set(formsInDept.map(f => String(f.id)));
+
+          // Seed checkbox selection for the “assign to all forms in dept” meaning
+          const selected = subjectRows
+            .filter(sr => {
+              const assigned = (sr.assigned_form_ids || []).map(String);
+              return assigned.length > 0 && assigned.every(fid => formIdsInDept.has(fid));
+            })
+            .map(sr => sr.id);
+
+          setSelectedCurriculumIds(selected);
+
+          if (formsInDept.length >= 2) {
+            setCloneFromFormId(String(formsInDept[0].id));
+            setCloneToFormId(String(formsInDept[1].id));
+          } else {
+            setCloneFromFormId('');
+            setCloneToFormId('');
+          }
+        } catch (err) {
+          console.error('Failed to load curriculum matrix', err);
+          setError(err.response?.data?.detail || err.message || 'Failed to load curriculum matrix');
+        }
+      })();
     }
   }
 
+
   const handleBulkCurriculumSave = async () => {
-    if (!selectedFormId) return;
-    const formId = parseInt(selectedFormId);
+    const deptId = selectedDeptId;
+    if (!deptId) return;
+
     setSubmitting(true);
     try {
-      // Find subjects currently assigned to this class
-      const currentSubjects = data.subjects.filter(s => s.forms?.some(f => (f.id || f) == formId));
-      const currentIds = currentSubjects.map(s => s.id);
-      
-      // Calculate changes
-      const toAdd = selectedCurriculumIds.filter(id => !currentIds.includes(id));
-      const toRemove = currentIds.filter(id => !selectedCurriculumIds.includes(id));
+      const snapshot = matrixSnapshot;
+      const subjects = snapshot?.subjects || [];
+      const forms = snapshot?.forms || data.forms.filter(f => f.department === deptId);
+      const formIdsInDept = (forms || []).map(f => f.id);
 
-      if (toAdd.length === 0 && toRemove.length === 0) {
-        setModalOpen(null);
-        return;
+      if (!Array.isArray(subjects) || subjects.length === 0) {
+        throw new Error('No subjects loaded for this department.');
       }
 
-      // We need to update each subject
-      // For toAdd: Get subject's current forms and add this class
-      for (const sId of toAdd) {
-        const subject = data.subjects.find(s => s.id === sId);
-        const currentFormIds = subject.forms?.map(f => parseInt(f.id || f)) || [];
-        const newForms = [...currentFormIds, formId];
-        await updateSubject(sId, { forms: newForms });
+      const matrix = {};
+      for (const s of subjects) {
+        const isSelected = selectedCurriculumIds.includes(s.id);
+        matrix[s.id] = isSelected ? formIdsInDept : [];
       }
 
-      // For toRemove: Get subject's current forms and remove this class
-      for (const sId of toRemove) {
-        const subject = data.subjects.find(s => s.id === sId);
-        const currentFormIds = subject.forms?.map(f => parseInt(f.id || f)) || [];
-        const newForms = currentFormIds.filter(id => id !== formId);
-        await updateSubject(sId, { forms: newForms });
-      }
-
-      notify(`Curriculum updated: ${toAdd.length} added, ${toRemove.length} removed.`, 'success');
+      const res = await bulkAssignSubjects(deptId, matrix);
+      notify(res?.detail || 'Curriculum matrix updated successfully.', 'success');
       setModalOpen(null);
       await fetchAll();
     } catch (err) {
       console.error(err);
-      const msg = err.response?.data?.forms?.[0] || err.message || "Failed to sync curriculum changes.";
+      const msg = err.response?.data?.detail || err.message || 'Failed to sync curriculum changes.';
       notify(msg, 'error');
       setError(msg);
     } finally {
       setSubmitting(false);
     }
   };
+
 
   // handleToggleActive moved to EndCycleDashboard
 
@@ -496,7 +697,17 @@ export default function AcademicsManager() {
 
   return (
     <div className="admin-container admin-section academics-manager-container">
-
+      {profileDrawerOpen && profileDrawerPerson && (
+        <PersonDetailDrawer
+          person={profileDrawerPerson}
+          role="STUDENT"
+          onClose={() => {
+            setProfileDrawerOpen(false);
+            setProfileDrawerPerson(null);
+          }}
+          onUpdateSuccess={() => fetchAll()}
+        />
+      )}
 
       <InstitutionalFocusBar />
 
@@ -1004,6 +1215,33 @@ export default function AcademicsManager() {
                         const formSubjects = data.subjects.filter(s => s.forms && s.forms.some(sf => sf.id === selectedFormId));
                         const formEnrollments = data.enrollments.filter(e => e.form === selectedFormId && e.academic_year === focusYearId);
 
+                        const filteredFormEnrollments = (formEnrollments || []).filter((e) => {
+                          if (!recentSearchQuery) return true;
+                          const name = (e.student_name || '').toLowerCase();
+                          const admission = (e.admission_number || '').toLowerCase();
+                          return name.includes(recentSearchQuery) || admission.includes(recentSearchQuery);
+                        });
+                        const sortedFormEnrollments = [...filteredFormEnrollments].sort((a, b) => {
+                          const aValue = recentSortKey === 'date_enrolled'
+                            ? new Date(getEnrollmentDateValue(a) || 0).getTime()
+                            : (a.student_name || '').toLowerCase();
+                          const bValue = recentSortKey === 'date_enrolled'
+                            ? new Date(getEnrollmentDateValue(b) || 0).getTime()
+                            : (b.student_name || '').toLowerCase();
+                          if (aValue < bValue) return recentSortDir === 'asc' ? -1 : 1;
+                          if (aValue > bValue) return recentSortDir === 'asc' ? 1 : -1;
+                          return 0;
+                        });
+                        const recentTotalPages = Math.max(1, Math.ceil(sortedFormEnrollments.length / recentPageSize));
+                        const safeRecentPage = Math.min(recentPage, recentTotalPages);
+                        const recentStartIndex = sortedFormEnrollments.length === 0 ? 0 : (safeRecentPage - 1) * recentPageSize;
+                        const pagedFormEnrollments = sortedFormEnrollments.slice(recentStartIndex, recentStartIndex + recentPageSize);
+                        const recentEndIndex = recentStartIndex + pagedFormEnrollments.length;
+                        const SortIcon = ({ column }) => {
+                          if (recentSortKey !== column) return <ArrowUpDown size={13} />;
+                          return recentSortDir === 'asc' ? <ArrowUp size={13} /> : <ArrowDown size={13} />;
+                        };
+
                         return (
                            <div className="u-flex-col u-w-full fade-in">
                               <div className="u-flex-center-between u-mb-4">
@@ -1014,6 +1252,11 @@ export default function AcademicsManager() {
                                    <PremiumButton variant="glass" size="sm" onClick={() => handleEdit(formData, 'form')}>
                                       <Settings className="icon-xs u-mr-2" /> Class Settings
                                    </PremiumButton>
+                                   {canDeleteAcademics && (!formData.student_count || formData.student_count === 0) && (
+                                     <PremiumButton variant="danger" size="sm" onClick={() => handleDeleteForm(formData)}>
+                                        Delete Class
+                                     </PremiumButton>
+                                   )}
                                    <PremiumButton variant="primary" size="sm" onClick={() => openAddModal('class_curriculum')}>
                                       <BookOpen className="icon-xs u-mr-2" /> Manage Curriculum
                                    </PremiumButton>
@@ -1041,38 +1284,130 @@ export default function AcademicsManager() {
                                  </div>
                               </div>
 
-                              <div className="academics-card-grid">
-                                 <div className="u-flex-col u-gap-4">
+                              <div className="class-detail-sections">
+                                 <section className="class-subjects-panel">
                                     <h3 className="admin-subtitle">Offered Subjects ({formSubjects.length})</h3>
-                                    {formSubjects.length > 0 ? (
-                                      formSubjects.map(s => (
-                                        <GlassCard key={s.id} className="academics-entity-card clickable-card" onClick={() => setSelectedSubjectId(s.id)}>
-                                           <div className="entity-card-header">
-                                              <div className="entity-info-group">
-                                                 <h4 className="admin-text-large">{s.name}</h4>
-                                                 <span className="u-text-tiny u-text-muted">{s.code}</span>
-                                              </div>
-                                              <div className="academic-status-badge active">Core</div>
-                                           </div>
-                                        </GlassCard>
-                                      ))
-                                    ) : <p className="u-text-muted u-italic">No subjects mapped to this class.</p>}
-                                 </div>
-                                 <div className="u-flex-col u-gap-4">
-                                    <h3 className="admin-subtitle">Recent Enrollments ({formEnrollments.length})</h3>
-                                    {formEnrollments.length > 0 ? (
-                                      formEnrollments.slice(0, 10).map(e => (
-                                        <GlassCard key={e.id} className="academics-entity-card">
-                                           <div className="entity-card-header">
-                                              <div className="entity-info-group">
-                                                 <h4 className="admin-text-large">{e.student_name}</h4>
-                                                 <span className="u-text-tiny u-text-muted">{e.admission_number}</span>
-                                              </div>
-                                           </div>
-                                        </GlassCard>
-                                      ))
-                                    ) : <p className="u-text-muted u-italic">No students enrolled for this session.</p>}
-                                 </div>
+                                    <div className="class-subjects-list">
+                                      {formSubjects.length > 0 ? (
+                                        formSubjects.map(s => (
+                                          <GlassCard key={s.id} className="class-subject-card clickable-card" onClick={() => setSelectedSubjectId(s.id)}>
+                                             <div className="entity-card-header">
+                                                <div className="entity-info-group">
+                                                   <h4 className="admin-text-large">{s.name}</h4>
+                                                   <span className="u-text-tiny u-text-muted">{s.code}</span>
+                                                </div>
+                                                <div className="academic-status-badge active">Core</div>
+                                             </div>
+                                          </GlassCard>
+                                        ))
+                                      ) : <p className="u-text-muted u-italic">No subjects mapped to this class.</p>}
+                                    </div>
+                                 </section>
+
+                                 <section className="recent-enrollments-panel">
+                                    <div className="recent-enrollments-header">
+                                      <div>
+                                        <h3 className="admin-subtitle">Recent Enrollments ({formEnrollments.length})</h3>
+                                        <p className="recent-enrollments-subtitle">Search, sort, export, and open student profiles.</p>
+                                      </div>
+                                      <PremiumButton variant="glass" size="sm" onClick={() => exportEnrollmentsCsv(sortedFormEnrollments, formData.name)}>
+                                        <Download className="icon-xs u-mr-2" /> Export CSV
+                                      </PremiumButton>
+                                    </div>
+
+                                    <div className="academics-students-table-card">
+                                      <div className="academics-students-table-toolbar">
+                                        <div className="academics-students-search">
+                                          <Search size={16} className="academics-students-search__icon" />
+                                          <input
+                                            type="text"
+                                            placeholder="Search student by name or admission number..."
+                                            className="academics-students-search__input"
+                                            value={recentSearchInput}
+                                            onChange={(e) => setRecentSearchInput(e.target.value)}
+                                          />
+                                        </div>
+                                        <div className="academics-students-count">
+                                          Showing {sortedFormEnrollments.length === 0 ? 0 : recentStartIndex + 1}-{recentEndIndex} of {sortedFormEnrollments.length}
+                                        </div>
+                                      </div>
+
+                                      {formEnrollments.length > 0 ? (
+                                        <>
+                                          <div className="academics-students-table-wrap">
+                                            <table className="academics-students-table">
+                                              <thead>
+                                                <tr>
+                                                  <th>
+                                                    <button type="button" className="academics-sort-btn" onClick={() => handleRecentSort('student')}>
+                                                      Student <SortIcon column="student" />
+                                                    </button>
+                                                  </th>
+                                                  <th>Admission Number</th>
+                                                  <th>Gender</th>
+                                                  <th>
+                                                    <button type="button" className="academics-sort-btn" onClick={() => handleRecentSort('date_enrolled')}>
+                                                      Date Enrolled <SortIcon column="date_enrolled" />
+                                                    </button>
+                                                  </th>
+                                                  <th>Status</th>
+                                                  <th className="actions-col">Actions</th>
+                                                </tr>
+                                              </thead>
+                                              <tbody>
+                                                {pagedFormEnrollments.length > 0 ? pagedFormEnrollments.map((e) => {
+                                                  const status = normalizeEnrollmentStatus(e);
+                                                  return (
+                                                    <tr key={e.id} className="academics-students-row" onClick={() => openEnrollmentProfile(e)} tabIndex={0}>
+                                                      <td data-label="Student">
+                                                        <div className="academics-student-identity">
+                                                          <span className="academics-student-avatar">{getStudentInitials(e.student_name)}</span>
+                                                          <span className="academics-students-name">{e.student_name || '—'}</span>
+                                                        </div>
+                                                      </td>
+                                                      <td data-label="Admission Number">
+                                                        <span className="academics-students-id">{e.admission_number || '—'}</span>
+                                                      </td>
+                                                      <td data-label="Gender">{e.gender || '—'}</td>
+                                                      <td data-label="Date Enrolled">{formatDate(getEnrollmentDateValue(e)) || '—'}</td>
+                                                      <td data-label="Status">
+                                                        <span className={`enrollment-status-badge ${status.toLowerCase()}`}>{status}</span>
+                                                      </td>
+                                                      <td data-label="Actions" className="academics-row-actions" onClick={(event) => event.stopPropagation()}>
+                                                        <div className="academics-actions-menu">
+                                                          <button type="button" className="academics-kebab-btn" aria-label={`Actions for ${e.student_name || 'student'}`}>
+                                                            <MoreVertical size={16} />
+                                                          </button>
+                                                          <div className="academics-actions-popover">
+                                                            <button type="button" onClick={() => openEnrollmentProfile(e)}><Eye size={14} /> View profile</button>
+                                                            <button type="button" onClick={() => handleEditEnrollment(e)}><Edit2 size={14} /> Edit</button>
+                                                            <button type="button" className="danger" onClick={() => handleRemoveEnrollment(e)}><Trash2 size={14} /> Remove</button>
+                                                          </div>
+                                                        </div>
+                                                      </td>
+                                                    </tr>
+                                                  );
+                                                }) : (
+                                                  <tr>
+                                                    <td colSpan="6" className="academics-empty-table-cell">No enrollments match your search.</td>
+                                                  </tr>
+                                                )}
+                                              </tbody>
+                                            </table>
+                                          </div>
+                                          <div className="academics-students-pagination">
+                                            <span>{sortedFormEnrollments.length === 0 ? '0-0' : `${recentStartIndex + 1}-${recentEndIndex}`} of {sortedFormEnrollments.length}</span>
+                                            <div className="academics-pagination-actions">
+                                              <button type="button" onClick={() => setRecentPage((page) => Math.max(1, page - 1))} disabled={safeRecentPage <= 1}>Prev</button>
+                                              <button type="button" onClick={() => setRecentPage((page) => Math.min(recentTotalPages, page + 1))} disabled={safeRecentPage >= recentTotalPages}>Next</button>
+                                            </div>
+                                          </div>
+                                        </>
+                                      ) : (
+                                        <p className="u-text-muted u-italic">No students enrolled for this session.</p>
+                                      )}
+                                    </div>
+                                 </section>
                               </div>
                            </div>
                         );
@@ -1151,6 +1486,11 @@ export default function AcademicsManager() {
                                 &larr; Back to Departments
                               </PremiumButton>
                               <div className="u-flex-row u-gap-2">
+                                {canDeleteAcademics && (!deptData.student_count || deptData.student_count === 0) && (
+                                  <PremiumButton variant="danger" size="sm" onClick={() => handleDeleteDept(deptData)}>
+                                    Delete Department
+                                  </PremiumButton>
+                                )}
                                 <PremiumButton onClick={() => openAddModal('form')} size="sm" variant="primary">
                                   <Plus className="icon-sm icon-margin"/> Add Class
                                 </PremiumButton>
@@ -1497,21 +1837,82 @@ export default function AcademicsManager() {
       <PremiumModal 
         isOpen={modalOpen === 'class_curriculum'} 
         onClose={() => setModalOpen(null)} 
-        title="Manage Class Curriculum"
+        title="Manage Class Curriculum (Department Bulk)"
         footer={
           <PremiumButton onClick={() => handleBulkCurriculumSave()} loading={submitting} variant="primary" className="full-width">
-            Save Curriculum
+            Save Curriculum (Bulk)
           </PremiumButton>
         }
       >
         <div className="academics-form-stack">
            <p className="u-text-tiny u-text-muted u-mb-4">
-             Select subjects to be offered in this class. Changes will update the institutional subject registry.
+             Select multiple subjects. Selected subjects will be assigned across <strong>all forms in this department</strong>.
            </p>
+
+           <div className="u-flex-col u-gap-3 u-mb-5" style={{ padding: '12px', borderRadius: 14, border: '1px solid rgba(255,255,255,0.08)', background: 'rgba(255,255,255,0.02)' }}>
+             <div className="u-flex-center-between">
+               <h4 className="admin-subtitle" style={{ margin: 0 }}>Clone Form Curriculum</h4>
+               <span className="u-text-tiny u-text-muted">Department-safe</span>
+             </div>
+             <div className="u-grid u-grid-cols-3 u-gap-3">
+               <div className="academics-input-group" style={{ margin: 0 }}>
+                 <label className="academics-label">From</label>
+                 <select className="academics-input-premium" value={cloneFromFormId} onChange={(e) => setCloneFromFormId(e.target.value)}>
+                   {(matrixSnapshot?.forms || data.forms.filter(f => f.department === selectedDeptId)).map(f => (
+                     <option key={f.id} value={f.id}>{f.name}</option>
+                   ))}
+                 </select>
+               </div>
+               <div className="academics-input-group" style={{ margin: 0 }}>
+                 <label className="academics-label">To</label>
+                 <select className="academics-input-premium" value={cloneToFormId} onChange={(e) => setCloneToFormId(e.target.value)}>
+                   {(matrixSnapshot?.forms || data.forms.filter(f => f.department === selectedDeptId)).map(f => (
+                     <option key={f.id} value={f.id}>{f.name}</option>
+                   ))}
+                 </select>
+               </div>
+               <div className="academics-input-group" style={{ margin: 0, display: 'flex', alignItems: 'flex-end' }}>
+                 <PremiumButton
+                   variant="glass"
+                   loading={submitting}
+                   onClick={async () => {
+                     try {
+                       if (!selectedDeptId) return;
+                       if (!cloneFromFormId || !cloneToFormId) {
+                         notify('Select both From and To forms.', 'warning');
+                         return;
+                       }
+                       const res = await cloneFormCurriculum(selectedDeptId, cloneFromFormId, cloneToFormId);
+                       notify(res?.detail || 'Curriculum cloned successfully.', 'success');
+
+                       const fresh = await getSubjectMatrix(selectedDeptId);
+                       setMatrixSnapshot(fresh);
+
+                       const subjectRows = fresh?.subjects || [];
+                       const formsInDept = fresh?.forms || [];
+                       const formIdsInDept = new Set(formsInDept.map(ff => String(ff.id)));
+                       const selected = subjectRows
+                         .filter(sr => {
+                           const assigned = (sr.assigned_form_ids || []).map(String);
+                           return assigned.length > 0 && assigned.every(fid => formIdsInDept.has(fid));
+                         })
+                         .map(sr => sr.id);
+                       setSelectedCurriculumIds(selected);
+                     } catch (err) {
+                       const msg = err.response?.data?.detail || err.message || 'Failed to clone curriculum.';
+                       notify(msg, 'error');
+                       setError(msg);
+                     }
+                   }}
+                 >
+                   Clone
+                 </PremiumButton>
+               </div>
+             </div>
+           </div>
+
            <div className="curriculum-checkbox-grid">
-              {data.subjects
-                .filter(s => s.department === selectedDeptId)
-                .map(s => (
+              {(matrixSnapshot?.subjects || data.subjects.filter(s => s.department === selectedDeptId)).map(s => (
                   <label key={s.id} className="curriculum-checkbox-item">
                      <input 
                        type="checkbox" 
@@ -1532,6 +1933,7 @@ export default function AcademicsManager() {
                   </label>
                 ))}
            </div>
+
            {error && (
              <div className="ft-feedback error u-mt-4">
                 <AlertCircle size={14} />
@@ -1540,6 +1942,7 @@ export default function AcademicsManager() {
            )}
         </div>
       </PremiumModal>
+
 
       {/* Deactivation confirmation modal */}
       {/* Deactivation modal moved to End Cycle dashboard */}

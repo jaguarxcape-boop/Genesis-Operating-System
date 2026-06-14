@@ -1,8 +1,9 @@
 from django.db import models
 from django.contrib.auth.models import AbstractUser, UserManager
 from django.contrib.auth.validators import UnicodeUsernameValidator
+from django.contrib.auth.models import Permission
 from django.utils.translation import gettext_lazy as _
-from portal.mixins import tenant_directory_path, TenantAwareManager
+from portal.mixins import tenant_directory_path, TenantAwareManager, TenantAwareModel
 
 import uuid
 
@@ -36,6 +37,36 @@ class School(models.Model):
     created_at = models.DateTimeField(auto_now_add=True)
 
     def __str__(self):
+        return self.name
+
+
+class Role(TenantAwareModel):
+    """
+    Tenant-scoped Role model with assignable Django permissions.
+    Roles are created by administrators and are not hard-coded.
+    """
+    school = models.ForeignKey(
+        'accounts.School',
+        on_delete=models.CASCADE,
+        related_name='roles',
+        null=True,
+        blank=True,
+    )
+    name = models.CharField(max_length=150)
+    slug = models.SlugField(max_length=150)
+    description = models.TextField(blank=True, null=True)
+    permissions = models.ManyToManyField(Permission, blank=True, related_name='custom_roles')
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        db_table = 'portal_role'
+        constraints = [
+            models.UniqueConstraint(fields=['school', 'slug'], name='unique_role_per_school')
+        ]
+
+    def __str__(self):
+        if self.school_id:
+            return f"{self.name} (@{self.school.subdomain})"
         return self.name
 
 class TenantAwareUserManager(UserManager, TenantAwareManager):
@@ -150,6 +181,11 @@ class User(AbstractUser, TenantAwareModel):
         choices=Role.choices, 
         default=Role.STUDENT
     )
+
+    # Custom, tenant-scoped roles (non-hardcoded). Kept alongside the legacy
+    # `role` CharField for backward compatibility. New development should
+    # prefer `roles` for multi-role assignment and permission checks.
+    roles = models.ManyToManyField('accounts.Role', blank=True, related_name='users')
     
     # All users require approval by default.
     is_approved = models.BooleanField(default=False)

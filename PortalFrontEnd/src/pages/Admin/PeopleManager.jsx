@@ -8,6 +8,7 @@ import { getPendingUsers, approveUser, getStudents, getStaff } from '../../api/a
 import { getDepartments, getForms } from '../../api/admin/academics';
 
 import RegistrationModal from '../../components/Admin/RegistrationModal';
+import BatchOnboardingModal from '../../components/Admin/BatchOnboardingModal';
 import PersonDetailDrawer from '../../components/Admin/PersonDetailDrawer';
 import Pagination from '../../components/Common/Pagination';
 import GenesisLoader from '../../components/Common/GenesisLoader';
@@ -25,6 +26,7 @@ export default function PeopleManager() {
   const [staff, setStaff] = useState([]);
   const [loading, setLoading] = useState(true);
   const [isModalOpen, setIsModalOpen] = useState(false);
+  const [isBatchModalOpen, setIsBatchModalOpen] = useState(false);
   
   const [departments, setDepartments] = useState([]);
   const [forms, setForms] = useState([]);
@@ -41,6 +43,9 @@ export default function PeopleManager() {
     const tab = searchParams.get('tab');
     if (tab && tab !== activeTab) {
       setActiveTab(tab);
+    }
+    if (searchParams.get('batch') === 'true') {
+      setIsBatchModalOpen(true);
     }
   }, [searchParams]);
 
@@ -172,6 +177,21 @@ export default function PeopleManager() {
         onSuccess={() => fetchData()} 
       />
 
+      <BatchOnboardingModal 
+        isOpen={isBatchModalOpen} 
+        onClose={() => {
+          setIsBatchModalOpen(false);
+          if (searchParams.get('batch') === 'true') {
+            const nextParams = new URLSearchParams(searchParams);
+            nextParams.delete('batch');
+            setSearchParams(nextParams);
+          }
+        }} 
+        onSuccess={() => fetchData()} 
+        departments={departments}
+        forms={forms}
+      />
+
       <PersonDetailDrawer 
         person={selectedPerson} 
         role={activeTab === 'students' ? 'STUDENT' : 'STAFF'} 
@@ -186,9 +206,14 @@ export default function PeopleManager() {
         </div>
         
         {isArchitectureReady ? (
-          <PremiumButton variant="primary" size="md" onClick={() => setIsModalOpen(true)}>
-            <UserPlus className="icon-sm u-mr-2" /> Add Student or Staff
-          </PremiumButton>
+          <div className="u-flex u-gap-3">
+            <PremiumButton variant="glass" size="md" onClick={() => setIsBatchModalOpen(true)}>
+              <Users className="icon-sm u-mr-2" /> Batch Onboarding
+            </PremiumButton>
+            <PremiumButton variant="primary" size="md" onClick={() => setIsModalOpen(true)}>
+              <UserPlus className="icon-sm u-mr-2" /> Add Student or Staff
+            </PremiumButton>
+          </div>
         ) : (
           <div className="governance-warning-badge">
             <ShieldAlert className="u-w-4 u-h-4 u-text-accent-gold" />

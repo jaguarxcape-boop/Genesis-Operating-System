@@ -17,6 +17,8 @@ from corsheaders.defaults import default_headers
 
 from django.core.exceptions import ImproperlyConfigured
 import dj_database_url
+import sentry_sdk
+from sentry_sdk.integrations.django import DjangoIntegration
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
@@ -62,6 +64,17 @@ def env_list(name, default=None):
 ENVIRONMENT = os.environ.get("DJANGO_ENV", "development").strip().lower()
 TESTING = "test" in sys.argv
 DEBUG = env_bool("DJANGO_DEBUG", default=ENVIRONMENT != "production")
+
+SENTRY_DSN = os.environ.get("SENTRY_DSN", "").strip()
+if SENTRY_DSN and not TESTING:
+    sentry_sdk.init(
+        dsn=SENTRY_DSN,
+        integrations=[DjangoIntegration()],
+        environment=ENVIRONMENT,
+        traces_sample_rate=float(os.environ.get("SENTRY_TRACES_SAMPLE_RATE", "0.2")),
+        profiles_sample_rate=float(os.environ.get("SENTRY_PROFILES_SAMPLE_RATE", "0.0")),
+        send_default_pii=False,
+    )
 
 # SECURITY WARNING: keep the secret key used in production secret!
 SECRET_KEY = os.environ.get("DJANGO_SECRET_KEY")
@@ -173,6 +186,7 @@ WSGI_APPLICATION = "Website_Portal.wsgi.application"
 # Database configuration
 # Priority: DATABASE_URL (Render/Neon) > SQLite (Local)
 DATABASE_URL = os.environ.get("DATABASE_URL")
+DATABASE_READONLY_URL = os.environ.get("DATABASE_READONLY_URL")
 
 if DATABASE_URL:
     DATABASES = {
@@ -183,6 +197,13 @@ if DATABASE_URL:
             ssl_require=True,
         )
     }
+    if DATABASE_READONLY_URL:
+        DATABASES["read_replica"] = dj_database_url.config(
+            default=DATABASE_READONLY_URL,
+            conn_max_age=600,
+            conn_health_checks=True,
+            ssl_require=True,
+        )
 else:
     # Local development fallback
     DATABASES = {
@@ -191,6 +212,10 @@ else:
             "NAME": BASE_DIR / os.environ.get("SQLITE_NAME", "db.sqlite3"),
         }
     }
+
+# Route to read replica if it's configured
+if "read_replica" in DATABASES:
+    DATABASE_ROUTERS = ['portal.db_routers.PrimaryReplicaRouter']
 
 # ---------------------------------------------------------------------------
 # Database Diagnostic Logging
@@ -201,7 +226,11 @@ if 'sqlite3' in _active_engine:
     print(f"[DATABASE CONFIG] ENGINE: Local SQLite")
     print(f"[DATABASE CONFIG] NOTE: Data is ephemeral and will be lost on redeploy.\n")
 else:
-    print(f"\n[DATABASE CONFIG] ENGINE: {_active_engine}\n")
+    print(f"\n[DATABASE CONFIG] ENGINE: {_active_engine}")
+    if "read_replica" in DATABASES:
+        print("[DATABASE CONFIG] STATUS: READ REPLICA ENABLED\n")
+    else:
+        print("\n")
 
 
 

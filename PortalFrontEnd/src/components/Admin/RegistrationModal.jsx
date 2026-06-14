@@ -3,12 +3,17 @@ import { ShieldAlert, ArrowRight, ArrowLeft, Copy, CheckCircle, FileText, Upload
 import PremiumButton from '../Common/PremiumButton';
 import PremiumModal from '../Common/PremiumModal';
 import { registerStudentProfile, registerTeacherProfile, registerUser, validateStudentCredentials } from '../../api/admin/people';
+import { 
+  registerStudentProfile as vpRegisterStudentProfile,
+  registerTeacherProfile as vpRegisterTeacherProfile,
+  validateStudentCredentials as vpValidateStudentCredentials
+} from '../../api/teacher/vpAdmissions';
 import { getDepartments, getForms } from '../../api/admin/academics';
 import useTenantStore from '../../store/tenantStore';
 import { useAuthStore } from '../../store/authStore';
 import './RegistrationModal.css';
 
-export default function RegistrationModal({ isOpen, onClose, onSuccess }) {
+export default function RegistrationModal({ isOpen, onClose, onSuccess, isVP = false }) {
   const { schoolId, schoolName } = useTenantStore();
   
   const initialFormData = {
@@ -141,7 +146,8 @@ export default function RegistrationModal({ isOpen, onClose, onSuccess }) {
     setError('');
     
     try {
-      const resp = await validateStudentCredentials({
+      const apiValidate = isVP ? vpValidateStudentCredentials : validateStudentCredentials;
+      const resp = await apiValidate({
         first_name: formData.first_name,
         last_name: formData.last_name,
         username: customUsername || formData.username,
@@ -216,7 +222,8 @@ export default function RegistrationModal({ isOpen, onClose, onSuccess }) {
         // Email automation
         form.append('send_credentials_email', formData.send_credentials_email);
 
-        const response = await registerStudentProfile(form);
+        const apiRegisterStudent = isVP ? vpRegisterStudentProfile : registerStudentProfile;
+        const response = await apiRegisterStudent(form);
         
         // Show success summary with auto-generated credentials
         setGeneratedCreds({
@@ -263,7 +270,8 @@ export default function RegistrationModal({ isOpen, onClose, onSuccess }) {
         // Automation Triggers
         form.append('send_credentials_email', formData.send_credentials_email);
 
-        const response = await registerTeacherProfile(form);
+        const apiRegisterTeacher = isVP ? vpRegisterTeacherProfile : registerTeacherProfile;
+        const response = await apiRegisterTeacher(form);
         setGeneratedCreds({
           username: response.user_username || formData.username,
           password: formData.password || 'Already set',

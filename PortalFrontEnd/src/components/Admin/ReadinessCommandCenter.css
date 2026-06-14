@@ -252,3 +252,105 @@
   to { opacity: 1; transform: translateY(0); }
 }
 
+/* Ultra-small screens (< 450px) */
+@media (max-width: 449px) {
+  .command-card-content {
+    padding: 1.25rem;
+    gap: 1.25rem;
+  }
+
+  .gauge-section {
+    margin-bottom: 0.5rem;
+  }
+
+  .radial-gauge-container {
+    width: 140px;
+    height: 140px;
+  }
+
+  .gauge-value {
+    font-size: 1.75rem;
+    font-weight: 800;
+  }
+
+  .gauge-label {
+    font-size: 0.6rem;
+    letter-spacing: 0.05em;
+  }
+
+  .status-badge {
+    font-size: 0.65rem;
+    padding: 0.35rem 0.75rem;
+    margin-bottom: 0.5rem;
+  }
+
+  .command-title {
+    font-size: 1.5rem;
+    font-weight: 800;
+    margin-bottom: 0.5rem;
+  }
+
+  .command-description {
+    font-size: 0.9rem;
+    line-height: 1.5;
+    margin-bottom: 1rem;
+  }
+
+  .command-roadmap-summary {
+    gap: 0.5rem;
+    margin-top: 0.75rem;
+  }
+
+  .roadmap-mini-badge {
+    padding: 0.4rem 0.7rem;
+    font-size: 0.7rem;
+    border-radius: 10px;
+  }
+
+  .badge-icon-wrap {
+    display: flex;
+    font-size: 0.75rem;
+  }
+
+  .command-actions {
+    width: 100%;
+    margin-top: 1rem;
+  }
+
+  .setup-cta-button {
+    width: 100% !important;
+    padding: 1rem 1.25rem !important;
+    font-size: 0.9rem !important;
+    font-weight: 600 !important;
+    gap: 0.6rem !important;
+    flex-shrink: 1 !important;
+    white-space: normal !important;
+    flex-wrap: wrap !important;
+    justify-content: center !important;
+    display: flex !important;
+    border-radius: 14px !important;
+    line-height: 1.4;
+  }
+
+  .setup-cta-button svg {
+    flex-shrink: 0;
+  }
+
+  .setup-cta-button .u-w-5,
+  .setup-cta-button .u-h-5 {
+    width: 1.125rem !important;
+    height: 1.125rem !important;
+    flex-shrink: 0 !important;
+  }
+
+  .setup-cta-button .u-mr-2 {
+    margin-right: 0.4rem !important;
+    margin-left: 0 !important;
+  }
+
+  .setup-cta-button .u-ml-3 {
+    margin-left: 0.4rem !important;
+    margin-right: 0 !important;
+  }
+}
+

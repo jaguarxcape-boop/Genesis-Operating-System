@@ -38,6 +38,7 @@ class TeacherProfileAdminSerializer(TenantAwareSerializerMixin, serializers.Mode
             'emergency_contact_name', 'emergency_contact_phone',
             'user_email', 'user_username', 'user_password', 'user_first_name', 'user_last_name', 'user_other_names',
             'user_role', 'user_is_approved', 'send_credentials_email',
+            'vp_permissions',
             'assigned_forms', 'assigned_form_names',
             'created_at', 'updated_at'
         ]
@@ -115,7 +116,7 @@ class TeacherProfileAdminSerializer(TenantAwareSerializerMixin, serializers.Mode
 
         # 3. Create or Update the Profile record
         # A background signal might have already created a profile; update_or_create handles this.
-        instance, created = TeacherProfile.objects.update_or_create(
+        instance, created = TeacherProfile.objects.using('default').update_or_create(
             user=user,
             defaults=validated_data
         )

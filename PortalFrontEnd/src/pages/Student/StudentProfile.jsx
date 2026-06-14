@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { fetchStudentProfile, updateStudentProfile } from '../../api/student/profile';
+import { fetchStudentProfile } from '../../api/student/profile';
 import { useNavigate } from 'react-router-dom';
 import { PATHS } from '../../routes/paths';
 import { usePremiumNotification } from '../../context/PremiumNotificationProvider';

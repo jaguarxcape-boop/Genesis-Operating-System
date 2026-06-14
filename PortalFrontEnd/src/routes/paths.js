@@ -34,6 +34,10 @@ export const PATHS = {
   // Teacher Paths (e.g. user.role === 'TEACHER')
   TEACHER: {
     DASHBOARD: '/teacher/dashboard',
+    VP_DASHBOARD: '/teacher/vp-dashboard',
+    VP_ADMISSIONS: '/teacher/vp-admissions',
+    VP_GRADING: '/teacher/vp-grading',
+    VP_ASSIGNMENT_DEFICITS: '/teacher/vp-assignment-deficits',
     ASSIGNMENTS: '/teacher/assignments',
     GRADES: (assignmentId = ':assignmentId') => `/teacher/grades/${assignmentId}`,
     GRADES_FORM: (formId = ':formId') => `/teacher/grades/form/${formId}`,
@@ -59,6 +63,8 @@ export const PATHS = {
     ENROLLMENTS: '/admin/enrollments',
     PEOPLE: '/admin/people/*',
     PEOPLE_BASE: '/admin/people',
+    ROLES: '/admin/roles',
+    PERMISSIONS: '/admin/permissions',
     ACADEMICS: '/admin/academics/*',
     ACADEMICS_BASE: '/admin/academics',
     PROFILE: '/admin/profile',

@@ -7,11 +7,14 @@ from django.db.models.functions import TruncMonth
 from .models import StudentProfile, StudentEnrollment
 from .serializers import StudentProfileAdminSerializer, StudentEnrollmentSerializer
 from academics.models import AcademicYear
+from portal.api.permissions import IsAdminOrViceOfficialPermission, IsAdminOrVPReadOnly
+
 
 class InternalAdminPermission(IsAuthenticated):
     def has_permission(self, request, view):
         is_authenticated = super().has_permission(request, view)
         return is_authenticated and getattr(request.user, 'role', '') == 'ADMIN'
+
 
 class IsAdminOrTeacherReadOnly(IsAuthenticated):
     def has_permission(self, request, view):
@@ -27,7 +30,7 @@ class IsAdminOrTeacherReadOnly(IsAuthenticated):
 
 class StudentProfileViewSet(viewsets.ModelViewSet):
     serializer_class = StudentProfileAdminSerializer
-    permission_classes = [InternalAdminPermission]
+    permission_classes = [IsAdminOrViceOfficialPermission]
     lookup_field = 'uuid'
     pagination_class = None
 
@@ -70,9 +73,181 @@ class StudentProfileViewSet(viewsets.ModelViewSet):
         
         return Response(proposals)
 
+    @action(detail=False, methods=['post'], url_path='bulk-import')
+    def bulk_import(self, request):
+        """
+        Accepts a list of student profiles to register in bulk.
+        Payload: { 'profiles': [...], 'send_credentials_email': false }
+        
+        Usernames are auto-generated based on first_name.last_name for convenience.
+        Collision handling: If username exists, append numeric suffix (john.doe1, john.doe2, etc.)
+        """
+        from django.db import transaction, IntegrityError
+        from django.core.exceptions import ValidationError
+        from accounts.models import User
+        import secrets
+        import string
+        
+        def generate_unique_username(first_name, last_name, school, existing_usernames=None):
+            """
+            Generate a unique username per school.
+            If collision occurs, append numeric suffix: john.doe, john.doe1, john.doe2, etc.
+            """
+            base = f"{first_name.lower().strip()}.{last_name.lower().strip()}"
+            base = base.replace(' ', '')  # Remove spaces if any
+            
+            if existing_usernames is None:
+                existing_usernames = set(
+                    User.objects.filter(school=school).values_list('username', flat=True)
+                )
+            
+            # Check if base username is available
+            if base not in existing_usernames:
+                return base
+            
+            # Append numeric suffix until we find an available one
+            counter = 1
+            while True:
+                candidate = f"{base}{counter}"
+                if candidate not in existing_usernames:
+                    return candidate
+                counter += 1
+        
+        def generate_temporary_password(length=12):
+            """Generate a secure temporary password."""
+            characters = string.ascii_letters + string.digits + string.punctuation.replace("'", "").replace('"', '')
+            password = ''.join(secrets.choice(characters) for _ in range(length))
+            return password
+        
+        def format_serializer_errors(errors_dict):
+            """Format serializer validation errors for user display."""
+            error_messages = []
+            
+            for field, errors in errors_dict.items():
+                error_text = errors[0] if isinstance(errors, list) else errors
+                error_text = str(error_text).strip("'\"")
+                
+                # Add field context if not already in error message
+                if field.lower() not in error_text.lower():
+                    # Map field names to user-friendly labels
+                    field_labels = {
+                        'user_username': 'Username',
+                        'user_email': 'Email',
+                        'user_first_name': 'First Name',
+                        'user_last_name': 'Last Name',
+                        'department': 'Department',
+                        'form': 'Form/Class',
+                        'gender': 'Gender',
+                        'date_of_birth': 'Date of Birth',
+                    }
+                    label = field_labels.get(field, field.replace('_', ' ').title())
+                    error_messages.append(f"{label}: {error_text}")
+                else:
+                    error_messages.append(error_text)
+            
+            return "; ".join(error_messages) if error_messages else "Validation error"
+        
+        def format_error_message(exc):
+            """Format exception messages for user display."""
+            exc_str = str(exc)
+            
+            # Handle IntegrityError (duplicate email, etc.)
+            if isinstance(exc, IntegrityError):
+                if 'email' in exc_str.lower():
+                    return "Email address already exists. Please use a unique email."
+                elif 'unique' in exc_str.lower():
+                    return "This record violates a unique constraint. Check email and other unique fields."
+                return f"Database constraint violation: {exc_str}"
+            
+            # Handle ValidationError
+            if isinstance(exc, ValidationError):
+                if hasattr(exc, 'message_dict'):
+                    return format_serializer_errors(exc.message_dict)
+                return exc_str
+            
+            # Generic error with length limit
+            if len(exc_str) > 200:
+                return exc_str[:200] + "..."
+            return exc_str if exc_str else "Unknown error occurred"
+        
+        profiles_data = request.data.get('profiles', [])
+        send_email = request.data.get('send_credentials_email', False)
+        
+        results = []
+        school = getattr(request.user, 'school', None)
+        
+        # Pre-fetch all existing usernames for this school (for collision detection)
+        existing_usernames = set(
+            User.objects.filter(school=school).values_list('username', flat=True)
+        )
+        
+        # STEP 1: Generate usernames and passwords for all items with collision handling
+        for idx, item in enumerate(profiles_data):
+            first_name = item.get('user_first_name', '').strip()
+            last_name = item.get('user_last_name', '').strip()
+            
+            # Auto-generate username if not provided, with collision resolution
+            if not item.get('user_username', '').strip():
+                username = generate_unique_username(first_name, last_name, school, existing_usernames)
+                item['user_username'] = username
+                existing_usernames.add(username)  # Track for within-batch collisions
+            
+            # Auto-generate temporary password if not provided
+            if not item.get('user_password', '').strip():
+                password = generate_temporary_password()
+                item['user_password'] = password
+        
+        # STEP 2: Import profiles
+        for idx, item in enumerate(profiles_data):
+            item['send_credentials_email'] = send_email
+            first_name = item.get('user_first_name', '')
+            last_name = item.get('user_last_name', '')
+            
+            try:
+                with transaction.atomic():
+                    serializer = self.get_serializer(data=item)
+                    if serializer.is_valid():
+                        profile = serializer.save(school=school)
+                        if school:
+                            StudentProfile.automate_enrollment(profile, school)
+                        
+                        # Get password from serializer instance (stored during create)
+                        password = getattr(serializer, '_generated_password', None) or 'Already set'
+                        
+                        results.append({
+                            'index': idx,
+                            'success': True,
+                            'name': f"{first_name} {last_name}",
+                            'username': serializer.data.get('user_username') or item.get('user_username'),
+                            'password': password,
+                            'error': None
+                        })
+                    else:
+                        errors = serializer.errors
+                        err_msg = format_serializer_errors(errors)
+                        results.append({
+                            'index': idx,
+                            'success': False,
+                            'name': f"{first_name} {last_name}",
+                            'error': err_msg
+                        })
+            except Exception as e:
+                formatted_error = format_error_message(e)
+                results.append({
+                    'index': idx,
+                    'success': False,
+                    'name': f"{first_name} {last_name}",
+                    'error': formatted_error
+                })
+        
+        # Sort results by index to maintain order
+        results.sort(key=lambda x: x.get('index', 0))
+        
+        return Response({'results': results})
+
 class StudentEnrollmentViewSet(viewsets.ModelViewSet):
     serializer_class = StudentEnrollmentSerializer
-    permission_classes = [IsAdminOrTeacherReadOnly]
+    permission_classes = [IsAdminOrVPReadOnly]
     pagination_class = None
 
     def get_queryset(self):

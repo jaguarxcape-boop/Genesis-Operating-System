@@ -117,6 +117,12 @@ const AdminFinance = () => {
   const [submitting, setSubmitting] = useState(false);
   const [formError, setFormError] = useState(null);
   const [sidebarOpen, setSidebarOpen] = useState(false);
+  const [financeNavSections, setFinanceNavSections] = useState({
+    setup: false,
+    dashboard: true,
+    reports: true,
+    details: false
+  });
   const activeYear = years.find(y => y.is_active);
   const activeTerm = terms.find(t => t.is_active);
 
@@ -326,7 +332,133 @@ const AdminFinance = () => {
 
 
   // --- Sub-components ---
+  const toggleFinanceSection = (section) => {
+    setFinanceNavSections(prev => ({
+      ...prev,
+      [section]: !prev[section]
+    }));
+  };
+
+  const FinanceSectionHeader = ({ id, icon: Icon, label }) => (
+    <button
+      onClick={() => toggleFinanceSection(id)}
+      className="finance-section-header"
+    >
+      <div className="section-header-left">
+        <Icon size={16} />
+        <span>{label}</span>
+      </div>
+      <ChevronRight
+        size={14}
+        className={`section-chevron ${financeNavSections[id] ? 'open' : ''}`}
+      />
+    </button>
+  );
+
+  const FinanceSectionContent = ({ id, children }) => (
+    <div className={`finance-section-content ${financeNavSections[id] ? 'open' : ''}`}>
+      {children}
+    </div>
+  );
+
   const Sidebar = () => (
+    <aside className={`finance-sidebar-v2 ${sidebarOpen ? 'open' : ''}`}>
+      <div className="sidebar-brand">
+        <Wallet className="brand-icon" />
+        <div>
+          <h3>Finance Hub</h3>
+          <span>Genesis OS v2.4</span>
+        </div>
+      </div>
+
+      <div className="sidebar-nav">
+        {/* Setup & Configuration */}
+        <FinanceSectionHeader id="setup" icon={Settings} label="Setup & Configuration" />
+        <FinanceSectionContent id="setup">
+          <button
+            className={`nav-item ${activeTab === 'settings' ? 'active' : ''}`}
+            onClick={() => changeTab('settings')}
+          >
+            <Settings size={18} />
+            <span>Revenue Settings</span>
+            {activeTab === 'settings' && <motion.div layoutId="activeTab" className="active-indicator" />}
+          </button>
+          <button
+            className={`nav-item ${activeTab === 'departments' ? 'active' : ''}`}
+            onClick={() => changeTab('departments')}
+          >
+            <Building size={18} />
+            <span>Departments</span>
+            {activeTab === 'departments' && <motion.div layoutId="activeTab" className="active-indicator" />}
+          </button>
+        </FinanceSectionContent>
+
+        {/* Dashboard & Overview */}
+        <FinanceSectionHeader id="dashboard" icon={LayoutDashboard} label="Dashboard & Overview" />
+        <FinanceSectionContent id="dashboard">
+          <button
+            className={`nav-item ${activeTab === 'dashboard' ? 'active' : ''}`}
+            onClick={() => changeTab('dashboard')}
+          >
+            <LayoutDashboard size={18} />
+            <span>Dashboard</span>
+            {activeTab === 'dashboard' && <motion.div layoutId="activeTab" className="active-indicator" />}
+          </button>
+          <button
+            className={`nav-item ${activeTab === 'insights' ? 'active' : ''}`}
+            onClick={() => changeTab('insights')}
+          >
+            <PieIcon size={18} />
+            <span>Financial Insights</span>
+            {activeTab === 'insights' && <motion.div layoutId="activeTab" className="active-indicator" />}
+          </button>
+        </FinanceSectionContent>
+
+        {/* Reports & Analysis */}
+        <FinanceSectionHeader id="reports" icon={LineIcon} label="Reports & Analysis" />
+        <FinanceSectionContent id="reports">
+          <button
+            className={`nav-item ${activeTab === 'reports' ? 'active' : ''}`}
+            onClick={() => changeTab('reports')}
+          >
+            <LineIcon size={18} />
+            <span>Historical Reports</span>
+            {activeTab === 'reports' && <motion.div layoutId="activeTab" className="active-indicator" />}
+          </button>
+        </FinanceSectionContent>
+
+        {/* Detailed Records */}
+        <FinanceSectionHeader id="details" icon={FileText} label="Detailed Records" />
+        <FinanceSectionContent id="details">
+          <button
+            className={`nav-item ${activeTab === 'ledger' ? 'active' : ''}`}
+            onClick={() => changeTab('ledger')}
+          >
+            <Users size={18} />
+            <span>Student Ledger</span>
+            {activeTab === 'ledger' && <motion.div layoutId="activeTab" className="active-indicator" />}
+          </button>
+          <button
+            className={`nav-item ${activeTab === 'transactions' ? 'active' : ''}`}
+            onClick={() => changeTab('transactions')}
+          >
+            <History size={18} />
+            <span>Transaction History</span>
+            {activeTab === 'transactions' && <motion.div layoutId="activeTab" className="active-indicator" />}
+          </button>
+        </FinanceSectionContent>
+      </div>
+
+      <div className="sidebar-footer">
+        <PremiumButton variant="primary" size="sm" className="full-width" onClick={handleDeployBilling} loading={submitting}>
+          <Zap size={14} className="u-mr-2" />
+          Deploy Billing
+        </PremiumButton>
+      </div>
+    </aside>
+  );
+
+  const Sidebar_OLD = () => (
     <aside className={`finance-sidebar-v2 ${sidebarOpen ? 'open' : ''}`}>
       <div className="sidebar-brand">
         <Wallet className="brand-icon" />
@@ -1370,12 +1502,15 @@ const AdminFinance = () => {
               <p className="u-text-tiny u-text-muted">Ensure financial synchronization across academic terms.</p>
             </div>
           </div>
-          <div className="u-flex u-flex-col u-gap-4">
-            <div className="u-bg-white-5 u-p-3 u-border-radius-lg">
-              <span className="u-text-tiny u-font-bold u-text-muted">Current Target</span>
-              <p className="u-text-sm u-font-bold">{activeTerm?.name || 'No Active Term'}</p>
+          <div className="system-integrity-panel">
+            <div className="integrity-item">
+              <div className="item-label">
+                <span className="label-text">Current Target</span>
+                <span className="label-badge">ACTIVE</span>
+              </div>
+              <p className="item-value">{activeTerm?.name || 'No Active Term'}</p>
+              <p className="item-description">All automated billing operations and debt calculations are scoped to the active term above.</p>
             </div>
-            <p className="u-text-tiny u-text-muted">All automated billing operations and debt calculations are currently scoped to the term above.</p>
           </div>
         </GlassCard>
       </div>

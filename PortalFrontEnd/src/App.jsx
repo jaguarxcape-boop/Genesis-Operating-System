@@ -1,11 +1,12 @@
 import React, { useEffect } from 'react'
-import { RouterProvider } from 'react-router-dom'
+import { RouterProvider, BrowserRouter, Routes, Route } from 'react-router-dom'
 import { useAuthStore } from './store/authStore'
 import { useThemeStore } from './store/themeStore'
 import useTenantStore from './store/tenantStore'
 import UnknownSchool from './pages/Common/UnknownSchool'
 import { router } from './routes' 
 import LandingPage from './pages/Marketing/LandingPage'
+import PrivacyPolicy from './pages/Marketing/PrivacyPolicy'
 import { Crown } from 'lucide-react'
 import { PremiumNotificationProvider } from './context/PremiumNotificationProvider'
 import './App.css'
@@ -83,7 +84,14 @@ function App() {
   return (
     <PremiumNotificationProvider>
       {isMarketingSite ? (
-        <LandingPage />
+        <BrowserRouter>
+          <Routes>
+            <Route path="/" element={<LandingPage />} />
+            <Route path="/privacy" element={<PrivacyPolicy />} />
+            {/* Catch-all: redirect unknown marketing paths to home */}
+            <Route path="*" element={<LandingPage />} />
+          </Routes>
+        </BrowserRouter>
       ) : (
         <RouterProvider router={router} />
       )}

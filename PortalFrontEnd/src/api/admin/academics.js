@@ -1,4 +1,4 @@
-import { apiGet, apiPost, apiPatch } from '../auth/client';
+import { apiGet, apiPost, apiPatch, apiDelete } from '../auth/client';
 
 const API_BASE = '/academics';
 
@@ -64,6 +64,14 @@ export const updateForm = async (id, payload) => {
     return await apiPatch(`${API_BASE}/forms/${id}/`, payload);
 };
 
+export const deleteDepartment = async (id) => {
+    return await apiDelete(`${API_BASE}/departments/${id}/`);
+};
+
+export const deleteForm = async (id) => {
+    return await apiDelete(`${API_BASE}/forms/${id}/`);
+};
+
 // --- Subjects ---
 export const getSubjects = async () => {
     return await apiGet(`${API_BASE}/subjects/`);
@@ -113,3 +121,20 @@ export const getPromotionDecisions = async (yearId) => {
 export const applyPromotions = async (yearId) => {
     return await apiPost(`${API_BASE}/lifecycle/year/${yearId}/apply-promotions/`);
 };
+
+// --- Curriculum Matrix / Bulk Assignment ---
+export const getSubjectMatrix = async (departmentId) => {
+    return await apiGet(`${API_BASE}/departments/${departmentId}/subject-matrix/`);
+};
+
+export const bulkAssignSubjects = async (departmentId, matrix) => {
+    return await apiPost(`${API_BASE}/departments/${departmentId}/bulk-assign-subjects/`, { matrix });
+};
+
+export const cloneFormCurriculum = async (departmentId, from_form_id, to_form_id) => {
+    return await apiPost(`${API_BASE}/departments/${departmentId}/clone-form-curriculum/`, {
+        from_form_id,
+        to_form_id
+    });
+};
+

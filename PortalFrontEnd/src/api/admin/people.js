@@ -50,6 +50,10 @@ export const getEnrollmentSummary = async () => {
     return await apiGet(`${API_BASE}/students/enrollments/summary/`);
 };
 
+export const deleteEnrollment = async (enrollmentId) => {
+    return await apiDelete(`${API_BASE}/students/enrollments/${enrollmentId}/`);
+};
+
 export const getSubjectAssignments = async () => {
     return await apiGet(`${API_BASE}/staff/subject-assignments/`);
 };
@@ -64,6 +68,10 @@ export const assignFormToTeacher = async (payload) => {
 
 export const updateUserAuth = async (userId, payload) => {
     return await apiPatch(`${API_BASE}/accounts/users/${userId}/`, payload);
+};
+
+export const getUser = async (userId) => {
+    return await apiGet(`${API_BASE}/accounts/users/${userId}/`);
 };
 
 export const fetchTeacherLoad = async (teacherId) => {
@@ -84,3 +92,14 @@ export const deassignSubject = async (assignmentId) => {
 export const deassignForm = async (assignmentId) => {
     return apiDelete(`${API_BASE}/staff/form-assignments/${assignmentId}/`);
 };
+
+export const bulkImportStudents = async (profiles, sendEmail = false) => {
+    return await apiPost(`${API_BASE}/students/profiles/bulk-import/`, { profiles, send_credentials_email: sendEmail });
+};
+
+export const bulkImportStaff = async (profiles, sendEmail = false) => {
+    return await apiPost(`${API_BASE}/staff/profiles/bulk-import/`, { profiles, send_credentials_email: sendEmail });
+};
+
+// Re-export role helpers from roles module for convenience
+export { listRoles } from './roles';

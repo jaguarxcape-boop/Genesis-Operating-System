@@ -42,6 +42,10 @@ export default function TeacherAttendance() {
     ))
   }
 
+  const handleMarkAll = (status) => {
+    setStudents(prev => prev.map(s => ({ ...s, status })))
+  }
+
   const handleSave = async () => {
     try {
       setSaving(true)
@@ -78,6 +82,16 @@ export default function TeacherAttendance() {
               onChange={(e) => setDate(e.target.value)}
               max={new Date().toISOString().split('T')[0]}
             />
+          </div>
+          <div className="bulk-actions" style={{ display: 'flex', gap: '8px' }}>
+            <button 
+              className="btn-text" 
+              style={{ fontSize: '0.8rem', opacity: 0.8 }}
+              onClick={() => handleMarkAll('PRESENT')}
+              disabled={saving}
+            >
+              Mark All Present
+            </button>
           </div>
           <button 
             className="btn-primary" 
@@ -127,4 +141,3 @@ export default function TeacherAttendance() {
     </div>
   )
 }
-

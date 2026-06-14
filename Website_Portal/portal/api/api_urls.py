@@ -7,7 +7,17 @@ Base path: /api/
 from django.urls import path
 from .api_views import (
     HealthCheckView, MeView, LogoutView, PasswordChangeView, DashboardView,
-    AdminGradingCriteriaView
+    AdminGradingCriteriaView, AssistantHeadDashboardView, VPGradingMonitorView,
+    VPAssignmentDeficitMonitorView, AdminVPPermissionsView
+)
+from .vp_admissions_views import (
+    VPPendingUsersView,
+    VPApproveUserView,
+    VPStudentProfilesView,
+    VPStudentProfileDetailView,
+    VPValidateStudentCredentialsView,
+    VPStaffProfilesView,
+    VPStaffProfileDetailView,
 )
 from students.api.views import (
     StudentProfileView, StudentAttendanceView, StudentSubjectsView,
@@ -68,8 +78,28 @@ urlpatterns = [
     path('teacher/class-students/export/', TeacherClassExcelExportView.as_view(), name='api_teacher_class_export'),
     path('teacher/class-students/import/', TeacherClassExcelImportView.as_view(), name='api_teacher_class_import'),
 
+    path('teacher/vp-dashboard/', AssistantHeadDashboardView.as_view(), name='api_vp_dashboard'),
+    path('teacher/vp-grading-monitor/', VPGradingMonitorView.as_view(), name='api_vp_grading_monitor'),
+    path('teacher/vp-assignment-deficits/', VPAssignmentDeficitMonitorView.as_view(), name='api_vp_assignment_deficits'),
+
+    # --- VP Admissions ---
+    # Pending approvals
+    path('teacher/vp-admissions/accounts/users/pending/', VPPendingUsersView.as_view(), name='api_vp_pending_users'),
+    # Approve user
+    path('teacher/vp-admissions/accounts/users/<uuid:user_uuid>/approve/', VPApproveUserView.as_view(), name='api_vp_approve_user'),
+
+    # Students profiles + credential validation
+    path('teacher/vp-admissions/students/profiles/', VPStudentProfilesView.as_view(), name='api_vp_student_profiles'),
+    path('teacher/vp-admissions/students/profiles/<uuid:uuid>/', VPStudentProfileDetailView.as_view(), name='api_vp_student_profile_detail'),
+    path('teacher/vp-admissions/students/profiles/validate_credentials/', VPValidateStudentCredentialsView.as_view(), name='api_vp_validate_student_credentials'),
+
+    # Staff profiles
+    path('teacher/vp-admissions/staff/profiles/', VPStaffProfilesView.as_view(), name='api_vp_staff_profiles'),
+    path('teacher/vp-admissions/staff/profiles/<uuid:uuid>/', VPStaffProfileDetailView.as_view(), name='api_vp_staff_profile_detail'),
+
     # --- Admin Settings ---
     path('admin/grading-criteria/', AdminGradingCriteriaView.as_view(), name='api_admin_grading_criteria'),
     path('admin/clearance/', AdminClearanceView.as_view(), name='api_admin_clearance'),
     path('admin/clearance/toggle/', AdminClearanceToggleView.as_view(), name='api_admin_clearance_toggle'),
+    path('admin/staff/<uuid:staff_uuid>/vp-permissions/', AdminVPPermissionsView.as_view(), name='api_admin_vp_permissions'),
 ]
