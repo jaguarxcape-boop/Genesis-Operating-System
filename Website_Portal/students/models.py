@@ -206,7 +206,7 @@ class StudentProfile(TenantAwareModel):
         """
         active_year = AcademicYear.objects.filter(school=school, is_active=True).first()
         if active_year and profile.form and profile.department:
-            StudentEnrollment.objects.get_or_create(
+            StudentEnrollment.objects.using('default').get_or_create(
                 school=school,
                 student=profile,
                 academic_year=active_year,

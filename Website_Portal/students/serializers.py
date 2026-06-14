@@ -138,7 +138,7 @@ class StudentProfileAdminSerializer(serializers.ModelSerializer):
         # 5. Create/Update the Profile linked to this User
         # The User post_save signal might have already created a profile.
         # We use update_or_create to be signal-aware.
-        instance, created = StudentProfile.objects.update_or_create(
+        instance, created = StudentProfile.objects.using('default').update_or_create(
             user=user,
             defaults=validated_data
         )
