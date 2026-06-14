@@ -8,12 +8,14 @@ class PrimaryReplicaRouter:
         """
         Reads go to a read_replica.
         """
+        print(f"[DB ROUTER] 📖 Read routed to 'read_replica' for model: {model._meta.model_name}")
         return 'read_replica'
 
     def db_for_write(self, model, **hints):
         """
         Writes always go to default.
         """
+        print(f"[DB ROUTER] ✍️ Write routed to 'default' (primary) for model: {model._meta.model_name}")
         return 'default'
 
     def allow_relation(self, obj1, obj2, **hints):
