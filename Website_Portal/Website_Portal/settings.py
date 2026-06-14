@@ -186,6 +186,7 @@ WSGI_APPLICATION = "Website_Portal.wsgi.application"
 # Database configuration
 # Priority: DATABASE_URL (Render/Neon) > SQLite (Local)
 DATABASE_URL = os.environ.get("DATABASE_URL")
+DATABASE_READONLY_URL = os.environ.get("DATABASE_READONLY_URL")
 
 if DATABASE_URL:
     DATABASES = {
@@ -196,6 +197,13 @@ if DATABASE_URL:
             ssl_require=True,
         )
     }
+    if DATABASE_READONLY_URL:
+        DATABASES["read_replica"] = dj_database_url.config(
+            default=DATABASE_READONLY_URL,
+            conn_max_age=600,
+            conn_health_checks=True,
+            ssl_require=True,
+        )
 else:
     # Local development fallback
     DATABASES = {
@@ -204,6 +212,10 @@ else:
             "NAME": BASE_DIR / os.environ.get("SQLITE_NAME", "db.sqlite3"),
         }
     }
+
+# Route to read replica if it's configured
+if "read_replica" in DATABASES:
+    DATABASE_ROUTERS = ['portal.db_routers.PrimaryReplicaRouter']
 
 # ---------------------------------------------------------------------------
 # Database Diagnostic Logging
@@ -214,7 +226,11 @@ if 'sqlite3' in _active_engine:
     print(f"[DATABASE CONFIG] ENGINE: Local SQLite")
     print(f"[DATABASE CONFIG] NOTE: Data is ephemeral and will be lost on redeploy.\n")
 else:
-    print(f"\n[DATABASE CONFIG] ENGINE: {_active_engine}\n")
+    print(f"\n[DATABASE CONFIG] ENGINE: {_active_engine}")
+    if "read_replica" in DATABASES:
+        print("[DATABASE CONFIG] STATUS: READ REPLICA ENABLED\n")
+    else:
+        print("\n")
 
 
 
