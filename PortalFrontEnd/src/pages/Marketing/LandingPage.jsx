@@ -3,7 +3,6 @@ import { Link } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import { 
   ShieldCheck, 
-  Settings, 
   LineChart, 
   Globe, 
   ArrowUpRight, 
@@ -20,14 +19,15 @@ import {
   Mail,
   Phone,
   MapPin,
-  Layers
+  Layers,
+  Users,
+  BookOpen,
+  CalendarDays,
+  WalletCards
 } from 'lucide-react';
 import './LandingPage.css';
 import { API_BASE_URL, getInstitutionalUrl } from '../../api/config';
 import { usePremiumNotification } from '../../context/PremiumNotificationProvider';
-
-// Project Assets
-import heroImage from '../../assets/marketing/hero.png';
 
 export default function LandingPage() {
   const { notify } = usePremiumNotification();
@@ -64,7 +64,7 @@ export default function LandingPage() {
       if (!response.ok) throw new Error('Calibration failed.');
 
       setIsSuccess(true);
-      notify('Genesis Engine initialized successfully.', 'success');
+      notify('Genesis Operating System initialized successfully.', 'success');
       setTimeout(() => {
         setIsSuccess(false);
         setActiveModal('none');
@@ -80,28 +80,70 @@ export default function LandingPage() {
     {
       role: 'Proprietors',
       vibe: 'Revenue Security',
-      highlight: 'The Inter-School Debt Ledger identifies high-risk enrollments before you sign a single paper.',
+      highlight: 'Track GHS fee collections, arrears, receipts, and admissions exposure before term pressure starts.',
       icon: <LineChart className="u-text-emerald-500" size={32} />,
-      color: 'emerald'
+      color: 'emerald',
+      proofKey: 'GHS',
+      proofDesc: 'Receipts, arrears, and daily collections',
     },
     {
       role: 'Administrators',
       vibe: 'Total Control',
-      highlight: 'Calibrate your entire institution—classes, subjects, and GES standards—in exactly 60 seconds.',
+      highlight: 'Manage classes, subjects, attendance, and GES-aligned grading from one school command centre.',
       icon: <ShieldCheck className="u-text-cyan-500" size={32} />,
-      color: 'cyan'
+      color: 'cyan',
+      proofKey: 'GES',
+      proofDesc: 'Setup, roles, classes, and reports',
     },
     {
       role: 'Teachers',
       vibe: 'Zero Friction',
       highlight: 'Automated report cards and narrative grading that sounds human. Focus on teaching, not typing.',
       icon: <Zap className="u-text-amber-500" size={32} />,
-      color: 'amber'
-    }
+      color: 'amber',
+      proofKey: 'Auto',
+      proofDesc: 'Marks, comments, and report cards',
+    },
+    {
+      role: 'Students',
+      vibe: 'Clarity & Progress',
+      highlight: 'See attendance, grades, and feedback in one clean learning view—so performance improves every term.',
+      icon: <GraduationCap className="u-text-cyan-500" size={32} />,
+      color: 'cyan',
+      proofKey: 'Live',
+      proofDesc: 'Attendance, grades, remarks, and progress signals',
+    },
+    {
+      role: 'Finance Officers',
+      vibe: 'Accurate Ledgers',
+      highlight: 'Reconcile fee postings, track arrears, and generate receipts with fewer manual checks and faster closures.',
+      icon: <WalletCards className="u-text-emerald-500" size={32} />,
+      color: 'emerald',
+      proofKey: 'Audit',
+      proofDesc: 'Collections, arrears, receipts, and closure-ready summaries',
+    },
+  ];
+
+  const mockStats = [
+    { label: 'Active Learners', value: '1,284', icon: <Users size={17} />, tone: 'cyan' },
+    { label: 'Today Attendance', value: '94%', icon: <Activity size={17} />, tone: 'emerald' },
+    { label: 'Fees Collected', value: 'GHS 86.4k', icon: <WalletCards size={17} />, tone: 'gold' },
+  ];
+
+  const mockClasses = [
+    { subject: 'Mathematics', className: 'JHS 2 Adinkra', score: '78%', teacher: 'Mr. Kofi Mensah' },
+    { subject: 'Integrated Science', className: 'JHS 3 Volta', score: '82%', teacher: 'Madam Akosua Owusu' },
+    { subject: 'English Language', className: 'Basic 6 Ashanti', score: '74%', teacher: 'Ms. Efua Boateng' },
+  ];
+
+  const mockEvents = [
+    { date: 'Mon', title: 'BECE Mock 2', meta: 'JHS 3, 8:00 AM' },
+    { date: 'Wed', title: 'PTA Meeting', meta: 'Main Hall, 3:30 PM' },
+    { date: 'Fri', title: 'Fee Arrears Review', meta: 'Finance Office' },
   ];
 
   const containerVariants = {
-    hidden: { opacity: 0 },
+    hidden: { opacity: 1 },
     visible: {
       opacity: 1,
       transition: {
@@ -121,7 +163,7 @@ export default function LandingPage() {
       <nav className={`marketing-nav ${scrolled ? 'nav-scrolled' : ''}`}>
         <div className="marketing-logo">
           <Globe className="u-text-cyan-400" />
-          <span>Genesis <span className="u-text-gradient">Engine</span></span>
+          <span>Genesis <span className="u-text-gradient">Operating System</span></span>
         </div>
         <div className="nav-links">
           <a href="#security">Security</a>
@@ -146,11 +188,11 @@ export default function LandingPage() {
             The New Ghanaian Standard
           </div>
           <h1 className="hero-title">
-            The Operating System for <span className="u-text-gradient">Elite</span> Institutions.
+            School management built for <span className="u-text-gradient">Ghanaian</span> institutions.
           </h1>
           <p className="hero-subtitle">
-            Secure your revenue, automate your governance, and scale your institution with 
-            industrial-grade tools. Engineered for the future of Ghanaian education.
+            Run admissions, fees, attendance, grading, and parent communication with familiar
+            Ghanaian school workflows, local records, and clear leadership visibility.
           </p>
           <div className="hero-actions">
             <button className="btn-primary" onClick={() => setActiveModal('lead')}>
@@ -169,14 +211,93 @@ export default function LandingPage() {
           transition={{ duration: 1, delay: 0.2 }}
         >
           <div className="preview-base">
-            <img src={heroImage} alt="Genesis OS Dashboard" className="preview-img" />
+            <div className="ghana-dashboard-mockup" aria-label="Ghanaian school dashboard mockup">
+              <div className="mockup-sidebar">
+                <div className="mockup-school-mark">GS</div>
+                <span className="active">Dashboard</span>
+                <span>Students</span>
+                <span>Teachers</span>
+                <span>Fees</span>
+                <span>Reports</span>
+              </div>
+              <div className="mockup-main">
+                <div className="mockup-topbar">
+                  <div>
+                    <span className="mockup-kicker">Adinkra International School</span>
+                    <h3>Good morning, Mrs. Abena Osei</h3>
+                    <p>Accra, Greater Accra Region</p>
+                  </div>
+                  <div className="mockup-admin-pill">Headmistress</div>
+                </div>
+
+                <div className="mockup-stat-grid">
+                  {mockStats.map((stat) => (
+                    <div className={`mockup-stat ${stat.tone}`} key={stat.label}>
+                      <div className="mockup-stat-icon">{stat.icon}</div>
+                      <span>{stat.label}</span>
+                      <strong>{stat.value}</strong>
+                    </div>
+                  ))}
+                </div>
+
+                <div className="mockup-content-grid">
+                  <div className="mockup-panel class-panel">
+                    <div className="mockup-panel-header">
+                      <span>Class Performance</span>
+                      <BookOpen size={16} />
+                    </div>
+                    {mockClasses.map((item) => (
+                      <div className="mockup-class-row" key={item.subject}>
+                        <div>
+                          <strong>{item.subject}</strong>
+                          <span>{item.className} - {item.teacher}</span>
+                        </div>
+                        <em>{item.score}</em>
+                      </div>
+                    ))}
+                  </div>
+
+                  <div className="mockup-panel event-panel">
+                    <div className="mockup-panel-header">
+                      <span>Academic Calendar</span>
+                      <CalendarDays size={16} />
+                    </div>
+                    {mockEvents.map((event) => (
+                      <div className="mockup-event-row" key={event.title}>
+                        <strong>{event.date}</strong>
+                        <div>
+                          <span>{event.title}</span>
+                          <small>{event.meta}</small>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div className="student-profile-card">
+              <div className="student-portrait" role="img" aria-label="Portrait of Ghanaian student Ama Serwaa">
+                <span className="portrait-face">
+                  <span className="portrait-hair"></span>
+                  <span className="portrait-eye left"></span>
+                  <span className="portrait-eye right"></span>
+                  <span className="portrait-smile"></span>
+                </span>
+                <span className="portrait-uniform"></span>
+              </div>
+              <div>
+                <strong>Ama Serwaa</strong>
+                <span>JHS 2 Adinkra</span>
+                <small>Attendance 97% - Avg. 84%</small>
+              </div>
+            </div>
             <div className="float-ui ui-left">
               <Fingerprint className="u-text-cyan-400" />
-              <span>Identity Secure</span>
+              <span>GES-ready records</span>
             </div>
             <div className="float-ui ui-right">
               <Activity className="u-text-emerald-500" />
-              <span>Revenue Sync</span>
+              <span>GHS fee sync</span>
             </div>
           </div>
         </motion.div>
@@ -186,31 +307,65 @@ export default function LandingPage() {
       <motion.section 
         className="marketing-grid"
         variants={containerVariants}
-        initial="hidden"
+        initial="visible"
         whileInView="visible"
         viewport={{ once: true, margin: "-100px" }}
       >
+        <div className="section-heading">
+          <span>Built around real school operations</span>
+          <h2>Premium control for Ghanaian proprietors, administrators, teachers, students & finance officers.</h2>
+          <p>Every dashboard surface is designed around the daily pressure points of private schools: fees, attendance, assessment, and accountability.</p>
+        </div>
         {pillars.map((p, i) => (
           <motion.div 
-            key={i}
+            key={p.role}
             variants={itemVariants}
             className="persona-card"
           >
-            <div className="u-mb-6">{p.icon}</div>
-            <div className={`u-text-${p.color}-500 u-text-xs u-font-black u-uppercase u-mb-2`}>{p.vibe}</div>
-            <h3 className="u-mb-4">{p.role}</h3>
-            <p className="u-text-secondary u-text-sm u-leading-relaxed">{p.highlight}</p>
+            <div className="persona-card-top">
+              <div className={`persona-icon ${p.color}`}>{p.icon}</div>
+              <span>0{i + 1}</span>
+            </div>
+            <div className={`persona-vibe u-text-${p.color}-500`}>{p.vibe}</div>
+            <h3>{p.role}</h3>
+            <p>{p.highlight}</p>
+            <div className="persona-proof">
+              <strong>{p.proofKey}</strong>
+              <span>{p.proofDesc}</span>
+            </div>
           </motion.div>
         ))}
       </motion.section>
 
       {/* Social Proof / Security Section */}
-      <section className="u-py-20 u-text-center">
-         <div className="u-mb-10">
-            <Lock className="u-text-cyan-500 u-mb-4" size={40} />
-            <h2 className="u-font-serif u-text-2xl">Industrial Grade Security</h2>
-            <p className="u-text-secondary u-max-w-md u-mx-auto">Your data is encrypted with military-grade protocols and stored in high-availability clusters.</p>
-         </div>
+      <section className="security-section" id="security">
+        <div className="security-panel">
+          <div className="security-copy">
+            <div className="security-icon-lock">
+              <Lock size={26} />
+            </div>
+            <span className="section-eyebrow">Security and governance</span>
+            <h2>School records protected with platform-level controls.</h2>
+            <p>Student records, finance ledgers, staff activity, and assessment data are handled through secure role-based access, audit trails, and tenant-isolated school portals.</p>
+          </div>
+          <div className="security-metrics">
+            <div>
+              <ShieldCheck size={20} />
+              <strong>Role gated</strong>
+              <span>Student, teacher, finance, and admin permissions</span>
+            </div>
+            <div>
+              <Fingerprint size={20} />
+              <strong>Audit visible</strong>
+              <span>Track sensitive school actions and account access</span>
+            </div>
+            <div>
+              <Activity size={20} />
+              <strong>Always current</strong>
+              <span>Operational data updates across each live portal</span>
+            </div>
+          </div>
+        </div>
       </section>
 
       {/* Footer */}
@@ -218,9 +373,9 @@ export default function LandingPage() {
         <div className="u-text-center">
           <div className="marketing-logo u-justify-center u-mb-6">
             <Globe className="u-text-cyan-400" />
-            <span>Genesis Engine</span>
+            <span>Genesis Operating System</span>
           </div>
-          <p className="u-text-muted u-text-sm u-mb-10">© 2026 Genesis Engine Platform. Developed for the West African Educational Standard.</p>
+          <p className="u-text-muted u-text-sm u-mb-10">© 2026 Genesis Operating System Platform. Developed for the West African Educational Standard.</p>
           <div className="u-flex u-justify-center u-gap-8 u-text-xs u-uppercase u-tracking-widest u-text-muted">
             <Link to="/privacy" id="footer-privacy-link">Privacy</Link>
             <a href="#">Terms</a>
@@ -325,7 +480,7 @@ export default function LandingPage() {
                         {isDeploying ? (
                           <>
                             <Sparkles size={18} className="loading" />
-                            Seeding Engine...
+                            Seeding Genesis Operating System...
                           </>
                         ) : (
                           <>

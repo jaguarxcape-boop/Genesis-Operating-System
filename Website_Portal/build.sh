@@ -23,7 +23,7 @@ echo "Running Migrations..."
 python manage.py migrate
 
 # echo "Seeding Platform Administrator..."
-# python seed_admin.py
+python seed_admin.py
 
 # echo "Seeding Students (Lite)..."
 # python seed_students_lite.py

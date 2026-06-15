@@ -38,11 +38,19 @@ export default function TeacherAuditLog() {
     fetchLogs()
   }, [])
 
-  const filteredLogs = logs.filter(log => 
-    log.student_name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-    log.subject.toLowerCase().includes(searchTerm.toLowerCase()) ||
-    log.field.toLowerCase().includes(searchTerm.toLowerCase())
-  )
+  const filteredLogs = logs.filter(log => {
+    const studentName = String(log?.student_name ?? '').toLowerCase()
+    const subject = String(log?.subject ?? '').toLowerCase()
+    const field = String(log?.field ?? '').toLowerCase()
+    const term = String(searchTerm ?? '').toLowerCase()
+
+    return (
+      studentName.includes(term) ||
+      subject.includes(term) ||
+      field.includes(term)
+    )
+  })
+
 
   const formatDate = (dateStr) => {
     const d = new Date(dateStr)

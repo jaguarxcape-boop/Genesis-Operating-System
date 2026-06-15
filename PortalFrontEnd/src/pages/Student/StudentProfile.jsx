@@ -166,7 +166,7 @@ export default function StudentProfile() {
       </div>
 
       <footer className="portal-footer">
-        <p>© {new Date().getFullYear()} {student?.school_name || 'Genesis Engine'}. Institutional Excellence.</p>
+        <p>© {new Date().getFullYear()} {student?.school_name || 'Genesis Operating System'}. Institutional Excellence.</p>
       </footer>
     </div>
   );

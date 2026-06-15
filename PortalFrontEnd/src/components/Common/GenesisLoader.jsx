@@ -5,7 +5,7 @@ import './GenesisLoader.css';
 
 const GenesisLoader = ({ 
   loading = false, 
-  message = "Calibrating Genesis Engine...",
+  message = "Calibrating Genesis Operating System...",
   fullScreen = false 
 }) => {
   const [show, setShow] = useState(loading);

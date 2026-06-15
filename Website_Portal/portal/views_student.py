@@ -800,7 +800,7 @@ def get_report_card_context(student, term, enrollment):
             'standard': 'GES Calibrated',
             'verification_id': f"GOS-{str(student.uuid)[:8].upper()}-{term.id}",
             'tagline': 'Certified Institutional Integrity',
-            'footer_seal': 'Powered by the Genesis Engine'
+            'footer_seal': 'Powered by the Genesis Operating System'
         }
     }
 
