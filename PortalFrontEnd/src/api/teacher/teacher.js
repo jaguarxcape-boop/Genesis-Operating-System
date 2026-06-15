@@ -8,6 +8,11 @@ import { apiGet, apiPatch, apiPost, apiDownload } from '../auth/client'
 
 // ... existing code ...
 
+const IMPORT_CHUNK_SIZE = Math.max(
+  1,
+  Number.parseInt(import.meta.env.VITE_IMPORT_CHUNK_SIZE || '3', 10) || 3
+)
+
 /**
  * Import student assessments from Excel in chunks
  * @param {File} file - The Excel file to import
@@ -102,7 +107,122 @@ export async function teacherImportAssessmentsChunked(file, onProgress, expected
           });
         });
 
-        const chunkSize = 3;
+        const chunkSize = IMPORT_CHUNK_SIZE;
+        const allResponses = [];
+
+        if (onProgress) {
+          onProgress(0, students.length);
+        }
+
+        for (let i = 0; i < students.length; i += chunkSize) {
+          const chunk = students.slice(i, i + chunkSize);
+          const payload = {
+            meta_type,
+            assignment_id,
+            students: chunk
+          };
+
+          const response = await apiPost('/teacher/class-students/import-chunk/', payload);
+          allResponses.push(response);
+
+          if (onProgress) {
+            onProgress(Math.min(i + chunkSize, students.length), students.length);
+          }
+        }
+
+        resolve(allResponses);
+
+      } catch (error) {
+        reject(error);
+      }
+    };
+
+    reader.onerror = (error) => {
+      reject(error);
+    };
+
+    reader.readAsArrayBuffer(file);
+  });
+}
+
+/**
+ * Import class teacher remarks from Excel in chunks
+ * @param {File} file - The Excel file to import
+ * @param {function} onProgress - Callback for progress updates (current, total)
+ * @param {number|string} expectedAssignmentId - Form assignment currently open in the UI
+ * @returns {Promise<Array>} - Aggregated responses from all chunks
+ */
+export async function teacherImportRemarksChunked(file, onProgress, expectedAssignmentId = null) {
+  const reader = new FileReader();
+
+  return new Promise((resolve, reject) => {
+    reader.onload = async (e) => {
+      try {
+        const data = new Uint8Array(e.target.result);
+        const workbook = XLSX.read(data, { type: 'array' });
+        const sheetName = workbook.SheetNames.includes('Evaluation & Conduct')
+          ? 'Evaluation & Conduct'
+          : workbook.SheetNames[0];
+        const worksheet = workbook.Sheets[sheetName];
+
+        const jsonSheet = XLSX.utils.sheet_to_json(worksheet, { header: 1, blankrows: false });
+
+        if (jsonSheet.length < 4) {
+          throw new Error("Excel file is too short. Expected metadata, headers, and at least one student row.");
+        }
+
+        const metaRowIndex = jsonSheet.findIndex(row => row?.[0] === 'META_TYPE');
+        if (metaRowIndex === -1) {
+          throw new Error("Could not find the hidden metadata row. Please use a fresh exported template.");
+        }
+
+        const metaRow = jsonSheet[metaRowIndex];
+        const meta_type = metaRow[1];
+        const assignment_id = metaRow[3];
+
+        if (!meta_type || !assignment_id) {
+          throw new Error("Could not extract template metadata. Please use a fresh exported template.");
+        }
+
+        if (meta_type !== 'REMARKS') {
+          throw new Error("This page only accepts class remarks templates.");
+        }
+
+        if (expectedAssignmentId && String(assignment_id) !== String(expectedAssignmentId)) {
+          throw new Error("This template belongs to a different class. Open the matching remarks sheet before importing.");
+        }
+
+        const headerRowIndex = metaRowIndex + 2;
+        const studentRows = jsonSheet.slice(headerRowIndex + 1);
+
+        if (studentRows.length === 0) {
+          throw new Error("No student data found in the Excel file.");
+        }
+
+        const students = studentRows
+          .map(row => ({
+            admission_number: row[0],
+            conduct: row[3] ?? '',
+            interest: row[4] ?? '',
+            narrative: row[5] ?? '',
+          }))
+          .filter(student => {
+            if (!student.admission_number) {
+              return false;
+            }
+            const admissionNumber = String(student.admission_number).trim();
+            if (!admissionNumber || admissionNumber.toLowerCase().includes('certified by')) {
+              return false;
+            }
+            student.admission_number = admissionNumber;
+            return true;
+          });
+
+        if (students.length === 0) {
+          throw new Error("No valid student rows found in the Excel file.");
+        }
+
+        const chunkSize = IMPORT_CHUNK_SIZE;
         const allResponses = [];
 
         if (onProgress) {

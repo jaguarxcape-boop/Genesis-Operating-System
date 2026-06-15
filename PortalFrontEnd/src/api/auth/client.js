@@ -74,7 +74,7 @@ export async function apiRequest(endpoint, options = {}) {
       response = await fetch(url, {
         method,
         headers: retryHeaders,
-        body: body ? JSON.stringify(body) : undefined,
+        body: isFormData ? body : (body ? JSON.stringify(body) : undefined),
         ...restOptions,
         skipAuth: skipAuth, // Pass skipAuth to the retried request
       })

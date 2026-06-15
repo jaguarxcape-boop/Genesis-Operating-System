@@ -8,8 +8,9 @@ from academics.models import GradingCriteria, PredefinedConductOption
 def generate_assessment_template(school, assignment, students, conduct_options, mode='FORM'):
     """
     Generates a branded Excel template for grading and remarks.
-    mode: 'FORM' (includes remarks) or 'SUBJECT' (grading only)
+    mode: 'SUBJECT' (grading), 'FORM' (legacy grading + remarks), or 'REMARKS' (remarks only)
     """
+    mode = (mode or 'FORM').upper()
     wb = Workbook()
     
     # --- Styling ---
@@ -21,53 +22,56 @@ def generate_assessment_template(school, assignment, students, conduct_options, 
     align_center = Alignment(horizontal="center", vertical="center")
     align_left = Alignment(horizontal="left", vertical="center")
 
-    # --- Setup Grading Sheet ---
-    ws_grades = wb.active
-    ws_grades.title = "Assessment Matrix"
-    
     # Get Grading Criteria for Headers
     # For subject teachers, use assignment.subject.grading_criteria if it exists
     criteria = assignment.term.grading_criteria or GradingCriteria.objects.filter(school=school, is_active=True).first()
     aliases = criteria.field_aliases if criteria else {}
-    
-    headers = [
-        "Admission #", "Full Name", "Gender", 
-        aliases.get("test_1", "Test 1"), 
-        aliases.get("group_work", "Group Work"),
-        aliases.get("test_2", "Test 2"),
-        aliases.get("project_work", "Project Work"),
-        aliases.get("exam_score", "Exam Score")
-    ]
-    
-    # Metadata Row
-    meta_type = "GRADING_SUBJECT" if mode == 'SUBJECT' else "GRADING"
-    ws_grades.append(["META_TYPE", meta_type, "ASSIGN_ID", str(assignment.id), "TERM_ID", str(assignment.term.id)])
-    ws_grades.row_dimensions[1].visible = False
-    
-    # Branded Header
-    ws_grades.merge_cells('A2:H2')
-    header_title = f"{school.name} - Subject Assessment ({assignment.subject.name})" if mode == 'SUBJECT' else f"{school.name} - Official Assessment Roster"
-    ws_grades['A2'] = header_title
-    ws_grades['A2'].font = Font(size=14, bold=True)
-    ws_grades['A2'].alignment = align_center
 
-    ws_grades.append(headers)
-    for cell in ws_grades[3]:
-        cell.fill = header_fill
-        cell.font = header_font
-        cell.alignment = align_center
+    ws_grades = None
+    if mode in ('SUBJECT', 'FORM'):
+        # --- Setup Grading Sheet ---
+        ws_grades = wb.active
+        ws_grades.title = "Assessment Matrix"
+        
+        headers = [
+            "Admission #", "Full Name", "Gender", 
+            aliases.get("test_1", "Test 1"), 
+            aliases.get("group_work", "Group Work"),
+            aliases.get("test_2", "Test 2"),
+            aliases.get("project_work", "Project Work"),
+            aliases.get("exam_score", "Exam Score")
+        ]
+        
+        # Metadata Row
+        meta_type = "GRADING_SUBJECT" if mode == 'SUBJECT' else "GRADING"
+        ws_grades.append(["META_TYPE", meta_type, "ASSIGN_ID", str(assignment.id), "TERM_ID", str(assignment.term.id)])
+        ws_grades.row_dimensions[1].visible = False
+        
+        # Branded Header
+        ws_grades.merge_cells('A2:H2')
+        header_title = f"{school.name} - Subject Assessment ({assignment.subject.name})" if mode == 'SUBJECT' else f"{school.name} - Official Assessment Roster"
+        ws_grades['A2'] = header_title
+        ws_grades['A2'].font = Font(size=14, bold=True)
+        ws_grades['A2'].alignment = align_center
+
+        ws_grades.append(headers)
+        for cell in ws_grades[3]:
+            cell.fill = header_fill
+            cell.font = header_font
+            cell.alignment = align_center
 
     # --- Setup Remarks Sheet (Only for FORM mode) ---
     ws_remarks = None
-    if mode == 'FORM':
-        ws_remarks = wb.create_sheet("Evaluation & Conduct")
+    if mode in ('FORM', 'REMARKS'):
+        ws_remarks = wb.create_sheet("Evaluation & Conduct") if ws_grades else wb.active
+        ws_remarks.title = "Evaluation & Conduct"
         remarks_headers = ["Admission #", "Full Name", "Gender", "Conduct Rating", "Interests", "Narrative Remark"]
         
-        ws_remarks.append(["META_TYPE", "REMARKS", "ASSIGN_ID", str(assignment.id)])
+        ws_remarks.append(["META_TYPE", "REMARKS", "ASSIGN_ID", str(assignment.id), "TERM_ID", str(assignment.term.id)])
         ws_remarks.row_dimensions[1].visible = False
         
         ws_remarks.merge_cells('A2:F2')
-        ws_remarks['A2'] = f"{school.name} - Terminal Evaluation & Conduct"
+        ws_remarks['A2'] = f"{school.name} - {assignment.form.name} Terminal Evaluation & Conduct"
         ws_remarks['A2'].font = Font(size=14, bold=True)
         ws_remarks['A2'].alignment = align_center
         
@@ -88,32 +92,39 @@ def generate_assessment_template(school, assignment, students, conduct_options, 
 
     for idx, student in enumerate(sorted_students, start=4):
         # Grade Sheet Rows
-        ws_grades.append([
-            student.get('admission_number'), 
-            student.get('student_name'), 
-            student.get('gender'),
-            "", "", "", "", ""
-        ])
-        # Style Data Rows
         zebra_fill = PatternFill(start_color="F8FAFC", end_color="F8FAFC", fill_type="solid") if idx % 2 == 0 else input_fill
-        for col_idx in range(1, 9):
-            cell = ws_grades.cell(row=idx, column=col_idx)
-            cell.border = border
-            if col_idx <= 3: # Locked columns (Adm, Name, Gender)
-                cell.fill = locked_fill
-                cell.font = Font(color="475569")
-                cell.protection = Protection(locked=True)
-            else: # Input columns (Scores)
-                cell.fill = zebra_fill
-                cell.protection = Protection(locked=False)
-                cell.alignment = align_center
+        if ws_grades:
+            ws_grades.append([
+                student.get('admission_number'), 
+                student.get('student_name'), 
+                student.get('gender'),
+                student.get('test_1') or "",
+                student.get('group_work') or "",
+                student.get('test_2') or "",
+                student.get('project_work') or "",
+                student.get('exam_score') or ""
+            ])
+            # Style Data Rows
+            for col_idx in range(1, 9):
+                cell = ws_grades.cell(row=idx, column=col_idx)
+                cell.border = border
+                if col_idx <= 3: # Locked columns (Adm, Name, Gender)
+                    cell.fill = locked_fill
+                    cell.font = Font(color="475569")
+                    cell.protection = Protection(locked=True)
+                else: # Input columns (Scores)
+                    cell.fill = zebra_fill
+                    cell.protection = Protection(locked=False)
+                    cell.alignment = align_center
 
         if ws_remarks:
             ws_remarks.append([
                 student.get('admission_number'), 
                 student.get('student_name'), 
                 student.get('gender'),
-                "", "", ""
+                student.get('conduct') or "",
+                student.get('interest') or "",
+                student.get('remark') or ""
             ])
             for col_idx in range(1, 7):
                 cell = ws_remarks.cell(row=idx, column=col_idx)
@@ -128,7 +139,7 @@ def generate_assessment_template(school, assignment, students, conduct_options, 
                     cell.alignment = align_left if col_idx == 6 else align_center
 
     # --- Data Validation (Conduct Dropdown - Only for FORM mode) ---
-    if mode == 'FORM' and conduct_options:
+    if mode in ('FORM', 'REMARKS') and conduct_options and ws_remarks:
         conduct_list = [opt.label for opt in conduct_options]
         dv = DataValidation(type="list", formula1=f'"{",".join(conduct_list)}"', allow_blank=True)
         dv.error = 'Please select a valid conduct rating from the list.'

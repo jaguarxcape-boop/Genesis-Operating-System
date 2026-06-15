@@ -61,9 +61,20 @@ def env_list(name, default=None):
     return [item.strip() for item in raw_value.split(",") if item.strip()]
 
 
+def env_int(name, default):
+    raw_value = os.environ.get(name)
+    if raw_value is None:
+        return default
+    try:
+        return int(raw_value)
+    except (TypeError, ValueError):
+        return default
+
+
 ENVIRONMENT = os.environ.get("DJANGO_ENV", "development").strip().lower()
 TESTING = "test" in sys.argv
 DEBUG = env_bool("DJANGO_DEBUG", default=ENVIRONMENT != "production")
+IMPORT_CHUNK_SIZE = max(1, env_int("IMPORT_CHUNK_SIZE", 3))
 
 SENTRY_DSN = os.environ.get("SENTRY_DSN", "").strip()
 if SENTRY_DSN and not TESTING:

@@ -1,4 +1,5 @@
 from django.db import transaction
+from django.conf import settings
 from django.utils import timezone
 from decimal import Decimal
 from .models import StudentLedgerAccount, Transaction, FeeStructure, FeeCategory, BillingOperation
@@ -419,7 +420,7 @@ class InvoiceGenerator:
         total_billed = Decimal('0.00')
         
         # 4. Process in chunks to prevent memory spikes (SIGKILL on low-tier hosting)
-        CHUNK_SIZE = 50
+        CHUNK_SIZE = settings.IMPORT_CHUNK_SIZE
         
         for i in range(0, total_students, CHUNK_SIZE):
             chunk = enrollment_qs[i:i + CHUNK_SIZE]

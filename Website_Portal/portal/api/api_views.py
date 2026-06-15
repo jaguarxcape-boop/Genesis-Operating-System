@@ -132,6 +132,30 @@ def _get_or_create_grade_for_assignment(assignment, enrollment):
     return grade
 
 
+def _get_or_create_remark_for_assignment(assignment, enrollment):
+    remark, _ = ClassTeacherRemark.objects.get_or_create(
+        school=assignment.school,
+        student=enrollment.student,
+        term=assignment.term,
+        defaults={
+            'enrollment': enrollment,
+            'form_assignment': assignment,
+        }
+    )
+
+    needs_save = False
+    if remark.enrollment_id != enrollment.id:
+        remark.enrollment = enrollment
+        needs_save = True
+    if remark.form_assignment_id != assignment.id:
+        remark.form_assignment = assignment
+        needs_save = True
+    if needs_save:
+        remark.save()
+
+    return remark
+
+
 def _validation_message(exc):
     if hasattr(exc, 'message_dict'):
         return "; ".join([f"{k}: {', '.join(v)}" for k, v in exc.message_dict.items()])
@@ -1405,15 +1429,7 @@ class TeacherClassStudentsView(APIView):
             
             for enr in enrollments:
                 # 3. Find or Create Remark Record for this specific term/assignment
-                remark_obj, _ = ClassTeacherRemark.objects.get_or_create(
-                    school=school,
-                    student=enr.student,
-                    term=term,
-                    defaults={
-                        'enrollment': enr,
-                        'form_assignment': form_assignment
-                    }
-                )
+                remark_obj = _get_or_create_remark_for_assignment(form_assignment, enr)
                 students_data.append({
                     'id': enr.student.id,
                     'admission_number': enr.student.admission_number,
@@ -1431,10 +1447,20 @@ class TeacherClassStudentsView(APIView):
         target_term = term if assign_type == 'SUBJECT' else active_term
         criteria = target_term.grading_criteria if target_term and target_term.grading_criteria else GradingCriteria.objects.filter(school=school, is_active=True).first()
         
+        conduct_options = []
+        if assign_type == 'FORM':
+            conduct_options = list(
+                PredefinedConductOption.objects
+                .filter(school=school, is_active=True)
+                .order_by('label')
+                .values_list('label', flat=True)
+            )
+
         return Response({
             'students': students_data,
             'is_locked': target_term.is_locked if target_term else False,
-            'criteria': _serialize_grading_criteria(criteria)
+            'criteria': _serialize_grading_criteria(criteria),
+            'conduct_options': conduct_options
         })
 
 class TeacherAssignmentDetailView(APIView):
@@ -2712,14 +2738,26 @@ class TeacherClassExcelExportView(APIView):
             from students.models import StudentEnrollment
             enrollments = StudentEnrollment.objects.filter(
                 form=assignment.form,
-                academic_year=assignment.term.year
+                academic_year=assignment.term.year,
+                is_current=True
             ).select_related('student', 'student__user')
             
             for en in enrollments:
+                grade = GradeResult.objects.filter(
+                    school=assignment.school,
+                    student=en.student,
+                    subject=assignment.subject,
+                    term=assignment.term
+                ).first()
                 students_data.append({
                     'admission_number': en.student.admission_number,
                     'student_name': en.student.user.get_full_name() or en.student.user.username,
-                    'gender': en.student.get_gender_display() or en.student.gender
+                    'gender': en.student.get_gender_display() or en.student.gender,
+                    'test_1': grade.test_1 if grade else "",
+                    'group_work': grade.group_work if grade else "",
+                    'test_2': grade.test_2 if grade else "",
+                    'project_work': grade.project_work if grade else "",
+                    'exam_score': grade.exam_score if grade else "",
                 })
         else:
             assignment = get_object_or_404(FormAssignmentToTeacher, id=assignment_id, teacher__user=request.user)
@@ -2727,10 +2765,14 @@ class TeacherClassExcelExportView(APIView):
             enrollments = _active_enrollments_for_form_assignment(assignment)
             
             for en in enrollments:
+                remark_obj = _get_or_create_remark_for_assignment(assignment, en)
                 students_data.append({
                     'admission_number': en.student.admission_number,
                     'student_name': en.student.user.get_full_name() or en.student.user.username,
-                    'gender': en.student.get_gender_display() or en.student.gender
+                    'gender': en.student.get_gender_display() or en.student.gender,
+                    'conduct': remark_obj.conduct_rating,
+                    'interest': remark_obj.interest,
+                    'remark': remark_obj.remark,
                 })
             
         # Get Conduct Options
@@ -2745,7 +2787,7 @@ class TeacherClassExcelExportView(APIView):
             mode=assignment_type
         )
         
-        suffix = "Subject" if assignment_type == 'SUBJECT' else "Class"
+        suffix = "Subject" if assignment_type == 'SUBJECT' else "Remarks" if assignment_type == 'REMARKS' else "Class"
         filename = f"{suffix}_Assessment_{assignment.form.code}_{timezone.now().strftime('%Y%m%d')}.xlsx"
         response = HttpResponse(
             excel_file.getvalue(),
@@ -2799,6 +2841,8 @@ class TeacherClassExcelImportView(APIView):
                 adm_no = row[0]
                 if not adm_no: continue
                 adm_no = str(adm_no).strip()
+                if not adm_no or 'certified by' in adm_no.lower():
+                    continue
                 
                 enrollment = StudentEnrollment.objects.filter(
                     student__admission_number=adm_no,
@@ -2856,13 +2900,7 @@ class TeacherClassExcelImportView(APIView):
         interests = row[4]
         narrative = str(row[5] or "").strip()
         
-        remark_obj, created = ClassTeacherRemark.objects.get_or_create(
-            school=assignment.school,
-            student=enrollment.student,
-            enrollment=enrollment,
-            term=term,
-            form_assignment=assignment
-        )
+        remark_obj = _get_or_create_remark_for_assignment(assignment, enrollment)
         
         remark_obj.conduct_rating = conduct or ''
         remark_obj.interest = interests or ''
@@ -2919,6 +2957,8 @@ class TeacherChunkedImportView(APIView):
                     results['errors'].append(f"Student data missing admission_number: {student_row_data}")
                     continue
                 adm_no = str(adm_no).strip()
+                if not adm_no or 'certified by' in adm_no.lower():
+                    continue
                 
                 enrollment = StudentEnrollment.objects.filter(
                     student__admission_number=adm_no,
@@ -2998,13 +3038,7 @@ class TeacherChunkedImportView(APIView):
         interests = row[4]
         narrative = str(row[5] or "").strip()
         
-        remark_obj, created = ClassTeacherRemark.objects.get_or_create(
-            school=assignment.school,
-            student=enrollment.student,
-            enrollment=enrollment,
-            term=term,
-            form_assignment=assignment
-        )
+        remark_obj = _get_or_create_remark_for_assignment(assignment, enrollment)
         
         remark_obj.conduct_rating = conduct or ''
         remark_obj.interest = interests or ''

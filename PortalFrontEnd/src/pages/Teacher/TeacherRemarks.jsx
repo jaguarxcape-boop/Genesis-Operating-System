@@ -1,6 +1,12 @@
 import React, { useState, useEffect } from 'react'
 import { useParams, useNavigate } from 'react-router-dom'
-import { teacherGetClassStudents, teacherSubmitRemarks, teacherGetAssignments } from '../../api/teacher/teacher'
+import {
+  teacherGetAssessmentTemplate,
+  teacherGetClassStudents,
+  teacherGetAssignments,
+  teacherImportRemarksChunked,
+  teacherSubmitRemarks
+} from '../../api/teacher/teacher'
 import { PATHS } from '../../routes/paths'
 import { 
   MessageSquare, 
@@ -12,12 +18,15 @@ import {
   CheckCircle2,
   AlertCircle,
   Loader2,
-  Users
+  Users,
+  FileDown,
+  Upload,
+  X
 } from 'lucide-react'
 import './TeacherRemarks.css'
 import { useMediaQuery } from '../../hooks/useMediaQuery'
 
-const conductRatings = [
+const fallbackConductRatings = [
   'EXCELLENT', 'VERY GOOD', 'GOOD', 'FAIR', 'NEEDS IMPROVEMENT'
 ]
 
@@ -27,11 +36,24 @@ export default function TeacherRemarks() {
   const isMobile = useMediaQuery('(max-width: 768px)')
   
   const [loading, setLoading] = useState(true)
-  const [data, setData] = useState({ students: [], is_locked: false })
+  const [data, setData] = useState({ students: [], is_locked: false, conduct_options: [] })
   const [assignments, setAssignments] = useState([]) // For selection if formId is missing
   const [searchTerm, setSearchTerm] = useState('')
   const [saving, setSaving] = useState(false)
   const [notification, setNotification] = useState(null)
+  const [isExporting, setIsExporting] = useState(false)
+  const [isImporting, setIsImporting] = useState(false)
+  const [importResult, setImportResult] = useState(null)
+  const [importProgress, setImportProgress] = useState({ current: 0, total: 0 })
+
+  const loadRemarks = async () => {
+    const res = await teacherGetClassStudents(formId, 'FORM')
+    setData({
+      students: res.students.map(s => ({ ...s, isDirty: false })),
+      is_locked: res.is_locked,
+      conduct_options: res.conduct_options || []
+    })
+  }
 
   useEffect(() => {
     async function init() {
@@ -41,11 +63,7 @@ export default function TeacherRemarks() {
           const res = await teacherGetAssignments()
           setAssignments(res.forms || [])
         } else {
-          const res = await teacherGetClassStudents(formId, 'FORM')
-          setData({
-            students: res.students.map(s => ({ ...s, isDirty: false })),
-            is_locked: res.is_locked
-          })
+          await loadRemarks()
         }
       } catch (err) {
         setNotification({ type: 'error', message: 'Failed to load data.' })
@@ -63,6 +81,62 @@ export default function TeacherRemarks() {
         s.id === studentId ? { ...s, [field]: value, isDirty: true } : s
       )
     }))
+  }
+
+  const handleDownloadTemplate = async () => {
+    if (!formId) return
+
+    try {
+      setIsExporting(true)
+      const filename = `Class_Remarks_${new Date().toISOString().split('T')[0]}.xlsx`
+      await teacherGetAssessmentTemplate(formId, filename, 'remarks')
+    } catch (err) {
+      setNotification({ type: 'error', message: 'Failed to generate remarks template.' })
+    } finally {
+      setIsExporting(false)
+    }
+  }
+
+  const handleImportTemplate = async (event) => {
+    const file = event.target.files?.[0]
+    if (!file) return
+
+    try {
+      setIsImporting(true)
+      setImportResult(null)
+      setImportProgress({ current: 0, total: 0 })
+      const response = await teacherImportRemarksChunked(file, (current, total) => {
+        setImportProgress({ current, total })
+      }, formId)
+
+      let totalUpdated = 0
+      let totalErrors = 0
+      let allErrors = []
+
+      response.forEach(res => {
+        if (res.updated_count) totalUpdated += res.updated_count
+        if (res.error_count !== undefined) totalErrors += res.error_count
+        else if (res.errors) totalErrors += res.errors.length
+        if (res.errors) allErrors = allErrors.concat(res.errors)
+      })
+
+      setImportResult({
+        success: totalErrors === 0,
+        message: `Successfully processed ${totalUpdated} student remark${totalUpdated === 1 ? '' : 's'}.${totalErrors > 0 ? ` ${totalErrors} row issue${totalErrors === 1 ? '' : 's'} found.` : ''}`,
+        errors: allErrors
+      })
+      await loadRemarks()
+    } catch (err) {
+      setImportResult({
+        success: false,
+        message: err.message || 'Failed to import remarks template.',
+        errors: []
+      })
+    } finally {
+      setIsImporting(false)
+      setImportProgress({ current: 0, total: 0 })
+      event.target.value = ''
+    }
   }
 
   const handleSave = async () => {
@@ -95,6 +169,7 @@ export default function TeacherRemarks() {
 
   const handleMagicFill = () => {
     if (data.is_locked) return
+    const conductRatings = data.conduct_options.length > 0 ? data.conduct_options : fallbackConductRatings
 
     const randomRemarks = [
       "A highly disciplined student who shows great promise in academic pursuits.",
@@ -176,6 +251,7 @@ export default function TeacherRemarks() {
   )
 
   const dirtyCount = data.students.filter(s => s.isDirty).length
+  const conductOptions = data.conduct_options.length > 0 ? data.conduct_options : fallbackConductRatings
 
   return (
     <div className="premium-remarks">
@@ -198,6 +274,37 @@ export default function TeacherRemarks() {
         </div>
 
         <div className="header-actions">
+           <button
+             className="btn-template-action"
+             onClick={handleDownloadTemplate}
+             disabled={isExporting || isImporting}
+             title="Download remarks template"
+           >
+             {isExporting ? <Loader2 className="spinner-small" /> : <FileDown size={16} />}
+             <span className="btn-text-desktop">Template</span>
+           </button>
+           <div className="remarks-upload-wrapper">
+             <input
+               type="file"
+               id="remarks-template-upload"
+               accept=".xlsx"
+               hidden
+               disabled={isImporting || data.is_locked}
+               onChange={handleImportTemplate}
+             />
+             <label
+               htmlFor="remarks-template-upload"
+               className={`btn-template-action ${isImporting || data.is_locked ? 'disabled' : ''}`}
+               title="Import completed remarks template"
+             >
+               {isImporting ? <Loader2 className="spinner-small" /> : <Upload size={16} />}
+               <span className="btn-text-desktop">
+                 {isImporting && importProgress.total > 0
+                   ? `${importProgress.current}/${importProgress.total}`
+                   : isImporting ? 'Importing...' : 'Import'}
+               </span>
+             </label>
+           </div>
            <button 
              className="btn-magic-fill" 
              onClick={handleMagicFill}
@@ -217,6 +324,23 @@ export default function TeacherRemarks() {
            </button>
         </div>
       </header>
+
+      {importResult && (
+        <div className={`remarks-import-banner ${importResult.success ? 'success' : 'error'}`}>
+          <div className="remarks-import-message">
+            {importResult.success ? <CheckCircle2 size={16} /> : <AlertCircle size={16} />}
+            <div>
+              <p>{importResult.message}</p>
+              {importResult.errors?.length > 0 && (
+                <small>{importResult.errors.slice(0, 3).join(' | ')}</small>
+              )}
+            </div>
+          </div>
+          <button className="close-feedback" onClick={() => setImportResult(null)} title="Dismiss">
+            <X size={14} />
+          </button>
+        </div>
+      )}
 
       <section className="remarks-tools">
         <div className="search-box-premium">
@@ -264,7 +388,7 @@ export default function TeacherRemarks() {
                     onChange={(e) => handleChange(s.id, 'conduct', e.target.value)}
                   >
                     <option value="">Select conduct...</option>
-                    {conductRatings.map(r => <option key={r} value={r}>{r}</option>)}
+                    {conductOptions.map(r => <option key={r} value={r}>{r}</option>)}
                   </select>
                 </div>
                 <div className="input-group">
@@ -330,4 +454,3 @@ export default function TeacherRemarks() {
     </div>
   )
 }
-
