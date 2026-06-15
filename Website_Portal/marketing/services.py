@@ -65,7 +65,7 @@ class GenesisSeedingService:
             # Note: password is only generated/updated if we create the user from scratch
             # or if we explicitly decide to reset it. 
             password = cls.generate_temp_password()
-            admin_user = User.unfiltered_objects.filter(username='admin', school=school).first()
+            admin_user = User.unfiltered_objects.using('default').filter(username='admin', school=school).first()
             
             if not admin_user:
                 handle = f"admin@{subdomain}"
