@@ -38,7 +38,7 @@
     border-bottom: 2px solid transparent;
     cursor: pointer;
     transition: var(--transition-smooth);
-    white-space: nowarp;
+    white-space: nowrap;
 }
 
 .tab-trigger:hover {
@@ -147,6 +147,7 @@
 /* Directory Tables */
 .table-scroll-container {
     width: 100%;
+    max-width: 100%;
     overflow-x: auto;
 }
 
@@ -175,6 +176,7 @@
 
 .directory-table tr:hover {
     background: rgba(255, 255, 255, 0.05);
+    transform: translateX(4px);
 }
 
 .status-indicator {
@@ -207,10 +209,10 @@
   cursor: pointer;
 }
 
-.directory-table tr:hover {
-  background: rgba(255, 255, 255, 0.05);
-  transform: translateX(4px);
-}
+  .directory-table tr:hover {
+    background: rgba(255, 255, 255, 0.05);
+    transform: none;
+  }
 
 /* --- Search Controls --- */
 .directory-controls {
@@ -369,16 +371,21 @@
   .directory-content {
     padding: 1rem 0.75rem;
     min-height: 300px;
+    max-width: 100%;
   }
 
   /* Tables */
   .table-scroll-container {
     border-radius: 12px;
-    overflow: hidden;
+    overflow-x: auto;
+    overflow-y: hidden;
+    -webkit-overflow-scrolling: touch;
+    max-width: 100%;
   }
 
   .directory-table {
     font-size: 0.8rem;
+    min-width: 680px;
   }
 
   .directory-table th,
