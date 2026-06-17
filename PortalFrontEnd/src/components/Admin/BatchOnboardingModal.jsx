@@ -5,8 +5,9 @@ import PremiumModal from '../Common/PremiumModal';
 import { bulkImportStudents, bulkImportStaff } from '../../api/admin/people';
 import './BatchOnboardingModal.css';
 
-export default function BatchOnboardingModal({ isOpen, onClose, onSuccess, departments = [], forms = [] }) {
-  const [role, setRole] = useState('STUDENT');
+const IMPORT_BATCH_SIZE = 2;
+export default function BatchOnboardingModal({ isOpen, onClose, onSuccess, targetRole, departments = [], forms = [] }) {
+  const [role, setRole] = useState(targetRole || 'STUDENT');
   const [file, setFile] = useState(null);
   const [parsedRows, setParsedRows] = useState([]);
   const [warnings, setWarnings] = useState([]);
@@ -47,18 +48,18 @@ export default function BatchOnboardingModal({ isOpen, onClose, onSuccess, depar
 
     const teacherHeaders = [
       'first_name', 'last_name', 'other_names', 'email', 'gender', 'date_of_birth',
-      'nationality', 'national_id', 'marital_status', 'designation', 'employment_type',
-      'qualification', 'specialization', 'department', 'emergency_contact_name', 'emergency_contact_phone'
+      'nationality', 'national_id', 'marital_status', 'designation', 'class_designation', 'employment_type',
+      'qualification', 'specialization', 'department', 'emergency_contact_name', 'emergency_contact_phone', 'teaching_assignments'
     ];
     const teacherHints = [
       '[HINT] Jane (Required)', 'Smith (Required)', 'Ama (Optional)', 'jane.smith@example.com (Required, Unique)', 'MALE or FEMALE (Required)', 'DD/MM/YYYY or YYYY-MM-DD',
-      'GHANAIAN or other (Required)', 'UNIQUE - Ghana Card or Passport (Required)', 'SINGLE or MARRIED', 'SUBJECT_TEACHER or CLASS_TEACHER', 'FULL_TIME or PART_TIME',
-      'DEGREE or DIPLOMA', 'Subject area e.g., MATHEMATICS', `REQUIRED - Choose from: ${deptNames || 'None configured'}`, 'Emergency Contact Name', 'Emergency Contact Phone +233...'
+      'GHANAIAN or other (Required)', 'UNIQUE - Ghana Card or Passport (Required)', 'SINGLE or MARRIED', 'SUBJECT_TEACHER or CLASS_TEACHER', `Required if CLASS_TEACHER: ${formNames || 'None configured'}`, 'FULL_TIME or PART_TIME',
+      'DEGREE or DIPLOMA', 'Subject area e.g., MATHEMATICS', `REQUIRED - Choose from: ${deptNames || 'None configured'}`, 'Emergency Contact Name', 'Emergency Contact Phone +233...', 'Format: Subject: Class | Subject: Class'
     ];
     const teacherSample = [
       '[SAMPLE] Jane', 'Smith', 'Ama', 'jane.smith@example.com', 'FEMALE', '1985-09-20',
-      'GHANAIAN', 'GHA-123456-7', 'MARRIED', 'SUBJECT_TEACHER', 'FULL_TIME',
-      'DEGREE', 'MATHEMATICS', firstDeptName, 'John Smith', '0240000001'
+      'GHANAIAN', 'GHA-123456-7', 'MARRIED', 'CLASS_TEACHER', firstFormName, 'FULL_TIME',
+      'DEGREE', 'MATHEMATICS', firstDeptName, 'John Smith', '0240000001', 'Mathematics: Basic 1 | Science: Basic 2'
     ];
 
     const headers = targetRole === 'STUDENT' ? studentHeaders : teacherHeaders;
@@ -221,6 +222,24 @@ export default function BatchOnboardingModal({ isOpen, onClose, onSuccess, depar
           }
         }
 
+        let resolvedClassDesignation = '';
+        if (role === 'TEACHER') {
+          if (item.designation && item.designation.trim().toUpperCase() === 'CLASS_TEACHER') {
+            if (item.class_designation) {
+              const formMatch = forms.find(f => f.name?.toLowerCase() === item.class_designation.toLowerCase());
+              if (formMatch) {
+                resolvedClassDesignation = formMatch.id;
+              } else {
+                currentWarnings.push(`Row ${rowNum}: Class "${item.class_designation}" could not be matched for CLASS_TEACHER. Please fix and re-upload.`);
+                criticalErrorFound = true;
+              }
+            } else {
+              currentWarnings.push(`Row ${rowNum}: Class designation is required for CLASS_TEACHER.`);
+              criticalErrorFound = true;
+            }
+          }
+        }
+
         // Validate Date of Birth if provided
         let resolvedDateOfBirth = '';
         if (item.date_of_birth) {
@@ -269,12 +288,14 @@ export default function BatchOnboardingModal({ isOpen, onClose, onSuccess, depar
           mapped.national_id = item.national_id || '';
           mapped.marital_status = (item.marital_status || 'SINGLE').toUpperCase();
           mapped.designation = (item.designation || 'SUBJECT_TEACHER').toUpperCase();
+          mapped.class_designation = resolvedClassDesignation;
           mapped.employment_type = (item.employment_type || 'FULL_TIME').toUpperCase();
           mapped.qualification = (item.qualification || 'DEGREE').toUpperCase();
           mapped.specialization = (item.specialization || 'GENERAL').toUpperCase();
           mapped.department = resolvedDept;
           mapped.emergency_contact_name = item.emergency_contact_name || 'Emergency Contact';
           mapped.emergency_contact_phone = item.emergency_contact_phone || '';
+          mapped.teaching_assignments = item.teaching_assignments || '';
         }
 
         resolvedRows.push(mapped);
@@ -293,7 +314,7 @@ export default function BatchOnboardingModal({ isOpen, onClose, onSuccess, depar
     setStep(2);
     setProgress(0);
 
-    const batchSize = 2;
+    const batchSize = IMPORT_BATCH_SIZE;
     const allResults = [];
 
     const totalBatches = Math.ceil(parsedRows.length / batchSize);
@@ -373,7 +394,7 @@ export default function BatchOnboardingModal({ isOpen, onClose, onSuccess, depar
     // Get the headers used for the parsed template
     const headers = role === 'STUDENT'
       ? ['first_name', 'last_name', 'other_names', 'email', 'gender', 'date_of_birth', 'enrollment_type', 'department', 'form', 'guardian_name', 'guardian_phone', 'residential_address', 'previous_school']
-      : ['first_name', 'last_name', 'other_names', 'email', 'gender', 'date_of_birth', 'nationality', 'national_id', 'marital_status', 'designation', 'employment_type', 'qualification', 'specialization', 'department', 'emergency_contact_name', 'emergency_contact_phone'];
+      : ['first_name', 'last_name', 'other_names', 'email', 'gender', 'date_of_birth', 'nationality', 'national_id', 'marital_status', 'designation', 'class_designation', 'employment_type', 'qualification', 'specialization', 'department', 'emergency_contact_name', 'emergency_contact_phone', 'teaching_assignments'];
 
     const rows = failedResults.map(({ index }) => {
       const origin = parsedRows[index];
@@ -389,9 +410,9 @@ export default function BatchOnboardingModal({ isOpen, onClose, onSuccess, depar
         return [
           origin.user_first_name, origin.user_last_name, origin.user_other_names, origin.user_email,
           origin.gender, origin.date_of_birth, origin.nationality, origin.national_id, origin.marital_status,
-          origin.designation, origin.employment_type, origin.qualification, origin.specialization,
+          origin.designation, forms.find(f => f.id === origin.class_designation)?.name || '', origin.employment_type, origin.qualification, origin.specialization,
           departments.find(d => d.id === origin.department)?.name || '',
-          origin.emergency_contact_name, origin.emergency_contact_phone
+          origin.emergency_contact_name, origin.emergency_contact_phone, origin.teaching_assignments
         ];
       }
     });
@@ -606,15 +627,18 @@ export default function BatchOnboardingModal({ isOpen, onClose, onSuccess, depar
 
       {step === 2 && (
         <div className="batch-step-container step-slide-in u-py-12 u-text-center">
-          <Loader2 className="u-animate-spin spinner u-text-accent-gold u-mx-auto u-mb-6" size={48} />
-          <h3 className="u-text-xl u-font-bold u-mb-2">Ingesting Batch Records</h3>
-          <p className="u-text-text-muted u-max-w-md u-mx-auto u-mb-8">
-            Injecting accounts safely in chunks of 50. Do not close this browser window or refresh the page.
+          <div className="ingestion-loader-wrapper u-mx-auto u-mb-8">
+            <div className="ingestion-loader-ring"></div>
+            <Loader2 className="u-animate-spin spinner u-text-accent-gold ingestion-loader-icon" size={40} />
+          </div>
+          <h3 className="u-text-xl u-font-bold u-mb-3 u-text-white u-tracking-wide">Ingesting Batch Records</h3>
+          <p className="u-text-text-muted u-max-w-md u-mx-auto u-mb-10 u-leading-relaxed">
+            Injecting accounts safely in chunks of <span className="u-text-accent-gold u-font-bold">{IMPORT_BATCH_SIZE}</span>. Do not close this browser window or refresh the page.
           </p>
           <div className="progress-bar-container">
             <div className="progress-bar-fill" style={{ width: `${progress}%` }} />
           </div>
-          <span className="progress-text-label u-text-sm u-font-mono u-text-accent-gold">{progress}% Completed</span>
+          <div className="progress-text-label u-text-sm u-font-mono u-text-accent-gold u-mt-3">{progress}% Completed</div>
         </div>
       )}
 

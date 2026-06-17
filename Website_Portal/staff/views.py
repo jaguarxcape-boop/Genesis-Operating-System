@@ -221,6 +221,46 @@ class TeacherProfileViewSet(TenantAwareViewSetMixin, viewsets.ModelViewSet):
                     if serializer.is_valid():
                         profile = serializer.save(school=school)
                         
+                        class_designation_id = item.get('class_designation')
+                        from academics.models import AcademicYear, AcademicTerm
+                        active_year = AcademicYear.objects.filter(school=school, is_active=True).first()
+                        active_term = None
+                        if active_year:
+                            active_term = AcademicTerm.objects.filter(school=school, year=active_year, is_active=True).first()
+
+                        if class_designation_id and profile.designation == 'CLASS_TEACHER':
+                            if active_term:
+                                FormAssignmentToTeacher.objects.get_or_create(
+                                    teacher=profile,
+                                    form_id=class_designation_id,
+                                    term=active_term,
+                                    school=school,
+                                    defaults={'is_active': True}
+                                )
+
+                        teaching_assignments_raw = item.get('teaching_assignments', '')
+                        if teaching_assignments_raw and active_term:
+                            from academics.models import Subject, SchoolForm
+                            assignments_groups = [g.strip() for g in teaching_assignments_raw.split('|') if g.strip()]
+                            for group in assignments_groups:
+                                if ':' in group:
+                                    subject_part, forms_part = group.split(':', 1)
+                                    subject_name = subject_part.strip()
+                                    subject_obj = Subject.objects.filter(school=school, name__iexact=subject_name).first()
+                                    
+                                    if subject_obj:
+                                        form_names = [f.strip() for f in forms_part.split(',') if f.strip()]
+                                        for fname in form_names:
+                                            form_obj = SchoolForm.objects.filter(school=school, name__iexact=fname).first()
+                                            if form_obj:
+                                                SubjectAssignmentToTeacher.objects.get_or_create(
+                                                    teacher=profile,
+                                                    subject=subject_obj,
+                                                    form=form_obj,
+                                                    term=active_term,
+                                                    school=school
+                                                )
+
                         # Get password from serializer instance (stored during create)
                         password = getattr(serializer, '_generated_password', None) or 'Already set'
                         
