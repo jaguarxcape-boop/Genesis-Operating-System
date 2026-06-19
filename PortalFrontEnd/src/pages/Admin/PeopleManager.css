@@ -63,6 +63,26 @@
 /* Tab Content */
 .directory-content {
     padding: 1.5rem;
+    /* iOS needs an explicit scroll container for nested layouts */
+    min-height: 0;
+}
+
+/* Ensure inner directory areas can scroll on iPhone */
+.directory-content > .u-text-center,
+.directory-content > .approvals-list,
+.directory-content > .table-scroll-container {
+    min-height: 0;
+}
+
+/* Mobile: avoid losing the bottom because of nested overflow/height issues */
+@media (max-width: 768px) {
+    .directory-content {
+        padding: 1rem;
+        /* let iOS compute height properly */
+        min-height: 0;
+        overflow-y: auto;
+        -webkit-overflow-scrolling: touch;
+    }
 }
 
 /* Approvals List */
