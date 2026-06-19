@@ -12,10 +12,81 @@ export default function BatchOnboardingModal({ isOpen, onClose, onSuccess, targe
   const [parsedRows, setParsedRows] = useState([]);
   const [warnings, setWarnings] = useState([]);
   const [hasCriticalErrors, setHasCriticalErrors] = useState(false);
+
+  // Client-side convenience layer for specialization aliasing.
+  // Backend remains authoritative.
+  const SPECIALIZATION_ALIASES = {
+    '': 'OTHER',
+    'OTHER': 'OTHER',
+    'OTHERS': 'OTHER',
+    'NONE': 'OTHER',
+    'N/A': 'OTHER',
+    'NA': 'OTHER',
+
+    'MATHS': 'MATHEMATICS',
+    'MATH': 'MATHEMATICS',
+
+    'SOCIAL STUDIES': 'SOCIAL_STUDIES',
+    'SOCIALSTUDIES': 'SOCIAL_STUDIES',
+
+    'ENGLISH LANGUAGE': 'ENGLISH',
+    'ENGLISHLANGUAGE': 'ENGLISH',
+    'ENG': 'ENGLISH',
+
+    'INTEGRATED SCIENCE': 'SCIENCE',
+    'INTEGRATEDSCIENCE': 'SCIENCE',
+    'BIOLOGY': 'SCIENCE',
+    'PHYSICS': 'SCIENCE',
+    'CHEMISTRY': 'SCIENCE',
+
+    'ICT': 'COMPUTING',
+    'IT': 'COMPUTING',
+    'INFORMATION TECHNOLOGY': 'COMPUTING',
+    'INFORMATIONTECHNOLOGY': 'COMPUTING',
+    'INFO TECH': 'COMPUTING',
+    'COMPUTING SCIENCE': 'COMPUTING',
+
+    'RELIGIOUS AND MORAL EDUCATION': 'RME',
+    'RELIGIOUS EDUCATION': 'RME',
+    'MORAL EDUCATION': 'RME',
+    'RELIGIOUSEDUCATION': 'RME',
+
+    'PRIMARY': 'GENERAL',
+    'GENERAL EDUCATION': 'GENERAL',
+    'GENERALEDUCATION': 'GENERAL',
+  };
+
+  const mapSpecializationAlias = (raw) => {
+    if (raw === null || raw === undefined) return 'OTHER';
+    const str = String(raw).trim();
+    if (!str) return 'OTHER';
+
+    const normalized = str.replace(/\s+/g, ' ').trim().toUpperCase();
+
+    // exact (with spaces)
+    if (Object.prototype.hasOwnProperty.call(SPECIALIZATION_ALIASES, normalized)) {
+      return SPECIALIZATION_ALIASES[normalized];
+    }
+
+    // try without spaces
+    const noSpace = normalized.replace(/\s+/g, '');
+    if (Object.prototype.hasOwnProperty.call(SPECIALIZATION_ALIASES, noSpace)) {
+      return SPECIALIZATION_ALIASES[noSpace];
+    }
+
+    // punctuation-stripped fallback
+    const stripped = normalized.replace(/[\-\.]/g, '');
+    if (Object.prototype.hasOwnProperty.call(SPECIALIZATION_ALIASES, stripped)) {
+      return SPECIALIZATION_ALIASES[stripped];
+    }
+
+    return 'OTHER';
+  };
   const [step, setStep] = useState(1); // 1: Upload & Map, 2: Importing, 3: Completed Summary
   const [isImporting, setIsImporting] = useState(false);
   const [progress, setProgress] = useState(0);
   const [results, setResults] = useState([]);
+  const [apiWarnings, setApiWarnings] = useState([]);
   const [copyFeedback, setCopyFeedback] = useState(false);
   const [expandedErrorRow, setExpandedErrorRow] = useState(null);
   const fileInputRef = useRef(null);
@@ -291,7 +362,8 @@ export default function BatchOnboardingModal({ isOpen, onClose, onSuccess, targe
           mapped.class_designation = resolvedClassDesignation;
           mapped.employment_type = (item.employment_type || 'FULL_TIME').toUpperCase();
           mapped.qualification = (item.qualification || 'DEGREE').toUpperCase();
-          mapped.specialization = (item.specialization || 'GENERAL').toUpperCase();
+          // Convenience mapping: normalize common specialization labels to backend canonical keys.
+          mapped.specialization = mapSpecializationAlias(item.specialization || 'GENERAL');
           mapped.department = resolvedDept;
           mapped.emergency_contact_name = item.emergency_contact_name || 'Emergency Contact';
           mapped.emergency_contact_phone = item.emergency_contact_phone || '';
@@ -328,8 +400,12 @@ export default function BatchOnboardingModal({ isOpen, onClose, onSuccess, targe
         const importApi = role === 'STUDENT' ? bulkImportStudents : bulkImportStaff;
         const response = await importApi(batch, false); // Explicitly pass sendEmail = false to prevent Brevo overhead
 
-        // Collate results
+        // Collate results + soft warnings
         const batchResults = response.results || [];
+        const batchWarnings = response.warnings || [];
+        if (batchWarnings.length > 0) {
+          setApiWarnings(prev => [...prev, ...batchWarnings]);
+        }
         batchResults.forEach(res => {
           allResults.push({
             name: res.name || 'Unknown',
@@ -440,6 +516,7 @@ export default function BatchOnboardingModal({ isOpen, onClose, onSuccess, targe
     setWarnings([]);
     setHasCriticalErrors(false);
     setResults([]);
+    setApiWarnings([]);
     setStep(1);
     setProgress(0);
     setExpandedErrorRow(null);
@@ -644,6 +721,23 @@ export default function BatchOnboardingModal({ isOpen, onClose, onSuccess, targe
 
       {step === 3 && (
         <div className="batch-step-container step-slide-in">
+          {apiWarnings.length > 0 && (
+            <div className="batch-api-warnings-banner" style={{ background: 'rgba(255, 184, 0, 0.12)', border: '1px solid rgba(255, 184, 0, 0.35)', padding: '10px 14px', borderRadius: 10, marginBottom: 16 }}>
+              <div className="u-flex u-items-center u-gap-2">
+                <AlertTriangle size={16} className="u-text-accent-gold" />
+                <div className="u-font-bold u-text-sm">Warnings</div>
+              </div>
+              <ul style={{ marginTop: 8, marginBottom: 0, paddingLeft: 18 }}>
+                {apiWarnings.slice(0, 10).map((w, idx) => (
+                  <li key={idx} style={{ marginBottom: 4 }}>
+                    Row {w.row}: {w.original_value} → {w.mapped_to}. Review teacher profile.
+                  </li>
+                ))}
+                {apiWarnings.length > 10 && <li>...and {apiWarnings.length - 10} more.</li>}
+              </ul>
+            </div>
+          )}
+
           <div className="import-success-header u-text-center u-mb-6">
             <CheckCircle className="u-text-green-500 u-w-16 u-h-16 u-mx-auto u-mb-4" />
             <h3 className="u-text-xl u-font-bold">Onboarding Execution Completed</h3>

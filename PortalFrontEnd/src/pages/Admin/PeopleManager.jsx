@@ -163,7 +163,10 @@ export default function PeopleManager() {
   };
 
   const filteredData = getFilteredData();
-  const paginatedData = filteredData.slice((currentPage - 1) * itemsPerPage, currentPage * itemsPerPage);
+  const totalPages = Math.max(1, Math.ceil(filteredData.length / itemsPerPage));
+  const safePage = Math.min(Math.max(currentPage, 1), totalPages);
+  const paginatedData = filteredData.slice((safePage - 1) * itemsPerPage, safePage * itemsPerPage);
+
 
   if (!roadmap?.structural_ready && !loading) {
     return (
@@ -243,7 +246,8 @@ export default function PeopleManager() {
         )}
       </div>
 
-      <GlassCard className="u-p-0" hover={false}>
+      <GlassCard className="u-p-0" hover={false} style={{ overflow: 'visible' }}>
+
         <div className="directory-tabs">
           <button
             className={`tab-trigger ${activeTab === 'approvals' ? 'active' : ''}`}
@@ -402,12 +406,112 @@ export default function PeopleManager() {
                 </div>
 
               ) : activeTab === 'students' ? (
-                <div className="u-text-center u-text-text-muted u-py-8">
-                  Student directory table is rendered in the mobile component. Switch to desktop width or verify the dedicated table implementation.
+                <div className="pm-people-table pm-people-table--students">
+                  {paginatedData.length === 0 ? (
+                    <div className="u-text-center u-text-text-muted u-py-8">
+                      No students found matching your filters.
+                    </div>
+                  ) : (
+                    <>
+                      <table className="directory-table">
+                        <thead>
+                          <tr>
+                            <th>Student</th>
+                            <th>Student ID</th>
+                            <th>Email</th>
+                            <th>Class</th>
+                            <th>Dept.</th>
+                            <th>Gender</th>
+                            <th>Status</th>
+                          </tr>
+                        </thead>
+                        <tbody>
+                          {paginatedData.map((row) => (
+                            <tr
+                              key={row.id}
+                              onClick={() => setSelectedPerson(row)}
+                              style={{ cursor: 'pointer' }}
+                            >
+                              <td>
+                                <div className="u-text-white u-font-semibold">
+                                  {row.user_first_name} {row.user_last_name}
+                                </div>
+                              </td>
+                              <td>{row.admission_number || '—'}</td>
+                              <td>{row.user_email || '—'}</td>
+                              <td>{row.form_name || 'Unassigned'}</td>
+                              <td>{row.department_name || 'None'}</td>
+                              <td>{row.gender || '—'}</td>
+                              <td>{row.is_active ? 'Active' : 'Inactive'}</td>
+                            </tr>
+                          ))}
+                        </tbody>
+                      </table>
+
+                      <div className="u-mt-4">
+                        <Pagination
+                          currentPage={currentPage}
+                          totalItems={filteredData.length}
+                          itemsPerPage={itemsPerPage}
+                          onPageChange={setCurrentPage}
+                        />
+                      </div>
+                    </>
+                  )}
                 </div>
               ) : (
-                <div className="u-text-center u-text-text-muted u-py-8">
-                  Staff directory table is rendered in the mobile component. Switch to desktop width or verify the dedicated table implementation.
+                <div className="pm-people-table pm-people-table--staff">
+                  {paginatedData.length === 0 ? (
+                    <div className="u-text-center u-text-text-muted u-py-8">
+                      No staff found matching your filters.
+                    </div>
+                  ) : (
+                    <>
+                      <table className="directory-table">
+                        <thead>
+                          <tr>
+                            <th>Staff</th>
+                            <th>Employee ID</th>
+                            <th>Email</th>
+                            <th>Dept.</th>
+                            <th>Assigned Class</th>
+                            <th>Specialization</th>
+                            <th>Status</th>
+                          </tr>
+                        </thead>
+                        <tbody>
+                          {paginatedData.map((row) => (
+                            <tr
+                              key={row.id}
+                              onClick={() => setSelectedPerson(row)}
+                              style={{ cursor: 'pointer' }}
+                            >
+                              <td>
+                                <div className="u-text-white u-font-semibold">
+                                  {row.user_first_name} {row.user_last_name}
+                                </div>
+                              </td>
+                              <td>{row.employee_id || '—'}</td>
+                              <td>{row.user_email || '—'}</td>
+                              <td>{row.department_name || 'None'}</td>
+                              <td>{row.assigned_form_names || 'Unassigned'}</td>
+                              <td>{row.specialization || '—'}</td>
+                              <td>{row.is_active ? 'Active' : 'Inactive'}</td>
+                            </tr>
+                          ))}
+                        </tbody>
+                      </table>
+
+                      <div className="u-mt-4">
+                        <Pagination
+                          currentPage={currentPage}
+                          totalItems={filteredData.length}
+                          itemsPerPage={itemsPerPage}
+                          onPageChange={setCurrentPage}
+                        />
+                      </div>
+                    </>
+                  )}
                 </div>
               )}
             </>
@@ -417,4 +521,3 @@ export default function PeopleManager() {
     </div>
   );
 }
-
