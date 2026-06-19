@@ -9,6 +9,7 @@ import {
 import { PATHS } from '../../routes/paths'
 import { 
   ChevronLeft, 
+  ChevronDown,
   Save, 
   Search, 
   Loader2, 
@@ -82,6 +83,13 @@ export default function TeacherGradeEntry() {
     project_work: 'Project Work',
     exam_score: 'Exam',
   }
+
+  // Dynamic CA max, derived from criteria so the header label always matches
+  // the same caMax used in calculatePreviewTotals (avoids drift from a
+  // hardcoded "60" default when criteria field maxes differ from the norm).
+  const caTotalMax = criteria
+    ? (criteria.test_1_max || 0) + (criteria.test_2_max || 0) + (criteria.group_work_max || 0) + (criteria.project_work_max || 0)
+    : (criteria?.ca_total_max || 60)
 
   const fetchData = async () => {
     if (!activeAssignmentId) {
@@ -518,7 +526,7 @@ export default function TeacherGradeEntry() {
                             </div>
                           )}
                           <div className={`expand-chevron ${expandedStudents.has(s.id) ? 'up' : ''}`}>
-                            <ChevronLeft size={18} />
+                            <ChevronDown size={18} />
                           </div>
                         </div>
                       </div>
@@ -612,7 +620,7 @@ export default function TeacherGradeEntry() {
                       <th>{criteriaLabels.group_work} ({criteria?.group_work_max || 15})</th>
                       <th>{criteriaLabels.test_2} ({criteria?.test_2_max || 15})</th>
                       <th>{criteriaLabels.project_work} ({criteria?.project_work_max || 15})</th>
-                      <th className="ca-total-cell">CA ({criteria?.ca_total_max || 60})</th>
+                      <th className="ca-total-cell">CA ({caTotalMax})</th>
                       <th>{criteriaLabels.exam_score} ({criteria?.exam_max || 100})</th>
                       <th className="grand-total-cell">Total ({criteria?.total_weight || 100})</th>
                       <th>Status</th>
