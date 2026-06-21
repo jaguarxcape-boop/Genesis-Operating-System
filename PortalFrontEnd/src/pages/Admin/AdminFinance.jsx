@@ -41,6 +41,7 @@ import PremiumButton from '../../components/Common/PremiumButton';
 import PremiumModal from '../../components/Common/PremiumModal';
 import {
   getLedgers,
+  getLedgerDetails,
   getFeeStructures,
   getTransactions,
   getFeeCategories,
