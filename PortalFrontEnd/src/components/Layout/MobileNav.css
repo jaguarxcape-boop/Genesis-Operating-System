@@ -78,3 +78,9 @@
     transform: none !important;
   }
 }
+
+@media print {
+  .mobile-nav {
+    display: none !important;
+  }
+}

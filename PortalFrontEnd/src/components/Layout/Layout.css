@@ -105,5 +105,44 @@
   }
 }
 
+/* ================================================================
+   PRINT — Strip the entire app shell so only page content prints
+   ================================================================ */
+@media print {
+  /* Unlock the viewport-locked layout */
+  .layout {
+    position: static !important;
+    height: auto !important;
+    min-height: 0 !important;
+    overflow: visible !important;
+    display: block !important;
+    background: white !important;
+  }
 
+  .layout-body {
+    display: block !important;
+    overflow: visible !important;
+  }
+
+  .layout-main {
+    overflow: visible !important;
+    display: block !important;
+    background: white !important;
+  }
+
+  .layout-content {
+    padding: 0 !important;
+    overflow: visible !important;
+    display: block !important;
+  }
+
+  /* Hide all app shell chrome */
+  .sidebar-premium,
+  .sidebar-mobile-overlay,
+  .mobile-nav,
+  .navbar,
+  .portal-footer-premium {
+    display: none !important;
+  }
+}
 
