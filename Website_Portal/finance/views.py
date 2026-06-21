@@ -101,6 +101,22 @@ class StudentLedgerViewSet(viewsets.ReadOnlyModelViewSet):
     def get_queryset(self):
         return StudentLedgerAccount.objects.filter(school=self.request.user.school).select_related('student__user')
 
+    def retrieve(self, request, *args, **kwargs):
+        instance = self.get_object()
+        serializer = self.get_serializer(instance)
+        data = serializer.data
+        
+        # Get active term to calculate fee breakdown
+        from academics.models import AcademicTerm
+        from .engine import BillingService
+        active_term = AcademicTerm.objects.filter(school=request.user.school, is_active=True).first()
+        if active_term:
+            data['fee_breakdown'] = BillingService.get_term_fee_breakdown(instance, active_term)
+        else:
+            data['fee_breakdown'] = None
+            
+        return Response(data)
+
 # FINANCIAL INTEGRITY: Transactions are append-only. Update and delete are
 # intentionally disabled. Corrections must be made via reversing transactions
 # through TransactionService. Do not re-enable these actions.
@@ -179,6 +195,18 @@ class FinanceOperationsViewSet(viewsets.ViewSet):
         Triggers auto-invoicing for an entire term.
         """
         term = get_object_or_404(AcademicTerm, pk=term_id, school=request.user.school)
+        
+        # Concurrency Protection: Prevent multiple deployments from running simultaneously
+        existing_op = BillingOperation.objects.filter(
+            school=request.user.school,
+            status__in=[BillingOperation.Status.PENDING, BillingOperation.Status.PROCESSING]
+        ).exists()
+        
+        if existing_op:
+            return Response(
+                {'error': 'A billing deployment is already in progress. Please wait for it to complete.'},
+                status=status.HTTP_409_CONFLICT
+            )
         
         # Initialize tracking
         billing_op = BillingOperation.objects.create(

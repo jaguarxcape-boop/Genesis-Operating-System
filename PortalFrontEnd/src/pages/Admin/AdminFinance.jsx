@@ -55,7 +55,8 @@ import {
   getTermProgression,
   getYearComparison,
   closeYear,
-  invoiceTerm
+  invoiceTerm,
+  getLatestBillingOperation
 } from '../../api/admin/finance';
 import { getYears, getForms, getTerms, getDepartments } from '../../api/admin/academics';
 import { getOnboardingStatus, updateInstitutionalIdentity } from '../../api/admin/onboarding';
@@ -109,12 +110,25 @@ const AdminFinance = () => {
   const [selectedDept, setSelectedDept] = useState(null);
   const [selectedForm, setSelectedForm] = useState(null);
   const [selectedLedger, setSelectedLedger] = useState(null);
+  const [ledgerDetails, setLedgerDetails] = useState(null);
+
+  useEffect(() => {
+    if (selectedLedger) {
+      setLedgerDetails(null);
+      getLedgerDetails(selectedLedger.id).then(res => {
+        setLedgerDetails(res);
+      }).catch(err => console.error(err));
+    }
+  }, [selectedLedger]);
   const [ledgerSearchTerm, setLedgerSearchTerm] = useState('');
+  const [ledgerFormFilter, setLedgerFormFilter] = useState('ALL');
+  const [ledgerStatusFilter, setLedgerStatusFilter] = useState('ALL');
   const [txSearchTerm, setTxSearchTerm] = useState('');
   const [txTypeFilter, setTxTypeFilter] = useState('ALL');
   const [ledgerPage, setLedgerPage] = useState(1);
   const itemsPerPage = 25;
   const [submitting, setSubmitting] = useState(false);
+  const [billingStatus, setBillingStatus] = useState(null);
   const [formError, setFormError] = useState(null);
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [financeNavSections, setFinanceNavSections] = useState({
@@ -185,11 +199,18 @@ const AdminFinance = () => {
 
   // Memoized Filtered Data
   const filteredLedgers = useMemo(() => {
-    return ledgers.filter(l =>
-      l.student_name.toLowerCase().includes(ledgerSearchTerm.toLowerCase()) ||
-      l.admission_number.toLowerCase().includes(ledgerSearchTerm.toLowerCase())
-    );
-  }, [ledgers, ledgerSearchTerm]);
+    return ledgers.filter(l => {
+      const matchesSearch = l.student_name.toLowerCase().includes(ledgerSearchTerm.toLowerCase()) ||
+                            l.admission_number.toLowerCase().includes(ledgerSearchTerm.toLowerCase());
+      const matchesForm = ledgerFormFilter === 'ALL' || String(l.student_form) === String(ledgerFormFilter);
+      let matchesStatus = true;
+      const balance = parseFloat(l.balance);
+      if (ledgerStatusFilter === 'OWING') matchesStatus = balance < 0;
+      if (ledgerStatusFilter === 'CLEARED') matchesStatus = balance >= 0;
+
+      return matchesSearch && matchesForm && matchesStatus;
+    });
+  }, [ledgers, ledgerSearchTerm, ledgerFormFilter, ledgerStatusFilter]);
 
   const filteredTransactions = useMemo(() => {
     return transactions.filter(tx => {
@@ -203,7 +224,7 @@ const AdminFinance = () => {
 
   useEffect(() => {
     setLedgerPage(1);
-  }, [ledgerSearchTerm]);
+  }, [ledgerSearchTerm, ledgerFormFilter, ledgerStatusFilter]);
 
   useEffect(() => {
     fetchData();
@@ -222,6 +243,37 @@ const AdminFinance = () => {
     setSidebarOpen(false);
   };
 
+  // --- Polling Billing Status ---
+  useEffect(() => {
+    let interval;
+    const checkStatus = async () => {
+      try {
+        const op = await getLatestBillingOperation();
+        setBillingStatus(op);
+        
+        if (op && op.status === 'COMPLETED' && billingStatus?.status === 'PROCESSING') {
+          // Just finished!
+          notify("Institutional billing deployment successful.", 'success');
+          fetchData();
+        }
+      } catch (err) {
+        // Ignored, might not exist yet
+      }
+    };
+    
+    // Check immediately on mount
+    checkStatus();
+
+    // Poll if it's currently running
+    if (billingStatus?.status === 'PENDING' || billingStatus?.status === 'PROCESSING') {
+      interval = setInterval(checkStatus, 3000);
+    }
+
+    return () => {
+      if (interval) clearInterval(interval);
+    };
+  }, [billingStatus?.status]);
+
   // --- Actions ---
   const handleDeployBilling = async () => {
     if (!activeTerm) {
@@ -238,8 +290,10 @@ const AdminFinance = () => {
     setSubmitting(true);
     try {
       await invoiceTerm(activeTerm.id);
-      notify("Institutional billing deployment successful.", 'success');
-      fetchData();
+      notify("Billing deployment started in background.", 'success');
+      // Trigger a status check which will start the polling loop
+      const op = await getLatestBillingOperation();
+      setBillingStatus(op);
     } catch (err) {
       notify(err.message || "Billing deployment failed.", 'error');
     } finally {
@@ -450,7 +504,14 @@ const AdminFinance = () => {
       </div>
 
       <div className="sidebar-footer">
-        <PremiumButton variant="primary" size="sm" className="full-width" onClick={handleDeployBilling} loading={submitting}>
+        <PremiumButton 
+          variant="primary" 
+          size="sm" 
+          className="full-width" 
+          onClick={handleDeployBilling} 
+          loading={submitting || billingStatus?.status === 'PENDING' || billingStatus?.status === 'PROCESSING'}
+          disabled={submitting || billingStatus?.status === 'PENDING' || billingStatus?.status === 'PROCESSING'}
+        >
           <Zap size={14} className="u-mr-2" />
           Deploy Billing
         </PremiumButton>
@@ -491,7 +552,14 @@ const AdminFinance = () => {
       </div>
 
       <div className="sidebar-footer">
-        <PremiumButton variant="primary" size="sm" className="full-width" onClick={handleDeployBilling} loading={submitting}>
+        <PremiumButton 
+          variant="primary" 
+          size="sm" 
+          className="full-width" 
+          onClick={handleDeployBilling} 
+          loading={submitting || billingStatus?.status === 'PENDING' || billingStatus?.status === 'PROCESSING'}
+          disabled={submitting || billingStatus?.status === 'PENDING' || billingStatus?.status === 'PROCESSING'}
+        >
           <Zap size={14} className="u-mr-2" />
           Deploy Billing
         </PremiumButton>
@@ -635,9 +703,16 @@ const AdminFinance = () => {
               <p>Deploy billing to apply allocated fees to all {ledgers.length} active students for {activeTerm?.name || activeTerm?.term_display || 'this term'}.</p>
             </div>
           </div>
-          <PremiumButton variant="primary" onClick={handleDeployBilling} loading={submitting}>
+          <PremiumButton 
+            variant="primary" 
+            onClick={handleDeployBilling} 
+            loading={submitting}
+            disabled={submitting || billingStatus?.status === 'PENDING' || billingStatus?.status === 'PROCESSING'}
+          >
             <Zap size={16} className="u-mr-2" />
-            Deploy Billing Now
+            {billingStatus?.status === 'PENDING' ? 'Initializing...' : 
+             billingStatus?.status === 'PROCESSING' ? `Processing ${billingStatus.processed || 0} / ${billingStatus.total || '...'} Students` : 
+             'Deploy Billing Now'}
           </PremiumButton>
         </GlassCard>
       </div>
@@ -1568,14 +1643,37 @@ const AdminFinance = () => {
           <h2 className="u-text-2xl u-font-black u-tracking-tight">Institutional Ledger</h2>
           <p className="u-text-muted u-text-sm">Real-time financial status of all registered students.</p>
         </div>
-        <div className="search-box-v2 premium">
-          <Search size={18} className="search-icon" />
-          <DebouncedInput
-            type="text"
-            placeholder="Search student name or admission number..."
-            value={ledgerSearchTerm}
-            onChange={(val) => setLedgerSearchTerm(val)}
-          />
+        <div className="u-flex u-gap-4 u-items-center u-flex-wrap">
+          <select 
+            className="v2-select filter-select"
+            value={ledgerStatusFilter}
+            onChange={(e) => setLedgerStatusFilter(e.target.value)}
+          >
+            <option value="ALL">All Status</option>
+            <option value="OWING">Owing (In Debt)</option>
+            <option value="CLEARED">Fully Paid</option>
+          </select>
+          
+          <select 
+            className="v2-select filter-select"
+            value={ledgerFormFilter}
+            onChange={(e) => setLedgerFormFilter(e.target.value)}
+          >
+            <option value="ALL">All Classes</option>
+            {forms.map(f => (
+              <option key={f.id} value={f.id}>{f.name}</option>
+            ))}
+          </select>
+
+          <div className="search-box-v2 premium">
+            <Search size={18} className="search-icon" />
+            <DebouncedInput
+              type="text"
+              placeholder="Search name or ID..."
+              value={ledgerSearchTerm}
+              onChange={(val) => setLedgerSearchTerm(val)}
+            />
+          </div>
         </div>
       </div>
 
@@ -1828,7 +1926,10 @@ const AdminFinance = () => {
         {selectedLedger && (
           <PremiumModal
             isOpen={!!selectedLedger}
-            onClose={() => setSelectedLedger(null)}
+            onClose={() => {
+              setSelectedLedger(null);
+              setLedgerDetails(null);
+            }}
             title={`Transaction History: ${selectedLedger.student_name}`}
           >
             <div className="ledger-history-modal">
@@ -1840,6 +1941,52 @@ const AdminFinance = () => {
                   </span>
                 </div>
               </div>
+
+              {ledgerDetails?.fee_breakdown && (
+                <div className="fee-breakdown-section u-mb-6">
+                  <h4 className="u-mb-2">Fee Breakdown (Current Term)</h4>
+                  <div className="table-responsive">
+                    <table className="v2-table elite">
+                      <thead>
+                        <tr>
+                          <th>Component</th>
+                          <th className="u-text-right">Amount (GH₵)</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {ledgerDetails.fee_breakdown.breakdown.map((item, idx) => (
+                          <tr key={idx}>
+                            <td>{item.category}</td>
+                            <td className="u-text-right">{item.amount.toFixed(2)}</td>
+                          </tr>
+                        ))}
+                        {ledgerDetails.fee_breakdown.breakdown.length === 0 && (
+                          <tr>
+                            <td>Term Billing</td>
+                            <td className="u-text-right">{ledgerDetails.fee_breakdown.term_total.toFixed(2)}</td>
+                          </tr>
+                        )}
+                        {ledgerDetails.fee_breakdown.arrears > 0 && (
+                          <tr>
+                            <td className="u-text-rose u-font-bold">Arrears (Past Debt)</td>
+                            <td className="u-text-right u-text-rose u-font-bold">{ledgerDetails.fee_breakdown.arrears.toFixed(2)}</td>
+                          </tr>
+                        )}
+                        {ledgerDetails.fee_breakdown.credit_balance > 0 && (
+                          <tr>
+                            <td className="u-text-emerald u-font-bold">Credit Balance</td>
+                            <td className="u-text-right u-text-emerald u-font-bold">({ledgerDetails.fee_breakdown.credit_balance.toFixed(2)})</td>
+                          </tr>
+                        )}
+                        <tr className="u-bg-white-5">
+                          <td className="u-font-bold">Total Payable</td>
+                          <td className="u-text-right u-font-bold">{ledgerDetails.fee_breakdown.total_payable.toFixed(2)}</td>
+                        </tr>
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+              )}
 
               <div className="table-responsive u-overflow-x-auto">
                 <table className="v2-table elite" style={{ minWidth: '800px' }}>

@@ -52,7 +52,7 @@ class StudentFinanceViewSet(viewsets.ViewSet):
         """
         Returns student-specific financial overview with filtered billing breakdown.
         """
-        from academics.models import AcademicYear
+        from academics.models import AcademicYear, AcademicTerm
         from .models import FeeStructure
         from django.db.models import Sum, Q, F, Value, DecimalField
         from django.db.models.functions import Coalesce
@@ -64,6 +64,7 @@ class StudentFinanceViewSet(viewsets.ViewSet):
         # 1. Identify Student's Context
         profile = request.user.student_profile
         active_year = AcademicYear.objects.filter(school=request.user.school, is_active=True).first()
+        active_term = AcademicTerm.objects.filter(school=request.user.school, is_active=True).first()
         
         # 2. Identify Authorized Categories (Assigned to Class)
         # Use unfiltered_objects to ensure we don't miss assignments due to context switches
@@ -75,42 +76,39 @@ class StudentFinanceViewSet(viewsets.ViewSet):
                 school=request.user.school
             ).values_list('category_id', flat=True))
 
-        # 3. Calculate Category-wise Breakdown
+        # 3. Calculate Category-wise Breakdown using BillingService
+        from .engine import BillingService
         billing_summary = []
-        # Aggregate debts and credits per category
-        category_stats = Transaction.objects.filter(
-            ledger=ledger
-        ).values('category__id', 'category__name').annotate(
-            total_debit=Sum(
-                F('amount'),
-                filter=Q(transaction_type__in=[Transaction.TransactionType.INVOICE, Transaction.TransactionType.REFUND])
-            ),
-            total_credit=Sum(
-                F('amount'),
-                filter=Q(transaction_type__in=[Transaction.TransactionType.PAYMENT, Transaction.TransactionType.ADJUSTMENT])
-            )
-        )
-
-        for stat in category_stats:
-            cat_id = stat['category__id']
-            debit = stat['total_debit'] or Decimal('0.00')
-            credit = stat['total_credit'] or Decimal('0.00')
-            outstanding = debit - credit
+        
+        if active_term:
+            fee_breakdown = BillingService.get_term_fee_breakdown(ledger, active_term)
             
-            # Rule: Show a category in the breakdown ONLY if:
-            # 1. The student actually owes money (Outstanding > 0)
-            # 2. OR it's an authorized category AND it has been billed (Total Debit > 0)
-            if outstanding >= 0:
-                is_authorized = cat_id in authorized_categories
-                has_history = debit > 0 # Was it ever actually invoiced?
+            # 1. Add current term breakdown
+            for item in fee_breakdown['breakdown']:
+                billing_summary.append({
+                    'id': str(uuid.uuid4()), # Frontend needs a unique key
+                    'name': item['category'],
+                    'outstanding': item['amount'],
+                    'status': 'BILLED'
+                })
+            
+            # 2. Add arrears if any
+            if fee_breakdown['arrears'] > 0:
+                billing_summary.append({
+                    'id': 'arrears',
+                    'name': 'Arrears (Past Debt)',
+                    'outstanding': fee_breakdown['arrears'],
+                    'status': 'OUTSTANDING'
+                })
                 
-                if outstanding > 0 or (is_authorized and has_history):
-                    billing_summary.append({
-                        'id': cat_id,
-                        'name': stat['category__name'] or "General/Misc",
-                        'outstanding': float(outstanding),
-                        'status': 'CLEARED' if outstanding == 0 else 'OUTSTANDING'
-                    })
+            # 3. Add credit balance if any
+            if fee_breakdown['credit_balance'] > 0:
+                billing_summary.append({
+                    'id': 'credit',
+                    'name': 'Credit Balance',
+                    'outstanding': -fee_breakdown['credit_balance'],
+                    'status': 'CLEARED'
+                })
 
         serializer = StudentLedgerAccountSerializer(ledger)
         # History filter: 

@@ -38,6 +38,7 @@ class TransactionSerializer(TenantAwareSerializerMixin, serializers.ModelSeriali
 class StudentLedgerAccountSerializer(TenantAwareSerializerMixin, serializers.ModelSerializer):
     student_name = serializers.CharField(source='student.user.get_full_name', read_only=True)
     admission_number = serializers.CharField(source='student.admission_number', read_only=True)
+    student_form = serializers.IntegerField(source='student.form_id', read_only=True, allow_null=True)
     currency = serializers.SerializerMethodField()
 
     class Meta:

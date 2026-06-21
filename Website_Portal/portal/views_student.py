@@ -809,33 +809,18 @@ def _get_finance_context(student, term):
     """
     Helper to fetch billing and arrears for the report card.
     """
-    from django.db.models import Sum
-    from finance.models import StudentLedgerAccount, Transaction
+    from finance.models import StudentLedgerAccount
+    from finance.engine import BillingService
     try:
         ledger = StudentLedgerAccount.unfiltered_objects.get(student=student)
-        
-        # Billing for this term (Sum of all invoices)
-        billing = Transaction.unfiltered_objects.filter(
-            ledger=ledger,
-            term=term,
-            transaction_type=Transaction.TransactionType.INVOICE
-        ).aggregate(total=Sum('amount'))['total'] or Decimal('0.00')
-        
-        # Arrears (Negative balance represents debt)
-        arrears = Decimal('0.00')
-        if ledger.balance < 0:
-            arrears = abs(ledger.balance)
-            
-        return {
-            'term_billing': float(billing),
-            'arrears': float(arrears),
-            'currency': 'GH₵',
-            'is_clear': arrears <= 0
-        }
+        return BillingService.get_term_fee_breakdown(ledger, term)
     except StudentLedgerAccount.DoesNotExist:
         return {
-            'term_billing': 0.0,
+            'breakdown': [],
+            'term_total': 0.0,
             'arrears': 0.0,
-            'currency': 'GH₵',
-            'is_clear': True
+            'total_payable': 0.0,
+            'credit_balance': 0.0,
+            'is_clear': True,
+            'currency': 'GH₵'
         }
