@@ -4,6 +4,8 @@ import { teacherGetClassStudents, teacherSubmitAttendance } from '../../api/teac
 import { usePremiumNotification } from '../../context/PremiumNotificationProvider'
 import './TeacherAttendance.css'
 
+const STATUS_OPTIONS = ['PRESENT', 'ABSENT', 'LATE', 'EXCUSED']
+
 export default function TeacherAttendance() {
   const { notify } = usePremiumNotification()
   const { formId } = useParams()
@@ -83,14 +85,20 @@ export default function TeacherAttendance() {
               max={new Date().toISOString().split('T')[0]}
             />
           </div>
-          <div className="bulk-actions" style={{ display: 'flex', gap: '8px' }}>
+          <div className="bulk-actions">
             <button 
-              className="btn-text" 
-              style={{ fontSize: '0.8rem', opacity: 0.8 }}
+              className="btn-text btn-bulk" 
               onClick={() => handleMarkAll('PRESENT')}
               disabled={saving}
             >
               Mark All Present
+            </button>
+            <button 
+              className="btn-text btn-bulk" 
+              onClick={() => handleMarkAll('ABSENT')}
+              disabled={saving}
+            >
+              Mark All Absent
             </button>
           </div>
           <button 
@@ -104,6 +112,7 @@ export default function TeacherAttendance() {
       </header>
 
       <div className="attendance-list-container">
+        {/* Desktop / tablet table view */}
         <table className="attendance-table">
           <thead>
             <tr>
@@ -119,8 +128,11 @@ export default function TeacherAttendance() {
                 <td className="name-cell">{s.name}</td>
                 <td>
                   <div className="status-options">
-                    {['PRESENT', 'ABSENT', 'LATE', 'EXCUSED'].map(opt => (
-                      <label key={opt} className={`status-pill ${s.status === opt ? 'active' : ''}`}>
+                    {STATUS_OPTIONS.map(opt => (
+                      <label
+                        key={opt}
+                        className={`status-pill status-${opt.toLowerCase()} ${s.status === opt ? 'active' : ''}`}
+                      >
                         <input 
                           type="radio"
                           name={`status-${s.id}`}
@@ -137,6 +149,37 @@ export default function TeacherAttendance() {
             ))}
           </tbody>
         </table>
+
+        {/* Mobile card list view */}
+        <div className="attendance-mobile-list">
+          {students.map(s => (
+            <div key={s.id} className={`attendance-card status-border-${s.status.toLowerCase()}`}>
+              <div className="attendance-card-header">
+                <div className="name-meta">
+                  <h4>{s.name}</h4>
+                  <code>{s.admission_number}</code>
+                </div>
+              </div>
+              <div className="status-options">
+                {STATUS_OPTIONS.map(opt => (
+                  <label
+                    key={opt}
+                    className={`status-pill status-${opt.toLowerCase()} ${s.status === opt ? 'active' : ''}`}
+                  >
+                    <input 
+                      type="radio"
+                      name={`status-mobile-${s.id}`}
+                      value={opt}
+                      checked={s.status === opt}
+                      onChange={() => handleStatusChange(s.id, opt)}
+                    />
+                    {opt}
+                  </label>
+                ))}
+              </div>
+            </div>
+          ))}
+        </div>
       </div>
     </div>
   )

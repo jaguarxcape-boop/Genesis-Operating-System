@@ -1,8 +1,5 @@
 .mobile-nav {
-  position: fixed;
-  bottom: 0;
-  left: 0;
-  right: 0;
+  width: 100%;
   height: calc(var(--mobile-nav-height) + var(--mobile-safe-bottom));
   padding-bottom: var(--mobile-safe-bottom);
   background: rgba(15, 23, 42, 0.85);
@@ -11,7 +8,7 @@
   border-top: 1px solid var(--glass-border);
   z-index: 1000;
   display: none; /* Hidden by default, shown in media query */
- 
+  flex-shrink: 0;
 }
 
 .mobile-nav-content {

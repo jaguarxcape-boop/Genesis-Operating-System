@@ -12,6 +12,7 @@ import {
   Search, 
   ExternalLink,
   ShieldAlert,
+  ShieldCheck,
   Mail,
   Calendar,
   X

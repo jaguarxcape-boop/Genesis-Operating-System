@@ -1,6 +1,7 @@
 .layout {
   min-height: 100vh;
-  height: 100vh;
+  min-height: 100dvh;
+  height: 100dvh;
   background: var(--bg-main);
   color: var(--text-primary);
   display: flex;
@@ -39,6 +40,12 @@
   display: flex;
   flex-direction: column;
   gap: 1rem;
+}
+
+/* Global fix for Flexbox min-width: auto bug on all pages */
+.layout-content > * {
+  min-width: 0;
+  width: 100%;
 }
 
 .portal-footer-premium {
@@ -89,16 +96,12 @@
 @media (max-width: 768px) {
   .layout-content {
     padding: 1rem;
-    padding-bottom: calc(1rem + var(--mobile-nav-height) + var(--mobile-safe-bottom));
-    /* Ensures content doesn't get hidden under fixed mobile nav */
   }
 }
 
 @media (max-width: 400px) {
   .layout-content {
     padding: 0.5rem;
-    padding-bottom: calc(0.5rem + var(--mobile-nav-height) + var(--mobile-safe-bottom));
-    /* Ensures content doesn't get hidden under fixed mobile nav */
   }
 }
 
