@@ -2,8 +2,8 @@ import React, { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { 
   teacherGetAttendanceRegister, 
-  teacherSubmitAttendance,
-  teacherBulkMarkAttendance 
+  teacherSubmitAttendanceChunked,
+  teacherBulkMarkAttendanceChunked 
 } from '../../api/teacher/teacher';
 import { CheckCircle2 } from 'lucide-react';
 import { usePremiumNotification } from '../../context/PremiumNotificationProvider';
@@ -26,6 +26,7 @@ export default function AttendanceRegister() {
   const [error, setError] = useState(null);
   const [activeWeekIndex, setActiveWeekIndex] = useState(0);
   const [saving, setSaving] = useState(false);
+  const [progress, setProgress] = useState(null);
   const [selectedStudents, setSelectedStudents] = useState([]);
   const [selectedDays, setSelectedDays] = useState([]);
 
@@ -106,7 +107,10 @@ export default function AttendanceRegister() {
 
     try {
       setSaving(true);
-      await teacherBulkMarkAttendance(formId, selectedStudents, selectedDays);
+      setProgress("0%");
+      await teacherBulkMarkAttendanceChunked(formId, selectedStudents, selectedDays, (current, total) => {
+        setProgress(`${Math.round((current / total) * 100)}%`);
+      });
       await fetchData(); // Refresh data
       setSelectedStudents([]);
       setSelectedDays([]);
@@ -115,6 +119,7 @@ export default function AttendanceRegister() {
       notify("Bulk marking failed: " + err.message, 'error');
     } finally {
       setSaving(false);
+      setProgress(null);
     }
   };
 
@@ -123,11 +128,10 @@ export default function AttendanceRegister() {
 
     try {
       setSaving(true);
-      // We need to submit marks for all editable days in the current week
-      // The backend save_class_attendance_register expects posted_values mapping (enrollmentKey, dayID) -> status
-      // But our React API teacherSubmitAttendance is simpler. 
-      // I'll implement a loop or a specialized bulk save if needed.
-      // For now, I'll submit each day's records.
+      setProgress("0%");
+      
+      let totalRecords = 0;
+      const daysToSave = [];
       
       for (const day of activePanel.days) {
         if (!activePanel.editable_day_count) continue;
@@ -139,8 +143,18 @@ export default function AttendanceRegister() {
             status: cell?.status ?? ''
           };
         });
-
-        await teacherSubmitAttendance(formId, day.date, dayRecords);
+        daysToSave.push({ date: day.date, records: dayRecords });
+        totalRecords += dayRecords.length;
+      }
+      
+      let completedRecords = 0;
+      
+      for (const day of daysToSave) {
+        await teacherSubmitAttendanceChunked(formId, day.date, day.records, (currentChunkEnd) => {
+          const overallProgress = Math.round(((completedRecords + currentChunkEnd) / totalRecords) * 100);
+          setProgress(`${overallProgress}%`);
+        });
+        completedRecords += day.records.length;
       }
 
       notify('Attendance for the week saved successfully!', 'success');
@@ -149,6 +163,7 @@ export default function AttendanceRegister() {
       notify('Save failed: ' + err.message, 'error');
     } finally {
       setSaving(false);
+      setProgress(null);
     }
   };
 
@@ -230,7 +245,7 @@ export default function AttendanceRegister() {
              <button className="btn-premium-secondary" onClick={() => window.print()} style={{ padding: '8px 16px', borderRadius: '10px' }}>Print View</button>
              {selectedStudents.length > 0 && selectedDays.length > 0 && (
                <button className="btn-bulk" onClick={handleBulkMark} disabled={saving}>
-                 Mark {selectedStudents.length} Students Present
+                 {saving ? `Marking... ${progress || ''}` : `Mark ${selectedStudents.length} Students Present`}
                </button>
              )}
           </div>
@@ -350,7 +365,7 @@ export default function AttendanceRegister() {
         <div className="register-footer">
           <p className="save-hint">Click on marks to cycle through states: Present (/) → Absent (A) → Late (L) → Excused (E)</p>
           <button className="btn-save" onClick={handleSaveWeek} disabled={saving}>
-            {saving ? 'Saving...' : 'Save Weekly Attendance'}
+            {saving ? `Saving... ${progress || ''}` : 'Save Weekly Attendance'}
           </button>
         </div>
       )}
