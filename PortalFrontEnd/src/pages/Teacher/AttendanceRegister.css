@@ -2,6 +2,8 @@
 @import '../../styles/variables.css';
 
 .attendance-register-container {
+  width: 100%;
+  min-width: 0;
   max-width: var(--container-max-width);
   margin: 0 auto;
   padding: var(--spacing-4xl) var(--container-padding);
@@ -565,6 +567,7 @@
 
 /* Table Wrap */
 .register-table-wrap {
+  width: 100%;
   overflow-x: auto;
   border-radius: var(--radius-xl);
   border: 1px solid var(--border-color);

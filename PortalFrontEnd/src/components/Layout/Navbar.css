@@ -239,5 +239,9 @@
   }
 }
 
-
+@media print {
+  .navbar {
+    display: none !important;
+  }
+}
 

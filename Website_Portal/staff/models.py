@@ -21,7 +21,9 @@ class TeacherProfile(TenantAwareModel):
         RESIGNED = 'RESIGNED', 'Resigned / Terminated'
 
     class TeacherQualification(models.TextChoices):
+        CERTIFICATE = "CERTIFICATE", "Certificate"
         DIPLOMA = 'DIPLOMA', 'Diploma'
+        HND = 'HND', 'Hnd'
         DEGREE = 'DEGREE', 'Bachelor Degree'
         MASTERS = 'MASTERS', 'Masters Degree'
         PHD = 'PHD', 'PhD'

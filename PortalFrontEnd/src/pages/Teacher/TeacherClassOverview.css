@@ -1,4 +1,6 @@
 .class-overview {
+  width: 100%;
+  min-width: 0;
   max-width: 1200px;
   margin: 0 auto;
   padding: 24px var(--container-padding);
@@ -71,6 +73,7 @@
   .quick-actions-bar {
     flex-direction: column;
     gap: 10px;
+    width: 100%;
   }
   
   .btn-action-primary, .btn-action-secondary {
@@ -233,6 +236,7 @@
   box-shadow: var(--shadow-sm);
   overflow: hidden;
   border: 1px solid var(--border-color);
+  width: 100%;
 }
 
 .roster-controls {
@@ -274,6 +278,7 @@
 
 .roster-table-wrapper {
   overflow-x: auto;
+  width: 100%;
 }
 
 .roster-table {

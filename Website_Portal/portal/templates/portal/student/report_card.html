@@ -663,24 +663,39 @@
                 </div>
                 {% endif %}
 
-                <!-- Fee table (placeholder) -->
+                <!-- Fee table -->
                 <div class="fee-card">
+                    <div class="scale-card-title">Fee Breakdown ({{ finance.currency }})</div>
                     <table class="fee-table">
+                        {% for item in finance.breakdown %}
                         <tr>
-                            <th>School Fee (GH¢)</th>
-                            <td></td>
+                            <th>{{ item.category }}</th>
+                            <td>{{ item.amount|floatformat:2 }}</td>
                         </tr>
+                        {% empty %}
                         <tr>
-                            <th>Fee Arrears</th>
-                            <td></td>
+                            <th>Term Billing</th>
+                            <td>{{ finance.term_total|floatformat:2 }}</td>
                         </tr>
+                        {% endfor %}
+                        
+                        {% if finance.arrears > 0 %}
                         <tr>
-                            <th>Fee (Next Term)</th>
-                            <td></td>
+                            <th>Arrears (Past Debt)</th>
+                            <td style="color: #c82333;">{{ finance.arrears|floatformat:2 }}</td>
                         </tr>
-                        <tr style="font-weight: 700;">
-                            <th>Total</th>
-                            <td></td>
+                        {% endif %}
+                        
+                        {% if finance.credit_balance > 0 %}
+                        <tr>
+                            <th>Credit Balance</th>
+                            <td style="color: #28a745;">({{ finance.credit_balance|floatformat:2 }})</td>
+                        </tr>
+                        {% endif %}
+                        
+                        <tr style="font-weight: 700; background: #eee;">
+                            <th>Total Payable</th>
+                            <td>{{ finance.total_payable|floatformat:2 }}</td>
                         </tr>
                     </table>
                 </div>

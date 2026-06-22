@@ -3,8 +3,112 @@ from .models import TeacherProfile, SubjectAssignmentToTeacher, FormAssignmentTo
 from accounts.models import User
 from portal.api_mixins import TenantAwareSerializerMixin
 
+# Canonical specialization choices are enforced by TeacherProfile.TeacherSpecialization choices.
+# This alias table allows CSV/inputs to map common human labels to canonical codes.
+TEACHER_SPECIALIZATION_ALIASES = {
+    # empty/unknown-like
+    '': 'OTHER',
+    'OTHER': 'OTHER',
+    'OTHERS': 'OTHER',
+    'NONE': 'OTHER',
+    'N/A': 'OTHER',
+    'NA': 'OTHER',
+
+    # Mathematics
+    'MATHS': 'MATHEMATICS',
+    'MATH': 'MATHEMATICS',
+
+    # Social Studies
+    'SOCIAL STUDIES': 'SOCIAL_STUDIES',
+    'SOCIALSTUDIES': 'SOCIAL_STUDIES',
+
+    # English
+    'ENGLISH LANGUAGE': 'ENGLISH',
+    'ENGLISHLANGUAGE': 'ENGLISH',
+    'ENG': 'ENGLISH',
+
+    # Science
+    'INTEGRATED SCIENCE': 'SCIENCE',
+    'INTEGRATEDSCIENCE': 'SCIENCE',
+    'BIOLOGY': 'SCIENCE',
+    'PHYSICS': 'SCIENCE',
+    'CHEMISTRY': 'SCIENCE',
+
+    # Computing
+    'ICT': 'COMPUTING',
+    'IT': 'COMPUTING',
+    'INFORMATION TECHNOLOGY': 'COMPUTING',
+    'INFORMATIONTECHNOLOGY': 'COMPUTING',
+    'INFO TECH': 'COMPUTING',
+    'COMPUTING SCIENCE': 'COMPUTING',
+
+    # RME
+    'RELIGIOUS AND MORAL EDUCATION': 'RME',
+    'RELIGIOUS EDUCATION': 'RME',
+    'MORAL EDUCATION': 'RME',
+    'RELIGIOUSEDUCATION': 'RME',
+
+    # General / Primary
+    'PRIMARY': 'GENERAL',
+    'GENERAL EDUCATION': 'GENERAL',
+    'GENERALEDUCATION': 'GENERAL',
+}
+
 class TeacherProfileAdminSerializer(TenantAwareSerializerMixin, serializers.ModelSerializer):
     user_email = serializers.EmailField(required=False)
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        # Soft warning collector for specialization remapping.
+        # Stored as: { field: [ {row/idx? , original_value, mapped_to} , ...] }
+        if not hasattr(self, 'specialization_warnings'):
+            self.specialization_warnings = {}
+
+    def validate_specialization(self, value):
+        original_value = value
+
+        # Treat empty as OTHER
+        if value is None or (isinstance(value, str) and value.strip() == ''):
+            return 'OTHER'
+
+        normalized = str(value)
+        # Normalize whitespace and case
+        normalized = normalized.strip()
+        normalized = ' '.join(normalized.split())  # collapse internal whitespace
+        normalized_up = normalized.upper()
+
+        # Direct alias resolution
+        mapped = TEACHER_SPECIALIZATION_ALIASES.get(normalized_up)
+
+        # Secondary alias attempt: remove spaces (e.g. SOCIAL STUDIES -> SOCIALSTUDIES)
+        if mapped is None:
+            no_space = normalized_up.replace(' ', '')
+            mapped = (
+                TEACHER_SPECIALIZATION_ALIASES.get(no_space)
+                or TEACHER_SPECIALIZATION_ALIASES.get(normalized_up.replace('-', '').replace('.', ''))
+            )
+
+        if mapped is None:
+            mapped = 'OTHER'
+
+        canonical_keys = {c[0] for c in TeacherProfile.TeacherSpecialization.choices}
+
+        # Store warnings only when we actually had a non-empty input that didn't resolve.
+        # Canonical values shouldn't warn.
+        if mapped == 'OTHER':
+            input_up = str(original_value).strip().upper()
+            if input_up and input_up not in {'OTHER', 'OTHERS', 'NONE', 'N/A', 'NA'} and input_up not in canonical_keys:
+                self.specialization_warnings.setdefault('specialization', []).append({
+                    'original_value': str(original_value),
+                    'mapped_to': mapped,
+                    'message': f"Unrecognised specialization '{original_value}' was saved as OTHER. Please review this teacher's profile."
+                })
+
+        if mapped in canonical_keys:
+            return mapped
+
+        return 'OTHER'
+
     user_username = serializers.CharField(required=False)
     user_first_name = serializers.CharField(required=False)
     user_last_name = serializers.CharField(required=False)

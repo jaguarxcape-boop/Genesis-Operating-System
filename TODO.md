@@ -1,50 +1,8 @@
-# TODO — Vice Principal (Assistant Headmaster) Dashboard — Phase 1
+# TODO
 
-- [ ] Backend: add `AssistantHeadDashboardView` that serves `GET /api/teacher/vp-dashboard/`
-  - [ ] Enforce `IsTeacherUser` + designation check (`VICE_PRINCIPAL`)
-  - [ ] Aggregate institution-wide KPIs + department_overview + grading_health + staff_overview + attendance_summary + enrollment_snapshot
-  - [ ] Return payload matching Phase 1 plan schema
-- [ ] Backend: register endpoint in `Website_Portal/portal/api/api_urls.py` under `/api/teacher/vp-dashboard/`
-- [ ] Frontend: add route constant `VP_DASHBOARD` in `PortalFrontEnd/src/routes/paths.js`
-- [ ] Frontend: register `/teacher/vp-dashboard` route in `PortalFrontEnd/src/routes/index.jsx`
-- [ ] Frontend: update `PortalFrontEnd/src/pages/Common/Dashboard.jsx` to redirect VICE_PRINCIPAL teachers to VP dashboard instead of regular teacher dashboard
-- [ ] Frontend: update `PortalFrontEnd/src/components/Layout/Sidebar.jsx` to conditionally show “Oversight Center” link for VICE_PRINCIPAL teachers
-- [ ] Frontend: implement `PortalFrontEnd/src/pages/Teacher/VPDashboard.jsx`
-  - [ ] Fetch `GET /api/teacher/vp-dashboard/`
-  - [ ] Render the sections from the plan (hero KPIs, department grid, grading health, staff monitoring, attendance, enrollment intelligence)
-- [ ] Frontend: add `PortalFrontEnd/src/pages/Teacher/VPDashboard.css`
-- [ ] Frontend: add API client function for VP dashboard (e.g. `PortalFrontEnd/src/api/teacher/vp-dashboard.js` or extend existing teacher API files)
-- [ ] Testing (UI + API): after implementation
-  - [ ] UI: verify redirect, sidebar, route render, responsive behavior
-  - [ ] API: curl `GET /api/teacher/vp-dashboard/` for VP and non-VP teachers + edge cases
+- [ ] Fix PeopleManager table cutoff on very small screens (<400px)
+  - [ ] Update PeopleManager.css: add extra-small breakpoint (max-width: 399px)
+  - [ ] Ensure table wrapper and cards don’t clip horizontally; allow horizontal scroll where needed
+  - [ ] Tighten paddings/font sizes for the mobile “card-style” table rows
+  - [ ] Verify no new overflow-x: hidden prevents scrolling on tiny screens
 
-# TODO — VP Admission Feature (Student + Teacher) — “All” Scope
-- [ ] Backend: create VP-gated admission endpoints mirroring admin PeopleManager flows
-  - [ ] VP designation gate: `teacher_profile.designation == VICE_PRINCIPAL`
-  - [ ] Pending users list + approve:
-    - [ ] `GET  /api/teacher/vp-admissions/accounts/users/pending/`
-    - [ ] `POST /api/teacher/vp-admissions/accounts/users/<uuid>/approve/`
-  - [ ] Student profiles list/create/update + validate credentials:
-    - [ ] `GET  /api/teacher/vp-admissions/students/profiles/`
-    - [ ] `POST /api/teacher/vp-admissions/students/profiles/`
-    - [ ] `PATCH /api/teacher/vp-admissions/students/profiles/<uuid>/`
-    - [ ] `POST /api/teacher/vp-admissions/students/profiles/validate_credentials/`
-  - [ ] Staff profiles list/create/update:
-    - [ ] `GET  /api/teacher/vp-admissions/staff/profiles/`
-    - [ ] `POST /api/teacher/vp-admissions/staff/profiles/`
-    - [ ] `PATCH /api/teacher/vp-admissions/staff/profiles/<uuid>/`
-- [ ] Backend: register VP admissions URLconf in `Website_Portal/Website_Portal/urls.py` (under `/api/teacher/vp-admissions/`)
-- [ ] Frontend: implement VP admissions page by reusing admin UI components
-  - [ ] New page: `PortalFrontEnd/src/pages/Teacher/VPAdmissions.jsx`
-    - [ ] tabs: Pending / Students / Staff (same structure as `PeopleManager.jsx`)
-    - [ ] reuse `RegistrationModal` (Create Student/Teacher)
-    - [ ] reuse `PersonDetailDrawer` (Edit + status toggle)
-  - [ ] New API client: `PortalFrontEnd/src/api/teacher/vpAdmissions.js`
-    - [ ] map to VP endpoints used by the page (pending/approve/profiles/register/validate)
-- [ ] Frontend: route + navigation
-  - [ ] Add route constant in `PortalFrontEnd/src/routes/paths.js`
-  - [ ] Register page in `PortalFrontEnd/src/routes/index.jsx`
-  - [ ] Add link/CTA from `PortalFrontEnd/src/pages/Teacher/VPDashboard.jsx` (Oversight Center)
-- [ ] Testing (UI + API)
-  - [ ] API: approve/create flows work for VP, blocked for non-VP teacher
-  - [ ] UI: verify create modal submission, drawer patch/save, tab switching, and pagination

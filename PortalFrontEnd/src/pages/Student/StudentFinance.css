@@ -1,5 +1,7 @@
 .finance-container {
   padding-top: 1.5rem !important;
+  width: 100%;
+  min-width: 0;
 }
 
 .student-finance {
@@ -7,6 +9,8 @@
   padding-bottom: 4rem;
   position: relative; /* Anchor for absolute children like the drawer */
   min-height: calc(100vh - 80px);
+  width: 100%;
+  min-width: 0;
 }
 
 .finance-header {
@@ -87,79 +91,14 @@
   grid-template-columns: 420px 1fr;
   gap: 2rem;
   align-items: start;
+  width: 100%;
+  min-width: 0;
 }
 
-@media (max-width: 1200px) {
-  .finance-grid {
-    grid-template-columns: 380px 1fr;
-    gap: 1.5rem;
-  }
-}
-
-@media (max-width: 1024px) {
-  .finance-grid {
-    grid-template-columns: 1fr;
-  }
-  
-  .finance-header {
-    flex-direction: column;
-    align-items: stretch; /* Stretch children to full width */
-    gap: 2rem;
-  }
-  
-  .header-content {
-    width: 100%;
-    overflow-wrap: break-word;
-    word-break: break-word;
-  }
-  
-  .balance-hero {
-    width: 100%;
-  }
-}
-
-@media (max-width: 640px) {
-  .student-finance {
-    padding: 0.5rem;
-  }
-  
-  .finance-header {
-    margin-bottom: 1.5rem;
-    gap: 1rem;
-  }
-
-  .balance-hero {
-    padding: 1.25rem;
-    min-width: 0;
-  }
-  
-  .finance-header h1 {
-    font-size: 1.5rem;
-    margin-bottom: 0.5rem;
-  }
-  
-  .finance-header p {
-    font-size: 0.85rem;
-    line-height: 1.4;
-  }
-  
-  .payment-modes {
-    grid-template-columns: 1fr;
-    gap: 0.75rem;
-  }
-  
-  .ledger-table td, .ledger-table th {
-    padding: 0.75rem 0.5rem;
-    font-size: 0.8rem;
-  }
-  
-  .btn-view-receipt span {
-    display: none;
-  }
-  
-  .btn-view-receipt {
-    padding: 0.4rem;
-  }
+.finance-grid > *,
+.receipt-ledger-stack > * {
+  min-width: 0;
+  width: 100%;
 }
 
 .section-header {
@@ -395,6 +334,8 @@
 
 /* Ledger Table */
 .ledger-table-container {
+  width: 100%;
+  min-width: 0;
   overflow-x: auto;
 }
 
@@ -676,6 +617,79 @@
 @media (max-width: 480px) {
   .error-card-premium {
     padding: 2rem 1.25rem;
+  }
+}
+
+@media (max-width: 1200px) {
+  .finance-grid {
+    grid-template-columns: 380px 1fr;
+    gap: 1.5rem;
+  }
+}
+
+@media (max-width: 1024px) {
+  .finance-grid {
+    grid-template-columns: 1fr;
+  }
+  
+  .finance-header {
+    flex-direction: column;
+    align-items: stretch; /* Stretch children to full width */
+    gap: 2rem;
+  }
+  
+  .header-content {
+    width: 100%;
+    overflow-wrap: break-word;
+    word-break: break-word;
+  }
+  
+  .balance-hero {
+    width: 100%;
+  }
+}
+
+@media (max-width: 640px) {
+  .student-finance {
+    padding: 0.5rem;
+  }
+  
+  .finance-header {
+    margin-bottom: 1.5rem;
+    gap: 1rem;
+  }
+
+  .balance-hero {
+    padding: 1.25rem;
+    min-width: 0;
+  }
+  
+  .finance-header h1 {
+    font-size: 1.5rem;
+    margin-bottom: 0.5rem;
+  }
+  
+  .finance-header p {
+    font-size: 0.85rem;
+    line-height: 1.4;
+  }
+  
+  .payment-modes {
+    grid-template-columns: 1fr;
+    gap: 0.75rem;
+  }
+  
+  .ledger-table td, .ledger-table th {
+    padding: 0.75rem 0.5rem;
+    font-size: 0.8rem;
+  }
+  
+  .btn-view-receipt span {
+    display: none;
+  }
+  
+  .btn-view-receipt {
+    padding: 0.4rem;
   }
 }
 

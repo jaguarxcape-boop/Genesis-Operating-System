@@ -114,7 +114,17 @@ export default function StudentResults() {
         </div>
       </div>
 
-      {academicYears.map((yearGroup, yIdx) => (
+      {academicYears.length === 0 ? (
+        <section className="results-empty-state glass-card">
+          <div className="empty-icon-wrap">
+            <ShieldCheck size={30} />
+          </div>
+          <h2>No archived results yet</h2>
+          <p>
+            Completed term results will appear here once your teachers and administration publish them.
+          </p>
+        </section>
+      ) : academicYears.map((yearGroup, yIdx) => (
         <div key={yIdx} className="academic-year-group">
           <h2 className="year-header">
             <span className="year-dot"></span>
@@ -157,20 +167,20 @@ export default function StudentResults() {
                     <tbody>
                       {termGroup.results.map((res, rIdx) => (
                         <tr key={rIdx}>
-                          <td className="subject-cell">
+                          <td className="subject-cell" data-label="Subject">
                             <div className="subject-info">
                               <span className="subject-name">{res.subject}</span>
                             </div>
                           </td>
-                          <td className="score-cell text-center">
+                          <td className="score-cell text-center" data-label="Score">
                             <span className="score-val">{res.total != null ? res.total.toFixed(1) : '—'}</span>
                           </td>
-                          <td className="grade-cell text-center">
+                          <td className="grade-cell text-center" data-label="Grade">
                             <span className={`grade-chip grade-${res.grade.charAt(0).toLowerCase()}`}>
                               {res.grade}
                             </span>
                           </td>
-                          <td className="action-cell text-right">
+                          <td className="action-cell text-right" data-label="Action">
                             <ChevronRight size={16} className="table-arrow" />
                           </td>
                         </tr>

@@ -22,6 +22,7 @@ export const getTransactions = () => apiGet('/finance/transactions/');
 export const createTransaction = (data) => apiPost('/finance/transactions/', data);
 
 export const invoiceTerm = (termId) => apiPost(`/finance/ops/invoice-term/${termId}/`);
+export const getLatestBillingOperation = () => apiGet('/finance/ops/latest-billing/');
 
 export const getPayrollProfiles = () => apiGet('/finance/payroll/');
 export const processSalary = (data) => apiPost('/finance/salary-payments/', data);

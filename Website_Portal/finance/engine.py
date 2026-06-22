@@ -460,3 +460,53 @@ class InvoiceGenerator:
             billing_op.save(update_fields=['status', 'completed_at'])
 
         return total_count, total_billed
+
+class BillingService:
+    """
+    Provides unified fee breakdown and debt calculations.
+    """
+
+    @classmethod
+    def get_term_fee_breakdown(cls, ledger, term):
+        from .models import Transaction
+        from decimal import Decimal
+
+        term_invoices = Transaction.objects.filter(
+            ledger=ledger,
+            term=term,
+            transaction_type=Transaction.TransactionType.INVOICE,
+            status=Transaction.TransactionStatus.SUCCESS
+        ).select_related('category')
+
+        breakdown = []
+        term_total = Decimal('0.00')
+
+        for invoice in term_invoices:
+            cat_name = invoice.category.name if invoice.category else (invoice.description or "General Fee")
+            breakdown.append({
+                'category': cat_name,
+                'amount': float(invoice.amount)
+            })
+            term_total += invoice.amount
+
+        # Calculate Arrears using FIFO logic
+        outstanding = DebtAgingService.outstanding_invoice_portions(ledger)
+        
+        arrears = Decimal('0.00')
+        for invoice, unpaid_amount in outstanding:
+            if invoice.term_id != term.id:
+                arrears += unpaid_amount
+
+        credit_balance = ledger.balance if ledger.balance > 0 else Decimal('0.00')
+        total_payable = abs(ledger.balance) if ledger.balance < 0 else Decimal('0.00')
+
+        return {
+            'breakdown': breakdown,
+            'term_total': float(term_total),
+            'arrears': float(arrears),
+            'total_payable': float(total_payable),
+            'credit_balance': float(credit_balance),
+            'is_clear': ledger.balance >= 0,
+            'currency': 'GH₵'
+        }
+

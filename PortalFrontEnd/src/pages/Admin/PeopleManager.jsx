@@ -15,7 +15,6 @@ import GenesisLoader from '../../components/Common/GenesisLoader';
 import './PeopleManager.css';
 import './AdminCommon.css';
 
-import PeopleManagerMobile from './PeopleManagerMobile';
 
 export default function PeopleManager() {
   const [searchParams, setSearchParams] = useSearchParams();
@@ -55,23 +54,6 @@ export default function PeopleManager() {
     fetchData();
   }, [activeTab]);
 
-  const [isMobile, setIsMobile] = useState(false);
-
-  useEffect(() => {
-    const mql = window.matchMedia('(max-width: 479px)');
-    const sync = () => setIsMobile(mql.matches);
-    sync();
-
-    // Safari compat
-    if (mql.addEventListener) mql.addEventListener('change', sync);
-    else mql.addListener(sync);
-
-    return () => {
-      if (mql.removeEventListener) mql.removeEventListener('change', sync);
-      else mql.removeListener(sync);
-    };
-  }, []);
-
   useEffect(() => {
     setCurrentPage(1);
   }, [searchQuery, selectedDept, selectedForm, activeTab]);
@@ -79,14 +61,13 @@ export default function PeopleManager() {
   const fetchData = async () => {
     setLoading(true);
     try {
-      // Fetch metadata if not loaded
       if (departments.length === 0 || forms.length === 0) {
         const [deptRes, formRes] = await Promise.all([getDepartments(), getForms()]);
         setDepartments(deptRes?.results || (Array.isArray(deptRes) ? deptRes : []));
         setForms(formRes?.results || (Array.isArray(formRes) ? formRes : []));
       }
 
-      const delay = new Promise(resolve => setTimeout(resolve, 1200)); // Simulation delay
+      const delay = new Promise(resolve => setTimeout(resolve, 1200));
 
       if (activeTab === 'approvals') {
         const [res] = await Promise.all([getPendingUsers(), delay]);
@@ -132,25 +113,21 @@ export default function PeopleManager() {
     else return [];
 
     return baseData.filter(item => {
-      // Search matching
       const nameMatch = `${item.user_first_name} ${item.user_last_name}`.toLowerCase().includes(q) ||
         item.user_email?.toLowerCase().includes(q) ||
         (item.admission_number || item.employee_id)?.toLowerCase().includes(q);
 
       if (!nameMatch) return false;
 
-      // Department matching
       if (selectedDept !== 'all' && String(item.department) !== String(selectedDept)) {
         return false;
       }
 
-      // Form matching
       if (selectedForm !== 'all') {
         if (activeTab === 'students' && String(item.form) !== String(selectedForm)) {
           return false;
         }
         if (activeTab === 'staff') {
-          // item.assigned_forms is a list of IDs
           const assignedIds = item.assigned_forms || [];
           if (!assignedIds.map(String).includes(String(selectedForm))) {
             return false;
@@ -163,39 +140,18 @@ export default function PeopleManager() {
   };
 
   const filteredData = getFilteredData();
-  const paginatedData = filteredData.slice((currentPage - 1) * itemsPerPage, currentPage * itemsPerPage);
+  const totalPages = Math.max(1, Math.ceil(filteredData.length / itemsPerPage));
+  const safePage = Math.min(Math.max(currentPage, 1), totalPages);
+  const paginatedData = filteredData.slice((safePage - 1) * itemsPerPage, safePage * itemsPerPage);
 
-  if (!roadmap?.structural_ready && !loading) {
-    return (
-<div className="container-premium people-manager-lock-container">
-<GlassCard className="pm-lockcard">
-<ShieldAlert className="pm-lockcard-icon" />
-<h2 className="pm-lockcard-title">Governance Lock Active</h2>
-<p className="pm-lockcard-subtitle">
-            Personnel enrollment is restricted until the institutional architecture is established.
-            If you have already created your departments and forms, please trigger a secure re-sync.
-          </p>
-<div className="pm-lockcard-actions">
-            <PremiumButton variant="primary" onClick={() => window.location.href = '/admin/academics'}>
-              Setup Academics Core
-            </PremiumButton>
-            <PremiumButton variant="glass" onClick={handleResync}>
-              <RefreshCw className="icon-sm u-mr-2" /> Re-sync Governance Core
-            </PremiumButton>
-          </div>
-        </GlassCard>
-      </div>
-    );
-  }
-
-  return (
-    <div className="container-premium people-hub-container">
+  // Shared modals and drawer — rendered once, used by all layout sizes
+  const sharedOverlays = (
+    <>
       <RegistrationModal
         isOpen={isModalOpen}
         onClose={() => setIsModalOpen(false)}
         onSuccess={() => fetchData()}
       />
-
       <BatchOnboardingModal
         isOpen={isBatchModalOpen}
         onClose={() => {
@@ -210,22 +166,51 @@ export default function PeopleManager() {
         departments={departments}
         forms={forms}
       />
-
       <PersonDetailDrawer
         person={selectedPerson}
         role={activeTab === 'students' ? 'STUDENT' : 'STAFF'}
         onClose={() => setSelectedPerson(null)}
         onUpdateSuccess={() => fetchData()}
       />
+    </>
+  );
+
+  if (!roadmap?.structural_ready && !loading) {
+    return (
+      <div className="container-premium people-manager-lock-container">
+        {sharedOverlays}
+        <GlassCard className="pm-lockcard">
+          <ShieldAlert className="pm-lockcard-icon" />
+          <h2 className="pm-lockcard-title">Governance Lock Active</h2>
+          <p className="pm-lockcard-subtitle">
+            Personnel enrollment is restricted until the institutional architecture is established.
+            If you have already created your departments and forms, please trigger a secure re-sync.
+          </p>
+          <div className="pm-lockcard-actions">
+            <PremiumButton variant="primary" onClick={() => window.location.href = '/admin/academics'}>
+              Setup Academics Core
+            </PremiumButton>
+            <PremiumButton variant="glass" onClick={handleResync}>
+              <RefreshCw className="icon-sm u-mr-2" /> Re-sync Governance Core
+            </PremiumButton>
+          </div>
+        </GlassCard>
+      </div>
+    );
+  }
+
+  return (
+    <div className="container-premium people-hub-container">
+      {sharedOverlays}
 
       <div className="admin-header">
         <div>
-<h1 className="admin-title">People & <span className="u-text-gradient-imperial">Accounts</span></h1>
+          <h1 className="admin-title">People & <span className="u-text-gradient-imperial">Accounts</span></h1>
           <p className="admin-subtitle">Manage students, staff, and account approvals.</p>
         </div>
 
         {isArchitectureReady ? (
-          <div className="u-flex u-gap-3">
+          <div className="pm-header-actions">
             <PremiumButton variant="glass" size="md" onClick={() => setIsBatchModalOpen(true)}>
               <Users className="icon-sm u-mr-2" /> Batch Onboarding
             </PremiumButton>
@@ -305,116 +290,160 @@ export default function PeopleManager() {
         )}
 
         <div className="directory-content" style={{ position: 'relative', minHeight: '400px', maxWidth: '100%' }}>
-          {isMobile ? (
-            <PeopleManagerMobile
-              activeTab={activeTab}
-              loading={loading}
-              pending={pending}
-              students={students}
-              staff={staff}
-              filteredStudentsCount={getFilteredData().length}
-              filteredStaffCount={getFilteredData().length}
-              currentPage={currentPage}
-              itemsPerPage={itemsPerPage}
-              paginatedData={paginatedData}
-              setSelectedPerson={setSelectedPerson}
-              onApprove={handleApprove}
-              onPageChange={setCurrentPage}
-              searchQuery={searchQuery}
-              selectedDept={selectedDept}
-              selectedForm={selectedForm}
-              setSearchQuery={setSearchQuery}
-              setSelectedDept={setSelectedDept}
-              setSelectedForm={setSelectedForm}
-              departments={departments}
-              forms={forms}
-              isArchitectureReady={isArchitectureReady}
-              roadmap={roadmap}
-              handleResync={handleResync}
-              isModalOpen={isModalOpen}
-              setIsModalOpen={setIsModalOpen}
-              isBatchModalOpen={isBatchModalOpen}
-              setIsBatchModalOpen={setIsBatchModalOpen}
-              setSelectedPersonRole={(r) => r}
-              isMobile={true}
-            />
-          ) : (
-            <>
-              <GenesisLoader loading={loading} message={`Retrieving ${activeTab} metadata...`} />
+          <GenesisLoader loading={loading} message={`Retrieving ${activeTab} metadata...`} />
 
-              {loading ? (
-                <div className="u-text-center u-text-text-muted u-py-8">Synchronizing with Genesis Core...</div>
-              ) : activeTab === 'approvals' ? (
-                <div className="approvals-list">
-                  {pending.length === 0 ? (
-                    <p className="u-text-center u-text-text-muted u-py-8">No pending approvals at the moment.</p>
-                  ) : (
-                    pending.map(user => (
-                      <div key={user.uuid || user.id} className="approval-card">
-                        <div className="u-flex-1">
-                          <div className="approval-user-info">
-                            <div className="user-avatar-placeholder">
-                              {user.first_name?.[0]}
-                            </div>
-                            <div>
-                              <h4 className="u-font-semibold u-text-white">{user.first_name} {user.last_name}</h4>
-                              <p className="u-text-xs u-text-text-muted">{user.email} • Requested Role: <span className="role-badge">{user.role}</span></p>
-                            </div>
-                          </div>
-
-                          {user.role === 'TEACHER' && (
-                            <div className="approval-restrictions">
-                              <p className="u-text-xs u-text-accent-gold u-mt-2 u-flex u-items-center u-font-bold">
-                                <ShieldAlert className="u-w-3 u-h-3 u-mr-1" /> Governance Lockdown:
-                              </p>
-                              <ul className="restrictions-list">
-                                <li>Cannot login to the portal or access assigned classes.</li>
-                                <li>Restricted from recording attendance or academic marks.</li>
-                                <li>No access to institutional reports or student rosters.</li>
-                                <li>Cannot communicate with parents or students via the system.</li>
-                                <li>Profile remains invisible in the institutional directory.</li>
-                              </ul>
-                            </div>
-                          )}
-
-                          {user.role === 'STUDENT' && (
-                            <div className="approval-restrictions">
-                              <p className="u-text-xs u-text-accent-gold u-mt-2 u-flex u-items-center u-font-bold">
-                                <ShieldAlert className="u-w-3 u-h-3 u-mr-1" /> Enrollment Pending:
-                              </p>
-                              <ul className="restrictions-list">
-                                <li>Portal access is disabled for this student.</li>
-                                <li>Cannot view report cards or academic results.</li>
-                                <li>Restricted from viewing financial ledger or paying fees.</li>
-                                <li>Invisible to teachers in class lists and attendance registers.</li>
-                                <li>Institutional identity remains 'Pending' in the registry.</li>
-                              </ul>
-                            </div>
-                          )}
+          {loading ? (
+            <div className="u-text-center u-text-text-muted u-py-8">Synchronizing with Genesis Core...</div>
+          ) : activeTab === 'approvals' ? (
+            <div className="approvals-list">
+              {pending.length === 0 ? (
+                <p className="u-text-center u-text-text-muted u-py-8">No pending approvals at the moment.</p>
+              ) : (
+                pending.map(user => (
+                  <div key={user.uuid || user.id} className="approval-card">
+                    <div className="u-flex-1">
+                      <div className="approval-user-info">
+                        <div className="user-avatar-placeholder">
+                          {user.first_name?.[0]}
                         </div>
-
-                        <PremiumButton onClick={() => handleApprove(user.uuid)} variant="glass" size="sm">
-                          <CheckCircle2 className="icon-sm u-mr-2" /> Approve Access
-                        </PremiumButton>
+                        <div>
+                          <h4 className="u-font-semibold u-text-white">{user.first_name} {user.last_name}</h4>
+                          <p className="u-text-xs u-text-text-muted">{user.email} • Requested Role: <span className="role-badge">{user.role}</span></p>
+                        </div>
                       </div>
-                    ))
-                  )}
-                </div>
 
-              ) : activeTab === 'students' ? (
+                      {user.role === 'TEACHER' && (
+                        <div className="approval-restrictions">
+                          <p className="u-text-xs u-text-accent-gold u-mt-2 u-flex u-items-center u-font-bold">
+                            <ShieldAlert className="u-w-3 u-h-3 u-mr-1" /> Governance Lockdown:
+                          </p>
+                          <ul className="restrictions-list">
+                            <li>Cannot login to the portal or access assigned classes.</li>
+                            <li>Restricted from recording attendance or academic marks.</li>
+                            <li>No access to institutional reports or student rosters.</li>
+                            <li>Cannot communicate with parents or students via the system.</li>
+                            <li>Profile remains invisible in the institutional directory.</li>
+                          </ul>
+                        </div>
+                      )}
+
+                      {user.role === 'STUDENT' && (
+                        <div className="approval-restrictions">
+                          <p className="u-text-xs u-text-accent-gold u-mt-2 u-flex u-items-center u-font-bold">
+                            <ShieldAlert className="u-w-3 u-h-3 u-mr-1" /> Enrollment Pending:
+                          </p>
+                          <ul className="restrictions-list">
+                            <li>Portal access is disabled for this student.</li>
+                            <li>Cannot view report cards or academic results.</li>
+                            <li>Restricted from viewing financial ledger or paying fees.</li>
+                            <li>Invisible to teachers in class lists and attendance registers.</li>
+                            <li>Institutional identity remains 'Pending' in the registry.</li>
+                          </ul>
+                        </div>
+                      )}
+                    </div>
+
+                    <PremiumButton onClick={() => handleApprove(user.uuid)} variant="glass" size="sm">
+                      <CheckCircle2 className="icon-sm u-mr-2" /> Approve Access
+                    </PremiumButton>
+                  </div>
+                ))
+              )}
+            </div>
+
+          ) : activeTab === 'students' ? (
+            <div className="table-scroll-container">
+              {paginatedData.length === 0 ? (
                 <div className="u-text-center u-text-text-muted u-py-8">
-                  Student directory table is rendered in the mobile component. Switch to desktop width or verify the dedicated table implementation.
+                  No students found matching your filters.
                 </div>
               ) : (
-                <div className="u-text-center u-text-text-muted u-py-8">
-                  Staff directory table is rendered in the mobile component. Switch to desktop width or verify the dedicated table implementation.
-                </div>
+                <>
+                  <table className="directory-table">
+                    <thead>
+                      <tr>
+                        <th>Student</th>
+                        <th>Student ID</th>
+                        <th>Email</th>
+                        <th>Class</th>
+                        <th>Dept.</th>
+                        <th>Gender</th>
+                        <th>Status</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {paginatedData.map((row) => (
+                        <tr key={row.id} onClick={() => setSelectedPerson(row)} style={{ cursor: 'pointer' }}>
+                          <td data-label="Student"><div className="u-text-white u-font-semibold">{row.user_first_name} {row.user_last_name}</div></td>
+                          <td data-label="Student ID">{row.admission_number || '—'}</td>
+                          <td data-label="Email">{row.user_email || '—'}</td>
+                          <td data-label="Class">{row.form_name || 'Unassigned'}</td>
+                          <td data-label="Dept.">{row.department_name || 'None'}</td>
+                          <td data-label="Gender">{row.gender || '—'}</td>
+                          <td data-label="Status">{row.is_active ? 'Active' : 'Inactive'}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                  <div className="u-mt-4">
+                    <Pagination
+                      currentPage={currentPage}
+                      totalItems={filteredData.length}
+                      itemsPerPage={itemsPerPage}
+                      onPageChange={setCurrentPage}
+                    />
+                  </div>
+                </>
               )}
-            </>
+            </div>
+          ) : (
+            <div className="table-scroll-container">
+              {paginatedData.length === 0 ? (
+                <div className="u-text-center u-text-text-muted u-py-8">
+                  No staff found matching your filters.
+                </div>
+              ) : (
+                <>
+                  <table className="directory-table">
+                    <thead>
+                      <tr>
+                        <th>Staff</th>
+                        <th>Employee ID</th>
+                        <th>Email</th>
+                        <th>Dept.</th>
+                        <th>Assigned Class</th>
+                        <th>Specialization</th>
+                        <th>Status</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {paginatedData.map((row) => (
+                        <tr key={row.id} onClick={() => setSelectedPerson(row)} style={{ cursor: 'pointer' }}>
+                          <td data-label="Staff"><div className="u-text-white u-font-semibold">{row.user_first_name} {row.user_last_name}</div></td>
+                          <td data-label="Employee ID">{row.employee_id || '—'}</td>
+                          <td data-label="Email">{row.user_email || '—'}</td>
+                          <td data-label="Dept.">{row.department_name || 'None'}</td>
+                          <td data-label="Assigned Class">{row.assigned_form_names || 'Unassigned'}</td>
+                          <td data-label="Specialization">{row.specialization || '—'}</td>
+                          <td data-label="Status">{row.is_active ? 'Active' : 'Inactive'}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                  <div className="u-mt-4">
+                    <Pagination
+                      currentPage={currentPage}
+                      totalItems={filteredData.length}
+                      itemsPerPage={itemsPerPage}
+                      onPageChange={setCurrentPage}
+                    />
+                  </div>
+                </>
+              )}
+            </div>
           )}
         </div>
       </GlassCard>
     </div>
   );
 }
-

@@ -13,6 +13,8 @@ const IMPORT_CHUNK_SIZE = Math.max(
   Number.parseInt(import.meta.env.VITE_IMPORT_CHUNK_SIZE || '3', 10) || 3
 )
 
+const ATTENDANCE_CHUNK_SIZE = 4;
+
 /**
  * Import student assessments from Excel in chunks
  * @param {File} file - The Excel file to import
@@ -325,6 +327,34 @@ export async function teacherSubmitAttendance(formId, date, records) {
 }
 
 /**
+ * Submit attendance for a class in chunks
+ * @param {number|string} formId 
+ * @param {string} date - 'YYYY-MM-DD'
+ * @param {array} records - [{ student_id, status }]
+ * @param {function} onProgress - Callback for progress updates (current, total)
+ */
+export async function teacherSubmitAttendanceChunked(formId, date, records, onProgress) {
+  const chunkSize = ATTENDANCE_CHUNK_SIZE;
+  const allResponses = [];
+
+  if (onProgress) {
+    onProgress(0, records.length);
+  }
+
+  for (let i = 0; i < records.length; i += chunkSize) {
+    const chunk = records.slice(i, i + chunkSize);
+    const response = await teacherSubmitAttendance(formId, date, chunk);
+    allResponses.push(response);
+
+    if (onProgress) {
+      onProgress(Math.min(i + chunkSize, records.length), records.length);
+    }
+  }
+
+  return allResponses;
+}
+
+/**
  * Get the full attendance register context for a form
  * @param {number|string} formId 
  */
@@ -344,6 +374,34 @@ export async function teacherBulkMarkAttendance(formId, studentIds, dayIds) {
     student_ids: studentIds,
     calendar_day_ids: dayIds
   })
+}
+
+/**
+ * Bulk mark students as PRESENT for selected days in chunks
+ * @param {number|string} formId 
+ * @param {array} studentIds 
+ * @param {array} dayIds 
+ * @param {function} onProgress - Callback for progress updates (current, total)
+ */
+export async function teacherBulkMarkAttendanceChunked(formId, studentIds, dayIds, onProgress) {
+  const chunkSize = ATTENDANCE_CHUNK_SIZE;
+  const allResponses = [];
+
+  if (onProgress) {
+    onProgress(0, studentIds.length);
+  }
+
+  for (let i = 0; i < studentIds.length; i += chunkSize) {
+    const chunk = studentIds.slice(i, i + chunkSize);
+    const response = await teacherBulkMarkAttendance(formId, chunk, dayIds);
+    allResponses.push(response);
+
+    if (onProgress) {
+      onProgress(Math.min(i + chunkSize, studentIds.length), studentIds.length);
+    }
+  }
+
+  return allResponses;
 }
 
 /**
@@ -376,7 +434,7 @@ export async function teacherUpdateProfile(data) {
     })
     return apiPatch('/auth/me/', formData)
   }
-  
+
   return apiPatch('/auth/me/', data)
 }
 

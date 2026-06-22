@@ -115,13 +115,14 @@ export default function StudentReportCard() {
     <div className="report-container">
       {/* Action Bar (hidden in print) */}
       <div className="report-actions no-print">
-        <button onClick={() => navigate(-1)} className="btn-back">
-          <span className="icon">←</span> Back to Results
+        <button onClick={() => navigate(-1)} className="btn-back" aria-label="Back to results archive">
+          <span className="icon" aria-hidden="true">←</span>
+          <span>Back to Results</span>
         </button>
         
         <div className="action-center">
           <div className="term-switcher">
-            <label htmlFor="term-select">View Another Term:</label>
+            <label htmlFor="term-select">View Term</label>
             <select 
               id="term-select" 
               value={term.id} 
@@ -230,13 +231,13 @@ export default function StudentReportCard() {
             <tbody>
               {grade_rows.map((row, idx) => (
                 <tr key={idx}>
-                  <td className="subject-name">{row.subject_name}</td>
-                  <td>{row.ca_weighted ?? '—'}</td>
-                  <td>{row.exam_weighted ?? '—'}</td>
-                  <td className="total-cell">{row.total_score ?? '—'}</td>
-                  <td className="grade-cell">{row.grade}</td>
-                  <td>{row.position}</td>
-                  <td className="remark-cell">
+                  <td className="subject-name" data-label="Subject">{row.subject_name}</td>
+                  <td data-label="Class Score">{row.ca_weighted ?? '—'}</td>
+                  <td data-label="Exam Score">{row.exam_weighted ?? '—'}</td>
+                  <td className="total-cell" data-label="Total Score">{row.total_score ?? '—'}</td>
+                  <td className="grade-cell" data-label="Grade">{row.grade}</td>
+                  <td data-label="Position">{row.position}</td>
+                  <td className="remark-cell" data-label="Remarks">
                     {row.is_pending ? (
                       <span className="badge-pending">Pending</span>
                     ) : (
@@ -332,12 +333,12 @@ export default function StudentReportCard() {
                 <div className="finance-grid">
                   <div className="finance-row">
                     <span className="label">TERM BILLING:</span>
-                    <span className="value">{finance.currency} {finance.term_billing.toLocaleString(undefined, {minimumFractionDigits: 2})}</span>
+                    <span className="value">{finance.currency} {(finance.term_billing ?? 0).toLocaleString(undefined, {minimumFractionDigits: 2})}</span>
                   </div>
                   <div className="finance-row">
                     <span className="label">OUTSTANDING ARREARS:</span>
-                    <span className={`value ${finance.arrears > 0 ? 'debt' : 'clear'}`}>
-                      {finance.currency} {finance.arrears.toLocaleString(undefined, {minimumFractionDigits: 2})}
+                    <span className={`value ${(finance.arrears ?? 0) > 0 ? 'debt' : 'clear'}`}>
+                      {finance.currency} {(finance.arrears ?? 0).toLocaleString(undefined, {minimumFractionDigits: 2})}
                     </span>
                   </div>
                 </div>
