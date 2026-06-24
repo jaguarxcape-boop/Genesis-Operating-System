@@ -29,10 +29,14 @@ MANIFEST
 # Django
 *.sqlite3
 db.sqlite3
-.env
-.env.local
-staticfiles/
-
+Website_Portal/db.sqlite3
+Website_Portal/db.sqlite3-shm
+Website_Portal/db.sqlite3-wal
+Website_Portal/.env
+Website_Portal/.env.local
+Website_Portal/staticfiles/
+Website_Portal/media/
+Website_Portal/*.sqlite3
 # IDE
 .vscode/
 .idea/
