@@ -30,10 +30,7 @@
       "src": "/static/(admin|rest_framework)/(.*)",
       "dest": "/Website_Portal/vercel_wsgi.py"
     },
-    {
-      "src": "/static/(.*)",
-      "dest": "/$1"
-    },
+    { "handle": "filesystem" },
     {
       "src": "/(.*)",
       "dest": "/index.html"
