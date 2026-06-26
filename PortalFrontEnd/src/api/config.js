@@ -4,41 +4,41 @@
  */
 
 const getPlatformDomain = () => {
-  const hostname = window.location.hostname;
+    const hostname = window.location.hostname;
 
-  // 1. Explicit environment variable (supports comma-separated list)
-  const envDomains = import.meta.env.VITE_PLATFORM_DOMAIN;
-  if (envDomains && envDomains !== 'localhost') {
-      const domains = envDomains.split(',').map(d => d.trim().replace(/^https?:\/\//, '').split(':')[0]);
-      for (const domain of domains) {
-          if (hostname === domain || hostname.endsWith(`.${domain}`)) {
-              return domain;
-          }
-      }
-  }
+    // 1. Explicit environment variable (supports comma-separated list)
+    const envDomains = import.meta.env.VITE_PLATFORM_DOMAIN;
+    if (envDomains && envDomains !== 'localhost') {
+        const domains = envDomains.split(',').map(d => d.trim().replace(/^https?:\/\//, '').split(':')[0]);
+        for (const domain of domains) {
+            if (hostname === domain || hostname.endsWith(`.${domain}`)) {
+                return domain;
+            }
+        }
+    }
 
-  // 2. Auto-Discovery for Render & Custom Domains
-  // Handle localhost (including subdomains like school.localhost)
-  if (hostname === 'localhost' || hostname.endsWith('.localhost') || hostname === '127.0.0.1') return 'localhost';
+    // 2. Auto-Discovery for Render & Custom Domains
+    // Handle localhost (including subdomains like school.localhost)
+    if (hostname === 'localhost' || hostname.endsWith('.localhost') || hostname === '127.0.0.1') return 'localhost';
 
-  const parts = hostname.split('.');
-  
-  // Handle .onrender.com
-  if (hostname.endsWith('.onrender.com')) {
-      if (parts.length === 3) return hostname;
-      if (parts.length > 3) return parts.slice(-3).join('.');
-  }
+    const parts = hostname.split('.');
 
-  // Handle Custom Domains (e.g. genesisengine.org or school.genesisengine.org)
-  // We assume the last two parts are the platform apex (works for .org, .com, .net, etc.)
-  if (parts.length >= 2) {
-      // Basic check to avoid IP addresses
-      if (!/^\d/.test(hostname)) {
-          return parts.slice(-2).join('.');
-      }
-  }
+    // Handle .onrender.com
+    if (hostname.endsWith('.onrender.com')) {
+        if (parts.length === 3) return hostname;
+        if (parts.length > 3) return parts.slice(-3).join('.');
+    }
 
-  return 'localhost';
+    // Handle Custom Domains (e.g. genesisengine.org or school.genesisengine.org)
+    // We assume the last two parts are the platform apex (works for .org, .com, .net, etc.)
+    if (parts.length >= 2) {
+        // Basic check to avoid IP addresses
+        if (!/^\d/.test(hostname)) {
+            return parts.slice(-2).join('.');
+        }
+    }
+
+    return 'localhost';
 };
 
 
@@ -49,45 +49,45 @@ const getPlatformDomain = () => {
 export const PLATFORM_DOMAIN = getPlatformDomain();
 
 const getApiBaseUrl = () => {
-  const protocol = window.location.protocol.replace(':', '');
-  const hostname = window.location.hostname;
-  const currentHost = window.location.host;
+    const protocol = window.location.protocol.replace(':', '');
+    const hostname = window.location.hostname;
+    const currentHost = window.location.host;
 
-  // 1. Explicit Environment Variable (if provided and single)
-  let base = import.meta.env.VITE_PLATFORM_DOMAIN;
-  if (base && base.includes(',')) base = null; // List of domains, not an API host
+    // 1. Explicit Environment Variable (if provided and single)
+    let base = import.meta.env.VITE_PLATFORM_DOMAIN;
+    if (base && base.includes(',')) base = null; // List of domains, not an API host
 
-  // 2. Intelligent Auto-Discovery
-  if (!base) {
-      const isLocalhostEnv = hostname === 'localhost' || hostname.endsWith('.localhost') || hostname === '127.0.0.1';
-      if (isLocalhostEnv) {
-          // Special case for local dev: API is usually on 8000, Frontend on 5173
-          // If we are on a subdomain (e.g. school.localhost:5173), we want school.localhost:8000/api
-          const port = window.location.port;
-          if (port === '5173') {
-              return `${protocol}://${hostname}:8000/api`;
-          }
-          return `${protocol}://localhost:8000/api`;
-      } else {
-          base = currentHost; // Default for Render/Production (same-domain API)
-      }
-  }
+    // 2. Intelligent Auto-Discovery
+    if (!base) {
+        const isLocalhostEnv = hostname === 'localhost' || hostname.endsWith('.localhost') || hostname === '127.0.0.1';
+        if (isLocalhostEnv) {
+            // Special case for local dev: API is usually on 8000, Frontend on 5173
+            // If we are on a subdomain (e.g. school.localhost:5173), we want school.localhost:8000/api
+            const port = window.location.port;
+            if (port === '5173') {
+                return `${protocol}://${hostname}:8000/api`;
+            }
+            return `${protocol}://localhost:8000/api`;
+        } else {
+            base = currentHost; // Default for Render/Production (same-domain API)
+        }
+    }
 
-  // 3. Final Construction
-  // If we are already on the same host as the API, just return it
-  if (base === currentHost) {
-      return `${protocol}://${currentHost}/api`;
-  }
+    // 3. Final Construction
+    // If we are already on the same host as the API, just return it
+    if (base === currentHost) {
+        return `${protocol}://${currentHost}/api`;
+    }
 
-  // Fallback for cases where API is on a different root domain (explicitly set)
-  return `${protocol}://${base}/api`;
+    // Fallback for cases where API is on a different root domain (explicitly set)
+    return `${protocol}://${base}/api`;
 };
 
 const getMediaBaseUrl = () => {
     const envUrl = import.meta.env.VITE_MEDIA_BASE_URL;
     if (envUrl) return envUrl;
-    
-    if (import.meta.env.PROD) return ''; 
+
+    if (import.meta.env.PROD) return '';
 
     // Mirror the API base logic for local dev
     const protocol = window.location.protocol.replace(':', '');
@@ -110,12 +110,12 @@ export const getInstitutionalUrl = (subdomain, path = '') => {
     const protocol = window.location.protocol;
     const hostname = window.location.hostname;
     const port = window.location.port ? `:${window.location.port}` : '';
-    
+
     // 1. If we are on a production domain, always use that domain for links
     if (PLATFORM_DOMAIN !== 'localhost') {
-        return `${protocol}//${subdomain}.${PLATFORM_DOMAIN}${port}${path}`;
+        return `${protocol}//${subdomain}.6${PLATFORM_DOMAIN}${port}${path}`;
     }
-    
+
     // 2. Development Fallback (localhost)
     return `${protocol}//${subdomain}.localhost${port}${path}`;
 };
