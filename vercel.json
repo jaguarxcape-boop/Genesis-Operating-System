@@ -1,0 +1,38 @@
+{
+  "version": 2,
+  "builds": [
+    {
+      "src": "PortalFrontEnd/package.json",
+      "use": "@vercel/static-build",
+      "config": {
+        "distDir": "dist"
+      }
+    },
+    {
+      "src": "Website_Portal/vercel_wsgi.py",
+      "use": "@vercel/python",
+      "config": {
+        "maxLambdaSize": "15mb",
+        "runtime": "python3.12"
+      }
+    }
+  ],
+  "routes": [
+    {
+      "src": "/api/(.*)",
+      "dest": "/Website_Portal/vercel_wsgi.py"
+    },
+    {
+      "src": "/admin/(.*)",
+      "dest": "/Website_Portal/vercel_wsgi.py"
+    },
+    {
+      "src": "/static/(.*)",
+      "dest": "/Website_Portal/vercel_wsgi.py"
+    },
+    {
+      "src": "/(.*)",
+      "dest": "/PortalFrontEnd/$1"
+    }
+  ]
+}

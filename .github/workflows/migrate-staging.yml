@@ -1,0 +1,35 @@
+name: Staging Database Migration (Neon)
+
+on:
+  push:
+    branches:
+      - staging
+
+jobs:
+  migrate:
+    runs-on: ubuntu-latest
+    
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: 'pip'
+          
+      - name: Install Dependencies
+        run: |
+          cd Website_Portal
+          pip install -r requirements.txt
+          
+      - name: Run Migrations
+        env:
+          DATABASE_URL: ${{ secrets.STAGING_DATABASE_URL }}
+          DJANGO_ENV: staging
+          DJANGO_SECRET_KEY: ${{ secrets.STAGING_SECRET_KEY }}
+          DJANGO_DEBUG: "False"
+        run: |
+          cd Website_Portal
+          python manage.py migrate
