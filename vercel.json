@@ -32,11 +32,11 @@
     },
     {
       "src": "/static/(.*)",
-      "dest": "/PortalFrontEnd/dist/$1"
+      "dest": "/$1"
     },
     {
       "src": "/(.*)",
-      "dest": "/PortalFrontEnd/dist/$1"
+      "dest": "/index.html"
     }
   ]
 }
