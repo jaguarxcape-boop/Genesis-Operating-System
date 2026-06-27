@@ -1,10 +1,10 @@
 import React, { useState, useEffect } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import { Users, UserPlus, CheckCircle2, Search, Filter, ShieldAlert, RefreshCw, BookOpen, Building2 } from 'lucide-react';
+import { Users, UserPlus, CheckCircle2, Search, ShieldAlert, RefreshCw } from 'lucide-react';
 import { useAuthStore } from '../../store/authStore';
 import GlassCard from '../../components/Common/GlassCard';
 import PremiumButton from '../../components/Common/PremiumButton';
-import { getPendingUsers, approveUser, getStudents, getStaff } from '../../api/admin/people';
+import { getPendingUsers, approveUser, getStudents, getStaff, getSubjectAssignments } from '../../api/admin/people';
 import { getDepartments, getForms } from '../../api/admin/academics';
 
 import RegistrationModal from '../../components/Admin/RegistrationModal';
@@ -33,6 +33,13 @@ export default function PeopleManager() {
   const [forms, setForms] = useState([]);
   const [selectedDept, setSelectedDept] = useState('all');
   const [selectedForm, setSelectedForm] = useState('all');
+  const [selectedSubject, setSelectedSubject] = useState('all');
+  const [selectedStatus, setSelectedStatus] = useState('all');
+  const [selectedGender, setSelectedGender] = useState('all');
+  const [selectedSpecialization, setSelectedSpecialization] = useState('all');
+  const [selectedIsClassTeacher, setSelectedIsClassTeacher] = useState('all');
+  const [selectedRole, setSelectedRole] = useState('all');
+  const [subjectAssignments, setSubjectAssignments] = useState([]);
 
   const [currentPage, setCurrentPage] = useState(1);
   const itemsPerPage = 20;
@@ -42,12 +49,8 @@ export default function PeopleManager() {
 
   useEffect(() => {
     const tab = searchParams.get('tab');
-    if (tab && tab !== activeTab) {
-      setActiveTab(tab);
-    }
-    if (searchParams.get('batch') === 'true') {
-      setIsBatchModalOpen(true);
-    }
+    if (tab && tab !== activeTab) setActiveTab(tab);
+    if (searchParams.get('batch') === 'true') setIsBatchModalOpen(true);
   }, [searchParams]);
 
   useEffect(() => {
@@ -56,7 +59,8 @@ export default function PeopleManager() {
 
   useEffect(() => {
     setCurrentPage(1);
-  }, [searchQuery, selectedDept, selectedForm, activeTab]);
+  }, [searchQuery, selectedDept, selectedForm, selectedSubject, selectedStatus, selectedGender, selectedSpecialization, selectedRole, selectedIsClassTeacher, activeTab]);
+
 
   const fetchData = async () => {
     setLoading(true);
@@ -78,8 +82,9 @@ export default function PeopleManager() {
         setStudents(res?.results || (Array.isArray(res) ? res : []));
       }
       if (activeTab === 'staff') {
-        const [res] = await Promise.all([getStaff(), delay]);
+        const [res, assignments] = await Promise.all([getStaff(), getSubjectAssignments(), delay]);
         setStaff(res?.results || (Array.isArray(res) ? res : []));
+        setSubjectAssignments(assignments?.results || (Array.isArray(assignments) ? assignments : []));
       }
     } catch (err) {
       console.error(err);
@@ -104,6 +109,18 @@ export default function PeopleManager() {
     setLoading(false);
   };
 
+  const clearFilters = () => {
+    setSearchQuery('');
+    setSelectedDept('all');
+    setSelectedForm('all');
+    setSelectedSubject('all');
+    setSelectedStatus('all');
+    setSelectedGender('all');
+    setSelectedSpecialization('all');
+    setSelectedIsClassTeacher('all');
+    setSelectedRole('all');
+  };
+
   const getFilteredData = () => {
     const q = searchQuery.toLowerCase();
 
@@ -112,27 +129,86 @@ export default function PeopleManager() {
     else if (activeTab === 'staff') baseData = staff;
     else return [];
 
+    if (activeTab === 'staff') {
+      const assignmentsByTeacher = subjectAssignments.reduce((map, assignment) => {
+        const teacherId = String(assignment.teacher);
+        if (!map[teacherId]) map[teacherId] = [];
+        map[teacherId].push(assignment);
+        return map;
+      }, {});
+
+            baseData = baseData.map(item => {
+        const teacherAssignments = assignmentsByTeacher[String(item.id)] || [];
+        return {
+          ...item,
+          assigned_subject_ids: teacherAssignments.map(a => a.subject).filter(Boolean),
+          assigned_subject_names: teacherAssignments.map(a => a.subject_name).filter(Boolean),
+          assigned_subject_pairs: teacherAssignments
+            .filter(a => a.subject_name || a.form_name)
+            .map(a => ({
+              subject: a.subject_name || 'Unknown subject',
+              form: a.form_name || 'Unassigned class',
+            })),
+          assigned_forms: teacherAssignments
+            .map(a => a.form)
+            .filter(Boolean),
+          assigned_form_names: Array.from(new Set(
+            teacherAssignments
+              .map(a => a.form_name)
+              .filter(Boolean)
+          )).join(', ')
+        };
+      });
+    }
+
     return baseData.filter(item => {
-      const nameMatch = `${item.user_first_name} ${item.user_last_name}`.toLowerCase().includes(q) ||
+      const nameMatch =
+        `${item.user_first_name} ${item.user_last_name}`.toLowerCase().includes(q) ||
         item.user_email?.toLowerCase().includes(q) ||
         (item.admission_number || item.employee_id)?.toLowerCase().includes(q);
 
       if (!nameMatch) return false;
 
-      if (selectedDept !== 'all' && String(item.department) !== String(selectedDept)) {
-        return false;
-      }
+      if (selectedDept !== 'all' && String(item.department) !== String(selectedDept)) return false;
 
       if (selectedForm !== 'all') {
-        if (activeTab === 'students' && String(item.form) !== String(selectedForm)) {
-          return false;
-        }
+        if (activeTab === 'students' && String(item.form) !== String(selectedForm)) return false;
         if (activeTab === 'staff') {
           const assignedIds = item.assigned_forms || [];
-          if (!assignedIds.map(String).includes(String(selectedForm))) {
-            return false;
-          }
+          if (!assignedIds.map(String).includes(String(selectedForm))) return false;
         }
+      }
+
+      if (selectedSubject !== 'all' && activeTab === 'staff') {
+        const assignedSubjectIds = item.assigned_subject_ids || [];
+        const assignedSubjectNames = item.assigned_subject_names || [];
+        const selectedSubjectStr = String(selectedSubject).toLowerCase();
+        const matchesById = assignedSubjectIds.map(String).includes(String(selectedSubject));
+        const matchesByName = assignedSubjectNames.some(name => String(name).toLowerCase() === selectedSubjectStr);
+        if (!matchesById && !matchesByName) return false;
+      }
+
+      if (selectedStatus !== 'all') {
+        const isActiveValue = selectedStatus === 'active';
+        if (item.is_active !== isActiveValue) return false;
+      }
+
+      if (selectedGender !== 'all') {
+        if (String(item.gender).toLowerCase() !== selectedGender) return false;
+      }
+
+      if (selectedSpecialization !== 'all' && activeTab === 'staff') {
+        if (String(item.specialization).toLowerCase() !== selectedSpecialization) return false;
+      }
+
+      if (selectedIsClassTeacher !== 'all' && activeTab === 'staff') {
+        const isClass = String(item.designation || '').toUpperCase() === 'CLASS_TEACHER' || (Array.isArray(item.assigned_forms) && item.assigned_forms.length > 0 && String(item.designation || '').toUpperCase() === 'CLASS_TEACHER');
+        if (selectedIsClassTeacher === 'yes' && !isClass) return false;
+        if (selectedIsClassTeacher === 'no' && isClass) return false;
+      }
+
+      if (selectedRole !== 'all' && activeTab === 'approvals') {
+        if (String(item.role).toLowerCase() !== selectedRole) return false;
       }
 
       return true;
@@ -144,13 +220,27 @@ export default function PeopleManager() {
   const safePage = Math.min(Math.max(currentPage, 1), totalPages);
   const paginatedData = filteredData.slice((safePage - 1) * itemsPerPage, safePage * itemsPerPage);
 
-  // Shared modals and drawer — rendered once, used by all layout sizes
+  const subjectOptions = activeTab === 'staff'
+    ? Array.from(new Map(subjectAssignments
+        .filter(a => a.subject || a.subject_name)
+        .map(a => [String(a.subject) || a.subject_name, {
+          value: a.subject || a.subject_name,
+          label: a.subject_name || `Subject ${a.subject}`,
+        }])
+      ).values())
+        .sort((a, b) => a.label.localeCompare(b.label))
+    : [];
+
+  const specializationOptions = Array.from(new Set(
+    staff.map(item => item.specialization).filter(Boolean)
+  )).sort();
+
   const sharedOverlays = (
     <>
       <RegistrationModal
         isOpen={isModalOpen}
         onClose={() => setIsModalOpen(false)}
-        onSuccess={() => fetchData()}
+        onSuccess={fetchData}
       />
       <BatchOnboardingModal
         isOpen={isBatchModalOpen}
@@ -162,7 +252,7 @@ export default function PeopleManager() {
             setSearchParams(nextParams);
           }
         }}
-        onSuccess={() => fetchData()}
+        onSuccess={fetchData}
         departments={departments}
         forms={forms}
       />
@@ -170,7 +260,7 @@ export default function PeopleManager() {
         person={selectedPerson}
         role={activeTab === 'students' ? 'STUDENT' : 'STAFF'}
         onClose={() => setSelectedPerson(null)}
-        onUpdateSuccess={() => fetchData()}
+        onUpdateSuccess={fetchData}
       />
     </>
   );
@@ -222,7 +312,7 @@ export default function PeopleManager() {
           <div className="governance-warning-badge">
             <ShieldAlert className="u-w-4 u-h-4 u-text-accent-gold" />
             <span className="u-text-xs u-font-bold u-text-accent-gold u-uppercase u-tracking-tighter">
-              Registration Locked: {!roadmap?.structural_ready ? "Define Classes" : "Define Subjects"}
+              Registration Locked: {!roadmap?.structural_ready ? 'Define Classes' : 'Define Subjects'}
             </span>
           </div>
         )}
@@ -232,19 +322,19 @@ export default function PeopleManager() {
         <div className="directory-tabs">
           <button
             className={`tab-trigger ${activeTab === 'approvals' ? 'active' : ''}`}
-            onClick={() => { setActiveTab('approvals'); setSearchQuery(''); setSelectedDept('all'); setSelectedForm('all'); }}
+            onClick={() => { setActiveTab('approvals'); clearFilters(); }}
           >
             Pending Approvals ({activeTab === 'approvals' ? pending.length : '...'})
           </button>
           <button
             className={`tab-trigger ${activeTab === 'students' ? 'active' : ''}`}
-            onClick={() => { setActiveTab('students'); setSearchQuery(''); setSelectedDept('all'); setSelectedForm('all'); }}
+            onClick={() => { setActiveTab('students'); clearFilters(); }}
           >
             Students Directory
           </button>
           <button
             className={`tab-trigger ${activeTab === 'staff' ? 'active' : ''}`}
-            onClick={() => { setActiveTab('staff'); setSearchQuery(''); setSelectedDept('all'); setSelectedForm('all'); }}
+            onClick={() => { setActiveTab('staff'); clearFilters(); }}
           >
             Staff Directory
           </button>
@@ -252,17 +342,23 @@ export default function PeopleManager() {
 
         {activeTab !== 'approvals' && (
           <div className="directory-controls">
+            {/* Search bar — full width */}
             <div className="search-input-wrapper">
               <Search className="search-icon-inside u-w-4 u-h-4" />
               <input
                 type="text"
-                placeholder={activeTab === 'students' ? "Search students by name, ID or email..." : "Search staff by name or ID..."}
+                placeholder={
+                  activeTab === 'students'
+                    ? 'Search students by name, ID or email...'
+                    : 'Search staff by name, ID or email...'
+                }
                 className="search-input-premium"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
               />
             </div>
 
+            {/* Filter row — single flex-wrap row */}
             <div className="filter-group-premium">
               <select
                 className="filter-select-premium"
@@ -285,6 +381,73 @@ export default function PeopleManager() {
                   <option key={f.id} value={f.id}>{f.name}</option>
                 ))}
               </select>
+
+              {activeTab === 'staff' && (
+                <select
+                  className="filter-select-premium"
+                  value={selectedSubject}
+                  onChange={(e) => setSelectedSubject(e.target.value)}
+                >
+                  <option value="all">All Subjects</option>
+                  {subjectOptions.map(opt => (
+                    <option key={opt.value} value={opt.value}>{opt.label}</option>
+                  ))}
+                </select>
+              )}
+
+              <select
+                className="filter-select-premium"
+                value={selectedStatus}
+                onChange={(e) => setSelectedStatus(e.target.value)}
+              >
+                <option value="all">All Statuses</option>
+                <option value="active">Active</option>
+                <option value="inactive">Inactive</option>
+              </select>
+
+              <select
+                className="filter-select-premium"
+                value={selectedGender}
+                onChange={(e) => setSelectedGender(e.target.value)}
+              >
+                <option value="all">All Genders</option>
+                <option value="male">Male</option>
+                <option value="female">Female</option>
+                <option value="other">Other</option>
+              </select>
+
+              {activeTab === 'staff' && (
+                <select
+                  className="filter-select-premium"
+                  value={selectedSpecialization}
+                  onChange={(e) => setSelectedSpecialization(e.target.value)}
+                >
+                  <option value="all">All Specializations</option>
+                  {specializationOptions.map(val => (
+                    <option key={val} value={val.toLowerCase()}>{val}</option>
+                  ))}
+                </select>
+              )}
+
+              {activeTab === 'staff' && (
+                <select
+                  className="filter-select-premium"
+                  value={selectedIsClassTeacher}
+                  onChange={(e) => setSelectedIsClassTeacher(e.target.value)}
+                >
+                  <option value="all">All Teachers</option>
+                  <option value="yes">Class Teachers</option>
+                  <option value="no">Not Class Teachers</option>
+                </select>
+              )}
+
+              <button
+                className="filter-reset-button"
+                type="button"
+                onClick={clearFilters}
+              >
+                Clear Filters
+              </button>
             </div>
           </div>
         )}
@@ -308,7 +471,9 @@ export default function PeopleManager() {
                         </div>
                         <div>
                           <h4 className="u-font-semibold u-text-white">{user.first_name} {user.last_name}</h4>
-                          <p className="u-text-xs u-text-text-muted">{user.email} • Requested Role: <span className="role-badge">{user.role}</span></p>
+                          <p className="u-text-xs u-text-text-muted">
+                            {user.email} • Requested Role: <span className="role-badge">{user.role}</span>
+                          </p>
                         </div>
                       </div>
 
@@ -374,7 +539,9 @@ export default function PeopleManager() {
                     <tbody>
                       {paginatedData.map((row) => (
                         <tr key={row.id} onClick={() => setSelectedPerson(row)} style={{ cursor: 'pointer' }}>
-                          <td data-label="Student"><div className="u-text-white u-font-semibold">{row.user_first_name} {row.user_last_name}</div></td>
+                          <td data-label="Student">
+                            <div className="u-text-white u-font-semibold">{row.user_first_name} {row.user_last_name}</div>
+                          </td>
                           <td data-label="Student ID">{row.admission_number || '—'}</td>
                           <td data-label="Email">{row.user_email || '—'}</td>
                           <td data-label="Class">{row.form_name || 'Unassigned'}</td>
@@ -396,6 +563,7 @@ export default function PeopleManager() {
                 </>
               )}
             </div>
+
           ) : (
             <div className="table-scroll-container">
               {paginatedData.length === 0 ? (
@@ -409,23 +577,51 @@ export default function PeopleManager() {
                       <tr>
                         <th>Staff</th>
                         <th>Employee ID</th>
-                        <th>Email</th>
+                        <th>Subjects Assigned</th>
                         <th>Dept.</th>
+                        <th>Class Teacher</th>
                         <th>Assigned Class</th>
                         <th>Specialization</th>
-                        <th>Status</th>
+                
                       </tr>
                     </thead>
                     <tbody>
                       {paginatedData.map((row) => (
                         <tr key={row.id} onClick={() => setSelectedPerson(row)} style={{ cursor: 'pointer' }}>
-                          <td data-label="Staff"><div className="u-text-white u-font-semibold">{row.user_first_name} {row.user_last_name}</div></td>
+                          <td data-label="Staff">
+                            <div className="u-text-white u-font-semibold">{row.user_first_name} {row.user_last_name}</div>
+                          </td>
                           <td data-label="Employee ID">{row.employee_id || '—'}</td>
-                          <td data-label="Email">{row.user_email || '—'}</td>
+                          <td data-label="Subjects">
+                            {row.assigned_subject_pairs && row.assigned_subject_pairs.length > 0 ? (
+                              <div className="subject-pill-container">
+                                {row.assigned_subject_pairs.map((item, index) => (
+                                  <span key={`${row.id}-subject-${index}`} className="subject-pill subject-pill--compact">
+                                    {item.subject} · {item.form}
+                                  </span>
+                                ))}
+                              </div>
+                            ) : (
+                              <span className="subject-pill subject-pill--empty">No subjects assigned</span>
+                            )}
+                          </td>
                           <td data-label="Dept.">{row.department_name || 'None'}</td>
+                          <td data-label="Class Teacher">
+                            {(() => {
+                              const isClass = String(row.designation || '').toUpperCase() === 'CLASS_TEACHER' || (Array.isArray(row.assigned_forms) && row.assigned_forms.length > 0 && String(row.designation || '').toUpperCase() === 'CLASS_TEACHER');
+                              return (
+                                <div>
+                                  <div>{isClass ? 'Yes' : 'No'}</div>
+                                  {isClass && (
+                                    <div className="class-teacher-hint" title={row.assigned_form_names || ''}>{row.assigned_form_names || ''}</div>
+                                  )}
+                                </div>
+                              );
+                            })()}
+                          </td>
                           <td data-label="Assigned Class">{row.assigned_form_names || 'Unassigned'}</td>
                           <td data-label="Specialization">{row.specialization || '—'}</td>
-                          <td data-label="Status">{row.is_active ? 'Active' : 'Inactive'}</td>
+                  
                         </tr>
                       ))}
                     </tbody>

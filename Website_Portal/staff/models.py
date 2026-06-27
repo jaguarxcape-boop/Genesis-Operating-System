@@ -78,6 +78,10 @@ class TeacherProfile(TenantAwareModel):
         BRITISH = 'BRITISH', 'British'
         OTHER = 'OTHER', 'Other'
 
+    class GenderChoices(models.TextChoices):
+        MALE = 'MALE', 'Male'
+        FEMALE = 'FEMALE', 'Female'
+
     user = models.OneToOneField(User, on_delete=models.CASCADE, related_name='teacher_profile')
 
     employee_id = models.CharField(max_length=20, help_text='Leave Blank. It will be created upon saving the current teacher"s details', blank=True, null=True)
@@ -95,6 +99,7 @@ class TeacherProfile(TenantAwareModel):
     date_of_birth = models.DateField(blank=True, null=True)
     nationality = models.CharField(max_length=50, choices=Nationality.choices, default=Nationality.GHANAIAN)
     national_id = models.CharField(max_length=50, blank=True, null=True, help_text="SSNIT, Ghana Card, or other National ID")
+    gender = models.CharField(max_length=10, choices=GenderChoices.choices, blank=True, null=True)
     marital_status = models.CharField(max_length=20, choices=MaritalStatus.choices, default=MaritalStatus.SINGLE)
     
     # --- Professional Context ---

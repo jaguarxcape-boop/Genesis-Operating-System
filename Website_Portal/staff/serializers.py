@@ -119,6 +119,7 @@ class TeacherProfileAdminSerializer(TenantAwareSerializerMixin, serializers.Mode
     department_name = serializers.CharField(source='department.name', read_only=True)
     status_display = serializers.CharField(source='get_status_display', read_only=True)
     nationality_display = serializers.CharField(source='get_nationality_display', read_only=True)
+    gender_display = serializers.CharField(source='get_gender_display', read_only=True)
     marital_status_display = serializers.CharField(source='get_marital_status_display', read_only=True)
     designation_display = serializers.CharField(source='get_designation_display', read_only=True)
     employment_type_display = serializers.CharField(source='get_employment_type_display', read_only=True)
@@ -134,7 +135,7 @@ class TeacherProfileAdminSerializer(TenantAwareSerializerMixin, serializers.Mode
         fields = [
             'id', 'uuid', 'user_id', 'employee_id', 'hire_date', 'department', 'department_name',
             'status', 'status_display', 'date_of_birth',
-            'nationality', 'nationality_display', 'national_id',
+            'nationality', 'nationality_display', 'national_id', 'gender', 'gender_display',
             'marital_status', 'marital_status_display',
             'designation', 'designation_display',
             'employment_type', 'employment_type_display',

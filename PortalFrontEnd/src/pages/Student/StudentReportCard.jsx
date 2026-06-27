@@ -77,7 +77,7 @@ export default function StudentReportCard() {
 
   if (error || withheldData) {
     const isLocked = error?.toLowerCase().includes('not been released') || error?.toLowerCase().includes('not released');
-    
+
     return (
       <div className="report-error u-flex-center u-min-h-80vh">
         <div className={`glass-card u-p-8 u-max-w-md u-w-full u-text-center ${isLocked || withheldData ? 'locked' : ''}`} style={isLocked || withheldData ? { background: 'rgba(245, 158, 11, 0.05)', borderColor: 'rgba(245, 158, 11, 0.2)' } : {}}>
@@ -91,13 +91,13 @@ export default function StudentReportCard() {
           </h3>
           <p className="u-text-slate-400 u-mb-8">
             {withheldData ? (
-               <>
-                 <span className="u-block u-text-lg u-text-slate-300 u-mb-2">{withheldData.message}</span>
-                 {withheldData.balance && (
-                    <span className="u-block u-text-red-400 u-font-bold">Current Arrears: GH₵{Math.abs(withheldData.balance).toFixed(2)}</span>
-                 )}
-               </>
-            ) : isLocked 
+              <>
+                <span className="u-block u-text-lg u-text-slate-300 u-mb-2">{withheldData.message}</span>
+                {withheldData.balance && (
+                  <span className="u-block u-text-red-400 u-font-bold">Current Arrears: GH₵{Math.abs(withheldData.balance).toFixed(2)}</span>
+                )}
+              </>
+            ) : isLocked
               ? "Official report cards for this term are currently undergoing final auditing by the school administration and have not yet been released. Please check back later."
               : (error?.includes('restricted') ? 'The portal is currently in rollover mode, but historical report cards remain accessible.' : error)}
           </p>
@@ -119,13 +119,13 @@ export default function StudentReportCard() {
           <span className="icon" aria-hidden="true">←</span>
           <span>Back to Results</span>
         </button>
-        
+
         <div className="action-center">
           <div className="term-switcher">
             <label htmlFor="term-select">View Term</label>
-            <select 
-              id="term-select" 
-              value={term.id} 
+            <select
+              id="term-select"
+              value={term.id}
               onChange={handleTermSwitch}
               className="term-select-dropdown"
             >
@@ -156,13 +156,14 @@ export default function StudentReportCard() {
             <img src={logoUrl || logo} alt="School Logo" className="school-logo" />
             <div className="school-details">
               <h1 className="school-name">{schoolName}</h1>
-              <p className="school-motto">{motto || "LEAD DON'T BE LED"}</p>
+
+              <p className="school-motto">{motto || "NO MOTTO SET YET"}</p>
               <div className="school-contact-info">
-                <span>{address || "P.O. Box 86, Jasikan B/A"}</span>
+                <span>{address || "NO ADDRESS SET YET"}</span>
                 <span className="sep">|</span>
-                <span>Tel: {phone || "032991808, 034660604"}</span>
+                <span>Tel: {phone || "NO PHONE NUMBER SET YET"}</span>
                 <span className="sep">|</span>
-                <span>{email || "jasikanstfrancis@yahoo.com"}</span>
+                <span>{email || "NO EMAIL SET YET"}</span>
               </div>
             </div>
             <img src={logoUrl || logo} alt="School Logo" className="school-logo" />
@@ -220,9 +221,9 @@ export default function StudentReportCard() {
             <thead>
               <tr>
                 <th className="subject-head">Subject</th>
-                <th>Class Score <br/><small>50%</small></th>
-                <th>Exams Score <br/><small>50%</small></th>
-                <th>Total Score <br/><small>100%</small></th>
+                <th>Class Score <br /><small>50%</small></th>
+                <th>Exams Score <br /><small>50%</small></th>
+                <th>Total Score <br /><small>100%</small></th>
                 <th>Grade</th>
                 <th>Position</th>
                 <th>Remarks</th>
@@ -304,13 +305,14 @@ export default function StudentReportCard() {
                   </tr>
                 </thead>
                 <tbody>
+                  {/* TODO: Fix this. The standard needs to be set global by genesisoperatingengine on the global django admin dashboard. so it should be a model and there should be a global WAEC GRADING MODEL OR SOMETHING OF THAT SORT. */}
                   {use_standards ? (
-                     <>
-                       <tr><td>80-100</td><td>P</td></tr>
-                       <tr><td>70-79</td><td>AP</td></tr>
-                       <tr><td>65-69</td><td>D</td></tr>
-                       <tr><td>0-64</td><td>B</td></tr>
-                     </>
+                    <>
+                      <tr><td>80-100</td><td>P</td></tr>
+                      <tr><td>70-79</td><td>AP</td></tr>
+                      <tr><td>65-69</td><td>D</td></tr>
+                      <tr><td>0-64</td><td>B</td></tr>
+                    </>
                   ) : (
                     <>
                       <tr><td>80-100</td><td>1</td></tr>
@@ -333,12 +335,12 @@ export default function StudentReportCard() {
                 <div className="finance-grid">
                   <div className="finance-row">
                     <span className="label">TERM BILLING:</span>
-                    <span className="value">{finance.currency} {(finance.term_billing ?? 0).toLocaleString(undefined, {minimumFractionDigits: 2})}</span>
+                    <span className="value">{finance.currency} {(finance.term_billing ?? 0).toLocaleString(undefined, { minimumFractionDigits: 2 })}</span>
                   </div>
                   <div className="finance-row">
                     <span className="label">OUTSTANDING ARREARS:</span>
                     <span className={`value ${(finance.arrears ?? 0) > 0 ? 'debt' : 'clear'}`}>
-                      {finance.currency} {(finance.arrears ?? 0).toLocaleString(undefined, {minimumFractionDigits: 2})}
+                      {finance.currency} {(finance.arrears ?? 0).toLocaleString(undefined, { minimumFractionDigits: 2 })}
                     </span>
                   </div>
                 </div>

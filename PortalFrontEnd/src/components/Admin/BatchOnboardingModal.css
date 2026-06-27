@@ -399,6 +399,148 @@
   padding-left: 1rem;
 }
 
+/* Compact / Modern overrides */
+.batch-progress-indicators {
+  justify-content: center;
+  align-items: center;
+  gap: 0.6rem;
+  margin-bottom: 0.75rem;
+}
+
+.progress-bar-segment {
+  flex: 1 1 0;
+  max-width: 140px;
+  height: 6px;
+  background: rgba(255, 255, 255, 0.04);
+  border-radius: 6px;
+  transition: all 0.25s ease;
+}
+
+.progress-bar-segment.active {
+  background: linear-gradient(90deg, var(--genesis-gold-imperial, #D4A017), var(--accent-gold, #F59E0B));
+  box-shadow: 0 0 10px rgba(212, 160, 23, 0.35);
+}
+
+.role-selector-group {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+}
+
+.role-tab-btn {
+  appearance: none;
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  background: transparent;
+  color: var(--text-secondary, #cbd5e1);
+  padding: 0.4rem 0.75rem;
+  border-radius: 10px;
+  font-weight: 700;
+  font-size: 0.85rem;
+  cursor: pointer;
+  transition: all 0.18s ease;
+}
+
+.role-tab-btn.active {
+  background: rgba(212, 160, 23, 0.12);
+  border-color: rgba(212, 160, 23, 0.35);
+  color: white;
+  box-shadow: 0 4px 18px rgba(212,160,23,0.06);
+}
+
+.role-tab-btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.modal-action-row {
+  display: flex;
+  gap: 0.75rem;
+  margin-top: 1rem;
+  align-items: center;
+}
+
+.modal-action-row > * {
+  min-width: 0;
+}
+
+.upload-drop-zone {
+  padding: 2rem 1.25rem;
+  border-radius: 12px;
+}
+
+.upload-drop-zone.has-file span {
+  font-weight: 600;
+}
+
+.progress-bar-container {
+  width: 100%;
+  max-width: 420px;
+  height: 10px;
+  background: rgba(255, 255, 255, 0.04);
+  border-radius: 999px;
+  margin: 0 auto 0.75rem;
+  overflow: hidden;
+}
+
+.progress-bar-fill {
+  height: 100%;
+  background: linear-gradient(90deg, var(--genesis-gold-imperial, #D4A017), var(--accent-gold, #F59E0B));
+  box-shadow: 0 0 10px rgba(212, 160, 23, 0.45);
+  border-radius: 999px;
+  transition: width 0.28s ease;
+}
+
+.ingestion-loader-wrapper {
+  width: 72px;
+  height: 72px;
+}
+
+.results-grid-table-container {
+  width: 100%;
+  max-height: 220px;
+  overflow-y: auto;
+  border: 1px solid var(--border-glass, rgba(255, 255, 255, 0.06));
+  border-radius: 10px;
+  background: rgba(15, 23, 42, 0.26);
+}
+
+.results-grid-table th, .results-grid-table td {
+  padding: 0.5rem 0.75rem;
+  font-size: 0.78rem;
+}
+
+.badge {
+  padding: 0.18rem 0.45rem;
+  border-radius: 6px;
+  font-size: 0.68rem;
+}
+
+.credentials-action-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  border-radius: 8px;
+}
+
+/* Compact modal body padding to make modal feel denser */
+.modal-body-premium .batch-step-container {
+  padding: 0.25rem 0;
+}
+
+/* Mobile tweaks */
+@media (max-width: 600px) {
+  .modal-content-wrapper-premium {
+    max-width: 100%;
+    padding: 0.5rem;
+  }
+  .role-selector-group { gap: 0.35rem; }
+  .role-tab-btn { padding: 0.35rem 0.6rem; font-size: 0.8rem; }
+  .modal-action-row { flex-direction: column-reverse; gap: 0.5rem; }
+  .progress-bar-segment { max-width: 100px; height: 5px; }
+  .results-grid-table th, .results-grid-table td { font-size: 0.72rem; padding: 0.45rem 0.5rem; }
+}
+
 .guide-list li {
   font-size: 0.75rem;
   color: var(--text-secondary, #cbd5e1);
