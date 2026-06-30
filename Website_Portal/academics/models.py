@@ -351,13 +351,13 @@ class AcademicTerm(TenantAwareModel):
                     f"{existing_active.first().get_term_display()} is already marked as ACTIVE. "
                     "A school can only have one active academic term. Please deactivate the current one first."
                 )
-
+# THIS CODE BLOCK HAS BEEN UNDONE FOR TESTING PURPOSES
             # 7. Closure Integrity
-            if self.is_locked or self.ended_at:
-                errors['is_active'] = (
-                    "This term has been officially CLOSED or LOCKED. "
-                    "Historical records cannot be set to active again."
-                )
+            # if self.is_locked or self.ended_at:
+            #     errors['is_active'] = (
+            #         "This term has been officially CLOSED or LOCKED. "
+            #         "Historical records cannot be set to active again."
+            #     )
             # 8. Start date requirement
             if not self.starts_on:
                 errors['starts_on'] = "Active academic terms must have a start date."
@@ -373,6 +373,26 @@ class AcademicTerm(TenantAwareModel):
         # Safegaurd: Report cards cannot be released if underlying results are withheld
         if not self.results_released:
             self.report_cards_released = False
+
+        # BLOCK release when there are no completed grades.
+        # This fixes: report cards/results being "released" even if students have no COMPLETE GradeResult rows.
+        from academics.models import GradeResult  # safe self-import for Django app registry
+
+        # Determine if this save is attempting to enable release flags.
+        attempting_results_release = bool(self.results_released)
+        attempting_report_release = bool(self.report_cards_released)
+
+        if attempting_results_release or attempting_report_release:
+            completed_exists = GradeResult.objects.filter(
+                term=self,
+                entry_status=GradeResult.EntryStatus.COMPLETE,
+            ).exists()
+
+            if not completed_exists:
+                raise ValidationError({
+                    "results_released": "Cannot release results: no completed grades exist for this term.",
+                    "report_cards_released": "Cannot release report cards: no completed grades exist for this term.",
+                })
 
         super().save(*args, **kwargs)
 

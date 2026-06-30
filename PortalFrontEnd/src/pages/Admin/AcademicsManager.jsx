@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useSearchParams, useNavigate } from 'react-router-dom';
-import { 
-  BookOpen, Map, GraduationCap, Building2, Layers, Plus, Calendar, Hash, User, Info, 
+import {
+  BookOpen, Map, GraduationCap, Building2, Layers, Plus, Calendar, Hash, User, Info,
   Settings, Search, Filter, TrendingUp, Zap, Briefcase, Users, UserCheck, ShieldCheck, Check, Menu, X, AlertCircle, RefreshCcw,
   ArrowUpDown, ArrowUp, ArrowDown, MoreVertical, Eye, Edit2, Trash2, Download
 } from 'lucide-react';
@@ -10,19 +10,21 @@ import PremiumButton from '../../components/Common/PremiumButton';
 import PremiumModal from '../../components/Common/PremiumModal';
 import Pagination from '../../components/Common/Pagination';
 import PersonDetailDrawer from '../../components/Admin/PersonDetailDrawer';
-import { 
-  getYears, getTerms, getDepartments, getForms, getSubjects, 
+import {
+  getYears, getTerms, getDepartments, getForms, getSubjects,
   createTerm, createDepartment, createForm, createSubject,
   updateTerm, updateDepartment, updateForm, updateSubject,
   deleteDepartment, deleteForm,
   generateCalendarDays,
   getSubjectMatrix,
   bulkAssignSubjects,
-  cloneFormCurriculum
+  cloneFormCurriculum,
+  ensureNextAcademicYearForThirdTerm
 } from '../../api/admin/academics';
 
 import { getCalendarDays, updateCalendarDay } from '../../api/admin/attendance';
 import { apiGet } from '../../api/auth/client';
+
 import { getEnrollments, getSubjectAssignments, getStaff, deleteEnrollment } from '../../api/admin/people';
 import useTenantStore from '../../store/tenantStore';
 import useAcademicStore from '../../store/academicStore';
@@ -69,9 +71,9 @@ export default function AcademicsManager() {
   const [searchParams, setSearchParams] = useSearchParams();
   const [activeTab, setActiveTab] = useState(searchParams.get('tab') || 'years');
   const { notify, confirm } = usePremiumNotification();
-  const [data, setData] = useState({ 
+  const [data, setData] = useState({
     years: [], terms: [], depts: [], forms: [], subjects: [],
-    enrollments: [], assignments: [], staff: [] 
+    enrollments: [], assignments: [], staff: []
   });
   const { focusYearId, focusTermId, hydrateFocus } = useAcademicStore();
   const [modalOpen, setModalOpen] = useState(null); // 'term', 'dept', 'form', 'subject'
@@ -96,6 +98,7 @@ export default function AcademicsManager() {
   const [deactivationError, setDeactivationError] = useState(null);
   const [deactivationSubmitting, setDeactivationSubmitting] = useState(false);
   const [calendarModalOpen, setCalendarModalOpen] = useState(false);
+  const [ensuringNextYear, setEnsuringNextYear] = useState(false);
   const [calendarLoading, setCalendarLoading] = useState(false);
   const [calendarDays, setCalendarDays] = useState([]);
   const [calendarChanges, setCalendarChanges] = useState({});
@@ -130,10 +133,10 @@ export default function AcademicsManager() {
         getYears(), getTerms(), getDepartments(), getForms(), getSubjects(),
         getEnrollments(), getSubjectAssignments(), getStaff()
       ]);
-      setData({ 
-        years: y?.results || (Array.isArray(y) ? y : []), 
-        terms: t?.results || (Array.isArray(t) ? t : []), 
-        depts: d?.results || (Array.isArray(d) ? d : []), 
+      setData({
+        years: y?.results || (Array.isArray(y) ? y : []),
+        terms: t?.results || (Array.isArray(t) ? t : []),
+        depts: d?.results || (Array.isArray(d) ? d : []),
         forms: f?.results || (Array.isArray(f) ? f : []),
         subjects: s?.results || (Array.isArray(s) ? s : []),
         enrollments: e?.results || (Array.isArray(e) ? e : []),
@@ -163,6 +166,23 @@ export default function AcademicsManager() {
       fetchAll();
     }
   }, [schoolId, isAuthenticated, focusYearId, focusTermId]);
+
+  // Seed Django CSRF cookie so subsequent admin lifecycle POSTs don't fail with "CSRF cookie not set".
+  useEffect(() => {
+    if (!isAuthenticated) return;
+
+    // One-time best-effort: if cookie already exists, endpoint is a no-op.
+    // Protected endpoint ensures only admin/VP can hit it.
+    (async () => {
+      try {
+        await apiGet('/csrf/seed/');
+      } catch (err) {
+        // Non-fatal: POSTs will still fail if CSRF isn't set, but we avoid hard blocking page load.
+        console.debug('CSRF seed failed (non-fatal):', err);
+      }
+    })();
+  }, [isAuthenticated]);
+
 
   useEffect(() => {
     const timer = window.setTimeout(() => {
@@ -283,12 +303,12 @@ export default function AcademicsManager() {
       setError('Academic year creation and editing is disabled from this page.');
       return;
     }
-    
+
     setSubmitting(true);
     setError(null);
     const formData = new FormData(e.target);
     const payload = Object.fromEntries(formData.entries());
-    
+
     // Handle checkbox: only include when present in the form
     if (formData.has('is_active')) {
       payload.is_active = !!formData.get('is_active');
@@ -381,7 +401,7 @@ export default function AcademicsManager() {
           await createSubject(payload);
         }
       }
-      
+
       setModalOpen(null);
       setEditingItem(null);
       await fetchAll();
@@ -402,7 +422,7 @@ export default function AcademicsManager() {
       { confirmText: 'Yes, Delete', variant: 'danger' }
     );
     if (!isConfirmed) return;
-    
+
     setSubmitting(true);
     try {
       await deleteDepartment(dept.id);
@@ -423,7 +443,7 @@ export default function AcademicsManager() {
       { confirmText: 'Yes, Delete', variant: 'danger' }
     );
     if (!isConfirmed) return;
-    
+
     setSubmitting(true);
     try {
       await deleteForm(form.id);
@@ -485,7 +505,25 @@ export default function AcademicsManager() {
     setModalOpen(type);
   };
 
-   const openAddModal = (type) => {
+  const handleEnsureNextAcademicYear = async () => {
+    setEnsuringNextYear(true);
+    try {
+      const res = await ensureNextAcademicYearForThirdTerm();
+      notify(
+        res?.created
+          ? (res?.detail || 'Next Academic Year created.')
+          : (res?.detail || 'Next Academic Year already exists.'),
+        'success'
+      );
+      await fetchAll();
+    } catch (err) {
+      notify(err?.response?.data?.detail || err.message || 'Failed to ensure next academic year.', 'error');
+    } finally {
+      setEnsuringNextYear(false);
+    }
+  };
+
+  const openAddModal = (type) => {
     if (type === 'year') {
       setError('Academic year creation is disabled from this page.');
       return;
@@ -648,8 +686,8 @@ export default function AcademicsManager() {
       notify('Select both From and To dates for the range.', 'warning');
       return;
     }
-    const fromTs = new Date(rangeFrom).setHours(0,0,0,0);
-    const toTs = new Date(rangeTo).setHours(23,59,59,999);
+    const fromTs = new Date(rangeFrom).setHours(0, 0, 0, 0);
+    const toTs = new Date(rangeTo).setHours(23, 59, 59, 999);
     if (isNaN(fromTs) || isNaN(toTs) || fromTs > toTs) {
       notify('Invalid date range: Start cannot be after End.', 'warning');
       return;
@@ -657,7 +695,7 @@ export default function AcademicsManager() {
 
     let updated = 0;
     calendarDays.forEach(d => {
-      const dayTs = new Date(d.date).setHours(12,0,0,0);
+      const dayTs = new Date(d.date).setHours(12, 0, 0, 0);
       if (!isNaN(dayTs) && dayTs >= fromTs && dayTs <= toTs) {
         // If marking holiday/closed and label empty, provide a default label
         if ((bulkStatus === 'HOLIDAY' || bulkStatus === 'CLOSED') && (!d.label || d.label.trim() === '')) {
@@ -714,150 +752,202 @@ export default function AcademicsManager() {
       <GlassCard hover={false} className="admin-glass-reduced academics-layout-canvas" style={{ minHeight: '750px', padding: '0' }}>
         <aside className={`academics-sidebar ${sidebarOpen ? 'open' : ''}`}>
           <div className="sidebar-brand">
-             <ShieldCheck size={20} className="u-text-cyan-400" />
-             <span>GOVERNANCE</span>
-             <button
-               type="button"
-               className="sidebar-close-btn"
-               onClick={() => setSidebarOpen(false)}
-               aria-label="Close academics navigation"
-             >
-               <X size={16} />
-             </button>
+            <ShieldCheck size={20} className="u-text-cyan-400" />
+            <span>GOVERNANCE</span>
+            <button
+              type="button"
+              className="sidebar-close-btn"
+              onClick={() => setSidebarOpen(false)}
+              aria-label="Close academics navigation"
+            >
+              <X size={16} />
+            </button>
           </div>
 
           <nav className="sidebar-nav-group">
-            <button 
+            <button
               className={`sidebar-nav-item ${activeTab === 'years' ? 'active' : ''}`}
               onClick={() => { setActiveTab('years'); setSelectedYearId(null); setSelectedTermId(null); setSidebarOpen(false); }}
             >
-              <Map size={18}/>
+              <Map size={18} />
               <span>Sessions</span>
             </button>
 
-            <button 
+            <button
               className={`sidebar-nav-item ${activeTab === 'depts' ? 'active' : ''}`}
               onClick={() => { setActiveTab('depts'); setSelectedDeptId(null); setSelectedFormId(null); setSelectedSubjectId(null); setSidebarOpen(false); }}
             >
-              <Building2 size={18}/>
+              <Building2 size={18} />
               <span>Departments</span>
             </button>
 
             <div className="sidebar-divider u-my-2" style={{ borderTop: '1px solid rgba(255,255,255,0.05)' }} />
 
-            <button 
+            <button
               className="sidebar-nav-item lifecycle-nav-btn"
               onClick={() => navigate(PATHS.ADMIN.END_CYCLE)}
               style={{ color: 'var(--accent-gold)' }}
             >
-              <RefreshCcw size={18}/>
+              <RefreshCcw size={18} />
               <span>Academic Lifecycle</span>
             </button>
           </nav>
 
           <div className="sidebar-footer-info">
-             <div className="footer-status">
-                <div className="status-dot active" />
-                <span>Synchronized</span>
-             </div>
+            <div className="footer-status">
+              <div className="status-dot active" />
+              <span>Synchronized</span>
+            </div>
           </div>
         </aside>
 
         <main className="academics-content-area">
           <header className="content-header-minimal">
-             <div className="header-breadcrumbs">
-                <span className="breadcrumb-root" onClick={() => { setSelectedDeptId(null); setSelectedFormId(null); setSelectedSubjectId(null); }} style={{ cursor: 'pointer' }}>Academics</span>
-                <span className="breadcrumb-divider">/</span>
-                <span className={`breadcrumb-item ${!selectedDeptId ? 'active' : ''}`} onClick={() => { setSelectedDeptId(null); setSelectedFormId(null); setSelectedSubjectId(null); }} style={{ cursor: 'pointer' }}>{activeTab === 'years' ? 'Sessions' : 'Departments'}</span>
-                
-                {selectedDeptId && (
-                  <>
-                    <span className="breadcrumb-divider">/</span>
-                    <span className={`breadcrumb-item ${!selectedFormId && !selectedSubjectId ? 'active' : ''}`} onClick={() => { setSelectedFormId(null); setSelectedSubjectId(null); }} style={{ cursor: 'pointer' }}>
-                      {data.depts.find(d => d.id === selectedDeptId)?.name}
-                    </span>
-                  </>
-                )}
+            <div className="header-breadcrumbs">
+              <span className="breadcrumb-root" onClick={() => { setSelectedDeptId(null); setSelectedFormId(null); setSelectedSubjectId(null); }} style={{ cursor: 'pointer' }}>Academics</span>
+              <span className="breadcrumb-divider">/</span>
+              <span className={`breadcrumb-item ${!selectedDeptId ? 'active' : ''}`} onClick={() => { setSelectedDeptId(null); setSelectedFormId(null); setSelectedSubjectId(null); }} style={{ cursor: 'pointer' }}>{activeTab === 'years' ? 'Sessions' : 'Departments'}</span>
 
-                {selectedFormId && (
-                  <>
-                    <span className="breadcrumb-divider">/</span>
-                    <span className="breadcrumb-item active">{data.forms.find(f => f.id === selectedFormId)?.name}</span>
-                  </>
-                )}
+              {selectedDeptId && (
+                <>
+                  <span className="breadcrumb-divider">/</span>
+                  <span className={`breadcrumb-item ${!selectedFormId && !selectedSubjectId ? 'active' : ''}`} onClick={() => { setSelectedFormId(null); setSelectedSubjectId(null); }} style={{ cursor: 'pointer' }}>
+                    {data.depts.find(d => d.id === selectedDeptId)?.name}
+                  </span>
+                </>
+              )}
 
-                {selectedSubjectId && !selectedFormId && (
-                  <>
-                    <span className="breadcrumb-divider">/</span>
-                    <span className="breadcrumb-item active">{data.subjects.find(s => s.id === selectedSubjectId)?.name}</span>
-                  </>
-                )}
-             </div>
+              {selectedFormId && (
+                <>
+                  <span className="breadcrumb-divider">/</span>
+                  <span className="breadcrumb-item active">{data.forms.find(f => f.id === selectedFormId)?.name}</span>
+                </>
+              )}
 
-             <div className="header-actions-group">
-               <button className="sidebar-toggle-btn" onClick={toggleSidebar} aria-label="Toggle sidebar">
-                 {sidebarOpen ? <X size={16} /> : <Menu size={16} />}
-               </button>
-                {activeTab === 'depts' && !selectedDeptId && <PremiumButton onClick={() => openAddModal('dept')} size="sm" variant="primary"><Plus size={16}/> New Dept</PremiumButton>}
-             </div>
+              {selectedSubjectId && !selectedFormId && (
+                <>
+                  <span className="breadcrumb-divider">/</span>
+                  <span className="breadcrumb-item active">{data.subjects.find(s => s.id === selectedSubjectId)?.name}</span>
+                </>
+              )}
+            </div>
+
+            <div className="header-actions-group">
+              <button className="sidebar-toggle-btn" onClick={toggleSidebar} aria-label="Toggle sidebar">
+                {sidebarOpen ? <X size={16} /> : <Menu size={16} />}
+              </button>
+              {activeTab === 'depts' && !selectedDeptId && <PremiumButton onClick={() => openAddModal('dept')} size="sm" variant="primary"><Plus size={16} /> New Dept</PremiumButton>}
+            </div>
           </header>
 
-            {loading ? (
-              <div className="admin-skeleton admin-full-skeleton u-flex-center u-text-text-muted">
-                Synchronizing Governance Data...
-              </div>
-            ) : (
-              <div className="tab-content-transition">
-                {activeTab === 'years' && !selectedYearId && (
-                  data.years.length > 0 ? (
+          {loading ? (
+            <div className="admin-skeleton admin-full-skeleton u-flex-center u-text-text-muted">
+              Synchronizing Governance Data...
+            </div>
+          ) : (
+            <div className="tab-content-transition">
+              {activeTab === 'years' && !selectedYearId && (
+                data.years.length > 0 ? (
+                  <>
+                    <div className="u-flex-center-between u-mb-4">
+                      <div className="u-text-muted">Sessions</div>
+
+                      {(() => {
+                        const activeTerm = data.terms.find(t => t.id === focusTermId) || null;
+                        if (!activeTerm) return null;
+
+                        const candidateStrings = [
+                          activeTerm?.term,
+                          activeTerm?.term_code,
+                          activeTerm?.term_display,
+                          activeTerm?.termDisplay,
+                          activeTerm?.name,
+                          activeTerm?.code,
+                          activeTerm?.identifier,
+                        ]
+                          .filter(v => v !== null && v !== undefined)
+                          .map(v => String(v).toUpperCase());
+
+                        const isThirdTerm = candidateStrings.some(s =>
+                          s === 'THIRD_TERM' ||
+                          s.includes('THIRD_TERM') ||
+                          s.includes('THIRD TERM') ||
+                          s === 'THIRD'
+                        );
+
+                        return isThirdTerm ? (
+                          <PremiumButton
+                            variant="primary"
+                            size="sm"
+                            onClick={handleEnsureNextAcademicYear}
+                            loading={ensuringNextYear}
+                            disabled={!!ensuringNextYear}
+                            title="Create/verify the next (inactive) Academic Year for promotions destination persistence"
+                          >
+                            <Zap size={14} className="u-mr-2" /> Create/Verify Next Year
+                          </PremiumButton>
+                        ) : null;
+                      })()}
+                    </div>
+
                     <div className="academics-card-grid">
                       {data.years.map(y => (
-                        <div key={y.id} className="academics-entity-card clickable-card" onClick={() => setSelectedYearId(y.id)} style={{ cursor: 'pointer' }}>
+                        <div
+                          key={y.id}
+                          className="academics-entity-card clickable-card"
+                          onClick={() => setSelectedYearId(y.id)}
+                          style={{ cursor: 'pointer' }}
+                        >
                           <div className="entity-card-header">
-                             <div className="entity-info-group">
-                                <h4 className="admin-text-large">{y.year}</h4>
-                                  <div className="entity-meta-row">
-                                    <Calendar className="icon-sm" />
-                                    <span>Commences: {formatDate(y.starts_at) || y.starts_at}</span>
-                                  </div>
-                             </div>
-                             <span className={`academic-status-badge ${y.is_active ? 'active' : ''}`}>
-                               {y.is_active ? 'ACTIVE' : (y.year_status || 'INACTIVE')}
-                             </span>
+                            <div className="entity-info-group">
+                              <h4 className="admin-text-large">{y.year}</h4>
+                              <div className="entity-meta-row">
+                                <Calendar className="icon-sm" />
+                                <span>Commences: {formatDate(y.starts_at) || y.starts_at}</span>
+                              </div>
+                            </div>
+                            <span className={`academic-status-badge ${y.is_active ? 'active' : ''}`}>
+                              {y.is_active ? 'ACTIVE' : (y.year_status || 'INACTIVE')}
+                            </span>
                           </div>
+
                           <div className="u-flex-center-between u-mt-auto u-pt-4 u-border-t-glass">
-                              <span className="u-text-tiny u-uppercase u-text-text-muted u-font-bold u-tracking-widest">
-                                  {data.terms.filter(t => t.year === y.id).length} Terms
-                              </span>
-                              <span className="u-text-tiny u-uppercase u-text-text-muted">Click to view terms &rarr;</span>
+                            <span className="u-text-tiny u-uppercase u-text-text-muted u-font-bold u-tracking-widest">
+                              {data.terms.filter(t => t.year === y.id).length} Terms
+                            </span>
+                            <span className="u-text-tiny u-uppercase u-text-text-muted">Click to view terms &rarr;</span>
                           </div>
                         </div>
                       ))}
                     </div>
-                  ) : (
-                    <div className="empty-state-academics">
-                      <p>No academic sessions identified in the governance ledger.</p>
-                    </div>
-                  )
-                )}
+                  </>
+                ) : (
+                  <div className="empty-state-academics">
+                    <p>No academic sessions identified in the governance ledger.</p>
+                  </div>
+                )
+              )}
 
-                {activeTab === 'years' && selectedYearId && (
-                  (() => {
-                    const yearData = data.years.find(y => y.id === selectedYearId);
-                    if (!yearData) return null;
-                    const yearTerms = data.terms.filter(t => t.year === selectedYearId);
-                    const isArchived = yearData.year_status === 'ARCHIVED';
-                    const hasActiveTerm = yearTerms.some(t => t.is_active);
 
-                    return (
-                      <div className="u-flex-col u-w-full">
-                        {!selectedTermId ? (
-                          <>
-                            <div className="u-flex-center-between u-mb-4">
-                               <PremiumButton variant="glass" size="sm" onClick={() => setSelectedYearId(null)}>
-                                 &larr; Back to Sessions
-                               </PremiumButton>
-                               {/*
+              {activeTab === 'years' && selectedYearId && (
+                (() => {
+                  const yearData = data.years.find(y => y.id === selectedYearId);
+                  if (!yearData) return null;
+                  const yearTerms = data.terms.filter(t => t.year === selectedYearId);
+                  const isArchived = yearData.year_status === 'ARCHIVED';
+                  const hasActiveTerm = yearTerms.some(t => t.is_active);
+
+                  return (
+                    <div className="u-flex-col u-w-full">
+                      {!selectedTermId ? (
+                        <>
+                          <div className="u-flex-center-between u-mb-4">
+                            <PremiumButton variant="glass" size="sm" onClick={() => setSelectedYearId(null)}>
+                              &larr; Back to Sessions
+                            </PremiumButton>
+
+
+                            {/*
                                <PremiumButton
                                  onClick={() => { if (!isArchived && !hasActiveTerm) openAddModal('term'); }}
                                  size="sm"
@@ -868,290 +958,292 @@ export default function AcademicsManager() {
                                  <Plus className="icon-sm icon-margin"/> Add Term
                                </PremiumButton>
                                */}
+                          </div>
+
+                          <div className="subjects-stats-banner u-mb-6">
+                            <div className="stat-item">
+                              <Map className="icon-sm" />
+                              <span>Session: <span className="stat-value">{yearData.year}</span></span>
                             </div>
-
-                            <div className="subjects-stats-banner u-mb-6">
-                               <div className="stat-item">
-                                  <Map className="icon-sm" />
-                                  <span>Session: <span className="stat-value">{yearData.year}</span></span>
-                               </div>
-                               <div className="stat-item">
-                                 <Calendar className="icon-sm" />
-                                 <span>Commences: <span className="stat-value">{formatDate(yearData.starts_at) || yearData.starts_at}</span></span>
-                               </div>
-                               <div className="stat-item">
-                                  <span className={`academic-status-badge ${yearData.is_active ? 'active' : ''}`}>
-                                    {yearData.is_active ? 'ACTIVE' : (yearData.year_status || 'INACTIVE')}
-                                  </span>
-                               </div>
+                            <div className="stat-item">
+                              <Calendar className="icon-sm" />
+                              <span>Commences: <span className="stat-value">{formatDate(yearData.starts_at) || yearData.starts_at}</span></span>
                             </div>
+                            <div className="stat-item">
+                              <span className={`academic-status-badge ${yearData.is_active ? 'active' : ''}`}>
+                                {yearData.is_active ? 'ACTIVE' : (yearData.year_status || 'INACTIVE')}
+                              </span>
+                            </div>
+                          </div>
 
-                            <h3 className="admin-subtitle u-mb-4">Terms within {yearData.year}</h3>
+                          <h3 className="admin-subtitle u-mb-4">Terms within {yearData.year}</h3>
 
-                            {yearTerms.length > 0 ? (
-                              <div className="academics-card-grid">
-                                {yearTerms.map(t => (
-                                  <div key={t.id} className="academics-entity-card clickable-card" onClick={() => setSelectedTermId(t.id)} style={{ cursor: 'pointer' }}>
-                                    <div className="entity-card-header">
-                                       <div className="entity-info-group">
-                                          <h4 className="admin-text-large">{t.term_display || t.term}</h4>
-                                        <div className="entity-meta-row">
-                                          <Calendar className="icon-sm" />
-                                          <span>Starts: <span className="u-text-white">{formatDate(t.starts_on) || 'Not Scheduled'}</span></span>
-                                        </div>
-                                        <div className="entity-meta-row">
-                                          <Calendar className="icon-sm" />
-                                          <span>Ends: <span className="u-text-white">{formatDate(t.ends_on) || 'Not Scheduled'}</span></span>
-                                        </div>
-                                       </div>
-                                         <div className="u-flex-row u-gap-2 term-badges">
-                                            {t.id === focusTermId && <span className="subject-type-badge core">FOCUS</span>}
-                                            <span className={`academic-status-badge ${t.is_active ? 'active' : ''}`}>
-                                              {getTermStatusLabel(t)}
-                                            </span>
-                                            {t.is_active && (
-                                              <span className="active-term-check" title="Active term">
-                                                <Check size={14} />
-                                              </span>
-                                            )}
-                                         </div>
-                                    </div>
-                                    {!isArchived && !isTermClosed(t) && (
-                                      <div className="u-flex-row u-gap-2 u-mt-4">
-                                        <PremiumButton 
-                                          variant="glass" 
-                                          size="sm" 
-                                          onClick={(e) => { e.stopPropagation(); handleEdit(t, 'term'); }}
-                                          style={{ width: 'fit-content' }}
-                                          
-                                        >
-                                          <Settings className="icon-xs u-mr-1" /> Modify
-                                        </PremiumButton>
+                          {yearTerms.length > 0 ? (
+                            <div className="academics-card-grid">
+                              {yearTerms.map(t => (
+                                <div key={t.id} className="academics-entity-card clickable-card" onClick={() => setSelectedTermId(t.id)} style={{ cursor: 'pointer' }}>
+                                  <div className="entity-card-header">
+                                    <div className="entity-info-group">
+                                      <h4 className="admin-text-large">{t.term_display || t.term}</h4>
+                                      <div className="entity-meta-row">
+                                        <Calendar className="icon-sm" />
+                                        <span>Starts: <span className="u-text-white">{formatDate(t.starts_on) || 'Not Scheduled'}</span></span>
                                       </div>
-                                    )}
-                                    <div className="u-flex-center-between u-mt-auto u-pt-4 u-border-t-glass">
-                                        <span className="u-text-tiny u-uppercase u-text-text-muted u-font-bold u-tracking-widest">
-                                            {data.assignments.filter(a => a.term === t.id).length} Assignments
+                                      <div className="entity-meta-row">
+                                        <Calendar className="icon-sm" />
+                                        <span>Ends: <span className="u-text-white">{formatDate(t.ends_on) || 'Not Scheduled'}</span></span>
+                                      </div>
+                                    </div>
+                                    <div className="u-flex-row u-gap-2 term-badges">
+                                      {t.id === focusTermId && <span className="subject-type-badge core">FOCUS</span>}
+                                      <span className={`academic-status-badge ${t.is_active ? 'active' : ''}`}>
+                                        {getTermStatusLabel(t)}
+                                      </span>
+                                      {t.is_active && (
+                                        <span className="active-term-check" title="Active term">
+                                          <Check size={14} />
                                         </span>
-                                        <span className="u-text-tiny u-uppercase u-text-text-muted">View Details &rarr;</span>
+                                      )}
                                     </div>
                                   </div>
-                                ))}
+                                  {!isArchived && !isTermClosed(t) && (
+                                    <div className="u-flex-row u-gap-2 u-mt-4">
+                                      <PremiumButton
+                                        variant="glass"
+                                        size="sm"
+                                        onClick={(e) => { e.stopPropagation(); handleEdit(t, 'term'); }}
+                                        style={{ width: 'fit-content' }}
+
+                                      >
+                                        <Settings className="icon-xs u-mr-1" /> Modify
+                                      </PremiumButton>
+                                    </div>
+                                  )}
+                                  <div className="u-flex-center-between u-mt-auto u-pt-4 u-border-t-glass">
+                                    <span className="u-text-tiny u-uppercase u-text-text-muted u-font-bold u-tracking-widest">
+                                      {data.assignments.filter(a => a.term === t.id).length} Assignments
+                                    </span>
+                                    <span className="u-text-tiny u-uppercase u-text-text-muted">View Details &rarr;</span>
+                                  </div>
+                                </div>
+                              ))}
+                            </div>
+                          ) : (
+                            <div className="empty-state-academics">
+                              <BookOpen className="icon-lg u-mb-4 u-opacity-20" />
+                              <p>No terms initialized for this academic session.</p>
+                            </div>
+                          )}
+                        </>
+                      ) : (
+                        // TERM DETAIL VIEW
+                        (() => {
+                          const termData = yearTerms.find(t => t.id === selectedTermId);
+                          if (!termData) return null;
+                          const termAssignments = data.assignments.filter(a => a.term === selectedTermId);
+
+                          return (
+                            <div className="term-detail-view fade-in">
+                              <div className="u-flex-center-between u-mb-4">
+                                <PremiumButton variant="glass" size="sm" onClick={() => setSelectedTermId(null)}>
+                                  &larr; Back to {yearData.year} Terms
+                                </PremiumButton>
+
+
+                                {!isArchived && !isTermClosed(termData) && (
+                                  <div className="u-flex-row u-gap-2">
+                                    <PremiumButton
+                                      variant="glass"
+                                      size="sm"
+                                      onClick={() => handleGenerateCalendar(termData.id)}
+                                      className="generate-calendar-btn"
+                                      loading={submitting}
+                                      disabled={!termData.starts_on || !termData.ends_on}
+                                      title={!termData.starts_on || !termData.ends_on ? 'Set term start and end dates before generating calendar days' : 'Generate calendar days for this term'}
+                                    >
+                                      <Calendar className="icon-xs u-mr-2" /> Generate Calendar Days
+                                    </PremiumButton>
+                                    <PremiumButton
+                                      variant="glass"
+                                      size="sm"
+                                      onClick={() => openCalendarModal(termData.id)}
+                                    >
+                                      <Calendar className="icon-xs u-mr-2" /> Manage Calendar
+                                    </PremiumButton>
+                                    <PremiumButton
+                                      variant="glass"
+                                      size="sm"
+                                      onClick={() => handleEdit(termData, 'term')}
+                                      disabled={termData.is_active}
+                                      title={termData.is_active ? 'Active term cannot be edited' : ''}
+                                    >
+                                      <Settings className="icon-xs u-mr-2" /> Modify Term Settings
+                                    </PremiumButton>
+                                  </div>
+                                )}
                               </div>
-                            ) : (
-                              <div className="empty-state-academics">
-                                <BookOpen className="icon-lg u-mb-4 u-opacity-20" />
-                                <p>No terms initialized for this academic session.</p>
+
+                              <div className="term-focus-header u-mb-8">
+                                <div className="term-focus-main">
+                                  <div className="term-focus-icon">
+                                    <BookOpen size={24} />
+                                  </div>
+                                  <div className="term-focus-info">
+                                    <h2 className="focus-title">{termData.term_display || termData.term}</h2>
+                                    <p className="focus-subtitle">Operational Period for {yearData.year}</p>
+                                  </div>
+                                </div>
+
+                                <div className="term-focus-stats">
+                                  <div className="focus-stat-item">
+                                    <span className="stat-label">Commences</span>
+                                    <div className="stat-value-group">
+                                      <Calendar size={14} className="u-text-cyan-400" />
+                                      <span className="stat-value">{formatDate(termData.starts_on) || 'Not Scheduled'}</span>
+                                    </div>
+                                  </div>
+                                  <div className="focus-stat-divider" />
+                                  <div className="focus-stat-item">
+                                    <span className="stat-label">Concludes</span>
+                                    <div className="stat-value-group">
+                                      <Calendar size={14} className="u-text-pink-400" />
+                                      <span className="stat-value">{formatDate(termData.ends_on) || 'Not Scheduled'}</span>
+                                    </div>
+                                  </div>
+                                  <div className="focus-stat-divider" />
+                                  <div className="focus-stat-item">
+                                    <span className="stat-label">Ended At</span>
+                                    <div className="stat-value-group">
+                                      <Calendar size={14} className="u-text-orange-400" />
+                                      <span className="stat-value">{formatDate(termData.ended_at) || 'Not Closed'}</span>
+                                    </div>
+                                  </div>
+                                  <div className="focus-stat-divider" />
+                                  <div className="focus-stat-item">
+                                    <span className="stat-label">System State</span>
+                                    <div className={`focus-status-pill ${termData.is_active ? 'active' : ''}`}>
+                                      <div className="status-dot" />
+                                      <span>{getTermStatusLabel(termData)}</span>
+                                    </div>
+                                  </div>
+                                </div>
                               </div>
-                            )}
-                          </>
-                        ) : (
-                          // TERM DETAIL VIEW
-                          (() => {
-                             const termData = yearTerms.find(t => t.id === selectedTermId);
-                             if (!termData) return null;
-                             const termAssignments = data.assignments.filter(a => a.term === selectedTermId);
 
-                             return (
-                               <div className="term-detail-view fade-in">
-                                  <div className="u-flex-center-between u-mb-4">
-                                     <PremiumButton variant="glass" size="sm" onClick={() => setSelectedTermId(null)}>
-                                       &larr; Back to {yearData.year} Terms
-                                     </PremiumButton>
-                                     {!isArchived && !isTermClosed(termData) && (
-                                        <div className="u-flex-row u-gap-2">
-                                          <PremiumButton 
-                                             variant="glass" 
-                                             size="sm" 
-                                            onClick={() => handleGenerateCalendar(termData.id)}
-                                            className="generate-calendar-btn"
-                                             loading={submitting}
-                                            disabled={!termData.starts_on || !termData.ends_on}
-                                            title={!termData.starts_on || !termData.ends_on ? 'Set term start and end dates before generating calendar days' : 'Generate calendar days for this term'}
-                                          >
-                                             <Calendar className="icon-xs u-mr-2" /> Generate Calendar Days
-                                          </PremiumButton>
-                                          <PremiumButton 
-                                            variant="glass"
-                                            size="sm"
-                                            onClick={() => openCalendarModal(termData.id)}
-                                          >
-                                            <Calendar className="icon-xs u-mr-2" /> Manage Calendar
-                                          </PremiumButton>
-                                          <PremiumButton 
-                                            variant="glass" 
-                                            size="sm" 
-                                            onClick={() => handleEdit(termData, 'term')}
-                                            disabled={termData.is_active}
-                                            title={termData.is_active ? 'Active term cannot be edited' : ''}
-                                          >
-                                            <Settings className="icon-xs u-mr-2" /> Modify Term Settings
-                                          </PremiumButton>
-                                        </div>
-                                     )}
+                              <div className="academics-card-grid">
+                                <GlassCard className="academics-entity-card">
+                                  <h4 className="admin-subtitle u-mb-2">Academic Settings</h4>
+                                  <div className="entity-meta-row u-mb-2">
+                                    <Info className="icon-sm" />
+                                    <span>Grading Schema: <span className="u-text-white">{termData.grading_criteria_detail?.name || 'Standard Schema'}</span></span>
                                   </div>
-
-                                  <div className="term-focus-header u-mb-8">
-                                     <div className="term-focus-main">
-                                        <div className="term-focus-icon">
-                                           <BookOpen size={24} />
-                                        </div>
-                                        <div className="term-focus-info">
-                                           <h2 className="focus-title">{termData.term_display || termData.term}</h2>
-                                           <p className="focus-subtitle">Operational Period for {yearData.year}</p>
-                                        </div>
-                                     </div>
-
-                                     <div className="term-focus-stats">
-                                        <div className="focus-stat-item">
-                                           <span className="stat-label">Commences</span>
-                                           <div className="stat-value-group">
-                                              <Calendar size={14} className="u-text-cyan-400" />
-                                              <span className="stat-value">{formatDate(termData.starts_on) || 'Not Scheduled'}</span>
-                                           </div>
-                                        </div>
-                                        <div className="focus-stat-divider" />
-                                        <div className="focus-stat-item">
-                                           <span className="stat-label">Concludes</span>
-                                           <div className="stat-value-group">
-                                              <Calendar size={14} className="u-text-pink-400" />
-                                              <span className="stat-value">{formatDate(termData.ends_on) || 'Not Scheduled'}</span>
-                                           </div>
-                                        </div>
-                                        <div className="focus-stat-divider" />
-                                         <div className="focus-stat-item">
-                                           <span className="stat-label">Ended At</span>
-                                           <div className="stat-value-group">
-                                             <Calendar size={14} className="u-text-orange-400" />
-                                             <span className="stat-value">{formatDate(termData.ended_at) || 'Not Closed'}</span>
-                                           </div>
-                                         </div>
-                                         <div className="focus-stat-divider" />
-                                        <div className="focus-stat-item">
-                                           <span className="stat-label">System State</span>
-                                           <div className={`focus-status-pill ${termData.is_active ? 'active' : ''}`}>
-                                              <div className="status-dot" />
-                                              <span>{getTermStatusLabel(termData)}</span>
-                                           </div>
-                                        </div>
-                                     </div>
+                                  <div className="entity-meta-row">
+                                    <Users className="icon-sm" />
+                                    <span>Max Attendance Days: <span className="u-text-white">{termData.total_attendance_possible || 0}</span></span>
                                   </div>
+                                </GlassCard>
 
-                                  <div className="academics-card-grid">
-                                     <GlassCard className="academics-entity-card">
-                                        <h4 className="admin-subtitle u-mb-2">Academic Settings</h4>
-                                        <div className="entity-meta-row u-mb-2">
-                                           <Info className="icon-sm" />
-                                           <span>Grading Schema: <span className="u-text-white">{termData.grading_criteria_detail?.name || 'Standard Schema'}</span></span>
-                                        </div>
-                                        <div className="entity-meta-row">
-                                           <Users className="icon-sm" />
-                                           <span>Max Attendance Days: <span className="u-text-white">{termData.total_attendance_possible || 0}</span></span>
-                                        </div>
-                                     </GlassCard>
-
-                                     <GlassCard className="academics-entity-card">
-                                        <h4 className="admin-subtitle u-mb-2">Term Deployment</h4>
-                                        <div className="entity-meta-row u-mb-2">
-                                           <Briefcase className="icon-sm" />
-                                           <span>Active Teacher Assignments: <span className="u-text-white">{termAssignments.length}</span></span>
-                                        </div>
-                                        {termData.id === focusTermId && (
-                                          <div className="entity-meta-row">
-                                             <Zap className="icon-sm u-text-accent" />
-                                             <span className="u-text-accent">This is the current operating term.</span>
-                                          </div>
-                                        )}
-                                     </GlassCard>
-
-                                     <GlassCard className="academics-entity-card">
-                                        <h4 className="admin-subtitle u-mb-2">Publication Status</h4>
-                                        <div className="u-flex-col u-gap-2 u-mb-4">
-                                           <div className="u-flex-center-between">
-                                              <span className="u-text-tiny u-text-muted">Subject Results:</span>
-                                              <span className={`academic-status-badge ${termData.results_released ? 'active' : ''}`}>
-                                                 {termData.results_released ? 'RELEASED' : 'PENDING'}
-                                              </span>
-                                           </div>
-                                           <div className="u-flex-center-between">
-                                              <span className="u-text-tiny u-text-muted">Formal Reports:</span>
-                                              <span className={`academic-status-badge ${termData.report_cards_released ? 'active' : ''}`}>
-                                                 {termData.report_cards_released ? 'PUBLISHED' : 'PENDING'}
-                                              </span>
-                                           </div>
-                                        </div>
-                                        <PremiumButton 
-                                           variant="glass" 
-                                           size="sm" 
-                                           fullWidth
-                                           onClick={() => navigate(PATHS.ADMIN.END_CYCLE)}
-                                        >
-                                           <RefreshCcw size={14} className="u-mr-2" /> Manage Publication
-                                        </PremiumButton>
-                                     </GlassCard>
+                                <GlassCard className="academics-entity-card">
+                                  <h4 className="admin-subtitle u-mb-2">Term Deployment</h4>
+                                  <div className="entity-meta-row u-mb-2">
+                                    <Briefcase className="icon-sm" />
+                                    <span>Active Teacher Assignments: <span className="u-text-white">{termAssignments.length}</span></span>
                                   </div>
-                               </div>
-                             );
-                          })()
-                        )}
+                                  {termData.id === focusTermId && (
+                                    <div className="entity-meta-row">
+                                      <Zap className="icon-sm u-text-accent" />
+                                      <span className="u-text-accent">This is the current operating term.</span>
+                                    </div>
+                                  )}
+                                </GlassCard>
+
+                                <GlassCard className="academics-entity-card">
+                                  <h4 className="admin-subtitle u-mb-2">Publication Status</h4>
+                                  <div className="u-flex-col u-gap-2 u-mb-4">
+                                    <div className="u-flex-center-between">
+                                      <span className="u-text-tiny u-text-muted">Subject Results:</span>
+                                      <span className={`academic-status-badge ${termData.results_released ? 'active' : ''}`}>
+                                        {termData.results_released ? 'RELEASED' : 'PENDING'}
+                                      </span>
+                                    </div>
+                                    <div className="u-flex-center-between">
+                                      <span className="u-text-tiny u-text-muted">Formal Reports:</span>
+                                      <span className={`academic-status-badge ${termData.report_cards_released ? 'active' : ''}`}>
+                                        {termData.report_cards_released ? 'PUBLISHED' : 'PENDING'}
+                                      </span>
+                                    </div>
+                                  </div>
+                                  <PremiumButton
+                                    variant="glass"
+                                    size="sm"
+                                    fullWidth
+                                    onClick={() => navigate(PATHS.ADMIN.END_CYCLE)}
+                                  >
+                                    <RefreshCcw size={14} className="u-mr-2" /> Manage Publication
+                                  </PremiumButton>
+                                </GlassCard>
+                              </div>
+                            </div>
+                          );
+                        })()
+                      )}
+                    </div>
+                  );
+                })()
+              )}
+
+              {activeTab === 'depts' && !selectedDeptId && (
+                <div className="u-flex-col u-w-full fade-in">
+                  <div className="term-focus-header u-mb-8">
+                    <div className="term-focus-main">
+                      <div className="term-focus-icon">
+                        <Building2 size={24} />
                       </div>
-                    );
-                  })()
-                )}
-
-                {activeTab === 'depts' && !selectedDeptId && (
-                  <div className="u-flex-col u-w-full fade-in">
-                    <div className="term-focus-header u-mb-8">
-                       <div className="term-focus-main">
-                          <div className="term-focus-icon">
-                             <Building2 size={24} />
-                          </div>
-                          <div className="term-focus-info">
-                             <h2 className="focus-title">Institutional Org</h2>
-                             <p className="focus-subtitle">Departmental Mapping & Governance</p>
-                          </div>
-                       </div>
-
-                       <div className="term-focus-stats">
-                          <div className="focus-stat-item">
-                             <span className="stat-label">Total Depts</span>
-                             <div className="stat-value-group">
-                                <span className="stat-value">{data.depts.length}</span>
-                             </div>
-                          </div>
-                          <div className="focus-stat-divider" />
-                          <div className="focus-stat-item">
-                             <span className="stat-label">Operational Classes</span>
-                             <div className="stat-value-group">
-                                <span className="stat-value">{data.forms.length}</span>
-                             </div>
-                          </div>
-                       </div>
+                      <div className="term-focus-info">
+                        <h2 className="focus-title">Institutional Org</h2>
+                        <p className="focus-subtitle">Departmental Mapping & Governance</p>
+                      </div>
                     </div>
 
-                    <div className="academics-filter-bar">
-                       <div className="search-input-wrapper">
-                          <Search size={16} />
-                          <input 
-                            type="text" 
-                            placeholder="Search Academics (Depts, Classes, Subjects)..." 
-                            className="academics-search-input"
-                            value={searchTerm}
-                            onChange={(e) => setSearchTerm(e.target.value)}
-                          />
-                       </div>
+                    <div className="term-focus-stats">
+                      <div className="focus-stat-item">
+                        <span className="stat-label">Total Depts</span>
+                        <div className="stat-value-group">
+                          <span className="stat-value">{data.depts.length}</span>
+                        </div>
+                      </div>
+                      <div className="focus-stat-divider" />
+                      <div className="focus-stat-item">
+                        <span className="stat-label">Operational Classes</span>
+                        <div className="stat-value-group">
+                          <span className="stat-value">{data.forms.length}</span>
+                        </div>
+                      </div>
                     </div>
+                  </div>
 
-                    {data.depts.length > 0 ? (
-                      <div className="academics-card-grid">
-                        {data.depts
+                  <div className="academics-filter-bar">
+                    <div className="search-input-wrapper">
+                      <Search size={16} />
+                      <input
+                        type="text"
+                        placeholder="Search Academics (Depts, Classes, Subjects)..."
+                        className="academics-search-input"
+                        value={searchTerm}
+                        onChange={(e) => setSearchTerm(e.target.value)}
+                      />
+                    </div>
+                  </div>
+
+                  {data.depts.length > 0 ? (
+                    <div className="academics-card-grid">
+                      {data.depts
                         .filter(d => {
-                           const searchLower = searchTerm.toLowerCase();
-                           if (!searchLower) return true;
-                           const matchesDept = d.name.toLowerCase().includes(searchLower);
-                           const matchesClass = data.forms.some(f => f.department === d.id && (f.name.toLowerCase().includes(searchLower) || f.code.toLowerCase().includes(searchLower)));
-                           const matchesSubject = data.subjects.some(s => s.department === d.id && (s.name.toLowerCase().includes(searchLower) || s.code.toLowerCase().includes(searchLower)));
-                           return matchesDept || matchesClass || matchesSubject;
+                          const searchLower = searchTerm.toLowerCase();
+                          if (!searchLower) return true;
+                          const matchesDept = d.name.toLowerCase().includes(searchLower);
+                          const matchesClass = data.forms.some(f => f.department === d.id && (f.name.toLowerCase().includes(searchLower) || f.code.toLowerCase().includes(searchLower)));
+                          const matchesSubject = data.subjects.some(s => s.department === d.id && (s.name.toLowerCase().includes(searchLower) || s.code.toLowerCase().includes(searchLower)));
+                          return matchesDept || matchesClass || matchesSubject;
                         })
                         .map(d => {
                           const deptForms = data.forms.filter(f => f.department === d.id).length;
@@ -1160,458 +1252,458 @@ export default function AcademicsManager() {
                           return (
                             <div key={d.id} className="academics-entity-card clickable-card" onClick={() => setSelectedDeptId(d.id)} style={{ cursor: 'pointer' }}>
                               <div className="entity-card-header">
-                                 <div className="entity-info-group">
-                                    <h4 className="admin-text-large">{d.name}</h4>
-                                    <div className="entity-meta-row">
-                                       <User className="icon-sm" />
-                                       <span>HOD: <span className="u-text-white">{d.head_of_department_name || 'Unassigned'}</span></span>
-                                    </div>
-                                 </div>
-                                 <div className="academic-status-badge active">
-                                    Core Dept
-                                 </div>
+                                <div className="entity-info-group">
+                                  <h4 className="admin-text-large">{d.name}</h4>
+                                  <div className="entity-meta-row">
+                                    <User className="icon-sm" />
+                                    <span>HOD: <span className="u-text-white">{d.head_of_department_name || 'Unassigned'}</span></span>
+                                  </div>
+                                </div>
+                                <div className="academic-status-badge active">
+                                  Core Dept
+                                </div>
                               </div>
                               <div className="card-stats-row u-mt-2">
-                                 <div className="stat-pill active">
-                                    <Layers className="icon-xs" />
-                                    <span>{deptForms} Classes</span>
-                                 </div>
-                                 <div className="stat-pill active">
-                                    <GraduationCap className="icon-xs" />
-                                    <span>{deptSubjects} Subjects</span>
-                                 </div>
+                                <div className="stat-pill active">
+                                  <Layers className="icon-xs" />
+                                  <span>{deptForms} Classes</span>
+                                </div>
+                                <div className="stat-pill active">
+                                  <GraduationCap className="icon-xs" />
+                                  <span>{deptSubjects} Subjects</span>
+                                </div>
                               </div>
                               <div className="u-flex-row u-gap-2 u-mt-auto u-pt-4 u-border-t-glass">
-                                 <PremiumButton variant="glass" size="sm" onClick={(e) => { e.stopPropagation(); handleEdit(d, 'dept'); }}>
-                                    <Settings className="icon-xs icon-margin" /> Modify
-                                 </PremiumButton>
-                                 <PremiumButton variant="primary" size="sm" onClick={(e) => { e.stopPropagation(); setSelectedDeptId(d.id); openAddModal('subject'); }}>
-                                    <GraduationCap className="icon-xs icon-margin" /> Manage Subjects
-                                 </PremiumButton>
+                                <PremiumButton variant="glass" size="sm" onClick={(e) => { e.stopPropagation(); handleEdit(d, 'dept'); }}>
+                                  <Settings className="icon-xs icon-margin" /> Modify
+                                </PremiumButton>
+                                <PremiumButton variant="primary" size="sm" onClick={(e) => { e.stopPropagation(); setSelectedDeptId(d.id); openAddModal('subject'); }}>
+                                  <GraduationCap className="icon-xs icon-margin" /> Manage Subjects
+                                </PremiumButton>
                               </div>
                             </div>
                           );
                         })
                       }
-                      </div>
-                    ) : (
-                      <div className="empty-state-academics">
-                         <Building2 className="icon-lg u-mb-4 u-opacity-20" />
-                         <p>No departments registered in the school structure.</p>
-                      </div>
-                    )}
-                  </div>
-                )}
+                    </div>
+                  ) : (
+                    <div className="empty-state-academics">
+                      <Building2 className="icon-lg u-mb-4 u-opacity-20" />
+                      <p>No departments registered in the school structure.</p>
+                    </div>
+                  )}
+                </div>
+              )}
 
-                {activeTab === 'depts' && selectedDeptId && (
-                  (() => {
-                     const deptData = data.depts.find(d => d.id === selectedDeptId);
-                     if (!deptData) return null;
+              {activeTab === 'depts' && selectedDeptId && (
+                (() => {
+                  const deptData = data.depts.find(d => d.id === selectedDeptId);
+                  if (!deptData) return null;
 
-                     // NESTED VIEW: CLASS DETAIL
-                     if (selectedFormId) {
-                        const formData = data.forms.find(f => f.id === selectedFormId);
-                        if (!formData) return null;
-                        const formSubjects = data.subjects.filter(s => s.forms && s.forms.some(sf => sf.id === selectedFormId));
-                        const formEnrollments = data.enrollments.filter(e => e.form === selectedFormId && e.academic_year === focusYearId);
+                  // NESTED VIEW: CLASS DETAIL
+                  if (selectedFormId) {
+                    const formData = data.forms.find(f => f.id === selectedFormId);
+                    if (!formData) return null;
+                    const formSubjects = data.subjects.filter(s => s.forms && s.forms.some(sf => sf.id === selectedFormId));
+                    const formEnrollments = data.enrollments.filter(e => e.form === selectedFormId && e.academic_year === focusYearId);
 
-                        const filteredFormEnrollments = (formEnrollments || []).filter((e) => {
-                          if (!recentSearchQuery) return true;
-                          const name = (e.student_name || '').toLowerCase();
-                          const admission = (e.admission_number || '').toLowerCase();
-                          return name.includes(recentSearchQuery) || admission.includes(recentSearchQuery);
-                        });
-                        const sortedFormEnrollments = [...filteredFormEnrollments].sort((a, b) => {
-                          const aValue = recentSortKey === 'date_enrolled'
-                            ? new Date(getEnrollmentDateValue(a) || 0).getTime()
-                            : (a.student_name || '').toLowerCase();
-                          const bValue = recentSortKey === 'date_enrolled'
-                            ? new Date(getEnrollmentDateValue(b) || 0).getTime()
-                            : (b.student_name || '').toLowerCase();
-                          if (aValue < bValue) return recentSortDir === 'asc' ? -1 : 1;
-                          if (aValue > bValue) return recentSortDir === 'asc' ? 1 : -1;
-                          return 0;
-                        });
-                        const recentTotalPages = Math.max(1, Math.ceil(sortedFormEnrollments.length / recentPageSize));
-                        const safeRecentPage = Math.min(recentPage, recentTotalPages);
-                        const recentStartIndex = sortedFormEnrollments.length === 0 ? 0 : (safeRecentPage - 1) * recentPageSize;
-                        const pagedFormEnrollments = sortedFormEnrollments.slice(recentStartIndex, recentStartIndex + recentPageSize);
-                        const recentEndIndex = recentStartIndex + pagedFormEnrollments.length;
-                        const SortIcon = ({ column }) => {
-                          if (recentSortKey !== column) return <ArrowUpDown size={13} />;
-                          return recentSortDir === 'asc' ? <ArrowUp size={13} /> : <ArrowDown size={13} />;
-                        };
+                    const filteredFormEnrollments = (formEnrollments || []).filter((e) => {
+                      if (!recentSearchQuery) return true;
+                      const name = (e.student_name || '').toLowerCase();
+                      const admission = (e.admission_number || '').toLowerCase();
+                      return name.includes(recentSearchQuery) || admission.includes(recentSearchQuery);
+                    });
+                    const sortedFormEnrollments = [...filteredFormEnrollments].sort((a, b) => {
+                      const aValue = recentSortKey === 'date_enrolled'
+                        ? new Date(getEnrollmentDateValue(a) || 0).getTime()
+                        : (a.student_name || '').toLowerCase();
+                      const bValue = recentSortKey === 'date_enrolled'
+                        ? new Date(getEnrollmentDateValue(b) || 0).getTime()
+                        : (b.student_name || '').toLowerCase();
+                      if (aValue < bValue) return recentSortDir === 'asc' ? -1 : 1;
+                      if (aValue > bValue) return recentSortDir === 'asc' ? 1 : -1;
+                      return 0;
+                    });
+                    const recentTotalPages = Math.max(1, Math.ceil(sortedFormEnrollments.length / recentPageSize));
+                    const safeRecentPage = Math.min(recentPage, recentTotalPages);
+                    const recentStartIndex = sortedFormEnrollments.length === 0 ? 0 : (safeRecentPage - 1) * recentPageSize;
+                    const pagedFormEnrollments = sortedFormEnrollments.slice(recentStartIndex, recentStartIndex + recentPageSize);
+                    const recentEndIndex = recentStartIndex + pagedFormEnrollments.length;
+                    const SortIcon = ({ column }) => {
+                      if (recentSortKey !== column) return <ArrowUpDown size={13} />;
+                      return recentSortDir === 'asc' ? <ArrowUp size={13} /> : <ArrowDown size={13} />;
+                    };
 
-                        return (
-                           <div className="u-flex-col u-w-full fade-in">
-                              <div className="u-flex-center-between u-mb-4">
-                                 <PremiumButton variant="glass" size="sm" onClick={() => setSelectedFormId(null)}>
-                                   &larr; Back to {deptData.name}
-                                 </PremiumButton>
-                                 <div className="u-flex-row u-gap-2">
-                                   <PremiumButton variant="glass" size="sm" onClick={() => handleEdit(formData, 'form')}>
-                                      <Settings className="icon-xs u-mr-2" /> Class Settings
-                                   </PremiumButton>
-                                   {canDeleteAcademics && (!formData.student_count || formData.student_count === 0) && (
-                                     <PremiumButton variant="danger" size="sm" onClick={() => handleDeleteForm(formData)}>
-                                        Delete Class
-                                     </PremiumButton>
-                                   )}
-                                   <PremiumButton variant="primary" size="sm" onClick={() => openAddModal('class_curriculum')}>
-                                      <BookOpen className="icon-xs u-mr-2" /> Manage Curriculum
-                                   </PremiumButton>
-                                 </div>
-                              </div>
-
-                              <div className="term-focus-header u-mb-8">
-                                 <div className="term-focus-main">
-                                    <div className="term-focus-icon">
-                                       <Layers size={24} />
-                                    </div>
-                                    <div className="term-focus-info">
-                                       <h2 className="focus-title">{formData.name}</h2>
-                                       <p className="focus-subtitle">Class Profile & Enrollment</p>
-                                    </div>
-                                 </div>
-                                 <div className="term-focus-stats">
-                                    <div className="focus-stat-item">
-                                       <span className="stat-label">Enrollment</span>
-                                       <div className="stat-value-group">
-                                          <Users size={14} className="u-text-cyan-400" />
-                                          <span className="stat-value">{formEnrollments.length}</span>
-                                       </div>
-                                    </div>
-                                 </div>
-                              </div>
-
-                              <div className="class-detail-sections">
-                                 <section className="class-subjects-panel">
-                                    <h3 className="admin-subtitle">Offered Subjects ({formSubjects.length})</h3>
-                                    <div className="class-subjects-list">
-                                      {formSubjects.length > 0 ? (
-                                        formSubjects.map(s => (
-                                          <GlassCard key={s.id} className="class-subject-card clickable-card" onClick={() => setSelectedSubjectId(s.id)}>
-                                             <div className="entity-card-header">
-                                                <div className="entity-info-group">
-                                                   <h4 className="admin-text-large">{s.name}</h4>
-                                                   <span className="u-text-tiny u-text-muted">{s.code}</span>
-                                                </div>
-                                                <div className="academic-status-badge active">Core</div>
-                                             </div>
-                                          </GlassCard>
-                                        ))
-                                      ) : <p className="u-text-muted u-italic">No subjects mapped to this class.</p>}
-                                    </div>
-                                 </section>
-
-                                 <section className="recent-enrollments-panel">
-                                    <div className="recent-enrollments-header">
-                                      <div>
-                                        <h3 className="admin-subtitle">Recent Enrollments ({formEnrollments.length})</h3>
-                                        <p className="recent-enrollments-subtitle">Search, sort, export, and open student profiles.</p>
-                                      </div>
-                                      <PremiumButton variant="glass" size="sm" onClick={() => exportEnrollmentsCsv(sortedFormEnrollments, formData.name)}>
-                                        <Download className="icon-xs u-mr-2" /> Export CSV
-                                      </PremiumButton>
-                                    </div>
-
-                                    <div className="academics-students-table-card">
-                                      <div className="academics-students-table-toolbar">
-                                        <div className="academics-students-search">
-                                          <Search size={16} className="academics-students-search__icon" />
-                                          <input
-                                            type="text"
-                                            placeholder="Search student by name or admission number..."
-                                            className="academics-students-search__input"
-                                            value={recentSearchInput}
-                                            onChange={(e) => setRecentSearchInput(e.target.value)}
-                                          />
-                                        </div>
-                                        <div className="academics-students-count">
-                                          Showing {sortedFormEnrollments.length === 0 ? 0 : recentStartIndex + 1}-{recentEndIndex} of {sortedFormEnrollments.length}
-                                        </div>
-                                      </div>
-
-                                      {formEnrollments.length > 0 ? (
-                                        <>
-                                          <div className="academics-students-table-wrap">
-                                            <table className="academics-students-table">
-                                              <thead>
-                                                <tr>
-                                                  <th>
-                                                    <button type="button" className="academics-sort-btn" onClick={() => handleRecentSort('student')}>
-                                                      Student <SortIcon column="student" />
-                                                    </button>
-                                                  </th>
-                                                  <th>Admission Number</th>
-                                                  <th>Gender</th>
-                                                  <th>
-                                                    <button type="button" className="academics-sort-btn" onClick={() => handleRecentSort('date_enrolled')}>
-                                                      Date Enrolled <SortIcon column="date_enrolled" />
-                                                    </button>
-                                                  </th>
-                                                  <th>Status</th>
-                                                  <th className="actions-col">Actions</th>
-                                                </tr>
-                                              </thead>
-                                              <tbody>
-                                                {pagedFormEnrollments.length > 0 ? pagedFormEnrollments.map((e) => {
-                                                  const status = normalizeEnrollmentStatus(e);
-                                                  return (
-                                                    <tr key={e.id} className="academics-students-row" onClick={() => openEnrollmentProfile(e)} tabIndex={0}>
-                                                      <td data-label="Student">
-                                                        <div className="academics-student-identity">
-                                                          <span className="academics-student-avatar">{getStudentInitials(e.student_name)}</span>
-                                                          <span className="academics-students-name">{e.student_name || '—'}</span>
-                                                        </div>
-                                                      </td>
-                                                      <td data-label="Admission Number">
-                                                        <span className="academics-students-id">{e.admission_number || '—'}</span>
-                                                      </td>
-                                                      <td data-label="Gender">{e.gender || '—'}</td>
-                                                      <td data-label="Date Enrolled">{formatDate(getEnrollmentDateValue(e)) || '—'}</td>
-                                                      <td data-label="Status">
-                                                        <span className={`enrollment-status-badge ${status.toLowerCase()}`}>{status}</span>
-                                                      </td>
-                                                      <td data-label="Actions" className="academics-row-actions" onClick={(event) => event.stopPropagation()}>
-                                                        <div className="academics-actions-menu">
-                                                          <button type="button" className="academics-kebab-btn" aria-label={`Actions for ${e.student_name || 'student'}`}>
-                                                            <MoreVertical size={16} />
-                                                          </button>
-                                                          <div className="academics-actions-popover">
-                                                            <button type="button" onClick={() => openEnrollmentProfile(e)}><Eye size={14} /> View profile</button>
-                                                            <button type="button" onClick={() => handleEditEnrollment(e)}><Edit2 size={14} /> Edit</button>
-                                                            <button type="button" className="danger" onClick={() => handleRemoveEnrollment(e)}><Trash2 size={14} /> Remove</button>
-                                                          </div>
-                                                        </div>
-                                                      </td>
-                                                    </tr>
-                                                  );
-                                                }) : (
-                                                  <tr>
-                                                    <td colSpan="6" className="academics-empty-table-cell">No enrollments match your search.</td>
-                                                  </tr>
-                                                )}
-                                              </tbody>
-                                            </table>
-                                          </div>
-                                          <div className="academics-students-pagination">
-                                            <span>{sortedFormEnrollments.length === 0 ? '0-0' : `${recentStartIndex + 1}-${recentEndIndex}`} of {sortedFormEnrollments.length}</span>
-                                            <div className="academics-pagination-actions">
-                                              <button type="button" onClick={() => setRecentPage((page) => Math.max(1, page - 1))} disabled={safeRecentPage <= 1}>Prev</button>
-                                              <button type="button" onClick={() => setRecentPage((page) => Math.min(recentTotalPages, page + 1))} disabled={safeRecentPage >= recentTotalPages}>Next</button>
-                                            </div>
-                                          </div>
-                                        </>
-                                      ) : (
-                                        <p className="u-text-muted u-italic">No students enrolled for this session.</p>
-                                      )}
-                                    </div>
-                                 </section>
-                              </div>
-                           </div>
-                        );
-                     }
-
-                     // NESTED VIEW: SUBJECT DETAIL
-                     if (selectedSubjectId) {
-                        const subjectData = data.subjects.find(s => s.id === selectedSubjectId);
-                        if (!subjectData) return null;
-                        const subjectForms = subjectData.forms || [];
-                        const subjectAssignments = data.assignments.filter(a => a.subject === selectedSubjectId && a.term === focusTermId);
-
-                        return (
-                           <div className="u-flex-col u-w-full fade-in">
-                              <div className="u-flex-center-between u-mb-4">
-                                 <PremiumButton variant="glass" size="sm" onClick={() => setSelectedSubjectId(null)}>
-                                   &larr; Back to {deptData.name}
-                                 </PremiumButton>
-                                 <PremiumButton variant="glass" size="sm" onClick={() => handleEdit(subjectData, 'subject')}>
-                                    <Settings className="icon-xs u-mr-2" /> Curriculum Settings
-                                 </PremiumButton>
-                              </div>
-
-                              <div className="term-focus-header u-mb-8">
-                                 <div className="term-focus-main">
-                                    <div className="term-focus-icon">
-                                       <GraduationCap size={24} />
-                                    </div>
-                                    <div className="term-focus-info">
-                                       <h2 className="focus-title">{subjectData.name}</h2>
-                                       <p className="focus-subtitle">Curriculum & Deployment</p>
-                                    </div>
-                                 </div>
-                              </div>
-
-                              <div className="academics-card-grid">
-                                 <div className="u-flex-col u-gap-4">
-                                    <h3 className="admin-subtitle">Deployed Classes ({subjectForms.length})</h3>
-                                    {subjectForms.map(f => (
-                                      <GlassCard key={f.id} className="academics-entity-card clickable-card" onClick={() => setSelectedFormId(f.id)}>
-                                         <div className="entity-card-header">
-                                            <div className="entity-info-group">
-                                               <h4 className="admin-text-large">{f.name}</h4>
-                                               <span className="u-text-tiny u-text-muted">{f.code}</span>
-                                            </div>
-                                         </div>
-                                      </GlassCard>
-                                    ))}
-                                 </div>
-                                 <div className="u-flex-col u-gap-4">
-                                    <h3 className="admin-subtitle">Assigned Teachers ({subjectAssignments.length})</h3>
-                                    {subjectAssignments.map(a => (
-                                      <GlassCard key={a.id} className="academics-entity-card">
-                                         <div className="entity-card-header">
-                                            <div className="entity-info-group">
-                                               <h4 className="admin-text-large">{a.teacher_name}</h4>
-                                               <span className="u-text-tiny u-text-muted">In {data.forms.find(f => f.id === a.form)?.name}</span>
-                                            </div>
-                                         </div>
-                                      </GlassCard>
-                                    ))}
-                                 </div>
-                              </div>
-                           </div>
-                        );
-                     }
-
-                     // DEFAULT VIEW: DEPARTMENT DETAIL
-                     const deptForms = data.forms.filter(f => f.department === selectedDeptId);
-                     const deptSubjects = data.subjects.filter(s => s.department === selectedDeptId);
-                     
-                     return (
-                        <div className="u-flex-col u-w-full fade-in">
-                           <div className="u-flex-center-between u-mb-4">
-                              <PremiumButton variant="glass" size="sm" onClick={() => setSelectedDeptId(null)}>
-                                &larr; Back to Departments
+                    return (
+                      <div className="u-flex-col u-w-full fade-in">
+                        <div className="u-flex-center-between u-mb-4">
+                          <PremiumButton variant="glass" size="sm" onClick={() => setSelectedFormId(null)}>
+                            &larr; Back to {deptData.name}
+                          </PremiumButton>
+                          <div className="u-flex-row u-gap-2">
+                            <PremiumButton variant="glass" size="sm" onClick={() => handleEdit(formData, 'form')}>
+                              <Settings className="icon-xs u-mr-2" /> Class Settings
+                            </PremiumButton>
+                            {canDeleteAcademics && (!formData.student_count || formData.student_count === 0) && (
+                              <PremiumButton variant="danger" size="sm" onClick={() => handleDeleteForm(formData)}>
+                                Delete Class
                               </PremiumButton>
-                              <div className="u-flex-row u-gap-2">
-                                {canDeleteAcademics && (!deptData.student_count || deptData.student_count === 0) && (
-                                  <PremiumButton variant="danger" size="sm" onClick={() => handleDeleteDept(deptData)}>
-                                    Delete Department
-                                  </PremiumButton>
-                                )}
-                                <PremiumButton onClick={() => openAddModal('form')} size="sm" variant="primary">
-                                  <Plus className="icon-sm icon-margin"/> Add Class
-                                </PremiumButton>
-                                <PremiumButton onClick={() => openAddModal('subject')} size="sm" variant="primary">
-                                  <Plus className="icon-sm icon-margin"/> Add Subject
-                                </PremiumButton>
-                              </div>
-                           </div>
-
-                           <div className="term-focus-header u-mb-8">
-                              <div className="term-focus-main">
-                                 <div className="term-focus-icon">
-                                    <Building2 size={24} />
-                                 </div>
-                                 <div className="term-focus-info">
-                                    <h2 className="focus-title">{deptData.name}</h2>
-                                    <p className="focus-subtitle">Department Administration</p>
-                                 </div>
-                              </div>
-
-                              <div className="term-focus-stats">
-                                 <div className="focus-stat-item">
-                                    <span className="stat-label">Head of Dept</span>
-                                    <div className="stat-value-group">
-                                       <User size={14} className="u-text-cyan-400" />
-                                       <span className="stat-value">{deptData.head_of_department_name || 'Unassigned'}</span>
-                                    </div>
-                                 </div>
-                                 <div className="focus-stat-divider" />
-                                 <div className="focus-stat-item">
-                                    <PremiumButton variant="glass" size="sm" onClick={() => handleEdit(deptData, 'dept')}>
-                                        <Settings size={14} className="u-mr-1" /> Settings
-                                    </PremiumButton>
-                                 </div>
-                              </div>
-                           </div>
-
-                           {/* Render Forms */}
-                           <h3 className="admin-subtitle u-mb-4">Classes in {deptData.name}</h3>
-                           {deptForms.length > 0 ? (
-                             <div className="academics-card-grid u-mb-6">
-                               {deptForms.map(f => (
-                                 <div key={f.id} className="academics-entity-card clickable-card" onClick={() => setSelectedFormId(f.id)}>
-                                   <div className="entity-card-header">
-                                      <div className="entity-info-group">
-                                         <h4 className="admin-text-large">{f.name}</h4>
-                                         <div className="entity-meta-row">
-                                            <Hash className="icon-sm" />
-                                            <span>Code: <span className="u-text-white u-font-mono">{f.code}</span></span>
-                                         </div>
-                                      </div>
-                                   </div>
-                                   <div className="u-flex-center-between u-mt-auto u-pt-4 u-border-t-glass">
-                                      <PremiumButton variant="glass" size="sm" onClick={(e) => { e.stopPropagation(); handleEdit(f, 'form'); }}>
-                                         <Settings className="icon-xs u-mr-2" /> Modify Class
-                                      </PremiumButton>
-                                      <span className="u-text-tiny u-uppercase u-text-text-muted">View Details &rarr;</span>
-                                   </div>
-                                 </div>
-                               ))}
-                             </div>
-                           ) : (
-                             <div className="empty-state-academics u-mb-6" style={{ minHeight: '150px' }}>
-                               <Layers className="icon-lg u-mb-4 u-opacity-20" />
-                               <p>No classes registered in this department.</p>
-                             </div>
-                           )}
-
-                           {/* Render Subjects */}
-                           <h3 className="admin-subtitle u-mb-4 u-mt-4">Subjects in {deptData.name}</h3>
-                           {deptSubjects.length > 0 ? (
-                             <div className="academics-card-grid">
-                               {deptSubjects.map(s => (
-                                 <div key={s.id} className="academics-entity-card clickable-card" onClick={() => setSelectedSubjectId(s.id)}>
-                                   <div className="entity-card-header">
-                                      <div className="entity-info-group">
-                                         <h4 className="admin-text-large">{s.name}</h4>
-                                         <div className="entity-meta-row">
-                                            <Hash className="icon-sm" />
-                                            <span>Code: <span className="u-text-white u-font-mono">{s.code}</span></span>
-                                         </div>
-                                      </div>
-                                      <div className="u-flex-row u-gap-2">
-                                         {s.is_core && <span className="subject-type-badge core">CORE</span>}
-                                         {s.is_elective && <span className="subject-type-badge elective">ELECTIVE</span>}
-                                      </div>
-                                   </div>
-                                   <div className="u-flex-center-between u-mt-auto u-pt-4 u-border-t-glass">
-                                      <PremiumButton variant="glass" size="sm" onClick={(e) => { e.stopPropagation(); handleEdit(s, 'subject'); }}>
-                                         <Settings className="icon-xs u-mr-2" /> Modify Subject
-                                      </PremiumButton>
-                                      <span className="u-text-tiny u-uppercase u-text-text-muted">View Details &rarr;</span>
-                                   </div>
-                                 </div>
-                               ))}
-                             </div>
-                           ) : (
-                             <div className="empty-state-academics" style={{ minHeight: '150px' }}>
-                               <GraduationCap className="icon-lg u-mb-4 u-opacity-20" />
-                               <p>No subjects mapped to this department.</p>
-                             </div>
-                           )}
-
+                            )}
+                            <PremiumButton variant="primary" size="sm" onClick={() => openAddModal('class_curriculum')}>
+                              <BookOpen className="icon-xs u-mr-2" /> Manage Curriculum
+                            </PremiumButton>
+                          </div>
                         </div>
-                     );
-                  })()
-                )}
-              </div>
-            )}
+
+                        <div className="term-focus-header u-mb-8">
+                          <div className="term-focus-main">
+                            <div className="term-focus-icon">
+                              <Layers size={24} />
+                            </div>
+                            <div className="term-focus-info">
+                              <h2 className="focus-title">{formData.name}</h2>
+                              <p className="focus-subtitle">Class Profile & Enrollment</p>
+                            </div>
+                          </div>
+                          <div className="term-focus-stats">
+                            <div className="focus-stat-item">
+                              <span className="stat-label">Enrollment</span>
+                              <div className="stat-value-group">
+                                <Users size={14} className="u-text-cyan-400" />
+                                <span className="stat-value">{formEnrollments.length}</span>
+                              </div>
+                            </div>
+                          </div>
+                        </div>
+
+                        <div className="class-detail-sections">
+                          <section className="class-subjects-panel">
+                            <h3 className="admin-subtitle">Offered Subjects ({formSubjects.length})</h3>
+                            <div className="class-subjects-list">
+                              {formSubjects.length > 0 ? (
+                                formSubjects.map(s => (
+                                  <GlassCard key={s.id} className="class-subject-card clickable-card" onClick={() => setSelectedSubjectId(s.id)}>
+                                    <div className="entity-card-header">
+                                      <div className="entity-info-group">
+                                        <h4 className="admin-text-large">{s.name}</h4>
+                                        <span className="u-text-tiny u-text-muted">{s.code}</span>
+                                      </div>
+                                      <div className="academic-status-badge active">Core</div>
+                                    </div>
+                                  </GlassCard>
+                                ))
+                              ) : <p className="u-text-muted u-italic">No subjects mapped to this class.</p>}
+                            </div>
+                          </section>
+
+                          <section className="recent-enrollments-panel">
+                            <div className="recent-enrollments-header">
+                              <div>
+                                <h3 className="admin-subtitle">Recent Enrollments ({formEnrollments.length})</h3>
+                                <p className="recent-enrollments-subtitle">Search, sort, export, and open student profiles.</p>
+                              </div>
+                              <PremiumButton variant="glass" size="sm" onClick={() => exportEnrollmentsCsv(sortedFormEnrollments, formData.name)}>
+                                <Download className="icon-xs u-mr-2" /> Export CSV
+                              </PremiumButton>
+                            </div>
+
+                            <div className="academics-students-table-card">
+                              <div className="academics-students-table-toolbar">
+                                <div className="academics-students-search">
+                                  <Search size={16} className="academics-students-search__icon" />
+                                  <input
+                                    type="text"
+                                    placeholder="Search student by name or admission number..."
+                                    className="academics-students-search__input"
+                                    value={recentSearchInput}
+                                    onChange={(e) => setRecentSearchInput(e.target.value)}
+                                  />
+                                </div>
+                                <div className="academics-students-count">
+                                  Showing {sortedFormEnrollments.length === 0 ? 0 : recentStartIndex + 1}-{recentEndIndex} of {sortedFormEnrollments.length}
+                                </div>
+                              </div>
+
+                              {formEnrollments.length > 0 ? (
+                                <>
+                                  <div className="academics-students-table-wrap">
+                                    <table className="academics-students-table">
+                                      <thead>
+                                        <tr>
+                                          <th>
+                                            <button type="button" className="academics-sort-btn" onClick={() => handleRecentSort('student')}>
+                                              Student <SortIcon column="student" />
+                                            </button>
+                                          </th>
+                                          <th>Admission Number</th>
+                                          <th>Gender</th>
+                                          <th>
+                                            <button type="button" className="academics-sort-btn" onClick={() => handleRecentSort('date_enrolled')}>
+                                              Date Enrolled <SortIcon column="date_enrolled" />
+                                            </button>
+                                          </th>
+                                          <th>Status</th>
+                                          <th className="actions-col">Actions</th>
+                                        </tr>
+                                      </thead>
+                                      <tbody>
+                                        {pagedFormEnrollments.length > 0 ? pagedFormEnrollments.map((e) => {
+                                          const status = normalizeEnrollmentStatus(e);
+                                          return (
+                                            <tr key={e.id} className="academics-students-row" onClick={() => openEnrollmentProfile(e)} tabIndex={0}>
+                                              <td data-label="Student">
+                                                <div className="academics-student-identity">
+                                                  <span className="academics-student-avatar">{getStudentInitials(e.student_name)}</span>
+                                                  <span className="academics-students-name">{e.student_name || '—'}</span>
+                                                </div>
+                                              </td>
+                                              <td data-label="Admission Number">
+                                                <span className="academics-students-id">{e.admission_number || '—'}</span>
+                                              </td>
+                                              <td data-label="Gender">{e.gender || '—'}</td>
+                                              <td data-label="Date Enrolled">{formatDate(getEnrollmentDateValue(e)) || '—'}</td>
+                                              <td data-label="Status">
+                                                <span className={`enrollment-status-badge ${status.toLowerCase()}`}>{status}</span>
+                                              </td>
+                                              <td data-label="Actions" className="academics-row-actions" onClick={(event) => event.stopPropagation()}>
+                                                <div className="academics-actions-menu">
+                                                  <button type="button" className="academics-kebab-btn" aria-label={`Actions for ${e.student_name || 'student'}`}>
+                                                    <MoreVertical size={16} />
+                                                  </button>
+                                                  <div className="academics-actions-popover">
+                                                    <button type="button" onClick={() => openEnrollmentProfile(e)}><Eye size={14} /> View profile</button>
+                                                    <button type="button" onClick={() => handleEditEnrollment(e)}><Edit2 size={14} /> Edit</button>
+                                                    <button type="button" className="danger" onClick={() => handleRemoveEnrollment(e)}><Trash2 size={14} /> Remove</button>
+                                                  </div>
+                                                </div>
+                                              </td>
+                                            </tr>
+                                          );
+                                        }) : (
+                                          <tr>
+                                            <td colSpan="6" className="academics-empty-table-cell">No enrollments match your search.</td>
+                                          </tr>
+                                        )}
+                                      </tbody>
+                                    </table>
+                                  </div>
+                                  <div className="academics-students-pagination">
+                                    <span>{sortedFormEnrollments.length === 0 ? '0-0' : `${recentStartIndex + 1}-${recentEndIndex}`} of {sortedFormEnrollments.length}</span>
+                                    <div className="academics-pagination-actions">
+                                      <button type="button" onClick={() => setRecentPage((page) => Math.max(1, page - 1))} disabled={safeRecentPage <= 1}>Prev</button>
+                                      <button type="button" onClick={() => setRecentPage((page) => Math.min(recentTotalPages, page + 1))} disabled={safeRecentPage >= recentTotalPages}>Next</button>
+                                    </div>
+                                  </div>
+                                </>
+                              ) : (
+                                <p className="u-text-muted u-italic">No students enrolled for this session.</p>
+                              )}
+                            </div>
+                          </section>
+                        </div>
+                      </div>
+                    );
+                  }
+
+                  // NESTED VIEW: SUBJECT DETAIL
+                  if (selectedSubjectId) {
+                    const subjectData = data.subjects.find(s => s.id === selectedSubjectId);
+                    if (!subjectData) return null;
+                    const subjectForms = subjectData.forms || [];
+                    const subjectAssignments = data.assignments.filter(a => a.subject === selectedSubjectId && a.term === focusTermId);
+
+                    return (
+                      <div className="u-flex-col u-w-full fade-in">
+                        <div className="u-flex-center-between u-mb-4">
+                          <PremiumButton variant="glass" size="sm" onClick={() => setSelectedSubjectId(null)}>
+                            &larr; Back to {deptData.name}
+                          </PremiumButton>
+                          <PremiumButton variant="glass" size="sm" onClick={() => handleEdit(subjectData, 'subject')}>
+                            <Settings className="icon-xs u-mr-2" /> Curriculum Settings
+                          </PremiumButton>
+                        </div>
+
+                        <div className="term-focus-header u-mb-8">
+                          <div className="term-focus-main">
+                            <div className="term-focus-icon">
+                              <GraduationCap size={24} />
+                            </div>
+                            <div className="term-focus-info">
+                              <h2 className="focus-title">{subjectData.name}</h2>
+                              <p className="focus-subtitle">Curriculum & Deployment</p>
+                            </div>
+                          </div>
+                        </div>
+
+                        <div className="academics-card-grid">
+                          <div className="u-flex-col u-gap-4">
+                            <h3 className="admin-subtitle">Deployed Classes ({subjectForms.length})</h3>
+                            {subjectForms.map(f => (
+                              <GlassCard key={f.id} className="academics-entity-card clickable-card" onClick={() => setSelectedFormId(f.id)}>
+                                <div className="entity-card-header">
+                                  <div className="entity-info-group">
+                                    <h4 className="admin-text-large">{f.name}</h4>
+                                    <span className="u-text-tiny u-text-muted">{f.code}</span>
+                                  </div>
+                                </div>
+                              </GlassCard>
+                            ))}
+                          </div>
+                          <div className="u-flex-col u-gap-4">
+                            <h3 className="admin-subtitle">Assigned Teachers ({subjectAssignments.length})</h3>
+                            {subjectAssignments.map(a => (
+                              <GlassCard key={a.id} className="academics-entity-card">
+                                <div className="entity-card-header">
+                                  <div className="entity-info-group">
+                                    <h4 className="admin-text-large">{a.teacher_name}</h4>
+                                    <span className="u-text-tiny u-text-muted">In {data.forms.find(f => f.id === a.form)?.name}</span>
+                                  </div>
+                                </div>
+                              </GlassCard>
+                            ))}
+                          </div>
+                        </div>
+                      </div>
+                    );
+                  }
+
+                  // DEFAULT VIEW: DEPARTMENT DETAIL
+                  const deptForms = data.forms.filter(f => f.department === selectedDeptId);
+                  const deptSubjects = data.subjects.filter(s => s.department === selectedDeptId);
+
+                  return (
+                    <div className="u-flex-col u-w-full fade-in">
+                      <div className="u-flex-center-between u-mb-4">
+                        <PremiumButton variant="glass" size="sm" onClick={() => setSelectedDeptId(null)}>
+                          &larr; Back to Departments
+                        </PremiumButton>
+                        <div className="u-flex-row u-gap-2">
+                          {canDeleteAcademics && (!deptData.student_count || deptData.student_count === 0) && (
+                            <PremiumButton variant="danger" size="sm" onClick={() => handleDeleteDept(deptData)}>
+                              Delete Department
+                            </PremiumButton>
+                          )}
+                          <PremiumButton onClick={() => openAddModal('form')} size="sm" variant="primary">
+                            <Plus className="icon-sm icon-margin" /> Add Class
+                          </PremiumButton>
+                          <PremiumButton onClick={() => openAddModal('subject')} size="sm" variant="primary">
+                            <Plus className="icon-sm icon-margin" /> Add Subject
+                          </PremiumButton>
+                        </div>
+                      </div>
+
+                      <div className="term-focus-header u-mb-8">
+                        <div className="term-focus-main">
+                          <div className="term-focus-icon">
+                            <Building2 size={24} />
+                          </div>
+                          <div className="term-focus-info">
+                            <h2 className="focus-title">{deptData.name}</h2>
+                            <p className="focus-subtitle">Department Administration</p>
+                          </div>
+                        </div>
+
+                        <div className="term-focus-stats">
+                          <div className="focus-stat-item">
+                            <span className="stat-label">Head of Dept</span>
+                            <div className="stat-value-group">
+                              <User size={14} className="u-text-cyan-400" />
+                              <span className="stat-value">{deptData.head_of_department_name || 'Unassigned'}</span>
+                            </div>
+                          </div>
+                          <div className="focus-stat-divider" />
+                          <div className="focus-stat-item">
+                            <PremiumButton variant="glass" size="sm" onClick={() => handleEdit(deptData, 'dept')}>
+                              <Settings size={14} className="u-mr-1" /> Settings
+                            </PremiumButton>
+                          </div>
+                        </div>
+                      </div>
+
+                      {/* Render Forms */}
+                      <h3 className="admin-subtitle u-mb-4">Classes in {deptData.name}</h3>
+                      {deptForms.length > 0 ? (
+                        <div className="academics-card-grid u-mb-6">
+                          {deptForms.map(f => (
+                            <div key={f.id} className="academics-entity-card clickable-card" onClick={() => setSelectedFormId(f.id)}>
+                              <div className="entity-card-header">
+                                <div className="entity-info-group">
+                                  <h4 className="admin-text-large">{f.name}</h4>
+                                  <div className="entity-meta-row">
+                                    <Hash className="icon-sm" />
+                                    <span>Code: <span className="u-text-white u-font-mono">{f.code}</span></span>
+                                  </div>
+                                </div>
+                              </div>
+                              <div className="u-flex-center-between u-mt-auto u-pt-4 u-border-t-glass">
+                                <PremiumButton variant="glass" size="sm" onClick={(e) => { e.stopPropagation(); handleEdit(f, 'form'); }}>
+                                  <Settings className="icon-xs u-mr-2" /> Modify Class
+                                </PremiumButton>
+                                <span className="u-text-tiny u-uppercase u-text-text-muted">View Details &rarr;</span>
+                              </div>
+                            </div>
+                          ))}
+                        </div>
+                      ) : (
+                        <div className="empty-state-academics u-mb-6" style={{ minHeight: '150px' }}>
+                          <Layers className="icon-lg u-mb-4 u-opacity-20" />
+                          <p>No classes registered in this department.</p>
+                        </div>
+                      )}
+
+                      {/* Render Subjects */}
+                      <h3 className="admin-subtitle u-mb-4 u-mt-4">Subjects in {deptData.name}</h3>
+                      {deptSubjects.length > 0 ? (
+                        <div className="academics-card-grid">
+                          {deptSubjects.map(s => (
+                            <div key={s.id} className="academics-entity-card clickable-card" onClick={() => setSelectedSubjectId(s.id)}>
+                              <div className="entity-card-header">
+                                <div className="entity-info-group">
+                                  <h4 className="admin-text-large">{s.name}</h4>
+                                  <div className="entity-meta-row">
+                                    <Hash className="icon-sm" />
+                                    <span>Code: <span className="u-text-white u-font-mono">{s.code}</span></span>
+                                  </div>
+                                </div>
+                                <div className="u-flex-row u-gap-2">
+                                  {s.is_core && <span className="subject-type-badge core">CORE</span>}
+                                  {s.is_elective && <span className="subject-type-badge elective">ELECTIVE</span>}
+                                </div>
+                              </div>
+                              <div className="u-flex-center-between u-mt-auto u-pt-4 u-border-t-glass">
+                                <PremiumButton variant="glass" size="sm" onClick={(e) => { e.stopPropagation(); handleEdit(s, 'subject'); }}>
+                                  <Settings className="icon-xs u-mr-2" /> Modify Subject
+                                </PremiumButton>
+                                <span className="u-text-tiny u-uppercase u-text-text-muted">View Details &rarr;</span>
+                              </div>
+                            </div>
+                          ))}
+                        </div>
+                      ) : (
+                        <div className="empty-state-academics" style={{ minHeight: '150px' }}>
+                          <GraduationCap className="icon-lg u-mb-4 u-opacity-20" />
+                          <p>No subjects mapped to this department.</p>
+                        </div>
+                      )}
+
+                    </div>
+                  );
+                })()
+              )}
+            </div>
+          )}
 
         </main>
       </GlassCard>
 
       {/* MODALS */}
-      <PremiumModal 
-        isOpen={modalOpen === 'term'} 
-        onClose={() => setModalOpen(null)} 
+      <PremiumModal
+        isOpen={modalOpen === 'term'}
+        onClose={() => setModalOpen(null)}
         title={editingItem ? "Modify Academic Term" : "Add Academic Term"}
         footer={
           <PremiumButton type="submit" form="term-form" loading={submitting} variant="primary" className="full-width">
-             {editingItem ? "Commit Changes" : "Create Term"}
+            {editingItem ? "Commit Changes" : "Create Term"}
           </PremiumButton>
         }
       >
@@ -1619,14 +1711,14 @@ export default function AcademicsManager() {
           {error && <div className="academics-form-error">{error}</div>}
           <div className="academics-input-group">
             <label className="academics-label">
-                Academic Year
+              Academic Year
             </label>
-            <select 
-                name="year" 
-                required 
-                className="academics-input-premium" 
-                defaultValue={editingItem?.year || selectedYearId || ''}
-                disabled={!!selectedYearId}
+            <select
+              name="year"
+              required
+              className="academics-input-premium"
+              defaultValue={editingItem?.year || selectedYearId || ''}
+              disabled={!!selectedYearId}
             >
               {data.years.map(y => <option key={y.id} value={y.id}>{y.year} {y.is_active ? '(Active)' : ''}</option>)}
             </select>
@@ -1670,9 +1762,9 @@ export default function AcademicsManager() {
         </form>
       </PremiumModal>
 
-      <PremiumModal 
-        isOpen={modalOpen === 'dept'} 
-        onClose={() => setModalOpen(null)} 
+      <PremiumModal
+        isOpen={modalOpen === 'dept'}
+        onClose={() => setModalOpen(null)}
         title={editingItem ? "Modify Department" : "Add Department"}
         footer={
           <PremiumButton type="submit" form="dept-form" loading={submitting} variant="primary" className="full-width">
@@ -1699,9 +1791,9 @@ export default function AcademicsManager() {
         </form>
       </PremiumModal>
 
-      <PremiumModal 
-        isOpen={modalOpen === 'subject'} 
-        onClose={() => setModalOpen(null)} 
+      <PremiumModal
+        isOpen={modalOpen === 'subject'}
+        onClose={() => setModalOpen(null)}
         title={editingItem ? "Modify Institutional Subject" : "Add Institutional Subject"}
         footer={
           <PremiumButton type="submit" form="subject-form" loading={submitting} variant="primary" className="full-width">
@@ -1712,10 +1804,10 @@ export default function AcademicsManager() {
         <form id="subject-form" onSubmit={(e) => handleSubmit(e, 'subject')} className="academics-form-stack">
           <div className="academics-input-group">
             <label className="academics-label">Parent Department</label>
-            <select 
-              name="department" 
-              required 
-              className="academics-input-premium" 
+            <select
+              name="department"
+              required
+              className="academics-input-premium"
               defaultValue={editingItem?.department || selectedDeptId || ''}
               onChange={(e) => {
                 // If the user changes dept manually in the modal, we should probably update filtering
@@ -1751,46 +1843,46 @@ export default function AcademicsManager() {
           <div className="academics-input-group">
             <label className="academics-label">Subject Type</label>
             <div className="academics-radio-group">
-               <label className="academics-radio-option">
-                 <input type="radio" name="subject_type" value="CORE" defaultChecked={!editingItem || editingItem.is_core} /> Core
-               </label>
-               <label className="academics-radio-option">
-                 <input type="radio" name="subject_type" value="ELECTIVE" defaultChecked={editingItem?.is_elective} /> Elective
-               </label>
-               <label className="academics-radio-option">
-                 <input type="radio" name="subject_type" value="OPTIONAL" defaultChecked={!editingItem?.is_core && !editingItem?.is_elective} /> Optional
-               </label>
+              <label className="academics-radio-option">
+                <input type="radio" name="subject_type" value="CORE" defaultChecked={!editingItem || editingItem.is_core} /> Core
+              </label>
+              <label className="academics-radio-option">
+                <input type="radio" name="subject_type" value="ELECTIVE" defaultChecked={editingItem?.is_elective} /> Elective
+              </label>
+              <label className="academics-radio-option">
+                <input type="radio" name="subject_type" value="OPTIONAL" defaultChecked={!editingItem?.is_core && !editingItem?.is_elective} /> Optional
+              </label>
             </div>
           </div>
 
           <div className="academics-input-group">
             <label className="academics-label">Map to Classes (Select Multiple)</label>
-            <select 
-              name="forms" 
-              multiple 
-              className="academics-input-premium academics-multi-select" 
+            <select
+              name="forms"
+              multiple
+              className="academics-input-premium academics-multi-select"
               defaultValue={editingItem?.forms?.map(f => String(f.id || f)) || []}
               style={{ minHeight: '180px' }}
             >
               {data.forms
                 .filter(f => {
-                   // Filter by department context
-                   const targetDeptId = editingItem?.department || selectedDeptId;
-                   if (!targetDeptId) return true; // Show all if no context
-                   return String(f.department) === String(targetDeptId);
+                  // Filter by department context
+                  const targetDeptId = editingItem?.department || selectedDeptId;
+                  if (!targetDeptId) return true; // Show all if no context
+                  return String(f.department) === String(targetDeptId);
                 })
                 .map(f => (
-                <option key={f.id} value={String(f.id)}>{f.name}</option>
-              ))}
+                  <option key={f.id} value={String(f.id)}>{f.name}</option>
+                ))}
             </select>
             <p className="u-text-tiny u-text-text-muted u-mt-1 u-italic">Only showing classes in the selected department. Hold Ctrl (Cmd) to select multiple.</p>
           </div>
         </form>
       </PremiumModal>
 
-      <PremiumModal 
-        isOpen={modalOpen === 'form'} 
-        onClose={() => setModalOpen(null)} 
+      <PremiumModal
+        isOpen={modalOpen === 'form'}
+        onClose={() => setModalOpen(null)}
         title={editingItem ? "Modify Form / Class" : "Add Form / Class"}
         footer={
           <PremiumButton type="submit" form="class-form" loading={submitting} variant="primary" className="full-width">
@@ -1834,9 +1926,9 @@ export default function AcademicsManager() {
         </form>
       </PremiumModal>
 
-      <PremiumModal 
-        isOpen={modalOpen === 'class_curriculum'} 
-        onClose={() => setModalOpen(null)} 
+      <PremiumModal
+        isOpen={modalOpen === 'class_curriculum'}
+        onClose={() => setModalOpen(null)}
         title="Manage Class Curriculum (Department Bulk)"
         footer={
           <PremiumButton onClick={() => handleBulkCurriculumSave()} loading={submitting} variant="primary" className="full-width">
@@ -1845,101 +1937,101 @@ export default function AcademicsManager() {
         }
       >
         <div className="academics-form-stack">
-           <p className="u-text-tiny u-text-muted u-mb-4">
-             Select multiple subjects. Selected subjects will be assigned across <strong>all forms in this department</strong>.
-           </p>
+          <p className="u-text-tiny u-text-muted u-mb-4">
+            Select multiple subjects. Selected subjects will be assigned across <strong>all forms in this department</strong>.
+          </p>
 
-           <div className="u-flex-col u-gap-3 u-mb-5" style={{ padding: '12px', borderRadius: 14, border: '1px solid rgba(255,255,255,0.08)', background: 'rgba(255,255,255,0.02)' }}>
-             <div className="u-flex-center-between">
-               <h4 className="admin-subtitle" style={{ margin: 0 }}>Clone Form Curriculum</h4>
-               <span className="u-text-tiny u-text-muted">Department-safe</span>
-             </div>
-             <div className="u-grid u-grid-cols-3 u-gap-3">
-               <div className="academics-input-group" style={{ margin: 0 }}>
-                 <label className="academics-label">From</label>
-                 <select className="academics-input-premium" value={cloneFromFormId} onChange={(e) => setCloneFromFormId(e.target.value)}>
-                   {(matrixSnapshot?.forms || data.forms.filter(f => f.department === selectedDeptId)).map(f => (
-                     <option key={f.id} value={f.id}>{f.name}</option>
-                   ))}
-                 </select>
-               </div>
-               <div className="academics-input-group" style={{ margin: 0 }}>
-                 <label className="academics-label">To</label>
-                 <select className="academics-input-premium" value={cloneToFormId} onChange={(e) => setCloneToFormId(e.target.value)}>
-                   {(matrixSnapshot?.forms || data.forms.filter(f => f.department === selectedDeptId)).map(f => (
-                     <option key={f.id} value={f.id}>{f.name}</option>
-                   ))}
-                 </select>
-               </div>
-               <div className="academics-input-group" style={{ margin: 0, display: 'flex', alignItems: 'flex-end' }}>
-                 <PremiumButton
-                   variant="glass"
-                   loading={submitting}
-                   onClick={async () => {
-                     try {
-                       if (!selectedDeptId) return;
-                       if (!cloneFromFormId || !cloneToFormId) {
-                         notify('Select both From and To forms.', 'warning');
-                         return;
-                       }
-                       const res = await cloneFormCurriculum(selectedDeptId, cloneFromFormId, cloneToFormId);
-                       notify(res?.detail || 'Curriculum cloned successfully.', 'success');
+          <div className="u-flex-col u-gap-3 u-mb-5" style={{ padding: '12px', borderRadius: 14, border: '1px solid rgba(255,255,255,0.08)', background: 'rgba(255,255,255,0.02)' }}>
+            <div className="u-flex-center-between">
+              <h4 className="admin-subtitle" style={{ margin: 0 }}>Clone Form Curriculum</h4>
+              <span className="u-text-tiny u-text-muted">Department-safe</span>
+            </div>
+            <div className="u-grid u-grid-cols-3 u-gap-3">
+              <div className="academics-input-group" style={{ margin: 0 }}>
+                <label className="academics-label">From</label>
+                <select className="academics-input-premium" value={cloneFromFormId} onChange={(e) => setCloneFromFormId(e.target.value)}>
+                  {(matrixSnapshot?.forms || data.forms.filter(f => f.department === selectedDeptId)).map(f => (
+                    <option key={f.id} value={f.id}>{f.name}</option>
+                  ))}
+                </select>
+              </div>
+              <div className="academics-input-group" style={{ margin: 0 }}>
+                <label className="academics-label">To</label>
+                <select className="academics-input-premium" value={cloneToFormId} onChange={(e) => setCloneToFormId(e.target.value)}>
+                  {(matrixSnapshot?.forms || data.forms.filter(f => f.department === selectedDeptId)).map(f => (
+                    <option key={f.id} value={f.id}>{f.name}</option>
+                  ))}
+                </select>
+              </div>
+              <div className="academics-input-group" style={{ margin: 0, display: 'flex', alignItems: 'flex-end' }}>
+                <PremiumButton
+                  variant="glass"
+                  loading={submitting}
+                  onClick={async () => {
+                    try {
+                      if (!selectedDeptId) return;
+                      if (!cloneFromFormId || !cloneToFormId) {
+                        notify('Select both From and To forms.', 'warning');
+                        return;
+                      }
+                      const res = await cloneFormCurriculum(selectedDeptId, cloneFromFormId, cloneToFormId);
+                      notify(res?.detail || 'Curriculum cloned successfully.', 'success');
 
-                       const fresh = await getSubjectMatrix(selectedDeptId);
-                       setMatrixSnapshot(fresh);
+                      const fresh = await getSubjectMatrix(selectedDeptId);
+                      setMatrixSnapshot(fresh);
 
-                       const subjectRows = fresh?.subjects || [];
-                       const formsInDept = fresh?.forms || [];
-                       const formIdsInDept = new Set(formsInDept.map(ff => String(ff.id)));
-                       const selected = subjectRows
-                         .filter(sr => {
-                           const assigned = (sr.assigned_form_ids || []).map(String);
-                           return assigned.length > 0 && assigned.every(fid => formIdsInDept.has(fid));
-                         })
-                         .map(sr => sr.id);
-                       setSelectedCurriculumIds(selected);
-                     } catch (err) {
-                       const msg = err.response?.data?.detail || err.message || 'Failed to clone curriculum.';
-                       notify(msg, 'error');
-                       setError(msg);
-                     }
-                   }}
-                 >
-                   Clone
-                 </PremiumButton>
-               </div>
-             </div>
-           </div>
+                      const subjectRows = fresh?.subjects || [];
+                      const formsInDept = fresh?.forms || [];
+                      const formIdsInDept = new Set(formsInDept.map(ff => String(ff.id)));
+                      const selected = subjectRows
+                        .filter(sr => {
+                          const assigned = (sr.assigned_form_ids || []).map(String);
+                          return assigned.length > 0 && assigned.every(fid => formIdsInDept.has(fid));
+                        })
+                        .map(sr => sr.id);
+                      setSelectedCurriculumIds(selected);
+                    } catch (err) {
+                      const msg = err.response?.data?.detail || err.message || 'Failed to clone curriculum.';
+                      notify(msg, 'error');
+                      setError(msg);
+                    }
+                  }}
+                >
+                  Clone
+                </PremiumButton>
+              </div>
+            </div>
+          </div>
 
-           <div className="curriculum-checkbox-grid">
-              {(matrixSnapshot?.subjects || data.subjects.filter(s => s.department === selectedDeptId)).map(s => (
-                  <label key={s.id} className="curriculum-checkbox-item">
-                     <input 
-                       type="checkbox" 
-                       checked={selectedCurriculumIds.includes(s.id)} 
-                       onChange={(e) => {
-                          const checked = e.target.checked;
-                          if (checked) {
-                            setSelectedCurriculumIds(prev => [...prev, s.id]);
-                          } else {
-                            setSelectedCurriculumIds(prev => prev.filter(id => id !== s.id));
-                          }
-                       }}
-                     />
-                     <div className="item-label-group">
-                        <span className="item-name">{s.name}</span>
-                        <span className="item-code">{s.code}</span>
-                     </div>
-                  </label>
-                ))}
-           </div>
+          <div className="curriculum-checkbox-grid">
+            {(matrixSnapshot?.subjects || data.subjects.filter(s => s.department === selectedDeptId)).map(s => (
+              <label key={s.id} className="curriculum-checkbox-item">
+                <input
+                  type="checkbox"
+                  checked={selectedCurriculumIds.includes(s.id)}
+                  onChange={(e) => {
+                    const checked = e.target.checked;
+                    if (checked) {
+                      setSelectedCurriculumIds(prev => [...prev, s.id]);
+                    } else {
+                      setSelectedCurriculumIds(prev => prev.filter(id => id !== s.id));
+                    }
+                  }}
+                />
+                <div className="item-label-group">
+                  <span className="item-name">{s.name}</span>
+                  <span className="item-code">{s.code}</span>
+                </div>
+              </label>
+            ))}
+          </div>
 
-           {error && (
-             <div className="ft-feedback error u-mt-4">
-                <AlertCircle size={14} />
-                <span>{error}</span>
-             </div>
-           )}
+          {error && (
+            <div className="ft-feedback error u-mt-4">
+              <AlertCircle size={14} />
+              <span>{error}</span>
+            </div>
+          )}
         </div>
       </PremiumModal>
 
@@ -1947,7 +2039,7 @@ export default function AcademicsManager() {
       {/* Deactivation confirmation modal */}
       {/* Deactivation modal moved to End Cycle dashboard */}
 
-      <AuditBlockerModal 
+      <AuditBlockerModal
         isOpen={showAuditModal}
         onClose={() => setShowAuditModal(false)}
         blockers={auditBlockers}
@@ -2001,7 +2093,7 @@ export default function AcademicsManager() {
                   </tr>
                 </thead>
                 <tbody>
-                      {calendarDays.map(d => (
+                  {calendarDays.map(d => (
                     <tr key={d.id}>
                       <td>{(formatDate(d.date, { weekday: true }) || d.date)}</td>
                       <td>

@@ -1,11 +1,11 @@
 import os
+import sys
 import django
 import json
-import sys
 from datetime import date
 
-# Add the current directory to sys.path
-sys.path.append(os.path.dirname(os.path.abspath(__file__)))
+# Add the Website_Portal directory to sys.path so django apps can be found
+sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), '..', 'Website_Portal')))
 
 # Set up Django environment
 os.environ.setdefault('DJANGO_SETTINGS_MODULE', 'Website_Portal.settings')
@@ -16,8 +16,8 @@ from students.models import StudentProfile, StudentEnrollment
 from academics.models import AcademicYear, Department, SchoolForm
 from portal.tenant_context import set_current_school_id, set_genesis_context
 
-def seed_students():
-    print("--- SEEDING STUDENTS ACROSS ALL CLASSES ---")
+def seed_students_lite(limit_per_class=10):
+    print(f"--- SEEDING LITE: STUDENTS ({limit_per_class} per class) ---")
     
     # 1. Identify Institutional Context
     school = School.objects.first()
@@ -48,6 +48,8 @@ def seed_students():
 
     # 4. Iterate and Seed
     seeded_count = 0
+    form_counts = {} # Track how many students seeded per class
+    
     from django.db import transaction
     from django.contrib.auth.hashers import make_password
     
@@ -55,14 +57,21 @@ def seed_students():
     hashed_password = make_password('1234')
     
     with transaction.atomic():
-        for i, entry in enumerate(user_data):
+        for entry in user_data:
             if entry.get('role') != 'STUDENT':
                 continue
                 
-            dept_name = entry.get('department')
             form_name = entry.get('form')
-            
-            if not dept_name or not form_name:
+            if not form_name:
+                continue
+
+            # Check if we reached the limit for this class
+            current_count = form_counts.get(form_name, 0)
+            if current_count >= limit_per_class:
+                continue
+
+            dept_name = entry.get('department')
+            if not dept_name:
                 continue
 
             # A. Resolve Department
@@ -135,10 +144,18 @@ def seed_students():
             
             if enc_created:
                 seeded_count += 1
-                if seeded_count % 50 == 0:
-                    print(f">>> Processed {seeded_count} students...")
+                form_counts[form_name] = current_count + 1
+                if seeded_count % 10 == 0:
+                    print(f">>> Seeded {seeded_count} students...")
 
-    print(f"--- SEEDING COMPLETE: {seeded_count} new students enrolled ---")
+    print(f"--- LITE SEEDING COMPLETE: {seeded_count} students enrolled ---")
 
 if __name__ == "__main__":
-    seed_students()
+    # Get limit from args or default to 10
+    limit = 10
+    if len(sys.argv) > 1:
+        try:
+            limit = int(sys.argv[1])
+        except ValueError:
+            pass
+    seed_students_lite(limit)

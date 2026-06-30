@@ -49,8 +49,6 @@ class Role(TenantAwareModel):
         'accounts.School',
         on_delete=models.CASCADE,
         related_name='roles',
-        null=True,
-        blank=True,
     )
     name = models.CharField(max_length=150)
     slug = models.SlugField(max_length=150)

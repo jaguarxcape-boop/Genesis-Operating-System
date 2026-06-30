@@ -129,7 +129,11 @@ const ReceiptTerminal = ({ transaction, school, onClose }) => {
 
           <div className="receipt-footer">
             <div className="contact-verification">
-              <p>For inquiries: {school?.phone || "+233 xx xxx xxxx"} | {school?.email || "support@institutional.com"}</p>
+              <p>
+                For inquiries:
+                {school?.phone ? ` ${school.phone}` : ' unavailable'}
+                {school?.email ? ` | ${school.email}` : ''}
+              </p>
             </div>
             <p className="fine-print">
               LEGAL NOTICE: This document is an official digital record of the transaction. 

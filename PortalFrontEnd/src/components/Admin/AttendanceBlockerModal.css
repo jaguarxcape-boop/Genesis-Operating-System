@@ -1,0 +1,176 @@
+.attendance-modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.8);
+    backdrop-filter: blur(8px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 10000;
+    padding: 1.5rem;
+}
+
+.attendance-modal-container {
+    width: 100%;
+    max-width: 980px;
+    background: #0f172a;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 24px;
+    overflow: hidden;
+    box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+}
+
+.attendance-modal-header {
+    padding: 2rem;
+    display: flex;
+    align-items: flex-start;
+    gap: 1.25rem;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+.attendance-header-icon {
+    width: 48px;
+    height: 48px;
+    background: rgba(239, 68, 68, 0.1);
+    border: 1px solid rgba(239, 68, 68, 0.2);
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #ef4444;
+}
+
+.attendance-modal-title {
+    font-size: 1.35rem;
+    font-weight: 900;
+    color: #fff;
+    margin: 0;
+}
+
+.attendance-modal-subtitle {
+    font-size: 0.875rem;
+    color: #94a3b8;
+    margin-top: 0.25rem;
+}
+
+.attendance-close-btn {
+    background: transparent;
+    border: none;
+    color: #64748b;
+    cursor: pointer;
+    padding: 4px;
+    transition: color 0.2s;
+}
+
+.attendance-close-btn:hover {
+    color: #fff;
+}
+
+.attendance-modal-body {
+    padding: 1.25rem 2rem 1.25rem;
+}
+
+.attendance-table-wrap {
+    max-height: 45vh;
+    overflow: auto;
+    border-radius: 16px;
+    border: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.attendance-blocker-table {
+    width: 100%;
+    border-collapse: collapse;
+    background: rgba(255, 255, 255, 0.02);
+}
+
+.attendance-blocker-table thead th {
+    position: sticky;
+    top: 0;
+    background: rgba(15, 23, 42, 0.95);
+    backdrop-filter: blur(6px);
+    z-index: 1;
+    text-align: left;
+    padding: 0.85rem 1rem;
+    font-size: 0.75rem;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: #cbd5e1;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+.attendance-blocker-table tbody td {
+    padding: 0.8rem 1rem;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+    color: #e5e7eb;
+    font-size: 0.875rem;
+    vertical-align: top;
+}
+
+.attendance-cell-class {
+    font-weight: 750;
+}
+
+.attendance-cell-sub {
+    display: block;
+    margin-top: 2px;
+    font-size: 0.75rem;
+    color: #64748b;
+    font-weight: 600;
+}
+
+.attendance-cell-teacher {
+    color: #e2e8f0;
+}
+
+.attendance-cell-count {
+    font-weight: 900;
+    color: #fff;
+}
+
+.attendance-examples {
+    margin-top: 1.25rem;
+    border-radius: 16px;
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    background: rgba(255, 255, 255, 0.02);
+    padding: 1rem;
+}
+
+.attendance-examples-title {
+    font-size: 0.75rem;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    color: #cbd5e1;
+    font-weight: 900;
+    margin-bottom: 0.5rem;
+}
+
+.attendance-examples-text {
+    color: #e5e7eb;
+    font-size: 0.85rem;
+    line-height: 1.4;
+}
+
+.attendance-raw-detail {
+    margin: 0;
+    white-space: pre-wrap;
+    color: #e5e7eb;
+    font-size: 0.85rem;
+}
+
+.attendance-modal-footer {
+    padding: 1.25rem 2rem;
+    background: rgba(0, 0, 0, 0.2);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-top: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+.attendance-footer-alert {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    font-size: 0.75rem;
+    color: #f59e0b;
+    font-weight: 600;
+}

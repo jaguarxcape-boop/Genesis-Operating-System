@@ -32,7 +32,7 @@ urlpatterns = [
     path('api/', include('portal.api.api_urls')),
     # Shared/Public API Endpoints
     path('api/accounts/', include('accounts.public_urls')),
-    path('api/academics/', include('academics.urls')),
+    path('api/academics/', include('academics.urls')), 
     path('api/attendance/', include('attendance.urls')),
     path('api/finance/', include('finance.urls')),
     

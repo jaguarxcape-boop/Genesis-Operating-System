@@ -26,6 +26,21 @@ export async function apiRequest(endpoint, options = {}) {
   // Get current school ID from tenant store
   const { schoolId } = useTenantStore.getState()
 
+  // CSRF helpers (Django-style)
+  const getCookie = (name) => {
+    if (typeof document === 'undefined') return null;
+    const cookieString = document.cookie || '';
+    const cookies = cookieString.split(';').map(c => c.trim());
+    for (const c of cookies) {
+      if (!c) continue;
+      const [k, ...v] = c.split('=');
+      if (k === name) return decodeURIComponent(v.join('=')) || null;
+    }
+    return null;
+  };
+
+  const csrfToken = getCookie('csrftoken');
+
   // Build headers
   const requestHeaders = {
     'Content-Type': 'application/json',
@@ -42,9 +57,18 @@ export async function apiRequest(endpoint, options = {}) {
     requestHeaders['Authorization'] = `Bearer ${accessToken}`
   }
 
+  // Add CSRF header for unsafe methods when we have a csrftoken cookie
+  const unsafeMethod = !['GET', 'HEAD', 'OPTIONS'].includes(String(method).toUpperCase());
+  if (!skipAuth && unsafeMethod && csrfToken) {
+    // Do not override if caller already set it
+    if (!requestHeaders['X-CSRFToken'] && !requestHeaders['x-csrftoken']) {
+      requestHeaders['X-CSRFToken'] = csrfToken;
+    }
+  }
+
   // Detect if body is FormData (for file uploads)
   const isFormData = body instanceof FormData;
-  
+
   if (isFormData) {
     // Browser must set Content-Type with boundary for FormData
     delete requestHeaders['Content-Type'];
@@ -54,6 +78,8 @@ export async function apiRequest(endpoint, options = {}) {
   let response = await fetch(url, {
     method,
     headers: requestHeaders,
+    // Ensure cookies are sent so Django can read/set csrftoken and session context.
+    credentials: 'include',
     body: isFormData ? body : (body ? JSON.stringify(body) : undefined),
     ...restOptions,
   })
@@ -88,24 +114,24 @@ export async function apiRequest(endpoint, options = {}) {
   // Handle other HTTP errors
   if (!response.ok) {
     const errorData = await response.json().catch(() => ({}))
-    
+
     // Extract the most relevant error message
     let errorMessage = errorData.detail;
-    
+
     if (!errorMessage && typeof errorData === 'object') {
       // If no 'detail', look for first field error
       const firstKey = Object.keys(errorData)[0];
       if (firstKey) {
         const errorVal = errorData[firstKey];
         errorMessage = Array.isArray(errorVal) ? errorVal[0] : errorVal;
-        
+
         // Include field name for context if it's a specific field error
         if (firstKey !== 'non_field_errors') {
           errorMessage = `${firstKey}: ${errorMessage}`;
         }
       }
     }
-    
+
     if (!errorMessage) {
       errorMessage = `HTTP ${response.status}: ${response.statusText}`;
     }
@@ -133,7 +159,7 @@ export async function apiGet(endpoint, options = {}) {
 }
 
 /**
- * POST request helper
+ * POST request helper 
  */
 export async function apiPost(endpoint, body, options = {}) {
   return apiRequest(endpoint, { ...options, method: 'POST', body })
@@ -167,15 +193,15 @@ export async function apiDelete(endpoint, options = {}) {
 export async function apiDownload(endpoint, filename) {
   const { accessToken } = useAuthStore.getState()
   const { schoolId } = useTenantStore.getState()
-  
+
   const url = `${API_BASE_URL}${endpoint.startsWith('/') ? '' : '/'}${endpoint}`
-  
+
   const headers = {}
   if (accessToken) headers['Authorization'] = `Bearer ${accessToken}`
   if (schoolId) headers['X-School-ID'] = schoolId.toString()
 
   const response = await fetch(url, { headers })
-  
+
   if (!response.ok) {
     const errorData = await response.json().catch(() => ({}))
     throw new Error(errorData.detail || 'Download failed')
@@ -199,6 +225,6 @@ export async function apiDownload(endpoint, filename) {
   link.click()
   link.parentNode.removeChild(link)
   window.URL.revokeObjectURL(downloadUrl)
-  
+
   return { success: true }
 }

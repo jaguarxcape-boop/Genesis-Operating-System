@@ -37,11 +37,43 @@ const AuditBlockerModal = ({ isOpen, onClose, blockers, type = "Year" }) => {
         path: PATHS.ADMIN.END_CYCLE
     },
     {
-        id: 'draft_grades',
+        id: 'invalid_promotions',
+        label: 'Invalid Promotions',
+        value: blockers?.invalid_promotions,
+        desc: 'Some students are marked to be promoted without a valid destination form.',
+        actionLabel: 'Resolve Promotions',
+        path: PATHS.ADMIN.END_CYCLE
+    },
+    {
+        id: 'missing_next_year',
+        label: 'Next Academic Year',
+        value: blockers?.missing_next_year,
+        desc: 'An Academic Year must exist for the next session to receive promoted students.',
+        actionLabel: 'Setup Next Year',
+        path: PATHS.ADMIN.ACADEMICS_BASE
+    },
+    {
+        id: 'incomplete_grades',
         label: 'Grade Sheets',
-        value: blockers?.draft_grades,
-        desc: 'There are still subject records in Draft mode. All grades must be finalized.',
+        value: blockers?.incomplete_grades,
+        desc: 'There are still subject records in Draft mode or missing. All grades must be finalized.',
         actionLabel: 'Audit Grading',
+        path: PATHS.ADMIN.ACADEMICS_BASE
+    },
+    {
+        id: 'missing_attendance',
+        label: 'Class Attendance',
+        value: blockers?.missing_attendance,
+        desc: 'Missing attendance submissions detected for active forms on open school days.',
+        actionLabel: 'Audit Attendance',
+        path: PATHS.ADMIN.ACADEMICS_BASE
+    },
+    {
+        id: 'missing_remarks',
+        label: 'Teacher Remarks',
+        value: blockers?.missing_remarks,
+        desc: 'Missing Class Teacher remarks detected. Every active student must have a complete remark for every term.',
+        actionLabel: 'Audit Remarks',
         path: PATHS.ADMIN.ACADEMICS_BASE
     },
     {

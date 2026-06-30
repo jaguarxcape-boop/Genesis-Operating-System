@@ -75,37 +75,45 @@ const StudentNav = () => {
   )
 }
 
-const TeacherNav = () => {
+  const TeacherNav = () => {
   const location = useLocation()
   const { temporalDetails } = useAuthStore()
   const { user } = useAuth()
   const isActive = (path) => location.pathname.startsWith(path)
   const isTermActive = temporalDetails?.phase === 'TERM_ACTIVE'
-  const isVP = user?.teacher_profile?.designation === 'VICE_PRINCIPAL'
-  const vpPermissions = user?.teacher_profile?.vp_permissions || {}
+
+  const dutyModules = user?.duty_modules || []
+  const dutyKeys = new Set((dutyModules || []).map((m) => m?.capability_key || m?.key).filter(Boolean))
+
+  const has = (capabilityKey) => dutyKeys.has(capabilityKey)
 
   return (
     <>
       <Link to={PATHS.TEACHER.DASHBOARD} className={`nav-link-premium ${isActive(PATHS.TEACHER.DASHBOARD) ? 'active' : ''}`}>
         <LayoutDashboard size={20} /> <span>Dashboard</span>
       </Link>
-      {isVP && (
+
+      {dutyModules.length > 0 && (
         <>
-          <Link
-            to={PATHS.TEACHER.VP_DASHBOARD}
-            className={`nav-link-premium ${isActive(PATHS.TEACHER.VP_DASHBOARD) ? 'active' : ''}`}
-          >
-            <ShieldCheck size={20} /> <span>Oversight Center</span>
-          </Link>
+          {has('can_approve_users') && (
+            <Link
+              to={PATHS.TEACHER.VP_DASHBOARD}
+              className={`nav-link-premium ${isActive(PATHS.TEACHER.VP_DASHBOARD) ? 'active' : ''}`}
+            >
+              <ShieldCheck size={20} /> <span>Oversight</span>
+            </Link>
+          )}
 
-          <Link
-            to={PATHS.TEACHER.VP_ADMISSIONS}
-            className={`nav-link-premium ${isActive(PATHS.TEACHER.VP_ADMISSIONS) ? 'active' : ''}`}
-          >
-            <Users size={20} /> <span>Admissions</span>
-          </Link>
+          {has('can_manage_students') && (
+            <Link
+              to={PATHS.TEACHER.VP_ADMISSIONS}
+              className={`nav-link-premium ${isActive(PATHS.TEACHER.VP_ADMISSIONS) ? 'active' : ''}`}
+            >
+              <Users size={20} /> <span>Admissions</span>
+            </Link>
+          )}
 
-          {vpPermissions.can_manage_grading && (
+          {has('can_manage_grading') && (
             <Link
               to={PATHS.TEACHER.VP_GRADING}
               className={`nav-link-premium ${isActive(PATHS.TEACHER.VP_GRADING) ? 'active' : ''}`}
@@ -114,12 +122,14 @@ const TeacherNav = () => {
             </Link>
           )}
 
-          <Link
-            to={PATHS.TEACHER.VP_ASSIGNMENT_DEFICITS}
-            className={`nav-link-premium ${isActive(PATHS.TEACHER.VP_ASSIGNMENT_DEFICITS) ? 'active' : ''}`}
-          >
-            <AlertCircle size={20} /> <span>Assignment Deficits</span>
-          </Link>
+          {has('can_view_assignment_deficits') && (
+            <Link
+              to={PATHS.TEACHER.VP_ASSIGNMENT_DEFICITS}
+              className={`nav-link-premium ${isActive(PATHS.TEACHER.VP_ASSIGNMENT_DEFICITS) ? 'active' : ''}`}
+            >
+              <AlertCircle size={20} /> <span>Assignment Deficits</span>
+            </Link>
+          )}
         </>
       )}
 
@@ -145,6 +155,7 @@ const TeacherNav = () => {
     </>
   )
 }
+
 
 const AdminNav = () => {
   const location = useLocation()

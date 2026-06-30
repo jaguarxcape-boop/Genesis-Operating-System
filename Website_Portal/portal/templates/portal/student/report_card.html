@@ -663,38 +663,40 @@
                 </div>
                 {% endif %}
 
-                <!-- Fee table -->
+                <!-- Fee / financial status table -->
                 <div class="fee-card">
-                    <div class="scale-card-title">Fee Breakdown ({{ finance.currency }})</div>
+                    <div class="scale-card-title">Financial Status ({{ finance.currency }})</div>
                     <table class="fee-table">
-                        {% for item in finance.breakdown %}
                         <tr>
-                            <th>{{ item.category }}</th>
-                            <td>{{ item.amount|floatformat:2 }}</td>
-                        </tr>
-                        {% empty %}
-                        <tr>
-                            <th>Term Billing</th>
+                            <th>TERM BILLING</th>
                             <td>{{ finance.term_total|floatformat:2 }}</td>
                         </tr>
-                        {% endfor %}
-                        
-                        {% if finance.arrears > 0 %}
                         <tr>
-                            <th>Arrears (Past Debt)</th>
-                            <td style="color: #c82333;">{{ finance.arrears|floatformat:2 }}</td>
+                            <th>OUTSTANDING ARREARS</th>
+                            arrears here
+                            {% if finance.arrears > 0 %}
+                                <td style="color: #c82333;">
+                                    {{ finance.arrears|floatformat:2 }}
+                                </td>
+                            {% else %}
+                                <td>
+                                    {{ finance.arrears|floatformat:2 }}
+                                </td>
+                            {% endif %}
                         </tr>
-                        {% endif %}
-                        
-                        {% if finance.credit_balance > 0 %}
+
+                        {# Credit should show ONLY if any credit balance exists #}
+                        {% if finance.credit_balance %}
+                        {% if finance.credit_balance|floatformat:2|add:"0" != "0.00" %}
                         <tr>
-                            <th>Credit Balance</th>
+                            <th>CREDIT BALANCE</th>
                             <td style="color: #28a745;">({{ finance.credit_balance|floatformat:2 }})</td>
                         </tr>
                         {% endif %}
-                        
+                        {% endif %}
+
                         <tr style="font-weight: 700; background: #eee;">
-                            <th>Total Payable</th>
+                            <th>TOTAL PAYABLE</th>
                             <td>{{ finance.total_payable|floatformat:2 }}</td>
                         </tr>
                     </table>

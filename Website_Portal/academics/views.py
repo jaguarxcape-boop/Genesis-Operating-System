@@ -63,6 +63,17 @@ from rest_framework.response import Response
 from .engine import ResultAggregator, RankingManager
 from .lifecycle import TermRolloverManager, YearRolloverManager
 
+
+class _LifecycleStepError(Exception):
+    """
+    Internal sentinel used to force a transaction rollback when a multi-step
+    lifecycle operation (e.g. seal_and_archive) fails partway through.
+    Never returned to the client directly; callers catch this and translate
+    it into a Response.
+    """
+    pass
+
+
 class AcademicYearViewSet(viewsets.ModelViewSet):
     serializer_class = AcademicYearSerializer
     permission_classes = [IsAdminOrViceOfficialPermission]
@@ -693,6 +704,109 @@ class AcademicLifecycleViewSet(viewsets.ViewSet):
         success, message = TermRolloverManager.close_term(term, request.user, transition_date)
         return Response({'success': success, 'detail': message})
 
+    @action(detail=False, methods=['post'], url_path='term/(?P<term_id>[^/.]+)/seal-and-archive')
+    def seal_and_archive(self, request, term_id=None):
+        """
+        POST /api/academics/lifecycle/term/<term_id>/seal-and-archive/
+        Body: { "ended_at": "<date>" }  (optional override for term end date)
+
+        Atomically closes the final term of an academic year AND archives the
+        year in a single database transaction. If archiving fails after the
+        term is sealed, the term closure is rolled back too — the operation
+        either fully succeeds or leaves the system exactly as it was before
+        the request. Use this instead of calling close_term + archive_year
+        as two separate requests when sealing the last term of a year.
+        """
+        try:
+            term = AcademicTerm.objects.select_related('year').get(pk=term_id)
+        except AcademicTerm.DoesNotExist:
+            return Response({'success': False, 'detail': 'Term not found.'}, status=404)
+
+        year = term.year
+        transition_date = request.data.get('ended_at')
+
+        # --- Pre-flight validation (cheap checks before opening a transaction) ---
+
+        if term.term != self.TERM_ORDER[-1]:
+            return Response({
+                'success': False,
+                'detail': (
+                    f'{term.get_term_display()} is not the final term of the academic year. '
+                    f'Only the final term can trigger a combined seal-and-archive. '
+                    f'Use the standard "close term" action instead.'
+                )
+            }, status=400)
+
+        if term.is_locked:
+            return Response({
+                'success': False,
+                'detail': f'{term.get_term_display()} is already sealed.'
+            }, status=400)
+
+        if not term.is_active:
+            return Response({
+                'success': False,
+                'detail': f'{term.get_term_display()} is not the currently active term and cannot be sealed.'
+            }, status=400)
+
+        archive_blockers = []
+
+        try:
+            with transaction.atomic():
+                # Lock the year row to prevent concurrent seal/archive/force-archive races
+                year = AcademicYear.objects.select_for_update().get(pk=year.pk)
+
+                if year.year_status == 'ARCHIVED':
+                    raise _LifecycleStepError('This academic year has already been archived.')
+
+                # --- Step 1: Close the term ---
+                close_success, close_message = TermRolloverManager.close_term(
+                    term, request.user, transition_date
+                )
+                if not close_success:
+                    raise _LifecycleStepError(f'Term sealing failed: {close_message}')
+
+                # --- Step 2: Confirm every term in the year is now locked ---
+                total_terms = AcademicTerm.unfiltered_objects.filter(year=year).count()
+                locked_terms = AcademicTerm.unfiltered_objects.filter(year=year, is_locked=True).count()
+
+                if total_terms == 0 or total_terms != locked_terms:
+                    raise _LifecycleStepError(
+                        'Term was sealed, but other terms in this academic year are still open. '
+                        'All terms must be sealed before the year can be archived.'
+                    )
+
+                # --- Step 3: Archive the year ---
+                archive_success, archive_message, blockers = YearRolloverManager.archive_year(year)
+                if not archive_success:
+                    archive_blockers.extend(blockers or [])
+                    raise _LifecycleStepError(f'Year archiving failed: {archive_message}')
+
+        except _LifecycleStepError as e:
+            # Transaction has been rolled back automatically by the `with` block
+            # exiting via exception — the term lock from Step 1 is reverted too.
+            return Response({
+                'success': False,
+                'detail': str(e),
+                'blockers': archive_blockers,
+            }, status=400)
+
+        except Exception:
+            logging.getLogger(__name__).exception(
+                'Unexpected error during seal_and_archive for term %s', term_id
+            )
+            return Response({
+                'success': False,
+                'detail': 'An unexpected error occurred while sealing and archiving. No changes were made.',
+            }, status=500)
+
+        return Response({
+            'success': True,
+            'detail': f'{term.get_term_display()} sealed and academic year {year.year} archived successfully.',
+            'term_id': term.id,
+            'year_id': year.id,
+        })
+
     @action(detail=False, methods=['post'], url_path='year/(?P<year_id>[^/.]+)/recommend-promotions')
     def recommend_promotions(self, request, year_id=None):
         """Generate promotion recommendations for all students in the given year."""
@@ -753,15 +867,13 @@ class AcademicLifecycleViewSet(viewsets.ViewSet):
     def archive_year(self, request, year_id=None):
         """Archive the year after validating all terms are locked."""
         year = AcademicYear.objects.get(pk=year_id)
-        # Safety: all terms for this year must be locked
-        unlocked_terms = AcademicTerm.objects.filter(year=year, is_locked=False)
-        if unlocked_terms.exists():
-            names = ', '.join([t.get_term_display() for t in unlocked_terms])
+        success, message, blockers = YearRolloverManager.archive_year(year)
+        if not success:
             return Response({
                 'success': False,
-                'detail': f'Cannot archive: the following terms are still unlocked: {names}.'
+                'detail': message,
+                'blockers': blockers
             }, status=400)
-        success, message = YearRolloverManager.archive_year(year)
         return Response({'success': success, 'detail': message})
 
     @action(detail=False, methods=['post'], url_path='year/(?P<year_id>[^/.]+)/force-archive')

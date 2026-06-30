@@ -11,6 +11,10 @@ export const createYear = async (payload) => {
     return await apiPost(`${API_BASE}/years/`, payload);
 };
 
+export const ensureNextAcademicYearForThirdTerm = async () => {
+    return await apiPost(`${API_BASE}/lifecycle/ensure-next-year-for-third-term/`);
+};
+
 export const getTerms = async (params = {}) => {
     const query = new URLSearchParams(params).toString();
     return await apiGet(`${API_BASE}/terms/${query ? `?${query}` : ''}`);
@@ -137,4 +141,3 @@ export const cloneFormCurriculum = async (departmentId, from_form_id, to_form_id
         to_form_id
     });
 };
-

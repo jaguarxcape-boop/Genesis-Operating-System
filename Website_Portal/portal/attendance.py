@@ -8,6 +8,7 @@ from .models import (
     SchoolCalendarDay,
     StudentAttendanceRecord,
     StudentEnrollment,
+    StudentProfile,
     FormAssignmentToTeacher,
 )
 
@@ -229,39 +230,60 @@ def bulk_mark_present(form_assignment, teacher_profile, student_ids, calendar_da
     )
     
     marked_count = 0
+    enrollment_map = {e.student_id: e for e in enrollments}
+    
     for day in days:
         session, created = ClassAttendanceSession.objects.get_or_create(
             form_assignment=form_assignment,
             calendar_day=day,
-            defaults={'marked_by': teacher_profile},
+            defaults={
+                'marked_by': teacher_profile,
+                'term': form_assignment.term,
+                'school': getattr(form_assignment, 'school', None),
+            },
         )
         if created:
             session.marked_by = teacher_profile
             session.save()
         
-        existing = StudentAttendanceRecord.objects.filter(
+        existing_records = StudentAttendanceRecord.objects.filter(
             session=session,
             student__in=students,
-        ).count()
-        
-        created_records = StudentAttendanceRecord.objects.filter(
-            session=session,
-            student__in=students,
-            attendance_status=StudentAttendanceRecord.AttendanceStatus.PRESENT,
-        ).count()
+        )
+        existing_student_ids = set(existing_records.values_list('student_id', flat=True))
         
         # Only update non-present records
-        to_update = StudentAttendanceRecord.objects.filter(
-            session=session,
-            student__in=students,
-        ).exclude(
+        to_update = existing_records.exclude(
             attendance_status=StudentAttendanceRecord.AttendanceStatus.PRESENT
         )
         updated = to_update.update(
             attendance_status=StudentAttendanceRecord.AttendanceStatus.PRESENT,
-            enrollment__in=enrollments.values_list('id', flat=True),
         )
         marked_count += updated
+        
+        # Create missing records
+        missing_student_ids = set(student_ids) - existing_student_ids
+        records_to_create = []
+        for sid in missing_student_ids:
+            enr = enrollment_map.get(sid)
+            if not enr:
+                continue
+            records_to_create.append(
+                StudentAttendanceRecord(
+                    school=getattr(form_assignment, 'school', None),
+                    session=session,
+                    student_id=sid,
+                    enrollment=enr,
+                    attendance_status=StudentAttendanceRecord.AttendanceStatus.PRESENT,
+                    marked_by=teacher_profile,
+                    is_current=True,
+                    version=1,
+                )
+            )
+            
+        if records_to_create:
+            StudentAttendanceRecord.objects.bulk_create(records_to_create)
+            marked_count += len(records_to_create)
     
     return {
         'marked_count': marked_count,
@@ -310,6 +332,7 @@ def save_class_attendance_register(form_assignment, teacher_profile, enrollments
                 session = ClassAttendanceSession.objects.create(
                     form_assignment=form_assignment,
                     term=form_assignment.term,
+                    school=getattr(form_assignment, 'school', None),
                     calendar_day=calendar_day,
                     marked_by=teacher_profile,
                 )
@@ -329,6 +352,7 @@ def save_class_attendance_register(form_assignment, teacher_profile, enrollments
 
                 if not latest_record or latest_record.attendance_status != status:
                     new_record = StudentAttendanceRecord.objects.create(
+                        school=getattr(form_assignment, 'school', None),
                         session=session,
                         student=enrollment.student,
                         enrollment=enrollment,
@@ -341,12 +365,13 @@ def save_class_attendance_register(form_assignment, teacher_profile, enrollments
                     if audit_context:
                         from .models import AttendanceAuditLog
                         AttendanceAuditLog.objects.create(
+                            school=getattr(form_assignment, 'school', None),
                             attendance_record=new_record,
                             old_status=latest_record.attendance_status if latest_record else None,
                             new_status=status,
                             changed_by=teacher_profile.user,
                             ip_address=audit_context.get('ip_address'),
-                            user_agent=audit_context.get('user_agent'),
+                            user_agent=audit_context.get('user_agent')
                         )
 
                 submitted_student_ids.append(enrollment.student_id)

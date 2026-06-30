@@ -38,6 +38,17 @@ class UserSerializer(serializers.ModelSerializer):
                 # No school context - return empty queryset (fail-closed)
                 fields['roles'].queryset = RoleModel.unfiltered_objects.none()
         return fields
+
+    def validate_roles(self, roles):
+        request = self.context.get('request')
+        school_id = getattr(getattr(request, 'user', None), 'school_id', None)
+        if not school_id:
+            raise serializers.ValidationError('Assigned school roles require an active tenant.')
+
+        invalid_roles = [role.id for role in roles if role.school_id != school_id]
+        if invalid_roles:
+            raise serializers.ValidationError('Assigned school roles must belong to the current tenant.')
+        return roles
     
     class Meta:
         model = User
@@ -77,6 +88,7 @@ class UserSerializer(serializers.ModelSerializer):
         from portal.tenant_context import get_current_school, set_current_school_id
         profile_data = validated_data.pop('profile_data', None)
         passed_school = validated_data.pop('school', None)
+        roles = validated_data.pop('roles', None)
         
         # 1. Multi-Tier Institutional Discovery
         active_school = None
@@ -116,16 +128,8 @@ class UserSerializer(serializers.ModelSerializer):
             if password:
                 user.set_password(password)
             user.save()
-            # Assign roles if provided
-            roles_payload = self.initial_data.get('roles')
-            if roles_payload:
-                try:
-                    role_objs = RoleModel.unfiltered_objects.filter(
-                        id__in=roles_payload, school=active_school, is_deleted=False
-                    )
-                    user.roles.set(role_objs)
-                except Exception:
-                    pass
+            if roles is not None:
+                user.roles.set(roles)
             if profile_data:
                 if user.role == 'STUDENT':
                     profile = StudentProfile.objects.create(
@@ -197,7 +201,35 @@ class RoleSerializer(serializers.ModelSerializer):
     permissions = serializers.PrimaryKeyRelatedField(
         many=True, queryset=Permission.objects.all(), required=False
     )
-    school = serializers.PrimaryKeyRelatedField(queryset=School.objects.all(), required=False, allow_null=True)
+    school = serializers.PrimaryKeyRelatedField(queryset=School.objects.all(), required=False)
+
+    def get_fields(self):
+        fields = super().get_fields()
+        request = self.context.get('request')
+        school_id = getattr(getattr(request, 'user', None), 'school_id', None)
+        if school_id:
+            fields['school'].queryset = School.objects.filter(id=school_id)
+        else:
+            fields['school'].queryset = School.objects.none()
+        return fields
+
+    def validate(self, attrs):
+        request = self.context.get('request')
+        school_id = getattr(getattr(request, 'user', None), 'school_id', None)
+        school = attrs.get('school') or getattr(self.instance, 'school', None)
+
+        if not school_id:
+            raise serializers.ValidationError({
+                'school': 'Permission roles must be created inside an active tenant.'
+            })
+        if school and school.id != school_id:
+            raise serializers.ValidationError({
+                'school': 'Permission roles can only belong to the current tenant.'
+            })
+
+        attrs['school_id'] = school_id
+        attrs.pop('school', None)
+        return attrs
 
     class Meta:
         model = None  # set dynamically below to avoid import cycles

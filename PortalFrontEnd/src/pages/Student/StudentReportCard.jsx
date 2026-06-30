@@ -335,14 +335,27 @@ export default function StudentReportCard() {
                 <div className="finance-grid">
                   <div className="finance-row">
                     <span className="label">TERM BILLING:</span>
-                    <span className="value">{finance.currency} {(finance.term_billing ?? 0).toLocaleString(undefined, { minimumFractionDigits: 2 })}</span>
+                    <span className="value">
+                      {finance.currency} {(finance.term_billing ?? 0).toLocaleString(undefined, { minimumFractionDigits: 2 })}
+                    </span>
                   </div>
+
                   <div className="finance-row">
                     <span className="label">OUTSTANDING ARREARS:</span>
                     <span className={`value ${(finance.arrears ?? 0) > 0 ? 'debt' : 'clear'}`}>
                       {finance.currency} {(finance.arrears ?? 0).toLocaleString(undefined, { minimumFractionDigits: 2 })}
                     </span>
                   </div>
+
+                  {/* CREDIT should show only if credit balance exists */}
+                  {(finance.credit_balance ?? 0) > 0 && (
+                    <div className="finance-row">
+                      <span className="label">CREDIT BALANCE:</span>
+                      <span className="value clear" style={{ color: '#28a745' }}>
+                        {finance.currency} {(finance.credit_balance ?? 0).toLocaleString(undefined, { minimumFractionDigits: 2 })}
+                      </span>
+                    </div>
+                  )}
                 </div>
               </div>
             )}

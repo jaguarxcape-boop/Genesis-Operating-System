@@ -1,17 +1,24 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
-import { 
+
+/**
+ * ESLint can sometimes fail to detect JSX usage of `motion` reliably after
+ * iterative edits. This no-op reference guarantees `motion` is considered used.
+ */
+void motion;
+import {
   Calendar, Lock, Archive, CheckCircle2, AlertCircle,
   ArrowRight, ArrowLeft, RefreshCcw, Zap, Loader2, Play, ShieldCheck
 } from 'lucide-react';
 import GlassCard from '../../components/Common/GlassCard';
 import PremiumButton from '../../components/Common/PremiumButton';
 import PromotionReviewModal from '../../components/Admin/PromotionReviewModal';
-import AuditBlockerModal from '../../components/Admin/AuditBlockerModal';
-import { 
-  closeTerm, getIntegrityStats, recommendPromotions, archiveYear,
-  getLifecycleStatus, activateNextTerm, updateTerm
+import TermAuditPanel from '../../components/Admin/TermAuditPanel';
+import {
+  closeTerm, getIntegrityStats, archiveYear,
+  getLifecycleStatus, activateNextTerm, updateTerm,
+  ensureNextAcademicYearForThirdTerm
 } from '../../api/admin/academics';
 import { useAuthStore } from '../../store/authStore';
 import useTenantStore from '../../store/tenantStore';
@@ -41,7 +48,7 @@ const EndCycleDashboard = () => {
   // UI state
   const [activeStep, setActiveStep] = useState(0);
   const [processing, setProcessing] = useState(false);
-  const [recommending, setRecommending] = useState(false);
+  // (intentionally removed unused recommending state in THIRD_TERM flow)
   const [archiving, setArchiving] = useState(false);
   const [activatingTerm, setActivatingTerm] = useState(false);
   const [transitionDate, setTransitionDate] = useState(new Date().toISOString().split('T')[0]);
@@ -49,12 +56,35 @@ const EndCycleDashboard = () => {
 
   // Modals
   const [showPromoModal, setShowPromoModal] = useState(false);
-  const [showAuditModal, setShowAuditModal] = useState(false);
-  const [auditBlockers, setAuditBlockers] = useState(null);
+
+  // Unified audit panel state (replaces separate attendance + audit modals)
+  const [auditPanel, setAuditPanel] = useState({ open: false, blockers: null, attendanceRows: [], rawDetail: '', type: 'Term' });
+  const openAuditPanel = (opts) => setAuditPanel({ open: true, blockers: null, attendanceRows: [], rawDetail: '', type: 'Term', ...opts });
+  const closeAuditPanel = () => setAuditPanel(p => ({ ...p, open: false }));
+
+  // Ensure next AcademicYear (THIRD_TERM)
+  const [ensuringNextYear, setEnsuringNextYear] = useState(false);
 
   useEffect(() => {
     if (schoolId || isAuthenticated) fetchData();
   }, [schoolId, isAuthenticated]);
+
+  const handleEnsureNextAcademicYear = async () => {
+    setEnsuringNextYear(true);
+    try {
+      const res = await ensureNextAcademicYearForThirdTerm();
+      // Non-blocking toast; button is still shown until user leaves.
+      notify(
+        res?.created ? (res?.detail || "Next Academic Year created.") : "Next Academic Year already exists.",
+        'success'
+      );
+      await fetchData();
+    } catch (err) {
+      notify(err?.response?.data?.detail || err.message || "Failed to ensure next academic year.", 'error');
+    } finally {
+      setEnsuringNextYear(false);
+    }
+  };
 
   const fetchData = async () => {
     setLoading(true);
@@ -81,9 +111,60 @@ const EndCycleDashboard = () => {
   };
 
   // --- Actions ---
+
+  const parseAttendanceDetail = (detail) => {
+    // Backend detail is currently a multi-line string.
+    // Example line format:
+    // - Class/Form: Basic 1 (form_id=3) | Teacher: Akosua Boateng | Missing students: 3
+    const resultRows = []
+    const examples = []
+
+    const lines = String(detail || '').split('\n').map(l => l.trim()).filter(Boolean)
+
+    // Extract examples line: Examples (student_id, calendar_day_id): (1, 1), (2, 1)
+    const exLine = lines.find(l => l.toLowerCase().includes('examples (student_id') || l.toLowerCase().includes('examples (student_id, calendar_day_id)'))
+    if (exLine) {
+      const matches = exLine.matchAll(/\((\d+)\s*,\s*(\d+)\)/g)
+      for (const m of matches) {
+        examples.push({ student_id: Number(m[1]), calendar_day_id: Number(m[2]) })
+      }
+    }
+
+    for (const l of lines) {
+      if (!l.includes('Class/Form:')) continue
+      if (!l.includes('Missing students:')) continue
+
+      // Pull form_name and optional form_id
+      // - Class/Form: Basic 1 (form_id=3) | Teacher: X | Missing students: 3
+      const formPart = l.split('|')[0] || ''
+      const teacherPart = l.split('|')[1] || ''
+      const countPart = l.split('|')[2] || ''
+
+      const formNameMatch = formPart.match(/Class\/Form:\s*(.*?)\s*(\(form_id=\d+\))?$/)
+      const formIdMatch = formPart.match(/form_id=(\d+)/)
+      const teacherMatch = teacherPart.match(/Teacher:\s*(.*)$/)
+      const countMatch = countPart.match(/Missing students:\s*(\d+)/i)
+
+      const form_name = formNameMatch?.[1]?.trim() || 'N/A'
+      const form_id = formIdMatch ? Number(formIdMatch[1]) : null
+      const teacher_name = teacherMatch?.[1]?.trim() || 'Unassigned'
+      const missing_students_count = countMatch ? Number(countMatch[1]) : 0
+
+      resultRows.push({ form_name, form_id, teacher_name, missing_students_count })
+    }
+
+    return { rows: resultRows, examples }
+  }
+
   const handleSealTerm = async () => {
     const term = lifecycle?.active_term;
     if (!term) return;
+
+    if (!canSealTerm) {
+      notify(sealBlockReason || 'Resolve lifecycle blockers before sealing the term.', 'error');
+      return;
+    }
+
     const ok = await confirm(
       "Confirm Term Seal",
       `Are you sure you want to CLOSE ${term.term_display}? This will LOCK all grades and freeze academic records.`,
@@ -96,7 +177,16 @@ const EndCycleDashboard = () => {
       notify(res.detail || "Term sealed successfully.", 'success');
       await fetchData();
     } catch (err) {
-      notify(err.response?.data?.detail || err.message || "Failed to seal term.", 'error');
+      const detail = err.response?.data?.detail || err.message || "Failed to seal term."
+      // Show the unified audit panel for ALL seal failures
+      if (String(detail).toLowerCase().includes('attendance incomplete') || String(detail).includes('Class/Form:') || String(detail).includes('Missing students:')) {
+        // Attendance-specific: parse breakdown rows
+        const parsed = parseAttendanceDetail(detail)
+        openAuditPanel({ attendanceRows: parsed.rows, rawDetail: detail, type: 'Term' });
+      } else {
+        // Other validation failures — surface as audit panel with a single message
+        notify(detail, 'error');
+      }
     } finally {
       setProcessing(false);
     }
@@ -122,18 +212,18 @@ const EndCycleDashboard = () => {
   const handleToggleRelease = async (field, currentValue) => {
     const termId = activeTerm?.id || lastSealed?.id;
     if (!termId) return;
-    
+
     const actionLabel = currentValue ? 'RETRACT' : 'RELEASE';
     const fieldLabel = field === 'results_released' ? 'Subject Results' : 'Report Cards';
-    
+
     const ok = await confirm(
       `Confirm ${fieldLabel} ${actionLabel}`,
       `Are you sure you want to ${actionLabel.toLowerCase()} ${fieldLabel.toLowerCase()} for ${displayTerm?.term_display}?`,
       { variant: currentValue ? 'danger' : 'primary' }
     );
-    
+
     if (!ok) return;
-    
+
     setProcessing(true);
     try {
       await updateTerm(termId, { [field]: !currentValue });
@@ -146,26 +236,7 @@ const EndCycleDashboard = () => {
     }
   };
 
-  const handleRecommendPromotions = async () => {
-    const year = lifecycle?.active_year;
-    if (!year) return;
-    const ok = await confirm(
-      "Generate Recommendations",
-      `Generate promotion recommendations for all students in ${year.year}?`,
-      { confirmText: 'Generate' }
-    );
-    if (!ok) return;
-    setRecommending(true);
-    try {
-      const res = await recommendPromotions(year.id);
-      notify(res.detail, 'success');
-      await fetchData();
-    } catch (err) {
-      notify(err?.response?.data?.detail || err.message || 'Failed.', 'error');
-    } finally {
-      setRecommending(false);
-    }
-  };
+  // handleRecommendPromotions removed from pre-seal enforcement flow (THIRD_TERM UI now finalizes via "Finalize (Seal + Archive)").
 
   const handleArchiveYear = async () => {
     const year = lifecycle?.active_year;
@@ -183,8 +254,7 @@ const EndCycleDashboard = () => {
       await fetchData();
     } catch (err) {
       if (err.response?.data?.blockers) {
-        setAuditBlockers(err.response.data.blockers);
-        setShowAuditModal(true);
+        openAuditPanel({ blockers: err.response.data.blockers, type: 'Year' });
       } else {
         notify(err?.response?.data?.detail || err.message || 'Failed to archive.', 'error');
       }
@@ -203,6 +273,31 @@ const EndCycleDashboard = () => {
   const yearTerms = lifecycle?.year_terms || [];
   const displayTerm = activeTerm || lastSealed;
   const isThirdTermSealed = lastSealed?.term === 'THIRD_TERM';
+  const normalizeTermCode = (t) => {
+    if (!t) return null;
+    const code = t.term ?? t.term_code ?? null;
+    if (code) return String(code);
+    const display = t.term_display ?? t.termDisplay ?? null;
+    if (!display) return null;
+    const s = String(display).toUpperCase();
+    if (s.includes('THIRD_TERM') || s.includes('THIRD')) return 'THIRD_TERM';
+    return null;
+  };
+
+  const isThirdTermActive = normalizeTermCode(activeTerm) === 'THIRD_TERM';
+
+  // Left-shifted prerequisites: block sealing until Promotion Engine is fully resolved
+  // for THIRD_TERM and until Year-End Finalization preconditions are satisfied.
+  // Note: backend is still the source of truth; this only prevents admins from getting trapped.
+  const promotionsAwaitingTransition = integrityData?.promotions?.ready_count || 0;
+  const needsPromotionResolution = isThirdTermActive; // Third term sealing requires promotion decisions for every active student.
+
+  const sealBlockReason =
+    needsPromotionResolution && promotionsAwaitingTransition > 0
+      ? `${promotionsAwaitingTransition} Students Awaiting Transition: run the Promotion Engine (Generate/Review/Apply) before sealing.`
+      : null;
+
+  const canSealTerm = !sealBlockReason;
 
   // --- Render helpers ---
   const itemV = { hidden: { opacity: 0, y: 20 }, show: { opacity: 1, y: 0 } };
@@ -291,7 +386,7 @@ const EndCycleDashboard = () => {
         </div>
       )}
 
-      {/* ── STEP 1: INTEGRITY REVIEW ── */}
+      {/* ── STEP 1: INTEGRITY REVIEW (includes left-shifted Promotion Engine for THIRD_TERM) ── */}
       {activeStep === 0 && (
         <motion.div initial="hidden" animate="show" variants={{ show: { transition: { staggerChildren: 0.08 } } }}>
           <motion.div variants={itemV}>
@@ -303,6 +398,35 @@ const EndCycleDashboard = () => {
               <p className="admin-subtitle u-mb-6">
                 Review data completeness before sealing {activeTerm?.term_display || lastSealed?.term_display || 'this term'}.
               </p>
+
+              {/* THIRD_TERM: Left-shift Promotion Engine so it appears BEFORE sealing becomes enabled */}
+              {isThirdTermActive && (integrityData?.promotions?.ready_count > 0) && (
+                <motion.div variants={itemV} className="u-mb-6">
+                  <GlassCard hover={false} className="lifecycle-card" style={{ '--orb-color': 'var(--color-gold)' }}>
+                    <div className="card-header">
+                      <div>
+                        <h3 className="admin-text-large" style={{ fontSize: '1.1rem' }}>Promotion Engine</h3>
+                        <p className="admin-subtitle">Resolve students awaiting transition before sealing Third Term.</p>
+                      </div>
+                      {/* Intentionally reusing the existing PromotionReviewModal entrypoint */}
+                      <PremiumButton variant="gold" size="sm" onClick={() => setShowPromoModal(true)}>
+                        Review All
+                      </PremiumButton>
+                    </div>
+                    <div className="lifecycle-form-stack">
+                      <div className="lifecycle-promo-item">
+                        <div className="promo-item-info">
+                          <div className="promo-icon-box"><RefreshCcw className="u-w-4 u-h-4" /></div>
+                          <div>
+                            <p className="promo-item-title">General Promotion Cycle</p>
+                            <p className="admin-subtitle" style={{ fontSize: '0.75rem' }}>{integrityData?.promotions?.ready_count} Students Awaiting Transition</p>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  </GlassCard>
+                </motion.div>
+              )}
 
               <div className="integrity-subgrid">
                 {/* Grading */}
@@ -374,8 +498,8 @@ const EndCycleDashboard = () => {
                       <span className="toggle-label">Subject Results</span>
                       <p className="toggle-desc">Toggle student portal visibility for subject scores.</p>
                     </div>
-                    <PremiumButton 
-                      variant={displayTerm?.results_released ? 'success' : 'glass'} 
+                    <PremiumButton
+                      variant={displayTerm?.results_released ? 'success' : 'glass'}
                       size="sm"
                       loading={processing}
                       onClick={() => handleToggleRelease('results_released', displayTerm?.results_released)}
@@ -389,8 +513,8 @@ const EndCycleDashboard = () => {
                       <span className="toggle-label">Formal Report Cards</span>
                       <p className="toggle-desc">Enable downloading of official term report card PDFs.</p>
                     </div>
-                    <PremiumButton 
-                      variant={displayTerm?.report_cards_released ? 'success' : 'glass'} 
+                    <PremiumButton
+                      variant={displayTerm?.report_cards_released ? 'success' : 'glass'}
                       size="sm"
                       loading={processing}
                       onClick={() => handleToggleRelease('report_cards_released', displayTerm?.report_cards_released)}
@@ -406,8 +530,18 @@ const EndCycleDashboard = () => {
                   variant="primary"
                   size="lg"
                   onClick={() => setActiveStep(1)}
-                  disabled={!activeTerm || activeTerm.is_locked || !displayTerm?.results_released || !displayTerm?.report_cards_released}
-                  title={(!displayTerm?.results_released || !displayTerm?.report_cards_released) ? "Results and Report Cards must be fully published before sealing the term." : ""}
+                  disabled={
+                    !activeTerm ||
+                    activeTerm.is_locked ||
+                    !displayTerm?.results_released ||
+                    !displayTerm?.report_cards_released ||
+                    !canSealTerm
+                  }
+                  title={
+                    !displayTerm?.results_released || !displayTerm?.report_cards_released
+                      ? "Results and Report Cards must be fully published before sealing the term."
+                      : sealBlockReason || ''
+                  }
                 >
                   Proceed to Seal <ArrowRight size={18} className="u-ml-2" />
                 </PremiumButton>
@@ -434,7 +568,7 @@ const EndCycleDashboard = () => {
             {activeTerm?.is_locked ? (
               <div className="alert-ribbon u-mb-6">
                 <CheckCircle2 className="u-w-5 u-h-5 u-text-success shrink-0" />
-                <p>This term has already been sealed. Proceed to the next step.</p>
+                <p>This term has already been sealed.</p>
               </div>
             ) : (
               <div className="seal-action-container">
@@ -450,18 +584,76 @@ const EndCycleDashboard = () => {
                     />
                   </div>
                 </div>
-                
-                <PremiumButton
-                  variant="danger"
-                  size="lg"
-                  className="seal-confirm-btn"
-                  loading={processing}
-                  onClick={handleSealTerm}
-                  disabled={!activeTerm}
-                >
-                  <Lock size={18} style={{ marginRight: '8px' }} />
-                  Seal {activeTerm?.term_display}
-                </PremiumButton>
+
+                {/* THIRD_TERM: seal is the last action; year archive is executed immediately after success */}
+                {isThirdTermActive ? (
+                  <PremiumButton
+                    variant="danger"
+                    size="lg"
+                    className="seal-confirm-btn"
+                    loading={processing}
+                    onClick={async () => {
+                      if (!canSealTerm) {
+                        notify(sealBlockReason || 'Resolve lifecycle blockers before sealing the term.', 'error');
+                        return;
+                      }
+                      const ok = await confirm(
+                        'Seal + Archive (Finalization)',
+                        `Confirm seal for ${activeTerm?.term_display} and immediately archive ${activeYear?.year}? This permanently locks the academic year once backend checks pass.`,
+                        { variant: 'danger', confirmText: 'Finalize' }
+                      );
+                      if (!ok) return;
+                      setProcessing(true);
+                      try {
+                        // Seal FIRST (only for THIRD_TERM)
+                        await closeTerm(activeTerm.id, { ended_at: transitionDate });
+
+                        // Then archive YEAR ONLY when THIRD_TERM is active
+                        if (isThirdTermActive && activeYear?.id) {
+                          const ar = await archiveYear(activeYear.id);
+                          notify(ar.detail || 'Finalize complete: Academic year archived successfully.', 'success');
+                        } else {
+                          notify('Finalize complete: Term sealed (year archive skipped because THIRD_TERM is not active).', 'success');
+                        }
+
+                        await fetchData();
+                      } catch (err) {
+                        const detail = err.response?.data?.detail || err.message || 'Failed to finalize.';
+                        // Treat the whole finalize flow as failed: show blockers/audit only; no success toast.
+                        if (err.response?.data?.blockers) {
+                          openAuditPanel({ blockers: err.response.data.blockers, type: 'Year' });
+                        } else if (
+                          String(detail).toLowerCase().includes('attendance incomplete') ||
+                          String(detail).includes('Class/Form:') ||
+                          String(detail).includes('Missing students:')
+                        ) {
+                          const parsed = parseAttendanceDetail(detail);
+                          openAuditPanel({ attendanceRows: parsed.rows, rawDetail: detail, type: 'Term' });
+                        } else {
+                          notify(detail, 'error');
+                        }
+                      } finally {
+                        setProcessing(false);
+                      }
+                    }}
+                    disabled={!activeTerm}
+                  >
+                    <Lock size={18} style={{ marginRight: '8px' }} />
+                    Finalize (Seal + Archive)
+                  </PremiumButton>
+                ) : (
+                  <PremiumButton
+                    variant="danger"
+                    size="lg"
+                    className="seal-confirm-btn"
+                    loading={processing}
+                    onClick={handleSealTerm}
+                    disabled={!activeTerm}
+                  >
+                    <Lock size={18} style={{ marginRight: '8px' }} />
+                    Seal {activeTerm?.term_display}
+                  </PremiumButton>
+                )}
               </div>
             )}
 
@@ -534,39 +726,37 @@ const EndCycleDashboard = () => {
           {/* 3b: Year-End Sequence (when all terms sealed or it's third term) */}
           {(allTermsLocked || isThirdTermSealed) && (
             <>
-              {/* Promotion Engine */}
-              <motion.div variants={itemV} className="u-mb-6">
-                <GlassCard hover={false} className="lifecycle-card">
-                  <div className="card-header">
-                    <div>
-                      <h3 className="admin-text-large" style={{ fontSize: '1.25rem' }}>Promotion Engine</h3>
-                      <p className="admin-subtitle">Execute student form transitions.</p>
-                    </div>
-                    <PremiumButton variant="glass" size="sm" loading={recommending} onClick={handleRecommendPromotions} disabled={!activeYear}>
-                      <Zap size={14} /> Generate
-                    </PremiumButton>
-                  </div>
-                  <div className="lifecycle-form-stack">
-                    {integrityData?.promotions?.ready_count > 0 ? (
-                      <div className="lifecycle-promo-item">
-                        <div className="promo-item-info">
-                          <div className="promo-icon-box"><RefreshCcw className="u-w-4 u-h-4" /></div>
-                          <div>
-                            <p className="promo-item-title">General Promotion Cycle</p>
-                            <p className="admin-subtitle" style={{ fontSize: '0.75rem' }}>{integrityData.promotions.ready_count} Students Awaiting Transition</p>
-                          </div>
+              {/* Promotion Engine intentionally moved to the pre-seal flow for THIRD_TERM to avoid post-seal dead-end states. */}
+
+              {/* Ensure Next Academic Year (only show during active THIRD_TERM) */}
+              {isThirdTermActive && (
+                <motion.div variants={itemV} className="u-mb-6">
+                  <GlassCard hover={false} className="lifecycle-card" style={{ '--orb-color': 'var(--primary-accent)' }}>
+                    <div className="card-content">
+                      <div className="card-header-compact" style={{ justifyContent: 'flex-start', gap: '1rem', marginBottom: '1rem' }}>
+                        <Play size={20} className="u-w-5 u-h-5 u-text-primary-accent" style={{ display: 'inline' }} />
+                        <div>
+                          <h3 className="admin-text-large" style={{ margin: 0 }}>Ensure Next Academic Year</h3>
+                          <p className="admin-subtitle" style={{ marginTop: '0.25rem' }}>
+                            Create the next (inactive) year now so teacher remarks promotions can be persisted.
+                          </p>
                         </div>
-                        <PremiumButton variant="gold" size="sm" onClick={() => setShowPromoModal(true)}>Review All</PremiumButton>
                       </div>
-                    ) : (
-                      <div className="lifecycle-empty-state">
-                        <p className="admin-subtitle" style={{ fontSize: '0.875rem' }}>No promotion decisions recorded for this cycle yet.</p>
-                        <p className="admin-subtitle" style={{ fontSize: '0.75rem', opacity: 0.6 }}>Use the "Generate" button above to create recommendations.</p>
-                      </div>
-                    )}
-                  </div>
-                </GlassCard>
-              </motion.div>
+                    </div>
+                    <div className="card-footer" style={{ paddingTop: 0 }}>
+                      <PremiumButton
+                        variant="primary"
+                        size="lg"
+                        fullWidth
+                        loading={ensuringNextYear}
+                        onClick={handleEnsureNextAcademicYear}
+                      >
+                        Create/Verify Next Year
+                      </PremiumButton>
+                    </div>
+                  </GlassCard>
+                </motion.div>
+              )}
 
               {/* Year-End Archive */}
               <motion.div variants={itemV}>
@@ -634,11 +824,13 @@ const EndCycleDashboard = () => {
         yearLabel={activeYear?.year}
         onSuccess={fetchData}
       />
-      <AuditBlockerModal
-        isOpen={showAuditModal}
-        onClose={() => setShowAuditModal(false)}
-        blockers={auditBlockers}
-        type="Academic Year"
+      <TermAuditPanel
+        isOpen={auditPanel.open}
+        onClose={closeAuditPanel}
+        blockers={auditPanel.blockers}
+        attendanceRows={auditPanel.attendanceRows}
+        rawDetail={auditPanel.rawDetail}
+        type={auditPanel.type}
       />
     </div>
   );

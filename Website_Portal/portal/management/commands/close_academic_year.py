@@ -31,6 +31,30 @@ class Command(BaseCommand):
             help='Only emit 7-day warnings. Skip archiving.',
         )
 
+    def term_has_marked_attendance(self, term) -> bool:
+        """
+        Attendance-based guard:
+        Treat attendance as "marked" if at least one StudentAttendanceRecord exists
+        for this term with a status that implies a real mark has been recorded.
+        """
+        # Import locally to avoid circulars if portal/academics imports are heavy
+        from portal.models import StudentAttendanceRecord
+
+        present_or_late = [
+            StudentAttendanceRecord.AttendanceStatus.PRESENT,
+            StudentAttendanceRecord.AttendanceStatus.LATE,
+        ]
+
+        marked_attendance_qs = (
+            StudentAttendanceRecord.objects.filter(
+                session__term=term,
+                attendance_status__in=present_or_late,
+            )
+            .values('id')
+        )
+
+        return marked_attendance_qs.exists()
+
     def handle(self, *args, **options):
         dry_run = options['dry_run']
         warn_only = options['warn_only']
@@ -100,11 +124,25 @@ class Command(BaseCommand):
                     archived_at=now,
                 )
 
-                # Lock all terms
-                locked = AcademicTerm.objects.filter(year=year).update(
-                    is_active=False,
-                    is_locked=True,
-                )
+                # Lock terms WITH attendance guard:
+                # - If no attendance was marked for the term, skip locking and warn.
+                locked = 0
+                terms_qs = AcademicTerm.objects.filter(year=year)
+
+                for term in terms_qs:
+                    if self.term_has_marked_attendance(term):
+                        term.is_active = False
+                        term.is_locked = True
+                        term.save(update_fields=['is_active', 'is_locked'])
+                        locked += 1
+                    else:
+                        self.stdout.write(
+                            self.style.WARNING(
+                                f'     ⚠ Skipped locking {term.get_term_display()} '
+                                f'({term.pk}) because no attendance was marked for this term. '
+                                f'Marked attendance required before sealing/locking.'
+                            )
+                        )
 
             archived_count += 1
             terms_locked_count += locked

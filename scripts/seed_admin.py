@@ -1,9 +1,9 @@
 import os
-import django
 import sys
+import django
 
-# Add the current directory to sys.path to allow importing settings
-sys.path.append(os.path.dirname(os.path.abspath(__file__)))
+# Add the Website_Portal directory to sys.path so django apps can be found
+sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), '..', 'Website_Portal')))
 
 # Set up Django environment
 os.environ.setdefault('DJANGO_SETTINGS_MODULE', 'Website_Portal.settings')

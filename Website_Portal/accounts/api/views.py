@@ -1,12 +1,12 @@
-from rest_framework import viewsets, status
+from rest_framework import viewsets
 from rest_framework.response import Response
-from rest_framework.permissions import IsAuthenticated
 from rest_framework.decorators import action
 from django.contrib.auth.models import Permission
 
 from accounts.models import Role
 from .serializers import RoleSerializer, PermissionSerializer
-from accounts.views import InternalAdminPermission, is_genesis_root_admin
+from accounts.views import InternalAdminPermission
+from portal.tenant_context import get_current_school_id
 
 
 class RoleViewSet(viewsets.ModelViewSet):
@@ -14,6 +14,9 @@ class RoleViewSet(viewsets.ModelViewSet):
     queryset = Role.unfiltered_objects.all()
     serializer_class = RoleSerializer
     permission_classes = [InternalAdminPermission]
+
+    def get_active_school_id(self):
+        return getattr(self.request.user, 'school_id', None) or get_current_school_id()
 
     @action(detail=False, methods=['get'], url_path='permissions')
     def permissions(self, request):
@@ -35,7 +38,7 @@ class RoleViewSet(viewsets.ModelViewSet):
         return Response(serializer.data)
 
     def get_queryset(self):
-        school_id = getattr(self.request.user, 'school_id', None)
+        school_id = self.get_active_school_id()
         if not school_id:
             return Role.unfiltered_objects.none()
 
@@ -49,13 +52,11 @@ class RoleViewSet(viewsets.ModelViewSet):
             else:
                 data = dict(kwargs['data'])
 
-            # Inject school into request.data to satisfy DRF UniqueConstraint validators
-            if not is_genesis_root_admin(self.request.user) and 'school' not in data:
-                data['school'] = getattr(self.request.user, 'school_id', None)
+            # Roles are tenant-owned only. The active tenant overrides payloads.
+            data['school'] = self.get_active_school_id()
             kwargs['data'] = data
         return super().get_serializer(*args, **kwargs)
 
     def perform_create(self, serializer):
-        # The school is already validated, so we just save
-        serializer.save()
-
+        school_id = self.get_active_school_id()
+        serializer.save(school_id=school_id)

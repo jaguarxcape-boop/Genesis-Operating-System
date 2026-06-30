@@ -297,7 +297,7 @@ export async function teacherGetAssignments() {
 export async function teacherGetClassStudents(assignmentId, type) {
   return apiGet(`/teacher/class-students/?assignment_id=${assignmentId}&type=${type}`)
 }
-
+      
 /**
  * Submit grades (individual or bulk)
  * @param {array} grades - [{ grade_id, scores: { test_1, ... } }]

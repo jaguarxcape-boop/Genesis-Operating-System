@@ -2,7 +2,7 @@ from django.test import TestCase, override_settings
 from django.urls import reverse
 from rest_framework.test import APIClient
 
-from .models import School, User
+from .models import Role, School, User
 from .serializers import TenantTokenObtainPairSerializer
 
 
@@ -136,8 +136,8 @@ class AccountManagementAuthorizationTests(TestCase):
         self.authenticate(self.admin_user)
 
         response = self.client.get('/api/accounts/users/')
-        self.assertEqual(response.status_code, 200)
-        self.assertTrue(response['Content-Type'].startswith('text/html'))
+        self.assertEqual(response.status_code, 404)
+        self.assertEqual(response.json()['error'], 'API endpoint not found')
 
         response = self.client.get(
             '/api/accounts/tenants/config/',
@@ -157,7 +157,7 @@ class AccountManagementAuthorizationTests(TestCase):
         self.authenticate(self.student_user)
 
         response = self.client.patch(
-            f'/api/admin/accounts/users/{self.teacher_user.id}/',
+            f'/api/admin/accounts/users/{self.teacher_user.uuid}/',
             {'password': 'HackedPass123!'},
             format='json',
         )
@@ -208,7 +208,7 @@ class AccountManagementAuthorizationTests(TestCase):
         self.authenticate(self.admin_user)
 
         response = self.client.patch(
-            f'/api/admin/accounts/users/{self.other_school_teacher.id}/',
+            f'/api/admin/accounts/users/{self.other_school_teacher.uuid}/',
             {'first_name': 'Changed'},
             format='json',
         )
@@ -221,7 +221,7 @@ class AccountManagementAuthorizationTests(TestCase):
         self.authenticate(self.admin_user)
 
         response = self.client.patch(
-            f'/api/admin/accounts/users/{self.teacher_user.id}/',
+            f'/api/admin/accounts/users/{self.teacher_user.uuid}/',
             {'school': self.school_b.id},
             format='json',
         )
@@ -229,3 +229,39 @@ class AccountManagementAuthorizationTests(TestCase):
         self.assertEqual(response.status_code, 200)
         self.teacher_user.refresh_from_db()
         self.assertEqual(self.teacher_user.school_id, self.school_a.id)
+
+    def test_role_creation_is_for_current_tenant_only(self):
+        self.authenticate(self.admin_user)
+
+        response = self.client.post(
+            '/api/admin/accounts/roles/',
+            {
+                'name': 'Finance Lead',
+                'slug': 'finance-lead',
+                'description': 'Handles school finance workflows.',
+                'school': self.school_b.id,
+            },
+            format='json',
+        )
+
+        self.assertEqual(response.status_code, 201)
+        role = Role.unfiltered_objects.get(slug='finance-lead')
+        self.assertEqual(role.school_id, self.school_a.id)
+
+    def test_role_assignment_rejects_roles_from_other_tenants(self):
+        self.authenticate(self.admin_user)
+        other_role = Role.unfiltered_objects.create(
+            school=self.school_b,
+            name='Other School Role',
+            slug='other-school-role',
+        )
+
+        response = self.client.patch(
+            f'/api/admin/accounts/users/{self.teacher_user.uuid}/',
+            {'roles': [other_role.id]},
+            format='json',
+        )
+
+        self.assertEqual(response.status_code, 400)
+        self.teacher_user.refresh_from_db()
+        self.assertFalse(self.teacher_user.roles.exists())
