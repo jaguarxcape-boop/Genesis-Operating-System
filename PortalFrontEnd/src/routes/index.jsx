@@ -67,7 +67,7 @@ const AdminProfile = lazy(() => import('../pages/Admin/AdminProfile'));
 const DisputeSettlement = lazy(() => import('../pages/Admin/DisputeSettlement'));
 const ResultsClearance = lazy(() => import('../pages/Admin/ResultsClearance'));
 const MockExamManager = lazy(() => import('../pages/Admin/MockExamManager'));
-
+const AdminArchives = lazy(() => import('../pages/Admin/AdminArchives'));
 
 // Helper Wrapper for Suspense Injection
 const SuspenseWrapper = ({ children }) => (
@@ -176,6 +176,8 @@ export const router = createBrowserRouter([
                     { path: PATHS.ADMIN.DISPUTES, element: <SuspenseWrapper><DisputeSettlement /></SuspenseWrapper> },
                     { path: PATHS.ADMIN.RESULTS_CLEARANCE, element: <SuspenseWrapper><ResultsClearance /></SuspenseWrapper> },
                     { path: PATHS.ADMIN.MOCK_EXAMS, element: <SuspenseWrapper><MockExamManager /></SuspenseWrapper> },
+                    { path: PATHS.ADMIN.ARCHIVES_BASE, element: <SuspenseWrapper><AdminArchives /></SuspenseWrapper> },
+                    { path: PATHS.ADMIN.ARCHIVES_YEAR(), element: <SuspenseWrapper><AdminArchives /></SuspenseWrapper> },
                     { path: "/admin", element: <Navigate to={PATHS.ADMIN.DASHBOARD} replace /> }
                 ]
             }

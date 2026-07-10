@@ -10,6 +10,10 @@ export const approveUser = async (userUuid) => {
     return await apiPost(`${API_BASE}/accounts/users/${userUuid}/approve/`);
 };
 
+export const approveAllUsers = async () => {
+    return await apiPost(`${API_BASE}/accounts/users/approve-all/`);
+};
+
 export const getStudents = async () => {
     return await apiGet(`${API_BASE}/students/profiles/`);
 };

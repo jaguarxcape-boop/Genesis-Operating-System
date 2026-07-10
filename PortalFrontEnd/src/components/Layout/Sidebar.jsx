@@ -275,6 +275,14 @@ const AdminNav = () => {
         </Link>
       </SectionContent>
 
+      {/* Institutional Memory */}
+      <SectionHeader id="records" icon={History} label="Records" />
+      <SectionContent id="records">
+        <Link to={PATHS.ADMIN.ARCHIVES_BASE} className={`nav-link-premium ${isActive(PATHS.ADMIN.ARCHIVES_BASE) ? 'active' : ''}`}>
+          <History size={20} /> <span>Institutional Archives</span>
+        </Link>
+      </SectionContent>
+
       {/* Account */}
       <SectionHeader id="account" icon={UserCircle} label="Account" />
       <SectionContent id="account">
@@ -342,6 +350,7 @@ export default function Sidebar({ isOpen, onClose }) {
       </nav>
       {/* Footer Branding */}
       <div className="sidebar-footer-premium">
+       
         {temporalDetails?.year_label && (
           <div className="sidebar-temporal-context">
             <div className="temporal-tag">

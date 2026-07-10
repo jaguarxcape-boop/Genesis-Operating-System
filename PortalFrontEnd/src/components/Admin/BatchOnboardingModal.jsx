@@ -13,6 +13,10 @@ export default function BatchOnboardingModal({ isOpen, onClose, onSuccess, targe
   const [warnings, setWarnings] = useState([]);
   const [hasCriticalErrors, setHasCriticalErrors] = useState(false);
 
+  const [processedCount, setProcessedCount] = useState(0);
+  const [activeIngesting, setActiveIngesting] = useState(null);
+  const [queuedIngesting, setQueuedIngesting] = useState(null);
+
   // Client-side convenience layer for specialization aliasing.
   // Backend remains authoritative.
   const SPECIALIZATION_ALIASES = {
@@ -348,6 +352,7 @@ export default function BatchOnboardingModal({ isOpen, onClose, onSuccess, targe
           mapped.guardian_phone = item.guardian_phone || '';
           mapped.residential_address = item.residential_address || '';
           mapped.previous_school = item.previous_school || '';
+          mapped.formName = item.form || '';
         } else {
           mapped.user_first_name = item.first_name || '';
           mapped.user_last_name = item.last_name || '';
@@ -368,6 +373,7 @@ export default function BatchOnboardingModal({ isOpen, onClose, onSuccess, targe
           mapped.emergency_contact_name = item.emergency_contact_name || 'Emergency Contact';
           mapped.emergency_contact_phone = item.emergency_contact_phone || '';
           mapped.teaching_assignments = item.teaching_assignments || '';
+          mapped.formName = item.class_designation || '';
         }
 
         resolvedRows.push(mapped);
@@ -385,6 +391,9 @@ export default function BatchOnboardingModal({ isOpen, onClose, onSuccess, targe
     setIsImporting(true);
     setStep(2);
     setProgress(0);
+    setProcessedCount(0);
+    setActiveIngesting(null);
+    setQueuedIngesting(null);
 
     const batchSize = IMPORT_BATCH_SIZE;
     const allResults = [];
@@ -395,6 +404,31 @@ export default function BatchOnboardingModal({ isOpen, onClose, onSuccess, targe
       const start = i * batchSize;
       const end = Math.min(start + batchSize, parsedRows.length);
       const batch = parsedRows.slice(start, end);
+
+      const firstActiveItem = batch[0];
+      if (firstActiveItem) {
+        const activeName = `${firstActiveItem.user_first_name || ''} ${firstActiveItem.user_last_name || ''}`.trim()
+          || firstActiveItem.user_email
+          || 'Unnamed Record';
+        setActiveIngesting({
+          name: activeName,
+          class: firstActiveItem.formName || 'General'
+        });
+      }
+
+      const nextStart = (i + 1) * batchSize;
+      if (nextStart < parsedRows.length) {
+        const firstQueuedItem = parsedRows[nextStart];
+        const queuedName = `${firstQueuedItem.user_first_name || ''} ${firstQueuedItem.user_last_name || ''}`.trim()
+          || firstQueuedItem.user_email
+          || 'Unnamed Record';
+        setQueuedIngesting({
+          name: queuedName,
+          class: firstQueuedItem.formName || 'General'
+        });
+      } else {
+        setQueuedIngesting(null);
+      }
 
       try {
         const importApi = role === 'STUDENT' ? bulkImportStudents : bulkImportStaff;
@@ -430,6 +464,7 @@ export default function BatchOnboardingModal({ isOpen, onClose, onSuccess, targe
 
       const calculatedProgress = Math.round(((i + 1) / totalBatches) * 100);
       setProgress(calculatedProgress);
+      setProcessedCount(allResults.length);
       // Brief sleep to yield CPU and throttle requests slightly
       await new Promise(resolve => setTimeout(resolve, 200));
     }
@@ -703,19 +738,70 @@ export default function BatchOnboardingModal({ isOpen, onClose, onSuccess, targe
       )}
 
       {step === 2 && (
-        <div className="batch-step-container step-slide-in u-py-12 u-text-center">
-          <div className="ingestion-loader-wrapper u-mx-auto u-mb-8">
+        <div className="batch-step-container step-slide-in u-text-center">
+          <div className="batch-step-label">STEP 2 OF 3 &bull; INGESTING RECORDS</div>
+
+          <div className="batch-progress-row">
+            <div className="progress-bar-container">
+              <div className="progress-bar-fill" style={{ width: `${progress}%` }} />
+            </div>
+            <span className="progress-percentage-label">{progress}%</span>
+          </div>
+
+          <div className="ingestion-loader-wrapper">
             <div className="ingestion-loader-ring"></div>
-            <Loader2 className="u-animate-spin spinner u-text-accent-gold ingestion-loader-icon" size={40} />
+            <div className="ingestion-loader-center-glow"></div>
+            <div className="ingestion-loader-emerald-circle"></div>
           </div>
-          <h3 className="u-text-xl u-font-bold u-mb-3 u-text-white u-tracking-wide">Ingesting Batch Records</h3>
-          <p className="u-text-text-muted u-max-w-md u-mx-auto u-mb-10 u-leading-relaxed">
-            Injecting accounts safely in chunks of <span className="u-text-accent-gold u-font-bold">{IMPORT_BATCH_SIZE}</span>. Do not close this browser window or refresh the page.
+
+          <div className="batch-live-counter-section">
+            <div className="live-counter-value">{processedCount} / {parsedRows.length}</div>
+            <div className="live-counter-label">RECORDS PROCESSED</div>
+          </div>
+
+          <div className="batch-activity-ticker">
+            {activeIngesting ? (
+              <div className="ticker-line active">
+                <span className="ticker-bullet active"></span>
+                <span className="ticker-text">
+                  Processing: <span className="u-text-white u-font-bold">{activeIngesting.name}</span> {activeIngesting.class ? `(${activeIngesting.class})` : ''}
+                </span>
+              </div>
+            ) : (
+              <div className="ticker-line inactive">
+                <span className="ticker-bullet inactive"></span>
+                <span className="ticker-text">Preparing records...</span>
+              </div>
+            )}
+            
+            {queuedIngesting ? (
+              <div className="ticker-line queued">
+                <span className="ticker-bullet queued"></span>
+                <span className="ticker-text">
+                  Queued: <span className="u-text-secondary">{queuedIngesting.name}</span> {queuedIngesting.class ? `(${queuedIngesting.class})` : ''}
+                </span>
+              </div>
+            ) : (
+              <div className="ticker-line queued">
+                <span className="ticker-bullet queued" style={{ background: 'rgba(255,255,255,0.15)' }}></span>
+                <span className="ticker-text" style={{ color: 'var(--text-muted)' }}>Queue empty</span>
+              </div>
+            )}
+          </div>
+
+          <p className="u-text-text-muted u-max-w-md u-mx-auto u-leading-relaxed u-text-xs u-mt-2">
+            Injecting accounts safely in chunks of {IMPORT_BATCH_SIZE}.
+            <br />
+            Please don't close this window or refresh the page.
           </p>
-          <div className="progress-bar-container">
-            <div className="progress-bar-fill" style={{ width: `${progress}%` }} />
+
+          <div className="batch-footer-divider"></div>
+          <div className="batch-footer-status">
+            <div className="status-pill active-retry">
+              <span className="status-bullet"></span>
+              <span className="status-text">Auto-retry enabled</span>
+            </div>
           </div>
-          <div className="progress-text-label u-text-sm u-font-mono u-text-accent-gold u-mt-3">{progress}% Completed</div>
         </div>
       )}
 
@@ -740,10 +826,21 @@ export default function BatchOnboardingModal({ isOpen, onClose, onSuccess, targe
 
           <div className="import-success-header u-text-center u-mb-6">
             <CheckCircle className="u-text-green-500 u-w-16 u-h-16 u-mx-auto u-mb-4" />
-            <h3 className="u-text-xl u-font-bold">Onboarding Execution Completed</h3>
-            <p className="u-text-sm u-text-text-muted">
-              Successfully registered <strong>{successCount}</strong> accounts. <strong>{failureCount}</strong> items reported errors.
+            <h3 className="u-text-xl u-font-bold u-text-white">Onboarding Execution Completed</h3>
+            <p className="u-text-sm u-text-text-muted u-mb-4">
+              The batch ingestion process finished processing all CSV records.
             </p>
+          </div>
+
+          <div className="results-counters-summary">
+            <div className="counter-stat-card success-card">
+              <div className="counter-stat-label">Successful Registrations</div>
+              <div className="counter-stat-val">{successCount}</div>
+            </div>
+            <div className="counter-stat-card failure-card">
+              <div className="counter-stat-label">Reported Errors</div>
+              <div className="counter-stat-val">{failureCount}</div>
+            </div>
           </div>
 
           {failureCount > 0 && (

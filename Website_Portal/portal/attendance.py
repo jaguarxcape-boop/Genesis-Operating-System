@@ -284,6 +284,23 @@ def bulk_mark_present(form_assignment, teacher_profile, student_ids, calendar_da
         if records_to_create:
             StudentAttendanceRecord.objects.bulk_create(records_to_create)
             marked_count += len(records_to_create)
+            
+        # Ensure session is marked as submitted if all active students have records
+        all_active_enrollments = StudentEnrollment.objects.filter(
+            form=form_assignment.form,
+            academic_year=form_assignment.term.year,
+            is_current=True,
+            status="ACTIVE",
+        ).values_list("student_id", flat=True)
+        
+        current_student_record_count = StudentAttendanceRecord.objects.filter(
+            session=session,
+            student_id__in=all_active_enrollments,
+            is_current=True
+        ).count()
+        
+        session.is_submitted = (current_student_record_count >= len(all_active_enrollments))
+        session.save()
     
     return {
         'marked_count': marked_count,

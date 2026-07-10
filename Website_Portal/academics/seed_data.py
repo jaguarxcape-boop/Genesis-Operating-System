@@ -11,6 +11,7 @@ def apply_ges_template(school):
             ('LOWER_PRIMARY', 'Lower Primary'),
             ('UPPER_PRIMARY', 'Upper Primary'),
             ('JHS', 'JHS'),
+            ('SHS', 'Senior High School'),
         ]
         departments = {}
         for code, label in depts_data:
@@ -33,6 +34,9 @@ def apply_ges_template(school):
             ('JHS 1', 'JHS1', 'JHS'),
             ('JHS 2', 'JHS2', 'JHS'),
             ('JHS 3', 'JHS3', 'JHS'),
+            ('SHS 1', 'SHS1', 'SHS'),
+            ('SHS 2', 'SHS2', 'SHS'),
+            ('SHS 3', 'SHS3', 'SHS'),
         ]
         
         created_forms = []
@@ -47,14 +51,18 @@ def apply_ges_template(school):
 
         # 3. Core Subjects & CCP (Common Core Programme for JHS)
         subjects_data = [
+            # Early Grade Subjects (NaCCA aligned)
+            ('Language & Literacy', 'LANG', ['EARLY_GRADE']),
+            ('Numeracy', 'NUM', ['EARLY_GRADE']),
+            ('Creative Arts', 'ARTS', ['EARLY_GRADE', 'LOWER_PRIMARY', 'UPPER_PRIMARY']),
+            ('Our World Our People', 'OWOP', ['EARLY_GRADE', 'LOWER_PRIMARY', 'UPPER_PRIMARY']),
+            ('Religious & Moral Education', 'RME', ['EARLY_GRADE', 'LOWER_PRIMARY', 'UPPER_PRIMARY', 'JHS']),
+            
             # Primary Level Subjects
             ('Mathematics', 'MATH', ['LOWER_PRIMARY', 'UPPER_PRIMARY']),
             ('English Language', 'ENG', ['LOWER_PRIMARY', 'UPPER_PRIMARY']),
             ('Science', 'SCI', ['LOWER_PRIMARY', 'UPPER_PRIMARY']),
             ('Social Studies', 'SOC', ['UPPER_PRIMARY']),
-            ('Religious & Moral Education', 'RME', ['LOWER_PRIMARY', 'UPPER_PRIMARY', 'JHS']),
-            ('Our World Our People', 'OWOP', ['LOWER_PRIMARY', 'UPPER_PRIMARY']),
-            ('Creative Arts', 'ARTS', ['LOWER_PRIMARY', 'UPPER_PRIMARY']),
             ('Computing', 'COMP', ['UPPER_PRIMARY']),
             ('Ghanaian Language', 'GHL', ['LOWER_PRIMARY', 'UPPER_PRIMARY', 'JHS']),
             
@@ -66,7 +74,14 @@ def apply_ges_template(school):
             ('Computing', 'JHS-COMP', ['JHS']),
             ('Career Technology', 'CA-TECH', ['JHS']),
             ('Creative Arts and Design', 'CAD', ['JHS']),
-            ('Physical and Health Education', 'PHE', ['JHS']),
+            ('Physical and Health Education', 'PHE', ['EARLY_GRADE', 'JHS']),
+
+            # SHS Core Subjects
+            ('Core Mathematics', 'SHS-MATH', ['SHS']),
+            ('Core English Language', 'SHS-ENG', ['SHS']),
+            ('Integrated Science', 'SHS-SCI', ['SHS']),
+            ('Social Studies', 'SHS-SOC', ['SHS']),
+            ('Computing / ICT', 'SHS-ICT', ['SHS']),
         ]
 
         for name, code_base, dept_codes in subjects_data:
@@ -85,6 +100,6 @@ def apply_ges_template(school):
                 dept_forms = [f for f in created_forms if f.department == departments[d_code]]
                 subj.forms.add(*dept_forms)
 
-        return True, "GES Standard Template (JHS/Primary) applied successfully."
+        return True, "GES Standard Template applied successfully across all departments."
     except Exception as e:
         return False, str(e)

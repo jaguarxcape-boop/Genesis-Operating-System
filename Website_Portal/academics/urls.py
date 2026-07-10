@@ -47,4 +47,5 @@ urlpatterns = [
         EnsureNextAcademicYearForThirdTermView.as_view(),
         name="ensure-next-year-for-third-term",
     ),
+    path("archives/", include("academics.archive_urls")),
 ]

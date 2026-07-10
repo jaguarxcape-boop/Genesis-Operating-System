@@ -1766,9 +1766,12 @@ class TeacherClassStudentsView(APIView):
             form = assignment.form
 
             # 2. Get students enrolled in this form for this SPECIFIC year (prevents validation mismatch)
-            enrollments = StudentEnrollment.objects.filter(
-                form=form, academic_year=year, is_current=True
-            ).select_related("student__user")
+            if year.is_active:
+                enrollments = StudentEnrollment.objects.filter(form=form, is_current=True)
+            else:
+                enrollments = StudentEnrollment.objects.filter(form=form, academic_year=year)
+            
+            enrollments = enrollments.select_related("student__user")
 
             for enr in enrollments:
                 # 3. Find or Create Grade Record for this specific term
@@ -1835,9 +1838,12 @@ class TeacherClassStudentsView(APIView):
                 ]
 
             # 2. Get students in this form for this SPECIFIC year
-            enrollments = StudentEnrollment.objects.filter(
-                form=form, academic_year=year, is_current=True
-            ).select_related("student__user")
+            if year.is_active:
+                enrollments = StudentEnrollment.objects.filter(form=form, is_current=True)
+            else:
+                enrollments = StudentEnrollment.objects.filter(form=form, academic_year=year)
+                
+            enrollments = enrollments.select_related("student__user")
 
             # Determine existing promotion destination for each student (only for third term)
             next_year_for_decision = None
@@ -2012,9 +2018,12 @@ class TeacherClassAnalyticsView(APIView):
         if subject:
             grades_query = grades_query.filter(subject=subject)
 
-        enrollments = StudentEnrollment.objects.filter(
-            form=form, is_current=True
-        ).values_list("student_id", flat=True)
+        if term.year.is_active:
+            enrollments_qs = StudentEnrollment.objects.filter(form=form, is_current=True)
+        else:
+            enrollments_qs = StudentEnrollment.objects.filter(form=form, academic_year=term.year)
+
+        enrollments = enrollments_qs.values_list("student_id", flat=True)
         grades = grades_query.filter(student_id__in=enrollments).select_related(
             "student__user"
         )
@@ -3569,11 +3578,18 @@ class TeacherClassExcelExportView(APIView):
             # Fetch students enrolled in this form for the current term
             from students.models import StudentEnrollment
 
-            enrollments = StudentEnrollment.objects.filter(
-                form=assignment.form,
-                academic_year=assignment.term.year,
-                is_current=True,
-            ).select_related("student", "student__user")
+            if assignment.term.year.is_active:
+                enrollments = StudentEnrollment.objects.filter(
+                    form=assignment.form,
+                    is_current=True,
+                )
+            else:
+                enrollments = StudentEnrollment.objects.filter(
+                    form=assignment.form,
+                    academic_year=assignment.term.year,
+                )
+                
+            enrollments = enrollments.select_related("student", "student__user")
 
             for en in enrollments:
                 grade = GradeResult.objects.filter(

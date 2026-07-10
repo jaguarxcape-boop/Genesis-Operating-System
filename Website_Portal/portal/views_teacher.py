@@ -27,7 +27,7 @@ from django.forms import formset_factory, modelformset_factory
 from django.utils import timezone
 from django.views.decorators.http import require_http_methods
 
-from .decorators import teacher_required, active_year_required, active_term_required, term_not_locked
+from .decorators import teacher_required, active_year_required, active_term_required, active_term_required_or_latest, term_not_locked
 from .attendance import save_class_attendance_register
 from .audit import create_grade_audit_log
 from .class_teacher_context import (
@@ -117,7 +117,7 @@ def build_assignment_groups(assignments):
 @login_required
 @teacher_required
 @active_year_required
-@active_term_required
+@active_term_required_or_latest
 def teacher_dashboard(request):
     """
     Teacher Portal Dashboard
@@ -159,7 +159,7 @@ def teacher_dashboard(request):
 @login_required
 @teacher_required
 @active_year_required
-@active_term_required
+@active_term_required_or_latest
 def teacher_assignments(request):
     """Canonical teacher assignment list view."""
     teacher_profile = request.teacher_profile
@@ -182,7 +182,7 @@ def teacher_assignments(request):
 
 @login_required
 @teacher_required
-@active_term_required
+@active_term_required_or_latest
 def class_overview(request, form_assignment_id):
     """Read-only overview for a teacher's assigned class in the active term."""
     form_assignment = get_object_or_404(
@@ -207,7 +207,7 @@ def class_overview(request, form_assignment_id):
 
 @login_required
 @teacher_required
-@active_term_required
+@active_term_required_or_latest
 def class_students(request, form_assignment_id):
     """Read-only class register for a teacher's assigned class in the active term."""
     form_assignment = get_object_or_404(
@@ -232,7 +232,7 @@ def class_students(request, form_assignment_id):
 
 @login_required
 @teacher_required
-@active_term_required
+@active_term_required_or_latest
 def class_contacts(request, form_assignment_id):
     """Read-only guardian contact view for a teacher's assigned class in the active term."""
     form_assignment = get_object_or_404(
@@ -257,7 +257,7 @@ def class_contacts(request, form_assignment_id):
 
 @login_required
 @teacher_required
-@active_term_required
+@active_term_required_or_latest
 def class_marks(request, form_assignment_id):
     """Read-only marks coordination view for a teacher's assigned class in the active term."""
     form_assignment = get_object_or_404(

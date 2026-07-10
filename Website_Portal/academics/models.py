@@ -889,3 +889,76 @@ class GradeAuditLog(TenantAwareModel):
 
     def __str__(self):
         return f"{self.teacher} -> {self.field_name}: {self.old_value} -> {self.new_value}"
+
+
+
+class ArchiveAccessLog(TenantAwareModel):
+    """
+    Immutable audit trail of every read/export action against sealed archive records.
+    Rows are never deleted — retention is governed by statutory requirements.
+    """
+    ACTION_CHOICES = [
+        ('VIEW',        'Viewed'),
+        ('EXPORT_CSV',  'Exported CSV'),
+        ('EXPORT_XLSX', 'Exported XLSX'),
+        ('BULK_EXPORT', 'Bulk Exported'),
+        ('PRINT',       'Printed'),
+    ]
+
+    user          = models.ForeignKey(User, on_delete=models.PROTECT, related_name='archive_access_logs')
+    academic_year = models.ForeignKey('AcademicYear', on_delete=models.PROTECT, related_name='access_logs', null=True, blank=True)
+    action        = models.CharField(max_length=20, choices=ACTION_CHOICES)
+    resource_type = models.CharField(max_length=50)   # 'grades' | 'attendance' | 'enrollment' | 'finance' | 'search'
+    resource_scope = models.JSONField(default=dict)   # e.g. {"form": "JHS 2", "term": "Term 2"}
+    student_id    = models.IntegerField(null=True, blank=True)
+    ip_address    = models.GenericIPAddressField(null=True, blank=True)
+    timestamp     = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        db_table = 'portal_archiveaccesslog'
+        ordering = ['-timestamp']
+        indexes = [
+            models.Index(fields=['academic_year', 'timestamp']),
+            models.Index(fields=['user', 'timestamp']),
+            models.Index(fields=['action', 'timestamp']),
+        ]
+
+    def __str__(self):
+        return f"{self.user} | {self.action} | {self.resource_type} @ {self.timestamp:%Y-%m-%d %H:%M}"
+
+
+class ArchiveSavedFilter(TenantAwareModel):
+    """
+    Per-user persisted filter sets for archive tabs.
+    Eliminates the secretary's repeated re-selection of the same Term/Form every session.
+    """
+    TAB_CHOICES = [
+        ('academic',    'Academic'),
+        ('enrollment',  'Enrollment'),
+        ('attendance',  'Attendance'),
+        ('finance',     'Finance'),
+    ]
+
+    user       = models.ForeignKey(User, on_delete=models.CASCADE, related_name='archive_saved_filters')
+    name       = models.CharField(max_length=100)
+    tab        = models.CharField(max_length=20, choices=TAB_CHOICES)
+    filters    = models.JSONField(default=dict)   # {"year_id": 3, "term_id": 1, "form_id": 5}
+    is_default = models.BooleanField(default=False)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        db_table = 'portal_archivesavedfilter'
+        unique_together = ('user', 'name')
+        ordering = ['-is_default', '-created_at']
+
+    def save(self, *args, **kwargs):
+        # Enforce single default per user+tab
+        if self.is_default:
+            ArchiveSavedFilter.objects.filter(
+                user=self.user, tab=self.tab, is_default=True
+            ).exclude(pk=self.pk).update(is_default=False)
+        super().save(*args, **kwargs)
+
+    def __str__(self):
+        return f"{self.user} | {self.tab} | {self.name}"
+

@@ -42,7 +42,7 @@ export const useAuthStore = create((set, get) => ({
 
       if (response.ok) {
         const data = await response.json();
-        set({ 
+        set({
           setupComplete: data.setup_complete,
           schoolDetails: data.school_details,
           roadmap: data.roadmap,
@@ -52,7 +52,7 @@ export const useAuthStore = create((set, get) => ({
         });
         return data;
       } else {
-        const errorMsg = response.status === 404 
+        const errorMsg = response.status === 404
           ? "Institutional context could not be resolved. Please verify your domain."
           : "Server synchronization failed during institutional verification.";
         set({ onboardingError: errorMsg });
@@ -91,16 +91,15 @@ export const useAuthStore = create((set, get) => ({
           user: user,
           isAuthenticated: !!user,
         })
-        
+
         // Security Hardening: We always trigger a background profile refresh 
         // to ensure the 'Personnel Status' (Active/Leave/etc) is up-to-date,
         // even if stale data exists in sessionStorage.
         get().fetchUserProfile();
 
-        // If Admin, trigger a background status check
-        if (user?.role === 'ADMIN') {
-            get().checkOnboardingStatus();
-        }
+        // Always trigger a background status check so temporalDetails is available
+        // for Sidebar (TEACHER/STUDENT need it too, especially after archive/end-cycle).
+        get().checkOnboardingStatus();
         return
       }
 

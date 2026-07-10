@@ -80,6 +80,13 @@ class AcademicYearViewSet(viewsets.ModelViewSet):
 
     def get_queryset(self):
         queryset = AcademicYear.objects.all()
+        # Detail-level actions (update, partial_update, retrieve, destroy,
+        # validate_deactivation) must see ALL years regardless of is_active,
+        # otherwise INACTIVE stubs return 404 when the wizard tries to PATCH
+        # them to ACTIVE during setup/rollover.
+        detail_actions = {'retrieve', 'update', 'partial_update', 'destroy', 'validate_deactivation'}
+        if getattr(self, 'action', None) in detail_actions:
+            return queryset.order_by('-year')
         # By default, hide all years except the active one to keep the UI clean.
         # Admins can explicitly request all years (e.g. for Lifecycle Management)
         if self.request.query_params.get('include_all') != 'true':
@@ -230,7 +237,14 @@ class DepartmentViewSet(viewsets.ModelViewSet):
     permission_classes = [IsAdminOrViceOfficialPermission]
 
     def get_queryset(self):
-        return Department.objects.all().annotate(student_count=Count('student_enrollments', distinct=True))
+        
+        return Department.objects.all().annotate(
+            student_count=Count(
+                'forms__student_enrollments',
+                filter=Q(forms__student_enrollments__is_current=True, forms__student_enrollments__is_deleted=False),
+                distinct=True
+            )
+        )
 
     def destroy(self, request, *args, **kwargs):
         if getattr(request.user, 'role', '') != 'ADMIN' and not has_vp_permission(request.user, 'can_delete_academics'):
@@ -335,7 +349,13 @@ class SchoolFormViewSet(viewsets.ModelViewSet):
 
     def get_queryset(self):
         user = self.request.user
-        queryset = SchoolForm.objects.all().annotate(student_count=Count('student_enrollments', distinct=True)).order_by('department', 'name')
+        queryset = SchoolForm.objects.all().annotate(
+            student_count=Count(
+                'student_enrollments',
+                filter=Q(student_enrollments__is_current=True, student_enrollments__is_deleted=False),
+                distinct=True
+            )
+        ).order_by('department', 'name')
         if getattr(user, 'role', '') == 'TEACHER':
             try:
                 teacher_profile = user.teacher_profile

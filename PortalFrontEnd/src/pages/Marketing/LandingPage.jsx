@@ -26,6 +26,7 @@ import {
   WalletCards
 } from 'lucide-react';
 import './LandingPage.css';
+import Logo from '../../components/Common/Logo';
 import { API_BASE_URL, getInstitutionalUrl } from '../../api/config';
 import { usePremiumNotification } from '../../context/PremiumNotificationProvider';
 
@@ -61,16 +62,16 @@ export default function LandingPage() {
         }),
       });
 
-      if (!response.ok) throw new Error('Calibration failed.');
+      if (!response.ok) throw new Error('Registration failed.');
 
       setIsSuccess(true);
-      notify('Genesis Operating System initialized successfully.', 'success');
+      notify("Thanks - we've received your details and will reach out within 24 hours.", 'success');
       setTimeout(() => {
         setIsSuccess(false);
         setActiveModal('none');
       }, 3000);
     } catch (error) {
-      notify('Deployment failed. Please contact support.', 'error');
+      notify("Registration didn't complete. Please verify your connection and try again.", 'error');
     } finally {
       setIsDeploying(false);
     }
@@ -162,15 +163,22 @@ export default function LandingPage() {
       {/* Navigation */}
       <nav className={`marketing-nav ${scrolled ? 'nav-scrolled' : ''}`}>
         <div className="marketing-logo">
-          <Globe className="u-text-cyan-400" />
-          <span>Genesis <span className="u-text-gradient">Operating System</span></span>
+          <Logo size={32} />
+          <span>Genesis <span className="u-text-gradient u-hide-mobile">Operating System</span><span className="u-text-gradient u-show-mobile">OS</span></span>
+          <div className="ghana-flag-pill" aria-label="Ghana Flag">
+            <span className="stripe-red"></span>
+            <span className="stripe-gold"></span>
+            <span className="stripe-green"></span>
+          </div>
+          {/* <span className="ghana-coat-arms u-hide-mobile">🇬🇭 GES APPROVED</span> */}
         </div>
         <div className="nav-links">
-          <a href="#security">Security</a>
-          <a href="#governance">Governance</a>
-          <button className="btn-secondary" onClick={() => setActiveModal('search')}>Sign In</button>
-          <button className="btn-primary" onClick={() => setActiveModal('lead')}>
-            Deploy Now <ChevronRight size={16} />
+          <Link to="/login" className="btn-secondary u-hide-mobile">Sign In</Link>
+          <button className="btn-primary u-hide-mobile" onClick={() => setActiveModal('lead')}>
+            Register My School <ChevronRight size={16} />
+          </button>
+          <button className="btn-primary u-show-mobile" onClick={() => setActiveModal('lead')}>
+            Register School <ChevronRight size={16} />
           </button>
         </div>
       </nav>
@@ -188,19 +196,18 @@ export default function LandingPage() {
             The New Ghanaian Standard
           </div>
           <h1 className="hero-title">
-            School management built for <span className="u-text-gradient">Ghanaian</span> institutions.
+            Frictionless school management built for <span className="u-text-gradient">Ghanaian</span> institutions.
           </h1>
           <p className="hero-subtitle">
-            Run admissions, fees, attendance, grading, and parent communication with familiar
-            Ghanaian school workflows, local records, and clear leadership visibility.
+            Collect school fees, track arrears, manage classrooms, and print report cards compliant with GES requirements from one secure place.
           </p>
           <div className="hero-actions">
             <button className="btn-primary" onClick={() => setActiveModal('lead')}>
-              Set Up My School <ArrowUpRight size={18} />
+              Register My School <ArrowUpRight size={18} />
             </button>
-            <button className="btn-secondary" onClick={() => setActiveModal('search')}>
-              Find My Portal
-            </button>
+            <a href="https://wa.me/233240000000?text=Hello%20Genesis%20OS,%20I%20would%20like%20to%20register%20my%20school." className="btn-secondary whatsapp-btn" target="_blank" rel="noreferrer">
+              Chat on WhatsApp
+            </a>
           </div>
         </motion.div>
 
@@ -303,6 +310,52 @@ export default function LandingPage() {
         </motion.div>
       </section>
 
+      {/* Trust Strip */}
+      <div className="trust-strip">
+        <div className="trust-content">
+          <div className="trust-item">
+            <ShieldCheck className="u-text-emerald-500" size={20} />
+            <span>Built for GES & NaCCA Standards</span>
+          </div>
+          <div className="trust-divider" />
+          <div className="trust-item">
+            <Lock className="u-text-cyan-500" size={20} />
+            <span>Securely Hosted Data</span>
+          </div>
+          <div className="trust-divider" />
+          <div className="trust-item">
+            <Zap className="u-text-cyan-500" size={20} />
+            <span>Zero Data Entry Overhead for Teachers</span>
+          </div>
+        </div>
+      </div>
+
+      {/* How It Works Section */}
+      <section className="how-it-works-section" id="how-it-works">
+        <div className="section-heading">
+          <span>Simple Setup Process</span>
+          <h2>Go live in three simple steps</h2>
+          <p>We do the heavy lifting so your school can switch without any operational downtime.</p>
+        </div>
+        <div className="steps-grid">
+          <div className="step-card">
+            <div className="step-num">1</div>
+            <h3>Register Your School</h3>
+            <p>Fill out the quick setup request form or text us directly via WhatsApp. We will reach out to verify details.</p>
+          </div>
+          <div className="step-card">
+            <div className="step-num">2</div>
+            <h3>Guided Data Import</h3>
+            <p>Send us your current student rosters, staff lists, and fee structures. Our team handles the formatting and uploads everything for you.</p>
+          </div>
+          <div className="step-card">
+            <div className="step-num">3</div>
+            <h3>Staff & Parent Onboarding</h3>
+            <p>We provide training videos, quick-start guides, and step-by-step launch sessions for your teachers and administrators.</p>
+          </div>
+        </div>
+      </section>
+
       {/* Value Pillars */}
       <motion.section 
         className="marketing-grid"
@@ -368,18 +421,65 @@ export default function LandingPage() {
         </div>
       </section>
 
+      {/* FAQ Section */}
+      <section className="faq-section" id="faq">
+        <div className="section-heading">
+          <span>Frequently Asked Questions</span>
+          <h2>Got questions? We have answers.</h2>
+          <p>Everything you need to know about setting up and running Genesis OS in your school.</p>
+        </div>
+        <div className="faq-grid">
+          <div className="faq-card">
+            <h3>How much does Genesis OS cost?</h3>
+            <p>Our pricing is simple and tailored to Ghanaian schools, based on student enrollment. Contact us for a quote that fits your budget.</p>
+          </div>
+          <div className="faq-card">
+            <h3>Is it difficult to migrate our records from paper or other systems?</h3>
+            <p>Not at all. We provide full data migration support. Simply share your Excel sheets or paper registers, and our team will securely upload them.</p>
+          </div>
+          <div className="faq-card">
+            <h3>Does it work offline or during power cuts?</h3>
+            <p>Genesis OS is a cloud-based platform, but it is built to run smoothly on low-bandwidth mobile data. Offline local caching is integrated so teachers don't lose progress during entry.</p>
+          </div>
+          <div className="faq-card">
+            <h3>How secure is our school data?</h3>
+            <p>All data is fully isolated per tenant (school), encrypted in transit and at rest, and strictly compliant with the Ghana Data Protection Act 2012.</p>
+          </div>
+          <div className="faq-card">
+            <h3>What training and support do you offer?</h3>
+            <p>We provide comprehensive onboarding training for administrators and teachers, as well as dedicated WhatsApp and phone support for daily operations.</p>
+          </div>
+        </div>
+      </section>
+
+      {/* Final CTA Section */}
+      <section className="final-cta-section">
+        <div className="final-cta-card">
+          <h2>Ready to secure your school's revenue?</h2>
+          <p>Register today and go live in less than 7 days. Our team will guide you every step of the way.</p>
+          <div className="final-cta-actions">
+            <button className="btn-primary" onClick={() => setActiveModal('lead')}>
+              Set Up My School <ArrowUpRight size={18} />
+            </button>
+            <a href="https://wa.me/233558851197?text=Hello%20Genesis%20OS,%20I%20would%20like%20to%20register%20my%20school." className="btn-secondary whatsapp-btn" target="_blank" rel="noreferrer">
+              Chat on WhatsApp
+            </a>
+          </div>
+        </div>
+      </section>
+
       {/* Footer */}
       <footer className="marketing-footer">
         <div className="u-text-center">
           <div className="marketing-logo u-justify-center u-mb-6">
-            <Globe className="u-text-cyan-400" />
+            <Logo size={28} />
             <span>Genesis Operating System</span>
           </div>
           <p className="u-text-muted u-text-sm u-mb-10">© 2026 Genesis Operating System Platform. Developed for the West African Educational Standard.</p>
           <div className="u-flex u-justify-center u-gap-8 u-text-xs u-uppercase u-tracking-widest u-text-muted">
             <Link to="/privacy" id="footer-privacy-link">Privacy</Link>
-            <a href="#">Terms</a>
-            <a href="#">Security</a>
+            <a href="#security">Security</a>
+            <a href="https://wa.me/233558851197" target="_blank" rel="noreferrer">WhatsApp Support</a>
           </div>
         </div>
       </footer>
@@ -405,8 +505,8 @@ export default function LandingPage() {
 
               {activeModal === 'lead' && (
                 <div className="modal-view">
-                   <h2 className="modal-title">Institutional Genesis</h2>
-                   <p className="modal-subtitle">Configure your school to the Genesis Standard. Start your deployment below.</p>
+                   <h2 className="modal-title">Set Up Your School</h2>
+                   <p className="modal-subtitle">Configure your classes, fees, and staff. Get started below.</p>
                    <form className="modal-form" onSubmit={handleDeploy}>
                       <div className="input-group">
                         <input 
@@ -419,57 +519,55 @@ export default function LandingPage() {
                         <School className="input-icon" size={18} />
                       </div>
 
-                      <div className="u-grid u-grid-2 u-gap-4">
-                        <div className="input-group">
-                          <select 
-                            required 
-                            value={formData.level}
-                            onChange={(e) => setFormData({...formData, level: e.target.value})}
-                            className="u-w-full"
-                          >
-                            <option value="">Institution Level</option>
-                            <option value="early_childhood">Pre-School (Creche/Nursery/KG)</option>
-                            <option value="primary">Primary Only (Basic 1-6)</option>
-                            <option value="jhs">Junior High Only (JHS 1-3)</option>
-                            <option value="shs">Senior High Only (SHS 1-3)</option>
-                            <option value="basic">Basic School (Pre-School to JHS)</option>
-                            <option value="comprehensive">Comprehensive (Pre-School to SHS)</option>
-                          </select>
-                          <Layers className="input-icon" size={18} />
-                        </div>
-                        <div className="input-group">
-                          <input 
-                            type="email" 
-                            placeholder="Admin Email" 
-                            required 
-                            value={formData.email}
-                            onChange={(e) => setFormData({...formData, email: e.target.value})}
-                          />
-                          <Mail className="input-icon" size={18} />
-                        </div>
+                      <div className="input-group">
+                        <select 
+                          required 
+                          value={formData.level}
+                          onChange={(e) => setFormData({...formData, level: e.target.value})}
+                          className="u-w-full"
+                        >
+                          <option value="">Institution Level</option>
+                          <option value="early_childhood">Pre-School (Creche/Nursery/KG)</option>
+                          <option value="primary">Primary Only (Basic 1-6)</option>
+                          <option value="jhs">Junior High Only (JHS 1-3)</option>
+                          <option value="shs">Senior High Only (SHS 1-3)</option>
+                          <option value="basic">Basic School (Pre-School to JHS)</option>
+                          <option value="comprehensive">Comprehensive (Pre-School to SHS)</option>
+                        </select>
+                        <Layers className="input-icon" size={18} />
                       </div>
 
-                      <div className="u-grid u-grid-2 u-gap-4">
-                        <div className="input-group">
-                          <input 
-                            type="tel" 
-                            placeholder="Phone Number" 
-                            required 
-                            value={formData.phone}
-                            onChange={(e) => setFormData({...formData, phone: e.target.value})}
-                          />
-                          <Phone className="input-icon" size={18} />
-                        </div>
-                        <div className="input-group">
-                          <input 
-                            type="text" 
-                            placeholder="Location (City/Region)" 
-                            required 
-                            value={formData.location}
-                            onChange={(e) => setFormData({...formData, location: e.target.value})}
-                          />
-                          <MapPin className="input-icon" size={18} />
-                        </div>
+                      <div className="input-group">
+                        <input 
+                          type="email" 
+                          placeholder="Admin Email" 
+                          required 
+                          value={formData.email}
+                          onChange={(e) => setFormData({...formData, email: e.target.value})}
+                        />
+                        <Mail className="input-icon" size={18} />
+                      </div>
+
+                      <div className="input-group">
+                        <input 
+                          type="tel" 
+                          placeholder="Phone Number" 
+                          required 
+                          value={formData.phone}
+                          onChange={(e) => setFormData({...formData, phone: e.target.value})}
+                        />
+                        <Phone className="input-icon" size={18} />
+                      </div>
+
+                      <div className="input-group">
+                        <input 
+                          type="text" 
+                          placeholder="Location (City/Region)" 
+                          required 
+                          value={formData.location}
+                          onChange={(e) => setFormData({...formData, location: e.target.value})}
+                        />
+                        <MapPin className="input-icon" size={18} />
                       </div>
 
                       <button 
@@ -480,34 +578,28 @@ export default function LandingPage() {
                         {isDeploying ? (
                           <>
                             <Sparkles size={18} className="loading" />
-                            Seeding Genesis Operating System...
+                            Setting Up School...
                           </>
                         ) : (
                           <>
-                            Initialize Deployment
+                            Register School
                             <ArrowUpRight size={16} />
                           </>
                         )}
                       </button>
-                   </form>
-                </div>
-              )}
 
-              {activeModal === 'search' && (
-                <div className="modal-view">
-                  <h2 className="modal-title">Find Your Portal</h2>
-                  <p className="modal-subtitle">Search for your institution to access the secure portal.</p>
-                  <div className="search-box">
-                    <input type="text" placeholder="Enter school name..." />
-                    <Search className="search-icon" size={18} />
-                  </div>
-                  <div className="result-item u-flex u-justify-between u-items-center">
-                      <div className="u-flex u-items-center u-gap-3">
-                        <GraduationCap className="u-text-cyan-400" />
-                        <span className="u-font-bold">St. Francis Academy</span>
-                      </div>
-                      <a href={getInstitutionalUrl('stfrancis')} className="u-text-cyan-400 u-text-xs u-font-black">Open Portal</a>
-                  </div>
+                      <div className="u-text-center u-text-muted u-text-xs u-my-2" style={{ margin: '1rem 0 0.5rem', textTransform: 'uppercase', letterSpacing: '0.05em' }}>OR</div>
+
+                      <a 
+                        href="https://wa.me/233558851197?text=Hello%20Genesis%20OS,%20I%20would%20like%20to%20register%20my%20school." 
+                        className="btn-secondary whatsapp-btn u-w-full u-justify-center" 
+                        target="_blank" 
+                        rel="noreferrer"
+                        style={{ display: 'flex', gap: '0.75rem', alignItems: 'center' }}
+                      >
+                        Chat on WhatsApp
+                      </a>
+                   </form>
                 </div>
               )}
             </motion.div>

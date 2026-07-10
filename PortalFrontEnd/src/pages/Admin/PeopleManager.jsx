@@ -4,7 +4,7 @@ import { Users, UserPlus, CheckCircle2, Search, ShieldAlert, RefreshCw } from 'l
 import { useAuthStore } from '../../store/authStore';
 import GlassCard from '../../components/Common/GlassCard';
 import PremiumButton from '../../components/Common/PremiumButton';
-import { getPendingUsers, approveUser, getStudents, getStaff, getSubjectAssignments } from '../../api/admin/people';
+import { getPendingUsers, approveUser, approveAllUsers, getStudents, getStaff, getSubjectAssignments } from '../../api/admin/people';
 import { getDepartments, getForms } from '../../api/admin/academics';
 
 import RegistrationModal from '../../components/Admin/RegistrationModal';
@@ -28,6 +28,7 @@ export default function PeopleManager() {
   const [loading, setLoading] = useState(true);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [isBatchModalOpen, setIsBatchModalOpen] = useState(false);
+  const [approvingAll, setApprovingAll] = useState(false);
 
   const [departments, setDepartments] = useState([]);
   const [forms, setForms] = useState([]);
@@ -102,6 +103,25 @@ export default function PeopleManager() {
     }
   };
 
+  const handleApproveAll = async () => {
+    if (pending.length === 0 || approvingAll) return;
+    setApprovingAll(true);
+    try {
+      await approveAllUsers();
+      setPending([]);
+    } catch (e) {
+      console.error('Failed bulk approve, attempting individual fallback...', e);
+      try {
+        await Promise.all(pending.map(u => approveUser(u.uuid || u.id)));
+        setPending([]);
+      } catch (err) {
+        console.error('Failed to approve all users', err);
+      }
+    } finally {
+      setApprovingAll(false);
+    }
+  };
+
   const handleResync = async () => {
     setLoading(true);
     if (bootstrapAuth) await bootstrapAuth();
@@ -130,14 +150,26 @@ export default function PeopleManager() {
     else return [];
 
     if (activeTab === 'staff') {
-      const assignmentsByTeacher = subjectAssignments.reduce((map, assignment) => {
+      const activeTermId = (() => {
+        const active = (window.__ACADEMICS_ACTIVE_TERM__ || null);
+        if (active && active.id != null) return active.id;
+        return null;
+      })();
+
+      const activeTermAssignments = subjectAssignments.filter((assignment) => {
+        if (!assignment || assignment.term == null) return false;
+        if (activeTermId == null) return true;
+        return String(assignment.term) === String(activeTermId);
+      });
+
+      const assignmentsByTeacher = activeTermAssignments.reduce((map, assignment) => {
         const teacherId = String(assignment.teacher);
         if (!map[teacherId]) map[teacherId] = [];
         map[teacherId].push(assignment);
         return map;
       }, {});
 
-            baseData = baseData.map(item => {
+      baseData = baseData.map(item => {
         const teacherAssignments = assignmentsByTeacher[String(item.id)] || [];
         return {
           ...item,
@@ -462,57 +494,74 @@ export default function PeopleManager() {
               {pending.length === 0 ? (
                 <p className="u-text-center u-text-text-muted u-py-8">No pending approvals at the moment.</p>
               ) : (
-                pending.map(user => (
-                  <div key={user.uuid || user.id} className="approval-card">
-                    <div className="u-flex-1">
-                      <div className="approval-user-info">
-                        <div className="user-avatar-placeholder">
-                          {user.first_name?.[0]}
-                        </div>
-                        <div>
-                          <h4 className="u-font-semibold u-text-white">{user.first_name} {user.last_name}</h4>
-                          <p className="u-text-xs u-text-text-muted">
-                            {user.email} • Requested Role: <span className="role-badge">{user.role}</span>
-                          </p>
-                        </div>
-                      </div>
-
-                      {user.role === 'TEACHER' && (
-                        <div className="approval-restrictions">
-                          <p className="u-text-xs u-text-accent-gold u-mt-2 u-flex u-items-center u-font-bold">
-                            <ShieldAlert className="u-w-3 u-h-3 u-mr-1" /> Governance Lockdown:
-                          </p>
-                          <ul className="restrictions-list">
-                            <li>Cannot login to the portal or access assigned classes.</li>
-                            <li>Restricted from recording attendance or academic marks.</li>
-                            <li>No access to institutional reports or student rosters.</li>
-                            <li>Cannot communicate with parents or students via the system.</li>
-                            <li>Profile remains invisible in the institutional directory.</li>
-                          </ul>
-                        </div>
-                      )}
-
-                      {user.role === 'STUDENT' && (
-                        <div className="approval-restrictions">
-                          <p className="u-text-xs u-text-accent-gold u-mt-2 u-flex u-items-center u-font-bold">
-                            <ShieldAlert className="u-w-3 u-h-3 u-mr-1" /> Enrollment Pending:
-                          </p>
-                          <ul className="restrictions-list">
-                            <li>Portal access is disabled for this student.</li>
-                            <li>Cannot view report cards or academic results.</li>
-                            <li>Restricted from viewing financial ledger or paying fees.</li>
-                            <li>Invisible to teachers in class lists and attendance registers.</li>
-                            <li>Institutional identity remains 'Pending' in the registry.</li>
-                          </ul>
-                        </div>
-                      )}
+                <>
+                  <div className="approvals-header">
+                    <div className="approvals-header-info">
+                      <h4>Pending Access Requests ({pending.length})</h4>
+                      <p>Review and grant portal access to awaiting personnel and students.</p>
                     </div>
-
-                    <PremiumButton onClick={() => handleApprove(user.uuid)} variant="glass" size="sm">
-                      <CheckCircle2 className="icon-sm u-mr-2" /> Approve Access
+                    <PremiumButton
+                      variant="primary"
+                      size="sm"
+                      onClick={handleApproveAll}
+                      disabled={approvingAll}
+                    >
+                      <CheckCircle2 className="icon-sm u-mr-2" />
+                      {approvingAll ? 'Approving All...' : 'Approve All'}
                     </PremiumButton>
                   </div>
-                ))
+                  {pending.map(user => (
+                    <div key={user.uuid || user.id} className="approval-card">
+                      <div className="u-flex-1">
+                        <div className="approval-user-info">
+                          <div className="user-avatar-placeholder">
+                            {user.first_name?.[0]}
+                          </div>
+                          <div>
+                            <h4 className="u-font-semibold u-text-white">{user.first_name} {user.last_name}</h4>
+                            <p className="u-text-xs u-text-text-muted">
+                              {user.email} • Requested Role: <span className="role-badge">{user.role}</span>
+                            </p>
+                          </div>
+                        </div>
+
+                        {user.role === 'TEACHER' && (
+                          <div className="approval-restrictions">
+                            <p className="u-text-xs u-text-accent-gold u-mt-2 u-flex u-items-center u-font-bold">
+                              <ShieldAlert className="u-w-3 u-h-3 u-mr-1" /> Governance Lockdown:
+                            </p>
+                            <ul className="restrictions-list">
+                              <li>Cannot login to the portal or access assigned classes.</li>
+                              <li>Restricted from recording attendance or academic marks.</li>
+                              <li>No access to institutional reports or student rosters.</li>
+                              <li>Cannot communicate with parents or students via the system.</li>
+                              <li>Profile remains invisible in the institutional directory.</li>
+                            </ul>
+                          </div>
+                        )}
+
+                        {user.role === 'STUDENT' && (
+                          <div className="approval-restrictions">
+                            <p className="u-text-xs u-text-accent-gold u-mt-2 u-flex u-items-center u-font-bold">
+                              <ShieldAlert className="u-w-3 u-h-3 u-mr-1" /> Enrollment Pending:
+                            </p>
+                            <ul className="restrictions-list">
+                              <li>Portal access is disabled for this student.</li>
+                              <li>Cannot view report cards or academic results.</li>
+                              <li>Restricted from viewing financial ledger or paying fees.</li>
+                              <li>Invisible to teachers in class lists and attendance registers.</li>
+                              <li>Institutional identity remains 'Pending' in the registry.</li>
+                            </ul>
+                          </div>
+                        )}
+                      </div>
+
+                      <PremiumButton onClick={() => handleApprove(user.uuid)} variant="glass" size="sm">
+                        <CheckCircle2 className="icon-sm u-mr-2" /> Approve Access
+                      </PremiumButton>
+                    </div>
+                  ))}
+                </>
               )}
             </div>
 

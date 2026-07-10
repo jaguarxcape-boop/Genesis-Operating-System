@@ -99,7 +99,16 @@ const AdminEnrollments = () => {
     }
   };
 
-  const filteredEnrollments = enrollments.filter(e => {
+  const currentAcademicYearLabel = (window.__ACADEMICS_ACTIVE_YEAR__ && window.__ACADEMICS_ACTIVE_YEAR__.year)
+    ? String(window.__ACADEMICS_ACTIVE_YEAR__.year)
+    : null;
+
+  const currentYearEnrollments = enrollments.filter((e) => {
+    if (!currentAcademicYearLabel) return true;
+    return String(e.academic_year_label || '') === currentAcademicYearLabel;
+  });
+
+  const filteredEnrollments = currentYearEnrollments.filter(e => {
     const matchesSearch =
       e.student_name?.toLowerCase().includes(searchQuery.toLowerCase()) ||
       e.admission_number?.toLowerCase().includes(searchQuery.toLowerCase());

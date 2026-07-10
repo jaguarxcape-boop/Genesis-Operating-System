@@ -128,16 +128,25 @@ export default function SetupWizard({ onComplete }) {
       setYearLabel(temporalDetails.year_label);
       setYearStartsAt(temporalDetails.year_start || '');
       setYearEndedAt(temporalDetails.year_end || '');
+      // Also restore the year ID so updateYear is used instead of createYear
+      if (temporalDetails?.year_id) {
+        setSelectedYearId(temporalDetails.year_id);
+      }
     }
 
     if (currentStep === 4 && availableYears.length > 0) {
-      const latest = availableYears[0];
+      // Prefer the next INACTIVE stub year (the one auto-created during promotion seeding).
+      // Fall back to the first available year if none is inactive.
+      const nextInactiveYear = availableYears.find(
+        y => y.year_status === 'INACTIVE' || (!y.is_active && y.year_status !== 'ARCHIVED')
+      );
+      const latest = nextInactiveYear || availableYears[0];
+
       const suggestedYear = latest.year;
       const suggestedYearStart = latest.starts_at || '';
       const suggestedYearEnd = latest.ended_at || '';
       
       const suggestedTerm = 'FIRST_TERM';
-      const suggestedTermStart = suggestedYearStart;
       
       // Auto-calc 3 months for term 1
       let suggestedTermEnd = '';
@@ -150,6 +159,10 @@ export default function SetupWizard({ onComplete }) {
       setYearLabel(suggestedYear);
       setYearStartsAt(suggestedYearStart);
       setYearEndedAt(suggestedYearEnd);
+      // CRITICAL: wire up the existing year ID so handleAcademicFinish
+      // calls updateYear (PATCH) instead of createYear (POST), preventing
+      // the overlap/duplicate validation error.
+      setSelectedYearId(latest.id || '');
       setTermEnum(suggestedTerm);
       setTermStartsOn('');
       setTermEndsOn('');
@@ -338,8 +351,19 @@ export default function SetupWizard({ onComplete }) {
     setSuccess('');
 
     try {
+      // Resolve the year ID: prefer explicit selectedYearId, but also check
+      // availableYears for a matching label in case the state was not wired up
+      // (e.g., the auto-fill ran before availableYears loaded).
       let yearId = selectedYearId;
       if (!yearId) {
+        const existingYear = availableYears.find(y => y.year === yearLabel);
+        if (existingYear) {
+          yearId = existingYear.id;
+        }
+      }
+
+      if (!yearId) {
+        // No existing year — create a fresh one
         const yr = await createYear({
           year: yearLabel,
           starts_at: yearStartsAt,
@@ -349,6 +373,7 @@ export default function SetupWizard({ onComplete }) {
         });
         yearId = yr.id;
       } else {
+        // Existing year stub — patch it to ACTIVE with the confirmed dates
         await updateYear(yearId, { 
             is_active: true, 
             year_status: 'ACTIVE',

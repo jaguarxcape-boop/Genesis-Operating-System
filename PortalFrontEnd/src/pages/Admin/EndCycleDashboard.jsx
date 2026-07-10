@@ -49,7 +49,6 @@ const EndCycleDashboard = () => {
   const [activeStep, setActiveStep] = useState(0);
   const [processing, setProcessing] = useState(false);
   // (intentionally removed unused recommending state in THIRD_TERM flow)
-  const [archiving, setArchiving] = useState(false);
   const [activatingTerm, setActivatingTerm] = useState(false);
   const [transitionDate, setTransitionDate] = useState(new Date().toISOString().split('T')[0]);
   const [nextTermStartDate, setNextTermStartDate] = useState(new Date().toISOString().split('T')[0]);
@@ -238,7 +237,7 @@ const EndCycleDashboard = () => {
 
   // handleRecommendPromotions removed from pre-seal enforcement flow (THIRD_TERM UI now finalizes via "Finalize (Seal + Archive)").
 
-  const handleArchiveYear = async () => {
+  const _handleArchiveYear = async () => {
     const year = lifecycle?.active_year;
     if (!year) return;
     const ok = await confirm(
@@ -247,7 +246,6 @@ const EndCycleDashboard = () => {
       { variant: 'danger', confirmText: 'Archive Year' }
     );
     if (!ok) return;
-    setArchiving(true);
     try {
       const res = await archiveYear(year.id);
       notify(res.detail, 'success');
@@ -258,8 +256,6 @@ const EndCycleDashboard = () => {
       } else {
         notify(err?.response?.data?.detail || err.message || 'Failed to archive.', 'error');
       }
-    } finally {
-      setArchiving(false);
     }
   };
 
@@ -758,39 +754,8 @@ const EndCycleDashboard = () => {
                 </motion.div>
               )}
 
-              {/* Year-End Archive */}
-              <motion.div variants={itemV}>
-                <GlassCard hover={false} className="lifecycle-card warning-card-highlight">
-                  <div className="card-content">
-                    <div className="card-header-compact" style={{ justifyContent: 'flex-start', gap: '1rem', marginBottom: '1.5rem' }}>
-                      <div className="icon-badge-danger"><Archive className="u-w-6 u-h-6" /></div>
-                      <h3 className="admin-text-large" style={{ fontSize: '1.25rem' }}>Year-End Finalization</h3>
-                    </div>
-                    <p className="admin-subtitle u-mb-8 u-leading-relaxed">
-                      Commit all academic and financial data to the institutional vaults. This is the final transition before opening the new admissions cycle.
-                    </p>
-                    {!allTermsLocked && (
-                      <div className="alert-ribbon">
-                        <AlertCircle className="u-w-5 u-h-5 u-text-accent-gold shrink-0" />
-                        <p>This operation is only available once all terms have been locked.</p>
-                      </div>
-                    )}
-                  </div>
-                  <div className="card-footer">
-                    <PremiumButton
-                      variant="secondary"
-                      size="lg"
-                      fullWidth
-                      loading={archiving}
-                      onClick={handleArchiveYear}
-                      disabled={!allTermsLocked}
-                    >
-                      <Archive className="u-w-4 u-h-4 u-mr-2" />
-                      Archive {activeYear?.year || ''} Academic Year
-                    </PremiumButton>
-                  </div>
-                </GlassCard>
-              </motion.div>
+              {/* Year-End Archive intentionally hidden on the frontend.
+                  Year archiving is executed only as part of the THIRD_TERM sealing flow (Finalize button). */}
             </>
           )}
 

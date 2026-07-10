@@ -217,7 +217,7 @@ class TeacherProfile(TenantAwareModel):
                         prefix_code = "".join([p[0] for p in name_parts])
 
                 prefix = f"{prefix_code}/T/{year}/"
-                last_teacher = TeacherProfile.objects.filter(
+                last_teacher = TeacherProfile.unfiltered_objects.filter(
                     school=self.school,
                     employee_id__startswith=prefix
                 ).order_by('-employee_id').first()

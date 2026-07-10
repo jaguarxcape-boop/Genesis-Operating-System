@@ -98,6 +98,23 @@ class UserViewSet(viewsets.ModelViewSet):
                 status=status.HTTP_400_BAD_REQUEST
             )
 
+    @action(detail=False, methods=["post"], url_path="approve-all")
+    def approve_all(self, request):
+        """Approve all pending users awaiting approval for the current school."""
+        try:
+            pending_users = self.get_queryset().filter(is_approved=False, is_active=True)
+            count = 0
+            for user in pending_users:
+                user.is_approved = True
+                user.save(update_fields=["is_approved"])
+                count += 1
+            return Response({"detail": f"Successfully approved {count} user(s).", "count": count})
+        except Exception as e:
+            return Response(
+                {"detail": f"An unexpected protocol error occurred: {str(e)}"},
+                status=status.HTTP_400_BAD_REQUEST
+            )
+
    
 class TenantTokenObtainPairView(TokenObtainPairView):
     """

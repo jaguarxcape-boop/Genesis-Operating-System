@@ -303,16 +303,16 @@ export default function PrivacyPolicy() {
             <Table
               headers={['Technology', 'Purpose']}
               rows={[
-                ['JWT (JSON Web Tokens)', 'Secure authentication tokens stored in browser local storage to maintain your logged-in session'],
+                ['JWT (JSON Web Tokens)', 'Secure authentication tokens stored in browser session storage to maintain your logged-in session (deleted automatically when you close your browser tab)'],
                 ['Session Cookies', 'Short-lived browser cookies used to manage authenticated sessions'],
-                ['Browser Local Storage', 'Remembers user preferences (e.g., active academic year, UI state) on your device'],
+                ['Browser Session Storage', 'Remembers user preferences (e.g., active academic year, UI state) on your device temporarily during your session'],
               ]}
             />
             <Callout icon={Shield} color="cyan">
               We do <strong>not</strong> use third-party advertising cookies, tracking pixels, or analytics tools such as Google Analytics or Facebook Pixel.
             </Callout>
             <SubHeading>5.2 Managing Cookies</SubHeading>
-            <p>You can control cookie and local storage behaviour through your browser settings. Disabling cookies or clearing local storage may log you out of the Platform and prevent certain features from functioning correctly.</p>
+            <p>You can control cookie and session storage behaviour through your browser settings. Disabling cookies or clearing session storage may log you out of the Platform and prevent certain features from functioning correctly.</p>
           </motion.section>
 
           {/* ── § 6 Retention & Security ── */}

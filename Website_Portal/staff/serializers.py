@@ -140,7 +140,7 @@ class TeacherProfileAdminSerializer(TenantAwareSerializerMixin, serializers.Mode
             'designation', 'designation_display',
             'employment_type', 'employment_type_display',
             'qualification', 'specialization', 'is_active', 'phone_number',
-            'emergency_contact_name', 'emergency_contact_phone',
+            'emergency_contact_name', 'emergency_contact_phone', 'profile_picture',
             'user_email', 'user_username', 'user_password', 'user_first_name', 'user_last_name', 'user_other_names',
             'user_role', 'user_is_approved', 'send_credentials_email',
             'vp_permissions',
@@ -287,10 +287,17 @@ class SubjectAssignmentToTeacherSerializer(TenantAwareSerializerMixin, serialize
     subject_name = serializers.SerializerMethodField()
     form_name = serializers.SerializerMethodField()
     teacher_name = serializers.SerializerMethodField()
+    term_name = serializers.CharField(source='term.get_term_display', read_only=True)
+    academic_year = serializers.CharField(source='term.year.year', read_only=True)
     
     class Meta:
         model = SubjectAssignmentToTeacher
-        fields = ['id', 'teacher', 'teacher_name', 'subject', 'subject_name', 'form', 'form_name', 'term']
+        fields = [
+            'id', 'teacher', 'teacher_name',
+            'subject', 'subject_name',
+            'form', 'form_name',
+            'term', 'term_name', 'academic_year'
+        ]
 
     def get_teacher_name(self, obj):
         if obj.teacher and obj.teacher.user:
@@ -306,10 +313,17 @@ class SubjectAssignmentToTeacherSerializer(TenantAwareSerializerMixin, serialize
 class FormAssignmentToTeacherSerializer(TenantAwareSerializerMixin, serializers.ModelSerializer):
     form_name = serializers.SerializerMethodField()
     is_active = serializers.BooleanField(default=True)
+    term_name = serializers.CharField(source='term.get_term_display', read_only=True)
+    academic_year = serializers.CharField(source='term.year.year', read_only=True)
 
     class Meta:
         model = FormAssignmentToTeacher
-        fields = ['id', 'teacher', 'form', 'form_name', 'term', 'is_active', 'assigned_date']
+        fields = [
+            'id', 'teacher',
+            'form', 'form_name',
+            'term', 'term_name', 'academic_year',
+            'is_active', 'assigned_date'
+        ]
 
     def get_form_name(self, obj):
         return obj.form.name if obj.form else "Unspecified Class"

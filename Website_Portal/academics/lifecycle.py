@@ -232,6 +232,26 @@ class TermRolloverManager:
                 entry_status=GradeResult.EntryStatus.COMPLETE
             )
 
+            # 3. Third-term atomic year archival:
+            # if final term is being sealed, archive the year in the same transaction.
+            if term.term == "THIRD_TERM":
+                archive_success, archive_message, blockers = (
+                    YearRolloverManager.archive_year(term.year)
+                )
+                if not archive_success:
+                    blockers_msg = ", ".join(
+                        [f"{k}={v}" for k, v in (blockers or {}).items() if v]
+                    )
+                    return (
+                        False,
+                        f"Term was not sealed because year archiving failed: {archive_message}"
+                        + (f" Blockers: {blockers_msg}" if blockers_msg else ""),
+                    )
+                return (
+                    True,
+                    f"Term {term} has been successfully closed and locked. Academic Year {term.year} has also been archived.",
+                )
+
         return True, f"Term {term} has been successfully closed and locked."
 
     @staticmethod
@@ -264,8 +284,8 @@ class YearRolloverManager:
     """
     Handles high-stakes end-of-year archiving and promotions.
     """
-# Website_Portal/academics/lifecycle.py
 
+    # Website_Portal/academics/lifecycle.py
 
     @staticmethod
     def seal_and_archive_third_term(year, operator=None):
@@ -276,20 +296,23 @@ class YearRolloverManager:
 
         # 1. GUARD: Ensure this is specifically the Third Term/Form 3 scenario
         third_term = AcademicTerm.objects.filter(
-            year=year, 
-            term=AcademicTerm.AcademicTermChoices.THIRD_TERM
+            year=year, term=AcademicTerm.AcademicTermChoices.THIRD_TERM
         ).first()
-        
+
         if not third_term:
             return False, "Not a Third Term year.", {}
-            
+
         if third_term.is_locked:
             return False, "Third Term is already sealed.", {}
 
         # 2. GUARD: Run the Pre-Flight Checklist
         checklist = YearRolloverManager.get_deactivation_checklist(year)
-        if not checklist['is_safe']:
-            return False, "Pre-flight checks failed. Resolve blockers first.", checklist['blockers']
+        if not checklist["is_safe"]:
+            return (
+                False,
+                "Pre-flight checks failed. Resolve blockers first.",
+                checklist["blockers"],
+            )
 
         # 3. ATOMIC EXECUTION
         with transaction.atomic():
@@ -297,13 +320,13 @@ class YearRolloverManager:
             third_term.is_active = False
             third_term.is_locked = True
             third_term.ended_at = timezone.now().date()
-            third_term.save(update_fields=['is_active', 'is_locked', 'ended_at'])
+            third_term.save(update_fields=["is_active", "is_locked", "ended_at"])
 
             # Archive the Year
             year.is_active = False
             year.year_status = AcademicYear.AcademicYearStatus.ARCHIVED
             year.archived_at = timezone.now()
-            year.save(update_fields=['is_active', 'year_status', 'archived_at'])
+            year.save(update_fields=["is_active", "year_status", "archived_at"])
 
         return True, "Third Term sealed and Year archived atomically.", {}
 
@@ -311,7 +334,21 @@ class YearRolloverManager:
     def archive_year(year):
         """
         Closes the entire academic year.
+        Strict rule: only allow year archiving when THIRD_TERM is sealed/locked.
         """
+        # Strict progression policy: year archive only after THIRD_TERM is locked
+        third_term = AcademicTerm.objects.filter(
+            year=year,
+            term=AcademicTerm.AcademicTermChoices.THIRD_TERM,
+        ).first()
+
+        if not third_term or not third_term.is_locked:
+            return (
+                False,
+                "Academic year can only be archived after THIRD_TERM has been sealed/locked.",
+                {},
+            )
+
         if year.year_status == AcademicYear.AcademicYearStatus.ARCHIVED:
             return False, "Year is already archived.", {}
 
@@ -362,7 +399,7 @@ class YearRolloverManager:
             year.is_active = False
             year.year_status = AcademicYear.AcademicYearStatus.ARCHIVED
             year.archived_at = timezone.now()
-            year.ended_at = timezone.now().date()
+            # Safe fix: do not mutate year.ended_at (immutable once active).
             year._archiving_in_progress = True
             year.save()
 
@@ -431,7 +468,7 @@ class YearRolloverManager:
             year.is_active = False
             year.year_status = AcademicYear.AcademicYearStatus.ARCHIVED
             year.archived_at = timezone.now()
-            year.ended_at = timezone.now().date()
+            # Safe fix: do not mutate year.ended_at (immutable once active).
             year._archiving_in_progress = True
             year.save()
 
@@ -653,7 +690,8 @@ class YearRolloverManager:
         # attendance check above and prevents late-joining schools (e.g. onboarded
         # in Term 3) from being blocked by remarks expected for terms they never ran.
         applicable_terms = [
-            t for t in terms
+            t
+            for t in terms
             if SchoolCalendarDay.objects.filter(
                 school=year.school,
                 term=t,

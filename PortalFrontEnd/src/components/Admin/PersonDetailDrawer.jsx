@@ -70,6 +70,7 @@ export default function PersonDetailDrawer({ person, onClose, role, onUpdateSucc
     feedback: null
   });
   const [teacherLoad, setTeacherLoad] = useState({ subjects: [], forms: [] });
+  const [showArchivedAssignments, setShowArchivedAssignments] = useState(false);
   const [statusUpdating, setStatusUpdating] = useState(false);
   const [statusError, setStatusError] = useState(null);
 
@@ -253,6 +254,13 @@ export default function PersonDetailDrawer({ person, onClose, role, onUpdateSucc
   const assignedRoleNames = (Array.isArray(availableRoles) ? availableRoles
     .filter((roleOption) => selectedRoleIds.includes(roleOption.id))
     .map((roleOption) => roleOption.name) : []);
+
+  const activeTermId = academics?.term?.id;
+  const activeSubjects = (teacherLoad.subjects || []).filter((s) => !activeTermId || s.term === activeTermId);
+  const archivedSubjects = (teacherLoad.subjects || []).filter((s) => activeTermId && s.term !== activeTermId);
+  const activeForms = (teacherLoad.forms || []).filter((f) => !activeTermId || f.term === activeTermId);
+  const archivedForms = (teacherLoad.forms || []).filter((f) => activeTermId && f.term !== activeTermId);
+  const archivedCount = archivedSubjects.length + archivedForms.length;
 
   const handleSave = async () => {
     setLoading(true);
@@ -797,12 +805,15 @@ export default function PersonDetailDrawer({ person, onClose, role, onUpdateSucc
                     </h3>
 
                     <div className="pdd-load-grid">
-                      {teacherLoad.subjects.length > 0 || teacherLoad.forms.length > 0 ? (
+                      {activeSubjects.length > 0 || activeForms.length > 0 ? (
                         <>
-                          {teacherLoad.subjects.map(s => (
+                          {activeSubjects.map(s => (
                             <div key={`s-${s.id}`} className="pdd-load-item pdd-load-item--hoverable">
                               <BookOpen size={12} className="pdd-contact-icon" />
-                              <span>{s.subject_name}</span>
+                              <span>
+                                {s.subject_name}
+                                {(s.term_name || s.academic_year) ? ` — ${s.term_name || ''}${s.term_name && s.academic_year ? ' ' : ''}${s.academic_year ? `(${s.academic_year})` : ''}` : ''}
+                              </span>
                               <button
                                 onClick={() => handleRemoveAssignment('subject', s.id)}
                                 className="pdd-load-remove-btn"
@@ -812,10 +823,13 @@ export default function PersonDetailDrawer({ person, onClose, role, onUpdateSucc
                               </button>
                             </div>
                           ))}
-                          {teacherLoad.forms.map(f => (
+                          {activeForms.map(f => (
                             <div key={`f-${f.id}`} className="pdd-load-item pdd-load-item--hoverable">
                               <UserCheck size={12} className="pdd-contact-icon" />
-                              <span>Form Master: {f.form_name}</span>
+                              <span>
+                                Form Master: {f.form_name}
+                                {(f.term_name || f.academic_year) ? ` — ${f.term_name || ''}${f.term_name && f.academic_year ? ' ' : ''}${f.academic_year ? `(${f.academic_year})` : ''}` : ''}
+                              </span>
                               <button
                                 onClick={() => handleRemoveAssignment('form', f.id)}
                                 className="pdd-load-remove-btn"
@@ -828,6 +842,43 @@ export default function PersonDetailDrawer({ person, onClose, role, onUpdateSucc
                         </>
                       ) : (
                         <p className="pdd-muted-text pdd-muted-text--italic">No active teaching load assigned for this term.</p>
+                      )}
+
+                      {archivedCount > 0 && (
+                        <div style={{ marginTop: '0.75rem' }}>
+                          <button
+                            type="button"
+                            className="pdd-ft-btn"
+                            onClick={() => setShowArchivedAssignments(prev => !prev)}
+                            style={{ width: '100%', justifyContent: 'space-between' }}
+                          >
+                            <span>{showArchivedAssignments ? 'Hide' : 'Show'} Archived Assignments ({archivedCount})</span>
+                            <span>{showArchivedAssignments ? '▾' : '▸'}</span>
+                          </button>
+
+                          {showArchivedAssignments && (
+                            <div className="pdd-load-grid" style={{ marginTop: '0.5rem' }}>
+                              {archivedSubjects.map(s => (
+                                <div key={`as-${s.id}`} className="pdd-load-item">
+                                  <BookOpen size={12} className="pdd-contact-icon" />
+                                  <span>
+                                    {s.subject_name}
+                                    {(s.term_name || s.academic_year) ? ` — ${s.term_name || ''}${s.term_name && s.academic_year ? ' ' : ''}${s.academic_year ? `(${s.academic_year})` : ''}` : ''}
+                                  </span>
+                                </div>
+                              ))}
+                              {archivedForms.map(f => (
+                                <div key={`af-${f.id}`} className="pdd-load-item">
+                                  <UserCheck size={12} className="pdd-contact-icon" />
+                                  <span>
+                                    Form Master: {f.form_name}
+                                    {(f.term_name || f.academic_year) ? ` — ${f.term_name || ''}${f.term_name && f.academic_year ? ' ' : ''}${f.academic_year ? `(${f.academic_year})` : ''}` : ''}
+                                  </span>
+                                </div>
+                              ))}
+                            </div>
+                          )}
+                        </div>
                       )}
                     </div>
                   </div>

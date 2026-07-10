@@ -4,20 +4,21 @@
 */
 
 :root {
-  /* HSL Design Tokens */
+  /* HSL Design Tokens - Warm Ghana Theme */
   --bg-dark: 222 47% 2%;
   --bg-surface: 222 47% 4%;
-  --cyan-500: 189 94% 43%;
-  --cyan-400: 189 94% 53%;
-  --emerald-500: 160 84% 39%;
-  --indigo-500: 239 84% 67%;
+  --cyan-500: 38 92% 50%;      /* Mapped to Gold/Amber accent */
+  --cyan-400: 38 92% 58%;      /* Mapped to Gold/Amber accent */
+  --emerald-500: 142 70% 45%;  /* Warm Ghanaian Emerald Green */
+  --emerald-400: 142 70% 55%;  /* Warm Ghanaian Emerald Green Accent */
+  --indigo-500: 0 72% 50%;     /* Warm Red Accent */
   
   --text-primary: 0 0% 100%;
   --text-secondary: 215 20% 65%;
   --text-muted: 215 15% 45%;
   
   --glass-border: hsla(0, 0%, 100%, 0.08);
-  --glass-glow: hsla(189, 94%, 53%, 0.15);
+  --glass-glow: hsla(38, 92%, 50%, 0.15);
   
   /* Layout */
   --nav-height: 80px;
@@ -26,6 +27,79 @@
   /* Typography */
   --font-main: 'Inter', system-ui, sans-serif;
   --font-heading: 'Outfit', 'Inter', sans-serif;
+}
+
+/* --- Ghanaian National Branding --- */
+:root {
+  --kente-red: 0 72% 50%;
+  --kente-gold: 38 92% 50%;
+  --kente-green: 142 70% 40%;
+  --kente-black: 0 0% 0%;
+}
+
+.brand-logo-svg {
+  flex-shrink: 0;
+  transition: transform 0.4s ease;
+}
+
+.marketing-logo:hover .brand-logo-svg {
+  transform: rotate(-5deg) scale(1.08);
+}
+
+.ghana-flag-pill {
+  display: inline-flex;
+  width: 24px;
+  height: 14px;
+  border-radius: 2px;
+  overflow: hidden;
+  border: 1.5px solid rgba(255, 255, 255, 0.15);
+  margin-left: 0.5rem;
+  vertical-align: middle;
+}
+
+.ghana-flag-pill span {
+  flex: 1;
+  height: 100%;
+}
+
+.ghana-flag-pill .stripe-red { background: hsl(var(--kente-red)); }
+.ghana-flag-pill .stripe-gold { background: hsl(var(--kente-gold)); position: relative; }
+.ghana-flag-pill .stripe-gold::before {
+  content: '★';
+  font-size: 7px;
+  color: #000;
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  line-height: 1;
+}
+.ghana-flag-pill .stripe-green { background: hsl(var(--kente-green)); }
+
+.ghana-coat-arms {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  background: hsla(38, 92%, 50%, 0.12);
+  border: 1px solid hsla(38, 92%, 50%, 0.25);
+  color: hsl(var(--cyan-400));
+  font-size: 0.65rem;
+  font-weight: 800;
+  padding: 0.15rem 0.45rem;
+  border-radius: 999px;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  margin-left: 0.5rem;
+  vertical-align: middle;
+  white-space: nowrap;
+}
+
+.u-show-mobile {
+  display: none !important;
+}
+
+.u-hide-mobile {
+  display: flex !important;
 }
 
 * {
@@ -86,11 +160,12 @@ body {
 .marketing-logo {
   display: flex;
   align-items: center;
-  gap: 0.75rem;
+  gap: 0.5rem;
   font-family: var(--font-heading);
   font-size: 1.5rem;
   font-weight: 800;
   letter-spacing: -0.02em;
+  white-space: nowrap;
 }
 
 .u-text-gradient {
@@ -952,17 +1027,19 @@ body {
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 1.5rem;
+  padding: 1rem;
+  overflow-y: auto;
 }
 
 .modal-container {
   background: linear-gradient(135deg, hsl(var(--bg-surface)), hsla(189, 94%, 43%, 0.03));
   border: 1.5px solid var(--glass-border);
-  border-radius: 36px;
-  padding: 3.75rem;
-  max-width: 540px;
+  border-radius: 28px;
+  padding: 2.25rem 2rem 2rem;
+  max-width: 500px;
   width: 100%;
   position: relative;
+  margin: auto 0;
   box-shadow: 
     0 60px 120px -20px rgba(0, 0, 0, 0.95),
     inset 0 1px 0 1px hsla(189, 94%, 53%, 0.1),
@@ -971,9 +1048,9 @@ body {
 
 .modal-title {
   font-family: var(--font-heading);
-  font-size: 2.25rem;
+  font-size: 1.75rem;
   font-weight: 800;
-  margin-bottom: 1rem;
+  margin-bottom: 0.5rem;
   text-align: center;
   background: linear-gradient(135deg, hsl(var(--text-primary)), hsl(var(--cyan-400)));
   -webkit-background-clip: text;
@@ -984,20 +1061,20 @@ body {
 .modal-subtitle {
   color: hsl(var(--text-secondary));
   text-align: center;
-  margin-bottom: 3rem;
-  font-size: 0.975rem;
-  line-height: 1.6;
+  margin-bottom: 1.5rem;
+  font-size: 0.875rem;
+  line-height: 1.5;
   font-weight: 500;
 }
 
 .modal-close {
   position: absolute;
-  top: 2rem;
-  right: 2rem;
+  top: 1rem;
+  right: 1rem;
   background: hsla(0, 0%, 100%, 0.06);
   border: 1px solid hsla(0, 0%, 100%, 0.1);
-  width: 44px;
-  height: 44px;
+  width: 36px;
+  height: 36px;
   border-radius: 50%;
   display: flex;
   align-items: center;
@@ -1006,6 +1083,7 @@ body {
   cursor: pointer;
   transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
   backdrop-filter: blur(12px);
+  z-index: 10;
 }
 
 .modal-close:hover {
@@ -1022,11 +1100,11 @@ body {
 }
 
 .modal-form .u-grid {
-  margin-bottom: 1.75rem;
+  margin-bottom: 1rem;
 }
 
 .modal-form .input-group {
-  margin-bottom: 1.75rem;
+  margin-bottom: 1rem;
   position: relative;
 }
 
@@ -1036,7 +1114,7 @@ body {
 
 .input-icon {
   position: absolute;
-  left: 1.25rem;
+  left: 1rem;
   top: 50%;
   transform: translateY(-50%);
   color: hsl(var(--cyan-400));
@@ -1060,13 +1138,13 @@ body {
 .modal-form input,
 .modal-form select {
   width: 100%;
-  padding: 1.25rem 1.5rem 1.25rem 3.75rem;
+  padding: 0.875rem 1.25rem 0.875rem 3rem;
   background: linear-gradient(135deg, hsla(189, 94%, 53%, 0.06), hsla(239, 84%, 67%, 0.03));
   border: 1.5px solid var(--glass-border);
-  border-radius: 18px;
+  border-radius: 14px;
   color: hsl(var(--text-primary));
   font-family: var(--font-main);
-  font-size: 1rem;
+  font-size: 0.95rem;
   font-weight: 500;
   transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
   appearance: none;
@@ -1274,6 +1352,187 @@ body {
   animation: successPulse 1s ease-out;
 }
 
+/* --- Trust Strip --- */
+.trust-strip {
+  border-top: 1px solid var(--glass-border);
+  border-bottom: 1px solid var(--glass-border);
+  background: hsla(var(--bg-surface), 0.5);
+  padding: 1.5rem 5%;
+  position: relative;
+  z-index: 2;
+}
+
+.trust-content {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 2.5rem;
+  max-width: var(--max-width);
+  margin: 0 auto;
+  flex-wrap: wrap;
+}
+
+.trust-item {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.trust-item span {
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: hsl(var(--text-secondary));
+}
+
+.trust-divider {
+  width: 1px;
+  height: 20px;
+  background: var(--glass-border);
+}
+
+/* --- How It Works --- */
+.how-it-works-section {
+  padding: 6rem 5%;
+  max-width: var(--max-width);
+  margin: 0 auto;
+  position: relative;
+  z-index: 2;
+}
+
+.steps-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 2rem;
+  margin-top: 3.5rem;
+}
+
+.step-card {
+  background: linear-gradient(145deg, hsla(0, 0%, 100%, 0.03), transparent);
+  border: 1px solid var(--glass-border);
+  border-radius: 24px;
+  padding: 2.5rem 2rem;
+  position: relative;
+}
+
+.step-num {
+  font-size: 1.25rem;
+  font-weight: 800;
+  background: hsl(var(--cyan-400));
+  color: hsl(var(--bg-dark));
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 1.5rem;
+}
+
+.step-card h3 {
+  font-family: var(--font-heading);
+  font-size: 1.35rem;
+  font-weight: 700;
+  color: #fff;
+  margin-bottom: 0.75rem;
+}
+
+.step-card p {
+  color: hsl(var(--text-secondary));
+  font-size: 0.95rem;
+  line-height: 1.6;
+}
+
+/* --- FAQ Section --- */
+.faq-section {
+  padding: 6rem 5%;
+  max-width: 800px;
+  margin: 0 auto;
+  position: relative;
+  z-index: 2;
+}
+
+.faq-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+  margin-top: 3.5rem;
+}
+
+.faq-card {
+  background: hsla(var(--bg-surface), 0.6);
+  border: 1px solid var(--glass-border);
+  border-radius: 20px;
+  padding: 2rem;
+}
+
+.faq-card h3 {
+  font-family: var(--font-heading);
+  font-size: 1.2rem;
+  font-weight: 700;
+  color: #fff;
+  margin-bottom: 0.75rem;
+}
+
+.faq-card p {
+  color: hsl(var(--text-secondary));
+  font-size: 0.95rem;
+  line-height: 1.65;
+}
+
+/* --- Final CTA Section --- */
+.final-cta-section {
+  padding: 6rem 5%;
+  max-width: var(--max-width);
+  margin: 0 auto;
+  position: relative;
+  z-index: 2;
+}
+
+.final-cta-card {
+  background: linear-gradient(135deg, hsla(var(--bg-surface), 0.9), hsla(38, 92%, 50%, 0.05));
+  border: 1px solid var(--glass-border);
+  border-radius: 36px;
+  padding: 5rem 3rem;
+  text-align: center;
+  box-shadow: 0 40px 100px rgba(0, 0, 0, 0.5);
+}
+
+.final-cta-card h2 {
+  font-family: var(--font-heading);
+  font-size: clamp(2rem, 3.5vw, 3rem);
+  font-weight: 800;
+  color: #fff;
+  margin-bottom: 1rem;
+  letter-spacing: -0.02em;
+}
+
+.final-cta-card p {
+  color: hsl(var(--text-secondary));
+  font-size: clamp(1rem, 1.25vw, 1.15rem);
+  max-width: 600px;
+  margin: 0 auto 2.5rem;
+  line-height: 1.6;
+}
+
+.final-cta-actions {
+  display: flex;
+  gap: 1.25rem;
+  justify-content: center;
+  align-items: center;
+}
+
+.whatsapp-btn {
+  background: hsla(142, 70%, 45%, 0.15);
+  border-color: hsla(142, 70%, 45%, 0.3);
+  color: hsl(142, 70%, 75%);
+}
+
+.whatsapp-btn:hover {
+  background: hsla(142, 70%, 45%, 0.25);
+  border-color: hsla(142, 70%, 45%, 0.5);
+  color: #fff;
+}
+
 /* --- Responsive --- */
 @media (max-width: 1100px) {
   .marketing-hero {
@@ -1316,12 +1575,46 @@ body {
 }
 
 @media (max-width: 768px) {
+  .marketing-logo {
+    font-size: 1.15rem;
+  }
+
+  .hero-title {
+    font-size: clamp(1.85rem, 8vw, 2.5rem);
+    line-height: 1.15;
+    margin-bottom: 1rem;
+  }
+
+  .hero-subtitle {
+    font-size: 0.95rem;
+    margin-bottom: 2rem;
+  }
+
   .nav-links {
-    display: none;
+    display: flex;
+    gap: 0.75rem;
+  }
+  
+  .nav-links .btn-secondary {
+    display: none !important;
+  }
+  
+  .u-hide-mobile {
+    display: none !important;
+  }
+  
+  .u-show-mobile {
+    display: flex !important;
   }
   
   .hero-actions {
     flex-direction: column;
+    width: 100%;
+  }
+
+  .hero-actions button,
+  .hero-actions a {
+    width: 100%;
   }
 
   .preview-base {
@@ -1462,11 +1755,40 @@ body {
     width: 36px;
     height: 36px;
   }
-}
 
+  .trust-content {
+    gap: 1.25rem;
+    flex-direction: column;
+    text-align: center;
+  }
+
+  .trust-divider {
+    display: none;
+  }
+
+  .steps-grid, .faq-grid {
+    grid-template-columns: 1fr;
+    gap: 1.25rem;
+  }
+
+  .final-cta-card {
+    padding: 3rem 1.5rem;
+    border-radius: 24px;
+  }
+
+  .final-cta-actions {
+    flex-direction: column;
+    width: 100%;
+  }
+
+  .final-cta-actions .btn-primary,
+  .final-cta-actions .btn-secondary {
+    width: 100%;
+  }
+}
 
 @media(max-width:900px){
-.u-flex{
-  flex-direction:column
-}
+  .u-flex{
+    flex-direction:column
+  }
 }

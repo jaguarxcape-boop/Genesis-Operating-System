@@ -204,6 +204,24 @@ class AccountManagementAuthorizationTests(TestCase):
         self.pending_user.refresh_from_db()
         self.assertFalse(self.pending_user.is_approved)
 
+    def test_school_admin_can_approve_all_pending_users(self):
+        self.authenticate(self.admin_user)
+        User.objects.create_user(
+            username='pending.student2',
+            email='pending.student2@stfrancis.test',
+            password='PendingPass123!',
+            school=self.school_a,
+            role=User.Role.STUDENT,
+            first_name='Pending2',
+            last_name='Student2',
+            is_approved=False,
+        )
+        response = self.client.post('/api/admin/accounts/users/approve-all/')
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.data['count'], 2)
+        self.pending_user.refresh_from_db()
+        self.assertTrue(self.pending_user.is_approved)
+
     def test_school_admin_cannot_edit_user_from_another_school(self):
         self.authenticate(self.admin_user)
 

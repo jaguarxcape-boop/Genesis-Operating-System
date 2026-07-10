@@ -171,7 +171,7 @@ class StudentProfile(TenantAwareModel):
                         prefix_code = "".join([p[0] for p in name_parts])
 
                 prefix = f"{prefix_code}/S/{year}/"
-                last_student = StudentProfile.objects.filter(
+                last_student = StudentProfile.unfiltered_objects.filter(
                     school=self.school, # Critical for multi-tenant isolation
                     admission_number__startswith=prefix
                 ).order_by('-admission_number').first()
@@ -202,21 +202,35 @@ class StudentProfile(TenantAwareModel):
     @staticmethod
     def automate_enrollment(profile, school):
         """
-        Links a student to the currently active academic year if a form/department is set.
+        Links a student to the currently active academic year if a form is set, auto-inferring department if unset.
         """
         active_year = AcademicYear.objects.filter(school=school, is_active=True).first()
-        if active_year and profile.form and profile.department:
-            StudentEnrollment.objects.using('default').get_or_create(
+        if profile.form and not profile.department and getattr(profile.form, 'department', None):
+            profile.department = profile.form.department
+            StudentProfile.objects.filter(pk=profile.pk).update(department=profile.department)
+
+        if active_year and profile.form:
+            enrollment, _ = StudentEnrollment.objects.using('default').get_or_create(
                 school=school,
                 student=profile,
                 academic_year=active_year,
                 defaults={
                     'form': profile.form,
-                    'department': profile.department,
+                    'department': profile.department or getattr(profile.form, 'department', None),
                     'is_current': True,
                     'status': StudentEnrollment.EnrollmentStatus.ACTIVE
                 }
             )
+            # Ensure existing enrollment inherits current status and department if missing
+            updated_fields = []
+            if not enrollment.is_current:
+                enrollment.is_current = True
+                updated_fields.append('is_current')
+            if not enrollment.department and (profile.department or getattr(profile.form, 'department', None)):
+                enrollment.department = profile.department or getattr(profile.form, 'department', None)
+                updated_fields.append('department')
+            if updated_fields:
+                enrollment.save(update_fields=updated_fields)
 
 
 class StudentEnrollment(TenantAwareModel):
