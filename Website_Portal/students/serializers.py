@@ -1,6 +1,8 @@
 from rest_framework import serializers
-from .models import StudentProfile, StudentEnrollment
+from .models import StudentProfile, StudentEnrollment, DisciplinaryIncident, ConductTransaction, DisciplinaryAppealTask
 from accounts.models import User
+from portal.api_mixins import TenantAwareSerializerMixin
+from academics.models import Subject
 import secrets
 import string
 from django.utils import timezone
@@ -19,12 +21,13 @@ class StudentProfileAdminSerializer(serializers.ModelSerializer):
     
     department_name = serializers.CharField(source='department.name', read_only=True)
     form_name = serializers.CharField(source='form.name', read_only=True)
+    elective_subjects = serializers.PrimaryKeyRelatedField(many=True, queryset=Subject.unfiltered_objects.all(), required=False)
 
     class Meta:
         model = StudentProfile
         fields = [
             'id', 'uuid', 'user_id', 'admission_number', 'admission_date', 'form', 'department',
-            'department_name', 'form_name',
+            'department_name', 'form_name', 'elective_subjects',
             'is_active', 'is_alumnus', 'enrollment_type', 'date_of_birth', 'gender', 'other_names', 'nationality', 'religion',
             'guardian_title', 'guardian_name', 'guardian_relationship', 'guardian_phone', 
             'residential_address', 'previous_school',
@@ -34,6 +37,17 @@ class StudentProfileAdminSerializer(serializers.ModelSerializer):
             'created_at', 'updated_at', 'send_credentials_email'
         ]
         read_only_fields = ['user_id', 'admission_number']
+
+    def validate_elective_subjects(self, value):
+        from portal.tenant_context import get_current_school_id
+        school_id = get_current_school_id()
+        if not school_id and 'request' in self.context and getattr(self.context['request'].user, 'school', None):
+            school_id = self.context['request'].user.school.id
+        if school_id:
+            for subject in value:
+                if subject.school_id and subject.school_id != school_id:
+                    raise serializers.ValidationError(f"Subject '{subject.name}' does not belong to your school.")
+        return value
 
     @staticmethod
     def propose_credentials(school, first_name, last_name, proposed_username=None, email=None):
@@ -138,17 +152,20 @@ class StudentProfileAdminSerializer(serializers.ModelSerializer):
         # 5. Create/Update the Profile linked to this User
         # The User post_save signal might have already created a profile.
         # We use update_or_create to be signal-aware.
+        elective_subjects = validated_data.pop('elective_subjects', None)
+        send_email = validated_data.pop('send_credentials_email', True)
         instance, created = StudentProfile.objects.using('default').update_or_create(
             user=user,
             defaults=validated_data
         )
+        if elective_subjects is not None:
+            instance.elective_subjects.set(elective_subjects)
         
         # 6. Inject the password back into representation ONLY for the create response
         self._generated_password = user_data.get('password')
         
         # 7. Optional: Dispatch Credentials Email
         from portal.utils.emails import send_student_auth_credentials_email
-        send_email = validated_data.pop('send_credentials_email', True)
         
         dispatch_status = {
             'credentials_email_status': 'skipped',
@@ -190,11 +207,15 @@ class StudentProfileAdminSerializer(serializers.ModelSerializer):
         if hasattr(self, 'credentials_dispatch_status'):
             data.update(self.credentials_dispatch_status)
             
+        if hasattr(instance, 'elective_subjects'):
+            data['elective_subject_ids'] = list(instance.elective_subjects.values_list('id', flat=True))
+            
         return data
 
     def update(self, instance, validated_data):
         # 1. Harvest User fields
         user_changes = {}
+        elective_subjects = validated_data.pop('elective_subjects', None)
         for f in ['email', 'username', 'first_name', 'last_name', 'other_names', 'role', 'is_approved']:
             val = validated_data.pop(f'user_{f}', None)
             if val is not None:
@@ -208,7 +229,10 @@ class StudentProfileAdminSerializer(serializers.ModelSerializer):
             user.save()
             
         # 3. Update the Profile metadata
-        return super().update(instance, validated_data)
+        instance = super().update(instance, validated_data)
+        if elective_subjects is not None:
+            instance.elective_subjects.set(elective_subjects)
+        return instance
 
 class StudentEnrollmentSerializer(serializers.ModelSerializer):
     student_name = serializers.CharField(source='student.user.get_full_name', read_only=True)
@@ -228,3 +252,70 @@ class StudentEnrollmentSerializer(serializers.ModelSerializer):
             'is_current', 'created_at', 'updated_at'
         ]
         read_only_fields = ['school']
+
+
+class DisciplinaryIncidentSerializer(TenantAwareSerializerMixin, serializers.ModelSerializer):
+    student_name = serializers.CharField(source='student.user.get_full_name', read_only=True)
+    admission_number = serializers.CharField(source='student.admission_number', read_only=True)
+    reported_by_name = serializers.CharField(source='reported_by.get_full_name', read_only=True)
+    assigned_investigator_name = serializers.CharField(source='assigned_investigator.get_full_name', read_only=True, allow_null=True)
+    term_label = serializers.CharField(source='term.get_term_display', read_only=True)
+    form_name = serializers.CharField(source='form.name', read_only=True)
+    severity_display = serializers.CharField(source='get_severity_display', read_only=True)
+    status_display = serializers.CharField(source='get_status_display', read_only=True)
+    sanction_type_display = serializers.CharField(source='get_sanction_type_display', read_only=True)
+    billing_status_display = serializers.CharField(source='get_billing_status_display', read_only=True)
+    appeal_status = serializers.SerializerMethodField()
+
+    class Meta:
+        model = DisciplinaryIncident
+        fields = [
+            'id', 'student', 'student_name', 'admission_number', 'term', 'term_label', 'form', 'form_name',
+            'title', 'description', 'incident_date', 'location', 'severity', 'severity_display',
+            'status', 'status_display', 'reported_by', 'reported_by_name',
+            'assigned_investigator', 'assigned_investigator_name',
+            'sanction_type', 'sanction_type_display', 'sanction_start_date', 'sanction_end_date', 'is_served',
+            'parent_notified', 'notification_date', 'parent_notes',
+            'surcharge_amount', 'billing_status', 'billing_status_display', 'ledger_transaction',
+            'infraction_type', 'override_justification', 'appeal_status'
+        ]
+        read_only_fields = ['school', 'ledger_transaction', 'reported_by']
+
+    def get_appeal_status(self, obj):
+        task = getattr(obj, 'appeal_task', None)
+        return task.status if task else None
+
+
+class ConductTransactionSerializer(TenantAwareSerializerMixin, serializers.ModelSerializer):
+    student_name = serializers.CharField(source='student.user.get_full_name', read_only=True)
+    admission_number = serializers.CharField(source='student.admission_number', read_only=True)
+    term_label = serializers.CharField(source='term.get_term_display', read_only=True)
+    recorded_by_name = serializers.CharField(source='recorded_by.get_full_name', read_only=True)
+
+    class Meta:
+        model = ConductTransaction
+        fields = [
+            'id', 'student', 'student_name', 'admission_number', 'term', 'term_label',
+            'incident', 'points', 'reason', 'recorded_by', 'recorded_by_name',
+            'justification', 'sanction', 'is_appealed', 'created_at'
+        ]
+        read_only_fields = ['school', 'recorded_by']
+
+
+class DisciplinaryAppealTaskSerializer(TenantAwareSerializerMixin, serializers.ModelSerializer):
+    student_name = serializers.CharField(source='student.user.get_full_name', read_only=True)
+    admission_number = serializers.CharField(source='student.admission_number', read_only=True)
+    term_label = serializers.CharField(source='term.get_term_display', read_only=True)
+    incident_title = serializers.CharField(source='incident.title', read_only=True)
+    resolved_by_name = serializers.CharField(source='resolved_by.get_full_name', read_only=True, allow_null=True)
+    status_display = serializers.CharField(source='get_status_display', read_only=True)
+
+    class Meta:
+        model = DisciplinaryAppealTask
+        fields = [
+            'id', 'incident', 'incident_title', 'student', 'student_name', 'admission_number',
+            'term', 'term_label', 'appeal_reason', 'status', 'status_display',
+            'committee_remarks', 'created_at', 'resolved_at', 'resolved_by', 'resolved_by_name'
+        ]
+        read_only_fields = ['school', 'resolved_by', 'resolved_at']
+

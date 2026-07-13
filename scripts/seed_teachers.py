@@ -52,13 +52,13 @@ def run():
     set_genesis_context(True)
 
     print(f"==============================")
-    print(f" Genesis — Seed Teachers")
+    print(f" Genesis - Seed Teachers")
     print(f"==============================")
     print(f"  School : {school.name}")
 
     active_term = AcademicTerm.objects.filter(is_active=True).first()
     if not active_term:
-        print("  ❌ No active academic term found. Exiting.")
+        print("  [Error] No active academic term found. Exiting.")
         return
 
     print(f"  Term   : {active_term}\n")
@@ -112,12 +112,12 @@ def run():
         # Add to department pool
         dept_teachers[dept_id].append(profile)
 
-        # Create Form Tutor Assignment
-        FormAssignmentToTeacher.objects.get_or_create(
+        # Create Form Tutor Assignment (ensure it is active)
+        FormAssignmentToTeacher.objects.update_or_create(
             school=school,
             term=active_term,
             form=form,
-            defaults={'teacher': profile}
+            defaults={'teacher': profile, 'is_active': True}
         )
         form_assignments_count += 1
 

@@ -5,9 +5,8 @@ import { useThemeStore } from './store/themeStore'
 import useTenantStore from './store/tenantStore'
 import UnknownSchool from './pages/Common/UnknownSchool'
 import { router } from './routes' 
-import LandingPage from './pages/Marketing/LandingPage'
-import PrivacyPolicy from './pages/Marketing/PrivacyPolicy'
 import { Crown } from 'lucide-react'
+import logo from './assets/logo.png'
 import { PremiumNotificationProvider } from './context/PremiumNotificationProvider'
 import './App.css'
 
@@ -63,7 +62,7 @@ function App() {
       <div className="genesis-setup-guard">
         <div className="genesis-calibration-content">
           <div className="genesis-logo-pulse">
-            <Crown size={48} className="genesis-icon" />
+            <img src={logo} alt="Genesis OS" className="genesis-icon" style={{ width: 48, height: 48, objectFit: 'contain' }} />
           </div>
           <h1 className="genesis-brand-text">Genesis Operating System</h1>
           <div className="genesis-loading-bar">

@@ -62,13 +62,13 @@ def run():
     set_genesis_context(True)
 
     print(f"==============================")
-    print(f" Genesis — Seed Teacher Remarks")
+    print(f" Genesis - Seed Teacher Remarks")
     print(f"==============================")
     print(f"  School : {school.name}")
 
     active_term = AcademicTerm.objects.filter(is_active=True).first()
     if not active_term:
-        print("  ❌ No active academic term found. Exiting.")
+        print("  [Error] No active academic term found. Exiting.")
         return
 
     print(f"  Term   : {active_term}\n")
@@ -99,7 +99,7 @@ def run():
         ).first()
 
         if not form_assign:
-            print(f"  ⚠ Skipped student {enr.student.get_full_name()} — Form Tutor not assigned for class {enr.form.name}")
+            print(f"  [Warning] Skipped student {enr.student.user.get_full_name()} - Form Tutor not assigned for class {enr.form.name}")
             skipped += 1
             continue
 

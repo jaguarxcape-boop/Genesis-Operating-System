@@ -15,6 +15,7 @@ from .views import (
     FormPerformanceViewSet,
     AcademicLifecycleViewSet,
     OnboardingViewSet,
+    PromotionDecisionViewSet,
 )
 
 router = DefaultRouter()
@@ -30,6 +31,7 @@ router.register(r"timetables", TimetableViewSet, basename="timetable")
 router.register(r"grades", GradeResultViewSet, basename="grade-result")
 router.register(r"grade-audit", GradeAuditLogViewSet, basename="grade-audit")
 router.register(r"remarks", ClassTeacherRemarkViewSet, basename="class-teacher-remark")
+router.register(r"promotions", PromotionDecisionViewSet, basename="promotion-decision")
 router.register(r"reports", AcademicReportViewSet, basename="academic-report")
 router.register(r"performance", FormPerformanceViewSet, basename="form-performance")
 router.register(r"lifecycle", AcademicLifecycleViewSet, basename="academic-lifecycle")

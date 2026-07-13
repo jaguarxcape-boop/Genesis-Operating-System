@@ -33,6 +33,7 @@ export default function Dashboard() {
           break;
         }
         case 'STUDENT':
+        case 'PARENT':
           targetPath = PATHS.STUDENT.DASHBOARD;
           break;
         default:

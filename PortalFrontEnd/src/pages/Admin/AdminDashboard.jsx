@@ -49,6 +49,8 @@ const AdminDashboard = () => {
         total_enrollments: 0,
         total_forms: 0,
         pending_approvals: 0,
+        unsubmitted_teachers: 0,
+        unrecorded_grades: 0,
       },
       tasks: [],
       roadmap: {},
@@ -213,6 +215,50 @@ const AdminDashboard = () => {
             </motion.div>
           )}
 
+          {stats?.counts && (
+            <motion.div variants={itemVariants}>
+              <GlassCard 
+                className="kpi-card-premium u-cursor-pointer" 
+                hover
+                onClick={() => navigate(PATHS.ADMIN.ACADEMIC_CRUD)}
+                style={{ '--orb-color': 'rgba(239, 68, 68, 0.4)' }}
+              >
+                <div className="kpi-indicator" style={{ color: 'rgb(248, 113, 113)' }} />
+                <div className="kpi-label">
+                  <AlertCircle className="u-w-4 u-h-4" /> PENDING TEACHER SUBMISSIONS
+                </div>
+                <div className="kpi-value-box">
+                  <h3 className="kpi-value">{stats.counts.unsubmitted_teachers ?? 0}</h3>
+                  <div className="kpi-trend trend-warning">
+                    Unsubmitted Forms
+                  </div>
+                </div>
+              </GlassCard>
+            </motion.div>
+          )}
+
+          {stats?.counts && (
+            <motion.div variants={itemVariants}>
+              <GlassCard 
+                className="kpi-card-premium u-cursor-pointer" 
+                hover
+                onClick={() => navigate(PATHS.ADMIN.ACADEMIC_CRUD)}
+                style={{ '--orb-color': 'var(--genesis-gold-imperial)' }}
+              >
+                <div className="kpi-indicator" style={{ color: 'var(--genesis-gold-imperial)' }} />
+                <div className="kpi-label">
+                  <BookOpen className="u-w-4 u-h-4" /> UNRECORDED STUDENT GRADES
+                </div>
+                <div className="kpi-value-box">
+                  <h3 className="kpi-value">{stats.counts.unrecorded_grades ?? 0}</h3>
+                  <div className="kpi-trend trend-neutral">
+                    Pending Student Marks
+                  </div>
+                </div>
+              </GlassCard>
+            </motion.div>
+          )}
+
           <motion.div variants={itemVariants}>
             <GlassCard 
               className="kpi-card-premium" 
@@ -295,6 +341,7 @@ const AdminDashboard = () => {
                   </button>
                 )}
 
+                {/* Ghosted for now: Premium Invoicing
                 {stats?.roadmap?.structural_ready && (
                   <button 
                     className="action-button-premium u-group"
@@ -310,6 +357,7 @@ const AdminDashboard = () => {
                     <ArrowUpRight className="u-ml-auto u-w-4 u-h-4 action-arrow" />
                   </button>
                 )}
+                */}
 
                 <button 
                   className="action-button-premium u-group"
@@ -340,7 +388,7 @@ const AdminDashboard = () => {
                 </button>
               </div>
 
-              {/* Financial Hub Search Bar */}
+              {/* Ghosted for now: Financial Hub Search Bar
               <div className="financial-search-box-premium">
                 <Search className="search-icon-premium" />
                 <input 
@@ -350,6 +398,7 @@ const AdminDashboard = () => {
                   onChange={(e) => console.log('Searching for:', e.target.value)}
                 />
               </div>
+              */}
 
               <div className="audit-trail-section">
                 <h4 className="audit-title">System Audit Brief</h4>

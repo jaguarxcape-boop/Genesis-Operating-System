@@ -23,7 +23,7 @@ import {
 } from '../../api/admin/academics';
 
 import { getCalendarDays, updateCalendarDay } from '../../api/admin/attendance';
-import { apiGet } from '../../api/auth/client';
+import { apiGet, apiPost } from '../../api/auth/client';
 
 import { getEnrollments, getSubjectAssignments, getStaff, deleteEnrollment } from '../../api/admin/people';
 import useTenantStore from '../../store/tenantStore';
@@ -118,13 +118,21 @@ export default function AcademicsManager() {
   const [profileDrawerOpen, setProfileDrawerOpen] = useState(false);
   const [profileDrawerPerson, setProfileDrawerPerson] = useState(null);
 
+  // Subject Elective Roster Modal State
+  const [rosterModalOpen, setRosterModalOpen] = useState(false);
+  const [rosterSubject, setRosterSubject] = useState(null);
+  const [rosterForm, setRosterForm] = useState(null);
+  const [rosterList, setRosterList] = useState([]);
+  const [rosterSearch, setRosterSearch] = useState('');
+  const [isLoadingRoster, setIsLoadingRoster] = useState(false);
+  const [isSavingRoster, setIsSavingRoster] = useState(false);
+
   // Bulk matrix snapshot for selected department
   const [matrixSnapshot, setMatrixSnapshot] = useState(null);
   const [cloneFromFormId, setCloneFromFormId] = useState('');
   const [cloneToFormId, setCloneToFormId] = useState('');
 
 
-  const toggleSidebar = () => setSidebarOpen(v => !v);
 
   const fetchAll = async () => {
     setLoading(true);
@@ -404,6 +412,13 @@ export default function AcademicsManager() {
       }
     }
 
+    if (type === 'subject') {
+      const subType = payload.subject_type;
+      payload.is_core = subType === 'CORE';
+      payload.is_elective = subType === 'ELECTIVE';
+      delete payload.subject_type;
+    }
+
     try {
       // Lifecycle triggers moved to End Cycle dashboard
       if (editingItem) {
@@ -488,6 +503,51 @@ export default function AcademicsManager() {
       notify(err.message || "Failed to delete class.", "error");
     } finally {
       setSubmitting(false);
+    }
+  };
+
+  const openSubjectRosterModal = async (subject, form) => {
+    setRosterSubject(subject);
+    setRosterForm(form);
+    setRosterSearch('');
+    setIsLoadingRoster(true);
+    setRosterModalOpen(true);
+    try {
+      const res = await apiGet(`/academics/subjects/${subject.id}/roster/?form_id=${form.id}`);
+      setRosterList(res.roster || []);
+    } catch (err) {
+      notify(err.message || 'Failed to load class roster for this subject.', 'error');
+      setRosterModalOpen(false);
+    } finally {
+      setIsLoadingRoster(false);
+    }
+  };
+
+  const toggleRosterStudent = (studentId) => {
+    setRosterList(prev => prev.map(item =>
+      item.student_id === studentId ? { ...item, is_enrolled: !item.is_enrolled } : item
+    ));
+  };
+
+  const toggleSelectAllRoster = (selectAll) => {
+    setRosterList(prev => prev.map(item => ({ ...item, is_enrolled: selectAll })));
+  };
+
+  const saveSubjectRoster = async () => {
+    if (!rosterSubject || !rosterForm) return;
+    setIsSavingRoster(true);
+    try {
+      const selectedStudentIds = rosterList.filter(item => item.is_enrolled).map(item => item.student_id);
+      const res = await apiPost(`/academics/subjects/${rosterSubject.id}/roster/`, {
+        form_id: rosterForm.id,
+        student_ids: selectedStudentIds
+      });
+      notify(res.detail || 'Subject roster updated successfully.', 'success');
+      setRosterModalOpen(false);
+    } catch (err) {
+      notify(err?.response?.data?.detail || err.message || 'Failed to save subject roster.', 'error');
+    } finally {
+      setIsSavingRoster(false);
     }
   };
 
@@ -869,9 +929,7 @@ export default function AcademicsManager() {
             </div>
 
             <div className="header-actions-group">
-              <button className="sidebar-toggle-btn" onClick={toggleSidebar} aria-label="Toggle sidebar">
-                {sidebarOpen ? <X size={16} /> : <Menu size={16} />}
-              </button>
+           
               {activeTab === 'depts' && !selectedDeptId && <PremiumButton onClick={() => openAddModal('dept')} size="sm" variant="primary"><Plus size={16} /> New Dept</PremiumButton>}
             </div>
           </header>
@@ -1532,11 +1590,30 @@ export default function AcademicsManager() {
                                       <tr key={s.id}>
                                         <td className="u-font-bold u-text-white">{s.name}</td>
                                         <td><span className="academics-tag-pill">{s.code}</span></td>
-                                        <td><span className="focus-status-pill active"><span className="status-dot"></span>Core</span></td>
+                                        <td>
+                                          {s.is_core ? (
+                                            <span className="subject-type-badge core">CORE</span>
+                                          ) : (
+                                            <span className="subject-type-badge elective">ELECTIVE</span>
+                                          )}
+                                        </td>
                                         <td className="u-text-right">
-                                          <button className="action-icon-btn glass" onClick={() => setSelectedSubjectId(s.id)} title="View Subject Profile">
-                                            <span>👁️ View</span>
-                                          </button>
+                                          <div className="u-flex-row u-gap-2 u-justify-end u-items-center">
+                                            {!s.is_core && (
+                                              <button
+                                                type="button"
+                                                className="action-icon-btn glass u-text-purple-300"
+                                                onClick={() => openSubjectRosterModal(s, formData)}
+                                                title="Assign specific students to this elective track"
+                                              >
+                                                <Users size={14} />
+                                                <span>👥 Manage Roster</span>
+                                              </button>
+                                            )}
+                                            <button type="button" className="action-icon-btn glass" onClick={() => setSelectedSubjectId(s.id)} title="View Subject Profile">
+                                              <span>👁️ View</span>
+                                            </button>
+                                          </div>
                                         </td>
                                       </tr>
                                     ))}
@@ -1963,8 +2040,11 @@ export default function AcademicsManager() {
                                     </td>
                                     <td><span className="u-font-mono u-text-cyan-300 u-bg-slate-800/80 u-px-2 u-py-1 u-rounded u-text-xs">{s.code}</span></td>
                                     <td>
-                                      {s.is_core && <span className="subject-type-badge core">CORE</span>}
-                                      {s.is_elective && <span className="subject-type-badge elective">ELECTIVE</span>}
+                                      {s.is_core ? (
+                                        <span className="subject-type-badge core">CORE</span>
+                                      ) : (
+                                        <span className="subject-type-badge elective">ELECTIVE</span>
+                                      )}
                                     </td>
                                     <td className="u-text-right" onClick={(e) => e.stopPropagation()}>
                                       <div className="u-flex-row u-gap-1.5 u-justify-end">
@@ -1996,8 +2076,11 @@ export default function AcademicsManager() {
                                     </div>
                                   </div>
                                   <div className="u-flex-row u-gap-2">
-                                    {s.is_core && <span className="subject-type-badge core">CORE</span>}
-                                    {s.is_elective && <span className="subject-type-badge elective">ELECTIVE</span>}
+                                    {s.is_core ? (
+                                      <span className="subject-type-badge core">CORE</span>
+                                    ) : (
+                                      <span className="subject-type-badge elective">ELECTIVE</span>
+                                    )}
                                   </div>
                                 </div>
                                 <div className="u-flex-center-between u-mt-auto u-pt-4 u-border-t-glass">
@@ -2174,16 +2257,15 @@ export default function AcademicsManager() {
           </div>
 
           <div className="academics-input-group">
-            <label className="academics-label">Subject Type</label>
-            <div className="academics-radio-group">
+            <label className="academics-label">Enrollment & Assignment Type</label>
+            <div className="academics-radio-group u-flex-col u-gap-2">
               <label className="academics-radio-option">
-                <input type="radio" name="subject_type" value="CORE" defaultChecked={!editingItem || editingItem.is_core} /> Core
+                <input type="radio" name="subject_type" value="CORE" defaultChecked={!editingItem || editingItem.is_core} />
+                <span><strong className="u-text-white">Core Subject</strong> (Universal: Mandatory for all students enrolled in the class)</span>
               </label>
               <label className="academics-radio-option">
-                <input type="radio" name="subject_type" value="ELECTIVE" defaultChecked={editingItem?.is_elective} /> Elective
-              </label>
-              <label className="academics-radio-option">
-                <input type="radio" name="subject_type" value="OPTIONAL" defaultChecked={!editingItem?.is_core && !editingItem?.is_elective} /> Optional
+                <input type="radio" name="subject_type" value="ELECTIVE" defaultChecked={editingItem && !editingItem.is_core} />
+                <span><strong className="u-text-white">Elective Subject</strong> (Selective: Assigned to specific students or language tracks)</span>
               </label>
             </div>
           </div>
@@ -2444,6 +2526,79 @@ export default function AcademicsManager() {
                   ))}
                 </tbody>
               </table>
+            </div>
+          )}
+        </div>
+      </PremiumModal>
+
+      {/* Elective Subject Roster Modal */}
+      <PremiumModal
+        isOpen={rosterModalOpen}
+        onClose={() => setRosterModalOpen(false)}
+        title={`Elective Roster: ${rosterSubject?.name || ''}`}
+        footer={
+          <div className="u-flex-center-between u-w-full">
+            <div className="u-text-sm u-text-muted">
+              Enrolled: <strong className="u-text-purple-300">{rosterList.filter(item => item.is_enrolled).length}</strong> of {rosterList.length} students
+            </div>
+            <div className="u-flex-row u-gap-2">
+              <PremiumButton variant="ghost" onClick={() => setRosterModalOpen(false)}>Cancel</PremiumButton>
+              <PremiumButton loading={isSavingRoster} onClick={() => saveSubjectRoster()} variant="primary">Save Roster</PremiumButton>
+            </div>
+          </div>
+        }
+      >
+        <div className="academics-form-stack">
+          <div className="u-bg-slate-800/60 u-p-3 u-rounded-lg u-border u-border-purple-500/30 u-mb-2">
+            <p className="u-text-sm u-text-slate-300">
+              Select which students in <strong className="u-text-white">{rosterForm?.name}</strong> take <strong className="u-text-purple-300">{rosterSubject?.name} ({rosterSubject?.code})</strong>.
+              Only checked students will receive grading entries or report cards for this subject.
+            </p>
+          </div>
+
+          <div className="u-flex-center-between u-gap-2 u-mb-2">
+            <div className="academics-search-box u-flex-1">
+              <Search className="search-icon" size={16} />
+              <input
+                type="text"
+                placeholder="Search student by name or ID..."
+                value={rosterSearch}
+                onChange={(e) => setRosterSearch(e.target.value)}
+              />
+            </div>
+            <div className="u-flex-row u-gap-2">
+              <button type="button" className="action-icon-btn glass" onClick={() => toggleSelectAllRoster(true)}>Select All</button>
+              <button type="button" className="action-icon-btn glass" onClick={() => toggleSelectAllRoster(false)}>Select None</button>
+            </div>
+          </div>
+
+          {isLoadingRoster ? (
+            <div className="u-py-8 u-text-center u-text-muted">Loading class roster...</div>
+          ) : rosterList.length === 0 ? (
+            <div className="u-py-8 u-text-center u-text-muted">No active students found in this class.</div>
+          ) : (
+            <div className="roster-checklist-container">
+              {rosterList
+                .filter(item =>
+                  !rosterSearch ||
+                  item.student_name.toLowerCase().includes(rosterSearch.toLowerCase()) ||
+                  item.admission_number.toLowerCase().includes(rosterSearch.toLowerCase())
+                )
+                .map(item => (
+                  <label key={item.student_id} className={`roster-student-item ${item.is_enrolled ? 'enrolled' : ''}`}>
+                    <input
+                      type="checkbox"
+                      checked={Boolean(item.is_enrolled)}
+                      onChange={() => toggleRosterStudent(item.student_id)}
+                      className="roster-checkbox"
+                    />
+                    <div className="roster-student-info">
+                      <span className="student-name">{item.student_name}</span>
+                      <span className="student-adm">{item.admission_number || `ID: ${item.student_id}`}</span>
+                    </div>
+                    {item.is_enrolled && <span className="roster-badge-check">Enrolled</span>}
+                  </label>
+                ))}
             </div>
           )}
         </div>

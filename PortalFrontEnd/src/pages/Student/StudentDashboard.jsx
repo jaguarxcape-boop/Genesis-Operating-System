@@ -16,8 +16,12 @@ import {
   AlertCircle,
   TrendingDown,
   Minus,
-  CreditCard
+  CreditCard,
+  Gavel,
+  Scale,
+  X
 } from 'lucide-react'
+import { apiPost } from '../../api/auth/client'
 import SessionInactive from '../Common/SessionInactive'
 import './StudentDashboard.css'
 
@@ -28,6 +32,31 @@ export default function StudentDashboard() {
   const [data, setData] = useState(null)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState(null)
+  const [showConductModal, setShowConductModal] = useState(false)
+  const [appealIncidentId, setAppealIncidentId] = useState(null)
+  const [appealReason, setAppealReason] = useState('')
+  const [appealing, setAppealing] = useState(false)
+
+  const handleAppealSubmit = async (e) => {
+    e.preventDefault();
+    if (!appealReason.trim()) return;
+    try {
+      setAppealing(true);
+      await apiPost(`/api/admin/students/disciplinary/${appealIncidentId}/appeal/`, {
+        appeal_reason: appealReason
+      });
+      // Refresh dashboard data
+      const response = await getDashboard();
+      setData(response);
+      setAppealIncidentId(null);
+      setAppealReason('');
+      alert('Appeal submitted successfully to the disciplinary committee.');
+    } catch (err) {
+      alert(err.message || 'Failed to submit appeal.');
+    } finally {
+      setAppealing(false);
+    }
+  };
 
   useEffect(() => {
     const fetchDashboard = async () => {
@@ -106,7 +135,8 @@ export default function StudentDashboard() {
     session_status,
     term_active,
     results_released,
-    report_cards_released
+    report_cards_released,
+    conduct
   } = data
 
   const isArchived = session_status === 'TERM_INACTIVE';
@@ -243,6 +273,19 @@ export default function StudentDashboard() {
             <div className="stat-subtext">Click to Settlement Hub</div>
           </div>
         </div>
+
+        <div className="stat-card-premium glass-panel clickable" onClick={() => setShowConductModal(true)}>
+          <div className="stat-icon-wrapper average">
+            <Gavel size={24} />
+          </div>
+          <div className="stat-content">
+            <div className={`stat-value ${conduct?.score < 0 ? 'u-text-danger' : 'u-text-success'}`}>
+              {conduct?.score >= 0 ? `+${conduct?.score}` : conduct?.score}
+            </div>
+            <div className="stat-label">Conduct Grade: {conduct?.grade?.split(' ')[1] || '(A)'}</div>
+            <div className="stat-subtext">Eligibility: {conduct?.promotion_status || 'Promoted'}</div>
+          </div>
+        </div>
       </div>
 
       {/* Dashboard Lower Domain */}
@@ -349,6 +392,154 @@ export default function StudentDashboard() {
             </table>
           </div>
         </section>
+      )}
+
+      {/* ─── Conduct & Disciplinary Portfolio Modal ─────────────────── */}
+      {showConductModal && (
+        <div className="modal-backdrop" onClick={(e) => { if (e.target === e.currentTarget) setShowConductModal(false); }}>
+          <div className="modal-content-card log-modal-wide student-conduct-modal">
+            <div className="log-modal-header">
+              <div>
+                <h2>Conduct & Disciplinary Portfolio</h2>
+                <p className="modal-subtitle">Track your behavior status, merits, demerits, and promotion standing.</p>
+              </div>
+              <button className="modal-close-btn" onClick={() => setShowConductModal(false)}><X size={20} /></button>
+            </div>
+
+            <div className="modal-body-scrollable">
+              {/* Conduct Summary Widget */}
+              <div className="conduct-summary-card-widget">
+                <div className="conduct-summary-item">
+                  <span className="summary-label">Active Term Conduct Score</span>
+                  <span className={`summary-value ${conduct?.score < 0 ? 'score-negative' : 'score-positive'}`}>
+                    {conduct?.score >= 0 ? `+${conduct?.score}` : conduct?.score} pts
+                  </span>
+                </div>
+                <div className="conduct-summary-item">
+                  <span className="summary-label">Conduct Grade</span>
+                  <span className="summary-value grade-badge">{conduct?.grade}</span>
+                </div>
+                <div className="conduct-summary-item">
+                  <span className="summary-label">Promotion Eligibility</span>
+                  <span className={`summary-value eligibility-badge ${conduct?.promotion_status === 'Held for Conduct' ? 'status-held' : 'status-promoted'}`}>
+                    {conduct?.promotion_status}
+                  </span>
+                </div>
+              </div>
+              <p className="conduct-remark-text">💡 <em>"{conduct?.remark}"</em></p>
+
+              {/* Merits History */}
+              <div className="conduct-portfolio-section">
+                <h3>🌟 Positive Behavior & Merit History</h3>
+                {conduct?.merits?.length === 0 ? (
+                  <p className="empty-portfolio-text">No merit points logged yet for this term. Excel in academics, community service, or leadership to earn merit points!</p>
+                ) : (
+                  <div className="portfolio-history-list">
+                    {conduct.merits.map((merit) => (
+                      <div key={merit.id} className="portfolio-history-item merit-item">
+                        <div className="portfolio-item-left">
+                          <span className="item-pts font-mono">+{merit.points}</span>
+                          <div>
+                            <span className="item-reason">{merit.reason}</span>
+                            <span className="item-date">{new Date(merit.created_at).toLocaleDateString()} • Recorded by {merit.recorded_by_name}</span>
+                          </div>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
+
+              {/* Disciplinary Incidents */}
+              <div className="conduct-portfolio-section">
+                <h3>⚖️ Disciplinary & Infractions History</h3>
+                {conduct?.incidents?.length === 0 ? (
+                  <p className="empty-portfolio-text">No disciplinary incidents registered this term. Excellent job maintaining good standing!</p>
+                ) : (
+                  <div className="portfolio-history-list">
+                    {conduct.incidents.map((inc) => (
+                      <div key={inc.id} className="portfolio-history-item incident-item-row">
+                        <div className="portfolio-item-main">
+                          <div className="portfolio-item-header">
+                            <span className={`badge severity-${inc.severity.toLowerCase()}`}>
+                              {inc.severity_display}
+                            </span>
+                            <span className="item-title-text">{inc.title}</span>
+                            <span className="item-date-text">{inc.incident_date}</span>
+                          </div>
+                          <p className="item-desc-text">{inc.description}</p>
+                          <div className="item-meta-text">
+                            <span><strong>Sanction:</strong> {inc.sanction_type_display} ({inc.is_served ? 'Served' : 'Pending'})</span>
+                            {inc.surcharge_amount > 0 && (
+                              <span className="surcharge-badge-mini">Surcharge: GH₵{inc.surcharge_amount}</span>
+                            )}
+                          </div>
+                          {inc.override_justification && (
+                            <p className="item-override-text">⚠️ <strong>Justification Note:</strong> {inc.override_justification}</p>
+                          )}
+                        </div>
+
+                        {/* Appeal Action */}
+                        <div className="portfolio-item-actions">
+                          {inc.appeal_status ? (
+                            <span className={`appeal-status-badge ${inc.appeal_status.toLowerCase()}`}>
+                              Appeal: {inc.appeal_status === 'PENDING' ? 'Pending Review' : (inc.appeal_status === 'APPROVED' ? 'Approved' : 'Rejected')}
+                            </span>
+                          ) : (
+                            inc.status === 'RESOLVED' && (
+                              <button 
+                                className="btn-appeal-mini"
+                                onClick={() => setAppealIncidentId(inc.id)}
+                              >
+                                Contest / Appeal
+                              </button>
+                            )
+                          )}
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
+            </div>
+
+            <div className="modal-actions-row">
+              <button className="btn-glass" onClick={() => setShowConductModal(false)}>Close Portfolio</button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* ─── Appeal Contest Input Form Sub-Modal ────────────────────── */}
+      {appealIncidentId && (
+        <div className="modal-backdrop" style={{ zIndex: 9999 }} onClick={(e) => { if (e.target === e.currentTarget) setAppealIncidentId(null); }}>
+          <div className="modal-content-card" style={{ maxWidth: '500px' }}>
+            <div className="log-modal-header">
+              <h2>Contest/Appeal Disciplinary Incident</h2>
+              <button className="modal-close-btn" onClick={() => setAppealIncidentId(null)}><X size={20} /></button>
+            </div>
+            <form onSubmit={handleAppealSubmit}>
+              <div className="form-group" style={{ margin: '1rem 0' }}>
+                <label className="form-label">Explain your appeal or justification *</label>
+                <textarea 
+                  className="form-input" 
+                  rows={4}
+                  required
+                  placeholder="Explain why you are contesting this incident. Provide any evidence or details for the disciplinary committee to review."
+                  value={appealReason}
+                  onChange={(e) => setAppealReason(e.target.value)}
+                  style={{ width: '100%', background: 'rgba(0,0,0,0.2)', border: '1px solid rgba(255,255,255,0.1)', color: '#fff', padding: '0.8rem', borderRadius: '6px' }}
+                />
+              </div>
+              <div className="modal-actions-row">
+                <button type="button" className="btn-glass" onClick={() => setAppealIncidentId(null)}>Cancel</button>
+                <button type="submit" className="btn-appeal" disabled={appealing} style={{ background: 'var(--color-primary)', color: '#fff', border: 'none', padding: '0.6rem 1.2rem', borderRadius: '6px', cursor: 'pointer' }}>
+                  {appealing ? 'Submitting Appeal...' : 'Submit Appeal'}
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
       )}
     </div>
   )

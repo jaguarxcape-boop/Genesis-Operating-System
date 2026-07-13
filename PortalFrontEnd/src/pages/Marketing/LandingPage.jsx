@@ -175,10 +175,10 @@ export default function LandingPage() {
         <div className="nav-links">
           <Link to="/login" className="btn-secondary u-hide-mobile">Sign In</Link>
           <button className="btn-primary u-hide-mobile" onClick={() => setActiveModal('lead')}>
-            Register My School <ChevronRight size={16} />
+            Get Free Access <ChevronRight size={16} />
           </button>
           <button className="btn-primary u-show-mobile" onClick={() => setActiveModal('lead')}>
-            Register School <ChevronRight size={16} />
+            Access for Free <ChevronRight size={16} />
           </button>
         </div>
       </nav>
@@ -203,7 +203,7 @@ export default function LandingPage() {
           </p>
           <div className="hero-actions">
             <button className="btn-primary" onClick={() => setActiveModal('lead')}>
-              Register My School <ArrowUpRight size={18} />
+              Get Free Access Now <ArrowUpRight size={18} />
             </button>
             <a href="https://wa.me/233240000000?text=Hello%20Genesis%20OS,%20I%20would%20like%20to%20register%20my%20school." className="btn-secondary whatsapp-btn" target="_blank" rel="noreferrer">
               Chat on WhatsApp
@@ -431,7 +431,7 @@ export default function LandingPage() {
         <div className="faq-grid">
           <div className="faq-card">
             <h3>How much does Genesis OS cost?</h3>
-            <p>Our pricing is simple and tailored to Ghanaian schools, based on student enrollment. Contact us for a quote that fits your budget.</p>
+            <p>Genesis OS is completely free to set up and get started, with zero cost. You can access all our core features—grading, report cards, and fee tracking—without paying a single Cedi.</p>
           </div>
           <div className="faq-card">
             <h3>Is it difficult to migrate our records from paper or other systems?</h3>
@@ -456,10 +456,10 @@ export default function LandingPage() {
       <section className="final-cta-section">
         <div className="final-cta-card">
           <h2>Ready to secure your school's revenue?</h2>
-          <p>Register today and go live in less than 7 days. Our team will guide you every step of the way.</p>
+          <p>Get started completely free and go live in less than 7 days at zero cost. Our team will guide you every step of the way.</p>
           <div className="final-cta-actions">
             <button className="btn-primary" onClick={() => setActiveModal('lead')}>
-              Set Up My School <ArrowUpRight size={18} />
+              Start Free Account <ArrowUpRight size={18} />
             </button>
             <a href="https://wa.me/233558851197?text=Hello%20Genesis%20OS,%20I%20would%20like%20to%20register%20my%20school." className="btn-secondary whatsapp-btn" target="_blank" rel="noreferrer">
               Chat on WhatsApp
@@ -505,8 +505,8 @@ export default function LandingPage() {
 
               {activeModal === 'lead' && (
                 <div className="modal-view">
-                   <h2 className="modal-title">Set Up Your School</h2>
-                   <p className="modal-subtitle">Configure your classes, fees, and staff. Get started below.</p>
+                   <h2 className="modal-title">Get Free School Access</h2>
+                   <p className="modal-subtitle">Configure your classes, fees, and staff at zero cost. Get started below.</p>
                    <form className="modal-form" onSubmit={handleDeploy}>
                       <div className="input-group">
                         <input 
@@ -582,8 +582,8 @@ export default function LandingPage() {
                           </>
                         ) : (
                           <>
-                            Register School
-                            <ArrowUpRight size={16} />
+                             Get Free Access
+                             <ArrowUpRight size={16} />
                           </>
                         )}
                       </button>

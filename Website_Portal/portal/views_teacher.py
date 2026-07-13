@@ -23,6 +23,7 @@ from django.contrib import messages
 from django.contrib.auth import update_session_auth_hash
 from django.contrib.auth.decorators import login_required
 from django.db import transaction
+from django.db.models import Q
 from django.forms import formset_factory, modelformset_factory
 from django.utils import timezone
 from django.views.decorators.http import require_http_methods
@@ -752,8 +753,13 @@ def audit_log_view(request):
     """
     teacher_profile = request.teacher_profile
     
-    audit_logs = GradeAuditLog.objects.filter(
+    # Query subject assignments to this teacher to capture admin overrides
+    assigned_ids = SubjectAssignmentToTeacher.objects.filter(
         teacher=teacher_profile
+    ).values_list('id', flat=True)
+    
+    audit_logs = GradeAuditLog.objects.filter(
+        Q(teacher=teacher_profile) | Q(assignment_id__in=assigned_ids)
     ).select_related(
         'grade_result__student__user',
         'assignment__subject',

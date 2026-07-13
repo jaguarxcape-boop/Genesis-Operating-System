@@ -255,6 +255,43 @@ class GradingCriteria(TenantAwareModel):
         constraints = [
             models.UniqueConstraint(fields=['school', 'name'], name='unique_criteria_per_school')
         ]
+
+
+def resolve_or_provision_grading_criteria(school, term=None):
+    if not school:
+        return None
+
+    if term and getattr(term, 'grading_criteria_id', None):
+        return term.grading_criteria
+
+    criteria = GradingCriteria.objects.filter(school=school, is_active=True).first()
+    if not criteria:
+        criteria = GradingCriteria.objects.filter(school=school).first()
+        if criteria:
+            if not criteria.is_active:
+                criteria.is_active = True
+                criteria.save(update_fields=['is_active', 'updated_at'])
+        else:
+            criteria = GradingCriteria.objects.create(
+                school=school,
+                name="GES Standard Scheme (Default)",
+                test_1_max=15.0,
+                test_2_max=15.0,
+                group_work_max=15.0,
+                project_work_max=15.0,
+                exam_max=100.0,
+                ca_weightage=50.0,
+                exam_weightage=50.0,
+                is_active=True,
+            )
+
+    if term and getattr(term, 'pk', None) and not getattr(term, 'grading_criteria_id', None):
+        term.grading_criteria = criteria
+        term.save(update_fields=['grading_criteria', 'updated_at'])
+
+    return criteria
+
+
 class AcademicTerm(TenantAwareModel):
     class AcademicTermChoices(models.TextChoices):
         FIRST_TERM = 'FIRST_TERM', 'First Term'
@@ -394,6 +431,11 @@ class AcademicTerm(TenantAwareModel):
                     "report_cards_released": "Cannot release report cards: no completed grades exist for this term.",
                 })
 
+        if not self.grading_criteria_id and self.school_id:
+            criteria = resolve_or_provision_grading_criteria(self.school, None)
+            if criteria:
+                self.grading_criteria = criteria
+
         super().save(*args, **kwargs)
 
 
@@ -469,7 +511,18 @@ class Subject(TenantAwareModel):
     def clean(self):
         if self.department_id and self.department.school_id != self.school_id:
             raise ValidationError("The selected department belongs to a different institution.")
+        if self.is_core:
+            self.is_elective = False
+        else:
+            self.is_elective = True
         super().clean()
+
+    def save(self, *args, **kwargs):
+        if self.is_core:
+            self.is_elective = False
+        else:
+            self.is_elective = True
+        super().save(*args, **kwargs)
 
     class Meta:
         db_table = 'portal_subject'
@@ -783,7 +836,7 @@ class GradeResult(TenantAwareModel):
             self.grade_letter = ''
             return
         self.entry_status = self.EntryStatus.COMPLETE
-        criteria = self.term.grading_criteria or GradingCriteria.objects.filter(is_active=True).first()
+        criteria = resolve_or_provision_grading_criteria(self.school, self.term)
         if not criteria:
             ca_max, exam_max, ca_weight, exam_weight = Decimal('60'), Decimal('100'), Decimal('50'), Decimal('50')
         else:
@@ -820,7 +873,7 @@ class GradeResult(TenantAwareModel):
             raise ValidationError("The selected term belongs to a different institution.")
 
         # Score Validation against Grading Criteria
-        criteria = self.term.grading_criteria or GradingCriteria.objects.filter(school=self.school, is_active=True).first()
+        criteria = resolve_or_provision_grading_criteria(self.school, self.term)
         if criteria:
             errors = {}
             if self.test_1 is not None and self.test_1 > criteria.test_1_max:

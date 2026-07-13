@@ -70,7 +70,9 @@ export const PATHS = {
     PROFILE: '/admin/profile',
     DISPUTES: '/admin/disputes',
     RESULTS_CLEARANCE: '/admin/clearance',
+    DISCIPLINARY: '/admin/disciplinary',
     MOCK_EXAMS: '/admin/mock-exams',
+    ACADEMIC_CRUD: '/admin/academic-records',
     ARCHIVES_BASE: '/admin/archives',
     ARCHIVES_YEAR: (yearId = ':yearId') => `/admin/archives/${yearId}`,
   }

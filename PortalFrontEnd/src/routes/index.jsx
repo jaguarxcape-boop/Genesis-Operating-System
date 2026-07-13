@@ -66,8 +66,10 @@ const AdminEnrollments = lazy(() => import('../pages/Admin/AdminEnrollments'));
 const AdminProfile = lazy(() => import('../pages/Admin/AdminProfile'));
 const DisputeSettlement = lazy(() => import('../pages/Admin/DisputeSettlement'));
 const ResultsClearance = lazy(() => import('../pages/Admin/ResultsClearance'));
+const DisciplinaryManager = lazy(() => import('../pages/Admin/DisciplinaryManager'));
 const MockExamManager = lazy(() => import('../pages/Admin/MockExamManager'));
 const AdminArchives = lazy(() => import('../pages/Admin/AdminArchives'));
+const AcademicCrudHub = lazy(() => import('../pages/Admin/AcademicCrudHub'));
 
 // Helper Wrapper for Suspense Injection
 const SuspenseWrapper = ({ children }) => (
@@ -125,7 +127,9 @@ export const router = createBrowserRouter([
                     { path: PATHS.STUDENT.ATTENDANCE, element: <SuspenseWrapper><StudentAttendance /></SuspenseWrapper> },
                     { path: PATHS.STUDENT.REMARKS, element: <SuspenseWrapper><StudentRemarks /></SuspenseWrapper> },
                     { path: PATHS.STUDENT.PROFILE, element: <SuspenseWrapper><StudentProfile /></SuspenseWrapper> },
+                    /* Ghosted for now: Student Finance
                     { path: PATHS.STUDENT.FINANCE, element: <SuspenseWrapper><StudentFinance /></SuspenseWrapper> },
+                    */
                     { path: PATHS.STUDENT.REPORT_CARD_ACTIVE, element: <SuspenseWrapper><StudentReportCard /></SuspenseWrapper> },
                     { path: PATHS.STUDENT.REPORT_CARD(), element: <SuspenseWrapper><StudentReportCard /></SuspenseWrapper> }, // Dynamic Param
                 ]
@@ -163,19 +167,27 @@ export const router = createBrowserRouter([
                 children: [
                     { path: PATHS.ADMIN.DASHBOARD, element: <SuspenseWrapper><AdminDashboard /></SuspenseWrapper> },
                     { path: PATHS.ADMIN.GRADING_SETTINGS, element: <SuspenseWrapper><AdminGradingSettings /></SuspenseWrapper> },
+                    /* Ghosted for now: Admin Finance
                     { path: PATHS.ADMIN.FINANCE, element: <SuspenseWrapper><AdminFinance /></SuspenseWrapper> },
                     { path: PATHS.ADMIN.FINANCE_ROLLOVER, element: <SuspenseWrapper><FinanceRollover /></SuspenseWrapper> },
+                    */
                     { path: PATHS.ADMIN.END_CYCLE, element: <SuspenseWrapper><EndCycleDashboard /></SuspenseWrapper> },
                     { path: PATHS.ADMIN.PEOPLE, element: <SuspenseWrapper><PeopleManager /></SuspenseWrapper> },
+                    /* Ghosted for now: Roles & Permissions
                     { path: PATHS.ADMIN.ROLES, element: <SuspenseWrapper><AdminRoles /></SuspenseWrapper> },
                     { path: PATHS.ADMIN.PERMISSIONS, element: <SuspenseWrapper><AdminPermissions /></SuspenseWrapper> },
+                    */
                     { path: PATHS.ADMIN.ACADEMICS, element: <SuspenseWrapper><AcademicsManager /></SuspenseWrapper> },
                     { path: PATHS.ADMIN.ASSIGNMENTS, element: <SuspenseWrapper><AssignmentManager /></SuspenseWrapper> },
                     { path: PATHS.ADMIN.ENROLLMENTS, element: <SuspenseWrapper><AdminEnrollments /></SuspenseWrapper> },
                     { path: PATHS.ADMIN.PROFILE, element: <SuspenseWrapper><AdminProfile /></SuspenseWrapper> },
                     { path: PATHS.ADMIN.DISPUTES, element: <SuspenseWrapper><DisputeSettlement /></SuspenseWrapper> },
+                    /* Ghosted for now: Results Clearance & Disciplinary
                     { path: PATHS.ADMIN.RESULTS_CLEARANCE, element: <SuspenseWrapper><ResultsClearance /></SuspenseWrapper> },
+                    { path: PATHS.ADMIN.DISCIPLINARY, element: <SuspenseWrapper><DisciplinaryManager /></SuspenseWrapper> },
+                    */
                     { path: PATHS.ADMIN.MOCK_EXAMS, element: <SuspenseWrapper><MockExamManager /></SuspenseWrapper> },
+                    { path: PATHS.ADMIN.ACADEMIC_CRUD, element: <SuspenseWrapper><AcademicCrudHub /></SuspenseWrapper> },
                     { path: PATHS.ADMIN.ARCHIVES_BASE, element: <SuspenseWrapper><AdminArchives /></SuspenseWrapper> },
                     { path: PATHS.ADMIN.ARCHIVES_YEAR(), element: <SuspenseWrapper><AdminArchives /></SuspenseWrapper> },
                     { path: "/admin", element: <Navigate to={PATHS.ADMIN.DASHBOARD} replace /> }

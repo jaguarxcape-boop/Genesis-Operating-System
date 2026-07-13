@@ -3,6 +3,7 @@ from django.db import IntegrityError, transaction
 from django.db.models import Q, ProtectedError, Count
 from django.shortcuts import get_object_or_404
 from rest_framework import viewsets, status
+from rest_framework.decorators import action
 from rest_framework.response import Response
 from rest_framework.permissions import IsAuthenticated
 from .models import (
@@ -14,12 +15,13 @@ from .serializers import (
     AcademicYearSerializer, AcademicTermSerializer, DepartmentSerializer,
     SchoolFormSerializer, SubjectSerializer, GradingCriteriaSerializer,
     TimetableSerializer, GradeResultSerializer, GradeAuditLogSerializer,
-    ClassTeacherRemarkSerializer
+    ClassTeacherRemarkSerializer, PromotionDecisionSerializer
 )
 from staff.models import SubjectAssignmentToTeacher, FormAssignmentToTeacher
 from students.models import StudentEnrollment
 from portal.tenant_context import get_current_school_id
 from portal.api.permissions import IsAdminOrViceOfficialPermission, IsAdminOrVPReadOnly, has_vp_permission
+from portal.audit import create_grade_audit_log
 
 class IsTeacherOrAdminPermission(IsAuthenticated):
     """
@@ -409,7 +411,77 @@ class SubjectViewSet(viewsets.ModelViewSet):
                 queryset = queryset.filter(q_filter).distinct()
             except AttributeError:
                 queryset = queryset.none()
+
+        form_id = self.request.query_params.get('form') or self.request.query_params.get('form_id')
+        if form_id:
+            queryset = queryset.filter(forms__id=form_id)
+
         return queryset
+
+    @action(detail=True, methods=['get', 'post'], permission_classes=[IsTeacherOrAdminPermission])
+    def roster(self, request, pk=None):
+        subject = self.get_object()
+        form_id = request.query_params.get('form_id') if request.method == 'GET' else request.data.get('form_id')
+        if not form_id:
+            return Response({'detail': 'form_id parameter is required.'}, status=status.HTTP_400_BAD_REQUEST)
+
+        try:
+            form = SchoolForm.objects.get(pk=form_id)
+        except SchoolForm.DoesNotExist:
+            return Response({'detail': 'Selected form/class not found.'}, status=status.HTTP_404_NOT_FOUND)
+
+        active_term = AcademicTerm.objects.filter(is_active=True).first()
+        enrollments = StudentEnrollment.objects.select_related('student__user').filter(
+            form=form,
+            student__is_active=True,
+            student__is_alumnus=False,
+            status=StudentEnrollment.EnrollmentStatus.ACTIVE
+        )
+        if active_term and active_term.year_id:
+            enrollments = enrollments.filter(academic_year=active_term.year)
+        
+        enrollments = enrollments.order_by('student__user__last_name', 'student__user__first_name', 'student__admission_number')
+
+        if request.method == 'GET':
+            roster_data = []
+            for e in enrollments:
+                sp = e.student
+                roster_data.append({
+                    'enrollment_id': e.id,
+                    'student_id': sp.id,
+                    'student_name': sp.user.get_full_name() if sp.user else 'Unknown',
+                    'admission_number': sp.admission_number or '',
+                    'gender': sp.get_gender_display() if hasattr(sp, 'get_gender_display') else sp.gender or '',
+                    'is_enrolled': subject in sp.elective_subjects.all()
+                })
+            return Response({
+                'subject': {'id': subject.id, 'name': subject.name, 'code': subject.code, 'is_core': subject.is_core, 'is_elective': subject.is_elective},
+                'form': {'id': form.id, 'name': form.name},
+                'roster': roster_data
+            })
+
+        if request.method == 'POST':
+            student_ids = request.data.get('student_ids', [])
+            if not isinstance(student_ids, list):
+                return Response({'detail': 'student_ids must be a list of student profile IDs.'}, status=status.HTTP_400_BAD_REQUEST)
+            
+            student_id_set = set(int(sid) for sid in student_ids)
+            updated_count = 0
+            with transaction.atomic():
+                for e in enrollments:
+                    sp = e.student
+                    if sp.id in student_id_set:
+                        if subject not in sp.elective_subjects.all():
+                            sp.elective_subjects.add(subject)
+                            updated_count += 1
+                    else:
+                        if subject in sp.elective_subjects.all():
+                            sp.elective_subjects.remove(subject)
+                            updated_count += 1
+            return Response({
+                'detail': 'Subject roster updated successfully.',
+                'updated_students': len(student_id_set)
+            })
 
 class TimetableViewSet(viewsets.ModelViewSet):
     serializer_class = TimetableSerializer
@@ -430,7 +502,157 @@ class GradeResultViewSet(viewsets.ModelViewSet):
     permission_classes = [IsAdminOrViceOfficialPermission]
 
     def get_queryset(self):
-        return GradeResult.objects.all().order_by('term', 'subject', 'student')
+        qs = GradeResult.objects.all().order_by('term', 'subject', 'student')
+        term_id = self.request.query_params.get('term')
+        subject_id = self.request.query_params.get('subject')
+        form_id = self.request.query_params.get('form')
+        if term_id:
+            qs = qs.filter(term_id=term_id)
+        if subject_id:
+            qs = qs.filter(subject_id=subject_id)
+        if form_id:
+            qs = qs.filter(student__form_id=form_id)
+        return qs
+
+    def perform_update(self, serializer):
+        instance = self.get_object()
+        
+        # Capture old values of raw scores for auditing
+        old_values = {field: getattr(instance, field) for field in GradeResult.RAW_SCORE_FIELDS}
+        
+        # Save updated grade (runs recalculate_totals in model save)
+        updated_instance = serializer.save()
+        
+        # Detect and log any changed raw scores
+        changed_fields = []
+        for field in GradeResult.RAW_SCORE_FIELDS:
+            old_val = old_values[field]
+            new_val = getattr(updated_instance, field)
+            if old_val != new_val:
+                changed_fields.append((field, old_val, new_val))
+                
+        if changed_fields:
+            # Fallback query to find active assignment if grade.assignment is null
+            assignment = updated_instance.assignment
+            if not assignment:
+                from staff.models import SubjectAssignmentToTeacher
+                student_form = getattr(updated_instance.student, 'form_id', None)
+                if student_form:
+                    assignment = SubjectAssignmentToTeacher.objects.filter(
+                        subject=updated_instance.subject,
+                        form_id=student_form
+                    ).first()
+
+            if assignment:
+                user = self.request.user
+                teacher_profile = getattr(user, 'teacher_profile', None)
+                
+                for field, old_v, new_v in changed_fields:
+                    create_grade_audit_log(
+                        grade_result=updated_instance,
+                        assignment=assignment,
+                        term=updated_instance.term,
+                        teacher=teacher_profile,
+                        field_name=field,
+                        old_value=float(old_v) if old_v is not None else None,
+                        new_value=float(new_v) if new_v is not None else None,
+                        ip_address=self.request.META.get("REMOTE_ADDR"),
+                        user_agent=self.request.META.get("HTTP_USER_AGENT"),
+                        reason=f"Admin Override (User: {user.username})" if not teacher_profile else ""
+                    )
+
+    @action(detail=False, methods=['post'], url_path='bulk-recalculate')
+    def bulk_recalculate(self, request):
+        term_id = request.data.get('term')
+        subject_id = request.data.get('subject')
+        form_id = request.data.get('form')
+
+        if not term_id or not subject_id or not form_id:
+            return Response(
+                {"error": "Missing required fields: term, subject, form"},
+                status=status.HTTP_400_BAD_REQUEST
+            )
+
+        term = get_object_or_404(AcademicTerm.objects.select_related('year'), id=term_id)
+        if term.ended_at or not term.is_active or not term.year.is_active:
+            return Response(
+                {"error": "This academic session is inactive or has ended. Grades are now read-only."},
+                status=status.HTTP_400_BAD_REQUEST
+            )
+
+        # Preload grading criteria once to avoid N+1 queries in loop
+        from .models import resolve_or_provision_grading_criteria
+        if not getattr(term, 'grading_criteria_id', None):
+            criteria = GradingCriteria.objects.filter(school=term.school, is_active=True).first()
+            if criteria:
+                term.grading_criteria = criteria
+                term.grading_criteria_id = criteria.id
+            else:
+                criteria = None
+        else:
+            criteria = term.grading_criteria
+
+        # Query grades select_related to avoid N+1 query on student name
+        qs = GradeResult.objects.filter(
+            term=term,
+            subject_id=subject_id,
+            student__form_id=form_id
+        ).select_related('student__user')
+
+        grades_to_update = []
+        errors_list = []
+
+        for grade in qs:
+            grade.term = term
+            # Score Validation against Grading Criteria in-memory
+            if criteria:
+                grade_errors = {}
+                if grade.test_1 is not None and grade.test_1 > criteria.test_1_max:
+                    grade_errors['test_1'] = f"Score ({grade.test_1}) exceeds maximum allowed ({criteria.test_1_max}) for Test 1."
+                if grade.test_2 is not None and grade.test_2 > criteria.test_2_max:
+                    grade_errors['test_2'] = f"Score ({grade.test_2}) exceeds maximum allowed ({criteria.test_2_max}) for Test 2."
+                if grade.group_work is not None and grade.group_work > criteria.group_work_max:
+                    grade_errors['group_work'] = f"Score ({grade.group_work}) exceeds maximum allowed ({criteria.group_work_max}) for Group Work."
+                if grade.project_work is not None and grade.project_work > criteria.project_work_max:
+                    grade_errors['project_work'] = f"Score ({grade.project_work}) exceeds maximum allowed ({criteria.project_work_max}) for Project Work."
+                if grade.exam_score is not None and grade.exam_score > criteria.exam_max:
+                    grade_errors['exam_score'] = f"Score ({grade.exam_score}) exceeds maximum allowed ({criteria.exam_max}) for Exam."
+                if grade_errors:
+                    errors_list.append({
+                        "student": grade.student.user.get_full_name() if grade.student and grade.student.user else f"Student ID {grade.student_id}",
+                        "errors": grade_errors
+                    })
+
+            if not errors_list:
+                grade.recalculate_totals()
+                grades_to_update.append(grade)
+
+        if errors_list:
+            return Response(
+                {"error": "Validation failed for some grades.", "validation_errors": errors_list},
+                status=status.HTTP_400_BAD_REQUEST
+            )
+
+        updated_count = len(grades_to_update)
+        try:
+            with transaction.atomic():
+                if grades_to_update:
+                    GradeResult.objects.bulk_update(
+                        grades_to_update,
+                        ['ca_weighted', 'exam_weighted', 'total_score', 'grade_letter', 'entry_status']
+                    )
+        except Exception as e:
+            return Response(
+                {"error": str(e)},
+                status=status.HTTP_400_BAD_REQUEST
+            )
+
+        serializer = self.get_serializer(grades_to_update, many=True)
+        return Response({
+            "detail": f"Successfully recalculated {updated_count} grades.",
+            "results": serializer.data
+        }, status=status.HTTP_200_OK)
+
 
 class GradeAuditLogViewSet(viewsets.ReadOnlyModelViewSet):
     serializer_class = GradeAuditLogSerializer
@@ -444,7 +666,36 @@ class ClassTeacherRemarkViewSet(viewsets.ModelViewSet):
     permission_classes = [IsAdminOrViceOfficialPermission]
 
     def get_queryset(self):
-        return ClassTeacherRemark.objects.all().order_by('term', 'student')
+        qs = ClassTeacherRemark.objects.all().order_by('term', 'student')
+        term_id = self.request.query_params.get('term')
+        form_id = self.request.query_params.get('form')
+        if term_id:
+            qs = qs.filter(term_id=term_id)
+        if form_id:
+            qs = qs.filter(student__form_id=form_id)
+        return qs
+
+class PromotionDecisionViewSet(viewsets.ModelViewSet):
+    serializer_class = PromotionDecisionSerializer
+    permission_classes = [IsAdminOrViceOfficialPermission]
+
+    def get_queryset(self):
+        from students.models import PromotionDecision
+        qs = PromotionDecision.objects.all().order_by('from_form__name', 'student__user__last_name')
+        year_id = self.request.query_params.get('year')
+        form_id = self.request.query_params.get('form')
+        if year_id:
+            qs = qs.filter(from_enrollment__academic_year_id=year_id)
+        if form_id:
+            qs = qs.filter(from_form_id=form_id)
+        return qs
+
+    def perform_update(self, serializer):
+        from django.utils import timezone
+        serializer.save(
+            decided_by=self.request.user,
+            decision_date=timezone.now().date()
+        )
 
 class AcademicReportViewSet(viewsets.ViewSet):
     permission_classes = [IsAdminOrViceOfficialPermission]

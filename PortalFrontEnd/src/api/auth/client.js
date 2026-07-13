@@ -116,11 +116,11 @@ export async function apiRequest(endpoint, options = {}) {
     const errorData = await response.json().catch(() => ({}))
 
     // Extract the most relevant error message
-    let errorMessage = errorData.detail;
+    let errorMessage = errorData.detail || errorData.message;
 
     if (!errorMessage && typeof errorData === 'object') {
-      // If no 'detail', look for first field error
-      const firstKey = Object.keys(errorData)[0];
+      // If no 'detail' or 'message', look for first field error
+      const firstKey = Object.keys(errorData).find(k => k !== 'status' && k !== 'code' && k !== 'technical_details') || Object.keys(errorData)[0];
       if (firstKey) {
         const errorVal = errorData[firstKey];
         errorMessage = Array.isArray(errorVal) ? errorVal[0] : errorVal;

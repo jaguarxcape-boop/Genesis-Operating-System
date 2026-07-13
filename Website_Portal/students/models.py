@@ -1,3 +1,4 @@
+from decimal import Decimal
 from django.db import models
 from django.utils import timezone
 from django.core.exceptions import ValidationError
@@ -221,11 +222,15 @@ class StudentProfile(TenantAwareModel):
                     'status': StudentEnrollment.EnrollmentStatus.ACTIVE
                 }
             )
-            # Ensure existing enrollment inherits current status and department if missing
+            # Ensure existing enrollment inherits current status, clears ended_at, and syncs department
             updated_fields = []
-            if not enrollment.is_current:
+            if not enrollment.is_current or enrollment.ended_at:
                 enrollment.is_current = True
-                updated_fields.append('is_current')
+                enrollment.ended_at = None
+                if 'is_current' not in updated_fields:
+                    updated_fields.append('is_current')
+                if 'ended_at' not in updated_fields:
+                    updated_fields.append('ended_at')
             if not enrollment.department and (profile.department or getattr(profile.form, 'department', None)):
                 enrollment.department = profile.department or getattr(profile.form, 'department', None)
                 updated_fields.append('department')
@@ -278,6 +283,8 @@ class StudentEnrollment(TenantAwareModel):
             raise ValidationError(errors)
 
     def save(self, *args, **kwargs):
+        if self.is_current:
+            self.ended_at = None
         if self.is_current and self.student_id:
             StudentEnrollment.objects.filter(
                 student_id=self.student_id,
@@ -297,6 +304,7 @@ class PromotionDecision(TenantAwareModel):
         COMPLETE = 'COMPLETE', 'Complete'
         WITHDRAW = 'WITHDRAW', 'Withdraw'
         TRANSFER_OUT = 'TRANSFER_OUT', 'Transfer Out'
+        HELD_FOR_CONDUCT = 'HELD_FOR_CONDUCT', 'Held for Conduct'
 
     student = models.ForeignKey(StudentProfile, on_delete=models.PROTECT, related_name='promotion_decisions')
     from_enrollment = models.ForeignKey(StudentEnrollment, on_delete=models.PROTECT, related_name='promotion_decisions')
@@ -353,3 +361,111 @@ class PromotionDecision(TenantAwareModel):
 
     def __str__(self):
         return f"{self.student} -> {self.get_decision_display()} ({self.to_academic_year})"
+
+
+class DisciplinaryIncident(TenantAwareModel):
+    class Severity(models.TextChoices):
+        MINOR = 'MINOR', 'Minor'
+        MODERATE = 'MODERATE', 'Moderate'
+        MAJOR = 'MAJOR', 'Major'
+        SEVERE = 'SEVERE', 'Severe'
+        EXPULSION_LEVEL = 'EXPULSION_LEVEL', 'Expulsion Level'
+
+    class Status(models.TextChoices):
+        REPORTED = 'REPORTED', 'Reported'
+        UNDER_INVESTIGATION = 'UNDER_INVESTIGATION', 'Under Investigation'
+        RESOLVED = 'RESOLVED', 'Resolved'
+        APPEALED = 'APPEALED', 'Appealed'
+        DISMISSED = 'DISMISSED', 'Dismissed'
+
+    class SanctionType(models.TextChoices):
+        NONE = 'NONE', 'None'
+        WARNING = 'WARNING', 'Warning'
+        DETENTION = 'DETENTION', 'Detention'
+        MANUAL_LABOR = 'MANUAL_LABOR', 'Manual Labor'
+        INTERNAL_SUSPENSION = 'INTERNAL_SUSPENSION', 'Internal Suspension'
+        EXTERNAL_SUSPENSION = 'EXTERNAL_SUSPENSION', 'External Suspension'
+        BOARDING_DEMOTION = 'BOARDING_DEMOTION', 'Boarding Demotion'
+        EXPULSION = 'EXPULSION', 'Expulsion'
+        COMMITTEE_REVIEW = 'COMMITTEE_REVIEW', 'Committee Review'
+
+    class BillingStatus(models.TextChoices):
+        NO_SURCHARGE = 'NO_SURCHARGE', 'No Surcharge'
+        PENDING_INVOICE = 'PENDING_INVOICE', 'Pending Invoice'
+        INVOICED = 'INVOICED', 'Invoiced'
+
+    student = models.ForeignKey(StudentProfile, on_delete=models.PROTECT, related_name='disciplinary_incidents')
+    term = models.ForeignKey('academics.AcademicTerm', on_delete=models.PROTECT, related_name='disciplinary_incidents')
+    form = models.ForeignKey('academics.SchoolForm', on_delete=models.PROTECT, related_name='disciplinary_incidents')
+    
+    title = models.CharField(max_length=150)
+    description = models.TextField()
+    incident_date = models.DateField(default=timezone.localdate)
+    location = models.CharField(max_length=100, blank=True)
+    severity = models.CharField(max_length=20, choices=Severity.choices, default=Severity.MINOR)
+    status = models.CharField(max_length=20, choices=Status.choices, default=Status.REPORTED)
+    infraction_type = models.CharField(max_length=50, default='CUSTOM')
+    override_justification = models.TextField(blank=True, null=True)
+    
+    reported_by = models.ForeignKey(User, on_delete=models.PROTECT, related_name='reported_incidents')
+    assigned_investigator = models.ForeignKey(User, on_delete=models.SET_NULL, blank=True, null=True, related_name='investigating_incidents')
+    
+    sanction_type = models.CharField(max_length=30, choices=SanctionType.choices, default=SanctionType.NONE)
+    sanction_start_date = models.DateField(blank=True, null=True)
+    sanction_end_date = models.DateField(blank=True, null=True)
+    is_served = models.BooleanField(default=False)
+    
+    parent_notified = models.BooleanField(default=False)
+    notification_date = models.DateField(blank=True, null=True)
+    parent_notes = models.TextField(blank=True)
+    
+    surcharge_amount = models.DecimalField(max_digits=10, decimal_places=2, default=Decimal('0.00'))
+    billing_status = models.CharField(max_length=20, choices=BillingStatus.choices, default=BillingStatus.NO_SURCHARGE)
+    ledger_transaction = models.ForeignKey('finance.Transaction', on_delete=models.SET_NULL, blank=True, null=True, related_name='disciplinary_surcharges')
+    
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        db_table = 'portal_disciplinaryincident'
+        ordering = ['-incident_date', '-created_at']
+
+
+class ConductTransaction(TenantAwareModel):
+    student = models.ForeignKey(StudentProfile, on_delete=models.CASCADE, related_name='conduct_transactions')
+    term = models.ForeignKey('academics.AcademicTerm', on_delete=models.PROTECT, related_name='conduct_transactions')
+    incident = models.ForeignKey(DisciplinaryIncident, on_delete=models.CASCADE, null=True, blank=True, related_name='points_ledger')
+    
+    points = models.IntegerField(help_text="Negative for demerits (e.g. -5), positive for merits (e.g. +5)")
+    reason = models.CharField(max_length=255)
+    recorded_by = models.ForeignKey(User, on_delete=models.PROTECT)
+    justification = models.TextField(blank=True, null=True)
+    sanction = models.CharField(max_length=50, blank=True, null=True)
+    is_appealed = models.BooleanField(default=False)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        db_table = 'portal_conducttransaction'
+        ordering = ['-created_at']
+
+
+class DisciplinaryAppealTask(TenantAwareModel):
+    class Status(models.TextChoices):
+        PENDING = 'PENDING', 'Pending Committee Review'
+        APPROVED = 'APPROVED', 'Appeal Approved (Incident Dismissed)'
+        REJECTED = 'REJECTED', 'Appeal Rejected'
+
+    incident = models.OneToOneField(DisciplinaryIncident, on_delete=models.CASCADE, related_name='appeal_task')
+    student = models.ForeignKey(StudentProfile, on_delete=models.CASCADE, related_name='appeal_tasks')
+    term = models.ForeignKey('academics.AcademicTerm', on_delete=models.PROTECT, related_name='appeal_tasks')
+    appeal_reason = models.TextField()
+    status = models.CharField(max_length=20, choices=Status.choices, default=Status.PENDING)
+    committee_remarks = models.TextField(blank=True, null=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+    resolved_at = models.DateTimeField(null=True, blank=True)
+    resolved_by = models.ForeignKey(User, on_delete=models.SET_NULL, null=True, blank=True)
+
+    class Meta:
+        db_table = 'portal_disciplinaryappealtask'
+        ordering = ['-created_at']
+

@@ -217,7 +217,7 @@ else:
     }
 
 # ---------------------------------------------------------------------------
-# Database Diagnostic Logging
+# Database Diagnostic Logging & SQLite WAL Configuration
 # ---------------------------------------------------------------------------
 _active_engine = DATABASES['default'].get('ENGINE', 'unknown')
 if 'sqlite3' in _active_engine:
@@ -227,6 +227,17 @@ if 'sqlite3' in _active_engine:
 else:
     print(f"\n[DATABASE CONFIG] ENGINE: {_active_engine}")
     print("\n")
+
+
+from django.db.backends.signals import connection_created
+from django.dispatch import receiver
+
+@receiver(connection_created)
+def set_sqlite_pragma(sender, connection, **kwargs):
+    if connection.vendor == 'sqlite':
+        cursor = connection.cursor()
+        cursor.execute('PRAGMA journal_mode=WAL;')
+        cursor.execute('PRAGMA busy_timeout=30000;')
 
 
 

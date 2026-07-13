@@ -1,12 +1,21 @@
-from rest_framework import viewsets
+from decimal import Decimal
+from rest_framework import viewsets, status
+from rest_framework.views import APIView
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.decorators import action
 from rest_framework.response import Response
-from django.db.models import Count, Q
-from django.db.models.functions import TruncMonth
-from .models import StudentProfile, StudentEnrollment
-from .serializers import StudentProfileAdminSerializer, StudentEnrollmentSerializer
-from academics.models import AcademicYear
+from django.db.models import Count, Q, OuterRef, Subquery, Sum, Avg, Value
+from django.db.models.functions import TruncMonth, Coalesce
+from django.shortcuts import get_object_or_404
+from django.db import transaction
+from django.utils import timezone
+from .models import StudentProfile, StudentEnrollment, DisciplinaryIncident, ConductTransaction, DisciplinaryAppealTask
+from .serializers import (
+    StudentProfileAdminSerializer, StudentEnrollmentSerializer,
+    DisciplinaryIncidentSerializer, ConductTransactionSerializer,
+    DisciplinaryAppealTaskSerializer
+)
+from academics.models import AcademicYear, AcademicTerm
 from portal.api.permissions import IsAdminOrViceOfficialPermission, IsAdminOrVPReadOnly
 
 
@@ -37,9 +46,19 @@ class StudentProfileViewSet(viewsets.ModelViewSet):
     def get_queryset(self):
         # Enforce Multi-Tenancy Sandbox
         user = self.request.user
-        qs = StudentProfile.objects.all().select_related('user', 'form', 'department').order_by('-created_at')
+        qs = StudentProfile.objects.all().select_related('user', 'form', 'department').prefetch_related('elective_subjects').order_by('-created_at')
         if hasattr(user, 'school') and user.school:
             qs = qs.filter(school=user.school)
+        
+        search = self.request.query_params.get('search')
+        if search:
+            qs = qs.filter(
+                Q(user__first_name__icontains=search) |
+                Q(user__last_name__icontains=search) |
+                Q(user__username__icontains=search) |
+                Q(admission_number__icontains=search)
+            )
+            qs = qs[:20]
         return qs
 
     def perform_create(self, serializer):
@@ -351,3 +370,483 @@ class StudentEnrollmentViewSet(viewsets.ModelViewSet):
             'form_distribution': {item['form__name']: item['count'] for item in form_data if item['form__name']},
             'trend_data': trend_data[-12:] # Last 12 months
         })
+
+
+class DisciplinaryIncidentViewSet(viewsets.ModelViewSet):
+    serializer_class = DisciplinaryIncidentSerializer
+    permission_classes = [IsAuthenticated]
+
+    def get_queryset(self):
+        user = self.request.user
+        qs = DisciplinaryIncident.objects.all().select_related(
+            'student__user', 'term', 'form', 'reported_by', 'assigned_investigator'
+        )
+        
+        # Non-admins only see resolved incidents, or those they reported or investigate
+        if user.role not in ('ADMIN', 'ACCOUNTANT'):
+            qs = qs.filter(Q(status='RESOLVED') | Q(reported_by=user) | Q(assigned_investigator=user))
+        
+        student_id = self.request.query_params.get('student_id')
+        if student_id:
+            qs = qs.filter(student_id=student_id)
+            
+        term_id = self.request.query_params.get('term_id')
+        if term_id:
+            qs = qs.filter(term_id=term_id)
+
+        billing_status = self.request.query_params.get('billing_status')
+        if billing_status:
+            qs = qs.filter(billing_status=billing_status)
+            
+        severity = self.request.query_params.get('severity')
+        if severity and severity != 'ALL':
+            qs = qs.filter(severity=severity)
+
+        status_param = self.request.query_params.get('status')
+        if status_param and status_param != 'ALL':
+            qs = qs.filter(status=status_param)
+
+        search = self.request.query_params.get('search')
+        if search:
+            qs = qs.filter(
+                Q(student__user__first_name__icontains=search) |
+                Q(student__user__last_name__icontains=search) |
+                Q(student__admission_number__icontains=search) |
+                Q(title__icontains=search)
+            )
+            
+        return qs.order_by('-incident_date', '-created_at')
+
+    def perform_create(self, serializer):
+        serializer.save(reported_by=self.request.user)
+
+    @action(detail=False, methods=['post'], url_path='bulk-log')
+    def bulk_log(self, request):
+        if request.user.role not in ('ADMIN', 'TEACHER'):
+            return Response({'detail': 'Only administrators or teachers can log incidents.'}, status=status.HTTP_403_FORBIDDEN)
+            
+        student_ids = request.data.get('students', [])
+        if not student_ids:
+            return Response({'detail': 'Please provide a list of student IDs.'}, status=status.HTTP_400_BAD_REQUEST)
+            
+        title = request.data.get('title')
+        description = request.data.get('description', '')
+        severity = request.data.get('severity', 'MINOR')
+        location = request.data.get('location', '')
+        incident_date = request.data.get('incident_date')
+        term_id = request.data.get('term')
+        form_id = request.data.get('form')
+        
+        if not title:
+            return Response({'detail': 'Please provide an incident title.'}, status=status.HTTP_400_BAD_REQUEST)
+        if not term_id or not form_id:
+            return Response({'detail': 'Please provide term and form associations.'}, status=status.HTTP_400_BAD_REQUEST)
+            
+        school = getattr(request.user, 'school', None)
+        
+        students = StudentProfile.objects.filter(id__in=student_ids)
+        if school:
+            students = students.filter(school=school)
+            
+        if len(students) != len(student_ids):
+            return Response({'detail': 'Some student profiles are invalid or do not belong to this school.'}, status=status.HTTP_400_BAD_REQUEST)
+            
+        created_incidents = []
+        with transaction.atomic():
+            for student in students:
+                incident = DisciplinaryIncident(
+                    school=school,
+                    student=student,
+                    term_id=term_id,
+                    form_id=form_id,
+                    title=title,
+                    description=description,
+                    severity=severity,
+                    location=location,
+                    incident_date=incident_date,
+                    reported_by=request.user
+                )
+                incident.save()
+                created_incidents.append(incident)
+                
+        serializer = self.get_serializer(created_incidents, many=True)
+        return Response(serializer.data, status=status.HTTP_201_CREATED)
+
+    @action(detail=True, methods=['post'], url_path='resolve')
+    def resolve_incident(self, request, pk=None):
+        incident = self.get_object()
+        
+        if request.user.role != 'ADMIN':
+            return Response({'detail': 'Only administrators or Vice Principals can resolve incidents.'}, status=status.HTTP_403_FORBIDDEN)
+            
+        demerits = request.data.get('demerits')
+        surcharge = request.data.get('surcharge', 0.0)
+        sanction = request.data.get('sanction', DisciplinaryIncident.SanctionType.NONE)
+        override_justification = request.data.get('override_justification', '').strip()
+
+        # 1. Validate Demerit Range for the Infraction Type
+        infraction_type = getattr(incident, 'infraction_type', 'CUSTOM')
+        range_map = {
+            'LATENESS': (1, 3),
+            'UNIFORM': (1, 3),
+            'PHONE_USE': (4, 8),
+            'DISRUPTION': (4, 8),
+            'TRUANCY': (9, 15),
+            'FIGHTING': (16, 30),
+            'THEFT': (16, 30),
+            'ASSAULT': (31, 100),
+        }
+        
+        demerits_val = int(demerits or 0)
+        if infraction_type in range_map:
+            min_val, max_val = range_map[infraction_type]
+            if not (min_val <= demerits_val <= max_val):
+                if not override_justification:
+                    return Response({
+                        'detail': f"Demerits for {infraction_type} must be between {min_val} and {max_val} demerit points. An override justification is required if assigning outside this range."
+                    }, status=status.HTTP_400_BAD_REQUEST)
+
+        # 2. Progressive Sanction Check based on projected cumulative points
+        current_term_score = ConductTransaction.objects.filter(
+            student=incident.student,
+            term=incident.term
+        ).aggregate(total=Sum('points'))['total'] or 0
+        
+        projected_score = current_term_score - demerits_val
+        
+        if projected_score <= -40:
+            triggered_sanction = DisciplinaryIncident.SanctionType.COMMITTEE_REVIEW
+        elif projected_score <= -25:
+            triggered_sanction = DisciplinaryIncident.SanctionType.INTERNAL_SUSPENSION
+        elif projected_score <= -10:
+            triggered_sanction = DisciplinaryIncident.SanctionType.DETENTION
+        else:
+            triggered_sanction = DisciplinaryIncident.SanctionType.NONE
+            
+        if triggered_sanction != DisciplinaryIncident.SanctionType.NONE and sanction != triggered_sanction:
+            if not override_justification:
+                return Response({
+                    'detail': f"Progressive sanction '{triggered_sanction}' triggered for cumulative score {projected_score}. An override justification is required if applying '{sanction}' instead."
+                }, status=status.HTTP_400_BAD_REQUEST)
+
+        with transaction.atomic():
+            incident.status = DisciplinaryIncident.Status.RESOLVED
+            incident.is_served = request.data.get('is_served', False)
+            incident.sanction_type = sanction
+            incident.surcharge_amount = Decimal(str(surcharge))
+            incident.override_justification = override_justification or None
+            
+            if incident.surcharge_amount > 0:
+                incident.billing_status = DisciplinaryIncident.BillingStatus.PENDING_INVOICE
+            else:
+                incident.billing_status = DisciplinaryIncident.BillingStatus.NO_SURCHARGE
+                
+            incident.save()
+
+            if demerits_val > 0:
+                points_val = -demerits_val
+                ConductTransaction.objects.create(
+                    school=incident.school,
+                    student=incident.student,
+                    term=incident.term,
+                    incident=incident,
+                    points=points_val,
+                    reason=f"Resolved Incident: {incident.title} (Severity: {incident.get_severity_display()})",
+                    recorded_by=request.user,
+                    justification=override_justification or f"Demerits for {infraction_type}",
+                    sanction=sanction,
+                    is_appealed=False
+                )
+
+        return Response({'success': True, 'status': incident.status})
+
+    @action(detail=True, methods=['post'], url_path='appeal')
+    def appeal_incident(self, request, pk=None):
+        incident = self.get_object()
+        user = request.user
+        is_authorized = False
+        
+        if user.role == 'STUDENT':
+            if incident.student.user == user:
+                is_authorized = True
+        elif user.role == 'PARENT':
+            if incident.student.guardian_email == user.email:
+                is_authorized = True
+                
+        if not is_authorized and user.role not in ('ADMIN', 'TEACHER'):
+            return Response({'detail': 'Permission denied. You can only appeal your own or your child\'s incidents.'}, status=status.HTTP_403_FORBIDDEN)
+            
+        appeal_reason = request.data.get('appeal_reason', '').strip()
+        if not appeal_reason:
+            return Response({'detail': 'Please provide a reason for the appeal.'}, status=status.HTTP_400_BAD_REQUEST)
+            
+        if hasattr(incident, 'appeal_task'):
+            return Response({'detail': 'An appeal has already been submitted for this incident.'}, status=status.HTTP_400_BAD_REQUEST)
+            
+        with transaction.atomic():
+            incident.status = DisciplinaryIncident.Status.APPEALED
+            incident.save()
+            
+            appeal_task = DisciplinaryAppealTask.objects.create(
+                school=incident.school,
+                incident=incident,
+                student=incident.student,
+                term=incident.term,
+                appeal_reason=appeal_reason,
+                status=DisciplinaryAppealTask.Status.PENDING
+            )
+            
+            ConductTransaction.objects.filter(incident=incident).update(is_appealed=True)
+            
+        return Response(DisciplinaryAppealTaskSerializer(appeal_task).data, status=status.HTTP_201_CREATED)
+
+    @action(detail=False, methods=['get'], url_path='analytics')
+    def analytics(self, request):
+        if request.user.role not in ('ADMIN', 'TEACHER'):
+            return Response({'detail': 'Forbidden.'}, status=status.HTTP_403_FORBIDDEN)
+            
+        school = request.user.school
+        active_term = AcademicTerm.objects.filter(school=school, is_active=True).first()
+        if not active_term:
+            return Response({'detail': 'No active term found.'}, status=status.HTTP_400_BAD_REQUEST)
+            
+        # 1. Top 5 most common offenses per term
+        top_offenses = DisciplinaryIncident.objects.filter(
+            term=active_term
+        ).values('infraction_type').annotate(count=Count('id')).order_by('-count')[:5]
+        
+        # 2. Average conduct score per class/form
+        student_points = ConductTransaction.objects.filter(
+            student=OuterRef('student'),
+            term=active_term
+        ).values('student').annotate(total_points=Sum('points')).values('total_points')
+        
+        form_averages = StudentEnrollment.objects.filter(
+            school=school,
+            academic_year=active_term.year,
+            status='ACTIVE'
+        ).annotate(
+            student_score=Coalesce(Subquery(student_points), Value(0))
+        ).values('form__name').annotate(
+            avg_score=Avg('student_score')
+        ).order_by('-avg_score')
+        
+        # 3. Distribution of sanctions applied
+        sanctions_dist = DisciplinaryIncident.objects.filter(
+            term=active_term
+        ).values('sanction_type').annotate(count=Count('id')).order_by('-count')
+        
+        return Response({
+            'top_offenses': list(top_offenses),
+            'form_averages': list(form_averages),
+            'sanctions_distribution': list(sanctions_dist)
+        })
+
+    @action(detail=False, methods=['get'], url_path='export-report')
+    def export_report(self, request):
+        if request.user.role not in ('ADMIN', 'TEACHER'):
+            return Response({'detail': 'Forbidden.'}, status=status.HTTP_403_FORBIDDEN)
+            
+        import csv
+        from django.http import HttpResponse
+        
+        school = request.user.school
+        term_id = request.query_params.get('term_id')
+        
+        qs = DisciplinaryIncident.objects.filter(school=school)
+        if term_id:
+            qs = qs.filter(term_id=term_id)
+            
+        qs = qs.select_related('student__user', 'term', 'form', 'reported_by')
+        
+        response = HttpResponse(content_type='text/csv')
+        response['Content-Disposition'] = 'attachment; filename="disciplinary_report.csv"'
+        
+        writer = csv.writer(response)
+        writer.writerow([
+            'ID', 'Student Name', 'Admission Number', 'Form', 'Term',
+            'Infraction Type', 'Title', 'Severity', 'Status',
+            'Reported By', 'Incident Date', 'Sanction Type',
+            'Is Served', 'Surcharge Amount', 'Billing Status', 'Override Justification'
+        ])
+        
+        for inc in qs:
+            writer.writerow([
+                inc.id,
+                inc.student.user.get_full_name(),
+                inc.student.admission_number,
+                inc.form.name if inc.form else 'N/A',
+                inc.term.get_term_display() if inc.term else 'N/A',
+                inc.infraction_type,
+                inc.title,
+                inc.get_severity_display(),
+                inc.get_status_display(),
+                inc.reported_by.get_full_name() if inc.reported_by else 'N/A',
+                inc.incident_date,
+                inc.get_sanction_type_display(),
+                inc.is_served,
+                inc.surcharge_amount,
+                inc.get_billing_status_display(),
+                inc.override_justification or ''
+            ])
+            
+        return response
+
+
+class ConductTransactionViewSet(viewsets.ModelViewSet):
+    serializer_class = ConductTransactionSerializer
+    permission_classes = [IsAuthenticated]
+
+    def get_queryset(self):
+        user = self.request.user
+        qs = ConductTransaction.objects.all().select_related('student__user', 'term', 'recorded_by')
+        
+        if user.role not in ('ADMIN', 'TEACHER'):
+            qs = qs.filter(student__user=user)
+            
+        student_id = self.request.query_params.get('student_id')
+        if student_id:
+            qs = qs.filter(student_id=student_id)
+            
+        term_id = self.request.query_params.get('term_id')
+        if term_id:
+            qs = qs.filter(term_id=term_id)
+            
+        return qs.order_by('-created_at')
+
+    def perform_create(self, serializer):
+        serializer.save(recorded_by=self.request.user)
+
+    @action(detail=False, methods=['post'], url_path='log-merit')
+    def log_merit(self, request):
+        if request.user.role not in ('ADMIN', 'TEACHER'):
+            return Response({'detail': 'Only administrators or teachers can log merit points.'}, status=status.HTTP_403_FORBIDDEN)
+            
+        student_id = request.data.get('student')
+        points = request.data.get('points')
+        reason = request.data.get('reason')
+        term_id = request.data.get('term')
+        
+        if not student_id or not points or not reason or not term_id:
+            return Response({'detail': 'Missing required fields.'}, status=status.HTTP_400_BAD_REQUEST)
+            
+        try:
+            points_val = int(points)
+            if not (1 <= points_val <= 10):
+                return Response({'detail': 'Merit points must be between +1 and +10.'}, status=status.HTTP_400_BAD_REQUEST)
+        except ValueError:
+            return Response({'detail': 'Invalid points value.'}, status=status.HTTP_400_BAD_REQUEST)
+            
+        student = get_object_or_404(StudentProfile, id=student_id, school=request.user.school)
+        term = get_object_or_404(AcademicTerm, id=term_id, school=request.user.school)
+        
+        with transaction.atomic():
+            tx = ConductTransaction.objects.create(
+                school=request.user.school,
+                student=student,
+                term=term,
+                points=points_val,
+                reason=reason,
+                recorded_by=request.user,
+                justification=f"Logged merit: {reason}"
+            )
+            
+        return Response(ConductTransactionSerializer(tx, context=self.get_serializer_context()).data, status=status.HTTP_201_CREATED)
+
+
+class DisciplinaryAppealTaskViewSet(viewsets.ModelViewSet):
+    serializer_class = DisciplinaryAppealTaskSerializer
+    permission_classes = [IsAuthenticated]
+
+    def get_queryset(self):
+        user = self.request.user
+        qs = DisciplinaryAppealTask.objects.all().select_related('incident', 'student__user', 'term', 'resolved_by')
+        
+        if user.role not in ('ADMIN', 'TEACHER'):
+            if user.role == 'STUDENT':
+                qs = qs.filter(student__user=user)
+            elif user.role == 'PARENT':
+                qs = qs.filter(student__guardian_email=user.email)
+            else:
+                qs = qs.none()
+                
+        return qs.order_by('-created_at')
+
+    @action(detail=True, methods=['post'], url_path='resolve')
+    def resolve_appeal(self, request, pk=None):
+        task = self.get_object()
+        if request.user.role != 'ADMIN':
+            return Response({'detail': 'Only administrators can resolve disciplinary appeals.'}, status=status.HTTP_403_FORBIDDEN)
+            
+        appeal_status = request.data.get('status')
+        committee_remarks = request.data.get('committee_remarks', '')
+        
+        if appeal_status not in (DisciplinaryAppealTask.Status.APPROVED, DisciplinaryAppealTask.Status.REJECTED):
+            return Response({'detail': 'Invalid status. Must be APPROVED or REJECTED.'}, status=status.HTTP_400_BAD_REQUEST)
+            
+        with transaction.atomic():
+            task.status = appeal_status
+            task.committee_remarks = committee_remarks
+            task.resolved_at = timezone.now()
+            task.resolved_by = request.user
+            task.save()
+            
+            incident = task.incident
+            if appeal_status == DisciplinaryAppealTask.Status.APPROVED:
+                incident.status = DisciplinaryIncident.Status.DISMISSED
+                incident.is_served = True
+                incident.save()
+                ConductTransaction.objects.filter(incident=incident).update(points=0, is_appealed=False)
+            else:
+                incident.status = DisciplinaryIncident.Status.RESOLVED
+                incident.save()
+                ConductTransaction.objects.filter(incident=incident).update(is_appealed=False)
+                
+        return Response(DisciplinaryAppealTaskSerializer(task, context=self.get_serializer_context()).data)
+
+
+class SurchargeBillingView(APIView):
+    permission_classes = [IsAuthenticated]
+
+    def post(self, request):
+        if request.user.role not in ('ADMIN', 'ACCOUNTANT'):
+            return Response({'detail': 'Forbidden. Only Accountants or Admins can invoice surcharges.'}, status=403)
+            
+        incident_id = request.data.get('incident_id')
+        fee_category_id = request.data.get('fee_category_id')
+        
+        if not incident_id or not fee_category_id:
+            return Response({'detail': 'Missing incident_id or fee_category_id.'}, status=400)
+            
+        incident = get_object_or_404(DisciplinaryIncident, id=incident_id, school=request.user.school)
+        
+        if incident.billing_status != DisciplinaryIncident.BillingStatus.PENDING_INVOICE:
+            return Response({'detail': 'Incident is not pending invoice or has already been invoiced.'}, status=400)
+            
+        from finance.models import FeeCategory, StudentLedgerAccount, Transaction
+        from finance.engine import TransactionService
+        
+        fee_category = get_object_or_404(FeeCategory, id=fee_category_id, school=request.user.school)
+        
+        ledger_account, created = StudentLedgerAccount.objects.get_or_create(
+            school=incident.school,
+            student=incident.student,
+            defaults={'balance': Decimal('0.00')}
+        )
+
+        with transaction.atomic():
+            txn = TransactionService.process_transaction(
+                ledger=ledger_account,
+                amount=incident.surcharge_amount,
+                transaction_type=Transaction.TransactionType.INVOICE,
+                description=f"Disciplinary Surcharge: {incident.title} (Incident ID: {incident.id})",
+                operator=request.user,
+                term=incident.term,
+                category=fee_category
+            )
+            
+            incident.billing_status = DisciplinaryIncident.BillingStatus.INVOICED
+            incident.ledger_transaction = txn
+            incident.save()
+
+        return Response({'success': True, 'transaction_id': txn.id})

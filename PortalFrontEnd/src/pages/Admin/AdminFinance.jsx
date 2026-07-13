@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import { useSearchParams } from 'react-router-dom';
+import { apiGet, apiPost } from '../../api/auth/client';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
   CreditCard,
@@ -500,6 +501,14 @@ const AdminFinance = () => {
             <History size={18} />
             <span>Transaction History</span>
             {activeTab === 'transactions' && <motion.div layoutId="activeTab" className="active-indicator" />}
+          </button>
+          <button
+            className={`nav-item ${activeTab === 'surcharges' ? 'active' : ''}`}
+            onClick={() => changeTab('surcharges')}
+          >
+            <AlertTriangle size={18} />
+            <span>Surcharges</span>
+            {activeTab === 'surcharges' && <motion.div layoutId="activeTab" className="active-indicator" />}
           </button>
         </FinanceSectionContent>
       </div>
@@ -1637,6 +1646,174 @@ const AdminFinance = () => {
     </motion.div>
   );
 
+  const SurchargesTab = () => {
+    const [pendingSurcharges, setPendingSurcharges] = useState([]);
+    const [loadingSurcharges, setLoadingSurcharges] = useState(true);
+    const [billingIncident, setBillingIncident] = useState(null);
+    const [selectedCategory, setSelectedCategory] = useState('');
+
+    const fetchSurcharges = async () => {
+      try {
+        setLoadingSurcharges(true);
+        const res = await apiGet('/students/disciplinary/?billing_status=PENDING_INVOICE');
+        setPendingSurcharges(res.results || res);
+      } catch (err) {
+        notify("Failed to retrieve pending surcharges.", "error");
+      } finally {
+        setLoadingSurcharges(false);
+      }
+    };
+
+    useEffect(() => {
+      fetchSurcharges();
+    }, []);
+
+    const handleBillSurcharge = async (e) => {
+      e.preventDefault();
+      if (!selectedCategory) {
+        notify("Please select a valid fee category.", "error");
+        return;
+      }
+      setSubmitting(true);
+      try {
+        await apiPost('/students/disciplinary/surcharge-billing/', {
+          incident_id: billingIncident.id,
+          fee_category_id: selectedCategory
+        });
+        notify("Surcharge successfully billed to student ledger.", "success");
+        setBillingIncident(null);
+        fetchSurcharges();
+        fetchData();
+      } catch (err) {
+        notify(err.message || "Failed to invoice surcharge.", "error");
+      } finally {
+        setSubmitting(false);
+      }
+    };
+
+    return (
+      <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="tab-content-v2">
+        <div className="section-header-v2 u-mb-8">
+          <div className="u-flex-col">
+            <h2 className="u-text-2xl u-font-black u-tracking-tight">Pending Disciplinary Surcharges</h2>
+            <p className="u-text-muted u-text-sm">Invoice damage fines and other behavioral surcharges directly to student ledger accounts.</p>
+          </div>
+        </div>
+
+        {loadingSurcharges ? (
+          <div className="u-py-12 u-text-center">
+            <RefreshCw size={24} className="fa-spin u-text-muted" />
+            <p className="u-text-muted u-mt-4">Loading pending surcharges...</p>
+          </div>
+        ) : pendingSurcharges.length === 0 ? (
+          <GlassCard className="u-py-16 u-text-center">
+            <CheckCircle size={48} className="u-text-emerald u-mb-4" />
+            <h3>No Pending Surcharges</h3>
+            <p className="u-text-muted">All disciplinary fines have been successfully cleared and invoiced.</p>
+          </GlassCard>
+        ) : (
+          <GlassCard className="elite-border">
+            <div className="table-responsive">
+              <table className="v2-table elite">
+                <thead>
+                  <tr>
+                    <th>Student</th>
+                    <th>Incident Details</th>
+                    <th>Date</th>
+                    <th>Surcharge Amount</th>
+                    <th className="u-text-right">Actions</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {pendingSurcharges.map(inc => (
+                    <tr key={inc.id}>
+                      <td>
+                        <div className="student-profile-mini">
+                          <div className="avatar">{inc.student_name?.charAt(0)}</div>
+                          <div className="info">
+                            <span className="name">{inc.student_name}</span>
+                            <span className="class">{inc.admission_number}</span>
+                          </div>
+                        </div>
+                      </td>
+                      <td>
+                        <div className="u-flex-col">
+                          <strong>{inc.title}</strong>
+                          <span className="u-text-xs u-text-muted">{inc.description}</span>
+                        </div>
+                      </td>
+                      <td>{inc.incident_date}</td>
+                      <td>
+                        <span className="balance-chip debt">
+                          GH₵ {parseFloat(inc.surcharge_amount).toLocaleString()}
+                        </span>
+                      </td>
+                      <td className="u-text-right">
+                        <PremiumButton
+                          variant="primary"
+                          size="xs"
+                          onClick={() => {
+                            setBillingIncident(inc);
+                            setSelectedCategory(categories[0]?.id || '');
+                          }}
+                        >
+                          Generate Invoice
+                        </PremiumButton>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </GlassCard>
+        )}
+
+        {billingIncident && (
+          <PremiumModal
+            isOpen={true}
+            onClose={() => setBillingIncident(null)}
+            title={`Invoice Surcharge: ${billingIncident.student_name}`}
+          >
+            <form onSubmit={handleBillSurcharge} className="finance-form-v2">
+              <div className="form-group-v2">
+                <label>Billing Category</label>
+                <select
+                  value={selectedCategory}
+                  onChange={(e) => setSelectedCategory(e.target.value)}
+                  className="v2-select"
+                  required
+                >
+                  <option value="">-- Select Category --</option>
+                  {categories.map(cat => (
+                    <option key={cat.id} value={cat.id}>{cat.name}</option>
+                  ))}
+                </select>
+                <small className="help-text">Choose the revenue code where this surcharge will be logged.</small>
+              </div>
+
+              <div className="form-group-v2">
+                <label>Surcharge Amount</label>
+                <div className="v2-input-display" style={{ background: 'hsla(0,0%,0%,0.2)', padding: '0.8rem', borderRadius: '8px', border: '1px solid hsla(0,0%,100%,0.08)' }}>
+                  <strong>GH₵ {parseFloat(billingIncident.surcharge_amount).toLocaleString()}</strong>
+                </div>
+              </div>
+
+              <div className="modal-actions-row">
+                <PremiumButton type="button" variant="glass" onClick={() => setBillingIncident(null)}>
+                  Cancel
+                </PremiumButton>
+                <PremiumButton type="submit" variant="primary" loading={submitting}>
+                  Generate Invoice
+                </PremiumButton>
+              </div>
+            </form>
+          </PremiumModal>
+        )}
+      </motion.div>
+    );
+  };
+
+
   const LedgerTab = () => (
     <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="tab-content-v2">
       <div className="section-header-v2 u-mb-8">
@@ -1852,6 +2029,7 @@ const AdminFinance = () => {
           {activeTab === 'departments' && <DepartmentsTab key="departments" />}
           {activeTab === 'ledger' && <LedgerTab key="ledger" />}
           {activeTab === 'transactions' && <TransactionsTab key="transactions" />}
+          {activeTab === 'surcharges' && <SurchargesTab key="surcharges" />}
           {activeTab === 'settings' && <SettingsTab key="settings" />}
         </AnimatePresence>
 

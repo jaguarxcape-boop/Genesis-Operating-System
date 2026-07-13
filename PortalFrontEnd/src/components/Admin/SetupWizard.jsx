@@ -250,7 +250,7 @@ export default function SetupWizard({ onComplete }) {
       setSuccess('Institutional identity and contact verified.');
       setTimeout(() => setCurrentStep(2), 800);
     } catch (err) {
-      setError(err.response?.data || err.message);
+      setError(err.data || err.message);
     } finally {
       setLoading(false);
     }
@@ -268,7 +268,7 @@ export default function SetupWizard({ onComplete }) {
       setSuccess('Visual branding applied.');
       setTimeout(() => setCurrentStep(3), 800);
     } catch (err) {
-      setError(err.response?.data || err.message);
+      setError(err.data || err.message);
     } finally {
       setLoading(false);
     }
@@ -285,7 +285,7 @@ export default function SetupWizard({ onComplete }) {
       }
       setTimeout(() => setCurrentStep(4), 800);
     } catch (err) {
-      setError(err.response?.data || err.message);
+      setError(err.data || err.message);
     } finally {
       setLoading(false);
     }
@@ -394,7 +394,7 @@ export default function SetupWizard({ onComplete }) {
       setTimeout(() => setCurrentStep(5), 1000);
     } catch (err) {
       console.error('Foundation error:', err);
-      setError(err.response?.data || err.message || 'Failed to finalize foundation.');
+      setError(err.data || err.message || 'Failed to finalize foundation.');
     } finally {
       setLoading(false);
     }
@@ -412,7 +412,7 @@ export default function SetupWizard({ onComplete }) {
         setCurrentStep(6);
       }
     } catch (err) {
-      setError(err.response?.data || err.message || 'No previous settings found to synchronize.');
+      setError(err.data || err.message || 'No previous settings found to synchronize.');
       setTimeout(() => setCurrentStep(6), 2500);
     } finally {
       setLoading(false);
@@ -437,7 +437,7 @@ export default function SetupWizard({ onComplete }) {
       setAvailableYears(yData?.results || (Array.isArray(yData) ? yData : []));
       setAvailableTerms(tData?.results || (Array.isArray(tData) ? tData : []));
     } catch (err) {
-      setError(err.response?.data?.detail || "Failed to seal the term. Please ensure results are released.");
+      setError(err.data || err.message || "Failed to seal the term. Please ensure results are released.");
     } finally {
       setLoading(false);
     }
@@ -458,8 +458,7 @@ export default function SetupWizard({ onComplete }) {
       setAvailableYears(yData?.results || (Array.isArray(yData) ? yData : []));
       setAvailableTerms(tData?.results || (Array.isArray(tData) ? tData : []));
     } catch (err) {
-      const detail = err.response?.data?.detail || err.response?.data?.__all__?.[0] || "Failed to archive. Institutional lock remains active.";
-      setError(detail);
+      setError(err.data || err.message || "Failed to archive. Institutional lock remains active.");
     } finally {
       setLoading(false);
     }
@@ -504,8 +503,7 @@ export default function SetupWizard({ onComplete }) {
 
       onComplete();
     } catch (err) {
-      const detail = err?.data?.detail || err?.detail || err?.message || 'Resume failed. Please re-verify the institutional setup.';
-      setError(detail);
+      setError(err.data || err.message || 'Resume failed. Please re-verify the institutional setup.');
     } finally {
       setLoading(false);
     }

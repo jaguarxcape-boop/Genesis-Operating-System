@@ -1062,6 +1062,15 @@ class DashboardView(APIView):
                 term_active = False
         if user_role == "STUDENT":
             response = self._get_student_dashboard(request.user)
+        elif user_role == "PARENT":
+            from students.models import StudentProfile
+            student = StudentProfile.objects.filter(guardian_email=request.user.email).first()
+            if not student:
+                return Response(
+                    {"detail": "No student profile associated with this parent email."},
+                    status=status.HTTP_404_NOT_FOUND,
+                )
+            response = self._get_student_dashboard(request.user, parent_student=student)
         elif user_role == "TEACHER":
             response = self._get_teacher_dashboard(request.user)
         elif user_role == "ADMIN":
@@ -1079,10 +1088,13 @@ class DashboardView(APIView):
 
         return response
 
-    def _get_student_dashboard(self, user):
+    def _get_student_dashboard(self, user, parent_student=None):
         """Build student dashboard data using current system models"""
         try:
-            student = StudentProfile.objects.get(user=user)
+            if parent_student:
+                student = parent_student
+            else:
+                student = StudentProfile.objects.get(user=user)
         except StudentProfile.DoesNotExist:
             return Response({"detail": "Student profile not found."}, status=404)
 
@@ -1245,6 +1257,74 @@ class DashboardView(APIView):
             ).first()
             term_remark = remark_obj.remark if remark_obj else None
 
+        # Conduct Points calculation
+        from students.models import ConductTransaction, DisciplinaryIncident
+        from students.serializers import DisciplinaryIncidentSerializer, ConductTransactionSerializer
+        
+        term_conduct_score = 0
+        conduct_grade = 'Excellent (A)'
+        conduct_remark = "Exemplary conduct and discipline demonstrated throughout the term."
+        promotion_status = "Promoted"
+        incidents_data = []
+        merits_data = []
+        
+        if active_term:
+            term_conduct_score = ConductTransaction.objects.filter(
+                student=student,
+                term=active_term
+            ).aggregate(total=Sum('points'))['total'] or 0
+            
+            if term_conduct_score >= 0:
+                conduct_grade = 'Excellent (A)'
+                conduct_remark = "Exemplary conduct and discipline demonstrated throughout the term."
+            elif term_conduct_score >= -5:
+                conduct_grade = 'Very Good (B)'
+                conduct_remark = "Good behavior with minor lapses."
+            elif term_conduct_score >= -15:
+                conduct_grade = 'Satisfactory (C)'
+                conduct_remark = "Satisfactory behavior, but needs improvement in certain areas."
+            else:
+                conduct_grade = 'Needs Improvement (F)'
+                conduct_remark = "Conduct is unsatisfactory. Immediate corrective action required."
+                
+            has_active_severe = DisciplinaryIncident.objects.filter(
+                student=student,
+                term__year=active_term.year,
+                is_served=False,
+                severity__in=['MAJOR', 'SEVERE']
+            ).exists()
+            
+            year_demerits = ConductTransaction.objects.filter(
+                student=student,
+                term__year=active_term.year
+            ).aggregate(total=Sum('points'))['total'] or 0
+            
+            year_merits = ConductTransaction.objects.filter(
+                student=student,
+                term__year=active_term.year,
+                points__gt=0
+            ).aggregate(total=Sum('points'))['total'] or 0
+            
+            is_held = False
+            if has_active_severe or year_demerits <= -50:
+                if year_merits >= 20 and year_demerits >= -52:
+                    is_held = False
+                else:
+                    is_held = True
+                    
+            if is_held:
+                promotion_status = "Held for Conduct"
+            elif year_demerits <= -40:
+                promotion_status = "Borderline / Pending Review"
+            else:
+                promotion_status = "Promoted"
+                
+            incidents_qs = DisciplinaryIncident.objects.filter(student=student, term=active_term)
+            incidents_data = DisciplinaryIncidentSerializer(incidents_qs, many=True).data
+            
+            merits_qs = ConductTransaction.objects.filter(student=student, term=active_term, points__gt=0)
+            merits_data = ConductTransactionSerializer(merits_qs, many=True).data
+
         # Recent grades (last 5) - only from released terms
         recent_grades_qs = (
             GradeResult.objects.filter(
@@ -1306,6 +1386,14 @@ class DashboardView(APIView):
                     "present": attended_count,
                     "absent": total_sessions - attended_count,
                 },
+                "conduct": {
+                    "score": term_conduct_score,
+                    "grade": conduct_grade,
+                    "remark": conduct_remark,
+                    "promotion_status": promotion_status,
+                    "incidents": incidents_data,
+                    "merits": merits_data
+                }
             }
         )
 
@@ -1632,6 +1720,46 @@ class DashboardView(APIView):
                 }
             )
 
+        unsubmitted_teachers_count = 0
+        total_unrecorded_grades = 0
+
+        if active_term:
+            from staff.models import SubjectAssignmentToTeacher
+            from academics.models import GradeResult
+
+            # Get all subject assignments to teachers for this term
+            assignments = SubjectAssignmentToTeacher.objects.filter(school=school, term=active_term)
+            
+            # Get current enrollments
+            enrollments = StudentEnrollment.objects.filter(
+                school=school, 
+                academic_year=active_term.year, 
+                is_current=True
+            )
+            
+            unsubmitted_teachers = set()
+            for assignment in assignments:
+                form_students = enrollments.filter(form=assignment.form)
+                student_count = form_students.count()
+                if student_count == 0:
+                    continue
+                
+                # Get existing COMPLETE grades
+                complete_grades_count = GradeResult.objects.filter(
+                    school=school,
+                    term=active_term,
+                    subject=assignment.subject,
+                    student__in=[e.student_id for e in form_students],
+                    entry_status='COMPLETE'
+                ).count()
+                
+                unrecorded_in_assignment = student_count - complete_grades_count
+                if unrecorded_in_assignment > 0:
+                    total_unrecorded_grades += unrecorded_in_assignment
+                    unsubmitted_teachers.add(assignment.teacher_id)
+            
+            unsubmitted_teachers_count = len(unsubmitted_teachers)
+
         dashboard_data = {
             "role": "ADMIN",
             "readiness_score": score,
@@ -1644,6 +1772,8 @@ class DashboardView(APIView):
                 "total_forms": count_forms,
                 "pending_promotions": pending_promotions,
                 "unsettled_arrears": float(abs(unsettled_arrears)),
+                "unsubmitted_teachers": unsubmitted_teachers_count,
+                "unrecorded_grades": total_unrecorded_grades,
             },
             "roadmap": roadmap,
             "tasks": tasks,
@@ -1765,13 +1895,9 @@ class TeacherClassStudentsView(APIView):
             year = term.year
             form = assignment.form
 
-            # 2. Get students enrolled in this form for this SPECIFIC year (prevents validation mismatch)
-            if year.is_active:
-                enrollments = StudentEnrollment.objects.filter(form=form, is_current=True)
-            else:
-                enrollments = StudentEnrollment.objects.filter(form=form, academic_year=year)
-            
-            enrollments = enrollments.select_related("student__user")
+            # 2. Get eligible enrollments for this assignment (respecting core/elective rules and active year)
+            from portal.grade_context import eligible_enrollments_for_assignment
+            enrollments = eligible_enrollments_for_assignment(assignment)
 
             for enr in enrollments:
                 # 3. Find or Create Grade Record for this specific term
@@ -1891,14 +2017,11 @@ class TeacherClassStudentsView(APIView):
                     }
                 )
 
-        # Fetch criteria (Priority: Term-specific -> Global Active -> Default)
+        # Fetch criteria (Priority: Term-specific -> Global Active -> Auto-Provisioned Default)
         # Note: If assign_type is SUBJECT, 'term' is defined. If FORM, we use active_term.
         target_term = term if assign_type == "SUBJECT" else active_term
-        criteria = (
-            target_term.grading_criteria
-            if target_term and target_term.grading_criteria
-            else GradingCriteria.objects.filter(school=school, is_active=True).first()
-        )
+        from academics.models import resolve_or_provision_grading_criteria
+        criteria = resolve_or_provision_grading_criteria(school, target_term)
 
         conduct_options = []
         if assign_type == "FORM":
@@ -2586,11 +2709,8 @@ class TeacherProfileView(APIView):
             if active_year
             else None
         )
-        criteria = (
-            active_term.grading_criteria
-            if active_term and active_term.grading_criteria
-            else GradingCriteria.objects.filter(school=school, is_active=True).first()
-        )
+        from academics.models import resolve_or_provision_grading_criteria
+        criteria = resolve_or_provision_grading_criteria(school, active_term)
 
         data = {
             "username": request.user.username,
@@ -3576,20 +3696,8 @@ class TeacherClassExcelExportView(APIView):
                 SubjectAssignmentToTeacher, id=assignment_id, teacher__user=request.user
             )
             # Fetch students enrolled in this form for the current term
-            from students.models import StudentEnrollment
-
-            if assignment.term.year.is_active:
-                enrollments = StudentEnrollment.objects.filter(
-                    form=assignment.form,
-                    is_current=True,
-                )
-            else:
-                enrollments = StudentEnrollment.objects.filter(
-                    form=assignment.form,
-                    academic_year=assignment.term.year,
-                )
-                
-            enrollments = enrollments.select_related("student", "student__user")
+            from portal.grade_context import eligible_enrollments_for_assignment
+            enrollments = eligible_enrollments_for_assignment(assignment)
 
             for en in enrollments:
                 grade = GradeResult.objects.filter(
@@ -3720,16 +3828,22 @@ class TeacherClassExcelImportView(APIView):
                 if not adm_no or "certified by" in adm_no.lower():
                     continue
 
-                enrollment = StudentEnrollment.objects.filter(
-                    student__admission_number=adm_no,
-                    form=assignment.form,
-                    academic_year=term.year,
-                    is_current=True,
-                ).first()
+                if isinstance(assignment, SubjectAssignmentToTeacher):
+                    from portal.grade_context import eligible_enrollments_for_assignment
+                    enrollment = eligible_enrollments_for_assignment(assignment).filter(
+                        student__admission_number=adm_no
+                    ).first()
+                else:
+                    enrollment = StudentEnrollment.objects.filter(
+                        student__admission_number=adm_no,
+                        form=assignment.form,
+                        academic_year=term.year,
+                        is_current=True,
+                    ).first()
 
                 if not enrollment:
                     results["errors"].append(
-                        f"Row {adm_no}: Student not found in this class context."
+                        f"Row {adm_no}: Student not found or not enrolled in this subject/class context."
                     )
                     continue
 
@@ -3862,16 +3976,22 @@ class TeacherChunkedImportView(APIView):
                 if not adm_no or "certified by" in adm_no.lower():
                     continue
 
-                enrollment = StudentEnrollment.objects.filter(
-                    student__admission_number=adm_no,
-                    form=assignment.form,
-                    academic_year=term.year,
-                    is_current=True,
-                ).first()
+                if isinstance(assignment, SubjectAssignmentToTeacher):
+                    from portal.grade_context import eligible_enrollments_for_assignment
+                    enrollment = eligible_enrollments_for_assignment(assignment).filter(
+                        student__admission_number=adm_no
+                    ).first()
+                else:
+                    enrollment = StudentEnrollment.objects.filter(
+                        student__admission_number=adm_no,
+                        form=assignment.form,
+                        academic_year=term.year,
+                        is_current=True,
+                    ).first()
 
                 if not enrollment:
                     results["errors"].append(
-                        f"Student {adm_no}: Not found in this class context."
+                        f"Student {adm_no}: Not found or not enrolled in this subject/class context."
                     )
                     continue
 

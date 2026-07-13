@@ -77,8 +77,9 @@ export const deleteForm = async (id) => {
 };
 
 // --- Subjects ---
-export const getSubjects = async () => {
-    return await apiGet(`${API_BASE}/subjects/`);
+export const getSubjects = async (params = {}) => {
+    const query = new URLSearchParams(params).toString();
+    return await apiGet(`${API_BASE}/subjects/${query ? `?${query}` : ''}`);
 };
 
 export const createSubject = async (payload) => {
@@ -140,4 +141,46 @@ export const cloneFormCurriculum = async (departmentId, from_form_id, to_form_id
         from_form_id,
         to_form_id
     });
+};
+
+// --- Grade Result CRUD ---
+export const getGrades = async (params = {}) => {
+    const query = new URLSearchParams(params).toString();
+    return await apiGet(`${API_BASE}/grades/${query ? `?${query}` : ''}`);
+};
+
+export const updateGrade = async (id, payload) => {
+    return await apiPatch(`${API_BASE}/grades/${id}/`, payload);
+};
+
+export const createGrade = async (payload) => {
+    return await apiPost(`${API_BASE}/grades/`, payload);
+};
+
+export const bulkRecalculateGrades = async (payload) => {
+    return await apiPost(`${API_BASE}/grades/bulk-recalculate/`, payload);
+};
+
+// --- Class Teacher Remarks CRUD ---
+export const getRemarks = async (params = {}) => {
+    const query = new URLSearchParams(params).toString();
+    return await apiGet(`${API_BASE}/remarks/${query ? `?${query}` : ''}`);
+};
+
+export const updateRemark = async (id, payload) => {
+    return await apiPatch(`${API_BASE}/remarks/${id}/`, payload);
+};
+
+export const createRemark = async (payload) => {
+    return await apiPost(`${API_BASE}/remarks/`, payload);
+};
+
+// --- Promotion Decisions CRUD ---
+export const getPromotionsList = async (params = {}) => {
+    const query = new URLSearchParams(params).toString();
+    return await apiGet(`${API_BASE}/promotions/${query ? `?${query}` : ''}`);
+};
+
+export const updatePromotionDecision = async (id, payload) => {
+    return await apiPatch(`${API_BASE}/promotions/${id}/`, payload);
 };

@@ -16,6 +16,76 @@ from students.models import StudentProfile, StudentEnrollment
 from academics.models import AcademicYear, Department, SchoolForm
 from portal.tenant_context import set_current_school_id, set_genesis_context
 
+def seed_subjects_and_link_forms(school):
+    from academics.models import Subject
+    print("--- SEEDING STANDARD SUBJECTS AND LINKING TO FORMS ---")
+    
+    # 1. Ensure all standard departments exist
+    depts_data = [
+        ('EARLY_GRADE', 'Early Grade'),
+        ('LOWER_PRIMARY', 'Lower Primary'),
+        ('UPPER_PRIMARY', 'Upper Primary'),
+        ('JHS', 'JHS'),
+        ('SHS', 'Senior High School'),
+    ]
+    departments = {}
+    for code, label in depts_data:
+        dept, _ = Department.objects.get_or_create(
+            school=school, 
+            name=code
+        )
+        departments[code] = dept
+
+    # 2. Define standard subjects per department
+    subjects_data = [
+        ('Language & Literacy', 'LANG', ['EARLY_GRADE']),
+        ('Numeracy', 'NUM', ['EARLY_GRADE']),
+        ('Creative Arts', 'ARTS', ['EARLY_GRADE', 'LOWER_PRIMARY', 'UPPER_PRIMARY']),
+        ('Our World Our People', 'OWOP', ['EARLY_GRADE', 'LOWER_PRIMARY', 'UPPER_PRIMARY']),
+        ('Religious & Moral Education', 'RME', ['EARLY_GRADE', 'LOWER_PRIMARY', 'UPPER_PRIMARY', 'JHS']),
+        ('Mathematics', 'MATH', ['LOWER_PRIMARY', 'UPPER_PRIMARY']),
+        ('English Language', 'ENG', ['LOWER_PRIMARY', 'UPPER_PRIMARY']),
+        ('Science', 'SCI', ['LOWER_PRIMARY', 'UPPER_PRIMARY']),
+        ('Social Studies', 'SOC', ['UPPER_PRIMARY']),
+        ('Computing', 'COMP', ['UPPER_PRIMARY']),
+        ('Ghanaian Language', 'GHL', ['LOWER_PRIMARY', 'UPPER_PRIMARY', 'JHS']),
+        ('Mathematics', 'JHS-MATH', ['JHS']),
+        ('English Language', 'JHS-ENG', ['JHS']),
+        ('Science', 'JHS-SCI', ['JHS']),
+        ('Social Studies', 'JHS-SOC', ['JHS']),
+        ('Computing', 'JHS-COMP', ['JHS']),
+        ('Career Technology', 'CA-TECH', ['JHS']),
+        ('Creative Arts and Design', 'CAD', ['JHS']),
+        ('Physical and Health Education', 'PHE', ['EARLY_GRADE', 'JHS']),
+        ('Core Mathematics', 'SHS-MATH', ['SHS']),
+        ('Core English Language', 'SHS-ENG', ['SHS']),
+        ('Integrated Science', 'SHS-SCI', ['SHS']),
+        ('Social Studies', 'SHS-SOC', ['SHS']),
+        ('Computing / ICT', 'SHS-ICT', ['SHS']),
+    ]
+
+    subject_count = 0
+    for name, code_base, dept_codes in subjects_data:
+        for d_code in dept_codes:
+            if d_code not in departments:
+                continue
+            
+            subj, _ = Subject.objects.get_or_create(
+                school=school,
+                name=name,
+                code=f"{code_base}-{d_code}",
+                department=departments[d_code],
+                defaults={'is_core': True}
+            )
+            
+            # Link this subject to ALL SchoolForms belonging to this department
+            matching_forms = SchoolForm.objects.filter(school=school, department=departments[d_code])
+            if matching_forms.exists():
+                subj.forms.add(*matching_forms)
+                subject_count += 1
+                
+    print(f"--> Registered and linked {subject_count} subject-form associations.")
+
 def seed_students():
     print("--- SEEDING STUDENTS ACROSS ALL CLASSES ---")
     
@@ -138,7 +208,13 @@ def seed_students():
                 if seeded_count % 50 == 0:
                     print(f">>> Processed {seeded_count} students...")
 
+    # Seed subjects and establish form mappings
+    seed_subjects_and_link_forms(school)
+
     print(f"--- SEEDING COMPLETE: {seeded_count} new students enrolled ---")
+
+if __name__ == "__main__":
+    seed_students()
 
 if __name__ == "__main__":
     seed_students()

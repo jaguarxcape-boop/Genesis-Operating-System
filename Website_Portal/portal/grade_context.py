@@ -21,25 +21,32 @@ def eligible_enrollments_for_assignment(assignment):
     if not assignment.term_id or not assignment.term.year_id:
         return StudentEnrollment.objects.none()
 
-    queryset = (
-        StudentEnrollment.objects.select_related(
-            "student__user", "form", "department", "academic_year"
+    if assignment.term.year.is_active:
+        queryset = StudentEnrollment.objects.filter(
+            form=assignment.form,
+            is_current=True,
+            student__is_active=True,
+            student__is_alumnus=False,
+            status=StudentEnrollment.EnrollmentStatus.ACTIVE,
         )
-        .filter(
+    else:
+        queryset = StudentEnrollment.objects.filter(
             academic_year=assignment.term.year,
             form=assignment.form,
             student__is_active=True,
             student__is_alumnus=False,
             status=StudentEnrollment.EnrollmentStatus.ACTIVE,
         )
-        .order_by(
-            "student__user__last_name",
-            "student__user__first_name",
-            "student__admission_number",
-        )
+
+    queryset = queryset.select_related(
+        "student", "student__user", "form", "department", "academic_year"
+    ).order_by(
+        "student__user__last_name",
+        "student__user__first_name",
+        "student__admission_number",
     )
 
-    if assignment.subject.is_elective:
+    if not assignment.subject.is_core or assignment.subject.is_elective:
         queryset = queryset.filter(
             student__elective_subjects=assignment.subject
         ).distinct()
@@ -132,7 +139,7 @@ def ensure_student_grade_rows_for_term(student_profile, term, *, subject_ids=Non
 
     for assignment in assignments:
         if (
-            assignment.subject.is_elective
+            (not assignment.subject.is_core or assignment.subject.is_elective)
             and assignment.subject_id not in elective_subject_ids
         ):
             continue

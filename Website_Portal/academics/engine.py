@@ -98,11 +98,20 @@ class ResultAggregator:
         student = StudentProfile.objects.select_related('user').get(pk=student_id)
         term = AcademicTerm.objects.select_related('year').get(pk=term_id)
         
+        import sys
+        from portal.tenant_context import get_current_school_id
+        sys.stderr.write(f"\nENGINE get_report_card_data - school_id context: {get_current_school_id()}\n")
+        sys.stderr.write(f"ENGINE student_id: {student.id}, year_id: {term.year_id}\n")
+        
         # 1. Resolve Enrollment
-        enrollment = StudentEnrollment.objects.filter(
+        enrollment_qs = StudentEnrollment.objects.filter(
             student=student,
             academic_year=term.year
-        ).select_related('form__department').first()
+        )
+        sys.stderr.write(f"ENGINE ENROLLMENTS COUNT (Tenant Filtered): {enrollment_qs.count()}\n")
+        sys.stderr.write(f"ENGINE ENROLLMENTS COUNT (Unfiltered): {StudentEnrollment.unfiltered_objects.filter(student=student, academic_year=term.year).count()}\n")
+        
+        enrollment = enrollment_qs.select_related('form__department').first()
 
         if not enrollment:
             return None
@@ -157,6 +166,34 @@ class ResultAggregator:
             status='ACTIVE'
         ).count()
 
+        # Disciplinary conduct calculations
+        from django.db.models import Sum
+        from students.models import ConductTransaction, DisciplinaryIncident
+        
+        demerits = ConductTransaction.objects.filter(
+            student=student,
+            term=term
+        ).aggregate(total=Sum('points'))['total'] or 0
+
+        # Suggested grade
+        if demerits >= 0:
+            suggested_grade = 'Excellent (A)'
+            suggested_remark = "Exemplary conduct and discipline demonstrated throughout the term."
+        elif demerits >= -5:
+            suggested_grade = 'Very Good (B)'
+            suggested_remark = "Good behavior with minor lapses."
+        elif demerits >= -15:
+            suggested_grade = 'Satisfactory (C)'
+            suggested_remark = "Satisfactory behavior, but needs improvement in certain areas."
+        else:
+            suggested_grade = 'Needs Improvement (F)'
+            suggested_remark = "Conduct is unsatisfactory. Immediate improvement and corrective action required."
+
+        incident_count = DisciplinaryIncident.objects.filter(
+            student=student,
+            term=term
+        ).count()
+
         return {
             'student_info': {
                 'name': student.user.get_full_name(),
@@ -179,5 +216,11 @@ class ResultAggregator:
                 'days_present': attendance_stats['present'],
                 'total_days_marked': attendance_stats['total']
             },
-            'form_teacher': form_teacher.teacher.user.get_full_name() if form_teacher else "Not Assigned"
+            'form_teacher': form_teacher.teacher.user.get_full_name() if form_teacher else "Not Assigned",
+            'disciplinary': {
+                'demerit_points': demerits,
+                'suggested_conduct_grade': suggested_grade,
+                'suggested_conduct_remark': suggested_remark,
+                'incident_count': incident_count,
+            }
         }

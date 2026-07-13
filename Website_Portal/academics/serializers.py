@@ -110,3 +110,15 @@ class GradeAuditLogSerializer(TenantAwareSerializerMixin, serializers.ModelSeria
     class Meta:
         model = GradeAuditLog
         fields = '__all__'
+
+class PromotionDecisionSerializer(TenantAwareSerializerMixin, serializers.ModelSerializer):
+    student_name = serializers.CharField(source='student.user.get_full_name', read_only=True)
+    admission_number = serializers.CharField(source='student.admission_number', read_only=True)
+    from_form_name = serializers.CharField(source='from_form.name', read_only=True)
+    to_form_name = serializers.CharField(source='to_form.name', read_only=True)
+
+    class Meta:
+        from students.models import PromotionDecision
+        model = PromotionDecision
+        fields = '__all__'
+        read_only_fields = ['school', 'decided_by', 'decision_date']

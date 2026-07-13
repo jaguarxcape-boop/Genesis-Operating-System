@@ -19,6 +19,7 @@ import {
   Shield,
   ShieldCheck,
   AlertCircle,
+  AlertTriangle,
   ChevronDown
 } from 'lucide-react'
 import { Link, useLocation } from 'react-router-dom'
@@ -27,6 +28,7 @@ import { useAuth } from '../../hooks/useAuth'
 import { useAuthStore } from '../../store/authStore'
 import { PATHS } from '../../routes/paths'
 import useTenantStore from '../../store/tenantStore'
+import logo from '../../assets/logo.png'
 import './Sidebar.css'
 
 const StudentNav = () => {
@@ -65,9 +67,11 @@ const StudentNav = () => {
       <Link to={PATHS.STUDENT.PROFILE} className={`nav-link-premium ${isActive(PATHS.STUDENT.PROFILE) ? 'active' : ''}`}>
         <UserCircle size={20} /> <span>My Profile</span>
       </Link>
+      {/* Ghosted for now: Finance & Payments
       <Link to={PATHS.STUDENT.FINANCE} className={`nav-link-premium ${isActive(PATHS.STUDENT.FINANCE) ? 'active' : ''}`}>
         <CreditCard size={20} /> <span>Finance & Payments</span>
       </Link>
+      */}
       <Link to={PATHS.COMMON.FAQ} className={`nav-link-premium ${isActive(PATHS.COMMON.FAQ) ? 'active' : ''}`}>
         <HelpCircle size={20} /> <span>Help Hub (FAQ)</span>
       </Link>
@@ -220,12 +224,14 @@ const AdminNav = () => {
             <Link to={PATHS.ADMIN.PEOPLE_BASE} className={`nav-link-premium ${isActive(PATHS.ADMIN.PEOPLE_BASE) ? 'active' : ''}`}>
               <Users size={20} /> <span>People & Identity</span>
             </Link>
+            {/* Ghosted for now: Role Definitions & Permissions
             <Link to={PATHS.ADMIN.ROLES} className={`nav-link-premium ${isActive(PATHS.ADMIN.ROLES) ? 'active' : ''}`}>
               <ShieldCheck size={20} /> <span>Role Definitions</span>
             </Link>
             <Link to={PATHS.ADMIN.PERMISSIONS} className={`nav-link-premium ${isActive(PATHS.ADMIN.PERMISSIONS) ? 'active' : ''}`}>
               <Shield size={20} /> <span>Permissions</span>
             </Link>
+            */}
           </>
         )}
         <Link to={PATHS.ADMIN.GRADING_SETTINGS} className={`nav-link-premium ${isActive(PATHS.ADMIN.GRADING_SETTINGS) ? 'active' : ''}`}>
@@ -242,12 +248,15 @@ const AdminNav = () => {
         <Link to={PATHS.ADMIN.ACADEMICS_BASE} className={`nav-link-premium ${isActive(PATHS.ADMIN.ACADEMICS_BASE) ? 'active' : ''}`}>
           <BookOpen size={20} /> <span>Academics Core</span>
         </Link>
+        <Link to={PATHS.ADMIN.ACADEMIC_CRUD} className={`nav-link-premium ${isActive(PATHS.ADMIN.ACADEMIC_CRUD) ? 'active' : ''}`}>
+          <FileText size={20} /> <span>Academic Records</span>
+        </Link>
         <Link to={PATHS.ADMIN.MOCK_EXAMS} className={`nav-link-premium ${isActive(PATHS.ADMIN.MOCK_EXAMS) ? 'active' : ''}`}>
           <PieChart size={20} /> <span>Mock Examinations</span>
         </Link>
       </SectionContent>
 
-      {/* Finance */}
+      {/* Ghosted for now: Finance
       {roadmap?.structural_ready && (
         <>
           <SectionHeader id="finance" icon={CreditCard} label="Finance" />
@@ -258,6 +267,7 @@ const AdminNav = () => {
           </SectionContent>
         </>
       )}
+      */}
 
       {/* Operations */}
       <SectionHeader id="operations" icon={RefreshCw} label="Operations" />
@@ -270,9 +280,14 @@ const AdminNav = () => {
         <Link to={PATHS.ADMIN.DISPUTES} className={`nav-link-premium ${isActive(PATHS.ADMIN.DISPUTES) ? 'active' : ''}`}>
           <History size={20} /> <span>Settle Disputes</span>
         </Link>
+        {/* Ghosted for now: Results Clearance & Disciplinary
         <Link to={PATHS.ADMIN.RESULTS_CLEARANCE} className={`nav-link-premium ${isActive(PATHS.ADMIN.RESULTS_CLEARANCE) ? 'active' : ''}`}>
           <ShieldCheck size={20} /> <span>Results Clearance</span>
         </Link>
+        <Link to={PATHS.ADMIN.DISCIPLINARY} className={`nav-link-premium ${isActive(PATHS.ADMIN.DISCIPLINARY) ? 'active' : ''}`}>
+          <AlertTriangle size={20} /> <span>Disciplinary</span>
+        </Link>
+        */}
       </SectionContent>
 
       {/* Institutional Memory */}
@@ -328,7 +343,7 @@ export default function Sidebar({ isOpen, onClose }) {
           {logoUrl ? (
             <img src={logoUrl} alt="School Logo" className="logo-icon-premium sidebar-logo-img" />
           ) : (
-            <Crown className="logo-icon-premium" />
+            <img src={logo} alt="Genesis OS Logo" className="logo-icon-premium sidebar-logo-img" style={{ objectFit: 'contain' }} />
           )}
           <div className="sidebar-branding-text">
             <h2 className="sidebar-title-premium">{schoolName}</h2>

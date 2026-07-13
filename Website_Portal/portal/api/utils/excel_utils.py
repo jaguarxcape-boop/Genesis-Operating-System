@@ -23,8 +23,8 @@ def generate_assessment_template(school, assignment, students, conduct_options, 
     align_left = Alignment(horizontal="left", vertical="center")
 
     # Get Grading Criteria for Headers
-    # For subject teachers, use assignment.subject.grading_criteria if it exists
-    criteria = assignment.term.grading_criteria or GradingCriteria.objects.filter(school=school, is_active=True).first()
+    from academics.models import resolve_or_provision_grading_criteria
+    criteria = resolve_or_provision_grading_criteria(school, assignment.term)
     aliases = criteria.field_aliases if criteria else {}
 
     ws_grades = None

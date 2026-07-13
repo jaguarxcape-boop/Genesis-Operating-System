@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { ShieldAlert, ArrowRight, ArrowLeft, Copy, CheckCircle, FileText, Upload, AlertTriangle } from 'lucide-react';
 import PremiumButton from '../Common/PremiumButton';
 import PremiumModal from '../Common/PremiumModal';
@@ -8,13 +8,16 @@ import {
   registerTeacherProfile as vpRegisterTeacherProfile,
   validateStudentCredentials as vpValidateStudentCredentials
 } from '../../api/teacher/vpAdmissions';
-import { getDepartments, getForms } from '../../api/admin/academics';
+import { getDepartments, getForms, getSubjects } from '../../api/admin/academics';
 import useTenantStore from '../../store/tenantStore';
 import { useAuthStore } from '../../store/authStore';
+import { usePremiumNotification } from '../../context/PremiumNotificationProvider';
 import './RegistrationModal.css';
 
 export default function RegistrationModal({ isOpen, onClose, onSuccess, isVP = false }) {
   const { schoolId, schoolName } = useTenantStore();
+  const { notify } = usePremiumNotification();
+  const errorRef = useRef(null);
   
   const initialFormData = {
     first_name: '',
@@ -28,6 +31,7 @@ export default function RegistrationModal({ isOpen, onClose, onSuccess, isVP = f
     enrollment_type: 'DAY',
     department_id: '',
     form_id: '',
+    elective_subjects: [],
     guardian_title: 'Mr.',
     guardian_name: '',
     guardian_relationship: 'FATHER',
@@ -59,7 +63,7 @@ export default function RegistrationModal({ isOpen, onClose, onSuccess, isVP = f
   const [generatedCreds, setGeneratedCreds] = useState(null);
   const [copyFeedback, setCopyFeedback] = useState(false);
   
-  const [lookups, setLookups] = useState({ depts: [], forms: [], schools: [] });
+  const [lookups, setLookups] = useState({ depts: [], forms: [], subjects: [], schools: [] });
   const [loading, setLoading] = useState(false);
   const [credentialStatus, setCredentialStatus] = useState('idling'); // idling, generating, validated, error
   const [isUsernameTaken, setIsUsernameTaken] = useState(false);
@@ -85,7 +89,7 @@ export default function RegistrationModal({ isOpen, onClose, onSuccess, isVP = f
 
       const fetchLookups = async () => {
         try {
-          const fetchTasks = [getDepartments(), getForms()];
+          const fetchTasks = [getDepartments(), getForms(), getSubjects()];
           
           // Genesis Root: If no schoolId and superuser, fetch all schools
           if (!schoolId && user?.is_superuser) {
@@ -94,11 +98,12 @@ export default function RegistrationModal({ isOpen, onClose, onSuccess, isVP = f
           }
 
           const results = await Promise.all(fetchTasks);
-          const [d, f, s] = results;
+          const [d, f, sub, s] = results;
 
           setLookups({ 
             depts: d?.results || d || [], 
             forms: f?.results || f || [],
+            subjects: sub?.results || sub || [],
             schools: s?.results || s || []
           });
 
@@ -207,6 +212,9 @@ export default function RegistrationModal({ isOpen, onClose, onSuccess, isVP = f
         if (formData.enrollment_type) form.append('enrollment_type', formData.enrollment_type);
         if (formData.department_id) form.append('department', formData.department_id);
         if (formData.form_id) form.append('form', formData.form_id);
+        if (formData.elective_subjects && formData.elective_subjects.length > 0) {
+          formData.elective_subjects.forEach(id => form.append('elective_subjects', id));
+        }
         form.append('guardian_title', formData.guardian_title);
         form.append('guardian_name', formData.guardian_name);
         form.append('guardian_relationship', formData.guardian_relationship);
@@ -236,6 +244,8 @@ export default function RegistrationModal({ isOpen, onClose, onSuccess, isVP = f
           emailError: response.credentials_email_error || '',
           emailRecipient: response.credentials_email_recipient || formData.email || '',
         });
+        setError('');
+        notify('🎉 Student enrolled successfully!', 'success');
         setStep(3);
       } else {
         // Teacher onboarding path
@@ -282,18 +292,40 @@ export default function RegistrationModal({ isOpen, onClose, onSuccess, isVP = f
           emailError: response.credentials_email_error || '',
           emailRecipient: response.credentials_email_recipient || formData.email || '',
         });
+        setError('');
+        notify('🎉 Teacher account created successfully!', 'success');
         setStep(3);
       }
     } catch (err) {
       console.error(err);
-      setError(`Registration failed: ${err.message}`);
+      let errMsg = err.message || 'An unexpected error occurred during registration.';
+      if (err.response?.data) {
+        const data = err.response.data;
+        if (typeof data === 'string') {
+          errMsg = data;
+        } else if (data.detail) {
+          errMsg = data.detail;
+        } else if (typeof data === 'object') {
+          const entries = Object.entries(data);
+          if (entries.length > 0) {
+            const [key, val] = entries[0];
+            errMsg = `${key !== 'non_field_errors' ? `${key}: ` : ''}${Array.isArray(val) ? val[0] : val}`;
+          }
+        }
+      }
+      const formattedError = `Registration failed: ${errMsg}`;
+      setError(formattedError);
+      notify(formattedError, 'error');
+      setTimeout(() => {
+        errorRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      }, 100);
     } finally {
       setLoading(false);
     }
   };
 
-  const nextStep = () => setStep(2);
-  const prevStep = () => setStep(1);
+  const nextStep = () => { setError(''); setStep(2); };
+  const prevStep = () => { setError(''); setStep(1); };
 
   return (
     <PremiumModal 
@@ -480,6 +512,15 @@ export default function RegistrationModal({ isOpen, onClose, onSuccess, isVP = f
               )}
             </div>
 
+            {error && (
+              <div className="registration-error-toast bottom-toast">
+                <ShieldAlert className="u-w-5 u-h-5 u-flex-shrink-0" />
+                <div>
+                  <strong style={{ display: 'block', fontWeight: 700, marginBottom: '0.2rem', color: '#f87171' }}>Action Required</strong>
+                  <span>{error}</span>
+                </div>
+              </div>
+            )}
             <PremiumButton 
               type="button" 
               variant="primary" 
@@ -574,6 +615,39 @@ export default function RegistrationModal({ isOpen, onClose, onSuccess, isVP = f
                 </div>
               )}
             </div>
+
+            {role === 'STUDENT' && formData.form_id && (
+              <div className="elective-track-section">
+                <label className="field-label">
+                  🎯 Elective Subjects Track (Select any applicable electives for this student)
+                </label>
+                <div className="elective-track-container">
+                  {lookups.subjects
+                    .filter(s => !s.is_core && (!s.forms || s.forms.length === 0 || s.forms.some(f => (f.id || f) == formData.form_id)))
+                    .map(s => {
+                      const isChecked = (formData.elective_subjects || []).includes(s.id);
+                      return (
+                        <button
+                          key={s.id}
+                          type="button"
+                          onClick={() => {
+                            const current = formData.elective_subjects || [];
+                            const next = isChecked ? current.filter(id => id !== s.id) : [...current, s.id];
+                            setFormData({ ...formData, elective_subjects: next });
+                          }}
+                          className={`elective-track-pill ${isChecked ? 'checked' : ''}`}
+                        >
+                          <span className="check-icon">{isChecked ? '✓' : '+'}</span>
+                          <span>{s.name} {s.code ? `(${s.code})` : ''}</span>
+                        </button>
+                      );
+                    })}
+                  {lookups.subjects.filter(s => !s.is_core && (!s.forms || s.forms.length === 0 || s.forms.some(f => (f.id || f) == formData.form_id))).length === 0 && (
+                    <span style={{ fontSize: '0.8rem', color: '#64748b', fontStyle: 'italic' }}>No elective subjects mapped to this class.</span>
+                  )}
+                </div>
+              </div>
+            )}
 
             {role === 'STUDENT' && (
               <div className="form-category-section category-guardian">
@@ -709,6 +783,15 @@ export default function RegistrationModal({ isOpen, onClose, onSuccess, isVP = f
               </div>
             )}
 
+            {error && (
+              <div ref={errorRef} className="registration-error-toast bottom-toast">
+                <ShieldAlert className="u-w-5 u-h-5 u-flex-shrink-0" />
+                <div>
+                  <strong style={{ display: 'block', fontWeight: 700, marginBottom: '0.2rem', color: '#f87171' }}>Action Required</strong>
+                  <span>{error}</span>
+                </div>
+              </div>
+            )}
             <div className="modal-action-row">
               <PremiumButton type="button" variant="glass" style={{ flex: 1 }} onClick={prevStep}>
                 <ArrowLeft className="u-mr-2 u-w-4 u-h-4" /> Back

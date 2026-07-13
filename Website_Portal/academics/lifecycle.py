@@ -217,6 +217,23 @@ class TermRolloverManager:
                 )
 
         with transaction.atomic():
+            # Carry forward unserved SEVERE or MAJOR disciplinary infractions to next term (clean slate termly 1A)
+            if term.term != 'THIRD_TERM':
+                next_term = AcademicTerm.objects.filter(
+                    year=term.year,
+                    term='SECOND_TERM' if term.term == 'FIRST_TERM' else 'THIRD_TERM'
+                ).first()
+                if next_term:
+                    from students.models import DisciplinaryIncident
+                    unserved_incidents = DisciplinaryIncident.objects.filter(
+                        term=term,
+                        is_served=False,
+                        severity__in=['MAJOR', 'SEVERE']
+                    )
+                    for incident in unserved_incidents:
+                        incident.term = next_term
+                        incident.save(update_fields=['term'])
+
             # 1. Update term status
             term.is_active = False
             term.is_locked = True
@@ -514,15 +531,48 @@ class YearRolloverManager:
                     continue
 
                 next_form = enrollment.form.next_form
+                from django.db.models import Sum
+                from students.models import DisciplinaryIncident, ConductTransaction
 
-                # Default Logic:
-                # - If next_form exists: PROMOTE
-                # - If no next_form (and e.g. it's JHS 3): COMPLETE (Graduated)
-                decision_type = (
-                    PromotionDecision.Decision.PROMOTE
-                    if next_form
-                    else PromotionDecision.Decision.COMPLETE
-                )
+                has_active_severe = DisciplinaryIncident.objects.filter(
+                    student=enrollment.student,
+                    term__year=year,
+                    is_served=False,
+                    severity__in=['MAJOR', 'SEVERE']
+                ).exists()
+
+                year_demerits = ConductTransaction.objects.filter(
+                    student=enrollment.student,
+                    term__year=year
+                ).aggregate(total=Sum('points'))['total'] or 0
+
+                year_merits = ConductTransaction.objects.filter(
+                    student=enrollment.student,
+                    term__year=year,
+                    points__gt=0
+                ).aggregate(total=Sum('points'))['total'] or 0
+
+                is_held = False
+                if has_active_severe or year_demerits <= -50:
+                    if year_merits >= 20 and year_demerits >= -52:
+                        is_held = False
+                        remarks = f"Promotion allowed via Merit Override (Merits: +{year_merits}, Net score: {year_demerits})"
+                    else:
+                        is_held = True
+                        remarks = f"Held due to conduct: {year_demerits} net points or active severe infraction."
+                else:
+                    remarks = "System Automated Recommendation"
+
+                if is_held:
+                    decision_type = PromotionDecision.Decision.HELD_FOR_CONDUCT
+                    to_form = None
+                else:
+                    decision_type = (
+                        PromotionDecision.Decision.PROMOTE
+                        if next_form
+                        else PromotionDecision.Decision.COMPLETE
+                    )
+                    to_form = next_form
 
                 PromotionDecision.objects.create(
                     school=year.school,
@@ -530,9 +580,9 @@ class YearRolloverManager:
                     from_enrollment=enrollment,
                     from_form=enrollment.form,
                     to_academic_year=next_year,
-                    to_form=next_form,
+                    to_form=to_form,
                     decision=decision_type,
-                    remarks="System Automated Recommendation",
+                    remarks=remarks,
                 )
                 count += 1
 

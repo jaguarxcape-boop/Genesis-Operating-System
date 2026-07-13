@@ -118,6 +118,7 @@ export default function PersonDetailDrawer({ person, onClose, role, onUpdateSucc
         loadTeacherData(person.id);
       }
       if (role === 'STUDENT') {
+        fetchAcademics();
         fetchStudentLedger(person.admission_number);
       }
     }
@@ -733,7 +734,20 @@ export default function PersonDetailDrawer({ person, onClose, role, onUpdateSucc
                       <>
                         <div className="pdd-info-row">
                           <span className="pdd-info-label">Current Form</span>
-                          <span className="pdd-info-value">{person.form_name || 'N/A'}</span>
+                          {isEditing ? (
+                            <select
+                              className="pdd-input pdd-input--right"
+                              value={formData.form || ''}
+                              onChange={e => setFormData({ ...formData, form: e.target.value ? Number(e.target.value) : null })}
+                            >
+                              <option value="">Unassigned</option>
+                              {academics.forms?.map(f => (
+                                <option key={f.id} value={f.id}>{f.name}</option>
+                              ))}
+                            </select>
+                          ) : (
+                            <span className="pdd-info-value">{person.form_name || 'N/A'}</span>
+                          )}
                         </div>
                         <div className="pdd-info-row">
                           <span className="pdd-info-label">Alma Mater</span>
@@ -746,6 +760,51 @@ export default function PersonDetailDrawer({ person, onClose, role, onUpdateSucc
                             />
                           ) : (
                             <span className="pdd-info-value">{formData.previous_school || 'N/A'}</span>
+                          )}
+                        </div>
+                        <div className="pdd-info-row" style={{ flexDirection: 'column', alignItems: 'stretch', gap: '0.5rem', borderBottom: 'none' }}>
+                          <span className="pdd-info-label u-text-purple-300 u-font-bold">🎯 Elective Subjects Track</span>
+                          {isEditing ? (
+                            <div className="elective-track-container">
+                              {academics.subjects
+                                .filter(s => !s.is_core && (!s.forms || s.forms.length === 0 || s.forms.some(f => (f.id || f) == (formData.form || person.form))))
+                                .map(s => {
+                                  const isChecked = (formData.elective_subjects || []).includes(s.id);
+                                  return (
+                                    <button
+                                      key={s.id}
+                                      type="button"
+                                      onClick={() => {
+                                        const current = formData.elective_subjects || [];
+                                        const next = isChecked ? current.filter(id => id !== s.id) : [...current, s.id];
+                                        setFormData({ ...formData, elective_subjects: next });
+                                      }}
+                                      className={`elective-track-pill ${isChecked ? 'checked' : ''}`}
+                                    >
+                                      <span className="check-icon">{isChecked ? '✓' : '+'}</span>
+                                      <span>{s.name} {s.code ? `(${s.code})` : ''}</span>
+                                    </button>
+                                  );
+                                })}
+                              {academics.subjects.filter(s => !s.is_core && (!s.forms || s.forms.length === 0 || s.forms.some(f => (f.id || f) == (formData.form || person.form)))).length === 0 && (
+                                <span style={{ fontSize: '0.8rem', color: '#64748b', fontStyle: 'italic' }}>No elective subjects available for this form placement.</span>
+                              )}
+                            </div>
+                          ) : (
+                            <div className="u-flex-row u-flex-wrap u-gap-1.5 u-mt-1">
+                              {(person.elective_subject_ids || person.elective_subjects || []).length > 0 ? (
+                                (person.elective_subject_ids || person.elective_subjects || []).map(subId => {
+                                  const subObj = academics.subjects?.find(s => s.id === subId);
+                                  return (
+                                    <span key={subId} className="academics-tag-pill elective">
+                                      {subObj ? `${subObj.name} (${subObj.code || ''})` : `Subject ID: ${subId}`}
+                                    </span>
+                                  );
+                                })
+                              ) : (
+                                <span className="u-text-xs u-text-muted u-italic">No elective subjects assigned</span>
+                              )}
+                            </div>
                           )}
                         </div>
                       </>
