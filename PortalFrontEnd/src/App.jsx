@@ -1,9 +1,12 @@
-import React, { useEffect } from 'react'
+import React, { useEffect, lazy, Suspense } from 'react'
 import { RouterProvider, BrowserRouter, Routes, Route } from 'react-router-dom'
 import { useAuthStore } from './store/authStore'
 import { useThemeStore } from './store/themeStore'
 import useTenantStore from './store/tenantStore'
 import UnknownSchool from './pages/Common/UnknownSchool'
+
+const LandingPage = lazy(() => import('./pages/Marketing/LandingPage'))
+const PrivacyPolicy = lazy(() => import('./pages/Marketing/PrivacyPolicy'))
 import { router } from './routes' 
 import { Crown } from 'lucide-react'
 import logo from './assets/logo.png'
@@ -84,12 +87,26 @@ function App() {
     <PremiumNotificationProvider>
       {isMarketingSite ? (
         <BrowserRouter>
-          <Routes>
-            <Route path="/" element={<LandingPage />} />
-            <Route path="/privacy" element={<PrivacyPolicy />} />
-            {/* Catch-all: redirect unknown marketing paths to home */}
-            <Route path="*" element={<LandingPage />} />
-          </Routes>
+          <Suspense fallback={
+            <div className="genesis-setup-guard">
+              <div className="genesis-calibration-content">
+                <div className="genesis-logo-pulse">
+                  <img src={logo} alt="Genesis OS" className="genesis-icon" style={{ width: 48, height: 48, objectFit: 'contain' }} />
+                </div>
+                <h1 className="genesis-brand-text">Genesis Operating System</h1>
+                <div className="genesis-loading-bar">
+                  <div className="genesis-progress-glow"></div>
+                </div>
+              </div>
+            </div>
+          }>
+            <Routes>
+              <Route path="/" element={<LandingPage />} />
+              <Route path="/privacy" element={<PrivacyPolicy />} />
+              {/* Catch-all: redirect unknown marketing paths to home */}
+              <Route path="*" element={<LandingPage />} />
+            </Routes>
+          </Suspense>
         </BrowserRouter>
       ) : (
         <RouterProvider router={router} />
