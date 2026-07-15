@@ -341,7 +341,6 @@ const AdminDashboard = () => {
                   </button>
                 )}
 
-                {/* Ghosted for now: Premium Invoicing
                 {stats?.roadmap?.structural_ready && (
                   <button 
                     className="action-button-premium u-group"
@@ -357,7 +356,6 @@ const AdminDashboard = () => {
                     <ArrowUpRight className="u-ml-auto u-w-4 u-h-4 action-arrow" />
                   </button>
                 )}
-                */}
 
                 <button 
                   className="action-button-premium u-group"
@@ -388,7 +386,6 @@ const AdminDashboard = () => {
                 </button>
               </div>
 
-              {/* Ghosted for now: Financial Hub Search Bar
               <div className="financial-search-box-premium">
                 <Search className="search-icon-premium" />
                 <input 
@@ -398,7 +395,6 @@ const AdminDashboard = () => {
                   onChange={(e) => console.log('Searching for:', e.target.value)}
                 />
               </div>
-              */}
 
               <div className="audit-trail-section">
                 <h4 className="audit-title">System Audit Brief</h4>

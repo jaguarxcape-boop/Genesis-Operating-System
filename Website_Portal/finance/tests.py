@@ -423,13 +423,14 @@ class FeeStructureIntegrityTests(TestCase):
             amount=Decimal("100.00"),
         )
 
+        fee = FeeStructure(
+            school=self.school,
+            category=self.category,
+            academic_year=self.year,
+            amount=Decimal("150.00"),
+        )
         with self.assertRaises(ValidationError):
-            FeeStructure.objects.create(
-                school=self.school,
-                category=self.category,
-                academic_year=self.year,
-                amount=Decimal("150.00"),
-            )
+            fee.full_clean()
 
     def test_general_and_form_specific_fee_structures_can_coexist(self):
         FeeStructure.objects.create(

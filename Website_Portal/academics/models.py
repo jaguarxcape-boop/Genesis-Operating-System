@@ -840,8 +840,11 @@ class GradeResult(TenantAwareModel):
         if not criteria:
             ca_max, exam_max, ca_weight, exam_weight = Decimal('60'), Decimal('100'), Decimal('50'), Decimal('50')
         else:
-            ca_max = criteria.test_1_max + criteria.test_2_max + criteria.group_work_max + criteria.project_work_max
-            exam_max, ca_weight, exam_weight = criteria.exam_max, criteria.ca_weightage, criteria.exam_weightage
+            from decimal import Decimal
+            ca_max = Decimal(str(criteria.test_1_max + criteria.test_2_max + criteria.group_work_max + criteria.project_work_max))
+            exam_max = Decimal(str(criteria.exam_max))
+            ca_weight = Decimal(str(criteria.ca_weightage))
+            exam_weight = Decimal(str(criteria.exam_weightage))
         
         self.ca_weighted = ((self.ca_subtotal / ca_max) * ca_weight).quantize(Decimal('0.01'), rounding=ROUND_HALF_UP)
         self.exam_weighted = ((self.get_decimal_score('exam_score') / exam_max) * exam_weight).quantize(Decimal('0.01'), rounding=ROUND_HALF_UP)

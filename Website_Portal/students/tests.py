@@ -129,7 +129,7 @@ class DisciplinaryLogicTests(TestCase):
         return ConductTransaction.objects.filter(student=student, term=term).aggregate(total=Sum('points'))['total'] or 0
 
     def resolve_incident_via_api(self, incident, demerits=0, surcharge=0.00, sanction='NONE', is_served=False):
-        return self.client.post(
+        res = self.client.post(
             f'/api/admin/students/disciplinary/{incident.id}/resolve/',
             {
                 'demerits': demerits,
@@ -139,6 +139,8 @@ class DisciplinaryLogicTests(TestCase):
             },
             format='json'
         )
+        set_current_school_id(self.school.id)
+        return res
 
     def test_disciplinary_incident_creation_and_resolution(self):
         """Verify logging an incident and resolving it adjusts demerits correctly."""
@@ -252,10 +254,30 @@ class DisciplinaryLogicTests(TestCase):
         # Confirm term demerit aggregate is -15
         self.assertEqual(self.get_term_demerits(self.student, self.term), -15)
 
+        # Create a mock completed grade to satisfy term rollover validation rules
+        from academics.models import Subject, GradeResult
+        subject = Subject.objects.create(
+            school=self.school,
+            name='Mock Subject',
+            code='MOCK',
+            department=self.department
+        )
+        GradeResult.objects.create(
+            school=self.school,
+            student=self.student,
+            subject=subject,
+            term=self.term,
+            test_1=Decimal('10.0'),
+            test_2=Decimal('10.0'),
+            group_work=Decimal('10.0'),
+            project_work=Decimal('10.0'),
+            exam_score=Decimal('50.0')
+        )
+
         # Release results/reports via update (bypassing validation) and bypass guards
         AcademicTerm.objects.filter(id=self.term.id).update(results_released=True, report_cards_released=True)
         self.term.refresh_from_db()
-        self.enrollment.status = 'SUSPENDED'
+        self.enrollment.status = 'WITHDRAWN'
         self.enrollment.save()
         
         # Perform term rollover
@@ -325,11 +347,11 @@ class DisciplinaryLogicTests(TestCase):
         
         data = ResultAggregator.get_report_card_data(self.student.id, self.term.id)
         sys.stderr.write(f"REPORT CARD DATA: {data}\n")
-        conduct = data.get('conduct')
+        conduct = data.get('disciplinary')
         self.assertIsNotNone(conduct)
-        self.assertEqual(conduct['total_demerits'], -25)
-        self.assertEqual(conduct['suggested_grade'], 'Needs Improvement (F)')
-        self.assertIn('behavior needs improvement', conduct['suggested_remark'].lower())
+        self.assertEqual(conduct['demerit_points'], -25)
+        self.assertEqual(conduct['suggested_conduct_grade'], 'Needs Improvement (F)')
+        self.assertIn('conduct is unsatisfactory', conduct['suggested_conduct_remark'].lower())
 
     def test_surcharge_billing_invoicing(self):
         """Verify surcharges can be billed to accountant ledgers."""
@@ -379,6 +401,7 @@ class DisciplinaryLogicTests(TestCase):
             'fee_category_id': category.id
         })
         self.assertEqual(response.status_code, 200)
+        set_current_school_id(self.school.id)
 
         # Assert ledger balance is updated (debited GHS -250.00)
         ledger.refresh_from_db()

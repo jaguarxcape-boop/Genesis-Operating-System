@@ -67,11 +67,9 @@ const StudentNav = () => {
       <Link to={PATHS.STUDENT.PROFILE} className={`nav-link-premium ${isActive(PATHS.STUDENT.PROFILE) ? 'active' : ''}`}>
         <UserCircle size={20} /> <span>My Profile</span>
       </Link>
-      {/* Ghosted for now: Finance & Payments
       <Link to={PATHS.STUDENT.FINANCE} className={`nav-link-premium ${isActive(PATHS.STUDENT.FINANCE) ? 'active' : ''}`}>
         <CreditCard size={20} /> <span>Finance & Payments</span>
       </Link>
-      */}
       <Link to={PATHS.COMMON.FAQ} className={`nav-link-premium ${isActive(PATHS.COMMON.FAQ) ? 'active' : ''}`}>
         <HelpCircle size={20} /> <span>Help Hub (FAQ)</span>
       </Link>
@@ -256,7 +254,6 @@ const AdminNav = () => {
         </Link>
       </SectionContent>
 
-      {/* Ghosted for now: Finance
       {roadmap?.structural_ready && (
         <>
           <SectionHeader id="finance" icon={CreditCard} label="Finance" />
@@ -267,7 +264,6 @@ const AdminNav = () => {
           </SectionContent>
         </>
       )}
-      */}
 
       {/* Operations */}
       <SectionHeader id="operations" icon={RefreshCw} label="Operations" />
@@ -280,14 +276,12 @@ const AdminNav = () => {
         <Link to={PATHS.ADMIN.DISPUTES} className={`nav-link-premium ${isActive(PATHS.ADMIN.DISPUTES) ? 'active' : ''}`}>
           <History size={20} /> <span>Settle Disputes</span>
         </Link>
-        {/* Ghosted for now: Results Clearance & Disciplinary
         <Link to={PATHS.ADMIN.RESULTS_CLEARANCE} className={`nav-link-premium ${isActive(PATHS.ADMIN.RESULTS_CLEARANCE) ? 'active' : ''}`}>
           <ShieldCheck size={20} /> <span>Results Clearance</span>
         </Link>
         <Link to={PATHS.ADMIN.DISCIPLINARY} className={`nav-link-premium ${isActive(PATHS.ADMIN.DISCIPLINARY) ? 'active' : ''}`}>
           <AlertTriangle size={20} /> <span>Disciplinary</span>
         </Link>
-        */}
       </SectionContent>
 
       {/* Institutional Memory */}
