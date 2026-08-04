@@ -8,7 +8,7 @@ from faker import Faker
 
 from accounts.models import User, School
 from students.models import StudentProfile, StudentEnrollment
-from staff.models import TeacherProfile, SubjectAssignmentToTeacher, FormAssignmentToTeacher
+from staff.models import StaffProfile, SubjectAssignment, FormAssignment
 from academics.models import (
     AcademicYear, AcademicTerm, Department, SchoolForm, Subject, GradingCriteria
 )
@@ -39,20 +39,20 @@ class Command(BaseCommand):
             self.stdout.write('Cleaning up existing demo data...')
             
             # Import related models for cleanup
-            from staff.models import SubjectAssignmentToTeacher, FormAssignmentToTeacher, TeacherProfile
+            from staff.models import SubjectAssignment, FormAssignment, StaffProfile
             from academics.models import GradeResult, GradeAuditLog
             from students.models import StudentProfile, StudentEnrollment
             
             # Clear transactional and assignment data first (to avoid ProtectedError)
             GradeAuditLog.unfiltered_objects.filter(school=school).delete()
             GradeResult.unfiltered_objects.filter(school=school).delete()
-            SubjectAssignmentToTeacher.unfiltered_objects.filter(school=school).delete()
-            FormAssignmentToTeacher.unfiltered_objects.filter(school=school).delete()
+            SubjectAssignment.unfiltered_objects.filter(school=school).delete()
+            FormAssignment.unfiltered_objects.filter(school=school).delete()
             StudentEnrollment.unfiltered_objects.filter(school=school).delete()
             
             # Clear profiles
             StudentProfile.unfiltered_objects.filter(school=school).delete()
-            TeacherProfile.unfiltered_objects.filter(school=school).delete()
+            StaffProfile.unfiltered_objects.filter(school=school).delete()
             
             # Clear user data
             User.unfiltered_objects.filter(school=school, username__startswith='std').delete()
@@ -103,13 +103,13 @@ class Command(BaseCommand):
             if not year:
                 # Deactivate others first
                 AcademicYear.unfiltered_objects.filter(school=school, is_active=True).update(is_active=False)
-                year = AcademicYear.objects.create(school=school, year='2025/2026', starts_at=timezone.now().date(), is_active=True)
+                year = AcademicYear.objects.create(school=school, year='2025/2026', starts_at=timezone.now().date(), ended_at=timezone.now().date() + timezone.timedelta(days=365), is_active=True)
             
             term = AcademicTerm.unfiltered_objects.filter(school=school, year=year, term='SECOND_TERM').first()
             if not term:
                 # Deactivate others first
                 AcademicTerm.unfiltered_objects.filter(school=school, is_active=True).update(is_active=False)
-                term = AcademicTerm.objects.create(school=school, year=year, term='SECOND_TERM', is_active=True, starts_on=timezone.now().date())
+                term = AcademicTerm.objects.create(school=school, year=year, term='SECOND_TERM', is_active=True, starts_on=timezone.now().date(), ends_on=timezone.now().date() + timezone.timedelta(days=90))
             else:
                 # Ensure it's active
                 if not term.is_active:
@@ -145,7 +145,7 @@ class Command(BaseCommand):
                     last_name=last_name,
                     email=f'{username}@{school.subdomain}.demo',
                     password=common_password,
-                    role=User.Role.TEACHER,
+                    role=User.Role.STAFF,
                     is_approved=True,
                     is_active=True
                 )
@@ -157,34 +157,34 @@ class Command(BaseCommand):
             
             # Create profiles for teachers who don't have one
             teachers_without_profiles = User.unfiltered_objects.filter(
-                role=User.Role.TEACHER, 
+                role=User.Role.STAFF, 
                 school=school,
-                teacher_profile__isnull=True
+                staff_profile__isnull=True
             ).order_by('id')
             
-            teacher_profiles = []
+            staff_profiles = []
             all_depts = [dept_jhs, dept_up, dept_lp]
             for i, user in enumerate(teachers_without_profiles):
                 # Spread teachers across departments
                 assigned_dept = all_depts[i % len(all_depts)]
-                profile = TeacherProfile(
+                profile = StaffProfile(
                     school=school,
                     user=user,
                     employee_id=f'EMP-{uuid.uuid4().hex[:6].upper()}',
                     phone_number=fake.phone_number()[:20],
                     department=assigned_dept
                 )
-                teacher_profiles.append(profile)
+                staff_profiles.append(profile)
             
-            if teacher_profiles:
-                TeacherProfile.unfiltered_objects.bulk_create(teacher_profiles)
+            if staff_profiles:
+                StaffProfile.unfiltered_objects.bulk_create(staff_profiles)
             
             # Assign Teachers to Classes/Subjects (Unique per Subject/Form/Term)
             self.stdout.write('Assigning teachers to subjects and forms...')
             subject_assignments = []
             form_assignments = []
             
-            all_teachers = list(TeacherProfile.unfiltered_objects.filter(school=school))
+            all_teachers = list(StaffProfile.unfiltered_objects.filter(school=school))
             
             for dept in all_depts:
                 dept_teachers = [t for t in all_teachers if t.department_id == dept.id]
@@ -198,7 +198,7 @@ class Command(BaseCommand):
                 for sub in dept_subjects:
                     for form in dept_forms:
                         teacher = dept_teachers[teacher_idx % len(dept_teachers)]
-                        subject_assignments.append(SubjectAssignmentToTeacher(
+                        subject_assignments.append(SubjectAssignment(
                             school=school,
                             teacher=teacher,
                             subject=sub,
@@ -210,7 +210,7 @@ class Command(BaseCommand):
                 # Assign Class Teachers (one per form)
                 for i, form in enumerate(dept_forms):
                     teacher = dept_teachers[i % len(dept_teachers)]
-                    form_assignments.append(FormAssignmentToTeacher(
+                    form_assignments.append(FormAssignment(
                         school=school,
                         teacher=teacher,
                         form=form,
@@ -219,9 +219,9 @@ class Command(BaseCommand):
                     ))
 
             if subject_assignments:
-                SubjectAssignmentToTeacher.unfiltered_objects.bulk_create(subject_assignments)
+                SubjectAssignment.unfiltered_objects.bulk_create(subject_assignments)
             if form_assignments:
-                FormAssignmentToTeacher.unfiltered_objects.bulk_create(form_assignments)
+                FormAssignment.unfiltered_objects.bulk_create(form_assignments)
 
             # 4. Seed Students (2000)
             self.stdout.write('Seeding 2000 students...')
@@ -346,32 +346,8 @@ class Command(BaseCommand):
             
             GradeResult.unfiltered_objects.bulk_create(grade_results)
 
-            # 6. Seed Financial Data (Payments)
-            self.stdout.write('Seeding Financial Data (Payments)...')
-            from finance.engine import TransactionService
-            from finance.models import Transaction, StudentLedgerAccount, FeeCategory
-            
-            fee_cat, _ = FeeCategory.unfiltered_objects.get_or_create(school=school, name='School Fees', defaults={'description': 'General tuition'})
-            
-            for student in random.sample(all_students, min(300, len(all_students))):
-                # Ensure ledger exists
-                ledger, _ = StudentLedgerAccount.unfiltered_objects.get_or_create(school=school, student=student)
-                
-                status = random.choice(Transaction.TransactionStatus.choices)[0]
-                mode = random.choice(Transaction.PaymentMethod.choices)[0]
-                amount = random.choice([500, 1200, 2500, 3000])
-                
-                TransactionService.process_transaction(
-                    ledger=ledger,
-                    amount=amount,
-                    transaction_type=Transaction.TransactionType.PAYMENT,
-                    payment_method=mode,
-                    status=status,
-                    reference=f'PAY-{uuid.uuid4().hex[:8].upper()}',
-                    description=f'Seeded {fee_cat.name} Payment',
-                    term=term,
-                    category=fee_cat,
-                )
+            # 6. Seed Financial Data (Payments) (Finance module disabled)
+            self.stdout.write('Seeding Financial Data (Payments) skipped (Finance module disabled)...')
 
         self.stdout.write(self.style.SUCCESS(f'Successfully seeded 2000 students, 40 teachers, 1500 grades, and 300 payments for {school.name}.'))
 

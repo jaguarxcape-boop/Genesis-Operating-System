@@ -1,0 +1,307 @@
+/* Standard Classic Report Card Styles */
+.report-sheet-classic {
+  font-family: "Times New Roman", Times, serif;
+  background-color: white;
+  color: black;
+  max-width: 210mm;
+  /* A4 width */
+  margin: 0 auto;
+  padding: 15mm;
+  box-sizing: border-box;
+  box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+}
+
+.report-sheet-classic .bold {
+  font-weight: bold;
+}
+
+.report-sheet-classic .underline {
+  border-bottom: 1px dashed #000;
+  display: inline-block;
+  min-width: 50px;
+}
+
+/* Header */
+.classic-header {
+  text-align: center;
+  margin-bottom: 20px;
+  position: relative;
+}
+
+.classic-header-content {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  position: relative;
+  min-height: 100px;
+}
+
+.classic-logo-container {
+  position: absolute;
+  left: 0;
+  top: 0;
+}
+
+.classic-school-logo {
+  width: 80px;
+  height: 80px;
+  object-fit: contain;
+}
+
+.classic-school-details {
+  flex: 1;
+}
+
+.classic-school-name {
+  font-size: 24px;
+  font-weight: bold;
+  text-transform: uppercase;
+  margin: 0 0 5px 0;
+  letter-spacing: 1px;
+}
+
+.classic-school-motto {
+  font-size: 14px;
+  font-style: italic;
+  margin: 0 0 5px 0;
+}
+
+.classic-school-contact {
+  font-size: 12px;
+}
+
+.classic-photo-placeholder {
+  position: absolute;
+  right: 0;
+  top: 0;
+  width: 80px;
+  height: 100px;
+  border: 1px solid #000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  font-size: 10px;
+  color: #666;
+}
+
+.classic-report-title {
+  margin-top: 15px;
+  border-top: 2px solid #000;
+  border-bottom: 2px solid #000;
+  padding: 5px 0;
+}
+
+.classic-report-title h2 {
+  font-size: 18px;
+  margin: 0;
+  letter-spacing: 2px;
+}
+
+/* Student Info */
+.classic-student-info {
+  margin-bottom: 20px;
+}
+
+.classic-info-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.classic-info-table td {
+  padding: 12px 8px;
+  font-size: 14px;
+}
+
+.classic-info-table .label {
+  font-weight: bold;
+  width: 15%;
+  white-space: nowrap;
+}
+
+.classic-info-table .value {
+  width: 35%;
+}
+
+/* Grades Table */
+.classic-grades-section {
+  margin-bottom: 30px;
+}
+
+.classic-grades-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+
+.classic-grades-table th,
+.classic-grades-table td {
+  border: 1px solid #000;
+  padding: 10px 8px;
+  text-align: center;
+}
+
+.classic-grades-table th {
+  background-color: #f8f8f8;
+  font-weight: bold;
+}
+
+.classic-grades-table .subject-col {
+  text-align: left;
+}
+
+.classic-grades-table .remark-col {
+  text-align: left;
+}
+
+.classic-grades-table tfoot td {
+  background-color: #f8f8f8;
+  padding: 12px 8px;
+}
+
+.classic-grades-table .aggregate-label {
+  text-align: right;
+  padding-right: 10px;
+}
+
+.classic-grades-table .aggregate-value {
+  text-align: center;
+}
+
+/* Two Column Section */
+.classic-two-col {
+  display: flex;
+  justify-content: space-between;
+  gap: 30px;
+  margin-bottom: 30px;
+}
+
+.classic-grading-key,
+.classic-attendance-conduct {
+  flex: 1;
+  border: 1px solid #000;
+  padding: 15px;
+}
+
+.classic-grading-key h4 {
+  margin: 0 0 15px 0;
+  font-size: 14px;
+  text-decoration: underline;
+  text-align: center;
+}
+
+.key-table {
+  width: 100%;
+  font-size: 13px;
+}
+
+.key-table td {
+  padding: 4px 6px;
+}
+
+.ac-row {
+  margin-bottom: 16px;
+  font-size: 14px;
+  display: flex;
+}
+
+.ac-row .label {
+  font-weight: bold;
+  margin-right: 10px;
+}
+
+.ac-row .dotted-line {
+  flex: 1;
+  border-bottom: 1px dotted #000;
+  padding-bottom: 4px;
+}
+
+/* Remarks & Signatures */
+.classic-remarks-section {
+  margin-bottom: 30px;
+}
+
+.remark-block {
+  margin-bottom: 60px;
+  position: relative;
+}
+
+.remark-label {
+  font-weight: bold;
+  font-size: 14px;
+  display: inline-block;
+  margin-bottom: 8px;
+}
+
+.remark-value {
+  display: block;
+  width: 100%;
+  border-bottom: 1px dotted #000;
+  min-height: 24px;
+  line-height: 24px;
+  font-style: italic;
+  font-size: 14px;
+  padding-bottom: 4px;
+}
+
+.signature-area {
+  position: absolute;
+  right: 0;
+  bottom: -30px;
+  text-align: center;
+  width: 200px;
+}
+
+.signature-line {
+  display: block;
+  border-bottom: 1px solid #000;
+  margin-bottom: 5px;
+}
+
+.signature-title {
+  font-size: 12px;
+  font-weight: bold;
+}
+
+/* Finance */
+.classic-finance-section {
+  margin-bottom: 20px;
+  border: 2px solid #000;
+  padding: 10px;
+  background-color: #fdfbfb;
+  text-align: center;
+}
+
+.finance-warning {
+  color: #d9534f;
+  font-size: 13px;
+}
+
+/* Footer */
+.classic-footer {
+  text-align: center;
+  font-size: 10px;
+  color: #666;
+  border-top: 1px solid #ccc;
+  padding-top: 5px;
+  margin-top: 30px;
+}
+
+/* Print Styles */
+@media print {
+  body {
+    background-color: transparent;
+  }
+
+  .report-sheet-classic {
+    box-shadow: none;
+    margin: 0;
+    padding: 0;
+    max-width: none;
+    width: 100%;
+  }
+
+  .no-print {
+    display: none !important;
+  }
+}

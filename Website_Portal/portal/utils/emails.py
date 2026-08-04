@@ -90,3 +90,43 @@ def send_student_auth_credentials_email(user, password):
         "error": result.get("error") or "Email delivery failure.",
         "recipient": user.email,
     }
+
+def send_payment_receipt_email(payment, profile):
+    """
+    Sends a payment receipt via Brevo and returns a structured delivery result.
+    """
+    if not profile.guardian_email:
+        logger.info(f"No guardian email for student {profile.user.username_handle if profile.user else 'Unknown'}, skipping receipt.")
+        return {
+            "status": "failed",
+            "sent": False,
+            "error": "No guardian email provided.",
+            "recipient": None,
+        }
+
+    try:
+        result = BrevoMessagingService.send_payment_receipt(payment=payment, profile=profile)
+    except Exception as exc:
+        error = str(exc)
+        logger.error(f"Failed to send receipt to guardian of {profile.user.username_handle if profile.user else 'Unknown'}: {error}")
+        return {
+            "status": "failed",
+            "sent": False,
+            "error": error,
+            "recipient": profile.guardian_email,
+        }
+
+    if result.get("sent"):
+        return {
+            "status": "sent",
+            "sent": True,
+            "error": None,
+            "recipient": profile.guardian_email,
+        }
+
+    return {
+        "status": "failed",
+        "sent": False,
+        "error": result.get("error") or "Email delivery failure.",
+        "recipient": profile.guardian_email,
+    }

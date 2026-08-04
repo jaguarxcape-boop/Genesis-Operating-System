@@ -13,7 +13,7 @@ import {
   TrendingDown,
   Activity
 } from 'lucide-react'
-import { teacherGetClassAnalytics } from '../../../api/teacher/teacher'
+import { teacherGetClassAnalytics } from '../../../api/staff/teacher'
 
 export default function ClassAnalyticsTab({ assignmentId, type }) {
   const [data, setData] = useState(null)

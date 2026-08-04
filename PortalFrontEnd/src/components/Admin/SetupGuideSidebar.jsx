@@ -45,10 +45,10 @@ const SetupGuideSidebar = ({ isOpen, onClose, roadmap, readiness }) => {
     },
     {
       id: 'governance',
-      title: 'Governance & Faculty',
+      title: 'Governance & Staff',
       icon: <Users className="u-w-5 u-h-5 u-text-accent-purple" />,
       items: [
-        { id: 'staff', label: 'Onboard Faculty', ready: roadmap?.staff_ready, path: PATHS.ADMIN.PEOPLE_BASE + '?tab=staff' },
+        { id: 'staff', label: 'Onboard Teachers', ready: roadmap?.staff_ready, path: PATHS.ADMIN.PEOPLE_BASE + '?tab=staff' },
         { id: 'hods', label: 'Appoint HODs', ready: roadmap?.hods_ready, path: PATHS.ADMIN.ACADEMICS_BASE + '?tab=depts' },
         { id: 'tutors', label: 'Assign Class Tutors', ready: roadmap?.tutors_ready, path: PATHS.ADMIN.ACADEMICS_BASE + '?tab=forms' }
       ]
@@ -62,15 +62,7 @@ const SetupGuideSidebar = ({ isOpen, onClose, roadmap, readiness }) => {
         { id: 'mapping', label: 'Course Assignments', ready: roadmap?.assignments_ready, path: PATHS.ADMIN.ASSIGNMENTS }
       ]
     },
-    {
-      id: 'financial',
-      title: 'Financial Architecture',
-      icon: <Wallet className="u-w-5 u-h-5 u-text-accent-emerald" />,
-      items: [
-        { id: 'fee_cats', label: 'Fee Categories', ready: roadmap?.fee_cats_ready, path: PATHS.ADMIN.FINANCE_BASE + '?tab=categories' },
-        { id: 'fee_structs', label: 'Fee Structures', ready: roadmap?.fee_structs_ready, path: PATHS.ADMIN.FINANCE_BASE + '?tab=structures' }
-      ]
-    },
+
     {
       id: 'population',
       title: 'Institutional Population',
@@ -172,4 +164,5 @@ const SetupGuideSidebar = ({ isOpen, onClose, roadmap, readiness }) => {
 };
 
 export default SetupGuideSidebar;
+
 

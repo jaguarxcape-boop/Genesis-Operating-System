@@ -35,18 +35,35 @@
 
 /* ── Animations ── */
 @keyframes pdd-fade-in {
-  from { opacity: 0; }
-  to { opacity: 1; }
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
 }
 
 @keyframes pdd-slide-in-right {
-  from { transform: translateX(100%); }
-  to { transform: translateX(0); }
+  from {
+    transform: translateX(100%);
+  }
+
+  to {
+    transform: translateX(0);
+  }
 }
 
 @keyframes pdd-slide-in-bottom {
-  from { opacity: 0; transform: translateY(12px); }
-  to { opacity: 1; transform: translateY(0); }
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
 
 .slide-in-bottom {
@@ -54,8 +71,13 @@
 }
 
 @keyframes pdd-spin {
-  from { transform: rotate(0deg); }
-  to { transform: rotate(360deg); }
+  from {
+    transform: rotate(0deg);
+  }
+
+  to {
+    transform: rotate(360deg);
+  }
 }
 
 .pdd-spin {
@@ -591,6 +613,45 @@
 .pdd-muted-text--italic {
   font-style: italic;
   opacity: 0.6;
+}
+
+/* ── Role Tags (Read-Only View) ── */
+.pdd-role-tag-assignment {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.2rem 0.5rem;
+  background: rgba(212, 160, 23, 0.12);
+  border: 1px solid rgba(212, 160, 23, 0.2);
+  border-radius: 4px;
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: var(--genesis-gold-imperial);
+  white-space: nowrap;
+}
+
+.pdd-role-remove-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: none;
+  border: none;
+  color: #ef4444;
+  cursor: pointer;
+  padding: 1px;
+  border-radius: 3px;
+  transition: all 0.15s ease;
+  opacity: 0.6;
+}
+
+.pdd-role-remove-btn:hover {
+  opacity: 1;
+  background: rgba(239, 68, 68, 0.15);
+}
+
+.pdd-role-remove-btn:disabled {
+  opacity: 0.3;
+  cursor: not-allowed;
 }
 
 /* ── Roles Checklist ── */
@@ -1407,10 +1468,21 @@
    ══════════════════════════════════════════ */
 
 @media (prefers-reduced-motion: reduce) {
-  .pdd-overlay { animation: none; }
-  .pdd-wrapper { animation: none; }
-  .slide-in-bottom { animation: none; }
-  .pdd-spin { animation: none; }
+  .pdd-overlay {
+    animation: none;
+  }
+
+  .pdd-wrapper {
+    animation: none;
+  }
+
+  .slide-in-bottom {
+    animation: none;
+  }
+
+  .pdd-spin {
+    animation: none;
+  }
 
   .pdd-contact-item,
   .pdd-info-row,

@@ -73,6 +73,9 @@ class MockExamination(TenantAwareModel):
                 name='unique_mock_name_per_year_and_class'
             )
         ]
+        permissions = [
+            ("manage_mock_exams", "Can manage and configure mock examinations"),
+        ]
 
     def __str__(self):
         return f"{self.name} ({self.academic_year})"

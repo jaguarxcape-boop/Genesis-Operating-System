@@ -11,7 +11,7 @@ from students.models import (
     StudentProfile, StudentEnrollment
 )
 from staff.models import (
-    TeacherProfile, SubjectAssignmentToTeacher, FormAssignmentToTeacher
+    StaffProfile, SubjectAssignment, FormAssignment
 )
 from portal.tenant_context import set_current_school_id, set_genesis_context
 
@@ -160,8 +160,8 @@ class Command(BaseCommand):
         self.stdout.write(f"Generating {count} Teachers...")
         self.teachers = []
         dept_list = list(self.departments.values())
-        specs = [c[0] for c in TeacherProfile.TeacherSpecialization.choices]
-        quals = [c[0] for c in TeacherProfile.TeacherQualification.choices]
+        specs = [c[0] for c in StaffProfile.StaffSpecialization.choices]
+        quals = [c[0] for c in StaffProfile.StaffQualification.choices]
 
         for i in range(count):
             fname = random.choice(FIRST_NAMES)
@@ -175,7 +175,7 @@ class Command(BaseCommand):
                     'first_name': fname,
                     'last_name': lname,
                     'username': email,
-                    'role': User.Role.TEACHER,
+                    'role': User.Role.STAFF,
                     'is_approved': True,
                     'is_staff': True
                 }
@@ -184,9 +184,9 @@ class Command(BaseCommand):
                 user.set_password("Teacher@123!")
                 user.save()
             
-            if not hasattr(user, 'teacher_profile'):
+            if not hasattr(user, 'staff_profile'):
                 dept = random.choice(dept_list)
-                prof = TeacherProfile.objects.create(
+                prof = StaffProfile.objects.create(
                     school=self.school,
                     user=user,
                     department=dept,
@@ -201,7 +201,7 @@ class Command(BaseCommand):
 
                 self.teachers.append(prof)
             else:
-                self.teachers.append(user.teacher_profile)
+                self.teachers.append(user.staff_profile)
 
     def generate_students(self, count):
         self.stdout.write(f"Generating {count} Students (this usually takes 5-15 seconds)...")
@@ -302,7 +302,7 @@ class Command(BaseCommand):
         # 1. Exhaustive Subject Assignments
         # We ensure every Subject in every Form has a teacher
         all_subjects = Subject.objects.all().select_related('department')
-        all_teachers = list(TeacherProfile.objects.all().select_related('department'))
+        all_teachers = list(StaffProfile.objects.all().select_related('department'))
         
         # Pre-group teachers by department for faster lookup
         teachers_by_dept = {}
@@ -320,7 +320,7 @@ class Command(BaseCommand):
                 # Pick a random teacher from the correct department
                 assigned_teacher = random.choice(dept_teachers)
                 
-                SubjectAssignmentToTeacher.objects.get_or_create(
+                SubjectAssignment.objects.get_or_create(
                     subject=subj,
                     form=frm,
                     term=self.active_term,
@@ -334,7 +334,7 @@ class Command(BaseCommand):
             dept_teachers = teachers_by_dept.get(frm.department_id, all_teachers)
             tutor = random.choice(dept_teachers)
             
-            FormAssignmentToTeacher.objects.get_or_create(
+            FormAssignment.objects.get_or_create(
                 form=frm,
                 term=self.active_term,
                 is_active=True,

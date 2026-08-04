@@ -12,7 +12,6 @@ class Migration(migrations.Migration):
     dependencies = [
         ('academics', '0005_archive_v2_models'),
         ('accounts', '0004_role_school_required'),
-        ('finance', '0003_initial'),
         ('students', '0002_studentprofile_manual_results_block_and_more'),
         migrations.swappable_dependency(settings.AUTH_USER_MODEL),
     ]
@@ -43,7 +42,7 @@ class Migration(migrations.Migration):
                 ('updated_at', models.DateTimeField(auto_now=True)),
                 ('assigned_investigator', models.ForeignKey(blank=True, null=True, on_delete=django.db.models.deletion.SET_NULL, related_name='investigating_incidents', to=settings.AUTH_USER_MODEL)),
                 ('form', models.ForeignKey(on_delete=django.db.models.deletion.PROTECT, related_name='disciplinary_incidents', to='academics.schoolform')),
-                ('ledger_transaction', models.ForeignKey(blank=True, null=True, on_delete=django.db.models.deletion.SET_NULL, related_name='disciplinary_surcharges', to='finance.transaction')),
+                ('ledger_transaction_id', models.IntegerField(blank=True, null=True)),
                 ('reported_by', models.ForeignKey(on_delete=django.db.models.deletion.PROTECT, related_name='reported_incidents', to=settings.AUTH_USER_MODEL)),
                 ('school', models.ForeignKey(on_delete=django.db.models.deletion.CASCADE, related_name='%(class)s_records', to='accounts.school')),
                 ('student', models.ForeignKey(on_delete=django.db.models.deletion.PROTECT, related_name='disciplinary_incidents', to='students.studentprofile')),

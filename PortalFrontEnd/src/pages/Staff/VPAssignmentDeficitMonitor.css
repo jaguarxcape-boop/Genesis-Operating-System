@@ -1,0 +1,666 @@
+/* Reuse the shared VP grading monitor styling to keep visual consistency.
+   This file exists to avoid fragile coupling to VPGradingOverview.css. */
+@import './VPGradingOverview.css';
+
+/* =========================================================
+   PREMIUM REDESIGN: ASSIGNMENT DEFICITS ANALYTICS (2026)
+   ========================================================= */
+
+.vp-deficit-dashboard {
+  display: flex;
+  flex-direction: column;
+  gap: 48px;
+  --bg-primary: #090D14;
+  --bg-surface: #111827;
+  --bg-surface-secondary: #161F2F;
+  --bg-hover: #1A2638;
+  --text-primary: #FFFFFF;
+  --text-secondary: #94A3B8;
+  --border-subtle: rgba(255, 255, 255, 0.05);
+  
+  --color-healthy: #10B981;
+  --color-warning: #F59E0B;
+  --color-critical: #EF4444;
+  --color-info: #A855F7;
+  --color-accent: #3B82F6;
+
+  --shadow-soft: 0 12px 32px -8px rgba(0, 0, 0, 0.5);
+  --shadow-hover: 0 16px 40px -8px rgba(0, 0, 0, 0.6);
+  --radius-lg: 24px;
+  --radius-md: 16px;
+  
+  font-family: 'Inter', system-ui, sans-serif;
+  padding-bottom: 64px;
+}
+
+/* HERO HEADER */
+.deficit-hero {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+}
+
+.deficit-hero__titles {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.deficit-hero__label {
+  font-size: 13px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--color-accent);
+}
+
+.deficit-hero__title {
+  font-size: 36px;
+  font-weight: 700;
+  color: var(--text-primary);
+  margin: 0;
+  line-height: 1.1;
+}
+
+.deficit-hero__subtitle {
+  font-size: 16px;
+  color: var(--text-secondary);
+  font-weight: 500;
+}
+
+.deficit-hero__meta {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 12px;
+}
+
+.deficit-view-toggle {
+  display: flex;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: 8px;
+  padding: 4px;
+  gap: 4px;
+}
+
+.deficit-view-btn {
+  background: transparent;
+  border: none;
+  padding: 8px 16px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-secondary);
+  border-radius: 6px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.deficit-view-btn:hover {
+  color: var(--text-primary);
+}
+
+.deficit-view-btn.active {
+  background: var(--color-primary);
+  color: white;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+}
+
+.deficit-term-pill {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 16px;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: 99px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.deficit-refresh {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 16px;
+  background: transparent;
+  border: 1px solid var(--border-subtle);
+  border-radius: 99px;
+  color: var(--text-secondary);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.deficit-refresh:hover:not(:disabled) {
+  background: var(--bg-hover);
+  color: var(--text-primary);
+}
+
+.deficit-refresh--spinning svg {
+  animation: spin 1s linear infinite;
+}
+
+/* HEALTH SUMMARY */
+.deficit-health-card {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-lg);
+  padding: 40px;
+  box-shadow: var(--shadow-soft);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 40px;
+}
+
+.deficit-health-circle {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+  position: relative;
+}
+
+.deficit-progress-ring {
+  position: relative;
+  width: 160px;
+  height: 160px;
+}
+
+.deficit-progress-ring svg {
+  width: 100%;
+  height: 100%;
+  transform: rotate(-90deg);
+}
+
+.deficit-progress-track {
+  fill: none;
+  stroke: var(--bg-surface-secondary);
+  stroke-width: 12;
+}
+
+.deficit-progress-fill {
+  fill: none;
+  stroke-width: 12;
+  stroke-linecap: round;
+  transition: stroke-dasharray 1s ease-out;
+}
+
+.deficit-progress-fill.healthy { stroke: var(--color-healthy); }
+.deficit-progress-fill.warning { stroke: var(--color-warning); }
+.deficit-progress-fill.critical { stroke: var(--color-critical); }
+
+.deficit-health-center {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.deficit-health-pct {
+  font-size: 38px;
+  font-weight: 800;
+  color: var(--text-primary);
+  line-height: 1;
+}
+
+.deficit-health-label {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text-secondary);
+  margin-top: 4px;
+}
+
+.deficit-health-badge {
+  padding: 6px 16px;
+  border-radius: 99px;
+  font-size: 13px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+}
+
+.deficit-health-badge.healthy {
+  background: rgba(16, 185, 129, 0.1);
+  color: var(--color-healthy);
+  border: 1px solid rgba(16, 185, 129, 0.2);
+}
+.deficit-health-badge.warning {
+  background: rgba(245, 158, 11, 0.1);
+  color: var(--color-warning);
+  border: 1px solid rgba(245, 158, 11, 0.2);
+}
+.deficit-health-badge.critical {
+  background: rgba(239, 68, 68, 0.1);
+  color: var(--color-critical);
+  border: 1px solid rgba(239, 68, 68, 0.2);
+}
+
+.deficit-health-stats {
+  display: flex;
+  gap: 40px;
+  flex: 1;
+  justify-content: space-around;
+}
+
+.deficit-stat-group {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.deficit-stat-value {
+  font-size: 48px;
+  font-weight: 700;
+  color: var(--text-primary);
+  line-height: 1;
+}
+
+.deficit-stat-title {
+  font-size: 14px;
+  color: var(--text-secondary);
+  font-weight: 500;
+}
+
+/* KPI GRID */
+.deficit-kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 24px;
+}
+
+.deficit-kpi-card {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  padding: 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  transition: all 0.3s ease;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+}
+
+.deficit-kpi-card:hover {
+  transform: translateY(-4px);
+  background: var(--bg-hover);
+  box-shadow: var(--shadow-hover);
+  border-color: rgba(255, 255, 255, 0.1);
+}
+
+.deficit-kpi-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.deficit-kpi-icon {
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--text-primary);
+}
+
+.deficit-kpi-icon.neutral { background: rgba(255, 255, 255, 0.1); }
+.deficit-kpi-icon.complete { background: rgba(16, 185, 129, 0.2); color: var(--color-healthy); }
+.deficit-kpi-icon.progress { background: rgba(245, 158, 11, 0.2); color: var(--color-warning); }
+.deficit-kpi-icon.empty { background: rgba(239, 68, 68, 0.2); color: var(--color-critical); }
+
+.deficit-kpi-body {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.deficit-kpi-val {
+  font-size: 32px;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.deficit-kpi-label {
+  font-size: 13px;
+  color: var(--text-secondary);
+}
+
+/* STICKY TOOLBAR */
+.deficit-toolbar {
+  position: sticky;
+  top: 16px;
+  z-index: 10;
+  display: flex;
+  gap: 16px;
+  background: rgba(17, 24, 39, 0.85);
+  backdrop-filter: blur(16px);
+  border: 1px solid var(--border-subtle);
+  border-radius: 16px;
+  padding: 16px;
+  box-shadow: 0 8px 32px rgba(0,0,0,0.4);
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+.deficit-search {
+  flex: 1;
+  min-width: 280px;
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.deficit-search-icon {
+  position: absolute;
+  left: 16px;
+  color: var(--text-secondary);
+}
+
+.deficit-search-input {
+  width: 100%;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid var(--border-subtle);
+  border-radius: 99px;
+  padding: 12px 16px 12px 48px;
+  color: var(--text-primary);
+  font-size: 14px;
+  transition: all 0.2s ease;
+}
+
+.deficit-search-input:focus {
+  outline: none;
+  background: rgba(255, 255, 255, 0.08);
+  border-color: var(--color-accent);
+  box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.2);
+}
+
+.deficit-select {
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid var(--border-subtle);
+  border-radius: 12px;
+  padding: 12px 16px;
+  color: var(--text-primary);
+  font-size: 14px;
+  appearance: none;
+  cursor: pointer;
+  background-image: url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='none' stroke='%2394A3B8' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 6l4 4 4-4'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 16px center;
+  padding-right: 40px;
+}
+
+.deficit-select:focus {
+  outline: none;
+  border-color: var(--color-accent);
+}
+
+.deficit-seg-control {
+  display: flex;
+  background: rgba(255, 255, 255, 0.05);
+  border-radius: 12px;
+  padding: 4px;
+  border: 1px solid var(--border-subtle);
+}
+
+.deficit-seg-btn {
+  background: transparent;
+  border: none;
+  padding: 8px 16px;
+  color: var(--text-secondary);
+  font-size: 13px;
+  font-weight: 600;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.deficit-seg-btn.active {
+  background: var(--bg-surface-secondary);
+  color: var(--text-primary);
+  box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+}
+
+/* DATA TABLE */
+.deficit-table-container {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  box-shadow: var(--shadow-soft);
+}
+
+.deficit-table-header {
+  padding: 24px 32px;
+  border-bottom: 1px solid var(--border-subtle);
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 18px;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.deficit-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.deficit-table th {
+  background: rgba(255, 255, 255, 0.02);
+  padding: 16px 32px;
+  text-align: left;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-secondary);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.deficit-table td {
+  padding: 20px 32px;
+  border-bottom: 1px solid var(--border-subtle);
+  color: var(--text-primary);
+  font-size: 14px;
+  vertical-align: middle;
+}
+
+.deficit-table tr:hover td {
+  background: var(--bg-hover);
+}
+
+.deficit-table tr:last-child td {
+  border-bottom: none;
+}
+
+.deficit-td-main {
+  font-weight: 600;
+  font-size: 15px;
+}
+
+.deficit-td-sub {
+  font-size: 13px;
+  color: var(--text-secondary);
+  display: block;
+  margin-top: 4px;
+}
+
+.deficit-empty-state {
+  padding: 80px 40px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 24px;
+}
+
+.deficit-empty-icon {
+  width: 80px;
+  height: 80px;
+  background: rgba(16, 185, 129, 0.1);
+  color: var(--color-healthy);
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 16px;
+}
+
+.deficit-empty-title {
+  font-size: 24px;
+  font-weight: 700;
+  color: var(--text-primary);
+  margin: 0;
+}
+
+.deficit-empty-desc {
+  font-size: 15px;
+  color: var(--text-secondary);
+  max-width: 400px;
+}
+
+/* STATUS BADGE */
+.deficit-status-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: 6px;
+  font-size: 12px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.deficit-status-badge.covered {
+  background: rgba(16, 185, 129, 0.1);
+  color: var(--color-healthy);
+  border: 1px solid rgba(16, 185, 129, 0.2);
+}
+.deficit-status-badge.missing {
+  background: rgba(239, 68, 68, 0.1);
+  color: var(--color-critical);
+  border: 1px solid rgba(239, 68, 68, 0.2);
+}
+.deficit-status-badge.inactive {
+  background: rgba(245, 158, 11, 0.1);
+  color: var(--color-warning);
+  border: 1px solid rgba(245, 158, 11, 0.2);
+}
+
+.deficit-status-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+/* DEPARTMENT BREAKDOWN */
+.deficit-dept-list {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.deficit-dept-row {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.deficit-dept-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.deficit-dept-name {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.deficit-dept-pct {
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.deficit-dept-track {
+  height: 8px;
+  background: var(--bg-surface-secondary);
+  border-radius: 99px;
+  overflow: hidden;
+}
+
+.deficit-dept-fill {
+  height: 100%;
+  border-radius: 99px;
+  transition: width 1s ease-out;
+}
+
+.deficit-dept-fill.healthy { background: var(--color-healthy); }
+.deficit-dept-fill.warning { background: var(--color-warning); }
+.deficit-dept-fill.critical { background: var(--color-critical); }
+
+/* INSIGHTS PANEL */
+.deficit-insights {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-lg);
+  padding: 32px;
+  box-shadow: var(--shadow-soft);
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.deficit-insight-row {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 16px;
+  background: rgba(255, 255, 255, 0.02);
+  border-radius: 12px;
+  border: 1px solid var(--border-subtle);
+}
+
+.deficit-insight-row.warning {
+  background: rgba(245, 158, 11, 0.05);
+  border-color: rgba(245, 158, 11, 0.2);
+}
+
+.deficit-insight-row.healthy {
+  background: rgba(16, 185, 129, 0.05);
+  border-color: rgba(16, 185, 129, 0.2);
+}
+
+@media (max-width: 1024px) {
+  .deficit-health-card {
+    flex-direction: column;
+    text-align: center;
+  }
+  .deficit-health-stats {
+    width: 100%;
+  }
+  .deficit-toolbar {
+    flex-direction: column;
+    align-items: stretch;
+  }
+}
+
+@media (max-width: 768px) {
+  .deficit-hero {
+    flex-direction: column;
+  }
+  .deficit-health-stats {
+    flex-direction: column;
+    gap: 24px;
+  }
+}

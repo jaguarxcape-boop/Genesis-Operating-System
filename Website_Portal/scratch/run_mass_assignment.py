@@ -10,7 +10,7 @@ django.setup()
 
 from academics.models import AcademicYear, AcademicTerm, SchoolForm, Subject, Department
 from accounts.models import School
-from staff.models import TeacherProfile, FormAssignmentToTeacher, SubjectAssignmentToTeacher
+from staff.models import StaffProfile, FormAssignment, SubjectAssignment
 
 from portal.tenant_context import set_current_school_id
 
@@ -31,14 +31,14 @@ def run_assignments():
     
     print(f"Processing {len(all_forms)} forms for tutor assignment...")
     for form in all_forms:
-        existing_assignment = FormAssignmentToTeacher.objects.filter(
+        existing_assignment = FormAssignment.objects.filter(
             school=school,
             form=form,
             term=term,
             is_active=True
         ).first()
 
-        teacher = TeacherProfile.objects.filter(
+        teacher = StaffProfile.objects.filter(
             school=school, 
             department=form.department,
             is_active=True
@@ -50,7 +50,7 @@ def run_assignments():
                 existing_assignment.save()
                 print(f"  [TUTOR UPDATED] {form.name} -> {teacher.user.get_full_name()}")
             else:
-                FormAssignmentToTeacher.objects.create(
+                FormAssignment.objects.create(
                     school=school,
                     teacher=teacher,
                     form=form,
@@ -72,7 +72,7 @@ def run_assignments():
             print(f"  [SUBJECT] Skipping {subject.name}: No forms linked.")
             continue
             
-        teacher_pool = list(TeacherProfile.objects.filter(
+        teacher_pool = list(StaffProfile.objects.filter(
             school=school,
             department=subject.department,
             is_active=True
@@ -89,7 +89,7 @@ def run_assignments():
                     print(f"  [SUBJECT SKIP] {subject.name} mismatch with {form.name} ({subject.department} vs {form.department})")
                     continue
                 
-                SubjectAssignmentToTeacher.objects.update_or_create(
+                SubjectAssignment.objects.update_or_create(
                     school=school,
                     subject=subject,
                     form=form,
@@ -108,7 +108,7 @@ def run_assignments():
                     continue
 
                 teacher = teacher_pool[i % len(teacher_pool)]
-                SubjectAssignmentToTeacher.objects.update_or_create(
+                SubjectAssignment.objects.update_or_create(
                     school=school,
                     subject=subject,
                     form=form,

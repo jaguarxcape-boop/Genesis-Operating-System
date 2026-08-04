@@ -11,7 +11,11 @@ def apply_ges_template(school):
             ('LOWER_PRIMARY', 'Lower Primary'),
             ('UPPER_PRIMARY', 'Upper Primary'),
             ('JHS', 'JHS'),
-            ('SHS', 'Senior High School'),
+            ('ADMINISTRATION', 'Administration'),
+            ('MAINTENANCE', 'Maintenance & Grounds'),
+            ('SECURITY', 'Security'),
+            ('TRANSPORT', 'Transport'),
+            ('KITCHEN', 'Kitchen & Cafeteria'),
         ]
         departments = {}
         for code, label in depts_data:
@@ -34,9 +38,6 @@ def apply_ges_template(school):
             ('JHS 1', 'JHS1', 'JHS'),
             ('JHS 2', 'JHS2', 'JHS'),
             ('JHS 3', 'JHS3', 'JHS'),
-            ('SHS 1', 'SHS1', 'SHS'),
-            ('SHS 2', 'SHS2', 'SHS'),
-            ('SHS 3', 'SHS3', 'SHS'),
         ]
         
         created_forms = []
@@ -76,12 +77,6 @@ def apply_ges_template(school):
             ('Creative Arts and Design', 'CAD', ['JHS']),
             ('Physical and Health Education', 'PHE', ['EARLY_GRADE', 'JHS']),
 
-            # SHS Core Subjects
-            ('Core Mathematics', 'SHS-MATH', ['SHS']),
-            ('Core English Language', 'SHS-ENG', ['SHS']),
-            ('Integrated Science', 'SHS-SCI', ['SHS']),
-            ('Social Studies', 'SHS-SOC', ['SHS']),
-            ('Computing / ICT', 'SHS-ICT', ['SHS']),
         ]
 
         for name, code_base, dept_codes in subjects_data:
@@ -100,6 +95,6 @@ def apply_ges_template(school):
                 dept_forms = [f for f in created_forms if f.department == departments[d_code]]
                 subj.forms.add(*dept_forms)
 
-        return True, "GES Standard Template applied successfully across all departments."
+        return True, "GES basic education template applied successfully across KG-JHS departments."
     except Exception as e:
         return False, str(e)

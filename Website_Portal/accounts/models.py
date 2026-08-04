@@ -33,8 +33,30 @@ class School(models.Model):
         default=0.00, 
         help_text="Debt amount at which results are automatically withheld."
     )
+
+    REPORT_CARD_TEMPLATE_CHOICES = [
+        ('student-modern', 'Student Portal Modern'),
+        ('standard-classic', 'Standard Classic'),
+    ]
+    report_card_template = models.CharField(
+        max_length=50,
+        choices=REPORT_CARD_TEMPLATE_CHOICES,
+        default='student-modern',
+        help_text="Report card layout rendered on the student portal.",
+    )
     
+    is_advanced_finance_enabled = models.BooleanField(
+        default=False, 
+        help_text="Enable Advanced Enterprise Finance capabilities (Accounting Core, Fiscal Controls, etc.)"
+    )
+
     created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        permissions = [
+            ("manage_school_settings", "Can manage school profile and settings"),
+            ("manage_users_roles", "Can manage users and roles"),
+        ]
 
     def __str__(self):
         return self.name
@@ -150,10 +172,10 @@ class User(AbstractUser, TenantAwareModel):
     )
     class Role(models.TextChoices):
         ADMIN = 'ADMIN', 'Admin'
-        TEACHER = 'TEACHER', 'Teacher'
-        ACCOUNTANT = 'ACCOUNTANT', 'Accountant'
+        STAFF = 'STAFF', 'Staff'
         STUDENT = 'STUDENT', 'Student'
         PARENT = 'PARENT', 'Parent'
+ 
 
     username_validator = UnicodeUsernameValidator()
 
@@ -338,6 +360,16 @@ class SecurityAuditLog(models.Model):
             models.Index(fields=['identifier', 'created_at']),
             models.Index(fields=['event_type', 'created_at']),
         ]
+
+    def save(self, *args, **kwargs):
+        from django.core.exceptions import ValidationError
+        if self.pk:
+            raise ValidationError("Security audit logs are immutable and cannot be modified.")
+        super().save(*args, **kwargs)
+
+    def delete(self, *args, **kwargs):
+        from django.core.exceptions import ValidationError
+        raise ValidationError("Security audit logs are immutable and cannot be deleted.")
 
     def __str__(self):
         subject = self.user.username if self.user_id else self.identifier or 'anonymous'

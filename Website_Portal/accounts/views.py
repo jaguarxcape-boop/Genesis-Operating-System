@@ -13,6 +13,7 @@ from accounts.security import record_security_event
 from .serializers import TenantTokenObtainPairSerializer
 from .api.serializers import UserSerializer, SchoolSerializer
 from portal.api.throttles import LoginRateThrottle, TokenRefreshRateThrottle
+from portal.api.permissions import HasRequiredPermission
 
 class InternalAdminPermission(IsAuthenticated):
     def has_permission(self, request, view):
@@ -54,20 +55,81 @@ class UserViewSet(viewsets.ModelViewSet):
     """
 
     serializer_class = UserSerializer
-    permission_classes = [InternalAdminPermission]
+    permission_classes = [HasRequiredPermission]
+    required_permissions = {
+        'list': ['accounts.manage_users_roles', 'students.manage_student_records', 'staff.manage_staff_records'],
+        'retrieve': ['accounts.manage_users_roles', 'students.manage_student_records', 'staff.manage_staff_records'],
+        'pending': ['accounts.manage_users_roles', 'students.manage_student_records', 'staff.manage_staff_records'],
+        'approve': ['accounts.manage_users_roles', 'students.manage_student_records', 'staff.manage_staff_records'],
+        'approve_all': ['accounts.manage_users_roles', 'students.manage_student_records', 'staff.manage_staff_records'],
+        'create': ['accounts.manage_users_roles', 'students.manage_student_records', 'staff.manage_staff_records'],
+        'update': ['accounts.manage_users_roles', 'students.manage_student_records', 'staff.manage_staff_records'],
+        'partial_update': ['accounts.manage_users_roles', 'students.manage_student_records', 'staff.manage_staff_records'],
+        'destroy': ['accounts.manage_users_roles', 'students.manage_student_records', 'staff.manage_staff_records'],
+    }
     lookup_field = 'uuid'
 
 
 
+    def perform_create(self, serializer):
+        role = serializer.validated_data.get('role')
+        if role == User.Role.STAFF:
+            user = self.request.user
+            if getattr(user, 'role', None) != 'ADMIN' and not user.is_superuser:
+                if not (user.has_perm('staff.manage_staff_records') or user.has_perm('accounts.manage_users_roles')):
+                    from rest_framework.exceptions import PermissionDenied
+                    raise PermissionDenied('You do not have permission to create staff user accounts.')
+        serializer.save()
+
+    def perform_update(self, serializer):
+        user = self.request.user
+        target_instance = serializer.instance
+        is_admin = getattr(user, 'role', None) == 'ADMIN' or user.is_superuser
+
+        # 1. Self-Mutation Block
+        if target_instance == user and not is_admin:
+            if 'roles' in serializer.validated_data or 'role' in serializer.validated_data or 'is_approved' in serializer.validated_data:
+                from rest_framework.exceptions import PermissionDenied
+                raise PermissionDenied('Self-privilege escalation is forbidden. You cannot alter your own roles or access status.')
+
+        # 2. Target Hierarchy Guard
+        if (target_instance.role == User.Role.ADMIN or target_instance.is_superuser) and not is_admin:
+            from rest_framework.exceptions import PermissionDenied
+            raise PermissionDenied('Target account is above your clearance level.')
+
+        role = serializer.validated_data.get('role') or target_instance.role
+        if role == User.Role.STAFF and not is_admin:
+            if not (user.has_perm('staff.manage_staff_records') or user.has_perm('accounts.manage_users_roles')):
+                from rest_framework.exceptions import PermissionDenied
+                raise PermissionDenied('You do not have permission to modify staff user accounts.')
+        serializer.save()
+
     def get_queryset(self):
-        if is_genesis_root_admin(self.request.user):
-            return User.objects.all().order_by('id')
+        user = self.request.user
+        if is_genesis_root_admin(user):
+            qs = User.objects.all().order_by('id')
+        else:
+            school_id = getattr(user, 'school_id', None)
+            if not school_id:
+                return User.objects.none()
+            qs = User.objects.filter(school_id=school_id).order_by('id')
 
-        school_id = getattr(self.request.user, 'school_id', None)
-        if not school_id:
-            return User.objects.none()
+        # Role-based queryset isolation for delegated managers
+        is_admin = getattr(user, 'role', None) == 'ADMIN' or user.is_superuser
+        if not is_admin:
+            has_student_perm = user.has_perm('students.manage_student_records') or user.has_perm('accounts.manage_admissions')
+            has_staff_perm = user.has_perm('staff.manage_staff_records')
 
-        return User.objects.filter(school_id=school_id).order_by('id')
+            if has_student_perm and not has_staff_perm:
+                qs = qs.filter(role=User.Role.STUDENT)
+            elif has_staff_perm and not has_student_perm:
+                qs = qs.filter(role=User.Role.STAFF)
+            elif not has_student_perm and not has_staff_perm:
+                qs = qs.none()
+            else:
+                qs = qs.exclude(role=User.Role.ADMIN).exclude(is_superuser=True)
+
+        return qs
 
     @action(detail=False, methods=["get"], url_path="pending")
     def pending(self, request):

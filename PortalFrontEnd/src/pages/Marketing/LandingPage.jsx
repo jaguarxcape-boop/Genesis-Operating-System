@@ -27,13 +27,17 @@ import {
 } from 'lucide-react';
 import './LandingPage.css';
 import Logo from '../../components/Common/Logo';
-import { API_BASE_URL, getInstitutionalUrl } from '../../api/config';
+import { API_BASE_URL } from '../../api/config';
 import { usePremiumNotification } from '../../context/PremiumNotificationProvider';
+
+const MotionDiv = motion.div;
+const MotionSection = motion.section;
 
 export default function LandingPage() {
   const { notify } = usePremiumNotification();
   const [activeModal, setActiveModal] = useState('none');
   const [formData, setFormData] = useState({ schoolName: '', level: '', email: '', phone: '', location: '' });
+  const [submittedLead, setSubmittedLead] = useState(null);
   const [isDeploying, setIsDeploying] = useState(false);
   const [isSuccess, setIsSuccess] = useState(false);
   const [scrolled, setScrolled] = useState(false);
@@ -43,6 +47,11 @@ export default function LandingPage() {
     window.addEventListener('scroll', handleScroll);
     return () => window.removeEventListener('scroll', handleScroll);
   }, []);
+
+  const closeModal = () => {
+    setActiveModal('none');
+    setIsSuccess(false);
+  };
 
   // MAINTAINED LOGIC: handleDeploy
   const handleDeploy = async (e) => {
@@ -55,7 +64,7 @@ export default function LandingPage() {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           school_name: formData.schoolName,
-          institution_level: formData.level || 'comprehensive',
+          institution_level: formData.level || 'basic',
           admin_email: formData.email,
           phone_number: formData.phone,
           location: formData.location
@@ -64,13 +73,15 @@ export default function LandingPage() {
 
       if (!response.ok) throw new Error('Registration failed.');
 
+      setSubmittedLead({
+        schoolName: formData.schoolName,
+        email: formData.email,
+        level: formData.level || 'basic',
+      });
+      setFormData({ schoolName: '', level: '', email: '', phone: '', location: '' });
       setIsSuccess(true);
-      notify("Thanks - we've received your details and will reach out within 24 hours.", 'success');
-      setTimeout(() => {
-        setIsSuccess(false);
-        setActiveModal('none');
-      }, 3000);
-    } catch (error) {
+      setActiveModal('confirmation');
+    } catch {
       notify("Registration didn't complete. Please verify your connection and try again.", 'error');
     } finally {
       setIsDeploying(false);
@@ -164,12 +175,11 @@ export default function LandingPage() {
       <nav className={`marketing-nav ${scrolled ? 'nav-scrolled' : ''}`}>
         <div className="marketing-logo">
           <Logo size={32} />
-          <span>Genesis <span className="u-text-gradient u-hide-mobile">Operating System</span><span className="u-text-gradient u-show-mobile">OS</span></span>
-          <div className="ghana-flag-pill" aria-label="Ghana Flag">
-            <span className="stripe-red"></span>
-            <span className="stripe-gold"></span>
-            <span className="stripe-green"></span>
-          </div>
+          <span className="brand-name">
+            <span>Genesis</span>
+            <span className="u-text-gradient brand-os">OS</span>
+          </span>
+
           {/* <span className="ghana-coat-arms u-hide-mobile">🇬🇭 GES APPROVED</span> */}
         </div>
         <div className="nav-links">
@@ -185,7 +195,7 @@ export default function LandingPage() {
 
       {/* Hero Section */}
       <section className="marketing-hero">
-        <motion.div 
+        <MotionDiv 
           className="hero-content"
           initial={{ opacity: 0, x: -30 }}
           animate={{ opacity: 1, x: 0 }}
@@ -209,9 +219,9 @@ export default function LandingPage() {
               Chat on WhatsApp
             </a>
           </div>
-        </motion.div>
+        </MotionDiv>
 
-        <motion.div 
+        <MotionDiv 
           className="hero-3d-preview"
           initial={{ opacity: 0, scale: 0.9 }}
           animate={{ opacity: 1, scale: 1 }}
@@ -307,7 +317,7 @@ export default function LandingPage() {
               <span>GHS fee sync</span>
             </div>
           </div>
-        </motion.div>
+        </MotionDiv>
       </section>
 
       {/* Trust Strip */}
@@ -357,7 +367,7 @@ export default function LandingPage() {
       </section>
 
       {/* Value Pillars */}
-      <motion.section 
+      <MotionSection 
         className="marketing-grid"
         variants={containerVariants}
         initial="visible"
@@ -370,7 +380,7 @@ export default function LandingPage() {
           <p>Every dashboard surface is designed around the daily pressure points of private schools: fees, attendance, assessment, and accountability.</p>
         </div>
         {pillars.map((p, i) => (
-          <motion.div 
+          <MotionDiv 
             key={p.role}
             variants={itemVariants}
             className="persona-card"
@@ -386,9 +396,9 @@ export default function LandingPage() {
               <strong>{p.proofKey}</strong>
               <span>{p.proofDesc}</span>
             </div>
-          </motion.div>
+          </MotionDiv>
         ))}
-      </motion.section>
+      </MotionSection>
 
       {/* Social Proof / Security Section */}
       <section className="security-section" id="security">
@@ -487,26 +497,25 @@ export default function LandingPage() {
       {/* Modals */}
       <AnimatePresence>
         {activeModal !== 'none' && (
-          <motion.div 
+          <MotionDiv 
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             className="modal-overlay"
-            onClick={() => setActiveModal('none')}
           >
-            <motion.div 
+            <MotionDiv 
               initial={{ scale: 0.9, opacity: 0, y: 20 }}
               animate={{ scale: 1, opacity: 1, y: 0 }}
               exit={{ scale: 0.9, opacity: 0, y: 20 }}
-              className="modal-container"
+              className={`modal-container ${activeModal === 'confirmation' ? 'confirmation-modal' : ''}`}
               onClick={(e) => e.stopPropagation()}
             >
-              <button className="modal-close" onClick={() => setActiveModal('none')}><X size={20} /></button>
+              <button className="modal-close" onClick={closeModal}><X size={20} /></button>
 
               {activeModal === 'lead' && (
                 <div className="modal-view">
-                   <h2 className="modal-title">Get Free School Access</h2>
-                   <p className="modal-subtitle">Configure your classes, fees, and staff at zero cost. Get started below.</p>
+                   <h2 className="modal-title">Get Free Access</h2>
+                   <p className="modal-subtitle">Start your school setup in minutes.</p>
                    <form className="modal-form" onSubmit={handleDeploy}>
                       <div className="input-group">
                         <input 
@@ -530,9 +539,7 @@ export default function LandingPage() {
                           <option value="early_childhood">Pre-School (Creche/Nursery/KG)</option>
                           <option value="primary">Primary Only (Basic 1-6)</option>
                           <option value="jhs">Junior High Only (JHS 1-3)</option>
-                          <option value="shs">Senior High Only (SHS 1-3)</option>
                           <option value="basic">Basic School (Pre-School to JHS)</option>
-                          <option value="comprehensive">Comprehensive (Pre-School to SHS)</option>
                         </select>
                         <Layers className="input-icon" size={18} />
                       </div>
@@ -602,10 +609,70 @@ export default function LandingPage() {
                    </form>
                 </div>
               )}
-            </motion.div>
-          </motion.div>
+              {activeModal === 'confirmation' && isSuccess && (
+                <div className="modal-view confirmation-view">
+                  <div className="confirmation-icon-ring">
+                    <ShieldCheck size={34} />
+                  </div>
+                  <p className="confirmation-kicker">Application received</p>
+                  <h2 className="modal-title confirmation-title">Your school access request is in review</h2>
+                  <p className="modal-subtitle confirmation-subtitle">
+                    We have received the application for {submittedLead?.schoolName || 'your school'}.
+                    Our team will verify the details and contact you within 24 hours.
+                  </p>
+
+                  <div className="confirmation-summary">
+                    <div>
+                      <span>School</span>
+                      <strong>{submittedLead?.schoolName || 'Submitted school'}</strong>
+                    </div>
+                    <div>
+                      <span>Contact</span>
+                      <strong>{submittedLead?.email || 'Submitted email'}</strong>
+                    </div>
+                    <div>
+                      <span>Level</span>
+                      <strong>KG - JHS</strong>
+                    </div>
+                  </div>
+
+                  <div className="confirmation-steps">
+                    <div>
+                      <CalendarDays size={18} />
+                      <span>Application review and school profile verification</span>
+                    </div>
+                    <div>
+                      <Phone size={18} />
+                      <span>Follow-up call or WhatsApp confirmation from Genesis OS</span>
+                    </div>
+                    <div>
+                      <School size={18} />
+                      <span>Free school workspace setup after approval</span>
+                    </div>
+                  </div>
+
+                  <div className="confirmation-actions">
+                    <button type="button" className="btn-primary u-justify-center" onClick={closeModal}>
+                      Done
+                    </button>
+                    <a
+                      href="https://wa.me/233558851197?text=Hello%20Genesis%20OS,%20I%20just%20submitted%20a%20school%20access%20application."
+                      className="btn-secondary whatsapp-btn u-justify-center"
+                      target="_blank"
+                      rel="noreferrer"
+                    >
+                      Confirm on WhatsApp
+                    </a>
+                  </div>
+                </div>
+              )}
+            </MotionDiv>
+          </MotionDiv>
         )}
       </AnimatePresence>
     </div>
   );
 }
+
+
+

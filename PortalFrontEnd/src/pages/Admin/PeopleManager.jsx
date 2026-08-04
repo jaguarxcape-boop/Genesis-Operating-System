@@ -12,6 +12,7 @@ import BatchOnboardingModal from '../../components/Admin/BatchOnboardingModal';
 import PersonDetailDrawer from '../../components/Admin/PersonDetailDrawer';
 import Pagination from '../../components/Common/Pagination';
 import GenesisLoader from '../../components/Common/GenesisLoader';
+import GovernanceLock from '../../components/Admin/GovernanceLock';
 import './PeopleManager.css';
 import './AdminCommon.css';
 
@@ -40,19 +41,35 @@ export default function PeopleManager() {
   const [selectedSpecialization, setSelectedSpecialization] = useState('all');
   const [selectedIsClassTeacher, setSelectedIsClassTeacher] = useState('all');
   const [selectedRole, setSelectedRole] = useState('all');
+  const [selectedStaffCategory, setSelectedStaffCategory] = useState('all'); // 'all' | 'TEACHING' | 'NON_TEACHING'
   const [subjectAssignments, setSubjectAssignments] = useState([]);
 
   const [currentPage, setCurrentPage] = useState(1);
   const itemsPerPage = 20;
 
-  const { roadmap, bootstrapAuth } = useAuthStore();
+  const { user, roadmap, bootstrapAuth } = useAuthStore();
   const isArchitectureReady = roadmap?.structural_ready && roadmap?.curriculum_ready;
+
+  const permissions = user?.permissions || [];
+  const isSuperOrAdmin = user?.role === 'ADMIN' || user?.is_superuser;
+  const hasPerm = (key) => isSuperOrAdmin || permissions.includes(key);
+
+  const canManageStudent = isSuperOrAdmin || hasPerm('students.manage_student_records') || hasPerm('accounts.manage_admissions');
+  const canManageStaff = isSuperOrAdmin || hasPerm('staff.manage_staff_records');
 
   useEffect(() => {
     const tab = searchParams.get('tab');
     if (tab && tab !== activeTab) setActiveTab(tab);
     if (searchParams.get('batch') === 'true') setIsBatchModalOpen(true);
   }, [searchParams]);
+
+  useEffect(() => {
+    if (!canManageStudent && canManageStaff && activeTab === 'students') {
+      setActiveTab('staff');
+    } else if (!canManageStaff && canManageStudent && activeTab === 'staff') {
+      setActiveTab('students');
+    }
+  }, [canManageStudent, canManageStaff, activeTab]);
 
   useEffect(() => {
     fetchData();
@@ -63,8 +80,8 @@ export default function PeopleManager() {
   }, [searchQuery, selectedDept, selectedForm, selectedSubject, selectedStatus, selectedGender, selectedSpecialization, selectedRole, selectedIsClassTeacher, activeTab]);
 
 
-  const fetchData = async () => {
-    setLoading(true);
+  const fetchData = async (isSilent = false) => {
+    if (!isSilent) setLoading(true);
     try {
       if (departments.length === 0 || forms.length === 0) {
         const [deptRes, formRes] = await Promise.all([getDepartments(), getForms()]);
@@ -72,25 +89,23 @@ export default function PeopleManager() {
         setForms(formRes?.results || (Array.isArray(formRes) ? formRes : []));
       }
 
-      const delay = new Promise(resolve => setTimeout(resolve, 1200));
-
       if (activeTab === 'approvals') {
-        const [res] = await Promise.all([getPendingUsers(), delay]);
+        const res = await getPendingUsers();
         setPending(res?.results || (Array.isArray(res) ? res : []));
       }
       if (activeTab === 'students') {
-        const [res] = await Promise.all([getStudents(), delay]);
+        const res = await getStudents();
         setStudents(res?.results || (Array.isArray(res) ? res : []));
       }
       if (activeTab === 'staff') {
-        const [res, assignments] = await Promise.all([getStaff(), getSubjectAssignments(), delay]);
+        const [res, assignments] = await Promise.all([getStaff(), getSubjectAssignments()]);
         setStaff(res?.results || (Array.isArray(res) ? res : []));
         setSubjectAssignments(assignments?.results || (Array.isArray(assignments) ? assignments : []));
       }
     } catch (err) {
       console.error(err);
     } finally {
-      setLoading(false);
+      if (!isSilent) setLoading(false);
     }
   };
 
@@ -139,6 +154,7 @@ export default function PeopleManager() {
     setSelectedSpecialization('all');
     setSelectedIsClassTeacher('all');
     setSelectedRole('all');
+    setSelectedStaffCategory('all');
   };
 
   const getFilteredData = () => {
@@ -243,6 +259,11 @@ export default function PeopleManager() {
         if (String(item.role).toLowerCase() !== selectedRole) return false;
       }
 
+      // Staff category sub-filter
+      if (selectedStaffCategory !== 'all' && activeTab === 'staff') {
+        if (String(item.staff_category || 'TEACHING') !== selectedStaffCategory) return false;
+      }
+
       return true;
     });
   };
@@ -273,6 +294,7 @@ export default function PeopleManager() {
         isOpen={isModalOpen}
         onClose={() => setIsModalOpen(false)}
         onSuccess={fetchData}
+        initialRole={activeTab === 'staff' ? 'STAFF' : 'STUDENT'}
       />
       <BatchOnboardingModal
         isOpen={isBatchModalOpen}
@@ -292,7 +314,7 @@ export default function PeopleManager() {
         person={selectedPerson}
         role={activeTab === 'students' ? 'STUDENT' : 'STAFF'}
         onClose={() => setSelectedPerson(null)}
-        onUpdateSuccess={fetchData}
+        onUpdateSuccess={() => fetchData(true)}
       />
     </>
   );
@@ -301,22 +323,11 @@ export default function PeopleManager() {
     return (
       <div className="container-premium people-manager-lock-container">
         {sharedOverlays}
-        <GlassCard className="pm-lockcard">
-          <ShieldAlert className="pm-lockcard-icon" />
-          <h2 className="pm-lockcard-title">Governance Lock Active</h2>
-          <p className="pm-lockcard-subtitle">
-            Personnel enrollment is restricted until the institutional architecture is established.
-            If you have already created your departments and forms, please trigger a secure re-sync.
-          </p>
-          <div className="pm-lockcard-actions">
-            <PremiumButton variant="primary" onClick={() => window.location.href = '/admin/academics'}>
-              Setup Academics Core
-            </PremiumButton>
-            <PremiumButton variant="glass" onClick={handleResync}>
-              <RefreshCw className="icon-sm u-mr-2" /> Re-sync Governance Core
-            </PremiumButton>
-          </div>
-        </GlassCard>
+        <GovernanceLock 
+          roadmap={roadmap} 
+          onSetupClick={() => window.location.href = '/admin/academics'} 
+          onResyncClick={handleResync} 
+        />
       </div>
     );
   }
@@ -358,18 +369,22 @@ export default function PeopleManager() {
           >
             Pending Approvals ({activeTab === 'approvals' ? pending.length : '...'})
           </button>
-          <button
-            className={`tab-trigger ${activeTab === 'students' ? 'active' : ''}`}
-            onClick={() => { setActiveTab('students'); clearFilters(); }}
-          >
-            Students Directory
-          </button>
-          <button
-            className={`tab-trigger ${activeTab === 'staff' ? 'active' : ''}`}
-            onClick={() => { setActiveTab('staff'); clearFilters(); }}
-          >
-            Staff Directory
-          </button>
+          {canManageStudent && (
+            <button
+              className={`tab-trigger ${activeTab === 'students' ? 'active' : ''}`}
+              onClick={() => { setActiveTab('students'); clearFilters(); }}
+            >
+              Students Directory
+            </button>
+          )}
+          {canManageStaff && (
+            <button
+              className={`tab-trigger ${activeTab === 'staff' ? 'active' : ''}`}
+              onClick={() => { setActiveTab('staff'); clearFilters(); }}
+            >
+              Staff Directory
+            </button>
+          )}
         </div>
 
         {activeTab !== 'approvals' && (
@@ -451,6 +466,18 @@ export default function PeopleManager() {
               {activeTab === 'staff' && (
                 <select
                   className="filter-select-premium"
+                  value={selectedStaffCategory}
+                  onChange={(e) => { setSelectedStaffCategory(e.target.value); }}
+                >
+                  <option value="all">All Staff</option>
+                  <option value="TEACHING">Teaching Staff</option>
+                  <option value="NON_TEACHING">Administrative Staff</option>
+                </select>
+              )}
+
+              {activeTab === 'staff' && selectedStaffCategory !== 'NON_TEACHING' && (
+                <select
+                  className="filter-select-premium"
                   value={selectedSpecialization}
                   onChange={(e) => setSelectedSpecialization(e.target.value)}
                 >
@@ -461,7 +488,7 @@ export default function PeopleManager() {
                 </select>
               )}
 
-              {activeTab === 'staff' && (
+              {activeTab === 'staff' && selectedStaffCategory !== 'NON_TEACHING' && (
                 <select
                   className="filter-select-premium"
                   value={selectedIsClassTeacher}
@@ -619,7 +646,59 @@ export default function PeopleManager() {
                 <div className="u-text-center u-text-text-muted u-py-8">
                   No staff found matching your filters.
                 </div>
-              ) : (
+              ) : selectedStaffCategory === 'NON_TEACHING' ? (
+                /* ── Administrative / Non-Teaching Staff Table ── */
+                <>
+                  <table className="directory-table">
+                    <thead>
+                      <tr>
+                        <th>Staff Member</th>
+                        <th>Employee ID</th>
+                        <th>Department</th>
+                        <th>Designation</th>
+                        <th>Staff Category</th>
+                        <th>Status</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {paginatedData.map((row) => (
+                        <tr key={row.id} onClick={() => setSelectedPerson(row)} style={{ cursor: 'pointer' }}>
+                          <td data-label="Staff Member">
+                            <div className="u-text-white u-font-semibold">{row.user_first_name} {row.user_last_name}</div>
+                            <div className="u-text-xs u-text-text-muted">{row.user_email || '—'}</div>
+                          </td>
+                          <td data-label="Employee ID">
+                            <span className="staff-id-mono">{row.employee_id || '—'}</span>
+                          </td>
+                          <td data-label="Department">{row.department_name || 'Unassigned'}</td>
+                          <td data-label="Designation">
+                            {row.designation_display || row.designation || '—'}
+                          </td>
+                          <td data-label="Category">
+                            <span className="staff-cat-badge staff-cat-badge--admin">
+                              Administrative
+                            </span>
+                          </td>
+                          <td data-label="Status">
+                            <span className={`staff-status-dot ${row.is_active ? 'staff-status-dot--active' : 'staff-status-dot--inactive'}`}>
+                              {row.is_active ? 'Active' : 'Inactive'}
+                            </span>
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                  <div className="u-mt-4">
+                    <Pagination
+                      currentPage={currentPage}
+                      totalItems={filteredData.length}
+                      itemsPerPage={itemsPerPage}
+                      onPageChange={setCurrentPage}
+                    />
+                  </div>
+                </>
+              ) : selectedStaffCategory === 'TEACHING' ? (
+                /* ── Teaching Staff Table ── */
                 <>
                   <table className="directory-table">
                     <thead>
@@ -631,7 +710,6 @@ export default function PeopleManager() {
                         <th>Class Teacher</th>
                         <th>Assigned Class</th>
                         <th>Specialization</th>
-                
                       </tr>
                     </thead>
                     <tbody>
@@ -670,9 +748,66 @@ export default function PeopleManager() {
                           </td>
                           <td data-label="Assigned Class">{row.assigned_form_names || 'Unassigned'}</td>
                           <td data-label="Specialization">{row.specialization || '—'}</td>
-                  
                         </tr>
                       ))}
+                    </tbody>
+                  </table>
+                  <div className="u-mt-4">
+                    <Pagination
+                      currentPage={currentPage}
+                      totalItems={filteredData.length}
+                      itemsPerPage={itemsPerPage}
+                      onPageChange={setCurrentPage}
+                    />
+                  </div>
+                </>
+              ) : (
+                /* ── Unified "All Staff" Table (mixed view — no teaching-specific columns) ── */
+                <>
+                  <table className="directory-table">
+                    <thead>
+                      <tr>
+                        <th>Staff Member</th>
+                        <th>Employee ID</th>
+                        <th>Department</th>
+                        <th>Category</th>
+                        <th>Designation</th>
+                        <th>Status</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {paginatedData.map((row) => {
+                        const isTeaching = (row.staff_category || 'TEACHING') === 'TEACHING';
+                        return (
+                          <tr key={row.id} onClick={() => setSelectedPerson(row)} style={{ cursor: 'pointer' }}>
+                            <td data-label="Staff Member">
+                              <div className="u-text-white u-font-semibold">{row.user_first_name} {row.user_last_name}</div>
+                              <div className="u-text-xs u-text-text-muted">{row.user_email || '—'}</div>
+                            </td>
+                            <td data-label="Employee ID">
+                              <span className="staff-id-mono">{row.employee_id || '—'}</span>
+                            </td>
+                            <td data-label="Department">{row.department_name || 'Unassigned'}</td>
+                            <td data-label="Category">
+                              {isTeaching ? (
+                                <span className="staff-cat-badge staff-cat-badge--teaching">Teaching</span>
+                              ) : (
+                                <span className="staff-cat-badge staff-cat-badge--admin">Administrative</span>
+                              )}
+                            </td>
+                            <td data-label="Designation">
+                              {isTeaching
+                                ? (row.specialization ? `${row.specialization} Teacher` : 'Teacher')
+                                : (row.designation_display || row.designation || 'General Staff')}
+                            </td>
+                            <td data-label="Status">
+                              <span className={`staff-status-dot ${row.is_active ? 'staff-status-dot--active' : 'staff-status-dot--inactive'}`}>
+                                {row.is_active ? 'Active' : 'Inactive'}
+                              </span>
+                            </td>
+                          </tr>
+                        );
+                      })}
                     </tbody>
                   </table>
                   <div className="u-mt-4">
@@ -687,6 +822,7 @@ export default function PeopleManager() {
               )}
             </div>
           )}
+
         </div>
       </GlassCard>
     </div>

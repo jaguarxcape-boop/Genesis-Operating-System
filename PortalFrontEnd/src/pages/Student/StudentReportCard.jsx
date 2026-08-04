@@ -1,11 +1,13 @@
-import React, { useState, useEffect } from 'react';
+ import React, { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { studentGetReportCard, studentGetResults } from '../../api/student/student';
 import { PATHS } from '../../routes/paths';
 import useTenantStore from '../../store/tenantStore';
 import { Lock, AlertCircle, ShieldCheck } from 'lucide-react';
+import useAcademicStore from '../../store/academicStore';
 import logo from '../../assets/logo.png';
 import './StudentReportCard.css';
+import StandardClassicReportCard from './StandardClassicReportCard';
 
 export default function StudentReportCard() {
   const { termId: urlTermId } = useParams();
@@ -79,29 +81,29 @@ export default function StudentReportCard() {
     const isLocked = error?.toLowerCase().includes('not been released') || error?.toLowerCase().includes('not released');
 
     return (
-      <div className="report-error u-flex-center u-min-h-80vh">
-        <div className={`glass-card u-p-8 u-max-w-md u-w-full u-text-center ${isLocked || withheldData ? 'locked' : ''}`} style={isLocked || withheldData ? { background: 'rgba(245, 158, 11, 0.05)', borderColor: 'rgba(245, 158, 11, 0.2)' } : {}}>
-          <div className="u-flex-center u-mb-6">
-            <div className={`u-w-20 u-h-20 u-rounded-full u-flex-center ${isLocked || withheldData ? 'u-bg-amber-500/10' : 'u-bg-slate-800'}`}>
-              {withheldData ? <Lock className="u-w-10 u-h-10 u-text-red-400" /> : isLocked ? <Lock className="u-w-10 u-h-10 u-text-amber-400" /> : <AlertCircle className="u-w-10 u-h-10 u-text-slate-400" />}
+      <div className="report-error-container">
+        <div className={`glass-card report-error-card ${isLocked || withheldData ? 'locked' : ''}`}>
+          <div className="report-error-icon-wrapper">
+            <div className={`report-error-icon-circle ${isLocked || withheldData ? 'bg-amber' : 'bg-slate'}`}>
+              {withheldData ? <Lock className="icon-red" /> : isLocked ? <Lock className="icon-amber" /> : <AlertCircle className="icon-slate" />}
             </div>
           </div>
-          <h3 className="u-text-2xl u-font-bold u-mb-2 u-text-white">
+          <h3 className="report-error-title">
             {withheldData ? 'Access Restricted' : isLocked ? 'Report Cards Pending' : 'Archive Access'}
           </h3>
-          <p className="u-text-slate-400 u-mb-8">
+          <p className="report-error-desc">
             {withheldData ? (
               <>
-                <span className="u-block u-text-lg u-text-slate-300 u-mb-2">{withheldData.message}</span>
+                <span className="desc-message">{withheldData.message}</span>
                 {withheldData.balance && (
-                  <span className="u-block u-text-red-400 u-font-bold">Current Arrears: GH₵{Math.abs(withheldData.balance).toFixed(2)}</span>
+                  <span className="desc-balance">Current Arrears: GH₵{Math.abs(withheldData.balance).toFixed(2)}</span>
                 )}
               </>
             ) : isLocked
               ? "Official report cards for this term are currently undergoing final auditing by the school administration and have not yet been released. Please check back later."
               : (error?.includes('restricted') ? 'The portal is currently in rollover mode, but historical report cards remain accessible.' : error)}
           </p>
-          <button onClick={() => navigate(-1)} className="btn-modern u-w-full u-justify-center">Go Back</button>
+          <button onClick={() => navigate(-1)} className="btn-modern btn-full-width">Go Back</button>
         </div>
       </div>
     );
@@ -149,7 +151,19 @@ export default function StudentReportCard() {
         </div>
       </div>
 
-      <div className="report-sheet-modern">
+      {data.template_id === 'standard-classic' ? (
+        <StandardClassicReportCard 
+          data={data} 
+          logoUrl={logoUrl} 
+          logo={logo} 
+          schoolName={schoolName} 
+          motto={motto} 
+          address={address} 
+          phone={phone} 
+          email={email} 
+        />
+      ) : (
+        <div className="report-sheet-modern">
         {/* School Header */}
         <header className="report-header">
           <div className="header-top">
@@ -362,6 +376,7 @@ export default function StudentReportCard() {
           </div>
         </section>
       </div>
+      )}
     </div>
   );
 }

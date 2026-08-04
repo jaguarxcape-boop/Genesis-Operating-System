@@ -43,6 +43,8 @@ class AcademicTermSerializer(TenantAwareSerializerMixin, serializers.ModelSerial
 class DepartmentSerializer(TenantAwareSerializerMixin, serializers.ModelSerializer):
     head_of_department_name = serializers.SerializerMethodField()
     student_count = serializers.IntegerField(read_only=True, required=False)
+    staff_count = serializers.IntegerField(read_only=True, required=False)
+    category_display = serializers.CharField(source='get_category_display', read_only=True)
 
     class Meta:
         model = Department

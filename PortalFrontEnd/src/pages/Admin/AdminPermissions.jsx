@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react'
-import { ShieldCheck, Save, AlertCircle, ChevronDown, ChevronRight, CheckSquare, Square, FoldVertical, UnfoldVertical } from 'lucide-react'
+import { ShieldCheck, Save, AlertCircle, ChevronDown, ChevronRight, CheckSquare, Square, FoldVertical, UnfoldVertical, Calendar, BookOpen, Clock, Settings, Users, UserCheck, CheckCircle2, DollarSign, CreditCard, FileText } from 'lucide-react'
 import GlassCard from '../../components/Common/GlassCard'
 import PremiumButton from '../../components/Common/PremiumButton'
 import GenesisLoader from '../../components/Common/GenesisLoader'
@@ -8,6 +8,36 @@ import { updateRole, listRolePermissions } from '../../api/admin/roles'
 import { usePremiumNotification } from '../../context/PremiumNotificationProvider'
 import { useTitle } from '../../hooks/useTitle'
 import './AdminPermissions.css'
+
+const permissionMeta = {
+  'academics.manage_academics': { icon: BookOpen, desc: 'Manage academic calendar, years, terms, departments, forms, and subjects' },
+  'academics.manage_academic_calendar': { icon: Calendar, desc: 'Create, modify, and lock school years and terms' },
+  'academics.manage_curriculum': { icon: BookOpen, desc: 'Manage school forms, departments, and subjects' },
+  'academics.manage_timetables': { icon: Clock, desc: 'Create and modify class timetables and teacher assignments' },
+  'academics.manage_grades': { icon: CheckCircle2, desc: 'Can manage and monitor student grades and grading sheets' },
+  'accounts.manage_school_settings': { icon: Settings, desc: 'Modify core school profile and system configurations' },
+  'accounts.manage_users_roles': { icon: Users, desc: 'Assign roles, onboard staff, and manage user access permissions' },
+  'students.manage_student_records': { icon: Users, desc: 'Manage student admissions, profiles, and form enrollments' },
+  'students.manage_student_discipline': { icon: ShieldCheck, desc: 'Manage student conduct, disciplinary logs, and dispute settlements' },
+  'staff.manage_staff_records': { icon: Users, desc: 'Manage staff directory and employee profiles' },
+  'attendance.manage_attendance': { icon: UserCheck, desc: 'Manage and modify student attendance registers and overrides' },
+  'exams.manage_mock_exams': { icon: BookOpen, desc: 'Manage mock examination cycles and target form setups' },
+  
+  // Finance Permissions
+  'finance.view_dashboard': { icon: DollarSign, desc: 'View high-level financial KPIs and shortcuts' },
+  'finance.view_student_finance': { icon: Users, desc: 'View student financial profiles and outstanding balances' },
+  'finance.view_fee_categories': { icon: BookOpen, desc: 'View fee categories and billing configurations' },
+  'finance.view_fee_structures': { icon: FileText, desc: 'View fee structures assigned to terms' },
+  'finance.view_student_charges': { icon: CreditCard, desc: 'View student charges and billing lists' },
+  'finance.record_payment': { icon: DollarSign, desc: 'Record and process student fee payments' },
+  'finance.view_payments': { icon: CreditCard, desc: 'View payment transaction history' },
+  'finance.view_receipts': { icon: FileText, desc: 'View and reprint payment receipts' },
+  'finance.open_cash_session': { icon: Clock, desc: 'Open, close, and manage cashier drawer sessions' },
+  'finance.create_adjustment': { icon: Settings, desc: 'Create and submit financial adjustments / waivers' },
+  'finance.approve_adjustment': { icon: ShieldCheck, desc: 'Review and approve pending financial adjustments' },
+  'finance.view_reports': { icon: FileText, desc: 'Generate collections, debtor, and cashier performance reports' },
+  'default': { icon: ShieldCheck, desc: 'Administrative system permission' }
+};
 
 const formatPermissionName = (name) => {
   let cleanName = name.replace(/^Can /i, '');
@@ -26,7 +56,6 @@ const APP_CATEGORY_MAP = {
   'staff': 'Staff & HR',
   'finance': 'Financial Management',
   'academics': 'Academics & Curriculum',
-  'attendance': 'Attendance Tracking',
   'marketing': 'Marketing & Admissions',
   'exams': 'Examinations'
 };
@@ -73,7 +102,9 @@ export default function AdminPermissions() {
   }, [notify])
 
   const permissionGroups = useMemo(() => {
-    return availablePermissions.reduce((acc, permission) => {
+    return availablePermissions
+      .filter((permission) => permission.content_type !== 'attendance')
+      .reduce((acc, permission) => {
       const group = getGroupName(permission.content_type);
       acc[group] = acc[group] || [];
       acc[group].push({
@@ -259,29 +290,42 @@ export default function AdminPermissions() {
                         {isCollapsed ? <ChevronRight size={18} /> : <ChevronDown size={18} />}
                         <h3>{group}</h3>
                       </div>
-                      <button 
-                        className="group-select-btn"
+                      <div 
+                        className={`modern-toggle group-master-toggle ${isGroupFullySelected ? 'active' : ''}`}
                         onClick={(e) => toggleGroupPermissions(group, groupPerms, e)}
+                        title={isGroupFullySelected ? 'Deselect Group' : 'Select Group'}
                       >
-                        {isGroupFullySelected ? 'Deselect Group' : 'Select Group'}
-                      </button>
+                        <div className="toggle-thumb" />
+                      </div>
                     </div>
                     
                     {!isCollapsed && (
                       <div className="permissions-toggle-list">
-                        {groupPerms.map(permission => (
-                          <label key={permission.id} className={`permissions-toggle-row ${selectedPermissions.includes(permission.id) ? 'active' : ''}`}>
-                            <div className="permissions-info">
-                              <span className="permission-name">{permission.displayName}</span>
-                              <span className="permission-code">{permission.content_type}.{permission.codename}</span>
+                        {groupPerms.map(permission => {
+                          const metaCode = `${permission.content_type}.${permission.codename}`;
+                          const meta = permissionMeta[metaCode] || permissionMeta.default;
+                          const IconComponent = meta.icon;
+                          const isActive = selectedPermissions.includes(permission.id);
+
+                          return (
+                            <div 
+                              key={permission.id} 
+                              className={`glass-permission-pill ${isActive ? 'active' : ''}`}
+                              onClick={() => togglePermission(permission.id)}
+                            >
+                              <div className="pill-icon-wrapper">
+                                <IconComponent size={20} className="pill-icon" />
+                              </div>
+                              <div className="pill-content">
+                                <span className="pill-title">{permission.displayName}</span>
+                                <span className="pill-desc">{meta.desc}</span>
+                              </div>
+                              <div className={`modern-toggle ${isActive ? 'active' : ''}`}>
+                                <div className="toggle-thumb" />
+                              </div>
                             </div>
-                            <input 
-                              type="checkbox" 
-                              checked={selectedPermissions.includes(permission.id)}
-                              onChange={() => togglePermission(permission.id)}
-                            />
-                          </label>
-                        ))}
+                          );
+                        })}
                       </div>
                     )}
                   </section>

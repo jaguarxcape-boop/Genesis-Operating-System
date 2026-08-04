@@ -16,14 +16,14 @@ export default function Layout() {
   // If a teacher logs in but their personnel profile/status is missing from the local state
   // (usually due to stale sessionStorage), we force a background verification.
   useEffect(() => {
-    if (user?.role === 'TEACHER' && !user.teacher_profile) {
-      console.log('[Security] Personnel details missing for faculty. Triggering hydration...');
+    if (user?.role === 'TEACHER' && !user.staff_profile) {
+      console.log('[Security] Teacher profile details missing. Triggering hydration...');
       fetchUserProfile();
     }
   }, [user, fetchUserProfile]);
 
   // Operational Access Control (Leave Shield)
-  const personnelStatus = user?.teacher_profile?.status;
+  const personnelStatus = user?.staff_profile?.status;
   const isRestricted = personnelStatus === 'ON_LEAVE' || personnelStatus === 'SABBATICAL';
 
   console.log('[Security Handshake] User Role:', user?.role);

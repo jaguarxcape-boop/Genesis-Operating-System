@@ -16,7 +16,7 @@ from .serializers import (
     DisciplinaryAppealTaskSerializer
 )
 from academics.models import AcademicYear, AcademicTerm
-from portal.api.permissions import IsAdminOrViceOfficialPermission, IsAdminOrVPReadOnly
+from portal.api.permissions import HasSchoolManagementPermission, IsAdminOrManagerReadOnly, HasRequiredPermission
 
 
 class InternalAdminPermission(IsAuthenticated):
@@ -39,7 +39,15 @@ class IsAdminOrTeacherReadOnly(IsAuthenticated):
 
 class StudentProfileViewSet(viewsets.ModelViewSet):
     serializer_class = StudentProfileAdminSerializer
-    permission_classes = [IsAdminOrViceOfficialPermission]
+    permission_classes = [HasRequiredPermission]
+    required_permissions = {
+        'list': ['students.view_studentprofile', 'students.manage_student_records', 'students.manage_student_discipline', 'accounts.manage_admissions'],
+        'retrieve': ['students.view_studentprofile', 'students.manage_student_records', 'students.manage_student_discipline', 'accounts.manage_admissions'],
+        'create': ['students.manage_student_records', 'accounts.manage_admissions'],
+        'update': ['students.manage_student_records', 'accounts.manage_admissions'],
+        'partial_update': ['students.manage_student_records', 'accounts.manage_admissions'],
+        'destroy': ['students.manage_student_records', 'accounts.manage_admissions'],
+    }
     lookup_field = 'uuid'
     pagination_class = None
 
@@ -266,7 +274,7 @@ class StudentProfileViewSet(viewsets.ModelViewSet):
 
 class StudentEnrollmentViewSet(viewsets.ModelViewSet):
     serializer_class = StudentEnrollmentSerializer
-    permission_classes = [IsAdminOrVPReadOnly]
+    permission_classes = [IsAdminOrManagerReadOnly]
     pagination_class = None
 
     def get_queryset(self):
@@ -277,12 +285,12 @@ class StudentEnrollmentViewSet(viewsets.ModelViewSet):
             
         if getattr(user, 'role', '') == 'TEACHER':
             try:
-                teacher_profile = user.teacher_profile
-                teacher_dept = teacher_profile.department
+                staff_profile = user.staff_profile
+                teacher_dept = staff_profile.department
                 assigned_forms = list(
-                    teacher_profile.form_assignments.filter(is_active=True).values_list('form_id', flat=True)
+                    staff_profile.form_assignments.filter(is_active=True).values_list('form_id', flat=True)
                 ) + list(
-                    teacher_profile.subjectassignmenttoteacher_set.values_list('form_id', flat=True)
+                    staff_profile.subjectassignmenttoteacher_set.values_list('form_id', flat=True)
                 )
                 
                 # Teachers can only view enrollments in their assigned forms or within their department
@@ -374,7 +382,13 @@ class StudentEnrollmentViewSet(viewsets.ModelViewSet):
 
 class DisciplinaryIncidentViewSet(viewsets.ModelViewSet):
     serializer_class = DisciplinaryIncidentSerializer
-    permission_classes = [IsAuthenticated]
+    permission_classes = [IsAuthenticated, HasRequiredPermission]
+    required_permissions = {
+        'bulk_log': 'students.manage_student_discipline',
+        'resolve_incident': 'students.manage_student_discipline',
+        'analytics': 'students.manage_student_discipline',
+        'export_report': 'students.manage_student_discipline',
+    }
 
     def get_queryset(self):
         user = self.request.user
@@ -383,8 +397,10 @@ class DisciplinaryIncidentViewSet(viewsets.ModelViewSet):
         )
         
         # Non-admins only see resolved incidents, or those they reported or investigate
+        # EXCEPT for Disciplinary Masters who can see all incidents.
         if user.role not in ('ADMIN', 'ACCOUNTANT'):
-            qs = qs.filter(Q(status='RESOLVED') | Q(reported_by=user) | Q(assigned_investigator=user))
+            if not user.has_perm('students.manage_student_discipline'):
+                qs = qs.filter(Q(status='RESOLVED') | Q(reported_by=user) | Q(assigned_investigator=user))
         
         student_id = self.request.query_params.get('student_id')
         if student_id:
@@ -422,9 +438,6 @@ class DisciplinaryIncidentViewSet(viewsets.ModelViewSet):
 
     @action(detail=False, methods=['post'], url_path='bulk-log')
     def bulk_log(self, request):
-        if request.user.role not in ('ADMIN', 'TEACHER'):
-            return Response({'detail': 'Only administrators or teachers can log incidents.'}, status=status.HTTP_403_FORBIDDEN)
-            
         student_ids = request.data.get('students', [])
         if not student_ids:
             return Response({'detail': 'Please provide a list of student IDs.'}, status=status.HTTP_400_BAD_REQUEST)
@@ -476,9 +489,6 @@ class DisciplinaryIncidentViewSet(viewsets.ModelViewSet):
     def resolve_incident(self, request, pk=None):
         incident = self.get_object()
         
-        if request.user.role != 'ADMIN':
-            return Response({'detail': 'Only administrators or Vice Principals can resolve incidents.'}, status=status.HTTP_403_FORBIDDEN)
-            
         demerits = request.data.get('demerits')
         surcharge = request.data.get('surcharge', 0.0)
         sanction = request.data.get('sanction', DisciplinaryIncident.SanctionType.NONE)
@@ -573,7 +583,7 @@ class DisciplinaryIncidentViewSet(viewsets.ModelViewSet):
             if incident.student.guardian_email == user.email:
                 is_authorized = True
                 
-        if not is_authorized and user.role not in ('ADMIN', 'TEACHER'):
+        if not is_authorized:
             return Response({'detail': 'Permission denied. You can only appeal your own or your child\'s incidents.'}, status=status.HTTP_403_FORBIDDEN)
             
         appeal_reason = request.data.get('appeal_reason', '').strip()
@@ -602,9 +612,6 @@ class DisciplinaryIncidentViewSet(viewsets.ModelViewSet):
 
     @action(detail=False, methods=['get'], url_path='analytics')
     def analytics(self, request):
-        if request.user.role not in ('ADMIN', 'TEACHER'):
-            return Response({'detail': 'Forbidden.'}, status=status.HTTP_403_FORBIDDEN)
-            
         school = request.user.school
         active_term = AcademicTerm.objects.filter(school=school, is_active=True).first()
         if not active_term:
@@ -644,9 +651,6 @@ class DisciplinaryIncidentViewSet(viewsets.ModelViewSet):
 
     @action(detail=False, methods=['get'], url_path='export-report')
     def export_report(self, request):
-        if request.user.role not in ('ADMIN', 'TEACHER'):
-            return Response({'detail': 'Forbidden.'}, status=status.HTTP_403_FORBIDDEN)
-            
         import csv
         from django.http import HttpResponse
         
@@ -695,14 +699,18 @@ class DisciplinaryIncidentViewSet(viewsets.ModelViewSet):
 
 class ConductTransactionViewSet(viewsets.ModelViewSet):
     serializer_class = ConductTransactionSerializer
-    permission_classes = [IsAuthenticated]
+    permission_classes = [IsAuthenticated, HasRequiredPermission]
+    required_permissions = {
+        'log_merit': 'students.manage_student_discipline',
+    }
 
     def get_queryset(self):
         user = self.request.user
         qs = ConductTransaction.objects.all().select_related('student__user', 'term', 'recorded_by')
         
-        if user.role not in ('ADMIN', 'TEACHER'):
-            qs = qs.filter(student__user=user)
+        if user.role not in ('ADMIN', 'ACCOUNTANT'):
+            if not user.has_perm('students.manage_student_discipline'):
+                qs = qs.filter(student__user=user)
             
         student_id = self.request.query_params.get('student_id')
         if student_id:
@@ -719,9 +727,6 @@ class ConductTransactionViewSet(viewsets.ModelViewSet):
 
     @action(detail=False, methods=['post'], url_path='log-merit')
     def log_merit(self, request):
-        if request.user.role not in ('ADMIN', 'TEACHER'):
-            return Response({'detail': 'Only administrators or teachers can log merit points.'}, status=status.HTTP_403_FORBIDDEN)
-            
         student_id = request.data.get('student')
         points = request.data.get('points')
         reason = request.data.get('reason')
@@ -756,14 +761,19 @@ class ConductTransactionViewSet(viewsets.ModelViewSet):
 
 class DisciplinaryAppealTaskViewSet(viewsets.ModelViewSet):
     serializer_class = DisciplinaryAppealTaskSerializer
-    permission_classes = [IsAuthenticated]
+    permission_classes = [IsAuthenticated, HasRequiredPermission]
+    required_permissions = {
+        'resolve_appeal': 'students.manage_student_discipline',
+    }
 
     def get_queryset(self):
         user = self.request.user
         qs = DisciplinaryAppealTask.objects.all().select_related('incident', 'student__user', 'term', 'resolved_by')
         
-        if user.role not in ('ADMIN', 'TEACHER'):
-            if user.role == 'STUDENT':
+        if user.role not in ('ADMIN', 'ACCOUNTANT'):
+            if user.has_perm('students.manage_student_discipline'):
+                pass
+            elif user.role == 'STUDENT':
                 qs = qs.filter(student__user=user)
             elif user.role == 'PARENT':
                 qs = qs.filter(student__guardian_email=user.email)
@@ -775,9 +785,7 @@ class DisciplinaryAppealTaskViewSet(viewsets.ModelViewSet):
     @action(detail=True, methods=['post'], url_path='resolve')
     def resolve_appeal(self, request, pk=None):
         task = self.get_object()
-        if request.user.role != 'ADMIN':
-            return Response({'detail': 'Only administrators can resolve disciplinary appeals.'}, status=status.HTTP_403_FORBIDDEN)
-            
+        
         appeal_status = request.data.get('status')
         committee_remarks = request.data.get('committee_remarks', '')
         
@@ -809,44 +817,4 @@ class SurchargeBillingView(APIView):
     permission_classes = [IsAuthenticated]
 
     def post(self, request):
-        if request.user.role not in ('ADMIN', 'ACCOUNTANT'):
-            return Response({'detail': 'Forbidden. Only Accountants or Admins can invoice surcharges.'}, status=403)
-            
-        incident_id = request.data.get('incident_id')
-        fee_category_id = request.data.get('fee_category_id')
-        
-        if not incident_id or not fee_category_id:
-            return Response({'detail': 'Missing incident_id or fee_category_id.'}, status=400)
-            
-        incident = get_object_or_404(DisciplinaryIncident, id=incident_id, school=request.user.school)
-        
-        if incident.billing_status != DisciplinaryIncident.BillingStatus.PENDING_INVOICE:
-            return Response({'detail': 'Incident is not pending invoice or has already been invoiced.'}, status=400)
-            
-        from finance.models import FeeCategory, StudentLedgerAccount, Transaction
-        from finance.engine import TransactionService
-        
-        fee_category = get_object_or_404(FeeCategory, id=fee_category_id, school=request.user.school)
-        
-        ledger_account, created = StudentLedgerAccount.objects.get_or_create(
-            school=incident.school,
-            student=incident.student,
-            defaults={'balance': Decimal('0.00')}
-        )
-
-        with transaction.atomic():
-            txn = TransactionService.process_transaction(
-                ledger=ledger_account,
-                amount=incident.surcharge_amount,
-                transaction_type=Transaction.TransactionType.INVOICE,
-                description=f"Disciplinary Surcharge: {incident.title} (Incident ID: {incident.id})",
-                operator=request.user,
-                term=incident.term,
-                category=fee_category
-            )
-            
-            incident.billing_status = DisciplinaryIncident.BillingStatus.INVOICED
-            incident.ledger_transaction = txn
-            incident.save()
-
-        return Response({'success': True, 'transaction_id': txn.id})
+        return Response({'detail': 'Finance module is disabled.'}, status=400)

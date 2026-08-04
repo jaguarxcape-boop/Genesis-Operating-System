@@ -2,7 +2,7 @@ import random
 from decimal import Decimal
 from django.core.management.base import BaseCommand
 from django.db import transaction
-from portal.models import AcademicTerm, SubjectAssignmentToTeacher, GradeResult
+from portal.models import AcademicTerm, SubjectAssignment, GradeResult
 from portal.grade_context import ensure_assignment_grade_rows
 
 class Command(BaseCommand):
@@ -35,7 +35,7 @@ class Command(BaseCommand):
             self.stdout.write(self.style.SUCCESS(f"Deleted {deleted_count} marks."))
 
         # 2. Get all subject assignments for the active term
-        assignments = SubjectAssignmentToTeacher.objects.filter(term=active_term).select_related('subject', 'form')
+        assignments = SubjectAssignment.objects.filter(term=active_term).select_related('subject', 'form')
         
         if not assignments.exists():
             self.stdout.write(self.style.WARNING("No subject assignments found for the current term. Run populate_dummy_data first?"))

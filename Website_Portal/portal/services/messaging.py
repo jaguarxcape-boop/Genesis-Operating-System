@@ -28,7 +28,7 @@ class BrevoMessagingService:
         }
 
         try:
-            response = requests.post(cls.API_URL, json=payload, headers=headers, timeout=15)
+            response = requests.post(cls.API_URL, json=payload, headers=headers, timeout=30)
             response.raise_for_status()
             logger.info("[Messaging] Email sent successfully via Brevo.")
             return {"sent": True, "error": None}
@@ -230,3 +230,79 @@ class BrevoMessagingService:
         }
 
         return cls._dispatch_payload(payload)
+
+    @classmethod
+    def send_payment_receipt(cls, payment, profile):
+        """
+        Sends a payment receipt to the guardian's email.
+        """
+        if not profile.guardian_email:
+            return {"sent": False, "error": "No guardian email found."}
+            
+        school = payment.school
+        school_name = getattr(school, "name", "Your Institution")
+        student_name = profile.user.get_full_name() if profile.user else "Student"
+        
+        amount_str = f"GHS {payment.amount:,.2f}"
+        date_str = payment.payment_date.strftime("%B %d, %Y")
+        
+        text_content = (
+            f"Hello,\n\n"
+            f"Thank you for your payment to {school_name}.\n\n"
+            f"Receipt Number: {payment.receipt_number}\n"
+            f"Student: {student_name}\n"
+            f"Amount Paid: {amount_str}\n"
+            f"Date: {date_str}\n\n"
+            f"Regards,\n{school_name} Administration"
+        )
+
+        html_content = f"""
+        <div style="font-family: 'Segoe UI', Arial, sans-serif; max-width: 640px; margin: 0 auto; color: #0f172a; line-height: 1.6;">
+            <div style="padding: 32px; background: linear-gradient(135deg, #059669 0%, #047857 100%); border-radius: 18px 18px 0 0; text-align: center;">
+                <h1 style="margin: 0; color: #f8fafc; font-size: 28px;">{school_name}</h1>
+                <p style="margin: 10px 0 0; color: #d1fae5; font-size: 13px; letter-spacing: 0.08em; text-transform: uppercase;">Payment Receipt</p>
+            </div>
+            <div style="padding: 32px; background: #ffffff; border: 1px solid #e2e8f0; border-top: none; border-radius: 0 0 18px 18px;">
+                <p style="margin-top: 0; font-size: 16px;">Hello,</p>
+                <p>We have successfully received your payment. Thank you!</p>
+                
+                <div style="margin: 24px 0; padding: 20px; border-radius: 14px; background: #f8fafc; border: 1px solid #cbd5e1;">
+                    <p style="margin: 0 0 10px; font-size: 14px; color: #475569; text-transform: uppercase;">Transaction Details:</p>
+                    <table style="width: 100%; border-collapse: collapse; margin-top: 10px;">
+                        <tr>
+                            <td style="padding: 8px 0; border-bottom: 1px solid #e2e8f0; color: #64748b;">Receipt Number:</td>
+                            <td style="padding: 8px 0; border-bottom: 1px solid #e2e8f0; text-align: right; font-weight: bold; color: #0f172a;">{payment.receipt_number}</td>
+                        </tr>
+                        <tr>
+                            <td style="padding: 8px 0; border-bottom: 1px solid #e2e8f0; color: #64748b;">Student:</td>
+                            <td style="padding: 8px 0; border-bottom: 1px solid #e2e8f0; text-align: right; font-weight: bold; color: #0f172a;">{student_name}</td>
+                        </tr>
+                        <tr>
+                            <td style="padding: 8px 0; border-bottom: 1px solid #e2e8f0; color: #64748b;">Date:</td>
+                            <td style="padding: 8px 0; border-bottom: 1px solid #e2e8f0; text-align: right; font-weight: bold; color: #0f172a;">{date_str}</td>
+                        </tr>
+                        <tr>
+                            <td style="padding: 16px 0 8px 0; color: #64748b; font-size: 16px;">Total Amount:</td>
+                            <td style="padding: 16px 0 8px 0; text-align: right; font-size: 18px; font-weight: bold; color: #059669;">{amount_str}</td>
+                        </tr>
+                    </table>
+                </div>
+                
+                <p style="margin-bottom: 0; font-size: 14px; color: #64748b;">
+                    Regards,<br>
+                    <strong>{school_name} Finance Team</strong>
+                </p>
+            </div>
+        </div>
+        """
+
+        payload = {
+            "sender": {"name": f"{school_name} Finance", "email": settings.DEFAULT_FROM_EMAIL},
+            "to": [{"email": profile.guardian_email}],
+            "subject": f"Payment Receipt - {school_name}",
+            "htmlContent": html_content,
+            "textContent": text_content,
+        }
+
+        return cls._dispatch_payload(payload)
+

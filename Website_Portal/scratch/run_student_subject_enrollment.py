@@ -10,7 +10,7 @@ django.setup()
 from academics.models import AcademicYear, AcademicTerm, GradeResult, Subject, SchoolForm
 from accounts.models import School
 from students.models import StudentProfile, StudentEnrollment
-from staff.models import SubjectAssignmentToTeacher
+from staff.models import SubjectAssignment
 from portal.tenant_context import set_current_school_id
 
 def run_student_enrollment():
@@ -34,7 +34,7 @@ def run_student_enrollment():
         sys.stdout.flush()
         
         # 2. Get all subject assignments for this term once, grouped by form
-        assignments = SubjectAssignmentToTeacher.unfiltered_objects.filter(
+        assignments = SubjectAssignment.unfiltered_objects.filter(
             school=school,
             term=term
         ).select_related('subject', 'form')
@@ -95,7 +95,7 @@ def run_student_enrollment():
         sys.stdout.flush()
 
 if __name__ == "__main__":
-    # Fix: StudentEnrollment and SubjectAssignmentToTeacher may not have 'objects_unfiltered' if I made a typo
+    # Fix: StudentEnrollment and SubjectAssignment may not have 'objects_unfiltered' if I made a typo
     # They should have 'unfiltered_objects' based on TenantAwareModel
     # Let me check TenantAwareModel in mixins.py
     run_student_enrollment()

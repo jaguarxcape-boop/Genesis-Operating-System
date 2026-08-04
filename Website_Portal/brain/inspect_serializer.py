@@ -7,12 +7,12 @@ sys.path.append(r'C:\Users\user\Documents\GitHub\St_Francis_Website_And_Portal\W
 os.environ.setdefault('DJANGO_SETTINGS_MODULE', 'Website_Portal.settings')
 django.setup()
 
-from staff.serializers import TeacherProfileAdminSerializer
-from staff.models import TeacherProfile
+from staff.serializers import StaffProfileAdminSerializer
+from staff.models import StaffProfile
 from accounts.models import School
 
 # Create a mock request/context if needed
-serializer = TeacherProfileAdminSerializer()
+serializer = StaffProfileAdminSerializer()
 print("Serializer Fields and their required status:")
 for field_name, field in serializer.fields.items():
     if field_name == 'employee_id':

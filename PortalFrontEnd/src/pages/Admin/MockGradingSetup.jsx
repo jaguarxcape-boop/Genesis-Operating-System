@@ -151,7 +151,7 @@ export default function MockGradingSetup() {
       <div className="grading-scale-container">
         <div className="scale-list-section">
           <h2>Grading Schemes</h2>
-          <p className="mgb-md">Create and manage different grading categories for various exam types like BECE, WASSCE, or internal mocks.</p>
+          <p className="mgb-md">Create and manage grading categories for BECE and internal KG-JHS assessments.</p>
           
           {success && (
             <div className="notification success">

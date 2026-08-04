@@ -4,7 +4,7 @@ Each serializer controls what data shape is sent to / accepted from the React fr
 """
 from django.contrib.auth.password_validation import validate_password
 from rest_framework import serializers
-from ..models import User, StudentProfile, TeacherProfile, AdminProfile
+from ..models import User, StudentProfile, StaffProfile, AdminProfile
 
 
 class UserSerializer(serializers.ModelSerializer):
@@ -53,14 +53,13 @@ class StudentProfileSummarySerializer(serializers.ModelSerializer):
         ]
 
 
-class TeacherProfileSummarySerializer(serializers.ModelSerializer):
+class StaffProfileSummarySerializer(serializers.ModelSerializer):
     """Lightweight teacher profile — included inside /api/auth/me/ for teacher users."""
     department_name = serializers.CharField(source='department.name', read_only=True)
     is_hod = serializers.SerializerMethodField()
-    vp_permissions = serializers.SerializerMethodField()
 
     class Meta:
-        model = TeacherProfile
+        model = StaffProfile
         fields = [
             'employee_id',
             'department_name',
@@ -71,14 +70,10 @@ class TeacherProfileSummarySerializer(serializers.ModelSerializer):
             'status',
             'is_active',
             'is_hod',
-            'vp_permissions',
         ]
 
     def get_is_hod(self, obj):
         return obj.department_headed.exists()
-
-    def get_vp_permissions(self, obj):
-        return obj.get_all_vp_permissions()
 
 
 class AdminProfileSummarySerializer(serializers.ModelSerializer):
@@ -100,13 +95,16 @@ class MeSerializer(serializers.ModelSerializer):
     full_name = serializers.SerializerMethodField()
     role_display = serializers.CharField(source='get_role_display', read_only=True)
     student_profile = StudentProfileSummarySerializer(read_only=True)
-    teacher_profile = TeacherProfileSummarySerializer(read_only=True)
+    staff_profile = StaffProfileSummarySerializer(read_only=True)
     admin_profile = AdminProfileSummarySerializer(read_only=True)
+    permissions = serializers.SerializerMethodField()
+    custom_roles = serializers.SerializerMethodField()
 
     class Meta:
         model = User
         fields = [
             'id',
+            'uuid',
             'username',
             'email',
             'first_name',
@@ -118,14 +116,25 @@ class MeSerializer(serializers.ModelSerializer):
             'is_approved',
             'is_staff',
             'is_superuser',
+            'permissions',
+            'custom_roles',
             'student_profile',
-            'teacher_profile',
+            'staff_profile',
             'admin_profile',
         ]
+        read_only_fields = fields
 
     def get_full_name(self, obj):
         parts = [obj.first_name, obj.other_names, obj.last_name]
         return ' '.join(p for p in parts if p)
+
+    def get_permissions(self, obj):
+        # Returns a list of strings like 'accounts.manage_school_settings'
+        return sorted(list(obj.get_all_permissions()))
+
+    def get_custom_roles(self, obj):
+        # Returns a list of custom role names assigned to the user
+        return list(obj.roles.values_list('name', flat=True))
 
 
 class PasswordChangeSerializer(serializers.Serializer):
@@ -211,8 +220,8 @@ class UserUpdateSerializer(serializers.ModelSerializer):
         profile = None
         if instance.role == User.Role.ADMIN:
             profile = getattr(instance, 'admin_profile', None)
-        elif instance.role == User.Role.TEACHER:
-            profile = getattr(instance, 'teacher_profile', None)
+        elif instance.role == User.Role.STAFF:
+            profile = getattr(instance, 'staff_profile', None)
         elif instance.role == User.Role.STUDENT:
             profile = getattr(instance, 'student_profile', None)
 

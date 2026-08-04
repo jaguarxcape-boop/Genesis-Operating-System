@@ -6,9 +6,7 @@ class InstitutionalLead(models.Model):
         EARLY_CHILDHOOD = 'early_childhood', 'Early Childhood (Nursery-KG)'
         PRIMARY = 'primary', 'Primary Only (Basic 1-6)'
         JHS = 'jhs', 'Junior High Only (JHS 1-3)'
-        SHS = 'shs', 'Senior High Only (SHS 1-3)'
         BASIC = 'basic', 'Basic School Composite (Nursery-JHS)'
-        COMPREHENSIVE = 'comprehensive', 'Comprehensive (Kindergarten to SHS)'
 
     class StatusChoices(models.TextChoices):
         PENDING = 'PENDING', 'Pending Review'

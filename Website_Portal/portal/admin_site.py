@@ -1,7 +1,7 @@
 from accounts.models import School
 from django.contrib.admin import AdminSite
 from students.models import StudentProfile
-from staff.models import TeacherProfile
+from staff.models import StaffProfile
 from academics.models import AcademicYear, AcademicTerm
 
 class PortalAdminSite(AdminSite):
@@ -20,27 +20,17 @@ class PortalAdminSite(AdminSite):
         
         # Base querysets
         student_qs = StudentProfile.objects.filter(is_active=True)
-        teacher_qs = TeacherProfile.objects.filter(is_active=True)
+        teacher_qs = StaffProfile.objects.filter(is_active=True)
         dept_qs = Department.objects.all()
         form_qs = SchoolForm.objects.all()
 
         # If a school context is set, standard managers might already filter,
         # but we use explicit filtering for the "total schools" stat for superusers.
         from students.models import StudentEnrollment
-        from finance.models import StudentLedgerAccount, Transaction
-        from django.db.models import Sum
-
-        # Global Financial Metrics (Platform-Level)
-        # Outstanding = Sum of negative balances (debt)
-        # Credits = Sum of positive balances (overpayments/prepays)
-        ledger_qs = StudentLedgerAccount.unfiltered_objects.all()
-        total_outstanding = ledger_qs.filter(balance__lt=0).aggregate(Sum('balance'))['balance__sum'] or 0
-        total_credits = ledger_qs.filter(balance__gt=0).aggregate(Sum('balance'))['balance__sum'] or 0
-        
-        # Recent platform-wide payments (Top 10)
-        recent_payments = Transaction.unfiltered_objects.filter(
-            transaction_type=Transaction.TransactionType.PAYMENT
-        ).select_related('ledger__student__user', 'ledger__school').order_by('-timestamp')[:10]
+        # Global Financial Metrics (Platform-Level - Finance module disabled)
+        total_outstanding = 0
+        total_credits = 0
+        recent_payments = []
 
         extra_context.update({
             'total_students': student_qs.count(),
@@ -70,7 +60,7 @@ class PortalAdminSite(AdminSite):
         ordering = {
            "School":1, "AcademicYear": 2, "AcademicTerm": 3, "SchoolForm": 4,
             "Department": 5, "Subject": 6, "User": 7,
-            "StudentProfile": 8, "StudentEnrollment": 9, "TeacherProfile": 10,
+            "StudentProfile": 8, "StudentEnrollment": 9, "StaffProfile": 10,
         }
         
         for app in app_list:

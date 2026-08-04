@@ -9,11 +9,22 @@ from accounts.views import InternalAdminPermission
 from portal.tenant_context import get_current_school_id
 
 
+from portal.api.permissions import HasRequiredPermission
+
 class RoleViewSet(viewsets.ModelViewSet):
     """CRUD for tenant-scoped Roles with permission assignment."""
     queryset = Role.unfiltered_objects.all()
     serializer_class = RoleSerializer
-    permission_classes = [InternalAdminPermission]
+    permission_classes = [HasRequiredPermission]
+    required_permissions = {
+        'list': ['accounts.manage_users_roles', 'students.manage_student_records', 'staff.manage_staff_records'],
+        'retrieve': ['accounts.manage_users_roles', 'students.manage_student_records', 'staff.manage_staff_records'],
+        'permissions': ['accounts.manage_users_roles'],
+        'create': ['accounts.manage_users_roles'],
+        'update': ['accounts.manage_users_roles'],
+        'partial_update': ['accounts.manage_users_roles'],
+        'destroy': ['accounts.manage_users_roles'],
+    }
 
     def get_active_school_id(self):
         return getattr(self.request.user, 'school_id', None) or get_current_school_id()
@@ -21,18 +32,32 @@ class RoleViewSet(viewsets.ModelViewSet):
     @action(detail=False, methods=['get'], url_path='permissions')
     def permissions(self, request):
         app_level_apps = [
-            "portal",
             "accounts",
             "academics",
             "students",
             "staff",
             "attendance",
             "finance",
-            "marketing",
             "exams",
+        ]
+        obsolete_codenames = [
+            "manage_academic_calendar",
+            "manage_curriculum",
+            "manage_staff_assignments",
+            "manage_admissions",
         ]
         permissions = Permission.objects.filter(
             content_type__app_label__in=app_level_apps
+        ).exclude(
+            codename__in=obsolete_codenames
+        ).exclude(
+            codename__startswith='add_'
+        ).exclude(
+            codename__startswith='change_'
+        ).exclude(
+            codename__startswith='delete_'
+        ).exclude(
+            codename__startswith='view_'
         ).select_related('content_type').order_by('content_type__app_label', 'codename')
         serializer = PermissionSerializer(permissions, many=True)
         return Response(serializer.data)

@@ -4,7 +4,7 @@ import {
   teacherGetAttendanceRegister, 
   teacherSubmitAttendanceChunked,
   teacherBulkMarkAttendanceChunked 
-} from '../../api/teacher/teacher';
+} from '../../api/staff/teacher';
 import { CheckCircle2 } from 'lucide-react';
 import { usePremiumNotification } from '../../context/PremiumNotificationProvider';
 import './AttendanceRegister.css';

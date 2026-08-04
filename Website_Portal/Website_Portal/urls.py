@@ -34,7 +34,6 @@ urlpatterns = [
     path('api/accounts/', include('accounts.public_urls')),
     path('api/academics/', include('academics.urls')), 
     path('api/attendance/', include('attendance.urls')),
-    path('api/finance/', include('finance.urls')),
     
     # Admin-Specific Namespace
     path('api/admin/accounts/', include('accounts.urls')),
@@ -42,6 +41,9 @@ urlpatterns = [
     path('api/admin/staff/', include('staff.urls')),
     path('api/exams/', include('exams.urls')),
     path('api/marketing/', include('marketing.urls')),
+
+    # Finance Platform (Phase 0+)
+    path('api/finance/', include('finance.urls', namespace='finance')),
 
     # API 404 Catch-all (Ensures invalid API calls return JSON, not HTML)
     re_path(r'^api/.*$', lambda r: JsonResponse({'error': 'API endpoint not found', 'status': 404}, status=404)),

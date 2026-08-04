@@ -605,7 +605,7 @@
   text-transform: uppercase;
 }
 
-/* Faculty Sync Step Styles */
+/* Teacher Sync Step Styles */
 .sync-choice-grid {
   display: grid;
   grid-template-columns: 1fr;
@@ -893,3 +893,4 @@
 @keyframes spin {
   to { transform: rotate(360deg); }
 }
+

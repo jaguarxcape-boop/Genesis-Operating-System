@@ -9,7 +9,7 @@ import PersonDetailDrawer from '../../components/Admin/PersonDetailDrawer'
 import Pagination from '../../components/Common/Pagination'
 import GenesisLoader from '../../components/Common/GenesisLoader'
 
-import { getPendingUsers, approveUser, getStudents, getStaff } from '../../api/teacher/vpAdmissions'
+import { getPendingUsers, approveUser, getStudents, getStaff } from '../../api/staff/vpAdmissions'
 import { getDepartments, getForms } from '../../api/admin/academics'
 import { usePremiumNotification } from '../../context/PremiumNotificationProvider'
 
@@ -21,19 +21,20 @@ export default function VPAdmissions() {
   const { notify } = usePremiumNotification()
   const { user } = useAuthStore()
 
-  // Get VP permissions from user profile
-  const vpPermissions = useMemo(() => {
-    return user?.teacher_profile?.vp_permissions || {}
-  }, [user])
+  const permissions = user?.permissions || []
+  const has = (permissionKey) => permissions.includes(permissionKey)
+  const isSuperOrAdmin = user?.role === 'ADMIN' || user?.is_superuser
+  const hasPerm = (key) => isSuperOrAdmin || has(key)
 
   // Determine available tabs based on permissions
   const availableTabs = useMemo(() => {
     const tabs = []
-    if (vpPermissions.can_approve_users) tabs.push('approvals')
-    if (vpPermissions.can_manage_students) tabs.push('students')
-    if (vpPermissions.can_manage_staff) tabs.push('staff')
+    if (hasPerm('students.manage_student_records') || hasPerm('staff.manage_staff_records')) tabs.push('approvals')
+    if (hasPerm('students.manage_student_records')) tabs.push('students')
+    if (hasPerm('staff.manage_staff_records')) tabs.push('staff')
     return tabs
-  }, [vpPermissions])
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [user])
   const [selectedPerson, setSelectedPerson] = useState(null)
 
   const [pending, setPending] = useState([])
@@ -53,7 +54,7 @@ export default function VPAdmissions() {
 
   const [currentPage, setCurrentPage] = useState(1)
   const itemsPerPage = 20
-  const canCreateAdmissions = Boolean(vpPermissions.can_manage_students || vpPermissions.can_manage_staff)
+  const canCreateAdmissions = Boolean(hasPerm('students.manage_student_records') || hasPerm('staff.manage_staff_records'))
 
   // Validate activeTab against available tabs
   useEffect(() => {
@@ -221,7 +222,7 @@ export default function VPAdmissions() {
       <div className="vp-page-header">
         <div>
           <h1 className="vp-page-title">Admissions Hub</h1>
-          <p className="vp-page-subtitle">VP oversight for student & teacher admissions workflow.</p>
+          <p className="vp-page-subtitle">Delegated oversight for student & staff admissions workflow.</p>
         </div>
         <div className="vp-page-actions">
           {canCreateAdmissions && (
@@ -433,6 +434,7 @@ export default function VPAdmissions() {
             setIsModalOpen(false)
             fetchData()
           }}
+          initialRole={activeTab === 'staff' ? 'STAFF' : 'STUDENT'}
           isVP={true}
         />
       )}

@@ -13,7 +13,7 @@ export default function MobileNav({ onToggleSidebar, role }) {
     <nav className="mobile-nav">
       <div className="mobile-nav-content">
         <NavLink 
-          to={isTeacher ? PATHS.TEACHER.DASHBOARD : isAdmin ? PATHS.ADMIN.DASHBOARD : PATHS.STUDENT.DASHBOARD} 
+          to={isTeacher ? PATHS.STAFF.DASHBOARD : isAdmin ? PATHS.ADMIN.DASHBOARD : PATHS.STUDENT.DASHBOARD} 
           className={({ isActive }) => `mobile-nav-item ${isActive ? 'active' : ''}`}
         >
           <LayoutDashboard size={22} />
@@ -22,7 +22,7 @@ export default function MobileNav({ onToggleSidebar, role }) {
 
         {isTeacher && (
           <NavLink 
-            to={PATHS.TEACHER.ASSIGNMENTS} 
+            to={PATHS.STAFF.ASSIGNMENTS} 
             className={({ isActive }) => `mobile-nav-item ${isActive ? 'active' : ''}`}
           >
             <Users size={22} />
@@ -51,7 +51,7 @@ export default function MobileNav({ onToggleSidebar, role }) {
         )}
 
         <NavLink 
-          to={isTeacher ? PATHS.TEACHER.PROFILE : isAdmin ? PATHS.ADMIN.PROFILE : PATHS.STUDENT.PROFILE} 
+          to={isTeacher ? PATHS.STAFF.PROFILE : isAdmin ? PATHS.ADMIN.PROFILE : PATHS.STUDENT.PROFILE} 
           className={({ isActive }) => `mobile-nav-item ${isActive ? 'active' : ''}`}
         >
           <UserCircle size={22} />

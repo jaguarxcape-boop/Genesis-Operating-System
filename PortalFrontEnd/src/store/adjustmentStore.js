@@ -1,0 +1,114 @@
+import { create } from 'zustand';
+import { useAuthStore } from './authStore';
+
+const BASE_URL = import.meta.env.VITE_API_URL || 'http://localhost:8000';
+
+export const useAdjustmentStore = create((set, get) => ({
+    adjustments: [],
+    loading: false,
+    error: null,
+
+    fetchAdjustments: async (status = null) => {
+        set({ loading: true, error: null });
+        try {
+            const token = useAuthStore.getState().token;
+            let url = `${BASE_URL}/api/finance/adjustments/`;
+            if (status) {
+                url += `?status=${status}`;
+            }
+            const response = await fetch(url, {
+                headers: {
+                    'Authorization': `Bearer ${token}`
+                }
+            });
+            if (!response.ok) throw new Error('Failed to fetch adjustments');
+            const data = await response.json();
+            set({ adjustments: data.results || data, loading: false });
+        } catch (err) {
+            set({ error: err.message, loading: false });
+        }
+    },
+
+    requestAdjustment: async (payload) => {
+        set({ loading: true, error: null });
+        try {
+            const token = useAuthStore.getState().token;
+            const response = await fetch(`${BASE_URL}/api/finance/adjustments/`, {
+                method: 'POST',
+                headers: {
+                    'Authorization': `Bearer ${token}`,
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify(payload)
+            });
+            
+            if (!response.ok) {
+                const errData = await response.json();
+                throw new Error(errData.detail || 'Failed to request adjustment');
+            }
+            const newAdjustment = await response.json();
+            
+            set(state => ({
+                adjustments: [newAdjustment, ...state.adjustments],
+                loading: false
+            }));
+            
+            return { success: true, data: newAdjustment };
+        } catch (err) {
+            set({ error: err.message, loading: false });
+            return { success: false, error: err.message };
+        }
+    },
+
+    approveAdjustment: async (id) => {
+        set({ loading: true, error: null });
+        try {
+            const token = useAuthStore.getState().token;
+            const response = await fetch(`${BASE_URL}/api/finance/adjustments/${id}/approve/`, {
+                method: 'POST',
+                headers: {
+                    'Authorization': `Bearer ${token}`
+                }
+            });
+            if (!response.ok) throw new Error('Failed to approve adjustment');
+            const data = await response.json();
+            
+            set(state => ({
+                adjustments: state.adjustments.map(a => a.id === id ? data.adjustment : a),
+                loading: false
+            }));
+            
+            return { success: true, data: data.adjustment };
+        } catch (err) {
+            set({ error: err.message, loading: false });
+            return { success: false, error: err.message };
+        }
+    },
+
+    rejectAdjustment: async (id, notes) => {
+        set({ loading: true, error: null });
+        try {
+            const token = useAuthStore.getState().token;
+            const response = await fetch(`${BASE_URL}/api/finance/adjustments/${id}/reject/`, {
+                method: 'POST',
+                headers: {
+                    'Authorization': `Bearer ${token}`,
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({ notes })
+            });
+            if (!response.ok) throw new Error('Failed to reject adjustment');
+            const data = await response.json();
+            
+            set(state => ({
+                adjustments: state.adjustments.map(a => a.id === id ? data.adjustment : a),
+                loading: false
+            }));
+            
+            return { success: true, data: data.adjustment };
+        } catch (err) {
+            set({ error: err.message, loading: false });
+            return { success: false, error: err.message };
+        }
+    }
+}));

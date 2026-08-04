@@ -2,7 +2,7 @@ from django.utils import timezone
 from rest_framework.views import APIView
 from rest_framework.response import Response
 from rest_framework.permissions import IsAuthenticated
-from portal.api.permissions import IsAdminOrViceOfficialPermission
+from .view_common import CanManageAcademicCalendar
 
 from .models import AcademicYear, AcademicTerm
 from students.models import StudentEnrollment, PromotionDecision
@@ -26,7 +26,7 @@ class EnsureNextAcademicYearForThirdTermView(APIView):
     This endpoint is called during THIRD_TERM; it does NOT apply promotions.
     """
 
-    permission_classes = [IsAuthenticated, IsAdminOrViceOfficialPermission]
+    permission_classes = [CanManageAcademicCalendar]
 
     def post(self, request):
         school = getattr(request.user, "school", None)

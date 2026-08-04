@@ -8,7 +8,7 @@ os.environ.setdefault('DJANGO_SETTINGS_MODULE', 'Website_Portal.settings')
 django.setup()
 
 from accounts.models import User, AdminProfile
-from staff.models import TeacherProfile
+from staff.models import StaffProfile
 from students.models import StudentProfile
 from django.db import transaction
 
@@ -25,9 +25,9 @@ def sync_schools():
             u.save()
             print(f"  Fixed Admin: {u.username} -> {ap.school.name}")
 
-    # 2. Sync TeacherProfiles
-    teachers = TeacherProfile.unfiltered_objects.filter(school__isnull=False, user__school__isnull=True)
-    print(f"Found {teachers.count()} TeacherProfiles with missing User school context.")
+    # 2. Sync StaffProfiles
+    teachers = StaffProfile.unfiltered_objects.filter(school__isnull=False, user__school__isnull=True)
+    print(f"Found {teachers.count()} StaffProfiles with missing User school context.")
     for tp in teachers:
         with transaction.atomic():
             u = tp.user

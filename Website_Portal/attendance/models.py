@@ -4,7 +4,7 @@ from django.core.exceptions import ValidationError
 from accounts.models import User
 from academics.models import AcademicTerm
 from students.models import StudentProfile, StudentEnrollment
-from staff.models import TeacherProfile, FormAssignmentToTeacher
+from staff.models import StaffProfile, FormAssignment
 from portal.mixins import TenantAwareModel
 
 
@@ -92,7 +92,7 @@ class SchoolCalendarDay(TenantAwareModel):
 
 class ClassAttendanceSession(TenantAwareModel):
     form_assignment = models.ForeignKey(
-        FormAssignmentToTeacher,
+        FormAssignment,
         on_delete=models.PROTECT,
         related_name='attendance_sessions',
     )
@@ -107,7 +107,7 @@ class ClassAttendanceSession(TenantAwareModel):
         related_name='attendance_sessions',
     )
     marked_by = models.ForeignKey(
-        TeacherProfile,
+        StaffProfile,
         on_delete=models.SET_NULL,
         null=True,
         blank=True,
@@ -153,6 +153,9 @@ class ClassAttendanceSession(TenantAwareModel):
             models.Index(fields=['term', 'calendar_day']),
             models.Index(fields=['form_assignment', 'is_submitted']),
         ]
+        permissions = [
+            ("manage_attendance", "Can manage school attendance records"),
+        ]
 
 
 class StudentAttendanceRecord(TenantAwareModel):
@@ -184,7 +187,7 @@ class StudentAttendanceRecord(TenantAwareModel):
         choices=AttendanceStatus.choices,
     )
     marked_by = models.ForeignKey(
-        TeacherProfile,
+        StaffProfile,
         on_delete=models.SET_NULL,
         null=True,
         blank=True,

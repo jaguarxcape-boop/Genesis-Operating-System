@@ -62,29 +62,26 @@ export default function RolesList() {
           </div>
         ) : (
           roles.map(r => (
-            <GlassCard key={r.id} className="role-card">
-              <div className="role-card-header">
-                <div className="role-card-icon">
-                  <Shield size={24} />
+              <GlassCard key={r.id} className="role-card">
+                <div className="role-card-header">
+                  <div className="role-card-icon">
+                    <Shield size={24} />
+                  </div>
+                  <div className="role-card-actions">
+                    <button className="role-action-btn edit" onClick={() => setEditing(r)} title="Edit Role">
+                      <Edit2 size={16} />
+                    </button>
+                  </div>
                 </div>
-                <div className="role-card-actions">
-                  <button className="role-action-btn edit" onClick={() => setEditing(r)} title="Edit Role">
-                    <Edit2 size={16} />
-                  </button>
-                  <button className="role-action-btn delete" onClick={() => handleDelete(r.id)} title="Delete Role">
-                    <Trash2 size={16} />
-                  </button>
+                <div className="role-card-content">
+                  <h4 className="role-name">{r.name}</h4>
+                  <p className="role-desc">{r.description || 'No description provided.'}</p>
                 </div>
-              </div>
-              <div className="role-card-content">
-                <h4 className="role-name">{r.name}</h4>
-                <p className="role-desc">{r.description || 'No description provided.'}</p>
-              </div>
-              <div className="role-card-footer">
-                <span className="role-badge">{r.permissions?.length || 0} Permissions</span>
-              </div>
-            </GlassCard>
-          ))
+                <div className="role-card-footer">
+                  <span className="role-badge">{r.permissions?.length || 0} Permissions</span>
+                </div>
+              </GlassCard>
+            ))
         )}
       </div>
 

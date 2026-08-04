@@ -3,6 +3,7 @@ import PremiumModal from '../Common/PremiumModal';
 import PremiumButton from '../Common/PremiumButton';
 import { listRolePermissions, createRole, updateRole } from '../../api/admin/roles';
 import { ChevronDown, ChevronRight, CheckSquare, Square } from 'lucide-react';
+import { useAuthStore } from '../../store/authStore';
 import './RoleForm.css';
 
 const slugify = (value) => value
@@ -15,6 +16,8 @@ const slugify = (value) => value
   .replace(/^-+|-+$/g, '');
 
 export default function RoleForm({ role, isOpen, onClose }) {
+  const { hasPermission, user } = useAuthStore();
+  const isAdmin = user?.role === 'ADMIN' || user?.is_superuser;
   const [name, setName] = useState('');
   const [slug, setSlug] = useState('');
   const [description, setDescription] = useState('');
@@ -70,7 +73,6 @@ export default function RoleForm({ role, isOpen, onClose }) {
     'staff': 'Staff & HR',
     'finance': 'Financial Management',
     'academics': 'Academics & Curriculum',
-    'attendance': 'Attendance Tracking',
     'marketing': 'Marketing & Admissions',
     'exams': 'Examinations'
   };
@@ -80,7 +82,9 @@ export default function RoleForm({ role, isOpen, onClose }) {
   };
 
   const permissionGroups = useMemo(() => {
-    return availablePermissions.reduce((acc, permission) => {
+    return availablePermissions
+      .filter((permission) => permission.content_type !== 'attendance')
+      .reduce((acc, permission) => {
       // Group by the broader app category instead of fine-grained models
       const group = getGroupName(permission.content_type);
       acc[group] = acc[group] || [];
@@ -107,7 +111,11 @@ export default function RoleForm({ role, isOpen, onClose }) {
 
   const toggleGroupPermissions = (group, groupPerms, e) => {
     e.stopPropagation();
-    const groupIds = groupPerms.map(p => p.id);
+    const assignablePerms = isAdmin ? groupPerms : groupPerms.filter(p => hasPermission(`${p.content_type}.${p.codename}`));
+    const groupIds = assignablePerms.map(p => p.id);
+    
+    if (groupIds.length === 0) return;
+    
     const isFullySelected = groupIds.every(id => permissions.includes(id));
     
     if (isFullySelected) {
@@ -119,13 +127,16 @@ export default function RoleForm({ role, isOpen, onClose }) {
   };
 
   const allPermissionIds = availablePermissions.map(p => p.id);
-  const isAllSelected = permissions.length === allPermissionIds.length && allPermissionIds.length > 0;
+  const assignableAllPerms = isAdmin ? availablePermissions : availablePermissions.filter(p => hasPermission(`${p.content_type}.${p.codename}`));
+  const assignableAllIds = assignableAllPerms.map(p => p.id);
+  const isAllSelected = assignableAllIds.every(id => permissions.includes(id)) && assignableAllIds.length > 0;
 
   const toggleAllPermissions = () => {
     if (isAllSelected) {
-      setPermissions([]);
+      setPermissions(prev => prev.filter(id => !assignableAllIds.includes(id)));
     } else {
-      setPermissions(allPermissionIds);
+      const toAdd = assignableAllIds.filter(id => !permissions.includes(id));
+      setPermissions(prev => [...prev, ...toAdd]);
     }
   };
 
@@ -253,33 +264,36 @@ export default function RoleForm({ role, isOpen, onClose }) {
                         type="button" 
                         className="group-select-btn"
                         onClick={(e) => toggleGroupPermissions(group, groupPerms, e)}
-                        disabled={saving}
+                        disabled={saving || (isAdmin ? false : groupPerms.filter(p => hasPermission(`${p.content_type}.${p.codename}`)).length === 0)}
                       >
-                        {isGroupFullySelected ? 'Deselect Group' : 'Select All'}
+                        {isGroupFullySelected ? 'Deselect Group' : 'Select Group'}
                       </button>
                     </div>
                   </div>
                   
                   {!isCollapsed && (
                     <div className="permission-grid">
-                      {groupPerms.map((permission) => (
-                        <label 
-                          key={permission.id} 
-                          className={`permission-item ${permissions.includes(permission.id) ? 'active' : ''}`}
-                        >
-                          <input
-                            type="checkbox"
-                            className="permission-checkbox"
-                            checked={permissions.includes(permission.id)}
-                            onChange={() => togglePermission(permission.id)}
-                            disabled={saving}
-                          />
-                          <div className="permission-info">
-                            <p className="permission-name">{permission.displayName || permission.name}</p>
-                            <p className="permission-code">{permission.content_type}.{permission.codename}</p>
-                          </div>
-                        </label>
-                      ))}
+                      {groupPerms.map((permission) => {
+                        const permString = `${permission.content_type}.${permission.codename}`;
+                        const canAssign = isAdmin || hasPermission(permString);
+                        
+                        return (
+                          <label 
+                            key={permission.id} 
+                            className={`permission-item ${permissions.includes(permission.id) ? 'active' : ''} ${!canAssign ? 'disabled-permission' : ''}`}
+                            title={!canAssign ? "You cannot grant this permission because you do not possess it." : ""}
+                          >
+                            <input
+                              type="checkbox"
+                              className="permission-checkbox"
+                              checked={permissions.includes(permission.id)}
+                              onChange={() => togglePermission(permission.id)}
+                              disabled={saving || !canAssign}
+                            />
+                            <span className="permission-name">{permission.displayName || permission.name}</span>
+                          </label>
+                        );
+                      })}
                     </div>
                   )}
                 </div>

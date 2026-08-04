@@ -1,5 +1,6 @@
 import { create } from 'zustand'
 import { ENDPOINTS, API_BASE_URL } from '../api/config'
+import { buildLoginRedirectUrl, getAppRelativeCurrentPath } from '../utils/authRedirect'
 
 /**
  * Authentication Store (Zustand)
@@ -19,6 +20,17 @@ export const useAuthStore = create((set, get) => ({
   temporalDetails: null,
   counts: null,
   onboardingError: null,
+
+  /**
+   * Helper to instantly verify if the current user has a specific permission
+   */
+  hasPermission: (permString) => {
+    const user = get().user;
+    if (!user) return false;
+    // Admins implicitly have all permissions (or bypass checks in many cases)
+    if (user.role === 'ADMIN') return true;
+    return user.permissions?.includes(permString) || false;
+  },
 
   setSetupComplete: (status) => set({ setupComplete: status }),
 
@@ -235,7 +247,7 @@ export const useAuthStore = create((set, get) => ({
       // Update tokens in Store and sessionStorage
       setTokens(access, refresh)
       return true
-    } catch (err) {
+    } catch {
       // Refresh failed - clear auth
       get().logout()
       return false
@@ -285,7 +297,11 @@ export const useAuthStore = create((set, get) => ({
       })
 
       if (isExpired) {
-        window.location.href = '/?expired=true';
+        const currentPath = getAppRelativeCurrentPath();
+        const loginUrl = buildLoginRedirectUrl(currentPath, { expired: 'true' });
+        window.location.href = loginUrl;
+      } else {
+        window.location.href = '/login';
       }
     }
   },

@@ -5,7 +5,7 @@ from rest_framework import status
 from django.shortcuts import get_object_or_404
 from django.utils import timezone
 
-from ..models import TeacherProfile, FormAssignmentToTeacher, SubjectAssignmentToTeacher
+from ..models import StaffProfile, FormAssignment, SubjectAssignment
 from academics.models import AcademicYear, AcademicTerm
 from students.models import StudentEnrollment, StudentProfile
 from portal.attendance import save_class_attendance_register, bulk_mark_present
@@ -19,10 +19,10 @@ class TeacherAssignmentsView(APIView):
     permission_classes = [IsAuthenticated, IsAcademicSessionActive]
 
     def get(self, request):
-        if not hasattr(request.user, "teacher_profile"):
+        if not hasattr(request.user, "staff_profile"):
             return Response({"detail": "Teacher profile not found."}, status=404)
 
-        teacher = request.user.teacher_profile
+        teacher = request.user.staff_profile
         school = teacher.school
 
         active_year = AcademicYear.objects.filter(school=school, is_active=True).first()
@@ -31,12 +31,12 @@ class TeacherAssignmentsView(APIView):
         ).first()
 
         # 1. Subject Assignments
-        subject_assignments = SubjectAssignmentToTeacher.objects.filter(
+        subject_assignments = SubjectAssignment.objects.filter(
             teacher=teacher, term=active_term
         ).select_related("subject", "form")
 
         # 2. Form Assignments (Class Teacher Roles)
-        form_assignments = FormAssignmentToTeacher.objects.filter(
+        form_assignments = FormAssignment.objects.filter(
             teacher=teacher, term=active_term, is_active=True
         ).select_related("form")
 
@@ -74,20 +74,20 @@ class TeacherClassStudentsView(APIView):
                 {"error": "assignment_id and type are required"}, status=400
             )
 
-        teacher = request.user.teacher_profile
+        teacher = request.user.staff_profile
         school = teacher.school
 
         # 1. Resolve Context
         if assignment_type == "SUBJECT":
             assignment = get_object_or_404(
-                SubjectAssignmentToTeacher, pk=assignment_id, teacher=teacher
+                SubjectAssignment, pk=assignment_id, teacher=teacher
             )
             form = assignment.form
             subject = assignment.subject
             term = assignment.term
         else:
             assignment = get_object_or_404(
-                FormAssignmentToTeacher, pk=assignment_id, teacher=teacher
+                FormAssignment, pk=assignment_id, teacher=teacher
             )
             form = assignment.form
             subject = None
@@ -336,11 +336,11 @@ class TeacherAttendanceSubmitView(APIView):
         return Response({"detail": "Attendance submitted."})
 
 
-class TeacherProfileView(APIView):
+class StaffProfileView(APIView):
     permission_classes = [IsAuthenticated]
 
     def get(self, request):
-        teacher = request.user.teacher_profile
+        teacher = request.user.staff_profile
         return Response(
             {"name": teacher.user.get_full_name(), "employee_id": teacher.employee_id}
         )
@@ -365,19 +365,19 @@ class TeacherClassAnalyticsView(APIView):
                 {"error": "assignment_id and type are required"}, status=400
             )
 
-        teacher = request.user.teacher_profile
+        teacher = request.user.staff_profile
         school = teacher.school
 
         if assignment_type == "SUBJECT":
             assignment = get_object_or_404(
-                SubjectAssignmentToTeacher, pk=assignment_id, teacher=teacher
+                SubjectAssignment, pk=assignment_id, teacher=teacher
             )
             form = assignment.form
             subject = assignment.subject
             term = assignment.term
         else:
             assignment = get_object_or_404(
-                FormAssignmentToTeacher, pk=assignment_id, teacher=teacher
+                FormAssignment, pk=assignment_id, teacher=teacher
             )
             form = assignment.form
             subject = None

@@ -3,7 +3,7 @@ from rest_framework.response import Response
 from rest_framework.permissions import IsAuthenticated
 from django.utils import timezone
 
-from portal.api.permissions import IsAdminOrViceOfficialPermission
+from portal.api.permissions import HasSchoolManagementPermission
 from academics.models import AcademicYear, AcademicTerm
 from students.models import StudentEnrollment
 
@@ -19,7 +19,7 @@ class EnsureNextAcademicYearForThirdTermView(APIView):
     exactly one future/inactive AcademicYear is created.
     """
 
-    permission_classes = [IsAuthenticated, IsAdminOrViceOfficialPermission]
+    permission_classes = [IsAuthenticated, HasSchoolManagementPermission]
 
     def post(self, request):
 

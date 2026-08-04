@@ -55,7 +55,7 @@ if start_subjects != -1:
             "            return Response({'subjects': [], 'message': 'No current enrollment found.'})\n",
             " \n",
             "        # 3. Fetch Subjects from Teacher Assignments\n",
-            "        assignments = SubjectAssignmentToTeacher.objects.filter(\n",
+            "        assignments = SubjectAssignment.objects.filter(\n",
             "            form=current_enrollment.form,\n",
             "            term=active_term\n",
             "        ).select_related('subject', 'teacher__user')\n",

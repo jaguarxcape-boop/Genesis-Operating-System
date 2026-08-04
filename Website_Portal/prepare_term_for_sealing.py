@@ -13,10 +13,10 @@ django.setup()
 from accounts.models import School, User
 from academics.models import (
     AcademicYear, AcademicTerm, GradeResult, ClassTeacherRemark,
-    SubjectAssignmentToTeacher, SchoolForm, Subject
+    SubjectAssignment, SchoolForm, Subject
 )
 from students.models import StudentProfile, StudentEnrollment, PromotionDecision
-from staff.models import TeacherProfile, FormAssignmentToTeacher
+from staff.models import StaffProfile, FormAssignment
 from attendance.models import SchoolCalendarDay, ClassAttendanceSession, StudentAttendanceRecord
 from portal.tenant_context import set_current_school_id, set_genesis_context
 from academics.lifecycle import TermRolloverManager
@@ -138,7 +138,7 @@ def prepare_term():
     print(f"Active Student Enrollments: {enrollments.count()}")
 
     # 5. Ensure Form Assignments exist & seed attendance sessions
-    teacher = TeacherProfile.objects.first()
+    teacher = StaffProfile.objects.first()
     if not teacher:
         # Create a dummy teacher if none
         dummy_user, _ = User.objects.get_or_create(
@@ -150,7 +150,7 @@ def prepare_term():
                 'role': 'TEACHER'
             }
         )
-        teacher, _ = TeacherProfile.objects.get_or_create(
+        teacher, _ = StaffProfile.objects.get_or_create(
             school=school,
             user=dummy_user,
             defaults={'employment_status': 'ACTIVE'}
@@ -158,7 +158,7 @@ def prepare_term():
     
     forms = SchoolForm.objects.all()
     for form in forms:
-        form_assignment, _ = FormAssignmentToTeacher.objects.get_or_create(
+        form_assignment, _ = FormAssignment.objects.get_or_create(
             school=school,
             form=form,
             term=target_term,
@@ -179,7 +179,7 @@ def prepare_term():
     print("Populating missing attendance records...")
     attendance_records_created = 0
     for enr in enrollments:
-        form_assignment = FormAssignmentToTeacher.objects.filter(form=enr.form, term=target_term).first()
+        form_assignment = FormAssignment.objects.filter(form=enr.form, term=target_term).first()
         if not form_assignment:
             continue
             
@@ -239,7 +239,7 @@ def prepare_term():
     for form in forms:
         for subj in subjects:
             # Create subject assignment if missing
-            subj_assignment, _ = SubjectAssignmentToTeacher.objects.get_or_create(
+            subj_assignment, _ = SubjectAssignment.objects.get_or_create(
                 school=school,
                 form=form,
                 subject=subj,

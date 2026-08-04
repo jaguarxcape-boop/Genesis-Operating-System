@@ -19,7 +19,7 @@ class TenantTokenObtainPairSerializerTests(TestCase):
             username='teacher1',
             password='testpass123',
             school=self.school,
-            role=User.Role.TEACHER,
+            role=User.Role.STAFF,
             first_name='Freeman',
             last_name='Nti',
             is_approved=False,
@@ -43,7 +43,7 @@ class TenantTokenObtainPairSerializerTests(TestCase):
             username='teacher2',
             password='testpass123',
             school=self.school,
-            role=User.Role.TEACHER,
+            role=User.Role.STAFF,
             first_name='Akosua',
             last_name='Mensah',
             is_approved=True,
@@ -98,7 +98,7 @@ class AccountManagementAuthorizationTests(TestCase):
             email='school.teacher@stfrancis.test',
             password='OrigPass123!',
             school=self.school_a,
-            role=User.Role.TEACHER,
+            role=User.Role.STAFF,
             first_name='School',
             last_name='Teacher',
             is_approved=True,
@@ -108,7 +108,7 @@ class AccountManagementAuthorizationTests(TestCase):
             email='other.teacher@holychild.test',
             password='OtherPass123!',
             school=self.school_b,
-            role=User.Role.TEACHER,
+            role=User.Role.STAFF,
             first_name='Other',
             last_name='Teacher',
             is_approved=True,
@@ -283,3 +283,43 @@ class AccountManagementAuthorizationTests(TestCase):
         self.assertEqual(response.status_code, 400)
         self.teacher_user.refresh_from_db()
         self.assertFalse(self.teacher_user.roles.exists())
+
+    def test_school_admin_can_create_accountant_user_with_profile(self):
+        self.authenticate(self.admin_user)
+        
+        response = self.client.post(
+            '/api/admin/accounts/users/',
+            {
+                'username': 'school.accountant',
+                'email': 'accountant@stfrancis.test',
+                'first_name': 'Afi',
+                'last_name': 'Mensah',
+                'role': User.Role.STAFF,
+                'is_approved': True,
+                'password': 'AccountantPass123!',
+                'school': self.school_a.id,
+                'profile_data': {
+                    'qualification': 'DEGREE',
+                    'designation': 'ADMIN_STAFF'
+                }
+            },
+            format='json',
+        )
+
+        if response.status_code != 201:
+            print("TEST FAILURE RESPONSE DATA:", response.data)
+        self.assertEqual(response.status_code, 201)
+        accountant_user = User.unfiltered_objects.get(
+            username='school.accountant',
+            school=self.school_a
+        )
+        self.assertEqual(accountant_user.role, User.Role.STAFF)
+        
+        # Verify StaffProfile is auto-provisioned with ADMIN_STAFF designation
+        from staff.models import StaffProfile
+        profile = StaffProfile.unfiltered_objects.get(user=accountant_user)
+        self.assertEqual(profile.designation, StaffProfile.Designation.ADMIN_STAFF)
+        self.assertEqual(profile.qualification, 'DEGREE')
+        self.assertEqual(profile.specialization, 'OTHER')
+
+

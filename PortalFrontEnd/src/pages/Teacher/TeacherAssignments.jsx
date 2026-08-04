@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { teacherGetAssignments } from '../../api/teacher/teacher'
+import { teacherGetAssignments } from '../../api/staff/teacher'
 import { PATHS } from '../../routes/paths'
 import { Inbox, Calendar, LayoutDashboard } from 'lucide-react'
 import './TeacherAssignments.css'
@@ -81,7 +81,7 @@ export default function TeacherAssignments() {
                       <h3>{s.subject_name}</h3>
                       <p>{s.form_name} | {s.student_count} Student{s.student_count !== 1 ? 's' : ''}</p>
                     </div>
-                    <button className="btn-premium-cyan" onClick={() => navigate(PATHS.TEACHER.GRADES(s.id))}>
+                    <button className="btn-premium-cyan" onClick={() => navigate(PATHS.STAFF.GRADES(s.id))}>
                       Manage Grades
                     </button>
                   </div>
@@ -104,8 +104,8 @@ export default function TeacherAssignments() {
                       <p>{f.student_count} Student{f.student_count !== 1 ? 's' : ''} | Form Tutor</p>
                     </div>
                     <div className="item-actions">
-                      <button className="btn-premium-cyan" onClick={() => navigate(PATHS.TEACHER.ATTENDANCE(f.id))}>Attendance</button>
-                      <button className="btn-premium-cyan" onClick={() => navigate(PATHS.TEACHER.REMARKS(f.id))}>Remarks</button>
+                      <button className="btn-premium-cyan" onClick={() => navigate(PATHS.STAFF.ATTENDANCE(f.id))}>Attendance</button>
+                      <button className="btn-premium-cyan" onClick={() => navigate(PATHS.STAFF.REMARKS(f.id))}>Remarks</button>
                     </div>
                   </div>
                 ))}

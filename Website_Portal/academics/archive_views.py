@@ -10,7 +10,7 @@ from django.db import transaction as db_transaction
 
 from academics.models import AcademicYear, GradeResult, ArchiveAccessLog, ArchiveSavedFilter
 from students.models import StudentEnrollment, StudentProfile
-from finance.models import Transaction
+# from finance.models import Transaction (Finance module disabled)
 
 from academics.archive_serializers import (
     ArchiveYearSerializer,
@@ -20,7 +20,7 @@ from academics.archive_serializers import (
     ArchiveTransactionSerializer,
     ArchivePivotGradesResponseSerializer,
 )
-from portal.api.permissions import IsAdminOrVPReadOnly
+from portal.api.permissions import IsAdminOrManagerReadOnly
 
 
 def log_archive_access(request, action, resource_type, year_id=None, resource_scope=None, student_id=None):
@@ -55,7 +55,7 @@ class ArchivePagination(PageNumberPagination):
 
 
 class ArchiveYearListView(generics.ListAPIView):
-    permission_classes = [permissions.IsAuthenticated, IsAdminOrVPReadOnly]
+    permission_classes = [permissions.IsAuthenticated, IsAdminOrManagerReadOnly]
     serializer_class = ArchiveYearSerializer
 
     def get_queryset(self):
@@ -65,7 +65,7 @@ class ArchiveYearListView(generics.ListAPIView):
 
 
 class ArchiveSummaryMetricsView(generics.RetrieveAPIView):
-    permission_classes = [permissions.IsAuthenticated, IsAdminOrVPReadOnly]
+    permission_classes = [permissions.IsAuthenticated, IsAdminOrManagerReadOnly]
 
     @method_decorator(cache_page(60 * 60 * 24))
     def get(self, request, year_id, *args, **kwargs):
@@ -76,16 +76,8 @@ class ArchiveSummaryMetricsView(generics.RetrieveAPIView):
         total_students = StudentEnrollment.objects.filter(academic_year=year).count()
         total_terms = year.terms.filter(is_active=False).count()
         
-        tx_query = Transaction.objects.filter(term__year=year)
-        if term_id:
-            tx_query = tx_query.filter(term_id=term_id)
-            
-        revenue = (
-            tx_query.aggregate(total=Sum("amount"))[
-                "total"
-            ]
-            or 0
-        )
+        # Revenue check disabled (Finance module removed)
+        revenue = 0.0
 
         data = {
             "total_students": total_students,
@@ -98,7 +90,7 @@ class ArchiveSummaryMetricsView(generics.RetrieveAPIView):
 
 
 class ArchiveEnrollmentListView(generics.ListAPIView):
-    permission_classes = [permissions.IsAuthenticated, IsAdminOrVPReadOnly]
+    permission_classes = [permissions.IsAuthenticated, IsAdminOrManagerReadOnly]
     serializer_class = ArchiveEnrollmentSerializer
     pagination_class = ArchivePagination
 
@@ -169,7 +161,7 @@ class ArchiveEnrollmentListView(generics.ListAPIView):
 
 
 class ArchiveGradesView(generics.ListAPIView):
-    permission_classes = [permissions.IsAuthenticated, IsAdminOrVPReadOnly]
+    permission_classes = [permissions.IsAuthenticated, IsAdminOrManagerReadOnly]
     serializer_class = ArchiveGradeSerializer
     pagination_class = ArchivePagination
 
@@ -247,7 +239,7 @@ class ArchivePivotGradesView(generics.ListAPIView):
     }
     """
 
-    permission_classes = [permissions.IsAuthenticated, IsAdminOrVPReadOnly]
+    permission_classes = [permissions.IsAuthenticated, IsAdminOrManagerReadOnly]
     serializer_class = ArchivePivotGradesResponseSerializer
 
     @method_decorator(cache_page(60 * 60 * 24))
@@ -385,31 +377,17 @@ class ArchivePivotGradesView(generics.ListAPIView):
 
 
 class ArchiveTransactionsView(generics.ListAPIView):
-    permission_classes = [permissions.IsAuthenticated, IsAdminOrVPReadOnly]
+    permission_classes = [permissions.IsAuthenticated, IsAdminOrManagerReadOnly]
     serializer_class = ArchiveTransactionSerializer
     pagination_class = ArchivePagination
 
     def get_queryset(self):
-        year_id = self.kwargs["year_id"]
-        year = get_object_or_404(
-            AcademicYear, id=year_id, school=self.request.user.school
-        )
-
-        term_id = self.request.query_params.get("term_id")
-        log_archive_access(self.request, 'VIEW', 'finance', year_id=year_id, resource_scope={'term_id': term_id or ''})
-
-        qs = Transaction.objects.filter(
-            school=self.request.user.school, term__year_id=year_id
-        ).select_related("ledger__student__user", "term")
-        
-        if term_id:
-            qs = qs.filter(term_id=term_id)
-            
-        return qs
+        # Finance module disabled
+        return AcademicYear.objects.none()
 
 
 class ArchiveStudentHistoryView(generics.RetrieveAPIView):
-    permission_classes = [permissions.IsAuthenticated, IsAdminOrVPReadOnly]
+    permission_classes = [permissions.IsAuthenticated, IsAdminOrManagerReadOnly]
 
     @method_decorator(cache_page(60 * 60 * 24))
     def get(self, request, student_id, *args, **kwargs):
@@ -435,7 +413,7 @@ class ArchiveStudentHistoryView(generics.RetrieveAPIView):
 
 
 class ArchiveAttendanceView(generics.GenericAPIView):
-    permission_classes = [permissions.IsAuthenticated, IsAdminOrVPReadOnly]
+    permission_classes = [permissions.IsAuthenticated, IsAdminOrManagerReadOnly]
 
     @method_decorator(cache_page(60 * 60 * 24))
     def get(self, request, year_id, *args, **kwargs):
@@ -496,7 +474,7 @@ class ArchiveSearchView(generics.GenericAPIView):
     Cross-year free-text search by student name or admission number.
     Returns every sealed year the matching student appears in.
     """
-    permission_classes = [permissions.IsAuthenticated, IsAdminOrVPReadOnly]
+    permission_classes = [permissions.IsAuthenticated, IsAdminOrManagerReadOnly]
 
     def get(self, request, *args, **kwargs):
         q = request.query_params.get('q', '').strip()

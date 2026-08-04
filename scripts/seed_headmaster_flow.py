@@ -57,11 +57,11 @@ from academics.models import (  # noqa: E402
     SchoolForm,
     Subject,
     GradeResult,
-    ClassTeacherRemark,
+    ClassStaffRemark,
 )
 from academics.lifecycle import YearRolloverManager, TermRolloverManager  # noqa: E402
 from students.models import StudentProfile, StudentEnrollment, PromotionDecision  # noqa: E402
-from staff.models import TeacherProfile, SubjectAssignmentToTeacher, FormAssignmentToTeacher  # noqa: E402
+from staff.models import StaffProfile, SubjectAssignment, FormAssignment  # noqa: E402
 from attendance.models import SchoolCalendarDay, ClassAttendanceSession, StudentAttendanceRecord  # noqa: E402
 
 
@@ -188,14 +188,14 @@ def reset_seeded_data(school_name: str, args):
     _mgr(SchoolCalendarDay).filter(school=school).delete()
 
     _mgr(GradeResult).filter(school=school).delete()
-    _mgr(ClassTeacherRemark).filter(school=school).delete()
+    _mgr(ClassStaffRemark).filter(school=school).delete()
     _mgr(PromotionDecision).filter(school=school).delete()
     _mgr(StudentEnrollment).filter(school=school).delete()
-    _mgr(SubjectAssignmentToTeacher).filter(school=school).delete()
-    _mgr(FormAssignmentToTeacher).filter(school=school).delete()
+    _mgr(SubjectAssignment).filter(school=school).delete()
+    _mgr(FormAssignment).filter(school=school).delete()
 
     _mgr(StudentProfile).filter(school=school, admission_number__startswith="SEED-").delete()
-    _mgr(TeacherProfile).filter(school=school, employee_id__startswith="SEED-").delete()
+    _mgr(StaffProfile).filter(school=school, employee_id__startswith="SEED-").delete()
     User.unfiltered_objects.filter(school=school, username__startswith="seed_").delete()
 
     _mgr(Subject).filter(school=school, code__startswith="SEED-").delete()
@@ -408,7 +408,7 @@ def ensure_structure_people_and_learning(school: School, year: AcademicYear, thi
         s.forms.set(forms)
         subjects.append(s)
 
-    # Teachers
+    # Staffs
     User = get_user_model()
     teachers = []
     for i in range(1, 7):
@@ -417,9 +417,9 @@ def ensure_structure_people_and_learning(school: School, year: AcademicYear, thi
             u = User(
                 username=f"seed_teacher_{i}",
                 first_name="Seed",
-                last_name=f"Teacher{i}",
+                last_name=f"Staff{i}",
                 email=f"seed_teacher_{i}@school.local",
-                role="TEACHER",
+                role="STAFF",
                 school=school,
                 is_active=True,
                 is_approved=True,
@@ -433,13 +433,13 @@ def ensure_structure_people_and_learning(school: School, year: AcademicYear, thi
         dept = departments[i % len(departments)]
         seed_employee_id = f"SEED-TCH-{i:03d}"
 
-        # User post_save signal auto-creates teacher_profile; adopt/update it.
-        t = _mgr(TeacherProfile).filter(user=u).first()
-        if not t and hasattr(u, "teacher_profile"):
-            t = u.teacher_profile
+        # User post_save signal auto-creates staff_profile; adopt/update it.
+        t = _mgr(StaffProfile).filter(user=u).first()
+        if not t and hasattr(u, "staff_profile"):
+            t = u.staff_profile
         if not t:
             # Last-resort recovery path (should be rare): create only if signal missed.
-            t = TeacherProfile(
+            t = StaffProfile(
                 school=school,
                 user=u,
                 department=dept,
@@ -461,11 +461,11 @@ def ensure_structure_people_and_learning(school: School, year: AcademicYear, thi
         # Only set seed ID when blank and collision-safe.
         if not t.employee_id:
             candidate = seed_employee_id
-            if _mgr(TeacherProfile).filter(school=school, employee_id=candidate).exclude(user=u).exists():
+            if _mgr(StaffProfile).filter(school=school, employee_id=candidate).exclude(user=u).exists():
                 suffix = 1
                 while True:
                     alt = f"{seed_employee_id}-{suffix}"
-                    if not _mgr(TeacherProfile).filter(school=school, employee_id=alt).exclude(user=u).exists():
+                    if not _mgr(StaffProfile).filter(school=school, employee_id=alt).exclude(user=u).exists():
                         candidate = alt
                         break
                     suffix += 1
@@ -483,7 +483,7 @@ def ensure_structure_people_and_learning(school: School, year: AcademicYear, thi
 
     # Assign class teachers
     for idx, form in enumerate(forms):
-        _mgr(FormAssignmentToTeacher).update_or_create(
+        _mgr(FormAssignment).update_or_create(
             school=school,
             term=third_term,
             form=form,
@@ -493,7 +493,7 @@ def ensure_structure_people_and_learning(school: School, year: AcademicYear, thi
     # Assign subject teachers
     for idx, subject in enumerate(subjects):
         for form in forms:
-            _mgr(SubjectAssignmentToTeacher).update_or_create(
+            _mgr(SubjectAssignment).update_or_create(
                 school=school,
                 term=third_term,
                 subject=subject,
@@ -607,7 +607,7 @@ def ensure_grades_and_remarks(year: AcademicYear, third_term: AcademicTerm, scen
         _mgr(StudentEnrollment).filter(academic_year=year, is_current=True, status="ACTIVE")
     )
     assignments = list(
-        _mgr(SubjectAssignmentToTeacher).filter(term=third_term).select_related("subject", "teacher")
+        _mgr(SubjectAssignment).filter(term=third_term).select_related("subject", "teacher")
     )
 
     # GradeResult creation
@@ -641,12 +641,12 @@ def ensure_grades_and_remarks(year: AcademicYear, third_term: AcademicTerm, scen
     # Remarks
     for enr in enrollments:
         if scenario == "third_term_blocked_remarks" and enr.id % 23 == 0:
-            _mgr(ClassTeacherRemark).filter(
+            _mgr(ClassStaffRemark).filter(
                 school=year.school, term=third_term, student=enr.student
             ).delete()
             continue
 
-        _mgr(ClassTeacherRemark).update_or_create(
+        _mgr(ClassStaffRemark).update_or_create(
             school=year.school,
             term=third_term,
             student=enr.student,

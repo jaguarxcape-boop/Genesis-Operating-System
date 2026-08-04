@@ -1,5 +1,5 @@
 import React, { useState } from 'react'
-import { useNavigate, useSearchParams } from 'react-router-dom'
+import { useNavigate, useSearchParams, useLocation } from 'react-router-dom'
 import { Crown, AlertCircle, Eye, EyeOff } from 'lucide-react'
 import { useAuth } from '../../hooks/useAuth'
 import { useTitle } from '../../hooks/useTitle'
@@ -8,6 +8,7 @@ import { PATHS } from '../../routes/paths'
 import './Login.css'
 import { getInstitutionalUrl } from '../../api/config'
 import { usePremiumNotification } from '../../context/PremiumNotificationProvider'
+import { sanitizeNextPath } from '../../utils/authRedirect'
 
 /**
  * Login Page
@@ -17,6 +18,7 @@ import { usePremiumNotification } from '../../context/PremiumNotificationProvide
 export default function Login() {
   useTitle('Portal Login')
   const navigate = useNavigate()
+  const location = useLocation()
   const [searchParams] = useSearchParams()
   const { notify } = usePremiumNotification()
   const { login, isLoading, error, clearError } = useAuth()
@@ -27,10 +29,26 @@ export default function Login() {
   const [formData, setFormData] = useState({
     username: '',
     password: '',
-    role: 'STUDENT', // Default to student
   })
   const [localError, setLocalError] = useState(null)
   const [showPassword, setShowPassword] = useState(false)
+
+  /**
+   * Resolve where to send the user after successful authentication.
+   * Priority:
+   *   1. location.state.from (router state set by ProtectedRoute)
+   *   2. the ?next= query parameter
+   *   3. null -> fall through to the existing dashboard/workspace resolver
+   * The candidate is sanitized to block open-redirects / external URLs.
+   */
+  const getPostLoginPath = () => {
+    const fromState = location.state?.from
+    if (typeof fromState === 'string' && fromState) {
+      const safe = sanitizeNextPath(fromState)
+      if (safe) return safe
+    }
+    return sanitizeNextPath(searchParams.get('next'))
+  }
 
   React.useEffect(() => {
     if (searchParams.get('expired')) {
@@ -45,15 +63,6 @@ export default function Login() {
       [name]: value,
     }))
     // Clear error when user starts typing
-    setLocalError(null)
-    clearError()
-  }
-
-  const handleRoleChange = (role) => {
-    setFormData((prev) => ({
-      ...prev,
-      role: role,
-    }))
     setLocalError(null)
     clearError()
   }
@@ -79,23 +88,40 @@ export default function Login() {
     if (formData.username.includes('@')) {
       const targetSubdomain = formData.username.split('@').pop()
       const currentSubdomain = useTenantStore.getState().subdomain
-      
+
       if (currentSubdomain && targetSubdomain !== currentSubdomain) {
         const msg = `Institutional Mismatch: Redirecting you to ${targetSubdomain.replace(/-/g, ' ').toUpperCase()} portal...`
         setLocalError(msg)
         notify(msg, 'warning')
+
+        // Preserve the intended destination across the cross-subdomain handoff
+        const pendingPath = getPostLoginPath()
+        const targetPath = pendingPath
+          ? `/login?next=${encodeURIComponent(pendingPath)}`
+          : '/login'
         setTimeout(() => {
-          window.location.href = getInstitutionalUrl(targetSubdomain, '/login')
+          window.location.href = getInstitutionalUrl(targetSubdomain, targetPath)
         }, 2000)
         return
       }
     }
 
     // Attempt login
-    const result = await login(formData.username, formData.password, formData.role)
+    const result = await login(formData.username, formData.password)
 
     if (result.success) {
-      navigate(PATHS.COMMON.DASHBOARD)
+      // Django-style next redirect: restore the originally requested page when
+      // present (router state takes priority, then the ?next= query param).
+      // Invalid/external values are rejected by sanitizeNextPath so the
+      // existing dashboard/workspace resolver is used as the safe fallback.
+      const pendingPath = getPostLoginPath()
+      if (pendingPath) {
+        navigate(pendingPath, { replace: true })
+      } else {
+        // No next - use the existing workspace resolver. replace:true removes
+        // the Login page from browser history.
+        navigate(PATHS.COMMON.DASHBOARD, { replace: true })
+      }
     } else {
       const errMsg = typeof result.error === 'string'
         ? result.error
@@ -163,7 +189,7 @@ export default function Login() {
               onChange={handleInputChange}
               placeholder="Enter your email or username"
               disabled={isLoading}
-         
+
               required
             />
           </div>
@@ -181,7 +207,7 @@ export default function Login() {
                 disabled={isLoading}
                 required
               />
-              <button 
+              <button
                 type="button"
                 className="password-toggle-btn"
                 onClick={() => setShowPassword(!showPassword)}
@@ -192,42 +218,7 @@ export default function Login() {
             </div>
           </div>
 
-          <div className="form-group role-toggle-group">
-            <label>Login As:</label>
-            <div className="role-toggle">
-              <button
-                type="button"
-                className={`role-button ${formData.role === 'STUDENT' ? 'active' : ''}`}
-                onClick={() => handleRoleChange('STUDENT')}
-                disabled={isLoading}
-              >
-                Student
-              </button>
-              <button
-                type="button"
-                className={`role-button ${formData.role === 'TEACHER' ? 'active' : ''}`}
-                onClick={() => handleRoleChange('TEACHER')}
-                disabled={isLoading}
-              >
-                Teacher
-              </button>
-              <button
-                type="button"
-                className={`role-button ${formData.role === 'ADMIN' ? 'active' : ''}`}
-                onClick={() => handleRoleChange('ADMIN')}
-                disabled={isLoading}
-              >
-                Admin
-              </button>
-            </div>
-            <p className="role-display">
-              Selected: <strong>{
-                formData.role === 'STUDENT' ? 'Student Portal' : 
-                formData.role === 'TEACHER' ? 'Teacher Portal' : 
-                'Headmaster Portal'
-              }</strong>
-            </p>
-          </div>
+
 
           <button
             type="submit"

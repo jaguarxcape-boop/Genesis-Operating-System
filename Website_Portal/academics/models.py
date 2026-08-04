@@ -39,6 +39,13 @@ class AcademicYear(TenantAwareModel):
         db_table = 'portal_academicyear'
         verbose_name_plural = "Academic Years"
         ordering = ['-year']
+        permissions = [
+            ("manage_academics", "Can manage academic calendar and curriculum structure"),
+            ("manage_academic_calendar", "Can manage the academic calendar (Years & Terms)"),
+            ("manage_curriculum", "Can manage curriculum structure (Forms & Subjects)"),
+            ("manage_timetables", "Can manage timetables"),
+            ("manage_grades", "Can manage and monitor student grades and grading sheets"),
+        ]
         constraints = [
             models.UniqueConstraint(fields=['school', 'year'], name='unique_year_per_school')
         ]
@@ -440,20 +447,33 @@ class AcademicTerm(TenantAwareModel):
 
 
 class Department(TenantAwareModel):
+    class DepartmentCategory(models.TextChoices):
+        ACADEMIC = 'ACADEMIC', 'Academic / Teaching'
+        ADMINISTRATIVE = 'ADMINISTRATIVE', 'Administrative / Non-Teaching'
+
     class DepartmentChoices(models.TextChoices):
         EARLY_GRADE = 'EARLY_GRADE', 'Early Grade'
         LOWER_PRIMARY = 'LOWER_PRIMARY', 'Lower Primary'
         UPPER_PRIMARY = 'UPPER_PRIMARY', 'Upper Primary'
         JHS = 'JHS', 'Jhs'
 
-    name = models.CharField(max_length=100, help_text="e.g. EARLY_GRADE, JHS, or a custom name")
-    head_of_department = models.ForeignKey('staff.TeacherProfile', on_delete=models.SET_NULL, blank=True, null=True, related_name='department_headed')
+    name = models.CharField(max_length=100, help_text="e.g. EARLY_GRADE, JHS, Finance, Transport, Security, or a custom name")
+    category = models.CharField(
+        max_length=20,
+        choices=DepartmentCategory.choices,
+        default=DepartmentCategory.ACADEMIC,
+        help_text="Classifies whether this department owns curriculum or administrative operations."
+    )
+    head_of_department = models.ForeignKey('staff.StaffProfile', on_delete=models.SET_NULL, blank=True, null=True, related_name='department_headed')
     
     def __str__(self):
-        return self.name
+        return f"{self.name} [{self.get_category_display()}]"
 
     class Meta:
         db_table = 'portal_department'
+        permissions = [
+            ("manage_department_grades", "Can manage grades within their assigned department"),
+        ]
         constraints = [
             models.UniqueConstraint(fields=['school', 'name'], name='unique_department_per_school')
         ]
@@ -473,10 +493,22 @@ class SchoolForm(TenantAwareModel):
         return f"[{dept_code}] {self.name}"
 
     def clean(self):
-        if self.department_id and self.department.school_id != self.school_id:
-            raise ValidationError("The selected department belongs to a different institution.")
-        if self.next_form_id and self.next_form.school_id != self.school_id:
-            raise ValidationError("The selected 'next class' belongs to a different institution.")
+        if self.department_id:
+            try:
+                dept = Department.unfiltered_objects.get(id=self.department_id)
+                if self.school_id and dept.school_id and dept.school_id != self.school_id:
+                    raise ValidationError("The selected department belongs to a different institution.")
+                if dept.category != Department.DepartmentCategory.ACADEMIC:
+                    raise ValidationError("Classes can only be assigned to Academic (Teaching) departments.")
+            except Department.DoesNotExist:
+                pass
+        if self.next_form_id:
+            try:
+                nf = SchoolForm.unfiltered_objects.get(id=self.next_form_id)
+                if self.school_id and nf.school_id and nf.school_id != self.school_id:
+                    raise ValidationError("The selected 'next class' belongs to a different institution.")
+            except SchoolForm.DoesNotExist:
+                pass
         super().clean()
 
     class Meta:
@@ -509,8 +541,15 @@ class Subject(TenantAwareModel):
     forms = models.ManyToManyField(SchoolForm, related_name='subjects', blank=True)
 
     def clean(self):
-        if self.department_id and self.department.school_id != self.school_id:
-            raise ValidationError("The selected department belongs to a different institution.")
+        if self.department_id:
+            try:
+                dept = Department.unfiltered_objects.get(id=self.department_id)
+                if self.school_id and dept.school_id and dept.school_id != self.school_id:
+                    raise ValidationError("The selected department belongs to a different institution.")
+                if dept.category != Department.DepartmentCategory.ACADEMIC:
+                    raise ValidationError("Subjects can only be assigned to Academic (Teaching) departments.")
+            except Department.DoesNotExist:
+                pass
         if self.is_core:
             self.is_elective = False
         else:
@@ -546,7 +585,7 @@ class Timetable(TenantAwareModel):
     term = models.ForeignKey(AcademicTerm, on_delete=models.CASCADE, related_name='timetables')
     form = models.ForeignKey(SchoolForm, on_delete=models.CASCADE, related_name='timetables')
     subject = models.ForeignKey(Subject, on_delete=models.CASCADE, related_name='timetables')
-    teacher = models.ForeignKey('staff.TeacherProfile', on_delete=models.CASCADE, related_name='timetables')
+    teacher = models.ForeignKey('staff.StaffProfile', on_delete=models.CASCADE, related_name='timetables')
     
     day_of_week = models.IntegerField(choices=DayOfWeek.choices)
     start_time = models.TimeField()
@@ -591,19 +630,18 @@ class Timetable(TenantAwareModel):
                 conflict = overlapping_form.first()
                 errors['form'] = f"This class already has {conflict.subject.name} scheduled during this time."
 
-        if errors:
-            raise ValidationError(errors)
-
-    def clean(self):
         # Relational Isolation Checks
         if self.term_id and self.term.school_id != self.school_id:
-            raise ValidationError("The selected term belongs to a different institution.")
+            errors['term'] = "The selected term belongs to a different institution."
         if self.form_id and self.form.school_id != self.school_id:
-            raise ValidationError("The selected form/class belongs to a different institution.")
+            errors['form'] = "The selected form/class belongs to a different institution."
         if self.subject_id and self.subject.school_id != self.school_id:
-            raise ValidationError("The selected subject belongs to a different institution.")
+            errors['subject'] = "The selected subject belongs to a different institution."
         if self.teacher_id and self.teacher.school_id != self.school_id:
-            raise ValidationError("The selected teacher belongs to a different institution.")
+            errors['teacher'] = "The selected teacher belongs to a different institution."
+
+        if errors:
+            raise ValidationError(errors)
         
         super().clean()
 
@@ -641,7 +679,7 @@ class ClassTeacherRemark(TenantAwareModel):
     enrollment = models.ForeignKey('students.StudentEnrollment', on_delete=models.PROTECT, related_name='class_teacher_remarks')
     term = models.ForeignKey(AcademicTerm, on_delete=models.PROTECT, related_name='class_teacher_remarks')
     form_assignment = models.ForeignKey(
-        'staff.FormAssignmentToTeacher',
+        'staff.FormAssignment',
         on_delete=models.PROTECT,
         related_name='class_teacher_remarks',
     )
@@ -727,7 +765,8 @@ class GradeResult(TenantAwareModel):
     class EntryStatus(models.TextChoices):
         EMPTY = 'EMPTY', 'Empty'
         IN_PROGRESS = 'IN_PROGRESS', 'In Progress'
-        COMPLETE = 'COMPLETE', 'Complete'
+        COMPLETE = 'COMPLETE', 'Complete (Draft)'
+        FINALIZED = 'FINALIZED', 'Finalized (Approved)'
 
     RAW_SCORE_FIELDS = ('test_1', 'group_work', 'test_2', 'project_work', 'exam_score')
 
@@ -735,7 +774,7 @@ class GradeResult(TenantAwareModel):
     subject = models.ForeignKey(Subject, on_delete=models.PROTECT)
     term = models.ForeignKey(AcademicTerm, on_delete=models.PROTECT)
     assignment = models.ForeignKey(
-        'staff.SubjectAssignmentToTeacher',
+        'staff.SubjectAssignment',
         on_delete=models.PROTECT,
         null=True,
         blank=True,
@@ -835,7 +874,8 @@ class GradeResult(TenantAwareModel):
             self.ca_weighted = self.exam_weighted = self.total_score = None
             self.grade_letter = ''
             return
-        self.entry_status = self.EntryStatus.COMPLETE
+        if self.entry_status != self.EntryStatus.FINALIZED:
+            self.entry_status = self.EntryStatus.COMPLETE
         criteria = resolve_or_provision_grading_criteria(self.school, self.term)
         if not criteria:
             ca_max, exam_max, ca_weight, exam_weight = Decimal('60'), Decimal('100'), Decimal('50'), Decimal('50')
@@ -908,9 +948,9 @@ class GradeResult(TenantAwareModel):
 
 class GradeAuditLog(TenantAwareModel):
     grade_result = models.ForeignKey(GradeResult, on_delete=models.PROTECT, related_name='audit_logs')
-    assignment = models.ForeignKey('staff.SubjectAssignmentToTeacher', on_delete=models.PROTECT)
+    assignment = models.ForeignKey('staff.SubjectAssignment', on_delete=models.PROTECT)
     term = models.ForeignKey(AcademicTerm, on_delete=models.PROTECT)
-    teacher = models.ForeignKey('staff.TeacherProfile', on_delete=models.SET_NULL, null=True)
+    teacher = models.ForeignKey('staff.StaffProfile', on_delete=models.SET_NULL, null=True)
     form_snapshot = models.ForeignKey(SchoolForm, on_delete=models.SET_NULL, null=True, blank=True, related_name='grade_audit_logs')
     
     student_name_snapshot = models.CharField(max_length=255, blank=True)

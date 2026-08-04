@@ -4,22 +4,41 @@ import { useNavigate } from 'react-router-dom';
 import { X, User, Mail, Phone, MapPin, GraduationCap, Briefcase, ShieldCheck, ShieldAlert, History, Save, RotateCcw, Calendar, Clock, Fingerprint, BookOpen, UserCheck, AlertCircle, KeyRound, ShieldBan, Eye, EyeOff, Trash2, Loader2, RefreshCw, CreditCard, Lock } from 'lucide-react';
 import GlassCard from '../Common/GlassCard';
 import PremiumButton from '../Common/PremiumButton';
+import PremiumModal from '../Common/PremiumModal';
 import { updateStudentProfile, updateTeacherProfile, assignSubjectToTeacher, assignFormToTeacher, updateUserAuth, getUser, listRoles, fetchTeacherLoad, deassignSubject, deassignForm } from '../../api/admin/people';
 import {
   updateStudentProfile as vpUpdateStudentProfile,
   updateTeacherProfile as vpUpdateTeacherProfile
-} from '../../api/teacher/vpAdmissions';
+} from '../../api/staff/vpAdmissions';
 import { getSubjects, getForms, getTerms, getDepartments } from '../../api/admin/academics';
 import { usePremiumNotification } from '../../context/PremiumNotificationProvider';
+import { useAuthStore } from '../../store/authStore';
 import { PATHS } from '../../routes/paths';
 import useTenantStore from '../../store/tenantStore';
 import { apiGet } from '../../api/auth/client';
+import { API_BASE_URL } from '../../api/config';
 import './PersonDetailDrawer.css';
 
-export default function PersonDetailDrawer({ person, onClose, role, onUpdateSuccess, isVP = false }) {
+export default function PersonDetailDrawer({ person, onClose, role, onUpdateSuccess, isVP = false, initialView = 'info' }) {
   const navigate = useNavigate();
   const { notify, confirm } = usePremiumNotification();
   const { schoolId } = useTenantStore();
+  const { user, accessToken } = useAuthStore();
+
+  const permissions = user?.permissions || [];
+  const isSuperOrAdmin = user?.role === 'ADMIN' || user?.is_superuser;
+  const hasPerm = (key) => isSuperOrAdmin || permissions.includes(key);
+
+  const canManageStudent = hasPerm('students.manage_student_records') || hasPerm('accounts.manage_admissions');
+  const canManageStaff = hasPerm('staff.manage_staff_records');
+
+  const targetIsStudent = role === 'STUDENT' || person?.role === 'STUDENT' || Boolean(person?.admission_number);
+  const targetIsStaff = role === 'STAFF' || person?.role === 'STAFF' || person?.role === 'TEACHER' || Boolean(person?.employee_id);
+
+  const isSelf = Boolean(person && user && (person.id === user.id || person.uuid === user.uuid || person.username === user.username));
+  const targetIsAdmin = Boolean(person && (person.role === 'ADMIN' || person.is_superuser));
+
+  const canEditTargetPerson = (!isSelf || isSuperOrAdmin) && (!targetIsAdmin || isSuperOrAdmin) && ((targetIsStudent && canManageStudent) || (targetIsStaff && canManageStaff));
 
   // Helper function to convert permission key to readable label
   const getPrettyPermissionLabel = (key) => {
@@ -53,9 +72,19 @@ export default function PersonDetailDrawer({ person, onClose, role, onUpdateSucc
     return labels[status] || status || 'Status Unknown';
   };
 
-  const [view, setView] = useState('info'); // 'info', 'security', 'finance'
+  const [view, setView] = useState(initialView); // 'info', 'security', 'finance'
   const [ledger, setLedger] = useState(null);
   const [ledgerLoading, setLedgerLoading] = useState(false);
+  
+  // Payment Form State
+  const [showPaymentForm, setShowPaymentForm] = useState(false);
+  const [paymentAmount, setPaymentAmount] = useState('');
+  const [paymentMethod, setPaymentMethod] = useState('CASH');
+  const [paymentReference, setPaymentReference] = useState('');
+  const [paymentSubmitting, setPaymentSubmitting] = useState(false);
+  const [paymentError, setPaymentError] = useState(null);
+
+  const fetchLedger = async () => {};
   const [isEditing, setIsEditing] = useState(false);
   const [formData, setFormData] = useState({});
   const [loading, setLoading] = useState(false);
@@ -92,6 +121,7 @@ export default function PersonDetailDrawer({ person, onClose, role, onUpdateSucc
   const [savingAssignment, setSavingAssignment] = useState(false);
   const [selectedRoleIds, setSelectedRoleIds] = useState([]);
   const [rolesLoading, setRolesLoading] = useState(false);
+  const [showPermissionsModal, setShowPermissionsModal] = useState(false);
 
   useEffect(() => {
     if (person) {
@@ -103,7 +133,7 @@ export default function PersonDetailDrawer({ person, onClose, role, onUpdateSucc
         confirmPassword: ''
       });
       setIsEditing(false);
-      setView('info');
+      setView(initialView);
       setAssignmentState({ type: null, targetId: '', subTargetId: '', submitting: false, feedback: null });
       setAuthFeedback(null);
       setSelectedRoleIds(person.roles?.map((r) => (typeof r === 'object' ? r.id : r)) || []);
@@ -206,9 +236,10 @@ export default function PersonDetailDrawer({ person, onClose, role, onUpdateSucc
   };
 
   const getUserLookupId = () => {
-    const userId = person?.user_uuid || person?.user_id || person?.uuid;
-    console.debug('[PersonDetailDrawer] resolved user account identifier:', userId, { person });
-    return userId;
+    const candidate = person?.user_uuid || (typeof person?.user === 'object' ? person.user?.uuid : null);
+    if (candidate && typeof candidate === 'string') return candidate;
+    if (person?.uuid && typeof person.uuid === 'string' && !person.user_id) return person.uuid;
+    return null;
   };
 
   const loadUserRoleAssignments = async () => {
@@ -256,6 +287,9 @@ export default function PersonDetailDrawer({ person, onClose, role, onUpdateSucc
     .filter((roleOption) => selectedRoleIds.includes(roleOption.id))
     .map((roleOption) => roleOption.name) : []);
 
+  const assignedRoles = (Array.isArray(availableRoles) ? availableRoles
+    .filter((roleOption) => selectedRoleIds.includes(roleOption.id)) : []);
+
   const activeTermId = academics?.term?.id;
   const activeSubjects = (teacherLoad.subjects || []).filter((s) => !activeTermId || s.term === activeTermId);
   const archivedSubjects = (teacherLoad.subjects || []).filter((s) => activeTermId && s.term !== activeTermId);
@@ -264,6 +298,10 @@ export default function PersonDetailDrawer({ person, onClose, role, onUpdateSucc
   const archivedCount = archivedSubjects.length + archivedForms.length;
 
   const handleSave = async () => {
+    if (!canEditTargetPerson) {
+      notify('Security Clearance Violation: You do not have permission to modify this record type.', 'error');
+      return;
+    }
     setLoading(true);
     try {
       if (role === 'STUDENT') {
@@ -274,8 +312,12 @@ export default function PersonDetailDrawer({ person, onClose, role, onUpdateSucc
         await apiUpdateTeacher(person.uuid, formData);
       }
       const userId = getUserLookupId();
-      if (userId) {
-        await updateUserAuth(userId, { roles: selectedRoleIds.map((id) => Number(id)) });
+      if (userId && selectedRoleIds.length > 0) {
+        try {
+          await updateUserAuth(userId, { roles: selectedRoleIds.map((id) => Number(id)) });
+        } catch (authErr) {
+          console.warn('[PersonDetailDrawer] User role sync failed:', authErr);
+        }
       }
       setIsEditing(false);
       if (onUpdateSuccess) onUpdateSuccess();
@@ -399,6 +441,30 @@ export default function PersonDetailDrawer({ person, onClose, role, onUpdateSucc
     }
   };
 
+  const handleRemoveRole = async (roleId, roleName) => {
+    const isConfirmed = await confirm(
+      'Remove Role Assignment',
+      `Are you sure you want to remove the role "${roleName}" from ${person.user_first_name || person.first_name}?`,
+      { variant: 'danger' }
+    );
+    if (!isConfirmed) return;
+
+    setSavingAssignment(true);
+    try {
+      const updatedRoles = selectedRoleIds.filter((id) => Number(id) !== Number(roleId));
+      const userId = getUserLookupId();
+      if (!userId) throw new Error('Unable to resolve user account identifier.');
+      await updateUserAuth(userId, { roles: updatedRoles });
+      setSelectedRoleIds(updatedRoles);
+      notify(`Role "${roleName}" removed successfully.`, 'success');
+    } catch (e) {
+      console.error('Failed to remove role', e);
+      notify('Failed to remove role. Please try again.', 'error');
+    } finally {
+      setSavingAssignment(false);
+    }
+  };
+
   const handleAssignRole = async () => {
     if (!selectedRoleId) {
       notify('Please select a role to assign.', 'error');
@@ -430,7 +496,6 @@ export default function PersonDetailDrawer({ person, onClose, role, onUpdateSucc
   const tabs = [
     { id: 'info', label: 'Profile', icon: <User size={14} /> },
     { id: 'security', label: 'Security', icon: <Lock size={14} /> },
-    ...(role === 'STUDENT' ? [{ id: 'finance', label: 'Finance', icon: <CreditCard size={14} /> }] : []),
   ];
 
   const drawerContent = (
@@ -454,9 +519,14 @@ export default function PersonDetailDrawer({ person, onClose, role, onUpdateSucc
                     : `Employee ID: ${person.employee_id || 'N/A'}`}
                 </p>
                 {role === 'STAFF' && (
-                  <span className={`pdd-status-tag pdd-status-tag--${(formData.status || person.status || 'unknown').toLowerCase()}`}>
-                    {getTeacherStatusLabel(formData.status || person.status)}
-                  </span>
+                  <>
+                    <span className={`pdd-status-tag pdd-status-tag--${(formData.status || person.status || 'unknown').toLowerCase()}`}>
+                      {getTeacherStatusLabel(formData.status || person.status)}
+                    </span>
+                    <span className="pdd-role-tag" style={{ marginLeft: '8px' }}>
+                      {(formData.staff_category || person.staff_category) === 'NON_TEACHING' ? 'Non-Teaching Staff' : 'Teaching Staff'}
+                    </span>
+                  </>
                 )}
               </div>
             </div>
@@ -603,16 +673,11 @@ export default function PersonDetailDrawer({ person, onClose, role, onUpdateSucc
 
                       <div className="pdd-form-grid pdd-form-grid--2">
                         <div className="pdd-field">
-                          <label className="pdd-field-label">User Role</label>
-                          <select
-                            className="pdd-input"
-                            value={formData.user_role}
-                            onChange={e => setFormData({ ...formData, user_role: e.target.value })}
-                          >
-                            <option value="STUDENT">Student</option>
-                            <option value="TEACHER">Staff / Teacher</option>
-                            <option value="ADMIN">Administrator</option>
-                          </select>
+                          <label className="pdd-field-label">System Identity (Base Role)</label>
+                          <div className="pdd-info-value" style={{ padding: '0.5rem 0.75rem', background: 'rgba(255,255,255,0.02)', borderRadius: '6px', border: '1px solid rgba(255,255,255,0.05)', color: '#94a3b8' }}>
+                            {formData.user_role === 'STAFF' ? 'Staff / Teacher' : formData.user_role === 'ADMIN' ? 'Administrator' : 'Student'}
+                            <span style={{ display: 'block', fontSize: '0.75rem', opacity: 0.7, marginTop: '2px' }}>Locked after creation</span>
+                          </div>
                         </div>
                         <div className="pdd-field">
                           <label className="pdd-field-label">Approval Status</label>
@@ -631,21 +696,23 @@ export default function PersonDetailDrawer({ person, onClose, role, onUpdateSucc
                         <label className="pdd-field-label">Assigned School Roles</label>
                         {rolesLoading ? (
                           <p className="pdd-muted-text">Loading available roles…</p>
-                        ) : availableRoles.length === 0 ? (
+                        ) : availableRoles.filter(roleOption => roleOption.slug === 'accountant').length === 0 ? (
                           <p className="pdd-muted-text">No custom roles are defined yet.</p>
                         ) : (
                           <div className="pdd-roles-checklist">
-                            {availableRoles.map((roleOption) => (
-                              <label key={roleOption.id} className="pdd-role-check-item">
-                                <input
-                                  type="checkbox"
-                                  checked={selectedRoleIds.includes(roleOption.id)}
-                                  onChange={() => toggleSelectedRole(roleOption.id)}
-                                  disabled={loading}
-                                />
-                                <span>{roleOption.name}</span>
-                              </label>
-                            ))}
+                            {availableRoles
+                              .filter(roleOption => roleOption.slug === 'accountant')
+                              .map((roleOption) => (
+                                <label key={roleOption.id} className="pdd-role-check-item">
+                                  <input
+                                    type="checkbox"
+                                    checked={selectedRoleIds.includes(roleOption.id)}
+                                    onChange={() => toggleSelectedRole(roleOption.id)}
+                                    disabled={loading}
+                                  />
+                                  <span>{roleOption.name}</span>
+                                </label>
+                              ))}
                           </div>
                         )}
                       </div>
@@ -699,9 +766,49 @@ export default function PersonDetailDrawer({ person, onClose, role, onUpdateSucc
                         <ShieldCheck size={16} className="pdd-contact-icon" />
                         <span>{formData.user_is_approved ? 'Verified Access' : 'Awaiting Approval'}</span>
                       </div>
-                      <div className="pdd-contact-item">
-                        <KeyRound size={16} className="pdd-contact-icon" />
-                        <span>{assignedRoleNames.length > 0 ? assignedRoleNames.join(', ') : 'No custom roles assigned'}</span>
+                      <div className="pdd-contact-item" style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-start', gap: '6px' }}>
+                        <div style={{ display: 'flex', alignItems: 'center', gap: '6px', flexWrap: 'wrap' }}>
+                          <KeyRound size={16} className="pdd-contact-icon" style={{ flexShrink: 0 }} />
+                          {assignedRoles.length > 0 ? (
+                            assignedRoles.map((roleOption) => (
+                              <span key={roleOption.id} className="pdd-role-tag-assignment">
+                                <span>{roleOption.name}</span>
+                                {isSuperOrAdmin && (
+                                  <button
+                                    type="button"
+                                    className="pdd-role-remove-btn"
+                                    onClick={() => handleRemoveRole(roleOption.id, roleOption.name)}
+                                    title={`Remove role: ${roleOption.name}`}
+                                    disabled={savingAssignment}
+                                  >
+                                    <Trash2 size={10} />
+                                  </button>
+                                )}
+                              </span>
+                            ))
+                          ) : (
+                            <span>No custom roles assigned</span>
+                          )}
+                        </div>
+                        {assignedRoles.length > 0 && (
+                          <button
+                            type="button"
+                            onClick={() => setShowPermissionsModal(true)}
+                            style={{
+                              marginLeft: '24px',
+                              fontSize: '11px',
+                              color: '#00d2ff',
+                              background: 'transparent',
+                              border: 'none',
+                              cursor: 'pointer',
+                              textDecoration: 'underline',
+                              padding: '2px 0',
+                              textAlign: 'left'
+                            }}
+                          >
+                            View Role Permissions
+                          </button>
+                        )}
                       </div>
                     </div>
                   )}
@@ -811,6 +918,21 @@ export default function PersonDetailDrawer({ person, onClose, role, onUpdateSucc
                     ) : (
                       <>
                         <div className="pdd-info-row">
+                          <span className="pdd-info-label">Staff Category</span>
+                          {isEditing ? (
+                            <select
+                              className="pdd-input pdd-input--right"
+                              value={formData.staff_category || 'TEACHING'}
+                              onChange={e => setFormData({ ...formData, staff_category: e.target.value })}
+                            >
+                              <option value="TEACHING">Teaching Staff</option>
+                              <option value="NON_TEACHING">Non-Teaching Staff</option>
+                            </select>
+                          ) : (
+                            <span className="pdd-info-value">{formData.staff_category === 'NON_TEACHING' ? 'Non-Teaching Staff' : 'Teaching Staff'}</span>
+                          )}
+                        </div>
+                        <div className="pdd-info-row">
                           <span className="pdd-info-label">Qualification</span>
                           {isEditing ? (
                             <select
@@ -818,7 +940,9 @@ export default function PersonDetailDrawer({ person, onClose, role, onUpdateSucc
                               value={formData.qualification}
                               onChange={e => setFormData({ ...formData, qualification: e.target.value })}
                             >
+                              <option value="CERTIFICATE">Certificate</option>
                               <option value="DIPLOMA">Diploma</option>
+                              <option value="HND">HND</option>
                               <option value="DEGREE">Bachelor Degree</option>
                               <option value="MASTERS">Masters Degree</option>
                               <option value="PHD">PhD</option>
@@ -835,6 +959,7 @@ export default function PersonDetailDrawer({ person, onClose, role, onUpdateSucc
                               className="pdd-input pdd-input--right"
                               value={formData.specialization}
                               onChange={e => setFormData({ ...formData, specialization: e.target.value })}
+                              disabled={formData.staff_category === 'NON_TEACHING'}
                             >
                               <option value="GENERAL">General / Primary</option>
                               <option value="MATHEMATICS">Mathematics</option>
@@ -847,7 +972,7 @@ export default function PersonDetailDrawer({ person, onClose, role, onUpdateSucc
                               <option value="OTHER">Other</option>
                             </select>
                           ) : (
-                            <span className="pdd-info-value">{formData.specialization || 'General'}</span>
+                            <span className="pdd-info-value">{formData.staff_category === 'NON_TEACHING' ? 'N/A' : (formData.specialization || 'General')}</span>
                           )}
                         </div>
                       </>
@@ -855,8 +980,8 @@ export default function PersonDetailDrawer({ person, onClose, role, onUpdateSucc
                   </div>
                 </div>
 
-                {/* STAFF ONLY – Teaching Load */}
-                {role === 'STAFF' && (
+                {/* STAFF ONLY – Teaching Load (TEACHING category only) */}
+                {role === 'STAFF' && (formData.staff_category || person.staff_category) !== 'NON_TEACHING' && (
                   <div className="pdd-section pdd-career-load slide-in-bottom">
                     <h3 className="pdd-section-label pdd-section-label--row">
                       <span>Current Teaching Load</span>
@@ -873,13 +998,15 @@ export default function PersonDetailDrawer({ person, onClose, role, onUpdateSucc
                                 {s.subject_name}
                                 {(s.term_name || s.academic_year) ? ` — ${s.term_name || ''}${s.term_name && s.academic_year ? ' ' : ''}${s.academic_year ? `(${s.academic_year})` : ''}` : ''}
                               </span>
-                              <button
-                                onClick={() => handleRemoveAssignment('subject', s.id)}
-                                className="pdd-load-remove-btn"
-                                title="Remove assignment"
-                              >
-                                <Trash2 size={12} />
-                              </button>
+                              {canEditTargetPerson && (
+                                <button
+                                  onClick={() => handleRemoveAssignment('subject', s.id)}
+                                  className="pdd-load-remove-btn"
+                                  title="Remove assignment"
+                                >
+                                  <Trash2 size={12} />
+                                </button>
+                              )}
                             </div>
                           ))}
                           {activeForms.map(f => (
@@ -889,13 +1016,15 @@ export default function PersonDetailDrawer({ person, onClose, role, onUpdateSucc
                                 Form Master: {f.form_name}
                                 {(f.term_name || f.academic_year) ? ` — ${f.term_name || ''}${f.term_name && f.academic_year ? ' ' : ''}${f.academic_year ? `(${f.academic_year})` : ''}` : ''}
                               </span>
-                              <button
-                                onClick={() => handleRemoveAssignment('form', f.id)}
-                                className="pdd-load-remove-btn"
-                                title="Remove assignment"
-                              >
-                                <Trash2 size={12} />
-                              </button>
+                              {canEditTargetPerson && (
+                                <button
+                                  onClick={() => handleRemoveAssignment('form', f.id)}
+                                  className="pdd-load-remove-btn"
+                                  title="Remove assignment"
+                                >
+                                  <Trash2 size={12} />
+                                </button>
+                              )}
                             </div>
                           ))}
                         </>
@@ -943,15 +1072,47 @@ export default function PersonDetailDrawer({ person, onClose, role, onUpdateSucc
                   </div>
                 )}
 
-                {/* STAFF ONLY – Assignment Controls */}
-                {role === 'STAFF' && (
-                  <div className="pdd-section pdd-assignment-controls slide-in-bottom">
-                    <div className="pdd-section-header-row">
-                      <h3 className="pdd-section-label">Quick Assignments</h3>
-                      <span className="pdd-term-badge">{academics.term?.term.replace('_', ' ')}</span>
+                {/* NON-TEACHING ONLY – Operational Role Summary Card */}
+                {role === 'STAFF' && (formData.staff_category || person.staff_category) === 'NON_TEACHING' && (
+                  <div className="pdd-section pdd-operational-role slide-in-bottom">
+                    <h3 className="pdd-section-label">Operational Role & Division</h3>
+                    <div className="pdd-info-list">
+                      <div className="pdd-info-row">
+                        <span className="pdd-info-label">Workspace Category</span>
+                        <span className="pdd-info-value">
+                          <span className="pdd-nt-category-badge">Administrative &amp; Operational</span>
+                        </span>
+                      </div>
+                      <div className="pdd-info-row">
+                        <span className="pdd-info-label">Designation</span>
+                        <span className="pdd-info-value">{formData.designation_display || formData.designation || 'General Staff'}</span>
+                      </div>
+                      <div className="pdd-info-row">
+                        <span className="pdd-info-label">Division / Department</span>
+                        <span className="pdd-info-value">{person.department_name || 'Unassigned'}</span>
+                      </div>
+                      <div className="pdd-info-row">
+                        <span className="pdd-info-label">Employment Status</span>
+                        <span className={`pdd-info-value pdd-employment-status pdd-employment-status--${(formData.status || 'ACTIVE').toLowerCase()}`}>
+                          {formData.status === 'ACTIVE' ? 'Active Duty'
+                            : formData.status === 'ON_LEAVE' ? 'On Leave'
+                            : formData.status === 'SABBATICAL' ? 'Sabbatical'
+                            : formData.status === 'RESIGNED' ? 'Resigned / Terminated'
+                            : formData.status || 'Active Duty'}
+                        </span>
+                      </div>
+                      <div className="pdd-info-row">
+                        <span className="pdd-info-label">Qualification</span>
+                        <span className="pdd-info-value">{formData.qualification || 'Not Specified'}</span>
+                      </div>
                     </div>
+                  </div>
+                )}
 
-                    {/* Role Assignment Row */}
+                {/* STAFF ONLY – Role Assignment (ALL staff categories) */}
+                {role === 'STAFF' && canEditTargetPerson && (
+                  <div className="pdd-section pdd-role-assignment-section slide-in-bottom">
+                    <h3 className="pdd-section-label">Role Assignment</h3>
                     <div className="pdd-role-assignment-row">
                       <select
                         value={selectedRoleId || ''}
@@ -974,6 +1135,16 @@ export default function PersonDetailDrawer({ person, onClose, role, onUpdateSucc
                       >
                         Assign Role
                       </PremiumButton>
+                    </div>
+                  </div>
+                )}
+
+                {/* STAFF ONLY – Assignment Controls (TEACHING category only) */}
+                {role === 'STAFF' && canEditTargetPerson && (formData.staff_category || person.staff_category) !== 'NON_TEACHING' && (
+                  <div className="pdd-section pdd-assignment-controls slide-in-bottom">
+                    <div className="pdd-section-header-row">
+                      <h3 className="pdd-section-label">Quick Assignments</h3>
+                      <span className="pdd-term-badge">{academics.term?.term.replace('_', ' ')}</span>
                     </div>
 
                     {/* Assignment Toggle Buttons */}
@@ -1287,10 +1458,22 @@ export default function PersonDetailDrawer({ person, onClose, role, onUpdateSucc
                         </span>
                       </div>
                       {Number(ledger.balance || 0) > 0 && (
-                        <div className="pdd-ledger-notice">
-                          <AlertCircle size={14} />
-                          <span>Outstanding balance must be cleared to access term results.</span>
-                        </div>
+                        <>
+                          <div className="pdd-ledger-notice">
+                            <AlertCircle size={14} />
+                            <span>Outstanding balance must be cleared to access term results.</span>
+                          </div>
+                          {!showPaymentForm && (
+                            <PremiumButton 
+                              variant="primary" 
+                              style={{ width: '100%', marginTop: '1rem', justifyContent: 'center' }}
+                              onClick={() => setShowPaymentForm(true)}
+                            >
+                              <CreditCard size={16} style={{ marginRight: '0.5rem' }} />
+                              Record Payment
+                            </PremiumButton>
+                          )}
+                        </>
                       )}
                     </div>
                   ) : (
@@ -1299,6 +1482,181 @@ export default function PersonDetailDrawer({ person, onClose, role, onUpdateSucc
                       <p>No ledger record found for this student.</p>
                     </div>
                   )}
+
+                  {showPaymentForm && (
+                    <div className="pdd-section" style={{ marginTop: '1.5rem', padding: '1rem', background: 'rgba(255, 255, 255, 0.03)', borderRadius: '0.5rem', border: '1px solid rgba(255,255,255,0.1)' }}>
+                      <h4 style={{ fontSize: '0.9rem', fontWeight: '600', color: '#fff', marginBottom: '1rem' }}>Record Payment</h4>
+                      
+                      {paymentError && paymentError.toLowerCase().includes('cashier session') ? (
+                        <div style={{ padding: '1rem', background: 'rgba(245, 158, 11, 0.1)', border: '1px solid rgba(245, 158, 11, 0.2)', borderRadius: '0.375rem', marginBottom: '1rem' }}>
+                          <div style={{ display: 'flex', alignItems: 'flex-start', gap: '0.75rem' }}>
+                            <ShieldAlert size={18} style={{ color: '#fbbf24', marginTop: '0.1rem' }} />
+                            <div>
+                              <h5 style={{ color: '#fbbf24', fontSize: '0.85rem', fontWeight: 600, margin: '0 0 0.25rem 0' }}>Cashier Session Required</h5>
+                              <p style={{ color: '#cbd5e1', fontSize: '0.8rem', margin: '0 0 0.75rem 0', lineHeight: 1.4 }}>
+                                You cannot record a payment without an active cashier session. This ensures all collected funds are properly tracked to your specific shift for auditing purposes.
+                              </p>
+                              <PremiumButton variant="outline" size="xs" onClick={() => {
+                                window.open(PATHS.ADMIN.FINANCE_CASHIER, '_blank');
+                              }}>
+                                Open Cashier Session
+                              </PremiumButton>
+                            </div>
+                          </div>
+                        </div>
+                      ) : paymentError && (
+                        <div style={{ padding: '0.75rem', background: 'rgba(239, 68, 68, 0.1)', color: '#ef4444', borderRadius: '0.375rem', marginBottom: '1rem', fontSize: '0.8rem' }}>
+                          {paymentError}
+                        </div>
+                      )}
+
+                      <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
+                        <div>
+                          <label style={{ display: 'block', fontSize: '0.75rem', color: '#94a3b8', marginBottom: '0.25rem' }}>Amount ({ledger?.currency || 'GHS'}) <span style={{color: '#ef4444'}}>*</span></label>
+                          <input 
+                            type="number" 
+                            step="0.01" 
+                            min="0"
+                            className="premium-input-sm" 
+                            style={{ width: '100%' }}
+                            value={paymentAmount}
+                            onChange={(e) => setPaymentAmount(e.target.value)}
+                            placeholder="Enter amount to pay"
+                          />
+                        </div>
+
+                        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1rem' }}>
+                          <div>
+                            <label style={{ display: 'block', fontSize: '0.75rem', color: '#94a3b8', marginBottom: '0.25rem' }}>Payment Method <span style={{color: '#ef4444'}}>*</span></label>
+                            <select 
+                              className="premium-input-sm" 
+                              style={{ width: '100%' }}
+                              value={paymentMethod}
+                              onChange={(e) => setPaymentMethod(e.target.value)}
+                            >
+                              <option value="CASH">Cash</option>
+                              <option value="BANK_TRANSFER">Bank Deposit</option>
+                              <option value="MOBILE_MONEY">Mobile Money</option>
+                              <option value="ONLINE">Online Gateway</option>
+                              <option value="CHEQUE">Cheque</option>
+                            </select>
+                          </div>
+                          <div>
+                            <label style={{ display: 'block', fontSize: '0.75rem', color: '#94a3b8', marginBottom: '0.25rem' }}>Reference (Optional)</label>
+                            <input 
+                              type="text" 
+                              className="premium-input-sm" 
+                              style={{ width: '100%' }}
+                              value={paymentReference}
+                              onChange={(e) => setPaymentReference(e.target.value)}
+                              placeholder="Cheque No. / Momo ID"
+                            />
+                          </div>
+                        </div>
+
+                        <div style={{ display: 'flex', gap: '0.5rem', marginTop: '0.5rem', justifyContent: 'flex-end' }}>
+                          <PremiumButton 
+                            variant="secondary" 
+                            size="sm" 
+                            onClick={() => {
+                              setShowPaymentForm(false);
+                              setPaymentAmount('');
+                              setPaymentError(null);
+                            }}
+                            disabled={paymentSubmitting}
+                          >
+                            Cancel
+                          </PremiumButton>
+                          <PremiumButton 
+                            variant="primary" 
+                            size="sm" 
+                            onClick={async () => {
+                              const amt = parseFloat(paymentAmount);
+                              if (isNaN(amt) || amt <= 0) {
+                                setPaymentError("Please enter a valid amount greater than 0.");
+                                return;
+                              }
+                              setPaymentSubmitting(true);
+                              setPaymentError(null);
+                              try {
+                                // 1. Fetch pending charges for auto-allocation
+                                const chargesRes = await apiGet(`/finance/student-charges/?student_uuid=${person.student_uuid || person.uuid}`);
+                                let pendingCharges = (chargesRes.results || chargesRes || []).filter(c => c.status === 'PENDING' || c.status === 'PARTIALLY_PAID');
+                                
+                                // Sort oldest first (assuming ID order is chronological enough)
+                                pendingCharges = pendingCharges.sort((a, b) => a.id - b.id);
+
+                                let remainingAmt = amt;
+                                const allocations = [];
+
+                                for (const charge of pendingCharges) {
+                                  if (remainingAmt <= 0) break;
+                                  const due = parseFloat(charge.amount) - parseFloat(charge.paid_amount || 0) - parseFloat(charge.adjusted_amount || 0);
+                                  if (due > 0) {
+                                    const allocAmt = Math.min(due, remainingAmt);
+                                    allocations.push({
+                                      charge_id: charge.id,
+                                      amount: allocAmt.toFixed(2)
+                                    });
+                                    remainingAmt -= allocAmt;
+                                  }
+                                }
+
+                                if (allocations.length === 0) {
+                                  throw new Error("No pending charges found to allocate payment to.");
+                                }
+
+                                const payload = {
+                                  student_id: person.student_id || person.id,
+                                  amount: amt.toFixed(2),
+                                  payment_method: paymentMethod,
+                                  payment_reference: paymentReference,
+                                  notes: "Auto-allocated via drawer",
+                                  allocations: allocations
+                                };
+
+                                const res = await fetch(`${API_BASE_URL}/finance/record-payment/`, {
+                                  method: 'POST',
+                                  headers: {
+                                    'Content-Type': 'application/json',
+                                    'Authorization': `Bearer ${accessToken}`
+                                  },
+                                  body: JSON.stringify(payload)
+                                });
+                                
+                                const data = await res.json();
+                                if (!res.ok) throw new Error(data.error || data.detail || "Failed to record payment");
+
+                                notify('Payment recorded successfully', 'success');
+                                setShowPaymentForm(false);
+                                setPaymentAmount('');
+                                setPaymentReference('');
+                                fetchLedger(); // Refresh ledger balances
+                                if (onUpdateSuccess) onUpdateSuccess();
+                              } catch (err) {
+                                console.error('Payment Error:', err);
+                                setPaymentError(err.message || 'An unexpected error occurred while processing payment.');
+                              } finally {
+                                setPaymentSubmitting(false);
+                              }
+                            }}
+                            loading={paymentSubmitting}
+                          >
+                            Submit Payment
+                          </PremiumButton>
+                        </div>
+                      </div>
+                    </div>
+                  )}
+
+                  <PremiumButton 
+                    variant="secondary" 
+                    style={{ width: '100%', marginTop: '1rem', justifyContent: 'center' }}
+                    onClick={() => navigate(PATHS.ADMIN.FINANCE_STUDENT_LEDGER(encodeURIComponent(person.admission_number || '')))}
+                  >
+                    <History size={16} style={{ marginRight: '0.5rem' }} />
+                    View Full Ledger
+                  </PremiumButton>
                 </div>
               </div>
             )}
@@ -1307,7 +1665,7 @@ export default function PersonDetailDrawer({ person, onClose, role, onUpdateSucc
 
           {/* ── Footer ── */}
           <div className="pdd-footer">
-            {view === 'info' && (
+            {view === 'info' && canEditTargetPerson && (
               isEditing ? (
                 <>
                   <PremiumButton variant="secondary" size="sm" onClick={() => setIsEditing(false)} disabled={loading}>
@@ -1330,5 +1688,52 @@ export default function PersonDetailDrawer({ person, onClose, role, onUpdateSucc
     </div>
   );
 
-  return createPortal(drawerContent, document.body);
+  return (
+    <>
+      {createPortal(drawerContent, document.body)}
+      <PremiumModal
+        isOpen={showPermissionsModal}
+        onClose={() => setShowPermissionsModal(false)}
+        title="Role Permissions Overview"
+        size="medium"
+      >
+        <div style={{ display: 'flex', flexDirection: 'column', gap: '1.5rem', maxHeight: '60vh', overflowY: 'auto', paddingRight: '0.5rem' }}>
+          {availableRoles
+            .filter((r) => selectedRoleIds.includes(r.id))
+            .map((role) => (
+              <div key={role.id} style={{ borderBottom: '1px solid rgba(255, 255, 255, 0.08)', paddingBottom: '1.25rem' }}>
+                <h4 style={{ color: '#00d2ff', fontSize: '16px', fontWeight: '600', marginBottom: '0.25rem' }}>{role.name}</h4>
+                <p style={{ color: 'rgba(255, 255, 255, 0.6)', fontSize: '13px', marginBottom: '0.75rem' }}>{role.description || 'No description provided.'}</p>
+                {role.permissions_detail && role.permissions_detail.length > 0 ? (
+                  <div style={{ display: 'grid', gridTemplateColumns: '1fr', gap: '0.5rem' }}>
+                    {role.permissions_detail.map((perm) => (
+                      <div 
+                        key={perm.id} 
+                        style={{ 
+                          background: 'rgba(255, 255, 255, 0.03)', 
+                          padding: '0.5rem 0.75rem', 
+                          borderRadius: '4px', 
+                          border: '1px solid rgba(255, 255, 255, 0.05)',
+                          display: 'flex',
+                          justifyContent: 'space-between',
+                          alignItems: 'center',
+                          fontSize: '12px'
+                        }}
+                      >
+                        <span style={{ color: 'rgba(255, 255, 255, 0.9)', fontWeight: '500' }}>{perm.name}</span>
+                        <span style={{ color: 'rgba(255, 255, 255, 0.4)', fontFamily: 'monospace', fontSize: '11px' }}>
+                          {perm.content_type}.{perm.codename}
+                        </span>
+                      </div>
+                    ))}
+                  </div>
+                ) : (
+                  <p style={{ color: 'rgba(255, 255, 255, 0.35)', fontSize: '12px', fontStyle: 'italic' }}>No permissions assigned to this role.</p>
+                )}
+              </div>
+            ))}
+        </div>
+      </PremiumModal>
+    </>
+  );
 }

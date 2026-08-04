@@ -246,7 +246,7 @@ export default function VPGradingOverview() {
     setError(null)
 
     try {
-      const response = await apiGet('/teacher/vp-grading-monitor/')
+      const response = await apiGet('/staff/vp-grading-monitor/')
       setData({
         ...EMPTY_DATA,
         ...response,

@@ -8,10 +8,10 @@ sys.path.insert(0, BASE_DIR)
 os.environ.setdefault('DJANGO_SETTINGS_MODULE', 'portal.settings')
 django.setup()
 
-from staff.serializers import TeacherProfileAdminSerializer
+from staff.serializers import StaffProfileAdminSerializer
 from accounts.models import User
 from academics.models import Department
-from staff.models import TeacherProfile
+from staff.models import StaffProfile
 import uuid
 
 def test_faculty_enrollment_with_trigger():
@@ -50,7 +50,7 @@ def test_faculty_enrollment_with_trigger():
     }
 
     # 3. Create Serializer
-    serializer = TeacherProfileAdminSerializer(data=payload)
+    serializer = StaffProfileAdminSerializer(data=payload)
     
     if serializer.is_valid():
         print("Serializer Validated Successfully.")

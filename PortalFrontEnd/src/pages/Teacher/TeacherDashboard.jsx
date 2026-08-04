@@ -6,9 +6,9 @@ import { getDashboard } from '../../api/common/dashboard'
 import { PATHS } from '../../routes/paths'
 import SessionInactive from '../Common/SessionInactive'
 import { ChevronRight } from 'lucide-react'
-import './TeacherDashboard.css'
+import './StaffDashboard.css'
 
-export default function TeacherDashboard() {
+export default function StaffDashboard() {
   useTitle('Teacher Portal')
   const { user } = useAuth()
   const [data, setData] = useState(null)
@@ -158,16 +158,16 @@ export default function TeacherDashboard() {
         <div className="hero-content">
           <div className="hero-text">
             <div style={{ display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: '12px' }}>
-              <h1 className="hero-title" style={{ margin: 0, marginBottom: user?.teacher_profile?.is_hod ? 'var(--spacing-sm)' : 0 }}>
+              <h1 className="hero-title" style={{ margin: 0, marginBottom: user?.staff_profile?.is_hod ? 'var(--spacing-sm)' : 0 }}>
                 Welcome Back, {user?.full_name || 'Teacher'}
               </h1>
-              {user?.teacher_profile?.is_hod && <span className="hod-tag">HOD</span>}
+              {user?.staff_profile?.is_hod && <span className="hod-tag">HOD</span>}
             </div>
             <p className="hero-subtitle">
               Active Term: <strong>{active_term} ({active_year})</strong>
             </p>
             <div className="hero-actions">
-              <button className="btn-premium-secondary" style={{ padding: '8px 16px', borderRadius: '10px' }} onClick={() => navigate(PATHS.TEACHER.AUDIT_LOG)}>
+              <button className="btn-premium-secondary" style={{ padding: '8px 16px', borderRadius: '10px' }} onClick={() => navigate(PATHS.STAFF.AUDIT_LOG)}>
                 📋 View Activity Log
               </button>
             </div>
@@ -231,7 +231,7 @@ export default function TeacherDashboard() {
                       </div>
                       <button 
                         className="btn-manage-class"
-                        onClick={() => navigate(PATHS.TEACHER.CLASS_OVERVIEW(fa.id))}
+                        onClick={() => navigate(PATHS.STAFF.CLASS_OVERVIEW(fa.id))}
                       >
                         Manage <ChevronRight size={16} />
                       </button>
@@ -256,10 +256,10 @@ export default function TeacherDashboard() {
                   <span className="subject-form">{sa.form}</span>
                 </div>
                 <div className="subject-actions">
-                  <button className={`btn-premium-cyan ${isArchived ? 'disabled' : ''}`} onClick={() => !isArchived && navigate(PATHS.TEACHER.GRADES(sa.id))} disabled={isArchived}>
+                  <button className={`btn-premium-cyan ${isArchived ? 'disabled' : ''}`} onClick={() => !isArchived && navigate(PATHS.STAFF.GRADES(sa.id))} disabled={isArchived}>
                     {isArchived ? 'Record Locked' : 'Enter Marks →'}
                   </button>
-                  <button className="btn-analytics-icon" title="View Analytics" onClick={() => navigate(PATHS.TEACHER.ANALYTICS(sa.id))}>
+                  <button className="btn-analytics-icon" title="View Analytics" onClick={() => navigate(PATHS.STAFF.ANALYTICS(sa.id))}>
                     📊
                   </button>
                 </div>

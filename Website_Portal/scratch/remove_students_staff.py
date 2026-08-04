@@ -5,7 +5,7 @@ with open('portal/models.py', 'r', encoding='utf-8') as f:
 
 models_to_remove = [
     'StudentProfile', 'StudentEnrollment', 'PromotionDecision',
-    'TeacherProfile', 'SubjectAssignmentToTeacher', 'FormAssignmentToTeacher'
+    'StaffProfile', 'SubjectAssignment', 'FormAssignment'
 ]
 
 for model in models_to_remove:

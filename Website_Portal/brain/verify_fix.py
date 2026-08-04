@@ -7,7 +7,7 @@ sys.path.append(r'C:\Users\user\Documents\GitHub\St_Francis_Website_And_Portal\W
 os.environ.setdefault('DJANGO_SETTINGS_MODULE', 'Website_Portal.settings')
 django.setup()
 
-from staff.serializers import TeacherProfileAdminSerializer
+from staff.serializers import StaffProfileAdminSerializer
 from accounts.models import User, School
 
 # Create a mock school
@@ -24,7 +24,7 @@ data = {
     'status': 'ACTIVE',
 }
 
-serializer = TeacherProfileAdminSerializer(data=data)
+serializer = StaffProfileAdminSerializer(data=data)
 print(f"Validators on serializer: {serializer.validators}")
 is_valid = serializer.is_valid()
 print(f"Is serializer valid? {is_valid}")

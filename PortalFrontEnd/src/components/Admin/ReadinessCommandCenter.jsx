@@ -38,7 +38,7 @@ const ReadinessCommandCenter = ({ readiness, roadmap, onLaunchGuide, counts, ses
     },
     { 
       id: 'staff', 
-      label: 'Faculty', 
+      label: 'Staff', 
       icon: <Users size={14} />, 
       ready: roadmap?.staff_ready 
     },
@@ -192,4 +192,5 @@ const ReadinessCommandCenter = ({ readiness, roadmap, onLaunchGuide, counts, ses
 };
 
 export default ReadinessCommandCenter;
+
 

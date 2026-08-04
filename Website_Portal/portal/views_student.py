@@ -21,13 +21,13 @@ from .models import (
     AcademicYear,
     ClassTeacherRemark,
     Department,
-    FormAssignmentToTeacher,
+    FormAssignment,
     GradeResult,
     PromotionDecision,
     SchoolCalendarDay,
     StudentAttendanceRecord,
     StudentEnrollment,
-    SubjectAssignmentToTeacher,
+    SubjectAssignment,
 )
 
 
@@ -119,7 +119,7 @@ def _current_form_teacher(enrollment, active_term):
         return None
 
     return (
-        FormAssignmentToTeacher.objects.select_related(
+        FormAssignment.objects.select_related(
             "teacher__user",
             "form__department",
             "term__year",
@@ -702,7 +702,7 @@ def get_report_card_context(student, term, enrollment):
 
     # Fetch all subjects assigned to this student's form for this term (Scaffolding)
     assignments = (
-        SubjectAssignmentToTeacher.objects.select_related("subject")
+        SubjectAssignment.objects.select_related("subject")
         .filter(form=enrollment.form, term=term)
         .order_by("subject__name")
     )
@@ -792,7 +792,7 @@ def get_report_card_context(student, term, enrollment):
 
     # Form teacher
     form_teacher_assignment = (
-        FormAssignmentToTeacher.objects.select_related("teacher__user")
+        FormAssignment.objects.select_related("teacher__user")
         .filter(form=enrollment.form, term=term, is_active=True)
         .first()
     )
@@ -857,6 +857,7 @@ def get_report_card_context(student, term, enrollment):
             "email": student.school.contact_email,
         },
         "finance": _get_finance_context(student, term),
+        "template_id": student.school.report_card_template,
         "platform": {
             "brand": "Genesis Operating System",
             "version": "v2.4",
@@ -872,16 +873,37 @@ def _get_finance_context(student, term):
     """
     Helper to fetch billing and arrears for the report card.
     """
-    from finance.models import StudentLedgerAccount
-    from finance.engine import BillingService
-
     try:
-        ledger = StudentLedgerAccount.unfiltered_objects.get(student=student)
-        return BillingService.get_term_fee_breakdown(ledger, term)
-    except StudentLedgerAccount.DoesNotExist:
+        from finance.profile_models import StudentFinancialProfile
+        from finance.billing_models import StudentCharge
+        from django.db.models import Sum
+        
+        profile = StudentFinancialProfile.objects.filter(student=student).first()
+        if not profile:
+            raise ValueError("No financial profile found")
+            
+        term_charges = StudentCharge.objects.filter(
+            student_profile=profile,
+            academic_year=term.year,
+            term=term
+        ).aggregate(total=Sum('amount'))['total'] or 0.00
+        
+        arrears = float(profile.outstanding_balance)
+        credit = float(profile.credit_balance)
+        
         return {
             "breakdown": [],
-            "term_total": 0.0,
+            "term_billing": float(term_charges),
+            "arrears": arrears,
+            "total_payable": arrears,
+            "credit_balance": credit,
+            "is_clear": arrears <= 0,
+            "currency": "GH₵",
+        }
+    except Exception:
+        return {
+            "breakdown": [],
+            "term_billing": 0.0,
             "arrears": 0.0,
             "total_payable": 0.0,
             "credit_balance": 0.0,

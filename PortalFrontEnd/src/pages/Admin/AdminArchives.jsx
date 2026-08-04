@@ -218,15 +218,6 @@ const AdminArchives = () => {
                     <div style={{ height: '100%', width: '82.4%', background: 'linear-gradient(90deg, var(--genesis-gold), #4caf50)', borderRadius: '3px' }} />
                   </div>
                 </div>
-                <div>
-                  <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.85rem', marginBottom: '4px' }}>
-                    <span>Senior High School (SHS)</span>
-                    <span style={{ fontWeight: 'bold' }}>78.9% Avg</span>
-                  </div>
-                  <div style={{ height: '6px', background: 'rgba(255, 255, 255, 0.08)', borderRadius: '3px', overflow: 'hidden' }}>
-                    <div style={{ height: '100%', width: '78.9%', background: 'linear-gradient(90deg, var(--genesis-gold), #4caf50)', borderRadius: '3px' }} />
-                  </div>
-                </div>
               </div>
             </div>
 

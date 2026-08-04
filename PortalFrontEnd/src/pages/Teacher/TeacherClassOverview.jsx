@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react'
 import { useParams, useNavigate } from 'react-router-dom'
 import { 
   teacherGetClassStudents
-} from '../../api/teacher/teacher'
+} from '../../api/staff/teacher'
 import { 
   Users, 
   Phone, 
@@ -98,14 +98,14 @@ export default function TeacherClassOverview() {
       <div className="quick-actions-bar">
         <button 
           className="btn-action-primary"
-          onClick={() => navigate(PATHS.TEACHER.ATTENDANCE(faId))}
+          onClick={() => navigate(PATHS.STAFF.ATTENDANCE(faId))}
         >
           <Calendar size={18} />
           <span>Mark Register</span>
         </button>
         <button 
           className="btn-action-secondary"
-          onClick={() => navigate(PATHS.TEACHER.REMARKS(faId))}
+          onClick={() => navigate(PATHS.STAFF.REMARKS(faId))}
         >
           <MessageSquare size={18} />
           <span>Input Remarks</span>
@@ -123,7 +123,7 @@ export default function TeacherClassOverview() {
           <span className="label">Remarks:</span>
           <span className="value">{pendingRemarks} Pending</span>
           {pendingRemarks > 0 && (
-            <button className="btn-finalize-mini" onClick={() => navigate(PATHS.TEACHER.REMARKS(faId))}>
+            <button className="btn-finalize-mini" onClick={() => navigate(PATHS.STAFF.REMARKS(faId))}>
               Finish
             </button>
           )}

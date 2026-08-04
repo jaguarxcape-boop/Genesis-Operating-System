@@ -7,7 +7,7 @@ sys.path.append(r'C:\Users\user\Documents\GitHub\St_Francis_Website_And_Portal\W
 os.environ.setdefault('DJANGO_SETTINGS_MODULE', 'Website_Portal.settings')
 django.setup()
 
-from staff.serializers import FormAssignmentToTeacherSerializer
+from staff.serializers import FormAssignmentSerializer
 from rest_framework import serializers
 
 # Mock data without is_active
@@ -19,7 +19,7 @@ data = {
     'term': 1,
 }
 
-serializer = FormAssignmentToTeacherSerializer(data=data)
+serializer = FormAssignmentSerializer(data=data)
 
 # Check if is_active is required or has a default
 is_active_field = serializer.fields['is_active']

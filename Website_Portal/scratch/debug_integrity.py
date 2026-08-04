@@ -5,7 +5,7 @@ os.environ.setdefault('DJANGO_SETTINGS_MODULE', 'Website_Portal.settings')
 django.setup()
 
 from academics.models import AcademicTerm, GradeResult
-from staff.models import SubjectAssignmentToTeacher
+from staff.models import SubjectAssignment
 from students.models import StudentEnrollment
 from accounts.models import School, User
 
@@ -33,7 +33,7 @@ print(f"Enrollments this year: {enrollments.count()}")
 active_forms = enrollments.values_list('form_id', flat=True).distinct()
 print(f"Active Forms: {list(active_forms)}")
 
-assignments = SubjectAssignmentToTeacher.objects.filter(term=active_term, form_id__in=active_forms)
+assignments = SubjectAssignment.objects.filter(term=active_term, form_id__in=active_forms)
 print(f"Assignments for active forms: {assignments.count()}")
 
 completed_assignments = assignments.filter(

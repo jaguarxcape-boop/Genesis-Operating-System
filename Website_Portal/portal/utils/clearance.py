@@ -27,22 +27,19 @@ def get_student_clearance(student):
             'message': "Your results are withheld due to outstanding severe disciplinary sanctions. Please contact the administration office."
         }
     
-    # 3. Debt Check (Automated)
-    # The school determines their own grace period/threshold
-    threshold = student.school.results_withholding_threshold or Decimal('0.00')
-    
-    # Check if the student has a ledger account
-    ledger = getattr(student, 'ledger', None)
-    balance = ledger.balance if ledger else Decimal('0.00')
-    
-    # balance < 0 means debt. We block if debt > threshold.
-    # e.g. balance = -50, threshold = 10 -> -50 < -10 is True -> Block.
-    if balance < -threshold:
-        return {
-            'cleared': False,
-            'type': 'DEBT',
-            'balance': float(abs(balance)),
-            'message': f"Access restricted due to outstanding arrears of GH₵{abs(balance):.2f}. Please visit the accounts office."
-        }
-    
+    # 3. Debt Check
+    try:
+        # Import dynamically to avoid circular imports during app initialization
+        from finance.profile_models import StudentFinancialProfile
+        profile = StudentFinancialProfile.objects.filter(student=student).first()
+        if profile and profile.outstanding_balance > 0:
+            return {
+                'cleared': False,
+                'type': 'FINANCIAL',
+                'message': "Your results are withheld due to outstanding fee arrears. Please settle your account to view your report card.",
+                'balance': profile.outstanding_balance
+            }
+    except ImportError:
+        pass # Finance module might not be installed or enabled
+        
     return {'cleared': True}

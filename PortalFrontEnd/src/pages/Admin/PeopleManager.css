@@ -894,9 +894,6 @@
     }
 }
 
-/* ========================================
-   LANDSCAPE OPTIMIZATION
-   ======================================== */
 @media (orientation: landscape) and (max-height: 600px) {
     .admin-header {
         gap: 1rem;
@@ -906,3 +903,114 @@
         min-height: 300px;
     }
 }
+
+/* ========================================
+   NON-TEACHING / ADMIN STAFF TABLE STYLES
+   ======================================== */
+
+/* Monospace employee ID for scannable directory */
+.staff-id-mono {
+    font-family: 'JetBrains Mono', 'Fira Code', 'Courier New', monospace;
+    font-size: 0.8rem;
+    color: #94a3b8;
+    letter-spacing: 0.03em;
+}
+
+/* Staff category badge — administrative variant */
+.staff-cat-badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 3px 10px;
+    border-radius: 12px;
+    font-size: 0.7rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+}
+
+.staff-cat-badge--admin {
+    background: rgba(20, 184, 166, 0.1);
+    border: 1px solid rgba(20, 184, 166, 0.25);
+    color: #2dd4bf;
+}
+
+.staff-cat-badge--teaching {
+    background: rgba(99, 102, 241, 0.1);
+    border: 1px solid rgba(99, 102, 241, 0.25);
+    color: #818cf8;
+}
+
+/* Active / inactive dot for status column */
+.staff-status-dot {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 0.8125rem;
+    font-weight: 500;
+}
+
+.staff-status-dot::before {
+    content: '';
+    display: inline-block;
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    flex-shrink: 0;
+}
+
+.staff-status-dot--active::before {
+    background: #34d399;
+    box-shadow: 0 0 6px rgba(52, 211, 153, 0.6);
+}
+
+.staff-status-dot--inactive::before {
+    background: #f87171;
+    box-shadow: 0 0 6px rgba(248, 113, 113, 0.6);
+}
+
+/* ========================================
+   PERSON DETAIL DRAWER: NON-TEACHING STYLES
+   ======================================== */
+
+/* Operational Role section wrapper */
+.pdd-operational-role {
+    background: rgba(20, 184, 166, 0.03);
+    border: 1px solid rgba(20, 184, 166, 0.1);
+    border-radius: 12px;
+}
+
+/* Category badge inside the operational role card */
+.pdd-nt-category-badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 3px 10px;
+    border-radius: 12px;
+    font-size: 0.7rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    background: rgba(20, 184, 166, 0.1);
+    border: 1px solid rgba(20, 184, 166, 0.25);
+    color: #2dd4bf;
+}
+
+/* Employment status colour variants */
+.pdd-employment-status {
+    font-weight: 600;
+}
+
+.pdd-employment-status--active {
+    color: #34d399;
+}
+
+.pdd-employment-status--on_leave {
+    color: #fbbf24;
+}
+
+.pdd-employment-status--sabbatical {
+    color: #a78bfa;
+}
+
+.pdd-employment-status--resigned {
+    color: #f87171;
+}

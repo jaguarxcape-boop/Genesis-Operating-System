@@ -1,7 +1,7 @@
 from rest_framework import serializers
 from academics.models import AcademicYear, GradeResult
 from students.models import StudentEnrollment
-from finance.models import Transaction
+# from finance.models import Transaction (Finance module disabled)
 
 
 class ArchiveYearSerializer(serializers.ModelSerializer):
@@ -74,29 +74,22 @@ class ArchiveGradeSerializer(serializers.ModelSerializer):
 
 
 class ArchiveTransactionSerializer(serializers.ModelSerializer):
-    student_name = serializers.CharField(
-        source="ledger.student.user.get_full_name", read_only=True
-    )
-    admission_number = serializers.CharField(
-        source="ledger.student.admission_number", read_only=True
-    )
-    term_name = serializers.CharField(source="term.get_term_display", read_only=True)
+    student_name = serializers.SerializerMethodField()
+    admission_number = serializers.SerializerMethodField()
+    term_name = serializers.SerializerMethodField()
 
     class Meta:
-        model = Transaction
-        fields = [
-            "id",
-            "transaction_type",
-            "status",
-            "amount",
-            "payment_method",
-            "reference_number",
-            "description",
-            "timestamp",
-            "student_name",
-            "admission_number",
-            "term_name",
-        ]
+        model = AcademicYear
+        fields = ["id"]
+
+    def get_student_name(self, obj):
+        return ""
+
+    def get_admission_number(self, obj):
+        return ""
+
+    def get_term_name(self, obj):
+        return ""
 
 
 class ArchivePivotSubjectSerializer(serializers.Serializer):

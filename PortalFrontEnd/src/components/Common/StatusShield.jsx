@@ -31,7 +31,7 @@ const StatusShield = ({ status }) => {
         <div className="shield-message-card">
           <ShieldAlert className="u-w-5 u-h-5 u-text-accent-gold u-flex-shrink-0" />
           <p>
-            Your faculty account is formally recognized as being away from active duty. 
+            Your teacher account is formally recognized as being away from active duty. 
             Access to student records, grades, and academic tools is disabled to preserve institutional data integrity during your absence.
           </p>
         </div>

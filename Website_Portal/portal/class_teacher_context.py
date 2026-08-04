@@ -8,26 +8,26 @@ from .grade_context import ensure_assignment_grade_rows
 from .models import (
     ClassAttendanceSession,
     ClassTeacherRemark,
-    FormAssignmentToTeacher,
+    FormAssignment,
     GradeResult,
     SchoolCalendarDay,
     StudentAttendanceRecord,
     StudentEnrollment,
-    SubjectAssignmentToTeacher,
+    SubjectAssignment,
 )
 
 
-def get_active_form_tutor_assignments(teacher_profile, active_year, active_term):
-    if not teacher_profile or not active_year or not active_term:
-        return FormAssignmentToTeacher.objects.none()
+def get_active_form_tutor_assignments(staff_profile, active_year, active_term):
+    if not staff_profile or not active_year or not active_term:
+        return FormAssignment.objects.none()
 
     return (
-        FormAssignmentToTeacher.objects.select_related(
+        FormAssignment.objects.select_related(
             'form__department',
             'term__year',
         )
         .filter(
-            teacher=teacher_profile,
+            teacher=staff_profile,
             term=active_term,
             term__year=active_year,
             is_active=True,
@@ -232,7 +232,7 @@ def _active_enrollments_for_form_assignment(form_assignment):
 
 def _subject_assignments_for_form_assignment(form_assignment):
     return (
-        SubjectAssignmentToTeacher.objects.select_related('subject', 'teacher__user')
+        SubjectAssignment.objects.select_related('subject', 'teacher__user')
         .filter(
             form=form_assignment.form,
             term=form_assignment.term,
@@ -496,11 +496,11 @@ def _build_subject_readiness(form_assignment, subject_assignments, enrollments, 
     return readiness_rows
 
 
-def build_class_teacher_cards(teacher_profile, active_year, active_term):
+def build_class_teacher_cards(staff_profile, active_year, active_term):
     cards = []
     today = timezone.localdate()
 
-    for form_assignment in get_active_form_tutor_assignments(teacher_profile, active_year, active_term):
+    for form_assignment in get_active_form_tutor_assignments(staff_profile, active_year, active_term):
         enrollments = list(_active_enrollments_for_form_assignment(form_assignment))
         subject_assignments = list(_subject_assignments_for_form_assignment(form_assignment))
         grade_rows = _build_grade_rows(form_assignment, subject_assignments, enrollments)

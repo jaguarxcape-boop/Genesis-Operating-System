@@ -13,9 +13,9 @@ from academics.models import (
     AcademicYear, AcademicTerm, 
     ClassTeacherRemark, GradeResult
 )
-from staff.models import SubjectAssignmentToTeacher, FormAssignmentToTeacher
+from staff.models import SubjectAssignment, FormAssignment
 from attendance.models import StudentAttendanceRecord, SchoolCalendarDay
-from finance.models import StudentLedgerAccount
+# from finance.models import StudentLedgerAccount (Finance module disabled)
 from portal.utils.clearance import get_student_clearance
 from portal.api.api_serializers import StudentProfileSummarySerializer
 from portal.api.permissions import IsAcademicSessionActive
@@ -45,7 +45,7 @@ class StudentProfileView(APIView):
         # 3. Resolve Form Teacher
         form_teacher_data = None
         if current_enrollment and active_term:
-            teacher_assignment = FormAssignmentToTeacher.objects.select_related('teacher__user').filter(
+            teacher_assignment = FormAssignment.objects.select_related('teacher__user').filter(
                 form=current_enrollment.form,
                 term=active_term,
                 is_active=True
@@ -126,6 +126,29 @@ class StudentProfileView(APIView):
             'attendance_summary': attendance_summary,
         })
 
+    def patch(self, request):
+        user = request.user
+        if not hasattr(user, "student_profile"):
+            return Response({"detail": "No student profile found."}, status=status.HTTP_404_NOT_FOUND)
+        
+        student = user.student_profile
+        
+        if 'guardian_email' in request.data:
+            from django.core.validators import validate_email
+            from django.core.exceptions import ValidationError
+            email = request.data['guardian_email']
+            if email:
+                try:
+                    validate_email(email)
+                except ValidationError:
+                    return Response({"detail": "Invalid email format."}, status=status.HTTP_400_BAD_REQUEST)
+            
+            student.guardian_email = email
+            student.save(update_fields=['guardian_email', 'updated_at'])
+            return Response({"detail": "Profile updated successfully.", "guardian_email": student.guardian_email})
+            
+        return Response({"detail": "No valid fields provided for update."}, status=status.HTTP_400_BAD_REQUEST)
+
 class StudentAttendanceView(APIView):
     permission_classes = [IsAuthenticated, IsAcademicSessionActive]
     def get(self, request):
@@ -151,7 +174,7 @@ class StudentSubjectsView(APIView):
             return Response({'subjects': []})
             
         active_term = AcademicTerm.objects.filter(school=student.school, is_active=True).first()
-        assignments = SubjectAssignmentToTeacher.objects.filter(form=enrollment.form, term=active_term).select_related('subject', 'teacher__user')
+        assignments = SubjectAssignment.objects.filter(form=enrollment.form, term=active_term).select_related('subject', 'teacher__user')
         
         subjects = []
         for a in assignments:
@@ -308,11 +331,11 @@ class AdminClearanceView(APIView):
             return Response({'detail': 'Forbidden'}, status=403)
         
         school = request.user.school
-        students = StudentProfile.objects.filter(school=school, is_active=True).select_related('user', 'form', 'ledger')
+        students = StudentProfile.objects.filter(school=school, is_active=True).select_related('user', 'form')
         
         data = []
         for s in students:
-            balance = s.ledger.balance if hasattr(s, 'ledger') else 0
+            balance = 0.0
             data.append({
                 'id': s.id,
                 'name': s.user.get_full_name(),

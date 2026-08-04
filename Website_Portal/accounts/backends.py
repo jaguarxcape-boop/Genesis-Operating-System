@@ -88,3 +88,16 @@ class TenantModelBackend(ModelBackend):
             return UserModel.unfiltered_objects.get(pk=user_id)
         except UserModel.DoesNotExist:
             return None
+
+    def get_all_permissions(self, user_obj, obj=None):
+        if not user_obj.is_active or user_obj.is_anonymous or obj is not None:
+            return set()
+        
+        perms = super().get_all_permissions(user_obj, obj)
+        
+        # Merge permissions from custom roles
+        for role in user_obj.roles.all():
+            for perm in role.permissions.all():
+                perms.add(f"{perm.content_type.app_label}.{perm.codename}")
+                
+        return perms

@@ -276,10 +276,10 @@ class DisciplinaryIncidentSerializer(TenantAwareSerializerMixin, serializers.Mod
             'assigned_investigator', 'assigned_investigator_name',
             'sanction_type', 'sanction_type_display', 'sanction_start_date', 'sanction_end_date', 'is_served',
             'parent_notified', 'notification_date', 'parent_notes',
-            'surcharge_amount', 'billing_status', 'billing_status_display', 'ledger_transaction',
+            'surcharge_amount', 'billing_status', 'billing_status_display', 'ledger_transaction_id',
             'infraction_type', 'override_justification', 'appeal_status'
         ]
-        read_only_fields = ['school', 'ledger_transaction', 'reported_by']
+        read_only_fields = ['school', 'ledger_transaction_id', 'reported_by']
 
     def get_appeal_status(self, obj):
         task = getattr(obj, 'appeal_task', None)

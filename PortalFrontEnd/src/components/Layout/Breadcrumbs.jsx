@@ -17,7 +17,7 @@ const routeLabels = {
   'audit-log': 'Audit Log',
   'faq': 'Help Center',
   'student': 'Student Portal',
-  'teacher': 'Faculty Portal',
+  'teacher': 'Teacher Portal',
   'admin': 'Control Center',
   'classes': 'Classes',
   'enrollments': 'Enrollments',
@@ -69,3 +69,4 @@ export default function Breadcrumbs() {
     </nav>
   )
 }
+

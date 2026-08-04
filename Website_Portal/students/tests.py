@@ -10,7 +10,7 @@ from portal.tenant_context import set_current_school_id, clear_current_school_id
 from portal.utils.clearance import get_student_clearance
 from academics.lifecycle import TermRolloverManager, YearRolloverManager
 from academics.engine import ResultAggregator
-from finance.models import FeeCategory, StudentLedgerAccount, Transaction
+# Finance models imports removed (Finance module disabled)
 
 class DisciplinaryLogicTests(TestCase):
     def setUp(self):
@@ -352,66 +352,6 @@ class DisciplinaryLogicTests(TestCase):
         self.assertEqual(conduct['demerit_points'], -25)
         self.assertEqual(conduct['suggested_conduct_grade'], 'Needs Improvement (F)')
         self.assertIn('conduct is unsatisfactory', conduct['suggested_conduct_remark'].lower())
-
-    def test_surcharge_billing_invoicing(self):
-        """Verify surcharges can be billed to accountant ledgers."""
-        # 1. Resolve an incident with surcharge GHS 250
-        incident = DisciplinaryIncident.objects.create(
-            school=self.school,
-            student=self.student,
-            term=self.term,
-            form=self.form,
-            title='Property Damage',
-            description='Broke library window.',
-            reported_by=self.admin,
-            severity='MAJOR'
-        )
-        response = self.resolve_incident_via_api(
-            incident,
-            demerits=0,
-            surcharge=Decimal('250.00'),
-            sanction='WARNING',
-            is_served=True
-        )
-        self.assertEqual(response.status_code, 200)
-
-        # Create fee category for invoicing
-        category = FeeCategory.objects.create(
-            school=self.school,
-            name='Damage Fines',
-            is_compulsory=False
-        )
-
-        # Ensure ledger is clean or exists
-        ledger = StudentLedgerAccount.unfiltered_objects.filter(student=self.student).first()
-        if not ledger:
-            ledger = StudentLedgerAccount.objects.create(
-                school=self.school,
-                student=self.student,
-                balance=Decimal('0.00')
-            )
-        else:
-            ledger.school = self.school
-            ledger.balance = Decimal('0.00')
-            ledger.save()
-
-        # Submit billing request
-        response = self.client.post('/api/admin/students/disciplinary/surcharge-billing/', {
-            'incident_id': incident.id,
-            'fee_category_id': category.id
-        })
-        self.assertEqual(response.status_code, 200)
-        set_current_school_id(self.school.id)
-
-        # Assert ledger balance is updated (debited GHS -250.00)
-        ledger.refresh_from_db()
-        self.assertEqual(ledger.balance, Decimal('-250.00'))
-
-        # Verify transaction record was logged
-        tx = Transaction.objects.filter(ledger=ledger, transaction_type='INVOICE').first()
-        self.assertIsNotNone(tx)
-        self.assertEqual(tx.amount, Decimal('250.00'))
-        self.assertIn('surcharge', tx.description.lower())
 
     def test_student_search_optimization(self):
         """Verify StudentProfileViewSet filters and limits autocomplete search results."""

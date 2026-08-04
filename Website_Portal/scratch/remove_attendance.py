@@ -17,8 +17,8 @@ import_str = "from attendance.models import SchoolCalendarDay, ClassAttendanceSe
 if "from attendance.models import" not in content:
     # Insert after last modular import
     content = content.replace(
-        "from staff.models import TeacherProfile, SubjectAssignmentToTeacher, FormAssignmentToTeacher",
-        "from staff.models import TeacherProfile, SubjectAssignmentToTeacher, FormAssignmentToTeacher\n" + import_str
+        "from staff.models import StaffProfile, SubjectAssignment, FormAssignment",
+        "from staff.models import StaffProfile, SubjectAssignment, FormAssignment\n" + import_str
     )
 
 with open('portal/models.py', 'w', encoding='utf-8') as f:

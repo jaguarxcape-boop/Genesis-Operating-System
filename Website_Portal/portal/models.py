@@ -10,7 +10,7 @@ from django.core.validators import MinValueValidator, MaxValueValidator, RegexVa
 from accounts.models import User, AdminProfile
 from academics.models import AcademicYear, AcademicTerm, Department, SchoolForm, Subject, GradingCriteria, Timetable, GradeResult, GradeAuditLog, ClassTeacherRemark, PredefinedConductOption
 from students.models import StudentProfile, StudentEnrollment, PromotionDecision
-from staff.models import TeacherProfile, SubjectAssignmentToTeacher, FormAssignmentToTeacher
+from staff.models import StaffProfile, SubjectAssignment, FormAssignment
 from attendance.models import SchoolCalendarDay, ClassAttendanceSession, StudentAttendanceRecord, AttendanceAuditLog
 
         

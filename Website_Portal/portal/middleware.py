@@ -13,62 +13,47 @@ class TenantMiddleware:
         self.get_response = get_response
 
     def __call__(self, request):
-        school_id = None
-        
-        # 1. Identify context school from header or subdomain
-        header_school_id = request.headers.get('X-School-ID')
-        if header_school_id and header_school_id.isdigit():
-            school_id = int(header_school_id)
-            
-        if not school_id:
-            from accounts.models import School
-            host = request.get_host().split(':')[0].lower()
-            
-            # Extract subdomain correctly
-            from django.conf import settings
-            parent_host = getattr(settings, 'PARENT_HOST', 'genesisengine.org')
-            
-            if host == parent_host or host == f"www.{parent_host}":
-                subdomain = 'www'
-            elif host.endswith(f".{parent_host}"):
-                subdomain = host.replace(f".{parent_host}", "")
-            else:
-                # Fallback for localhost or other domains
-                parts = host.split('.')
-                subdomain = parts[0]
-                
-            if subdomain not in ['localhost', 'www', '127', '0']:
-                school = School.objects.filter(subdomain=subdomain).first()
-                if school:
-                    school_id = school.id
-
-        # 2. Security Guard: Cross-tenant verification and Genesis Root identification
+        from django.conf import settings
+        from accounts.models import School
         from .tenant_context import set_genesis_context
-        
-        if request.user.is_authenticated:
-            user_school_id = getattr(request.user, 'school_id', None)
-            
-            # Identify GENESIS ROOT (Platform Admin)
-            # A superuser is granted root access ONLY if they are not bound to a specific school
-            # AND they are not currently accessing a specific school's subdomain.
-            if request.user.is_superuser and user_school_id is None and school_id is None:
-                set_genesis_context(True)
-            else:
-                set_genesis_context(False)
-                
-                # If the user has a school but matches neither the context nor the request 
-                if user_school_id and school_id and user_school_id != school_id:
-                    from django.contrib.auth import logout
-                    logout(request)
-                    clear_current_school_id()
-                    from django.core.exceptions import PermissionDenied
-                    raise PermissionDenied("Cross-tenant access detected. Even as a superuser, you are restricted to your institution.")
-                
-                # If the user is authenticated and school-bound, their profile's school always takes priority
-                if user_school_id:
-                    school_id = user_school_id
 
-        # Set the context
+        school_id = None
+
+        if request.user.is_authenticated:
+            # --- SECURITY: For authenticated users, ALWAYS derive tenant from the
+            # JWT-backed user record. Never trust a client-supplied header. ---
+            user_school_id = getattr(request.user, 'school_id', None)
+
+            # Identify GENESIS ROOT (Platform Admin):
+            # A superuser with no school binding accessing no particular subdomain.
+            if request.user.is_superuser and user_school_id is None:
+                # Check whether the request is targeting a specific school subdomain
+                host_school_id = self._resolve_from_host(request)
+                if host_school_id is None:
+                    set_genesis_context(True)
+                    set_current_school_id(None)
+                    request.school_id = None
+                    try:
+                        response = self.get_response(request)
+                    finally:
+                        clear_current_school_id()
+                    return response
+            
+            set_genesis_context(False)
+            # Authenticated school-bound users: their profile school is the authority
+            school_id = user_school_id
+
+        else:
+            # Unauthenticated requests (webhooks, login, CSRF seed):
+            # Derive school from subdomain. In DEBUG/dev mode only, fall back to
+            # the X-School-ID header so localhost multi-tenant dev still works.
+            set_genesis_context(False)
+            school_id = self._resolve_from_host(request)
+            if not school_id and getattr(settings, 'DEBUG', False):
+                header_school_id = request.headers.get('X-School-ID', '')
+                if header_school_id.isdigit():
+                    school_id = int(header_school_id)
+
         set_current_school_id(school_id)
         request.school_id = school_id
 
@@ -79,3 +64,30 @@ class TenantMiddleware:
             clear_current_school_id()
             
         return response
+
+    def _resolve_from_host(self, request):
+        """
+        Derives a school_id from the request's Host header subdomain.
+        Returns None if the host cannot be mapped to a known school.
+        """
+        from django.conf import settings
+        from accounts.models import School
+
+        host = request.get_host().split(':')[0].lower()
+        parent_host = getattr(settings, 'PARENT_HOST', 'genesisengine.org')
+
+        if host == parent_host or host == f"www.{parent_host}":
+            return None  # Root domain — no school context
+
+        if host.endswith(f".{parent_host}"):
+            subdomain = host.replace(f".{parent_host}", "")
+        else:
+            # Fallback for localhost or bare domains
+            parts = host.split('.')
+            subdomain = parts[0]
+
+        if subdomain in ('localhost', 'www', '127', '0'):
+            return None
+
+        school = School.objects.filter(subdomain=subdomain).first()
+        return school.id if school else None

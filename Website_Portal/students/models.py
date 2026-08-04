@@ -272,6 +272,10 @@ class StudentEnrollment(TenantAwareModel):
             models.Index(fields=['academic_year', 'form']),
             models.Index(fields=['student', 'is_current']),
         ]
+        permissions = [
+            ("manage_student_records", "Can manage student admissions and records"),
+            ("manage_student_discipline", "Can manage student discipline and conduct"),
+        ]
 
     def clean(self):
         errors = {}
@@ -421,7 +425,7 @@ class DisciplinaryIncident(TenantAwareModel):
     
     surcharge_amount = models.DecimalField(max_digits=10, decimal_places=2, default=Decimal('0.00'))
     billing_status = models.CharField(max_length=20, choices=BillingStatus.choices, default=BillingStatus.NO_SURCHARGE)
-    ledger_transaction = models.ForeignKey('finance.Transaction', on_delete=models.SET_NULL, blank=True, null=True, related_name='disciplinary_surcharges')
+    ledger_transaction_id = models.IntegerField(blank=True, null=True, help_text="Transaction reference ID (Finance module disabled)")
     
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)

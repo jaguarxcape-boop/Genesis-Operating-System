@@ -45,23 +45,23 @@ from .class_teacher_context import (
 from .forms import (
     ClassTeacherRemarkEntryForm,
     GradeEntryForm,
-    TeacherProfileForm,
+    StaffProfileForm,
     TeacherPasswordChangeForm,
 )
 from .grade_context import ensure_assignment_grade_rows, get_assignment_students
 from .models import (
     ClassTeacherRemark,
-    FormAssignmentToTeacher,
-    SubjectAssignmentToTeacher,
+    FormAssignment,
+    SubjectAssignment,
     GradeResult,
     GradeAuditLog,
     AcademicTerm,
 )
 
 
-def is_author_of_assignment(teacher_profile, assignment):
+def is_author_of_assignment(staff_profile, assignment):
     """Verify that teacher is author of assignment."""
-    return assignment.teacher == teacher_profile
+    return assignment.teacher == staff_profile
 
 def build_assignment_groups(assignments):
     grouped_assignments = OrderedDict()
@@ -132,18 +132,18 @@ def teacher_dashboard(request):
     Security:
     - @teacher_required enforces role
     - @active_year_required enforces active year
-    - Filters assignments to request.teacher_profile only
+    - Filters assignments to request.staff_profile only
     """
-    teacher_profile = request.teacher_profile
+    staff_profile = request.staff_profile
     active_year = request.active_year
     active_term = request.active_term
     
-    assignments = SubjectAssignmentToTeacher.objects.filter(
-        teacher=teacher_profile,
+    assignments = SubjectAssignment.objects.filter(
+        teacher=staff_profile,
         term=active_term
     ).select_related('subject', 'term', 'form')
 
-    class_teacher_cards = build_class_teacher_cards(teacher_profile, active_year, active_term)
+    class_teacher_cards = build_class_teacher_cards(staff_profile, active_year, active_term)
     
     context = {
         'active_year': active_year,
@@ -163,12 +163,12 @@ def teacher_dashboard(request):
 @active_term_required_or_latest
 def teacher_assignments(request):
     """Canonical teacher assignment list view."""
-    teacher_profile = request.teacher_profile
+    staff_profile = request.staff_profile
     active_year = request.active_year
     active_term = request.active_term
 
-    assignments = SubjectAssignmentToTeacher.objects.filter(
-        teacher=teacher_profile,
+    assignments = SubjectAssignment.objects.filter(
+        teacher=staff_profile,
         term=active_term
     ).select_related('subject', 'term', 'form')
 
@@ -187,13 +187,13 @@ def teacher_assignments(request):
 def class_overview(request, form_assignment_id):
     """Read-only overview for a teacher's assigned class in the active term."""
     form_assignment = get_object_or_404(
-        FormAssignmentToTeacher.objects.select_related(
+        FormAssignment.objects.select_related(
             'teacher__user',
             'form__department',
             'term__year',
         ),
         pk=form_assignment_id,
-        teacher=request.teacher_profile,
+        teacher=request.staff_profile,
         term=request.active_term,
         is_active=True,
     )
@@ -212,13 +212,13 @@ def class_overview(request, form_assignment_id):
 def class_students(request, form_assignment_id):
     """Read-only class register for a teacher's assigned class in the active term."""
     form_assignment = get_object_or_404(
-        FormAssignmentToTeacher.objects.select_related(
+        FormAssignment.objects.select_related(
             'teacher__user',
             'form__department',
             'term__year',
         ),
         pk=form_assignment_id,
-        teacher=request.teacher_profile,
+        teacher=request.staff_profile,
         term=request.active_term,
         is_active=True,
     )
@@ -237,13 +237,13 @@ def class_students(request, form_assignment_id):
 def class_contacts(request, form_assignment_id):
     """Read-only guardian contact view for a teacher's assigned class in the active term."""
     form_assignment = get_object_or_404(
-        FormAssignmentToTeacher.objects.select_related(
+        FormAssignment.objects.select_related(
             'teacher__user',
             'form__department',
             'term__year',
         ),
         pk=form_assignment_id,
-        teacher=request.teacher_profile,
+        teacher=request.staff_profile,
         term=request.active_term,
         is_active=True,
     )
@@ -262,13 +262,13 @@ def class_contacts(request, form_assignment_id):
 def class_marks(request, form_assignment_id):
     """Read-only marks coordination view for a teacher's assigned class in the active term."""
     form_assignment = get_object_or_404(
-        FormAssignmentToTeacher.objects.select_related(
+        FormAssignment.objects.select_related(
             'teacher__user',
             'form__department',
             'term__year',
         ),
         pk=form_assignment_id,
-        teacher=request.teacher_profile,
+        teacher=request.staff_profile,
         term=request.active_term,
         is_active=True,
     )
@@ -287,13 +287,13 @@ def class_marks(request, form_assignment_id):
 def class_attendance(request, form_assignment_id):
     """Class-teacher attendance register for the assigned class."""
     form_assignment = get_object_or_404(
-        FormAssignmentToTeacher.objects.select_related(
+        FormAssignment.objects.select_related(
             'teacher__user',
             'form__department',
             'term__year',
         ),
         pk=form_assignment_id,
-        teacher=request.teacher_profile,
+        teacher=request.staff_profile,
         is_active=True,
     )
     if not (form_assignment.term.is_active or form_assignment.term.is_locked):
@@ -327,7 +327,7 @@ def class_attendance(request, form_assignment_id):
         try:
             save_class_attendance_register(
                 form_assignment=form_assignment,
-                teacher_profile=request.teacher_profile,
+                staff_profile=request.staff_profile,
                 enrollments=enrollments,
                 editable_days=editable_days,
                 posted_values=posted_values,
@@ -357,13 +357,13 @@ def class_attendance(request, form_assignment_id):
 def class_remarks(request, form_assignment_id):
     """Class-teacher remarks and conduct sheet for the active term."""
     form_assignment = get_object_or_404(
-        FormAssignmentToTeacher.objects.select_related(
+        FormAssignment.objects.select_related(
             'teacher__user',
             'form__department',
             'term__year',
         ),
         pk=form_assignment_id,
-        teacher=request.teacher_profile,
+        teacher=request.staff_profile,
         is_active=True,
     )
     if not (form_assignment.term.is_active or form_assignment.term.is_locked):
@@ -470,15 +470,15 @@ def assignment_detail(request, assignment_id):
     - Ownership check: is_author_of_assignment()
     - Read-only view (GET only)
     """
-    teacher_profile = request.teacher_profile
+    staff_profile = request.staff_profile
     assignment = get_object_or_404(
-        SubjectAssignmentToTeacher,
+        SubjectAssignment,
         pk=assignment_id,
         term=request.active_term
     )
     
     # Verify ownership
-    if not is_author_of_assignment(teacher_profile, assignment):
+    if not is_author_of_assignment(staff_profile, assignment):
         messages.error(request, 'You do not have permission to view this assignment.')
         return redirect('teacher:dashboard')
     
@@ -576,15 +576,15 @@ def assignment_grade_entry(request, assignment_id):
     GET: Display form with current grades
     POST: Validate, recalculate, save, log, redirect with message
     """
-    teacher_profile = request.teacher_profile
+    staff_profile = request.staff_profile
     assignment = get_object_or_404(
-        SubjectAssignmentToTeacher,
+        SubjectAssignment,
         pk=assignment_id,
         term=request.active_term
     )
     
     # Verify ownership
-    if not is_author_of_assignment(teacher_profile, assignment):
+    if not is_author_of_assignment(staff_profile, assignment):
         messages.error(request, 'You do not have permission to edit this assignment.')
         return redirect('teacher:dashboard')
     
@@ -632,7 +632,7 @@ def assignment_grade_entry(request, assignment_id):
                                     grade_result=grade_result,
                                     assignment=assignment,
                                     term=request.active_term,
-                                    teacher=teacher_profile,
+                                    teacher=staff_profile,
                                     field_name=field,
                                     old_value=old_values.get(field),
                                     new_value=form.cleaned_data.get(field),
@@ -663,7 +663,7 @@ def assignment_grade_entry(request, assignment_id):
 
 @login_required
 @teacher_required
-def teacher_profile(request):
+def staff_profile(request):
     """
     View Teacher Profile
     
@@ -678,19 +678,19 @@ def teacher_profile(request):
     - @teacher_required enforces role
     - All fields read-only (display only)
     """
-    teacher_profile = request.teacher_profile
+    staff_profile = request.staff_profile
     
-    form = TeacherProfileForm(initial={
+    form = StaffProfileForm(initial={
         'email': request.user.email,
         'first_name': request.user.first_name,
         'last_name': request.user.last_name,
-        'employee_id': teacher_profile.employee_id or '',
-        'department': teacher_profile.department.name if teacher_profile.department else '',
+        'employee_id': staff_profile.employee_id or '',
+        'department': staff_profile.department.name if staff_profile.department else '',
     })
     
     context = {
         'form': form,
-        'teacher_profile': teacher_profile,
+        'staff_profile': staff_profile,
     }
     
     return render(request, 'portal/teacher/profile.html', context)
@@ -745,21 +745,21 @@ def audit_log_view(request):
     
     Security:
     - @teacher_required enforces role
-    - Filtered to request.teacher_profile only
+    - Filtered to request.staff_profile only
     - Read-only (no editing)
     - Sortable by date (most recent first)
     
     This helps teachers audit their own actions and dispute grade changes.
     """
-    teacher_profile = request.teacher_profile
+    staff_profile = request.staff_profile
     
     # Query subject assignments to this teacher to capture admin overrides
-    assigned_ids = SubjectAssignmentToTeacher.objects.filter(
-        teacher=teacher_profile
+    assigned_ids = SubjectAssignment.objects.filter(
+        teacher=staff_profile
     ).values_list('id', flat=True)
     
     audit_logs = GradeAuditLog.objects.filter(
-        Q(teacher=teacher_profile) | Q(assignment_id__in=assigned_ids)
+        Q(teacher=staff_profile) | Q(assignment_id__in=assigned_ids)
     ).select_related(
         'grade_result__student__user',
         'assignment__subject',
@@ -781,11 +781,11 @@ def audit_log_view(request):
 def class_attendance_print(request, form_assignment_id):
     """Print-ready attendance register (PDF via browser print)."""
     form_assignment = get_object_or_404(
-        FormAssignmentToTeacher.objects.select_related(
+        FormAssignment.objects.select_related(
             'teacher__user', 'form__department', 'term__year'
         ),
         pk=form_assignment_id,
-        teacher=request.teacher_profile,
+        teacher=request.staff_profile,
         is_active=True,
     )
     
@@ -808,11 +808,11 @@ def class_attendance_print(request, form_assignment_id):
 def bulk_present_view(request, form_assignment_id):
     """Bulk mark selected students/days as PRESENT (field trips, corrections)."""
     form_assignment = get_object_or_404(
-        FormAssignmentToTeacher.objects.select_related(
+        FormAssignment.objects.select_related(
             'teacher__user', 'form__department', 'term__year'
         ),
         pk=form_assignment_id,
-        teacher=request.teacher_profile,
+        teacher=request.staff_profile,
         is_active=True,
     )
     
@@ -831,7 +831,7 @@ def bulk_present_view(request, form_assignment_id):
     try:
         result = bulk_mark_present(
             form_assignment=form_assignment,
-            teacher_profile=request.teacher_profile,
+            staff_profile=request.staff_profile,
             student_ids=[int(sid) for sid in student_ids],
             calendar_day_ids=[int(did) for did in day_ids],
         )
@@ -866,15 +866,15 @@ def grade_statistics_api(request, assignment_id):
     - Ownership check: is_author_of_assignment()
     - GET only (read-only)
     """
-    teacher_profile = request.teacher_profile
+    staff_profile = request.staff_profile
     assignment = get_object_or_404(
-        SubjectAssignmentToTeacher,
+        SubjectAssignment,
         pk=assignment_id,
         term__is_active=True
     )
     
     # Verify ownership
-    if not is_author_of_assignment(teacher_profile, assignment):
+    if not is_author_of_assignment(staff_profile, assignment):
         return JsonResponse({'error': 'Unauthorized'}, status=403)
     
     # Get grades

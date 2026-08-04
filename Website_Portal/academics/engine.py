@@ -3,7 +3,7 @@ from django.db.models import Count, Q, Avg, Sum
 from .models import GradeResult, AcademicTerm, SchoolForm
 from students.models import StudentEnrollment, StudentProfile
 from attendance.models import StudentAttendanceRecord
-from staff.models import FormAssignmentToTeacher
+from staff.models import FormAssignment
 
 class RankingManager:
     """
@@ -154,7 +154,7 @@ class ResultAggregator:
         )
 
         # 5. Form Context
-        form_teacher = FormAssignmentToTeacher.objects.filter(
+        form_teacher = FormAssignment.objects.filter(
             form=enrollment.form,
             term=term,
             is_active=True

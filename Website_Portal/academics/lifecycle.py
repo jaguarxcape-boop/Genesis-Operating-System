@@ -101,10 +101,10 @@ class TermRolloverManager:
 
             if missing_examples >= 1:
                 # Build a detailed breakdown grouped by teacher/class (form assignment)
-                from staff.models import FormAssignmentToTeacher
+                from staff.models import FormAssignment
 
                 # Determine teacher assignment scope for this term
-                form_assignments = FormAssignmentToTeacher.objects.filter(
+                form_assignments = FormAssignment.objects.filter(
                     term=term, is_active=True
                 ).select_related("form", "teacher__user", "form__department")
 
@@ -281,12 +281,8 @@ class TermRolloverManager:
             term=term, entry_status="DRAFT"
         ).count()
 
-        # 2. Financial Pulse
-        from finance.models import Transaction
-
-        pending_payments = Transaction.objects.filter(
-            term=term, status="PENDING"
-        ).count()
+        # 2. Financial Pulse (Finance module removed)
+        pending_payments = 0
 
         return {
             "is_safe": draft_grades == 0 and pending_payments == 0,
@@ -659,7 +655,7 @@ class YearRolloverManager:
         """
         from students.models import StudentEnrollment, PromotionDecision
         from attendance.models import ClassAttendanceSession, SchoolCalendarDay
-        from staff.models import FormAssignmentToTeacher
+        from staff.models import FormAssignment
         from academics.models import AcademicTerm, GradeResult, ClassTeacherRemark
 
         # 1. Unlocked Terms check

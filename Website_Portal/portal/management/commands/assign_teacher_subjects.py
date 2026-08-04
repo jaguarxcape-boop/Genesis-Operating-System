@@ -3,8 +3,8 @@ from django.core.management.base import BaseCommand
 from django.db import transaction
 from django.utils import timezone
 from portal.models import (
-    TeacherProfile, Subject, SchoolForm, AcademicTerm,
-    SubjectAssignmentToTeacher, FormAssignmentToTeacher, Department
+    StaffProfile, Subject, SchoolForm, AcademicTerm,
+    SubjectAssignment, FormAssignment, Department
 )
 
 class Command(BaseCommand):
@@ -30,7 +30,7 @@ class Command(BaseCommand):
             for dept in Department.objects.all():
                 self.stdout.write(f"Processing Department: {dept.name}")
                 
-                teachers = list(TeacherProfile.objects.filter(department=dept, is_active=True))
+                teachers = list(StaffProfile.objects.filter(department=dept, is_active=True))
                 if not teachers:
                     self.stdout.write(self.style.WARNING(f"  No active teachers found in {dept.name}. Skipping."))
                     continue
@@ -49,12 +49,12 @@ class Command(BaseCommand):
                         # Assign to ALL forms that have this subject
                         subj_forms = subj.forms.all()
                         for f in subj_forms:
-                            exists = SubjectAssignmentToTeacher.objects.filter(
+                            exists = SubjectAssignment.objects.filter(
                                 subject=subj, form=f, term=term
                             ).exists()
                             
                             if not exists:
-                                SubjectAssignmentToTeacher.objects.create(
+                                SubjectAssignment.objects.create(
                                     teacher=teacher,
                                     subject=subj,
                                     form=f,
@@ -75,12 +75,12 @@ class Command(BaseCommand):
                     for i, (subj, f) in enumerate(all_subj_form_pairs):
                         teacher = teachers[i % len(teachers)]
                         
-                        exists = SubjectAssignmentToTeacher.objects.filter(
+                        exists = SubjectAssignment.objects.filter(
                             subject=subj, form=f, term=term
                         ).exists()
                         
                         if not exists:
-                            SubjectAssignmentToTeacher.objects.create(
+                            SubjectAssignment.objects.create(
                                 teacher=teacher,
                                 subject=subj,
                                 form=f,
@@ -95,12 +95,12 @@ class Command(BaseCommand):
                     # Pick a teacher (round-robin)
                     tutor = teachers[i % len(teachers)]
                     
-                    exists = FormAssignmentToTeacher.objects.filter(
+                    exists = FormAssignment.objects.filter(
                         form=f, term=term, is_active=True
                     ).exists()
                     
                     if not exists:
-                        FormAssignmentToTeacher.objects.create(
+                        FormAssignment.objects.create(
                             teacher=tutor,
                             form=f,
                             term=term,

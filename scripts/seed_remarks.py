@@ -1,4 +1,4 @@
-"""Seed ClassTeacherRemark rows for all active students in the active term.
+"""Seed ClassStaffRemark rows for all active students in the active term.
 
 Examples:
   python scripts/seed_remarks.py
@@ -19,9 +19,9 @@ django.setup()
 
 from django.core.exceptions import ValidationError
 from accounts.models import School
-from academics.models import AcademicYear, AcademicTerm, ClassTeacherRemark
+from academics.models import AcademicYear, AcademicTerm, ClassStaffRemark
 from students.models import StudentEnrollment
-from staff.models import FormAssignmentToTeacher
+from staff.models import FormAssignment
 from portal.tenant_context import set_current_school_id, set_genesis_context
 
 FIRST_NAMES = ["Kwame", "Kofi", "Yaw", "Kojo", "Kwabena", "Akua", "Yaa", "Ama", "Abena", "Afia", "Emmanuel", "Samuel", "Daniel", "Michael", "Ebenezer"]
@@ -62,7 +62,7 @@ def run():
     set_genesis_context(True)
 
     print(f"==============================")
-    print(f" Genesis - Seed Teacher Remarks")
+    print(f" Genesis - Seed Staff Remarks")
     print(f"==============================")
     print(f"  School : {school.name}")
 
@@ -91,7 +91,7 @@ def run():
     skipped = 0
 
     for enr in enrollments:
-        form_assign = FormAssignmentToTeacher.objects.filter(
+        form_assign = FormAssignment.objects.filter(
             school=school,
             term=active_term,
             form=enr.form,
@@ -103,7 +103,7 @@ def run():
             skipped += 1
             continue
 
-        obj, was_created = ClassTeacherRemark.objects.update_or_create(
+        obj, was_created = ClassStaffRemark.objects.update_or_create(
             school=school,
             student=enr.student,
             enrollment=enr,
@@ -113,7 +113,7 @@ def run():
                 'conduct_rating': random.choice(CONDUCTS),
                 'interest': random.choice(INTERESTS),
                 'remark': random.choice(REMARKS_LIST),
-                'status': ClassTeacherRemark.EntryStatus.COMPLETE
+                'status': ClassStaffRemark.EntryStatus.COMPLETE
             }
         )
 

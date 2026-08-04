@@ -11,7 +11,7 @@ from django.contrib import messages
 from django.contrib.auth import logout
 from django.http import HttpResponseForbidden
 from django.shortcuts import redirect
-from .models import TeacherProfile, StudentProfile, AcademicYear, AcademicTerm
+from .models import StaffProfile, StudentProfile, AcademicYear, AcademicTerm
 
 
 def get_client_ip(request):
@@ -36,7 +36,7 @@ def teacher_required(view_func):
     Security checks:
     - User must be authenticated
     - User must have TEACHER role
-    - User must have associated TeacherProfile
+    - User must have associated StaffProfile
     - Redirects unauthorized users to dashboard
 
     Audit context added:
@@ -68,17 +68,17 @@ def teacher_required(view_func):
             messages.error(request, "Only teachers can access the teacher portal.")
             return redirect("dashboard")
 
-        # No TeacherProfile
+        # No StaffProfile
         try:
-            teacher_profile = TeacherProfile.objects.get(user=request.user)
-        except TeacherProfile.DoesNotExist:
+            staff_profile = StaffProfile.objects.get(user=request.user)
+        except StaffProfile.DoesNotExist:
             messages.error(request, "Your teacher profile is not set up yet.")
             return redirect("dashboard")
 
         # Attach audit context to request
         request.client_ip = get_client_ip(request)
         request.user_agent = get_user_agent(request)
-        request.teacher_profile = teacher_profile
+        request.staff_profile = staff_profile
 
         return view_func(request, *args, **kwargs)
 
@@ -330,16 +330,16 @@ def can_view_form_grades(teacher, form, term):
     Form tutors: read-only access to all grades
     Subject teachers: read+write access to their subjects
     """
-    from .models import FormAssignmentToTeacher, SubjectAssignmentToTeacher
+    from .models import FormAssignment, SubjectAssignment
 
     # Check if form tutor
-    if FormAssignmentToTeacher.objects.filter(
+    if FormAssignment.objects.filter(
         teacher=teacher, form=form, term=term, is_active=True
     ).exists():
         return True
 
     # Check if subject teacher
-    if SubjectAssignmentToTeacher.objects.filter(
+    if SubjectAssignment.objects.filter(
         teacher=teacher, form=form, term=term
     ).exists():
         return True
@@ -366,8 +366,8 @@ def is_form_tutor(teacher, form, term):
 
     Returns True if assigned and is_active=True.
     """
-    from .models import FormAssignmentToTeacher
+    from .models import FormAssignment
 
-    return FormAssignmentToTeacher.objects.filter(
+    return FormAssignment.objects.filter(
         teacher=teacher, form=form, term=term, is_active=True
     ).exists()

@@ -260,19 +260,7 @@ export default function StudentDashboard() {
             <div className="stat-subtext">{attendance_summary?.present || 0} Days Present</div>
           </div>
         </div>
-        
-        <div className="stat-card-premium glass-panel clickable" onClick={() => navigate(PATHS.STUDENT.FINANCE)}>
-          <div className="stat-icon-wrapper finance">
-            <CreditCard size={24} />
-          </div>
-          <div className="stat-content">
-            <div className={`stat-value ${ledger_balance < 0 ? 'u-text-danger' : 'u-text-success'}`}>
-              GH₵ {Math.abs(ledger_balance || 0).toFixed(2)}
-            </div>
-            <div className="stat-label">{ledger_balance < 0 ? 'Pending Debt' : 'Account Credit'}</div>
-            <div className="stat-subtext">Click to Settlement Hub</div>
-          </div>
-        </div>
+
 
         <div className="stat-card-premium glass-panel clickable" onClick={() => setShowConductModal(true)}>
           <div className="stat-icon-wrapper average">

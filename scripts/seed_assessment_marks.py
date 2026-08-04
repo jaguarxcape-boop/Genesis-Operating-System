@@ -84,7 +84,7 @@ def main():
     from academics.models import AcademicYear, AcademicTerm, Subject, GradingCriteria
     from students.models import StudentEnrollment, StudentProfile
     from academics.models import GradeResult
-    from staff.models import SubjectAssignmentToTeacher
+    from staff.models import SubjectAssignment
     from portal.tenant_context import set_current_school_id, set_genesis_context
 
     school = resolve_school(args)
@@ -159,7 +159,7 @@ def main():
                 exam_score   = rand_score(ex_max, low=0.55)
 
                 # Find subject assignment if it exists
-                assignment = SubjectAssignmentToTeacher.objects.filter(
+                assignment = SubjectAssignment.objects.filter(
                     school=school,
                     subject=subject,
                     form=form,

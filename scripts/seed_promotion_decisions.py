@@ -263,14 +263,14 @@ def main():
                 defaults=payload,
             )
 
-            # Seed ClassTeacherRemark for this student in the active term
-            from academics.models import AcademicTerm, ClassTeacherRemark
-            from staff.models import FormAssignmentToTeacher
+            # Seed ClassStaffRemark for this student in the active term
+            from academics.models import AcademicTerm, ClassStaffRemark
+            from staff.models import FormAssignment
             import random
 
             active_term = AcademicTerm.objects.filter(school=school, is_active=True).first()
             if active_term:
-                form_assign = FormAssignmentToTeacher.objects.filter(
+                form_assign = FormAssignment.objects.filter(
                     school=school,
                     term=active_term,
                     form=from_form,
@@ -288,7 +288,7 @@ def main():
                         "Polite, helpful, and attentive in class."
                     ]
 
-                    ClassTeacherRemark.objects.update_or_create(
+                    ClassStaffRemark.objects.update_or_create(
                         school=school,
                         student=student,
                         enrollment=enr,
@@ -298,7 +298,7 @@ def main():
                             'conduct_rating': random.choice(conducts),
                             'interest': random.choice(interests),
                             'remark': random.choice(remarks_list),
-                            'status': ClassTeacherRemark.EntryStatus.COMPLETE
+                            'status': ClassStaffRemark.EntryStatus.COMPLETE
                         }
                     )
 

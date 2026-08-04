@@ -122,17 +122,17 @@ export default function BatchOnboardingModal({ isOpen, onClose, onSuccess, targe
     ];
 
     const teacherHeaders = [
-      'first_name', 'last_name', 'other_names', 'email', 'gender', 'date_of_birth',
+      'first_name', 'last_name', 'other_names', 'email', 'gender', 'date_of_birth', 'staff_category',
       'nationality', 'national_id', 'marital_status', 'designation', 'class_designation', 'employment_type',
       'qualification', 'specialization', 'department', 'emergency_contact_name', 'emergency_contact_phone', 'teaching_assignments'
     ];
     const teacherHints = [
       '[HINT] Jane (Required)', 'Smith (Required)', 'Ama (Optional)', 'jane.smith@example.com (Required, Unique)', 'MALE or FEMALE (Required)', 'DD/MM/YYYY or YYYY-MM-DD',
-      'GHANAIAN or other (Required)', 'UNIQUE - Ghana Card or Passport (Required)', 'SINGLE or MARRIED', 'SUBJECT_TEACHER or CLASS_TEACHER', `Required if CLASS_TEACHER: ${formNames || 'None configured'}`, 'FULL_TIME or PART_TIME',
+      'TEACHING or NON_TEACHING (Required)', 'GHANAIAN or other (Required)', 'UNIQUE - Ghana Card or Passport (Required)', 'SINGLE or MARRIED', 'SUBJECT_TEACHER, ADMIN_STAFF, etc', `Required if CLASS_TEACHER: ${formNames || 'None configured'}`, 'FULL_TIME or PART_TIME',
       'DEGREE or DIPLOMA', 'Subject area e.g., MATHEMATICS', `REQUIRED - Choose from: ${deptNames || 'None configured'}`, 'Emergency Contact Name', 'Emergency Contact Phone +233...', 'Format: Subject: Class | Subject: Class'
     ];
     const teacherSample = [
-      '[SAMPLE] Jane', 'Smith', 'Ama', 'jane.smith@example.com', 'FEMALE', '1985-09-20',
+      '[SAMPLE] Jane', 'Smith', 'Ama', 'jane.smith@example.com', 'FEMALE', '1985-09-20', 'TEACHING',
       'GHANAIAN', 'GHA-123456-7', 'MARRIED', 'CLASS_TEACHER', firstFormName, 'FULL_TIME',
       'DEGREE', 'MATHEMATICS', firstDeptName, 'John Smith', '0240000001', 'Mathematics: Basic 1 | Science: Basic 2'
     ];
@@ -298,7 +298,7 @@ export default function BatchOnboardingModal({ isOpen, onClose, onSuccess, targe
         }
 
         let resolvedClassDesignation = '';
-        if (role === 'TEACHER') {
+        if (role === 'STAFF') {
           if (item.designation && item.designation.trim().toUpperCase() === 'CLASS_TEACHER') {
             if (item.class_designation) {
               const formMatch = forms.find(f => f.name?.toLowerCase() === item.class_designation.toLowerCase());
@@ -365,13 +365,19 @@ export default function BatchOnboardingModal({ isOpen, onClose, onSuccess, targe
           mapped.marital_status = (item.marital_status || 'SINGLE').toUpperCase();
           mapped.designation = (item.designation || 'SUBJECT_TEACHER').toUpperCase();
           mapped.class_designation = resolvedClassDesignation;
-          mapped.employment_type = (item.employment_type || 'FULL_TIME').toUpperCase();
           mapped.qualification = (item.qualification || 'DEGREE').toUpperCase();
+          mapped.staff_category = (item.staff_category || 'TEACHING').toUpperCase();
+          if (mapped.staff_category === 'TEACHING') {
+            mapped.specialization = (item.specialization || 'GENERAL').toUpperCase();
+          } else {
+            mapped.specialization = 'OTHER'; // Default for non-teaching
+          }
           // Convenience mapping: normalize common specialization labels to backend canonical keys.
           mapped.specialization = mapSpecializationAlias(item.specialization || 'GENERAL');
           mapped.department = resolvedDept;
           mapped.emergency_contact_name = item.emergency_contact_name || 'Emergency Contact';
           mapped.emergency_contact_phone = item.emergency_contact_phone || '';
+          mapped.employment_type = (item.employment_type || 'FULL_TIME').toUpperCase();
           mapped.teaching_assignments = item.teaching_assignments || '';
           mapped.formName = item.class_designation || '';
         }
@@ -505,7 +511,7 @@ export default function BatchOnboardingModal({ isOpen, onClose, onSuccess, targe
     // Get the headers used for the parsed template
     const headers = role === 'STUDENT'
       ? ['first_name', 'last_name', 'other_names', 'email', 'gender', 'date_of_birth', 'enrollment_type', 'department', 'form', 'guardian_name', 'guardian_phone', 'residential_address', 'previous_school']
-      : ['first_name', 'last_name', 'other_names', 'email', 'gender', 'date_of_birth', 'nationality', 'national_id', 'marital_status', 'designation', 'class_designation', 'employment_type', 'qualification', 'specialization', 'department', 'emergency_contact_name', 'emergency_contact_phone', 'teaching_assignments'];
+      : ['first_name', 'last_name', 'other_names', 'email', 'gender', 'date_of_birth', 'staff_category', 'nationality', 'national_id', 'marital_status', 'designation', 'class_designation', 'employment_type', 'qualification', 'specialization', 'department', 'emergency_contact_name', 'emergency_contact_phone', 'teaching_assignments'];
 
     const rows = failedResults.map(({ index }) => {
       const origin = parsedRows[index];
@@ -520,7 +526,7 @@ export default function BatchOnboardingModal({ isOpen, onClose, onSuccess, targe
       } else {
         return [
           origin.user_first_name, origin.user_last_name, origin.user_other_names, origin.user_email,
-          origin.gender, origin.date_of_birth, origin.nationality, origin.national_id, origin.marital_status,
+          origin.gender, origin.date_of_birth, origin.staff_category, origin.nationality, origin.national_id, origin.marital_status,
           origin.designation, forms.find(f => f.id === origin.class_designation)?.name || '', origin.employment_type, origin.qualification, origin.specialization,
           departments.find(d => d.id === origin.department)?.name || '',
           origin.emergency_contact_name, origin.emergency_contact_phone, origin.teaching_assignments
@@ -595,8 +601,8 @@ export default function BatchOnboardingModal({ isOpen, onClose, onSuccess, targe
             <button
               type="button"
               disabled={file !== null}
-              onClick={() => { setRole('TEACHER'); resetState(); }}
-              className={`role-tab-btn ${role === 'TEACHER' ? 'active' : ''}`}
+              onClick={() => { setRole('STAFF'); resetState(); }}
+              className={`role-tab-btn ${role === 'STAFF' ? 'active' : ''}`}
             >
               Teacher/Staff Batch
             </button>

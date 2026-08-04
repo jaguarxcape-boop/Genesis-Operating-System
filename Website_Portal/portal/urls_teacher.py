@@ -33,7 +33,7 @@ urlpatterns = [
         RedirectView.as_view(pattern_name='teacher:grade_entry', permanent=False),
         name='grade_entry_legacy',
     ),
-    path('profile/', views_teacher.teacher_profile, name='profile'),
+    path('profile/', views_teacher.staff_profile, name='profile'),
     path('change-password/', views_teacher.change_password, name='change_password'),
     path('audit-log/', views_teacher.audit_log_view, name='audit_log'),
     path('classes/<int:form_assignment_id>/attendance/print/', views_teacher.class_attendance_print, name='class_attendance_print'),

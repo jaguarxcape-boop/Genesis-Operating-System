@@ -5,7 +5,7 @@ import {
   teacherSubmitGrades,
   teacherGetAssessmentTemplate,
   teacherImportAssessmentsChunked
-} from '../../api/teacher/teacher'
+} from '../../api/staff/teacher'
 import { PATHS } from '../../routes/paths'
 import { 
   ChevronLeft, 
@@ -362,7 +362,7 @@ export default function TeacherGradeEntry() {
 
       <header className="grade-header">
         <div className="header-zone-nav">
-          <button className="btn-back-circle" onClick={() => navigate(PATHS.TEACHER.ASSIGNMENTS)} title="Back">
+          <button className="btn-back-circle" onClick={() => navigate(PATHS.STAFF.ASSIGNMENTS)} title="Back">
             <ChevronLeft size={20} />
           </button>
         </div>

@@ -2,27 +2,27 @@ from rest_framework import permissions
 from academics.models import AcademicYear, AcademicTerm
 
 
-def is_vice_principal(user):
+def is_legacy_vp_deleted(user):
     """
-    Check if user is a teacher with VICE_PRINCIPAL designation.
-    Used to grant elevated institutional permissions for VP dashboard and oversight operations.
+    VP designation disabled.
     """
-    return (
-        bool(user and user.is_authenticated)
-        and getattr(user, 'role', None) == 'TEACHER'
-        and hasattr(user, 'teacher_profile')
-        and getattr(user.teacher_profile, 'designation', None) == 'VICE_PRINCIPAL'
-    )
+    return False
 
 
-def is_admin_or_vp(user):
+def is_admin_or_manager(user):
     """
-    Check if user is either ADMIN or VICE_PRINCIPAL teacher.
-    Grants institutional-level write permissions.
+    Check if user is ADMIN or a Staff member with delegated management permissions.
     """
+    if getattr(user, 'role', None) == 'ADMIN':
+        return True
+    
+    # Delegated management via granular permissions
     return (
-        getattr(user, 'role', None) == 'ADMIN'
-        or is_vice_principal(user)
+        user.has_perm('staff.manage_staff_records') or
+        user.has_perm('academics.manage_academics') or
+        user.has_perm('academics.manage_curriculum') or
+        user.has_perm('accounts.manage_school_settings') or
+        user.has_perm('finance.manage_fee_structures')
     )
 
 
@@ -34,8 +34,8 @@ class IsTeacherUser(permissions.BasePermission):
         return bool(
             user
             and user.is_authenticated
-            and getattr(user, 'role', None) == 'TEACHER'
-            and hasattr(user, 'teacher_profile')
+            and getattr(user, 'role', None) == 'STAFF'
+            and hasattr(user, 'staff_profile')
         )
 
 
@@ -91,22 +91,21 @@ class IsAcademicSessionActive(permissions.BasePermission):
         return True
 
 
-class IsAdminOrViceOfficialPermission(permissions.BasePermission):
+class HasSchoolManagementPermission(permissions.BasePermission):
     """
-    Grants full write access to ADMIN users and VICE_PRINCIPAL teachers.
-    VP teachers (designated VICE_PRINCIPAL on TEACHER role) can perform
-    institutional management tasks: enroll students, assign staff, manage academic records.
+    Grants access to ADMIN users and Staff with delegated management or oversight perms.
     """
-    message = 'Admin or Vice Principal access required.'
+    message = 'Admin or Academic Oversight access required.'
 
     def has_permission(self, request, view):
         user = request.user
-        if not user or not user.is_authenticated:
+        if not bool(user and user.is_authenticated):
             return False
-        return is_admin_or_vp(user)
+
+        return is_admin_or_manager(user)
 
 
-class IsAdminOrVPReadOnly(permissions.BasePermission):
+class IsAdminOrManagerReadOnly(permissions.BasePermission):
     """
     Grants full access to ADMIN and VICE_PRINCIPAL teachers.
     Regular teachers can only read (GET/HEAD/OPTIONS).
@@ -119,65 +118,40 @@ class IsAdminOrVPReadOnly(permissions.BasePermission):
             return False
         
         # Admin or VP can do anything
-        if is_admin_or_vp(user):
+        if is_admin_or_manager(user):
             return True
         
-        # Regular teachers can only read
+        # Regular teachers and accountants can only read
         role = getattr(user, 'role', '')
-        if role == 'TEACHER' and request.method in permissions.SAFE_METHODS:
+        if role == 'STAFF' and request.method in permissions.SAFE_METHODS:
             return True
         
         return False
 
 
-# ---------------------------------------------------------------------------
-# Granular VP Permission Classes
-# ---------------------------------------------------------------------------
-
-def has_vp_permission(user, perm_key):
+class HasRequiredPermission(permissions.BasePermission):
     """
-    Utility: check whether the given user holds a specific VP permission.
-    Admins implicitly hold every VP permission.
+    Dynamically checks if the user has the required permission for the view.
+    The view must define a `required_permissions` dictionary mapping actions to permission strings or lists of strings.
     """
-    if not user or not user.is_authenticated:
-        return False
-    if getattr(user, 'role', None) == 'ADMIN':
-        return True
-    if is_vice_principal(user):
-        return user.teacher_profile.get_vp_permission(perm_key)
-    return False
+    message = 'You do not have the specific granular clearance required for this action.'
 
-
-def make_vp_permission_class(perm_key, label=None):
-    """
-    Factory that creates a DRF permission class for a specific VP permission key.
-    Admins are always allowed. VPs are allowed only if the headmaster enabled the
-    specific permission in their vp_permissions JSON field.
-    """
-    class_name = f'HasVPPermission_{perm_key}'
-    msg = f'Admin access or VP permission "{label or perm_key}" is required.'
-
-    cls = type(class_name, (permissions.BasePermission,), {
-        'message': msg,
-        'has_permission': lambda self, request, view: has_vp_permission(request.user, perm_key),
-    })
-    return cls
-
-
-# Pre-built permission classes for each granular VP permission
-HasVPPermApproveUsers     = make_vp_permission_class('can_approve_users', 'Approve Users')
-HasVPPermManageStudents   = make_vp_permission_class('can_manage_students', 'Manage Students')
-HasVPPermManageStaff      = make_vp_permission_class('can_manage_staff', 'Manage Staff')
-HasVPPermDeactivateUsers  = make_vp_permission_class('can_deactivate_users', 'Deactivate Users')
-HasVPPermResetPasswords   = make_vp_permission_class('can_reset_passwords', 'Reset Passwords')
-HasVPPermManageAcademics  = make_vp_permission_class('can_manage_academics', 'Manage Academics')
-HasVPPermDeleteAcademics  = make_vp_permission_class('can_delete_academics', 'Delete Academics')
-HasVPPermAssignTeachers   = make_vp_permission_class('can_assign_teachers', 'Assign Teachers')
-HasVPPermManageGrading    = make_vp_permission_class('can_manage_grading', 'Manage Grading')
-HasVPPermManageClearance  = make_vp_permission_class('can_manage_clearance', 'Manage Clearance')
-HasVPPermExportData       = make_vp_permission_class('can_export_data', 'Export Data')
-HasVPPermManageDisputes   = make_vp_permission_class('can_manage_disputes', 'Manage Disputes')
-HasVPPermViewFinance      = make_vp_permission_class('can_view_finance', 'View Finance')
-HasVPPermManageFinance    = make_vp_permission_class('can_manage_finance', 'Manage Finance')
-HasVPPermViewAuditLogs    = make_vp_permission_class('can_view_audit_logs', 'View Audit Logs')
-HasVPPermViewAnalytics    = make_vp_permission_class('can_view_analytics', 'View Analytics')
+    def has_permission(self, request, view):
+        user = request.user
+        if not user or not user.is_authenticated:
+            return False
+            
+        if getattr(user, 'role', None) == 'ADMIN':
+            return True
+            
+        required_perms = getattr(view, 'required_permissions', {})
+        required_perm = required_perms.get(view.action)
+        
+        if not required_perm:
+             return True
+             
+        if isinstance(required_perm, list):
+            # Allow access if the user has ANY of the permissions in the list
+            return any(user.has_perm(p) for p in required_perm)
+             
+        return user.has_perm(required_perm)

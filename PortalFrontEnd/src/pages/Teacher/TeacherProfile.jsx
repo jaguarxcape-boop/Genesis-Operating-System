@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { teacherGetProfile, teacherUpdateProfile, teacherGetAssignments } from '../../api/teacher/teacher'
+import { teacherGetProfile, teacherUpdateProfile, teacherGetAssignments } from '../../api/staff/teacher'
 import { PATHS } from '../../routes/paths'
 import PremiumModal from '../../components/Common/PremiumModal'
 import { usePremiumNotification } from '../../context/PremiumNotificationProvider'
@@ -153,7 +153,7 @@ export default function TeacherProfile() {
           <button className="btn-premium-cyan" onClick={() => setIsModalOpen(true)}>
             Edit Details
           </button>
-          <button className="btn-secondary" onClick={() => navigate(PATHS.TEACHER.AUDIT_LOG)}>
+          <button className="btn-secondary" onClick={() => navigate(PATHS.STAFF.AUDIT_LOG)}>
             Audit Log
           </button>
         </div>

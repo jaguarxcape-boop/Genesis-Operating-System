@@ -20,7 +20,7 @@ django.setup()
 from django.core.exceptions import ValidationError
 from accounts.models import School
 from academics.models import AcademicYear, AcademicTerm
-from staff.models import FormAssignmentToTeacher
+from staff.models import FormAssignment
 from portal.tenant_context import set_current_school_id, set_genesis_context
 
 def parse_args():
@@ -31,7 +31,7 @@ def parse_args():
         "--form-assignment-id",
         type=int,
         default=None,
-        help="FormAssignmentToTeacher ID. Omit to seed ALL form assignments in the active term.",
+        help="FormAssignment ID. Omit to seed ALL form assignments in the active term.",
     )
     p.add_argument(
         "--from-date",
@@ -66,17 +66,17 @@ def resolve_school(args):
 
 @transaction.atomic
 def _seed_one(form_assign, status, parsed_from, parsed_to):
-    """Seed attendance for a single FormAssignmentToTeacher. Returns (student_count, day_count)."""
+    """Seed attendance for a single FormAssignment. Returns (student_count, day_count)."""
     from attendance.models import SchoolCalendarDay, ClassAttendanceSession
     from students.models import StudentEnrollment
     from portal.attendance import bulk_mark_present, save_class_attendance_register
 
-    teacher_profile = getattr(form_assign, "teacher", None)
-    if teacher_profile is None:
+    staff_profile = getattr(form_assign, "teacher", None)
+    if staff_profile is None:
         print("    ⚠ Could not resolve teacher profile — skipping.")
         return 0, 0
 
-    print(f"    Teacher : {teacher_profile}")
+    print(f"    Staff : {staff_profile}")
 
     enrollments_qs = StudentEnrollment.objects.filter(
         form=form_assign.form,
@@ -122,7 +122,7 @@ def _seed_one(form_assign, status, parsed_from, parsed_to):
         }
         save_class_attendance_register(
             form_assignment=form_assign,
-            teacher_profile=teacher_profile,
+            staff_profile=staff_profile,
             enrollments=enrollments,
             editable_days=ordered_days,
             posted_values=posted_values,
@@ -134,7 +134,7 @@ def _seed_one(form_assign, status, parsed_from, parsed_to):
     else:
         bulk_mark_present(
             form_assign,
-            teacher_profile,
+            staff_profile,
             student_ids=student_ids,
             calendar_day_ids=calendar_day_ids,
         )
@@ -168,12 +168,12 @@ def run():
     print(f"  To date        : {parsed_to or 'no filter'}")
 
     if form_assignment_id:
-        form_assignments = FormAssignmentToTeacher.objects.select_related(
+        form_assignments = FormAssignment.objects.select_related(
             "term", "term__year", "form"
         ).filter(pk=form_assignment_id)
         if not form_assignments.exists():
             raise ValidationError(
-                f"FormAssignmentToTeacher with id={form_assignment_id} not found."
+                f"FormAssignment with id={form_assignment_id} not found."
             )
         print(f"  Scope          : single form assignment (id={form_assignment_id})\n")
     else:
@@ -182,7 +182,7 @@ def run():
             raise ValidationError(
                 "No active academic term found. Please activate a term or pass --form-assignment-id explicitly."
             )
-        form_assignments = FormAssignmentToTeacher.objects.select_related(
+        form_assignments = FormAssignment.objects.select_related(
             "term", "term__year", "form"
         ).filter(term=active_term)
 

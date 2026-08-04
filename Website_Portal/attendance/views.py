@@ -6,7 +6,7 @@ from .serializers import (
     SchoolCalendarDaySerializer, ClassAttendanceSessionSerializer,
     StudentAttendanceRecordSerializer, AttendanceAuditLogSerializer
 )
-from portal.api.permissions import IsAdminOrViceOfficialPermission
+from portal.api.permissions import HasSchoolManagementPermission
 
 class InternalAdminPermission(IsAuthenticated):
     def has_permission(self, request, view):
@@ -16,7 +16,7 @@ class InternalAdminPermission(IsAuthenticated):
 class SchoolCalendarDayViewSet(viewsets.ModelViewSet):
     queryset = SchoolCalendarDay.objects.all().order_by('date')
     serializer_class = SchoolCalendarDaySerializer
-    permission_classes = [IsAdminOrViceOfficialPermission]
+    permission_classes = [HasSchoolManagementPermission]
 
     def get_queryset(self):
         qs = SchoolCalendarDay.objects.all().order_by('date')
@@ -38,14 +38,14 @@ class SchoolCalendarDayViewSet(viewsets.ModelViewSet):
 class ClassAttendanceSessionViewSet(viewsets.ModelViewSet):
     queryset = ClassAttendanceSession.objects.all().order_by('-calendar_day__date')
     serializer_class = ClassAttendanceSessionSerializer
-    permission_classes = [IsAdminOrViceOfficialPermission]
+    permission_classes = [HasSchoolManagementPermission]
 
 class StudentAttendanceRecordViewSet(viewsets.ModelViewSet):
     queryset = StudentAttendanceRecord.objects.all().filter(is_current=True)
     serializer_class = StudentAttendanceRecordSerializer
-    permission_classes = [IsAdminOrViceOfficialPermission]
+    permission_classes = [HasSchoolManagementPermission]
 
 class AttendanceAuditLogViewSet(viewsets.ReadOnlyModelViewSet):
     queryset = AttendanceAuditLog.objects.all().order_by('-changed_at')
     serializer_class = AttendanceAuditLogSerializer
-    permission_classes = [IsAdminOrViceOfficialPermission]
+    permission_classes = [HasSchoolManagementPermission]

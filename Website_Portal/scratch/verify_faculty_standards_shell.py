@@ -1,7 +1,7 @@
-from staff.serializers import TeacherProfileAdminSerializer
+from staff.serializers import StaffProfileAdminSerializer
 from accounts.models import User
 from academics.models import Department
-from staff.models import TeacherProfile
+from staff.models import StaffProfile
 from accounts.models import School
 from portal.tenant_context import set_current_school_id
 import uuid
@@ -47,7 +47,7 @@ def test_faculty_enrollment_with_trigger():
 
     # 3. Create Serializer
     # We pass the school in context so it's available in create()
-    serializer = TeacherProfileAdminSerializer(data=payload, context={'school': school})
+    serializer = StaffProfileAdminSerializer(data=payload, context={'school': school})
     
     if serializer.is_valid():
         print("Serializer Validated Successfully.")

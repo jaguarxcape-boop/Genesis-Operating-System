@@ -437,7 +437,12 @@
   z-index: 1;
 }
 
-.footer-left,
+.footer-left {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
 .footer-right {
   min-width: 0;
 }
@@ -480,24 +485,29 @@
 }
 
 .signature-area {
-  margin-top: 30px;
+  margin-top: auto;
+  padding-top: 30px;
   display: flex;
-  justify-content: flex-start;
+  justify-content: flex-end;
+  width: 100%;
 }
 
 .signature-item {
-  text-align: left;
+  text-align: center;
+  width: 100%;
+  max-width: 240px;
 }
 
 .sig-line {
   border-bottom: 2px solid var(--color-text-primary);
-  width: 250px;
+  width: 100%;
   margin-bottom: 6px;
 }
 
 .signature-item span {
   font-size: 11px;
   font-weight: 700;
+  white-space: nowrap;
 }
 
 /* Grading Scale */
@@ -1257,3 +1267,101 @@
   }
 }
 
+
+
+/* -------------------------------------------------------------------------- */
+/* ERROR & LOCK SCREEN STYLES */
+/* -------------------------------------------------------------------------- */
+.report-error-container {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 80vh;
+  padding: 2rem;
+}
+
+.report-error-card {
+  padding: 2rem;
+  max-width: 28rem;
+  width: 100%;
+  text-align: center;
+  border-radius: 1rem;
+  transition: all 0.3s ease;
+}
+
+.report-error-card.locked {
+  background: rgba(245, 158, 11, 0.05);
+  border-color: rgba(245, 158, 11, 0.2);
+}
+
+.report-error-icon-wrapper {
+  display: flex;
+  justify-content: center;
+  margin-bottom: 1.5rem;
+}
+
+.report-error-icon-circle {
+  width: 5rem;
+  height: 5rem;
+  border-radius: 50%;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.report-error-icon-circle.bg-amber {
+  background-color: rgba(245, 158, 11, 0.1);
+}
+
+.report-error-icon-circle.bg-slate {
+  background-color: #1e293b;
+}
+
+.icon-red {
+  width: 2.5rem;
+  height: 2.5rem;
+  color: #f87171;
+}
+
+.icon-amber {
+  width: 2.5rem;
+  height: 2.5rem;
+  color: #fbbf24;
+}
+
+.icon-slate {
+  width: 2.5rem;
+  height: 2.5rem;
+  color: #94a3b8;
+}
+
+.report-error-title {
+  font-size: 1.5rem;
+  font-weight: 700;
+  margin-bottom: 0.5rem;
+  color: white;
+}
+
+.report-error-desc {
+  color: #94a3b8;
+  margin-bottom: 2rem;
+}
+
+.desc-message {
+  display: block;
+  font-size: 1.125rem;
+  color: #cbd5e1;
+  margin-bottom: 0.5rem;
+}
+
+.desc-balance {
+  display: block;
+  color: #f87171;
+  font-weight: 700;
+}
+
+.btn-full-width {
+  width: 100%;
+  display: flex;
+  justify-content: center;
+}

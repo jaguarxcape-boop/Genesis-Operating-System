@@ -12,8 +12,8 @@ from .models import (
     StudentEnrollment,
     StudentProfile,
     Subject,
-    SubjectAssignmentToTeacher,
-    TeacherProfile,
+    SubjectAssignment,
+    StaffProfile,
     AdminProfile,
     User,
 )
@@ -45,8 +45,8 @@ def create_user_profile(sender, instance, created, **kwargs):
             
         if instance.role == User.Role.STUDENT:
             StudentProfile.objects.create(user=instance, school=instance.school)
-        elif instance.role == User.Role.TEACHER:
-            TeacherProfile.objects.create(user=instance, school=instance.school)
+        elif instance.role == User.Role.STAFF:
+            StaffProfile.objects.create(user=instance, school=instance.school)
         elif instance.role == User.Role.ADMIN:
             AdminProfile.objects.create(user=instance, school=instance.school)
 
@@ -58,8 +58,8 @@ def save_user_profile(sender, instance, **kwargs):
     """
     if instance.role == User.Role.STUDENT and hasattr(instance, 'student_profile'):
         instance.student_profile.save()
-    elif instance.role == User.Role.TEACHER and hasattr(instance, 'teacher_profile'):
-        instance.teacher_profile.save()
+    elif instance.role == User.Role.STAFF and hasattr(instance, 'staff_profile'):
+        instance.staff_profile.save()
     elif instance.role == User.Role.ADMIN and hasattr(instance, 'admin_profile'):
         instance.admin_profile.save()
 
@@ -190,7 +190,7 @@ def sync_student_profile_from_current_enrollment(sender, instance, **kwargs):
             student._skip_enrollment_sync = False
 
 
-@receiver(post_save, sender=SubjectAssignmentToTeacher)
+@receiver(post_save, sender=SubjectAssignment)
 def assign_grade_rows_to_assignment(sender, instance, **kwargs):
     """
     Ensure every normalized teacher assignment owns grade rows for its current roster.
@@ -224,3 +224,14 @@ def invalidate_setup_cache(sender, **kwargs):
     Invalidates the setup wizard cache when key administrative data changes.
     """
     cache.delete('portal_setup_complete')
+
+
+from accounts.models import School
+
+@receiver(post_save, sender=School)
+def create_default_school_roles(sender, instance, created, **kwargs):
+    """
+    Default school role creation is disabled.
+    Roles are now created manually by administrators as needed.
+    """
+    return None

@@ -9,7 +9,7 @@ django.setup()
 
 from academics.models import AcademicTerm, SchoolForm, Subject, Department
 from accounts.models import School
-from staff.models import TeacherProfile
+from staff.models import StaffProfile
 
 def check_data():
     school = School.objects.first()

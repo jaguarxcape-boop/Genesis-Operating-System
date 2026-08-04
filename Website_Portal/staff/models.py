@@ -2,16 +2,20 @@ from django.db import models
 from django.db.models import Q
 from django.core.exceptions import ValidationError
 from django.utils import timezone
+from django.db import transaction
 from accounts.models import User
 from academics.models import AcademicYear, AcademicTerm, Department, SchoolForm, Subject
 from portal.mixins import TenantAwareModel, tenant_directory_path
 
-def teacher_profile_path(instance, filename):
+def staff_profile_path(instance, filename):
     return tenant_directory_path(instance, filename, prefix='staff/photos')
+
+# Legacy alias for migrations
+teacher_profile_path = staff_profile_path
 
 import uuid
 
-class TeacherProfile(TenantAwareModel):
+class StaffProfile(TenantAwareModel):
     uuid = models.UUIDField(default=uuid.uuid4, editable=False, unique=True)
     # --- Choices ---
     class EmploymentStatus(models.TextChoices):
@@ -20,7 +24,7 @@ class TeacherProfile(TenantAwareModel):
         SABBATICAL = 'SABBATICAL', 'Sabbatical'
         RESIGNED = 'RESIGNED', 'Resigned / Terminated'
 
-    class TeacherQualification(models.TextChoices):
+    class StaffQualification(models.TextChoices):
         CERTIFICATE = "CERTIFICATE", "Certificate"
         DIPLOMA = 'DIPLOMA', 'Diploma'
         HND = 'HND', 'Hnd'
@@ -29,7 +33,7 @@ class TeacherProfile(TenantAwareModel):
         PHD = 'PHD', 'PhD'
         OTHER = 'OTHER', 'Other'
 
-    class TeacherSpecialization(models.TextChoices):
+    class StaffSpecialization(models.TextChoices):
         MATHEMATICS = 'MATHEMATICS', 'Mathematics'
         ENGLISH = 'ENGLISH', 'English'
         SCIENCE = 'SCIENCE', 'Science'
@@ -66,8 +70,6 @@ class TeacherProfile(TenantAwareModel):
         SUBJECT_TEACHER = 'SUBJECT_TEACHER', 'Subject Teacher'
         CLASS_TEACHER = 'CLASS_TEACHER', 'Class Teacher'
         HOD = 'HOD', 'Head of Department (HOD)'
-        VICE_PRINCIPAL = 'VICE_PRINCIPAL', 'Vice Principal'
-        PRINCIPAL = 'PRINCIPAL', 'Principal'
         ADMIN_STAFF = 'ADMIN_STAFF', 'Administrative Staff'
         OTHER = 'OTHER', 'Other'
 
@@ -82,9 +84,13 @@ class TeacherProfile(TenantAwareModel):
         MALE = 'MALE', 'Male'
         FEMALE = 'FEMALE', 'Female'
 
-    user = models.OneToOneField(User, on_delete=models.CASCADE, related_name='teacher_profile')
+    class StaffCategory(models.TextChoices):
+        TEACHING = 'TEACHING', 'Teaching Staff'
+        NON_TEACHING = 'NON_TEACHING', 'Non-Teaching Staff'
 
-    employee_id = models.CharField(max_length=20, help_text='Leave Blank. It will be created upon saving the current teacher"s details', blank=True, null=True)
+    user = models.OneToOneField(User, on_delete=models.CASCADE, related_name='staff_profile')
+
+    employee_id = models.CharField(max_length=20, help_text='Leave Blank. It will be created upon saving the current staff details', blank=True, null=True)
     hire_date = models.DateField(blank=True, null=True)
     is_active = models.BooleanField(default=True)
     status = models.CharField(
@@ -93,7 +99,13 @@ class TeacherProfile(TenantAwareModel):
         default=EmploymentStatus.ACTIVE,
         help_text="Operational lifecycle state of the faculty member."
     )
-    department = models.ForeignKey(Department, on_delete=models.SET_NULL, blank=True, null=True, related_name='teachers')
+    staff_category = models.CharField(
+        max_length=20,
+        choices=StaffCategory.choices,
+        default=StaffCategory.TEACHING,
+        help_text="Is this staff member involved in active teaching?"
+    )
+    department = models.ForeignKey(Department, on_delete=models.SET_NULL, blank=True, null=True, related_name='staff_members')
     
     # --- Personal & Legal ---
     date_of_birth = models.DateField(blank=True, null=True)
@@ -107,15 +119,15 @@ class TeacherProfile(TenantAwareModel):
     employment_type = models.CharField(max_length=20, choices=EmploymentType.choices, default=EmploymentType.FULL_TIME)
 
     # --- Professional Details ---
-    qualification = models.CharField(choices=TeacherQualification.choices, max_length=200, help_text="e.g., Diploma, Bachelor, Masters, PhD", blank=True, null=True)
-    specialization = models.CharField(choices=TeacherSpecialization.choices, max_length=200, help_text="Primary subject area", blank=True, null=True) 
+    qualification = models.CharField(choices=StaffQualification.choices, max_length=200, help_text="e.g., Diploma, Bachelor, Masters, PhD", blank=True, null=True)
+    specialization = models.CharField(choices=StaffSpecialization.choices, max_length=200, help_text="Primary subject area", blank=True, null=True) 
     
     # --- Contact ---
     phone_number = models.CharField(max_length=15, blank=True, null=True)
     address = models.TextField(blank=True, null=True)
     gps_address = models.CharField(max_length=100, blank=True, null=True, help_text="Ghana Post GPS Address")
     house_number = models.CharField(max_length=100, blank=True, null=True, help_text='House Number')
-    profile_picture = models.ImageField(upload_to=teacher_profile_path, blank=True, null=True)
+    profile_picture = models.ImageField(upload_to=staff_profile_path, blank=True, null=True)
 
     # --- Emergency Protocol ---
     emergency_contact_name = models.CharField(max_length=200, blank=True, null=True)
@@ -130,39 +142,12 @@ class TeacherProfile(TenantAwareModel):
     # --- Legacy Migration ---
     extra_data = models.JSONField(default=dict, blank=True)
 
-    # --- Vice Principal Permissions ---
-    vp_permissions = models.JSONField(
-        default=dict, 
-        blank=True, 
-        help_text='Granular VP permissions set by the Headmaster. Only used when designation is VICE_PRINCIPAL.'
-    )
-
     # --- Metadata ---
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
 
-    # --- Default VP Permissions (All disabled by default) ---
-    VP_PERMISSIONS_DEFAULT = {
-        'can_approve_users': False,
-        'can_manage_students': False,
-        'can_manage_staff': False,
-        'can_deactivate_users': False,
-        'can_reset_passwords': False,
-        'can_manage_academics': False,
-        'can_delete_academics': False,
-        'can_assign_teachers': False,
-        'can_manage_grading': False,
-        'can_manage_clearance': False,
-        'can_export_data': False,
-        'can_manage_disputes': False,
-        'can_view_finance': False,
-        'can_manage_finance': False,
-        'can_view_audit_logs': False,
-        'can_view_analytics': False,
-    }
-
     class Meta:
-        db_table = 'portal_teacherprofile'
+        db_table = 'portal_staffprofile'
         constraints = [
             models.UniqueConstraint(fields=['school', 'employee_id'], name='unique_employee_id_per_school'),
             models.UniqueConstraint(
@@ -171,6 +156,24 @@ class TeacherProfile(TenantAwareModel):
                 condition=models.Q(national_id__isnull=False)
             )
         ]
+        permissions = [
+            ("manage_staff_records", "Can manage staff profiles"),
+            ("manage_staff_assignments", "Can manage staff form and subject assignments"),
+        ]
+
+    def clean(self):
+        from django.core.exceptions import ValidationError
+        if self.department_id:
+            from academics.models import Department
+            try:
+                dept = Department.unfiltered_objects.get(id=self.department_id)
+                if self.school_id and dept.school_id and dept.school_id != self.school_id:
+                    raise ValidationError("The selected department belongs to a different institution.")
+                if self.staff_category == self.StaffCategory.TEACHING and dept.category == Department.DepartmentCategory.ADMINISTRATIVE:
+                    raise ValidationError("Teaching staff cannot be assigned to an Administrative (Non-Teaching) department.")
+            except Department.DoesNotExist:
+                pass
+        super().clean()
 
     def save(self, *args, **kwargs):
         # 0. Synchronize institutional context to parent User
@@ -217,7 +220,7 @@ class TeacherProfile(TenantAwareModel):
                         prefix_code = "".join([p[0] for p in name_parts])
 
                 prefix = f"{prefix_code}/T/{year}/"
-                last_teacher = TeacherProfile.unfiltered_objects.filter(
+                last_teacher = StaffProfile.unfiltered_objects.filter(
                     school=self.school,
                     employee_id__startswith=prefix
                 ).order_by('-employee_id').first()
@@ -234,41 +237,18 @@ class TeacherProfile(TenantAwareModel):
                 self.employee_id = f"{prefix}{new_num:04d}"
         super().save(*args, **kwargs)
 
-    def get_vp_permission(self, perm_key):
-        """
-        Check whether this VP teacher holds a specific permission.
-        Returns False if designation is not VICE_PRINCIPAL, or if permission is not granted.
-        """
-        if self.designation != self.Designation.VICE_PRINCIPAL:
-            return False
-        if not self.vp_permissions:
-            return False
-        return self.vp_permissions.get(perm_key, False)
-
-    def get_all_vp_permissions(self):
-        """
-        Return all VP permissions for this teacher, merged with defaults.
-        Ensures all keys are present even if not explicitly set.
-        """
-        if self.designation != self.Designation.VICE_PRINCIPAL:
-            return {}
-        result = dict(self.VP_PERMISSIONS_DEFAULT)
-        if self.vp_permissions:
-            result.update(self.vp_permissions)
-        return result
-
     def __str__(self):
         return f"{self.user.get_full_name()} ({self.employee_id}) -- DEPT {self.department}"
 
 
-class SubjectAssignmentToTeacher(TenantAwareModel):
-    teacher = models.ForeignKey(TeacherProfile, on_delete=models.CASCADE)
+class SubjectAssignment(TenantAwareModel):
+    teacher = models.ForeignKey(StaffProfile, on_delete=models.CASCADE)
     subject = models.ForeignKey(Subject, on_delete=models.CASCADE)
     form = models.ForeignKey(SchoolForm, on_delete=models.CASCADE, related_name='assignments')
     term = models.ForeignKey(AcademicTerm, on_delete=models.CASCADE)
 
     class Meta:
-        db_table = 'portal_subjectassignmenttoteacher'
+        db_table = 'portal_subjectassignment'
         verbose_name = 'Assign Subject to Teacher'
         verbose_name_plural = 'Assign Subject to Teacher'
         constraints = [
@@ -301,11 +281,11 @@ class SubjectAssignmentToTeacher(TenantAwareModel):
         return f"{self.teacher} - {self.subject} - {self.form} - {self.term}"
 
 
-class FormAssignmentToTeacher(TenantAwareModel):
+class FormAssignment(TenantAwareModel):
     """
     Form Tutor Assignment: Assigns a teacher as the class advisor/tutor for a whole form/class.
     """
-    teacher = models.ForeignKey(TeacherProfile, on_delete=models.CASCADE, related_name='form_assignments')
+    teacher = models.ForeignKey(StaffProfile, on_delete=models.CASCADE, related_name='form_assignments')
     form = models.ForeignKey(SchoolForm, on_delete=models.CASCADE, related_name='form_tutors')
     term = models.ForeignKey(AcademicTerm, on_delete=models.CASCADE, related_name='form_assignments')
     

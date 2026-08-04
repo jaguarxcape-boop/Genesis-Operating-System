@@ -211,7 +211,7 @@ export default function VPAssignmentDeficitMonitor() {
       if (selectedDepartment !== 'ALL') params.set('department_id', selectedDepartment)
       if (selectedForm !== 'ALL') params.set('form_id', selectedForm)
       const query = params.toString()
-      const response = await apiGet(`/teacher/vp-assignment-deficits/${query ? `?${query}` : ''}`)
+      const response = await apiGet(`/staff/vp-assignment-deficits/${query ? `?${query}` : ''}`)
 
       // Guard against unexpected server shapes to avoid rendering "partial" tables.
       const serverSummary = response?.summary || {}

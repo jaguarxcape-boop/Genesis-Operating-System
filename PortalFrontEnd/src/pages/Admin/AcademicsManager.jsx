@@ -66,10 +66,29 @@ function getTermStatusLabel(term) {
 export default function AcademicsManager() {
   const navigate = useNavigate();
   const { isAuthenticated, roadmap, bootstrapAuth, user } = useAuthStore();
-  const canDeleteAcademics = user?.role === 'ADMIN' || user?.vp_permissions?.can_delete_academics;
+  
+  const isSuperOrAdmin = user?.role === 'SUPERADMIN' || user?.role === 'ADMIN';
+  const hasPerm = (perm) => user?.permissions?.includes(perm) || false;
+  const canManageAcademics = isSuperOrAdmin || hasPerm('academics.manage_academics');
+  const canManageCalendar = canManageAcademics || hasPerm('academics.manage_academic_calendar');
+  const canManageCurriculum = canManageAcademics || hasPerm('academics.manage_curriculum');
+  
+  const canDeleteAcademics = user?.role === 'ADMIN' || canManageAcademics || hasPerm('academics.manage_curriculum');
   const { schoolId } = useTenantStore();
   const [searchParams, setSearchParams] = useSearchParams();
-  const [activeTab, setActiveTab] = useState(searchParams.get('tab') || 'years');
+  
+  const getInitialTab = () => {
+    const requested = searchParams.get('tab');
+    if (requested) {
+      if (requested === 'years' && canManageCalendar) return requested;
+      if (requested === 'depts' && canManageCurriculum) return requested;
+    }
+    if (canManageCalendar) return 'years';
+    if (canManageCurriculum) return 'depts';
+    return 'none';
+  };
+  
+  const [activeTab, setActiveTab] = useState(getInitialTab());
   const [viewMode, setViewMode] = useState('list');
   const { notify, confirm } = usePremiumNotification();
   const [data, setData] = useState({
@@ -138,10 +157,13 @@ export default function AcademicsManager() {
     setLoading(true);
     setError(null);
     try {
-      const [y, t, d, f, s, e, a, staff] = await Promise.all([
+      const results = await Promise.allSettled([
         getYears(), getTerms(), getDepartments(), getForms(), getSubjects(),
         getEnrollments(), getSubjectAssignments(), getStaff()
       ]);
+      const getValue = (res) => res.status === 'fulfilled' ? res.value : [];
+      const [y, t, d, f, s, e, a, staff] = results.map(getValue);
+      
       setData({
         years: y?.results || (Array.isArray(y) ? y : []),
         terms: t?.results || (Array.isArray(t) ? t : []),
@@ -861,32 +883,40 @@ export default function AcademicsManager() {
           </div>
 
           <nav className="sidebar-nav-group">
-            <button
-              className={`sidebar-nav-item ${activeTab === 'years' ? 'active' : ''}`}
-              onClick={() => { setActiveTab('years'); setSelectedYearId(null); setSelectedTermId(null); setSidebarOpen(false); }}
-            >
-              <Map size={18} />
-              <span>Sessions</span>
-            </button>
+            {canManageCalendar && (
+              <button
+                className={`sidebar-nav-item ${activeTab === 'years' ? 'active' : ''}`}
+                onClick={() => { setActiveTab('years'); setSelectedYearId(null); setSelectedTermId(null); setSidebarOpen(false); }}
+              >
+                <Map size={18} />
+                <span>Sessions</span>
+              </button>
+            )}
 
-            <button
-              className={`sidebar-nav-item ${activeTab === 'depts' ? 'active' : ''}`}
-              onClick={() => { setActiveTab('depts'); setSelectedDeptId(null); setSelectedFormId(null); setSelectedSubjectId(null); setSidebarOpen(false); }}
-            >
-              <Building2 size={18} />
-              <span>Departments</span>
-            </button>
+            {canManageCurriculum && (
+              <button
+                className={`sidebar-nav-item ${activeTab === 'depts' ? 'active' : ''}`}
+                onClick={() => { setActiveTab('depts'); setSelectedDeptId(null); setSelectedFormId(null); setSelectedSubjectId(null); setSidebarOpen(false); }}
+              >
+                <Building2 size={18} />
+                <span>Departments</span>
+              </button>
+            )}
 
-            <div className="sidebar-divider u-my-2" style={{ borderTop: '1px solid rgba(255,255,255,0.05)' }} />
+            {(canManageCalendar || canManageCurriculum) && (
+              <div className="sidebar-divider u-my-2" style={{ borderTop: '1px solid rgba(255,255,255,0.05)' }} />
+            )}
 
-            <button
-              className="sidebar-nav-item lifecycle-nav-btn"
-              onClick={() => navigate(PATHS.ADMIN.END_CYCLE)}
-              style={{ color: 'var(--accent-gold)' }}
-            >
-              <RefreshCcw size={18} />
-              <span>Academic Lifecycle</span>
-            </button>
+            {canManageCalendar && (
+              <button
+                className="sidebar-nav-item lifecycle-nav-btn"
+                onClick={() => navigate(PATHS.ADMIN.END_CYCLE)}
+                style={{ color: 'var(--accent-gold)' }}
+              >
+                <RefreshCcw size={18} />
+                <span>Academic Lifecycle</span>
+              </button>
+            )}
           </nav>
 
           <div className="sidebar-footer-info">
@@ -1136,145 +1166,164 @@ export default function AcademicsManager() {
                           if (!termData) return null;
                           const termAssignments = data.assignments.filter(a => a.term === selectedTermId);
 
+                          let progress = 0;
+                          if (termData.starts_on && termData.ends_on) {
+                            const start = new Date(termData.starts_on).getTime();
+                            const end = new Date(termData.ends_on).getTime();
+                            const now = new Date().getTime();
+                            if (now >= end) progress = 100;
+                            else if (now <= start) progress = 0;
+                            else progress = Math.round(((now - start) / (end - start)) * 100);
+                          }
+                          const statusLabel = getTermStatusLabel(termData);
+
                           return (
-                            <div className="term-detail-view fade-in">
+                            <div className="premium-term-dashboard">
+                              {/* BACK & ACTIONS */}
                               <div className="u-flex-center-between u-mb-4">
                                 <PremiumButton variant="glass" size="sm" onClick={() => setSelectedTermId(null)}>
                                   &larr; Back to {yearData.year} Terms
                                 </PremiumButton>
+                              </div>
 
+                              {/* HERO SECTION */}
+                              <div className="premium-hero">
+                                <div className="premium-hero-header">
+                                  <div className="premium-hero-title-group">
+                                    <h1 className="premium-hero-title">{termData.term_display || termData.term}</h1>
+                                    <span className="premium-hero-subtitle">Operational Period &bull; {yearData.year} Academic Year</span>
+                                  </div>
+                                  <div className={`premium-status-badge ${statusLabel.toLowerCase()}`}>
+                                    <div className="premium-status-dot" />
+                                    {statusLabel}
+                                  </div>
+                                </div>
+                                
+                                {/* TIMELINE */}
+                                <div className="premium-timeline-container">
+                                  <div className="premium-timeline-labels">
+                                    <span>{formatDate(termData.starts_on) || 'Start Pending'}</span>
+                                    <span>{progress}%</span>
+                                    <span>{formatDate(termData.ends_on) || 'End Pending'}</span>
+                                  </div>
+                                  <div className="premium-timeline-track">
+                                    <div className="premium-timeline-progress" style={{ width: `${progress}%` }}>
+                                      <div className="premium-timeline-indicator" />
+                                    </div>
+                                  </div>
+                                </div>
+                              </div>
 
-                                {!isArchived && !isTermClosed(termData) && (
-                                  <div className="u-flex-row u-gap-2">
-                                    <PremiumButton
-                                      variant="glass"
-                                      size="sm"
-                                      onClick={() => handleGenerateCalendar(termData.id)}
-                                      className="generate-calendar-btn"
-                                      loading={submitting}
-                                      disabled={!termData.starts_on || !termData.ends_on}
-                                      title={!termData.starts_on || !termData.ends_on ? 'Set term start and end dates before generating calendar days' : 'Generate calendar days for this term'}
-                                    >
-                                      <Calendar className="icon-xs u-mr-2" /> Generate Calendar Days
-                                    </PremiumButton>
-                                    <PremiumButton
-                                      variant="glass"
-                                      size="sm"
-                                      onClick={() => openCalendarModal(termData.id)}
-                                    >
-                                      <Calendar className="icon-xs u-mr-2" /> Manage Calendar
-                                    </PremiumButton>
-                                    <PremiumButton
-                                      variant="glass"
-                                      size="sm"
-                                      onClick={() => handleEdit(termData, 'term')}
-                                      disabled={termData.is_active}
-                                      title={termData.is_active ? 'Active term cannot be edited' : ''}
-                                    >
-                                      <Settings className="icon-xs u-mr-2" /> Modify Term Settings
-                                    </PremiumButton>
+                              {/* QUICK ACTIONS */}
+                              {!isArchived && !isTermClosed(termData) && (
+                                <div className="premium-actions-toolbar">
+                                  <button
+                                    className="premium-btn premium-btn-primary"
+                                    onClick={() => openCalendarModal(termData.id)}
+                                  >
+                                    <Calendar className="premium-icon" /> Manage Calendar
+                                  </button>
+                                  <button
+                                    className="premium-btn premium-btn-secondary"
+                                    onClick={() => handleGenerateCalendar(termData.id)}
+                                    disabled={!termData.starts_on || !termData.ends_on || submitting}
+                                  >
+                                    <RefreshCcw className={`premium-icon ${submitting ? 'fa-spin' : ''}`} /> Generate Calendar Days
+                                  </button>
+                                  <button
+                                    className="premium-btn premium-btn-secondary"
+                                    onClick={() => handleEdit(termData, 'term')}
+                                    disabled={termData.is_active}
+                                  >
+                                    <Settings className="premium-icon" /> Modify Settings
+                                  </button>
+                                </div>
+                              )}
+
+                              {/* KPI SECTION */}
+                              <div className="premium-kpi-grid">
+                                <div className="premium-kpi-card">
+                                  <div className="premium-kpi-header">
+                                    <Users size={16} /> Max Attendance Days
+                                  </div>
+                                  <div className="premium-kpi-value">{termData.total_attendance_possible || 0}</div>
+                                  <div className="premium-kpi-sub">Expected active attendance days</div>
+                                </div>
+                                <div className="premium-kpi-card">
+                                  <div className="premium-kpi-header">
+                                    <Briefcase size={16} /> Active Teachers
+                                  </div>
+                                  <div className="premium-kpi-value">{termAssignments.length}</div>
+                                  <div className="premium-kpi-sub">Total teachers deployed</div>
+                                </div>
+                                {termData.id === focusTermId && (
+                                  <div className="premium-kpi-card" style={{ borderColor: 'rgba(56, 189, 248, 0.3)' }}>
+                                    <div className="premium-kpi-header u-text-accent">
+                                      <Zap size={16} /> Focus Mode
+                                    </div>
+                                    <div className="premium-kpi-value u-text-accent">Active</div>
+                                    <div className="premium-kpi-sub u-text-accent">This is the current operating term</div>
                                   </div>
                                 )}
                               </div>
 
-                              <div className="term-focus-header u-mb-8">
-                                <div className="term-focus-main">
-                                  <div className="term-focus-icon">
-                                    <BookOpen size={24} />
-                                  </div>
-                                  <div className="term-focus-info">
-                                    <h2 className="focus-title">{termData.term_display || termData.term}</h2>
-                                    <p className="focus-subtitle">Operational Period for {yearData.year}</p>
-                                  </div>
-                                </div>
-
-                                <div className="term-focus-stats">
-                                  <div className="focus-stat-item">
-                                    <span className="stat-label">Commences</span>
-                                    <div className="stat-value-group">
-                                      <Calendar size={14} className="u-text-cyan-400" />
-                                      <span className="stat-value">{formatDate(termData.starts_on) || 'Not Scheduled'}</span>
+                              {/* PUBLICATION STATUS */}
+                              <div className="premium-section">
+                                <h2 className="premium-section-title">Publication Status</h2>
+                                <div className="premium-row-list">
+                                  <div className="premium-row-item">
+                                    <div className="premium-row-info">
+                                      <div className="premium-row-icon-box"><BookOpen size={20} /></div>
+                                      <div className="premium-row-details">
+                                        <span className="premium-row-title">Subject Results</span>
+                                        <span className="premium-row-desc">Raw continuous assessment and exam scores</span>
+                                      </div>
+                                    </div>
+                                    <div className="premium-row-action">
+                                      <div className={`premium-status-badge ${termData.results_released ? 'active' : 'pending'}`}>
+                                        <div className="premium-status-dot" />
+                                        {termData.results_released ? 'RELEASED' : 'PENDING'}
+                                      </div>
                                     </div>
                                   </div>
-                                  <div className="focus-stat-divider" />
-                                  <div className="focus-stat-item">
-                                    <span className="stat-label">Concludes</span>
-                                    <div className="stat-value-group">
-                                      <Calendar size={14} className="u-text-pink-400" />
-                                      <span className="stat-value">{formatDate(termData.ends_on) || 'Not Scheduled'}</span>
+                                  <div className="premium-row-item">
+                                    <div className="premium-row-info">
+                                      <div className="premium-row-icon-box"><GraduationCap size={20} /></div>
+                                      <div className="premium-row-details">
+                                        <span className="premium-row-title">Formal Reports</span>
+                                        <span className="premium-row-desc">Generated student terminal report cards</span>
+                                      </div>
                                     </div>
-                                  </div>
-                                  <div className="focus-stat-divider" />
-                                  <div className="focus-stat-item">
-                                    <span className="stat-label">Ended At</span>
-                                    <div className="stat-value-group">
-                                      <Calendar size={14} className="u-text-orange-400" />
-                                      <span className="stat-value">{formatDate(termData.ended_at) || 'Not Closed'}</span>
-                                    </div>
-                                  </div>
-                                  <div className="focus-stat-divider" />
-                                  <div className="focus-stat-item">
-                                    <span className="stat-label">System State</span>
-                                    <div className={`focus-status-pill ${termData.is_active ? 'active' : ''}`}>
-                                      <div className="status-dot" />
-                                      <span>{getTermStatusLabel(termData)}</span>
+                                    <div className="premium-row-action">
+                                      <div className={`premium-status-badge ${termData.report_cards_released ? 'active' : 'pending'}`}>
+                                        <div className="premium-status-dot" />
+                                        {termData.report_cards_released ? 'PUBLISHED' : 'PENDING'}
+                                      </div>
+                                      <button 
+                                        className="premium-btn premium-btn-secondary"
+                                        onClick={() => navigate(PATHS.ADMIN.END_CYCLE)}
+                                      >
+                                        <Settings size={14} className="u-mr-2" /> Manage
+                                      </button>
                                     </div>
                                   </div>
                                 </div>
                               </div>
 
-                              <div className="academics-card-grid">
-                                <GlassCard className="academics-entity-card">
-                                  <h4 className="admin-subtitle u-mb-2">Academic Settings</h4>
-                                  <div className="entity-meta-row u-mb-2">
-                                    <Info className="icon-sm" />
-                                    <span>Grading Schema: <span className="u-text-white">{termData.grading_criteria_detail?.name || 'Standard Schema'}</span></span>
-                                  </div>
-                                  <div className="entity-meta-row">
-                                    <Users className="icon-sm" />
-                                    <span>Max Attendance Days: <span className="u-text-white">{termData.total_attendance_possible || 0}</span></span>
-                                  </div>
-                                </GlassCard>
-
-                                <GlassCard className="academics-entity-card">
-                                  <h4 className="admin-subtitle u-mb-2">Term Deployment</h4>
-                                  <div className="entity-meta-row u-mb-2">
-                                    <Briefcase className="icon-sm" />
-                                    <span>Active Teacher Assignments: <span className="u-text-white">{termAssignments.length}</span></span>
-                                  </div>
-                                  {termData.id === focusTermId && (
-                                    <div className="entity-meta-row">
-                                      <Zap className="icon-sm u-text-accent" />
-                                      <span className="u-text-accent">This is the current operating term.</span>
-                                    </div>
-                                  )}
-                                </GlassCard>
-
-                                <GlassCard className="academics-entity-card">
-                                  <h4 className="admin-subtitle u-mb-2">Publication Status</h4>
-                                  <div className="u-flex-col u-gap-2 u-mb-4">
-                                    <div className="u-flex-center-between">
-                                      <span className="u-text-tiny u-text-muted">Subject Results:</span>
-                                      <span className={`academic-status-badge ${termData.results_released ? 'active' : ''}`}>
-                                        {termData.results_released ? 'RELEASED' : 'PENDING'}
-                                      </span>
-                                    </div>
-                                    <div className="u-flex-center-between">
-                                      <span className="u-text-tiny u-text-muted">Formal Reports:</span>
-                                      <span className={`academic-status-badge ${termData.report_cards_released ? 'active' : ''}`}>
-                                        {termData.report_cards_released ? 'PUBLISHED' : 'PENDING'}
-                                      </span>
+                              {/* ACADEMIC SETTINGS */}
+                              <div className="premium-section">
+                                <h2 className="premium-section-title">Academic Settings</h2>
+                                <div className="premium-row-list">
+                                  <div className="premium-row-item">
+                                    <div className="premium-row-info">
+                                      <div className="premium-row-icon-box"><Info size={20} /></div>
+                                      <div className="premium-row-details">
+                                        <span className="premium-row-title">Grading Schema</span>
+                                        <span className="premium-row-desc">{termData.grading_criteria_detail?.name || 'Standard Schema'}</span>
+                                      </div>
                                     </div>
                                   </div>
-                                  <PremiumButton
-                                    variant="glass"
-                                    size="sm"
-                                    fullWidth
-                                    onClick={() => navigate(PATHS.ADMIN.END_CYCLE)}
-                                  >
-                                    <RefreshCcw size={14} className="u-mr-2" /> Manage Publication
-                                  </PremiumButton>
-                                </GlassCard>
+                                </div>
                               </div>
                             </div>
                           );
@@ -2190,7 +2239,14 @@ export default function AcademicsManager() {
           {error && <div className="academics-form-error">{error}</div>}
           <div className="academics-input-group">
             <label className="academics-label">Department Name</label>
-            <input name="name" required placeholder="e.g. JHS, Science" className="academics-input-premium" defaultValue={editingItem?.name} />
+            <input name="name" required placeholder="e.g. JHS, Science, or Finance" className="academics-input-premium" defaultValue={editingItem?.name} />
+          </div>
+          <div className="academics-input-group">
+            <label className="academics-label">Department Type</label>
+            <select name="category" className="academics-input-premium" defaultValue={editingItem?.category || 'ACADEMIC'}>
+              <option value="ACADEMIC">Academic / Teaching</option>
+              <option value="ADMINISTRATIVE">Administrative / Non-Teaching</option>
+            </select>
           </div>
           <div className="academics-input-group">
             <label className="academics-label">Head of Department (HOD)</label>

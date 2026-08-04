@@ -1,0 +1,211 @@
+/* ============================================================
+   Student Finance Dashboard (WardFinanceDashboard) - Responsive
+   Scoped under .ward-finance to avoid conflicts
+   ============================================================ */
+
+.ward-finance {
+  width: 100%;
+  max-width: 100%;
+}
+
+/* ---------- Header ---------- */
+.ward-finance-header {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  width: 100%;
+}
+
+.ward-finance-header-right {
+  flex-shrink: 0;
+}
+
+.ward-finance-header-right .btn,
+.ward-finance-header-right button {
+  width: auto;
+}
+
+/* ---------- KPI Mini-Dashboard ---------- */
+.ward-finance-kpis {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+  gap: 1rem;
+  margin-bottom: 1.5rem;
+  width: 100%;
+}
+
+.ward-finance-kpi-value {
+  font-size: 1.5rem;
+  font-weight: bold;
+  color: #e2e8f0;
+  word-break: break-word;
+}
+
+/* ---------- Tabs ---------- */
+.ward-finance-tabs {
+  display: flex;
+  gap: 0.5rem;
+  border-bottom: 1px solid rgba(148, 163, 184, 0.2);
+  margin-bottom: 2rem;
+  width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+.ward-finance-tab {
+  padding: 0.75rem 1.5rem;
+  font-size: 0.9rem;
+  font-weight: 600;
+  background-color: transparent;
+  border: none;
+  border-bottom: 2px solid transparent;
+  color: #94a3b8;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  white-space: nowrap;
+}
+
+.ward-finance-tab.active {
+  color: #60a5fa;
+  border-bottom-color: #60a5fa;
+}
+
+/* ---------- Main Charges Layout ---------- */
+.ward-finance-main {
+  display: grid;
+  grid-template-columns: 1fr 350px;
+  gap: 2rem;
+  align-items: start;
+  width: 100%;
+}
+
+.ward-finance-charges {
+  min-width: 0;
+}
+
+.ward-finance-summary {
+  min-width: 0;
+}
+
+.ward-finance-summary .sticky-side {
+  position: sticky;
+  top: 1.5rem;
+}
+
+/* ---------- Charge Card ---------- */
+.ward-finance-charge-card {
+  display: flex;
+  gap: 1rem;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+.ward-finance-charge-body {
+  flex-grow: 1;
+  min-width: 0;
+}
+
+.ward-finance-charge-amount {
+  text-align: right;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+/* ---------- Payment History Table ---------- */
+.ward-finance-table-scroll {
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  width: 100%;
+}
+
+.ward-finance-table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+  min-width: 640px;
+}
+
+.ward-finance-table th,
+.ward-finance-table td {
+  padding: 1rem;
+  border-bottom: 1px solid rgba(148, 163, 184, 0.2);
+}
+
+/* ============================================================
+   Responsive Breakpoints
+   ============================================================ */
+
+/* Tablet / large phone */
+@media (max-width: 1023px) {
+  .ward-finance-main {
+    grid-template-columns: 1fr;
+    gap: 1.5rem;
+  }
+
+  .ward-finance-summary .sticky-side {
+    position: static;
+  }
+}
+
+/* Small phone */
+@media (max-width: 767px) {
+  .ward-finance-header {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .ward-finance-header-right {
+    width: 100%;
+  }
+
+  .ward-finance-header-right .btn {
+    width: 100%;
+    justify-content: center;
+  }
+
+  .ward-finance-kpis {
+    grid-template-columns: 1fr;
+    gap: 0.75rem;
+  }
+
+  .ward-finance-kpi-value {
+    font-size: 1.3rem;
+  }
+
+  .ward-finance-tabs {
+    gap: 0.25rem;
+  }
+
+  .ward-finance-tab {
+    flex: 1;
+    padding: 0.6rem 0.75rem;
+    font-size: 0.8rem;
+    text-align: center;
+  }
+}
+
+/* Extra small phones (< 480px) */
+@media (max-width: 479px) {
+  .ward-finance-main {
+    gap: 1rem;
+  }
+
+  .ward-finance-tab {
+    padding: 0.55rem 0.5rem;
+    font-size: 0.75rem;
+  }
+
+  .ward-finance-charge-card {
+    gap: 0.75rem;
+  }
+
+  .ward-finance-table th,
+  .ward-finance-table td {
+    padding: 0.75rem 0.6rem;
+    font-size: 0.8rem;
+  }
+}

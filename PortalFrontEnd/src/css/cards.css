@@ -1,0 +1,264 @@
+.vp-card {
+  background-color: var(--bg-card);
+  border: 1px solid var(--border-subtle);
+  border-radius: 22px;
+  padding: 24px;
+  display: flex;
+  flex-direction: column;
+  transition: var(--transition-normal);
+  position: relative;
+  overflow: hidden;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+  min-width: 0;
+}
+
+.vp-card:hover {
+  border-color: var(--border-hover);
+  box-shadow: 0 8px 24px rgba(0,0,0,0.3);
+  transform: translateY(-2px);
+}
+
+/* Glass effect highlight */
+.vp-card::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(255,255,255,0.1), transparent);
+  opacity: 0;
+  transition: var(--transition-normal);
+}
+
+.vp-card:hover::before {
+  opacity: 1;
+}
+
+/* KPI Card Specifics */
+.vp-kpi-card {
+  cursor: pointer;
+  border-top: 3px solid transparent;
+  padding: 16px;
+}
+
+.vp-kpi-card:hover {
+  transform: translateY(-4px);
+  box-shadow: var(--shadow-hover);
+}
+
+/* KPI Accent Colors */
+.vp-kpi-students { border-top-color: var(--color-primary); }
+.vp-kpi-staff { border-top-color: var(--color-accent); }
+.vp-kpi-departments { border-top-color: #8B5CF6; }
+.vp-kpi-admissions { border-top-color: var(--color-success); }
+.vp-kpi-approvals { border-top-color: var(--color-warning); }
+.vp-kpi-forms { border-top-color: #14B8A6; }
+
+.vp-kpi-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  margin-bottom: var(--spacing-sm);
+  min-width: 0;
+  gap: var(--spacing-sm);
+}
+
+.vp-kpi-icon-wrapper {
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background-color: rgba(255, 255, 255, 0.03);
+  flex-shrink: 0;
+}
+
+.vp-kpi-icon {
+  width: 20px;
+  height: 20px;
+}
+
+.vp-kpi-value {
+  font-size: 2rem;
+  font-weight: 800;
+  color: var(--text-primary);
+  margin: 0 0 4px 0;
+  line-height: 1;
+}
+
+.vp-kpi-label {
+  font-size: 0.875rem;
+  color: var(--text-secondary);
+  font-weight: 500;
+  margin: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  flex: 1;
+}
+
+.vp-kpi-trend {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  margin-top: var(--spacing-md);
+}
+
+.vp-trend-up { color: var(--color-success); }
+.vp-trend-down { color: var(--color-danger); }
+.vp-trend-neutral { color: var(--text-muted); }
+
+/* Quick Action Cards */
+.vp-action-card {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: var(--spacing-md);
+  padding: var(--spacing-md);
+  cursor: pointer;
+  min-width: 0;
+}
+
+.vp-action-card:hover {
+  background-color: var(--bg-card-hover);
+  transform: translateY(-2px);
+}
+
+.vp-action-icon {
+  width: 32px;
+  height: 32px;
+  color: var(--color-primary);
+}
+
+.vp-action-text {
+  font-weight: 600;
+  color: var(--text-primary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Timeline Activity */
+.vp-timeline {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-md);
+}
+
+.vp-timeline-item {
+  display: flex;
+  gap: var(--spacing-md);
+  position: relative;
+}
+
+.vp-timeline-item:not(:last-child)::after {
+  content: '';
+  position: absolute;
+  top: 32px;
+  bottom: -16px;
+  left: 15px;
+  width: 2px;
+  background-color: var(--border-subtle);
+}
+
+.vp-timeline-icon {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background-color: var(--bg-primary);
+  border: 2px solid var(--border-subtle);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 2;
+}
+
+.vp-timeline-icon svg {
+  width: 14px;
+  height: 14px;
+}
+
+.vp-timeline-content {
+  flex: 1;
+  padding-bottom: var(--spacing-xs);
+  min-width: 0;
+}
+
+.vp-timeline-title {
+  font-weight: 600;
+  color: var(--text-primary);
+  font-size: 0.9rem;
+  margin: 0 0 4px 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.vp-timeline-desc {
+  color: var(--text-secondary);
+  font-size: 0.8rem;
+  margin: 0 0 4px 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.vp-timeline-time {
+  font-size: 0.75rem;
+  color: var(--text-muted);
+}
+
+/* Tasks */
+.vp-task-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: var(--spacing-sm) 0;
+  border-bottom: 1px solid var(--border-subtle);
+  min-width: 0;
+  gap: var(--spacing-md);
+}
+
+.vp-task-item:last-child {
+  border-bottom: none;
+}
+
+.vp-task-info {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+  flex: 1;
+}
+
+.vp-task-title {
+  font-weight: 600;
+  font-size: 0.9rem;
+  color: var(--text-primary);
+  line-height: 1.3;
+}
+
+.vp-task-type {
+  font-size: 0.75rem;
+  color: var(--text-secondary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.vp-badge-tag {
+  padding: 4px 8px;
+  border-radius: var(--radius-badge);
+  font-size: 0.7rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  flex-shrink: 0;
+}
+
+.vp-badge-high { background-color: var(--color-danger-bg); color: var(--color-danger); }
+.vp-badge-medium { background-color: var(--color-warning-bg); color: var(--color-warning); }
+.vp-badge-low { background-color: var(--color-success-bg); color: var(--color-success); }

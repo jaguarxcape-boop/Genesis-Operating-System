@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { ShieldAlert, ArrowRight, ArrowLeft, Copy, CheckCircle, FileText, Upload, AlertTriangle } from 'lucide-react';
+import { ShieldAlert, ArrowRight, ArrowLeft, Copy, CheckCircle, FileText, Upload, AlertTriangle, GraduationCap, Briefcase } from 'lucide-react';
 import PremiumButton from '../Common/PremiumButton';
 import PremiumModal from '../Common/PremiumModal';
 import { registerStudentProfile, registerTeacherProfile, registerUser, validateStudentCredentials } from '../../api/admin/people';
@@ -7,14 +7,14 @@ import {
   registerStudentProfile as vpRegisterStudentProfile,
   registerTeacherProfile as vpRegisterTeacherProfile,
   validateStudentCredentials as vpValidateStudentCredentials
-} from '../../api/teacher/vpAdmissions';
+} from '../../api/staff/vpAdmissions';
 import { getDepartments, getForms, getSubjects } from '../../api/admin/academics';
 import useTenantStore from '../../store/tenantStore';
 import { useAuthStore } from '../../store/authStore';
 import { usePremiumNotification } from '../../context/PremiumNotificationProvider';
 import './RegistrationModal.css';
 
-export default function RegistrationModal({ isOpen, onClose, onSuccess, isVP = false }) {
+export default function RegistrationModal({ isOpen, onClose, onSuccess, isVP = false, initialRole = 'STUDENT' }) {
   const { schoolId, schoolName } = useTenantStore();
   const { notify } = usePremiumNotification();
   const errorRef = useRef(null);
@@ -43,7 +43,8 @@ export default function RegistrationModal({ isOpen, onClose, onSuccess, isVP = f
     bece_result: null,
     qualification: 'DEGREE',
     specialization: 'GENERAL',
-    // Teacher employment details
+    staff_category: 'TEACHING',
+    // Staff employment details
     nationality: 'GHANAIAN',
     national_id: '',
     marital_status: 'SINGLE',
@@ -59,6 +60,8 @@ export default function RegistrationModal({ isOpen, onClose, onSuccess, isVP = f
   const [step, setStep] = useState(1);
   const [role, setRole] = useState('STUDENT');
   const [formData, setFormData] = useState(initialFormData);
+  const isTeachingStaff = role === 'STAFF' && formData.staff_category === 'TEACHING';
+  const isNonTeachingStaff = role === 'STAFF' && formData.staff_category === 'NON_TEACHING';
   
   const [generatedCreds, setGeneratedCreds] = useState(null);
   const [copyFeedback, setCopyFeedback] = useState(false);
@@ -70,10 +73,18 @@ export default function RegistrationModal({ isOpen, onClose, onSuccess, isVP = f
   const [isEmailTaken, setIsEmailTaken] = useState(false);
   const [error, setError] = useState('');
   const { user } = useAuthStore();
-  const isTeacherSummary = generatedCreds?.role === 'TEACHER';
-  const teacherEmailSent = isTeacherSummary && generatedCreds?.emailStatus === 'sent' && generatedCreds?.emailSent;
-  const teacherEmailFailed = isTeacherSummary && generatedCreds?.emailStatus === 'failed';
-  const teacherEmailSkipped = isTeacherSummary && generatedCreds?.emailStatus === 'skipped';
+  const permissions = user?.permissions || [];
+  const isSuperOrAdmin = user?.role === 'ADMIN' || user?.is_superuser;
+  const hasPerm = (key) => isSuperOrAdmin || permissions.includes(key);
+
+  const canRegisterStudent = hasPerm('students.manage_student_records') || hasPerm('accounts.manage_admissions');
+  const canRegisterStaff = hasPerm('staff.manage_staff_records');
+  const hasAnyRegistrationPerm = canRegisterStudent || canRegisterStaff;
+
+  const isStaffSummary = generatedCreds?.role === 'STAFF';
+  const staffEmailSent = isStaffSummary && generatedCreds?.emailStatus === 'sent' && generatedCreds?.emailSent;
+  const staffEmailFailed = isStaffSummary && generatedCreds?.emailStatus === 'failed';
+  const staffEmailSkipped = isStaffSummary && generatedCreds?.emailStatus === 'skipped';
 
   useEffect(() => {
     if (isOpen) {
@@ -86,6 +97,16 @@ export default function RegistrationModal({ isOpen, onClose, onSuccess, isVP = f
       setIsEmailTaken(false);
       setError('');
       setStep(1);
+
+      if (initialRole === 'STAFF' && canRegisterStaff) {
+        setRole('STAFF');
+      } else if (canRegisterStudent) {
+        setRole('STUDENT');
+      } else if (canRegisterStaff) {
+        setRole('STAFF');
+      } else {
+        setRole(null);
+      }
 
       const fetchLookups = async () => {
         try {
@@ -115,9 +136,8 @@ export default function RegistrationModal({ isOpen, onClose, onSuccess, isVP = f
         } catch (e) { console.error(e); }
       };
       fetchLookups();
-      setStep(1);
     }
-  }, [isOpen]);
+  }, [isOpen, canRegisterStudent, canRegisterStaff, initialRole]);
 
   const handleFileChange = (e, field) => {
     const file = e.target.files[0];
@@ -189,6 +209,17 @@ export default function RegistrationModal({ isOpen, onClose, onSuccess, isVP = f
     setError('');
     setGeneratedCreds(null);
 
+    if (role === 'STUDENT' && !canRegisterStudent) {
+      setError('You do not have security clearance to register student records.');
+      setLoading(false);
+      return;
+    }
+    if (role === 'STAFF' && !canRegisterStaff) {
+      setError('You do not have security clearance to register staff records.');
+      setLoading(false);
+      return;
+    }
+
     try {
       const form = new FormData();
       
@@ -248,12 +279,12 @@ export default function RegistrationModal({ isOpen, onClose, onSuccess, isVP = f
         notify('🎉 Student enrolled successfully!', 'success');
         setStep(3);
       } else {
-        // Teacher onboarding path
+        // Staff onboarding path (teaching + non-teaching)
         const form = new FormData();
         const targetSchool = schoolId || formData.school_id;
         if (targetSchool) form.append('school', targetSchool);
 
-        // Map to TeacherProfileAdminSerializer expectations (user_ prefix for auth)
+        // Map to StaffProfileAdminSerializer expectations (user_ prefix for auth)
         form.append('user_first_name', formData.first_name);
         form.append('user_last_name', formData.last_name);
         if (formData.other_names) form.append('user_other_names', formData.other_names);
@@ -261,39 +292,46 @@ export default function RegistrationModal({ isOpen, onClose, onSuccess, isVP = f
         if (formData.username) form.append('user_username', formData.username);
         if (formData.password) form.append('user_password', formData.password);
         
+        // Staff category (teaching vs non-teaching)
+        form.append('staff_category', formData.staff_category);
+        
         // Metadata fields
         form.append('hire_date', new Date().toISOString().split('T')[0]); // Default to today
-        form.append('department', formData.department_id);
+        if (formData.department_id) form.append('department', formData.department_id);
         form.append('qualification', formData.qualification);
-        form.append('specialization', formData.specialization);
+        if (formData.staff_category === 'TEACHING') {
+          form.append('specialization', formData.specialization);
+        }
         
         // Extended Standards
-        form.append('date_of_birth', formData.date_of_birth);
-        form.append('nationality', formData.nationality);
-        form.append('national_id', formData.national_id);
-        form.append('marital_status', formData.marital_status);
-        form.append('designation', formData.designation);
-        form.append('employment_type', formData.employment_type);
-        form.append('emergency_contact_name', formData.emergency_contact_name);
-        form.append('emergency_contact_phone', formData.emergency_contact_phone);
+        if (formData.date_of_birth) form.append('date_of_birth', formData.date_of_birth);
+        if (formData.nationality) form.append('nationality', formData.nationality);
+        if (formData.national_id) form.append('national_id', formData.national_id);
+        if (formData.marital_status) form.append('marital_status', formData.marital_status);
+        if (formData.designation) form.append('designation', formData.designation);
+        if (formData.employment_type) form.append('employment_type', formData.employment_type);
+        if (formData.emergency_contact_name) form.append('emergency_contact_name', formData.emergency_contact_name);
+        if (formData.emergency_contact_phone) form.append('emergency_contact_phone', formData.emergency_contact_phone);
         
         // Automation Triggers
         form.append('send_credentials_email', formData.send_credentials_email);
 
-        const apiRegisterTeacher = isVP ? vpRegisterTeacherProfile : registerTeacherProfile;
-        const response = await apiRegisterTeacher(form);
+        const apiRegisterStaff = isVP ? vpRegisterTeacherProfile : registerTeacherProfile;
+        const response = await apiRegisterStaff(form);
+        const categoryLabel = formData.staff_category === 'TEACHING' ? 'Teaching staff' : 'Non-teaching staff';
         setGeneratedCreds({
           username: response.user_username || formData.username,
           password: formData.password || 'Already set',
           name: `${formData.first_name} ${formData.last_name}`,
-          role: 'TEACHER',
+          role: 'STAFF',
+          staffCategory: formData.staff_category,
           emailStatus: response.credentials_email_status || (formData.send_credentials_email ? 'failed' : 'skipped'),
           emailSent: Boolean(response.credentials_email_sent),
           emailError: response.credentials_email_error || '',
           emailRecipient: response.credentials_email_recipient || formData.email || '',
         });
         setError('');
-        notify('🎉 Teacher account created successfully!', 'success');
+        notify(`🎉 ${categoryLabel} account created successfully!`, 'success');
         setStep(3);
       }
     } catch (err) {
@@ -331,7 +369,7 @@ export default function RegistrationModal({ isOpen, onClose, onSuccess, isVP = f
     <PremiumModal 
       isOpen={isOpen} 
       onClose={onClose} 
-      title={role === 'STUDENT' ? 'Add Student' : 'Add Teacher'}
+      title={role === 'STUDENT' ? 'Add Student' : 'Add Staff Member'}
       maxWidth="600px"
       closeOnOverlayClick={false}
     >
@@ -350,22 +388,24 @@ export default function RegistrationModal({ isOpen, onClose, onSuccess, isVP = f
 
         {step === 1 ? (
           <div className="registration-form-stack step-slide-in">
-            <div className="role-selector-group">
-              <button 
-                type="button" 
-                onClick={() => setRole('STUDENT')} 
-                className={`role-tab-btn ${role === 'STUDENT' ? 'active' : ''}`}
-              >
-                Student
-              </button>
-              <button 
-                type="button" 
-                onClick={() => setRole('TEACHER')} 
-                className={`role-tab-btn ${role === 'TEACHER' ? 'active' : ''}`}
-              >
-                Teacher
-              </button>
-            </div>
+            {canRegisterStudent && canRegisterStaff && (
+              <div className="role-selector-group">
+                <button 
+                  type="button" 
+                  onClick={() => setRole('STUDENT')} 
+                  className={`role-tab-btn ${role === 'STUDENT' ? 'active' : ''}`}
+                >
+                  Student
+                </button>
+                <button 
+                  type="button" 
+                  onClick={() => setRole('STAFF')} 
+                  className={`role-tab-btn ${role === 'STAFF' ? 'active' : ''}`}
+                >
+                  Staff
+                </button>
+              </div>
+            )}
 
             <div className="form-category-section category-institutional">
               <div className="input-field-group">
@@ -528,7 +568,7 @@ export default function RegistrationModal({ isOpen, onClose, onSuccess, isVP = f
               onClick={nextStep}
               disabled={credentialStatus !== 'validated' || isEmailTaken}
             >
-              {role === 'STUDENT' ? 'Continue to Academic Placement' : 'Continue to Teacher Details'} <ArrowRight className="u-ml-2 u-w-4 u-h-4" />
+              {role === 'STUDENT' ? 'Continue to Academic Placement' : 'Continue to Staff Details'} <ArrowRight className="u-ml-2 u-w-4 u-h-4" />
             </PremiumButton>
           </div>
         ) : step === 2 ? (
@@ -550,13 +590,88 @@ export default function RegistrationModal({ isOpen, onClose, onSuccess, isVP = f
               </div>
             </div>
 
+            {role === 'STAFF' && (
+              <div className="form-category-section category-staff-hero">
+                <div className="staff-category-hero-title">
+                  <span>Primary Staff Designation</span>
+                  <span className="req-ast">*</span>
+                </div>
+
+                <div className="staff-category-cards-grid">
+                  <div
+                    onClick={() => setFormData({ ...formData, staff_category: 'TEACHING', designation: 'SUBJECT_TEACHER' })}
+                    className={`staff-hero-card ${formData.staff_category === 'TEACHING' ? 'active-teaching' : ''}`}
+                  >
+                    <div className="staff-hero-icon teaching">
+                      <GraduationCap size={22} />
+                    </div>
+                    <div className="staff-hero-details">
+                      <div className="staff-hero-name">Teaching Staff</div>
+                      <div className="staff-hero-desc">Subject Teachers, Form Tutors, HODs, & Academic Instructors</div>
+                    </div>
+                    <div className="staff-hero-check">
+                      {formData.staff_category === 'TEACHING' && <CheckCircle size={18} />}
+                    </div>
+                  </div>
+
+                  <div
+                    onClick={() => setFormData({ ...formData, staff_category: 'NON_TEACHING', designation: 'ADMIN_STAFF', specialization: 'OTHER' })}
+                    className={`staff-hero-card ${formData.staff_category === 'NON_TEACHING' ? 'active-admin' : ''}`}
+                  >
+                    <div className="staff-hero-icon admin">
+                      <Briefcase size={22} />
+                    </div>
+                    <div className="staff-hero-details">
+                      <div className="staff-hero-name">Non-Teaching Staff</div>
+                      <div className="staff-hero-desc">Finance, HR, Security, Facilities, Transport, IT, & Support Personnel</div>
+                    </div>
+                    <div className="staff-hero-check">
+                      {formData.staff_category === 'NON_TEACHING' && <CheckCircle size={18} />}
+                    </div>
+                  </div>
+                </div>
+
+                <div className={`staff-category-hint ${formData.staff_category === 'NON_TEACHING' ? 'hint-admin' : 'hint-teaching'}`}>
+                  {formData.staff_category === 'TEACHING' ? (
+                    <>
+                      <GraduationCap size={14} />
+                      <span><strong>Teaching Role Active:</strong> Unlocks subject markbooks, grading registers, and class form assignments.</span>
+                    </>
+                  ) : (
+                    <>
+                      <Briefcase size={14} />
+                      <span><strong>Administrative Role Active:</strong> Configured for non-teaching operations, finance, or administrative rosters. Academic markbooks will be bypassed.</span>
+                    </>
+                  )}
+                </div>
+              </div>
+            )}
+
             <div className="form-category-section category-academic">
               <div className="form-grid-2">
                 <div className="input-field-group">
                   <label className="field-label">Department Assignment <span className="req-ast">*</span></label>
-                  <select required className="premium-input" value={formData.department_id} onChange={e => setFormData({...formData, department_id: e.target.value})}>
+                  <select required className="premium-input" value={formData.department_id} onChange={e => setFormData({ ...formData, department_id: e.target.value })}>
                     <option value="">Select Department</option>
-                    {lookups.depts.map(d => <option key={d.id} value={d.id}>{d.name}</option>)}
+                    {role === 'STAFF' ? (
+                      <>
+                        {formData.staff_category === 'TEACHING' ? (
+                          <optgroup label="Academic & Teaching Departments">
+                            {lookups.depts.filter(d => d.category !== 'ADMINISTRATIVE').map(d => (
+                              <option key={d.id} value={d.id}>{d.name}</option>
+                            ))}
+                          </optgroup>
+                        ) : (
+                          <optgroup label="Administrative & Operational Divisions">
+                            {lookups.depts.filter(d => d.category === 'ADMINISTRATIVE').map(d => (
+                              <option key={d.id} value={d.id}>{d.name}</option>
+                            ))}
+                          </optgroup>
+                        )}
+                      </>
+                    ) : (
+                      lookups.depts.map(d => <option key={d.id} value={d.id}>{d.name}</option>)
+                    )}
                   </select>
                 </div>
                 {role === 'STUDENT' && (
@@ -570,32 +685,36 @@ export default function RegistrationModal({ isOpen, onClose, onSuccess, isVP = f
                 )}
               </div>
 
-              {role === 'TEACHER' ? (
+              {role === 'STAFF' ? (
                 <div className="form-grid-2">
                   <div className="input-field-group">
                     <label className="field-label">Qualification <span className="req-ast">*</span></label>
                     <select required className="premium-input" value={formData.qualification} onChange={e => setFormData({...formData, qualification: e.target.value})}>
+                      <option value="CERTIFICATE">Certificate</option>
                       <option value="DIPLOMA">Diploma</option>
+                      <option value="HND">HND</option>
                       <option value="DEGREE">Bachelor Degree</option>
                       <option value="MASTERS">Masters Degree</option>
                       <option value="PHD">PhD</option>
                       <option value="OTHER">Other</option>
                     </select>
                   </div>
-                  <div className="input-field-group">
-                    <label className="field-label">Specialization <span className="req-ast">*</span></label>
-                    <select required className="premium-input" value={formData.specialization} onChange={e => setFormData({...formData, specialization: e.target.value})}>
-                      <option value="GENERAL">General / Primary</option>
-                      <option value="MATHEMATICS">Mathematics</option>
-                      <option value="ENGLISH">English</option>
-                      <option value="SCIENCE">Science</option>
-                      <option value="SOCIAL_STUDIES">Social Studies</option>
-                      <option value="COMPUTING">Computing</option>
-                      <option value="FRENCH">French</option>
-                      <option value="RME">RME</option>
-                      <option value="OTHER">Other</option>
-                    </select>
-                  </div>
+                  {isTeachingStaff && (
+                    <div className="input-field-group">
+                      <label className="field-label">Specialization <span className="req-ast">*</span></label>
+                      <select required className="premium-input" value={formData.specialization} onChange={e => setFormData({...formData, specialization: e.target.value})}>
+                        <option value="GENERAL">General / Primary</option>
+                        <option value="MATHEMATICS">Mathematics</option>
+                        <option value="ENGLISH">English</option>
+                        <option value="SCIENCE">Science</option>
+                        <option value="SOCIAL_STUDIES">Social Studies</option>
+                        <option value="COMPUTING">Computing</option>
+                        <option value="FRENCH">French</option>
+                        <option value="RME">RME</option>
+                        <option value="OTHER">Other</option>
+                      </select>
+                    </div>
+                  )}
                 </div>
               ) : (
                 <div className="form-grid-2">
@@ -664,7 +783,7 @@ export default function RegistrationModal({ isOpen, onClose, onSuccess, isVP = f
               </div>
             )}
 
-            {role === 'TEACHER' && (
+            {role === 'STAFF' && (
               <>
                 <div className="form-category-section category-identity">
                   <div className="form-section-label">Personal & Legal Compliance</div>
@@ -701,12 +820,18 @@ export default function RegistrationModal({ isOpen, onClose, onSuccess, isVP = f
                     <div className="input-field-group">
                       <label className="field-label">Primary Designation <span className="req-ast">*</span></label>
                       <select required className="premium-input" value={formData.designation} onChange={e => setFormData({...formData, designation: e.target.value})}>
-                        <option value="SUBJECT_TEACHER">Subject Teacher</option>
-                        <option value="CLASS_TEACHER">Class Teacher</option>
-                        <option value="HOD">Head of Department (HOD)</option>
-                        <option value="VICE_PRINCIPAL">Vice Principal</option>
-                        <option value="PRINCIPAL">Principal</option>
-                        <option value="ADMIN_STAFF">Administrative Staff</option>
+                        {isTeachingStaff ? (
+                          <>
+                            <option value="SUBJECT_TEACHER">Subject Teacher</option>
+                            <option value="CLASS_TEACHER">Class Teacher</option>
+                            <option value="HOD">Head of Department (HOD)</option>
+                          </>
+                        ) : (
+                          <>
+                            <option value="ADMIN_STAFF">Administrative Staff</option>
+                            <option value="OTHER">Other</option>
+                          </>
+                        )}
                       </select>
                     </div>
                     <div className="input-field-group">
@@ -813,7 +938,7 @@ export default function RegistrationModal({ isOpen, onClose, onSuccess, isVP = f
               <CheckCircle className="u-w-16 u-h-16 u-text-accent-gold u-animate-bounce" />
             </div>
             <h3 className="u-text-xl u-font-bold u-text-center u-mt-4">
-              {isTeacherSummary ? 'Teacher Added Successfully' : 'Enrollment Successful'}
+              {role === 'STAFF' ? 'Staff Member Added Successfully' : 'Enrollment Successful'}
             </h3>
             <p className="u-text-text-muted u-text-center u-mb-6">
                Login credentials generated for {generatedCreds?.name}.
@@ -863,10 +988,10 @@ export default function RegistrationModal({ isOpen, onClose, onSuccess, isVP = f
             </div>
 
             <p className="u-text-10px u-text-accent-gold-60 u-text-center u-mt-6 u-uppercase u-tracking-widest u-font-bold">
-              {isTeacherSummary
-                ? (teacherEmailSent
+              {role === 'STAFF'
+                ? (generatedCreds?.emailSent
                     ? 'Email delivery completed. Keep these credentials on record.'
-                    : 'Share these credentials with the teacher manually if email delivery did not complete.')
+                    : 'Share these credentials with the staff member manually if email delivery did not complete.')
                 : 'Share these credentials with the parent or student immediately.'}
             </p>
 

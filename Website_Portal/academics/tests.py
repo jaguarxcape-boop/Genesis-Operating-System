@@ -30,7 +30,7 @@ class AcademicsAuthorizationTests(TestCase):
             email='academics.teacher@stfrancis.test',
             password='TeacherPass123!',
             school=self.school,
-            role=User.Role.TEACHER,
+            role=User.Role.STAFF,
             first_name='Academics',
             last_name='Teacher',
             is_approved=True,
@@ -233,3 +233,61 @@ class AcademicsGradeRecalculateTests(TestCase):
         results = response.data['results']
         self.assertEqual(len(results), 1)
         self.assertEqual(float(results[0]['total_score']), float(refreshed.total_score))
+
+
+class DepartmentCategoryGuardrailTests(TestCase):
+    def setUp(self):
+        self.school = School.objects.create(
+            name='Guardrail Test School',
+            subdomain='guardrail-test'
+        )
+        self.academic_dept = Department.objects.create(
+            school=self.school,
+            name='Sciences',
+            category=Department.DepartmentCategory.ACADEMIC
+        )
+        self.admin_dept = Department.objects.create(
+            school=self.school,
+            name='Finance & Accounts',
+            category=Department.DepartmentCategory.ADMINISTRATIVE
+        )
+
+    def test_school_form_rejects_administrative_department(self):
+        form = SchoolForm(
+            school=self.school,
+            name='Basic 7',
+            code='B7',
+            department=self.admin_dept
+        )
+        from django.core.exceptions import ValidationError
+        with self.assertRaisesMessage(ValidationError, "Classes can only be assigned to Academic"):
+            form.full_clean()
+
+    def test_subject_rejects_administrative_department(self):
+        subject = Subject(
+            school=self.school,
+            name='Mathematics',
+            code='MATH',
+            department=self.admin_dept
+        )
+        from django.core.exceptions import ValidationError
+        with self.assertRaisesMessage(ValidationError, "Subjects can only be assigned to Academic"):
+            subject.full_clean()
+
+    def test_academic_department_allowed_for_form_and_subject(self):
+        form = SchoolForm(
+            school=self.school,
+            name='Basic 8',
+            code='B8',
+            department=self.academic_dept
+        )
+        form.full_clean()
+
+        subject = Subject(
+            school=self.school,
+            name='Physics',
+            code='PHYS',
+            department=self.academic_dept
+        )
+        subject.full_clean()
+

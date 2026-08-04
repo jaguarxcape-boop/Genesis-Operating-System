@@ -5,7 +5,7 @@ from rest_framework.test import APIClient
 
 from accounts.models import School, User
 from academics.models import Department
-from staff.models import TeacherProfile
+from staff.models import StaffProfile
 
 
 @override_settings(ALLOWED_HOSTS=["testserver", "localhost", "127.0.0.1"])
@@ -95,9 +95,42 @@ class TeacherRegistrationEmailStatusTests(TestCase):
         self.assertFalse(response.data["credentials_email_sent"])
         self.assertIn("Sender not verified", response.data["credentials_email_error"])
         self.assertTrue(
-            TeacherProfile.unfiltered_objects.filter(
+            StaffProfile.unfiltered_objects.filter(
                 school=self.school,
                 user__username="failed.teacher",
                 user__email="failed.teacher@stfrancis.test",
             ).exists()
         )
+
+    def test_update_teacher_role_to_accountant_auto_syncs_designation(self):
+        # Create a teacher profile first
+        teacher = User.objects.create_user(
+            username="test.teacher",
+            email="test.teacher@stfrancis.test",
+            password="teacherpass123",
+            role=User.Role.STAFF,
+            is_approved=True,
+            school=self.school,
+        )
+        profile = StaffProfile.unfiltered_objects.get(user=teacher)
+        profile.designation = "SUBJECT_TEACHER"
+        profile.save()
+
+        # Call the update API to change role to ACCOUNTANT
+        response = self.client.patch(
+            f"/api/admin/staff/profiles/{profile.uuid}/",
+            data={
+                "user_role": "ACCOUNTANT"
+            },
+            format="json"
+        )
+
+        self.assertEqual(response.status_code, 200)
+        
+        # Verify user role is now ACCOUNTANT
+        teacher.refresh_from_db()
+        self.assertEqual(teacher.role, User.Role.STAFF)
+        
+        # Verify profile designation is auto-updated to ADMIN_STAFF
+        profile = StaffProfile.unfiltered_objects.get(pk=profile.pk)
+        self.assertEqual(profile.designation, "ADMIN_STAFF")

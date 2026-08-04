@@ -1,11 +1,11 @@
 from rest_framework import serializers
-from .models import TeacherProfile, SubjectAssignmentToTeacher, FormAssignmentToTeacher
+from .models import StaffProfile, SubjectAssignment, FormAssignment
 from accounts.models import User
 from portal.api_mixins import TenantAwareSerializerMixin
 
-# Canonical specialization choices are enforced by TeacherProfile.TeacherSpecialization choices.
+# Canonical specialization choices are enforced by StaffProfile.StaffSpecialization choices.
 # This alias table allows CSV/inputs to map common human labels to canonical codes.
-TEACHER_SPECIALIZATION_ALIASES = {
+STAFF_SPECIALIZATION_ALIASES = {
     # empty/unknown-like
     '': 'OTHER',
     'OTHER': 'OTHER',
@@ -54,7 +54,7 @@ TEACHER_SPECIALIZATION_ALIASES = {
     'GENERALEDUCATION': 'GENERAL',
 }
 
-class TeacherProfileAdminSerializer(TenantAwareSerializerMixin, serializers.ModelSerializer):
+class StaffProfileAdminSerializer(TenantAwareSerializerMixin, serializers.ModelSerializer):
     user_email = serializers.EmailField(required=False)
 
     def __init__(self, *args, **kwargs):
@@ -78,20 +78,20 @@ class TeacherProfileAdminSerializer(TenantAwareSerializerMixin, serializers.Mode
         normalized_up = normalized.upper()
 
         # Direct alias resolution
-        mapped = TEACHER_SPECIALIZATION_ALIASES.get(normalized_up)
+        mapped = STAFF_SPECIALIZATION_ALIASES.get(normalized_up)
 
         # Secondary alias attempt: remove spaces (e.g. SOCIAL STUDIES -> SOCIALSTUDIES)
         if mapped is None:
             no_space = normalized_up.replace(' ', '')
             mapped = (
-                TEACHER_SPECIALIZATION_ALIASES.get(no_space)
-                or TEACHER_SPECIALIZATION_ALIASES.get(normalized_up.replace('-', '').replace('.', ''))
+                STAFF_SPECIALIZATION_ALIASES.get(no_space)
+                or STAFF_SPECIALIZATION_ALIASES.get(normalized_up.replace('-', '').replace('.', ''))
             )
 
         if mapped is None:
             mapped = 'OTHER'
 
-        canonical_keys = {c[0] for c in TeacherProfile.TeacherSpecialization.choices}
+        canonical_keys = {c[0] for c in StaffProfile.StaffSpecialization.choices}
 
         # Store warnings only when we actually had a non-empty input that didn't resolve.
         # Canonical values shouldn't warn.
@@ -113,7 +113,7 @@ class TeacherProfileAdminSerializer(TenantAwareSerializerMixin, serializers.Mode
     user_first_name = serializers.CharField(required=False)
     user_last_name = serializers.CharField(required=False)
     user_other_names = serializers.CharField(required=False, allow_null=True, allow_blank=True)
-    user_role = serializers.ChoiceField(choices=User.Role.choices, required=False)
+    user_role = serializers.CharField(required=False, allow_null=True, allow_blank=True)
     user_is_approved = serializers.BooleanField(required=False)
     employee_id = serializers.CharField(required=False, allow_null=True, allow_blank=True)
     department_name = serializers.CharField(source='department.name', read_only=True)
@@ -131,10 +131,10 @@ class TeacherProfileAdminSerializer(TenantAwareSerializerMixin, serializers.Mode
     send_credentials_email = serializers.BooleanField(write_only=True, default=True)
 
     class Meta:
-        model = TeacherProfile
+        model = StaffProfile
         fields = [
             'id', 'uuid', 'user_id', 'employee_id', 'hire_date', 'department', 'department_name',
-            'status', 'status_display', 'date_of_birth',
+            'staff_category', 'status', 'status_display', 'date_of_birth',
             'nationality', 'nationality_display', 'national_id', 'gender', 'gender_display',
             'marital_status', 'marital_status_display',
             'designation', 'designation_display',
@@ -143,7 +143,6 @@ class TeacherProfileAdminSerializer(TenantAwareSerializerMixin, serializers.Mode
             'emergency_contact_name', 'emergency_contact_phone', 'profile_picture',
             'user_email', 'user_username', 'user_password', 'user_first_name', 'user_last_name', 'user_other_names',
             'user_role', 'user_is_approved', 'send_credentials_email',
-            'vp_permissions',
             'assigned_forms', 'assigned_form_names',
             'created_at', 'updated_at'
         ]
@@ -151,7 +150,7 @@ class TeacherProfileAdminSerializer(TenantAwareSerializerMixin, serializers.Mode
 
     def get_assigned_forms(self, obj):
         # Fetch IDs of forms the teacher is assigned to in active terms
-        assignments = FormAssignmentToTeacher.objects.filter(
+        assignments = FormAssignment.objects.filter(
             teacher=obj,
             term__is_active=True
         ).values_list('form_id', flat=True)
@@ -159,7 +158,7 @@ class TeacherProfileAdminSerializer(TenantAwareSerializerMixin, serializers.Mode
 
     def get_assigned_form_names(self, obj):
         # Fetch names of forms the teacher is assigned to in active terms
-        assignments = FormAssignmentToTeacher.objects.filter(
+        assignments = FormAssignment.objects.filter(
             teacher=obj,
             term__is_active=True
         ).select_related('form')
@@ -203,7 +202,7 @@ class TeacherProfileAdminSerializer(TenantAwareSerializerMixin, serializers.Mode
 
         # 2. Create User
         # We ensure role is TEACHER and handle defaults
-        user_data.setdefault('role', User.Role.TEACHER)
+        user_data.setdefault('role', User.Role.STAFF)
         user_data.setdefault('is_approved', True)
         
         password = user_data.get('password')
@@ -221,7 +220,7 @@ class TeacherProfileAdminSerializer(TenantAwareSerializerMixin, serializers.Mode
 
         # 3. Create or Update the Profile record
         # A background signal might have already created a profile; update_or_create handles this.
-        instance, created = TeacherProfile.objects.using('default').update_or_create(
+        instance, created = StaffProfile.objects.using('default').update_or_create(
             user=user,
             defaults=validated_data
         )
@@ -276,6 +275,14 @@ class TeacherProfileAdminSerializer(TenantAwareSerializerMixin, serializers.Mode
         # 2. Update the Patient User metadata
         if user_changes:
             user = instance.user
+            if 'role' in user_changes:
+                target_role = user_changes['role']
+                if target_role in ['ACCOUNTANT', 'TEACHER']:
+                    user_changes['role'] = User.Role.STAFF
+                    if target_role == 'ACCOUNTANT':
+                        instance.designation = StaffProfile.Designation.ADMIN_STAFF
+                        instance.staff_category = StaffProfile.StaffCategory.NON_TEACHING
+                        instance.save()
             for attr, value in user_changes.items():
                 setattr(user, attr, value)
             user.save()
@@ -283,7 +290,7 @@ class TeacherProfileAdminSerializer(TenantAwareSerializerMixin, serializers.Mode
         # 3. Update the Profile metadata
         return super().update(instance, validated_data)
 
-class SubjectAssignmentToTeacherSerializer(TenantAwareSerializerMixin, serializers.ModelSerializer):
+class SubjectAssignmentSerializer(TenantAwareSerializerMixin, serializers.ModelSerializer):
     subject_name = serializers.SerializerMethodField()
     form_name = serializers.SerializerMethodField()
     teacher_name = serializers.SerializerMethodField()
@@ -291,7 +298,7 @@ class SubjectAssignmentToTeacherSerializer(TenantAwareSerializerMixin, serialize
     academic_year = serializers.CharField(source='term.year.year', read_only=True)
     
     class Meta:
-        model = SubjectAssignmentToTeacher
+        model = SubjectAssignment
         fields = [
             'id', 'teacher', 'teacher_name',
             'subject', 'subject_name',
@@ -310,14 +317,14 @@ class SubjectAssignmentToTeacherSerializer(TenantAwareSerializerMixin, serialize
     def get_form_name(self, obj):
         return obj.form.name if obj.form else "Unspecified Class"
 
-class FormAssignmentToTeacherSerializer(TenantAwareSerializerMixin, serializers.ModelSerializer):
+class FormAssignmentSerializer(TenantAwareSerializerMixin, serializers.ModelSerializer):
     form_name = serializers.SerializerMethodField()
     is_active = serializers.BooleanField(default=True)
     term_name = serializers.CharField(source='term.get_term_display', read_only=True)
     academic_year = serializers.CharField(source='term.year.year', read_only=True)
 
     class Meta:
-        model = FormAssignmentToTeacher
+        model = FormAssignment
         fields = [
             'id', 'teacher',
             'form', 'form_name',

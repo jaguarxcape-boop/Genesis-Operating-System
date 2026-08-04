@@ -7,9 +7,9 @@ sys.path.append(r'C:\Users\user\Documents\GitHub\St_Francis_Website_And_Portal\W
 os.environ.setdefault('DJANGO_SETTINGS_MODULE', 'Website_Portal.settings')
 django.setup()
 
-from staff.serializers import FormAssignmentToTeacherSerializer
+from staff.serializers import FormAssignmentSerializer
 
-serializer = FormAssignmentToTeacherSerializer()
+serializer = FormAssignmentSerializer()
 print("Serializer Fields and their required status:")
 for field_name, field in serializer.fields.items():
     if field_name == 'is_active':

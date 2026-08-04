@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { teacherGetAuditLog } from '../../api/teacher/teacher'
+import { teacherGetAuditLog } from '../../api/staff/teacher'
 import { PATHS } from '../../routes/paths'
 import { 
   History, 

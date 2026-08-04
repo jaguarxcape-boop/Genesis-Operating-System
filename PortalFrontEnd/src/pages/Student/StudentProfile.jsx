@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { fetchStudentProfile } from '../../api/student/profile';
+import { fetchStudentProfile, updateGuardianEmail } from '../../api/student/profile';
 import { useNavigate } from 'react-router-dom';
 import { PATHS } from '../../routes/paths';
 import { usePremiumNotification } from '../../context/PremiumNotificationProvider';
@@ -9,6 +9,13 @@ export default function StudentProfile() {
   const [profile, setProfile] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
+  
+  // Email Editing State
+  const [isEditingEmail, setIsEditingEmail] = useState(false);
+  const [newGuardianEmail, setNewGuardianEmail] = useState('');
+  const [isSavingEmail, setIsSavingEmail] = useState(false);
+  const { showPremiumNotification } = usePremiumNotification();
+
   const navigate = useNavigate();
 
    useEffect(() => {
@@ -39,6 +46,35 @@ export default function StudentProfile() {
   );
 
   const { student, current_enrollment, form_teacher, attendance_summary, enrollment_history, active_year } = profile || {};
+
+  const handleEditEmailClick = () => {
+    setNewGuardianEmail(student?.guardian_email || '');
+    setIsEditingEmail(true);
+  };
+
+  const handleSaveEmail = async () => {
+    try {
+      setIsSavingEmail(true);
+      await updateGuardianEmail(newGuardianEmail);
+      
+      // Update local state
+      setProfile(prev => ({
+        ...prev,
+        student: {
+          ...prev.student,
+          guardian_email: newGuardianEmail
+        }
+      }));
+      
+      setIsEditingEmail(false);
+      showPremiumNotification('success', 'Guardian email updated successfully.');
+    } catch (err) {
+      console.error(err);
+      showPremiumNotification('error', err.response?.data?.detail || 'Failed to update email.');
+    } finally {
+      setIsSavingEmail(false);
+    }
+  };
 
   return (
     <div className="student-profile">
@@ -104,6 +140,47 @@ export default function StudentProfile() {
             <div className="data-row">
               <span className="label">Guardian Phone</span>
               <span className="value">{student?.guardian_phone || '—'}</span>
+            </div>
+            <div className="data-row" style={isEditingEmail ? { alignItems: 'flex-start' } : {}}>
+              <span className="label" style={isEditingEmail ? { marginTop: '0.25rem' } : {}}>Guardian Email</span>
+              <span className="value" style={isEditingEmail ? { width: '100%', maxWidth: '300px' } : {}}>
+                {isEditingEmail ? (
+                  <div style={{ display: 'flex', gap: '0.5rem', width: '100%' }}>
+                    <input 
+                      type="email" 
+                      value={newGuardianEmail}
+                      onChange={(e) => setNewGuardianEmail(e.target.value)}
+                      placeholder="Enter parent email"
+                      style={{ flexGrow: 1, padding: '0.5rem', borderRadius: '4px', border: '1px solid #cbd5e1', backgroundColor: '#f8fafc', color: '#0f172a', fontSize: '0.875rem' }}
+                      disabled={isSavingEmail}
+                    />
+                    <button 
+                      onClick={handleSaveEmail} 
+                      disabled={isSavingEmail}
+                      style={{ padding: '0.5rem 1rem', backgroundColor: '#0ea5e9', color: 'white', border: 'none', borderRadius: '4px', cursor: 'pointer', fontSize: '0.875rem' }}
+                    >
+                      {isSavingEmail ? '...' : 'Save'}
+                    </button>
+                    <button 
+                      onClick={() => setIsEditingEmail(false)} 
+                      disabled={isSavingEmail}
+                      style={{ padding: '0.5rem 1rem', backgroundColor: '#f1f5f9', color: '#64748b', border: '1px solid #cbd5e1', borderRadius: '4px', cursor: 'pointer', fontSize: '0.875rem' }}
+                    >
+                      Cancel
+                    </button>
+                  </div>
+                ) : (
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '1rem' }}>
+                    <span>{student?.guardian_email || 'Not provided'}</span>
+                    <button 
+                      onClick={handleEditEmailClick}
+                      style={{ background: 'none', border: 'none', color: '#0ea5e9', cursor: 'pointer', fontSize: '0.875rem', padding: '0' }}
+                    >
+                      Edit
+                    </button>
+                  </div>
+                )}
+              </span>
             </div>
           </div>
         </div>

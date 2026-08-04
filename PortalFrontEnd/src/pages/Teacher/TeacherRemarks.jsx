@@ -6,7 +6,7 @@ import {
   teacherGetAssignments,
   teacherImportRemarksChunked,
   teacherSubmitRemarks 
-} from '../../api/teacher/teacher'
+} from '../../api/staff/teacher'
 import { PATHS } from '../../routes/paths'
 import {
   MessageSquare,
@@ -267,7 +267,7 @@ export default function TeacherRemarks() {
         </div>
         <div className="selection-grid">
           {assignments.length > 0 ? assignments.map(fa => (
-            <div key={fa.id} className="selection-card" onClick={() => navigate(PATHS.TEACHER.REMARKS(fa.id))}>
+            <div key={fa.id} className="selection-card" onClick={() => navigate(PATHS.STAFF.REMARKS(fa.id))}>
               <div className="card-icon"><Users size={32} /></div>
               <h3>{fa.name}</h3>
               <p>{fa.department}</p>

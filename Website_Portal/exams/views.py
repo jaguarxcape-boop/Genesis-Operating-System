@@ -14,7 +14,7 @@ from .serializers import (
 )
 from academics.models import Subject, SchoolForm
 from students.models import StudentProfile, StudentEnrollment
-from portal.api.permissions import IsAdminOrVPReadOnly
+from portal.api.permissions import IsAdminOrManagerReadOnly
 
 
 class IsAdminOrTeacherReadOnly(IsAuthenticated):
@@ -47,19 +47,19 @@ class MockGradingScaleViewSet(viewsets.ModelViewSet):
 
 class MockExaminationViewSet(viewsets.ModelViewSet):
     serializer_class = MockExaminationSerializer
-    permission_classes = [IsAdminOrVPReadOnly]
+    permission_classes = [IsAdminOrManagerReadOnly]
     
     def get_queryset(self):
         user = self.request.user
         queryset = MockExamination.objects.all()
         if getattr(user, 'role', '') == 'TEACHER':
             try:
-                teacher_profile = user.teacher_profile
-                teacher_dept = teacher_profile.department
+                staff_profile = user.staff_profile
+                teacher_dept = staff_profile.department
                 assigned_forms = list(
-                    teacher_profile.form_assignments.filter(is_active=True).values_list('form_id', flat=True)
+                    staff_profile.form_assignments.filter(is_active=True).values_list('form_id', flat=True)
                 ) + list(
-                    teacher_profile.subjectassignmenttoteacher_set.values_list('form_id', flat=True)
+                    staff_profile.subjectassignmenttoteacher_set.values_list('form_id', flat=True)
                 )
                 
                 q_filter = Q(target_form_id__in=assigned_forms)
@@ -154,19 +154,19 @@ class MockExaminationViewSet(viewsets.ModelViewSet):
 
 class MockResultViewSet(viewsets.ModelViewSet):
     serializer_class = MockResultSerializer
-    permission_classes = [IsAdminOrVPReadOnly]
+    permission_classes = [IsAdminOrManagerReadOnly]
     
     def get_queryset(self):
         queryset = MockResult.objects.all()
         user = self.request.user
         if getattr(user, 'role', '') == 'TEACHER':
             try:
-                teacher_profile = user.teacher_profile
-                teacher_dept = teacher_profile.department
+                staff_profile = user.staff_profile
+                teacher_dept = staff_profile.department
                 assigned_forms = list(
-                    teacher_profile.form_assignments.filter(is_active=True).values_list('form_id', flat=True)
+                    staff_profile.form_assignments.filter(is_active=True).values_list('form_id', flat=True)
                 ) + list(
-                    teacher_profile.subjectassignmenttoteacher_set.values_list('form_id', flat=True)
+                    staff_profile.subjectassignmenttoteacher_set.values_list('form_id', flat=True)
                 )
                 
                 q_filter = Q(mock_exam__target_form_id__in=assigned_forms)
@@ -581,12 +581,12 @@ class MockResultViewSet(viewsets.ModelViewSet):
         
         if getattr(request.user, 'role', '') == 'TEACHER':
             try:
-                teacher_profile = request.user.teacher_profile
-                teacher_dept = teacher_profile.department
+                staff_profile = request.user.staff_profile
+                teacher_dept = staff_profile.department
                 assigned_forms = list(
-                    teacher_profile.form_assignments.filter(is_active=True).values_list('form_id', flat=True)
+                    staff_profile.form_assignments.filter(is_active=True).values_list('form_id', flat=True)
                 ) + list(
-                    teacher_profile.subjectassignmenttoteacher_set.values_list('form_id', flat=True)
+                    staff_profile.subjectassignmenttoteacher_set.values_list('form_id', flat=True)
                 )
                 
                 is_authorized = False
@@ -681,12 +681,12 @@ class MockResultViewSet(viewsets.ModelViewSet):
 
         if getattr(request.user, 'role', '') == 'TEACHER':
             try:
-                teacher_profile = request.user.teacher_profile
-                teacher_dept = teacher_profile.department
+                staff_profile = request.user.staff_profile
+                teacher_dept = staff_profile.department
                 assigned_forms = list(
-                    teacher_profile.form_assignments.filter(is_active=True).values_list('form_id', flat=True)
+                    staff_profile.form_assignments.filter(is_active=True).values_list('form_id', flat=True)
                 ) + list(
-                    teacher_profile.subjectassignmenttoteacher_set.values_list('form_id', flat=True)
+                    staff_profile.subjectassignmenttoteacher_set.values_list('form_id', flat=True)
                 )
                 
                 current_enr = student.current_enrollment

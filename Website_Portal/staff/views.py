@@ -2,23 +2,32 @@ from rest_framework import status, viewsets
 from rest_framework.decorators import action
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
-from .models import TeacherProfile, SubjectAssignmentToTeacher, FormAssignmentToTeacher
+from .models import StaffProfile, SubjectAssignment, FormAssignment
 from .serializers import (
-    TeacherProfileAdminSerializer, 
-    SubjectAssignmentToTeacherSerializer, 
-    FormAssignmentToTeacherSerializer
+    StaffProfileAdminSerializer, 
+    SubjectAssignmentSerializer, 
+    FormAssignmentSerializer
 )
 from portal.api_mixins import TenantAwareViewSetMixin
-from portal.api.permissions import IsAdminOrViceOfficialPermission
+from portal.api.permissions import HasSchoolManagementPermission, HasRequiredPermission
 
 class InternalAdminPermission(IsAuthenticated):
     def has_permission(self, request, view):
         is_authenticated = super().has_permission(request, view)
         return is_authenticated and getattr(request.user, 'role', '') == 'ADMIN'
 
-class TeacherProfileViewSet(TenantAwareViewSetMixin, viewsets.ModelViewSet):
-    serializer_class = TeacherProfileAdminSerializer
-    permission_classes = [IsAdminOrViceOfficialPermission]
+class StaffProfileViewSet(TenantAwareViewSetMixin, viewsets.ModelViewSet):
+    serializer_class = StaffProfileAdminSerializer
+    permission_classes = [HasRequiredPermission]
+    required_permissions = {
+        'list': ['staff.manage_staff_records'],
+        'retrieve': ['staff.manage_staff_records'],
+        'create': ['staff.manage_staff_records'],
+        'update': ['staff.manage_staff_records'],
+        'partial_update': ['staff.manage_staff_records'],
+        'destroy': ['staff.manage_staff_records'],
+        'bulk_import': ['staff.manage_staff_records'],
+    }
     lookup_field = 'uuid'
     pagination_class = None
 
@@ -35,7 +44,7 @@ class TeacherProfileViewSet(TenantAwareViewSetMixin, viewsets.ModelViewSet):
 
     def get_queryset(self):
         # TenantAwareModel.objects.all() already filters by school
-        return TeacherProfile.objects.all().select_related('user', 'department').order_by('-created_at')
+        return StaffProfile.objects.all().select_related('user', 'department').order_by('-created_at')
 
     @action(detail=False, methods=['post'], url_path='bulk-import')
     def bulk_import(self, request):
@@ -152,7 +161,7 @@ class TeacherProfileViewSet(TenantAwareViewSetMixin, viewsets.ModelViewSet):
         
         # STEP 1: Fetch all existing Ghana Cards for this school (tenant-aware uniqueness)
         existing_national_ids = set(
-            TeacherProfile.objects.filter(school=school).values_list('national_id', flat=True)
+            StaffProfile.objects.filter(school=school).values_list('national_id', flat=True)
         )
         
         # STEP 2: Check for duplicate Ghana Cards in the current batch
@@ -242,7 +251,7 @@ class TeacherProfileViewSet(TenantAwareViewSetMixin, viewsets.ModelViewSet):
 
                         if class_designation_id and profile.designation == 'CLASS_TEACHER':
                             if active_term:
-                                FormAssignmentToTeacher.objects.get_or_create(
+                                FormAssignment.objects.get_or_create(
                                     teacher=profile,
                                     form_id=class_designation_id,
                                     term=active_term,
@@ -265,7 +274,7 @@ class TeacherProfileViewSet(TenantAwareViewSetMixin, viewsets.ModelViewSet):
                                         for fname in form_names:
                                             form_obj = SchoolForm.objects.filter(school=school, name__iexact=fname).first()
                                             if form_obj:
-                                                SubjectAssignmentToTeacher.objects.get_or_create(
+                                                SubjectAssignment.objects.get_or_create(
                                                     teacher=profile,
                                                     subject=subject_obj,
                                                     form=form_obj,
@@ -316,23 +325,23 @@ class TeacherProfileViewSet(TenantAwareViewSetMixin, viewsets.ModelViewSet):
 
         return Response({'results': results, 'warnings': warnings_out})
 
-class SubjectAssignmentToTeacherViewSet(TenantAwareViewSetMixin, viewsets.ModelViewSet):
-    serializer_class = SubjectAssignmentToTeacherSerializer
-    permission_classes = [IsAdminOrViceOfficialPermission]
+class SubjectAssignmentViewSet(TenantAwareViewSetMixin, viewsets.ModelViewSet):
+    serializer_class = SubjectAssignmentSerializer
+    permission_classes = [HasSchoolManagementPermission]
 
     def get_queryset(self):
-        qs = SubjectAssignmentToTeacher.objects.all().select_related('subject', 'form', 'term')
+        qs = SubjectAssignment.objects.all().select_related('subject', 'form', 'term')
         teacher_id = self.request.query_params.get('teacher')
         if teacher_id:
             qs = qs.filter(teacher_id=teacher_id)
         return qs
 
-class FormAssignmentToTeacherViewSet(TenantAwareViewSetMixin, viewsets.ModelViewSet):
-    serializer_class = FormAssignmentToTeacherSerializer
-    permission_classes = [IsAdminOrViceOfficialPermission]
+class FormAssignmentViewSet(TenantAwareViewSetMixin, viewsets.ModelViewSet):
+    serializer_class = FormAssignmentSerializer
+    permission_classes = [HasSchoolManagementPermission]
 
     def get_queryset(self):
-        qs = FormAssignmentToTeacher.objects.all().select_related('form', 'term')
+        qs = FormAssignment.objects.all().select_related('form', 'term')
         teacher_id = self.request.query_params.get('teacher')
         if teacher_id:
             qs = qs.filter(teacher_id=teacher_id)

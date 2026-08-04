@@ -152,9 +152,9 @@ INSTALLED_APPS = [
     "students",
     "staff",
     "attendance",
-    "finance",
     "marketing",
     "exams",
+    "finance",
 ]
 
 MIDDLEWARE = [
@@ -383,6 +383,7 @@ REST_FRAMEWORK = {
         "token_refresh": "30/hour",
         "profile_mutation": "12/hour",
         "sensitive_user_action": "20/hour",
+        "online_payment": "10/hour",  # Payment init and verification (FINDING-08)
     },
 }
 
@@ -589,3 +590,7 @@ LOGGING = {
         },
     },
 }
+
+# Paystack Global Configuration
+PAYSTACK_PUBLIC_KEY = os.environ.get("PAYSTACK_PUBLIC_KEY", "")
+PAYSTACK_SECRET_KEY = os.environ.get("PAYSTACK_SECRET_KEY", "")

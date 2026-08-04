@@ -2,9 +2,12 @@ from accounts.models import User
 from portal.api.api_views import DashboardView
 from django.db.models import Sum
 
-user = User.unfiltered_objects.filter(role='ADMIN', email='nanayawfreduah@gmail.com').first()
+user = User.unfiltered_objects.filter(role='ADMIN').first()
+if not user:
+    user = User.unfiltered_objects.first()
+
 if user:
-    print(f"Found admin: {user.email}")
+    print(f"Found user: {user.email} (Role: {user.role}, School: {user.school})")
     view = DashboardView()
     try:
         response = view._get_admin_dashboard(user)
@@ -14,4 +17,4 @@ if user:
         import traceback
         traceback.print_exc()
 else:
-    print("No admin user found")
+    print("No user found at all")

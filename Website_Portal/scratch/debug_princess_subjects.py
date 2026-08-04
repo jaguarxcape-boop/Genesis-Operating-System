@@ -7,7 +7,7 @@ sys.path.append('Website_Portal')
 django.setup()
 
 from accounts.models import User
-from staff.models import SubjectAssignmentToTeacher
+from staff.models import SubjectAssignment
 from portal.tenant_context import set_current_school_id
 from academics.models import AcademicTerm
 
@@ -33,7 +33,7 @@ def check_princess():
     print(f"Term is active: {term.is_active}")
     print(f"Term year: {term.year} (ID: {term.year_id})")
     
-    assignments = SubjectAssignmentToTeacher.objects.filter(
+    assignments = SubjectAssignment.objects.filter(
         form=cur_enroll.form,
         term=term
     )

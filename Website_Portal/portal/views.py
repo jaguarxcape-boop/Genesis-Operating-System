@@ -6,7 +6,7 @@ from django.conf import settings
 from django.shortcuts import render, redirect
 from django.urls import reverse
 
-from .models import SubjectAssignmentToTeacher, User
+from .models import SubjectAssignment, User
 
 
 class PortalLoginView(LoginView):
@@ -58,7 +58,7 @@ def dashboard_router(request):
     if role == User.Role.ADMIN:
         return redirect('portal_admin:index')
 
-    if role == User.Role.TEACHER:
+    if role == User.Role.STAFF:
         return redirect('teacher:dashboard')
 
     if role == User.Role.STUDENT:
@@ -75,14 +75,14 @@ def teacher_dashboard(request):
         return approval_redirect
 
     # 1. Look up the logged-in user's Teacher Profile
-    # Assuming the user has a related teacher_profile (OneToOne)
+    # Assuming the user has a related staff_profile (OneToOne)
     try:
-        teacher = request.user.teacher_profile
+        teacher = request.user.staff_profile
     except AttributeError:
         return render(request, 'portal/error.html', {'message': "User has no teacher profile."})
     
     # 2. Find all active subject assignments for this teacher
-    assignments = SubjectAssignmentToTeacher.objects.filter(
+    assignments = SubjectAssignment.objects.filter(
         teacher=teacher,
         term__is_active=True # Only show assignments for the CURRENT term
     )
@@ -115,7 +115,7 @@ def unified_profile(request):
     """
     role = getattr(request.user, 'role', None)
     
-    if role == User.Role.TEACHER:
+    if role == User.Role.STAFF:
         return redirect('teacher:profile')
     
     elif role == User.Role.STUDENT:
@@ -132,7 +132,7 @@ def unified_assignments(request):
     """
     role = getattr(request.user, 'role', None)
     
-    if role == User.Role.TEACHER:
+    if role == User.Role.STAFF:
         return redirect('teacher:assignments')
     
     elif role == User.Role.STUDENT:
@@ -149,7 +149,7 @@ def unified_assignment_detail(request, assignment_id):
     """
     role = getattr(request.user, 'role', None)
     
-    if role == User.Role.TEACHER:
+    if role == User.Role.STAFF:
         return redirect('teacher:assignment_detail', assignment_id=assignment_id)
     
     elif role == User.Role.STUDENT:
@@ -167,7 +167,7 @@ def unified_grade_entry(request, assignment_id):
     """
     role = getattr(request.user, 'role', None)
     
-    if role == User.Role.TEACHER:
+    if role == User.Role.STAFF:
         return redirect('teacher:grade_entry', assignment_id=assignment_id)
     
     elif role == User.Role.STUDENT:
@@ -185,7 +185,7 @@ def unified_grades(request):
     """
     role = getattr(request.user, 'role', None)
     
-    if role == User.Role.TEACHER:
+    if role == User.Role.STAFF:
         return redirect('teacher:assignments')
     
     elif role == User.Role.STUDENT:
@@ -202,7 +202,7 @@ def unified_results(request):
     """
     role = getattr(request.user, 'role', None)
     
-    if role == User.Role.TEACHER:
+    if role == User.Role.STAFF:
         return render(request, 'portal/unified_results.html', {
             'user_role': 'TEACHER',
         })
@@ -221,7 +221,7 @@ def unified_audit_log(request):
     """
     role = getattr(request.user, 'role', None)
     
-    if role == User.Role.TEACHER:
+    if role == User.Role.STAFF:
         return redirect('teacher:audit_log')
     
     elif role == User.Role.STUDENT:

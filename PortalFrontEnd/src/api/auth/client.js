@@ -74,8 +74,25 @@ export async function apiRequest(endpoint, options = {}) {
     delete requestHeaders['Content-Type'];
   }
 
+  // Helper for fetch with strict timeout to prevent indefinite hangs
+  const fetchWithTimeout = async (fetchUrl, fetchOptions, timeoutMs = 30000) => {
+    const controller = new AbortController();
+    const timeoutId = setTimeout(() => controller.abort(), timeoutMs);
+    try {
+      const res = await fetch(fetchUrl, { ...fetchOptions, signal: controller.signal });
+      return res;
+    } catch (error) {
+      if (error.name === 'AbortError') {
+        throw new Error('Request timed out. The server took too long to respond.');
+      }
+      throw error;
+    } finally {
+      clearTimeout(timeoutId);
+    }
+  };
+
   // First request attempt
-  let response = await fetch(url, {
+  let response = await fetchWithTimeout(url, {
     method,
     headers: requestHeaders,
     // Ensure cookies are sent so Django can read/set csrftoken and session context.
@@ -97,7 +114,7 @@ export async function apiRequest(endpoint, options = {}) {
         'Authorization': `Bearer ${newAccessToken}`,
       }
 
-      response = await fetch(url, {
+      response = await fetchWithTimeout(url, {
         method,
         headers: retryHeaders,
         body: isFormData ? body : (body ? JSON.stringify(body) : undefined),

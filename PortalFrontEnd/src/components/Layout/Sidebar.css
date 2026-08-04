@@ -302,11 +302,11 @@
 }
 
 .sidebar-footer-premium {
-  padding: 1rem;
+  padding: 0.75rem;
   border-top: 1px solid var(--glass-border);
   display: flex;
   flex-direction: column;
-  gap: 0.75rem;
+  gap: 0.5rem;
   margin-top: 0; /* Remove auto margin - let flex handle it */
   flex-shrink: 0; /* Don't shrink */
   max-height: 200px; /* Cap footer height */
@@ -316,8 +316,8 @@
 .sidebar-temporal-context {
   display: flex;
   flex-direction: column;
-  gap: 0.6rem;
-  padding: 1rem;
+  gap: 0.4rem;
+  padding: 0.6rem 0.8rem;
   background: linear-gradient(135deg, rgba(212, 160, 23, 0.05) 0%, rgba(212, 160, 23, 0.02) 100%);
   border: 1px solid rgba(212, 160, 23, 0.15);
   border-radius: 12px;
@@ -327,8 +327,8 @@
 .temporal-tag {
   display: flex;
   align-items: center;
-  gap: 0.6rem;
-  font-size: 0.8rem;
+  gap: 0.4rem;
+  font-size: 0.75rem;
   font-weight: 700;
   color: var(--text-primary);
   letter-spacing: 0.04em;
@@ -337,8 +337,8 @@
 
 .temporal-tag svg {
   color: var(--genesis-gold);
-  width: 16px;
-  height: 16px;
+  width: 14px;
+  height: 14px;
   flex-shrink: 0;
   filter: drop-shadow(0 0 4px rgba(212, 160, 23, 0.3));
 }
@@ -347,12 +347,12 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  padding: 0.35rem 0.75rem;
+  padding: 0.25rem 0.6rem;
   background: linear-gradient(135deg, rgba(212, 160, 23, 0.15) 0%, rgba(212, 160, 23, 0.05) 100%);
   border: 1px solid rgba(212, 160, 23, 0.3);
   border-radius: 8px;
   color: var(--genesis-gold-light);
-  font-size: 0.75rem;
+  font-size: 0.7rem;
   font-weight: 800;
   text-transform: uppercase;
   letter-spacing: 0.08em;

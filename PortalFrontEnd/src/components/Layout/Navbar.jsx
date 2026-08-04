@@ -53,7 +53,9 @@ export default function Navbar({ onToggleSidebar }) {
 
         <div className="user-info desktop-only">
           <div className="user-details">
-            <span className="user-name">{user.full_name || user.username}</span>
+            <span className="user-name">
+              {user.first_name && user.last_name ? `${user.first_name} ${user.last_name}` : (user.full_name || user.username)}
+            </span>
             <span className={`role-badge role-${user.role?.toLowerCase()}`}>
               {user.role}
             </span>

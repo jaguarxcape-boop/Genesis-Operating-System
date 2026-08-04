@@ -10,23 +10,22 @@ from .api_views import (
     HealthCheckView,
     MeView,
     LogoutView,
-    PasswordChangeView, 
+    PasswordChangeView,
     DashboardView,
     AdminGradingCriteriaView,
-    AssistantHeadDashboardView,
-    VPGradingMonitorView,
-    VPAssignmentDeficitMonitorView,
-    AdminVPPermissionsView,
+    DisabledView,
 )
-from .vp_admissions_views import (
-    VPPendingUsersView,
-    VPApproveUserView,
-    VPStudentProfilesView,
-    VPStudentProfileDetailView,
-    VPValidateStudentCredentialsView,
-    VPStaffProfilesView,
-    VPStaffProfileDetailView,
+
+from .admin_views import (
+    AdminReportCardTemplatesView,
+    AdminReportCardTemplatePreviewView,
+    AdminSetReportCardTemplateView,
+    AdminAssignmentDeficitMonitorView,
+    AdminGradingMonitorView,
+    AdminOversightDashboardView,
 )
+
+
 from students.api.views import (
     StudentProfileView,
     StudentAttendanceView,
@@ -47,7 +46,7 @@ from .api_views import (
     TeacherGradeSubmitView,
     TeacherAttendanceSubmitView,
     TeacherRemarksSubmitView,
-    TeacherProfileView,
+    StaffProfileView,
     TeacherAssignmentDetailView,
     TeacherAuditLogView,
     TeacherPasswordChangeView,
@@ -101,129 +100,129 @@ urlpatterns = [
     ),
     # --- Teacher Features ---
     path(
-        "teacher/assignments/",
+        "staff/assignments/",
         TeacherAssignmentsView.as_view(),
         name="api_teacher_assignments",
     ),
     path(
-        "teacher/class-students/",
+        "staff/class-students/",
         TeacherClassStudentsView.as_view(),
         name="api_teacher_class_students",
     ),
     path(
-        "teacher/class-analytics/",
+        "staff/class-analytics/",
         TeacherClassAnalyticsView.as_view(),
         name="api_teacher_class_analytics",
     ),
     path(
-        "teacher/submit-grades/",
+        "staff/submit-grades/",
         TeacherGradeSubmitView.as_view(),
         name="api_teacher_submit_grades",
     ),
     path(
-        "teacher/submit-attendance/",
+        "staff/submit-attendance/",
         TeacherAttendanceSubmitView.as_view(),
         name="api_teacher_submit_attendance",
     ),
     path(
-        "teacher/submit-remarks/", 
+        "staff/submit-remarks/",
         TeacherRemarksSubmitView.as_view(),
         name="api_teacher_submit_remarks",
     ),
-    path("teacher/profile/", TeacherProfileView.as_view(), name="api_teacher_profile"),
+    path("staff/profile/", StaffProfileView.as_view(), name="api_staff_profile"),
     path(
-        "teacher/assignment-detail/<int:assignment_id>/",
+        "staff/assignment-detail/<int:assignment_id>/",
         TeacherAssignmentDetailView.as_view(),
         name="api_teacher_assignment_detail",
     ),
     path(
-        "teacher/audit-log/",
+        "staff/audit-log/",
         TeacherAuditLogView.as_view(),
         name="api_teacher_audit_log",
     ),
     path(
-        "teacher/change-password/",
+        "staff/change-password/",
         TeacherPasswordChangeView.as_view(),
         name="api_teacher_change_password",
     ),
     path(
-        "teacher/attendance-register/",
+        "staff/attendance-register/",
         TeacherAttendanceRegisterView.as_view(),
         name="api_teacher_attendance_register",
     ),
     path(
-        "teacher/bulk-attendance/",
+        "staff/bulk-attendance/",
         TeacherBulkAttendanceView.as_view(),
         name="api_teacher_bulk_attendance",
     ),
     path(
-        "teacher/class-students/export/",
+        "staff/class-students/export/",
         TeacherClassExcelExportView.as_view(),
         name="api_teacher_class_export",
     ),
     path(
-        "teacher/class-students/import/",
+        "staff/class-students/import/",
         TeacherClassExcelImportView.as_view(),
         name="api_teacher_class_import",
     ),
     path(
-        "teacher/class-students/import-chunk/",
+        "staff/class-students/import-chunk/",
         TeacherChunkedImportView.as_view(),
         name="api_teacher_class_import_chunk",
     ),
     path(
-        "teacher/vp-dashboard/",
-        AssistantHeadDashboardView.as_view(),
+        "staff/vp-dashboard/",
+        AdminOversightDashboardView.as_view(),
         name="api_vp_dashboard",
     ),
     path(
-        "teacher/vp-grading-monitor/",
-        VPGradingMonitorView.as_view(),
+        "staff/vp-grading-monitor/",
+        DisabledView.as_view(),
         name="api_vp_grading_monitor",
     ),
     path(
-        "teacher/vp-assignment-deficits/",
-        VPAssignmentDeficitMonitorView.as_view(),
+        "staff/vp-assignment-deficits/",
+        DisabledView.as_view(),
         name="api_vp_assignment_deficits",
     ),
     # --- VP Admissions ---
     # Pending approvals
     path(
-        "teacher/vp-admissions/accounts/users/pending/",
-        VPPendingUsersView.as_view(),
+        "staff/vp-admissions/accounts/users/pending/",
+        DisabledView.as_view(),
         name="api_vp_pending_users",
     ),
     # Approve user
     path(
-        "teacher/vp-admissions/accounts/users/<uuid:user_uuid>/approve/",
-        VPApproveUserView.as_view(),
+        "staff/vp-admissions/accounts/users/<uuid:user_uuid>/approve/",
+        DisabledView.as_view(),
         name="api_vp_approve_user",
     ),
     # Students profiles + credential validation
     path(
-        "teacher/vp-admissions/students/profiles/",
-        VPStudentProfilesView.as_view(),
+        "staff/vp-admissions/students/profiles/",
+        DisabledView.as_view(),
         name="api_vp_student_profiles",
     ),
     path(
-        "teacher/vp-admissions/students/profiles/<uuid:uuid>/",
-        VPStudentProfileDetailView.as_view(),
+        "staff/vp-admissions/students/profiles/<uuid:uuid>/",
+        DisabledView.as_view(),
         name="api_vp_student_profile_detail",
     ),
     path(
-        "teacher/vp-admissions/students/profiles/validate_credentials/",
-        VPValidateStudentCredentialsView.as_view(),
+        "staff/vp-admissions/students/profiles/validate_credentials/",
+        DisabledView.as_view(),
         name="api_vp_validate_student_credentials",
     ),
     # Staff profiles
     path(
-        "teacher/vp-admissions/staff/profiles/",
-        VPStaffProfilesView.as_view(),
+        "staff/vp-admissions/staff/profiles/",
+        DisabledView.as_view(),
         name="api_vp_staff_profiles",
     ),
     path(
-        "teacher/vp-admissions/staff/profiles/<uuid:uuid>/",
-        VPStaffProfileDetailView.as_view(),
+        "staff/vp-admissions/staff/profiles/<uuid:uuid>/",
+        DisabledView.as_view(),
         name="api_vp_staff_profile_detail",
     ),
     # --- Admin Settings ---
@@ -232,16 +231,38 @@ urlpatterns = [
         AdminGradingCriteriaView.as_view(),
         name="api_admin_grading_criteria",
     ),
+    path(
+        "admin/assignment-deficits/",
+        AdminAssignmentDeficitMonitorView.as_view(),
+        name="api_admin_assignment_deficits",
+    ),
+    path(
+        "admin/grading-monitor/",
+        AdminGradingMonitorView.as_view(),
+        name="api_admin_grading_monitor",
+    ),
     path("admin/clearance/", AdminClearanceView.as_view(), name="api_admin_clearance"),
     path(
         "admin/clearance/toggle/",
         AdminClearanceToggleView.as_view(),
         name="api_admin_clearance_toggle",
     ),
+
+    # --- Admin: Report Card Designer ---
     path(
-        "admin/staff/<uuid:staff_uuid>/vp-permissions/",
-        AdminVPPermissionsView.as_view(),
-        name="api_admin_vp_permissions",
+        "admin/report-card/templates/",
+        AdminReportCardTemplatesView.as_view(),
+        name="api_admin_report_card_templates",
+    ),
+    path(
+        "admin/report-card/template-preview/",
+        AdminReportCardTemplatePreviewView.as_view(),
+        name="api_admin_report_card_template_preview",
+    ),
+    path(
+        "admin/report-card/set-template/",
+        AdminSetReportCardTemplateView.as_view(),
+        name="api_admin_set_report_card_template",
     ),
     # --- CSRF Seed (SPA helper) ---
     # GET /api/csrf/seed/

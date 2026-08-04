@@ -9,7 +9,7 @@ from .models import (
     StudentAttendanceRecord,
     StudentEnrollment,
     StudentProfile,
-    FormAssignmentToTeacher,
+    FormAssignment,
 )
 
 ATTENDED_STATUSES = {
@@ -198,7 +198,7 @@ def generate_open_calendar_days(term):
 
 
 @transaction.atomic
-def bulk_mark_present(form_assignment, teacher_profile, student_ids, calendar_day_ids):
+def bulk_mark_present(form_assignment, staff_profile, student_ids, calendar_day_ids):
     """
     Bulk mark attendance as PRESENT for selected students/days.
     
@@ -237,13 +237,13 @@ def bulk_mark_present(form_assignment, teacher_profile, student_ids, calendar_da
             form_assignment=form_assignment,
             calendar_day=day,
             defaults={
-                'marked_by': teacher_profile,
+                'marked_by': staff_profile,
                 'term': form_assignment.term,
                 'school': getattr(form_assignment, 'school', None),
             },
         )
         if created:
-            session.marked_by = teacher_profile
+            session.marked_by = staff_profile
             session.save()
         
         existing_records = StudentAttendanceRecord.objects.filter(
@@ -275,7 +275,7 @@ def bulk_mark_present(form_assignment, teacher_profile, student_ids, calendar_da
                     student_id=sid,
                     enrollment=enr,
                     attendance_status=StudentAttendanceRecord.AttendanceStatus.PRESENT,
-                    marked_by=teacher_profile,
+                    marked_by=staff_profile,
                     is_current=True,
                     version=1,
                 )
@@ -310,7 +310,7 @@ def bulk_mark_present(form_assignment, teacher_profile, student_ids, calendar_da
 
 
 @transaction.atomic
-def save_class_attendance_register(form_assignment, teacher_profile, enrollments, editable_days, posted_values, audit_context=None):
+def save_class_attendance_register(form_assignment, staff_profile, enrollments, editable_days, posted_values, audit_context=None):
     """
     Persist the class-teacher attendance grid for the currently editable open days.
 
@@ -351,11 +351,11 @@ def save_class_attendance_register(form_assignment, teacher_profile, enrollments
                     term=form_assignment.term,
                     school=getattr(form_assignment, 'school', None),
                     calendar_day=calendar_day,
-                    marked_by=teacher_profile,
+                    marked_by=staff_profile,
                 )
                 sessions[calendar_day_id] = session
             else:
-                session.marked_by = teacher_profile
+                session.marked_by = staff_profile
 
             submitted_student_ids = []
             for enrollment, status in non_blank_entries:
@@ -374,7 +374,7 @@ def save_class_attendance_register(form_assignment, teacher_profile, enrollments
                         student=enrollment.student,
                         enrollment=enrollment,
                         attendance_status=status,
-                        marked_by=teacher_profile,
+                        marked_by=staff_profile,
                         is_current=True,
                         version=(latest_record.version + 1) if latest_record else 1
                     )
@@ -386,7 +386,7 @@ def save_class_attendance_register(form_assignment, teacher_profile, enrollments
                             attendance_record=new_record,
                             old_status=latest_record.attendance_status if latest_record else None,
                             new_status=status,
-                            changed_by=teacher_profile.user,
+                            changed_by=staff_profile.user,
                             ip_address=audit_context.get('ip_address'),
                             user_agent=audit_context.get('user_agent')
                         )
@@ -419,7 +419,7 @@ def save_class_attendance_register(form_assignment, teacher_profile, enrollments
         ).delete()
 
         if StudentAttendanceRecord.objects.filter(session=session).exists():
-            session.marked_by = teacher_profile
+            session.marked_by = staff_profile
             session.is_submitted = False
             session.save()
         else:

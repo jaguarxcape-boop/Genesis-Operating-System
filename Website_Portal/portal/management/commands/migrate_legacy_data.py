@@ -7,7 +7,7 @@ from django.contrib.auth.hashers import make_password
 from django.utils.text import slugify
 from accounts.models import School, User
 from academics.models import AcademicYear, AcademicTerm, SchoolForm, Subject, Department, GradeResult, ClassTeacherRemark
-from staff.models import TeacherProfile
+from staff.models import StaffProfile
 from students.models import StudentProfile, StudentEnrollment
 
 from portal.tenant_context import set_current_school_id
@@ -150,10 +150,10 @@ class Command(BaseCommand):
                     'username': sno, 'email': email, 'first_name': (data.get('fname') or '').strip(),
                     'last_name': f"{(data.get('mname') or '').strip()} {(data.get('lname') or '').strip()}".strip(),
                     'password': self.default_password, 'school': self.school,
-                    'role': User.Role.TEACHER, 'is_approved': True
+                    'role': User.Role.STAFF, 'is_approved': True
                 }
             )
-            prof, _ = TeacherProfile.objects.get_or_create(user=user, school=self.school, defaults={'extra_data': {'legacy_id': sid}})
+            prof, _ = StaffProfile.objects.get_or_create(user=user, school=self.school, defaults={'extra_data': {'legacy_id': sid}})
             if sid: self.staff_cache[str(sid)] = prof
 
         elif table_name == 'admission':

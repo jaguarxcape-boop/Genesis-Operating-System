@@ -129,7 +129,7 @@ export default function DisciplinaryManager() {
     try {
       setLoadingAppeals(true);
       const res = await apiGet('/admin/students/appeal-tasks/');
-      setAppeals(res);
+      setAppeals(Array.isArray(res) ? res : res?.results || []);
     } catch (err) {
       setNotification({ type: 'error', message: 'Failed to load appeals.' });
     } finally {
@@ -141,7 +141,8 @@ export default function DisciplinaryManager() {
     try {
       setLoadingMerits(true);
       const res = await apiGet('/admin/students/conduct-transactions/');
-      const filtered = res.filter(t => t.points > 0);
+      const dataArray = Array.isArray(res) ? res : res?.results || [];
+      const filtered = dataArray.filter(t => t.points > 0);
       setMerits(filtered);
     } catch (err) {
       setNotification({ type: 'error', message: 'Failed to load merits ledger.' });

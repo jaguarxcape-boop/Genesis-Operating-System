@@ -9,7 +9,7 @@ django.setup()
 
 from academics.models import AcademicTerm, SchoolForm, Subject, Department
 from accounts.models import School
-from staff.models import TeacherProfile, FormAssignmentToTeacher, SubjectAssignmentToTeacher
+from staff.models import StaffProfile, FormAssignment, SubjectAssignment
 
 def research_assignments():
     for school in School.objects.all():
@@ -27,13 +27,13 @@ def research_assignments():
         
         # Counts
         forms = SchoolForm.objects.filter(school=school).count()
-        teachers = TeacherProfile.objects.filter(school=school).count()
+        teachers = StaffProfile.objects.filter(school=school).count()
         subjects = Subject.objects.filter(school=school).count()
         print(f"  Forms: {forms}, Teachers: {teachers}, Subjects: {subjects}")
         
         # Existing Assignments for this term
-        form_assigns = FormAssignmentToTeacher.objects.filter(term=term).count()
-        subj_assigns = SubjectAssignmentToTeacher.objects.filter(term=term).count()
+        form_assigns = FormAssignment.objects.filter(term=term).count()
+        subj_assigns = SubjectAssignment.objects.filter(term=term).count()
         print(f"  Existing for this term: FormTutors: {form_assigns}, SubjectTeachers: {subj_assigns}")
 
 if __name__ == "__main__":

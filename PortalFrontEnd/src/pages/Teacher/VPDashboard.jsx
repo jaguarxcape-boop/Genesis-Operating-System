@@ -8,7 +8,7 @@ import './VPDashboard.css'
 
 export default function VPDashboard() {
   useTitle('Vice Principal Dashboard')
-  const { user } = useAuthStore()
+  const { user, hasPermission } = useAuthStore()
 
   const [data, setData] = useState(null)
   const [loading, setLoading] = useState(true)
@@ -19,10 +19,10 @@ export default function VPDashboard() {
       try {
         setLoading(true)
         setError(null)
-        const res = await apiGet('/teacher/vp-dashboard/')
+        const res = await apiGet('/staff/vp-dashboard/')
         setData(res)
       } catch (e) {
-        setError(e.message || 'Failed to load VP dashboard')
+        setError(e.message || 'Failed to load oversight dashboard')
       } finally {
         setLoading(false)
       }
@@ -34,7 +34,7 @@ export default function VPDashboard() {
     return (
       <div className="vp-loading-screen">
         <div className="vp-spinner" />
-        <p>Loading VP dashboard...</p>
+        <p>Loading oversight dashboard...</p>
       </div>
     )
   }
@@ -60,31 +60,33 @@ export default function VPDashboard() {
   const completionPct = gradingHealth.completion_pct ?? 0
   const completionTone =
     completionPct >= 75 ? 'success' : completionPct >= 40 ? 'warning' : 'danger'
-  const vpPermissions = user?.teacher_profile?.vp_permissions || {}
+  const isSuperOrAdmin = user?.role === 'ADMIN' || user?.is_superuser
+  const hasPerm = (key) => isSuperOrAdmin || hasPermission(key)
+
   const admissionLinks = [
-    vpPermissions.can_approve_users && {
+    (hasPerm('accounts.manage_users_roles') || hasPerm('students.manage_student_records')) && {
       label: 'Pending approvals',
-      to: `${PATHS.TEACHER.VP_ADMISSIONS}?tab=approvals`,
+      to: `${PATHS.STAFF.VP_ADMISSIONS}?tab=approvals`,
       count: data.pending_approvals ?? null
     },
-    vpPermissions.can_manage_students && {
+    hasPerm('students.manage_student_records') && {
       label: 'Students',
-      to: `${PATHS.TEACHER.VP_ADMISSIONS}?tab=students`,
+      to: `${PATHS.STAFF.VP_ADMISSIONS}?tab=students`,
       count: institution.students ?? 0
     },
-    vpPermissions.can_manage_staff && {
+    hasPerm('staff.manage_staff_records') && {
       label: 'Teachers',
-      to: `${PATHS.TEACHER.VP_ADMISSIONS}?tab=staff`,
+      to: `${PATHS.STAFF.VP_ADMISSIONS}?tab=staff`,
       count: institution.teachers ?? 0
     },
-    (vpPermissions.can_manage_grading || vpPermissions.can_manage_deficits) && {
+    (hasPerm('academics.manage_curriculum') || hasPerm('academics.manage_academic_calendar')) && {
       label: 'Grading monitor',
-      to: PATHS.TEACHER.VP_GRADING,
+      to: PATHS.STAFF.VP_GRADING,
       count: gradingHealth.complete ?? 0
     },
-    (vpPermissions.can_manage_deficits || vpPermissions.can_manage_grading) && {
+    (hasPerm('academics.manage_curriculum') || hasPerm('academics.manage_academic_calendar')) && {
       label: 'Assignment deficits',
-      to: PATHS.TEACHER.VP_ASSIGNMENT_DEFICITS,
+      to: PATHS.STAFF.VP_ASSIGNMENT_DEFICITS,
       count: data?.assignment_deficits_summary?.deficit ?? null
     }
   ].filter(Boolean)
@@ -99,11 +101,11 @@ export default function VPDashboard() {
           </div>
         </div>
         <div className="vp-hero-right">
-          <Link to={PATHS.TEACHER.VP_ADMISSIONS} className="vp-cta-link">
-            VP Admissions
+          <Link to={PATHS.STAFF.VP_ADMISSIONS} className="vp-cta-link">
+            Admissions Hub
           </Link>
           {admissionLinks.length > 0 && (
-            <div className="vp-live-actions" aria-label="Live VP admissions actions">
+            <div className="vp-live-actions" aria-label="Live admissions actions">
               {admissionLinks.map((item) => (
                 <Link key={item.to} to={item.to} className="vp-live-action">
                   <span>{item.label}</span>
@@ -124,8 +126,8 @@ export default function VPDashboard() {
           <div className="vp-kpi-label">Departments</div>
           <div className="vp-kpi-value">{institution.departments ?? 0}</div>
         </div>
-        {vpPermissions.can_manage_staff ? (
-          <Link to={`${PATHS.TEACHER.VP_ADMISSIONS}?tab=staff`} className="glass-card vp-kpi-card vp-clickable-card">
+        {hasPerm('staff.manage_staff_records') ? (
+          <Link to={`${PATHS.STAFF.VP_ADMISSIONS}?tab=staff`} className="glass-card vp-kpi-card vp-clickable-card">
             <div className="vp-kpi-label">Teachers</div>
             <div className="vp-kpi-value">{institution.teachers ?? 0}</div>
             <div className="vp-card-action">Open staff admissions</div>
@@ -136,8 +138,8 @@ export default function VPDashboard() {
             <div className="vp-kpi-value">{institution.teachers ?? 0}</div>
           </div>
         )}
-        {vpPermissions.can_manage_students ? (
-          <Link to={`${PATHS.TEACHER.VP_ADMISSIONS}?tab=students`} className="glass-card vp-kpi-card vp-clickable-card">
+        {hasPerm('students.manage_student_records') ? (
+          <Link to={`${PATHS.STAFF.VP_ADMISSIONS}?tab=students`} className="glass-card vp-kpi-card vp-clickable-card">
             <div className="vp-kpi-label">Students</div>
             <div className="vp-kpi-value">{institution.students ?? 0}</div>
             <div className="vp-card-action">Open student admissions</div>
@@ -209,8 +211,8 @@ export default function VPDashboard() {
           <div className="glass-card vp-section">
             <div className="vp-section-header">
               <h2>Grading Health</h2>
-              {vpPermissions.can_manage_grading && (
-                <Link to={PATHS.TEACHER.VP_GRADING} className="vp-section-link">
+              {(hasPerm('academics.manage_curriculum') || hasPerm('academics.manage_academic_calendar')) && (
+                <Link to={PATHS.STAFF.VP_GRADING} className="vp-section-link">
                   Open monitor
                 </Link>
               )}
@@ -247,8 +249,8 @@ export default function VPDashboard() {
           <div className="glass-card vp-section">
             <div className="vp-section-header">
               <h2>Staff Monitoring</h2>
-              {vpPermissions.can_manage_staff && (
-                <Link to={`${PATHS.TEACHER.VP_ADMISSIONS}?tab=staff`} className="vp-section-link">
+              {hasPerm('staff.manage_staff_records') && (
+                <Link to={`${PATHS.STAFF.VP_ADMISSIONS}?tab=staff`} className="vp-section-link">
                   Manage staff
                 </Link>
               )}

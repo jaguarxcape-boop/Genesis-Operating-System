@@ -23,12 +23,21 @@ export default function Dashboard() {
         case 'ADMIN':
           targetPath = PATHS.ADMIN.DASHBOARD;
           break;
-        case 'TEACHER': {
-          const designation = user?.teacher_profile?.designation || user?.designation;
-          if (designation === 'VICE_PRINCIPAL') {
-            targetPath = PATHS.TEACHER.VP_DASHBOARD;
+        case 'ACCOUNTANT':
+          targetPath = PATHS.AUTH.LOGIN;
+          break;
+        case 'STAFF': {
+          const hasManagementPerm = user?.permissions?.some(p => [
+            'staff.manage_staff_records',
+            'academics.manage_academics',
+            'academics.manage_curriculum',
+            'accounts.manage_school_settings'
+          ].includes(p));
+
+          if (hasManagementPerm) {
+            targetPath = PATHS.STAFF.VP_DASHBOARD;
           } else {
-            targetPath = PATHS.TEACHER.DASHBOARD;
+            targetPath = PATHS.STAFF.DASHBOARD;
           }
           break;
         }

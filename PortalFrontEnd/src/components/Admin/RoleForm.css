@@ -163,16 +163,16 @@
 
 .permission-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
-  gap: 0.75rem;
+  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+  gap: 0.5rem;
 }
 
 .permission-item {
   display: flex;
-  align-items: flex-start;
-  gap: 0.75rem;
-  padding: 0.75rem;
-  border-radius: 10px;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 8px 12px;
+  border-radius: 8px;
   border: 1px solid var(--glass-border);
   background: rgba(255, 255, 255, 0.02);
   cursor: pointer;
@@ -189,30 +189,25 @@
   border-color: rgba(56, 189, 248, 0.3);
 }
 
+.permission-item.disabled-permission {
+  opacity: 0.5;
+  cursor: not-allowed;
+  background: rgba(15, 23, 42, 0.3);
+}
+
 .permission-checkbox {
-  margin-top: 0.25rem;
+  margin-top: 0;
   cursor: pointer;
   width: 16px;
   height: 16px;
   accent-color: var(--primary-accent);
 }
 
-.permission-info {
-  display: flex;
-  flex-direction: column;
-  gap: 0.25rem;
-}
-
 .permission-name {
-  font-size: 0.9rem;
+  font-size: 0.85rem;
   font-weight: 600;
   color: var(--text-primary);
-}
-
-.permission-code {
-  font-size: 0.75rem;
-  color: var(--text-muted);
-  font-family: monospace;
+  line-height: 1.2;
 }
 
 .role-form-actions {

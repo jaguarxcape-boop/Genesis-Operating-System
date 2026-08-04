@@ -965,7 +965,7 @@ export default function SetupWizard({ onComplete }) {
           <motion.div key="step5" className="setup-step-container" initial={{ opacity: 0, y: 30 }} animate={{ opacity: 1, y: 0 }}>
              <div className="setup-wizard-header">
                 <div className="setup-wizard-icon"><RefreshCcw size={28} /></div>
-                <h2 className="setup-wizard-title">Faculty Synchronization</h2>
+                <h2 className="setup-wizard-title">Teacher Assignment Synchronization</h2>
                 <p className="setup-wizard-subtitle">Preserve your institutional setup and "remember" previous configurations.</p>
             </div>
             <div className="setup-wizard-body">
@@ -1140,3 +1140,4 @@ export default function SetupWizard({ onComplete }) {
     </div>
   );
 }
+

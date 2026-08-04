@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react'
 import { useParams, useNavigate } from 'react-router-dom'
-import { teacherGetAssignmentDetail } from '../../api/teacher/teacher'
+import { teacherGetAssignmentDetail } from '../../api/staff/teacher'
 import { PATHS } from '../../routes/paths'
 import {
   BarChart,
@@ -85,7 +85,7 @@ export default function TeacherAssignmentAnalytics() {
   return (
     <div className="assignment-analytics">
       <div className="analytics-header">
-        <button className="btn-premium-secondary" style={{ padding: '8px 16px', borderRadius: '10px', marginBottom: '16px' }} onClick={() => navigate(PATHS.TEACHER.ASSIGNMENTS)}>
+        <button className="btn-premium-secondary" style={{ padding: '8px 16px', borderRadius: '10px', marginBottom: '16px' }} onClick={() => navigate(PATHS.STAFF.ASSIGNMENTS)}>
           <ChevronLeft size={20} />
           <span>Assignments</span>
         </button>
@@ -95,7 +95,7 @@ export default function TeacherAssignmentAnalytics() {
             <p className="subtitle">{data.form} • {data.term}</p>
           </div>
           <div className="header-actions">
-            <button className="btn-premium-cyan" onClick={() => navigate(PATHS.TEACHER.GRADES(assignmentId))}>
+            <button className="btn-premium-cyan" onClick={() => navigate(PATHS.STAFF.GRADES(assignmentId))}>
               <TrendingUp size={16} /> Update Marks
             </button>
           </div>

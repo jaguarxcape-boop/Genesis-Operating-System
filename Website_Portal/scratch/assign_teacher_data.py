@@ -11,7 +11,7 @@ django.setup()
 from django.db import transaction
 from accounts.models import School, User
 from academics.models import AcademicTerm, SchoolForm, Subject, Department
-from staff.models import TeacherProfile, SubjectAssignmentToTeacher, FormAssignmentToTeacher
+from staff.models import StaffProfile, SubjectAssignment, FormAssignment
 from portal.tenant_context import set_current_school_id
 
 def run_recovery(school_subdomain='st-francis-complex-school', sql_file='schoolinfo.sql'):
@@ -74,9 +74,9 @@ def run_recovery(school_subdomain='st-francis-complex-school', sql_file='schooli
 
     print(f"Found {len(legacy_id_to_no)} staff identity mappings and {len(subject_code_map)} subject mappings.")
 
-    # Second Pass: Load TeacherProfiles and map them to legacy IDs
+    # Second Pass: Load StaffProfiles and map them to legacy IDs
     staff_cache = {}
-    teachers = TeacherProfile.unfiltered_objects.filter(school=school).select_related('user')
+    teachers = StaffProfile.unfiltered_objects.filter(school=school).select_related('user')
     username_to_teacher = {t.user.username: t for t in teachers}
     
     updated_teachers = 0
@@ -165,7 +165,7 @@ def handle_teacher_class(data, school, staff_cache, form_cache, term_cache):
     term = term_cache.get(session)
     
     if teacher and form and term:
-        obj, created = FormAssignmentToTeacher.unfiltered_objects.get_or_create(
+        obj, created = FormAssignment.unfiltered_objects.get_or_create(
             school=school,
             teacher=teacher,
             form=form,
@@ -246,7 +246,7 @@ def handle_teacher_subject(data, school, staff_cache, form_cache, subject_list, 
         if not subject.forms.filter(pk=form.pk).exists():
             subject.forms.add(form)
             
-        obj, created = SubjectAssignmentToTeacher.unfiltered_objects.get_or_create(
+        obj, created = SubjectAssignment.unfiltered_objects.get_or_create(
             school=school,
             teacher=teacher,
             subject=subject,
@@ -267,14 +267,14 @@ def infer_department_choice(class_id):
     except: return Department.DepartmentChoices.UPPER_PRIMARY
 
 def sync_departments(school):
-    teachers = TeacherProfile.unfiltered_objects.filter(school=school, department__isnull=True)
+    teachers = StaffProfile.unfiltered_objects.filter(school=school, department__isnull=True)
     count = 0
     for teacher in teachers:
         # Try to find a department from Class Assignments
-        assignment = FormAssignmentToTeacher.unfiltered_objects.filter(teacher=teacher).first()
+        assignment = FormAssignment.unfiltered_objects.filter(teacher=teacher).first()
         if not assignment:
             # Try Subject Assignments
-            s_assignment = SubjectAssignmentToTeacher.unfiltered_objects.filter(teacher=teacher).first()
+            s_assignment = SubjectAssignment.unfiltered_objects.filter(teacher=teacher).first()
             if s_assignment:
                 dept = s_assignment.form.department
             else:

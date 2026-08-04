@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react'
 import { useParams, useNavigate } from 'react-router-dom'
-import { teacherGetClassStudents, teacherSubmitAttendance } from '../../api/teacher/teacher'
+import { teacherGetClassStudents, teacherSubmitAttendance } from '../../api/staff/teacher'
 import { usePremiumNotification } from '../../context/PremiumNotificationProvider'
 import './TeacherAttendance.css'
 

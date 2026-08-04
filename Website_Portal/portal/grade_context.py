@@ -1,6 +1,6 @@
 from django.db.models import Q
 
-from .models import GradeResult, StudentEnrollment, SubjectAssignmentToTeacher
+from .models import GradeResult, StudentEnrollment, SubjectAssignment
 
 
 def resolve_enrollment_for_grade(student, term):
@@ -122,7 +122,7 @@ def ensure_student_grade_rows_for_term(student_profile, term, *, subject_ids=Non
         return []
 
     assignments = (
-        SubjectAssignmentToTeacher.objects.select_related(
+        SubjectAssignment.objects.select_related(
             "subject", "form", "term__year"
         )
         .filter(form=enrollment.form, term=term)

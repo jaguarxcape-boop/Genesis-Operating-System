@@ -67,7 +67,6 @@ Genesis OS is a **multi-tenant SaaS school management platform** for Ghanaian JH
 - **Admission Numbers**: Auto-generated format: `{SCHOOL_ABBREV}/S/{YEAR}/{SEQUENCE:04d}`
 - **Academic Year Label**: Format `YYYY/YYYY` (e.g., `2025/2026`)
 - **Roles**: `ADMIN`, `TEACHER`, `ACCOUNTANT`, `STUDENT`, `PARENT` on `User.role`
-- **VP Permissions**: JSON field on `TeacherProfile.vp_permissions`, not Django permissions
 
 ## Testing
 

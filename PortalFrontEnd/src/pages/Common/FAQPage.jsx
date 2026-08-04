@@ -101,7 +101,7 @@ const FAQPage = () => {
       question: "How do I use the 'Magic Fill' feature for grades?",
       answer: (
         <>
-          Open any subject from your <Link to={PATHS.TEACHER.ASSIGNMENTS} className="faq-link">Classes & Subjects</Link> page. 
+          Open any subject from your <Link to={PATHS.STAFF.ASSIGNMENTS} className="faq-link">Classes & Subjects</Link> page. 
           You will see a purple gradient button labeled 'Magic Fill.'
         </>
       )
@@ -118,7 +118,7 @@ const FAQPage = () => {
       question: "How do I record weekly attendance?",
       answer: (
         <>
-          Go to your <Link to={PATHS.TEACHER.ASSIGNMENTS} className="faq-link">Classes & Subjects</Link> page and click 
+          Go to your <Link to={PATHS.STAFF.ASSIGNMENTS} className="faq-link">Classes & Subjects</Link> page and click 
           the 'Attendance' icon next to your class. Select the desired week to start recording.
         </>
       )
