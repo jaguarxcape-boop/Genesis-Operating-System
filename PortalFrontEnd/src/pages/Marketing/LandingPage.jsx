@@ -289,32 +289,8 @@ export default function LandingPage() {
                       </div>
                     ))}
                   </div>
-                </div>
+</div>
               </div>
-            </div>
-            <div className="student-profile-card">
-              <div className="student-portrait" role="img" aria-label="Portrait of Ghanaian student Ama Serwaa">
-                <span className="portrait-face">
-                  <span className="portrait-hair"></span>
-                  <span className="portrait-eye left"></span>
-                  <span className="portrait-eye right"></span>
-                  <span className="portrait-smile"></span>
-                </span>
-                <span className="portrait-uniform"></span>
-              </div>
-              <div>
-                <strong>Ama Serwaa</strong>
-                <span>JHS 2 Adinkra</span>
-                <small>Attendance 97% - Avg. 84%</small>
-              </div>
-            </div>
-            <div className="float-ui ui-left">
-              <Fingerprint className="u-text-cyan-400" />
-              <span>GES-ready records</span>
-            </div>
-            <div className="float-ui ui-right">
-              <Activity className="u-text-emerald-500" />
-              <span>GHS fee sync</span>
             </div>
           </div>
         </MotionDiv>
