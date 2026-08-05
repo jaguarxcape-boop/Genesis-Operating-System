@@ -175,7 +175,7 @@ class ChargeGenerationService:
                     charge_date=today
                 ).select_related('fee_category')
 
-                for charge in new_charges:
+                for charge in new_charges.iterator(chunk_size=1000):
                     EventDispatcher.emit(
                         school=school,
                         event_type=FinancialEventType.STUDENT_CHARGE_APPLIED,
