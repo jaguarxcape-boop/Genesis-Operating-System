@@ -91,6 +91,7 @@ export default function PersonDetailDrawer({ person, onClose, role, onUpdateSucc
 
   // Academics Lookups for Shortcuts
   const [academics, setAcademics] = useState({ subjects: [], forms: [], term: null });
+  const [academicsLoading, setAcademicsLoading] = useState(false);
   const [assignmentState, setAssignmentState] = useState({
     type: null, // 'subject' or 'form'
     targetId: '',
@@ -210,6 +211,7 @@ export default function PersonDetailDrawer({ person, onClose, role, onUpdateSucc
   };
 
   const fetchAcademics = async () => {
+    setAcademicsLoading(true);
     try {
       const [s, f, t, d] = await Promise.all([getSubjects(), getForms(), getTerms(), getDepartments()]);
       setAcademics({
@@ -220,6 +222,8 @@ export default function PersonDetailDrawer({ person, onClose, role, onUpdateSucc
       });
     } catch (err) {
       console.error('Academics lookup failed', err);
+    } finally {
+      setAcademicsLoading(false);
     }
   };
 
@@ -1166,57 +1170,66 @@ export default function PersonDetailDrawer({ person, onClose, role, onUpdateSucc
                     </div>
 
                     {/* Subject Assignment Form */}
-                    {assignmentState.type === 'subject' && (
-                      <div className="pdd-ft-form slide-in-bottom">
-                        <select
-                          className="pdd-input"
-                          value={assignmentState.targetId}
-                          onChange={(e) => setAssignmentState(prev => ({ ...prev, targetId: e.target.value }))}
-                        >
-                          <option value="">Select Subject</option>
-                          {academics.subjects
-                            .filter(s => s.department === person.department)
-                            .map(s => <option key={s.id} value={s.id}>{s.name}</option>)}
-                        </select>
-                        <select
-                          className="pdd-input"
-                          value={assignmentState.subTargetId}
-                          onChange={(e) => setAssignmentState(prev => ({ ...prev, subTargetId: e.target.value }))}
-                        >
-                          <option value="">Select Form / Class</option>
-                          {academics.forms
-                            .filter(f => f.department === person.department)
-                            .map(f => <option key={f.id} value={f.id}>{f.name}</option>)}
-                        </select>
-                        <PremiumButton
-                          variant="primary"
-                          size="sm"
-                          fullWidth
-                          onClick={handleCommitAssignment}
-                          loading={assignmentState.submitting}
-                          disabled={!assignmentState.targetId || !assignmentState.subTargetId}
-                        >
-                          Save Assignment
-                        </PremiumButton>
-                      </div>
-                    )}
+                    {assignmentState.type === 'subject' && (() => {
+                      const availableSubjects = academics.subjects.filter(s => s.department === person.department);
+                      const availableForms = academics.forms.filter(f => f.department === person.department);
+                      return (
+                        <div className="pdd-ft-form slide-in-bottom">
+                          <select
+                            className="pdd-input"
+                            value={assignmentState.targetId}
+                            onChange={(e) => setAssignmentState(prev => ({ ...prev, targetId: e.target.value }))}
+                            disabled={academicsLoading || availableSubjects.length === 0}
+                          >
+                            <option value="">
+                              {academicsLoading ? 'Loading subjects...' : availableSubjects.length === 0 ? 'No subjects found' : 'Select Subject'}
+                            </option>
+                            {availableSubjects.map(s => <option key={s.id} value={s.id}>{s.name}</option>)}
+                          </select>
+                          <select
+                            className="pdd-input"
+                            value={assignmentState.subTargetId}
+                            onChange={(e) => setAssignmentState(prev => ({ ...prev, subTargetId: e.target.value }))}
+                            disabled={academicsLoading || availableForms.length === 0}
+                          >
+                            <option value="">
+                              {academicsLoading ? 'Loading classes...' : availableForms.length === 0 ? 'No classes found' : 'Select Form / Class'}
+                            </option>
+                            {availableForms.map(f => <option key={f.id} value={f.id}>{f.name}</option>)}
+                          </select>
+                          <PremiumButton
+                            variant="primary"
+                            size="sm"
+                            fullWidth
+                            onClick={handleCommitAssignment}
+                            loading={assignmentState.submitting}
+                            disabled={!assignmentState.targetId || !assignmentState.subTargetId}
+                          >
+                            Save Assignment
+                          </PremiumButton>
+                        </div>
+                      );
+                    })()}
 
                     {/* Form Tutor Assignment Form */}
-                    {assignmentState.type === 'form' && (
-                      <div className="pdd-ft-form slide-in-bottom">
-                        <p className="pdd-muted-text">
-                          Assign {person.user_first_name} as the primary Form Tutor for selected class.
-                        </p>
-                        <select
-                          className="pdd-input"
-                          value={assignmentState.targetId}
-                          onChange={(e) => setAssignmentState(prev => ({ ...prev, targetId: e.target.value }))}
-                        >
-                          <option value="">Select Class</option>
-                          {academics.forms
-                            .filter(f => f.department === person.department)
-                            .map(f => <option key={f.id} value={f.id}>{f.name}</option>)}
-                        </select>
+                    {assignmentState.type === 'form' && (() => {
+                      const availableForms = academics.forms.filter(f => f.department === person.department);
+                      return (
+                        <div className="pdd-ft-form slide-in-bottom">
+                          <p className="pdd-muted-text">
+                            Assign {person.user_first_name} as the primary Form Tutor for selected class.
+                          </p>
+                          <select
+                            className="pdd-input"
+                            value={assignmentState.targetId}
+                            onChange={(e) => setAssignmentState(prev => ({ ...prev, targetId: e.target.value }))}
+                            disabled={academicsLoading || availableForms.length === 0}
+                          >
+                            <option value="">
+                              {academicsLoading ? 'Loading classes...' : availableForms.length === 0 ? 'No classes found' : 'Select Class'}
+                            </option>
+                            {availableForms.map(f => <option key={f.id} value={f.id}>{f.name}</option>)}
+                          </select>
                         <PremiumButton
                           variant="primary"
                           size="sm"
@@ -1228,7 +1241,8 @@ export default function PersonDetailDrawer({ person, onClose, role, onUpdateSucc
                           Assign Class Teacher
                         </PremiumButton>
                       </div>
-                    )}
+                      );
+                    })()}
 
                     {/* Feedback Message */}
                     {assignmentState.feedback && (

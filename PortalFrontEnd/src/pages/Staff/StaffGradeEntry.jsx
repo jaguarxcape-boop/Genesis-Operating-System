@@ -232,11 +232,15 @@ export default function StaffGradeEntry() {
     else if (field === 'project_work') max = criteria.project_work_max
     else if (field === 'exam_score') max = criteria.exam_max
 
-    if (value !== '' && (isNaN(value) || value < 0 || value > max)) return
+    let processedValue = value;
+    if (value !== '') {
+      if (isNaN(value) || value < 0 || value > max) return;
+      processedValue = Math.round(Number(value)).toString();
+    }
 
     setStudents(prev => prev.map(s => {
       if (s.id === studentId) {
-        const updatedScores = { ...s.scores, [field]: value === '' ? null : value }
+        const updatedScores = { ...s.scores, [field]: processedValue === '' ? null : processedValue }
         const { caSubtotal, total } = calculatePreviewTotals(updatedScores)
         
         // Check if all components are present for a full total preview
@@ -301,7 +305,7 @@ export default function StaffGradeEntry() {
     if (!criteria || isLocked) return
 
     setStudents(prev => prev.map(s => {
-      const randomScore = (max) => Math.round((Math.random() * (max * 0.4) + (max * 0.6)) * 10) / 10 // 60% to 100%
+      const randomScore = (max) => Math.round(Math.random() * (max * 0.4) + (max * 0.6)) // 60% to 100%, whole number
       
       const updatedScores = {
         test_1: randomScore(criteria.test_1_max),

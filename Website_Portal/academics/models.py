@@ -903,6 +903,14 @@ class GradeResult(TenantAwareModel):
         return "F9"
 
     def clean(self):
+        from decimal import Decimal, ROUND_HALF_UP
+        # Enforce whole numbers for all raw scores
+        for field in self.RAW_SCORE_FIELDS:
+            val = getattr(self, field)
+            if val is not None:
+                rounded_val = Decimal(str(val)).quantize(Decimal('1'), rounding=ROUND_HALF_UP)
+                setattr(self, field, rounded_val)
+
         if getattr(self, 'term_id', None):
             if self.term.ended_at or not self.term.is_active or not self.term.year.is_active:
                 raise ValidationError("This academic session is inactive or has ended. Grades are now read-only.")

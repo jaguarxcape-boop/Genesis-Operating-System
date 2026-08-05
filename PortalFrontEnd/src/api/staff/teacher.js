@@ -104,7 +104,7 @@ export async function teacherImportAssessmentsChunked(file, onProgress, expected
               if (!Number.isFinite(numericValue)) {
                 throw new Error(`Invalid numeric value for ${student.admission_number}.`);
               }
-              student[field] = numericValue;
+              student[field] = Math.round(numericValue);
             }
           });
         });
