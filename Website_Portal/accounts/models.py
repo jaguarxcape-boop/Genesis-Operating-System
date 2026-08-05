@@ -7,17 +7,29 @@ from portal.mixins import tenant_directory_path, TenantAwareManager, TenantAware
 
 import uuid
 
+
 def school_logo_path(instance, filename):
-    return f'tenants/{instance.id}/logo/{filename}'
+    return f"tenants/{instance.id}/logo/{filename}"
+
 
 class School(models.Model):
     """
     Core Tenant model for SaaS architecture.
     """
+
     uuid = models.UUIDField(default=uuid.uuid4, editable=False, unique=True)
     name = models.CharField(max_length=255)
-    abbreviation = models.CharField(max_length=10, blank=True, null=True, help_text="e.g. ADA for Advanced Dominion Academy")
-    subdomain = models.CharField(max_length=100, unique=True, help_text="e.g. adacademy for adacademy.genesisengine.net")
+    abbreviation = models.CharField(
+        max_length=10,
+        blank=True,
+        null=True,
+        help_text="e.g. ADA for Advanced Dominion Academy",
+    )
+    subdomain = models.CharField(
+        max_length=100,
+        unique=True,
+        help_text="e.g. adacademy for adacademy.genesisengine.net",
+    )
     logo = models.ImageField(upload_to=school_logo_path, blank=True, null=True)
     motto = models.CharField(max_length=255, blank=True, null=True)
     tagline = models.CharField(max_length=255, blank=True, null=True)
@@ -28,26 +40,26 @@ class School(models.Model):
     contact_email = models.EmailField(blank=True, null=True)
     mission_statement = models.TextField(blank=True, null=True)
     results_withholding_threshold = models.DecimalField(
-        max_digits=12, 
-        decimal_places=2, 
-        default=0.00, 
-        help_text="Debt amount at which results are automatically withheld."
+        max_digits=12,
+        decimal_places=2,
+        default=0.00,
+        help_text="Debt amount at which results are automatically withheld.",
     )
 
     REPORT_CARD_TEMPLATE_CHOICES = [
-        ('student-modern', 'Student Portal Modern'),
-        ('standard-classic', 'Standard Classic'),
+        ("student-modern", "Student Portal Modern"),
+        ("standard-classic", "Standard Classic"),
     ]
     report_card_template = models.CharField(
         max_length=50,
         choices=REPORT_CARD_TEMPLATE_CHOICES,
-        default='student-modern',
+        default="student-modern",
         help_text="Report card layout rendered on the student portal.",
     )
-    
+
     is_advanced_finance_enabled = models.BooleanField(
-        default=False, 
-        help_text="Enable Advanced Enterprise Finance capabilities (Accounting Core, Fiscal Controls, etc.)"
+        default=False,
+        help_text="Enable Advanced Enterprise Finance capabilities (Accounting Core, Fiscal Controls, etc.)",
     )
 
     created_at = models.DateTimeField(auto_now_add=True)
@@ -67,21 +79,26 @@ class Role(TenantAwareModel):
     Tenant-scoped Role model with assignable Django permissions.
     Roles are created by administrators and are not hard-coded.
     """
+
     school = models.ForeignKey(
-        'accounts.School',
+        "accounts.School",
         on_delete=models.CASCADE,
-        related_name='roles',
+        related_name="roles",
     )
     name = models.CharField(max_length=150)
     slug = models.SlugField(max_length=150)
     description = models.TextField(blank=True, null=True)
-    permissions = models.ManyToManyField(Permission, blank=True, related_name='custom_roles')
+    permissions = models.ManyToManyField(
+        Permission, blank=True, related_name="custom_roles"
+    )
     created_at = models.DateTimeField(auto_now_add=True)
 
     class Meta:
-        db_table = 'portal_role'
+        db_table = "portal_role"
         constraints = [
-            models.UniqueConstraint(fields=['school', 'slug'], name='unique_role_per_school')
+            models.UniqueConstraint(
+                fields=["school", "slug"], name="unique_role_per_school"
+            )
         ]
 
     def __str__(self):
@@ -89,28 +106,30 @@ class Role(TenantAwareModel):
             return f"{self.name} (@{self.school.subdomain})"
         return self.name
 
+
 class TenantAwareUserManager(UserManager, TenantAwareManager):
     """
     Extends both standard UserManager and TenantAwareManager.
-    Ensures that user queries are scoped to the current school and 
+    Ensures that user queries are scoped to the current school and
     automatically injects the school into new user instances.
     """
+
     def get_queryset(self):
         """
-        Overridden to allow global lookups (no school ID) for authentication 
+        Overridden to allow global lookups (no school ID) for authentication
         purposes, while still enforcing school isolation when a context IS present.
         """
-        # We explicitly use models.Manager to avoid MRO issues with TenantAwareManager's 
+        # We explicitly use models.Manager to avoid MRO issues with TenantAwareManager's
         # Fail-Closed get_queryset logic.
         queryset = models.Manager.get_queryset(self)
-        
+
         # 1. Soft Delete Filtering (mimics TenantAwareManager)
-        if not getattr(self, '_ignore_soft_delete', False):
+        if not getattr(self, "_ignore_soft_delete", False):
             queryset = queryset.filter(is_deleted=False)
-            
+
         # 2. Tenant Isolation logic
         from portal.tenant_context import get_current_school_id, is_genesis_root
-        
+
         # 1. Genesis Root Exception: Unfiltered access for the platform admin
         if is_genesis_root():
             return queryset
@@ -119,14 +138,14 @@ class TenantAwareUserManager(UserManager, TenantAwareManager):
         school_id = get_current_school_id()
         if school_id:
             return queryset.filter(school_id=school_id)
-            
+
         # 3. Fail-Closed: If no school context and not genesis_root, return zero records
         return queryset.none()
 
     def get_by_natural_key(self, username):
         """
-        Lookup by the globally unique handle. This allows internal tools 
-        and standard backends to identify the user uniquely even without 
+        Lookup by the globally unique handle. This allows internal tools
+        and standard backends to identify the user uniquely even without
         a school context.
         """
         # We MUST use the base queryset here to bypass the tenant filter,
@@ -134,28 +153,32 @@ class TenantAwareUserManager(UserManager, TenantAwareManager):
         return super().get_queryset().get(username_handle=username)
 
     def _create_user(self, username, email, password, **extra_fields):
-        # Ensure we don't accidentally create a user without a school 
+        # Ensure we don't accidentally create a user without a school
         # unless it's a superuser.
         from portal.tenant_context import get_current_school_id
-        if not extra_fields.get('is_superuser') and not extra_fields.get('school'):
+
+        if not extra_fields.get("is_superuser") and not extra_fields.get("school"):
             school_id = get_current_school_id()
             if school_id:
-                extra_fields['school_id'] = school_id
+                extra_fields["school_id"] = school_id
         return super()._create_user(username, email, password, **extra_fields)
 
+
 from portal.mixins import TenantAwareModel
+
 
 class User(AbstractUser, TenantAwareModel):
     """
     Core User model for the Genesis OS Platform.
     Handles authentication and Role-Based Access Control (RBAC).
     """
+
     uuid = models.UUIDField(default=uuid.uuid4, editable=False, unique=True)
-    
+
     # Globally unique identifier used by Django Auth
     # Format: username@subdomain (e.g. admin@adacademy)
     username_handle = models.CharField(
-        max_length=255, 
+        max_length=255,
         unique=True,
         null=True,
         blank=True,
@@ -164,70 +187,68 @@ class User(AbstractUser, TenantAwareModel):
 
     # Overriding the school field to allow NULL for global platform administrators
     school = models.ForeignKey(
-        'accounts.School', 
+        "accounts.School",
         on_delete=models.CASCADE,
         related_name="user_records",
-        null=True, 
-        blank=True
+        null=True,
+        blank=True,
     )
+
     class Role(models.TextChoices):
-        ADMIN = 'ADMIN', 'Admin'
-        STAFF = 'STAFF', 'Staff'
-        STUDENT = 'STUDENT', 'Student'
-        PARENT = 'PARENT', 'Parent'
- 
+        ADMIN = "ADMIN", "Admin"
+        STAFF = "STAFF", "Staff"
+        STUDENT = "STUDENT", "Student"
+        PARENT = "PARENT", "Parent"
 
     username_validator = UnicodeUsernameValidator()
 
     # Redefine username to be unique ONLY per school
     username = models.CharField(
-        _('username'),
+        _("username"),
         max_length=150,
-        help_text=_('Required. 150 characters or fewer. Letters, digits and @/./+/-/_ only.'),
+        help_text=_(
+            "Required. 150 characters or fewer. Letters, digits and @/./+/-/_ only."
+        ),
         validators=[username_validator],
-        unique=False, # We use UniqueConstraint instead
+        unique=False,  # We use UniqueConstraint instead
     )
 
     # Redefine email to confirm it is NOT globally unique, and allows NULL for optional student emails
-    email = models.EmailField(_('email address'), blank=True, null=True, unique=False)
-
+    email = models.EmailField(_("email address"), blank=True, null=True, unique=False)
 
     # In West African school systems, 'surname' is the standard for 'last_name'.
     # AbstractUser already provides 'first_name' and 'last_name'.
     other_names = models.CharField(max_length=100, blank=True, null=True)
-    
-    role = models.CharField(
-        max_length=20, 
-        choices=Role.choices, 
-        default=Role.STUDENT
-    )
+
+    role = models.CharField(max_length=20, choices=Role.choices, default=Role.STUDENT)
 
     # Custom, tenant-scoped roles (non-hardcoded). Kept alongside the legacy
     # `role` CharField for backward compatibility. New development should
     # prefer `roles` for multi-role assignment and permission checks.
-    roles = models.ManyToManyField('accounts.Role', blank=True, related_name='users')
-    
+    roles = models.ManyToManyField("accounts.Role", blank=True, related_name="users")
+
     # All users require approval by default.
     is_approved = models.BooleanField(default=False)
-    
+
     objects = TenantAwareUserManager()
     unfiltered_objects = models.Manager()
 
     # Authentication Configuration
-    USERNAME_FIELD = 'username_handle'
-    REQUIRED_FIELDS = ['username', 'first_name', 'last_name']
+    USERNAME_FIELD = "username_handle"
+    REQUIRED_FIELDS = ["username", "first_name", "last_name"]
 
     def __str__(self):
         full_name = f"{self.last_name}, {self.first_name}"
         if self.other_names:
             full_name += f" {self.other_names}"
         return f"{full_name} ({self.get_role_display()})"
-    
+
     def save(self, *args, **kwargs):
         # 1. Enforce school context early if missing (mirrors TenantAwareModel logic)
         # This is critical because username_handle calculation depends on self.school.subdomain
         if not self.school_id and not self.is_superuser:
             from portal.tenant_context import get_current_school_id
+
             context_school_id = get_current_school_id()
             if context_school_id:
                 self.school_id = context_school_id
@@ -235,7 +256,11 @@ class User(AbstractUser, TenantAwareModel):
         # 2. Force-sync the unique handle for auth to prevent mismatches
         if self.school_id:
             # We need the subdomain. Fetch directly from the DB to avoid relation cache issues.
-            subdomain = School.objects.filter(id=self.school_id).values_list('subdomain', flat=True).first()
+            subdomain = (
+                School.objects.filter(id=self.school_id)
+                .values_list("subdomain", flat=True)
+                .first()
+            )
             if subdomain:
                 self.username_handle = f"{self.username}@{subdomain}"
         else:
@@ -249,7 +274,7 @@ class User(AbstractUser, TenantAwareModel):
             self.is_approved = True
         elif self.is_staff and self.role == self.Role.ADMIN:
             self.is_approved = True
-            
+
         # 3. Email Normalization (Force-to-Null)
         # Ensures that empty or whitespace strings don't collide in the unique constraint.
         if self.email is not None:
@@ -260,42 +285,51 @@ class User(AbstractUser, TenantAwareModel):
         super().save(*args, **kwargs)
 
     class Meta:
-        db_table = 'portal_user'
+        db_table = "portal_user"
         constraints = [
-            models.UniqueConstraint(fields=['school', 'username'], name='unique_username_per_school'),
             models.UniqueConstraint(
-                fields=['school', 'email'], 
-                name='unique_email_per_school',
-                condition=models.Q(email__isnull=False) & ~models.Q(email='')
+                fields=["school", "username"], name="unique_username_per_school"
+            ),
+            models.UniqueConstraint(
+                fields=["school", "email"],
+                name="unique_email_per_school",
+                condition=models.Q(email__isnull=False) & ~models.Q(email=""),
             ),
         ]
 
+
 def admin_profile_path(instance, filename):
-    return tenant_directory_path(instance, filename, prefix='admin/photos')
+    return tenant_directory_path(instance, filename, prefix="admin/photos")
+
 
 class AdminProfile(TenantAwareModel):
     """
     Role-specific profile for Institutional Administrators.
     Stores metadata not present in the core User model.
     """
+
     school = models.ForeignKey(
-        'accounts.School', 
+        "accounts.School",
         on_delete=models.CASCADE,
         related_name="admin_profile_records",
-        null=True, 
-        blank=True
+        null=True,
+        blank=True,
     )
-    user = models.OneToOneField(User, on_delete=models.CASCADE, related_name='admin_profile')
-    profile_picture = models.ImageField(upload_to=admin_profile_path, blank=True, null=True)
+    user = models.OneToOneField(
+        User, on_delete=models.CASCADE, related_name="admin_profile"
+    )
+    profile_picture = models.ImageField(
+        upload_to=admin_profile_path, blank=True, null=True
+    )
     phone_number = models.CharField(max_length=20, blank=True, null=True)
     bio = models.TextField(blank=True, null=True)
-    
+
     # Audit metadata
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
 
     class Meta:
-        db_table = 'portal_adminprofile'
+        db_table = "portal_adminprofile"
 
     def save(self, *args, **kwargs):
         # Synchronize institutional context to parent User
@@ -304,8 +338,8 @@ class AdminProfile(TenantAwareModel):
             # or simply ensure User has the school.
             if self.user.school_id != self.school_id:
                 self.user.school_id = self.school_id
-                self.user.save(update_fields=['school', 'username_handle'])
-                
+                self.user.save(update_fields=["school", "username_handle"])
+
         super().save(*args, **kwargs)
 
     def __str__(self):
@@ -314,31 +348,31 @@ class AdminProfile(TenantAwareModel):
 
 class SecurityAuditLog(models.Model):
     class EventType(models.TextChoices):
-        LOGIN = 'LOGIN', 'Login'
-        TOKEN_REFRESH = 'TOKEN_REFRESH', 'Token Refresh'
-        LOGOUT = 'LOGOUT', 'Logout'
-        PASSWORD_CHANGE = 'PASSWORD_CHANGE', 'Password Change'
-        IDENTITY_CHANGE = 'IDENTITY_CHANGE', 'Identity Change'
-        PROFILE_UPDATE = 'PROFILE_UPDATE', 'Profile Update'
-        LOCKOUT = 'LOCKOUT', 'Lockout'
+        LOGIN = "LOGIN", "Login"
+        TOKEN_REFRESH = "TOKEN_REFRESH", "Token Refresh"
+        LOGOUT = "LOGOUT", "Logout"
+        PASSWORD_CHANGE = "PASSWORD_CHANGE", "Password Change"
+        IDENTITY_CHANGE = "IDENTITY_CHANGE", "Identity Change"
+        PROFILE_UPDATE = "PROFILE_UPDATE", "Profile Update"
+        LOCKOUT = "LOCKOUT", "Lockout"
 
     class Outcome(models.TextChoices):
-        SUCCESS = 'SUCCESS', 'Success'
-        FAILURE = 'FAILURE', 'Failure'
-        LOCKED = 'LOCKED', 'Locked'
-        INFO = 'INFO', 'Info'
+        SUCCESS = "SUCCESS", "Success"
+        FAILURE = "FAILURE", "Failure"
+        LOCKED = "LOCKED", "Locked"
+        INFO = "INFO", "Info"
 
     school = models.ForeignKey(
-        'accounts.School',
+        "accounts.School",
         on_delete=models.SET_NULL,
-        related_name='security_audit_logs',
+        related_name="security_audit_logs",
         null=True,
         blank=True,
     )
     user = models.ForeignKey(
-        'accounts.User',
+        "accounts.User",
         on_delete=models.SET_NULL,
-        related_name='security_audit_logs',
+        related_name="security_audit_logs",
         null=True,
         blank=True,
     )
@@ -352,25 +386,31 @@ class SecurityAuditLog(models.Model):
     created_at = models.DateTimeField(auto_now_add=True)
 
     class Meta:
-        db_table = 'portal_securityauditlog'
-        ordering = ['-created_at', '-id']
+        db_table = "portal_securityauditlog"
+        ordering = ["-created_at", "-id"]
         indexes = [
-            models.Index(fields=['user', 'created_at']),
-            models.Index(fields=['school', 'created_at']),
-            models.Index(fields=['identifier', 'created_at']),
-            models.Index(fields=['event_type', 'created_at']),
+            models.Index(fields=["user", "created_at"]),
+            models.Index(fields=["school", "created_at"]),
+            models.Index(fields=["identifier", "created_at"]),
+            models.Index(fields=["event_type", "created_at"]),
         ]
 
     def save(self, *args, **kwargs):
         from django.core.exceptions import ValidationError
+
         if self.pk:
-            raise ValidationError("Security audit logs are immutable and cannot be modified.")
+            raise ValidationError(
+                "Security audit logs are immutable and cannot be modified."
+            )
         super().save(*args, **kwargs)
 
     def delete(self, *args, **kwargs):
         from django.core.exceptions import ValidationError
-        raise ValidationError("Security audit logs are immutable and cannot be deleted.")
+
+        raise ValidationError(
+            "Security audit logs are immutable and cannot be deleted."
+        )
 
     def __str__(self):
-        subject = self.user.username if self.user_id else self.identifier or 'anonymous'
-        return f'{self.get_event_type_display()} {self.outcome} for {subject}'
+        subject = self.user.username if self.user_id else self.identifier or "anonymous"
+        return f"{self.get_event_type_display()} {self.outcome} for {subject}"
