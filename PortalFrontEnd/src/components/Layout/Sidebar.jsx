@@ -161,10 +161,30 @@ const StudentNav = () => {
 const AdminNav = ({ onSectionToggle }) => {
   const location = useLocation()
   const { roadmap, schoolDetails } = useAuthStore()
-  const isAdvancedMode = schoolDetails?.is_advanced_finance_enabled
   const { user } = useAuth()
   const isActive = (path) => location.pathname.startsWith(path)
   const isSuperOrAdmin = user?.role === 'ADMIN' || user?.is_superuser
+
+  // Load finance mode flags from backend
+  const [advancedAccounting, setAdvancedAccounting] = useState(false)
+  const [enterpriseModules, setEnterpriseModules] = useState(false)
+
+  useEffect(() => {
+    const token = sessionStorage.getItem('access_token')
+    if (!token) return
+    const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || ''
+    fetch(`${API_BASE_URL}/api/finance/settings/`, {
+      headers: { Authorization: `Bearer ${token}` },
+    })
+      .then(r => r.json())
+      .then(data => {
+        if (data?.features) {
+          setAdvancedAccounting(!!data.features.advanced_accounting)
+          setEnterpriseModules(!!data.features.enterprise_modules)
+        }
+      })
+      .catch(() => {})
+  }, [])
 
   // Section state management initialized with active route checking
   const [openSections, setOpenSections] = useState(() => ({
@@ -372,115 +392,249 @@ const AdminNav = ({ onSectionToggle }) => {
               </Link>
             )}
             
-            {/* 6. Cash Management */}
-            <div className="genesis-sidebar-divider my-2 border-t border-slate-700/50 mx-4" />
-            <div className="px-4 py-1 text-xs font-semibold text-slate-400 uppercase tracking-wider">Cash Management</div>
+            {/* 6. Cash Management — Enterprise only */}
+            {enterpriseModules && (
+              <>
+                <div className="genesis-sidebar-divider my-2 border-t border-slate-700/50 mx-4" />
+                <div className="px-4 py-1 text-xs font-semibold text-slate-400 uppercase tracking-wider">Cash Management</div>
 
-            {(hasRoutePermission(user, 'finance.view_cash_position') || isSuperOrAdmin) && (
-              <Link to={PATHS.ADMIN.FINANCE_CASH_POSITION} className={`nav-link-premium ${isActive(PATHS.ADMIN.FINANCE_CASH_POSITION) ? 'active' : ''}`}>
-                <PieChart size={20} /> <span>Cash Position</span>
-              </Link>
-            )}
-            {(hasRoutePermission(user, 'finance.view_bank_accounts') || isSuperOrAdmin) && (
-              <Link to={PATHS.ADMIN.FINANCE_CASH_ACCOUNTS} className={`nav-link-premium ${isActive(PATHS.ADMIN.FINANCE_CASH_ACCOUNTS) ? 'active' : ''}`}>
-                <Building2 size={20} /> <span>Bank Accounts</span>
-              </Link>
-            )}
-            {(hasRoutePermission(user, 'finance.import_bank_statements') || isSuperOrAdmin) && (
-              <Link to={PATHS.ADMIN.FINANCE_CASH_STATEMENTS} className={`nav-link-premium ${isActive(PATHS.ADMIN.FINANCE_CASH_STATEMENTS) ? 'active' : ''}`}>
-                <FileText size={20} /> <span>Bank Statements</span>
-              </Link>
-            )}
-            {(hasRoutePermission(user, 'finance.view_bank_reconciliation') || isSuperOrAdmin) && (
-              <Link to={PATHS.ADMIN.FINANCE_CASH_RECONCILIATION} className={`nav-link-premium ${isActive(PATHS.ADMIN.FINANCE_CASH_RECONCILIATION) ? 'active' : ''}`}>
-                <RefreshCw size={20} /> <span>Reconciliation</span>
-              </Link>
-            )}
-
-            {/* 6.5 Online Payments (Phase 12) */}
-            <div className="genesis-sidebar-divider my-2 border-t border-slate-700/50 mx-4" />
-            <div className="px-4 py-1 text-xs font-semibold text-slate-400 uppercase tracking-wider">Online Payments</div>
-
-            {(hasRoutePermission(user, 'finance.view_payment_transactions') || isSuperOrAdmin) && (
-              <Link to={PATHS.ADMIN.FINANCE_ONLINE_TRANSACTIONS} className={`nav-link-premium ${isActive(PATHS.ADMIN.FINANCE_ONLINE_TRANSACTIONS) ? 'active' : ''}`}>
-                <RefreshCw size={20} /> <span>Transactions</span>
-              </Link>
-            )}
-            {(hasRoutePermission(user, 'finance.manage_payment_gateways') || isSuperOrAdmin) && (
-              <Link to={PATHS.ADMIN.FINANCE_GATEWAYS} className={`nav-link-premium ${isActive(PATHS.ADMIN.FINANCE_GATEWAYS) ? 'active' : ''}`}>
-                <Settings size={20} /> <span>Gateways Config</span>
-              </Link>
-            )}
-            {(hasRoutePermission(user, 'finance.view_settlement_reports') || isSuperOrAdmin) && (
-              <Link to={PATHS.ADMIN.FINANCE_SETTLEMENTS} className={`nav-link-premium ${isActive(PATHS.ADMIN.FINANCE_SETTLEMENTS) ? 'active' : ''}`}>
-                <PieChart size={20} /> <span>Settlements</span>
-              </Link>
-            )}
-            {(hasRoutePermission(user, 'finance.view_webhook_logs') || isSuperOrAdmin) && (
-              <Link to={PATHS.ADMIN.FINANCE_WEBHOOK_LOGS} className={`nav-link-premium ${isActive(PATHS.ADMIN.FINANCE_WEBHOOK_LOGS) ? 'active' : ''}`}>
-                <History size={20} /> <span>Webhook Logs</span>
-              </Link>
+                {(hasRoutePermission(user, 'finance.view_cash_position') || isSuperOrAdmin) && (
+                  <Link to={PATHS.ADMIN.FINANCE_CASH_POSITION} className={`nav-link-premium ${isActive(PATHS.ADMIN.FINANCE_CASH_POSITION) ? 'active' : ''}`}>
+                    <PieChart size={20} /> <span>Cash Position</span>
+                  </Link>
+                )}
+                {(hasRoutePermission(user, 'finance.view_bank_accounts') || isSuperOrAdmin) && (
+                  <Link to={PATHS.ADMIN.FINANCE_CASH_ACCOUNTS} className={`nav-link-premium ${isActive(PATHS.ADMIN.FINANCE_CASH_ACCOUNTS) ? 'active' : ''}`}>
+                    <Building2 size={20} /> <span>Bank Accounts</span>
+                  </Link>
+                )}
+                {(hasRoutePermission(user, 'finance.import_bank_statements') || isSuperOrAdmin) && (
+                  <Link to={PATHS.ADMIN.FINANCE_CASH_STATEMENTS} className={`nav-link-premium ${isActive(PATHS.ADMIN.FINANCE_CASH_STATEMENTS) ? 'active' : ''}`}>
+                    <FileText size={20} /> <span>Bank Statements</span>
+                  </Link>
+                )}
+                {(hasRoutePermission(user, 'finance.view_bank_reconciliation') || isSuperOrAdmin) && (
+                  <Link to={PATHS.ADMIN.FINANCE_CASH_RECONCILIATION} className={`nav-link-premium ${isActive(PATHS.ADMIN.FINANCE_CASH_RECONCILIATION) ? 'active' : ''}`}>
+                    <RefreshCw size={20} /> <span>Reconciliation</span>
+                  </Link>
+                )}
+              </>
             )}
 
-            {/* 6.5. Payroll (Phase 13) */}
-            <div className="genesis-sidebar-divider my-2 border-t border-slate-700/50 mx-4" />
-            <div className="px-4 py-1 text-xs font-semibold text-slate-400 uppercase tracking-wider">Payroll</div>
-            {(hasRoutePermission(user, 'finance.view_payroll') || isSuperOrAdmin) && (
-              <Link to={PATHS.ADMIN.FINANCE_PAYROLL_DASHBOARD} className={`nav-link-premium ${isActive(PATHS.ADMIN.FINANCE_PAYROLL_DASHBOARD) ? 'active' : ''}`}>
-                <PieChart size={20} /> <span>Payroll Dashboard</span>
-              </Link>
-            )}
-            {(hasRoutePermission(user, 'finance.manage_payroll') || isSuperOrAdmin) && (
-              <Link to={PATHS.ADMIN.FINANCE_PAYROLL_RUNS} className={`nav-link-premium ${isActive(PATHS.ADMIN.FINANCE_PAYROLL_RUNS) ? 'active' : ''}`}>
-                <FileText size={20} /> <span>Payroll Runs</span>
-              </Link>
-            )}
-            {(hasRoutePermission(user, 'finance.manage_salary_structures') || isSuperOrAdmin) && (
-              <Link to={PATHS.ADMIN.FINANCE_PAYROLL_STRUCTURES} className={`nav-link-premium ${isActive(PATHS.ADMIN.FINANCE_PAYROLL_STRUCTURES) ? 'active' : ''}`}>
-                <Settings size={20} /> <span>Salary Structures</span>
-              </Link>
-            )}
-            {(hasRoutePermission(user, 'finance.approve_payroll') || isSuperOrAdmin) && (
-              <Link to={PATHS.ADMIN.FINANCE_PAYROLL_APPROVALS} className={`nav-link-premium ${isActive(PATHS.ADMIN.FINANCE_PAYROLL_APPROVALS) ? 'active' : ''}`}>
-                <CheckCircle2 size={20} /> <span>Payroll Approvals</span>
-              </Link>
+            {/* 6.5 Online Payments, Payroll, Procurement — Enterprise only */}
+            {enterpriseModules && (
+              <>
+                <div className="genesis-sidebar-divider my-2 border-t border-slate-700/50 mx-4" />
+                <div className="px-4 py-1 text-xs font-semibold text-slate-400 uppercase tracking-wider">Online Payments</div>
+
+                {(hasRoutePermission(user, 'finance.view_payment_transactions') || isSuperOrAdmin) && (
+                  <Link to={PATHS.ADMIN.FINANCE_ONLINE_TRANSACTIONS} className={`nav-link-premium ${isActive(PATHS.ADMIN.FINANCE_ONLINE_TRANSACTIONS) ? 'active' : ''}`}>
+                    <RefreshCw size={20} /> <span>Transactions</span>
+                  </Link>
+                )}
+                {(hasRoutePermission(user, 'finance.manage_payment_gateways') || isSuperOrAdmin) && (
+                  <Link to={PATHS.ADMIN.FINANCE_GATEWAYS} className={`nav-link-premium ${isActive(PATHS.ADMIN.FINANCE_GATEWAYS) ? 'active' : ''}`}>
+                    <Settings size={20} /> <span>Gateways Config</span>
+                  </Link>
+                )}
+                {(hasRoutePermission(user, 'finance.view_settlement_reports') || isSuperOrAdmin) && (
+                  <Link to={PATHS.ADMIN.FINANCE_SETTLEMENTS} className={`nav-link-premium ${isActive(PATHS.ADMIN.FINANCE_SETTLEMENTS) ? 'active' : ''}`}>
+                    <PieChart size={20} /> <span>Settlements</span>
+                  </Link>
+                )}
+                {(hasRoutePermission(user, 'finance.view_webhook_logs') || isSuperOrAdmin) && (
+                  <Link to={PATHS.ADMIN.FINANCE_WEBHOOK_LOGS} className={`nav-link-premium ${isActive(PATHS.ADMIN.FINANCE_WEBHOOK_LOGS) ? 'active' : ''}`}>
+                    <History size={20} /> <span>Webhook Logs</span>
+                  </Link>
+                )}
+
+                <div className="genesis-sidebar-divider my-2 border-t border-slate-700/50 mx-4" />
+                <div className="px-4 py-1 text-xs font-semibold text-slate-400 uppercase tracking-wider">Payroll</div>
+                {(hasRoutePermission(user, 'finance.view_payroll') || isSuperOrAdmin) && (
+                  <Link to={PATHS.ADMIN.FINANCE_PAYROLL_DASHBOARD} className={`nav-link-premium ${isActive(PATHS.ADMIN.FINANCE_PAYROLL_DASHBOARD) ? 'active' : ''}`}>
+                    <PieChart size={20} /> <span>Payroll Dashboard</span>
+                  </Link>
+                )}
+                {(hasRoutePermission(user, 'finance.manage_payroll') || isSuperOrAdmin) && (
+                  <Link to={PATHS.ADMIN.FINANCE_PAYROLL_RUNS} className={`nav-link-premium ${isActive(PATHS.ADMIN.FINANCE_PAYROLL_RUNS) ? 'active' : ''}`}>
+                    <FileText size={20} /> <span>Payroll Runs</span>
+                  </Link>
+                )}
+                {(hasRoutePermission(user, 'finance.manage_salary_structures') || isSuperOrAdmin) && (
+                  <Link to={PATHS.ADMIN.FINANCE_PAYROLL_STRUCTURES} className={`nav-link-premium ${isActive(PATHS.ADMIN.FINANCE_PAYROLL_STRUCTURES) ? 'active' : ''}`}>
+                    <Settings size={20} /> <span>Salary Structures</span>
+                  </Link>
+                )}
+                {(hasRoutePermission(user, 'finance.approve_payroll') || isSuperOrAdmin) && (
+                  <Link to={PATHS.ADMIN.FINANCE_PAYROLL_APPROVALS} className={`nav-link-premium ${isActive(PATHS.ADMIN.FINANCE_PAYROLL_APPROVALS) ? 'active' : ''}`}>
+                    <CheckCircle2 size={20} /> <span>Payroll Approvals</span>
+                  </Link>
+                )}
+
+                <div className="genesis-sidebar-divider my-2 border-t border-slate-700/50 mx-4" />
+                <div className="px-4 py-1 text-xs font-semibold text-slate-400 uppercase tracking-wider">Procurement</div>
+                {(hasRoutePermission(user, 'finance.view_procurement') || isSuperOrAdmin) && (
+                  <Link to={PATHS.ADMIN.FINANCE_PROCUREMENT_DASHBOARD} className={`nav-link-premium ${isActive(PATHS.ADMIN.FINANCE_PROCUREMENT_DASHBOARD) ? 'active' : ''}`}>
+                    <PieChart size={20} /> <span>Procurement Dash</span>
+                  </Link>
+                )}
+                {(hasRoutePermission(user, 'finance.manage_purchase_orders') || isSuperOrAdmin) && (
+                  <Link to={PATHS.ADMIN.FINANCE_PROCUREMENT_POS} className={`nav-link-premium ${isActive(PATHS.ADMIN.FINANCE_PROCUREMENT_POS) ? 'active' : ''}`}>
+                    <FileText size={20} /> <span>Purchase Orders</span>
+                  </Link>
+                )}
+
+                <div className="genesis-sidebar-divider my-2 border-t border-slate-700/50 mx-4" />
+                <div className="px-4 py-1 text-xs font-semibold text-slate-400 uppercase tracking-wider">Accounts Payable</div>
+                {(hasRoutePermission(user, 'finance.manage_supplier_invoices') || isSuperOrAdmin) && (
+                  <Link to={PATHS.ADMIN.FINANCE_AP_INVOICES} className={`nav-link-premium ${isActive(PATHS.ADMIN.FINANCE_AP_INVOICES) ? 'active' : ''}`}>
+                    <FileText size={20} /> <span>Supplier Invoices</span>
+                  </Link>
+                )}
+
+                <div className="genesis-sidebar-divider my-2 border-t border-slate-700/50 mx-4" />
+                <div className="px-4 py-1 text-xs font-semibold text-slate-400 uppercase tracking-wider">Inventory</div>
+                {(hasRoutePermission(user, 'finance.manage_stock') || isSuperOrAdmin) && (
+                  <Link to={PATHS.ADMIN.INVENTORY_DASHBOARD} className={`nav-link-premium ${isActive(PATHS.ADMIN.INVENTORY_DASHBOARD) ? 'active' : ''}`}>
+                    <Archive size={20} /> <span>Stock Dashboard</span>
+                  </Link>
+                )}
+              </>
             )}
 
-            {/* Phase 14 - Procurement, Inventory & AP */}
-            <div className="genesis-sidebar-divider my-2 border-t border-slate-700/50 mx-4" />
-            <div className="px-4 py-1 text-xs font-semibold text-slate-400 uppercase tracking-wider">Procurement</div>
-            {(hasRoutePermission(user, 'finance.view_procurement') || isSuperOrAdmin) && (
-              <Link to={PATHS.ADMIN.FINANCE_PROCUREMENT_DASHBOARD} className={`nav-link-premium ${isActive(PATHS.ADMIN.FINANCE_PROCUREMENT_DASHBOARD) ? 'active' : ''}`}>
-                <PieChart size={20} /> <span>Procurement Dash</span>
-              </Link>
-            )}
-            {(hasRoutePermission(user, 'finance.manage_purchase_orders') || isSuperOrAdmin) && (
-              <Link to={PATHS.ADMIN.FINANCE_PROCUREMENT_POS} className={`nav-link-premium ${isActive(PATHS.ADMIN.FINANCE_PROCUREMENT_POS) ? 'active' : ''}`}>
-                <FileText size={20} /> <span>Purchase Orders</span>
-              </Link>
-            )}
-            
-            <div className="genesis-sidebar-divider my-2 border-t border-slate-700/50 mx-4" />
-            <div className="px-4 py-1 text-xs font-semibold text-slate-400 uppercase tracking-wider">Accounts Payable</div>
-            {(hasRoutePermission(user, 'finance.manage_supplier_invoices') || isSuperOrAdmin) && (
-              <Link to={PATHS.ADMIN.FINANCE_AP_INVOICES} className={`nav-link-premium ${isActive(PATHS.ADMIN.FINANCE_AP_INVOICES) ? 'active' : ''}`}>
-                <FileText size={20} /> <span>Supplier Invoices</span>
-              </Link>
-            )}
-
-            <div className="genesis-sidebar-divider my-2 border-t border-slate-700/50 mx-4" />
-            <div className="px-4 py-1 text-xs font-semibold text-slate-400 uppercase tracking-wider">Inventory</div>
-            {(hasRoutePermission(user, 'finance.manage_stock') || isSuperOrAdmin) && (
-              <Link to={PATHS.ADMIN.INVENTORY_DASHBOARD} className={`nav-link-premium ${isActive(PATHS.ADMIN.INVENTORY_DASHBOARD) ? 'active' : ''}`}>
-                <Archive size={20} /> <span>Stock Dashboard</span>
-              </Link>
-            )}
-
-            {isAdvancedMode && (
+            {/* Advanced Accounting — gated by advancedAccounting flag */}
+            {advancedAccounting && (
               <>
                 {/* Phase 15 - Enterprise Budgeting, Assets, Grants & Executive */}
                 <div className="genesis-sidebar-divider my-2 border-t border-slate-700/50 mx-4" />
                 <div className="px-4 py-1 text-xs font-semibold text-slate-400 uppercase tracking-wider">Enterprise Finance</div>
+                
+                {(hasRoutePermission(user, 'finance.view_executive_dashboard') || isSuperOrAdmin) && (
+                  <Link to={PATHS.ADMIN.FINANCE_EXECUTIVE_DASHBOARD} className={`nav-link-premium ${isActive(PATHS.ADMIN.FINANCE_EXECUTIVE_DASHBOARD) ? 'active' : ''}`}>
+                    <PieChart size={20} /> <span>Executive Dashboard</span>
+                  </Link>
+                )}
+
+                {(hasRoutePermission(user, 'finance.manage_budgets') || isSuperOrAdmin) && (
+                  <Link to={PATHS.ADMIN.FINANCE_BUDGET_LIST} className={`nav-link-premium ${isActive(PATHS.ADMIN.FINANCE_BUDGET_LIST) ? 'active' : ''}`}>
+                    <FileText size={20} /> <span>Budget Management</span>
+                  </Link>
+                )}
+                
+                {(hasRoutePermission(user, 'finance.view_budgets') || isSuperOrAdmin) && (
+                  <Link to={PATHS.ADMIN.FINANCE_BUDGET_MONITOR} className={`nav-link-premium ${isActive(PATHS.ADMIN.FINANCE_BUDGET_MONITOR) ? 'active' : ''}`}>
+                    <RefreshCw size={20} /> <span>Budget Monitor</span>
+                  </Link>
+                )}
+
+                {(hasRoutePermission(user, 'finance.manage_assets') || isSuperOrAdmin) && (
+                  <Link to={PATHS.ADMIN.FINANCE_ASSET_REGISTER} className={`nav-link-premium ${isActive(PATHS.ADMIN.FINANCE_ASSET_REGISTER) ? 'active' : ''}`}>
+                    <Building2 size={20} /> <span>Asset Register</span>
+                  </Link>
+                )}
+                
+                {(hasRoutePermission(user, 'finance.manage_asset_maintenance') || isSuperOrAdmin) && (
+                  <Link to={PATHS.ADMIN.FINANCE_ASSET_MAINTENANCE} className={`nav-link-premium ${isActive(PATHS.ADMIN.FINANCE_ASSET_MAINTENANCE) ? 'active' : ''}`}>
+                    <Settings size={20} /> <span>Asset Maintenance</span>
+                  </Link>
+                )}
+
+                {(hasRoutePermission(user, 'finance.manage_grants') || isSuperOrAdmin) && (
+                  <Link to={PATHS.ADMIN.FINANCE_GRANT_LIST} className={`nav-link-premium ${isActive(PATHS.ADMIN.FINANCE_GRANT_LIST) ? 'active' : ''}`}>
+                    <FileText size={20} /> <span>Grants & Funds</span>
+                  </Link>
+                )}
+
+                {/* Financial Reports */}
+                <div className="genesis-sidebar-divider my-2 border-t border-slate-700/50 mx-4" />
+                <div className="px-4 py-1 text-xs font-semibold text-slate-400 uppercase tracking-wider">Reports</div>
+
+                {(hasRoutePermission(user, 'finance.view_trial_balance') || isSuperOrAdmin) && (
+                  <Link to={PATHS.ADMIN.FINANCE_REPORT_TRIAL_BALANCE} className={`nav-link-premium ${isActive(PATHS.ADMIN.FINANCE_REPORT_TRIAL_BALANCE) ? 'active' : ''}`}>
+                    <PieChart size={20} /> <span>Trial Balance</span>
+                  </Link>
+                )}
+                {(hasRoutePermission(user, 'finance.view_income_statement') || isSuperOrAdmin) && (
+                  <Link to={PATHS.ADMIN.FINANCE_REPORT_INCOME_STATEMENT} className={`nav-link-premium ${isActive(PATHS.ADMIN.FINANCE_REPORT_INCOME_STATEMENT) ? 'active' : ''}`}>
+                    <PieChart size={20} /> <span>Income Statement</span>
+                  </Link>
+                )}
+                {(hasRoutePermission(user, 'finance.view_balance_sheet') || isSuperOrAdmin) && (
+                  <Link to={PATHS.ADMIN.FINANCE_REPORT_BALANCE_SHEET} className={`nav-link-premium ${isActive(PATHS.ADMIN.FINANCE_REPORT_BALANCE_SHEET) ? 'active' : ''}`}>
+                    <PieChart size={20} /> <span>Balance Sheet</span>
+                  </Link>
+                )}
+                {(hasRoutePermission(user, 'finance.view_cash_flow') || isSuperOrAdmin) && (
+                  <Link to={PATHS.ADMIN.FINANCE_REPORT_CASH_FLOW} className={`nav-link-premium ${isActive(PATHS.ADMIN.FINANCE_REPORT_CASH_FLOW) ? 'active' : ''}`}>
+                    <PieChart size={20} /> <span>Cash Flow</span>
+                  </Link>
+                )}
+                {(hasRoutePermission(user, 'finance.view_general_ledger_reports') || isSuperOrAdmin) && (
+                  <Link to={PATHS.ADMIN.FINANCE_REPORT_GL} className={`nav-link-premium ${isActive(PATHS.ADMIN.FINANCE_REPORT_GL) ? 'active' : ''}`}>
+                    <PieChart size={20} /> <span>General Ledger</span>
+                  </Link>
+                )}
+                {(hasRoutePermission(user, 'finance.view_general_ledger_reports') || isSuperOrAdmin) && (
+                  <Link to={PATHS.ADMIN.FINANCE_REPORT_ACCOUNT_SCHEDULE} className={`nav-link-premium ${isActive(PATHS.ADMIN.FINANCE_REPORT_ACCOUNT_SCHEDULE) ? 'active' : ''}`}>
+                    <PieChart size={20} /> <span>Account Schedules</span>
+                  </Link>
+                )}
+                {(hasRoutePermission(user, 'finance.view_reports') || isSuperOrAdmin) && (
+                  <Link to={PATHS.ADMIN.FINANCE_REPORTS} className={`nav-link-premium ${isActive(PATHS.ADMIN.FINANCE_REPORTS) ? 'active' : ''}`}>
+                    <PieChart size={20} /> <span>Operational Reports</span>
+                  </Link>
+                )}
+
+                {/* Accounting Core */}
+                <div className="genesis-sidebar-divider my-2 border-t border-slate-700/50 mx-4" />
+                <div className="px-4 py-1 text-xs font-semibold text-slate-400 uppercase tracking-wider">Accounting Core</div>
+                
+                {(hasRoutePermission(user, 'finance.view_chart_of_accounts') || isSuperOrAdmin) && (
+                  <Link to={PATHS.ADMIN.FINANCE_ACCOUNTING_COA} className={`nav-link-premium ${isActive(PATHS.ADMIN.FINANCE_ACCOUNTING_COA) ? 'active' : ''}`}>
+                    <BookOpen size={20} /> <span>Chart of Accounts</span>
+                  </Link>
+                )}
+                {(hasRoutePermission(user, 'finance.view_accounting_periods') || isSuperOrAdmin) && (
+                  <Link to={PATHS.ADMIN.FINANCE_ACCOUNTING_PERIODS} className={`nav-link-premium ${isActive(PATHS.ADMIN.FINANCE_ACCOUNTING_PERIODS) ? 'active' : ''}`}>
+                    <Calendar size={20} /> <span>Accounting Periods</span>
+                  </Link>
+                )}
+                {(hasRoutePermission(user, 'finance.view_journals') || isSuperOrAdmin) && (
+                  <Link to={PATHS.ADMIN.FINANCE_ACCOUNTING_JOURNALS} className={`nav-link-premium ${isActive(PATHS.ADMIN.FINANCE_ACCOUNTING_JOURNALS) ? 'active' : ''}`}>
+                    <BookOpen size={20} /> <span>Journals</span>
+                  </Link>
+                )}
+                {(hasRoutePermission(user, 'finance.view_general_ledger') || isSuperOrAdmin) && (
+                  <Link to={PATHS.ADMIN.FINANCE_ACCOUNTING_GL} className={`nav-link-premium ${isActive(PATHS.ADMIN.FINANCE_ACCOUNTING_GL) ? 'active' : ''}`}>
+                    <BarChart3 size={20} /> <span>General Ledger</span>
+                  </Link>
+                )}
+
+                <div className="genesis-sidebar-divider my-2 border-t border-slate-700/50 mx-4" />
+                
+                {(hasRoutePermission(user, 'finance.view_fiscal_calendar') || isSuperOrAdmin) && (
+                  <Link to={PATHS.ADMIN.FINANCE_FISCAL_CALENDAR} className={`nav-link-premium ${isActive(PATHS.ADMIN.FINANCE_FISCAL_CALENDAR) ? 'active' : ''}`}>
+                    <Calendar size={20} /> <span>Fiscal Calendar</span>
+                  </Link>
+                )}
+                
+                <div className="genesis-sidebar-divider my-2 border-t border-slate-700/50 mx-4" />
+                
+                {(hasRoutePermission(user, 'finance.view_posting_rules') || isSuperOrAdmin) && (
+                  <Link to={PATHS.ADMIN.FINANCE_ACCOUNTING_POSTING_RULES} className={`nav-link-premium ${isActive(PATHS.ADMIN.FINANCE_ACCOUNTING_POSTING_RULES) ? 'active' : ''}`}>
+                    <Settings size={20} /> <span>Event Rules</span>
+                  </Link>
+                )}
+                {(hasRoutePermission(user, 'finance.view_financial_events') || isSuperOrAdmin) && (
+                  <Link to={PATHS.ADMIN.FINANCE_ACCOUNTING_EVENTS} className={`nav-link-premium ${isActive(PATHS.ADMIN.FINANCE_ACCOUNTING_EVENTS) ? 'active' : ''}`}>
+                    <History size={20} /> <span>Financial Events</span>
+                  </Link>
+                )}
+              </>
+            )}
+          </SectionContent>
+        </>
+      )}
                 
                 {(hasRoutePermission(user, 'finance.view_executive_dashboard') || isSuperOrAdmin) && (
                   <Link to={PATHS.ADMIN.FINANCE_EXECUTIVE_DASHBOARD} className={`nav-link-premium ${isActive(PATHS.ADMIN.FINANCE_EXECUTIVE_DASHBOARD) ? 'active' : ''}`}>
