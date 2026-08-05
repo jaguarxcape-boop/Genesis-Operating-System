@@ -141,6 +141,8 @@ def finance_settings_view(request):
         "carry_forward_policy",
         "carry_forward_credits",
         "finance_clearance_enabled",
+        "enable_advanced_accounting",
+        "enable_enterprise_modules",
     ]
 
     updated_fields = []
@@ -187,5 +189,7 @@ def _serialize_settings(obj: FinanceSettings) -> dict:
             "online_payments": obj.enable_online_payments,
             "general_ledger": obj.enable_general_ledger,
             "bank_reconciliation": obj.enable_bank_reconciliation,
+            "advanced_accounting": obj.enable_advanced_accounting,
+            "enterprise_modules": obj.enable_enterprise_modules,
         },
     }

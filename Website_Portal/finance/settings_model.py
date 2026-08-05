@@ -243,6 +243,22 @@ class FinanceSettings(FinanceAuditableModel):
         default=False,
         help_text="Phase 13: Enable bank reconciliation module.",
     )
+    enable_advanced_accounting = models.BooleanField(
+        default=False,
+        help_text=(
+            "Show advanced accounting modules on the Finance Dashboard: "
+            "Chart of Accounts, Journals, General Ledger, Accounting Periods, "
+            "Fiscal Calendar, Posting Rules, and Financial Events."
+        ),
+    )
+    enable_enterprise_modules = models.BooleanField(
+        default=False,
+        help_text=(
+            "Show enterprise modules on the Finance Dashboard: "
+            "Executive Dashboard, Budgeting, Fixed Assets, Grants & Funds, "
+            "Bank Reconciliation, and Procurement."
+        ),
+    )
 
     # -----------------------------------------------------------------------
     # Meta
@@ -367,4 +383,15 @@ class FinanceSettings(FinanceAuditableModel):
                 "[FinanceSettings] Initialized default finance settings for school: %s",
                 school.subdomain,
             )
+            # Auto-provision Ghana Chart of Accounts, PostingRules, FiscalYear
+            # and AccountingPeriod so the accounting engine works out of the box.
+            try:
+                from finance.default_setup import seed_default_accounting_setup
+                seed_default_accounting_setup(school, user=None)
+            except Exception as seed_err:  # pragma: no cover
+                logger.error(
+                    "[FinanceSettings] Failed to seed default accounting setup for %s: %s",
+                    school.subdomain,
+                    seed_err,
+                )
         return obj
