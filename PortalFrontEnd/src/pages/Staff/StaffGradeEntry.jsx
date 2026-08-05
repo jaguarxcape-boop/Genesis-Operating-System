@@ -265,35 +265,45 @@ export default function StaffGradeEntry() {
 
     try {
       setSaving(true)
-      const payload = dirtyStudents.map(s => ({
+      const allPayloads = dirtyStudents.map(s => ({
         grade_id: s.grade_id,
         scores: s.scores
       })).filter(g => g.grade_id)
       
-      const res = await teacherSubmitGrades(payload)
-      
-      if (res.success) {
-        // If there were no errors, we message success. If some failed, we warn.
-        if (res.error_count > 0) {
-          setNotification({ 
-            type: 'error', 
-            message: `Saved ${res.updated_count} students, but ${res.error_count} failed. Please check for red marks.` 
-          })
-        } else {
-          setNotification({ 
-            type: 'success', 
-            message: `Successfully saved grades for ${res.updated_count} students.` 
-          })
-          setTimeout(() => setNotification(null), 3000)
-        }
+      let totalUpdated = 0;
+      let totalErrors = 0;
+      let hasError = false;
+
+      // Save in batches of 2
+      for (let i = 0; i < allPayloads.length; i += 2) {
+        const batch = allPayloads.slice(i, i + 2);
+        const res = await teacherSubmitGrades(batch);
         
-        // CRITICAL: Refetch to get fresh status ('COMPLETE', 'IN_PROGRESS') and server-calc totals
-        // We set loading=false inside fetchData, but we don't want the whole screen to go white if possible.
-        // However, given the current component structure, re-fetching is the safest way to sync.
-        await fetchData()
-      } else {
-        throw new Error('Server reported failure.')
+        if (res.success) {
+          totalUpdated += res.updated_count || 0;
+          totalErrors += res.error_count || 0;
+          if (res.error_count > 0) hasError = true;
+        } else {
+          hasError = true;
+          totalErrors += batch.length;
+        }
       }
+      
+      if (!hasError && totalErrors === 0) {
+        setNotification({ 
+          type: 'success', 
+          message: `Successfully saved grades for ${totalUpdated} students.` 
+        })
+        setTimeout(() => setNotification(null), 3000)
+      } else {
+        setNotification({ 
+          type: 'error', 
+          message: `Saved ${totalUpdated} students, but ${totalErrors} failed. Please check for red marks.` 
+        })
+      }
+      
+      // CRITICAL: Refetch to get fresh status ('COMPLETE', 'IN_PROGRESS') and server-calc totals
+      await fetchData()
     } catch (err) {
       setNotification({ type: 'error', message: 'Save failed. Please check your connection.' })
     } finally {
@@ -545,7 +555,7 @@ export default function StaffGradeEntry() {
                                 value={s.scores.test_1 ?? ''} 
                                 onChange={(e) => handleScoreChange(s.id, 'test_1', e.target.value)}
                                 onClick={(e) => e.stopPropagation()}
-                                disabled={isLocked}
+                                disabled={isLocked || saving}
                                 placeholder="0"
                               />
                             </div>
@@ -556,7 +566,7 @@ export default function StaffGradeEntry() {
                                 value={s.scores.test_2 ?? ''} 
                                 onChange={(e) => handleScoreChange(s.id, 'test_2', e.target.value)}
                                 onClick={(e) => e.stopPropagation()}
-                                disabled={isLocked}
+                                disabled={isLocked || saving}
                                 placeholder="0"
                               />
                             </div>
@@ -567,7 +577,7 @@ export default function StaffGradeEntry() {
                                 value={s.scores.group_work ?? ''} 
                                 onChange={(e) => handleScoreChange(s.id, 'group_work', e.target.value)}
                                 onClick={(e) => e.stopPropagation()}
-                                disabled={isLocked}
+                                disabled={isLocked || saving}
                                 placeholder="0"
                               />
                             </div>
@@ -578,7 +588,7 @@ export default function StaffGradeEntry() {
                                 value={s.scores.project_work ?? ''} 
                                 onChange={(e) => handleScoreChange(s.id, 'project_work', e.target.value)}
                                 onClick={(e) => e.stopPropagation()}
-                                disabled={isLocked}
+                                disabled={isLocked || saving}
                                 placeholder="0"
                               />
                             </div>
@@ -590,7 +600,7 @@ export default function StaffGradeEntry() {
                                 value={s.scores.exam_score ?? ''} 
                                 onChange={(e) => handleScoreChange(s.id, 'exam_score', e.target.value)}
                                 onClick={(e) => e.stopPropagation()}
-                                disabled={isLocked}
+                                disabled={isLocked || saving}
                                 placeholder="Exam Score"
                               />
                             </div>
@@ -655,7 +665,7 @@ export default function StaffGradeEntry() {
                                 type="number" 
                                 value={s.scores.test_1 ?? ''} 
                                 onChange={(e) => handleScoreChange(s.id, 'test_1', e.target.value)}
-                                disabled={isLocked}
+                                disabled={isLocked || saving}
                               />
                             </div>
                           </td>
@@ -666,7 +676,7 @@ export default function StaffGradeEntry() {
                                 type="number" 
                                 value={s.scores.group_work ?? ''} 
                                 onChange={(e) => handleScoreChange(s.id, 'group_work', e.target.value)}
-                                disabled={isLocked}
+                                disabled={isLocked || saving}
                               />
                             </div>
                           </td>
@@ -677,7 +687,7 @@ export default function StaffGradeEntry() {
                                 type="number" 
                                 value={s.scores.test_2 ?? ''} 
                                 onChange={(e) => handleScoreChange(s.id, 'test_2', e.target.value)}
-                                disabled={isLocked}
+                                disabled={isLocked || saving}
                               />
                             </div>
                           </td>
@@ -688,7 +698,7 @@ export default function StaffGradeEntry() {
                                 type="number" 
                                 value={s.scores.project_work ?? ''} 
                                 onChange={(e) => handleScoreChange(s.id, 'project_work', e.target.value)}
-                                disabled={isLocked}
+                                disabled={isLocked || saving}
                               />
                             </div>
                           </td>
@@ -702,7 +712,7 @@ export default function StaffGradeEntry() {
                                 type="number" 
                                 value={s.scores.exam_score ?? ''} 
                                 onChange={(e) => handleScoreChange(s.id, 'exam_score', e.target.value)}
-                                disabled={isLocked}
+                                disabled={isLocked || saving}
                               />
                             </div>
                           </td>
@@ -777,7 +787,7 @@ export default function StaffGradeEntry() {
             )}
           </div>
           <div className="bar-actions">
-            <button className="btn-magic-bar" onClick={handleMagicFill} disabled={isLocked}>
+            <button className="btn-magic-bar" onClick={handleMagicFill} disabled={isLocked || saving}>
               <ShieldCheck size={18} />
             </button>
             <button 
