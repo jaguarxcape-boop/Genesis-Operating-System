@@ -276,7 +276,7 @@ export default function FeeStructureManager() {
       return;
     }
 
-    const BATCH_SIZE = 4;
+    const BATCH_SIZE = 2;
     let successCount = 0;
 
     try {
