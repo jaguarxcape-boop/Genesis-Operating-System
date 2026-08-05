@@ -98,7 +98,7 @@ class ChargeGenerationService:
         student_count = active_students_qs.count()
 
         charges_to_create = []
-        batch_size = 250
+        batch_size = 2
         total_created = 0
         today = timezone.now().date()
 
@@ -119,7 +119,7 @@ class ChargeGenerationService:
 
         with transaction.atomic():
             # Process in chunks using .iterator()
-            for student in active_students_qs.iterator(chunk_size=500):
+            for student in active_students_qs.iterator(chunk_size=2):
                 fin_profile = getattr(student, 'financial_profile', None)
                 if not fin_profile:
                     from finance.numbering import FinanceNumberingService, DocumentType
