@@ -35,3 +35,11 @@ class InstitutionalLead(models.Model):
 
     def __str__(self):
         return f"{self.school_name} ({self.status})"
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.__original_status = self.status
+
+    @property
+    def original_status(self):
+        return self.__original_status

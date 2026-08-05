@@ -51,7 +51,12 @@ class GenesisSeedingService:
                 lead.subdomain = subdomain
                 lead.save()
             
-            school, created_school = School.objects.update_or_create(
+            # Strict uniqueness check to prevent tenant takeover
+            if School.objects.filter(subdomain=subdomain).exists():
+                from django.core.exceptions import ValidationError
+                raise ValidationError(f"A school with the subdomain '{subdomain}' already exists.")
+
+            school, created_school = School.objects.get_or_create(
                 subdomain=subdomain,
                 defaults={
                     'name': lead.school_name,
@@ -97,13 +102,13 @@ class GenesisSeedingService:
                 lead.notes = (lead.notes or "") + f"\n{deploy_msg}"
             lead.save()
             # 5. Notify the Administrator via Brevo
-            BrevoMessagingService.send_institutional_welcome(
+            transaction.on_commit(lambda: BrevoMessagingService.send_institutional_welcome(
                 recipient_email=lead.admin_email,
                 school_name=lead.school_name,
                 admin_handle=admin_user.username_handle,
                 password=password,
                 subdomain=subdomain
-            )
+            ))
             
             return {
                 'school': school,

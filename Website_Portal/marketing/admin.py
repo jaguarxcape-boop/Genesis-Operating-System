@@ -58,12 +58,14 @@ class InstitutionalLeadAdmin(admin.ModelAdmin):
         Automate deployment if status is set to APPROVED during save.
         """
         # If the lead is being approved, trigger the seeding engine
-        is_approving = obj.status == 'APPROVED'
+        # Only trigger if the status wasn't already APPROVED to prevent infinite loops
+        is_approving = obj.status == 'APPROVED' and obj.original_status != 'APPROVED'
         
         # Save the model first to ensure data is persistent
         super().save_model(request, obj, form, change)
         
         if is_approving:
+            from django.core.exceptions import ValidationError
             try:
                 report = GenesisSeedingService.provision_new_tenant(obj)
                 if report.get('is_new'):
@@ -81,5 +83,7 @@ class InstitutionalLeadAdmin(admin.ModelAdmin):
                         ),
                         messages.SUCCESS
                     )
+            except ValidationError as e:
+                self.message_user(request, f"Deployment aborted: {', '.join(e.messages)}", messages.ERROR)
             except Exception as e:
                 self.message_user(request, f"Automatic deployment failed: {str(e)}", messages.ERROR)
