@@ -18,34 +18,7 @@ def reset():
     # 1. Flush the database
     call_command('flush', '--no-input')
     print("Database flushed successfully.")
-    
-    # 2. Recreate basic institutional context
-    set_genesis_context(True)
-    
-    # Create the School
-    school = School.objects.create(
-        name="Advanced Dominion Academy",
-        abbreviation="ADA",
-        subdomain="advanced-dominion-academy",
-        primary_color="#06b6d4",
-        secondary_color="#0f172a"
-    )
-    print(f"School created: {school.name} (Subdomain: {school.subdomain})")
-    
-    # Create the Superuser
-    admin = User.objects.create_superuser(
-        username='admin',
-        email='admin@genesis.os',
-        password='password123',
-        first_name='System',
-        last_name='Administrator',
-        role='ADMIN',
-        school=school
-    )
-    # The save() method of User will handle the username_handle: admin@advanced-dominion-academy
-    print("Superuser 'admin' created with password 'password123'")
-    print(f"Login handle: {admin.username_handle}")
-    
+
     print("--- SYSTEM RESET COMPLETE ---")
 
 if __name__ == "__main__":
