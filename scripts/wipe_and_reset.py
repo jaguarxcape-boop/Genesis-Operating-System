@@ -32,8 +32,8 @@ def reset():
     )
     print(f"School created: {school.name} (Subdomain: {school.subdomain})")
     
-    # Create the Superuser
-    admin = User.objects.create_superuser(
+    # Create the Institutional Admin
+    admin = User.objects.create_user(
         username='admin',
         email='admin@genesis.os',
         password='password123',
@@ -43,7 +43,7 @@ def reset():
         school=school
     )
     # The save() method of User will handle the username_handle: admin@advanced-dominion-academy
-    print("Superuser 'admin' created with password 'password123'")
+    print("Tenant Admin 'admin' created with password 'password123'")
     print(f"Login handle: {admin.username_handle}")
     
     print("--- SYSTEM RESET COMPLETE ---")

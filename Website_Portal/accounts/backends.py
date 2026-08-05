@@ -101,3 +101,18 @@ class TenantModelBackend(ModelBackend):
                 perms.add(f"{perm.content_type.app_label}.{perm.codename}")
                 
         return perms
+
+    def has_perm(self, user_obj, perm, obj=None):
+        if not user_obj.is_active or user_obj.is_anonymous:
+            return False
+        # App-level admins automatically have all privileges within their tenant
+        if getattr(user_obj, 'role', None) == 'ADMIN':
+            return True
+        return super().has_perm(user_obj, perm, obj)
+
+    def has_module_perms(self, user_obj, app_label):
+        if not user_obj.is_active or user_obj.is_anonymous:
+            return False
+        if getattr(user_obj, 'role', None) == 'ADMIN':
+            return True
+        return super().has_module_perms(user_obj, app_label)
