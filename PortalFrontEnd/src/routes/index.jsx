@@ -227,6 +227,7 @@ export const router = createBrowserRouter([
                     { path: PATHS.STAFF.VP_GRADING, element: <SuspenseWrapper><AcademicGradingOverview /></SuspenseWrapper> },
                     { path: PATHS.STAFF.VP_ASSIGNMENT_DEFICITS, element: <SuspenseWrapper><AssignmentDeficitMonitor /></SuspenseWrapper> },
                     { path: PATHS.STAFF.MOCK_EXAMS, element: <SuspenseWrapper><StaffMockExamManager /></SuspenseWrapper> },
+                    { path: '/staff/my-employment', element: <Navigate to={PATHS.STAFF.PAYSLIPS} replace /> },
                     { path: PATHS.STAFF.PAYSLIPS, element: <SuspenseWrapper><MyPayslips /></SuspenseWrapper> },
                 ]
             },
@@ -284,30 +285,39 @@ export const router = createBrowserRouter([
                     { path: PATHS.ADMIN.FINANCE_REPORT_ACCOUNT_SCHEDULE, element: <ProtectedRoute requiredPermission="finance.view_general_ledger_reports"><SuspenseWrapper><AccountSchedules /></SuspenseWrapper></ProtectedRoute> },
 
                     // Cash Management (Phase 11)
+                    { path: '/admin/finance/cash', element: <Navigate to={PATHS.ADMIN.FINANCE_CASH_ACCOUNTS} replace /> },
                     { path: PATHS.ADMIN.FINANCE_CASH_ACCOUNTS, element: <ProtectedRoute requiredPermission="finance.view_bank_accounts"><SuspenseWrapper><BankAccounts /></SuspenseWrapper></ProtectedRoute> },
                     { path: PATHS.ADMIN.FINANCE_CASH_STATEMENTS, element: <ProtectedRoute requiredPermission="finance.import_bank_statements"><SuspenseWrapper><BankStatements /></SuspenseWrapper></ProtectedRoute> },
                     { path: PATHS.ADMIN.FINANCE_CASH_RECONCILIATION, element: <ProtectedRoute requiredPermission="finance.view_bank_reconciliation"><SuspenseWrapper><ReconciliationDashboard /></SuspenseWrapper></ProtectedRoute> },
                     { path: PATHS.ADMIN.FINANCE_CASH_POSITION, element: <ProtectedRoute requiredPermission="finance.view_cash_position"><SuspenseWrapper><CashPosition /></SuspenseWrapper></ProtectedRoute> },
 
                     // Online Payments (Phase 12)
+                    { path: '/admin/finance/online', element: <Navigate to={PATHS.ADMIN.FINANCE_GATEWAYS} replace /> },
                     { path: PATHS.ADMIN.FINANCE_GATEWAYS, element: <ProtectedRoute requiredPermission="finance.manage_payment_gateways"><SuspenseWrapper><GatewayConfiguration /></SuspenseWrapper></ProtectedRoute> },
                     { path: PATHS.ADMIN.FINANCE_ONLINE_TRANSACTIONS, element: <ProtectedRoute requiredPermission="finance.view_payment_transactions"><SuspenseWrapper><OnlineTransactions /></SuspenseWrapper></ProtectedRoute> },
                     { path: PATHS.ADMIN.FINANCE_WEBHOOK_LOGS, element: <ProtectedRoute requiredPermission="finance.view_webhook_logs"><SuspenseWrapper><WebhookLogs /></SuspenseWrapper></ProtectedRoute> },
                     { path: PATHS.ADMIN.FINANCE_SETTLEMENTS, element: <ProtectedRoute requiredPermission="finance.view_settlement_reports"><SuspenseWrapper><SettlementReports /></SuspenseWrapper></ProtectedRoute> },
 
                     // Payroll (Phase 13)
+                    { path: '/admin/finance/payroll', element: <Navigate to={PATHS.ADMIN.FINANCE_PAYROLL_DASHBOARD} replace /> },
                     { path: PATHS.ADMIN.FINANCE_PAYROLL_DASHBOARD, element: <ProtectedRoute requiredPermission="finance.view_payroll"><SuspenseWrapper><PayrollDashboard /></SuspenseWrapper></ProtectedRoute> },
                     { path: PATHS.ADMIN.FINANCE_PAYROLL_RUNS, element: <ProtectedRoute requiredPermission="finance.manage_payroll"><SuspenseWrapper><PayrollRuns /></SuspenseWrapper></ProtectedRoute> },
                     { path: PATHS.ADMIN.FINANCE_PAYROLL_STRUCTURES, element: <ProtectedRoute requiredPermission="finance.manage_salary_structures"><SuspenseWrapper><SalaryStructures /></SuspenseWrapper></ProtectedRoute> },
                     { path: PATHS.ADMIN.FINANCE_PAYROLL_APPROVALS, element: <ProtectedRoute requiredPermission="finance.approve_payroll"><SuspenseWrapper><PayrollApprovals /></SuspenseWrapper></ProtectedRoute> },
 
                     // Phase 14 - Procurement, AP & Inventory
+                    { path: '/admin/finance/procurement', element: <Navigate to={PATHS.ADMIN.FINANCE_PROCUREMENT_DASHBOARD} replace /> },
+                    { path: '/admin/finance/accounts-payable', element: <Navigate to={PATHS.ADMIN.FINANCE_AP_INVOICES} replace /> },
+                    { path: '/admin/inventory', element: <Navigate to={PATHS.ADMIN.INVENTORY_DASHBOARD} replace /> },
                     { path: PATHS.ADMIN.FINANCE_PROCUREMENT_DASHBOARD, element: <ProtectedRoute requiredPermission="finance.view_procurement"><SuspenseWrapper><ProcurementDashboard /></SuspenseWrapper></ProtectedRoute> },
                     { path: PATHS.ADMIN.FINANCE_PROCUREMENT_POS, element: <ProtectedRoute requiredPermission="finance.manage_purchase_orders"><SuspenseWrapper><PurchaseOrders /></SuspenseWrapper></ProtectedRoute> },
                     { path: PATHS.ADMIN.FINANCE_AP_INVOICES, element: <ProtectedRoute requiredPermission="finance.manage_supplier_invoices"><SuspenseWrapper><SupplierInvoices /></SuspenseWrapper></ProtectedRoute> },
                     { path: PATHS.ADMIN.INVENTORY_DASHBOARD, element: <ProtectedRoute requiredPermission="finance.manage_stock"><SuspenseWrapper><StockDashboard /></SuspenseWrapper></ProtectedRoute> },
 
                     // Phase 15 - Enterprise Budgeting, Assets, Grants & Executive Dashboard
+                    { path: '/admin/finance/budgeting', element: <Navigate to={PATHS.ADMIN.FINANCE_BUDGET_LIST} replace /> },
+                    { path: '/admin/finance/assets', element: <Navigate to={PATHS.ADMIN.FINANCE_ASSET_REGISTER} replace /> },
+                    { path: '/admin/finance/grants', element: <Navigate to={PATHS.ADMIN.FINANCE_GRANT_LIST} replace /> },
                     { path: PATHS.ADMIN.FINANCE_EXECUTIVE_DASHBOARD, element: <ProtectedRoute requiredPermission="finance.view_executive_dashboard"><SuspenseWrapper><ExecutiveDashboard /></SuspenseWrapper></ProtectedRoute> },
                     { path: PATHS.ADMIN.FINANCE_BUDGET_LIST, element: <ProtectedRoute requiredPermission="finance.manage_budgets"><SuspenseWrapper><BudgetList /></SuspenseWrapper></ProtectedRoute> },
                     { path: PATHS.ADMIN.FINANCE_BUDGET_MONITOR, element: <ProtectedRoute requiredPermission="finance.view_budgets"><SuspenseWrapper><BudgetMonitor /></SuspenseWrapper></ProtectedRoute> },
