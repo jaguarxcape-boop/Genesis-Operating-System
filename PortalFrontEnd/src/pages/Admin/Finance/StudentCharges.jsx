@@ -18,7 +18,7 @@ import {
 } from 'lucide-react';
 import '../AdminCommon.css';
 
-export default function StudentCharges() {
+export default function StudentCharges({ isEmbedded = false }) {
   useTitle('Student Charges');
 
   const [charges, setCharges] = useState([]);
@@ -78,90 +78,106 @@ export default function StudentCharges() {
   const getStatusBadge = (status) => {
     switch (status) {
       case 'PAID':
-        return <span className="premium-badge-active" style={{ background: 'rgba(52, 211, 153, 0.15)', color: '#34d399', border: '1px solid rgba(52, 211, 153, 0.3)' }}><CheckCircle2 size={12} /> Paid</span>;
+        return <span style={{ background: 'rgba(52, 211, 153, 0.1)', color: '#34d399', border: '1px solid rgba(52, 211, 153, 0.2)', padding: '0.25rem 0.6rem', borderRadius: '999px', fontSize: '0.7rem', fontWeight: 600, display: 'inline-flex', alignItems: 'center', gap: '0.3rem' }}><CheckCircle2 size={12} /> Paid</span>;
       case 'PARTIALLY_PAID':
-        return <span className="premium-badge-active" style={{ background: 'rgba(245, 158, 11, 0.15)', color: '#f59e0b', border: '1px solid rgba(245, 158, 11, 0.3)' }}><Clock size={12} /> Partial</span>;
+        return <span style={{ background: 'rgba(245, 158, 11, 0.1)', color: '#fbbf24', border: '1px solid rgba(245, 158, 11, 0.2)', padding: '0.25rem 0.6rem', borderRadius: '999px', fontSize: '0.7rem', fontWeight: 600, display: 'inline-flex', alignItems: 'center', gap: '0.3rem' }}><Clock size={12} /> Partial</span>;
       case 'CANCELLED':
-        return <span className="premium-badge-inactive" style={{ background: 'rgba(107, 114, 128, 0.15)', color: '#9ca3af' }}>Cancelled</span>;
+        return <span style={{ background: 'transparent', color: 'rgba(255, 255, 255, 0.5)', border: '1px solid rgba(255, 255, 255, 0.15)', padding: '0.25rem 0.6rem', borderRadius: '999px', fontSize: '0.7rem', fontWeight: 600, display: 'inline-flex', alignItems: 'center', gap: '0.3rem' }}>Cancelled</span>;
       default:
-        return <span className="premium-badge-active" style={{ background: 'rgba(239, 68, 68, 0.15)', color: '#ef4444', border: '1px solid rgba(239, 68, 68, 0.3)' }}><AlertCircle size={12} /> Pending</span>;
+        return <span style={{ background: 'transparent', color: '#f87171', border: '1px solid rgba(239, 68, 68, 0.25)', padding: '0.25rem 0.6rem', borderRadius: '999px', fontSize: '0.7rem', fontWeight: 600, display: 'inline-flex', alignItems: 'center', gap: '0.3rem' }}><AlertCircle size={12} /> Pending</span>;
     }
   };
 
   return (
-    <div className="admin-container">
+    <div className={isEmbedded ? "" : "admin-container"}>
       {/* Header */}
-      <div className="admin-header">
-        <div>
-          <h1 className="admin-title">Student Charges</h1>
-          <p className="admin-subtitle">Inspect individual student billing records, status standing, and balances due.</p>
-        </div>
+      {!isEmbedded && (
+        <div className="admin-header">
+          <div>
+            <h1 className="admin-title">Student Charges</h1>
+            <p className="admin-subtitle">Inspect individual student billing records, status standing, and balances due.</p>
+          </div>
 
-        <div style={{ display: 'flex', gap: '0.75rem' }}>
+          <div style={{ display: 'flex', gap: '0.75rem' }}>
+            <PremiumButton
+              variant="secondary"
+              onClick={() => fetchCharges(true)}
+              loading={refreshing}
+              style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}
+            >
+              <RefreshCw size={16} className={refreshing ? 'spin-animation' : ''} /> Refresh Ledger
+            </PremiumButton>
+          </div>
+        </div>
+      )}
+      
+      {isEmbedded && (
+        <div style={{ display: 'flex', justifyContent: 'flex-end', marginBottom: '1.25rem' }}>
           <PremiumButton
             variant="secondary"
+            size="sm"
             onClick={() => fetchCharges(true)}
             loading={refreshing}
             style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}
           >
-            <RefreshCw size={16} className={refreshing ? 'spin-animation' : ''} /> Refresh Ledger
+            <RefreshCw size={14} className={refreshing ? 'spin-animation' : ''} /> Refresh Ledger
           </PremiumButton>
         </div>
-      </div>
+      )}
 
       {/* Metrics Summary Row */}
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: '1.25rem', marginBottom: '1.5rem' }}>
-        <GlassCard style={{ padding: '1.25rem', borderLeft: '4px solid #00d2ff' }}>
+        <div className="finance-minimalist-card" style={{ padding: '1.25rem' }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
             <div>
               <div style={{ fontSize: '0.75rem', textTransform: 'uppercase', letterSpacing: '0.05em', color: 'rgba(255, 255, 255, 0.6)' }}>Total Charges</div>
-              <div style={{ fontSize: '1.6rem', fontWeight: 700, color: '#fff', marginTop: '0.2rem' }}>{totalChargeCount}</div>
+              <div style={{ fontSize: '1.6rem', fontWeight: 700, color: '#e0e0e0', marginTop: '0.2rem' }}>{totalChargeCount}</div>
             </div>
-            <div style={{ width: '42px', height: '42px', borderRadius: '0.75rem', background: 'rgba(0, 210, 255, 0.12)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#00d2ff' }}>
+            <div style={{ width: '42px', height: '42px', borderRadius: '0.75rem', background: 'rgba(255, 255, 255, 0.05)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#38bdf8' }}>
               <FileText size={22} />
             </div>
           </div>
-        </GlassCard>
+        </div>
 
-        <GlassCard style={{ padding: '1.25rem', borderLeft: '4px solid #34d399' }}>
+        <div className="finance-minimalist-card" style={{ padding: '1.25rem' }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
             <div>
               <div style={{ fontSize: '0.75rem', textTransform: 'uppercase', letterSpacing: '0.05em', color: 'rgba(255, 255, 255, 0.6)' }}>Total Billed</div>
-              <div style={{ fontSize: '1.6rem', fontWeight: 700, color: '#34d399', marginTop: '0.2rem' }}>{formatCurrency(totalBilledAmount)}</div>
+              <div style={{ fontSize: '1.6rem', fontWeight: 700, color: '#e0e0e0', marginTop: '0.2rem' }}>{formatCurrency(totalBilledAmount)}</div>
             </div>
-            <div style={{ width: '42px', height: '42px', borderRadius: '0.75rem', background: 'rgba(52, 211, 153, 0.12)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#34d399' }}>
+            <div style={{ width: '42px', height: '42px', borderRadius: '0.75rem', background: 'rgba(255, 255, 255, 0.05)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#34d399' }}>
               <DollarSign size={22} />
             </div>
           </div>
-        </GlassCard>
+        </div>
 
-        <GlassCard style={{ padding: '1.25rem', borderLeft: '4px solid #f59e0b' }}>
+        <div className="finance-minimalist-card" style={{ padding: '1.25rem' }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
             <div>
               <div style={{ fontSize: '0.75rem', textTransform: 'uppercase', letterSpacing: '0.05em', color: 'rgba(255, 255, 255, 0.6)' }}>Total Collected</div>
-              <div style={{ fontSize: '1.6rem', fontWeight: 700, color: '#f59e0b', marginTop: '0.2rem' }}>{formatCurrency(totalPaidAmount)}</div>
+              <div style={{ fontSize: '1.6rem', fontWeight: 700, color: '#e0e0e0', marginTop: '0.2rem' }}>{formatCurrency(totalPaidAmount)}</div>
             </div>
-            <div style={{ width: '42px', height: '42px', borderRadius: '0.75rem', background: 'rgba(245, 158, 11, 0.12)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#f59e0b' }}>
+            <div style={{ width: '42px', height: '42px', borderRadius: '0.75rem', background: 'rgba(255, 255, 255, 0.05)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#fbbf24' }}>
               <CheckCircle2 size={22} />
             </div>
           </div>
-        </GlassCard>
+        </div>
 
-        <GlassCard style={{ padding: '1.25rem', borderLeft: '4px solid #ef4444' }}>
+        <div className="finance-minimalist-card" style={{ padding: '1.25rem' }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
             <div>
               <div style={{ fontSize: '0.75rem', textTransform: 'uppercase', letterSpacing: '0.05em', color: 'rgba(255, 255, 255, 0.6)' }}>Unsettled Items</div>
-              <div style={{ fontSize: '1.6rem', fontWeight: 700, color: '#ef4444', marginTop: '0.2rem' }}>{pendingCount}</div>
+              <div style={{ fontSize: '1.6rem', fontWeight: 700, color: '#e0e0e0', marginTop: '0.2rem' }}>{pendingCount}</div>
             </div>
-            <div style={{ width: '42px', height: '42px', borderRadius: '0.75rem', background: 'rgba(239, 68, 68, 0.12)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#ef4444' }}>
+            <div style={{ width: '42px', height: '42px', borderRadius: '0.75rem', background: 'rgba(255, 255, 255, 0.05)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#f87171' }}>
               <AlertCircle size={22} />
             </div>
           </div>
-        </GlassCard>
+        </div>
       </div>
 
       {/* Toolbar: Search and Filter Pills */}
-      <GlassCard style={{ padding: '1rem 1.25rem', marginBottom: '1.5rem' }}>
+      <div className="finance-minimalist-card" style={{ padding: '1rem 1.25rem', marginBottom: '1.5rem' }}>
         <div style={{ display: 'flex', flexWrap: 'wrap', gap: '1rem', alignItems: 'center', justifyContent: 'space-between' }}>
           <div style={{ flex: '1 1 300px', position: 'relative' }}>
             <Search size={18} style={{ position: 'absolute', left: '0.85rem', top: '50%', transform: 'translateY(-50%)', color: 'rgba(255, 255, 255, 0.4)' }} />
@@ -170,7 +186,7 @@ export default function StudentCharges() {
               placeholder="Search by student name, admission #, or category..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="premium-input"
+              className="finance-minimalist-input"
               style={{ paddingLeft: '2.5rem', width: '100%' }}
             />
           </div>
@@ -192,9 +208,9 @@ export default function StudentCharges() {
                   cursor: 'pointer',
                   border: '1px solid',
                   transition: 'all 0.2s ease',
-                  background: selectedStatus === st ? '#00d2ff' : 'rgba(255, 255, 255, 0.05)',
-                  color: selectedStatus === st ? '#000' : 'rgba(255, 255, 255, 0.7)',
-                  borderColor: selectedStatus === st ? '#00d2ff' : 'rgba(255, 255, 255, 0.15)'
+                  background: selectedStatus === st ? 'rgba(255, 255, 255, 0.1)' : 'transparent',
+                  color: selectedStatus === st ? '#fff' : 'rgba(255, 255, 255, 0.5)',
+                  borderColor: selectedStatus === st ? 'rgba(255, 255, 255, 0.2)' : 'transparent'
                 }}
               >
                 {st === 'ALL' ? 'All' : st.replace('_', ' ')}
@@ -202,10 +218,10 @@ export default function StudentCharges() {
             ))}
           </div>
         </div>
-      </GlassCard>
+      </div>
 
       {/* Main Data Table */}
-      <GlassCard>
+      <div className="finance-minimalist-card">
         {loading ? (
           <div style={{ padding: '4rem 1rem', textAlign: 'center' }}>
             <GenesisLoader message="Loading student charges..." />
@@ -246,7 +262,7 @@ export default function StudentCharges() {
                     <tr key={c.id}>
                       <td>
                         <div style={{ display: 'flex', alignItems: 'center', gap: '0.6rem' }}>
-                          <div style={{ width: '32px', height: '32px', borderRadius: '50%', background: 'rgba(0, 210, 255, 0.1)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#00d2ff' }}>
+                          <div style={{ width: '32px', height: '32px', borderRadius: '50%', background: 'rgba(255, 255, 255, 0.05)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#a1a1aa' }}>
                             <UserCircle size={18} />
                           </div>
                           <div>
@@ -261,7 +277,7 @@ export default function StudentCharges() {
                         </span>
                       </td>
                       <td>
-                        <strong style={{ color: '#00d2ff', fontSize: '0.875rem' }}>{c.fee_category_name}</strong>
+                        <strong style={{ color: '#e0e0e0', fontSize: '0.875rem' }}>{c.fee_category_name}</strong>
                       </td>
                       <td>
                         <span style={{ fontSize: '0.8rem', color: 'rgba(255, 255, 255, 0.7)' }}>{c.academic_period}</span>
@@ -272,7 +288,7 @@ export default function StudentCharges() {
                       <td style={{ textAlign: 'right', color: '#34d399' }}>
                         {formatCurrency(paid)}
                       </td>
-                      <td style={{ textAlign: 'right', fontWeight: 700, color: balance > 0 ? '#ef4444' : '#34d399' }}>
+                      <td style={{ textAlign: 'right', fontWeight: 700, color: balance > 0 ? '#f87171' : '#34d399' }}>
                         {formatCurrency(balance)}
                       </td>
                       <td>{getStatusBadge(c.status)}</td>
@@ -286,7 +302,7 @@ export default function StudentCharges() {
             </table>
           </div>
         )}
-      </GlassCard>
+      </div>
     </div>
   );
 }

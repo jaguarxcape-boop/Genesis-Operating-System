@@ -23,7 +23,7 @@
 .header-meta h1 {
     font-size: 2.75rem;
     font-weight: 800;
-    color: #fff;
+    color: var(--color-text-primary);
     margin: 0 0 0.5rem 0;
     letter-spacing: -0.02em;
 }
@@ -86,7 +86,7 @@
 .subject-info h3 {
     font-size: 1.3rem;
     font-weight: 700;
-    color: #f8fafc;
+    color: var(--color-text-primary);
     margin-bottom: 0.25rem;
 }
 
@@ -110,7 +110,7 @@
     font-size: 0.65rem;
     font-weight: 800;
     text-transform: uppercase;
-    color: #94a3b8;
+    color: var(--color-text-muted);
     background: rgba(255, 255, 255, 0.02);
     padding: 0.25rem 0.6rem;
     border-radius: 4px;
@@ -132,7 +132,7 @@
 .summary-value {
     font-size: 2rem;
     font-weight: 800;
-    color: #fff;
+    color: var(--color-text-primary);
     margin-bottom: 0.25rem;
 }
 
@@ -169,7 +169,7 @@
 .premium-grades-table td {
     padding: 1.5rem;
     border-bottom: 1px solid rgba(255, 255, 255, 0.03);
-    color: #e2e8f0;
+    color: var(--color-text-secondary);
 }
 
 .premium-grades-table tr:hover td {
@@ -189,13 +189,13 @@
 .grade-pill.excellent { background: rgba(16, 185, 129, 0.1); color: #10b981; border: 1px solid rgba(16, 185, 129, 0.2); }
 .grade-pill.good { background: rgba(56, 189, 248, 0.1); color: #38bdf8; border: 1px solid rgba(56, 189, 248, 0.2); }
 .grade-pill.credit { background: rgba(245, 158, 11, 0.1); color: #f59e0b; border: 1px solid rgba(245, 158, 11, 0.2); }
-.grade-pill.pass { background: rgba(148, 163, 184, 0.1); color: #94a3b8; border: 1px solid rgba(148, 163, 184, 0.2); }
+.grade-pill.pass { background: rgba(148, 163, 184, 0.1); color: var(--color-text-muted); border: 1px solid rgba(148, 163, 184, 0.2); }
 .grade-pill.fail { background: rgba(239, 68, 68, 0.1); color: #ef4444; border: 1px solid rgba(239, 68, 68, 0.2); }
 
 .score-text-large {
     font-size: 1.25rem;
     font-weight: 800;
-    color: #fff;
+    color: var(--color-text-primary);
 }
 
 .status-dot {
@@ -260,7 +260,7 @@
 
 .empty-state-description {
     max-width: 500px;
-    color: #94a3b8;
+    color: var(--color-text-muted);
     line-height: 1.8;
     font-size: 1.1rem;
     margin-bottom: 2.5rem;

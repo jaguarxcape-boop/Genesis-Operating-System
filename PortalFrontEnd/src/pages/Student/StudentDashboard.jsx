@@ -91,8 +91,8 @@ export default function StudentDashboard() {
                               errorMessage.toLowerCase().includes('restricted');
 
     return (
-      <main className="student-dashboard premium-container error-state-container">
-        <div className="glass-panel error-card-premium" style={{ borderColor: isLifecycleClosed ? 'var(--border-glass)' : 'rgba(239, 68, 68, 0.3)' }}>
+      <main className="student-dashboard neu-container error-state-container">
+        <div className="neu-card error-card-premium" style={{ borderColor: isLifecycleClosed ? 'var(--border-glass)' : 'rgba(239, 68, 68, 0.3)' }}>
           <div className="error-icon-wrapper" style={{ 
             background: isLifecycleClosed ? 'rgba(56, 189, 248, 0.1)' : 'rgba(239, 68, 68, 0.1)', 
             color: isLifecycleClosed ? 'var(--primary-accent)' : 'var(--color-danger)'
@@ -107,7 +107,7 @@ export default function StudentDashboard() {
               ? "The academic session is currently sealed for term-end processing. Your dashboard will automatically unlock once administration initializes the next cycle." 
               : errorMessage}
           </p>
-          <button className={isLifecycleClosed ? "btn-glass" : "btn-retry"} onClick={() => window.location.reload()}>
+          <button className={isLifecycleClosed ? "neu-button" : "btn-retry"} onClick={() => window.location.reload()}>
             {isLifecycleClosed ? 'Refresh Status' : 'Try Again'}
           </button>
         </div>
@@ -143,7 +143,7 @@ export default function StudentDashboard() {
 
 
   return (
-    <div className={`student-dashboard premium-container ${isArchived ? 'is-archived' : ''}`}>
+    <div className={`student-dashboard neu-container ${isArchived ? 'is-archived' : ''}`}>
       {isArchived && (
         <div className="archive-banner animate-slide-down">
           <div className="banner-content-premium">
@@ -153,28 +153,20 @@ export default function StudentDashboard() {
         </div>
       )}
       {/* Hero Section - Re-engineered for Visual Impact */}
-      <div className="dashboard-hero-premium glass-panel">
+      <div className="dashboard-hero-premium neu-card">
         <div className="hero-shimmer"></div>
         <div className="hero-content">
-          <div className="welcome-tag-premium">
-            <Award size={14} />
-            <span>Academic Excellence Portfolio</span>
-          </div>
+          
           <h1>Welcome back, <span className="text-gradient">{user?.full_name?.split(' ')[0] || 'Student'}</span>!</h1>
           <p className="term-status-premium">
             <span className={`pulse-dot ${is_term_locked ? 'locked' : ''}`}></span>
             {active_term} | Academic Session {active_year}
           </p>
-          
-          <div className="hero-actions">
-            <button className="btn-glass" onClick={() => navigate(PATHS.STUDENT.PROFILE)}>
-              View Profile Detail
-            </button>
-          </div>
+         
         </div>
         
         <div className="hero-placement-premium">
-          <div className="placement-card-premium glass-panel">
+          <div className="placement-card-premium neu-card--inset">
             <div className="placement-decoration"></div>
             <div className="card-label-premium">CURRENT PLACEMENT</div>
             <div className="form-name-premium">{current_form}</div>
@@ -199,15 +191,15 @@ export default function StudentDashboard() {
 
       {/* Stats Grid - Unified Glass Design */}
       <div className="stats-grid-premium">
-        <div className="stat-card-premium glass-panel clickable" onClick={() => navigate(PATHS.STUDENT.SUBJECTS)}>
-          <div className="stat-icon-wrapper subjects">
+        <div className="neu-stat clickable" onClick={() => navigate(PATHS.STUDENT.SUBJECTS)}>
+          <div className="neu-stat__icon subjects">
             <BookOpen size={24} />
           </div>
           <div className="stat-content">
-            <div className="stat-value">
+            <div className="neu-stat__value">
               {results_released ? `${subjects_completed || 0} / ${subjects_total || 0}` : 'Auditing...'}
             </div>
-            <div className="stat-label">Academic Subjects</div>
+            <div className="neu-stat__label">Academic Subjects</div>
             {results_released && (
               <div className="stat-progress-bar">
                  <div 
@@ -219,19 +211,19 @@ export default function StudentDashboard() {
           </div>
         </div>
         
-        <div className="stat-card-premium glass-panel clickable" onClick={() => navigate(PATHS.STUDENT.GRADES)}>
-          <div className="stat-icon-wrapper average">
+        <div className="neu-stat clickable" onClick={() => navigate(PATHS.STUDENT.GRADES)}>
+          <div className="neu-stat__icon average">
             <TrendingUp size={24} />
           </div>
           <div className="stat-content">
-            <div className="stat-value">
+            <div className="neu-stat__value">
               {results_released ? (
                 (avg_grade !== null && avg_grade !== undefined) ? avg_grade.toFixed(1) : '—'
               ) : (
-                <span className="status-badge-pending-mini">Pending Release</span>
+                <span className="neu-chip-pending-mini">Pending Release</span>
               )}
             </div>
-            <div className="stat-label">Current Average</div>
+            <div className="neu-stat__label">Current Average</div>
             {results_released ? (
               performance_trend !== null && performance_trend !== undefined ? (
                 <div className={`stat-trend ${performance_trend >= 0 ? 'positive' : 'negative'}`}>
@@ -250,27 +242,27 @@ export default function StudentDashboard() {
           </div>
         </div>
         
-        <div className="stat-card-premium glass-panel clickable" onClick={() => navigate(PATHS.STUDENT.ATTENDANCE)}>
-          <div className="stat-icon-wrapper attendance">
+        <div className="neu-stat clickable" onClick={() => navigate(PATHS.STUDENT.ATTENDANCE)}>
+          <div className="neu-stat__icon attendance">
             <UserCheck size={24} />
           </div>
           <div className="stat-content">
-            <div className="stat-value">{attendance_percentage !== undefined ? attendance_percentage.toFixed(0) + '%' : '—'}</div>
-            <div className="stat-label">Attendance Rate</div>
+            <div className="neu-stat__value">{attendance_percentage !== undefined ? attendance_percentage.toFixed(0) + '%' : '—'}</div>
+            <div className="neu-stat__label">Attendance Rate</div>
             <div className="stat-subtext">{attendance_summary?.present || 0} Days Present</div>
           </div>
         </div>
 
 
-        <div className="stat-card-premium glass-panel clickable" onClick={() => setShowConductModal(true)}>
-          <div className="stat-icon-wrapper average">
+        <div className="neu-stat clickable" onClick={() => setShowConductModal(true)}>
+          <div className="neu-stat__icon average">
             <Gavel size={24} />
           </div>
           <div className="stat-content">
-            <div className={`stat-value ${conduct?.score < 0 ? 'u-text-danger' : 'u-text-success'}`}>
+            <div className={`neu-stat__value ${conduct?.score < 0 ? 'u-text-danger' : 'u-text-success'}`}>
               {conduct?.score >= 0 ? `+${conduct?.score}` : conduct?.score}
             </div>
-            <div className="stat-label">Conduct Grade: {conduct?.grade?.split(' ')[1] || '(A)'}</div>
+            <div className="neu-stat__label">Conduct Grade: {conduct?.grade?.split(' ')[1] || '(A)'}</div>
             <div className="stat-subtext">Eligibility: {conduct?.promotion_status || 'Promoted'}</div>
           </div>
         </div>
@@ -278,7 +270,7 @@ export default function StudentDashboard() {
 
       {/* Dashboard Lower Domain */}
       <div className="dashboard-lower-grid">
-        <section className="snapshot-section glass-panel">
+        <section className="snapshot-section neu-card">
           <div className="panel-header-premium">
             <div className="header-title">
               <Calendar size={18} className="icon-gold" />
@@ -288,13 +280,13 @@ export default function StudentDashboard() {
           <div className="snapshot-body">
             <div className="logistics-item">
               <span className="l-label">Term Status</span>
-              <span className={`status-badge-premium ${is_term_locked ? 'locked' : (results_released ? 'active' : 'auditing')}`}>
+              <span className={`status-neu-chip ${is_term_locked ? 'locked' : (results_released ? 'active' : 'auditing')}`}>
                 {is_term_locked ? 'Term Finalized' : (results_released ? 'Active Session' : 'Auditing Results')}
               </span>
             </div>
             <div className="logistics-item">
               <span className="l-label">Release Phase</span>
-              <span className={`status-badge-premium ${results_released ? 'active' : 'locked'}`}>
+              <span className={`status-neu-chip ${results_released ? 'active' : 'locked'}`}>
                 {results_released ? 'Published' : 'Confidential'}
               </span>
             </div>
@@ -318,7 +310,7 @@ export default function StudentDashboard() {
           </div>
         </section>
 
-        <section className="teacher-note-section glass-panel">
+        <section className="teacher-note-section neu-card">
           <div className="panel-header-premium">
             <div className="header-title">
               <MessagesSquare size={18} className="icon-cyan" />
@@ -339,7 +331,7 @@ export default function StudentDashboard() {
       </div>
 
       {recent_grades && recent_grades.length > 0 && (
-        <section className="recent-activity-section glass-panel">
+        <section className="recent-activity-section neu-card">
           <div className="panel-header-premium">
             <div className="header-title">
               <TrendingUp size={18} className="icon-green" />
@@ -470,7 +462,7 @@ export default function StudentDashboard() {
                         {/* Appeal Action */}
                         <div className="portfolio-item-actions">
                           {inc.appeal_status ? (
-                            <span className={`appeal-status-badge ${inc.appeal_status.toLowerCase()}`}>
+                            <span className={`appeal-neu-chip ${inc.appeal_status.toLowerCase()}`}>
                               Appeal: {inc.appeal_status === 'PENDING' ? 'Pending Review' : (inc.appeal_status === 'APPROVED' ? 'Approved' : 'Rejected')}
                             </span>
                           ) : (
@@ -492,7 +484,7 @@ export default function StudentDashboard() {
             </div>
 
             <div className="modal-actions-row">
-              <button className="btn-glass" onClick={() => setShowConductModal(false)}>Close Portfolio</button>
+              <button className="neu-button" onClick={() => setShowConductModal(false)}>Close Portfolio</button>
             </div>
           </div>
         </div>
@@ -520,7 +512,7 @@ export default function StudentDashboard() {
                 />
               </div>
               <div className="modal-actions-row">
-                <button type="button" className="btn-glass" onClick={() => setAppealIncidentId(null)}>Cancel</button>
+                <button type="button" className="neu-button" onClick={() => setAppealIncidentId(null)}>Cancel</button>
                 <button type="submit" className="btn-appeal" disabled={appealing} style={{ background: 'var(--color-primary)', color: '#fff', border: 'none', padding: '0.6rem 1.2rem', borderRadius: '6px', cursor: 'pointer' }}>
                   {appealing ? 'Submitting Appeal...' : 'Submit Appeal'}
                 </button>

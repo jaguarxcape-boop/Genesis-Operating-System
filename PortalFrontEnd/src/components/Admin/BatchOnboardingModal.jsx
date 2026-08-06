@@ -585,8 +585,7 @@ export default function BatchOnboardingModal({ isOpen, onClose, onSuccess, targe
         <div className={`progress-bar-segment ${step >= 1 ? 'active' : ''}`} />
         <div className={`progress-bar-segment ${step >= 2 ? 'active' : ''}`} />
         <div className={`progress-bar-segment ${step >= 3 ? 'active' : ''}`} />
-      </div>
-
+      </div> 
       {step === 1 && (
         <div className="batch-step-container step-slide-in">
           <div className="role-selector-group">
@@ -747,18 +746,9 @@ export default function BatchOnboardingModal({ isOpen, onClose, onSuccess, targe
         <div className="batch-step-container step-slide-in u-text-center">
           <div className="batch-step-label">STEP 2 OF 3 &bull; INGESTING RECORDS</div>
 
-          <div className="batch-progress-row">
-            <div className="progress-bar-container">
-              <div className="progress-bar-fill" style={{ width: `${progress}%` }} />
-            </div>
-            <span className="progress-percentage-label">{progress}%</span>
-          </div>
+         
 
-          <div className="ingestion-loader-wrapper">
-            <div className="ingestion-loader-ring"></div>
-            <div className="ingestion-loader-center-glow"></div>
-            <div className="ingestion-loader-emerald-circle"></div>
-          </div>
+        
 
           <div className="batch-live-counter-section">
             <div className="live-counter-value">{processedCount} / {parsedRows.length}</div>
@@ -795,19 +785,9 @@ export default function BatchOnboardingModal({ isOpen, onClose, onSuccess, targe
             )}
           </div>
 
-          <p className="u-text-text-muted u-max-w-md u-mx-auto u-leading-relaxed u-text-xs u-mt-2">
-            Injecting accounts safely in chunks of {IMPORT_BATCH_SIZE}.
-            <br />
-            Please don't close this window or refresh the page.
-          </p>
-
+     
           <div className="batch-footer-divider"></div>
-          <div className="batch-footer-status">
-            <div className="status-pill active-retry">
-              <span className="status-bullet"></span>
-              <span className="status-text">Auto-retry enabled</span>
-            </div>
-          </div>
+         
         </div>
       )}
 

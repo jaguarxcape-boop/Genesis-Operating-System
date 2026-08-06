@@ -10,7 +10,6 @@ from finance.cashier_models import CashierSession
 from finance.billing_models import StudentCharge
 from finance.adjustment_models import FinancialAdjustment
 from finance.permissions import FinancePermissions
-from finance.accounting_models import Account
 from finance.bank_models import BankAccount
 from finance.billing_models import FeeStructure
 from finance.payroll_models import PayrollPeriod
@@ -24,7 +23,6 @@ class FinanceSetupStatusView(views.APIView):
     def get(self, request, *args, **kwargs):
         school = request.user.school
 
-        has_accounts = Account.objects.filter(school=school).exists()
         has_bank = BankAccount.objects.filter(school=school).exists()
         has_fee_structure = FeeStructure.objects.filter(school=school).exists()
         has_payroll = PayrollPeriod.objects.filter(school=school).exists()
@@ -32,7 +30,7 @@ class FinanceSetupStatusView(views.APIView):
         is_advanced = getattr(school, 'is_advanced_finance_enabled', False)
         
         if is_advanced:
-            tasks = [has_accounts, has_bank, has_fee_structure, has_payroll]
+            tasks = [has_bank, has_fee_structure, has_payroll]
         else:
             tasks = [has_bank, has_fee_structure, has_payroll]
             
@@ -41,7 +39,7 @@ class FinanceSetupStatusView(views.APIView):
 
         return Response({
             "is_advanced_finance_enabled": is_advanced,
-            "has_chart_of_accounts": has_accounts,
+            "has_chart_of_accounts": True, # Hardcoded True for backward compatibility
             "has_bank_accounts": has_bank,
             "has_fee_structure": has_fee_structure,
             "has_payroll_periods": has_payroll,

@@ -18,7 +18,6 @@ import {
   GraduationCap,
   Lock
 } from 'lucide-react';
-import GlassCard from '../../../components/Common/GlassCard';
 import PremiumButton from '../../../components/Common/PremiumButton';
 import PremiumModal from '../../../components/Common/PremiumModal';
 import NeedHelpPanel from './components/NeedHelpPanel';
@@ -321,7 +320,7 @@ export default function FeeStructureManager() {
   });
 
   return (
-    <div className="admin-container">
+    <div className="container-premium finance-settings-page">
       <NeedHelpPanel 
         purpose="Manage termly school fees and itemized charges."
         commonTasks={[
@@ -336,32 +335,32 @@ export default function FeeStructureManager() {
       <div className="admin-header" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '1rem' }}>
         <div>
           <h1 className="admin-title">
-            Fee <span className="text-gradient-imperial">Structures</span>
+            Fee Structures
           </h1>
           <p className="admin-subtitle">
             Define itemized term billing for the school's active term ({activeTerm?.term || 'Current Term'} {activeYear?.year || ''}).
           </p>
         </div>
         <div style={{ display: 'flex', gap: '0.75rem' }}>
-          <PremiumButton variant="secondary" size="sm" onClick={fetchData} loading={loading}>
+          <button type="button" className="finance-minimalist-btn finance-minimalist-btn-outline" onClick={fetchData} disabled={loading}>
             <RefreshCw size={14} style={{ marginRight: '0.4rem' }} />
             Refresh
-          </PremiumButton>
-          <PremiumButton variant="primary" size="sm" onClick={() => handleOpenStructureModal(null)}>
+          </button>
+          <button type="button" className="finance-minimalist-btn" onClick={() => handleOpenStructureModal(null)}>
             <Plus size={14} style={{ marginRight: '0.4rem' }} />
             Create Fee Structure
-          </PremiumButton>
+          </button>
         </div>
       </div>
 
       {/* Filter Bar */}
-      <GlassCard style={{ marginBottom: '1.5rem', padding: '1rem 1.25rem' }}>
+      <div className="finance-minimalist-card" style={{ marginBottom: '1.5rem', padding: '1rem 1.25rem' }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: '1rem', flexWrap: 'wrap' }}>
           <span style={{ fontSize: '0.875rem', fontWeight: 600, color: 'rgba(255, 255, 255, 0.7)' }}>Billing Scope Filter:</span>
           <select
             value={targetScopeFilter}
             onChange={(e) => setTargetScopeFilter(e.target.value)}
-            className="premium-input-sm"
+            className="finance-minimalist-input"
             style={{ maxWidth: '280px' }}
           >
             <option value="ALL">All Fee Structures</option>
@@ -369,7 +368,7 @@ export default function FeeStructureManager() {
             <option value="FORM">Class-Level Override Structures</option>
           </select>
         </div>
-      </GlassCard>
+      </div>
 
       {error && (
         <div style={{ padding: '1rem', background: 'rgba(239, 68, 68, 0.1)', color: '#ef4444', borderRadius: '0.5rem', marginBottom: '1.5rem', fontSize: '0.875rem' }}>
@@ -379,14 +378,14 @@ export default function FeeStructureManager() {
 
       {/* Fee Structure Cards */}
       {loading && structures.length === 0 ? (
-        <GlassCard>
+        <div className="finance-minimalist-card">
           <div style={{ padding: '3.5rem', textAlign: 'center', opacity: 0.6 }}>
             <RefreshCw size={24} style={{ animation: 'spin 1s linear infinite', marginBottom: '0.75rem', color: '#00d2ff' }} />
             <p style={{ margin: 0, fontWeight: 500 }}>Fetching institutional fee structures...</p>
           </div>
-        </GlassCard>
+        </div>
       ) : filteredStructures.length === 0 ? (
-        <GlassCard>
+        <div className="finance-minimalist-card">
           <div style={{ padding: '3.5rem', textAlign: 'center' }}>
             <div style={{ display: 'flex', justifyContent: 'center', marginBottom: '1rem' }}>
                 <div style={{ padding: '1rem', background: 'rgba(0, 210, 255, 0.1)', borderRadius: '50%' }}>
@@ -402,7 +401,7 @@ export default function FeeStructureManager() {
               Create Fee Structure
             </PremiumButton>
           </div>
-        </GlassCard>
+        </div>
       ) : (
         <div style={{ display: 'flex', flexDirection: 'column', gap: '1.25rem' }}>
           {filteredStructures.map((s) => {
@@ -412,7 +411,7 @@ export default function FeeStructureManager() {
             const isDept = Boolean(s.department);
 
             return (
-              <GlassCard key={s.id} style={{ padding: 0, overflow: 'hidden' }}>
+              <div className="finance-minimalist-card" key={s.id} style={{ padding: 0, overflow: 'hidden' }}>
                 <div style={{ padding: '1.25rem 1.5rem' }}>
                   {/* Top Header & Total Billing Fee Pill */}
                   <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '1rem', paddingBottom: '1rem', borderBottom: '1px solid rgba(255, 255, 255, 0.08)' }}>
@@ -541,7 +540,7 @@ export default function FeeStructureManager() {
                     </div>
                   )}
                 </div>
-              </GlassCard>
+              </div>
             );
           })}
         </div>
@@ -565,8 +564,8 @@ export default function FeeStructureManager() {
             {/* Read-Only Active Session Banner (No Dropdowns) */}
             <div style={{
               padding: '0.85rem 1rem',
-              background: 'rgba(34, 197, 94, 0.08)',
-              border: '1px solid rgba(34, 197, 94, 0.25)',
+              background: 'rgba(255, 255, 255, 0.03)',
+              border: '1px solid rgba(255, 255, 255, 0.1)',
               borderRadius: '0.5rem',
               display: 'flex',
               alignItems: 'center',
@@ -574,7 +573,7 @@ export default function FeeStructureManager() {
               gap: '0.75rem'
             }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: '0.6rem' }}>
-                <Calendar size={18} style={{ color: '#22c55e' }} />
+                <Calendar size={18} style={{ color: '#e0e0e0' }} />
                 <div>
                   <span style={{ fontSize: '0.75rem', color: 'rgba(255, 255, 255, 0.6)', display: 'block', textTransform: 'uppercase', letterSpacing: '0.05em' }}>Bound Academic Period</span>
                   <span style={{ fontSize: '0.95rem', fontWeight: 700, color: '#fff' }}>
@@ -587,8 +586,8 @@ export default function FeeStructureManager() {
                 borderRadius: '999px',
                 fontSize: '0.7rem',
                 fontWeight: 700,
-                background: 'rgba(34, 197, 94, 0.2)',
-                color: '#22c55e',
+                background: 'rgba(255, 255, 255, 0.1)',
+                color: '#e0e0e0',
                 display: 'flex',
                 alignItems: 'center',
                 gap: '0.3rem'
@@ -598,8 +597,8 @@ export default function FeeStructureManager() {
             </div>
 
             {/* Target Scope Toggle */}
-            <div className="pdd-field">
-              <label className="pdd-field-label">Billing Target Mode *</label>
+            <div className="form-group">
+              <label className="form-label" style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', color: '#e0e0e0', fontSize: '0.9rem', marginBottom: '0.5rem' }}>Billing Target Mode *</label>
               <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0.75rem', marginTop: '0.25rem' }}>
                 <button
                   type="button"
@@ -607,9 +606,9 @@ export default function FeeStructureManager() {
                   style={{
                     padding: '0.65rem 1rem',
                     borderRadius: '0.5rem',
-                    border: targetMode === 'DEPARTMENT' ? '2px solid #00d2ff' : '1px solid rgba(255, 255, 255, 0.15)',
-                    background: targetMode === 'DEPARTMENT' ? 'rgba(0, 210, 255, 0.12)' : 'rgba(255, 255, 255, 0.03)',
-                    color: targetMode === 'DEPARTMENT' ? '#00d2ff' : '#fff',
+                    border: targetMode === 'DEPARTMENT' ? '2px solid #e0e0e0' : '1px solid rgba(255, 255, 255, 0.15)',
+                    background: targetMode === 'DEPARTMENT' ? 'rgba(255, 255, 255, 0.08)' : 'rgba(255, 255, 255, 0.03)',
+                    color: targetMode === 'DEPARTMENT' ? '#ffffff' : '#a0a0a0',
                     fontWeight: 600,
                     cursor: 'pointer',
                     display: 'flex',
@@ -629,9 +628,9 @@ export default function FeeStructureManager() {
                   style={{
                     padding: '0.65rem 1rem',
                     borderRadius: '0.5rem',
-                    border: targetMode === 'FORM' ? '2px solid #a855f7' : '1px solid rgba(255, 255, 255, 0.15)',
-                    background: targetMode === 'FORM' ? 'rgba(168, 85, 247, 0.12)' : 'rgba(255, 255, 255, 0.03)',
-                    color: targetMode === 'FORM' ? '#a855f7' : '#fff',
+                    border: targetMode === 'FORM' ? '2px solid #e0e0e0' : '1px solid rgba(255, 255, 255, 0.15)',
+                    background: targetMode === 'FORM' ? 'rgba(255, 255, 255, 0.08)' : 'rgba(255, 255, 255, 0.03)',
+                    color: targetMode === 'FORM' ? '#ffffff' : '#a0a0a0',
                     fontWeight: 600,
                     cursor: 'pointer',
                     display: 'flex',
@@ -648,12 +647,12 @@ export default function FeeStructureManager() {
             </div>
 
             {targetMode === 'DEPARTMENT' ? (
-              <div className="pdd-field">
-                <label className="pdd-field-label">Target Academic Department *</label>
+              <div className="form-group">
+                <label className="form-label" style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', color: '#e0e0e0', fontSize: '0.9rem', marginBottom: '0.5rem' }}>Target Academic Department *</label>
                 <select
                   value={structureFormData.department}
                   onChange={(e) => setStructureFormData({ ...structureFormData, department: e.target.value })}
-                  className="premium-input-sm"
+                  className="finance-minimalist-input"
                   required
                 >
                   <option value="">Select Department</option>
@@ -663,12 +662,12 @@ export default function FeeStructureManager() {
                 </select>
               </div>
             ) : (
-              <div className="pdd-field">
-                <label className="pdd-field-label">Target Form / Class *</label>
+              <div className="form-group">
+                <label className="form-label" style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', color: '#e0e0e0', fontSize: '0.9rem', marginBottom: '0.5rem' }}>Target Form / Class *</label>
                 <select
                   value={structureFormData.school_form}
                   onChange={(e) => setStructureFormData({ ...structureFormData, school_form: e.target.value })}
-                  className="premium-input-sm"
+                  className="finance-minimalist-input"
                   required
                 >
                   <option value="">Select Form</option>
@@ -682,10 +681,10 @@ export default function FeeStructureManager() {
             {/* Itemized Line Items Selector */}
             <div>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.75rem' }}>
-                <label className="pdd-field-label" style={{ margin: 0 }}>Itemized Fee Line Items</label>
-                <PremiumButton type="button" variant="secondary" size="xs" onClick={handleAddItemRow}>
+                <label className="form-label" style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', color: '#e0e0e0', fontSize: '0.9rem', marginBottom: '0.5rem' }} style={{ margin: 0 }}>Itemized Fee Line Items</label>
+                <button type="button" className="finance-minimalist-btn finance-minimalist-btn-outline" style={{ padding: '0.2rem 0.6rem', fontSize: '0.75rem' }} onClick={handleAddItemRow}>
                   <Plus size={12} style={{ marginRight: '0.2rem' }} /> Add Fee Item
-                </PremiumButton>
+                </button>
               </div>
 
               <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
@@ -694,7 +693,7 @@ export default function FeeStructureManager() {
                     <select
                       value={item.fee_category}
                       onChange={(e) => handleItemChange(idx, 'fee_category', e.target.value)}
-                      className="premium-input-sm"
+                      className="finance-minimalist-input"
                       required
                     >
                       <option value="">Select Category</option>
@@ -709,7 +708,7 @@ export default function FeeStructureManager() {
                       placeholder="Amount"
                       value={item.amount}
                       onChange={(e) => handleItemChange(idx, 'amount', e.target.value)}
-                      className="premium-input-sm"
+                      className="finance-minimalist-input"
                       required
                     />
 
@@ -718,7 +717,7 @@ export default function FeeStructureManager() {
                         type="checkbox"
                         checked={item.is_mandatory}
                         onChange={(e) => handleItemChange(idx, 'is_mandatory', e.target.checked)}
-                        style={{ accentColor: '#34d399' }}
+                        style={{ accentColor: '#10b981' }}
                       />
                       Mandatory
                     </label>
@@ -728,7 +727,7 @@ export default function FeeStructureManager() {
                       placeholder="Notes (optional)"
                       value={item.notes}
                       onChange={(e) => handleItemChange(idx, 'notes', e.target.value)}
-                      className="premium-input-sm"
+                      className="finance-minimalist-input"
                     />
 
                     <button
@@ -744,12 +743,12 @@ export default function FeeStructureManager() {
             </div>
 
             <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '0.75rem', marginTop: '0.5rem' }}>
-              <PremiumButton type="button" variant="secondary" onClick={() => setShowStructureModal(false)} disabled={modalSubmitting}>
+              <button type="button" className="finance-minimalist-btn finance-minimalist-btn-outline" onClick={() => setShowStructureModal(false)} disabled={modalSubmitting}>
                 Cancel
-              </PremiumButton>
-              <PremiumButton type="submit" variant="primary" loading={modalSubmitting} disabled={modalSubmitting}>
+              </button>
+              <button type="submit" className="finance-minimalist-btn" disabled={modalSubmitting}>
                 {editingStructure ? 'Save Changes' : 'Create Fee Structure'}
-              </PremiumButton>
+              </button>
             </div>
           </form>
         </PremiumModal>

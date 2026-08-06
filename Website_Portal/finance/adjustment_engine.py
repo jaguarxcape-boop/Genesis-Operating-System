@@ -2,6 +2,7 @@ import logging
 from decimal import Decimal
 from django.db import transaction
 from django.utils import timezone
+from django.db import models
 
 from finance.billing_models import StudentCharge, FeeCategory
 from finance.adjustment_models import FinancialAdjustment, AdjustmentApplication
@@ -22,7 +23,7 @@ class AdjustmentService:
         Creates a new draft or pending approval adjustment.
         """
         try:
-            profile = StudentFinancialProfile.unfiltered_objects.get(school=school, student_id=student_profile_id)
+            profile = StudentFinancialProfile.unfiltered_objects.get(school=school, account_number=student_profile_id)
         except StudentFinancialProfile.DoesNotExist:
             return None, "Student financial profile not found."
 
@@ -115,7 +116,7 @@ class AdjustmentService:
             if apply_amount > 0:
                 charge.adjusted_amount += apply_amount
                 # Calculate status manually to avoid extra save() from update_status()
-                if charge.outstanding_balance <= 0:
+                if (charge.amount - charge.paid_amount - charge.adjusted_amount) <= 0:
                     charge.status = StudentCharge.ChargeStatus.PAID
                 elif charge.paid_amount > 0 or charge.adjusted_amount > 0:
                     charge.status = StudentCharge.ChargeStatus.PARTIALLY_PAID
@@ -134,6 +135,21 @@ class AdjustmentService:
 
         if applications:
             AdjustmentApplication.objects.bulk_create(applications)
+            
+            student_financial_profile = charges[0].student_profile
+            # Recalculate from source of truth to avoid race conditions
+            total_due = StudentCharge.unfiltered_objects.filter(
+                student_profile=student_financial_profile,
+                status__in=[
+                    StudentCharge.ChargeStatus.PENDING,
+                    StudentCharge.ChargeStatus.PARTIALLY_PAID
+                ]
+            ).aggregate(
+                total=models.Sum('amount') - models.Sum('paid_amount') - models.Sum('adjusted_amount')
+            )['total'] or 0
+            
+            student_financial_profile.outstanding_balance = total_due
+            student_financial_profile.save(update_fields=['outstanding_balance'])
 
         adjustment.status = FinancialAdjustment.AdjustmentStatus.APPLIED
         adjustment.approved_by = approver
@@ -147,23 +163,6 @@ class AdjustmentService:
             new_values={"details": f"Adjustment {adjustment.adjustment_number} approved and applied."}
         )
         
-        # Emit Financial Event for Posting Rules Engine
-        from finance.posting_engine import EventDispatcher
-        from finance.posting_models import FinancialEventType
-        
-        EventDispatcher.emit(
-            school=school,
-            event_type=FinancialEventType.ADJUSTMENT_APPROVED,
-            source_reference=f"Adjustment-{adjustment.id}",
-            payload={
-                "adjustment_id": str(adjustment.id),
-                "adjustment_number": adjustment.adjustment_number,
-                "amount_applied": str(sum(app.amount_applied for app in applications)) if applications else "0.00",
-                "student_profile_id": str(adjustment.student_profile_id),
-                "description": f"Applied adjustment {adjustment.adjustment_number} for {adjustment.reason}"
-            },
-            performed_by=approver
-        )
 
         return adjustment, None
 

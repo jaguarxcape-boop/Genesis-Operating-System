@@ -1,0 +1,513 @@
+{
+  "duplicates": [
+    {
+      "firstFile": {
+        "end": 81,
+        "endLoc": {
+          "column": 10,
+          "line": 81,
+          "position": 2628
+        },
+        "name": "Reports\\AccountSchedules.jsx",
+        "start": 53,
+        "startLoc": {
+          "column": 69,
+          "line": 53,
+          "position": 1908
+        }
+      },
+      "format": "jsx",
+      "fragment": "",
+      "lines": 29,
+      "secondFile": {
+        "end": 69,
+        "endLoc": {
+          "column": 38,
+          "line": 69,
+          "position": 2216
+        },
+        "name": "Reports\\CashFlowStatement.jsx",
+        "start": 41,
+        "startLoc": {
+          "column": 62,
+          "line": 41,
+          "position": 1498
+        }
+      },
+      "tokens": 152
+    },
+    {
+      "firstFile": {
+        "end": 81,
+        "endLoc": {
+          "column": 10,
+          "line": 81,
+          "position": 2628
+        },
+        "name": "Reports\\AccountSchedules.jsx",
+        "start": 53,
+        "startLoc": {
+          "column": 69,
+          "line": 53,
+          "position": 1908
+        }
+      },
+      "format": "jsx",
+      "fragment": "",
+      "lines": 29,
+      "secondFile": {
+        "end": 69,
+        "endLoc": {
+          "column": 38,
+          "line": 69,
+          "position": 2218
+        },
+        "name": "Reports\\IncomeStatement.jsx",
+        "start": 41,
+        "startLoc": {
+          "column": 69,
+          "line": 41,
+          "position": 1500
+        }
+      },
+      "tokens": 152
+    },
+    {
+      "firstFile": {
+        "end": 81,
+        "endLoc": {
+          "column": 10,
+          "line": 81,
+          "position": 2628
+        },
+        "name": "Reports\\AccountSchedules.jsx",
+        "start": 53,
+        "startLoc": {
+          "column": 69,
+          "line": 53,
+          "position": 1908
+        }
+      },
+      "format": "jsx",
+      "fragment": "",
+      "lines": 29,
+      "secondFile": {
+        "end": 69,
+        "endLoc": {
+          "column": 38,
+          "line": 69,
+          "position": 2209
+        },
+        "name": "Reports\\TrialBalance.jsx",
+        "start": 41,
+        "startLoc": {
+          "column": 66,
+          "line": 41,
+          "position": 1491
+        }
+      },
+      "tokens": 152
+    },
+    {
+      "firstFile": {
+        "end": 80,
+        "endLoc": {
+          "column": 38,
+          "line": 80,
+          "position": 2595
+        },
+        "name": "Reports\\AccountSchedules.jsx",
+        "start": 65,
+        "startLoc": {
+          "column": 19,
+          "line": 65,
+          "position": 2216
+        }
+      },
+      "format": "jsx",
+      "fragment": "",
+      "lines": 16,
+      "secondFile": {
+        "end": 67,
+        "endLoc": {
+          "column": 38,
+          "line": 67,
+          "position": 2109
+        },
+        "name": "Reports\\BalanceSheet.jsx",
+        "start": 52,
+        "startLoc": {
+          "column": 31,
+          "line": 52,
+          "position": 1730
+        }
+      },
+      "tokens": 79
+    },
+    {
+      "firstFile": {
+        "end": 129,
+        "endLoc": {
+          "column": 57,
+          "line": 129,
+          "position": 5344
+        },
+        "name": "Reports\\AccountSchedules.jsx",
+        "start": 104,
+        "startLoc": {
+          "column": 15,
+          "line": 104,
+          "position": 3795
+        }
+      },
+      "format": "jsx",
+      "fragment": "",
+      "lines": 26,
+      "secondFile": {
+        "end": 109,
+        "endLoc": {
+          "column": 57,
+          "line": 109,
+          "position": 4424
+        },
+        "name": "Reports\\CashFlowStatement.jsx",
+        "start": 84,
+        "startLoc": {
+          "column": 51,
+          "line": 84,
+          "position": 2875
+        }
+      },
+      "tokens": 288
+    },
+    {
+      "firstFile": {
+        "end": 36,
+        "endLoc": {
+          "column": 18,
+          "line": 36,
+          "position": 1186
+        },
+        "name": "Reports\\BalanceSheet.jsx",
+        "start": 17,
+        "startLoc": {
+          "column": 4,
+          "line": 17,
+          "position": 690
+        }
+      },
+      "format": "jsx",
+      "fragment": "",
+      "lines": 20,
+      "secondFile": {
+        "end": 37,
+        "endLoc": {
+          "column": 18,
+          "line": 37,
+          "position": 1218
+        },
+        "name": "Reports\\CashFlowStatement.jsx",
+        "start": 18,
+        "startLoc": {
+          "column": 4,
+          "line": 18,
+          "position": 722
+        }
+      },
+      "tokens": 110
+    },
+    {
+      "firstFile": {
+        "end": 84,
+        "endLoc": {
+          "column": 45,
+          "line": 84,
+          "position": 2851
+        },
+        "name": "Reports\\BalanceSheet.jsx",
+        "start": 68,
+        "startLoc": {
+          "column": 71,
+          "line": 68,
+          "position": 2200
+        }
+      },
+      "format": "jsx",
+      "fragment": "",
+      "lines": 17,
+      "secondFile": {
+        "end": 86,
+        "endLoc": {
+          "column": 45,
+          "line": 86,
+          "position": 2979
+        },
+        "name": "Reports\\CashFlowStatement.jsx",
+        "start": 70,
+        "startLoc": {
+          "column": 86,
+          "line": 70,
+          "position": 2328
+        }
+      },
+      "tokens": 106
+    },
+    {
+      "firstFile": {
+        "end": 112,
+        "endLoc": {
+          "column": 15,
+          "line": 112,
+          "position": 4437
+        },
+        "name": "Reports\\BalanceSheet.jsx",
+        "start": 68,
+        "startLoc": {
+          "column": 71,
+          "line": 68,
+          "position": 2200
+        }
+      },
+      "format": "jsx",
+      "fragment": "",
+      "lines": 45,
+      "secondFile": {
+        "end": 109,
+        "endLoc": {
+          "column": 57,
+          "line": 109,
+          "position": 4397
+        },
+        "name": "Reports\\IncomeStatement.jsx",
+        "start": 70,
+        "startLoc": {
+          "column": 60,
+          "line": 70,
+          "position": 2301
+        }
+      },
+      "tokens": 379
+    },
+    {
+      "firstFile": {
+        "end": 112,
+        "endLoc": {
+          "column": 15,
+          "line": 112,
+          "position": 4437
+        },
+        "name": "Reports\\BalanceSheet.jsx",
+        "start": 68,
+        "startLoc": {
+          "column": 71,
+          "line": 68,
+          "position": 2200
+        }
+      },
+      "format": "jsx",
+      "fragment": "",
+      "lines": 45,
+      "secondFile": {
+        "end": 109,
+        "endLoc": {
+          "column": 57,
+          "line": 109,
+          "position": 4400
+        },
+        "name": "Reports\\TrialBalance.jsx",
+        "start": 70,
+        "startLoc": {
+          "column": 75,
+          "line": 70,
+          "position": 2304
+        }
+      },
+      "tokens": 379
+    },
+    {
+      "firstFile": {
+        "end": 218,
+        "endLoc": {
+          "column": 25,
+          "line": 218,
+          "position": 9655
+        },
+        "name": "Reports\\BalanceSheet.jsx",
+        "start": 203,
+        "startLoc": {
+          "column": 15,
+          "line": 203,
+          "position": 9147
+        }
+      },
+      "format": "jsx",
+      "fragment": "",
+      "lines": 16,
+      "secondFile": {
+        "end": 179,
+        "endLoc": {
+          "column": 25,
+          "line": 179,
+          "position": 8039
+        },
+        "name": "Reports\\TrialBalance.jsx",
+        "start": 164,
+        "startLoc": {
+          "column": 17,
+          "line": 164,
+          "position": 7531
+        }
+      },
+      "tokens": 93
+    },
+    {
+      "firstFile": {
+        "end": 41,
+        "endLoc": {
+          "column": 31,
+          "line": 41,
+          "position": 1467
+        },
+        "name": "Reports\\CashFlowStatement.jsx",
+        "start": 10,
+        "startLoc": {
+          "column": 32,
+          "line": 10,
+          "position": 506
+        }
+      },
+      "format": "jsx",
+      "fragment": "",
+      "lines": 32,
+      "secondFile": {
+        "end": 41,
+        "endLoc": {
+          "column": 31,
+          "line": 41,
+          "position": 1462
+        },
+        "name": "Reports\\IncomeStatement.jsx",
+        "start": 10,
+        "startLoc": {
+          "column": 29,
+          "line": 10,
+          "position": 501
+        }
+      },
+      "tokens": 215
+    },
+    {
+      "firstFile": {
+        "end": 41,
+        "endLoc": {
+          "column": 31,
+          "line": 41,
+          "position": 1467
+        },
+        "name": "Reports\\CashFlowStatement.jsx",
+        "start": 10,
+        "startLoc": {
+          "column": 32,
+          "line": 10,
+          "position": 506
+        }
+      },
+      "format": "jsx",
+      "fragment": "",
+      "lines": 32,
+      "secondFile": {
+        "end": 41,
+        "endLoc": {
+          "column": 31,
+          "line": 41,
+          "position": 1456
+        },
+        "name": "Reports\\TrialBalance.jsx",
+        "start": 10,
+        "startLoc": {
+          "column": 26,
+          "line": 10,
+          "position": 495
+        }
+      },
+      "tokens": 215
+    },
+    {
+      "firstFile": {
+        "end": 206,
+        "endLoc": {
+          "column": 1,
+          "line": 206,
+          "position": 9155
+        },
+        "name": "Reports\\CashFlowStatement.jsx",
+        "start": 181,
+        "startLoc": {
+          "column": 46,
+          "line": 181,
+          "position": 8412
+        }
+      },
+      "format": "jsx",
+      "fragment": "",
+      "lines": 26,
+      "secondFile": {
+        "end": 205,
+        "endLoc": {
+          "column": 1,
+          "line": 205,
+          "position": 8913
+        },
+        "name": "Reports\\IncomeStatement.jsx",
+        "start": 180,
+        "startLoc": {
+          "column": 43,
+          "line": 180,
+          "position": 8170
+        }
+      },
+      "tokens": 96
+    }
+  ],
+  "statistics": {
+    "detectionDate": "2026-08-05T20:01:11.854Z",
+    "formats": {
+      "css": {
+        "clones": 0,
+        "duplicatedLines": 0,
+        "duplicatedTokens": 0,
+        "lines": 1153,
+        "newClones": 0,
+        "newDuplicatedLines": 0,
+        "percentage": 0.0,
+        "percentageTokens": 0.0,
+        "sources": 2,
+        "tokens": 6271
+      },
+      "jsx": {
+        "clones": 13,
+        "duplicatedLines": 349,
+        "duplicatedTokens": 2416,
+        "lines": 10754,
+        "newClones": 0,
+        "newDuplicatedLines": 0,
+        "percentage": 3.245304072903106,
+        "percentageTokens": 3.04815735355345,
+        "sources": 51,
+        "tokens": 79261
+      }
+    },
+    "total": {
+      "clones": 13,
+      "duplicatedLines": 349,
+      "duplicatedTokens": 2416,
+      "lines": 11907,
+      "newClones": 0,
+      "newDuplicatedLines": 0,
+      "percentage": 2.9310489627949945,
+      "percentageTokens": 2.82467380629472,
+      "sources": 53,
+      "tokens": 85532
+    }
+  }
+}

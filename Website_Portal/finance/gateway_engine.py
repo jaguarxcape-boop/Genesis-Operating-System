@@ -3,15 +3,14 @@ import hashlib
 import hmac
 from decimal import Decimal
 from django.utils import timezone
-from django.db import transaction
+from django.db import transaction, models
 from django.core.exceptions import ValidationError
 from django.conf import settings
 
 from finance.gateway_models import PaymentGateway, PaymentTransaction, WebhookLog
 from finance.payment_models import StudentPayment, PaymentAllocation
 from finance.billing_models import StudentCharge
-from finance.posting_engine import PostingEngine
-from finance.posting_models import FinancialEvent
+from finance.cashbook_models import CashbookEntry, CashbookEntrySource
 from finance.numbering import FinanceNumberingService
 
 class PaymentProvider:
@@ -43,7 +42,7 @@ class PaymentProvider:
 
 class PaystackProvider(PaymentProvider):
     def initialize_payment(self, transaction_obj, callback_url):
-        pk = settings.PAYSTACK_PUBLIC_KEY
+        pk = self.config.get('public_key') or settings.PAYSTACK_PUBLIC_KEY
         amount_pesewas = int(transaction_obj.amount * 100)
         email = transaction_obj.paid_by.email if transaction_obj.paid_by and transaction_obj.paid_by.email else "finance@genesisos.com"
         return {
@@ -55,9 +54,31 @@ class PaystackProvider(PaymentProvider):
         }
 
     def verify_payment(self, reference):
-        # In a real integration, make a GET to api.paystack.co/transaction/verify/:reference
-        # Simulation: assume successful if it reaches here (in test env)
-        return True, Decimal('0.00'), f"PAYSTACK_{uuid.uuid4().hex[:8]}", {}
+        sk = self.config.get('secret_key', '')
+        if not sk:
+            sk = getattr(settings, 'PAYSTACK_SECRET_KEY', '')
+        if not sk:
+            return False, Decimal('0.00'), '', {}
+
+        import requests
+        try:
+            res = requests.get(
+                f"https://api.paystack.co/transaction/verify/{reference}",
+                headers={"Authorization": f"Bearer {sk}"},
+                timeout=10
+            )
+            if res.status_code == 200:
+                data = res.json().get('data', {})
+                status = data.get('status')
+                amount = Decimal(data.get('amount', 0)) / 100
+                provider_id = str(data.get('id', ''))
+                if status == 'success':
+                    return True, amount, f"PAYSTACK_{provider_id}", data
+        except Exception as e:
+            import logging
+            logging.getLogger('finance').error(f"Paystack verification error for {reference}: {str(e)}")
+            
+        return False, Decimal('0.00'), '', {}
 
     def handle_webhook(self, payload, signature, raw_body: bytes = b''):
         # --- SECURITY: Verify Paystack HMAC-SHA512 signature ---
@@ -164,6 +185,9 @@ class GatewayRouter:
     def get_active_gateway(school):
         # Genesis Managed is default if no specific BYOG is active and default.
         gateway = PaymentGateway.objects.filter(school=school, is_active=True, is_default=True).first()
+        if not gateway:
+            # Fallback to any active gateway before Genesis Managed
+            gateway = PaymentGateway.objects.filter(school=school, is_active=True).exclude(provider=PaymentGateway.Provider.GENESIS_MANAGED).first()
         if not gateway:
             # Fallback to Genesis Managed if it exists and is active
             gateway = PaymentGateway.objects.filter(school=school, provider=PaymentGateway.Provider.GENESIS_MANAGED, is_active=True).first()
@@ -413,7 +437,7 @@ class PaymentPlatformService:
             if remaining_amount <= 0:
                 break
                 
-            charge_balance = charge.outstanding_balance
+            charge_balance = charge.amount - charge.paid_amount - charge.adjusted_amount
             if charge_balance <= 0:
                 continue
                 
@@ -429,15 +453,24 @@ class PaymentPlatformService:
             
             # Update charge
             charge.paid_amount += allocation_amount
-            charge.save()
+            charge.save(update_fields=["paid_amount"])
             charge.update_status()
             
         if allocations:
             PaymentAllocation.objects.bulk_create(allocations)
             
         # Update profile balances for the online payment
-        if total_allocated > 0:
-            profile.outstanding_balance -= total_allocated
+        total_due = StudentCharge.objects.filter(
+            student_profile=profile,
+            status__in=[
+                StudentCharge.ChargeStatus.PENDING,
+                StudentCharge.ChargeStatus.PARTIALLY_PAID
+            ]
+        ).aggregate(
+            total=models.Sum('amount') - models.Sum('paid_amount') - models.Sum('adjusted_amount')
+        )['total'] or 0
+        
+        profile.outstanding_balance = total_due
             
         unallocated = tx.amount - total_allocated
         if unallocated > 0:
@@ -445,25 +478,33 @@ class PaymentPlatformService:
             
         profile.save(update_fields=["outstanding_balance", "credit_balance"])
             
-        # Trigger Posting Rules Engine (non-fatal — payment should succeed even if GL posting fails)
+        # Generate Cashbook Entry
         try:
-            from finance.posting_models import FinancialEventType
-            event = FinancialEvent.objects.create(
-                school=tx.school,
-                event_type=FinancialEventType.PAYMENT_RECEIVED,
-                source_reference=payment.receipt_number,
-                payload={
-                    "payment_id": str(payment.id),
-                    "amount": str(payment.amount),
-                    "gateway": tx.gateway.provider if tx.gateway else "GENESIS_MANAGED",
-                    "transaction_reference": tx.reference
-                }
-            )
-            PostingEngine.process_event(event)
+            from finance.bank_models import BankAccount
+            bank_account = BankAccount.objects.filter(school=tx.school, is_default_collection=True).first()
+            if not bank_account:
+                bank_account = BankAccount.objects.filter(school=tx.school, status=BankAccount.Status.ACTIVE).first()
+            
+            if bank_account:
+                bank_account.current_balance += payment.amount
+                bank_account.save(update_fields=['current_balance'])
+                
+                CashbookEntry.objects.create(
+                    school=tx.school,
+                    date=timezone.now().date(),
+                    reference=payment.receipt_number,
+                    description=f"Online payment via {tx.gateway.provider if tx.gateway else 'GENESIS_MANAGED'}",
+                    money_in=payment.amount,
+                    money_out=Decimal('0.00'),
+                    running_balance=bank_account.current_balance,
+                    source=CashbookEntrySource.PAYMENT,
+                    bank_account=bank_account,
+                    user=tx.paid_by
+                )
         except Exception as e:
             import logging
             logger = logging.getLogger("finance")
-            logger.warning(f"PostingEngine failed for payment {payment.receipt_number}: {e}. Payment was still recorded successfully.")
+            logger.warning(f"CashbookEntry failed for payment {payment.receipt_number}: {e}. Payment was still recorded successfully.")
 
         # Attempt to dispatch email receipt
         try:

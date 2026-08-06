@@ -198,10 +198,26 @@ class AcademicLifecycleViewSet(viewsets.ViewSet):
         promotions_total = total_students
         promotions_decided = PromotionDecision.objects.filter(is_applied=False).count()
 
-        # 5. Financial Health (Disabled - Finance module removed)
-        term_invoiced = 0.0
-        term_collected = 0.0
-        finance_score = 0.0
+        # 5. Financial Health
+        try:
+            from finance.billing_models import StudentCharge
+            from django.db.models import Sum
+            
+            charges = StudentCharge.unfiltered_objects.filter(school=school, term=term, status__in=[
+                'PENDING', 'PARTIALLY_PAID', 'PAID'
+            ])
+            totals = charges.aggregate(
+                total_invoiced=Sum('amount'),
+                total_collected=Sum('paid_amount')
+            )
+            
+            term_invoiced = float(totals['total_invoiced'] or 0.0)
+            term_collected = float(totals['total_collected'] or 0.0)
+            finance_score = (term_collected / term_invoiced * 100) if term_invoiced > 0 else 100.0
+        except ImportError:
+            term_invoiced = 0.0
+            term_collected = 0.0
+            finance_score = 0.0
         
         return Response({
             'term_id': term.id,

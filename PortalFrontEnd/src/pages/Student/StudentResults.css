@@ -394,7 +394,7 @@
 .grade-f { background: rgba(244, 63, 94, 0.13); color: rgb(251, 113, 133); border: 1px solid rgba(244, 63, 94, 0.28); }
 
 .table-arrow {
-  color: #94a3b8;
+  color: var(--color-text-muted);
   transition: transform 0.2s ease, color 0.2s ease;
 }
 

@@ -1,5 +1,6 @@
 import { create } from 'zustand';
 import { useAuthStore } from './authStore';
+import useTenantStore from './tenantStore';
 
 const BASE_URL = import.meta.env.VITE_API_URL || 'http://localhost:8000';
 
@@ -11,19 +12,24 @@ export const useAdjustmentStore = create((set, get) => ({
     fetchAdjustments: async (status = null) => {
         set({ loading: true, error: null });
         try {
-            const token = useAuthStore.getState().token;
+            const token = useAuthStore.getState().accessToken;
+            const schoolId = useTenantStore.getState().schoolId || '';
             let url = `${BASE_URL}/api/finance/adjustments/`;
             if (status) {
                 url += `?status=${status}`;
             }
             const response = await fetch(url, {
                 headers: {
-                    'Authorization': `Bearer ${token}`
+                    'Authorization': `Bearer ${token}`,
+                    'X-School-ID': schoolId
                 }
             });
             if (!response.ok) throw new Error('Failed to fetch adjustments');
             const data = await response.json();
-            set({ adjustments: data.results || data, loading: false });
+            // Normalize response into a clean array of adjustment objects
+            const rawItems = Array.isArray(data) ? data : (data.results || []);
+            const cleanItems = Array.isArray(rawItems) ? rawItems.filter(item => item && typeof item === 'object') : [];
+            set({ adjustments: cleanItems, loading: false });
         } catch (err) {
             set({ error: err.message, loading: false });
         }
@@ -32,27 +38,29 @@ export const useAdjustmentStore = create((set, get) => ({
     requestAdjustment: async (payload) => {
         set({ loading: true, error: null });
         try {
-            const token = useAuthStore.getState().token;
+            const token = useAuthStore.getState().accessToken;
+            const schoolId = useTenantStore.getState().schoolId || '';
             const response = await fetch(`${BASE_URL}/api/finance/adjustments/`, {
                 method: 'POST',
                 headers: {
                     'Authorization': `Bearer ${token}`,
+                    'X-School-ID': schoolId,
                     'Content-Type': 'application/json'
                 },
                 body: JSON.stringify(payload)
             });
-            
+
             if (!response.ok) {
                 const errData = await response.json();
                 throw new Error(errData.detail || 'Failed to request adjustment');
             }
             const newAdjustment = await response.json();
-            
+
             set(state => ({
                 adjustments: [newAdjustment, ...state.adjustments],
                 loading: false
             }));
-            
+
             return { success: true, data: newAdjustment };
         } catch (err) {
             set({ error: err.message, loading: false });
@@ -63,21 +71,23 @@ export const useAdjustmentStore = create((set, get) => ({
     approveAdjustment: async (id) => {
         set({ loading: true, error: null });
         try {
-            const token = useAuthStore.getState().token;
+            const token = useAuthStore.getState().accessToken;
+            const schoolId = useTenantStore.getState().schoolId || '';
             const response = await fetch(`${BASE_URL}/api/finance/adjustments/${id}/approve/`, {
                 method: 'POST',
                 headers: {
-                    'Authorization': `Bearer ${token}`
+                    'Authorization': `Bearer ${token}`,
+                    'X-School-ID': schoolId
                 }
             });
             if (!response.ok) throw new Error('Failed to approve adjustment');
             const data = await response.json();
-            
+
             set(state => ({
                 adjustments: state.adjustments.map(a => a.id === id ? data.adjustment : a),
                 loading: false
             }));
-            
+
             return { success: true, data: data.adjustment };
         } catch (err) {
             set({ error: err.message, loading: false });
@@ -88,23 +98,25 @@ export const useAdjustmentStore = create((set, get) => ({
     rejectAdjustment: async (id, notes) => {
         set({ loading: true, error: null });
         try {
-            const token = useAuthStore.getState().token;
+            const token = useAuthStore.getState().accessToken;
+            const schoolId = useTenantStore.getState().schoolId || '';
             const response = await fetch(`${BASE_URL}/api/finance/adjustments/${id}/reject/`, {
                 method: 'POST',
                 headers: {
                     'Authorization': `Bearer ${token}`,
+                    'X-School-ID': schoolId,
                     'Content-Type': 'application/json'
                 },
                 body: JSON.stringify({ notes })
             });
             if (!response.ok) throw new Error('Failed to reject adjustment');
             const data = await response.json();
-            
+
             set(state => ({
                 adjustments: state.adjustments.map(a => a.id === id ? data.adjustment : a),
                 loading: false
             }));
-            
+
             return { success: true, data: data.adjustment };
         } catch (err) {
             set({ error: err.message, loading: false });

@@ -1,23 +1,23 @@
 import React, { useEffect, useState } from 'react';
 import { useAdjustmentStore } from '../../../../store/adjustmentStore';
 import { Link } from 'react-router-dom';
-import { 
-    CheckCircle, 
-    XCircle, 
+import {
+    CheckCircle,
+    XCircle,
     ArrowLeft,
     Clock,
     User,
-    FileText,
-    AlertCircle
+    FileText
 } from 'lucide-react';
 import GlassCard from '../../../../components/Common/GlassCard';
 import PremiumButton from '../../../../components/Common/PremiumButton';
 import { useTitle } from '../../../../hooks/useTitle';
 import { PATHS } from '../../../../routes/paths';
+import './Adjustments.css';
 
 const ApprovalQueue = () => {
     useTitle('Approval Queue');
-    const { adjustments, fetchAdjustments, approveAdjustment, rejectAdjustment, loading } = useAdjustmentStore();
+    const { adjustments, fetchAdjustments, approveAdjustment, rejectAdjustment } = useAdjustmentStore();
     const [actionLoading, setActionLoading] = useState(false);
     const [rejectNotes, setRejectNotes] = useState('');
     const [selectedAdjustment, setSelectedAdjustment] = useState(null);
@@ -26,7 +26,7 @@ const ApprovalQueue = () => {
         fetchAdjustments('PENDING_APPROVAL');
     }, []);
 
-    const pendingAdjustments = adjustments.filter(adj => adj.status === 'PENDING_APPROVAL');
+    const pendingAdjustments = (adjustments || []).filter(adj => adj && adj.status === 'PENDING_APPROVAL');
 
     const handleApprove = async (id) => {
         if (!window.confirm("Are you sure you want to approve and apply this adjustment?")) return;
@@ -77,66 +77,57 @@ const ApprovalQueue = () => {
 
             {pendingAdjustments.length === 0 ? (
                 <GlassCard>
-                    <div style={{ padding: '3rem', textAlign: 'center', opacity: 0.5 }}>
-                        <CheckCircle size={40} style={{ marginBottom: '1rem', opacity: 0.3 }} />
+                    <div className="adjustment-empty-state">
+                        <CheckCircle size={40} />
                         <p>No pending adjustments to review.</p>
                     </div>
                 </GlassCard>
             ) : (
-                <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
+                <div className="adjustment-queue-list">
                     {pendingAdjustments.map((adj) => (
                         <GlassCard key={adj.id}>
-                            <div style={{ padding: '1.25rem' }}>
-                                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: '1rem' }}>
+                            <div className="adjustment-queue-card-body">
+                                <div className="adjustment-queue-card-header">
                                     <div>
-                                        <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', marginBottom: '0.25rem' }}>
-                                            <FileText size={14} style={{ opacity: 0.4 }} />
-                                            <span style={{ fontWeight: 600 }}>{adj.adjustment_number}</span>
+                                        <div className="adjustment-queue-ref">
+                                            <FileText size={14} />
+                                            <span>{adj.adjustment_number}</span>
                                         </div>
-                                        <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', fontSize: '0.875rem', opacity: 0.7 }}>
+                                        <div className="adjustment-queue-student">
                                             <User size={12} />
                                             <span>{adj.student_name} ({adj.student_account_number})</span>
                                         </div>
                                     </div>
-                                    <span style={{
-                                        padding: '0.25rem 0.625rem',
-                                        borderRadius: '999px',
-                                        fontSize: '0.7rem',
-                                        fontWeight: 600,
-                                        background: 'rgba(245,158,11,0.15)',
-                                        color: '#f59e0b',
-                                        textTransform: 'uppercase',
-                                        letterSpacing: '0.04em'
-                                    }}>
-                                        <Clock size={10} style={{ marginRight: '0.25rem', display: 'inline' }} />
+                                    <span className="adjustment-status-pill pending">
+                                        <Clock size={10} />
                                         Pending
                                     </span>
                                 </div>
 
-                                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '1rem', marginBottom: '1rem', fontSize: '0.875rem' }}>
+                                <div className="adjustment-detail-grid">
                                     <div>
-                                        <span style={{ opacity: 0.5, display: 'block', fontSize: '0.75rem', marginBottom: '0.25rem' }}>Type</span>
-                                        <span style={{ fontWeight: 500 }}>{adj.adjustment_type_display || adj.adjustment_type}</span>
+                                        <span className="adjustment-detail-label">Type</span>
+                                        <span className="adjustment-detail-value">{adj.adjustment_type_display || adj.adjustment_type}</span>
                                     </div>
                                     <div>
-                                        <span style={{ opacity: 0.5, display: 'block', fontSize: '0.75rem', marginBottom: '0.25rem' }}>Value</span>
-                                        <span style={{ fontWeight: 500 }}>{adj.percentage ? `${adj.percentage}%` : formatCurrency(adj.amount)}</span>
+                                        <span className="adjustment-detail-label">Value</span>
+                                        <span className="adjustment-detail-value">{adj.percentage ? `${adj.percentage}%` : formatCurrency(adj.amount)}</span>
                                     </div>
                                     <div>
-                                        <span style={{ opacity: 0.5, display: 'block', fontSize: '0.75rem', marginBottom: '0.25rem' }}>Requested By</span>
-                                        <span style={{ fontWeight: 500 }}>{adj.requested_by_name || 'System'}</span>
+                                        <span className="adjustment-detail-label">Requested By</span>
+                                        <span className="adjustment-detail-value">{adj.requested_by_name || 'System'}</span>
                                     </div>
                                 </div>
 
                                 {adj.reason && (
-                                    <div style={{ padding: '0.75rem', background: 'rgba(255,255,255,0.03)', borderRadius: '0.5rem', marginBottom: '1rem', fontSize: '0.875rem' }}>
-                                        <span style={{ opacity: 0.5, fontSize: '0.75rem', display: 'block', marginBottom: '0.25rem' }}>Reason</span>
+                                    <div className="adjustment-reason-box">
+                                        <span className="adjustment-detail-label">Reason</span>
                                         {adj.reason}
                                     </div>
                                 )}
 
                                 {selectedAdjustment === adj.id ? (
-                                    <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
+                                    <div className="adjustment-actions-column">
                                         <textarea
                                             className="premium-input-sm"
                                             placeholder="Reason for rejection (optional)..."
@@ -145,7 +136,7 @@ const ApprovalQueue = () => {
                                             rows={2}
                                             style={{ resize: 'vertical' }}
                                         />
-                                        <div style={{ display: 'flex', gap: '0.5rem' }}>
+                                        <div className="adjustment-actions-row">
                                             <PremiumButton variant="danger" size="sm" onClick={handleReject} loading={actionLoading}>
                                                 <XCircle size={14} style={{ marginRight: '0.25rem' }} />
                                                 Confirm Rejection
@@ -156,7 +147,7 @@ const ApprovalQueue = () => {
                                         </div>
                                     </div>
                                 ) : (
-                                    <div style={{ display: 'flex', gap: '0.5rem' }}>
+                                    <div className="adjustment-actions-row">
                                         <PremiumButton variant="primary" size="sm" onClick={() => handleApprove(adj.id)} disabled={actionLoading}>
                                             <CheckCircle size={14} style={{ marginRight: '0.25rem' }} />
                                             Approve & Apply

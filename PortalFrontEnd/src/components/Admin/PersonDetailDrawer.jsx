@@ -15,6 +15,8 @@ import { usePremiumNotification } from '../../context/PremiumNotificationProvide
 import { useAuthStore } from '../../store/authStore';
 import { PATHS } from '../../routes/paths';
 import useTenantStore from '../../store/tenantStore';
+import useCashierStore from '../../store/cashierStore';
+
 import { apiGet } from '../../api/auth/client';
 import { API_BASE_URL } from '../../api/config';
 import './PersonDetailDrawer.css';
@@ -23,6 +25,10 @@ export default function PersonDetailDrawer({ person, onClose, role, onUpdateSucc
   const navigate = useNavigate();
   const { notify, confirm } = usePremiumNotification();
   const { schoolId } = useTenantStore();
+  const { openSession } = useCashierStore();
+  const [inlineFloat, setInlineFloat] = useState(0);
+  const [inlineSessionLoading, setInlineSessionLoading] = useState(false);
+
   const { user, accessToken } = useAuthStore();
 
   const permissions = user?.permissions || [];
@@ -1505,16 +1511,45 @@ export default function PersonDetailDrawer({ person, onClose, role, onUpdateSucc
                         <div style={{ padding: '1rem', background: 'rgba(245, 158, 11, 0.1)', border: '1px solid rgba(245, 158, 11, 0.2)', borderRadius: '0.375rem', marginBottom: '1rem' }}>
                           <div style={{ display: 'flex', alignItems: 'flex-start', gap: '0.75rem' }}>
                             <ShieldAlert size={18} style={{ color: '#fbbf24', marginTop: '0.1rem' }} />
-                            <div>
+                            <div style={{ flex: 1 }}>
                               <h5 style={{ color: '#fbbf24', fontSize: '0.85rem', fontWeight: 600, margin: '0 0 0.25rem 0' }}>Cashier Session Required</h5>
                               <p style={{ color: '#cbd5e1', fontSize: '0.8rem', margin: '0 0 0.75rem 0', lineHeight: 1.4 }}>
-                                You cannot record a payment without an active cashier session. This ensures all collected funds are properly tracked to your specific shift for auditing purposes.
+                                You cannot record a payment without an active cashier session. Start your shift directly below.
                               </p>
-                              <PremiumButton variant="outline" size="xs" onClick={() => {
-                                window.open(PATHS.ADMIN.FINANCE_CASHIER, '_blank');
-                              }}>
-                                Open Cashier Session
-                              </PremiumButton>
+                              <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', flexWrap: 'wrap' }}>
+                                <div style={{ position: 'relative', width: '120px' }}>
+                                  <span style={{ position: 'absolute', left: '0.5rem', top: '50%', transform: 'translateY(-50%)', color: '#94a3b8', fontSize: '0.8rem' }}>GH₵</span>
+                                  <input 
+                                    type="number"
+                                    min="0"
+                                    step="0.01"
+                                    className="premium-input-sm"
+                                    style={{ width: '100%', paddingLeft: '2.2rem' }}
+                                    value={inlineFloat}
+                                    onChange={e => setInlineFloat(e.target.value)}
+                                    placeholder="Float"
+                                    disabled={inlineSessionLoading}
+                                  />
+                                </div>
+                                <PremiumButton 
+                                  variant="primary" 
+                                  size="sm" 
+                                  loading={inlineSessionLoading}
+                                  onClick={async () => {
+                                    setInlineSessionLoading(true);
+                                    const res = await openSession(inlineFloat || 0);
+                                    setInlineSessionLoading(false);
+                                    if (res.success) {
+                                      setPaymentError(null);
+                                      notify('Cashier session started successfully.', 'success');
+                                    } else {
+                                      notify(res.error || 'Failed to start session.', 'error');
+                                    }
+                                  }}
+                                >
+                                  Start Shift
+                                </PremiumButton>
+                              </div>
                             </div>
                           </div>
                         </div>

@@ -1,3 +1,4 @@
+from finance.utils import get_school_from_request
 import logging
 from rest_framework import viewsets, views, status
 from rest_framework.response import Response
@@ -11,7 +12,7 @@ from accounts.models import School
 
 logger = logging.getLogger('genesis_os_audit')
 
-def _get_school(request):
+def get_school_from_request(request):
     school = getattr(request, "school", None) or getattr(getattr(request, "user", None), "school", None)
     if not school:
         school_id = getattr(request, "school_id", None) or getattr(getattr(request, "user", None), "school_id", None)
@@ -26,12 +27,12 @@ class CashierSessionViewSet(viewsets.ModelViewSet):
     permission_classes = [IsAuthenticated]
     
     def get_queryset(self):
-        school = _get_school(self.request)
+        school = get_school_from_request(self.request)
         return CashierSession.objects.filter(school=school).select_related('cashier', 'closed_by', 'reviewed_by').order_by('-opened_at')
 
     def check_permissions(self, request):
         super().check_permissions(request)
-        if request.method in ['GET'] and not request.user.has_perm(f"finance.{FinancePermissions.VIEW_CASH_SESSIONS}"):
+        if request.method in ['GET'] and not request.user.has_perm(f"finance.{FinancePermissions.MANAGE_COLLECTIONS}"):
             self.permission_denied(request, message="You do not have permission to view cashier sessions.")
 
     def list(self, request, *args, **kwargs):
@@ -62,7 +63,7 @@ class CashierSessionViewSet(viewsets.ModelViewSet):
         """
         Get the current user's active cashier session.
         """
-        school = _get_school(request)
+        school = get_school_from_request(request)
         session = CashierService.get_active_session(school, request.user)
         if not session:
             return Response({"error": "No active session found."}, status=status.HTTP_404_NOT_FOUND)
@@ -81,11 +82,11 @@ class CashierSessionViewSet(viewsets.ModelViewSet):
         Open a new cashier session.
         Payload: {"opening_float": 50.00}
         """
-        if not request.user.has_perm(f"finance.{FinancePermissions.OPEN_CASH_SESSION}"):
+        if not request.user.has_perm(f"finance.{FinancePermissions.MANAGE_COLLECTIONS}"):
             return Response({"error": "Permission denied."}, status=status.HTTP_403_FORBIDDEN)
             
         opening_float = request.data.get("opening_float", 0)
-        school = _get_school(request)
+        school = get_school_from_request(request)
         session, error = CashierService.open_session(school, request.user, opening_float)
         
         if error:
@@ -104,7 +105,7 @@ class CashierSessionViewSet(viewsets.ModelViewSet):
         Close a cashier session.
         Payload: {"actual_cash": 1200.50, "notes": "End of day"}
         """
-        if not request.user.has_perm(f"finance.{FinancePermissions.CLOSE_CASH_SESSION}"):
+        if not request.user.has_perm(f"finance.{FinancePermissions.MANAGE_COLLECTIONS}"):
             return Response({"error": "Permission denied."}, status=status.HTTP_403_FORBIDDEN)
             
         actual_cash = request.data.get("actual_cash")
@@ -114,7 +115,7 @@ class CashierSessionViewSet(viewsets.ModelViewSet):
             return Response({"error": "Actual cash is required."}, status=status.HTTP_400_BAD_REQUEST)
             
         session, error = CashierService.close_session(
-            school=_get_school(request),
+            school=get_school_from_request(request),
             session_id=pk,
             user=request.user,
             actual_cash=actual_cash,
@@ -138,7 +139,7 @@ class CashierSessionViewSet(viewsets.ModelViewSet):
         Review a discrepancy session.
         Payload: {"resolution_notes": "Cash found under drawer"}
         """
-        if not request.user.has_perm(f"finance.{FinancePermissions.REVIEW_CASH_SESSION}"):
+        if not request.user.has_perm(f"finance.{FinancePermissions.MANAGE_COLLECTIONS}"):
             return Response({"error": "Permission denied."}, status=status.HTTP_403_FORBIDDEN)
             
         resolution_notes = request.data.get("resolution_notes")
@@ -146,7 +147,7 @@ class CashierSessionViewSet(viewsets.ModelViewSet):
             return Response({"error": "Resolution notes are required."}, status=status.HTTP_400_BAD_REQUEST)
             
         session, error = CashierService.review_session(
-            school=_get_school(request),
+            school=get_school_from_request(request),
             session_id=pk,
             reviewer=request.user,
             resolution_notes=resolution_notes
@@ -164,10 +165,18 @@ class CashierSessionSummaryAPIView(views.APIView):
     permission_classes = [IsAuthenticated]
     
     def get(self, request, session_id):
-        if not request.user.has_perm(f"finance.{FinancePermissions.VIEW_CASH_SESSIONS}"):
+        if not request.user.has_perm(f"finance.{FinancePermissions.MANAGE_COLLECTIONS}"):
             return Response({"error": "Permission denied."}, status=status.HTTP_403_FORBIDDEN)
             
-        school = _get_school(request)
+        school = get_school_from_request(request)
+        
+        try:
+            session = CashierSession.objects.get(id=session_id, school=school)
+            if session.cashier != request.user and not request.user.has_perm(f"finance.{FinancePermissions.MANAGE_COLLECTIONS}"):
+                return Response({"error": "You do not have permission to view this session's details."}, status=status.HTTP_403_FORBIDDEN)
+        except CashierSession.DoesNotExist:
+            return Response({"error": "Session not found."}, status=status.HTTP_404_NOT_FOUND)
+
         summary, error = CashierService.get_session_summary(school, session_id)
         if error:
             return Response({"error": error}, status=status.HTTP_404_NOT_FOUND)

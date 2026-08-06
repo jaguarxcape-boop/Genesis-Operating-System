@@ -1,3 +1,4 @@
+from finance.utils import get_school_from_request
 from rest_framework import viewsets, status
 from rest_framework.views import APIView
 from rest_framework.response import Response
@@ -40,14 +41,7 @@ class FeeStructureSerializer(serializers.ModelSerializer):
         ]
 
 
-def _get_school(request):
-    school = getattr(request, "school", None) or getattr(getattr(request, "user", None), "school", None)
-    if not school:
-        school_id = getattr(request, "school_id", None) or getattr(getattr(request, "user", None), "school_id", None)
-        if school_id:
-            from accounts.models import School
-            school = School.objects.filter(id=school_id).first()
-    return school
+
 
 
 class FeeStructureCreateUpdateSerializer(serializers.ModelSerializer):
@@ -109,13 +103,13 @@ class FeeCategoryViewSet(viewsets.ModelViewSet):
     permission_classes = [IsAuthenticated]
 
     def get_queryset(self):
-        school = _get_school(self.request)
+        school = get_school_from_request(self.request)
         if not school:
             return FeeCategory.objects.none()
         return FeeCategory.objects.filter(school=school)
 
     def perform_create(self, serializer):
-        school = _get_school(self.request)
+        school = get_school_from_request(self.request)
         serializer.save(school=school)
 
     def check_permissions(self, request):
@@ -132,13 +126,13 @@ class FeeStructureViewSet(viewsets.ModelViewSet):
     permission_classes = [IsAuthenticated]
 
     def get_queryset(self):
-        school = _get_school(self.request)
+        school = get_school_from_request(self.request)
         if not school:
             return FeeStructure.objects.none()
         return FeeStructure.objects.filter(school=school).select_related('academic_year', 'term', 'department', 'school_form').prefetch_related('items__fee_category')
 
     def perform_create(self, serializer):
-        school = _get_school(self.request)
+        school = get_school_from_request(self.request)
         serializer.save(school=school)
 
     def get_serializer_class(self):
@@ -167,7 +161,7 @@ class StudentChargeViewSet(viewsets.ReadOnlyModelViewSet):
                 self.permission_denied(request, message="You do not have permission to view student charges.")
 
     def get_queryset(self):
-        school = _get_school(self.request)
+        school = get_school_from_request(self.request)
         if not school:
             return StudentCharge.objects.none()
         qs = StudentCharge.objects.filter(school=school).select_related(
@@ -209,7 +203,7 @@ class GenerateChargesAPIView(APIView):
         if not request.user.has_perm('finance.generate_student_charges'):
             return Response({"error": "Permission denied."}, status=status.HTTP_403_FORBIDDEN)
 
-        school = _get_school(request)
+        school = get_school_from_request(request)
         if not school:
             return Response({"error": "School context missing."}, status=status.HTTP_400_BAD_REQUEST)
 

@@ -110,16 +110,7 @@ class PayrollPeriod(FinanceAuditableModel):
         db_table = 'finance_payroll_period'
         unique_together = ('school', 'month', 'year')
         ordering = ['-year', '-month']
-        permissions = [
-            ("view_payroll", "Can view payroll"),
-            ("manage_payroll", "Can manage payroll"),
-            ("process_payroll", "Can process payroll"),
-            ("approve_payroll", "Can approve payroll"),
-            ("view_salary_structures", "Can view salary structures"),
-            ("manage_salary_structures", "Can manage salary structures"),
-            ("view_payslips", "Can view payslips"),
-            ("view_payroll_history", "Can view payroll history"),
-        ]
+
 
     def __str__(self):
         return f"{self.school.name} - {self.get_month_display()} {self.year}"

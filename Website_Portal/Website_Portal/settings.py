@@ -155,6 +155,7 @@ INSTALLED_APPS = [
     "marketing",
     "exams",
     "finance",
+    "finance_enterprise",
 ]
 
 MIDDLEWARE = [

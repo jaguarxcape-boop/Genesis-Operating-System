@@ -79,13 +79,7 @@ class StudentPayment(FinanceTenantAwareModel):
                 name="unique_receipt_number_per_school"
             )
         ]
-        permissions = [
-            ("record_payment", "Can record student payments"),
-            ("view_payments", "Can view payments"),
-            ("view_receipts", "Can view receipts"),
-            ("reprint_receipts", "Can reprint receipts"),
-            ("view_payment_history", "Can view payment history"),
-        ]
+
 
     def __str__(self):
         return f"{self.receipt_number} - {self.student_profile.account_number} - {self.amount}"
@@ -163,10 +157,7 @@ class PaymentReversalRequest(FinanceTenantAwareModel):
 
     class Meta:
         db_table = "finance_paymentreversal"
-        permissions = [
-            ("reverse_payment", "Can initiate payment reversal"),
-            ("approve_payment_reversal", "Can approve reversals"),
-        ]
+
 
     def __str__(self):
         return f"Reversal for {self.payment.receipt_number} - {self.status}"

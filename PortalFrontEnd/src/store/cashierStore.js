@@ -56,7 +56,7 @@ const useCashierStore = create((set, get) => ({
             });
             if (response.ok) {
                 const data = await response.json();
-                set({ activeSession: data.session });
+                set({ activeSession: data });
                 return { success: true };
             } else {
                 const errData = await response.json();

@@ -21,7 +21,6 @@ export const PATHS = {
   STUDENT: {
     DASHBOARD: '/student/dashboard',
     SUBJECTS: '/student/subjects',
-    GRADES: '/student/grades',
     RESULTS: '/student/results',
     ATTENDANCE: '/student/attendance',
     REMARKS: '/student/remarks',
@@ -69,45 +68,17 @@ export const PATHS = {
     FINANCE_FEE_STRUCTURES: '/admin/finance/fee-structures',
     FINANCE_CHARGES: '/admin/finance/charges',
     FINANCE_PAYMENTS: '/admin/finance/payments',
-    FINANCE_RECEIPTS: '/admin/finance/receipts',
     FINANCE_CASHIER: '/admin/finance/cashier',
     FINANCE_CASHIER_HISTORY: '/admin/finance/cashier/history',
     FINANCE_ADJUSTMENTS: '/admin/finance/adjustments',
     FINANCE_ADJUSTMENTS_CREATE: '/admin/finance/adjustments/create',
     FINANCE_ADJUSTMENTS_QUEUE: '/admin/finance/adjustments/queue',
-    FINANCE_REPORTS: '/admin/finance/reports',
     FINANCE_REPORT_TRIAL_BALANCE: '/admin/finance/reports/trial-balance',
     FINANCE_REPORT_INCOME_STATEMENT: '/admin/finance/reports/income-statement',
     FINANCE_REPORT_BALANCE_SHEET: '/admin/finance/reports/balance-sheet',
     FINANCE_REPORT_CASH_FLOW: '/admin/finance/reports/cash-flow',
-    FINANCE_REPORT_GL: '/admin/finance/reports/general-ledger',
     FINANCE_REPORT_ACCOUNT_SCHEDULE: '/admin/finance/reports/account-schedules',
     
-    // Phase 13 - Payroll
-    FINANCE_PAYROLL_DASHBOARD: '/admin/finance/payroll/dashboard',
-    FINANCE_PAYROLL_RUNS: '/admin/finance/payroll/runs',
-    FINANCE_PAYROLL_STRUCTURES: '/admin/finance/payroll/structures',
-    FINANCE_PAYROLL_APPROVALS: '/admin/finance/payroll/approvals',
-
-    // Phase 14 - Procurement, Inventory & AP
-    FINANCE_PROCUREMENT_DASHBOARD: '/admin/finance/procurement/dashboard',
-    FINANCE_PROCUREMENT_VENDORS: '/admin/finance/procurement/vendors',
-    FINANCE_PROCUREMENT_REQUISITIONS: '/admin/finance/procurement/requisitions',
-    FINANCE_PROCUREMENT_POS: '/admin/finance/procurement/purchase-orders',
-    FINANCE_PROCUREMENT_GRN: '/admin/finance/procurement/goods-receipts',
-    FINANCE_AP_INVOICES: '/admin/finance/accounts-payable/invoices',
-    FINANCE_AP_PAYMENTS: '/admin/finance/accounts-payable/payments',
-    FINANCE_AP_AGING: '/admin/finance/accounts-payable/aging',
-    INVENTORY_DASHBOARD: '/admin/inventory/dashboard',
-    INVENTORY_MOVEMENTS: '/admin/inventory/movements',
-
-    // Phase 15 - Enterprise Budgeting, Assets, Grants & Executive Dashboard
-    FINANCE_EXECUTIVE_DASHBOARD: '/admin/finance/executive-dashboard',
-    FINANCE_BUDGET_LIST: '/admin/finance/budgeting/list',
-    FINANCE_BUDGET_MONITOR: '/admin/finance/budgeting/monitor',
-    FINANCE_ASSET_REGISTER: '/admin/finance/assets/register',
-    FINANCE_ASSET_MAINTENANCE: '/admin/finance/assets/maintenance',
-    FINANCE_GRANT_LIST: '/admin/finance/grants/list',
 
     // Infrastructure & System Management (Phase 11)
     FINANCE_CASH_ACCOUNTS: '/admin/finance/cash/accounts',
@@ -141,7 +112,7 @@ export const PATHS = {
     ACADEMICS: '/admin/academics/*',
     ACADEMICS_BASE: '/admin/academics',
     PROFILE: '/admin/profile',
-    DISPUTES: '/admin/disputes',
+    DISPUTES: '/admin/finance/disputes',
     RESULTS_CLEARANCE: '/admin/clearance',
     DISCIPLINARY: '/admin/disciplinary',
     MOCK_EXAMS: '/admin/mock-exams',

@@ -22,6 +22,7 @@ export default function WardFinanceDashboard() {
   const [selectedCharges, setSelectedCharges] = useState([]);
   const [initLoading, setInitLoading] = useState(false);
   const [error, setError] = useState(null);
+  const [paymentError, setPaymentError] = useState(null);
   const [customAmount, setCustomAmount] = useState('');
   
   const [printMode, setPrintMode] = useState('statement');
@@ -100,10 +101,11 @@ export default function WardFinanceDashboard() {
 
   const handlePay = async () => {
     if (selectedCharges.length === 0) return;
+    setPaymentError(null);
     
     const payAmount = customAmount ? parseFloat(customAmount) : selectedAmount;
     if (payAmount <= 0 || payAmount > selectedAmount) {
-      alert(`Please enter an amount between GHS 0.01 and GHS ${selectedAmount.toFixed(2)}`);
+      setPaymentError(`Please enter an amount between GHS 0.01 and GHS ${selectedAmount.toFixed(2)}`);
       setInitLoading(false);
       return;
     }
@@ -173,17 +175,17 @@ export default function WardFinanceDashboard() {
       } else if (data.checkout_url) {
         window.location.href = data.checkout_url;
       } else {
-        alert("Payment gateway configuration error.");
+        setPaymentError("Payment gateway configuration error. Please contact administration.");
       }
     } catch (err) {
-      alert(err.message || "Failed to initialize payment");
+      setPaymentError(err.message || "Failed to initialize payment. The payment gateway might not be properly configured.");
     } finally {
       setInitLoading(false);
     }
   };
 
 return (
-    <div className="ward-finance container-premium space-y-6">
+    <div className="ward-finance neu-container space-y-6">
       
       {/* Hidden Printables injected for printing */}
       {ledgerData && printMode === 'statement' && <PrintableStatementOfAccount ledgerData={ledgerData} />}
@@ -225,13 +227,13 @@ return (
       <div className="hide-on-print ward-finance-tabs">
         <button
           onClick={() => setActiveTab('fees')}
-          className={`ward-finance-tab ${activeTab === 'fees' ? 'active' : ''}`}
+          className={`ward-finance-tab ${activeTab === 'fees' ? 'neu-tab--active' : ''}`}
         >
           Outstanding Fees
         </button>
         <button
           onClick={() => setActiveTab('history')}
-          className={`ward-finance-tab ${activeTab === 'history' ? 'active' : ''}`}
+          className={`ward-finance-tab ${activeTab === 'history' ? 'neu-tab--active' : ''}`}
         >
           Payment History
         </button>
@@ -307,76 +309,93 @@ return (
                   </div>
                 </div>
 
-                {/* Custom Amount Input */}
-                <div style={{ marginBottom: '1rem' }}>
-                  <label style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', color: '#94a3b8', fontSize: '0.8rem', cursor: 'pointer', marginBottom: '0.5rem' }}>
-                    <input
-                      type="checkbox"
-                      checked={customAmount !== ''}
-                      onChange={(e) => setCustomAmount(e.target.checked ? selectedAmount.toFixed(2) : '')}
-                      style={{ accentColor: '#3b82f6' }}
-                    />
-                    Pay a custom amount
-                  </label>
-                  {customAmount !== '' && (
-                    <div style={{ position: 'relative' }}>
-                      <span style={{ position: 'absolute', left: '0.75rem', top: '50%', transform: 'translateY(-50%)', color: '#64748b', fontSize: '0.875rem', fontWeight: '500' }}>GHS</span>
+                {ledgerData?.online_payments_enabled ? (
+                  <>
+                  {/* Custom Amount Input */}
+                  <div style={{ marginBottom: '1rem' }}>
+                    <label style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', color: '#94a3b8', fontSize: '0.8rem', cursor: 'pointer', marginBottom: '0.5rem' }}>
                       <input
-                        type="number"
-                        min="0.01"
-                        max={selectedAmount}
-                        step="0.01"
-                        value={customAmount}
-                        onChange={(e) => setCustomAmount(e.target.value)}
-                        style={{
-                          width: '100%',
-                          padding: '0.625rem 0.75rem 0.625rem 3rem',
-                          backgroundColor: 'rgba(30, 41, 59, 0.8)',
-                          border: '1px solid rgba(100, 116, 139, 0.3)',
-                          borderRadius: '8px',
-                          color: '#f1f5f9',
-                          fontSize: '1rem',
-                          fontWeight: '600',
-                          outline: 'none',
-                          boxSizing: 'border-box'
-                        }}
-                        placeholder={selectedAmount.toFixed(2)}
+                        type="checkbox"
+                        checked={customAmount !== ''}
+                        onChange={(e) => setCustomAmount(e.target.checked ? selectedAmount.toFixed(2) : '')}
+                        style={{ accentColor: '#3b82f6' }}
                       />
-                      {parseFloat(customAmount) > selectedAmount && (
-                        <p style={{ color: '#f87171', fontSize: '0.75rem', margin: '0.25rem 0 0 0' }}>Cannot exceed selected charges total</p>
-                      )}
+                      Pay a custom amount
+                    </label>
+                    {customAmount !== '' && (
+                      <div style={{ position: 'relative' }}>
+                        <span style={{ position: 'absolute', left: '0.75rem', top: '50%', transform: 'translateY(-50%)', color: '#64748b', fontSize: '0.875rem', fontWeight: '500' }}>GHS</span>
+                        <input
+                          type="number"
+                          min="0.01"
+                          max={selectedAmount}
+                          step="0.01"
+                          value={customAmount}
+                          onChange={(e) => setCustomAmount(e.target.value)}
+                          style={{
+                            width: '100%',
+                            padding: '0.625rem 0.75rem 0.625rem 3rem',
+                            backgroundColor: 'rgba(30, 41, 59, 0.8)',
+                            border: '1px solid rgba(100, 116, 139, 0.3)',
+                            borderRadius: '8px',
+                            color: '#f1f5f9',
+                            fontSize: '1rem',
+                            fontWeight: '600',
+                            outline: 'none',
+                            boxSizing: 'border-box'
+                          }}
+                          placeholder={selectedAmount.toFixed(2)}
+                        />
+                        {parseFloat(customAmount) > selectedAmount && (
+                          <p style={{ color: '#f87171', fontSize: '0.75rem', margin: '0.25rem 0 0 0' }}>Cannot exceed selected charges total</p>
+                        )}
+                      </div>
+                    )}
+                  </div>
+  
+                  {studentInfo.guardian_email ? (
+                    <div style={{ marginBottom: '1rem', padding: '0.75rem', backgroundColor: '#f0fdf4', border: '1px solid #bbf7d0', borderRadius: '8px', color: '#166534', fontSize: '0.875rem', textAlign: 'center' }}>
+                      A detailed school receipt will be emailed to <strong>{studentInfo.guardian_email}</strong>.
+                    </div>
+                  ) : (
+                    <div style={{ marginBottom: '1rem', padding: '0.75rem', backgroundColor: '#fffbeb', border: '1px solid #fde68a', borderRadius: '8px', color: '#92400e', fontSize: '0.875rem', textAlign: 'center', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '0.5rem' }}>
+                      <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+                        <AlertCircle size={16} />
+                        <span>No parent email found. You will only receive the standard Paystack receipt.</span>
+                      </div>
+                      <Link to={PATHS.STUDENT.PROFILE} style={{ color: '#0ea5e9', textDecoration: 'underline', fontWeight: '500' }}>
+                        Update Parent Email in Profile
+                      </Link>
                     </div>
                   )}
-                </div>
-
-                {studentInfo.guardian_email ? (
-                  <div style={{ marginBottom: '1rem', padding: '0.75rem', backgroundColor: '#f0fdf4', border: '1px solid #bbf7d0', borderRadius: '8px', color: '#166534', fontSize: '0.875rem', textAlign: 'center' }}>
-                    A detailed school receipt will be emailed to <strong>{studentInfo.guardian_email}</strong>.
-                  </div>
-                ) : (
-                  <div style={{ marginBottom: '1rem', padding: '0.75rem', backgroundColor: '#fffbeb', border: '1px solid #fde68a', borderRadius: '8px', color: '#92400e', fontSize: '0.875rem', textAlign: 'center', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '0.5rem' }}>
-                    <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+  
+                  {paymentError && (
+                    <div style={{ marginBottom: '1rem', padding: '0.75rem', backgroundColor: '#fef2f2', border: '1px solid #fecaca', borderRadius: '8px', color: '#b91c1c', fontSize: '0.875rem', textAlign: 'center', display: 'flex', alignItems: 'center', gap: '0.5rem', justifyContent: 'center' }}>
                       <AlertCircle size={16} />
-                      <span>No parent email found. You will only receive the standard Paystack receipt.</span>
+                      <span>{paymentError}</span>
                     </div>
-                    <Link to={PATHS.STUDENT.PROFILE} style={{ color: '#0ea5e9', textDecoration: 'underline', fontWeight: '500' }}>
-                      Update Parent Email in Profile
-                    </Link>
+                  )}
+
+                  <PremiumButton
+                    variant="primary"
+                    onClick={handlePay}
+                    disabled={(customAmount !== '' ? (parseFloat(customAmount) <= 0 || parseFloat(customAmount) > selectedAmount) : selectedAmount <= 0) || initLoading}
+                    style={{ width: '100%', justifyContent: 'center', marginBottom: '1rem' }}
+                  >
+                    {initLoading ? (
+                      <span className="animate-pulse">Processing...</span>
+                    ) : (
+                      <>Pay GHS {(customAmount ? parseFloat(customAmount) || 0 : selectedAmount).toFixed(2)} Securely</>
+                    )}
+                  </PremiumButton>
+                  </>
+                ) : (
+                  <div style={{ padding: '1.5rem', backgroundColor: 'rgba(245, 158, 11, 0.1)', border: '1px solid rgba(245, 158, 11, 0.2)', borderRadius: '8px', color: '#fbbf24', textAlign: 'center', marginBottom: '1rem' }}>
+                    <AlertCircle size={24} style={{ margin: '0 auto 0.5rem auto' }} />
+                    <p style={{ margin: 0, fontWeight: '500' }}>Online payments are currently unavailable.</p>
+                    <p style={{ fontSize: '0.8rem', opacity: 0.8, marginTop: '0.25rem' }}>Please contact the administration to settle your fees.</p>
                   </div>
                 )}
-
-                <PremiumButton
-                  variant="primary"
-                  onClick={handlePay}
-                  disabled={(customAmount !== '' ? (parseFloat(customAmount) <= 0 || parseFloat(customAmount) > selectedAmount) : selectedAmount <= 0) || initLoading}
-                  style={{ width: '100%', justifyContent: 'center', marginBottom: '1rem' }}
-                >
-                  {initLoading ? (
-                    <span className="animate-pulse">Processing...</span>
-                  ) : (
-                    <>Pay GHS {(customAmount ? parseFloat(customAmount) || 0 : selectedAmount).toFixed(2)} Securely</>
-                  )}
-                </PremiumButton>
 
                 {/* Trust Markers */}
                 <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', gap: '0.75rem', marginTop: '1rem' }}>
@@ -411,7 +430,7 @@ return (
                   <tr>
                     <th style={{ padding: '1rem', borderBottom: '1px solid rgba(148, 163, 184, 0.2)', color: '#94a3b8', fontWeight: '600', fontSize: '0.875rem' }}>Date</th>
                     <th style={{ padding: '1rem', borderBottom: '1px solid rgba(148, 163, 184, 0.2)', color: '#94a3b8', fontWeight: '600', fontSize: '0.875rem' }}>Ref No.</th>
-                    <th style={{ padding: '1rem', borderBottom: '1px solid rgba(148, 163, 184, 0.2)', color: '#94a3b8', fontWeight: '600', fontSize: '0.875rem' }}>Type</th>
+                    <th style={{ padding: '1rem', borderBottom: '1px solid rgba(148, 163, 184, 0.2)', color: '#94a3b8', fontWeight: '600', fontSize: '0.875rem' }}>Type & Details</th>
                     <th style={{ padding: '1rem', borderBottom: '1px solid rgba(148, 163, 184, 0.2)', color: '#94a3b8', fontWeight: '600', fontSize: '0.875rem', textAlign: 'right' }}>Debit</th>
                     <th style={{ padding: '1rem', borderBottom: '1px solid rgba(148, 163, 184, 0.2)', color: '#94a3b8', fontWeight: '600', fontSize: '0.875rem', textAlign: 'right' }}>Credit</th>
                     <th style={{ padding: '1rem', borderBottom: '1px solid rgba(148, 163, 184, 0.2)', color: '#94a3b8', fontWeight: '600', fontSize: '0.875rem', textAlign: 'right' }}>Balance</th>
@@ -432,18 +451,23 @@ return (
                              fontSize: '0.75rem', 
                              borderRadius: '9999px', 
                              border: '1px solid',
-                             backgroundColor: entry.debit > 0 ? 'rgba(239, 68, 68, 0.1)' : 'rgba(16, 185, 129, 0.1)',
-                             borderColor: entry.debit > 0 ? 'rgba(239, 68, 68, 0.2)' : 'rgba(16, 185, 129, 0.2)',
-                             color: entry.debit > 0 ? '#f87171' : '#34d399'
+                             backgroundColor: entry.type === 'ADJUSTMENT' ? 'rgba(139, 92, 246, 0.1)' : entry.debit > 0 ? 'rgba(239, 68, 68, 0.1)' : 'rgba(16, 185, 129, 0.1)',
+                             borderColor: entry.type === 'ADJUSTMENT' ? 'rgba(139, 92, 246, 0.2)' : entry.debit > 0 ? 'rgba(239, 68, 68, 0.2)' : 'rgba(16, 185, 129, 0.2)',
+                             color: entry.type === 'ADJUSTMENT' ? '#c084fc' : entry.debit > 0 ? '#f87171' : '#34d399'
                            }}>
-                             {entry.debit > 0 ? 'Charge' : 'Payment'}
+                             {entry.type === 'ADJUSTMENT' ? 'Adjustment' : entry.debit > 0 ? 'Charge' : 'Payment'}
                            </span>
+                           {entry.description && (
+                             <div style={{ marginTop: '0.5rem', fontSize: '0.75rem', color: '#94a3b8' }}>
+                               {entry.description}
+                             </div>
+                           )}
                         </td>
                         <td style={{ padding: '1rem', fontWeight: '500', color: '#e2e8f0', textAlign: 'right' }}>{entry.debit > 0 ? `GHS ${parseFloat(entry.debit).toFixed(2)}` : '-'}</td>
                         <td style={{ padding: '1rem', fontWeight: '500', color: '#34d399', textAlign: 'right' }}>{entry.credit > 0 ? `GHS ${parseFloat(entry.credit).toFixed(2)}` : '-'}</td>
                         <td style={{ padding: '1rem', fontWeight: '600', color: '#ffffff', textAlign: 'right' }}>GHS {parseFloat(entry.balance).toFixed(2)}</td>
                         <td style={{ padding: '1rem', textAlign: 'right' }}>
-                          {entry.credit > 0 && (
+                          {entry.type !== 'ADJUSTMENT' && entry.credit > 0 && (
                             <button 
                               onClick={() => handlePrintReceipt(entry)}
                               style={{ padding: '0.35rem 0.75rem', backgroundColor: '#334155', color: '#f1f5f9', borderRadius: '4px', border: '1px solid #475569', cursor: 'pointer', fontSize: '0.75rem', display: 'inline-flex', alignItems: 'center', gap: '0.35rem', transition: 'background-color 0.2s' }}

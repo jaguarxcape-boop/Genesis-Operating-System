@@ -2,10 +2,11 @@ import React, { useState } from 'react';
 import { useAdjustmentStore } from '../../../../store/adjustmentStore';
 import { useNavigate } from 'react-router-dom';
 import { ArrowLeft, Save, AlertCircle } from 'lucide-react';
-import GlassCard from '../../../../components/Common/GlassCard';
 import PremiumButton from '../../../../components/Common/PremiumButton';
 import { useTitle } from '../../../../hooks/useTitle';
 import { PATHS } from '../../../../routes/paths';
+import './Adjustments.css';
+import '../../AdminFinance.css';
 
 const CreateAdjustment = () => {
     useTitle('Create Adjustment');
@@ -39,8 +40,12 @@ const CreateAdjustment = () => {
             return;
         }
 
+        const payload = { ...formData };
+        if (payload.amount === '') payload.amount = null;
+        if (payload.percentage === '') payload.percentage = null;
+
         try {
-            await requestAdjustment(formData);
+            await requestAdjustment(payload);
             navigate(PATHS.ADMIN.FINANCE_ADJUSTMENTS);
         } catch (err) {
             setError(err.message || 'Failed to create adjustment.');
@@ -60,35 +65,35 @@ const CreateAdjustment = () => {
                 </PremiumButton>
             </div>
 
-            <GlassCard>
-                <form onSubmit={handleSubmit} style={{ padding: '1.5rem', display: 'flex', flexDirection: 'column', gap: '1.25rem' }}>
+            <div className="finance-minimalist-card">
+                <form onSubmit={handleSubmit} className="finance-settings-form">
                     {error && (
-                        <div style={{ padding: '0.75rem 1rem', background: 'rgba(239,68,68,0.1)', color: '#ef4444', borderRadius: '0.5rem', display: 'flex', alignItems: 'center', gap: '0.5rem', fontSize: '0.875rem' }}>
+                        <div className="adjustment-alert error">
                             <AlertCircle size={14} />
                             {error}
                         </div>
                     )}
 
-                    <div className="pdd-field">
-                        <label className="pdd-field-label">Student Account Number</label>
+                    <div className="finance-settings-form-group">
+                        <label className="finance-settings-form-label">Student Account Number</label>
                         <input
                             type="text"
                             name="student_profile_id"
                             value={formData.student_profile_id}
                             onChange={handleChange}
                             placeholder="e.g., FIN-2026-000001"
-                            className="premium-input-sm"
+                            className="finance-minimalist-input"
                             required
                         />
                     </div>
 
-                    <div className="pdd-field">
-                        <label className="pdd-field-label">Adjustment Type</label>
+                    <div className="finance-settings-form-group">
+                        <label className="finance-settings-form-label">Adjustment Type</label>
                         <select
                             name="adjustment_type"
                             value={formData.adjustment_type}
                             onChange={handleChange}
-                            className="premium-input-sm"
+                            className="finance-minimalist-input"
                         >
                             <option value="FIXED_AMOUNT">Fixed Amount Discount</option>
                             <option value="PERCENTAGE">Percentage Discount</option>
@@ -101,45 +106,44 @@ const CreateAdjustment = () => {
                     </div>
 
                     {formData.adjustment_type === 'PERCENTAGE' ? (
-                        <div className="pdd-field">
-                            <label className="pdd-field-label">Percentage (%)</label>
+                        <div className="finance-settings-form-group">
+                            <label className="finance-settings-form-label">Percentage (%)</label>
                             <input
                                 type="number"
                                 name="percentage"
                                 value={formData.percentage}
                                 onChange={handleChange}
                                 placeholder="e.g., 25"
-                                className="premium-input-sm"
+                                className="finance-minimalist-input"
                                 min="0"
                                 max="100"
                             />
                         </div>
                     ) : (
-                        <div className="pdd-field">
-                            <label className="pdd-field-label">Amount (GHS)</label>
+                        <div className="finance-settings-form-group">
+                            <label className="finance-settings-form-label">Amount (GHS)</label>
                             <input
                                 type="number"
                                 name="amount"
                                 value={formData.amount}
                                 onChange={handleChange}
                                 placeholder="e.g., 500.00"
-                                className="premium-input-sm"
+                                className="finance-minimalist-input"
                                 min="0"
                                 step="0.01"
                             />
                         </div>
                     )}
 
-                    <div className="pdd-field">
-                        <label className="pdd-field-label">Reason / Justification</label>
+                    <div className="finance-settings-form-group">
+                        <label className="finance-settings-form-label">Reason / Justification</label>
                         <textarea
                             name="reason"
                             value={formData.reason}
                             onChange={handleChange}
                             placeholder="Provide the reason for this adjustment..."
-                            className="premium-input-sm"
+                            className="finance-minimalist-input"
                             rows={4}
-                            style={{ resize: 'vertical' }}
                             required
                         />
                     </div>
@@ -155,7 +159,7 @@ const CreateAdjustment = () => {
                         Submit Adjustment Request
                     </PremiumButton>
                 </form>
-            </GlassCard>
+            </div>
         </div>
     );
 };

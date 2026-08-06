@@ -10,6 +10,7 @@ from finance.gateway_models import PaymentGateway, PaymentTransaction, Settlemen
 from finance.gateway_engine import PaymentPlatformService
 
 import logging
+import requests
 logger = logging.getLogger('finance')
 
 from rest_framework import serializers
@@ -77,8 +78,75 @@ class PaymentGatewayViewSet(viewsets.ModelViewSet):
     serializer_class = PaymentGatewaySerializer
     permission_classes = [permissions.IsAuthenticated]
 
+    def check_permissions(self, request):
+        super().check_permissions(request)
+        if getattr(request.user, 'role', None) != 'ADMIN' and not request.user.has_perm('finance.manage_finance_settings'):
+            self.permission_denied(request, message="You do not have permission to manage payment gateways.")
+
     def get_queryset(self):
         return PaymentGateway.objects.filter(school=self.request.user.school).order_by('provider')
+
+    @action(detail=False, methods=['get', 'patch'])
+    def paystack(self, request):
+        gateway, created = PaymentGateway.objects.get_or_create(
+            school=request.user.school, provider=PaymentGateway.Provider.PAYSTACK
+        )
+        if request.method == 'GET':
+            config = gateway.get_config()
+            return Response({
+                'is_active': gateway.is_active,
+                'public_key': config.get('public_key', ''),
+                'has_secret_key': bool(config.get('secret_key'))
+            })
+        elif request.method == 'PATCH':
+            data = request.data
+            is_active = data.get('is_active')
+                
+            config = gateway.get_config()
+            if 'public_key' in data:
+                config['public_key'] = data['public_key']
+            if 'secret_key' in data:
+                config['secret_key'] = data['secret_key']
+            
+            if 'public_key' in data or 'secret_key' in data:
+                gateway.set_config(config)
+                
+            if is_active is not None:
+                if is_active:
+                    # Validate that keys exist before allowing activation
+                    if not config.get('public_key') or not config.get('secret_key'):
+                        return Response({'error': 'Both Public Key and Secret Key are required to activate the gateway.'}, status=status.HTTP_400_BAD_REQUEST)
+                    
+                    gateway.is_active = True
+                    gateway.is_default = True
+                    
+                    # Sync with FinanceSettings
+                    from finance.settings_model import FinanceSettings
+                    f_settings = FinanceSettings.get_for_school(request.user.school)
+                    if not f_settings.enable_online_payments:
+                        f_settings.enable_online_payments = True
+                        f_settings.save(update_fields=['enable_online_payments'])
+                else:
+                    gateway.is_active = False
+                
+            gateway.save()
+            return Response({'status': 'updated'})
+
+    @action(detail=False, methods=['post'])
+    def verify_paystack(self, request):
+        secret_key = request.data.get('secret_key')
+        if not secret_key:
+            return Response({"valid": False, "error": "Secret key is required for verification."}, status=status.HTTP_400_BAD_REQUEST)
+            
+        try:
+            # We use an authenticated endpoint (/transaction) to verify the secret key.
+            res = requests.get('https://api.paystack.co/transaction', headers={"Authorization": f"Bearer {secret_key}"}, timeout=10)
+            if res.status_code == 200:
+                return Response({"valid": True})
+            else:
+                return Response({"valid": False, "error": "Invalid Paystack Secret Key. Verification failed."}, status=status.HTTP_400_BAD_REQUEST)
+        except Exception as e:
+            return Response({"valid": False, "error": f"Verification failed: {str(e)}"}, status=status.HTTP_400_BAD_REQUEST)
 
 
 class PaymentTransactionViewSet(viewsets.ReadOnlyModelViewSet):

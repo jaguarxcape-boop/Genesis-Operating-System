@@ -34,18 +34,19 @@
   --color-slate-950: #020617;
 
   /* --- Theme System (Dark Default) --- */
-  --color-text-primary: #f8fafc; 
+  --color-text-primary: #f8fafc;
   --color-text-secondary: #e2e8f0;
   --color-text-muted: #94a3b8;
   --color-text-light: #64748b;
 
-  --color-background: #020617; 
+  --color-background: #020617;
   --color-surface: #0f172a;
   --color-surface-hover: #1e293b;
   --color-surface-soft: #1e293b;
   --color-surface-mixed: #0f172a;
-  
-  --text-on-header: #ffffff; /* Default for headers with dark bg */
+
+  --text-on-header: #ffffff;
+  /* Default for headers with dark bg */
   --header-bg-gradient: var(--header-grad);
 
   /* Glassmorphism Defaults (Dark) */
@@ -75,26 +76,27 @@
 
   /* Gradients */
   --gradient-primary: linear-gradient(135deg, var(--color-primary) 0%, var(--color-primary-light) 100%);
-  
+
   /* Gold Variations */
   --genesis-gold-imperial: #d4a017;
   --genesis-gold-sunset: #ff9d00;
-  --genesis-gold: var(--genesis-gold-imperial); /* Default */
-  
+  --genesis-gold: var(--genesis-gold-imperial);
+  /* Default */
+
   --genesis-gold-light: #fbbf24;
   --genesis-royal: #1e3a8a;
   --genesis-crimson: #8b0000;
-  
+
   /* Advanced Glows */
   --genesis-gold-glow: 0 0 30px rgba(212, 160, 23, 0.4);
   --genesis-halo-glow: 0 0 40px rgba(244, 191, 36, 0.5), inset 0 0 30px rgba(212, 160, 23, 0.1);
   --illuminate-border: linear-gradient(135deg, rgba(212, 160, 23, 0.5), transparent, rgba(212, 160, 23, 0.5));
-  
+
   --cross-glow: rgba(244, 191, 36, 0.3);
   --gothic-arch: conic-gradient(from 90deg at 50% 0deg, transparent 170deg, var(--genesis-gold) 190deg, transparent 190deg);
   --parchment-glow: drop-shadow(0 0 10px rgba(244, 191, 36, 0.2));
   --cross-pattern: radial-gradient(circle at 25% 25%, var(--genesis-gold) 1px, transparent 1px);
-  
+
   --gradient-secondary: linear-gradient(135deg, var(--color-secondary) 0%, var(--color-secondary-light) 100%);
   --header-grad: linear-gradient(135deg, #1e3a8a 0%, #1e40af 100%);
   --hero-text-color: #ffffff;
@@ -148,10 +150,41 @@
   --transition-fast: 0.15s ease;
   --transition-premium: 0.5s cubic-bezier(0.16, 1, 0.3, 1);
   --z-dropdown: 1000;
-  
+
   /* Mobile Specific Layout */
   --mobile-nav-height: 70px;
   --mobile-safe-bottom: env(safe-area-inset-bottom, 0px);
+
+  /* ─── Neumorphic (Soft UI) Design Tokens ─────────────────────── */
+  /* Base surface that neumorphic elements sit on (Dark default) */
+  --neu-surface: #0b1220;
+  --neu-surface-raised: #131c2e;
+  --neu-surface-inset: #0a101c;
+
+  /* Soft UI dual shadows - raised (extruded) */
+  --neu-shadow-raised:
+    6px 6px 14px rgba(0, 0, 0, 0.55),
+    -6px -6px 14px rgba(255, 255, 255, 0.04);
+
+  /* Softer variant for small elements (buttons, chips) */
+  --neu-shadow-raised-sm:
+    4px 4px 10px rgba(0, 0, 0, 0.5),
+    -4px -4px 10px rgba(255, 255, 255, 0.03);
+
+  /* Pressed / inset (elements sunk into the surface) */
+  --neu-shadow-inset:
+    inset 4px 4px 10px rgba(0, 0, 0, 0.55),
+    inset -4px -4px 10px rgba(255, 255, 255, 0.04);
+
+  --neu-shadow-inset-sm:
+    inset 2px 2px 6px rgba(0, 0, 0, 0.5),
+    inset -2px -2px 6px rgba(255, 255, 255, 0.03);
+
+  /* Neumorphic radius & transition */
+  --neu-radius: 20px;
+  --neu-radius-sm: 14px;
+  --neu-radius-pill: 9999px;
+  --neu-transition: 0.35s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 @media (max-width: 768px) {
@@ -178,12 +211,14 @@
   --header-bg-gradient: linear-gradient(135deg, #0b0f1a 0%, #161d2f 100%);
 
   /* Overriding Primary/Secondary for better Dark Contrast */
-  --color-primary: #38bdf8; /* Lighter sky blue */
+  --color-primary: #38bdf8;
+  /* Lighter sky blue */
   --color-primary-light: #7dd3fc;
   --color-primary-dark: #0ea5e9;
   --color-primary-glass: rgba(56, 189, 248, 0.1);
 
---color-secondary: #fb923c; /* Adjusted orange */
+  --color-secondary: #fb923c;
+  /* Adjusted orange */
   --genesis-gold: #d4a017;
   --genesis-gold-light: #fbbf24;
   --genesis-royal: #1e3a8a;
@@ -194,7 +229,7 @@
   --gothic-arch: conic-gradient(from 90deg at 50% 0deg, transparent 170deg, var(--genesis-gold) 190deg, transparent 190deg);
   --parchment-glow: drop-shadow(0 0 10px rgba(244, 191, 36, 0.3));
   --cross-pattern: radial-gradient(circle at 25% 25%, var(--genesis-gold) 2px, transparent 2px), radial-gradient(circle at 75% 75%, var(--genesis-gold) 2px, transparent 2px), radial-gradient(circle at 25% 75%, var(--genesis-gold) 1px, transparent 1px), radial-gradient(circle at 75% 25%, var(--genesis-gold) 1px, transparent 1px);
-  
+
   /* Border & Glass (Light) */
   --glass-bg: rgba(255, 255, 255, 0.7);
   --glass-border: rgba(148, 163, 184, 0.15);
@@ -211,7 +246,7 @@
   --color-success: #22c55e;
   --color-danger: #ef4444;
   --color-warning: #eab308;
-  
+
   /* Legacy Override compat */
   --primary-navy: var(--color-text-primary);
   --accent-teal: var(--color-primary);
@@ -222,6 +257,27 @@
   --card-bg: var(--color-surface);
   --border-color: rgba(255, 255, 255, 0.1);
   --hero-text-color: #f8fafc;
+
+  /* ─── Neumorphic (Soft UI) Design Tokens - Light Override ────── */
+  --neu-surface: #e2e8f0;
+  --neu-surface-raised: #eef2f7;
+  --neu-surface-inset: #dbe2ec;
+
+  --neu-shadow-raised:
+    6px 6px 14px rgba(163, 177, 198, 0.6),
+    -6px -6px 14px rgba(255, 255, 255, 0.9);
+
+  --neu-shadow-raised-sm:
+    4px 4px 10px rgba(163, 177, 198, 0.55),
+    -4px -4px 10px rgba(255, 255, 255, 0.85);
+
+  --neu-shadow-inset:
+    inset 4px 4px 10px rgba(163, 177, 198, 0.6),
+    inset -4px -4px 10px rgba(255, 255, 255, 0.9);
+
+  --neu-shadow-inset-sm:
+    inset 2px 2px 6px rgba(163, 177, 198, 0.55),
+    inset -2px -2px 6px rgba(255, 255, 255, 0.85);
 }
 
 /* Also support system preference as a fallback if no attribute is set yet */
@@ -245,12 +301,36 @@ body {
 }
 
 /* Responsive Font Sizes using clamp */
-h1 { font-size: var(--font-size-4xl); font-weight: var(--font-weight-bold); line-height: var(--line-height-tight); margin: var(--spacing-2xl) 0 var(--spacing-xl); }
-h2 { font-size: var(--font-size-3xl); font-weight: var(--font-weight-semibold); line-height: var(--line-height-tight); margin: var(--spacing-2xl) 0 var(--spacing-lg); }
-h3 { font-size: var(--font-size-2xl); font-weight: var(--font-weight-semibold); line-height: var(--line-height-tight); margin: var(--spacing-xl) 0 var(--spacing-md); }
-h4 { font-size: var(--font-size-xl); font-weight: var(--font-weight-semibold); margin: var(--spacing-lg) 0 var(--spacing-sm); }
+h1 {
+  font-size: var(--font-size-4xl);
+  font-weight: var(--font-weight-bold);
+  line-height: var(--line-height-tight);
+  margin: var(--spacing-2xl) 0 var(--spacing-xl);
+}
 
-p { margin: var(--spacing-md) 0; }
+h2 {
+  font-size: var(--font-size-3xl);
+  font-weight: var(--font-weight-semibold);
+  line-height: var(--line-height-tight);
+  margin: var(--spacing-2xl) 0 var(--spacing-lg);
+}
+
+h3 {
+  font-size: var(--font-size-2xl);
+  font-weight: var(--font-weight-semibold);
+  line-height: var(--line-height-tight);
+  margin: var(--spacing-xl) 0 var(--spacing-md);
+}
+
+h4 {
+  font-size: var(--font-size-xl);
+  font-weight: var(--font-weight-semibold);
+  margin: var(--spacing-lg) 0 var(--spacing-sm);
+}
+
+p {
+  margin: var(--spacing-md) 0;
+}
 
 .btn {
   display: inline-flex;
@@ -266,9 +346,21 @@ p { margin: var(--spacing-md) 0; }
   font-size: var(--font-size-base);
 }
 
-.btn-primary { background: var(--gradient-primary); color: white; }
-.btn-secondary { background: transparent; color: var(--color-primary); border: 2px solid var(--color-primary); }
-.btn:hover { transform: translateY(-1px); box-shadow: var(--shadow-md); }
+.btn-primary {
+  background: var(--gradient-primary);
+  color: white;
+}
+
+.btn-secondary {
+  background: transparent;
+  color: var(--color-primary);
+  border: 2px solid var(--color-primary);
+}
+
+.btn:hover {
+  transform: translateY(-1px);
+  box-shadow: var(--shadow-md);
+}
 
 /* Premium Action Buttons */
 .btn-premium-cyan {
@@ -329,4 +421,3 @@ p { margin: var(--spacing-md) 0; }
 .btn-premium-secondary:active {
   transform: translateY(0) scale(0.98);
 }
-

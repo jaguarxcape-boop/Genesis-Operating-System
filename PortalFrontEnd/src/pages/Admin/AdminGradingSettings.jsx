@@ -11,7 +11,7 @@ import {
   History
 } from 'lucide-react'
 import PremiumButton from '../../components/Common/PremiumButton';
-import useTenantStore from '../../store/tenantStore';
+
 import './AdminCommon.css';
 import './AdminGradingSettings.css';
 
@@ -47,10 +47,7 @@ export default function AdminGradingSettings() {
       exam_max: 'Exam'
   })
   
-  const { schoolId, resultsWithholdingThreshold: initialThreshold } = useTenantStore()
-  const [withholdingThreshold, setWithholdingThreshold] = useState(initialThreshold)
-  const [policySaving, setPolicySaving] = useState(false)
-  
+ 
   const [formData, setFormData] = useState({
     name: '',
     test_1_max: 15,
@@ -161,21 +158,7 @@ export default function AdminGradingSettings() {
     }
   }
 
-  const handleUpdatePolicy = async () => {
-    setPolicySaving(true)
-    try {
-      const res = await apiPatch(`/accounts/schools/${schoolId}/`, {
-        results_withholding_threshold: withholdingThreshold
-      })
-      if (res.id) {
-        setNotification({ type: 'success', message: 'Withholding policy updated successfully.' })
-      }
-    } catch (err) {
-      setNotification({ type: 'error', message: 'Failed to update withholding policy.' })
-    } finally {
-      setPolicySaving(false)
-    }
-  }
+  
 
   if (loading) {
     return (
@@ -272,47 +255,7 @@ export default function AdminGradingSettings() {
         ))}
       </div>
 
-      <section className="admin-section-premium withholding-policy">
-        <div className="section-header">
-           <div className="icon-wrapper alert">
-             <AlertCircle size={24} />
-           </div>
-           <div className="text-wrapper">
-             <h2>Results Withholding Policy</h2>
-             <p>Configure automatic masking of results for students with financial arrears.</p>
-           </div>
-        </div>
-
-        <div className="policy-card glass">
-          <div className="policy-input-group">
-            <div className="label-wrapper">
-              <label>Debt Threshold (GH₵)</label>
-              <p>Students with debt exceeding this amount will have their results withheld.</p>
-            </div>
-            <div className="input-with-button">
-              <input 
-                type="number" 
-                min="0" 
-                step="1"
-                value={withholdingThreshold}
-                onChange={e => setWithholdingThreshold(e.target.value)}
-                placeholder="e.g. 100"
-              />
-              <PremiumButton 
-                variant="primary" 
-                onClick={handleUpdatePolicy}
-                loading={policySaving}
-              >
-                Apply Policy
-              </PremiumButton>
-            </div>
-          </div>
-          <div className="policy-info-box">
-             <AlertCircle size={16} />
-             <span>Note: Setting this to 0.00 will block ANY student with even minor arrears.</span>
-          </div>
-        </div>
-      </section>
+      
 
       {showAddModal && (
         <div className="modal-overlay">

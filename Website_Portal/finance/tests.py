@@ -25,7 +25,7 @@ from django.contrib.auth.models import Permission
 
 from accounts.models import School
 
-from finance.models import FinanceSettings, FinanceSequence
+from finance.models import FinanceSettings
 from finance.numbering import FinanceNumberingService, DocumentType
 from finance.constants import (
     Currency,
@@ -194,19 +194,25 @@ class FinanceNumberingServiceTest(TestCase):
 class FinancePermissionsTest(TestCase):
 
     def test_manage_settings_permission_exists(self):
-        """finance.manage_settings permission must be registered in Django."""
+        """finance.manage_finance_settings permission must be registered in Django."""
         exists = Permission.objects.filter(
             content_type__app_label="finance",
-            codename="manage_settings",
+            codename="manage_finance_settings",
         ).exists()
         self.assertTrue(
             exists,
-            "finance.manage_settings permission not found. Run 'python manage.py migrate'."
+            "finance.manage_finance_settings permission not found. Run 'python manage.py migrate'."
         )
 
     def test_all_phase_0_permissions_exist(self):
         """All Phase 0 permission codenames must be registered after migration."""
-        phase_0_perms = ["access", "view_dashboard", "manage_settings", "view_configuration"]
+        phase_0_perms = [
+            "view_dashboard", "manage_billing", "manage_collections", 
+            "view_student_accounts", "manage_student_accounts", "view_expenses", 
+            "manage_expenses", "approve_expenses", "view_cashbook", 
+            "manage_cashbook", "manage_bank_accounts", "view_reports", 
+            "export_reports", "manage_finance_settings", "view_audit_logs"
+        ]
         for codename in phase_0_perms:
             exists = Permission.objects.filter(
                 content_type__app_label="finance",

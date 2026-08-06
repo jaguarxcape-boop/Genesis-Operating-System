@@ -20,7 +20,8 @@ Phase 0 models registered:
 """
 
 from django.contrib import admin
-from finance.models import FinanceSequence, FinanceSettings
+from finance.models import FinanceSettings
+from finance.numbering import FinanceSequence
 
 
 @admin.register(FinanceSequence)

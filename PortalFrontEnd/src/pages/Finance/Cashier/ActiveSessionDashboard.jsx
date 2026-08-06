@@ -1,7 +1,8 @@
 import React, { useEffect } from 'react';
 import useCashierStore from '../../../store/cashierStore';
 import { useNavigate } from 'react-router-dom';
-import { Wallet, Coins, RefreshCw, LogOut, ArrowRight, Activity, DollarSign } from 'lucide-react';
+import { PATHS } from '../../../routes/paths';
+import { Wallet, Coins, RefreshCw, LogOut, ArrowUpRight, Activity, DollarSign } from 'lucide-react';
 import './CashierStyles.css';
 
 const ActiveSessionDashboard = ({ onNavigateToClose }) => {
@@ -26,35 +27,40 @@ const ActiveSessionDashboard = ({ onNavigateToClose }) => {
     const expectedCash = summary.expected_cash || activeSession.opening_float;
 
     return (
-        <div className="cashier-container">
-            <div className="cashier-action-bar u-mb-8">
-                <div>
-                    <h2 className="u-text-2xl u-font-bold u-text-white u-flex u-items-center u-gap-3">
-                        <Activity className="u-text-cyan-400" />
-                        Cashier Session: {activeSession.session_number}
-                    </h2>
-                    <div className="u-flex u-items-center u-gap-4 u-mt-2">
-                        <span className="cashier-status-badge OPEN">
-                            <span className="u-w-2 u-h-2 u-rounded-full u-bg-green-500 u-animate-pulse"></span>
-                            ACTIVE
-                        </span>
-                        <span className="u-text-slate-400 u-text-sm">
-                            Opened: {new Date(activeSession.opened_at).toLocaleTimeString()}
-                        </span>
+        <div className="animate-fade-in" style={{ padding: '32px' }}>
+            <div className="cashier-action-bar">
+                <div className="cashier-session-info">
+                    <div className="cashier-icon-box icon-box-primary">
+                        <Activity size={24} />
+                    </div>
+                    <div>
+                        <h2 className="cashier-session-title">
+                            Session {activeSession.session_number}
+                        </h2>
+                        <div className="cashier-session-meta">
+                            <span className="cashier-status-badge OPEN">
+                                <div className="cashier-dot animate-pulse-dot"></div>
+                                ACTIVE
+                            </span>
+                            <span className="cashier-session-time">
+                                Opened: {new Date(activeSession.opened_at).toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'})}
+                            </span>
+                        </div>
                     </div>
                 </div>
 
-                <div className="u-flex u-gap-3">
+                <div className="cashier-action-buttons">
                     <button 
-                        className="genesis-btn genesis-btn-secondary" 
+                        className="cashier-btn-secondary" 
                         onClick={handleRefresh}
                         disabled={isLoading}
                     >
-                        <RefreshCw size={16} className={isLoading ? "u-animate-spin" : ""} />
+                        <RefreshCw size={16} className={isLoading ? "animate-spin" : ""} style={{ animation: isLoading ? 'spin 1s linear infinite' : 'none' }} />
                         Refresh
                     </button>
                     <button 
-                        className="genesis-btn genesis-btn-danger"
+                        className="cashier-btn-danger"
+                        style={{ padding: '8px 16px', width: 'auto', borderRadius: '8px' }}
                         onClick={onNavigateToClose}
                     >
                         <LogOut size={16} />
@@ -64,46 +70,76 @@ const ActiveSessionDashboard = ({ onNavigateToClose }) => {
             </div>
 
             <div className="cashier-dashboard-grid">
-                <div className="cashier-metric-card">
+                <div className="cashier-metric-card glow-slate">
+                    <div className="cashier-metric-header">
+                        <div className="cashier-icon-box icon-box-slate">
+                            <Coins size={24} />
+                        </div>
+                    </div>
                     <div className="cashier-metric-label">Opening Float</div>
                     <div className="cashier-metric-value">
-                        <Coins size={24} className="u-text-slate-500" />
-                        GH₵ {parseFloat(activeSession.opening_float).toFixed(2)}
+                        <span className="cashier-currency-sm">GH₵</span>
+                        {parseFloat(activeSession.opening_float).toFixed(2)}
                     </div>
                 </div>
 
-                <div className="cashier-metric-card">
-                    <div className="cashier-metric-label">Total Cash Collected</div>
+                <div className="cashier-metric-card glow-primary" style={{ borderColor: 'rgba(6, 182, 212, 0.2)' }}>
+                    <div className="cashier-metric-header">
+                        <div className="cashier-icon-box icon-box-primary">
+                            <Wallet size={24} />
+                        </div>
+                    </div>
+                    <div className="cashier-metric-label" style={{ color: '#06b6d4' }}>Total Cash Collected</div>
                     <div className="cashier-metric-value highlight">
-                        <Wallet size={24} className="u-text-cyan-500" />
-                        GH₵ {parseFloat(summary.total_cash_collected || 0).toFixed(2)}
+                        <span className="cashier-currency-sm">GH₵</span>
+                        {parseFloat(summary.total_cash_collected || 0).toFixed(2)}
                     </div>
                 </div>
 
-                <div className="cashier-metric-card" style={{ borderColor: 'var(--accent-cyan)' }}>
-                    <div className="cashier-metric-label">Expected Cash in Drawer</div>
+                <div className="cashier-metric-card glow-success" style={{ borderColor: 'rgba(16, 185, 129, 0.2)' }}>
+                    <div className="cashier-metric-header">
+                        <div className="cashier-icon-box icon-box-success">
+                            <DollarSign size={24} />
+                        </div>
+                    </div>
+                    <div className="cashier-metric-label" style={{ color: '#10b981' }}>Expected Cash in Drawer</div>
                     <div className="cashier-metric-value success">
-                        <DollarSign size={24} className="u-text-green-500" />
-                        GH₵ {parseFloat(expectedCash).toFixed(2)}
+                        <span className="cashier-currency-sm">GH₵</span>
+                        {parseFloat(expectedCash).toFixed(2)}
                     </div>
                 </div>
             </div>
 
-            <div className="genesis-card u-p-6">
-                <h3 className="u-text-xl u-font-semibold u-text-white u-mb-4">Quick Actions</h3>
-                <div className="u-grid u-grid-cols-1 md:u-grid-cols-2 u-gap-4">
+            <div className="cashier-card">
+                <h3 className="cashier-section-title">Quick Actions</h3>
+                <p className="cashier-section-subtitle">Manage transactions for the current session.</p>
+                
+                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))', gap: '16px' }}>
                     <button 
-                        className="genesis-btn genesis-btn-primary u-justify-between u-py-4"
-                        onClick={() => navigate('/admin/finance/collections')}
+                        className="cashier-quick-action"
+                        onClick={() => navigate(PATHS.ADMIN.FINANCE_PAYMENTS || '/admin/finance/payments')}
                     >
-                        <span className="u-flex u-items-center u-gap-2">
-                            <DollarSign size={20} />
-                            Record New Payment
-                        </span>
-                        <ArrowRight size={20} />
+                        <div className="cashier-quick-action-content">
+                            <div className="cashier-icon-box icon-box-primary">
+                                <DollarSign size={24} />
+                            </div>
+                            <div>
+                                <div className="cashier-quick-action-title">Record New Payment</div>
+                                <div className="cashier-quick-action-desc">Process student charges and fees</div>
+                            </div>
+                        </div>
+                        <div className="cashier-quick-action-arrow">
+                            <ArrowUpRight size={20} />
+                        </div>
                     </button>
                 </div>
             </div>
+            <style>{`
+                @keyframes spin {
+                    from { transform: rotate(0deg); }
+                    to { transform: rotate(360deg); }
+                }
+            `}</style>
         </div>
     );
 };

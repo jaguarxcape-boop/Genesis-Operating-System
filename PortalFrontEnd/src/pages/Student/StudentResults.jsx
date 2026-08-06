@@ -48,7 +48,7 @@ export default function StudentResults() {
             <div className="u-w-20 u-h-20 u-rounded-full u-bg-red-500/10 u-flex-center u-mb-6">
               <Lock className="u-w-10 u-h-10 u-text-red-400" />
             </div>
-            <h3 className="u-text-2xl u-font-bold u-text-white u-mb-2">Archive Access Restricted</h3>
+            <h3 className="u-text-2xl u-font-bold  u-mb-2">Archive Access Restricted</h3>
             <div className="u-bg-slate-800/50 u-p-6 u-rounded-2xl u-border u-border-slate-700 u-max-w-md u-w-full">
               <p className="u-text-slate-300 u-mb-4 u-text-lg">
                 {withheldData.message}
@@ -92,23 +92,23 @@ export default function StudentResults() {
 
       {/* Summary Stats */}
       <div className="results-stats">
-        <div className="results-stat-card glass-panel">
+        <div className="results-stat-card neu-card">
           <div className="stat-icon-wrap teal">
             <BookOpen size={24} />
           </div>
           <div className="stat-content">
-            <div className="stat-label">TOTAL SUBJECTS TAKEN</div>
-            <div className="stat-value">{summary.total_subjects}</div>
+            <div className="neu-stat__label">TOTAL SUBJECTS TAKEN</div>
+            <div className="neu-stat__value">{summary.total_subjects}</div>
             <p className="stat-desc">Unique subjects studied across all years.</p>
           </div>
         </div>
-        <div className="results-stat-card glass-panel">
+        <div className="results-stat-card neu-card">
           <div className="stat-icon-wrap indigo">
             <Calendar size={24} />
           </div>
           <div className="stat-content">
-            <div className="stat-label">YEARS ON RECORD</div>
-            <div className="stat-value">{summary.years_on_record}</div>
+            <div className="neu-stat__label">YEARS ON RECORD</div>
+            <div className="neu-stat__value">{summary.years_on_record}</div>
             <p className="stat-desc">Academic history from enrollment to date.</p>
           </div>
         </div>

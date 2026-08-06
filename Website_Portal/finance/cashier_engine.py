@@ -8,6 +8,8 @@ from finance.cashier_models import CashierSession
 from finance.payment_models import StudentPayment
 from finance.numbering import FinanceNumberingService, DocumentType
 from finance.profile_models import FinancialAuditLog
+from django.core.exceptions import ValidationError
+from finance.permissions import FinancePermissions
 
 logger = logging.getLogger('genesis_os_audit')
 
@@ -83,7 +85,11 @@ class CashierService:
             return None, "Session not found."
 
         # Aggregate payments belonging to this session
-        payments = StudentPayment.unfiltered_objects.filter(cashier_session=session, status=StudentPayment.PaymentStatus.COMPLETED)
+        payments = StudentPayment.unfiltered_objects.filter(
+            cashier_session=session, 
+            status=StudentPayment.PaymentStatus.COMPLETED,
+            is_deleted=False
+        )
         
         # Cash
         total_cash = payments.filter(payment_method=StudentPayment.PaymentMethod.CASH).aggregate(total=Sum('amount'))['total'] or Decimal('0.00')
@@ -131,6 +137,9 @@ class CashierService:
         except CashierSession.DoesNotExist:
             return None, "Session not found or already closed."
 
+        if session.cashier != user and not user.has_perm(f"finance.{FinancePermissions.MANAGE_COLLECTIONS}"):
+            return None, "You do not have permission to close this session."
+
         # Calculate expected cash
         summary, _ = CashierService.get_session_summary(school, session.id)
         
@@ -152,7 +161,10 @@ class CashierService:
         else:
             session.status = CashierSession.SessionStatus.DISCREPANCY
             
-        session.save()
+        try:
+            session.save()
+        except ValidationError as e:
+            return None, f"Invalid value: {', '.join(e.messages)}"
 
         FinancialAuditLog.objects.create(
             school=school,

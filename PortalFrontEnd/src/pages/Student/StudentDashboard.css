@@ -1,10 +1,11 @@
-/* Local Overrides or específicas if needed, otherwise using global index.css */
+/* Neumorphic App-Style Student Dashboard
+   Replaces glassmorphism with soft-UI surfaces & tactile shadows */
 
 .premium-container {
   width: 100%;
   max-width: 1600px;
   margin: 0 auto;
-  padding: 3rem 4rem; /* Increased padding for a more spacious layout */
+  padding: 2rem 2.5rem; /* Increased padding for a more spacious layout */
   animation: fadeIn 0.8s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
@@ -13,28 +14,31 @@
   to { opacity: 1; transform: translateY(0); }
 }
 
-/* Glass Panel Base */
+/* Glass Panel Base → Neumorphic Card */
 .glass-panel {
-  background: var(--glass-bg);
-  backdrop-filter: var(--glass-blur);
-  -webkit-backdrop-filter: var(--glass-blur);
-  border: 1px solid var(--glass-border);
-  border-radius: 24px;
-  box-shadow: 0 15px 35px rgba(0, 0, 0, 0.2);
+  /* background inherited */
+  border-radius: var(--neu-radius);
+  /* shadow inherited */
   position: relative;
   overflow: hidden;
-  transition: var(--transition-premium);
+  transition: box-shadow var(--neu-transition), transform var(--neu-transition);
+  border: none;
+}
+
+.glass-panel:hover {
+  box-shadow: var(--neu-shadow-raised-sm);
+  transform: translateY(-1px);
 }
 
 /* Hero Section */
 .dashboard-hero-premium {
-  padding: 5rem 6rem; /* More padding for a grander appearance */
+  padding: 3rem 4rem; /* More padding for a grander appearance */
   display: flex;
   justify-content: space-between;
   align-items: center;
-  margin-bottom: 3rem;
-  background: radial-gradient(circle at top right, rgba(212, 160, 23, 0.1), transparent 40%),
-              radial-gradient(circle at bottom left, rgba(8, 145, 178, 0.05), transparent 40%);
+  margin-bottom: 2rem;
+  background: radial-gradient(circle at top right, rgba(212, 160, 23, 0.06), transparent 40%),
+              radial-gradient(circle at bottom left, rgba(8, 145, 178, 0.04), transparent 40%);
 }
 
 .hero-shimmer {
@@ -43,7 +47,7 @@
   left: -100%;
   width: 50%;
   height: 100%;
-  background: linear-gradient(90deg, transparent, rgba(255,255,255,0.03), transparent);
+  background: linear-gradient(90deg, transparent, rgba(255,255,255,0.02), transparent);
   animation: shimmer 8s infinite linear;
 }
 
@@ -57,8 +61,8 @@
   align-items: center;
   gap: 0.75rem;
   padding: 0.5rem 1.25rem;
-  background: rgba(212, 160, 23, 0.1);
-  border: 1px solid rgba(212, 160, 23, 0.2);
+  background: var(--neu-surface-inset);
+  box-shadow: var(--neu-shadow-inset-sm);
   border-radius: 50px;
   color: var(--genesis-gold-light);
   font-size: 0.75rem;
@@ -116,22 +120,29 @@
   margin-top: 2.5rem;
 }
 
+/* Glass Button → Neumorphic Button */
 .btn-glass {
-  background: var(--glass-bg);
-  border: 1px solid var(--glass-border);
+  /* background inherited */
+  box-shadow: var(--neu-shadow-raised-sm);
   color: var(--color-text-primary);
   padding: 0.85rem 2rem;
-  border-radius: 14px;
+  border-radius: var(--neu-radius-sm);
   font-size: 0.9rem;
   font-weight: 600;
   cursor: pointer;
-  transition: all 0.3s ease;
+  border: none;
+  transition: box-shadow var(--neu-transition), transform var(--neu-transition), filter 0.2s ease;
 }
 
 .btn-glass:hover {
-  background: rgba(255, 255, 255, 0.1);
+  /* shadow inherited */
   transform: translateY(-2px);
-  border-color: var(--glass-border);
+  filter: brightness(1.03);
+}
+
+.btn-glass:active {
+  box-shadow: var(--neu-shadow-inset-sm);
+  transform: translateY(1px);
 }
 
 /* Placement Card */
@@ -139,7 +150,9 @@
   width: 100%;
   max-width: 320px;
   padding: 2.5rem;
-  background: rgba(255, 255, 255, 0.02);
+  /* background inherited */
+  /* shadow inherited */
+  border-radius: var(--neu-radius);
 }
 
 .placement-decoration {
@@ -163,7 +176,7 @@
 .card-label-premium {
   font-size: 0.7rem;
   font-weight: 800;
-  color: #64748b;
+  color: var(--color-text-light);
   letter-spacing: 0.2em;
   margin-bottom: 0.75rem;
 }
@@ -171,7 +184,7 @@
 .form-name-premium {
   font-size: 2.5rem;
   font-weight: 800;
-  color: #fff;
+  color: var(--color-text-primary);
   margin-bottom: 0.25rem;
 }
 
@@ -186,23 +199,25 @@
   display: flex;
   align-items: center;
   gap: 1.25rem;
-  background: rgba(0, 0, 0, 0.2);
+  background: var(--neu-surface-inset);
+  box-shadow: var(--neu-shadow-inset-sm);
   padding: 1rem;
-  border-radius: 16px;
-  border: 1px solid rgba(255, 255, 255, 0.05);
+  border-radius: var(--neu-radius-sm);
+  border: none;
 }
 
 .teacher-avatar-premium {
   width: 44px;
   height: 44px;
   background: linear-gradient(135deg, var(--genesis-gold), #b48a12);
-  border-radius: 12px;
+  border-radius: var(--neu-radius-sm);
   display: flex;
   align-items: center;
   justify-content: center;
   color: #fff;
   font-weight: 800;
   font-size: 1.2rem;
+  box-shadow: var(--neu-shadow-raised-sm);
 }
 
 .teacher-meta {
@@ -212,7 +227,7 @@
 
 .meta-label {
   font-size: 0.65rem;
-  color: #64748b;
+  color: var(--color-text-light);
   text-transform: uppercase;
   font-weight: 700;
 }
@@ -220,7 +235,7 @@
 .meta-name {
   font-size: 0.95rem;
   font-weight: 600;
-  color: #e2e8f0;
+  color: var(--color-text-secondary);
 }
 
 /* Stats Grid */
@@ -228,27 +243,32 @@
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
   gap: 2rem; /* Increased gap for better spacing */
-  margin-bottom: 3rem;
+  margin-bottom: 2rem;
   width: 100%;
 }
 
+/* Stat Card → Neumorphic Stat */
 .stat-card-premium {
   padding: 2rem; /* Uniform padding for all stat cards */
   display: flex;
   align-items: center;
   gap: 1.25rem;
-  transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
-  min-width: 0; 
-  border: 1px solid rgba(255, 255, 255, 0.05);
-  background: linear-gradient(135deg, rgba(255, 255, 255, 0.03) 0%, rgba(255, 255, 255, 0.01) 100%);
+  transition: box-shadow var(--neu-transition), transform var(--neu-transition);
+  min-width: 0;
+  /* background inherited */
+  border-radius: var(--neu-radius);
+  /* shadow inherited */
+  border: none;
 }
 
 .stat-card-premium:hover {
   transform: translateY(-8px) scale(1.02);
-  background: var(--glass-bg-hover);
-  border-color: var(--genesis-gold);
-  box-shadow: 0 20px 40px rgba(0, 0, 0, 0.4), 
-              0 0 30px rgba(212, 160, 23, 0.15);
+  box-shadow: var(--neu-shadow-raised-sm), 0 0 30px rgba(212, 160, 23, 0.08);
+}
+
+.stat-card-premium:active {
+  box-shadow: var(--neu-shadow-inset);
+  transform: translateY(0);
 }
 
 .stat-card-premium.clickable {
@@ -258,18 +278,20 @@
 .stat-icon-wrapper {
   width: 60px;
   height: 60px;
-  border-radius: 18px;
+  border-radius: var(--neu-radius-sm);
   display: flex;
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
+  background: var(--neu-surface);
+  box-shadow: var(--neu-shadow-inset-sm);
 }
 
-.stat-icon-wrapper.subjects { background: rgba(8, 145, 178, 0.1); color: #06b6d4; }
-.stat-icon-wrapper.average { background: rgba(212, 160, 23, 0.1); color: var(--genesis-gold-light); }
-.stat-icon-wrapper.attendance { background: rgba(16, 185, 129, 0.1); color: #10b981; }
-.stat-icon-wrapper.progress { background: rgba(139, 92, 246, 0.1); color: #8b5cf6; }
-.stat-icon-wrapper.finance { background: rgba(248, 113, 113, 0.1); color: #f87171; }
+.stat-icon-wrapper.subjects { color: #06b6d4; }
+.stat-icon-wrapper.average { color: var(--genesis-gold-light); }
+.stat-icon-wrapper.attendance { color: #10b981; }
+.stat-icon-wrapper.progress { color: #8b5cf6; }
+.stat-icon-wrapper.finance { color: #f87171; }
 
 .stat-content {
   flex: 1;
@@ -279,7 +301,7 @@
 .stat-value {
   font-size: 1.75rem;
   font-weight: 800;
-  color: #fff;
+  color: var(--color-text-primary);
   margin-bottom: 0.15rem;
   white-space: nowrap;
   overflow: hidden;
@@ -288,7 +310,7 @@
 
 .stat-label {
   font-size: 0.8rem;
-  color: #94a3b8;
+  color: var(--color-text-muted);
   font-weight: 600;
   text-transform: uppercase;
   letter-spacing: 0.02em;
@@ -297,7 +319,8 @@
 .stat-progress-bar {
   width: 100%;
   height: 6px;
-  background: rgba(255, 255, 255, 0.05);
+  background: var(--neu-surface-inset);
+  box-shadow: var(--neu-shadow-inset-sm);
   border-radius: 10px;
   margin-top: 1rem;
   overflow: hidden;
@@ -311,7 +334,7 @@
 
 .stat-trend.positive { color: #10b981; }
 .stat-trend.negative { color: #f43f5e; }
-.stat-trend.neutral { color: #94a3b8; }
+.stat-trend.neutral { color: var(--color-text-muted); }
 
 .stat-trend {
   display: flex;
@@ -324,7 +347,7 @@
 
 .stat-subtext {
   font-size: 0.7rem;
-  color: #64748b;
+  color: var(--color-text-light);
   margin-top: 0.5rem;
 }
 
@@ -333,12 +356,12 @@
   display: grid;
   grid-template-columns: 1fr 1.5fr;
   gap: 2rem;
-  margin-bottom: 3rem;
+  margin-bottom: 2rem;
 }
 
 .panel-header-premium {
   padding: 1.5rem 2rem;
-  border-bottom: 1px solid var(--glass-border);
+  border-bottom: 1px solid var(--neu-surface-inset);
 }
 
 .header-title {
@@ -350,7 +373,7 @@
 .header-title h3 {
   font-size: 1.1rem;
   font-weight: 700;
-  color: #fff;
+  color: var(--color-text-primary);
   margin: 0;
 }
 
@@ -372,12 +395,12 @@
 }
 
 .l-label {
-  color: #94a3b8;
+  color: var(--color-text-muted);
   font-weight: 500;
 }
 
 .l-value {
-  color: #fff;
+  color: var(--color-text-primary);
   font-weight: 700;
 }
 
@@ -386,27 +409,27 @@
   border-radius: 50px;
   font-size: 0.75rem;
   font-weight: 700;
-  border: 1px solid transparent;
+  border: none;
+  box-shadow: var(--neu-shadow-inset-sm);
 }
 
 .status-badge-premium.active {
-  background: rgba(16, 185, 129, 0.1);
+  background: var(--neu-surface-inset);
   color: #10b981;
-  border-color: rgba(16, 185, 129, 0.2);
 }
 
 .status-badge-premium.locked {
-  background: rgba(100, 116, 139, 0.1);
-  color: #94a3b8;
-  border-color: rgba(100, 116, 139, 0.2);
+  background: var(--neu-surface-inset);
+  color: var(--color-text-muted);
 }
 
+/* Premium Action → Neumorphic Gold Button */
 .btn-premium-action {
   margin-top: 1rem;
   width: 100%;
   background: linear-gradient(135deg, var(--genesis-gold), #b48a12);
   border: none;
-  border-radius: 16px;
+  border-radius: var(--neu-radius-sm);
   padding: 1.25rem;
   color: #fff;
   font-weight: 700;
@@ -415,13 +438,19 @@
   align-items: center;
   gap: 0.75rem;
   cursor: pointer;
-  transition: all 0.3s ease;
-  box-shadow: 0 10px 25px rgba(212, 160, 23, 0.2);
+  transition: box-shadow var(--neu-transition), transform var(--neu-transition), filter 0.2s ease;
+  /* shadow inherited */
 }
 
 .btn-premium-action:hover {
   transform: translateY(-4px);
-  box-shadow: 0 15px 35px rgba(212, 160, 23, 0.3);
+  box-shadow: var(--neu-shadow-raised-sm), 0 15px 35px rgba(212, 160, 23, 0.3);
+  filter: brightness(1.05);
+}
+
+.btn-premium-action:active {
+  box-shadow: var(--neu-shadow-inset-sm), 0 0 20px rgba(212, 160, 23, 0.3);
+  transform: translateY(0);
 }
 
 /* Teacher Note */
@@ -443,7 +472,7 @@
 .note-body-text {
   font-size: 1.2rem;
   line-height: 1.8;
-  color: #cbd5e1;
+  color: var(--color-text-secondary);
   font-style: italic;
   margin-bottom: 2.5rem;
   position: relative;
@@ -471,7 +500,7 @@
 
 /* Recent Activity Table */
 .recent-activity-section {
-  margin-bottom: 3rem;
+  margin-bottom: 2rem;
 }
 
 .activity-table-container {
@@ -486,18 +515,18 @@
 .premium-table th {
   text-align: left;
   padding: 1.25rem 2rem;
-  background: rgba(255, 255, 255, 0.02);
+  background: var(--neu-surface-inset);
   font-size: 0.7rem;
   font-weight: 800;
-  color: #64748b;
+  color: var(--color-text-light);
   text-transform: uppercase;
   letter-spacing: 0.1em;
 }
 
 .premium-table td {
   padding: 1.5rem 2rem;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.05);
-  color: #fff;
+  border-bottom: 1px solid var(--neu-surface-inset);
+  color: var(--color-text-primary);
 }
 
 .subject-name-cell {
@@ -521,7 +550,8 @@
   flex: 1;
   max-width: 150px;
   height: 6px;
-  background: rgba(255, 255, 255, 0.05);
+  background: var(--neu-surface-inset);
+  box-shadow: var(--neu-shadow-inset-sm);
   border-radius: 10px;
   overflow: hidden;
 }
@@ -538,24 +568,22 @@
   font-size: 0.7rem;
   font-weight: 700;
   text-transform: uppercase;
+  box-shadow: var(--neu-shadow-inset-sm);
 }
 
 .verif-badge.verified {
-  background: rgba(16, 185, 129, 0.1);
+  background: var(--neu-surface-inset);
   color: #10b981;
-  border: 1px solid rgba(16, 185, 129, 0.2);
 }
 
 .verif-badge.pending {
-  background: rgba(245, 158, 11, 0.05);
+  background: var(--neu-surface-inset);
   color: #f59e0b;
-  border: 1px solid rgba(245, 158, 11, 0.1);
 }
 
 .verif-badge.locked {
-  background: rgba(100, 116, 139, 0.05);
-  color: #94a3b8;
-  border: 1px solid rgba(255, 255, 255, 0.05);
+  background: var(--neu-surface-inset);
+  color: var(--color-text-muted);
 }
 
 /* Responsive Overrides */
@@ -633,7 +661,7 @@
 
   .dashboard-hero-premium {
     padding: 2.5rem 1.5rem;
-    border-radius: 20px;
+    border-radius: var(--neu-radius);
   }
 
   .hero-content h1 {
@@ -728,10 +756,10 @@
 /* Archive Notice Styles */
 .archive-banner {
   margin-bottom: 2rem;
-  background: rgba(245, 158, 11, 0.1);
-  border: 1px solid rgba(245, 158, 11, 0.2);
-  border-radius: 16px;
-  backdrop-filter: blur(10px);
+  background: var(--neu-surface-inset);
+  box-shadow: var(--neu-shadow-inset-sm);
+  border-radius: var(--neu-radius-sm);
+  border: none;
 }
 
 .banner-content-premium {
@@ -745,14 +773,12 @@
 }
 
 .is-archived .stat-card-premium:hover {
-  border-color: #f59e0b;
-  box-shadow: 0 20px 40px rgba(0, 0, 0, 0.4), 
-              0 0 30px rgba(245, 158, 11, 0.1);
+  box-shadow: var(--neu-shadow-raised-sm), 0 0 30px rgba(245, 158, 11, 0.08);
 }
 
 .btn-premium-action.disabled {
-  background: #1e293b;
-  color: #64748b;
+  background: var(--neu-surface-inset);
+  color: var(--color-text-muted);
   cursor: not-allowed;
   box-shadow: none;
   opacity: 0.7;
@@ -761,6 +787,7 @@
 .btn-premium-action.disabled:hover {
   transform: none;
   box-shadow: none;
+  filter: none;
 }
 
 /* Error & Loading States */
@@ -776,6 +803,9 @@
   text-align: center;
   max-width: 460px;
   width: 100%;
+  /* background inherited */
+  border-radius: var(--neu-radius);
+  /* shadow inherited */
 }
 
 .error-icon-wrapper {
@@ -787,6 +817,8 @@
   align-items: center;
   justify-content: center;
   fontSize: 2rem;
+  background: var(--neu-surface-inset);
+  box-shadow: var(--neu-shadow-inset-sm);
 }
 
 .error-title-premium {
@@ -797,7 +829,7 @@
 }
 
 .error-body-premium {
-  color: var(--text-muted);
+  color: var(--color-text-muted);
   margin-bottom: 2rem;
   line-height: 1.6;
 }
@@ -832,20 +864,21 @@
 }
 
 .conduct-summary-item {
-  background: rgba(255, 255, 255, 0.03);
-  border: 1px solid rgba(255, 255, 255, 0.06);
+  background: var(--neu-surface-inset);
+  box-shadow: var(--neu-shadow-inset-sm);
   padding: 1.25rem;
-  border-radius: 12px;
+  border-radius: var(--neu-radius-sm);
   display: flex;
   flex-direction: column;
   align-items: center;
   text-align: center;
   gap: 0.5rem;
+  border: none;
 }
 
 .summary-label {
   font-size: 0.78rem;
-  color: rgba(255, 255, 255, 0.55);
+  color: var(--color-text-muted);
   font-weight: 500;
   text-transform: uppercase;
   letter-spacing: 0.05em;
@@ -870,20 +903,20 @@
 }
 
 .eligibility-badge.status-promoted {
-  background: rgba(16, 185, 129, 0.1);
+  background: var(--neu-surface-inset);
   color: #10b981;
 }
 
 .eligibility-badge.status-held {
-  background: rgba(239, 68, 68, 0.1);
+  background: var(--neu-surface-inset);
   color: #ef4444;
 }
 
 .conduct-remark-text {
   font-size: 0.9rem;
-  color: rgba(255, 255, 255, 0.7);
+  color: var(--color-text-secondary);
   text-align: center;
-  background: rgba(255, 255, 255, 0.02);
+  background: var(--neu-surface-inset);
   padding: 0.8rem 1.2rem;
   border-radius: 8px;
   margin-bottom: 2rem;
@@ -897,15 +930,15 @@
 .conduct-portfolio-section h3 {
   font-size: 1.05rem;
   font-weight: 700;
-  color: #fff;
+  color: var(--color-text-primary);
   margin-bottom: 1rem;
   padding-bottom: 0.5rem;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  border-bottom: 1px solid var(--neu-surface-inset);
 }
 
 .empty-portfolio-text {
   font-size: 0.85rem;
-  color: rgba(255, 255, 255, 0.45);
+  color: var(--color-text-muted);
   font-style: italic;
   padding: 1rem 0;
 }
@@ -917,14 +950,15 @@
 }
 
 .portfolio-history-item {
-  background: rgba(255, 255, 255, 0.02);
-  border: 1px solid rgba(255, 255, 255, 0.05);
-  border-radius: 8px;
+  background: var(--neu-surface-inset);
+  box-shadow: var(--neu-shadow-inset-sm);
+  border-radius: var(--neu-radius-sm);
   padding: 1rem;
   display: flex;
   justify-content: space-between;
   align-items: center;
   gap: 1rem;
+  border: none;
 }
 
 .merit-item {
@@ -947,13 +981,13 @@
 .item-reason {
   display: block;
   font-size: 0.9rem;
-  color: #fff;
+  color: var(--color-text-primary);
   font-weight: 600;
 }
 
 .item-date {
   font-size: 0.78rem;
-  color: rgba(255, 255, 255, 0.45);
+  color: var(--color-text-muted);
 }
 
 .incident-item-row {
@@ -977,17 +1011,17 @@
 .item-title-text {
   font-size: 0.95rem;
   font-weight: 700;
-  color: #fff;
+  color: var(--color-text-primary);
 }
 
 .item-date-text {
   font-size: 0.78rem;
-  color: rgba(255, 255, 255, 0.4);
+  color: var(--color-text-muted);
 }
 
 .item-desc-text {
   font-size: 0.85rem;
-  color: rgba(255, 255, 255, 0.65);
+  color: var(--color-text-secondary);
   margin: 0.4rem 0;
   line-height: 1.5;
 }
@@ -996,13 +1030,13 @@
   display: flex;
   gap: 1rem;
   font-size: 0.8rem;
-  color: rgba(255, 255, 255, 0.5);
+  color: var(--color-text-muted);
   margin-top: 0.5rem;
 }
 
 .surcharge-badge-mini {
   color: #fbbf24;
-  background: rgba(251, 191, 36, 0.08);
+  background: var(--neu-surface-inset);
   padding: 0.05rem 0.4rem;
   border-radius: 4px;
 }
@@ -1010,29 +1044,30 @@
 .item-override-text {
   font-size: 0.8rem;
   color: #fca5a5;
-  background: rgba(239, 68, 68, 0.05);
+  background: var(--neu-surface-inset);
   padding: 0.5rem 0.8rem;
   border-radius: 6px;
   margin-top: 0.6rem;
-  border: 1px solid rgba(239, 68, 68, 0.1);
+  border: none;
 }
 
 .btn-appeal-mini {
-  background: rgba(99, 102, 241, 0.1);
+  background: var(--neu-surface-inset);
   color: #818cf8;
-  border: 1px solid rgba(99, 102, 241, 0.2);
+  box-shadow: var(--neu-shadow-inset-sm);
   padding: 0.4rem 0.8rem;
   border-radius: 6px;
   font-size: 0.78rem;
   font-weight: 600;
   cursor: pointer;
   white-space: nowrap;
-  transition: all 0.2s;
+  transition: box-shadow var(--neu-transition), filter 0.2s;
+  border: none;
 }
 
 .btn-appeal-mini:hover {
-  background: rgba(99, 102, 241, 0.2);
-  border-color: rgba(99, 102, 241, 0.4);
+  filter: brightness(1.1);
+  box-shadow: var(--neu-shadow-inset);
 }
 
 .appeal-status-badge {
@@ -1044,17 +1079,17 @@
 }
 
 .appeal-status-badge.pending {
-  background: rgba(245, 158, 11, 0.1);
+  background: var(--neu-surface-inset);
   color: #f59e0b;
 }
 
 .appeal-status-badge.approved {
-  background: rgba(16, 185, 129, 0.1);
+  background: var(--neu-surface-inset);
   color: #10b981;
 }
 
 .appeal-status-badge.rejected {
-  background: rgba(239, 68, 68, 0.1);
+  background: var(--neu-surface-inset);
   color: #ef4444;
 }
 
@@ -1067,10 +1102,10 @@
   cursor: pointer;
   font-weight: 600;
   font-size: 0.85rem;
+  box-shadow: var(--neu-shadow-raised-sm);
 }
 
 .btn-appeal:hover:not(:disabled) {
   opacity: 0.9;
+  /* shadow inherited */
 }
-
-

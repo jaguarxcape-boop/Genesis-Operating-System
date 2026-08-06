@@ -259,3 +259,66 @@
     font-size: 1.75rem;
   }
 }
+
+/* Summary Stats Grid */
+.attendance-summary-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 1.5rem;
+  margin-bottom: 2rem;
+}
+
+.summary-card-neu {
+  background: var(--neu-surface);
+  border-radius: var(--neu-radius);
+  padding: 1.5rem;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  box-shadow: var(--neu-shadow-raised);
+  border: 1px solid var(--neu-surface-raised);
+  transition: transform 0.3s ease;
+}
+
+.summary-card-neu:hover {
+  transform: translateY(-5px);
+}
+
+.summary-card-neu.warning {
+  border-bottom: 3px solid var(--color-danger);
+}
+
+.summary-card-neu.good {
+  border-bottom: 3px solid var(--color-success);
+}
+
+.summary-card-label {
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--color-text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  margin-bottom: 0.5rem;
+}
+
+.summary-card-value {
+  font-size: 2.5rem;
+  font-weight: 800;
+  color: var(--color-text-primary);
+}
+
+.text-success { color: var(--color-success); }
+.text-danger { color: var(--color-danger); }
+.text-warning { color: var(--color-warning); }
+
+.neu-button--danger {
+  background: var(--neu-surface);
+  color: var(--color-danger);
+  border: 1px solid var(--color-danger);
+}
+
+.neu-button--danger.active {
+  background: rgba(239, 68, 68, 0.1);
+  box-shadow: var(--neu-shadow-inset-sm);
+}

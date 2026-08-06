@@ -41,7 +41,7 @@ export default function StudentProfile() {
     <div className="profile-error-container">
       <div className="error-icon">⚠️</div>
       <p>{error}</p>
-      <button onClick={() => window.location.reload()} className="btn-secondary">Retry</button>
+      <button onClick={() => window.location.reload()} className="neu-button">Retry</button>
     </div>
   );
 

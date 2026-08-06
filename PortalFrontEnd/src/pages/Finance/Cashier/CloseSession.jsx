@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import useCashierStore from '../../../store/cashierStore';
-import { LogOut, AlertTriangle, AlertCircle, ArrowLeft, DollarSign } from 'lucide-react';
+import { LogOut, AlertCircle, ArrowLeft, Calculator, CheckCircle2 } from 'lucide-react';
 import './CashierStyles.css';
 
 const CloseSession = ({ onNavigateBack }) => {
@@ -32,7 +32,7 @@ const CloseSession = ({ onNavigateBack }) => {
             return;
         }
 
-        if (variance !== 0 && !notes.trim()) {
+        if (Math.abs(variance) > 0.01 && !notes.trim()) {
             setLocalError("A discrepancy note is required because the actual cash does not match the expected cash.");
             return;
         }
@@ -45,59 +45,102 @@ const CloseSession = ({ onNavigateBack }) => {
 
     if (!activeSession) return null;
 
+    const isBalanced = Math.abs(variance) <= 0.01 && actualCash !== '';
+    const isShort = variance < -0.01 && actualCash !== '';
+    const isOver = variance > 0.01 && actualCash !== '';
+
     return (
-        <div className="cashier-container u-flex u-items-center u-justify-center">
-            <div className="genesis-card cashier-card u-w-full u-max-w-2xl">
-                <div className="u-flex u-items-center u-mb-6">
+        <div className="cashier-centered animate-fade-in" style={{ padding: '2rem' }}>
+            <div className="cashier-card cashier-card-large">
+                <div style={{ display: 'flex', alignItems: 'center', marginBottom: '32px' }}>
                     <button 
-                        className="genesis-btn-icon u-mr-4"
+                        className="cashier-icon-box"
+                        style={{ background: 'rgba(30, 41, 59, 0.5)', color: '#cbd5e1', cursor: 'pointer', border: 'none', marginRight: '16px' }}
                         onClick={onNavigateBack}
                         title="Back to Dashboard"
                     >
                         <ArrowLeft size={20} />
                     </button>
                     <div>
-                        <h2 className="u-text-2xl u-font-bold u-text-white u-flex u-items-center u-gap-2">
-                            <LogOut className="u-text-rose-400" />
-                            Close Cashier Session
+                        <h2 style={{ fontSize: '1.5rem', fontWeight: 700, color: '#fff', margin: '0 0 4px 0', display: 'flex', alignItems: 'center', gap: '12px' }}>
+                            <div className="cashier-icon-box" style={{ width: '40px', height: '40px', background: 'rgba(244, 63, 94, 0.1)', color: '#f43f5e' }}>
+                                <LogOut size={20} />
+                            </div>
+                            Till Reconciliation
                         </h2>
-                        <p className="u-text-slate-400">Session {activeSession.session_number}</p>
+                        <p style={{ color: '#94a3b8', fontSize: '0.875rem', margin: 0 }}>Close out Session {activeSession.session_number}</p>
                     </div>
                 </div>
                 
                 { (error || localError) && (
-                    <div className="genesis-alert genesis-alert-error u-mt-4 u-flex u-items-center u-gap-2">
-                        <AlertCircle size={20} />
+                    <div className="cashier-alert-error animate-fade-in">
+                        <AlertCircle size={20} style={{ flexShrink: 0 }} />
                         <span>{localError || error}</span>
                     </div>
                 )}
                 
-                <div className="u-bg-slate-900 u-p-6 u-rounded-xl u-border u-border-slate-700 u-mb-6">
-                    <h3 className="u-text-slate-300 u-text-sm u-uppercase u-tracking-wider u-mb-4">System Calculation</h3>
-                    <div className="u-flex u-justify-between u-items-center u-mb-2">
-                        <span className="u-text-slate-400">Opening Float:</span>
-                        <span className="u-font-mono u-text-white">GH₵ {parseFloat(activeSession.opening_float).toFixed(2)}</span>
+                <div className="cashier-panels-grid">
+                    {/* Expected Cash Panel */}
+                    <div className="cashier-panel">
+                        <div className="cashier-panel-header">
+                            <Calculator size={18} color="#94a3b8" />
+                            <h3 className="cashier-panel-title">System Expected</h3>
+                        </div>
+                        
+                        <div>
+                            <div className="cashier-panel-row">
+                                <span className="cashier-panel-label">Opening Float</span>
+                                <span className="cashier-panel-val">GH₵ {parseFloat(activeSession.opening_float).toFixed(2)}</span>
+                            </div>
+                            <div className="cashier-panel-row">
+                                <span className="cashier-panel-label">Collected</span>
+                                <span className="cashier-panel-val cyan">+ GH₵ {parseFloat(sessionSummary?.total_cash_collected || 0).toFixed(2)}</span>
+                            </div>
+                            <div className="cashier-panel-total">
+                                <span className="cashier-panel-total-label">Total Expected</span>
+                                <span className="cashier-panel-total-val">GH₵ {expectedCash.toFixed(2)}</span>
+                            </div>
+                        </div>
                     </div>
-                    <div className="u-flex u-justify-between u-items-center u-mb-4">
-                        <span className="u-text-slate-400">Total Cash Collected:</span>
-                        <span className="u-font-mono u-text-cyan-400">GH₵ {parseFloat(sessionSummary?.total_cash_collected || 0).toFixed(2)}</span>
-                    </div>
-                    <div className="u-flex u-justify-between u-items-center u-pt-4 u-border-t u-border-slate-700">
-                        <span className="u-text-lg u-font-semibold u-text-white">Expected Cash in Drawer:</span>
-                        <span className="u-text-xl u-font-mono u-font-bold u-text-green-400">GH₵ {expectedCash.toFixed(2)}</span>
+
+                    {/* Variance Panel */}
+                    <div className="cashier-panel" style={{ display: 'flex', flexDirection: 'column', justifyContent: 'space-between' }}>
+                        <div>
+                            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '16px' }}>
+                                <h3 className="cashier-panel-title">Variance</h3>
+                                {isBalanced && (
+                                    <span className="cashier-status-badge BALANCED animate-fade-in"><CheckCircle2 size={14}/> BALANCED</span>
+                                )}
+                                {isShort && (
+                                    <span className="cashier-status-badge SHORT animate-fade-in">SHORT</span>
+                                )}
+                                {isOver && (
+                                    <span className="cashier-status-badge OVER animate-fade-in">OVER</span>
+                                )}
+                            </div>
+                            <div className={`cashier-variance-val ${isBalanced ? 'green' : isShort ? 'rose' : isOver ? 'amber' : 'slate'}`}>
+                                {actualCash === '' ? '---' : `${variance > 0 ? '+' : ''}GH₵ ${Math.abs(variance).toFixed(2)}`}
+                            </div>
+                        </div>
+                        {actualCash !== '' && !isBalanced && (
+                            <p style={{ fontSize: '0.875rem', color: '#94a3b8', margin: '16px 0 0 0' }} className="animate-fade-in">
+                                Note required to explain the {Math.abs(variance).toFixed(2)} discrepancy.
+                            </p>
+                        )}
                     </div>
                 </div>
 
                 <form className="cashier-form" onSubmit={handleCloseSession}>
-                    <div className="genesis-form-group">
-                        <label>Actual Cash Counted</label>
-                        <div className="u-relative">
-                            <div className="cashier-currency-symbol">GH₵</div>
+                    <div className="cashier-form-group">
+                        <label style={{ color: '#fff', fontSize: '1.125rem' }}>Actual Cash in Drawer</label>
+                        <div className="cashier-input-wrapper">
+                            <div className="cashier-currency-symbol" style={{ fontSize: '1.25rem' }}>GH₵</div>
                             <input 
                                 type="number" 
                                 min="0" 
                                 step="0.01"
-                                className={`genesis-input cashier-money-input ${variance !== 0 && actualCash !== '' ? 'u-border-rose-500' : ''}`}
+                                className={`genesis-input cashier-money-input ${!isBalanced && actualCash !== '' ? '!border-rose-500/50' : ''}`}
+                                style={!isBalanced && actualCash !== '' ? { borderColor: 'rgba(244, 63, 94, 0.5)', boxShadow: '0 0 0 4px rgba(244, 63, 94, 0.1)' } : {}}
                                 value={actualCash}
                                 onChange={(e) => setActualCash(e.target.value)}
                                 disabled={isLoading}
@@ -107,50 +150,26 @@ const CloseSession = ({ onNavigateBack }) => {
                         </div>
                     </div>
 
-                    {actualCash !== '' && (
-                        <div className={`u-p-4 u-rounded-lg u-mb-6 u-flex u-items-center u-justify-between ${
-                            variance === 0 
-                                ? 'u-bg-emerald-900/30 u-border u-border-emerald-500/50' 
-                                : 'u-bg-rose-900/30 u-border u-border-rose-500/50'
-                        }`}>
-                            <span className="u-font-medium u-text-slate-300">Variance (Short/Over):</span>
-                            <span className={`u-text-xl u-font-mono u-font-bold ${variance === 0 ? 'u-text-emerald-400' : 'u-text-rose-400'}`}>
-                                GH₵ {variance.toFixed(2)}
-                            </span>
-                        </div>
-                    )}
-
-                    {variance !== 0 && actualCash !== '' && (
-                        <div className="genesis-form-group">
-                            <label className="u-flex u-items-center u-gap-2">
-                                <AlertTriangle size={16} className="u-text-warning" />
-                                Discrepancy Note (Required)
-                            </label>
-                            <textarea 
-                                className="genesis-input"
-                                rows="3"
-                                placeholder="Explain the reason for the cash discrepancy..."
-                                value={notes}
-                                onChange={(e) => setNotes(e.target.value)}
-                                disabled={isLoading}
-                                required
-                            />
-                        </div>
-                    )}
+                    <div className={`cashier-textarea-wrapper ${!isBalanced && actualCash !== '' ? 'visible' : 'hidden'}`}>
+                        <label style={{ display: 'block', color: '#cbd5e1', fontSize: '0.875rem', fontWeight: 500, marginBottom: '8px' }}>Discrepancy Explanation <span style={{ color: '#f43f5e' }}>*</span></label>
+                        <textarea 
+                            className="cashier-textarea"
+                            rows="3"
+                            placeholder="Please explain why the drawer is over or short..."
+                            value={notes}
+                            onChange={(e) => setNotes(e.target.value)}
+                            disabled={isLoading}
+                            required={!isBalanced && actualCash !== ''}
+                        ></textarea>
+                    </div>
 
                     <button 
                         type="submit" 
-                        className={`genesis-btn u-w-full u-mt-4 ${variance !== 0 ? 'genesis-btn-danger' : 'genesis-btn-primary'}`}
+                        className="cashier-btn-danger"
                         disabled={isLoading}
                     >
-                        {isLoading ? (
-                            <span className="u-animate-pulse">Processing...</span>
-                        ) : (
-                            <>
-                                <LogOut size={18} />
-                                {variance !== 0 ? 'Close Session with Discrepancy' : 'Close Balanced Session'}
-                            </>
-                        )}
+                        {!isLoading && <LogOut size={20} />}
+                        {isLoading ? 'Closing Session...' : 'Finalize & Close Session'}
                     </button>
                 </form>
             </div>

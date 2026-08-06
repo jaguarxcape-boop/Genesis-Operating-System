@@ -8,8 +8,7 @@ from finance.payroll_models import (
     PayrollPeriod, PayrollRun, PayrollItem, StaffSalaryAssignment, 
     StatutoryDeductionRule, EmployeeLoan, PayrollApproval, PayrollPolicy
 )
-from finance.posting_models import FinancialEvent
-from finance.posting_engine import PostingEngine
+from finance.cashbook_models import CashbookEntry, CashbookEntrySource
 
 from staff.models import StaffProfile
 
@@ -234,11 +233,41 @@ class PayrollApprovalService:
 
         period.status = PayrollPeriod.Status.DRAFT
         period.save()
+        
         return period
         
     @classmethod
     def _emit_payroll_event(cls, period, user):
         school = period.school
+        total_net = period.total_net
+
+        # Generate Cashbook Entry
+        try:
+            from finance.bank_models import BankAccount
+            bank_account = BankAccount.objects.filter(school=school, is_default_collection=True).first()
+            if not bank_account:
+                bank_account = BankAccount.objects.filter(school=school, status=BankAccount.Status.ACTIVE).first()
+            
+            if bank_account:
+                bank_account.current_balance -= total_net
+                bank_account.save(update_fields=['current_balance'])
+                
+                CashbookEntry.objects.create(
+                    school=school,
+                    date=timezone.now().date(),
+                    reference=f"PAYROLL-{period.year}-{period.month:02d}",
+                    description=f"Payroll for {period.get_month_display()} {period.year}",
+                    money_in=Decimal('0.00'),
+                    money_out=total_net,
+                    running_balance=bank_account.current_balance,
+                    source=CashbookEntrySource.PAYROLL,
+                    bank_account=bank_account,
+                    user=user
+                )
+        except Exception as e:
+            import logging
+            logger = logging.getLogger("finance")
+            logger.warning(f"CashbookEntry failed for payroll {period.year}-{period.month:02d}: {e}")
         
         total_ssnit = period.run.items.aggregate(
             tot=models.Sum('ssnit_employee') + models.Sum('ssnit_employer')
@@ -261,17 +290,4 @@ class PayrollApprovalService:
             "total_employer_liabilities": str(period.total_employer_liabilities)
         }
         
-        # Note: In Phase 8, Posting Engine handles events like 'PAYROLL_PROCESSED'
-        # We will create a generic event here.
-        FinancialEvent.objects.create(
-            school=school,
-            event_type='PAYROLL_PROCESSED',
-            event_date=timezone.now().date(),
-            reference=f"PAYROLL-{period.year}-{period.month:02d}",
-            amount=total_gross,
-            payload=payload,
-            status='PENDING'
-        )
-        
-        # Call the Posting Engine directly to convert it to a journal
-        PostingEngine.process_event(f"PAYROLL-{period.year}-{period.month:02d}")
+

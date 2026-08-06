@@ -1,5 +1,5 @@
 /* ============================================================
-   Student Finance Dashboard (WardFinanceDashboard) - Responsive
+   Student Finance Dashboard (WardFinanceDashboard) - Neumorphic
    Scoped under .ward-finance to avoid conflicts
    ============================================================ */
 
@@ -39,19 +39,22 @@
 .ward-finance-kpi-value {
   font-size: 1.5rem;
   font-weight: bold;
-  color: #e2e8f0;
+  color: var(--color-text-primary);
   word-break: break-word;
 }
 
 /* ---------- Tabs ---------- */
 .ward-finance-tabs {
   display: flex;
-  gap: 0.5rem;
-  border-bottom: 1px solid rgba(148, 163, 184, 0.2);
+  gap: 0.75rem;
   margin-bottom: 2rem;
   width: 100%;
   overflow-x: auto;
   -webkit-overflow-scrolling: touch;
+  padding: 0.5rem;
+  background: var(--neu-surface-inset);
+  box-shadow: var(--neu-shadow-inset-sm);
+  border-radius: var(--neu-radius);
 }
 
 .ward-finance-tab {
@@ -60,16 +63,21 @@
   font-weight: 600;
   background-color: transparent;
   border: none;
-  border-bottom: 2px solid transparent;
-  color: #94a3b8;
+  border-radius: var(--neu-radius-sm);
+  color: var(--color-text-muted);
   cursor: pointer;
   transition: all 0.2s ease;
   white-space: nowrap;
 }
 
+.ward-finance-tab:hover {
+  color: var(--color-text-secondary);
+}
+
 .ward-finance-tab.active {
-  color: #60a5fa;
-  border-bottom-color: #60a5fa;
+  color: var(--color-primary-light);
+  background: var(--neu-surface-raised);
+  box-shadow: var(--neu-shadow-raised-sm);
 }
 
 /* ---------- Main Charges Layout ---------- */
@@ -132,7 +140,15 @@
 .ward-finance-table th,
 .ward-finance-table td {
   padding: 1rem;
-  border-bottom: 1px solid rgba(148, 163, 184, 0.2);
+  border-bottom: 1px solid var(--neu-divider);
+}
+
+.ward-finance-table th {
+  color: var(--color-text-muted);
+  font-weight: 600;
+  font-size: 0.8rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
 }
 
 /* ============================================================

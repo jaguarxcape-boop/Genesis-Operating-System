@@ -184,35 +184,6 @@ class ChargeGenerationService:
                 )
                 logger.info(f"[ChargeEngine] Generated {total_created} charges for {fee_structure}")
 
-        # Post-transaction: emit events for accounting
-        # Moved outside the transaction to prevent savepoint accumulation/OOM
-        if total_created > 0:
-            from finance.posting_engine import EventDispatcher
-            from finance.posting_models import FinancialEventType
-            
-            # Fetch back the charges just created to emit events
-            new_charges = StudentCharge.unfiltered_objects.filter(
-                school=school,
-                academic_year=fee_structure.academic_year,
-                term=fee_structure.term,
-                charge_date=today
-            ).select_related('fee_category')
-
-            for charge in new_charges.iterator(chunk_size=1000):
-                EventDispatcher.emit(
-                    school=school,
-                    event_type=FinancialEventType.STUDENT_CHARGE_APPLIED,
-                    source_reference=f"Charge-{charge.id}",
-                    payload={
-                        "charge_id": str(charge.id),
-                        "student_profile_id": str(charge.student_profile_id),
-                        "fee_category": charge.fee_category.name,
-                        "amount": str(charge.amount),
-                        "description": f"Applied {charge.fee_category.name} fee"
-                    },
-                    performed_by=user
-                )
-
         msg = None
         if total_created == 0 and student_count > 0:
             msg = f"0 new charges created. All {student_count} student(s) in this target scope already have existing charges for {fee_structure.term.get_term_display()} ({fee_structure.academic_year.year})."

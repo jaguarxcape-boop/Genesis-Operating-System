@@ -60,15 +60,15 @@ export default function StudentSubjects() {
       </header>
 
       {error ? (
-        <div className="glass-panel u-p-8 u-text-center">
+        <div className="neu-card u-p-8 u-text-center">
             <p className="u-text-red-400 u-mb-4">Error loading academic records: {error}</p>
-            <button onClick={() => window.location.reload()} className="btn-glass">Retry Connection</button>
+            <button onClick={() => window.location.reload()} className="neu-button">Retry Connection</button>
         </div>
       ) : data.subjects.length === 0 ? (
         <motion.div 
           initial={{ opacity: 0, scale: 0.95 }}
           animate={{ opacity: 1, scale: 1 }}
-          className="glass-panel empty-state-premium"
+          className="neu-card empty-state-premium"
         >
           <div className="empty-state-decoration"></div>
           <div className="empty-icon-luminous">
@@ -82,7 +82,7 @@ export default function StudentSubjects() {
             Assignments and curriculum details will appear here once your Class Teacher completes the registration.
           </p>
           <div className="empty-state-footer">
-            <span className="status-pill-subtle">Awaiting Finalization</span>
+            <span className="neu-chip-subtle">Awaiting Finalization</span>
           </div>
         </motion.div>
       ) : (

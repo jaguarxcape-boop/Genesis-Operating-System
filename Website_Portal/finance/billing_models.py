@@ -20,15 +20,7 @@ class FeeCategory(FinanceTenantAwareModel):
         constraints = [
             models.UniqueConstraint(fields=["school", "name"], name="unique_feecategory_name_per_school")
         ]
-        permissions = [
-            ("view_fee_categories", "Can view fee categories"),
-            ("manage_fee_categories", "Can create, edit, archive fee categories"),
-            ("view_fee_structures", "Can view fee structures"),
-            ("manage_fee_structures", "Can create and edit fee structures"),
-            ("generate_student_charges", "Can generate charges"),
-            ("cancel_student_charge", "Can cancel generated charges"),
-            ("view_student_charges", "Can view student charges"),
-        ]
+
 
     def __str__(self):
         return self.name

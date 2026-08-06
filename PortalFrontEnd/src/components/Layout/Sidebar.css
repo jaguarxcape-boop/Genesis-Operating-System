@@ -1,18 +1,17 @@
 .sidebar-premium {
   width: 280px;
   height: 100%;
-  background: var(--glass-bg);
-  backdrop-filter: var(--glass-blur);
-  -webkit-backdrop-filter: var(--glass-blur);
-  border-right: 1px solid var(--glass-border-bright); /* Guaranteed visibility */
+  background: var(--neu-surface);
+  border-right: none; /* Neumorphic surfaces don't use borders */
   z-index: 998;
   display: flex;
   flex-direction: column;
   flex-shrink: 0; /* Prevents squishing */
   transition: var(--transition-premium);
-  box-shadow: 10px 0 30px rgba(0, 0, 0, 0.2);
+  box-shadow: var(--neu-shadow-raised);
   overflow: hidden; /* Prevent global scroll; let container handle it */
   gap: 0; /* Remove gaps between flex items */
+  position: relative;
 }
 
 .sidebar-header-premium {
@@ -20,7 +19,7 @@
   display: flex;
   justify-content: space-between;
   align-items: center;
-  border-bottom: 1px solid var(--glass-border);
+  border-bottom: 1px solid var(--neu-surface-inset);
   flex-shrink: 0; /* Don't shrink */
   gap: 1rem;
 }
@@ -32,7 +31,8 @@
   position: relative;
   padding: 0.5rem;
   border-radius: 12px;
-  background: radial-gradient(circle at center, rgba(212, 160, 23, 0.05) 0%, transparent 70%);
+  background: var(--neu-surface-inset);
+  box-shadow: var(--neu-shadow-inset-sm);
 }
 
 .logo-icon-premium {
@@ -119,9 +119,11 @@
   text-decoration: none;
   font-size: 0.85rem;
   font-weight: 600;
-  border-radius: 12px;
+  border-radius: var(--neu-radius-sm);
   transition: all 0.3s ease;
   border: 1px solid transparent;
+  background: transparent;
+  box-shadow: none;
 }
 
 .nav-link-premium svg {
@@ -132,17 +134,18 @@
 }
 
 .nav-link-premium:hover {
-  background: var(--bg-surface);
+  background: var(--neu-surface-inset);
+  box-shadow: var(--neu-shadow-inset-sm);
   color: var(--text-primary);
   transform: translateX(5px);
 }
 
 .nav-link-premium.active {
-  background: linear-gradient(90deg, rgba(212, 160, 23, 0.1), transparent);
+  background: var(--neu-surface-raised);
   color: var(--genesis-gold-light);
   border-left: 4px solid var(--genesis-gold);
-  border-radius: 4px 12px 12px 4px;
-  box-shadow: 10px 0 20px rgba(0, 0, 0, 0.1);
+  border-radius: var(--neu-radius-sm);
+  box-shadow: var(--neu-shadow-raised-sm);
   padding-left: 1.5rem;
 }
 
@@ -230,7 +233,7 @@
 .nav-group-logout {
   margin-top: auto;
   padding-top: 1rem;
-  border-top: 1px solid var(--glass-border);
+  border-top: 1px solid var(--neu-surface-inset);
   display: flex;
   flex-direction: column;
   gap: 0.5rem;
@@ -245,10 +248,10 @@
   text-decoration: none;
   font-size: 0.85rem;
   font-weight: 600;
-  border-radius: 12px;
+  border-radius: var(--neu-radius-sm);
   transition: all 0.3s ease;
   border: 1px solid rgba(239, 68, 68, 0.1);
-  background: none;
+  background: transparent;
   cursor: pointer;
   width: 100%;
 }
@@ -261,7 +264,8 @@
 }
 
 .nav-link-logout:hover {
-  background: rgba(239, 68, 68, 0.1);
+  background: var(--neu-surface-inset);
+  box-shadow: var(--neu-shadow-inset-sm);
   color: #f87171;
   border-color: rgba(239, 68, 68, 0.2);
   transform: translateX(5px);
@@ -303,7 +307,7 @@
 
 .sidebar-footer-premium {
   padding: 0.75rem;
-  border-top: 1px solid var(--glass-border);
+  border-top: 1px solid var(--neu-surface-inset);
   display: flex;
   flex-direction: column;
   gap: 0.5rem;
@@ -318,10 +322,10 @@
   flex-direction: column;
   gap: 0.4rem;
   padding: 0.6rem 0.8rem;
-  background: linear-gradient(135deg, rgba(212, 160, 23, 0.05) 0%, rgba(212, 160, 23, 0.02) 100%);
+  background: var(--neu-surface-inset);
+  box-shadow: var(--neu-shadow-inset-sm);
   border: 1px solid rgba(212, 160, 23, 0.15);
-  border-radius: 12px;
-  backdrop-filter: blur(10px);
+  border-radius: var(--neu-radius-sm);
 }
 
 .temporal-tag {
@@ -368,14 +372,13 @@
 
 .genesis-engine-status {
   padding: 1rem;
-  background: linear-gradient(135deg, rgba(16, 185, 129, 0.04) 0%, rgba(34, 211, 238, 0.04) 100%);
+  background: var(--neu-surface-inset);
+  box-shadow: var(--neu-shadow-inset-sm);
   border: 1px solid rgba(16, 185, 129, 0.2);
-  border-radius: 12px;
-  backdrop-filter: blur(10px);
+  border-radius: var(--neu-radius-sm);
   display: flex;
   flex-direction: column;
   gap: 0.7rem;
-  box-shadow: inset 0 1px 2px rgba(255, 255, 255, 0.05);
 }
 
 .status-indicator {
@@ -475,7 +478,7 @@
     height: 100vh;
     z-index: 2000;
     transform: translateX(-100%);
-    border-right: 1px solid var(--glass-border);
+    border-right: none;
   }
   
   .sidebar-premium.open {
@@ -486,3 +489,31 @@
 /* Tooltip like effect for text on collapsed? (Future expansion) */
 
 
+
+.neu-button--ghost.active {
+    background: var(--neu-surface-raised);
+    box-shadow: var(--neu-shadow-raised-sm);
+    color: var(--color-primary);
+}
+
+/* Neumorphic Scrollbar */
+.sidebar-nav-container::-webkit-scrollbar {
+  width: 6px;
+}
+.sidebar-nav-container::-webkit-scrollbar-track {
+  background: var(--neu-surface-inset);
+  border-radius: 10px;
+}
+.sidebar-nav-container::-webkit-scrollbar-thumb {
+  background: rgba(212, 160, 23, 0.2);
+  border-radius: 10px;
+}
+.sidebar-nav-container::-webkit-scrollbar-thumb:hover {
+  background: rgba(212, 160, 23, 0.4);
+}
+
+@media (min-width: 769px) {
+  .close-btn-premium {
+    display: none !important;
+  }
+}

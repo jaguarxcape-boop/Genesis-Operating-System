@@ -7,15 +7,33 @@ from django.db import transaction
 
 from finance.adjustment_models import FinancialAdjustment, AdjustmentApplication
 from finance.adjustment_engine import AdjustmentService
+from finance.views import _get_request_school
+
+from rest_framework import serializers
+
+class FinancialAdjustmentSerializer(serializers.ModelSerializer):
+    student_name = serializers.CharField(source='student_profile.student.user.get_full_name', read_only=True)
+    requested_by_name = serializers.CharField(source='requested_by.get_full_name', read_only=True)
+    approved_by_name = serializers.CharField(source='approved_by.get_full_name', read_only=True)
+    
+    class Meta:
+        model = FinancialAdjustment
+        fields = '__all__'
+
+class AdjustmentApplicationSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = AdjustmentApplication
+        fields = '__all__'
 
 class FinancialAdjustmentViewSet(viewsets.ModelViewSet):
     """
     API for managing Financial Adjustments.
     """
     permission_classes = [IsAuthenticated]
+    serializer_class = FinancialAdjustmentSerializer
     
     def get_queryset(self):
-        return FinancialAdjustment.objects.filter(school=self.request.school).select_related(
+        return FinancialAdjustment.objects.all().select_related(
             'student_profile', 'requested_by', 'approved_by'
         ).prefetch_related('eligible_fee_categories', 'applications')
 
@@ -28,8 +46,9 @@ class FinancialAdjustmentViewSet(viewsets.ModelViewSet):
         percentage = data.get('percentage')
         fee_categories = data.get('fee_categories', [])
 
+        school = _get_request_school(request)
         adjustment, error = AdjustmentService.request_adjustment(
-            school=request.school,
+            school=school,
             student_profile_id=student_id,
             user=request.user,
             adjustment_type=adjustment_type,
@@ -50,8 +69,9 @@ class FinancialAdjustmentViewSet(viewsets.ModelViewSet):
 
     @action(detail=True, methods=['post'])
     def approve(self, request, pk=None):
+        school = _get_request_school(request)
         adjustment, error = AdjustmentService.approve_and_apply_adjustment(
-            school=request.school,
+            school=school,
             adjustment_id=pk,
             approver=request.user
         )
@@ -62,8 +82,9 @@ class FinancialAdjustmentViewSet(viewsets.ModelViewSet):
     @action(detail=True, methods=['post'])
     def reject(self, request, pk=None):
         notes = request.data.get('notes', '')
+        school = _get_request_school(request)
         adjustment, error = AdjustmentService.reject_adjustment(
-            school=request.school,
+            school=school,
             adjustment_id=pk,
             approver=request.user,
             notes=notes
@@ -78,8 +99,9 @@ class AdjustmentApplicationViewSet(viewsets.ReadOnlyModelViewSet):
     Read-only API to view historical adjustment applications.
     """
     permission_classes = [IsAuthenticated]
+    serializer_class = AdjustmentApplicationSerializer
     
     def get_queryset(self):
-        return AdjustmentApplication.objects.filter(school=self.request.school).select_related(
+        return AdjustmentApplication.objects.all().select_related(
             'adjustment', 'charge', 'charge__fee_category'
         )

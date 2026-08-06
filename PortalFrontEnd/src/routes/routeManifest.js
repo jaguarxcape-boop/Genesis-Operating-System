@@ -146,9 +146,32 @@ export const ADMIN_ROUTE_MANIFEST = [
     label: 'Financial Management',
     path: PATHS.ADMIN.FINANCE_BASE,
     icon: DollarSign,
-    requiredPermissions: ['finance.access', 'finance.view_dashboard', 'finance.record_payments', 'finance.view_financial_reports'],
+    requiredPermissions: ['finance.view_dashboard', 'finance.manage_billing', 'finance.manage_collections', 'finance.view_student_accounts', 'finance.manage_student_accounts', 'finance.view_expenses', 'finance.manage_expenses', 'finance.view_cashbook', 'finance.manage_cashbook', 'finance.manage_bank_accounts', 'finance.view_reports', 'finance.manage_finance_settings'],
     showInSidebar: true,
     section: 'delegated',
+    sublinks: [
+      {
+        id: 'finance_dashboard',
+        label: 'Finance Hub',
+        path: PATHS.ADMIN.FINANCE_DASHBOARD,
+        icon: LayoutDashboard,
+        requiredPermissions: ['finance.view_dashboard'],
+      },
+      {
+        id: 'finance_cashier',
+        label: 'Cashier Sessions',
+        path: PATHS.ADMIN.FINANCE_CASHIER,
+        icon: Clock,
+        requiredPermissions: ['finance.manage_collections'],
+      },
+      {
+        id: 'finance_student',
+        label: 'Student Accounts',
+        path: PATHS.ADMIN.FINANCE_STUDENT,
+        icon: Users,
+        requiredPermissions: ['finance.view_student_accounts', 'finance.manage_student_accounts'],
+      }
+    ]
   },
   {
     id: 'assignments',

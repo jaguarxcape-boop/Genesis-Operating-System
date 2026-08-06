@@ -1,3 +1,4 @@
+from finance.utils import get_school_from_request
 from rest_framework import viewsets, permissions, status, views
 from rest_framework.response import Response
 from rest_framework.decorators import action
@@ -11,7 +12,7 @@ from students.models import StudentProfile
 from accounts.models import School
 
 
-def _get_school(request):
+def get_school_from_request(request):
     school = getattr(request, "school", None) or getattr(getattr(request, "user", None), "school", None)
     if not school:
         school_id = getattr(request, "school_id", None) or getattr(getattr(request, "user", None), "school_id", None)
@@ -84,7 +85,7 @@ class StudentPaymentViewSet(viewsets.ReadOnlyModelViewSet):
     permission_classes = [permissions.IsAuthenticated]
 
     def get_queryset(self):
-        school = _get_school(self.request)
+        school = get_school_from_request(self.request)
         if not school:
             return StudentPayment.objects.none()
 
@@ -109,7 +110,7 @@ class StudentPaymentViewSet(viewsets.ReadOnlyModelViewSet):
 
     def check_permissions(self, request):
         super().check_permissions(request)
-        if not request.user.has_perm(f"finance.{FinancePermissions.VIEW_PAYMENTS}"):
+        if not request.user.has_perm(f"finance.{FinancePermissions.MANAGE_COLLECTIONS}"):
             self.permission_denied(request, message="You do not have permission to view payments.")
 
 
@@ -120,14 +121,14 @@ class PaymentRecordingAPIView(views.APIView):
     permission_classes = [permissions.IsAuthenticated]
 
     def post(self, request, *args, **kwargs):
-        if not request.user.has_perm(f"finance.{FinancePermissions.RECORD_PAYMENT}"):
+        if not request.user.has_perm(f"finance.{FinancePermissions.MANAGE_COLLECTIONS}"):
             return Response({"error": "You do not have permission to record payments."}, status=status.HTTP_403_FORBIDDEN)
 
         serializer = RecordPaymentInputSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
         data = serializer.validated_data
 
-        school = _get_school(request)
+        school = get_school_from_request(request)
         if not school:
             return Response({"error": "School context not found."}, status=status.HTTP_400_BAD_REQUEST)
 
@@ -163,7 +164,7 @@ class PaymentReversalViewSet(viewsets.ModelViewSet):
     http_method_names = ['get', 'post', 'head', 'options']
 
     def get_queryset(self):
-        school = _get_school(self.request)
+        school = get_school_from_request(self.request)
         if not school:
             return PaymentReversalRequest.objects.none()
         return PaymentReversalRequest.objects.filter(
@@ -175,7 +176,7 @@ class PaymentReversalViewSet(viewsets.ModelViewSet):
         )
 
     def create(self, request, *args, **kwargs):
-        if not request.user.has_perm(f"finance.{FinancePermissions.REVERSE_PAYMENT}"):
+        if not request.user.has_perm(f"finance.{FinancePermissions.MANAGE_COLLECTIONS}"):
             return Response({"error": "You do not have permission to request reversals."}, status=status.HTTP_403_FORBIDDEN)
 
         payment_id = request.data.get('payment_id')
@@ -198,7 +199,7 @@ class PaymentReversalViewSet(viewsets.ModelViewSet):
 
     @action(detail=True, methods=['post'])
     def approve(self, request, pk=None):
-        if not request.user.has_perm(f"finance.{FinancePermissions.APPROVE_PAYMENT_REVERSAL}"):
+        if not request.user.has_perm(f"finance.{FinancePermissions.MANAGE_COLLECTIONS}"):
             return Response({"error": "You do not have permission to approve reversals."}, status=status.HTTP_403_FORBIDDEN)
 
         success, error = PaymentService.approve_reversal(

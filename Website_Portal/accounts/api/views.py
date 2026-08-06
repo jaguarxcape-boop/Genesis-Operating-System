@@ -31,34 +31,36 @@ class RoleViewSet(viewsets.ModelViewSet):
 
     @action(detail=False, methods=['get'], url_path='permissions')
     def permissions(self, request):
+        from django.apps import apps
+        
         app_level_apps = [
-            "accounts",
-            "academics",
-            "students",
-            "staff",
-            "attendance",
-            "finance",
-            "exams",
+            "accounts", "academics", "students", "staff", 
+            "attendance", "finance", "exams",
         ]
         obsolete_codenames = [
-            "manage_academic_calendar",
-            "manage_curriculum",
-            "manage_staff_assignments",
-            "manage_admissions",
+            "manage_academic_calendar", "manage_curriculum", 
+            "manage_staff_assignments", "manage_admissions",
         ]
+        
+        # Dynamically harvest custom permissions from Meta classes
+        custom_codenames = []
+        for app_label in app_level_apps:
+            try:
+                app_config = apps.get_app_config(app_label)
+                for model in app_config.get_models():
+                    if getattr(model._meta, 'permissions', None):
+                        for codename, name in model._meta.permissions:
+                            custom_codenames.append(codename)
+            except LookupError:
+                continue
+
         permissions = Permission.objects.filter(
-            content_type__app_label__in=app_level_apps
+            content_type__app_label__in=app_level_apps,
+            codename__in=custom_codenames
         ).exclude(
             codename__in=obsolete_codenames
-        ).exclude(
-            codename__startswith='add_'
-        ).exclude(
-            codename__startswith='change_'
-        ).exclude(
-            codename__startswith='delete_'
-        ).exclude(
-            codename__startswith='view_'
         ).select_related('content_type').order_by('content_type__app_label', 'codename')
+        
         serializer = PermissionSerializer(permissions, many=True)
         return Response(serializer.data)
 

@@ -321,9 +321,7 @@ export const useAuthStore = create((set, get) => ({
     try {
       const response = await fetch(ENDPOINTS.ME, {
         method: 'GET',
-        headers: {
-          'Authorization': `Bearer ${accessToken}`,
-        },
+        headers: get().getHeaders(),
       })
 
       if (response.status === 401) {

@@ -66,12 +66,7 @@ class StudentFinancialProfile(FinanceTenantAwareModel):
                 name="unique_finance_account_number_per_school"
             )
         ]
-        permissions = [
-            ("view_student_financial_profile", "Can view student financial profiles"),
-            ("create_student_financial_profile", "Can create student financial profiles"),
-            ("edit_student_financial_profile", "Can edit student financial profile metadata"),
-            ("view_financial_status", "Can view student financial status"),
-        ]
+
 
     def __str__(self):
         return f"{self.student.user.get_full_name()} ({self.account_number})"

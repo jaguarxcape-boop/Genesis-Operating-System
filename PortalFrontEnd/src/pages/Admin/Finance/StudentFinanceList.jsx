@@ -21,14 +21,17 @@ import { useTitle } from '../../../hooks/useTitle';
 import useDragScroll from '../../../hooks/useDragScroll';
 import { apiGet } from '../../../api/auth/client';
 import '../AdminCommon.css';
+import StudentCharges from './StudentCharges';
+
 
 export default function StudentFinanceList() {
-  useTitle('Student Finance Profiles');
+  useTitle('Student Ledgers');
 
   const [profiles, setProfiles] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   const [setupStatus, setSetupStatus] = useState(null);
+  const [activeTab, setActiveTab] = useState('BALANCES');
 
   // Filters & Controls
   const [searchTerm, setSearchTerm] = useState('');
@@ -134,7 +137,7 @@ export default function StudentFinanceList() {
 
       <div className="admin-header" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '1rem' }}>
         <div>
-          <h1 className="admin-title">Student Finance</h1>
+          <h1 className="admin-title">Student Ledgers</h1>
           <p className="admin-subtitle">Monitor institutional account balances, debts, and ledger statements.</p>
         </div>
         <PremiumButton variant="secondary" size="sm" onClick={fetchProfiles} loading={loading}>
@@ -142,7 +145,45 @@ export default function StudentFinanceList() {
           Refresh Directory
         </PremiumButton>
       </div>
+      {/* Tabs */}
+      <div style={{ display: 'flex', gap: '0.5rem', marginBottom: '1.5rem', borderBottom: '1px solid rgba(255, 255, 255, 0.1)', paddingBottom: '0.5rem' }}>
+        <button
+          onClick={() => setActiveTab('BALANCES')}
+          style={{
+            background: activeTab === 'BALANCES' ? 'rgba(255, 255, 255, 0.1)' : 'transparent',
+            color: activeTab === 'BALANCES' ? '#fff' : 'rgba(255, 255, 255, 0.6)',
+            border: 'none',
+            padding: '0.5rem 1rem',
+            borderRadius: '0.5rem',
+            fontWeight: 600,
+            cursor: 'pointer',
+            transition: 'all 0.2s ease',
+            fontSize: '0.85rem'
+          }}
+        >
+          Balances & Accounts
+        </button>
+        <button
+          onClick={() => setActiveTab('CHARGES')}
+          style={{
+            background: activeTab === 'CHARGES' ? 'rgba(255, 255, 255, 0.1)' : 'transparent',
+            color: activeTab === 'CHARGES' ? '#fff' : 'rgba(255, 255, 255, 0.6)',
+            border: 'none',
+            padding: '0.5rem 1rem',
+            borderRadius: '0.5rem',
+            fontWeight: 600,
+            cursor: 'pointer',
+            transition: 'all 0.2s ease',
+            fontSize: '0.85rem'
+          }}
+        >
+          Itemized Invoices
+        </button>
+      </div>
 
+
+      {activeTab === 'BALANCES' && (
+        <>
       {/* Intelligent Assistance Card */}
       {setupStatus && !setupStatus.has_fee_structure && (
         <div style={{
@@ -421,6 +462,12 @@ export default function StudentFinanceList() {
           onClose={() => setSelectedPerson(null)}
           onUpdateSuccess={fetchProfiles}
         />
+      )}
+      </>
+      )}
+      
+      {activeTab === 'CHARGES' && (
+        <StudentCharges isEmbedded={true} />
       )}
     </div>
   );

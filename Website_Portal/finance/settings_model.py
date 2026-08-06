@@ -268,91 +268,22 @@ class FinanceSettings(FinanceAuditableModel):
         verbose_name = "Finance Settings"
         verbose_name_plural = "Finance Settings"
         permissions = [
-            # Phase 0 — Foundation
-            ("access", "Can access the Finance Platform module"),
-            ("view_dashboard", "Can view the Finance Dashboard workspace"),
-            ("manage_settings", "Can view and modify Finance Platform settings for their institution"),
-            ("view_configuration", "Can view Finance fee categories and structure configuration"),
-            # Phase 2 — Billing Engine (declared here so migrate creates them before Phase 2 code ships)
-            ("view_fee_structures", "Can view fee structure configurations"),
-            ("manage_fee_structures", "Can create and modify fee structures and categories"),
-            ("issue_invoices", "Can generate and issue invoices to students"),
-            ("cancel_invoices", "Can cancel outstanding invoices (requires approval)"),
-            # Phase 3 — Payment Engine
-            ("record_payments", "Can record student fee payments and issue receipts"),
-            ("void_receipts", "Can void erroneous payment receipts (creates reversal entry)"),
-            ("manage_overpayments", "Can manage student overpayments and carry-forward credits"),
-            # Phase 4 — Student Statements
-            ("view_student_statements", "Can view individual student financial statements"),
-            ("export_statements", "Can export student financial statements to PDF or CSV"),
-            # Phase 5 — Cashier Operations
-            ("manage_cashier_sessions", "Can open, close, and reconcile cashier drawer sessions"),
-            # Phase 6 — Discounts & Scholarships
-            ("manage_waivers_discounts", "Can grant fee waivers, discounts, and scholarship credits"),
-            # Phase 7 — Approvals
-            ("approve_financial_actions", "Can approve escalated financial actions (waivers, refunds, reversals)"),
-            # Phase 8 — Audit
-            ("view_audit_trail", "Can view the Finance Platform immutable audit trail"),
-            ("export_financial_audit", "Can export financial audit logs for compliance"),
-            # Phase 6 — Finance Reporting & Operational Intelligence
-            ("view_reports", "Can access the Finance Reporting workspace"),
-            ("export_reports", "Can export financial reports (CSV/Excel)"),
-            ("view_collections", "Can view detailed fee collections reports"),
-            ("view_outstanding_balances", "Can view and filter outstanding student balances"),
-            ("view_cashier_reports", "Can view cashier performance reports"),
-            ("view_adjustment_reports", "Can view financial adjustments reports"),
-            # Phase 7 — Accounting Core
-            ("view_chart_of_accounts", "Can view the General Ledger Chart of Accounts"),
-            ("manage_chart_of_accounts", "Can create and modify the General Ledger Chart of Accounts"),
-            ("view_journals", "Can view Journal Entries"),
-            ("create_journal", "Can create Draft Journal Entries"),
-            ("post_journal", "Can post Journal Entries to the ledger"),
-            ("view_general_ledger", "Can view the General Ledger and running balances"),
-            ("view_accounting_periods", "Can view Accounting Periods"),
-            ("manage_accounting_periods", "Can open, close, and lock Accounting Periods"),
-            # Phase 13 — Bank Reconciliation
-            ("manage_bank_reconciliation", "Can perform bank statement reconciliation"),
-            # Phase 8 — Posting Rules Engine
-            ("view_posting_rules", "Can view Posting Rules configuration"),
-            ("manage_posting_rules", "Can create and modify Posting Rules"),
-            ("view_financial_events", "Can view immutable Financial Events log"),
-            ("retry_failed_postings", "Can manually trigger retry for failed financial events"),
-            # Phase 9 — Fiscal Controls
-            ("view_fiscal_calendar", "Can view Fiscal Years and Accounting Periods"),
-            ("manage_fiscal_calendar", "Can create and modify Fiscal Years"),
-            ("close_period", "Can close Accounting Periods"),
-            ("reopen_period", "Can reopen closed Accounting Periods"),
-            ("lock_period", "Can lock Accounting Periods"),
-            ("close_fiscal_year", "Can close Fiscal Years"),
-            # Phase 10 — Financial Statements
-            ("view_trial_balance", "Can view Trial Balance"),
-            ("view_income_statement", "Can view Income Statement"),
-            ("view_balance_sheet", "Can view Balance Sheet"),
-            ("view_cash_flow", "Can view Cash Flow Statement"),
-            ("view_general_ledger_reports", "Can view General Ledger Reports"),
-            ("export_financial_reports", "Can export Financial Reports"),
-            # Phase 11 — Bank Reconciliation & Cash Management
-            ("view_bank_accounts", "Can view Bank Accounts"),
-            ("manage_bank_accounts", "Can manage Bank Accounts"),
-            ("import_bank_statements", "Can import Bank Statements"),
-            ("view_bank_reconciliation", "Can view Bank Reconciliations"),
-            ("perform_bank_reconciliation", "Can perform Bank Reconciliations"),
-            ("view_cash_position", "Can view Cash Position Dashboard"),
-            # Phase 12 — Multi-Tenant Payments Platform
-            ("manage_payment_gateways", "Can manage Payment Gateways"),
-            ("view_payment_transactions", "Can view Payment Transactions"),
-            ("verify_payments", "Can verify payments manually"),
-            ("manage_online_payments", "Can manage online payments"),
-            ("view_settlement_reports", "Can view Settlement Reports"),
-            ("view_webhook_logs", "Can view Webhook Logs"),
-            ("manage_pricing_policies", "Can manage Pricing Policies"),
-            # Phase 13 — Payroll & HR Finance Integration
-            ("view_payroll", "Can view Payroll"),
-            ("manage_payroll", "Can manage Payroll configurations"),
-            ("process_payroll", "Can process Draft Payroll"),
-            ("approve_payroll", "Can approve Payroll"),
-            ("manage_salary_structures", "Can manage Salary Structures"),
-            ("view_payslips", "Can view all Payslips"),
+            ("view_dashboard", "View Finance Dashboard"),
+            ("manage_billing", "Manage Billing (Fee Categories, Structures, Charges)"),
+            ("manage_collections", "Manage Collections (Collect Fees, Reversals, Cashier Sessions)"),
+            ("view_student_accounts", "View Student Financial Records"),
+            ("manage_student_accounts", "Manage Student Financial Records"),
+            ("view_expenses", "View Expenses"),
+            ("manage_expenses", "Manage Expenses"),
+            ("approve_expenses", "Approve Expenses"),
+            ("view_cashbook", "View Cashbook"),
+            ("manage_cashbook", "Manage Cashbook"),
+            ("manage_bank_accounts", "Manage Bank Accounts"),
+            ("view_reports", "View Finance Reports"),
+            ("export_reports", "Export Finance Reports"),
+            ("manage_finance_settings", "Manage Finance Settings"),
+            ("view_audit_logs", "View Finance Audit Logs"),
+            ("manage_disputes", "Manage Dispute Settlements"),
         ]
 
 
@@ -383,15 +314,5 @@ class FinanceSettings(FinanceAuditableModel):
                 "[FinanceSettings] Initialized default finance settings for school: %s",
                 school.subdomain,
             )
-            # Auto-provision Ghana Chart of Accounts, PostingRules, FiscalYear
-            # and AccountingPeriod so the accounting engine works out of the box.
-            try:
-                from finance.default_setup import seed_default_accounting_setup
-                seed_default_accounting_setup(school, user=None)
-            except Exception as seed_err:  # pragma: no cover
-                logger.error(
-                    "[FinanceSettings] Failed to seed default accounting setup for %s: %s",
-                    school.subdomain,
-                    seed_err,
-                )
+            # Basic school setup no longer requires a complex Chart of Accounts.
         return obj

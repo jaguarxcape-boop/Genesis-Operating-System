@@ -12,7 +12,7 @@ class FinanceSettingsView(views.APIView):
     """
     permission_classes = [IsAuthenticated, HasRequiredPermission]
     required_permissions = {
-        'GET': ['manage_school_settings'],
+        'GET': [],
         'PUT': ['manage_school_settings'],
         'PATCH': ['manage_school_settings'],
     }

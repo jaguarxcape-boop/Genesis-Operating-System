@@ -1,3 +1,4 @@
+from finance.utils import get_school_from_request
 from rest_framework.views import APIView
 from rest_framework.response import Response
 from rest_framework.permissions import IsAuthenticated
@@ -90,7 +91,7 @@ class LedgerSummaryAPIView(APIView):
                 )
         # --- END SECURITY GATE ---
 
-        school = _get_school(request)
+        school = get_school_from_request(request)
         if not school:
             return Response({"error": "No institutional context found."}, status=status.HTTP_403_FORBIDDEN)
 
@@ -157,14 +158,7 @@ class StudentFinancialProfileSerializer(serializers.ModelSerializer):
         return str(obj.outstanding_balance)
 
 
-def _get_school(request):
-    school = getattr(request, "school", None) or getattr(getattr(request, "user", None), "school", None)
-    if not school:
-        school_id = getattr(request, "school_id", None) or getattr(getattr(request, "user", None), "school_id", None)
-        if school_id:
-            from accounts.models import School
-            school = School.objects.filter(id=school_id).first()
-    return school
+
 
 
 def _mask_email(email):
@@ -198,7 +192,7 @@ class StudentFinancialProfileViewSet(viewsets.ModelViewSet):
             )
 
     def get_queryset(self):
-        school = _get_school(self.request)
+        school = get_school_from_request(self.request)
         if not school:
             return StudentFinancialProfile.objects.none()
 
@@ -249,7 +243,7 @@ class StudentLedgerStatementAPIView(APIView):
             )
         # --- END SECURITY GATE ---
 
-        school = _get_school(request)
+        school = get_school_from_request(request)
         if not school:
             return Response({"error": "No institutional context found."}, status=status.HTTP_403_FORBIDDEN)
 
@@ -307,7 +301,7 @@ class MyLedgerStatementAPIView(APIView):
     permission_classes = [IsAuthenticated]
 
     def get(self, request):
-        school = _get_school(request)
+        school = get_school_from_request(request)
         if not school:
             return Response({"error": "No institutional context found."}, status=status.HTTP_403_FORBIDDEN)
 
@@ -348,6 +342,7 @@ class MyLedgerStatementAPIView(APIView):
                 "motto": getattr(school, 'motto', ''),
                 "logo": school.logo.url if school.logo else None
             },
+            "online_payments_enabled": hasattr(school, 'paymentgateway_records') and school.paymentgateway_records.filter(is_active=True).exists(),
             "student_info": {
                 "class_name": student.form.name if student.form else 'Unassigned',
                 "parent_name": student.guardian_name or 'N/A',

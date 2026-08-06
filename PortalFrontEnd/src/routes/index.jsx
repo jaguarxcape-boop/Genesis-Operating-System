@@ -26,7 +26,6 @@ const PrivacyPolicy = lazy(() => import('../pages/Marketing/PrivacyPolicy'));
 // Student Pages
 const StudentDashboard = lazy(() => import('../pages/Student/StudentDashboard'));
 const StudentSubjects = lazy(() => import('../pages/Student/StudentSubjects'));
-const StudentGrades = lazy(() => import('../pages/Student/StudentGrades'));
 const StudentResults = lazy(() => import('../pages/Student/StudentResults'));
 const StudentAttendance = lazy(() => import('../pages/Student/StudentAttendance'));
 const StudentRemarks = lazy(() => import('../pages/Student/StudentRemarks'));
@@ -64,7 +63,7 @@ const AcademicsManager = lazy(() => import('../pages/Admin/AcademicsManager'));
 const AssignmentManager = lazy(() => import('../pages/Admin/AssignmentManager'));
 const AdminEnrollments = lazy(() => import('../pages/Admin/AdminEnrollments'));
 const AdminProfile = lazy(() => import('../pages/Admin/AdminProfile'));
-const DisputeSettlement = lazy(() => import('../pages/Admin/DisputeSettlement'));
+const DisputeSettlement = lazy(() => import('../pages/Admin/Finance/DisputeSettlement'));
 const ResultsClearance = lazy(() => import('../pages/Admin/ResultsClearance'));
 const DisciplinaryManager = lazy(() => import('../pages/Admin/DisciplinaryManager'));
 const MockExamManager = lazy(() => import('../pages/Admin/MockExamManager'));
@@ -85,8 +84,6 @@ const FeeCategoryManager = lazy(() => import('../pages/Admin/Finance/FeeCategory
 const FeeStructureManager = lazy(() => import('../pages/Admin/Finance/FeeStructureManager'));
 const StudentCharges = lazy(() => import('../pages/Admin/Finance/StudentCharges'));
 const PaymentPortal = lazy(() => import('../pages/Admin/Finance/PaymentPortal'));
-const ReceiptViewer = lazy(() => import('../pages/Admin/Finance/ReceiptViewer'));
-const FinanceReports = lazy(() => import('../pages/Admin/Finance/FinanceReports'));
 
 // Accounting Core (Phase 7)
 const ChartOfAccounts = lazy(() => import('../pages/Admin/Finance/Accounting/ChartOfAccounts'));
@@ -119,29 +116,15 @@ const TrialBalance = lazy(() => import('../pages/Admin/Finance/Reports/TrialBala
 const IncomeStatement = lazy(() => import('../pages/Admin/Finance/Reports/IncomeStatement'));
 const BalanceSheet = lazy(() => import('../pages/Admin/Finance/Reports/BalanceSheet'));
 const CashFlowStatement = lazy(() => import('../pages/Admin/Finance/Reports/CashFlowStatement'));
-const GeneralLedgerReport = lazy(() => import('../pages/Admin/Finance/Reports/GeneralLedgerReport'));
 const AccountSchedules = lazy(() => import('../pages/Admin/Finance/Reports/AccountSchedules'));
 
 // Phase 13 - Payroll
-const PayrollDashboard = lazy(() => import('../pages/Admin/Finance/Payroll/PayrollDashboard'));
-const SalaryStructures = lazy(() => import('../pages/Admin/Finance/Payroll/SalaryStructures'));
-const PayrollRuns = lazy(() => import('../pages/Admin/Finance/Payroll/PayrollRuns'));
-const PayrollApprovals = lazy(() => import('../pages/Admin/Finance/Payroll/PayrollApprovals'));
 const MyPayslips = lazy(() => import('../pages/Staff/MyEmployment/MyPayslips'));
 
 // Phase 14 - Procurement, AP, Inventory
-const ProcurementDashboard = lazy(() => import('../pages/Admin/Finance/Procurement/ProcurementDashboard'));
-const PurchaseOrders = lazy(() => import('../pages/Admin/Finance/Procurement/PurchaseOrders'));
-const SupplierInvoices = lazy(() => import('../pages/Admin/Finance/AccountsPayable/SupplierInvoices'));
 const StockDashboard = lazy(() => import('../pages/Admin/Inventory/StockDashboard'));
 
 // Phase 15 - Enterprise Budgeting, Assets, Grants & Executive
-const ExecutiveDashboard = lazy(() => import('../pages/Admin/Finance/Executive/ExecutiveDashboard'));
-const BudgetList = lazy(() => import('../pages/Admin/Finance/Budgeting/BudgetList'));
-const BudgetMonitor = lazy(() => import('../pages/Admin/Finance/Budgeting/BudgetMonitor'));
-const AssetRegister = lazy(() => import('../pages/Admin/Finance/Assets/AssetRegister'));
-const AssetMaintenance = lazy(() => import('../pages/Admin/Finance/Assets/AssetMaintenance'));
-const GrantList = lazy(() => import('../pages/Admin/Finance/Grants/GrantList'));
 const FinanceSettings = lazy(() => import('../pages/Admin/Finance/FinanceSettings'));
 
 // Helper Wrapper for Suspense Injection
@@ -197,7 +180,6 @@ export const router = createBrowserRouter([
                 children: [
                     { path: PATHS.STUDENT.DASHBOARD, element: <SuspenseWrapper><StudentDashboard /></SuspenseWrapper> },
                     { path: PATHS.STUDENT.SUBJECTS, element: <SuspenseWrapper><StudentSubjects /></SuspenseWrapper> },
-                    { path: PATHS.STUDENT.GRADES, element: <SuspenseWrapper><StudentGrades /></SuspenseWrapper> },
                     { path: PATHS.STUDENT.RESULTS, element: <SuspenseWrapper><StudentResults /></SuspenseWrapper> },
                     { path: PATHS.STUDENT.ATTENDANCE, element: <SuspenseWrapper><StudentAttendance /></SuspenseWrapper> },
                     { path: PATHS.STUDENT.REMARKS, element: <SuspenseWrapper><StudentRemarks /></SuspenseWrapper> },
@@ -253,10 +235,8 @@ export const router = createBrowserRouter([
                     { path: PATHS.ADMIN.FINANCE_FEE_STRUCTURES, element: <ProtectedRoute requiredPermission="finance.view_fee_structures"><SuspenseWrapper><FeeStructureManager /></SuspenseWrapper></ProtectedRoute> },
                     { path: PATHS.ADMIN.FINANCE_CHARGES, element: <ProtectedRoute requiredPermission="finance.view_student_charges"><SuspenseWrapper><StudentCharges /></SuspenseWrapper></ProtectedRoute> },
                     { path: PATHS.ADMIN.FINANCE_PAYMENTS, element: <ProtectedRoute requiredPermission={['finance.record_payment', 'finance.view_payments']}><SuspenseWrapper><PaymentPortal /></SuspenseWrapper></ProtectedRoute> },
-                    { path: PATHS.ADMIN.FINANCE_RECEIPTS, element: <ProtectedRoute requiredPermission="finance.view_receipts"><SuspenseWrapper><ReceiptViewer /></SuspenseWrapper></ProtectedRoute> },
                     { path: PATHS.ADMIN.FINANCE_CASHIER, element: <ProtectedRoute requiredPermission="finance.open_cash_session"><SuspenseWrapper><CashierOperations /></SuspenseWrapper></ProtectedRoute> },
                     { path: PATHS.ADMIN.FINANCE_ADJUSTMENTS, element: <ProtectedRoute requiredPermission="finance.create_adjustment"><SuspenseWrapper><AdjustmentList /></SuspenseWrapper></ProtectedRoute> },
-                    { path: PATHS.ADMIN.FINANCE_REPORTS, element: <ProtectedRoute requiredPermission="finance.view_reports"><SuspenseWrapper><FinanceReports /></SuspenseWrapper></ProtectedRoute> },
                     
                     // Legacy/Existing Finance paths (redirected/updated)
                     { path: PATHS.ADMIN.FINANCE_CASHIER_HISTORY, element: <ProtectedRoute requiredPermission="finance.view_reports"><SuspenseWrapper><SessionHistory /></SuspenseWrapper></ProtectedRoute> },
@@ -281,7 +261,6 @@ export const router = createBrowserRouter([
                     { path: PATHS.ADMIN.FINANCE_REPORT_INCOME_STATEMENT, element: <ProtectedRoute requiredPermission="finance.view_income_statement"><SuspenseWrapper><IncomeStatement /></SuspenseWrapper></ProtectedRoute> },
                     { path: PATHS.ADMIN.FINANCE_REPORT_BALANCE_SHEET, element: <ProtectedRoute requiredPermission="finance.view_balance_sheet"><SuspenseWrapper><BalanceSheet /></SuspenseWrapper></ProtectedRoute> },
                     { path: PATHS.ADMIN.FINANCE_REPORT_CASH_FLOW, element: <ProtectedRoute requiredPermission="finance.view_cash_flow"><SuspenseWrapper><CashFlowStatement /></SuspenseWrapper></ProtectedRoute> },
-                    { path: PATHS.ADMIN.FINANCE_REPORT_GL, element: <ProtectedRoute requiredPermission="finance.view_general_ledger_reports"><SuspenseWrapper><GeneralLedgerReport /></SuspenseWrapper></ProtectedRoute> },
                     { path: PATHS.ADMIN.FINANCE_REPORT_ACCOUNT_SCHEDULE, element: <ProtectedRoute requiredPermission="finance.view_general_ledger_reports"><SuspenseWrapper><AccountSchedules /></SuspenseWrapper></ProtectedRoute> },
 
                     // Cash Management (Phase 11)
@@ -300,30 +279,17 @@ export const router = createBrowserRouter([
 
                     // Payroll (Phase 13)
                     { path: '/admin/finance/payroll', element: <Navigate to={PATHS.ADMIN.FINANCE_PAYROLL_DASHBOARD} replace /> },
-                    { path: PATHS.ADMIN.FINANCE_PAYROLL_DASHBOARD, element: <ProtectedRoute requiredPermission="finance.view_payroll"><SuspenseWrapper><PayrollDashboard /></SuspenseWrapper></ProtectedRoute> },
-                    { path: PATHS.ADMIN.FINANCE_PAYROLL_RUNS, element: <ProtectedRoute requiredPermission="finance.manage_payroll"><SuspenseWrapper><PayrollRuns /></SuspenseWrapper></ProtectedRoute> },
-                    { path: PATHS.ADMIN.FINANCE_PAYROLL_STRUCTURES, element: <ProtectedRoute requiredPermission="finance.manage_salary_structures"><SuspenseWrapper><SalaryStructures /></SuspenseWrapper></ProtectedRoute> },
-                    { path: PATHS.ADMIN.FINANCE_PAYROLL_APPROVALS, element: <ProtectedRoute requiredPermission="finance.approve_payroll"><SuspenseWrapper><PayrollApprovals /></SuspenseWrapper></ProtectedRoute> },
 
                     // Phase 14 - Procurement, AP & Inventory
                     { path: '/admin/finance/procurement', element: <Navigate to={PATHS.ADMIN.FINANCE_PROCUREMENT_DASHBOARD} replace /> },
                     { path: '/admin/finance/accounts-payable', element: <Navigate to={PATHS.ADMIN.FINANCE_AP_INVOICES} replace /> },
                     { path: '/admin/inventory', element: <Navigate to={PATHS.ADMIN.INVENTORY_DASHBOARD} replace /> },
-                    { path: PATHS.ADMIN.FINANCE_PROCUREMENT_DASHBOARD, element: <ProtectedRoute requiredPermission="finance.view_procurement"><SuspenseWrapper><ProcurementDashboard /></SuspenseWrapper></ProtectedRoute> },
-                    { path: PATHS.ADMIN.FINANCE_PROCUREMENT_POS, element: <ProtectedRoute requiredPermission="finance.manage_purchase_orders"><SuspenseWrapper><PurchaseOrders /></SuspenseWrapper></ProtectedRoute> },
-                    { path: PATHS.ADMIN.FINANCE_AP_INVOICES, element: <ProtectedRoute requiredPermission="finance.manage_supplier_invoices"><SuspenseWrapper><SupplierInvoices /></SuspenseWrapper></ProtectedRoute> },
                     { path: PATHS.ADMIN.INVENTORY_DASHBOARD, element: <ProtectedRoute requiredPermission="finance.manage_stock"><SuspenseWrapper><StockDashboard /></SuspenseWrapper></ProtectedRoute> },
 
                     // Phase 15 - Enterprise Budgeting, Assets, Grants & Executive Dashboard
                     { path: '/admin/finance/budgeting', element: <Navigate to={PATHS.ADMIN.FINANCE_BUDGET_LIST} replace /> },
                     { path: '/admin/finance/assets', element: <Navigate to={PATHS.ADMIN.FINANCE_ASSET_REGISTER} replace /> },
                     { path: '/admin/finance/grants', element: <Navigate to={PATHS.ADMIN.FINANCE_GRANT_LIST} replace /> },
-                    { path: PATHS.ADMIN.FINANCE_EXECUTIVE_DASHBOARD, element: <ProtectedRoute requiredPermission="finance.view_executive_dashboard"><SuspenseWrapper><ExecutiveDashboard /></SuspenseWrapper></ProtectedRoute> },
-                    { path: PATHS.ADMIN.FINANCE_BUDGET_LIST, element: <ProtectedRoute requiredPermission="finance.manage_budgets"><SuspenseWrapper><BudgetList /></SuspenseWrapper></ProtectedRoute> },
-                    { path: PATHS.ADMIN.FINANCE_BUDGET_MONITOR, element: <ProtectedRoute requiredPermission="finance.view_budgets"><SuspenseWrapper><BudgetMonitor /></SuspenseWrapper></ProtectedRoute> },
-                    { path: PATHS.ADMIN.FINANCE_ASSET_REGISTER, element: <ProtectedRoute requiredPermission="finance.manage_assets"><SuspenseWrapper><AssetRegister /></SuspenseWrapper></ProtectedRoute> },
-                    { path: PATHS.ADMIN.FINANCE_ASSET_MAINTENANCE, element: <ProtectedRoute requiredPermission="finance.manage_asset_maintenance"><SuspenseWrapper><AssetMaintenance /></SuspenseWrapper></ProtectedRoute> },
-                    { path: PATHS.ADMIN.FINANCE_GRANT_LIST, element: <ProtectedRoute requiredPermission="finance.manage_grants"><SuspenseWrapper><GrantList /></SuspenseWrapper></ProtectedRoute> },
 
                     { path: PATHS.ADMIN.END_CYCLE, element: <ProtectedRoute requiredPermission="academics.manage_academics"><SuspenseWrapper><EndCycleDashboard /></SuspenseWrapper></ProtectedRoute> },
                     { path: PATHS.ADMIN.PEOPLE, element: <ProtectedRoute requiredPermission={['staff.manage_staff_records', 'students.manage_student_records']}><SuspenseWrapper><PeopleManager /></SuspenseWrapper></ProtectedRoute> },
@@ -334,7 +300,7 @@ export const router = createBrowserRouter([
                     { path: PATHS.ADMIN.ASSIGNMENTS, element: <ProtectedRoute requiredPermission="academics.manage_timetables"><SuspenseWrapper><AssignmentManager /></SuspenseWrapper></ProtectedRoute> },
                     { path: PATHS.ADMIN.ENROLLMENTS, element: <ProtectedRoute requiredPermission="students.manage_student_records"><SuspenseWrapper><AdminEnrollments /></SuspenseWrapper></ProtectedRoute> },
                     { path: PATHS.ADMIN.PROFILE, element: <SuspenseWrapper><AdminProfile /></SuspenseWrapper> },
-                    { path: PATHS.ADMIN.DISPUTES, element: <SuspenseWrapper><DisputeSettlement /></SuspenseWrapper> },
+                    { path: PATHS.ADMIN.DISPUTES, element: <ProtectedRoute requiredPermission="manage_disputes"><SuspenseWrapper><DisputeSettlement /></SuspenseWrapper></ProtectedRoute> },
                     { path: PATHS.ADMIN.RESULTS_CLEARANCE, element: <SuspenseWrapper><ResultsClearance /></SuspenseWrapper> },
                     { path: PATHS.ADMIN.DISCIPLINARY, element: <ProtectedRoute requiredPermission="students.manage_student_discipline"><SuspenseWrapper><DisciplinaryManager /></SuspenseWrapper></ProtectedRoute> },
                     { path: PATHS.ADMIN.MOCK_EXAMS, element: <SuspenseWrapper><MockExamManager /></SuspenseWrapper> },

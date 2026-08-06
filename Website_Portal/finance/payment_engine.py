@@ -2,6 +2,7 @@ import logging
 from decimal import Decimal
 from django.db import transaction
 from django.utils import timezone
+from django.db import models
 
 from finance.billing_models import StudentCharge
 from finance.payment_models import StudentPayment, PaymentAllocation, PaymentReversalRequest
@@ -87,15 +88,15 @@ class PaymentService:
             if alloc_amount <= 0:
                 continue
 
-            outstanding = charge.amount - charge.paid_amount
+            outstanding = charge.amount - charge.paid_amount - charge.adjusted_amount
             if alloc_amount > outstanding:
                 return None, f"Cannot allocate {alloc_amount} to charge {charge.id}. Outstanding is {outstanding}."
 
             # Update charge
             charge.paid_amount += alloc_amount
-            if charge.paid_amount >= charge.amount:
+            if (charge.amount - charge.paid_amount - charge.adjusted_amount) <= 0:
                 charge.status = StudentCharge.ChargeStatus.PAID
-            elif charge.paid_amount > 0:
+            elif charge.paid_amount > 0 or charge.adjusted_amount > 0:
                 charge.status = StudentCharge.ChargeStatus.PARTIALLY_PAID
             
             charges_to_update.append(charge)
@@ -119,9 +120,18 @@ class PaymentService:
         prev_balance = student_financial_profile.outstanding_balance
         prev_credit = student_financial_profile.credit_balance
         
-        # We simply subtract from outstanding. If there's an overpayment, it will go to credit.
-        if total_allocated > 0:
-            student_financial_profile.outstanding_balance -= total_allocated
+        # We simply recalculate the outstanding balance dynamically from the source of truth
+        total_due = StudentCharge.unfiltered_objects.filter(
+            student_profile=student_financial_profile,
+            status__in=[
+                StudentCharge.ChargeStatus.PENDING,
+                StudentCharge.ChargeStatus.PARTIALLY_PAID
+            ]
+        ).aggregate(
+            total=models.Sum('amount') - models.Sum('paid_amount') - models.Sum('adjusted_amount')
+        )['total'] or 0
+        
+        student_financial_profile.outstanding_balance = total_due
         
         # If the payment amount was greater than the allocations, the rest is unallocated credit.
         unallocated = amount - total_allocated
@@ -151,24 +161,30 @@ class PaymentService:
 
         logger.info(f"[PaymentService] Payment {payment.receipt_number} recorded for student {student_profile_id}.")
 
-        # Emit Financial Event for Posting Rules Engine
-        from finance.posting_engine import EventDispatcher
-        from finance.posting_models import FinancialEventType
+        from finance.cashbook_models import CashbookEntry, CashbookEntrySource
+        from finance.bank_models import BankAccount
         
-        EventDispatcher.emit(
-            school=school,
-            event_type=FinancialEventType.PAYMENT_RECEIVED,
-            source_reference=f"Payment-{payment.id}",
-            payload={
-                "payment_id": str(payment.id),
-                "receipt_number": payment.receipt_number,
-                "amount": str(amount),
-                "payment_method": payment_method,
-                "student_profile_id": str(student_profile_id),
-                "description": f"Received payment {payment.receipt_number} via {payment_method}"
-            },
-            performed_by=user
-        )
+        # Get default bank account or first active
+        bank_account = BankAccount.objects.filter(school=school, is_default_collection=True).first()
+        if not bank_account:
+            bank_account = BankAccount.objects.filter(school=school, status=BankAccount.Status.ACTIVE).first()
+        
+        if bank_account:
+            bank_account.current_balance += amount
+            bank_account.save(update_fields=['current_balance'])
+            
+            CashbookEntry.objects.create(
+                school=school,
+                date=timezone.now().date(),
+                reference=payment.receipt_number,
+                description=f"Fee collection from {student_financial_profile.student_id}",
+                money_in=amount,
+                money_out=Decimal('0.00'),
+                running_balance=bank_account.current_balance,
+                source=CashbookEntrySource.PAYMENT,
+                bank_account=bank_account,
+                user=user
+            )
 
         return payment, None
 
@@ -257,7 +273,18 @@ class PaymentService:
         prev_balance = student_profile.outstanding_balance
         prev_credit = student_profile.credit_balance
 
-        student_profile.outstanding_balance += total_allocated
+        # We simply recalculate the outstanding balance dynamically from the source of truth
+        total_due = StudentCharge.unfiltered_objects.filter(
+            student_profile=student_profile,
+            status__in=[
+                StudentCharge.ChargeStatus.PENDING,
+                StudentCharge.ChargeStatus.PARTIALLY_PAID
+            ]
+        ).aggregate(
+            total=models.Sum('amount') - models.Sum('paid_amount') - models.Sum('adjusted_amount')
+        )['total'] or 0
+        
+        student_profile.outstanding_balance = total_due
         
         unallocated = payment.amount - total_allocated
         if unallocated > 0:
@@ -299,22 +326,30 @@ class PaymentService:
 
         logger.info(f"[PaymentService] Reversal approved for payment {payment.receipt_number}.")
         
-        # Emit Financial Event for Posting Rules Engine
-        from finance.posting_engine import EventDispatcher
-        from finance.posting_models import FinancialEventType
+        from finance.cashbook_models import CashbookEntry, CashbookEntrySource
+        from finance.bank_models import BankAccount
         
-        EventDispatcher.emit(
-            school=school,
-            event_type=FinancialEventType.PAYMENT_REVERSED,
-            source_reference=f"Reversal-{request.id}",
-            payload={
-                "payment_id": str(payment.id),
-                "receipt_number": payment.receipt_number,
-                "amount": str(payment.amount),
-                "student_profile_id": str(student_profile.id),
-                "description": f"Reversal for payment {payment.receipt_number}"
-            },
-            performed_by=user
-        )
+        # Reverse cashbook entry
+        # Ideally we find the original cashbook entry's bank account, but we can just use the default
+        bank_account = BankAccount.objects.filter(school=school, is_default_collection=True).first()
+        if not bank_account:
+            bank_account = BankAccount.objects.filter(school=school, status=BankAccount.Status.ACTIVE).first()
+            
+        if bank_account:
+            bank_account.current_balance -= payment.amount
+            bank_account.save(update_fields=['current_balance'])
+            
+            CashbookEntry.objects.create(
+                school=school,
+                date=timezone.now().date(),
+                reference=f"REV-{payment.receipt_number}",
+                description=f"Reversal of payment {payment.receipt_number}",
+                money_in=Decimal('0.00'),
+                money_out=payment.amount,
+                running_balance=bank_account.current_balance,
+                source=CashbookEntrySource.PAYMENT,
+                bank_account=bank_account,
+                user=user
+            )
 
         return True, None

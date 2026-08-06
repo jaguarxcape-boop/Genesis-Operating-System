@@ -145,7 +145,8 @@ class HasRequiredPermission(permissions.BasePermission):
             return True
             
         required_perms = getattr(view, 'required_permissions', {})
-        required_perm = required_perms.get(view.action)
+        action_or_method = getattr(view, 'action', None) or request.method
+        required_perm = required_perms.get(action_or_method)
         
         if not required_perm:
              return True

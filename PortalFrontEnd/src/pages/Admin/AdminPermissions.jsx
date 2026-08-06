@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react'
-import { ShieldCheck, Save, AlertCircle, ChevronDown, ChevronRight, CheckSquare, Square, FoldVertical, UnfoldVertical, Calendar, BookOpen, Clock, Settings, Users, UserCheck, CheckCircle2, DollarSign, CreditCard, FileText } from 'lucide-react'
+import { ShieldCheck, Save, AlertCircle, ChevronDown, ChevronRight, CheckSquare, Square, FoldVertical, UnfoldVertical, Calendar, BookOpen, Clock, Settings, Users, UserCheck, CheckCircle2, DollarSign, CreditCard, FileText, PieChart, Building2, BarChart3, AlertTriangle } from 'lucide-react'
 import GlassCard from '../../components/Common/GlassCard'
 import PremiumButton from '../../components/Common/PremiumButton'
 import GenesisLoader from '../../components/Common/GenesisLoader'
@@ -25,17 +25,21 @@ const permissionMeta = {
   
   // Finance Permissions
   'finance.view_dashboard': { icon: DollarSign, desc: 'View high-level financial KPIs and shortcuts' },
-  'finance.view_student_finance': { icon: Users, desc: 'View student financial profiles and outstanding balances' },
-  'finance.view_fee_categories': { icon: BookOpen, desc: 'View fee categories and billing configurations' },
-  'finance.view_fee_structures': { icon: FileText, desc: 'View fee structures assigned to terms' },
-  'finance.view_student_charges': { icon: CreditCard, desc: 'View student charges and billing lists' },
-  'finance.record_payment': { icon: DollarSign, desc: 'Record and process student fee payments' },
-  'finance.view_payments': { icon: CreditCard, desc: 'View payment transaction history' },
-  'finance.view_receipts': { icon: FileText, desc: 'View and reprint payment receipts' },
-  'finance.open_cash_session': { icon: Clock, desc: 'Open, close, and manage cashier drawer sessions' },
-  'finance.create_adjustment': { icon: Settings, desc: 'Create and submit financial adjustments / waivers' },
-  'finance.approve_adjustment': { icon: ShieldCheck, desc: 'Review and approve pending financial adjustments' },
-  'finance.view_reports': { icon: FileText, desc: 'Generate collections, debtor, and cashier performance reports' },
+  'finance.manage_billing': { icon: BookOpen, desc: 'Manage Fee Categories, Structures, and Student Charges' },
+  'finance.manage_collections': { icon: CreditCard, desc: 'Manage Collections (Collect Fees, Reversals, Cashier Sessions)' },
+  'finance.view_student_accounts': { icon: Users, desc: 'View Student Financial Records and Ledgers' },
+  'finance.manage_student_accounts': { icon: Settings, desc: 'Manage Student Financial Records (Adjustments, Waivers)' },
+  'finance.view_expenses': { icon: PieChart, desc: 'View Expenses' },
+  'finance.manage_expenses': { icon: FileText, desc: 'Manage Expenses' },
+  'finance.approve_expenses': { icon: CheckCircle2, desc: 'Approve pending Expenses' },
+  'finance.view_cashbook': { icon: Clock, desc: 'View Cashbook' },
+  'finance.manage_cashbook': { icon: DollarSign, desc: 'Manage Cashbook and Cashier Sessions' },
+  'finance.manage_bank_accounts': { icon: Building2, desc: 'Manage Bank Accounts' },
+  'finance.view_reports': { icon: BarChart3, desc: 'Generate collections, debtor, and cashier performance reports' },
+  'finance.export_reports': { icon: FileText, desc: 'Export Finance Reports' },
+  'finance.manage_finance_settings': { icon: Settings, desc: 'Manage Finance Settings' },
+  'finance.view_audit_logs': { icon: ShieldCheck, desc: 'View Finance Audit Logs' },
+  'finance.manage_disputes': { icon: AlertTriangle, desc: 'Manage Dispute Settlements' },
   'default': { icon: ShieldCheck, desc: 'Administrative system permission' }
 };
 

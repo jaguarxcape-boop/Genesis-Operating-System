@@ -14,7 +14,6 @@ import {
   Check,
   Ban
 } from 'lucide-react';
-import GlassCard from '../../../components/Common/GlassCard';
 import PremiumButton from '../../../components/Common/PremiumButton';
 import PremiumModal from '../../../components/Common/PremiumModal';
 import { useTitle } from '../../../hooks/useTitle';
@@ -159,82 +158,82 @@ export default function FeeCategoryManager() {
   };
 
   return (
-    <div className="admin-container">
+    <div className="container-premium finance-settings-page">
       {/* Header Section */}
       <div className="admin-header">
         <div>
           <h1 className="admin-title">
-            Fee <span className="text-gradient-imperial">Categories</span>
+            Fee Categories
           </h1>
           <p className="admin-subtitle">
             Configure institutional fee buckets (e.g., Tuition, Boarding, ICT, PTA Levy).
           </p>
         </div>
         <div style={{ display: 'flex', gap: '0.75rem' }}>
-          <PremiumButton variant="secondary" size="sm" onClick={fetchCategories} loading={loading}>
+          <button type="button" className="finance-minimalist-btn finance-minimalist-btn-outline" onClick={fetchCategories} disabled={loading}>
             <RefreshCw size={14} style={{ marginRight: '0.4rem' }} />
             Refresh
-          </PremiumButton>
-          <PremiumButton variant="primary" size="sm" onClick={() => handleOpenModal(null)}>
+          </button>
+          <button type="button" className="finance-minimalist-btn" onClick={() => handleOpenModal(null)}>
             <Plus size={14} style={{ marginRight: '0.4rem' }} />
             Add Category
-          </PremiumButton>
+          </button>
         </div>
       </div>
 
       {/* Stats Cards */}
       <div className="admin-grid-3" style={{ marginBottom: '1.5rem' }}>
-        <GlassCard>
+        <div className="finance-minimalist-card">
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
             <div>
-              <p style={{ fontSize: '0.75rem', fontWeight: 600, color: 'var(--text-muted, #94a3b8)', textTransform: 'uppercase', letterSpacing: '0.05em' }}>
+              <p style={{ fontSize: '0.75rem', fontWeight: 600, color: '#888888', textTransform: 'uppercase', letterSpacing: '0.05em' }}>
                 Total Categories
               </p>
-              <h2 style={{ fontSize: '1.75rem', fontWeight: 800, color: '#ffffff', margin: '0.25rem 0 0' }}>
+              <h2 style={{ fontSize: '1.75rem', fontWeight: 800, color: '#e0e0e0', margin: '0.25rem 0 0' }}>
                 {stats.total}
               </h2>
             </div>
-            <div style={{ width: '42px', height: '42px', borderRadius: '12px', background: 'rgba(0, 210, 255, 0.12)', border: '1px solid rgba(0, 210, 255, 0.25)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#00d2ff' }}>
+            <div style={{ width: '42px', height: '42px', borderRadius: '12px', background: 'rgba(255,255,255,0.03)', border: '1px solid rgba(255,255,255,0.05)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#e0e0e0' }}>
               <Layers size={22} />
             </div>
           </div>
-        </GlassCard>
+        </div>
 
-        <GlassCard>
+        <div className="finance-minimalist-card">
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
             <div>
-              <p style={{ fontSize: '0.75rem', fontWeight: 600, color: 'var(--text-muted, #94a3b8)', textTransform: 'uppercase', letterSpacing: '0.05em' }}>
+              <p style={{ fontSize: '0.75rem', fontWeight: 600, color: '#888888', textTransform: 'uppercase', letterSpacing: '0.05em' }}>
                 Active Buckets
               </p>
-              <h2 style={{ fontSize: '1.75rem', fontWeight: 800, color: '#10b981', margin: '0.25rem 0 0' }}>
+              <h2 style={{ fontSize: '1.75rem', fontWeight: 800, color: '#e0e0e0', margin: '0.25rem 0 0' }}>
                 {stats.active}
               </h2>
             </div>
-            <div style={{ width: '42px', height: '42px', borderRadius: '12px', background: 'rgba(16, 185, 129, 0.12)', border: '1px solid rgba(16, 185, 129, 0.25)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#10b981' }}>
+            <div style={{ width: '42px', height: '42px', borderRadius: '12px', background: 'rgba(255,255,255,0.03)', border: '1px solid rgba(255,255,255,0.05)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#e0e0e0' }}>
               <Check size={22} />
             </div>
           </div>
-        </GlassCard>
+        </div>
 
-        <GlassCard>
+        <div className="finance-minimalist-card">
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
             <div>
-              <p style={{ fontSize: '0.75rem', fontWeight: 600, color: 'var(--text-muted, #94a3b8)', textTransform: 'uppercase', letterSpacing: '0.05em' }}>
+              <p style={{ fontSize: '0.75rem', fontWeight: 600, color: '#888888', textTransform: 'uppercase', letterSpacing: '0.05em' }}>
                 Inactive / Archived
               </p>
-              <h2 style={{ fontSize: '1.75rem', fontWeight: 800, color: stats.inactive > 0 ? '#ef4444' : '#64748b', margin: '0.25rem 0 0' }}>
+              <h2 style={{ fontSize: '1.75rem', fontWeight: 800, color: '#e0e0e0', margin: '0.25rem 0 0' }}>
                 {stats.inactive}
               </h2>
             </div>
-            <div style={{ width: '42px', height: '42px', borderRadius: '12px', background: 'rgba(239, 68, 68, 0.12)', border: '1px solid rgba(239, 68, 68, 0.25)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#ef4444' }}>
+            <div style={{ width: '42px', height: '42px', borderRadius: '12px', background: 'rgba(255,255,255,0.03)', border: '1px solid rgba(255,255,255,0.05)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#e0e0e0' }}>
               <Ban size={22} />
             </div>
           </div>
-        </GlassCard>
+        </div>
       </div>
 
       {/* Control Bar: Search & Status Filters */}
-      <GlassCard style={{ marginBottom: '1.5rem', padding: '1rem 1.25rem' }}>
+      <div className="finance-minimalist-card" style={{ marginBottom: '1.5rem', padding: '1rem 1.25rem' }}>
         <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: '1rem' }}>
           <div className="search-input-wrapper" style={{ flex: '1', minWidth: '260px' }}>
             <Search size={16} className="search-icon-fixed" />
@@ -243,7 +242,7 @@ export default function FeeCategoryManager() {
               placeholder="Search category name or description..."
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
-              className="search-input-premium"
+              className="finance-minimalist-input"
             />
           </div>
 
@@ -271,10 +270,10 @@ export default function FeeCategoryManager() {
             </button>
           </div>
         </div>
-      </GlassCard>
+      </div>
 
       {/* Main Table */}
-      <GlassCard style={{ padding: 0, overflow: 'hidden' }}>
+      <div className="finance-minimalist-card" style={{ padding: 0, overflow: 'hidden' }}>
         {error && (
           <div style={{ padding: '1rem', background: 'rgba(239, 68, 68, 0.1)', color: '#ef4444', borderBottom: '1px solid rgba(239, 68, 68, 0.2)', fontSize: '0.875rem' }}>
             {error}
@@ -332,18 +331,17 @@ export default function FeeCategoryManager() {
                           width: '34px', 
                           height: '34px', 
                           borderRadius: '8px', 
-                          background: 'linear-gradient(135deg, rgba(0, 210, 255, 0.15), rgba(56, 189, 248, 0.05))', 
-                          border: '1px solid rgba(0, 210, 255, 0.25)', 
+                          background: 'rgba(255,255,255,0.03)', border: '1px solid rgba(255,255,255,0.05)', 
                           display: 'flex', 
                           alignItems: 'center', 
                           justifyContent: 'center', 
-                          color: '#00d2ff',
+                          color: '#e0e0e0',
                           flexShrink: 0
                         }}>
                           <Tag size={16} />
                         </div>
                         <div>
-                          <div style={{ fontWeight: 700, color: '#ffffff', fontSize: '0.95rem' }}>{cat.name}</div>
+                          <div style={{ fontWeight: 700, color: '#e0e0e0', fontSize: '0.95rem' }}>{cat.name}</div>
                         </div>
                       </div>
                     </td>
@@ -375,22 +373,14 @@ export default function FeeCategoryManager() {
                     </td>
                     <td style={{ textAlign: 'right' }}>
                       <div style={{ display: 'inline-flex', gap: '0.5rem' }}>
-                        <PremiumButton
-                          variant="secondary"
-                          size="xs"
-                          onClick={() => handleOpenModal(cat)}
-                        >
+                        <button type="button" className="finance-minimalist-btn finance-minimalist-btn-outline" style={{ padding: '0.2rem 0.6rem', fontSize: '0.75rem' }} onClick={() => handleOpenModal(cat)}>
                           <Edit2 size={12} style={{ marginRight: '0.3rem' }} />
                           Edit
-                        </PremiumButton>
-                        <PremiumButton
-                          variant="danger"
-                          size="xs"
-                          onClick={() => handleDelete(cat)}
-                        >
+                        </button>
+                        <button type="button" className="finance-minimalist-btn finance-minimalist-btn-danger" style={{ padding: '0.2rem 0.6rem', fontSize: '0.75rem' }} onClick={() => handleDelete(cat)}>
                           <Trash2 size={12} style={{ marginRight: '0.3rem' }} />
                           Delete
-                        </PremiumButton>
+                        </button>
                       </div>
                     </td>
                   </tr>
@@ -399,7 +389,7 @@ export default function FeeCategoryManager() {
             </tbody>
           </table>
         </div>
-      </GlassCard>
+      </div>
 
       {/* Category Creation / Edit Modal */}
       {showModal && (
@@ -416,50 +406,52 @@ export default function FeeCategoryManager() {
               </div>
             )}
 
-            <div className="pdd-field">
-              <label className="pdd-field-label">Category Name *</label>
+            <div className="form-group">
+              <label className="form-label" style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', color: '#e0e0e0', fontSize: '0.9rem', marginBottom: '0.5rem' }}>Category Name *</label>
               <input
                 type="text"
                 value={formData.name}
                 onChange={(e) => setFormData({ ...formData, name: e.target.value })}
                 placeholder="e.g. Academic Tuition, ICT Lab Fee, PTA Levy"
-                className="premium-input-sm"
+                className="finance-minimalist-input"
+                style={{ width: '100%' }}
                 required
               />
             </div>
 
-            <div className="pdd-field">
-              <label className="pdd-field-label">Description</label>
+            <div className="form-group">
+              <label className="form-label" style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', color: '#e0e0e0', fontSize: '0.9rem', marginBottom: '0.5rem' }}>Description</label>
               <textarea
                 value={formData.description}
                 onChange={(e) => setFormData({ ...formData, description: e.target.value })}
                 placeholder="Internal notes or ledger description..."
-                className="premium-input-sm"
+                className="finance-minimalist-input"
                 rows={3}
-                style={{ resize: 'vertical' }}
+                style={{ resize: 'vertical', width: '100%' }}
               />
             </div>
 
             <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1rem' }}>
-              <div className="pdd-field">
-                <label className="pdd-field-label">Display Order</label>
+              <div className="form-group">
+                <label className="form-label" style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', color: '#e0e0e0', fontSize: '0.9rem', marginBottom: '0.5rem' }}>Display Order</label>
                 <input
                   type="number"
                   value={formData.display_order}
                   onChange={(e) => setFormData({ ...formData, display_order: parseInt(e.target.value) || 0 })}
-                  className="premium-input-sm"
+                  className="finance-minimalist-input"
+                  style={{ width: '100%' }}
                   min="0"
                 />
               </div>
 
-              <div className="pdd-field">
-                <label className="pdd-field-label">Active Standing</label>
-                <label style={{ display: 'flex', alignItems: 'center', gap: '0.55rem', cursor: 'pointer', marginTop: '0.4rem', color: '#ffffff', fontSize: '0.875rem', fontWeight: 500 }}>
+              <div className="form-group">
+                <label className="form-label" style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', color: '#e0e0e0', fontSize: '0.9rem', marginBottom: '0.5rem' }}>Active Standing</label>
+                <label style={{ display: 'flex', alignItems: 'center', gap: '0.55rem', cursor: 'pointer', marginTop: '0.4rem', color: '#e0e0e0', fontSize: '0.875rem', fontWeight: 500 }}>
                   <input
                     type="checkbox"
                     checked={formData.is_active}
                     onChange={(e) => setFormData({ ...formData, is_active: e.target.checked })}
-                    style={{ width: '1.15rem', height: '1.15rem', accentColor: '#00d2ff', cursor: 'pointer' }}
+                    style={{ width: '1.15rem', height: '1.15rem', accentColor: '#10b981', cursor: 'pointer' }}
                   />
                   <span>Active for Billing</span>
                 </label>
@@ -467,12 +459,12 @@ export default function FeeCategoryManager() {
             </div>
 
             <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '0.75rem', marginTop: '0.75rem' }}>
-              <PremiumButton type="button" variant="secondary" onClick={handleCloseModal} disabled={submitting}>
+              <button type="button" className="finance-minimalist-btn finance-minimalist-btn-outline" onClick={handleCloseModal} disabled={submitting}>
                 Cancel
-              </PremiumButton>
-              <PremiumButton type="submit" variant="primary" loading={submitting} disabled={submitting}>
+              </button>
+              <button type="submit" className="finance-minimalist-btn" disabled={submitting}>
                 {editingCategory ? 'Save Changes' : 'Create Category'}
-              </PremiumButton>
+              </button>
             </div>
           </form>
         </PremiumModal>
