@@ -241,7 +241,6 @@ return (
 
 <div className="hide-on-print">
       {activeTab === 'fees' ? (
-        <div className="grid" style={{ gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))', gap: '1.5rem' }}>
           <div className="ward-finance-main">
             
             <div className="ward-finance-charges space-y-4">
@@ -420,7 +419,6 @@ return (
               </div>
             </div>
           </div>
-        </div>
       ) : (
 <div className="space-y-4">
           <GlassCard>

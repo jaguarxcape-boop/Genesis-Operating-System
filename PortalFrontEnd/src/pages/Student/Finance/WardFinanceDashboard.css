@@ -169,6 +169,10 @@
 
 /* Small phone */
 @media (max-width: 767px) {
+  .ward-finance {
+    padding-bottom: 6rem;
+  }
+
   .ward-finance-header {
     flex-direction: column;
     align-items: flex-start;
