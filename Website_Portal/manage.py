@@ -12,27 +12,35 @@ def main():
         
         # --- MONKEY PATCH TO IGNORE 'ALREADY EXISTS' TABLE ERRORS ---
         import django.db.migrations.operations.models
+        import django.db.migrations.operations.fields
         import django.db.utils
         from django.db import transaction
         
-        _original_database_forwards = django.db.migrations.operations.models.CreateModel.database_forwards
+        # We define a factory to create safe wrappers for any operation
+        def make_safe_forwards(original_forwards, op_name):
+            def safe_database_forwards(self, app_label, schema_editor, from_state, to_state):
+                try:
+                    with transaction.atomic():
+                        original_forwards(self, app_label, schema_editor, from_state, to_state)
+                except (django.db.utils.ProgrammingError, django.db.utils.OperationalError) as e:
+                    if 'already exists' in str(e).lower() or 'duplicate column' in str(e).lower():
+                        print(f"Skipping {op_name} creation - already exists.")
+                    else:
+                        raise
+            return safe_database_forwards
 
-        def safe_database_forwards(self, app_label, schema_editor, from_state, to_state):
-            try:
-                with transaction.atomic():
-                    _original_database_forwards(self, app_label, schema_editor, from_state, to_state)
-            except django.db.utils.ProgrammingError as e:
-                if 'already exists' in str(e).lower():
-                    print(f"Skipping table creation for {self.name} - already exists.")
-                else:
-                    raise
-            except django.db.utils.OperationalError as e:
-                if 'already exists' in str(e).lower():
-                    print(f"Skipping table creation for {self.name} - already exists.")
-                else:
-                    raise
-
-        django.db.migrations.operations.models.CreateModel.database_forwards = safe_database_forwards
+        django.db.migrations.operations.models.CreateModel.database_forwards = make_safe_forwards(
+            django.db.migrations.operations.models.CreateModel.database_forwards, "Model"
+        )
+        django.db.migrations.operations.models.AddConstraint.database_forwards = make_safe_forwards(
+            django.db.migrations.operations.models.AddConstraint.database_forwards, "Constraint"
+        )
+        django.db.migrations.operations.models.AddIndex.database_forwards = make_safe_forwards(
+            django.db.migrations.operations.models.AddIndex.database_forwards, "Index"
+        )
+        django.db.migrations.operations.fields.AddField.database_forwards = make_safe_forwards(
+            django.db.migrations.operations.fields.AddField.database_forwards, "Field"
+        )
         # --- END MONKEY PATCH ---
         
     except ImportError as exc:
