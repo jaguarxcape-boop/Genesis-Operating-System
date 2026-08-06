@@ -673,3 +673,81 @@
   opacity: 0.4;
   cursor: not-allowed;
 }
+
+/* ==========================================================================
+   RESPONSIVE (MOBILE VIEW)
+   ========================================================================== */
+@media (max-width: 768px) {
+  .academic-crud-container {
+    padding: 1rem;
+  }
+  
+  .academic-crud-header {
+    flex-direction: column;
+    align-items: flex-start;
+    padding: 1.25rem;
+    gap: 1rem;
+  }
+  
+  .header-icon-box {
+    width: 48px;
+    height: 48px;
+  }
+  
+  .header-text h2 {
+    font-size: 1.35rem;
+  }
+  
+  .academic-crud-tabs {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    width: 100%;
+    -webkit-overflow-scrolling: touch;
+    padding-bottom: 0.5rem;
+  }
+  
+  .tab-btn {
+    white-space: nowrap;
+    padding: 0.6rem 1rem;
+    font-size: 0.8rem;
+  }
+  
+  .academic-crud-filters {
+    padding: 1rem;
+    gap: 1rem;
+  }
+  
+  .filters-grid {
+    grid-template-columns: 1fr;
+    gap: 1rem;
+  }
+
+  .context-pill {
+    padding: 0.4rem 0.6rem;
+  }
+  
+  .academic-records-card {
+    padding: 1rem;
+    border-radius: 16px;
+  }
+  
+  .crud-table th, .crud-table td {
+    padding: 0.75rem;
+  }
+  
+  .table-input, .table-textarea {
+    font-size: 0.8rem;
+  }
+  
+  .action-align-end {
+    justify-content: flex-start;
+  }
+  
+  .recalc-btn {
+    width: 100%;
+  }
+
+  .metrics-summary-bar {
+    grid-template-columns: 1fr;
+  }
+}

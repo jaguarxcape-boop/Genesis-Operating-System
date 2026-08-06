@@ -214,7 +214,7 @@ export default function DepartmentManager() {
             <Building2 size={18} />
           </div>
           <div className="dept-metric-content">
-            <span className="dept-metric-val">{metrics.total}</span>
+            {loading ? <div className="animate-pulse" style={{width: '40px', height: '24px', background: 'var(--border-glass)', borderRadius: '4px'}}></div> : <span className="dept-metric-val">{metrics.total}</span>}
             <span className="dept-metric-label">Total Departments</span>
           </div>
         </div>
@@ -224,7 +224,7 @@ export default function DepartmentManager() {
             <GraduationCap size={18} />
           </div>
           <div className="dept-metric-content">
-            <span className="dept-metric-val">{metrics.academic}</span>
+            {loading ? <div className="animate-pulse" style={{width: '40px', height: '24px', background: 'var(--border-glass)', borderRadius: '4px'}}></div> : <span className="dept-metric-val">{metrics.academic}</span>}
             <span className="dept-metric-label">Academic & Teaching</span>
           </div>
         </div>
@@ -234,17 +234,17 @@ export default function DepartmentManager() {
             <Briefcase size={18} />
           </div>
           <div className="dept-metric-content">
-            <span className="dept-metric-val">{metrics.admin}</span>
+            {loading ? <div className="animate-pulse" style={{width: '40px', height: '24px', background: 'var(--border-glass)', borderRadius: '4px'}}></div> : <span className="dept-metric-val">{metrics.admin}</span>}
             <span className="dept-metric-label">Administrative</span>
           </div>
         </div>
 
         <div className="dept-metric-card">
-          <div className={`dept-metric-icon ${metrics.unassignedHod > 0 ? 'warning' : 'complete'}`}>
-            {metrics.unassignedHod > 0 ? <AlertTriangle size={18} /> : <UserCheck size={18} />}
+          <div className={`dept-metric-icon ${loading ? 'neutral' : metrics.unassignedHod > 0 ? 'warning' : 'complete'}`}>
+            {loading ? <UserCheck size={18} /> : metrics.unassignedHod > 0 ? <AlertTriangle size={18} /> : <UserCheck size={18} />}
           </div>
           <div className="dept-metric-content">
-            <span className="dept-metric-val">{metrics.unassignedHod}</span>
+            {loading ? <div className="animate-pulse" style={{width: '40px', height: '24px', background: 'var(--border-glass)', borderRadius: '4px'}}></div> : <span className="dept-metric-val">{metrics.unassignedHod}</span>}
             <span className="dept-metric-label">Unassigned Heads</span>
           </div>
         </div>
@@ -293,9 +293,23 @@ export default function DepartmentManager() {
 
       {/* MAIN GRID CONTENT */}
       {loading ? (
-        <div className="dept-mgr-loading">
-          <div className="dept-spinner" />
-          <p>Loading institutional department structure...</p>
+        <div className="dept-mgr-grid">
+          {[1, 2, 3, 4, 5, 6].map(i => (
+            <div key={i} className="dept-card animate-pulse" style={{ border: '1px solid var(--border-glass)', background: 'var(--glass-bg)' }}>
+              <div className="dept-card__header">
+                <div className="dept-card__title-wrap" style={{ width: '100%' }}>
+                  <div style={{ width: '70%', height: '20px', background: 'var(--border-glass)', borderRadius: '4px', marginBottom: '8px' }}></div>
+                  <div style={{ width: '30%', height: '16px', background: 'var(--border-glass)', borderRadius: '12px' }}></div>
+                </div>
+              </div>
+              <div className="dept-card__body" style={{ marginTop: '20px' }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+                  <div style={{ width: '32px', height: '32px', borderRadius: '50%', background: 'var(--border-glass)' }}></div>
+                  <div style={{ width: '60%', height: '14px', background: 'var(--border-glass)', borderRadius: '4px' }}></div>
+                </div>
+              </div>
+            </div>
+          ))}
         </div>
       ) : error ? (
         <div className="dept-mgr-error">
