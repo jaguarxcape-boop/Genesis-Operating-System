@@ -13,12 +13,14 @@ def main():
         # --- MONKEY PATCH TO IGNORE 'ALREADY EXISTS' TABLE ERRORS ---
         import django.db.migrations.operations.models
         import django.db.utils
+        from django.db import transaction
         
         _original_database_forwards = django.db.migrations.operations.models.CreateModel.database_forwards
 
         def safe_database_forwards(self, app_label, schema_editor, from_state, to_state):
             try:
-                _original_database_forwards(self, app_label, schema_editor, from_state, to_state)
+                with transaction.atomic():
+                    _original_database_forwards(self, app_label, schema_editor, from_state, to_state)
             except django.db.utils.ProgrammingError as e:
                 if 'already exists' in str(e).lower():
                     print(f"Skipping table creation for {self.name} - already exists.")
