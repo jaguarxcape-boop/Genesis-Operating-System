@@ -194,9 +194,7 @@ return (
       <div className="admin-header hide-on-print">
         <div className="ward-finance-header">
           <div>
-            <h1 className="admin-title flex items-center gap-2">
-              <CreditCard className="text-blue-400" size={32} /> My Finance
-            </h1>
+            
             <p className="admin-subtitle mt-2">Manage fees, view payment history, and download receipts.</p>
           </div>
           <div className="ward-finance-header-right">
@@ -210,16 +208,16 @@ return (
       {/* KPI Mini-Dashboard */}
       <div className="hide-on-print ward-finance-kpis">
         <GlassCard style={{ padding: '1.5rem', display: 'flex', flexDirection: 'column', justifyContent: 'center', alignItems: 'center', textAlign: 'center' }}>
-          <span style={{ fontSize: '0.75rem', color: '#94a3b8', textTransform: 'uppercase', fontWeight: '600', marginBottom: '0.5rem' }}>Total Billed</span>
-          <span className="ward-finance-kpi-value" style={{ color: '#e2e8f0' }}>GHS {summary.total_charges?.toFixed(2) || '0.00'}</span>
+          <span style={{ fontSize: '0.75rem', color: 'var(--color-text-muted)', textTransform: 'uppercase', fontWeight: '600', marginBottom: '0.5rem' }}>Total Billed</span>
+          <span className="ward-finance-kpi-value">GHS {summary.total_charges?.toFixed(2) || '0.00'}</span>
         </GlassCard>
         <GlassCard style={{ padding: '1.5rem', display: 'flex', flexDirection: 'column', justifyContent: 'center', alignItems: 'center', textAlign: 'center' }}>
-          <span style={{ fontSize: '0.75rem', color: '#94a3b8', textTransform: 'uppercase', fontWeight: '600', marginBottom: '0.5rem' }}>Total Paid</span>
-          <span className="ward-finance-kpi-value" style={{ color: '#34d399' }}>GHS {summary.total_payments?.toFixed(2) || '0.00'}</span>
+          <span style={{ fontSize: '0.75rem', color: 'var(--color-text-muted)', textTransform: 'uppercase', fontWeight: '600', marginBottom: '0.5rem' }}>Total Paid</span>
+          <span className="ward-finance-kpi-value" style={{ color: 'var(--color-success)' }}>GHS {summary.total_payments?.toFixed(2) || '0.00'}</span>
         </GlassCard>
-        <GlassCard style={{ padding: '1.5rem', display: 'flex', flexDirection: 'column', justifyContent: 'center', alignItems: 'center', textAlign: 'center', border: totalOutstanding > 0 ? '1px solid rgba(239, 68, 68, 0.3)' : 'none', backgroundColor: totalOutstanding > 0 ? 'rgba(239, 68, 68, 0.05)' : 'transparent' }}>
-          <span style={{ fontSize: '0.75rem', color: '#94a3b8', textTransform: 'uppercase', fontWeight: '600', marginBottom: '0.5rem' }}>Outstanding Balance</span>
-          <span className="ward-finance-kpi-value" style={{ color: totalOutstanding > 0 ? '#f87171' : '#e2e8f0' }}>GHS {totalOutstanding.toFixed(2)}</span>
+        <GlassCard style={{ padding: '1.5rem', display: 'flex', flexDirection: 'column', justifyContent: 'center', alignItems: 'center', textAlign: 'center', border: totalOutstanding > 0 ? '1px solid var(--color-danger-bg)' : 'none', backgroundColor: totalOutstanding > 0 ? 'var(--color-danger-bg)' : 'transparent' }}>
+          <span style={{ fontSize: '0.75rem', color: 'var(--color-text-muted)', textTransform: 'uppercase', fontWeight: '600', marginBottom: '0.5rem' }}>Outstanding Balance</span>
+          <span className="ward-finance-kpi-value" style={{ color: totalOutstanding > 0 ? 'var(--color-danger)' : '' }}>GHS {totalOutstanding.toFixed(2)}</span>
         </GlassCard>
       </div>
 
@@ -248,8 +246,8 @@ return (
               
               {outstandingCharges.length === 0 ? (
                 <GlassCard style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', padding: '3rem', textAlign: 'center' }}>
-                  <CheckCircle2 size={48} className="animate-pulse" style={{ marginBottom: '1rem', color: '#34d399', opacity: 0.8 }} />
-                  <p style={{ fontSize: '1.125rem', fontWeight: '500', color: '#34d399', margin: 0 }}>You have no outstanding fees!</p>
+                  <CheckCircle2 size={48} className="animate-pulse" style={{ marginBottom: '1rem', color: 'var(--color-success)', opacity: 0.8 }} />
+                  <p style={{ fontSize: '1.125rem', fontWeight: '500', color: 'var(--color-success)', margin: 0 }}>You have no outstanding fees!</p>
                 </GlassCard>
               ) : (
                 outstandingCharges.map(charge => {
@@ -298,13 +296,13 @@ return (
                 <h2 className="admin-title mb-6" style={{ fontSize: '1.1rem' }}>Payment Summary</h2>
                 
                 <div className="space-y-4 mb-6">
-                  <div style={{ display: 'flex', justifyContent: 'space-between', color: '#94a3b8', fontSize: '0.875rem', marginBottom: '0.5rem' }}>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', color: 'var(--color-text-muted)', fontSize: '0.875rem', marginBottom: '0.5rem' }}>
                     <span>Total Outstanding</span>
-                    <span style={{ fontWeight: '500', color: '#e2e8f0' }}>GHS {totalOutstanding.toFixed(2)}</span>
+                    <span style={{ fontWeight: '500', color: 'var(--color-text-primary)' }}>GHS {totalOutstanding.toFixed(2)}</span>
                   </div>
-                  <div style={{ display: 'flex', justifyContent: 'space-between', color: '#94a3b8', fontSize: '0.875rem', borderBottom: '1px solid rgba(148,163,184,0.2)', paddingBottom: '1rem', marginBottom: '1rem' }}>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', color: 'var(--color-text-muted)', fontSize: '0.875rem', borderBottom: '1px solid var(--border-color)', paddingBottom: '1rem', marginBottom: '1rem' }}>
                     <span>Selected to Pay</span>
-                    <span style={{ fontWeight: 'bold', color: '#60a5fa', fontSize: '1.125rem' }}>GHS {selectedAmount.toFixed(2)}</span>
+                    <span style={{ fontWeight: 'bold', color: 'var(--color-primary)', fontSize: '1.125rem' }}>GHS {selectedAmount.toFixed(2)}</span>
                   </div>
                 </div>
 
@@ -312,18 +310,18 @@ return (
                   <>
                   {/* Custom Amount Input */}
                   <div style={{ marginBottom: '1rem' }}>
-                    <label style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', color: '#94a3b8', fontSize: '0.8rem', cursor: 'pointer', marginBottom: '0.5rem' }}>
+                    <label style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', color: 'var(--color-text-muted)', fontSize: '0.8rem', cursor: 'pointer', marginBottom: '0.5rem' }}>
                       <input
                         type="checkbox"
                         checked={customAmount !== ''}
                         onChange={(e) => setCustomAmount(e.target.checked ? selectedAmount.toFixed(2) : '')}
-                        style={{ accentColor: '#3b82f6' }}
+                        style={{ accentColor: 'var(--color-primary)' }}
                       />
                       Pay a custom amount
                     </label>
                     {customAmount !== '' && (
                       <div style={{ position: 'relative' }}>
-                        <span style={{ position: 'absolute', left: '0.75rem', top: '50%', transform: 'translateY(-50%)', color: '#64748b', fontSize: '0.875rem', fontWeight: '500' }}>GHS</span>
+                        <span style={{ position: 'absolute', left: '0.75rem', top: '50%', transform: 'translateY(-50%)', color: 'var(--color-text-muted)', fontSize: '0.875rem', fontWeight: '500' }}>GHS</span>
                         <input
                           type="number"
                           min="0.01"
@@ -334,10 +332,10 @@ return (
                           style={{
                             width: '100%',
                             padding: '0.625rem 0.75rem 0.625rem 3rem',
-                            backgroundColor: 'rgba(30, 41, 59, 0.8)',
-                            border: '1px solid rgba(100, 116, 139, 0.3)',
+                            backgroundColor: 'var(--neu-surface-inset)',
+                            border: '1px solid var(--border-color)',
                             borderRadius: '8px',
-                            color: '#f1f5f9',
+                            color: 'var(--color-text-primary)',
                             fontSize: '1rem',
                             fontWeight: '600',
                             outline: 'none',
@@ -346,23 +344,23 @@ return (
                           placeholder={selectedAmount.toFixed(2)}
                         />
                         {parseFloat(customAmount) > selectedAmount && (
-                          <p style={{ color: '#f87171', fontSize: '0.75rem', margin: '0.25rem 0 0 0' }}>Cannot exceed selected charges total</p>
+                          <p style={{ color: 'var(--color-danger)', fontSize: '0.75rem', margin: '0.25rem 0 0 0' }}>Cannot exceed selected charges total</p>
                         )}
                       </div>
                     )}
                   </div>
   
                   {studentInfo.guardian_email ? (
-                    <div style={{ marginBottom: '1rem', padding: '0.75rem', backgroundColor: '#f0fdf4', border: '1px solid #bbf7d0', borderRadius: '8px', color: '#166534', fontSize: '0.875rem', textAlign: 'center' }}>
+                    <div style={{ marginBottom: '1rem', padding: '0.75rem', backgroundColor: 'var(--card-bg-success)', border: '1px solid rgba(34, 197, 94, 0.2)', borderRadius: '8px', color: 'var(--color-success)', fontSize: '0.875rem', textAlign: 'center' }}>
                       A detailed school receipt will be emailed to <strong>{studentInfo.guardian_email}</strong>.
                     </div>
                   ) : (
-                    <div style={{ marginBottom: '1rem', padding: '0.75rem', backgroundColor: '#fffbeb', border: '1px solid #fde68a', borderRadius: '8px', color: '#92400e', fontSize: '0.875rem', textAlign: 'center', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '0.5rem' }}>
+                    <div style={{ marginBottom: '1rem', padding: '0.75rem', backgroundColor: 'var(--card-bg-warning)', border: '1px solid rgba(245, 158, 11, 0.2)', borderRadius: '8px', color: 'var(--color-warning)', fontSize: '0.875rem', textAlign: 'center', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '0.5rem' }}>
                       <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
                         <AlertCircle size={16} />
                         <span>No parent email found. You will only receive the standard Paystack receipt.</span>
                       </div>
-                      <Link to={PATHS.STUDENT.PROFILE} style={{ color: '#0ea5e9', textDecoration: 'underline', fontWeight: '500' }}>
+                      <Link to={PATHS.STUDENT.PROFILE} style={{ color: 'var(--color-primary)', textDecoration: 'underline', fontWeight: '500' }}>
                         Update Parent Email in Profile
                       </Link>
                     </div>

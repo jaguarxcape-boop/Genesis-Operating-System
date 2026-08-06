@@ -18,7 +18,7 @@ import './ReadinessCommandCenter.css';
 import { useNavigate } from 'react-router-dom';
 import { PATHS } from '../../routes/paths';
 
-const ReadinessCommandCenter = ({ readiness, roadmap, onLaunchGuide, counts, session_status }) => {
+const ReadinessCommandCenter = ({ isLoading = false, readiness, roadmap, onLaunchGuide, counts, session_status }) => {
   const navigate = useNavigate();
   const isFrozen = readiness < 100 || session_status === 'YEAR_INACTIVE';
   const isRolloverMode = session_status === 'YEAR_INACTIVE';
@@ -64,6 +64,49 @@ const ReadinessCommandCenter = ({ readiness, roadmap, onLaunchGuide, counts, ses
     hidden: { opacity: 0, x: -10 },
     show: { opacity: 1, x: 0 }
   };
+
+  if (isLoading) {
+    return (
+      <GlassCard 
+        illuminated 
+        hover={false} 
+        className="readiness-command-card"
+        style={{ '--orb-color': 'var(--text-muted)' }}
+      >
+        <div className="command-card-content">
+          <div className="gauge-section" style={{ display: 'flex', justifyContent: 'center', alignItems: 'center' }}>
+            <div style={{ width: '90px', height: '90px', borderRadius: '50%', border: '4px solid var(--border-glass)', background: 'var(--glass-bg)' }} className="animate-pulse" />
+          </div>
+
+          <div className="info-section" style={{ width: '100%' }}>
+            <div className="status-header">
+              <div className="status-badge" style={{ background: 'var(--glass-bg)', border: 'none' }}>
+                <div className="animate-pulse" style={{ width: '80px', height: '12px', background: 'var(--border-glass)', borderRadius: '4px' }}></div>
+              </div>
+              <h2 className="command-title animate-pulse">
+                <div style={{ width: '250px', height: '28px', background: 'var(--border-glass)', borderRadius: '6px', marginTop: '10px' }}></div>
+              </h2>
+            </div>
+            
+            <div className="command-description animate-pulse" style={{ display: 'flex', flexDirection: 'column', gap: '10px', marginTop: '1rem', marginBottom: '1.5rem' }}>
+              <div style={{ width: '100%', height: '12px', background: 'var(--border-glass)', borderRadius: '4px' }}></div>
+              <div style={{ width: '85%', height: '12px', background: 'var(--border-glass)', borderRadius: '4px' }}></div>
+            </div>
+
+            <div className="command-roadmap-summary animate-pulse" style={{ display: 'flex', gap: '12px', marginBottom: '1.5rem' }}>
+              {[1, 2, 3, 4].map(i => (
+                <div key={i} style={{ width: '90px', height: '28px', background: 'var(--border-glass)', borderRadius: '16px' }}></div>
+              ))}
+            </div>
+
+            <div className="command-actions animate-pulse">
+               <div style={{ width: '220px', height: '48px', background: 'var(--border-glass)', borderRadius: '12px' }}></div>
+            </div>
+          </div>
+        </div>
+      </GlassCard>
+    );
+  }
 
   return (
     <GlassCard 

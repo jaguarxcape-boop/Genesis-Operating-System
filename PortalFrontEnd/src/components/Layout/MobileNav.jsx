@@ -61,7 +61,7 @@ export default function MobileNav({ onToggleSidebar, role }) {
       <div className="mobile-nav-content">
         <NavLink
           to={isTeacher ? PATHS.STAFF.DASHBOARD : isAdmin ? PATHS.ADMIN.DASHBOARD : PATHS.STUDENT.DASHBOARD}
-          className={({ isActive }) => `neu-icon-btn ${isActive ? 'active' : ''}`}
+          className={({ isActive }) => `mobile-nav-item ${isActive ? 'active' : ''}`}
         >
           <LayoutDashboard size={22} />
           <span>Home</span>
@@ -70,7 +70,7 @@ export default function MobileNav({ onToggleSidebar, role }) {
         {isTeacher && (
           <NavLink
             to={PATHS.STAFF.ASSIGNMENTS}
-            className={({ isActive }) => `neu-icon-btn ${isActive ? 'active' : ''}`}
+            className={({ isActive }) => `mobile-nav-item ${isActive ? 'active' : ''}`}
           >
             <Users size={22} />
             <span>Classes</span>
@@ -80,7 +80,7 @@ export default function MobileNav({ onToggleSidebar, role }) {
         {isAdmin && (
           <NavLink
             to={PATHS.ADMIN.ACADEMICS_BASE}
-            className={({ isActive }) => `neu-icon-btn ${isActive ? 'active' : ''}`}
+            className={({ isActive }) => `mobile-nav-item ${isActive ? 'active' : ''}`}
           >
             <Users size={22} />
             <span>Academic</span>
@@ -90,7 +90,7 @@ export default function MobileNav({ onToggleSidebar, role }) {
         {isStudent && (
           <NavLink
             to={PATHS.STUDENT.SUBJECTS}
-            className={({ isActive }) => `neu-icon-btn ${isActive ? 'active' : ''}`}
+            className={({ isActive }) => `mobile-nav-item ${isActive ? 'active' : ''}`}
           >
             <Users size={22} />
             <span>Subjects</span>
@@ -99,13 +99,13 @@ export default function MobileNav({ onToggleSidebar, role }) {
 
         <NavLink
           to={isTeacher ? PATHS.STAFF.PROFILE : isAdmin ? PATHS.ADMIN.PROFILE : PATHS.STUDENT.PROFILE}
-          className={({ isActive }) => `neu-icon-btn ${isActive ? 'active' : ''}`}
+          className={({ isActive }) => `mobile-nav-item ${isActive ? 'active' : ''}`}
         >
           <UserCircle size={22} />
           <span>Profile</span>
         </NavLink>
 
-        <button className="neu-icon-btn" onClick={onToggleSidebar}>
+        <button className="mobile-nav-item" onClick={onToggleSidebar}>
           <Menu size={22} />
           <span>More</span>
         </button>

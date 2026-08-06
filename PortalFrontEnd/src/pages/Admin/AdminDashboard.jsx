@@ -128,9 +128,10 @@ const AdminDashboard = () => {
         )}
 
         {/* Readiness Command Center (Phase 1) */}
-        {stats.readiness_score < 100 && !stats.loading && (
+        {(stats.loading || stats.readiness_score < 100) && (
           <motion.div variants={itemVariants} className="u-mb-8">
             <ReadinessCommandCenter
+              isLoading={stats.loading}
               readiness={stats.readiness_score}
               roadmap={stats.roadmap}
               counts={stats.counts}
