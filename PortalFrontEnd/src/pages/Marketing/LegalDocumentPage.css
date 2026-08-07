@@ -1,0 +1,387 @@
+:root {
+  color-scheme: dark;
+}
+
+.legal-doc-page {
+  min-height: 100vh;
+  background:
+    radial-gradient(circle at top left, rgba(57, 188, 255, 0.16), transparent 34%),
+    linear-gradient(135deg, #07131f 0%, #0f172a 100%);
+  color: #f8fafc;
+  padding: 2rem 1.25rem 3rem;
+}
+
+.legal-doc-shell {
+  max-width: 980px;
+  margin: 0 auto;
+}
+
+.legal-doc-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: 1rem;
+  border: 1px solid rgba(148, 163, 184, 0.28);
+  background: rgba(15, 23, 42, 0.7);
+  color: #e2e8f0;
+  padding: 0.7rem 1rem;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: transform 0.2s ease, border-color 0.2s ease;
+}
+
+.legal-doc-back:hover {
+  transform: translateY(-2px);
+  border-color: rgba(45, 212, 191, 0.45);
+}
+
+.legal-doc-card {
+  border: 1px solid rgba(148, 163, 184, 0.24);
+  border-radius: 28px;
+  background: rgba(2, 6, 23, 0.72);
+  box-shadow: 0 24px 60px rgba(2, 6, 23, 0.35);
+  overflow: hidden;
+}
+
+.legal-doc-hero {
+  padding: 2rem 2rem 1.5rem;
+  border-bottom: 1px solid rgba(148, 163, 184, 0.18);
+  background: linear-gradient(135deg, rgba(45, 212, 191, 0.12), rgba(14, 165, 233, 0.08));
+}
+
+.legal-doc-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.45rem 0.75rem;
+  border-radius: 999px;
+  font-size: 0.76rem;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: #67e8f9;
+  background: rgba(8, 145, 178, 0.18);
+  border: 1px solid rgba(34, 211, 238, 0.2);
+}
+
+.legal-draft-banner {
+  margin-top: 0.8rem;
+  display: inline-block;
+  padding: 0.35rem 0.65rem;
+  border-radius: 999px;
+  background: rgba(245, 158, 11, 0.12);
+  color: #ffb020;
+  font-weight: 700;
+  font-size: 0.85rem;
+  border: 1px solid rgba(245, 158, 11, 0.18);
+}
+
+.legal-doc-hero h1 {
+  margin: 0.9rem 0 0.6rem;
+  font-size: clamp(1.8rem, 3vw, 2.5rem);
+  line-height: 1.12;
+}
+
+.legal-doc-hero p {
+  margin: 0;
+  color: #cbd5e1;
+  line-height: 1.7;
+  max-width: 74ch;
+}
+
+
+.legal-doc-status {
+  display: inline-flex;
+  margin-top: 0.9rem;
+  padding: 0.5rem 0.75rem;
+  border-radius: 10px;
+  border: 1px solid rgba(245, 158, 11, 0.22);
+  background: rgba(245, 158, 11, 0.1);
+  color: #fbbf24;
+  font-size: 0.85rem;
+  font-weight: 700;
+}
+
+.legal-table-wrap {
+  width: 100%;
+  overflow-x: auto;
+  margin: 1rem 0;
+  border: 1px solid rgba(148, 163, 184, 0.18);
+  border-radius: 10px;
+}
+
+.legal-table-wrap table {
+  width: 100%;
+  min-width: 680px;
+  border-collapse: collapse;
+  color: #cbd5e1;
+}
+
+.legal-markdown-th,
+.legal-markdown-td {
+  padding: 0.75rem;
+  border-bottom: 1px solid rgba(148, 163, 184, 0.16);
+  border-right: 1px solid rgba(148, 163, 184, 0.12);
+  text-align: left;
+  vertical-align: top;
+}
+
+.legal-markdown-th {
+  color: #f8fafc;
+  background: rgba(255, 255, 255, 0.06);
+  font-size: 0.82rem;
+}
+
+.legal-markdown-td {
+  font-size: 0.88rem;
+  line-height: 1.55;
+}
+.legal-doc-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-top: 1rem;
+  color: #94a3b8;
+  font-size: 0.92rem;
+}
+
+.legal-doc-meta-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.45rem 0.7rem;
+  border-radius: 999px;
+  color: #f8fafc;
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.legal-doc-content {
+  padding: 1.2rem 2rem 2rem;
+}
+
+.legal-doc-section {
+  display: grid;
+  grid-template-columns: 56px 1fr;
+  gap: 1rem;
+  padding: 1rem 0;
+  border-bottom: 1px solid rgba(148, 163, 184, 0.16);
+}
+
+.legal-doc-section:last-child {
+  border-bottom: none;
+}
+
+.legal-doc-section-number {
+  font-size: 0.92rem;
+  font-weight: 700;
+  color: #67e8f9;
+}
+
+.legal-markdown-article {
+  color: #cbd5e1;
+}
+
+.legal-markdown-heading {
+  margin: 0 0 0.6rem;
+  color: #f8fafc;
+}
+
+.legal-markdown-paragraph {
+  margin: 0 0 0.9rem;
+  color: #cbd5e1;
+  line-height: 1.7;
+}
+
+.legal-markdown-list {
+  margin: 0 0 0.9rem 1.1rem;
+}
+
+.legal-markdown-list-item {
+  margin: 0.35rem 0;
+}
+
+.legal-doc-section h2 {
+  margin: 0 0 0.55rem;
+  font-size: 1.1rem;
+  color: #f8fafc;
+}
+
+.legal-doc-section p {
+  margin: 0 0 0.7rem;
+  color: #cbd5e1;
+  line-height: 1.7;
+}
+
+@media (max-width: 680px) {
+  .legal-doc-page {
+    padding: 1rem 0.8rem 2rem;
+  }
+
+  .legal-doc-hero,
+  .legal-doc-content {
+    padding-left: 1rem;
+    padding-right: 1rem;
+  }
+
+  .legal-doc-section {
+    grid-template-columns: 1fr;
+    gap: 0.4rem;
+  }
+}
+
+.legal-doc-page-embedded {
+  min-height: auto;
+  padding: 0;
+  background: transparent;
+}
+
+.legal-doc-page-embedded .legal-doc-shell {
+  max-width: none;
+}
+
+.legal-doc-page-embedded .legal-doc-card {
+  border: none;
+  border-radius: 18px;
+  box-shadow: none;
+}
+
+.legal-markdown-title {
+  margin: 0 0 1rem;
+  color: #f8fafc;
+  font-size: clamp(1.55rem, 2.5vw, 2.1rem);
+  line-height: 1.16;
+}
+
+.legal-markdown-subheading {
+  margin: 1.25rem 0 0.55rem;
+  color: #f8fafc;
+  font-size: 1rem;
+}
+
+.legal-markdown-heading {
+  margin: 1.5rem 0 0.65rem;
+}
+
+.legal-markdown-strong {
+  color: #f8fafc;
+  font-weight: 700;
+}
+
+.legal-markdown-link {
+  color: #67e8f9;
+  text-decoration: underline;
+  text-underline-offset: 0.18em;
+}
+
+.legal-markdown-article > *:last-child {
+  margin-bottom: 0;
+}
+
+.legal-doc-hero-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+
+.legal-doc-download {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  border: 1px solid rgba(34, 211, 238, 0.22);
+  background: rgba(255, 255, 255, 0.08);
+  color: #f8fafc;
+  padding: 0.62rem 0.85rem;
+  border-radius: 10px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 0.2s ease, border-color 0.2s ease, transform 0.2s ease;
+}
+
+.legal-doc-download:hover:not(:disabled) {
+  transform: translateY(-1px);
+  border-color: rgba(34, 211, 238, 0.42);
+  background: rgba(34, 211, 238, 0.12);
+}
+
+.legal-doc-download:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+
+@media print {
+  @page {
+    margin: 0.65in;
+  }
+
+  body.printing-legal-document * {
+    visibility: hidden !important;
+  }
+
+  body.printing-legal-document .legal-doc-card,
+  body.printing-legal-document .legal-doc-card * {
+    visibility: visible !important;
+  }
+
+  body.printing-legal-document .legal-doc-card {
+    position: absolute !important;
+    inset: 0 auto auto 0 !important;
+    width: 100% !important;
+    border: none !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+    overflow: visible !important;
+    background: #ffffff !important;
+    color: #111827 !important;
+  }
+
+  body.printing-legal-document .legal-doc-page,
+  body.printing-legal-document .legal-doc-page-embedded,
+  body.printing-legal-document .legal-doc-shell {
+    min-height: auto !important;
+    max-width: none !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    background: #ffffff !important;
+  }
+
+  body.printing-legal-document .legal-doc-hero {
+    padding: 0 0 0.22in !important;
+    background: #ffffff !important;
+    border-bottom: 1px solid #d1d5db !important;
+  }
+
+  body.printing-legal-document .legal-doc-content {
+    padding: 0.22in 0 0 !important;
+  }
+
+  body.printing-legal-document .legal-doc-back,
+  body.printing-legal-document .legal-doc-badge,
+  body.printing-legal-document .legal-doc-download,
+  body.printing-legal-document .legal-doc-meta-pill,
+  body.printing-legal-document .modal-close {
+    display: none !important;
+  }
+
+  body.printing-legal-document .legal-doc-hero h1,
+  body.printing-legal-document .legal-markdown-title,
+  body.printing-legal-document .legal-markdown-heading,
+  body.printing-legal-document .legal-markdown-subheading,
+  body.printing-legal-document .legal-markdown-strong {
+    color: #111827 !important;
+  }
+
+  body.printing-legal-document .legal-doc-meta,
+  body.printing-legal-document .legal-markdown-article,
+  body.printing-legal-document .legal-markdown-paragraph,
+  body.printing-legal-document .legal-markdown-list,
+  body.printing-legal-document .legal-markdown-list-item {
+    color: #374151 !important;
+  }
+
+  body.printing-legal-document .legal-markdown-link {
+    color: #075985 !important;
+  }
+}

@@ -7,6 +7,7 @@ import UnknownSchool from './pages/Common/UnknownSchool'
 
 const LandingPage = lazy(() => import('./pages/Marketing/LandingPage'))
 const PrivacyPolicy = lazy(() => import('./pages/Marketing/PrivacyPolicy'))
+const LegalDocumentPage = lazy(() => import('./pages/Marketing/LegalDocumentPage'))
 import { router } from './routes' 
 import { Crown } from 'lucide-react'
 import logo from './assets/logo.png'
@@ -103,6 +104,7 @@ function App() {
             <Routes>
               <Route path="/" element={<LandingPage />} />
               <Route path="/privacy" element={<PrivacyPolicy />} />
+              <Route path="/legal/*" element={<LegalDocumentPage />} />
               {/* Catch-all: redirect unknown marketing paths to home */}
               <Route path="*" element={<LandingPage />} />
             </Routes>

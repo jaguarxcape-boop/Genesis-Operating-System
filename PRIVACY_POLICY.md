@@ -1,277 +1,226 @@
 # Privacy Policy
 
-**Genesis Operating System**
-**Effective Date:** June 12, 2026
-**Last Updated:** June 12, 2026
+**Genesis OS**
+**Effective Date:** August 7, 2026
+**Last Updated:** August 7, 2026
 
 ---
 
 ## 1. Introduction
 
-Welcome to **Genesis Operating System** ("Genesis OS," "we," "our," or "us"). Genesis OS is a web-based school management platform designed to help Ghanaian educational institutions govern their operations, secure their revenue, and automate compliance with Ghana Education Service (GES) requirements.
+This Privacy Policy explains how Genesis OS ("Genesis OS," "we," "our," or "us") collects, uses, stores, shares, and protects personal data through the Genesis OS web application and related services.
 
-This Privacy Policy explains how we collect, use, store, share, and protect information about users ("you," "your") who access or use our web application at **[genesisengine.org](https://genesisengine.org)** (the "Platform").
+Genesis OS is a school-management platform used by educational institutions to manage student records, staff records, academic operations, finance, and communications. In practice, the subscribing school is usually the entity that determines the purposes and means of processing for school-related data, while Genesis OS provides the platform and technical services on the school’s behalf.
 
-**By accessing or using Genesis OS, you acknowledge that you have read and understood this Privacy Policy and agree to its terms.** If you do not agree, please discontinue use of the Platform immediately.
-
-> **Note for School Administrators:** Genesis OS operates on a **multi-tenant model**. Each school ("Institution") that subscribes to Genesis OS is an independent data controller for the personal data of its students, parents, and staff. Genesis OS acts as a **data processor** on behalf of your Institution. Administrators are responsible for ensuring their use of the Platform complies with applicable law, including obtaining any necessary consents from students, parents, and staff.
+By using the Platform, you acknowledge that you have read and understood this Privacy Policy. If you do not agree with this policy, you should stop using the Platform.
 
 ---
 
-## 2. Information We Collect
+## 2. Who We Are and Our Role
 
-We collect information in three ways: information you provide directly, information collected automatically, and information received from third parties.
+Genesis OS is a service provider and processor for the educational institutions that use the Platform. The school or institution that subscribes to Genesis OS is generally the data controller for the personal data it collects and instructs us to process.
 
-### 2.1 Information You Provide Directly
-
-When school administrators register their Institution and when staff or students are onboarded, the following personal data may be collected and stored on the Platform:
-
-**User Account Data (all roles):**
-- Full name (first name, last name, and other names)
-- Email address
-- Username
-- Account role (e.g., Administrator, Teacher, Student, Vice Principal, Principal)
-- Profile picture / photograph (uploaded to Cloudinary)
-- Approval status and account activation state
-
-**Staff-Specific Data:**
-- Employee ID
-- Professional qualification and specialisation
-- Designation (e.g., Subject Teacher, Head of Department, Vice Principal)
-- Department assignment
-- Employment status
-
-**Student-Specific Data:**
-- Student identification number
-- Academic year and class/form assignment
-- Academic records, grades, and examination results
-- Attendance records
-- Fee account balances and payment history
-
-**Financial Data:**
-- School fee payment amounts and transaction records (processed via Paystack)
-- Fee allocation details and outstanding balances
-- Inter-school debt ledger entries (where applicable)
-
-**Communication Content:**
-- Any messages, notifications, or content you submit through the Platform
-
-### 2.2 Information Collected Automatically
-
-When you access and use the Platform, we and our service providers automatically collect certain technical information:
-
-- **Log Data:** IP address, date and time of access, pages or features viewed, HTTP request/response data
-- **Device Information:** Browser type and version, operating system, device type
-- **Session Information:** Authentication tokens (JWT), session duration, and activity logs
-- **Usage Data:** Features accessed, dashboard interactions, actions performed within the Platform (e.g., report generation, grade submissions)
-- **Error and Diagnostic Data:** Application errors, API response times, and performance metrics
-
-This data is collected to maintain Platform security, diagnose technical issues, and improve system performance. **We do not use automatically collected data for advertising or marketing purposes.**
-
-### 2.3 Information from Third Parties
-
-We receive limited information from the following third-party services integrated into the Platform:
-
-- **Paystack:** Confirmation of payment status and transaction reference numbers for school fee payments. We do not store full card or bank account details — these remain with Paystack.
-- **Cloudinary:** Storage metadata (file URLs and identifiers) for uploaded profile pictures and media files.
-- **Brevo (formerly Sendinblue):** Email delivery status and bounce notifications for transactional emails sent through the Platform.
-- **Turso (database host):** Our cloud-hosted database service; no additional data is received from Turso beyond what we store.
+Genesis OS processes personal data to provide the service, maintain security, operate reporting and finance features, and support the school’s administrative workflows.
 
 ---
 
-## 3. How We Use Your Information
+## 3. Scope of This Policy
 
-We process your personal data for the following purposes and on the following legal bases under the **Ghana Data Protection Act, 2012 (Act 843)**:
+This policy applies to information collected through the Genesis OS application, APIs, login flows, uploaded files, email notifications, payment integrations, and supporting infrastructure.
 
-| Purpose | Legal Basis |
-|---|---|
-| Creating and managing user accounts and Institution tenants | **Consent** (account registration) / **Contract** (service agreement with the school) |
-| Authenticating users and maintaining secure sessions | **Legitimate interest** (Platform security) |
-| Processing school fee payments via Paystack | **Contract** (service delivery) |
-| Generating academic records, report cards, and GES-compliant documentation | **Contract** (service delivery to the Institution) |
-| Sending transactional emails (e.g., account creation notices, password resets) | **Contract** / **Legitimate interest** |
-| Maintaining the Inter-School Debt Ledger between subscribing institutions | **Contract** / **Legitimate interest** (revenue protection) |
-| Monitoring Platform performance, diagnosing errors, and improving features | **Legitimate interest** (service improvement) |
-| Complying with legal obligations and responding to lawful requests from authorities | **Legal obligation** |
-
-**We do not use your personal data for:**
-- Targeted advertising or behavioural marketing
-- Selling, renting, or trading data to third parties
-- Automated decision-making or profiling that produces legal effects on individuals
+The Platform uses tenant-based access controls, which means data belonging to one school is not intended to be visible to another school’s users.
 
 ---
 
-## 4. How We Share and Disclose Your Information
+## 4. Categories of People Whose Information We Process
 
-We do not sell your personal data. We do not share your personal data with advertising networks. We share data only in the following limited circumstances:
+We may process personal data about:
 
-### 4.1 Sub-Processors and Service Providers
-
-We engage trusted third-party service providers who process data strictly on our behalf and under contractual data processing agreements:
-
-| Service Provider | Purpose | Data Shared |
-|---|---|---|
-| **Paystack** | School fee payment processing | Transaction amount, user identifier, school identifier |
-| **Cloudinary** | Media file storage (profile pictures, documents) | Uploaded file content and metadata |
-| **Brevo** | Transactional email delivery | Name, email address, email content |
-| **Turso** | Cloud-hosted database | All Platform data (encrypted at rest) |
-| **Render** | Application hosting and server infrastructure | All data processed by the application |
-
-All sub-processors are contractually required to protect your data and use it only for the specific services they provide.
-
-### 4.2 Within Your Institution (Multi-Tenant Access)
-
-Data is **strictly isolated per Institution (school)**. Data belonging to one school is not accessible to users of another school. Within a school, data is accessible to authorised users based on their assigned role:
-
-- **Principals / Administrators** have broad access to institutional data
-- **Vice Principals** have access defined by their assigned function
-- **Heads of Department** access data relevant to their department
-- **Teachers** access data relevant to their assigned classes and subjects
-- **Students** access only their own academic records (if student-facing access is enabled)
-
-### 4.3 Legal Obligations
-
-We may disclose your personal data when required to do so by applicable law, court order, or at the request of a government authority, including the **Data Protection Commission of Ghana**. We will notify affected users to the extent permitted by law.
-
-### 4.4 Business Transfers
-
-In the event of a merger, acquisition, restructuring, or sale of assets, your data may be transferred to a successor entity. We will notify you before your data becomes subject to a different privacy policy.
+- Students and former students
+- Parents, guardians, and sponsors
+- Teachers, staff, and administrators
+- Other users with access to the Platform
 
 ---
 
-## 5. Tracking Technologies and Cookies
+## 5. Information We Collect and Process
 
-### 5.1 What We Use
+The Platform processes several categories of information depending on the feature in use.
 
-Genesis OS is a web application that uses the following technologies to manage your session and improve your experience:
+### 5.1 Account and profile information
+We may process names, usernames, email addresses, phone numbers, roles, profile photos, approval status, and account credentials or password hashes for user authentication.
 
-| Technology | Purpose |
-|---|---|
-| **JWT (JSON Web Tokens)** | Secure authentication tokens stored in your browser's local storage to maintain your logged-in session |
-| **Session Cookies** | Short-lived browser cookies used to manage authenticated sessions |
-| **Browser Local Storage** | Used to remember user preferences (e.g., active academic year, UI state) locally on your device |
+### 5.2 Student and guardian information
+For student records, we may process admission numbers, dates of birth, gender, nationality, religion, addresses, guardian names, guardian contact details, emergency information, previous-school information, and student portal access data.
 
-We do **not** use third-party advertising cookies, tracking pixels, or analytics cookies (e.g., Google Analytics, Facebook Pixel).
+### 5.3 Staff and employment information
+For staff and teachers, we may process employee IDs, hire dates, employment status, qualifications, departments, contact details, addresses, national ID or similar identification information, bank/payment-channel details, emergency contacts, and role-related assignments.
 
-### 5.2 How to Manage Cookies
+### 5.4 Academic, attendance, and conduct information
+We may process class or form assignments, subject data, assessment scores, examination results, report-card data, attendance records, conduct comments, remarks, disciplinary incidents, merit/de-merit information, and related audit records.
 
-You can control cookie and local storage behaviour through your browser settings. Please note that disabling cookies or clearing local storage may log you out of the Platform and prevent certain features from working correctly. Consult your browser's help documentation for instructions.
+### 5.5 Health and safety information
+Where a school uses the Platform for health or safety purposes, we may process limited medical or welfare information such as allergies, blood group, or medical conditions. This information is handled as a restricted category of personal data and is only processed where necessary for the school’s educational or safeguarding purposes.
 
----
+### 5.6 Financial and payment information
+We may process fee assessments, invoices, payment histories, ledger balances, transaction references, payment statuses, and receipt-related information. Genesis OS does not normally collect raw card numbers, bank account numbers, or mobile-money PINs directly; those are handled by the payment service provider when a payment is initiated.
 
-## 6. Data Retention and Security
+### 5.7 Files, media, and uploads
+The Platform can store uploaded documents, images, birth certificates, report cards, BECE results, student photos, staff photos, and other files attached to school records.
 
-### 6.1 How Long We Keep Your Data
-
-We retain personal data for as long as necessary to fulfil the purposes described in this Policy, or as required by law:
-
-| Data Category | Retention Period |
-|---|---|
-| Active user accounts | Duration of active subscription + 12 months |
-| Financial transaction records (school fees) | 7 years (Ghanaian financial record-keeping standard) |
-| Academic records (grades, reports) | Duration of active subscription + 12 months (Institutions should export records before cancellation) |
-| Server logs and diagnostic data | 90 days |
-| Deleted/deactivated accounts | 30 days, then permanently deleted |
-
-When a subscribing school terminates its Genesis OS subscription, we will provide a data export period of **30 days** after which Institution data will be permanently deleted from our systems.
-
-### 6.2 How We Protect Your Data
-
-We implement industry-standard security measures to protect your personal data, including:
-
-- **Encryption in Transit:** All data transmitted between your browser and our servers is encrypted using TLS/HTTPS.
-- **Encryption at Rest:** Database contents stored on Turso are encrypted at rest.
-- **Authentication Security:** User passwords are hashed using Django's built-in PBKDF2 algorithm. Authenticated sessions use short-lived JWT tokens.
-- **Access Controls:** Role-based permissions enforce strict data access boundaries between users and between Institutions.
-- **Multi-Tenant Isolation:** All database queries are filtered by Institution (school) to prevent cross-tenant data access.
-- **CORS Protection:** Cross-Origin Resource Sharing policies restrict which domains may make API requests to the Platform.
-- **CSRF Protection:** Django's built-in CSRF middleware protects against cross-site request forgery attacks.
-
-Despite these measures, no system is 100% secure. In the event of a data breach that poses a risk to individuals' rights, we will notify affected users and the Data Protection Commission of Ghana as required by law.
+### 5.8 Technical, usage, and security information
+We may collect IP addresses, browser and device information, authentication tokens, login events, security audit events, application errors, performance data, and related logs. Some of this information may be transmitted to monitoring or error-tracking services to diagnose issues.
 
 ---
 
-## 7. International Data Transfers
+## 6. How We Collect Information
 
-Genesis OS stores and processes data using the following infrastructure located outside Ghana:
+We collect data in several ways:
 
-| Service | Server Location |
-|---|---|
-| **Turso** (database) | AWS EU-West-1 (Dublin, Ireland) |
-| **Render** (application hosting) | United States |
-| **Cloudinary** (media storage) | Distributed CDN (global) |
-| **Brevo** (email) | European Union |
-
-By using Genesis OS, you acknowledge that your data may be transferred to and processed in countries outside Ghana. We take steps to ensure that these transfers comply with applicable data protection requirements, including relying on the data protection commitments of our sub-processors.
-
-If you have concerns about international data transfers, please contact us using the details in Section 11.
+1. Directly from the school, staff, or administrators when records are created or updated.
+2. Directly from students, parents, guardians, or other users through portal forms and account actions.
+3. Automatically from the Platform when a user logs in, browses the application, uploads files, submits forms, or triggers background processes.
+4. From third-party services that support the Platform, such as payment gateways, email providers, monitoring providers, and cloud storage services.
 
 ---
 
-## 8. Privacy Rights of Users
+## 7. How We Use Personal Data
 
-### 8.1 Rights Under the Ghana Data Protection Act, 2012 (Act 843)
+We use personal data to:
 
-As a data subject under Ghana's Data Protection Act, you have the following rights with respect to your personal data:
+- Provide the school-management service and related features
+- Authenticate users and enforce role-based and school-based access controls
+- Manage student, staff, academic, attendance, conduct, and reporting workflows
+- Support school finance, invoicing, and payment processing
+- Send transactional communications such as account notices, password resets, and payment receipts
+- Maintain security, auditability, and operational reliability
+- Diagnose errors and improve performance
 
-- **Right of Access:** You have the right to request confirmation of whether we hold your personal data and to receive a copy of it.
-- **Right to Correction:** You have the right to request that inaccurate or incomplete personal data be corrected.
-- **Right to Erasure:** You have the right to request deletion of your personal data, subject to legal obligations and legitimate interests that require us to retain it.
-- **Right to Object:** You have the right to object to processing of your personal data in certain circumstances.
-- **Right to Data Portability:** Where technically feasible, you have the right to receive your personal data in a structured, machine-readable format.
-- **Right to Withdraw Consent:** Where processing is based on consent, you have the right to withdraw consent at any time without affecting the lawfulness of prior processing.
-
-> **Note for School Staff and Students:** Because Genesis OS operates as a **data processor** on behalf of your school (the data controller), many data requests (e.g., correction of records, deletion) should be directed to your school's administrator in the first instance. We will cooperate with schools to fulfil verified user requests.
-
-To exercise any of the above rights, contact us at **privacy@genesisengine.org**. We will respond within **30 days** of receiving a verified request.
-
-You also have the right to lodge a complaint with the **Data Protection Commission of Ghana** if you believe your rights have been violated:
-**Website:** [www.dataprotection.org.gh](https://www.dataprotection.org.gh)
+We do not use personal data for advertising, behavioural marketing, or data brokering.
 
 ---
 
-## 9. Children's Privacy
+## 8. Legal Bases and Purposes
 
-Genesis OS is an **institutional platform** deployed by and administered through schools. The Platform may be used by or may contain data relating to students who are under the age of 18, including students under the age of 13.
+Where applicable, Genesis OS processes data on the basis of:
 
-**We do not knowingly collect personal data directly from children.** All user accounts on the Platform are created and managed by authorised school administrators, not directly by students or parents. Student data entered into the Platform is done so by the subscribing school under the school's own responsibility.
+- Contract: to provide the service requested by the school
+- Legitimate interests: to maintain security, protect systems, manage access, diagnose issues, and operate the Platform
+- Legal obligation: where we are required to retain records or respond to lawful requests
+- Consent: where a school or user has explicitly provided consent for a specific processing activity, particularly where special-category data or child-related data is involved
 
-School administrators who use Genesis OS to manage student data are responsible for:
-- Obtaining any required parental or guardian consent for processing student data
-- Ensuring that student data is accurate, limited to what is necessary, and protected appropriately
-- Complying with applicable laws relating to children's data (including the Children's Act, 1998 (Act 560) of Ghana)
-
-If you believe that personal data of a child has been collected on our Platform without proper authorisation, please contact us immediately at **privacy@genesisengine.org** and we will take prompt action.
+The school remains responsible for deciding the lawful basis for the school’s own data-processing activities and for providing any notices required by applicable law.
 
 ---
 
-## 10. Changes to This Privacy Policy
+## 9. Children and Guardian-Related Data
 
-We may update this Privacy Policy from time to time to reflect changes in our practices, services, or applicable law. When we make material changes, we will:
+Genesis OS is used in schools, and this may involve the processing of data relating to children. The Platform may allow students to access academic information or submit school-related requests through a student portal.
 
-1. Update the **"Last Updated"** date at the top of this document.
-2. Post a prominent notice within the Platform and/or send an email notification to registered administrators.
-3. Where required by law, seek fresh consent.
-
-Your continued use of Genesis OS after the effective date of any changes constitutes your acceptance of the updated Privacy Policy. We encourage you to review this Policy periodically.
+Because the school is the institution that determines how student data is used, parents and guardians should direct questions about collection, access, correction, or deletion of child-related data to the relevant school administration. Genesis OS will support the school’s requests and provide the tools needed to manage such requests where technically feasible.
 
 ---
 
-## 11. Contact Information
+## 10. Cookies, Browser Storage, and Similar Technologies
 
-If you have any questions, concerns, or requests regarding this Privacy Policy or the handling of your personal data, please contact us at:
+The Platform uses browser-based storage and monitoring technologies to maintain authentication state and operate the service.
 
-**Genesis Operating System — Privacy Office**
-📧 **Email:** [privacy@genesisengine.org](mailto:privacy@genesisengine.org)
-🌐 **Website:** [genesisengine.org](https://genesisengine.org)
+- The web app stores session-related authentication tokens and user state in the browser’s session storage.
+- The Platform may use error-reporting and monitoring tools that collect technical information about errors and interactions.
+- The Platform is not designed primarily for advertising or third-party tracking.
 
-We are committed to resolving all privacy-related enquiries promptly and transparently. For requests relating to data access, correction, or deletion, please include:
-- Your full name and registered email address
-- The name of your Institution (school) if applicable
-- A clear description of your request
-
-We will acknowledge your request within **5 business days** and provide a full response within **30 days**.
+You may clear browser storage or cookies through your browser settings, though doing so may interrupt or terminate your session.
 
 ---
 
-*This Privacy Policy was drafted in accordance with the **Ghana Data Protection Act, 2012 (Act 843)**, and general international data protection best practices. It does not constitute legal advice. Genesis OS recommends that Institutions consult with a qualified legal professional to ensure their own compliance obligations are fully met.*
+## 11. Sharing of Personal Data
+
+We do not sell personal data. We may share information only where necessary to operate the service or comply with law.
+
+We may share data with:
+
+- Authorized school staff and administrators
+- Service providers that support the Platform, such as payment processors, email providers, cloud storage providers, hosting providers, and monitoring providers
+- Legal or regulatory authorities where required by law
+- Successors or acquirers in connection with a business transfer, where appropriate and lawful
+
+---
+
+## 12. Third-Party Services and Processors
+
+The Platform currently uses or may use the following categories of service providers:
+
+- Payment processors for fee payments and payment verification
+- Transactional email providers for account notices and payment receipts
+- Error monitoring and diagnostics providers
+- Cloud storage providers for uploaded files and media
+- Hosting and database providers for the application and data storage
+
+These providers may process personal data on our behalf as part of delivering the service. The exact service providers used may vary by deployment and configuration.
+
+---
+
+## 13. International Transfers
+
+Because the Platform is hosted and operated using cloud-based services, personal data may be transferred to, stored in, or accessed from jurisdictions outside the country where the school is located. Where this occurs, we use service providers and safeguards intended to support the protection of personal data.
+
+---
+
+## 14. Data Security
+
+We implement technical and organizational safeguards intended to protect personal data, including:
+
+- HTTPS/TLS for web traffic
+- Role-based and tenant-based access restrictions
+- Authentication controls and session management
+- Logging and audit trails for security-related events
+- Storage controls for uploaded files and school records
+
+No system is completely secure, and users should also protect their own login credentials.
+
+---
+
+## 15. Data Retention
+
+We retain personal data for as long as needed to provide the service, satisfy the school’s operational needs, meet legal or regulatory obligations, and support legitimate security or audit requirements.
+
+In practice:
+
+- Active account and school record data may be retained while the school uses the service and for any additional period required by applicable law or contractual arrangements.
+- Academic, attendance, finance, and conduct records may be retained as long as they remain relevant to the school’s operations and any legal retention requirements.
+- Security logs, audit records, and similar immutable records may be kept for longer periods because they are important for investigations, accountability, and compliance.
+- When data is deleted or a user account is deactivated, the Platform may retain data for a limited period where necessary to complete deletion workflows, protect against fraud, or satisfy legal obligations.
+
+---
+
+## 16. Your Rights
+
+Depending on the applicable law and the role of the school as data controller, individuals may have rights to:
+
+- Access their personal data
+- Request correction of inaccurate or incomplete data
+- Request deletion or restriction of certain data, where permitted
+- Object to certain processing activities
+- Lodge a complaint with the relevant supervisory authority
+
+Because the school typically controls the school’s own data processing and records, requests relating to student, parent, or staff data should generally be directed to the relevant school administrator or data protection contact at the school. Genesis OS will assist where possible and where technically feasible.
+
+---
+
+## 17. Changes to This Policy
+
+We may update this Privacy Policy from time to time to reflect changes to the Platform, new features, service providers, or applicable legal requirements. When material changes are made, we will update the “Last Updated” date and may notify administrators through the Platform or by other reasonable means.
+
+---
+
+## 18. Contact Us
+
+If you have questions about this Privacy Policy or the way Genesis OS handles personal data, please contact the Platform support team or the relevant school administrator.
+
+**Genesis Operating System**
+Email: privacy@genesisengine.org
+Website: genesisengine.org
+
+---
+
+This Privacy Policy is intended to describe the current practices of Genesis OS as implemented in the Platform. It is provided for informational purposes and should be read together with any school-specific privacy notices or contractual terms applicable to the institution using the service.

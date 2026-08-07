@@ -240,7 +240,10 @@
 ══════════════════════════════════════════ */
 .pp-sidebar {
   position: sticky;
-  top: 80px;
+  top: 96px;
+  align-self: start;
+  max-height: calc(100vh - 112px);
+  overflow-y: auto;
   height: fit-content;
   padding-right: 1.5rem;
   border-right: 1px solid var(--glass-border);
@@ -877,4 +880,102 @@
   .pp-section-title { font-size: 1.1rem; }
   .pp-contact-card { padding: 1rem; }
   .pp-table { min-width: 320px; }
+}
+
+.pp-topbar-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.6rem;
+  flex-shrink: 0;
+}
+
+.pp-download-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  background: hsla(189, 94%, 43%, 0.1);
+  border: 1px solid hsla(189, 94%, 43%, 0.2);
+  color: hsl(var(--cyan-400));
+  border-radius: 10px;
+  padding: 0.5rem 0.875rem;
+  font-size: 0.8rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  font-family: var(--font-main);
+  white-space: nowrap;
+}
+
+.pp-download-btn:hover:not(:disabled) {
+  background: hsla(189, 94%, 43%, 0.18);
+}
+
+.pp-download-btn:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+
+@media (max-width: 520px) {
+  .pp-download-btn span {
+    display: none;
+  }
+}
+
+@media print {
+  @page {
+    margin: 0.65in;
+  }
+
+  body.printing-privacy-policy * {
+    visibility: hidden !important;
+  }
+
+  body.printing-privacy-policy .pp-markdown-content,
+  body.printing-privacy-policy .pp-markdown-content * {
+    visibility: visible !important;
+  }
+
+  body.printing-privacy-policy .pp-markdown-content {
+    position: absolute !important;
+    inset: 0 auto auto 0 !important;
+    width: 100% !important;
+    max-width: none !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    background: #ffffff !important;
+    color: #111827 !important;
+    box-shadow: none !important;
+    border: none !important;
+  }
+
+  body.printing-privacy-policy .pp-root,
+  body.printing-privacy-policy .pp-layout,
+  body.printing-privacy-policy .pp-main {
+    display: block !important;
+    min-height: auto !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    background: #ffffff !important;
+  }
+
+  body.printing-privacy-policy .pp-topbar,
+  body.printing-privacy-policy .pp-sidebar,
+  body.printing-privacy-policy .pp-glow,
+  body.printing-privacy-policy .pp-toc-overlay {
+    display: none !important;
+  }
+
+  body.printing-privacy-policy .pp-markdown-heading,
+  body.printing-privacy-policy .pp-markdown-subheading,
+  body.printing-privacy-policy .pp-markdown-content h1,
+  body.printing-privacy-policy .pp-markdown-content strong {
+    color: #111827 !important;
+  }
+
+  body.printing-privacy-policy .pp-markdown-paragraph,
+  body.printing-privacy-policy .pp-markdown-list,
+  body.printing-privacy-policy .pp-markdown-list-item {
+    color: #374151 !important;
+  }
 }

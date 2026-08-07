@@ -1,9 +1,39 @@
+import fs from 'node:fs'
+import path from 'node:path'
+import { fileURLToPath } from 'node:url'
 import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
 
 // https://vite.dev/config/
 export default defineConfig({
-  plugins: [react()],
+  plugins: [
+    react(),
+    {
+      name: 'copy-legal-markdown',
+      buildStart() {
+        const projectRoot = path.resolve(fileURLToPath(import.meta.url), '..')
+        const repoRoot = path.resolve(projectRoot, '..')
+        const publicLegalDir = path.join(projectRoot, 'public', 'legal')
+
+        if (!fs.existsSync(publicLegalDir)) {
+          fs.mkdirSync(publicLegalDir, { recursive: true })
+        }
+
+        const files = [
+          { src: path.join(repoRoot, 'PRIVACY_POLICY.md'), dest: path.join(publicLegalDir, 'privacy-policy.md') },
+          { src: path.join(repoRoot, 'docs', 'legal', 'GENESIS_OS_TERMS_OF_SERVICE.md'), dest: path.join(publicLegalDir, 'terms-of-service.md') },
+          { src: path.join(repoRoot, 'docs', 'legal', 'GENESIS_OS_SCHOOL_SERVICE_AGREEMENT.md'), dest: path.join(publicLegalDir, 'school-service-agreement.md') },
+          { src: path.join(repoRoot, 'docs', 'legal', 'GENESIS_OS_DATA_PROCESSING_AGREEMENT.md'), dest: path.join(publicLegalDir, 'data-processing-agreement.md') }
+        ]
+
+        for (const file of files) {
+          if (fs.existsSync(file.src)) {
+            fs.copyFileSync(file.src, file.dest)
+          }
+        }
+      }
+    }
+  ],
   base: '/static/',
   server: {
     port: 5173,

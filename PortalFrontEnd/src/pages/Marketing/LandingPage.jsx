@@ -23,12 +23,14 @@ import {
   Users,
   BookOpen,
   CalendarDays,
-  WalletCards
+  WalletCards,
+  FileText
 } from 'lucide-react';
 import './LandingPage.css';
 import Logo from '../../components/Common/Logo';
 import { API_BASE_URL } from '../../api/config';
 import { usePremiumNotification } from '../../context/PremiumNotificationProvider';
+import LegalDocumentPage from './LegalDocumentPage';
 
 const MotionDiv = motion.div;
 const MotionSection = motion.section;
@@ -429,7 +431,7 @@ export default function LandingPage() {
           </div>
           <div className="faq-card">
             <h3>How secure is our school data?</h3>
-            <p>All data is fully isolated per tenant (school), encrypted in transit and at rest, and strictly compliant with the Ghana Data Protection Act 2012.</p>
+            <p>School data is isolated per tenant, protected with role-based access controls, secured in transit, and handled with Ghana data-protection obligations in mind.</p>
           </div>
           <div className="faq-card">
             <h3>What training and support do you offer?</h3>
@@ -456,16 +458,77 @@ export default function LandingPage() {
 
       {/* Footer */}
       <footer className="marketing-footer">
-        <div className="u-text-center">
-          <div className="marketing-logo u-justify-center u-mb-6">
-            <Logo size={28} />
-            <span>Genesis Operating System</span>
+        <div className="marketing-footer-shell">
+          <div className="marketing-footer-brand">
+            <div className="marketing-logo u-justify-center u-mb-4">
+              <Logo size={28} />
+              <span>Genesis OS</span>
+            </div>
+            <p className="u-text-muted u-text-sm u-mb-6">
+              A calm, secure operating layer for schools that want better control, clearer governance, and smoother daily operations.
+            </p>
+            <div className="marketing-footer-socials">
+              <Link to="/privacy" id="footer-privacy-link">Privacy policy</Link>
+              <a href="https://wa.me/233558851197" target="_blank" rel="noreferrer">WhatsApp support</a>
+            </div>
           </div>
-          <p className="u-text-muted u-text-sm u-mb-10">© 2026 Genesis Operating System Platform. Developed for the West African Educational Standard.</p>
-          <div className="u-flex u-justify-center u-gap-8 u-text-xs u-uppercase u-tracking-widest u-text-muted">
-            <Link to="/privacy" id="footer-privacy-link">Privacy</Link>
+
+          <div className="marketing-footer-legal">
+            <div className="marketing-footer-legal-header">
+              <p className="marketing-footer-eyebrow">Legal readiness</p>
+              <h3>Prepared for school review and lawyer finalisation.</h3>
+              <p>Review the current Blue Orbit Solutions Limited legal package for Genesis OS. These are pre-lawyer review drafts for launch preparation.</p>
+            </div>
+
+            <div className="marketing-footer-legal-grid">
+              <button className="marketing-footer-legal-card" onClick={() => setActiveModal('legal:privacy-policy')}>
+                <div className="marketing-footer-legal-card-top">
+                  <ShieldCheck size={16} />
+                  <span>Privacy Policy</span>
+                </div>
+                <p>How Genesis OS handles school, staff, student, parent, payment, upload, and technical data.</p>
+              </button>
+
+              <button className="marketing-footer-legal-card" onClick={() => setActiveModal('legal:terms-of-service')}>
+                <div className="marketing-footer-legal-card-top">
+                  <BookOpen size={16} />
+                  <span>Terms of Service</span>
+                </div>
+                <p>Platform terms for authorised users, student accounts, acceptable use, payments, providers, and liability alignment.</p>
+              </button>
+
+              <button className="marketing-footer-legal-card" onClick={() => setActiveModal('legal:school-service-agreement')}>
+                <div className="marketing-footer-legal-card-top">
+                  <School size={16} />
+                  <span>School Service Agreement</span>
+                </div>
+                <p>The Blue Orbit Solutions Limited contract framework for free launch, later per-student monthly pricing, support, and service responsibilities.</p>
+              </button>
+
+              <button className="marketing-footer-legal-card" onClick={() => setActiveModal('legal:data-processing-agreement')}>
+                <div className="marketing-footer-legal-card-top">
+                  <Lock size={16} />
+                  <span>Data Processing Agreement</span>
+                </div>
+                <p>Processing terms for school-controlled data, students, named launch subprocessors, incidents, export, and deletion.</p>
+              </button>
+
+              <button className="marketing-footer-legal-card" onClick={() => setActiveModal('legal:order-form-template')}>
+                <div className="marketing-footer-legal-card-top">
+                  <FileText size={16} />
+                  <span>Order Form Template</span>
+                </div>
+                <p>The school-specific signing template for free launch dates, pricing, modules, contacts, Paystack terms, and document precedence.</p>
+              </button>            </div>
+          </div>
+        </div>
+
+        <div className="marketing-footer-bottom">
+          <p className="u-text-muted u-text-sm">© 2026 Genesis Operating System Platform. Developed for the West African Educational Standard.</p>
+          <div className="marketing-footer-links">
+            <Link to="/privacy">Privacy</Link>
             <a href="#security">Security</a>
-            <a href="https://wa.me/233558851197" target="_blank" rel="noreferrer">WhatsApp Support</a>
+            <a href="https://wa.me/233558851197" target="_blank" rel="noreferrer">Support</a>
           </div>
         </div>
       </footer>
@@ -483,7 +546,7 @@ export default function LandingPage() {
               initial={{ scale: 0.9, opacity: 0, y: 20 }}
               animate={{ scale: 1, opacity: 1, y: 0 }}
               exit={{ scale: 0.9, opacity: 0, y: 20 }}
-              className={`modal-container ${activeModal === 'confirmation' ? 'confirmation-modal' : ''}`}
+              className={`modal-container ${activeModal === 'confirmation' ? 'confirmation-modal' : ''} ${activeModal?.startsWith?.('legal:') ? 'legal-document-modal' : ''}`}
               onClick={(e) => e.stopPropagation()}
             >
               <button className="modal-close" onClick={closeModal}><X size={20} /></button>
@@ -585,6 +648,15 @@ export default function LandingPage() {
                    </form>
                 </div>
               )}
+              {activeModal?.startsWith?.('legal:') && (
+                <div className="modal-view modal-legal">
+                  {(() => {
+                    const slug = activeModal.split(':')[1];
+                    const overridePath = `/legal/${slug}`;
+                    return <LegalDocumentPage overridePath={overridePath} embedded />;
+                  })()}
+                </div>
+              )}
               {activeModal === 'confirmation' && isSuccess && (
                 <div className="modal-view confirmation-view">
                   <div className="confirmation-icon-ring">
@@ -649,6 +721,7 @@ export default function LandingPage() {
     </div>
   );
 }
+
 
 
 

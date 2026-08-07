@@ -500,27 +500,27 @@ export default function DisciplinaryManager() {
       <div className="stats-strip">
         <div className="stat-pill">
           <FileText size={15} />
-          <span className="stat-value">{stats.total}</span>
+          {loading ? <div className="animate-pulse" style={{width: '30px', height: '24px', background: 'var(--border-glass)', borderRadius: '4px'}}></div> : <span className="stat-value">{stats.total}</span>}
           <span className="stat-label">Total</span>
         </div>
         <div className="stat-pill stat-reported">
           <Clock size={15} />
-          <span className="stat-value">{stats.reported}</span>
+          {loading ? <div className="animate-pulse" style={{width: '30px', height: '24px', background: 'var(--border-glass)', borderRadius: '4px'}}></div> : <span className="stat-value">{stats.reported}</span>}
           <span className="stat-label">Pending</span>
         </div>
         <div className="stat-pill stat-investigating">
           <Search size={15} />
-          <span className="stat-value">{stats.investigating}</span>
+          {loading ? <div className="animate-pulse" style={{width: '30px', height: '24px', background: 'var(--border-glass)', borderRadius: '4px'}}></div> : <span className="stat-value">{stats.investigating}</span>}
           <span className="stat-label">Investigating</span>
         </div>
         <div className="stat-pill stat-resolved">
           <CheckCircle2 size={15} />
-          <span className="stat-value">{stats.resolved}</span>
+          {loading ? <div className="animate-pulse" style={{width: '30px', height: '24px', background: 'var(--border-glass)', borderRadius: '4px'}}></div> : <span className="stat-value">{stats.resolved}</span>}
           <span className="stat-label">Resolved</span>
         </div>
         <div className="stat-pill stat-severe">
           <AlertTriangle size={15} />
-          <span className="stat-value">{stats.severe}</span>
+          {loading ? <div className="animate-pulse" style={{width: '30px', height: '24px', background: 'var(--border-glass)', borderRadius: '4px'}}></div> : <span className="stat-value">{stats.severe}</span>}
           <span className="stat-label">Active Severe</span>
         </div>
       </div>
@@ -602,9 +602,25 @@ export default function DisciplinaryManager() {
           </div>
 
           {loading ? (
-            <div className="loading-container">
-              <Loader2 className="spinner" size={40} />
-              <p>Fetching incident records...</p>
+            <div className="incident-grid">
+              {[1, 2, 3, 4, 5, 6].map(i => (
+                <div key={i} className="incident-card animate-pulse" style={{ border: '1px solid var(--border-glass)', background: 'var(--glass-bg)', display: 'flex', flexDirection: 'column' }}>
+                  <div className="incident-card-header" style={{ padding: '1rem', borderBottom: '1px solid var(--border-glass)', display: 'flex', gap: '0.5rem' }}>
+                    <div style={{ width: '60px', height: '20px', background: 'var(--border-glass)', borderRadius: '6px' }}></div>
+                    <div style={{ width: '80px', height: '20px', background: 'var(--border-glass)', borderRadius: '6px' }}></div>
+                  </div>
+                  <div className="incident-card-body" style={{ padding: '1.2rem', display: 'flex', flexDirection: 'column', gap: '0.8rem', flex: 1 }}>
+                    <div style={{ width: '80%', height: '24px', background: 'var(--border-glass)', borderRadius: '4px' }}></div>
+                    <div style={{ width: '100%', height: '16px', background: 'var(--border-glass)', borderRadius: '4px' }}></div>
+                    <div style={{ width: '90%', height: '16px', background: 'var(--border-glass)', borderRadius: '4px' }}></div>
+                    <div style={{ width: '50%', height: '20px', background: 'var(--border-glass)', borderRadius: '4px', marginTop: '0.5rem' }}></div>
+                  </div>
+                  <div className="incident-card-footer" style={{ padding: '1rem', borderTop: '1px solid var(--border-glass)', display: 'flex', justifyContent: 'space-between' }}>
+                    <div style={{ width: '120px', height: '14px', background: 'var(--border-glass)', borderRadius: '4px' }}></div>
+                    <div style={{ width: '80px', height: '32px', background: 'var(--border-glass)', borderRadius: '8px' }}></div>
+                  </div>
+                </div>
+              ))}
             </div>
           ) : filteredIncidents.length === 0 ? (
             <div className="empty-state-card">
