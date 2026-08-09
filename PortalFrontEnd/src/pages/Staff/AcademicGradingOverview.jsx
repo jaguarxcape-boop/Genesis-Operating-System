@@ -15,7 +15,7 @@ import {
 } from 'lucide-react'
 import { useTitle } from '../../hooks/useTitle'
 import { apiGet } from '../../api/auth/client'
-import './VPGradingOverview.css'
+import './AcademicGradingOverview.css'
 
 const EMPTY_DATA = {
   active_year: 'N/A',

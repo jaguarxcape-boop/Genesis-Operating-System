@@ -62,7 +62,7 @@ class FinancialAdjustmentTests(TestCase):
     def test_request_fixed_adjustment(self):
         adj, error = AdjustmentService.request_adjustment(
             school=self.school,
-            student_profile_id=self.student_profile.id,
+            student_profile_id=self.fin_profile.account_number,
             user=self.user,
             adjustment_type=FinancialAdjustment.AdjustmentType.SCHOLARSHIP,
             reason="Merit Scholarship",
@@ -78,7 +78,7 @@ class FinancialAdjustmentTests(TestCase):
     def test_approve_and_apply_fixed_adjustment(self):
         adj, _ = AdjustmentService.request_adjustment(
             school=self.school,
-            student_profile_id=self.student_profile.id,
+            student_profile_id=self.fin_profile.account_number,
             user=self.user,
             adjustment_type=FinancialAdjustment.AdjustmentType.FIXED_AMOUNT,
             reason="General Discount",
@@ -110,7 +110,7 @@ class FinancialAdjustmentTests(TestCase):
     def test_approve_and_apply_percentage_adjustment(self):
         adj, _ = AdjustmentService.request_adjustment(
             school=self.school,
-            student_profile_id=self.student_profile.id,
+            student_profile_id=self.fin_profile.account_number,
             user=self.user,
             adjustment_type=FinancialAdjustment.AdjustmentType.PERCENTAGE,
             reason="Staff Ward Discount",

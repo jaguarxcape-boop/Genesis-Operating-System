@@ -231,12 +231,16 @@ class StudentAttendanceRecord(TenantAwareModel):
     def save(self, *args, **kwargs):
         self.remark = (self.remark or '').strip()
         if not self.pk:
-            StudentAttendanceRecord.objects.filter(
-                session=self.session,
-                student=self.student,
-                is_current=True
-            ).update(is_current=False)
-        super().save(*args, **kwargs)
+            from django.db import transaction
+            with transaction.atomic():
+                StudentAttendanceRecord.objects.select_for_update().filter(
+                    session=self.session,
+                    student=self.student,
+                    is_current=True
+                ).update(is_current=False)
+                super().save(*args, **kwargs)
+        else:
+            super().save(*args, **kwargs)
 
     def __str__(self):
         return f"{self.student} - {self.session.calendar_day.date}: {self.get_attendance_status_display()}"
@@ -249,6 +253,13 @@ class StudentAttendanceRecord(TenantAwareModel):
             models.Index(fields=['student', 'attendance_status']),
             models.Index(fields=['session', 'student', 'is_current']),
         ]
+        constraints = [
+            models.UniqueConstraint(
+                fields=['school', 'session', 'student'],
+                condition=models.Q(is_current=True),
+                name='unique_current_attendance_per_session_student'
+            )
+        ]
 
 
 class AttendanceAuditLog(TenantAwareModel):
@@ -256,7 +267,7 @@ class AttendanceAuditLog(TenantAwareModel):
         StudentAttendanceRecord, on_delete=models.CASCADE, related_name='audit_logs'
     )
     old_status = models.CharField(max_length=20, choices=StudentAttendanceRecord.AttendanceStatus.choices, null=True)
-    new_status = models.CharField(max_length=20, choices=StudentAttendanceRecord.AttendanceStatus.choices)
+    new_status = models.CharField(max_length=20, choices=StudentAttendanceRecord.AttendanceStatus.choices, null=True, blank=True)
     changed_by = models.ForeignKey(User, on_delete=models.SET_NULL, null=True)
     changed_at = models.DateTimeField(auto_now_add=True)
     ip_address = models.GenericIPAddressField(null=True, blank=True)

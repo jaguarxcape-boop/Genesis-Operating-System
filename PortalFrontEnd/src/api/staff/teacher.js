@@ -13,7 +13,7 @@ const IMPORT_CHUNK_SIZE = Math.max(
   Number.parseInt(import.meta.env.VITE_IMPORT_CHUNK_SIZE || '3', 10) || 3
 )
 
-const ATTENDANCE_CHUNK_SIZE = 4;
+const ATTENDANCE_CHUNK_SIZE = 50;
 
 /**
  * Import student assessments from Excel in chunks

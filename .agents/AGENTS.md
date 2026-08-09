@@ -73,3 +73,28 @@ Genesis OS is a **multi-tenant SaaS school management platform** for Ghanaian JH
 - Run backend tests: `python manage.py test` from `Website_Portal/`
 - Run frontend dev: `npm run dev` from `PortalFrontEnd/`
 - ⚠️ No comprehensive test suite exists for lifecycle transitions
+
+## CODEBASE SAFETY RULE
+
+Never solve duplication by deleting files based only on filename similarity.
+
+Before deleting, moving, renaming, or merging any component:
+
+1. Search all references.
+2. Inspect imports.
+3. Inspect routes.
+4. Inspect lazy/dynamic imports.
+5. Inspect CSS dependencies.
+6. Compare functionality.
+7. Identify unique behavior.
+8. Determine the canonical implementation.
+9. Migrate consumers.
+10. Validate build and runtime behavior.
+11. Only then remove the obsolete implementation.
+
+When uncertain, STOP and report the uncertainty.
+
+Never guess.
+Never silently delete.
+Never perform unrelated refactoring.
+Never combine multiple architectural migrations into one operation.

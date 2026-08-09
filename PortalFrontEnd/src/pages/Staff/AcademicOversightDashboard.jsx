@@ -16,11 +16,9 @@ import {
   XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer
 } from 'recharts'
 
-import '../../css/variables.css'
-import '../../css/dashboard.css'
-import '../../css/header.css'
-import '../../css/cards.css'
-import '../../css/charts.css'
+import '../../styles/variables.css'
+import './AcademicOversightDashboard.css'
+
 
 const COLORS = ['#2563EB', '#FBBF24', '#22C55E', '#F59E0B', '#EF4444', '#8B5CF6'];
 

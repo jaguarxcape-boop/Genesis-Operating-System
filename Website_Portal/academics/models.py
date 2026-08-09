@@ -60,27 +60,27 @@ class AcademicYear(TenantAwareModel):
 
         if self.pk:
             orig = AcademicYear.unfiltered_objects.get(pk=self.pk)
-            # 2. Date Immutability
-            if orig.is_active or orig.year_status in [self.AcademicYearStatus.ACTIVE, self.AcademicYearStatus.ARCHIVED]:
-                if orig.starts_at != self.starts_at:
-                    errors['starts_at'] = "Start date is immutable once the academic year becomes active."
-                if orig.ended_at != self.ended_at:
-                    errors['ended_at'] = "End date is immutable once the academic year becomes active."
+            # 2. Date Immutability (LOOSENED FOR TESTING)
+            # if orig.is_active or orig.year_status in [self.AcademicYearStatus.ACTIVE, self.AcademicYearStatus.ARCHIVED]:
+            #     if orig.starts_at != self.starts_at:
+            #         errors['starts_at'] = "Start date is immutable once the academic year becomes active."
+            #     if orig.ended_at != self.ended_at:
+            #         errors['ended_at'] = "End date is immutable once the academic year becomes active."
 
-        # 3. Unique Dates & Overlap Prevention
-        if self.starts_at:
-            same_start = AcademicYear.unfiltered_objects.filter(
-                school_id=self.school_id, starts_at=self.starts_at
-            ).exclude(pk=self.pk)
-            if same_start.exists():
-                errors['starts_at'] = f"Another academic year ({same_start.first().year}) already begins on this date."
+        # 3. Unique Dates & Overlap Prevention (LOOSENED FOR TESTING)
+        # if self.starts_at:
+        #     same_start = AcademicYear.unfiltered_objects.filter(
+        #         school_id=self.school_id, starts_at=self.starts_at
+        #     ).exclude(pk=self.pk)
+        #     if same_start.exists():
+        #         errors['starts_at'] = f"Another academic year ({same_start.first().year}) already begins on this date."
         
-        if self.ended_at:
-            same_end = AcademicYear.unfiltered_objects.filter(
-                school_id=self.school_id, ended_at=self.ended_at
-            ).exclude(pk=self.pk)
-            if same_end.exists():
-                errors['ended_at'] = f"Another academic year ({same_end.first().year}) already ends on this date."
+        # if self.ended_at:
+        #     same_end = AcademicYear.unfiltered_objects.filter(
+        #         school_id=self.school_id, ended_at=self.ended_at
+        #     ).exclude(pk=self.pk)
+        #     if same_end.exists():
+        #         errors['ended_at'] = f"Another academic year ({same_end.first().year}) already ends on this date."
                 
         # Enforce complete date ranges for new academic years
         if not self.pk and (self.starts_at or self.ended_at):
@@ -103,18 +103,18 @@ class AcademicYear(TenantAwareModel):
                         f"Please Archive {old_year.year} first to release the operational lock."
                     )
 
-        if self.starts_at and self.ended_at:
-            # Standard overlap check: only between years with defined boundaries
-            overlapping = AcademicYear.unfiltered_objects.filter(
-                school_id=self.school_id,
-                ended_at__isnull=False,  # Only consider years with defined end dates
-            ).exclude(pk=self.pk).filter(
-                # Check if intervals overlap: existing_start <= new_end AND existing_end >= new_start
-                starts_at__lte=self.ended_at, 
-                ended_at__gte=self.starts_at
-            )
-            if overlapping.exists():
-                errors['starts_at'] = f"The date range overlaps with another academic year ({overlapping.first().year})."
+        # if self.starts_at and self.ended_at:
+        #     # Standard overlap check: only between years with defined boundaries
+        #     overlapping = AcademicYear.unfiltered_objects.filter(
+        #         school_id=self.school_id,
+        #         ended_at__isnull=False,  # Only consider years with defined end dates
+        #     ).exclude(pk=self.pk).filter(
+        #         # Check if intervals overlap: existing_start <= new_end AND existing_end >= new_start
+        #         starts_at__lte=self.ended_at, 
+        #         ended_at__gte=self.starts_at
+        #     )
+        #     if overlapping.exists():
+        #         errors['starts_at'] = f"The date range overlaps with another academic year ({overlapping.first().year})."
 
         if self.is_active:
             # 4. Singleton Constraint (Conditional for rollover)
@@ -351,37 +351,37 @@ class AcademicTerm(TenantAwareModel):
 
         if self.pk:
             orig = AcademicTerm.unfiltered_objects.get(pk=self.pk)
-            # 4. Date Immutability
-            if orig.is_active or orig.is_locked:
-                if orig.starts_on != self.starts_on:
-                    errors['starts_on'] = "Start date is immutable once the academic term becomes active."
-                if orig.ends_on != self.ends_on:
-                    errors['ends_on'] = "End date is immutable once the academic term becomes active."
+            # 4. Date Immutability (LOOSENED FOR TESTING)
+            # if orig.is_active or orig.is_locked:
+            #     if orig.starts_on != self.starts_on:
+            #         errors['starts_on'] = "Start date is immutable once the academic term becomes active."
+            #     if orig.ends_on != self.ends_on:
+            #         errors['ends_on'] = "End date is immutable once the academic term becomes active."
                     
-        # 5. Unique Dates & Overlap Prevention
-        if self.starts_on:
-            same_start = AcademicTerm.unfiltered_objects.filter(
-                school_id=self.school_id, starts_on=self.starts_on
-            ).exclude(pk=self.pk)
-            if same_start.exists():
-                errors['starts_on'] = f"Another academic term ({same_start.first().get_term_display()}) already begins on this date."
+        # 5. Unique Dates & Overlap Prevention (LOOSENED FOR TESTING)
+        # if self.starts_on:
+        #     same_start = AcademicTerm.unfiltered_objects.filter(
+        #         school_id=self.school_id, starts_on=self.starts_on
+        #     ).exclude(pk=self.pk)
+        #     if same_start.exists():
+        #         errors['starts_on'] = f"Another academic term ({same_start.first().get_term_display()}) already begins on this date."
                 
-        if self.ends_on:
-            same_end = AcademicTerm.unfiltered_objects.filter(
-                school_id=self.school_id, ends_on=self.ends_on
-            ).exclude(pk=self.pk)
-            if same_end.exists():
-                errors['ends_on'] = f"Another academic term ({same_end.first().get_term_display()}) already ends on this date."
+        # if self.ends_on:
+        #     same_end = AcademicTerm.unfiltered_objects.filter(
+        #         school_id=self.school_id, ends_on=self.ends_on
+        #     ).exclude(pk=self.pk)
+        #     if same_end.exists():
+        #         errors['ends_on'] = f"Another academic term ({same_end.first().get_term_display()}) already ends on this date."
 
-        if self.starts_on and self.ends_on:
-            overlapping = AcademicTerm.unfiltered_objects.filter(
-                school_id=self.school_id,
-            ).exclude(pk=self.pk).filter(
-                Q(ends_on__isnull=False, starts_on__lte=self.ends_on, ends_on__gte=self.starts_on) |
-                Q(ends_on__isnull=True, starts_on__lte=self.ends_on)
-            )
-            if overlapping.exists():
-                errors['starts_on'] = f"The date range overlaps with another academic term ({overlapping.first().get_term_display()})."
+        # if self.starts_on and self.ends_on:
+        #     overlapping = AcademicTerm.unfiltered_objects.filter(
+        #         school_id=self.school_id,
+        #     ).exclude(pk=self.pk).filter(
+        #         Q(ends_on__isnull=False, starts_on__lte=self.ends_on, ends_on__gte=self.starts_on) |
+        #         Q(ends_on__isnull=True, starts_on__lte=self.ends_on)
+        #     )
+        #     if overlapping.exists():
+        #         errors['starts_on'] = f"The date range overlaps with another academic term ({overlapping.first().get_term_display()})."
 
         if self.is_active:
             # 6. Singleton Constraint

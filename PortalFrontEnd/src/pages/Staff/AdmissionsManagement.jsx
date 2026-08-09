@@ -13,7 +13,7 @@ import { getPendingUsers, approveUser, getStudents, getStaff } from '../../api/s
 import { getDepartments, getForms } from '../../api/admin/academics'
 import { usePremiumNotification } from '../../context/PremiumNotificationProvider'
 
-import './VPAdmissions.css'
+import './AdmissionsManagement.css'
 
 export default function AdmissionsManagement() {
   const [searchParams] = useSearchParams()

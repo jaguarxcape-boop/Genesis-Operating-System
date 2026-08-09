@@ -1,5 +1,6 @@
 from .common import *
 
+
 class TeacherAssignmentsView(APIView):
     """
     GET /api/teacher/assignments/
@@ -111,6 +112,7 @@ class TeacherClassStudentsView(APIView):
 
             # 2. Get eligible enrollments for this assignment (respecting core/elective rules and active year)
             from portal.grade_context import eligible_enrollments_for_assignment
+
             enrollments = eligible_enrollments_for_assignment(assignment)
 
             for enr in enrollments:
@@ -179,10 +181,14 @@ class TeacherClassStudentsView(APIView):
 
             # 2. Get students in this form for this SPECIFIC year
             if year.is_active:
-                enrollments = StudentEnrollment.objects.filter(form=form, is_current=True)
+                enrollments = StudentEnrollment.objects.filter(
+                    form=form, is_current=True
+                )
             else:
-                enrollments = StudentEnrollment.objects.filter(form=form, academic_year=year)
-                
+                enrollments = StudentEnrollment.objects.filter(
+                    form=form, academic_year=year
+                )
+
             enrollments = enrollments.select_related("student__user")
 
             # Determine existing promotion destination for each student (only for third term)
@@ -235,6 +241,7 @@ class TeacherClassStudentsView(APIView):
         # Note: If assign_type is SUBJECT, 'term' is defined. If FORM, we use active_term.
         target_term = term if assign_type == "SUBJECT" else active_term
         from academics.models import resolve_or_provision_grading_criteria
+
         criteria = resolve_or_provision_grading_criteria(school, target_term)
 
         conduct_options = []
@@ -356,9 +363,13 @@ class TeacherClassAnalyticsView(APIView):
             grades_query = grades_query.filter(subject=subject)
 
         if term.year.is_active:
-            enrollments_qs = StudentEnrollment.objects.filter(form=form, is_current=True)
+            enrollments_qs = StudentEnrollment.objects.filter(
+                form=form, is_current=True
+            )
         else:
-            enrollments_qs = StudentEnrollment.objects.filter(form=form, academic_year=term.year)
+            enrollments_qs = StudentEnrollment.objects.filter(
+                form=form, academic_year=term.year
+            )
 
         enrollments = enrollments_qs.values_list("student_id", flat=True)
         grades = grades_query.filter(student_id__in=enrollments).select_related(
@@ -467,16 +478,19 @@ class TeacherGradeSubmitView(APIView):
 
             try:
                 # Ensure teacher owns this grade result through the assignment or has elevated privileges
-                grade = GradeResult.objects.select_related("assignment", "term", "subject").get(
-                    pk=grade_id, school=teacher.school
-                )
+                grade = GradeResult.objects.select_related(
+                    "assignment", "term", "subject"
+                ).get(pk=grade_id, school=teacher.school)
 
                 is_assigned_teacher = grade.assignment.teacher_id == teacher.id
                 has_global_perm = request.user.has_perm("academics.manage_curriculum")
                 is_hod_for_dept = False
 
                 if request.user.has_perm("academics.manage_department_grades"):
-                    is_hod_for_dept = grade.subject.department_id in teacher.department_headed.values_list('id', flat=True)
+                    is_hod_for_dept = (
+                        grade.subject.department_id
+                        in teacher.department_headed.values_list("id", flat=True)
+                    )
 
                 if not (is_assigned_teacher or has_global_perm or is_hod_for_dept):
                     error_count += 1
@@ -486,7 +500,9 @@ class TeacherGradeSubmitView(APIView):
                 if grade.entry_status == GradeResult.EntryStatus.FINALIZED:
                     if not (has_global_perm or is_hod_for_dept):
                         error_count += 1
-                        errors.append(f"Grade {grade_id}: is finalized and cannot be modified by the baseline teacher.")
+                        errors.append(
+                            f"Grade {grade_id}: is finalized and cannot be modified by the baseline teacher."
+                        )
                         continue
 
                 # Capture old values for auditing
@@ -509,13 +525,15 @@ class TeacherGradeSubmitView(APIView):
                             new_val = None
                         else:
                             val_str = str(val)
-                            if '.' in val_str:
+                            if "." in val_str:
                                 raise ValueError("Decimals are not allowed.")
                             new_val = Decimal(val_str)
                     except (InvalidOperation, ValueError) as e:
                         if str(e) == "Decimals are not allowed.":
                             error_count += 1
-                            errors.append(f"Grade {grade_id} for field {field}: Decimals are not allowed.")
+                            errors.append(
+                                f"Grade {grade_id} for field {field}: Decimals are not allowed."
+                            )
                             break
                         continue  # Skip invalid numeric inputs
 
@@ -569,7 +587,8 @@ class TeacherAttendanceSubmitView(APIView):
     Body: { form_id: X, date: 'YYYY-MM-DD', records: [{ student_id: Y, status: 'PRESENT'|'ABSENT'|... }] }
     """
 
-    permission_classes = [IsTeacherUser]
+    permission_classes = [IsTeacherUser, IsAcademicSessionActive]
+    throttle_classes = [ProfileMutationThrottle]
 
     def post(self, request):
 
@@ -590,13 +609,32 @@ class TeacherAttendanceSubmitView(APIView):
         active_term = form_assign.term
         active_year = active_term.year
 
-        # 2. Resolve Calendar Day
-        day_obj, _ = SchoolCalendarDay.objects.get_or_create(
+        if active_term.is_locked:
+            return Response({"detail": "Term is locked."}, status=403)
+
+        from django.utils import timezone
+        from datetime import datetime
+
+        try:
+            req_date = datetime.strptime(date_str, "%Y-%m-%d").date()
+        except ValueError:
+            return Response({"detail": "Invalid date format. Expected YYYY-MM-DD."}, status=400)
+
+        if req_date > timezone.localdate():
+            return Response({"detail": "Cannot mark attendance for a future date."}, status=400)
+
+        # 2. Resolve Calendar Day (strictly get, do not auto-create)
+        day_obj = SchoolCalendarDay.objects.filter(
             school=school,
             term=active_term,
-            date=date_str,
-            defaults={"day_status": SchoolCalendarDay.DayStatus.OPEN},
-        )
+            date=req_date,
+        ).first()
+
+        if not day_obj:
+            return Response({"detail": "Calendar day not found. Admin must generate the calendar."}, status=400)
+
+        if day_obj.day_status != SchoolCalendarDay.DayStatus.OPEN:
+            return Response({"detail": f"Cannot mark attendance on a {day_obj.get_day_status_display()}."}, status=400)
 
         # 3. Resolve Session
         session, _ = ClassAttendanceSession.objects.get_or_create(
@@ -608,37 +646,79 @@ class TeacherAttendanceSubmitView(APIView):
         )
 
         # 4. Save Records
+        valid_statuses = StudentAttendanceRecord.AttendanceStatus.values
         updated = 0
+        from django.db import transaction
+
         for rec in records:
             student_id = rec.get("student_id")
             status_val = rec.get("status")
+            remark_val = rec.get("remark", "")
 
-            # Skip records with no status (Not Marked)
+            # If status_val is explicitly empty, we want to un-mark the student.
             if not status_val:
+                status_val = None
+
+            if status_val and status_val not in valid_statuses:
                 continue
 
             enrollment = StudentEnrollment.objects.filter(
-                student_id=student_id, is_current=True
+                student_id=student_id, 
+                form=form_assign.form,
+                academic_year=active_year,
+                is_current=True
             ).first()
             if not enrollment:
                 continue
 
-            # Record saving logic (get_or_create then update)
-            record, created = StudentAttendanceRecord.objects.get_or_create(
-                school=school,
-                session=session,
-                student_id=student_id,
-                defaults={
-                    "enrollment": enrollment,
-                    "attendance_status": status_val,
-                    "marked_by": teacher,
-                },
-            )
-            if not created:
-                record.attendance_status = status_val
-                record.marked_by = teacher
-                record.save()
-            updated += 1
+            with transaction.atomic():
+                latest_record = StudentAttendanceRecord.objects.select_for_update().filter(
+                    session=session,
+                    student_id=student_id,
+                    is_current=True
+                ).first()
+
+                if status_val is None:
+                    # The teacher wants to clear the attendance.
+                    if latest_record:
+                        latest_record.is_current = False
+                        latest_record.save(update_fields=['is_current'])
+                        AttendanceAuditLog.objects.create(
+                            school=school,
+                            attendance_record=latest_record,
+                            old_status=latest_record.attendance_status,
+                            new_status=None,
+                            changed_by=request.user,
+                            ip_address=request.META.get('REMOTE_ADDR'),
+                            user_agent=request.META.get('HTTP_USER_AGENT')
+                        )
+                        updated += 1
+                    continue
+
+                if not latest_record or latest_record.attendance_status != status_val or latest_record.remark != remark_val:
+                    new_record = StudentAttendanceRecord.objects.create(
+                        school=school,
+                        session=session,
+                        student_id=student_id,
+                        enrollment=enrollment,
+                        attendance_status=status_val,
+                        remark=remark_val,
+                        marked_by=teacher,
+                        is_current=True,
+                        version=(latest_record.version + 1) if latest_record else 1
+                    )
+                    
+                    # C4 Audit Trail
+                    AttendanceAuditLog.objects.create(
+                        school=school,
+                        attendance_record=new_record,
+                        old_status=latest_record.attendance_status if latest_record else None,
+                        new_status=status_val,
+                        changed_by=request.user,
+                        ip_address=request.META.get('REMOTE_ADDR'),
+                        user_agent=request.META.get('HTTP_USER_AGENT')
+                    )
+                    updated += 1
 
         session.is_submitted = True
         session.save()
@@ -950,6 +1030,7 @@ class StaffProfileView(APIView):
             else None
         )
         from academics.models import resolve_or_provision_grading_criteria
+
         criteria = resolve_or_provision_grading_criteria(school, active_term)
 
         data = {
@@ -1047,6 +1128,3 @@ class TeacherPasswordChangeView(APIView):
         update_session_auth_hash(request, user)
 
         return Response({"success": True})
-
-
-

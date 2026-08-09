@@ -4,12 +4,14 @@ from .models import SchoolCalendarDay, ClassAttendanceSession, StudentAttendance
 class SchoolCalendarDaySerializer(serializers.ModelSerializer):
     class Meta:
         model = SchoolCalendarDay
-        fields = '__all__'
+        exclude = ['school', 'is_deleted', 'deleted_at']
+        read_only_fields = ['term']
 
 class ClassAttendanceSessionSerializer(serializers.ModelSerializer):
     class Meta:
         model = ClassAttendanceSession
-        fields = '__all__'
+        exclude = ['school', 'is_deleted', 'deleted_at']
+        read_only_fields = ['form_assignment', 'calendar_day', 'term', 'marked_by']
 
 class StudentAttendanceRecordSerializer(serializers.ModelSerializer):
     student_name = serializers.CharField(source='student.user.get_full_name', read_only=True)
@@ -17,11 +19,13 @@ class StudentAttendanceRecordSerializer(serializers.ModelSerializer):
     
     class Meta:
         model = StudentAttendanceRecord
-        fields = '__all__'
+        exclude = ['school', 'is_deleted', 'deleted_at']
+        read_only_fields = ['session', 'student', 'enrollment', 'marked_by']
 
 class AttendanceAuditLogSerializer(serializers.ModelSerializer):
     changed_by_name = serializers.CharField(source='changed_by.get_full_name', read_only=True)
     
     class Meta:
         model = AttendanceAuditLog
-        fields = '__all__'
+        exclude = ['school', 'is_deleted', 'deleted_at']
+        read_only_fields = ['attendance_record', 'changed_by']

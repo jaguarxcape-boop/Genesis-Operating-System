@@ -38,7 +38,7 @@ const StaffDashboard = lazy(() => import('../pages/Staff/StaffDashboard'));
 const StaffAssignments = lazy(() => import('../pages/Staff/StaffAssignments'));
 const StaffGradeEntry = lazy(() => import('../pages/Staff/StaffGradeEntry'));
 
-const AttendanceRegister = lazy(() => import('../pages/Staff/AttendanceRegister'));
+const AttendanceRegister = lazy(() => import('../pages/Staff/AttendanceRegister')); 
 const StaffRemarks = lazy(() => import('../pages/Staff/StaffRemarks'));
 const StaffProfile = lazy(() => import('../pages/Staff/StaffProfile'));
 const StaffAuditLog = lazy(() => import('../pages/Staff/StaffAuditLog'));
@@ -201,7 +201,7 @@ export const router = createBrowserRouter([
                     { path: PATHS.STAFF.GRADES(), element: <SuspenseWrapper><StaffGradeEntry /></SuspenseWrapper> },
                     { path: PATHS.STAFF.GRADES_FORM(), element: <SuspenseWrapper><StaffGradeEntry /></SuspenseWrapper> },
                     { path: PATHS.STAFF.ATTENDANCE(), element: <SuspenseWrapper><AttendanceRegister /></SuspenseWrapper> },
-                    { path: PATHS.STAFF.REMARKS(), element: <SuspenseWrapper><StaffRemarks /></SuspenseWrapper> },
+                    // { path: PATHS.STAFF.REMARKS(), element: <SuspenseWrapper><StaffRemarks /></SuspenseWrapper> },
                     { path: PATHS.STAFF.CLASS_OVERVIEW(), element: <SuspenseWrapper><StaffClassOverview /></SuspenseWrapper> },
                     { path: PATHS.STAFF.ANALYTICS(), element: <SuspenseWrapper><StaffAssignmentAnalytics /></SuspenseWrapper> },
                     { path: PATHS.STAFF.PROFILE, element: <SuspenseWrapper><StaffProfile /></SuspenseWrapper> },

@@ -812,6 +812,7 @@ def build_class_attendance_context(form_assignment, today=None):
             session__form_assignment=form_assignment,
             session__calendar_day__in=calendar_days,
             student_id__in=student_ids,
+            is_current=True,
         ).select_related('session__calendar_day')
     }
 
@@ -1062,6 +1063,7 @@ def build_class_attendance_context(form_assignment, today=None):
         ),
         'term_label': _term_label(form_assignment.term),
         'academic_year_label': form_assignment.term.year.year if form_assignment.term.year_id else '',
+        'term_locked': form_assignment.term.is_locked,
         'student_count': len(student_rows),
         'week_count': len(weeks),
         'open_days_count': sum(
