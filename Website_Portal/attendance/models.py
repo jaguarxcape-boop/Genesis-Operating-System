@@ -266,7 +266,7 @@ class AttendanceAuditLog(TenantAwareModel):
     attendance_record = models.ForeignKey(
         StudentAttendanceRecord, on_delete=models.CASCADE, related_name='audit_logs'
     )
-    old_status = models.CharField(max_length=20, choices=StudentAttendanceRecord.AttendanceStatus.choices, null=True)
+    old_status = models.CharField(max_length=20, choices=StudentAttendanceRecord.AttendanceStatus.choices, null=True, blank=True)
     new_status = models.CharField(max_length=20, choices=StudentAttendanceRecord.AttendanceStatus.choices, null=True, blank=True)
     changed_by = models.ForeignKey(User, on_delete=models.SET_NULL, null=True)
     changed_at = models.DateTimeField(auto_now_add=True)

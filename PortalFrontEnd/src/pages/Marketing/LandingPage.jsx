@@ -217,7 +217,7 @@ export default function LandingPage() {
             <button className="btn-primary" onClick={() => setActiveModal('lead')}>
               Get Free Access Now <ArrowUpRight size={18} />
             </button>
-            <a href="https://wa.me/233240000000?text=Hello%20Genesis%20OS,%20I%20would%20like%20to%20register%20my%20school." className="btn-secondary whatsapp-btn" target="_blank" rel="noreferrer">
+            <a href="https://wa.me/233558851197?text=Hello%20Genesis%20OS,%20I%20would%20like%20to%20register%20my%20school." className="btn-secondary whatsapp-btn" target="_blank" rel="noreferrer">
               Chat on WhatsApp
             </a>
           </div>
