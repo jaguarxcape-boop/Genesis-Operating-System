@@ -76,6 +76,7 @@ const SessionHistory = lazy(() => import('../pages/Finance/Cashier/SessionHistor
 const AdjustmentList = lazy(() => import('../pages/Admin/Finance/Adjustments/AdjustmentList'));
 const CreateAdjustment = lazy(() => import('../pages/Admin/Finance/Adjustments/CreateAdjustment'));
 const ApprovalQueue = lazy(() => import('../pages/Admin/Finance/Adjustments/ApprovalQueue'));
+const FinanceReports = lazy(() => import('../pages/Admin/Finance/Reports/FinanceReports'));
 
 // Finance Pages
 const FinanceDashboard = lazy(() => import('../pages/Admin/Finance/FinanceDashboard'));
@@ -259,6 +260,7 @@ export const router = createBrowserRouter([
                     { path: PATHS.ADMIN.FINANCE_FISCAL_CALENDAR, element: <ProtectedRoute requiredPermission="finance.view_fiscal_calendar"><SuspenseWrapper><FiscalCalendarList /></SuspenseWrapper></ProtectedRoute> },
 
                     // Financial Reports (Phase 10)
+                    { path: PATHS.ADMIN.FINANCE_REPORTS, element: <ProtectedRoute requiredPermission="finance.view_reports"><SuspenseWrapper><FinanceReports /></SuspenseWrapper></ProtectedRoute> },
                     { path: PATHS.ADMIN.FINANCE_REPORT_TRIAL_BALANCE, element: <ProtectedRoute requiredPermission="finance.view_trial_balance"><SuspenseWrapper><TrialBalance /></SuspenseWrapper></ProtectedRoute> },
                     { path: PATHS.ADMIN.FINANCE_REPORT_INCOME_STATEMENT, element: <ProtectedRoute requiredPermission="finance.view_income_statement"><SuspenseWrapper><IncomeStatement /></SuspenseWrapper></ProtectedRoute> },
                     { path: PATHS.ADMIN.FINANCE_REPORT_BALANCE_SHEET, element: <ProtectedRoute requiredPermission="finance.view_balance_sheet"><SuspenseWrapper><BalanceSheet /></SuspenseWrapper></ProtectedRoute> },

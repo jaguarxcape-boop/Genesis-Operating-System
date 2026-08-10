@@ -73,6 +73,7 @@ export const PATHS = {
     FINANCE_ADJUSTMENTS: '/admin/finance/adjustments',
     FINANCE_ADJUSTMENTS_CREATE: '/admin/finance/adjustments/create',
     FINANCE_ADJUSTMENTS_QUEUE: '/admin/finance/adjustments/queue',
+    FINANCE_REPORTS: '/admin/finance/reports',
     FINANCE_REPORT_TRIAL_BALANCE: '/admin/finance/reports/trial-balance',
     FINANCE_REPORT_INCOME_STATEMENT: '/admin/finance/reports/income-statement',
     FINANCE_REPORT_BALANCE_SHEET: '/admin/finance/reports/balance-sheet',
