@@ -36,8 +36,6 @@ class Migration(migrations.Migration):
                 ('account_number', models.CharField(max_length=100)),
                 ('account_type', models.CharField(choices=[('BANK', 'Bank Account'), ('MOBILE_MONEY', 'Mobile Money'), ('CASH', 'Petty Cash')], default='BANK', max_length=20)),
                 ('currency', models.CharField(default='GHS', max_length=3)),
-                ('opening_balance', models.DecimalField(decimal_places=2, default=Decimal('0.00'), max_digits=15)),
-                ('current_balance', models.DecimalField(decimal_places=2, default=Decimal('0.00'), max_digits=15)),
                 ('status', models.CharField(choices=[('ACTIVE', 'Active'), ('INACTIVE', 'Inactive'), ('FROZEN', 'Frozen')], default='ACTIVE', max_length=20)),
                 ('is_default_collection', models.BooleanField(default=False)),
                 ('created_by', models.ForeignKey(blank=True, help_text='The user who created this record.', null=True, on_delete=django.db.models.deletion.SET_NULL, related_name='%(class)s_created', to=settings.AUTH_USER_MODEL)),
