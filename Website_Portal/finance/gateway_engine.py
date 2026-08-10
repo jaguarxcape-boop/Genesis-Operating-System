@@ -480,27 +480,28 @@ class PaymentPlatformService:
             
         # Generate Cashbook Entry
         try:
-            from finance.bank_models import BankAccount
-            bank_account = BankAccount.objects.filter(school=tx.school, is_default_collection=True).first()
-            if not bank_account:
-                bank_account = BankAccount.objects.filter(school=tx.school, status=BankAccount.Status.ACTIVE).first()
-            
-            if bank_account:
-                bank_account.current_balance += payment.amount
-                bank_account.save(update_fields=['current_balance'])
+            with transaction.atomic():
+                from finance.bank_models import BankAccount
+                bank_account = BankAccount.objects.filter(school=tx.school, is_default_collection=True).first()
+                if not bank_account:
+                    bank_account = BankAccount.objects.filter(school=tx.school, status=BankAccount.Status.ACTIVE).first()
                 
-                CashbookEntry.objects.create(
-                    school=tx.school,
-                    date=timezone.now().date(),
-                    reference=payment.receipt_number,
-                    description=f"Online payment via {tx.gateway.provider if tx.gateway else 'GENESIS_MANAGED'}",
-                    money_in=payment.amount,
-                    money_out=Decimal('0.00'),
-                    running_balance=bank_account.current_balance,
-                    source=CashbookEntrySource.PAYMENT,
-                    bank_account=bank_account,
-                    user=tx.paid_by
-                )
+                if bank_account:
+                    bank_account.current_balance += payment.amount
+                    bank_account.save(update_fields=['current_balance'])
+                    
+                    CashbookEntry.objects.create(
+                        school=tx.school,
+                        date=timezone.now().date(),
+                        reference=payment.receipt_number,
+                        description=f"Online payment via {tx.gateway.provider if tx.gateway else 'GENESIS_MANAGED'}",
+                        money_in=payment.amount,
+                        money_out=Decimal('0.00'),
+                        running_balance=bank_account.current_balance,
+                        source=CashbookEntrySource.PAYMENT,
+                        bank_account=bank_account,
+                        user=tx.paid_by
+                    )
         except Exception as e:
             import logging
             logger = logging.getLogger("finance")
