@@ -215,10 +215,10 @@ export default function PaymentPortal() {
                       </td>
                       <td style={{ padding: '1rem', textAlign: 'right' }}>
                         <div style={{ display: 'flex', gap: '0.5rem', justifyContent: 'flex-end' }}>
-                          <PremiumButton variant="outline" style={{ padding: '0.25rem 0.5rem', fontSize: '0.75rem' }}>
+                          <PremiumButton variant="outline" style={{ padding: '0.25rem 0.5rem', fontSize: '0.75rem' }} onClick={() => alert(`Receipt View Module for ${payment.receipt_number} is under development.`)}>
                             <Eye size={14} />
                           </PremiumButton>
-                          <PremiumButton variant="outline" style={{ padding: '0.25rem 0.5rem', fontSize: '0.75rem' }}>
+                          <PremiumButton variant="outline" style={{ padding: '0.25rem 0.5rem', fontSize: '0.75rem' }} onClick={() => window.print()}>
                             <Printer size={14} />
                           </PremiumButton>
                         </div>

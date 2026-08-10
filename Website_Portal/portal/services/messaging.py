@@ -246,13 +246,30 @@ class BrevoMessagingService:
         amount_str = f"GHS {payment.amount:,.2f}"
         date_str = payment.payment_date.strftime("%B %d, %Y")
         
+        allocations = payment.allocations.select_related('charge__fee_category').all()
+        allocations_text = ""
+        allocations_html = ""
+        
+        if allocations:
+            allocations_text = "\nFees Paid:\n"
+            for alloc in allocations:
+                fee_name = alloc.charge.fee_category.name if alloc.charge and alloc.charge.fee_category else "General Payment"
+                allocations_text += f"- {fee_name}: GHS {alloc.amount_allocated:,.2f}\n"
+                allocations_html += f"""
+                <tr>
+                    <td style="padding: 8px 0; border-bottom: 1px solid #e2e8f0; color: #64748b;">{fee_name}:</td>
+                    <td style="padding: 8px 0; border-bottom: 1px solid #e2e8f0; text-align: right; color: #0f172a;">GHS {alloc.amount_allocated:,.2f}</td>
+                </tr>
+                """
+        
         text_content = (
             f"Hello,\n\n"
             f"Thank you for your payment to {school_name}.\n\n"
             f"Receipt Number: {payment.receipt_number}\n"
             f"Student: {student_name}\n"
             f"Amount Paid: {amount_str}\n"
-            f"Date: {date_str}\n\n"
+            f"Date: {date_str}\n"
+            f"{allocations_text}\n"
             f"Regards,\n{school_name} Administration"
         )
 
@@ -281,6 +298,7 @@ class BrevoMessagingService:
                             <td style="padding: 8px 0; border-bottom: 1px solid #e2e8f0; color: #64748b;">Date:</td>
                             <td style="padding: 8px 0; border-bottom: 1px solid #e2e8f0; text-align: right; font-weight: bold; color: #0f172a;">{date_str}</td>
                         </tr>
+                        {allocations_html}
                         <tr>
                             <td style="padding: 16px 0 8px 0; color: #64748b; font-size: 16px;">Total Amount:</td>
                             <td style="padding: 16px 0 8px 0; text-align: right; font-size: 18px; font-weight: bold; color: #059669;">{amount_str}</td>
