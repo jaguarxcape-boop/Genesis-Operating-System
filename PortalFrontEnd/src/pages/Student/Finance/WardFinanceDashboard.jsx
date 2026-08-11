@@ -394,6 +394,8 @@ return (
                     >
                       {initLoading ? (
                         <span className="animate-pulse">Processing...</span>
+                      ) : selectedAmount === 0 ? (
+                        <>Select fees to pay</>
                       ) : (
                         <>Pay GHS {(customAmount !== '' ? parseFloat(customAmount) || 0 : selectedAmount).toFixed(2)} Securely</>
                       )}

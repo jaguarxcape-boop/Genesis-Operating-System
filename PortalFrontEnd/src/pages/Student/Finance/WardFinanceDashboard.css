@@ -268,7 +268,7 @@
 /* Small phone */
 @media (max-width: 767px) {
   .ward-finance {
-    padding-bottom: 6rem;
+    padding-bottom: 12rem;
   }
 
   .ward-finance-header {
