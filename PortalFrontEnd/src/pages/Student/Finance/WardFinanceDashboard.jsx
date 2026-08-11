@@ -194,47 +194,59 @@ return (
       <div className="admin-header hide-on-print">
         <div className="ward-finance-header">
           <div>
-            
             <p className="admin-subtitle mt-2">Manage fees, view payment history, and download receipts.</p>
-          </div>
-          <div className="ward-finance-header-right">
-            <PremiumButton variant="outline" onClick={handlePrintStatement}>
-              <Printer size={18} className="mr-2" /> Print Official Statement
-            </PremiumButton>
           </div>
         </div>
       </div>
 
-      {/* KPI Mini-Dashboard */}
-      <div className="hide-on-print ward-finance-kpis">
-        <GlassCard style={{ padding: '1.5rem', display: 'flex', flexDirection: 'column', justifyContent: 'center', alignItems: 'center', textAlign: 'center' }}>
-          <span style={{ fontSize: '0.75rem', color: 'var(--color-text-muted)', textTransform: 'uppercase', fontWeight: '600', marginBottom: '0.5rem' }}>Total Billed</span>
-          <span className="ward-finance-kpi-value">GHS {summary.total_charges?.toFixed(2) || '0.00'}</span>
-        </GlassCard>
-        <GlassCard style={{ padding: '1.5rem', display: 'flex', flexDirection: 'column', justifyContent: 'center', alignItems: 'center', textAlign: 'center' }}>
-          <span style={{ fontSize: '0.75rem', color: 'var(--color-text-muted)', textTransform: 'uppercase', fontWeight: '600', marginBottom: '0.5rem' }}>Total Paid</span>
-          <span className="ward-finance-kpi-value" style={{ color: 'var(--color-success)' }}>GHS {summary.total_payments?.toFixed(2) || '0.00'}</span>
-        </GlassCard>
-        <GlassCard style={{ padding: '1.5rem', display: 'flex', flexDirection: 'column', justifyContent: 'center', alignItems: 'center', textAlign: 'center', border: totalOutstanding > 0 ? '1px solid var(--color-danger-bg)' : 'none', backgroundColor: totalOutstanding > 0 ? 'var(--color-danger-bg)' : 'transparent' }}>
-          <span style={{ fontSize: '0.75rem', color: 'var(--color-text-muted)', textTransform: 'uppercase', fontWeight: '600', marginBottom: '0.5rem' }}>Outstanding Balance</span>
-          <span className="ward-finance-kpi-value" style={{ color: totalOutstanding > 0 ? 'var(--color-danger)' : '' }}>GHS {totalOutstanding.toFixed(2)}</span>
+      {/* Hero Dashboard (Balance Overview) */}
+      <div className="hide-on-print ward-finance-hero-container">
+        <GlassCard className="ward-finance-hero-card">
+          <div className="ward-finance-hero-main">
+            <span className="ward-finance-hero-label">Outstanding Balance</span>
+            <h1 className="ward-finance-hero-value" style={{ color: totalOutstanding > 0 ? '#fb923c' : '#34d399' }}>
+              GHS {totalOutstanding.toFixed(2)}
+            </h1>
+            <p className="ward-finance-hero-subtext">
+              {totalOutstanding > 0 ? 'Action required to clear your balance.' : 'All fees are cleared!'}
+            </p>
+          </div>
+          <div className="ward-finance-hero-secondary">
+            <div className="ward-finance-hero-metric">
+              <span className="metric-label">Total Billed</span>
+              <span className="metric-value">GHS {summary.total_charges?.toFixed(2) || '0.00'}</span>
+            </div>
+            <div className="ward-finance-hero-divider"></div>
+            <div className="ward-finance-hero-metric">
+              <span className="metric-label">Total Paid</span>
+              <span className="metric-value" style={{ color: '#34d399' }}>GHS {summary.total_payments?.toFixed(2) || '0.00'}</span>
+            </div>
+          </div>
         </GlassCard>
       </div>
 
-      {/* Tabs */}
-      <div className="hide-on-print ward-finance-tabs">
-        <button
-          onClick={() => setActiveTab('fees')}
-          className={`ward-finance-tab ${activeTab === 'fees' ? 'neu-tab--active' : ''}`}
-        >
-          Outstanding Fees
-        </button>
-        <button
-          onClick={() => setActiveTab('history')}
-          className={`ward-finance-tab ${activeTab === 'history' ? 'neu-tab--active' : ''}`}
-        >
-          Payment History
-        </button>
+      {/* Tabs and Actions */}
+      <div className="hide-on-print ward-finance-tabs-container">
+        <div className="ward-finance-tabs">
+          <button
+            onClick={() => setActiveTab('fees')}
+            className={`ward-finance-tab ${activeTab === 'fees' ? 'neu-tab--active' : ''}`}
+          >
+            Outstanding Fees
+          </button>
+          <button
+            onClick={() => setActiveTab('history')}
+            className={`ward-finance-tab ${activeTab === 'history' ? 'neu-tab--active' : ''}`}
+          >
+            Payment History
+          </button>
+        </div>
+        
+        {activeTab === 'history' && (
+          <PremiumButton variant="outline" onClick={handlePrintStatement} style={{ padding: '0.5rem 1rem', fontSize: '0.85rem' }}>
+            <Printer size={16} className="mr-2" /> Statement
+          </PremiumButton>
+        )}
       </div>
 
 <div className="hide-on-print">
@@ -256,9 +268,7 @@ return (
                       key={charge.id} 
                       onClick={() => handleSelectCharge(charge.id)}
                       className={`ward-finance-charge-card transition-all cursor-pointer ${
-                        selectedCharges.includes(charge.id) 
-                          ? 'border-blue-500 bg-blue-500/10' 
-                          : 'hover:border-slate-500'
+                        selectedCharges.includes(charge.id) ? 'is-selected' : ''
                       }`}
                       style={{ padding: '1.25rem', cursor: 'pointer', display: 'flex', gap: '1rem', alignItems: 'center' }}
                     >
@@ -308,47 +318,49 @@ return (
 
                 {ledgerData?.online_payments_enabled ? (
                   <>
-                  {/* Custom Amount Input */}
-                  <div style={{ marginBottom: '1rem' }}>
-                    <label style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', color: 'var(--color-text-muted)', fontSize: '0.8rem', cursor: 'pointer', marginBottom: '0.5rem' }}>
-                      <input
-                        type="checkbox"
-                        checked={customAmount !== ''}
-                        onChange={(e) => setCustomAmount(e.target.checked ? selectedAmount.toFixed(2) : '')}
-                        style={{ accentColor: 'var(--color-primary)' }}
-                      />
-                      Pay a custom amount
-                    </label>
-                    {customAmount !== '' && (
+                  {/* Sleek Custom Amount Input */}
+                  {selectedAmount > 0 && (
+                    <div style={{ marginBottom: '1.5rem' }}>
+                      <label style={{ display: 'block', color: 'var(--color-text-muted)', fontSize: '0.8rem', marginBottom: '0.5rem', fontWeight: '500' }}>
+                        Amount to Pay (Edit if paying partially)
+                      </label>
                       <div style={{ position: 'relative' }}>
-                        <span style={{ position: 'absolute', left: '0.75rem', top: '50%', transform: 'translateY(-50%)', color: 'var(--color-text-muted)', fontSize: '0.875rem', fontWeight: '500' }}>GHS</span>
+                        <span style={{ position: 'absolute', left: '1rem', top: '50%', transform: 'translateY(-50%)', color: 'var(--color-text-muted)', fontSize: '0.9rem', fontWeight: '600' }}>GHS</span>
                         <input
                           type="number"
                           min="0.01"
                           max={selectedAmount}
                           step="0.01"
-                          value={customAmount}
+                          value={customAmount !== '' ? customAmount : selectedAmount.toFixed(2)}
                           onChange={(e) => setCustomAmount(e.target.value)}
                           style={{
                             width: '100%',
-                            padding: '0.625rem 0.75rem 0.625rem 3rem',
-                            backgroundColor: 'var(--neu-surface-inset)',
-                            border: '1px solid var(--border-color)',
-                            borderRadius: '8px',
+                            padding: '0.75rem 1rem 0.75rem 3.5rem',
+                            backgroundColor: 'rgba(15, 23, 42, 0.4)',
+                            border: '1px solid rgba(255, 255, 255, 0.1)',
+                            borderRadius: '12px',
                             color: 'var(--color-text-primary)',
-                            fontSize: '1rem',
+                            fontSize: '1.1rem',
                             fontWeight: '600',
                             outline: 'none',
-                            boxSizing: 'border-box'
+                            boxSizing: 'border-box',
+                            transition: 'border-color 0.2s, box-shadow 0.2s'
                           }}
-                          placeholder={selectedAmount.toFixed(2)}
+                          onFocus={(e) => {
+                            e.target.style.borderColor = 'var(--color-primary)';
+                            e.target.style.boxShadow = '0 0 0 2px rgba(59, 130, 246, 0.2)';
+                          }}
+                          onBlur={(e) => {
+                            e.target.style.borderColor = 'rgba(255, 255, 255, 0.1)';
+                            e.target.style.boxShadow = 'none';
+                          }}
                         />
                         {parseFloat(customAmount) > selectedAmount && (
-                          <p style={{ color: 'var(--color-danger)', fontSize: '0.75rem', margin: '0.25rem 0 0 0' }}>Cannot exceed selected charges total</p>
+                          <p style={{ color: 'var(--color-danger)', fontSize: '0.75rem', margin: '0.5rem 0 0 0' }}>Cannot exceed selected charges total</p>
                         )}
                       </div>
-                    )}
-                  </div>
+                    </div>
+                  )}
   
                   {studentInfo.guardian_email ? (
                     <div style={{ marginBottom: '1rem', padding: '0.75rem', backgroundColor: 'var(--card-bg-success)', border: '1px solid rgba(34, 197, 94, 0.2)', borderRadius: '8px', color: 'var(--color-success)', fontSize: '0.875rem', textAlign: 'center' }}>
@@ -373,18 +385,20 @@ return (
                     </div>
                   )}
 
-                  <PremiumButton
-                    variant="primary"
-                    onClick={handlePay}
-                    disabled={(customAmount !== '' ? (parseFloat(customAmount) <= 0 || parseFloat(customAmount) > selectedAmount) : selectedAmount <= 0) || initLoading}
-                    style={{ width: '100%', justifyContent: 'center', marginBottom: '1rem' }}
-                  >
-                    {initLoading ? (
-                      <span className="animate-pulse">Processing...</span>
-                    ) : (
-                      <>Pay GHS {(customAmount ? parseFloat(customAmount) || 0 : selectedAmount).toFixed(2)} Securely</>
-                    )}
-                  </PremiumButton>
+                  <div className="ward-finance-sticky-cta">
+                    <PremiumButton
+                      variant="primary"
+                      onClick={handlePay}
+                      disabled={(customAmount !== '' ? (parseFloat(customAmount) <= 0 || parseFloat(customAmount) > selectedAmount) : selectedAmount <= 0) || initLoading}
+                      style={{ width: '100%', justifyContent: 'center', padding: '1rem', fontSize: '1.1rem', borderRadius: '12px' }}
+                    >
+                      {initLoading ? (
+                        <span className="animate-pulse">Processing...</span>
+                      ) : (
+                        <>Pay GHS {(customAmount !== '' ? parseFloat(customAmount) || 0 : selectedAmount).toFixed(2)} Securely</>
+                      )}
+                    </PremiumButton>
+                  </div>
                   </>
                 ) : (
                   <div style={{ padding: '1.5rem', backgroundColor: 'rgba(245, 158, 11, 0.1)', border: '1px solid rgba(245, 158, 11, 0.2)', borderRadius: '8px', color: '#fbbf24', textAlign: 'center', marginBottom: '1rem' }}>
