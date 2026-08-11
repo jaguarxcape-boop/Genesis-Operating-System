@@ -3424,3 +3424,141 @@ select.academics-input-premium {
     justify-content: flex-end;
   }
 }
+
+.year-hero-card {
+  background: rgba(15, 23, 42, 0.6);
+  border: 1px solid rgba(6, 182, 212, 0.3);
+  border-radius: 12px;
+  padding: 24px;
+  margin-bottom: 32px;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  box-shadow: 0 4px 24px rgba(6, 182, 212, 0.05);
+  backdrop-filter: blur(12px);
+}
+.year-hero-card:hover {
+  border-color: rgba(6, 182, 212, 0.6);
+  box-shadow: 0 4px 32px rgba(6, 182, 212, 0.1);
+  transform: translateY(-2px);
+}
+.hero-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  margin-bottom: 32px;
+}
+.hero-title-group {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+.hero-title {
+  font-size: 2.5rem;
+  font-weight: 700;
+  color: #fff;
+  margin: 0;
+  letter-spacing: -0.02em;
+}
+.hero-badge.active {
+  background: rgba(16, 185, 129, 0.15);
+  color: #10b981;
+  border: 1px solid rgba(16, 185, 129, 0.3);
+  padding: 6px 12px;
+  border-radius: 6px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+}
+.hero-stats-grid {
+  display: flex;
+  gap: 32px;
+}
+.hero-stat {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+}
+.stat-label {
+  font-size: 0.85rem;
+  color: #94a3b8;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  margin-bottom: 4px;
+}
+.stat-value {
+  font-size: 1.25rem;
+  font-weight: 600;
+  color: #fff;
+}
+.hero-progress-section {
+  margin-bottom: 32px;
+}
+.progress-header {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 8px;
+}
+.progress-label {
+  font-size: 0.9rem;
+  color: #cbd5e1;
+}
+.progress-percent {
+  font-size: 0.9rem;
+  color: #06b6d4;
+  font-weight: 600;
+}
+.progress-track {
+  height: 8px;
+  background: rgba(255, 255, 255, 0.05);
+  border-radius: 4px;
+  overflow: hidden;
+}
+.progress-fill {
+  height: 100%;
+  background: linear-gradient(90deg, #3b82f6, #06b6d4);
+  border-radius: 4px;
+  transition: width 1s cubic-bezier(0.4, 0, 0.2, 1);
+}
+.hero-footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding-top: 24px;
+  border-top: 1px solid rgba(255, 255, 255, 0.05);
+}
+.hero-footer-text {
+  color: #94a3b8;
+  font-size: 0.95rem;
+}
+.hero-action-btn {
+  background: transparent;
+  color: #06b6d4;
+  border: none;
+  font-size: 0.95rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: color 0.2s;
+}
+.hero-action-btn:hover {
+  color: #22d3ee;
+}
+.section-subtitle {
+  font-size: 1.1rem;
+  color: #94a3b8;
+  margin-bottom: 16px;
+  font-weight: 500;
+}
+.historical-card {
+  opacity: 0.7;
+  filter: grayscale(0.3);
+}
+.historical-card:hover {
+  opacity: 1;
+  filter: grayscale(0);
+}
+.academic-status-badge.historical {
+  background: rgba(148, 163, 184, 0.1);
+  color: #94a3b8;
+  border-color: rgba(148, 163, 184, 0.2);
+}
+

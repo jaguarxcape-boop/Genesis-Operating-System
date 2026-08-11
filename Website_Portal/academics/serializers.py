@@ -1,7 +1,7 @@
 from rest_framework import serializers
 from .models import (
-    AcademicYear, AcademicTerm, Department, SchoolForm, Subject, GradingCriteria, 
-    Timetable, ClassTeacherRemark, GradeResult, GradeAuditLog
+    AcademicYear, AcademicTerm, Department, SchoolForm, Subject, GradingCriteria,
+    GradingWindow, Timetable, ClassTeacherRemark, GradeResult, GradeAuditLog
 )
 from portal.api_mixins import TenantAwareSerializerMixin
 
@@ -11,6 +11,24 @@ class AcademicYearSerializer(TenantAwareSerializerMixin, serializers.ModelSerial
         model = AcademicYear
         fields = '__all__'
         read_only_fields = ['school']
+
+class GradingWindowSerializer(TenantAwareSerializerMixin, serializers.ModelSerializer):
+    """Serializer for admin CRUD of GradingWindow records."""
+    is_active = serializers.SerializerMethodField(help_text="True if the window is currently open.")
+
+    class Meta:
+        model = GradingWindow
+        fields = [
+            'id', 'term', 'name', 'starts_at', 'ends_at',
+            'ca_editing_allowed', 'exam_editing_allowed', 'is_active',
+        ]
+        read_only_fields = ['school']
+
+    def get_is_active(self, obj):
+        from django.utils import timezone
+        now = timezone.now()
+        return obj.starts_at <= now <= obj.ends_at
+
 
 class GradingCriteriaSerializer(TenantAwareSerializerMixin, serializers.ModelSerializer):
     class Meta:

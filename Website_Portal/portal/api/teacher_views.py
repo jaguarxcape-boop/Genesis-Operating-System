@@ -1,6 +1,5 @@
 from .common import *
-
-
+from django.db import transaction
 class TeacherAssignmentsView(APIView):
     """
     GET /api/teacher/assignments/
@@ -252,10 +251,41 @@ class TeacherClassStudentsView(APIView):
                 .values_list("label", flat=True)
             )
 
+        # --- Grading Window Status ---
+        # Compute the current grading status for the teacher banner.
+        # If the term is locked, all editing is disabled regardless of windows.
+        from academics.models import GradingWindow
+        from django.utils import timezone as tz
+
+        grading_status = {
+            "ca_open": False,
+            "exam_open": False,
+            "window_name": None,
+            "window_ends_at": None,
+        }
+        if target_term and not target_term.is_locked:
+            now = tz.now()
+            active_windows = GradingWindow.objects.filter(
+                term=target_term,
+                starts_at__lte=now,
+                ends_at__gte=now,
+            )
+            ca_open = active_windows.filter(ca_editing_allowed=True).exists()
+            exam_open = active_windows.filter(exam_editing_allowed=True).exists()
+            # Pick the soonest-closing window for the banner timestamp
+            first_window = active_windows.order_by('ends_at').first()
+            grading_status = {
+                "ca_open": ca_open,
+                "exam_open": exam_open,
+                "window_name": first_window.name if first_window else None,
+                "window_ends_at": first_window.ends_at.isoformat() if first_window else None,
+            }
+
         return Response(
             {
                 "students": students_data,
                 "is_locked": target_term.is_locked if target_term else False,
+                "grading_status": grading_status,
                 "criteria": _serialize_grading_criteria(criteria),
                 "conduct_options": conduct_options,
             }
@@ -466,6 +496,7 @@ class TeacherGradeSubmitView(APIView):
         updated_count = 0
         error_count = 0
         errors = []
+        _term_windows = {}
 
         teacher = request.user.staff_profile
 
@@ -505,13 +536,48 @@ class TeacherGradeSubmitView(APIView):
                         )
                         continue
 
+                # Phase 2: Grading Window checks
+                if grade.term.is_locked:
+                    error_count += 1
+                    errors.append(f"Grade {grade_id}: Term is locked. Grades cannot be modified.")
+                    continue
+
+                term_id = grade.term_id
+                if term_id not in _term_windows:
+                    from django.utils import timezone
+                    from academics.models import GradingWindow
+                    now = timezone.now()
+                    active_windows = GradingWindow.objects.filter(term_id=term_id, starts_at__lte=now, ends_at__gte=now)
+                    
+                    has_window = False
+                    ca_allowed = False
+                    exam_allowed = False
+                    
+                    for w in active_windows:
+                        has_window = True
+                        if w.ca_editing_allowed: ca_allowed = True
+                        if w.exam_editing_allowed: exam_allowed = True
+                        
+                    _term_windows[term_id] = {
+                        'has_window': has_window,
+                        'ca_allowed': ca_allowed,
+                        'exam_allowed': exam_allowed
+                    }
+                
+                window_state = _term_windows[term_id]
+                if not window_state['has_window']:
+                    error_count += 1
+                    errors.append(f"Grade {grade_id}: No active grading window for this term. Modification denied.")
+                    continue
+                    
                 # Capture old values for auditing
                 initial_values = {}
                 for field in GradeResult.RAW_SCORE_FIELDS:
                     initial_values[field] = getattr(grade, field)
 
-                # Update scores
+                # Identify which scores actually changed
                 changed_fields = []
+                invalid_decimal = False
                 for field in GradeResult.RAW_SCORE_FIELDS:
                     if field not in scores:  # Skip fields not sent in payload
                         continue
@@ -534,33 +600,57 @@ class TeacherGradeSubmitView(APIView):
                             errors.append(
                                 f"Grade {grade_id} for field {field}: Decimals are not allowed."
                             )
+                            invalid_decimal = True
                             break
                         continue  # Skip invalid numeric inputs
 
                     old_val = initial_values[field]
 
                     if new_val != old_val:
-                        setattr(grade, field, new_val)
                         changed_fields.append((field, old_val, new_val))
 
+                if invalid_decimal:
+                    continue
+                    
                 if changed_fields:
-                    grade.full_clean()
-                    # grade.save() triggers recalculation of derived totals/status.
-                    grade.save()
+                    ca_fields = {'test_1', 'test_2', 'group_work', 'project_work'}
+                    exam_fields = {'exam_score'}
+                    
+                    changed_field_names = [f[0] for f in changed_fields]
+                    has_ca_changes = any(f in ca_fields for f in changed_field_names)
+                    has_exam_changes = any(f in exam_fields for f in changed_field_names)
+                    
+                    if has_ca_changes and not window_state['ca_allowed']:
+                        error_count += 1
+                        errors.append(f"Grade {grade_id}: CA scores cannot be modified during the current grading window.")
+                        continue
+                        
+                    if has_exam_changes and not window_state['exam_allowed']:
+                        error_count += 1
+                        errors.append(f"Grade {grade_id}: Exam scores cannot be modified during the current grading window.")
+                        continue
+                        
+                    # Apply changes to model instance now that we know they are allowed
+                    for field, old_val, new_val in changed_fields:
+                        setattr(grade, field, new_val)
+                    with transaction.atomic():
+                        grade.full_clean()
+                        # grade.save() triggers recalculation of derived totals/status.
+                        grade.save()
 
-                    # Create audit logs
-                    for field, old_v, new_v in changed_fields:
-                        create_grade_audit_log(
-                            grade_result=grade,
-                            assignment=grade.assignment,
-                            term=grade.term,
-                            teacher=teacher,
-                            field_name=field,
-                            old_value=float(old_v) if old_v is not None else None,
-                            new_value=float(new_v) if new_v is not None else None,
-                            ip_address=request.META.get("REMOTE_ADDR"),
-                            user_agent=request.META.get("HTTP_USER_AGENT"),
-                        )
+                        # Create audit logs
+                        for field, old_v, new_v in changed_fields:
+                            create_grade_audit_log(
+                                grade_result=grade,
+                                assignment=grade.assignment,
+                                term=grade.term,
+                                teacher=teacher,
+                                field_name=field,
+                                old_value=float(old_v) if old_v is not None else None,
+                                new_value=float(new_v) if new_v is not None else None,
+                                ip_address=request.META.get("REMOTE_ADDR"),
+                                user_agent=request.META.get("HTTP_USER_AGENT"),
+                            )
                     updated_count += 1
             except GradeResult.DoesNotExist:
                 error_count += 1

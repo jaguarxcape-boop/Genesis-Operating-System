@@ -10,7 +10,8 @@ import {
   updateRemark,
   getPromotionsList,
   updatePromotionDecision,
-  bulkRecalculateGrades
+  bulkRecalculateGrades,
+  bulkFinalizeGrades
 } from '../../api/admin/academics';
 import {
   FileText,
@@ -25,17 +26,20 @@ import {
   TrendingUp,
   CheckCircle,
   BarChart3,
-  Award
+  Award,
+  Activity
 } from 'lucide-react';
 import './AcademicCrudHub.css';
+import IncompleteGradesMonitor from './components/IncompleteGradesMonitor';
 
 export default function AcademicCrudHub() {
-  const [activeTab, setActiveTab] = useState('grades');
+  const [activeTab, setActiveTab] = useState('overview');
   const [loading, setLoading] = useState(false);
   const [savingId, setSavingId] = useState(null);
   const [error, setError] = useState('');
   const [success, setSuccess] = useState('');
   const [recalculating, setRecalculating] = useState(false);
+  const [verifying, setVerifying] = useState(false);
 
   // Dropdown lists
   const [years, setYears] = useState([]);
@@ -237,6 +241,31 @@ export default function AcademicCrudHub() {
     }
   };
 
+  const handleBulkVerify = async () => {
+    if (!selectedTerm || !selectedSubject || !selectedForm) return;
+    setVerifying(true);
+    setError('');
+    setSuccess('');
+    try {
+      const res = await bulkFinalizeGrades({
+        term: selectedTerm,
+        subject: selectedSubject,
+        form: selectedForm
+      });
+      
+      // Update local records to show COMPLETE -> FINALIZED
+      setRecords(prev => prev.map(r => 
+        r.entry_status === 'COMPLETE' ? { ...r, entry_status: 'FINALIZED' } : r
+      ));
+      
+      setSuccess(res.message || 'Grades marked as verified successfully.');
+    } catch (err) {
+      setError(err.data?.error || err.message || 'Failed to verify grades.');
+    } finally {
+      setVerifying(false);
+    }
+  };
+
   const getMetrics = () => {
     if (!records || records.length === 0) return null;
 
@@ -299,213 +328,148 @@ export default function AcademicCrudHub() {
 
   const metrics = getMetrics();
 
+  const getNeedsAttention = () => {
+    if (!records || records.length === 0) return null;
+    let issues = 0;
+    
+    if (activeTab === 'grades') {
+      issues = records.filter(r => 
+        r.entry_status !== 'COMPLETE' || 
+        r.exam_score === null || 
+        r.exam_score === undefined
+      ).length;
+    } else if (activeTab === 'remarks') {
+      issues = records.filter(r => 
+        r.status !== 'COMPLETE' || 
+        !r.attendance_total
+      ).length;
+    } else if (activeTab === 'promotions') {
+      issues = records.filter(r => !r.is_applied).length;
+    }
+
+    return issues;
+  };
+
+  const handleConfirmRecalculate = () => {
+    if (window.confirm("Recalculate Results?\n\nThis will recalculate totals and grades for the selected class and subject using the current grading rules.")) {
+      handleBulkRecalculate();
+    }
+  };
+
+  const handleConfirmVerify = () => {
+    if (window.confirm("Verify Results?\n\nThis will mark all graded records for this class and subject as FINALIZED. This action signifies headmaster approval.")) {
+      handleBulkVerify();
+    }
+  };
+
+  const issuesCount = getNeedsAttention();
+
   return (
     <div className="academic-crud-container">
-      <div className="academic-crud-header">
-        <div className="header-icon-box">
-          <FileText size={24} />
+      {/* 1. COMPACT CONTEXT HEADER */}
+      <div className="headmaster-context-header">
+        <div className="hm-title-section">
+          <h2>Academic Records</h2>
+          <p className="hm-subtitle">Review, correct, and finalize student academic results.</p>
         </div>
-        <div className="header-text">
-          <h2>Academic Records Control Hub</h2>
-          <p>Grades, teacher remarks, and promotions—cleanly managed with precision.</p>
-        </div>
-      </div>
-
-      {/* Tabs */}
-      <div className="academic-crud-tabs">
-        <button
-          className={`tab-btn ${activeTab === 'grades' ? 'active' : ''}`}
-          onClick={() => setActiveTab('grades')}
-        >
-          <BookOpen size={16} /> Grades Manager
-        </button>
-        <button
-          className={`tab-btn ${activeTab === 'remarks' ? 'active' : ''}`}
-          onClick={() => setActiveTab('remarks')}
-        >
-          <Users size={16} /> Teacher Remarks
-        </button>
-        <button
-          className={`tab-btn ${activeTab === 'promotions' ? 'active' : ''}`}
-          onClick={() => setActiveTab('promotions')}
-        >
-          <TrendingUp size={16} /> Promotion Decisions
-        </button>
-      </div>
-
-      {/* Context + Filters */}
-      <div className="academic-crud-filters">
-        <div className="academic-context-bar">
-          <div className="context-pill">
-            <span className="context-label">Year</span>
-            <span className="context-value">{contextLine.year || '—'}</span>
+        
+        {activeTab !== 'overview' && (
+          <div className="hm-filters-bar">
+          <div className="hm-filter-item">
+            <span className="hm-filter-label">Year</span>
+            <span className="hm-filter-val">{contextLine.year || '—'}</span>
           </div>
-          <div className="context-pill">
-            <span className="context-label">Term</span>
-            <span className="context-value">{contextLine.term || '—'}</span>
+          <div className="hm-filter-item">
+            <span className="hm-filter-label">Term</span>
+            <span className="hm-filter-val">{contextLine.term || '—'}</span>
           </div>
-          <div className="context-pill">
-            <span className="context-label">Class</span>
-            <span className="context-value">{contextLine.form || '—'}</span>
-          </div>
-          {activeTab === 'grades' && (
-            <div className="context-pill">
-              <span className="context-label">Subject</span>
-              <span className="context-value">{contextLine.subject || '—'}</span>
-            </div>
-          )}
-        </div>
-
-        <div className="filters-grid">
-          <div className="filter-group">
-            <label><Users size={12} /> Class Form</label>
+          <div className="hm-filter-group">
             <select
+              className="hm-select"
               value={selectedForm}
               onChange={(e) => setSelectedForm(e.target.value)}
             >
               <option value="">Select Class...</option>
-              {forms.map(f => (
-                <option key={f.id} value={f.id}>{f.name}</option>
-              ))}
+              {forms.map(f => <option key={f.id} value={f.id}>{f.name}</option>)}
             </select>
           </div>
-
           {activeTab === 'grades' && (
-            <div className="filter-group">
-              <label><BookOpen size={12} /> Subject</label>
+            <div className="hm-filter-group">
               <select
+                className="hm-select"
                 value={selectedSubject}
                 onChange={(e) => setSelectedSubject(e.target.value)}
               >
                 <option value="">Select Subject...</option>
-                {subjects.map(s => (
-                  <option key={s.id} value={s.id}>{s.name} ({s.code})</option>
-                ))}
+                {subjects.map(s => <option key={s.id} value={s.id}>{s.name} ({s.code})</option>)}
               </select>
             </div>
           )}
-
-          {activeTab === 'grades' && selectedYear && selectedTerm && selectedForm && selectedSubject && (
-            <div className="filter-group action-align-end">
-              <label>&nbsp;</label>
-              <button
-                className="recalc-btn"
-                onClick={handleBulkRecalculate}
-                disabled={loading || recalculating}
-              >
-                {recalculating ? <Loader2 className="u-animate-spin" size={14} /> : <TrendingUp size={14} />}
-                <span>Recalculate Class</span>
-              </button>
-            </div>
-          )}
         </div>
+        )}
       </div>
 
-      {/* Metrics Summary Bar */}
-      {metrics && !loading && (
-        <div className="metrics-summary-bar">
-          {activeTab === 'grades' && (
-            <>
-              <div className="metric-item-card">
-                <div className="metric-icon-box cyan">
-                  <BarChart3 size={18} />
-                </div>
-                <div className="metric-details">
-                  <span className="metric-title">Class Average</span>
-                  <span className="metric-val">{metrics.avgScore}</span>
-                </div>
-              </div>
-              <div className="metric-item-card">
-                <div className="metric-icon-box emerald">
-                  <Award size={18} />
-                </div>
-                <div className="metric-details">
-                  <span className="metric-title">Pass Rate</span>
-                  <span className="metric-val">{metrics.passRate}</span>
-                </div>
-              </div>
-              <div className="metric-item-card">
-                <div className="metric-icon-box gold">
-                  <CheckCircle size={18} />
-                </div>
-                <div className="metric-details">
-                  <span className="metric-title">Completion</span>
-                  <span className="metric-val">{metrics.completion}</span>
-                </div>
-              </div>
-              <div className="metric-item-card">
-                <div className="metric-icon-box purple">
-                  <Users size={18} />
-                </div>
-                <div className="metric-details">
-                  <span className="metric-title">Total Students</span>
-                  <span className="metric-val">{metrics.count}</span>
-                </div>
-              </div>
-            </>
-          )}
+      {activeTab === 'overview' && (
+        <div className="hm-content-area" style={{ padding: '0 2rem 2rem 2rem' }}>
+          <IncompleteGradesMonitor />
+        </div>
+      )}
 
-          {activeTab === 'remarks' && (
-            <>
-              <div className="metric-item-card">
-                <div className="metric-icon-box gold">
-                  <CheckCircle size={18} />
-                </div>
-                <div className="metric-details">
-                  <span className="metric-title">Remarks Logged</span>
-                  <span className="metric-val">{metrics.completion}</span>
-                </div>
-              </div>
-              <div className="metric-item-card">
-                <div className="metric-icon-box cyan">
-                  <Calendar size={18} />
-                </div>
-                <div className="metric-details">
-                  <span className="metric-title">Avg Attendance</span>
-                  <span className="metric-val">{metrics.avgAttendance}</span>
-                </div>
-              </div>
-              <div className="metric-item-card">
-                <div className="metric-icon-box purple">
-                  <Users size={18} />
-                </div>
-                <div className="metric-details">
-                  <span className="metric-title">Total Records</span>
-                  <span className="metric-val">{metrics.count}</span>
-                </div>
-              </div>
-            </>
-          )}
+      {/* 2. TABS & METRICS */}
+      <div className="hm-workflow-bar">
+        <div className="academic-crud-tabs">
+          <button className={`tab-btn ${activeTab === 'overview' ? 'active' : ''}`} onClick={() => setActiveTab('overview')}>
+            <Activity size={16} /> Overview
+          </button>
+          <button className={`tab-btn ${activeTab === 'grades' ? 'active' : ''}`} onClick={() => setActiveTab('grades')}>
+            <BookOpen size={16} /> Grades
+          </button>
+          <button className={`tab-btn ${activeTab === 'remarks' ? 'active' : ''}`} onClick={() => setActiveTab('remarks')}>
+            <Users size={16} /> Teacher Remarks
+          </button>
+          <button className={`tab-btn ${activeTab === 'promotions' ? 'active' : ''}`} onClick={() => setActiveTab('promotions')}>
+            <TrendingUp size={16} /> Promotions
+          </button>
+        </div>
 
-          {activeTab === 'promotions' && (
+        {metrics && !loading && (
+          <div className="hm-metrics-compact">
+            {activeTab === 'grades' && (
+              <>
+                <div className="hm-metric"><span>Avg:</span> <strong>{metrics.avgScore}</strong></div>
+                <div className="hm-metric"><span>Pass:</span> <strong>{metrics.passRate}</strong></div>
+                <div className="hm-metric"><span>Complete:</span> <strong>{metrics.completion}</strong></div>
+                <div className="hm-metric"><span>Students:</span> <strong>{metrics.count}</strong></div>
+              </>
+            )}
+            {activeTab === 'grades' && selectedYear && selectedTerm && selectedForm && selectedSubject && (
+              <div className="hm-actions-wrapper">
+                <button className="hm-action-btn primary-outline" onClick={handleConfirmRecalculate} disabled={loading || recalculating || verifying}>
+                  {recalculating ? <Loader2 className="u-animate-spin" size={14} /> : <TrendingUp size={14} />}
+                  <span>Recalculate Results</span>
+                </button>
+                <button className="hm-action-btn primary-solid" onClick={handleConfirmVerify} disabled={loading || recalculating || verifying || issuesCount > 0}>
+                  {verifying ? <Loader2 className="u-animate-spin" size={14} /> : <CheckCircle size={14} />}
+                  <span>Mark Results Verified</span>
+                </button>
+              </div>
+            )}
+          </div>
+        )}
+      </div>
+
+      {/* 3. NEEDS ATTENTION BANNER */}
+      {!loading && records.length > 0 && (
+        <div className={`hm-attention-banner ${issuesCount > 0 ? 'has-issues' : 'all-good'}`}>
+          {issuesCount > 0 ? (
             <>
-              <div className="metric-item-card">
-                <div className="metric-icon-box emerald">
-                  <CheckCircle size={18} />
-                </div>
-                <div className="metric-details">
-                  <span className="metric-title">Decisions Applied</span>
-                  <span className="metric-val">{metrics.completion}</span>
-                </div>
-              </div>
-              <div className="metric-item-card">
-                <div className="metric-icon-box cyan">
-                  <TrendingUp size={18} />
-                </div>
-                <div className="metric-details">
-                  <span className="metric-title">Promoted Rate</span>
-                  <span className="metric-val">{metrics.promotedRate}</span>
-                </div>
-              </div>
-              <div className="metric-item-card">
-                <div className="metric-icon-box purple">
-                  <Users size={18} />
-                </div>
-                <div className="metric-details">
-                  <span className="metric-title">Total Students</span>
-                  <span className="metric-val">{metrics.count}</span>
-                </div>
-              </div>
+              <AlertCircle size={18} />
+              <span><strong>{issuesCount} record(s) need attention.</strong> Please review missing or incomplete entries.</span>
+            </>
+          ) : (
+            <>
+              <CheckCircle size={18} />
+              <span>All student records are complete and verified.</span>
             </>
           )}
         </div>
@@ -516,11 +480,7 @@ export default function AcademicCrudHub() {
         {error && (
           <div className="error-alert">
             <AlertCircle size={16} />
-            <span>
-              {typeof error === 'string' ? error : (
-                error.message || Object.entries(error).map(([k, v]) => `${k}: ${v}`).join(' | ')
-              )}
-            </span>
+            <span>{typeof error === 'string' ? error : error.message || 'Error saving changes.'}</span>
             <button onClick={() => setError('')} className="close-alert"><X size={14} /></button>
           </div>
         )}
@@ -533,7 +493,8 @@ export default function AcademicCrudHub() {
         )}
       </div>
 
-      {/* Content Grid */}
+      {/* 4. MAIN DATA TABLE */}
+      {activeTab !== 'overview' && (
       <div className="academic-records-card">
         {loading ? (
           <div className="loading-state">
@@ -546,9 +507,9 @@ export default function AcademicCrudHub() {
             <p>No records found matching the active filter selections.</p>
           </div>
         ) : (
-          <div className="table-responsive-wrapper">
+          <div className="table-responsive-wrapper hm-table-wrapper">
             {activeTab === 'grades' && (
-              <table className="crud-table">
+              <table className="crud-table hm-table">
                 <thead>
                   <tr>
                     <th>Student Name</th>
@@ -566,100 +527,37 @@ export default function AcademicCrudHub() {
                 <tbody>
                   {records.map(r => {
                     const isEditing = editingId === r.id;
+                    const needsAttention = r.entry_status !== 'COMPLETE' || r.exam_score === null;
                     return (
-                      <tr key={r.id}>
-                        <td>{r.student_name}</td>
-
-                        <td>
-                          {isEditing ? (
-                            <input
-                              type="number"
-                              step="0.1"
-                              className="table-input"
-                              value={editFields.test_1 || 0}
-                              onChange={(e) => handleFieldChange('test_1', parseFloat(e.target.value))}
-                            />
-                          ) : r.test_1}
-                        </td>
-                        <td>
-                          {isEditing ? (
-                            <input
-                              type="number"
-                              step="0.1"
-                              className="table-input"
-                              value={editFields.test_2 || 0}
-                              onChange={(e) => handleFieldChange('test_2', parseFloat(e.target.value))}
-                            />
-                          ) : r.test_2}
-                        </td>
-                        <td>
-                          {isEditing ? (
-                            <input
-                              type="number"
-                              step="0.1"
-                              className="table-input"
-                              value={editFields.group_work || 0}
-                              onChange={(e) => handleFieldChange('group_work', parseFloat(e.target.value))}
-                            />
-                          ) : r.group_work}
-                        </td>
-                        <td>
-                          {isEditing ? (
-                            <input
-                              type="number"
-                              step="0.1"
-                              className="table-input"
-                              value={editFields.project_work || 0}
-                              onChange={(e) => handleFieldChange('project_work', parseFloat(e.target.value))}
-                            />
-                          ) : r.project_work}
-                        </td>
-                        <td>
-                          {isEditing ? (
-                            <input
-                              type="number"
-                              step="0.1"
-                              className="table-input"
-                              value={editFields.exam_score || 0}
-                              onChange={(e) => handleFieldChange('exam_score', parseFloat(e.target.value))}
-                            />
-                          ) : r.exam_score}
-                        </td>
+                      <tr key={r.id} className={needsAttention && !isEditing ? 'row-attention' : ''}>
+                        <td className="u-font-bold">{r.student_name}</td>
+                        <td>{isEditing ? <input type="number" step="0.1" className="hm-input" value={editFields.test_1 || 0} onChange={(e) => handleFieldChange('test_1', parseFloat(e.target.value))} /> : r.test_1}</td>
+                        <td>{isEditing ? <input type="number" step="0.1" className="hm-input" value={editFields.test_2 || 0} onChange={(e) => handleFieldChange('test_2', parseFloat(e.target.value))} /> : r.test_2}</td>
+                        <td>{isEditing ? <input type="number" step="0.1" className="hm-input" value={editFields.group_work || 0} onChange={(e) => handleFieldChange('group_work', parseFloat(e.target.value))} /> : r.group_work}</td>
+                        <td>{isEditing ? <input type="number" step="0.1" className="hm-input" value={editFields.project_work || 0} onChange={(e) => handleFieldChange('project_work', parseFloat(e.target.value))} /> : r.project_work}</td>
+                        <td>{isEditing ? <input type="number" step="0.1" className="hm-input" value={editFields.exam_score || 0} onChange={(e) => handleFieldChange('exam_score', parseFloat(e.target.value))} /> : r.exam_score}</td>
                         <td className="u-font-bold">{r.total_score}</td>
-                        <td>
-                          <span className={`grade-badge ${r.grade_letter?.startsWith('F') ? 'fail' : 'pass'}`}>
-                            {r.grade_letter || '—'}
-                          </span>
-                        </td>
+                        <td><span className={`grade-badge ${r.grade_letter?.startsWith('F') ? 'fail' : 'pass'}`}>{r.grade_letter || '—'}</span></td>
                         <td>
                           {isEditing ? (
-                            <select
-                              className="table-input"
-                              value={editFields.entry_status}
-                              onChange={(e) => handleFieldChange('entry_status', e.target.value)}
-                            >
+                            <select className="hm-input" value={editFields.entry_status} onChange={(e) => handleFieldChange('entry_status', e.target.value)}>
                               <option value="DRAFT">DRAFT</option>
                               <option value="COMPLETE">COMPLETE</option>
                             </select>
                           ) : (
-                            <span className={`status-badge-inline ${r.entry_status?.toLowerCase()}`}>
-                              {r.entry_status}
-                            </span>
+                            <span className={`status-badge-inline ${r.entry_status?.toLowerCase()}`}>{r.entry_status}</span>
                           )}
                         </td>
-                        <td>
+                        <td className="hm-actions-col">
                           {isEditing ? (
-                            <button
-                              className="action-btn save"
-                              disabled={savingId === r.id}
-                              onClick={() => handleSaveClick(r.id)}
-                            >
-                              {savingId === r.id ? <Loader2 className="u-animate-spin" size={14} /> : <Save size={14} />}
-                            </button>
+                            <div className="hm-action-group">
+                              <button className="hm-btn-icon save" disabled={savingId === r.id} onClick={() => handleSaveClick(r.id)}>
+                                {savingId === r.id ? <Loader2 className="u-animate-spin" size={14} /> : <Save size={14} />}
+                              </button>
+                              <button className="hm-btn-icon cancel" onClick={() => setEditingId(null)}><X size={14} /></button>
+                            </div>
                           ) : (
-                            <button className="action-btn edit" onClick={() => handleEditClick(r)}>
-                              <Edit2 size={14} />
-                            </button>
+                            <button className="hm-btn-link" onClick={() => handleEditClick(r)}>Edit Record</button>
                           )}
                         </td>
                       </tr>
@@ -670,7 +568,7 @@ export default function AcademicCrudHub() {
             )}
 
             {activeTab === 'remarks' && (
-              <table className="crud-table">
+              <table className="crud-table hm-table">
                 <thead>
                   <tr>
                     <th>Student Name</th>
@@ -685,90 +583,44 @@ export default function AcademicCrudHub() {
                 <tbody>
                   {records.map(r => {
                     const isEditing = editingId === r.id;
+                    const needsAttention = r.status !== 'COMPLETE' || !r.attendance_total;
                     return (
-                      <tr key={r.id}>
-                        <td>{r.student_name}</td>
+                      <tr key={r.id} className={needsAttention && !isEditing ? 'row-attention' : ''}>
+                        <td className="u-font-bold">{r.student_name}</td>
                         <td>
                           {isEditing ? (
                             <div className="attendance-edit-box">
-                              <input
-                                type="number"
-                                className="table-input tiny"
-                                value={editFields.attendance_present || 0}
-                                onChange={(e) => handleFieldChange('attendance_present', parseInt(e.target.value))}
-                              />
+                              <input type="number" className="hm-input tiny" value={editFields.attendance_present || 0} onChange={(e) => handleFieldChange('attendance_present', parseInt(e.target.value))} />
                               <span>/</span>
-                              <input
-                                type="number"
-                                className="table-input tiny"
-                                value={editFields.attendance_total || 0}
-                                onChange={(e) => handleFieldChange('attendance_total', parseInt(e.target.value))}
-                              />
+                              <input type="number" className="hm-input tiny" value={editFields.attendance_total || 0} onChange={(e) => handleFieldChange('attendance_total', parseInt(e.target.value))} />
                             </div>
-                          ) : (
-                            `${r.attendance_present} / ${r.attendance_total}`
-                          )}
+                          ) : (`${r.attendance_present} / ${r.attendance_total}`)}
                         </td>
-                        <td>
-                          {isEditing ? (
-                            <input
-                              type="text"
-                              className="table-input"
-                              value={editFields.conduct || ''}
-                              onChange={(e) => handleFieldChange('conduct', e.target.value)}
-                            />
-                          ) : r.conduct || '—'}
-                        </td>
-                        <td>
-                          {isEditing ? (
-                            <input
-                              type="text"
-                              className="table-input"
-                              value={editFields.interest || ''}
-                              onChange={(e) => handleFieldChange('interest', e.target.value)}
-                            />
-                          ) : r.interest || '—'}
-                        </td>
+                        <td>{isEditing ? <input type="text" className="hm-input" value={editFields.conduct || ''} onChange={(e) => handleFieldChange('conduct', e.target.value)} /> : r.conduct || '—'}</td>
+                        <td>{isEditing ? <input type="text" className="hm-input" value={editFields.interest || ''} onChange={(e) => handleFieldChange('interest', e.target.value)} /> : r.interest || '—'}</td>
                         <td className="remarks-column">
                           {isEditing ? (
-                            <textarea
-                              className="table-textarea"
-                              value={editFields.conduct_remark || ''}
-                              onChange={(e) => handleFieldChange('conduct_remark', e.target.value)}
-                            />
-                          ) : (
-                            <span className="remark-preview">{r.conduct_remark || 'No remark logged.'}</span>
-                          )}
+                            <textarea className="hm-input hm-textarea" value={editFields.conduct_remark || ''} onChange={(e) => handleFieldChange('conduct_remark', e.target.value)} />
+                          ) : (<span className="remark-preview">{r.conduct_remark || 'No remark logged.'}</span>)}
                         </td>
                         <td>
                           {isEditing ? (
-                            <select
-                              className="table-input"
-                              value={editFields.status}
-                              onChange={(e) => handleFieldChange('status', e.target.value)}
-                            >
+                            <select className="hm-input" value={editFields.status} onChange={(e) => handleFieldChange('status', e.target.value)}>
                               <option value="DRAFT">DRAFT</option>
                               <option value="COMPLETE">COMPLETE</option>
                             </select>
-                          ) : (
-                            <span className={`status-badge-inline ${r.status?.toLowerCase()}`}>
-                              {r.status}
-                            </span>
-                          )}
+                          ) : (<span className={`status-badge-inline ${r.status?.toLowerCase()}`}>{r.status}</span>)}
                         </td>
-                        <td>
+                        <td className="hm-actions-col">
                           {isEditing ? (
-                            <button
-                              className="action-btn save"
-                              disabled={savingId === r.id}
-                              onClick={() => handleSaveClick(r.id)}
-                            >
-                              {savingId === r.id ? <Loader2 className="u-animate-spin" size={14} /> : <Save size={14} />}
-                            </button>
+                            <div className="hm-action-group">
+                              <button className="hm-btn-icon save" disabled={savingId === r.id} onClick={() => handleSaveClick(r.id)}>
+                                {savingId === r.id ? <Loader2 className="u-animate-spin" size={14} /> : <Save size={14} />}
+                              </button>
+                              <button className="hm-btn-icon cancel" onClick={() => setEditingId(null)}><X size={14} /></button>
+                            </div>
                           ) : (
-                            <button className="action-btn edit" onClick={() => handleEditClick(r)}>
-                              <Edit2 size={14} />
-                            </button>
+                            <button className="hm-btn-link" onClick={() => handleEditClick(r)}>Edit Record</button>
                           )}
                         </td>
                       </tr>
@@ -779,7 +631,7 @@ export default function AcademicCrudHub() {
             )}
 
             {activeTab === 'promotions' && (
-              <table className="crud-table">
+              <table className="crud-table hm-table">
                 <thead>
                   <tr>
                     <th>Student Name</th>
@@ -795,18 +647,15 @@ export default function AcademicCrudHub() {
                 <tbody>
                   {records.map(r => {
                     const isEditing = editingId === r.id;
+                    const needsAttention = !r.is_applied;
                     return (
-                      <tr key={r.id}>
-                        <td>{r.student_name}</td>
+                      <tr key={r.id} className={needsAttention && !isEditing ? 'row-attention' : ''}>
+                        <td className="u-font-bold">{r.student_name}</td>
                         <td><code>{r.admission_number || r.student}</code></td>
                         <td>{r.from_form_name || r.from_form}</td>
                         <td>
                           {isEditing ? (
-                            <select
-                              className="table-input"
-                              value={editFields.decision}
-                              onChange={(e) => handleFieldChange('decision', e.target.value)}
-                            >
+                            <select className="hm-input" value={editFields.decision} onChange={(e) => handleFieldChange('decision', e.target.value)}>
                               <option value="PROMOTE">Promote</option>
                               <option value="REPEAT">Repeat</option>
                               <option value="COMPLETE">Complete</option>
@@ -814,56 +663,36 @@ export default function AcademicCrudHub() {
                               <option value="TRANSFER_OUT">Transfer Out</option>
                               <option value="HELD_FOR_CONDUCT">Held for Conduct</option>
                             </select>
-                          ) : (
-                            <span className={`decision-badge ${r.decision?.toLowerCase().replace(/_/g, '-')}`}>
-                              {r.decision}
-                            </span>
-                          )}
+                          ) : (<span className={`decision-badge ${r.decision?.toLowerCase().replace(/_/g, '-')}`}>{r.decision}</span>)}
                         </td>
                         <td>
                           {isEditing ? (
-                            <select
-                              className="table-input"
-                              value={editFields.to_form || ''}
-                              onChange={(e) => handleFieldChange('to_form', e.target.value ? parseInt(e.target.value) : null)}
-                            >
+                            <select className="hm-input" value={editFields.to_form || ''} onChange={(e) => handleFieldChange('to_form', e.target.value ? parseInt(e.target.value) : null)}>
                               <option value="">Graduating / None</option>
-                              {forms.map(f => (
-                                <option key={f.id} value={f.id}>{f.name}</option>
-                              ))}
+                              {forms.map(f => <option key={f.id} value={f.id}>{f.name}</option>)}
                             </select>
-                          ) : (
-                            r.to_form_name || 'Graduating / Out'
-                          )}
+                          ) : (r.to_form_name || 'Graduating / Out')}
                         </td>
                         <td>
                           {isEditing ? (
-                            <input
-                              type="text"
-                              className="table-input"
-                              value={editFields.remarks || ''}
-                              onChange={(e) => handleFieldChange('remarks', e.target.value)}
-                            />
-                          ) : r.remarks || '—'}
+                            <input type="text" className="hm-input" value={editFields.remarks || ''} onChange={(e) => handleFieldChange('remarks', e.target.value)} />
+                          ) : (r.remarks || '—')}
                         </td>
                         <td>
                           <span className={`status-badge-inline ${r.is_applied ? 'complete' : 'draft'}`}>
                             {r.is_applied ? 'APPLIED' : 'PENDING'}
                           </span>
                         </td>
-                        <td>
+                        <td className="hm-actions-col">
                           {isEditing ? (
-                            <button
-                              className="action-btn save"
-                              disabled={savingId === r.id}
-                              onClick={() => handleSaveClick(r.id)}
-                            >
-                              {savingId === r.id ? <Loader2 className="u-animate-spin" size={14} /> : <Save size={14} />}
-                            </button>
+                            <div className="hm-action-group">
+                              <button className="hm-btn-icon save" disabled={savingId === r.id} onClick={() => handleSaveClick(r.id)}>
+                                {savingId === r.id ? <Loader2 className="u-animate-spin" size={14} /> : <Save size={14} />}
+                              </button>
+                              <button className="hm-btn-icon cancel" onClick={() => setEditingId(null)}><X size={14} /></button>
+                            </div>
                           ) : (
-                            <button className="action-btn edit" onClick={() => handleEditClick(r)}>
-                              <Edit2 size={14} />
-                            </button>
+                            <button className="hm-btn-link" onClick={() => handleEditClick(r)}>Edit Record</button>
                           )}
                         </td>
                       </tr>
@@ -875,6 +704,7 @@ export default function AcademicCrudHub() {
           </div>
         )}
       </div>
+      )}
     </div>
   );
 }

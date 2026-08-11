@@ -1,5 +1,5 @@
 
-from academics.models import AcademicYear, AcademicTerm, Department, SchoolForm, GradeResult, GradeAuditLog, Subject, Timetable
+from academics.models import AcademicYear, AcademicTerm, Department, SchoolForm, GradeResult, GradeAuditLog, Subject, Timetable, ClassTeacherRemark
 from staff.models import StaffProfile, FormAssignment, SubjectAssignment
 from students.models import StudentEnrollment, StudentProfile, DisciplinaryIncident
 from attendance.models import StudentAttendanceRecord
@@ -1183,4 +1183,229 @@ class AdminOversightDashboardView(APIView):
             'recent_activity': recent_activity,
             'upcoming_tasks': upcoming_tasks,
             'operational_governance': operational_governance
+        })
+
+class AdminIncompleteGradesMonitorView(APIView):
+    """
+    GET /api/admin/academics/monitor/
+    Returns a structured report of incomplete grading records for the active academic term.
+    """
+    permission_classes = [IsAuthenticated]
+
+    def get(self, request):
+        school_id = get_current_school_id()
+        if not school_id:
+            return Response({"error": "No active school context."}, status=400)
+
+        active_term = AcademicTerm.objects.filter(school_id=school_id, is_active=True).first()
+        if not active_term:
+            return Response({"error": "No active academic term found."}, status=400)
+
+        # 1. Fetch criteria and identify required fields
+        criteria = GradingCriteria.objects.filter(school_id=school_id, is_active=True).first()
+        if not criteria:
+            return Response({"error": "No active grading criteria found."}, status=400)
+
+        required_fields = []
+        if criteria.test_1_max > 0: required_fields.append(('test_1', 'Test 1'))
+        if criteria.test_2_max > 0: required_fields.append(('test_2', 'Test 2'))
+        if criteria.group_work_max > 0: required_fields.append(('group_work', 'Group Work'))
+        if criteria.project_work_max > 0: required_fields.append(('project_work', 'Project Work'))
+        if criteria.exam_max > 0: required_fields.append(('exam_score', 'Exam'))
+
+        # 2. Fetch all GradeResults for active term
+        results = GradeResult.objects.filter(
+            term=active_term
+        ).select_related('student', 'subject', 'assignment__teacher__user', 'enrollment__form')
+
+        # To know total students enrolled in the term for progress tracking
+        total_students = StudentEnrollment.objects.filter(
+            academic_year=active_term.year, 
+            status='ACTIVE'
+        ).count()
+
+        # Build data structures
+        classes_data = {}      # form_id -> dict
+        teachers_data = {}     # teacher_id -> dict
+        
+        total_missing = 0
+        
+        for res in results:
+            if not res.enrollment or not res.enrollment.form:
+                continue
+                
+            form = res.enrollment.form
+            form_id = form.id
+            form_name = form.name
+            
+            subject = res.subject
+            subject_id = subject.id
+            subject_name = subject.name
+            
+            teacher_name = "Unassigned"
+            teacher_id = None
+            if res.assignment and res.assignment.teacher:
+                teacher = res.assignment.teacher
+                teacher_id = teacher.id
+                teacher_name = f"{teacher.user.first_name} {teacher.user.last_name}" if teacher.user else "Unknown"
+
+            # Check missing components
+            missing_components = []
+            for field, label in required_fields:
+                val = getattr(res, field, None)
+                if val is None:
+                    missing_components.append(label)
+                    
+            if not missing_components:
+                continue
+                
+            total_missing += 1
+            
+            # --- Class Aggregation ---
+            class_key = f"{form_id}_{subject_id}"
+            if class_key not in classes_data:
+                classes_data[class_key] = {
+                    'class_name': form_name,
+                    'subject_name': subject_name,
+                    'teacher_name': teacher_name,
+                    'teacher_id': teacher_id,
+                    'incomplete_count': 0,
+                    'students': []
+                }
+            
+            classes_data[class_key]['incomplete_count'] += 1
+            classes_data[class_key]['students'].append({
+                'student_name': f"{res.student.user.first_name} {res.student.user.last_name}" if res.student.user else f"Student #{res.student.id}",
+                'missing': missing_components
+            })
+            
+            # --- Teacher Aggregation ---
+            if teacher_id:
+                if teacher_id not in teachers_data:
+                    teachers_data[teacher_id] = {
+                        'teacher_name': teacher_name,
+                        'incomplete_count': 0,
+                        'classes_affected': set(),
+                        'subjects': set(),
+                        'details': []
+                    }
+                
+                teachers_data[teacher_id]['incomplete_count'] += 1
+                teachers_data[teacher_id]['classes_affected'].add(form_name)
+                teachers_data[teacher_id]['subjects'].add(subject_name)
+                teachers_data[teacher_id]['details'].append({
+                    'class_name': form_name,
+                    'subject_name': subject_name,
+                    'student_name': f"{res.student.user.first_name} {res.student.user.last_name}" if res.student.user else f"Student #{res.student.id}",
+                    'missing': missing_components
+                })
+
+        # 3. Fetch Remarks
+        remarks = ClassTeacherRemark.objects.filter(
+            term=active_term
+        ).select_related('student__user', 'enrollment__form', 'form_assignment__teacher__user').exclude(status='COMPLETE')
+
+        for rm in remarks:
+            if not rm.enrollment or not rm.enrollment.form:
+                continue
+            
+            form = rm.enrollment.form
+            form_id = form.id
+            form_name = form.name
+            
+            subject_name = "Form Master Remarks"
+            subject_id = "REMARKS"
+            
+            teacher_name = "Unassigned"
+            teacher_id = None
+            if rm.form_assignment and rm.form_assignment.teacher:
+                teacher = rm.form_assignment.teacher
+                teacher_id = teacher.id
+                teacher_name = f"{teacher.user.first_name} {teacher.user.last_name}" if teacher.user else "Unknown"
+
+            missing_components = []
+            if not rm.conduct_rating: missing_components.append("Conduct")
+            if not rm.interest: missing_components.append("Interest")
+            if not rm.remark: missing_components.append("Remark Text")
+            if not missing_components:
+                missing_components.append("Final Approval")
+
+            total_missing += 1
+            
+            class_key = f"{form_id}_{subject_id}"
+            if class_key not in classes_data:
+                classes_data[class_key] = {
+                    'class_name': form_name,
+                    'subject_name': subject_name,
+                    'teacher_name': teacher_name,
+                    'teacher_id': teacher_id,
+                    'incomplete_count': 0,
+                    'students': []
+                }
+            
+            classes_data[class_key]['incomplete_count'] += 1
+            classes_data[class_key]['students'].append({
+                'student_name': f"{rm.student.user.first_name} {rm.student.user.last_name}" if rm.student.user else f"Student #{rm.student.id}",
+                'missing': missing_components
+            })
+            
+            if teacher_id:
+                if teacher_id not in teachers_data:
+                    teachers_data[teacher_id] = {
+                        'teacher_name': teacher_name,
+                        'incomplete_count': 0,
+                        'classes_affected': set(),
+                        'subjects': set(),
+                        'details': []
+                    }
+                
+                teachers_data[teacher_id]['incomplete_count'] += 1
+                teachers_data[teacher_id]['classes_affected'].add(form_name)
+                teachers_data[teacher_id]['subjects'].add(subject_name)
+                teachers_data[teacher_id]['details'].append({
+                    'class_name': form_name,
+                    'subject_name': subject_name,
+                    'student_name': f"{rm.student.user.first_name} {rm.student.user.last_name}" if rm.student.user else f"Student #{rm.student.id}",
+                    'missing': missing_components
+                })
+
+        # Finalize and format
+        by_class = list(classes_data.values())
+        by_class.sort(key=lambda x: x['incomplete_count'], reverse=True)
+        
+        by_teacher = []
+        for t_id, t_data in teachers_data.items():
+            by_teacher.append({
+                'teacher_id': t_id,
+                'teacher_name': t_data['teacher_name'],
+                'incomplete_count': t_data['incomplete_count'],
+                'classes_affected': len(t_data['classes_affected']),
+                'subjects': list(t_data['subjects']),
+                'details': t_data['details']
+            })
+        by_teacher.sort(key=lambda x: x['incomplete_count'], reverse=True)
+
+        # Overview Stats
+        total_active_classes = SchoolForm.objects.count()
+        classes_with_issues = len(set([k.split('_')[0] for k in classes_data.keys()]))
+        classes_complete = total_active_classes - classes_with_issues
+        
+        # Calculate roughly what % of expected grades are complete. 
+        # (Very naive calculation for dashboard representation)
+        total_expected_records = total_students * Subject.objects.count() # Just an approximation for UI, accurate calculation requires knowing exactly how many subjects each student takes.
+        completion_pct = 100
+        if total_expected_records > 0:
+            completion_pct = max(0, min(100, int(((total_expected_records - total_missing) / total_expected_records) * 100)))
+
+        return Response({
+            "overview": {
+                "total_classes": total_active_classes,
+                "classes_complete": classes_complete,
+                "classes_attention": classes_with_issues,
+                "total_students": total_students,
+                "completion_pct": completion_pct,
+                "total_missing_grades": total_missing
+            },
+            "by_class": by_class,
+            "by_teacher": by_teacher
         })

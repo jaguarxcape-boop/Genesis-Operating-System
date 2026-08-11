@@ -3,6 +3,7 @@ from rest_framework.routers import DefaultRouter
 from .views import (
     AcademicYearViewSet,
     AcademicTermViewSet,
+    GradingWindowViewSet,
     DepartmentViewSet,
     SchoolFormViewSet,
     SubjectViewSet,
@@ -28,6 +29,7 @@ router.register(
     r"grading-criteria", GradingCriteriaViewSet, basename="grading-criteria"
 )
 router.register(r"timetables", TimetableViewSet, basename="timetable")
+router.register(r"grading-windows", GradingWindowViewSet, basename="grading-window")
 router.register(r"grades", GradeResultViewSet, basename="grade-result")
 router.register(r"grade-audit", GradeAuditLogViewSet, basename="grade-audit")
 router.register(r"remarks", ClassTeacherRemarkViewSet, basename="class-teacher-remark")

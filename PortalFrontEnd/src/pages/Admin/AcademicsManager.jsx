@@ -19,7 +19,8 @@ import {
   getSubjectMatrix,
   bulkAssignSubjects,
   cloneFormCurriculum,
-  ensureNextAcademicYearForThirdTerm
+  ensureNextAcademicYearForThirdTerm,
+  getGradingWindows, createGradingWindow, updateGradingWindow, deleteGradingWindow,
 } from '../../api/admin/academics';
 
 import { getCalendarDays, updateCalendarDay } from '../../api/admin/attendance';
@@ -119,6 +120,17 @@ export default function AcademicsManager() {
   const [deactivationSubmitting, setDeactivationSubmitting] = useState(false);
   const [calendarModalOpen, setCalendarModalOpen] = useState(false);
   const [ensuringNextYear, setEnsuringNextYear] = useState(false);
+
+  // Grading Windows state
+  const [gradingWindows, setGradingWindows] = useState([]);
+  const [gradingWindowsLoading, setGradingWindowsLoading] = useState(false);
+  const [windowModalOpen, setWindowModalOpen] = useState(false);
+  const [editingWindow, setEditingWindow] = useState(null);
+  const [windowForm, setWindowForm] = useState({
+    name: '', starts_at: '', ends_at: '',
+    ca_editing_allowed: false, exam_editing_allowed: false
+  });
+  const [windowSubmitting, setWindowSubmitting] = useState(false);
   const [calendarLoading, setCalendarLoading] = useState(false);
   const [calendarDays, setCalendarDays] = useState([]);
   const [calendarChanges, setCalendarChanges] = useState({});
@@ -732,6 +744,72 @@ export default function AcademicsManager() {
 
   // handleConfirmDeactivation moved to EndCycleDashboard
 
+  const fetchGradingWindows = async (termId) => {
+    if (!termId) return;
+    setGradingWindowsLoading(true);
+    try {
+      const res = await getGradingWindows(termId);
+      setGradingWindows(res?.results || (Array.isArray(res) ? res : []));
+    } catch (err) {
+      console.error('Failed to load grading windows:', err);
+    } finally {
+      setGradingWindowsLoading(false);
+    }
+  };
+
+  // Load grading windows whenever the selected term changes
+  useEffect(() => {
+    if (selectedTermId) {
+      fetchGradingWindows(selectedTermId);
+    } else {
+      setGradingWindows([]);
+    }
+  }, [selectedTermId]);
+
+
+  // Returns sensible defaults: opens now, closes in 7 days
+  const getWindowFormDefaults = () => {
+    const toLocal = (d) => {
+      const pad = n => String(n).padStart(2, '0');
+      return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
+    };
+    const now = new Date();
+    const later = new Date(now.getTime() + 7 * 24 * 60 * 60 * 1000);
+    return { name: '', starts_at: toLocal(now), ends_at: toLocal(later), ca_editing_allowed: false, exam_editing_allowed: false };
+  };
+
+  const handleWindowSave = async () => {
+    if (!windowForm.name || !windowForm.starts_at || !windowForm.ends_at) {
+      notify({ type: 'error', message: 'Name, start and end date/time are required.' });
+      return;
+    }
+    setWindowSubmitting(true);
+    try {
+      const payload = {
+        ...windowForm,
+        term: selectedTermId,
+        starts_at: new Date(windowForm.starts_at).toISOString(),
+        ends_at: new Date(windowForm.ends_at).toISOString(),
+      };
+      let saved;
+      if (editingWindow) {
+        saved = await updateGradingWindow(editingWindow.id, payload);
+        setGradingWindows(prev => prev.map(w => w.id === saved.id ? saved : w));
+        notify({ type: 'success', message: 'Grading window updated.' });
+      } else {
+        saved = await createGradingWindow(payload);
+        setGradingWindows(prev => [...prev, saved]);
+        notify({ type: 'success', message: 'Grading window opened.' });
+      }
+      setWindowModalOpen(false);
+    } catch (err) {
+      const msg = err?.response?.data?.detail || err?.message || 'Failed to save grading window.';
+      notify({ type: 'error', message: msg });
+    } finally {
+      setWindowSubmitting(false);
+    }
+  };
+
   const openCalendarModal = async (termId) => {
     setCalendarModalOpen(true);
     setCalendarLoading(true);
@@ -1014,35 +1092,101 @@ export default function AcademicsManager() {
                       })()}
                     </div>
 
-                    <div className="academics-card-grid">
-                      {data.years.map(y => (
-                        <div
-                          key={y.id}
-                          className="academics-entity-card clickable-card"
-                          onClick={() => setSelectedYearId(y.id)}
-                          style={{ cursor: 'pointer' }}
-                        >
-                          <div className="entity-card-header">
-                            <div className="entity-info-group">
-                              <h4 className="admin-text-large">{y.year}</h4>
-                              <div className="entity-meta-row">
-                                <Calendar className="icon-sm" />
-                                <span>Commences: {formatDate(y.starts_at) || y.starts_at}</span>
+                    <div className="academics-years-container">
+                      {(() => {
+                        const activeYears = data.years.filter(y => y.is_active);
+                        const pastYears = data.years.filter(y => !y.is_active);
+                        
+                        return (
+                          <>
+                            {activeYears.map(y => {
+                              const terms = data.terms.filter(t => t.year === y.id);
+                              const activeTerm = terms.find(t => t.is_active);
+                              
+                              let progress = 5;
+                              if (activeTerm) {
+                                const termStr = (activeTerm.term || activeTerm.name || '').toUpperCase();
+                                if (termStr.includes('FIRST') || termStr.includes('1')) progress = 33;
+                                else if (termStr.includes('SECOND') || termStr.includes('2')) progress = 66;
+                                else if (termStr.includes('THIRD') || termStr.includes('3')) progress = 95;
+                                else progress = 50;
+                              }
+                              
+                              return (
+                                <div key={y.id} className="year-hero-card" onClick={() => setSelectedYearId(y.id)}>
+                                  <div className="hero-header">
+                                    <div className="hero-title-group">
+                                      <h2 className="hero-title">{y.year}</h2>
+                                      <span className="hero-badge active">ACTIVE</span>
+                                    </div>
+                                    <div className="hero-stats-grid">
+                                      <div className="hero-stat">
+                                        <span className="stat-label">Current Term</span>
+                                        <span className="stat-value">{activeTerm ? (activeTerm.term || activeTerm.name || 'Active') : 'Not Set'}</span>
+                                      </div>
+                                      <div className="hero-stat">
+                                        <span className="stat-label">Total Terms</span>
+                                        <span className="stat-value">{terms.length}</span>
+                                      </div>
+                                    </div>
+                                  </div>
+                                  
+                                  <div className="hero-progress-section">
+                                    <div className="progress-header">
+                                      <span className="progress-label">Academic Year Timeline</span>
+                                      <span className="progress-percent">{progress}%</span>
+                                    </div>
+                                    <div className="progress-track">
+                                      <div className="progress-fill" style={{ width: `${progress}%` }}></div>
+                                    </div>
+                                  </div>
+                                  
+                                  <div className="hero-footer">
+                                    <span className="hero-footer-text">Commences: {formatDate(y.starts_at) || y.starts_at}</span>
+                                    <button className="hero-action-btn">Manage Terms &rarr;</button>
+                                  </div>
+                                </div>
+                              );
+                            })}
+                            
+                            {pastYears.length > 0 && (
+                              <div className="past-years-section">
+                                <h3 className="section-subtitle">Archived Sessions</h3>
+                                <div className="academics-card-grid past-years-grid">
+                                  {pastYears.map(y => (
+                                    <div
+                                      key={y.id}
+                                      className="academics-entity-card clickable-card historical-card"
+                                      onClick={() => setSelectedYearId(y.id)}
+                                      style={{ cursor: 'pointer' }}
+                                    >
+                                      <div className="entity-card-header">
+                                        <div className="entity-info-group">
+                                          <h4 className="admin-text-large">{y.year}</h4>
+                                          <div className="entity-meta-row">
+                                            <Calendar className="icon-sm" />
+                                            <span>Commenced: {formatDate(y.starts_at) || y.starts_at}</span>
+                                          </div>
+                                        </div>
+                                        <span className="academic-status-badge historical">
+                                          {y.year_status || 'ARCHIVED'}
+                                        </span>
+                                      </div>
+            
+                                      <div className="u-flex-center-between u-mt-auto u-pt-4 u-border-t-glass">
+                                        <span className="u-text-tiny u-uppercase u-text-text-muted u-font-bold u-tracking-widest">
+                                          {data.terms.filter(t => t.year === y.id).length} Terms
+                                        </span>
+                                        <span className="u-text-tiny u-uppercase u-text-text-muted">View details &rarr;</span>
+                                      </div>
+                                    </div>
+                                  ))}
+                                </div>
                               </div>
-                            </div>
-                            <span className={`academic-status-badge ${y.is_active ? 'active' : ''}`}>
-                              {y.is_active ? 'ACTIVE' : (y.year_status || 'INACTIVE')}
-                            </span>
-                          </div>
-
-                          <div className="u-flex-center-between u-mt-auto u-pt-4 u-border-t-glass">
-                            <span className="u-text-tiny u-uppercase u-text-text-muted u-font-bold u-tracking-widest">
-                              {data.terms.filter(t => t.year === y.id).length} Terms
-                            </span>
-                            <span className="u-text-tiny u-uppercase u-text-text-muted">Click to view terms &rarr;</span>
-                          </div>
-                        </div>
-                      ))}
+                            )}
+                          </>
+                        );
+                      })()}
                     </div>
                   </>
                 ) : (
@@ -1256,15 +1400,7 @@ export default function AcademicsManager() {
                                   <div className="premium-kpi-value">{termAssignments.length}</div>
                                   <div className="premium-kpi-sub">Total teachers deployed</div>
                                 </div>
-                                {termData.id === focusTermId && (
-                                  <div className="premium-kpi-card" style={{ borderColor: 'rgba(56, 189, 248, 0.3)' }}>
-                                    <div className="premium-kpi-header u-text-accent">
-                                      <Zap size={16} /> Focus Mode
-                                    </div>
-                                    <div className="premium-kpi-value u-text-accent">Active</div>
-                                    <div className="premium-kpi-sub u-text-accent">This is the current operating term</div>
-                                  </div>
-                                )}
+                               
                               </div>
 
                               {/* PUBLICATION STATUS */}
@@ -1310,21 +1446,106 @@ export default function AcademicsManager() {
                                 </div>
                               </div>
 
-                              {/* ACADEMIC SETTINGS */}
+                               
+
+                              {/* GRADING WINDOWS */}
                               <div className="premium-section">
-                                <h2 className="premium-section-title">Academic Settings</h2>
-                                <div className="premium-row-list">
-                                  <div className="premium-row-item">
-                                    <div className="premium-row-info">
-                                      <div className="premium-row-icon-box"><Info size={20} /></div>
-                                      <div className="premium-row-details">
-                                        <span className="premium-row-title">Grading Schema</span>
-                                        <span className="premium-row-desc">{termData.grading_criteria_detail?.name || 'Standard Schema'}</span>
-                                      </div>
-                                    </div>
-                                  </div>
+                                <div className="u-flex-center-between u-mb-3">
+                                  <h2 className="premium-section-title" style={{ marginBottom: 0 }}>Grading Windows</h2>
+                                  {!isArchived && !termData.is_locked && (
+                                    <button
+                                      className="premium-btn premium-btn-primary"
+                                      style={{ fontSize: '0.8rem', padding: '6px 14px' }}
+                                      onClick={() => {
+                                        setEditingWindow(null);
+                                        setWindowForm(getWindowFormDefaults());
+                                        setWindowModalOpen(true);
+                                      }}
+                                    >
+                                      <Plus size={14} className="u-mr-1" /> Open Window
+                                    </button>
+                                  )}
                                 </div>
+
+                                {termData.is_locked && (
+                                  <div className="premium-row-item" style={{ background: 'rgba(239,68,68,0.08)', borderRadius: '8px', padding: '10px 14px', marginBottom: '10px' }}>
+                                    <span style={{ color: '#f87171', fontSize: '0.85rem' }}>🔒 This term is locked. Grading windows cannot be modified.</span>
+                                  </div>
+                                )}
+
+                                {gradingWindowsLoading ? (
+                                  <p className="u-text-muted u-italic">Loading windows…</p>
+                                ) : gradingWindows.length === 0 ? (
+                                  <div className="premium-row-item" style={{ background: 'rgba(245,158,11,0.08)', borderRadius: '8px', padding: '10px 14px' }}>
+                                    <span style={{ color: '#fbbf24', fontSize: '0.85rem' }}>⚠️ No grading windows are defined. Teachers cannot submit grades until a window is opened.</span>
+                                  </div>
+                                ) : (
+                                  <div className="academics-table-card">
+                                    <table className="academics-data-table">
+                                      <thead>
+                                        <tr>
+                                          <th>NAME</th>
+                                          <th>OPENS</th>
+                                          <th>CLOSES</th>
+                                          <th>CA</th>
+                                          <th>EXAM</th>
+                                          <th>STATUS</th>
+                                          {!termData.is_locked && <th className="u-text-right">ACTIONS</th>}
+                                        </tr>
+                                      </thead>
+                                      <tbody>
+                                        {gradingWindows.map(w => {
+                                          const statusLabel = w.is_active ? 'ACTIVE' : new Date(w.ends_at) < new Date() ? 'EXPIRED' : 'UPCOMING';
+                                          const statusColor = w.is_active ? '#34d399' : statusLabel === 'EXPIRED' ? '#6b7280' : '#60a5fa';
+                                          return (
+                                            <tr key={w.id}>
+                                              <td className="u-font-bold u-text-white">{w.name}</td>
+                                              <td style={{ fontSize: '0.8rem' }}>{new Date(w.starts_at).toLocaleString()}</td>
+                                              <td style={{ fontSize: '0.8rem' }}>{new Date(w.ends_at).toLocaleString()}</td>
+                                              <td><span style={{ color: w.ca_editing_allowed ? '#34d399' : '#6b7280' }}>{w.ca_editing_allowed ? '✓' : '–'}</span></td>
+                                              <td><span style={{ color: w.exam_editing_allowed ? '#34d399' : '#6b7280' }}>{w.exam_editing_allowed ? '✓' : '–'}</span></td>
+                                              <td><span className={`premium-status-badge ${statusLabel.toLowerCase()}`} style={{ color: statusColor, borderColor: statusColor, fontSize: '0.7rem' }}><span className="premium-status-dot" style={{ background: statusColor }} />{statusLabel}</span></td>
+                                              {!termData.is_locked && (
+                                                <td className="u-text-right">
+                                                  <div className="u-flex-row u-gap-1.5 u-justify-end">
+                                                    <button type="button" className="action-icon-btn glass" title="Edit" onClick={() => {
+                                                      setEditingWindow(w);
+                                                      setWindowForm({
+                                                        name: w.name,
+                                                        starts_at: w.starts_at.slice(0, 16),
+                                                        ends_at: w.ends_at.slice(0, 16),
+                                                        ca_editing_allowed: w.ca_editing_allowed,
+                                                        exam_editing_allowed: w.exam_editing_allowed,
+                                                      });
+                                                      setWindowModalOpen(true);
+                                                    }}><Edit2 size={13} /><span>Edit</span></button>
+                                                    <button type="button" className="action-icon-btn" style={{ color: '#f87171' }} title="Delete" onClick={async () => {
+                                                      const ok = await confirm(
+                                                        'Delete Window',
+                                                        `Delete "${w.name}"? Teachers will immediately lose access if this window is active.`,
+                                                        { confirmText: 'Delete', variant: 'danger' }
+                                                      );
+                                                      if (!ok) return;
+                                                      try {
+                                                        await deleteGradingWindow(w.id);
+                                                        setGradingWindows(prev => prev.filter(x => x.id !== w.id));
+                                                        notify({ type: 'success', message: 'Grading window deleted.' });
+                                                      } catch (err) {
+                                                        notify({ type: 'error', message: err.data?.error || err.message || 'Failed to delete grading window.' });
+                                                      }
+                                                    }}><Trash2 size={13} /><span>Delete</span></button>
+                                                  </div>
+                                                </td>
+                                              )}
+                                            </tr>
+                                          );
+                                        })}
+                                      </tbody>
+                                    </table>
+                                  </div>
+                                )}
                               </div>
+
                             </div>
                           );
                         })()
@@ -2517,6 +2738,144 @@ export default function AcademicsManager() {
         blockers={auditBlockers}
         type={auditType}
       />
+
+      {/* Grading Window create / edit modal */}
+      <PremiumModal
+        isOpen={windowModalOpen}
+        onClose={() => setWindowModalOpen(false)}
+        title={editingWindow ? 'Edit Grading Window' : 'Open Grading Window'}
+        size="md"
+      >
+        <div style={{ display: 'flex', flexDirection: 'column', gap: '20px', padding: '4px 0' }}>
+
+          {/* Quick Presets */}
+          {!editingWindow && (
+            <div>
+              <p style={{ fontSize: '0.75rem', color: 'var(--color-text-muted, #94a3b8)', marginBottom: '8px', textTransform: 'uppercase', letterSpacing: '0.05em' }}>Quick Preset</p>
+              <div style={{ display: 'flex', gap: '8px' }}>
+                {[{label: 'CA Only', ca: true, exam: false}, {label: 'Exam Only', ca: false, exam: true}, {label: 'Both', ca: true, exam: true}].map(p => (
+                  <button
+                    key={p.label}
+                    type="button"
+                    onClick={() => setWindowForm(f => ({ ...f, ca_editing_allowed: p.ca, exam_editing_allowed: p.exam, name: f.name || p.label }))}
+                    style={{
+                      padding: '5px 14px', fontSize: '0.78rem', borderRadius: '20px', cursor: 'pointer', border: '1px solid',
+                      borderColor: (windowForm.ca_editing_allowed === p.ca && windowForm.exam_editing_allowed === p.exam) ? '#38bdf8' : 'rgba(255,255,255,0.12)',
+                      background: (windowForm.ca_editing_allowed === p.ca && windowForm.exam_editing_allowed === p.exam) ? 'rgba(56,189,248,0.12)' : 'rgba(255,255,255,0.04)',
+                      color: (windowForm.ca_editing_allowed === p.ca && windowForm.exam_editing_allowed === p.exam) ? '#38bdf8' : '#94a3b8',
+                      transition: 'all 0.15s',
+                    }}
+                  >{p.label}</button>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {/* Name */}
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
+            <label style={{ fontSize: '0.78rem', color: '#94a3b8', fontWeight: 500, letterSpacing: '0.04em', textTransform: 'uppercase' }}>Window Name *</label>
+            <input
+              className="academics-search-input"
+              type="text"
+              placeholder="e.g. CA Entry – Week 3"
+              value={windowForm.name}
+              onChange={e => setWindowForm(f => ({ ...f, name: e.target.value }))}
+            />
+          </div>
+
+          {/* Dates */}
+          <div style={{ display: 'flex', gap: '16px' }}>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '6px', flex: 1 }}>
+              <label style={{ fontSize: '0.78rem', color: '#94a3b8', fontWeight: 500, letterSpacing: '0.04em', textTransform: 'uppercase' }}>Opens *</label>
+              <input
+                className="academics-search-input"
+                type="datetime-local"
+                value={windowForm.starts_at}
+                onChange={e => setWindowForm(f => ({ ...f, starts_at: e.target.value }))}
+              />
+            </div>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '6px', flex: 1 }}>
+              <label style={{ fontSize: '0.78rem', color: '#94a3b8', fontWeight: 500, letterSpacing: '0.04em', textTransform: 'uppercase' }}>Closes *</label>
+              <input
+                className="academics-search-input"
+                type="datetime-local"
+                value={windowForm.ends_at}
+                onChange={e => setWindowForm(f => ({ ...f, ends_at: e.target.value }))}
+              />
+            </div>
+          </div>
+
+          {/* Duration hint + end-date guard */}
+          {(() => {
+            if (!windowForm.starts_at || !windowForm.ends_at) return null;
+            const start = new Date(windowForm.starts_at);
+            const end = new Date(windowForm.ends_at);
+            const diffMs = end - start;
+            if (diffMs <= 0) {
+              return (
+                <div style={{ fontSize: '0.8rem', color: '#f87171', display: 'flex', alignItems: 'center', gap: '6px', marginTop: '-10px' }}>
+                  ⚠️ Close time must be after open time.
+                </div>
+              );
+            }
+            const diffDays = Math.floor(diffMs / (1000 * 60 * 60 * 24));
+            const diffHours = Math.floor((diffMs % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+            const parts = [];
+            if (diffDays > 0) parts.push(`${diffDays}d`);
+            if (diffHours > 0) parts.push(`${diffHours}h`);
+            return (
+              <div style={{ fontSize: '0.8rem', color: '#34d399', display: 'flex', alignItems: 'center', gap: '6px', marginTop: '-10px' }}>
+                ✓ Window open for <strong style={{ color: '#6ee7b7' }}>{parts.join(' ') || 'less than an hour'}</strong>
+              </div>
+            );
+          })()}
+
+          {/* Styled Toggle Switches */}
+          <div style={{ display: 'flex', gap: '24px', alignItems: 'center' }}>
+            {[{key: 'ca_editing_allowed', label: 'CA editing'}, {key: 'exam_editing_allowed', label: 'Exam editing'}].map(({key, label}) => (
+              <label key={key} style={{ display: 'flex', alignItems: 'center', gap: '10px', cursor: 'pointer', userSelect: 'none' }}>
+                <span
+                  role="switch"
+                  aria-checked={windowForm[key]}
+                  onClick={() => setWindowForm(f => ({ ...f, [key]: !f[key] }))}
+                  style={{
+                    display: 'inline-block', width: '40px', height: '22px', borderRadius: '11px', position: 'relative',
+                    background: windowForm[key] ? '#38bdf8' : 'rgba(255,255,255,0.12)',
+                    transition: 'background 0.2s', flexShrink: 0,
+                    boxShadow: windowForm[key] ? '0 0 8px rgba(56,189,248,0.4)' : 'none',
+                  }}
+                >
+                  <span style={{
+                    position: 'absolute', top: '3px', left: windowForm[key] ? '21px' : '3px',
+                    width: '16px', height: '16px', borderRadius: '50%',
+                    background: '#fff', transition: 'left 0.2s',
+                    boxShadow: '0 1px 3px rgba(0,0,0,0.3)',
+                  }} />
+                </span>
+                <span style={{ fontSize: '0.875rem', color: windowForm[key] ? '#e2e8f0' : '#94a3b8', transition: 'color 0.2s' }}>Allow {label}</span>
+              </label>
+            ))}
+          </div>
+
+          {/* Action Buttons */}
+          <div style={{ display: 'flex', flexDirection: 'row', gap: '10px', justifyContent: 'flex-end', paddingTop: '4px', borderTop: '1px solid rgba(255,255,255,0.06)' }}>
+            <button
+              type="button"
+              className="premium-btn premium-btn-secondary"
+              onClick={() => setWindowModalOpen(false)}
+            >Cancel</button>
+            <button
+              type="button"
+              className="premium-btn premium-btn-primary"
+              onClick={handleWindowSave}
+              disabled={windowSubmitting || !!(!windowForm.starts_at || !windowForm.ends_at || new Date(windowForm.ends_at) <= new Date(windowForm.starts_at))}
+            >
+              {windowSubmitting ? 'Saving…' : editingWindow ? 'Update Window' : 'Open Window'}
+            </button>
+          </div>
+
+        </div>
+      </PremiumModal>
 
       <PremiumModal
         isOpen={calendarModalOpen}

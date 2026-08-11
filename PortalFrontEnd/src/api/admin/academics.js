@@ -161,6 +161,10 @@ export const bulkRecalculateGrades = async (payload) => {
     return await apiPost(`${API_BASE}/grades/bulk-recalculate/`, payload);
 };
 
+export const bulkFinalizeGrades = async (payload) => {
+    return await apiPost(`${API_BASE}/grades/bulk-finalize/`, payload);
+};
+
 // --- Class Teacher Remarks CRUD ---
 export const getRemarks = async (params = {}) => {
     const query = new URLSearchParams(params).toString();
@@ -184,3 +188,31 @@ export const getPromotionsList = async (params = {}) => {
 export const updatePromotionDecision = async (id, payload) => {
     return await apiPatch(`${API_BASE}/promotions/${id}/`, payload);
 };
+
+// ─── Grading Windows ─────────────────────────────────────────────────────────
+
+/** List all grading windows for a specific term. */
+export const getGradingWindows = async (termId) => {
+    return await apiGet(`${API_BASE}/grading-windows/?term=${termId}`);
+};
+
+/** Create a new grading window. */
+export const createGradingWindow = async (payload) => {
+    return await apiPost(`${API_BASE}/grading-windows/`, payload);
+};
+
+/** Update an existing grading window (partial update). */
+export const updateGradingWindow = async (id, payload) => {
+    return await apiPatch(`${API_BASE}/grading-windows/${id}/`, payload);
+};
+
+/** Delete a grading window. */
+export const deleteGradingWindow = async (id) => {
+    return await apiDelete(`${API_BASE}/grading-windows/${id}/`);
+};
+
+
+export const getAcademicRecordsMonitor = async () => {
+    return await apiGet('/admin/academics/monitor/');
+};
+

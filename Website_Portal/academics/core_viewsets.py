@@ -158,6 +158,51 @@ class AcademicTermViewSet(viewsets.ModelViewSet):
             'total_open_days': total_open
         })
 
+class GradingWindowViewSet(viewsets.ModelViewSet):
+    """
+    Admin CRUD for GradingWindow records.
+
+    Enforces:
+    - Only ADMIN users can write (teachers get read-only access to check status).
+    - Windows cannot be created or updated on a locked term.
+    - Filterable by ?term=<id>.
+    """
+    serializer_class = GradingWindowSerializer
+    permission_classes = [CanManageAcademicCalendar]
+
+    def get_queryset(self):
+        from .models import GradingWindow
+        qs = GradingWindow.objects.all()
+        term_id = self.request.query_params.get('term')
+        if term_id:
+            qs = qs.filter(term_id=term_id)
+        return qs.order_by('starts_at')
+
+    def _check_term_not_locked(self, term_id):
+        """Raise 400 if the target term is locked."""
+        try:
+            term = AcademicTerm.objects.get(pk=term_id)
+        except AcademicTerm.DoesNotExist:
+            return  # Serializer validation will catch an invalid FK
+        if term.is_locked:
+            from rest_framework.exceptions import ValidationError
+            raise ValidationError(
+                "Grading windows cannot be created or modified on a locked term. "
+                "Unlock the term first if a correction is required."
+            )
+
+    def perform_create(self, serializer):
+        term_id = serializer.validated_data.get('term').pk if serializer.validated_data.get('term') else None
+        self._check_term_not_locked(term_id)
+        serializer.save(school=self.request.user.school)
+
+    def perform_update(self, serializer):
+        # Check both the existing term and any new term being set
+        term = serializer.validated_data.get('term', serializer.instance.term)
+        self._check_term_not_locked(term.pk)
+        serializer.save()
+
+
 class DepartmentViewSet(viewsets.ModelViewSet):
     serializer_class = DepartmentSerializer
     permission_classes = [CanManageCurriculumOrTeacherReadOnly]
@@ -509,6 +554,39 @@ class GradeResultViewSet(viewsets.ModelViewSet):
                         user_agent=self.request.META.get("HTTP_USER_AGENT"),
                         reason=f"Admin Override (User: {user.username})" if not staff_profile else ""
                     )
+
+    @action(detail=False, methods=['post'], url_path='bulk-finalize')
+    def bulk_finalize(self, request):
+        term_id = request.data.get('term')
+        subject_id = request.data.get('subject')
+        form_id = request.data.get('form')
+
+        if not term_id or not subject_id or not form_id:
+            return Response(
+                {"error": "Missing required fields: term, subject, form"},
+                status=status.HTTP_400_BAD_REQUEST
+            )
+
+        term = get_object_or_404(AcademicTerm.objects.select_related('year'), id=term_id)
+        if term.ended_at or not term.is_active or not term.year.is_active:
+            return Response(
+                {"error": "This academic session is inactive or has ended."},
+                status=status.HTTP_400_BAD_REQUEST
+            )
+
+        qs = GradeResult.objects.filter(
+            term=term,
+            subject_id=subject_id,
+            student__form_id=form_id,
+            entry_status='COMPLETE'
+        )
+        
+        updated_count = qs.update(entry_status='FINALIZED')
+
+        return Response({
+            "message": f"Successfully finalized {updated_count} records.",
+            "count": updated_count
+        }, status=status.HTTP_200_OK)
 
     @action(detail=False, methods=['post'], url_path='bulk-recalculate')
     def bulk_recalculate(self, request):

@@ -7,6 +7,7 @@ import {
   teacherImportAssessmentsChunked
 } from '../../api/staff/teacher'
 import { PATHS } from '../../routes/paths'
+import { usePremiumNotification } from '../../context/PremiumNotificationProvider'
 import { 
   ChevronLeft, 
   ChevronDown,
@@ -25,6 +26,7 @@ import {
 import './StaffGradeEntry.css'
 import ClassAnalyticsTab from './components/ClassAnalyticsTab'
 import { useMediaQuery } from '../../hooks/useMediaQuery'
+import Swal from 'sweetalert2'
 
 const SCORE_FIELDS = ['test_1', 'group_work', 'test_2', 'project_work', 'exam_score']
 
@@ -46,10 +48,11 @@ export default function StaffGradeEntry() {
   const [students, setStudents] = useState([])
   const [criteria, setCriteria] = useState(null)
   const [isLocked, setIsLocked] = useState(false)
+  const [gradingStatus, setGradingStatus] = useState(null)
   const [searchTerm, setSearchTerm] = useState('')
   const [saving, setSaving] = useState(false)
-  const [notification, setNotification] = useState(null)
   const isMobile = useMediaQuery('(max-width: 768px)')
+  const { notify } = usePremiumNotification()
   
   const [isExporting, setIsExporting] = useState(false)
   const [isImporting, setIsImporting] = useState(false)
@@ -93,7 +96,7 @@ export default function StaffGradeEntry() {
 
   const fetchData = async () => {
     if (!activeAssignmentId) {
-      setNotification({ type: 'error', message: 'No subject assignment selected.' })
+      notify({ type: 'error', message: 'No subject assignment selected.' })
       setLoading(false)
       return
     }
@@ -103,9 +106,10 @@ export default function StaffGradeEntry() {
       const res = await teacherGetClassStudents(activeAssignmentId, 'SUBJECT')
       setStudents(res.students.map(s => ({ ...s, isDirty: false })))
       setIsLocked(res.is_locked)
+      setGradingStatus(res.grading_status ?? null)
       setCriteria(res.criteria || null)
     } catch (err) {
-      setNotification({ type: 'error', message: 'Failed to load grade sheet.' })
+      notify({ type: 'error', message: 'Failed to load grade sheet.' })
     } finally {
       setLoading(false)
     }
@@ -137,9 +141,8 @@ export default function StaffGradeEntry() {
       const subjectName = criteria?.name?.split(' - ')[0] || 'Subject'
       const filename = `Grading_${subjectName}_${new Date().toISOString().split('T')[0]}.xlsx`
       await teacherGetAssessmentTemplate(activeAssignmentId, filename, 'subject')
-    } catch (error) {
-      console.error('Download failed:', error)
-      setNotification({ type: 'error', message: 'Failed to generate grading template.' })
+    } catch (err) {
+      notify({ type: 'error', message: 'Failed to generate grading template.' })
     } finally {
       setIsExporting(false)
     }
@@ -272,7 +275,7 @@ export default function StaffGradeEntry() {
       
       let totalUpdated = 0;
       let totalErrors = 0;
-      let hasError = false;
+      let failedGradeIds = new Set();
 
       // Save in batches of 2
       for (let i = 0; i < allPayloads.length; i += 2) {
@@ -282,30 +285,71 @@ export default function StaffGradeEntry() {
         if (res.success) {
           totalUpdated += res.updated_count || 0;
           totalErrors += res.error_count || 0;
-          if (res.error_count > 0) hasError = true;
+          if (res.errors && res.errors.length > 0) {
+            res.errors.forEach(errStr => {
+              const match = errStr.match(/Grade (\d+):/);
+              if (match) failedGradeIds.add(Number(match[1]));
+            });
+          }
         } else {
-          hasError = true;
           totalErrors += batch.length;
+          batch.forEach(b => failedGradeIds.add(b.grade_id));
         }
       }
       
-      if (!hasError && totalErrors === 0) {
-        setNotification({ 
-          type: 'success', 
-          message: `Successfully saved grades for ${totalUpdated} students.` 
-        })
-        setTimeout(() => setNotification(null), 3000)
+      if (totalErrors === 0) {
+        Swal.fire({
+          title: 'Success!',
+          text: `Successfully saved grades for ${totalUpdated} students.`,
+          icon: 'success',
+          confirmButtonColor: '#10b981',
+          background: '#1e293b',
+          color: '#fff'
+        });
       } else {
-        setNotification({ 
-          type: 'error', 
-          message: `Saved ${totalUpdated} students, but ${totalErrors} failed. Please check for red marks.` 
-        })
+        Swal.fire({
+          title: 'Partial Success',
+          text: `Saved ${totalUpdated} students, but ${totalErrors} failed. Please check for red marks.`,
+          icon: 'warning',
+          confirmButtonColor: '#fbbf24',
+          background: '#1e293b',
+          color: '#fff'
+        });
       }
       
       // CRITICAL: Refetch to get fresh status ('COMPLETE', 'IN_PROGRESS') and server-calc totals
-      await fetchData()
+      const freshData = await teacherGetClassStudents(activeAssignmentId, 'SUBJECT');
+      
+      // Merge fresh data with local dirty state for failed students
+      setStudents(prev => {
+        return freshData.students.map(serverStudent => {
+          const localStudent = prev.find(s => s.id === serverStudent.id);
+          if (localStudent && failedGradeIds.has(serverStudent.grade_id)) {
+            // Keep local typed data and mark with error
+            return {
+               ...serverStudent,
+               scores: localStudent.scores,
+               isDirty: true,
+               hasError: true
+            }
+          }
+          return { ...serverStudent, isDirty: false, hasError: false }
+        });
+      });
+      
+      setIsLocked(freshData.is_locked)
+      setGradingStatus(freshData.grading_status ?? null)
+      setCriteria(freshData.criteria || null)
+
     } catch (err) {
-      setNotification({ type: 'error', message: 'Save failed. Please check your connection.' })
+      Swal.fire({
+        title: 'Error',
+        text: 'Save failed. Please check your connection.',
+        icon: 'error',
+        confirmButtonColor: '#ef4444',
+        background: '#1e293b',
+        color: '#fff'
+      });
     } finally {
       setSaving(false)
     }
@@ -336,8 +380,7 @@ export default function StaffGradeEntry() {
       }
     }))
 
-    setNotification({ type: 'success', message: 'Magic! All students populated with random scores. Don\'t forget to save.' })
-    setTimeout(() => setNotification(null), 3000)
+    notify({ type: 'success', message: 'Magic! All students populated with random scores. Don\'t forget to save.' })
   }
 
   const filteredStudents = students.filter(s => 
@@ -367,12 +410,7 @@ export default function StaffGradeEntry() {
 
   return (
     <div className="premium-grade-entry">
-      {notification && (
-        <div className={`notification ${notification.type}`}>
-          {notification.type === 'success' ? <CheckCircle2 size={18} /> : <AlertCircle size={18} />}
-          {notification.message}
-        </div>
-      )}
+      {/* Removed old notification banner - now using usePremiumNotification */}
 
       <header className="grade-header">
         <div className="header-zone-nav">
@@ -496,6 +534,42 @@ export default function StaffGradeEntry() {
 
       {activeTab === 'ENTRY' ? (
         <>
+          {/* Grading Status Banner */}
+          {(() => {
+            if (isLocked) {
+              return (
+                <div className="import-feedback-banner error" style={{ marginBottom: '12px', display: 'flex', alignItems: 'center', gap: '10px' }}>
+                  <span style={{ fontSize: '1.1rem' }}>🔒</span>
+                  <span>This term is <strong>sealed</strong>. Grade entry is disabled.</span>
+                </div>
+              );
+            }
+            if (!gradingStatus || (!gradingStatus.ca_open && !gradingStatus.exam_open)) {
+              return (
+                <div className="import-feedback-banner error" style={{ marginBottom: '12px', background: 'rgba(245,158,11,0.12)', borderColor: 'rgba(251,191,36,0.4)', display: 'flex', alignItems: 'center', gap: '10px' }}>
+                  <span style={{ fontSize: '1.1rem' }}>⚠️</span>
+                  <span style={{ color: '#fbbf24' }}>No grading window is currently open. Grades cannot be submitted until the admin opens a window.</span>
+                </div>
+              );
+            }
+            const parts = [];
+            if (gradingStatus.ca_open) parts.push('CA');
+            if (gradingStatus.exam_open) parts.push('Exam');
+            const closesAt = gradingStatus.window_ends_at
+              ? new Date(gradingStatus.window_ends_at).toLocaleString()
+              : null;
+            return (
+              <div className="import-feedback-banner success" style={{ marginBottom: '12px', display: 'flex', alignItems: 'center', gap: '10px' }}>
+                <span style={{ fontSize: '1.1rem' }}>✅</span>
+                <span>
+                  <strong>{parts.join(' & ')} entry</strong> is open
+                  {gradingStatus.window_name ? ` — ${gradingStatus.window_name}` : ''}
+                  {closesAt ? <span style={{ opacity: 0.75 }}> · Closes {closesAt}</span> : null}
+                </span>
+              </div>
+            );
+          })()}
+
           <section className="grade-tools">
             <div className="search-box-premium">
               <Search size={18} />
@@ -555,7 +629,7 @@ export default function StaffGradeEntry() {
                                 value={s.scores.test_1 ?? ''} 
                                 onChange={(e) => handleScoreChange(s.id, 'test_1', e.target.value)}
                                 onClick={(e) => e.stopPropagation()}
-                                disabled={isLocked || saving}
+                                disabled={isLocked || saving || (gradingStatus && !gradingStatus.ca_open)}
                                 placeholder="0"
                               />
                             </div>
@@ -566,7 +640,7 @@ export default function StaffGradeEntry() {
                                 value={s.scores.test_2 ?? ''} 
                                 onChange={(e) => handleScoreChange(s.id, 'test_2', e.target.value)}
                                 onClick={(e) => e.stopPropagation()}
-                                disabled={isLocked || saving}
+                                disabled={isLocked || saving || (gradingStatus && !gradingStatus.ca_open)}
                                 placeholder="0"
                               />
                             </div>
@@ -577,7 +651,7 @@ export default function StaffGradeEntry() {
                                 value={s.scores.group_work ?? ''} 
                                 onChange={(e) => handleScoreChange(s.id, 'group_work', e.target.value)}
                                 onClick={(e) => e.stopPropagation()}
-                                disabled={isLocked || saving}
+                                disabled={isLocked || saving || (gradingStatus && !gradingStatus.ca_open)}
                                 placeholder="0"
                               />
                             </div>
@@ -588,7 +662,7 @@ export default function StaffGradeEntry() {
                                 value={s.scores.project_work ?? ''} 
                                 onChange={(e) => handleScoreChange(s.id, 'project_work', e.target.value)}
                                 onClick={(e) => e.stopPropagation()}
-                                disabled={isLocked || saving}
+                                disabled={isLocked || saving || (gradingStatus && !gradingStatus.ca_open)}
                                 placeholder="0"
                               />
                             </div>
@@ -600,7 +674,7 @@ export default function StaffGradeEntry() {
                                 value={s.scores.exam_score ?? ''} 
                                 onChange={(e) => handleScoreChange(s.id, 'exam_score', e.target.value)}
                                 onClick={(e) => e.stopPropagation()}
-                                disabled={isLocked || saving}
+                                disabled={isLocked || saving || (gradingStatus && !gradingStatus.exam_open)}
                                 placeholder="Exam Score"
                               />
                             </div>
@@ -648,7 +722,7 @@ export default function StaffGradeEntry() {
                       const statusLabel = s.status === 'COMPLETE' ? 'Complete' : s.status === 'IN_PROGRESS' ? 'In Progress' : 'Empty'
                       
                       return (
-                        <tr key={s.id} className={`row-entry ${s.isDirty ? 'is-dirty' : ''}`}>
+                        <tr key={s.id} className={`row-entry ${s.isDirty ? 'is-dirty' : ''} ${s.hasError ? 'has-error' : ''}`}>
                           <td className="sticky-col">
                             <div className="student-info-mini">
                               <div className="avatar-mini">{s.name.charAt(0)}</div>
@@ -665,7 +739,7 @@ export default function StaffGradeEntry() {
                                 type="number" 
                                 value={s.scores.test_1 ?? ''} 
                                 onChange={(e) => handleScoreChange(s.id, 'test_1', e.target.value)}
-                                disabled={isLocked || saving}
+                                disabled={isLocked || saving || (gradingStatus && !gradingStatus.ca_open)}
                               />
                             </div>
                           </td>
@@ -676,7 +750,7 @@ export default function StaffGradeEntry() {
                                 type="number" 
                                 value={s.scores.group_work ?? ''} 
                                 onChange={(e) => handleScoreChange(s.id, 'group_work', e.target.value)}
-                                disabled={isLocked || saving}
+                                disabled={isLocked || saving || (gradingStatus && !gradingStatus.ca_open)}
                               />
                             </div>
                           </td>
@@ -687,7 +761,7 @@ export default function StaffGradeEntry() {
                                 type="number" 
                                 value={s.scores.test_2 ?? ''} 
                                 onChange={(e) => handleScoreChange(s.id, 'test_2', e.target.value)}
-                                disabled={isLocked || saving}
+                                disabled={isLocked || saving || (gradingStatus && !gradingStatus.ca_open)}
                               />
                             </div>
                           </td>
@@ -698,7 +772,7 @@ export default function StaffGradeEntry() {
                                 type="number" 
                                 value={s.scores.project_work ?? ''} 
                                 onChange={(e) => handleScoreChange(s.id, 'project_work', e.target.value)}
-                                disabled={isLocked || saving}
+                                disabled={isLocked || saving || (gradingStatus && !gradingStatus.ca_open)}
                               />
                             </div>
                           </td>
@@ -712,7 +786,7 @@ export default function StaffGradeEntry() {
                                 type="number" 
                                 value={s.scores.exam_score ?? ''} 
                                 onChange={(e) => handleScoreChange(s.id, 'exam_score', e.target.value)}
-                                disabled={isLocked || saving}
+                                disabled={isLocked || saving || (gradingStatus && !gradingStatus.exam_open)}
                               />
                             </div>
                           </td>

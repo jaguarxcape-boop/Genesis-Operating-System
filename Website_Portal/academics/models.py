@@ -446,6 +446,20 @@ class AcademicTerm(TenantAwareModel):
         super().save(*args, **kwargs)
 
 
+class GradingWindow(TenantAwareModel):
+    term = models.ForeignKey(AcademicTerm, on_delete=models.CASCADE, related_name='grading_windows')
+    name = models.CharField(max_length=100)
+    starts_at = models.DateTimeField()
+    ends_at = models.DateTimeField()
+    
+    ca_editing_allowed = models.BooleanField(default=False)
+    exam_editing_allowed = models.BooleanField(default=False)
+    
+    class Meta:
+        db_table = 'academics_gradingwindow'
+        ordering = ['-starts_at']
+
+
 class Department(TenantAwareModel):
     class DepartmentCategory(models.TextChoices):
         ACADEMIC = 'ACADEMIC', 'Academic / Teaching'

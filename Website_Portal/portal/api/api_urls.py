@@ -23,6 +23,7 @@ from .admin_views import (
     AdminAssignmentDeficitMonitorView,
     AdminGradingMonitorView,
     AdminOversightDashboardView,
+    AdminIncompleteGradesMonitorView,
 )
 
 
@@ -240,6 +241,11 @@ urlpatterns = [
         "admin/grading-monitor/",
         AdminGradingMonitorView.as_view(),
         name="api_admin_grading_monitor",
+    ),
+    path(
+        "admin/academics/monitor/",
+        AdminIncompleteGradesMonitorView.as_view(),
+        name="api_admin_academics_monitor",
     ),
     path("admin/clearance/", AdminClearanceView.as_view(), name="api_admin_clearance"),
     path(
