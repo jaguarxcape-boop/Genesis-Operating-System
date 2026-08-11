@@ -470,7 +470,7 @@ class PaymentPlatformService:
             total=models.Sum('amount') - models.Sum('paid_amount') - models.Sum('adjusted_amount')
         )['total'] or 0
         
-        profile.outstanding_balance = total_due
+        profile.outstanding_balance = Decimal(str(total_due)).quantize(Decimal('0.01'))
             
         unallocated = tx.amount - total_allocated
         if unallocated > 0:

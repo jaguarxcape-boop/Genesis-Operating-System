@@ -131,7 +131,7 @@ class PaymentService:
             total=models.Sum('amount') - models.Sum('paid_amount') - models.Sum('adjusted_amount')
         )['total'] or 0
         
-        student_financial_profile.outstanding_balance = total_due
+        student_financial_profile.outstanding_balance = Decimal(str(total_due)).quantize(Decimal('0.01'))
         
         # If the payment amount was greater than the allocations, the rest is unallocated credit.
         unallocated = amount - total_allocated
@@ -284,7 +284,7 @@ class PaymentService:
             total=models.Sum('amount') - models.Sum('paid_amount') - models.Sum('adjusted_amount')
         )['total'] or 0
         
-        student_profile.outstanding_balance = total_due
+        student_profile.outstanding_balance = Decimal(str(total_due)).quantize(Decimal('0.01'))
         
         unallocated = payment.amount - total_allocated
         if unallocated > 0:

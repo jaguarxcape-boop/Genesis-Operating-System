@@ -148,7 +148,7 @@ class AdjustmentService:
                 total=models.Sum('amount') - models.Sum('paid_amount') - models.Sum('adjusted_amount')
             )['total'] or 0
             
-            student_financial_profile.outstanding_balance = total_due
+            student_financial_profile.outstanding_balance = Decimal(str(total_due)).quantize(Decimal('0.01'))
             student_financial_profile.save(update_fields=['outstanding_balance'])
 
         adjustment.status = FinancialAdjustment.AdjustmentStatus.APPLIED
