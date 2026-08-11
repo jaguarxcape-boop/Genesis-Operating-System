@@ -47,33 +47,7 @@ class Migration(migrations.Migration):
                 'unique_together': {('school', 'account_number', 'bank_name')},
             },
         ),
-        migrations.CreateModel(
-            name='CashbookEntry',
-            fields=[
-                ('id', models.BigAutoField(auto_created=True, primary_key=True, serialize=False, verbose_name='ID')),
-                ('is_deleted', models.BooleanField(default=False)),
-                ('deleted_at', models.DateTimeField(blank=True, null=True)),
-                ('created_at', models.DateTimeField(auto_now_add=True, db_index=True)),
-                ('updated_at', models.DateTimeField(auto_now=True)),
-                ('modification_reason', models.TextField(blank=True, default='', help_text='Optional reason for the last modification (audit trail).')),
-                ('date', models.DateField()),
-                ('reference', models.CharField(blank=True, max_length=100, null=True)),
-                ('description', models.CharField(max_length=500)),
-                ('money_in', models.DecimalField(decimal_places=2, default=Decimal('0.00'), max_digits=15)),
-                ('money_out', models.DecimalField(decimal_places=2, default=Decimal('0.00'), max_digits=15)),
-                ('running_balance', models.DecimalField(decimal_places=2, default=Decimal('0.00'), max_digits=15)),
-                ('source', models.CharField(choices=[('PAYMENT', 'Student Payment'), ('EXPENSE', 'Expense'), ('MANUAL', 'Manual Entry')], default='MANUAL', max_length=20)),
-                ('bank_account', models.ForeignKey(on_delete=django.db.models.deletion.RESTRICT, related_name='cashbook_entries', to='finance.bankaccount')),
-                ('created_by', models.ForeignKey(blank=True, help_text='The user who created this record.', null=True, on_delete=django.db.models.deletion.SET_NULL, related_name='%(class)s_created', to=settings.AUTH_USER_MODEL)),
-                ('last_modified_by', models.ForeignKey(blank=True, help_text='The user who last modified this record.', null=True, on_delete=django.db.models.deletion.SET_NULL, related_name='%(class)s_modified', to=settings.AUTH_USER_MODEL)),
-                ('school', models.ForeignKey(on_delete=django.db.models.deletion.CASCADE, related_name='%(class)s_records', to='accounts.school')),
-                ('user', models.ForeignKey(blank=True, null=True, on_delete=django.db.models.deletion.SET_NULL, related_name='cashbook_entries', to=settings.AUTH_USER_MODEL)),
-            ],
-            options={
-                'db_table': 'finance_cashbookentry',
-                'ordering': ['-date', '-created_at'],
-            },
-        ),
+
         migrations.CreateModel(
             name='CashierSession',
             fields=[
