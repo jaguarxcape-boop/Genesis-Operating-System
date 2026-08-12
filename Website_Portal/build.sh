@@ -25,6 +25,12 @@ python manage.py migrate
 # echo "Seeding Platform Administrator..."
 python seed_admin.py
 
+echo "Seeding Attendance..."
+python ../scripts/seed_attendance_open_days.py
+
+echo "Seeding Assessment Marks..."
+python ../scripts/seed_assessment_marks.py
+
 # echo "Seeding Students (Lite)..."
 # python seed_students_lite.py
 
