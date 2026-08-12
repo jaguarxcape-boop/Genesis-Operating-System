@@ -102,7 +102,7 @@ export default function IncompleteGradesMonitor() {
             <AlertTriangle className="attention-icon" size={24} />
             <div>
               <h3>Needs Attention</h3>
-              <p>{overview.classes_attention} classes have incomplete academic records</p>
+              <p>{overview.classes_attention} class{overview.classes_attention === 1 ? '' : 'es'} {overview.classes_attention === 1 ? 'has' : 'have'} incomplete academic records</p>
             </div>
           </div>
           
@@ -141,7 +141,7 @@ export default function IncompleteGradesMonitor() {
                         {isExpanded ? <ChevronDown size={18} /> : <ChevronRight size={18} />}
                         <div className="card-title-group">
                           <h4>{cData.class_name} — {cData.subject_name}</h4>
-                          <span className="card-subtitle">{cData.incomplete_count} students incomplete · {cData.teacher_name}</span>
+                          <span className="card-subtitle">{cData.incomplete_count} incomplete {cData.issue_type ? cData.issue_type.toLowerCase() : 'records'} · {cData.teacher_name}</span>
                         </div>
                       </div>
                       <div className="monitor-card-actions">
@@ -215,7 +215,11 @@ export default function IncompleteGradesMonitor() {
                         <div className="card-title-group">
                           <h4>{tData.teacher_name}</h4>
                           <span className="card-subtitle">
-                            {tData.incomplete_count} incomplete students across {tData.classes_affected} classes
+                            {tData.incomplete_count} incomplete {
+                              tData.details && tData.details.length > 0 
+                                ? Array.from(new Set(tData.details.map(d => d.issue_type || 'records'))).join(' & ') 
+                                : 'records'
+                            } across {tData.classes_affected} class{tData.classes_affected === 1 ? '' : 'es'}
                           </span>
                         </div>
                       </div>

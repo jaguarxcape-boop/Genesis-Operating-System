@@ -225,7 +225,8 @@
   background: rgba(15, 23, 42, 0.6);
   border: 1px solid rgba(255, 255, 255, 0.06);
   border-radius: 16px;
-  overflow: hidden;
+  overflow-x: auto;
+  overflow-y: hidden;
   box-shadow: 0 8px 32px rgba(0, 0, 0, 0.25);
   backdrop-filter: blur(12px);
   width: 100%;
@@ -1911,17 +1912,18 @@ select.academics-input-premium {
   }
 
   .academics-entity-card > .u-flex-center-between:last-child {
-    flex-direction: column;
+    flex-direction: row;
+    flex-wrap: wrap;
+    gap: 8px;
   }
 
   .academics-entity-card > .u-flex-center-between:last-child span {
     white-space: normal;
-    overflow-wrap: anywhere;
   }
 
   .subjects-stats-banner {
-    display: grid;
-    grid-template-columns: 1fr;
+    display: flex;
+    flex-direction: column;
     gap: 0.75rem;
     padding: 0.85rem;
     margin-bottom: 1rem;
@@ -1931,12 +1933,12 @@ select.academics-input-premium {
   .subjects-stats-banner .stat-item {
     width: 100%;
     min-width: 0;
-    align-items: flex-start;
+    align-items: center;
   }
 
   .subjects-stats-banner .stat-item span {
     min-width: 0;
-    overflow-wrap: anywhere;
+    white-space: normal;
   }
 
   .academics-detail-nav-bar {
@@ -3562,3 +3564,32 @@ select.academics-input-premium {
   border-color: rgba(148, 163, 184, 0.2);
 }
 
+@media (max-width: 768px) {
+  .hero-header {
+    flex-direction: column;
+    gap: 16px;
+    align-items: flex-start;
+  }
+  .hero-title-group {
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .hero-title {
+    font-size: 2rem;
+  }
+  .hero-stats-grid {
+    gap: 16px;
+    flex-wrap: wrap;
+  }
+  .hero-stat {
+    align-items: flex-start;
+  }
+  .hero-footer {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 12px;
+  }
+  .hero-footer-text {
+    line-height: 1.5;
+  }
+}

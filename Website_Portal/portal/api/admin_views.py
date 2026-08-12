@@ -1,7 +1,7 @@
 
 from academics.models import AcademicYear, AcademicTerm, Department, SchoolForm, GradeResult, GradeAuditLog, Subject, Timetable, ClassTeacherRemark
 from staff.models import StaffProfile, FormAssignment, SubjectAssignment
-from students.models import StudentEnrollment, StudentProfile, DisciplinaryIncident
+from students.models import StudentEnrollment, StudentProfile, DisciplinaryIncident, PromotionDecision
 from attendance.models import StudentAttendanceRecord
 from accounts.models import SecurityAuditLog
 from django.db import models
@@ -1270,7 +1270,8 @@ class AdminIncompleteGradesMonitorView(APIView):
                     'teacher_name': teacher_name,
                     'teacher_id': teacher_id,
                     'incomplete_count': 0,
-                    'students': []
+                    'students': [],
+                    'issue_type': 'Grades'
                 }
             
             classes_data[class_key]['incomplete_count'] += 1
@@ -1297,7 +1298,8 @@ class AdminIncompleteGradesMonitorView(APIView):
                     'class_name': form_name,
                     'subject_name': subject_name,
                     'student_name': f"{res.student.user.first_name} {res.student.user.last_name}" if res.student.user else f"Student #{res.student.id}",
-                    'missing': missing_components
+                    'missing': missing_components,
+                    'issue_type': 'Grades'
                 })
 
         # 3. Fetch Remarks
@@ -1340,7 +1342,8 @@ class AdminIncompleteGradesMonitorView(APIView):
                     'teacher_name': teacher_name,
                     'teacher_id': teacher_id,
                     'incomplete_count': 0,
-                    'students': []
+                    'students': [],
+                    'issue_type': 'Remarks'
                 }
             
             classes_data[class_key]['incomplete_count'] += 1
@@ -1366,8 +1369,73 @@ class AdminIncompleteGradesMonitorView(APIView):
                     'class_name': form_name,
                     'subject_name': subject_name,
                     'student_name': f"{rm.student.user.first_name} {rm.student.user.last_name}" if rm.student.user else f"Student #{rm.student.id}",
-                    'missing': missing_components
+                    'missing': missing_components,
+                    'issue_type': 'Remarks'
                 })
+
+        # 4. Promotions (Third Term Only)
+        if active_term.term == 'THIRD_TERM':
+            active_enrollments = StudentEnrollment.objects.filter(
+                academic_year=active_term.year,
+                status='ACTIVE'
+            ).select_related('student__user', 'form')
+            
+            for enrollment in active_enrollments:
+                has_decision = PromotionDecision.objects.filter(
+                    from_enrollment=enrollment
+                ).exists()
+                
+                if not has_decision:
+                    form = enrollment.form
+                    form_id = form.id
+                    form_name = form.name
+                    
+                    subject_name = "Promotion Decisions"
+                    subject_id = "PROMOTIONS"
+                    
+                    teacher_name = "Form Master / Admin"
+                    teacher_id = -1 # A pseudo ID for grouping
+                    
+                    missing_components = ["Promotion Decision"]
+                    total_missing += 1
+                    
+                    class_key = f"{form_id}_{subject_id}"
+                    if class_key not in classes_data:
+                        classes_data[class_key] = {
+                            'class_name': form_name,
+                            'subject_name': subject_name,
+                            'teacher_name': teacher_name,
+                            'teacher_id': teacher_id,
+                            'incomplete_count': 0,
+                            'students': [],
+                            'issue_type': 'Promotions'
+                        }
+                    
+                    classes_data[class_key]['incomplete_count'] += 1
+                    classes_data[class_key]['students'].append({
+                        'student_name': f"{enrollment.student.user.first_name} {enrollment.student.user.last_name}" if enrollment.student.user else f"Student #{enrollment.student.id}",
+                        'missing': missing_components
+                    })
+                    
+                    if teacher_id not in teachers_data:
+                        teachers_data[teacher_id] = {
+                            'teacher_name': teacher_name,
+                            'incomplete_count': 0,
+                            'classes_affected': set(),
+                            'subjects': set(),
+                            'details': []
+                        }
+                    
+                    teachers_data[teacher_id]['incomplete_count'] += 1
+                    teachers_data[teacher_id]['classes_affected'].add(form_name)
+                    teachers_data[teacher_id]['subjects'].add(subject_name)
+                    teachers_data[teacher_id]['details'].append({
+                        'class_name': form_name,
+                        'subject_name': subject_name,
+                        'student_name': f"{enrollment.student.user.first_name} {enrollment.student.user.last_name}" if enrollment.student.user else f"Student #{enrollment.student.id}",
+                        'missing': missing_components,
+                        'issue_type': 'Promotions'
+                    })
 
         # Finalize and format
         by_class = list(classes_data.values())

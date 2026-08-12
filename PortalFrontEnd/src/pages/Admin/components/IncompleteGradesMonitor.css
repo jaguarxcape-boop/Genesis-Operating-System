@@ -241,6 +241,8 @@
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.05em;
+  white-space: nowrap;
+  flex-shrink: 0;
 }
 
 .status-badge.warning {
@@ -376,4 +378,31 @@
 
 @keyframes spin {
   to { transform: rotate(360deg); }
+}
+
+@media (max-width: 768px) {
+  .attention-header {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 16px;
+  }
+  
+  .monitor-card-header {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 12px;
+  }
+  
+  .monitor-card-actions {
+    align-self: flex-start;
+  }
+  
+  .stat-card {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+  
+  .monitor-stats-grid {
+    grid-template-columns: 1fr;
+  }
 }

@@ -464,7 +464,7 @@ export default function AcademicCrudHub() {
           {issuesCount > 0 ? (
             <>
               <AlertCircle size={18} />
-              <span><strong>{issuesCount} record(s) need attention.</strong> Please review missing or incomplete entries.</span>
+              <span><strong>{issuesCount} {activeTab === 'grades' ? 'student grade' : activeTab === 'remarks' ? 'teacher remark' : activeTab === 'promotions' ? 'promotion decision' : 'record'}{issuesCount !== 1 ? 's' : ''} {selectedForm ? `in ${forms.find(f => String(f.id) === String(selectedForm))?.name || 'this class'}` : ''}{selectedSubject ? ` for ${subjects.find(s => String(s.id) === String(selectedSubject))?.name || 'this subject'} ` : ' '}need{issuesCount === 1 ? 's' : ''} attention.</strong> Please review missing or incomplete entries.</span>
             </>
           ) : (
             <>

@@ -106,6 +106,12 @@
   padding: 0.4rem;
   border-radius: 12px;
   border: 1px solid rgba(255, 255, 255, 0.05);
+  overflow-x: auto;
+  scrollbar-width: none;
+  max-width: 100%;
+}
+.academic-crud-tabs::-webkit-scrollbar {
+  display: none;
 }
 
 .tab-btn {
@@ -121,6 +127,8 @@
   cursor: pointer;
   border-radius: 8px;
   transition: all 0.2s;
+  white-space: nowrap;
+  flex-shrink: 0;
 }
 
 .tab-btn:hover {
@@ -322,6 +330,7 @@
 /* Inputs & Actions */
 .hm-input {
   width: 100%;
+  min-width: 75px;
   max-width: 100px;
   padding: 0.4rem 0.6rem;
   font-size: 0.85rem;
