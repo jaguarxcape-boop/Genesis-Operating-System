@@ -140,16 +140,7 @@ export default function LandingPage() {
       {/* HERO SECTION */}
       <section className="hero-landing" id="product">
         <div className="hero-landing-inner">
-          <motion.div
-            className="hero-landing-badge"
-            initial={{ opacity: 0, y: -10 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.1 }}
-          >
-            <Sparkles size={13} />
-            <span>Built for GES / NaCCA-Aligned Ghanaian Schools</span>
-          </motion.div>
-
+     
           <motion.h1
             className="hero-landing-headline"
             initial={{ opacity: 0, y: 20 }}

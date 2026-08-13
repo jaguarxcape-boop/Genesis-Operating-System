@@ -71,7 +71,6 @@ body {
   background-color: var(--bg-main);
   color: var(--text-primary);
   min-height: 100vh;
-  overflow-x: hidden;
   transition: var(--transition-smooth);
 }
 
