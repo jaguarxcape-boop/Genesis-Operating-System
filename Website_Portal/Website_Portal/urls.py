@@ -45,6 +45,9 @@ urlpatterns = [
     # Finance Platform (Phase 0+)
     path('api/finance/', include('finance.urls', namespace='finance')),
 
+    # Ping Endpoint for UptimeRobot
+    path('api/ping/', lambda r: JsonResponse({'status': 'ok'})),
+
     # API 404 Catch-all (Ensures invalid API calls return JSON, not HTML)
     re_path(r'^api/.*$', lambda r: JsonResponse({'error': 'API endpoint not found', 'status': 404}, status=404)),
 
