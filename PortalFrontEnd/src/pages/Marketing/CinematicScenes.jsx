@@ -1,12 +1,105 @@
-import React, { useRef } from 'react';
-import { motion, useScroll, useTransform } from 'framer-motion';
-import { ChevronRight, FileText, Users, Layers, ShieldCheck, Lock, Globe, Fingerprint, User, CalendarDays, BookOpen, WalletCards, Activity, Search } from 'lucide-react';
+import React, { useRef, useState, useEffect } from 'react';
+import { motion, AnimatePresence, useScroll, useTransform, useMotionValueEvent } from 'framer-motion';
+import { ChevronRight, ChevronLeft, FileText, Users, Layers, ShieldCheck, Lock, Globe, Fingerprint, User, CalendarDays, BookOpen, WalletCards, Activity, Search } from 'lucide-react';
 
 // AD Imports
 import academicsCoreImg from '../../assets/marketing/AD/ACADEMICS CORE.png';
+import departmentsImg from '../../assets/marketing/AD/DEPARTMENTS.png';
+ 
 import financeOversightImg from '../../assets/marketing/AD/FINANCE OVERSIGHT DASHBOARD.png';
-import gradesEntryImg from '../../assets/marketing/AD/GRADES ENTRY.png';
 import financeReportImg from '../../assets/marketing/AD/FINANCE REPORT HUB.png';
+import gradesEntryImg from '../../assets/marketing/AD/GRADES ENTRY.png';
+import gradesAnalyticsImg from '../../assets/marketing/AD/GRADES ANALYTICS.png';
+import studentDashboardImg from '../../assets/marketing/AD/studentdashboard.png';
+import studentAttendanceImg from '../../assets/marketing/AD/student_attendance.png';
+import teachersAttendanceImg from '../../assets/marketing/AD/teachers_attendance_students.png';
+import reportCardImg from '../../assets/marketing/AD/report_card_restricted.png';
+import studentResultsArchiveImg from '../../assets/marketing/AD/student_results_archive_report_card.png';
+import payfeesImg from '../../assets/marketing/AD/payfees_with_momo.png';
+import payfeesBankImg from '../../assets/marketing/AD/payfees_with_bank.png';
+import financeReceiptImg from '../../assets/marketing/AD/finance_payment_receipt.png';
+import studentStatementImg from '../../assets/marketing/AD/student_statement_of_account.png';
+import adminDashboardImg from '../../assets/marketing/AD/admin_dashboard.png';
+import adminDashboardOverviewImg from '../../assets/marketing/AD/admin_dashboard_overview.png';
+import studentConductImg from '../../assets/marketing/AD/student_conduct.png';
+
+const ImageCarousel = ({ images, alt, maxHeight = 'auto' }) => {
+  const [currentIndex, setCurrentIndex] = useState(0);
+  const [isPaused, setIsPaused] = useState(false);
+
+  useEffect(() => {
+    if (images.length <= 1 || isPaused) return;
+    const interval = setInterval(() => {
+      setCurrentIndex((prev) => (prev + 1) % images.length);
+    }, 3500); // Auto-advance every 3.5 seconds
+    return () => clearInterval(interval);
+  }, [images.length, isPaused]);
+
+  const next = (e) => {
+    if (e && e.stopPropagation) e.stopPropagation();
+    setCurrentIndex((prev) => (prev + 1) % images.length);
+  };
+  const prev = (e) => {
+    if (e && e.stopPropagation) e.stopPropagation();
+    setCurrentIndex((prev) => (prev - 1 + images.length) % images.length);
+  };
+
+  const handleDragEnd = (e, info) => {
+    if (images.length <= 1) return;
+    const offset = info.offset.x;
+    if (offset < -50) {
+      next(e);
+    } else if (offset > 50) {
+      prev(e);
+    }
+  };
+
+  return (
+    <div 
+      style={{ position: 'relative', width: '100%', borderRadius: '16px', overflow: 'hidden' }} 
+      className="cinematic-shadow"
+      onMouseEnter={() => setIsPaused(true)}
+      onMouseLeave={() => setIsPaused(false)}
+    >
+      {/* Invisible placeholder to maintain exact container height based on the active image */}
+      <img src={images[currentIndex]} alt="placeholder" style={{ width: '100%', maxHeight: maxHeight, objectFit: 'contain', display: 'block', opacity: 0 }} />
+      
+      <AnimatePresence>
+        <motion.img 
+          key={currentIndex}
+          src={images[currentIndex]} 
+          alt={alt} 
+          initial={{ opacity: 0, scale: 0.95 }}
+          animate={{ opacity: 1, scale: 1 }}
+          exit={{ opacity: 0, scale: 1.05 }}
+          transition={{ duration: 0.9, ease: "easeInOut" }}
+          style={{ width: '100%', height: '100%', objectFit: 'contain', display: 'block', position: 'absolute', top: 0, left: 0, cursor: images.length > 1 ? 'grab' : 'default' }} 
+          drag={images.length > 1 ? "x" : false}
+          dragConstraints={{ left: 0, right: 0 }}
+          dragElastic={0.2}
+          onDragEnd={handleDragEnd}
+          whileDrag={{ cursor: "grabbing" }}
+        />
+      </AnimatePresence>
+      
+      {images.length > 1 && (
+        <>
+          <div style={{ position: 'absolute', top: '50%', left: '1rem', transform: 'translateY(-50%)', cursor: 'pointer', background: 'rgba(15, 23, 42, 0.7)', color: 'white', borderRadius: '50%', padding: '0.5rem', display: 'flex', alignItems: 'center', justifyContent: 'center', transition: 'background 0.2s' }} onClick={prev}>
+            <ChevronLeft size={24} />
+          </div>
+          <div style={{ position: 'absolute', top: '50%', right: '1rem', transform: 'translateY(-50%)', cursor: 'pointer', background: 'rgba(15, 23, 42, 0.7)', color: 'white', borderRadius: '50%', padding: '0.5rem', display: 'flex', alignItems: 'center', justifyContent: 'center', transition: 'background 0.2s' }} onClick={next}>
+            <ChevronRight size={24} />
+          </div>
+          <div style={{ position: 'absolute', bottom: '1.5rem', left: '0', right: '0', display: 'flex', justifyContent: 'center', gap: '0.75rem' }}>
+            {images.map((_, i) => (
+              <div key={i} style={{ width: '10px', height: '10px', borderRadius: '50%', background: i === currentIndex ? 'white' : 'rgba(255,255,255,0.4)', cursor: 'pointer', boxShadow: '0 2px 4px rgba(0,0,0,0.5)', transition: 'background 0.2s' }} onClick={(e) => { e.stopPropagation(); setCurrentIndex(i); }} />
+            ))}
+          </div>
+        </>
+      )}
+    </div>
+  );
+};
 
 export const SceneOneToFour = () => {
   const ref = useRef(null);
@@ -39,12 +132,9 @@ export const SceneOneToFour = () => {
         </motion.div>
 
         {/* Scene 4 */}
-        <motion.div style={{ opacity: s4Opacity, scale: s4Scale, position: 'absolute', textAlign: 'center' }} className="cinematic-scene-inner">
-          <div className="marketing-logo" style={{ fontSize: '3rem', justifyContent: 'center', marginBottom: '1rem' }}>
-             <ShieldCheck size={64} className="u-text-cyan-400" />
-          </div>
-          <h2 className="cinematic-huge u-text-gradient">GENESIS OS</h2>
-          <p className="cinematic-statement u-mt-4">One connected system for your school.</p>
+        <motion.div style={{ opacity: s4Opacity, scale: s4Scale, position: 'absolute', width: '100%', maxWidth: '1000px', textAlign: 'center' }} className="cinematic-scene-inner">
+           <p className="cinematic-statement u-mb-8">It shouldn't be this hard.</p>
+           <h2 className="cinematic-huge" style={{ color: '#0284c7' }}>Enter Genesis OS.</h2>
         </motion.div>
       </div>
     </div>
@@ -59,7 +149,8 @@ export const SceneFiveProductReveal = () => {
   
   return (
     <div ref={ref} style={{ height: "150vh", position: "relative", background: "#f8fafc" }}>
-      <div className="cinematic-sticky-container">
+      <div className="cinematic-sticky-container"><br/><br/>
+          <h2 className="cinematic-huge u-mb-8 u-text-center">Financial Oversight</h2>
         <motion.div style={{ scale, opacity, width: '100%', maxWidth: '1200px', padding: '2rem' }}>
           <img src={financeOversightImg} alt="Genesis OS Product Reveal" className="cinematic-product-hero" />
         </motion.div>
@@ -124,12 +215,7 @@ export const SceneSixToEight = () => {
                 zIndex: 10 
               }}
             >
-              <div className="problem-alert cinematic-shadow" style={{ borderLeft: '6px solid #f59e0b', background: 'rgba(255, 255, 255, 0.95)', backdropFilter: 'blur(10px)', padding: '2.5rem', borderRadius: '12px' }}>
-                <h2 className="u-text-amber-500 u-mb-4" style={{ fontSize: '2.5rem', fontWeight: 900, lineHeight: 1 }}>INCOMPLETE RECORDS</h2>
-                <div className="alert-row u-mb-2" style={{ fontSize: '1.15rem', display: 'flex', alignItems: 'center', gap: '0.75rem', color: '#0f172a', fontWeight: 600 }}><Users size={20} /> <span>3 teachers</span></div>
-                <div className="alert-row u-mb-2" style={{ fontSize: '1.15rem', display: 'flex', alignItems: 'center', gap: '0.75rem', color: '#0f172a', fontWeight: 600 }}><Layers size={20} /> <span>2 classes</span></div>
-                <div className="alert-row" style={{ fontSize: '1.15rem', display: 'flex', alignItems: 'center', gap: '0.75rem', color: '#ef4444', fontWeight: 600 }}><FileText size={20} /> <span>12 incomplete submissions</span></div>
-              </div>
+              
             </motion.div>
           </motion.div>
         </motion.div>
@@ -156,45 +242,123 @@ export const SceneSixToEight = () => {
 export const SceneElevenFinance = () => {
   const ref = useRef(null);
   const { scrollYProgress } = useScroll({ target: ref, offset: ["start end", "end start"] });
-  const opacity = useTransform(scrollYProgress, [0.2, 0.4, 0.6, 0.8], [0, 1, 1, 0]);
-  const y = useTransform(scrollYProgress, [0.2, 0.8], [50, -50]);
-  const scale = useTransform(scrollYProgress, [0.2, 0.5], [0.8, 1]);
-
+  const scale = useTransform(scrollYProgress, [0, 0.5], [0.95, 1]);
+  const opacity = useTransform(scrollYProgress, [0, 0.25], [0, 1]);
+  
   return (
-    <div ref={ref} style={{ height: "150vh", position: "relative", background: "#0f172a", color: "white" }}>
+    <div ref={ref} style={{ height: "150vh", position: "relative", background: "#f8fafc", color: "#0f172a" }}>
       <div className="cinematic-sticky-container">
-        <motion.div style={{ opacity, y, width: '100%', maxWidth: '1200px', display: 'flex', gap: '4rem', alignItems: 'center', padding: '2rem' }}>
-          <div style={{ flex: 1 }}>
-            <h2 className="cinematic-huge">And the school office has its own story.</h2>
-            <p className="cinematic-statement u-mt-4" style={{ color: '#94a3b8' }}>Every cedi is visible, connected, and accounted for.</p>
+        <motion.div style={{ opacity, width: '100%', maxWidth: '1000px', padding: '2rem', display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
+          
+          <div style={{ textAlign: 'center', marginBottom: '4rem' }}>
+            <h2 className="cinematic-huge u-mb-4" style={{ fontSize: '3.5rem', fontWeight: 800, letterSpacing: '-0.03em' }}>
+              And the school office has its own story.
+            </h2>
+            <p className="cinematic-statement" style={{ color: '#475569', fontSize: '1.25rem' }}>
+              Every cedi is visible, connected, and accounted for.
+            </p>
           </div>
-          <motion.div style={{ flex: 1, scale }}>
-            <img src={financeReportImg} className="story-image cinematic-shadow" alt="Finance Report" />
+          
+          <motion.div style={{ scale, width: '100%', position: 'relative' }}>
+            <img src={financeReportImg} className="story-image cinematic-shadow" alt="Finance Report" style={{ width: '100%', borderRadius: '16px', border: '1px solid #e2e8f0' }} />
           </motion.div>
+
         </motion.div>
       </div>
     </div>
   );
 }
 
+const moduleData = [
+  { id: 'attendance', title: 'Attendance', icon: CalendarDays, color: '#0ea5e9', images: [studentDashboardImg, studentAttendanceImg, teachersAttendanceImg], headline: "Track presence in real-time." },
+  { id: 'academics', title: 'Institutional Control', icon: BookOpen, color: '#22c55e', images: [academicsCoreImg, departmentsImg, adminDashboardImg], headline: "Insitution at a glance." },
+  { id: 'finance', title: 'Finance', icon: WalletCards, color: '#f59e0b', images: [payfeesImg, financeOversightImg, financeReportImg, payfeesBankImg, financeReceiptImg, studentStatementImg], headline: "Fee tracking without the friction." },
+  { id: 'conduct', title: 'Conduct', icon: Activity, color: '#ef4444', images: [studentConductImg], headline: "Behavioral insights at a glance." },
+  { id: 'reports', title: 'Reports', icon: FileText, color: '#8b5cf6', images: [reportCardImg, studentResultsArchiveImg], headline: "Automated, undeniable results." },
+];
+
 export const SceneTwelveStudent = () => {
   const ref = useRef(null);
   const { scrollYProgress } = useScroll({ target: ref, offset: ["start end", "end start"] });
-  const opacity = useTransform(scrollYProgress, [0.3, 0.5, 0.7, 0.9], [0, 1, 1, 0]);
+  const [activeModule, setActiveModule] = useState(0);
   
+  // Fade in the whole scene early, fade out at the very end
+  const opacity = useTransform(scrollYProgress, [0.05, 0.15, 0.95, 1], [0, 1, 1, 0]);
+  
+  useMotionValueEvent(scrollYProgress, "change", (latest) => {
+    if (latest < 0.25) setActiveModule(0);
+    else if (latest < 0.45) setActiveModule(1);
+    else if (latest < 0.65) setActiveModule(2);
+    else if (latest < 0.85) setActiveModule(3);
+    else setActiveModule(4);
+  });
+
+  const scrollToModule = (index) => {
+    if (!ref.current) return;
+    const midpoints = [0.15, 0.35, 0.55, 0.75, 0.95];
+    const targetProgress = midpoints[index];
+    
+    const startY = ref.current.offsetTop - window.innerHeight;
+    const distance = ref.current.offsetHeight + window.innerHeight;
+    const targetY = startY + (targetProgress * distance);
+    
+    window.scrollTo({ top: targetY, behavior: 'smooth' });
+  };
+
   return (
-    <div ref={ref} style={{ height: "100vh", position: "relative", background: "white" }}>
-      <div className="cinematic-sticky-container">
-        <motion.div style={{ opacity, textAlign: 'center' }} className="cinematic-scene-inner">
-          <h2 className="cinematic-huge u-mb-8">One student. One connected record.</h2>
-          <div className="student-thread" style={{ scale: 1.2 }}>
-            <div className="student-avatar"><User size={48}/></div>
-            <div className="thread-lines">
-               <div className="thread-line"><CalendarDays size={20}/> Attendance</div>
-               <div className="thread-line"><BookOpen size={20}/> Academics</div>
-               <div className="thread-line"><WalletCards size={20}/> Finance</div>
-               <div className="thread-line"><Activity size={20}/> Conduct</div>
-               <div className="thread-line"><FileText size={20}/> Reports</div>
+    <div ref={ref} style={{ height: "300vh", position: "relative", background: "#f8fafc" }}>
+      <div className="cinematic-sticky-container" style={{ justifyContent: 'flex-start', paddingTop: '4vh' }}>
+        <motion.div style={{ opacity, width: '100%', maxWidth: '1500px', padding: '0 2rem', display: 'flex', flexDirection: 'column', height: '90vh' }}>
+          <h2 className="cinematic-huge" style={{ textAlign: 'center', marginBottom: '1rem', flex: '0 0 auto', fontSize: 'clamp(2.5rem, 4vw, 4rem)' }}>One student. One connected record.</h2>
+          
+          <div className="student-connected-layout" style={{ display: 'flex', alignItems: 'center', gap: '3rem', flex: 1, minHeight: 0 }}>
+            {/* Left: The Timeline */}
+            <div className="student-thread" style={{ flex: '0 0 auto', marginTop: 0 }}>
+              <div className="student-avatar" style={{ background: `linear-gradient(135deg, ${moduleData[activeModule].color}, #0f172a)`, boxShadow: `0 0 20px ${moduleData[activeModule].color}40`, transition: 'all 0.5s ease' }}>
+                <User size={48} color="white" />
+              </div>
+              <div className="thread-lines" style={{ '--thread-color': moduleData[activeModule].color }}>
+                 {moduleData.map((mod, index) => {
+                   const Icon = mod.icon;
+                   const isActive = index === activeModule;
+                   return (
+                     <div 
+                       key={mod.id} 
+                       onClick={() => scrollToModule(index)}
+                       className="thread-line" 
+                       style={{ 
+                         opacity: isActive ? 1 : 0.4, 
+                         transform: isActive ? 'scale(1.05)' : 'scale(1)',
+                         borderColor: isActive ? mod.color : 'transparent',
+                         boxShadow: isActive ? `0 4px 12px ${mod.color}20` : 'none',
+                         transition: 'all 0.4s ease',
+                         cursor: 'pointer'
+                       }}
+                     >
+                       <Icon size={20} color={isActive ? mod.color : '#64748b'} style={{ transition: 'color 0.4s ease' }} /> 
+                       <span style={{ fontWeight: isActive ? 600 : 400, color: isActive ? '#0f172a' : '#64748b', transition: 'all 0.4s ease' }}>{mod.title}</span>
+                     </div>
+                   );
+                 })}
+              </div>
+            </div>
+
+            {/* Right: The Unified Dynamic Scene */}
+            <div style={{ flex: 1, position: 'relative', height: '100%', display: 'flex', flexDirection: 'column', justifyContent: 'center' }}>
+               <AnimatePresence mode="wait">
+                 <motion.div 
+                   key={activeModule}
+                   initial={{ opacity: 0, x: 20 }}
+                   animate={{ opacity: 1, x: 0 }}
+                   exit={{ opacity: 0, x: -20 }}
+                   transition={{ duration: 0.4 }}
+                 >
+                   <h3 style={{ color: moduleData[activeModule].color, marginBottom: '1rem', fontSize: '1.75rem', fontWeight: 700, letterSpacing: '-0.02em' }}>
+                     {moduleData[activeModule].headline}
+                   </h3>
+                   <ImageCarousel images={moduleData[activeModule].images} alt={moduleData[activeModule].title} maxHeight="55vh" />
+                 </motion.div>
+               </AnimatePresence>
             </div>
           </div>
         </motion.div>
@@ -213,9 +377,9 @@ export const SceneFourteenZoomOut = () => {
     <div ref={ref} style={{ height: "100vh", position: "relative", background: "#020617", color: "white" }}>
       <div className="cinematic-sticky-container">
         <motion.div style={{ scale, opacity, textAlign: 'center' }} className="cinematic-scene-inner">
-          <h2 className="cinematic-huge cinematic-huge--xl">ONE SCHOOL.</h2>
-          <h2 className="cinematic-huge cinematic-huge--xl" style={{ color: '#94a3b8' }}>ONE CONNECTED SYSTEM.</h2>
-          <h2 className="cinematic-huge cinematic-huge--xxl u-text-gradient u-mt-8">GENESIS OS.</h2>
+           <h2 className="cinematic-huge cinematic-huge--xl">ONE SCHOOL.</h2>
+           <h2 className="cinematic-huge cinematic-huge--xl" style={{ color: '#94a3b8' }}>ONE CONNECTED SYSTEM.</h2>
+           <h2 className="cinematic-huge cinematic-huge--xxl u-mt-8" style={{ color: '#0284c7' }}>GENESIS OS.</h2>
         </motion.div>
       </div>
     </div>

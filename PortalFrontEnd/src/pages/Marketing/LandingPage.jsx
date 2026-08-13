@@ -1,4 +1,4 @@
-﻿import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import { 
@@ -118,7 +118,7 @@ export default function LandingPage() {
           <Logo size={32} />
           <span className="brand-name">
             <span>Genesis</span>
-            <span className="u-text-gradient brand-os">OS</span>
+            <span className="brand-os" style={{ color: '#0284c7' }}>OS</span>
           </span>
         </div>
 
@@ -148,7 +148,7 @@ export default function LandingPage() {
             transition={{ delay: 0.2 }}
           >
             One connected system<br />
-            <span className="u-text-gradient">for your school.</span>
+            for your school.
           </motion.h1>
 
           <motion.p
@@ -157,7 +157,11 @@ export default function LandingPage() {
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.3 }}
           >
-            Academics. Finance. Attendance. Reporting. Genesis OS gives school
+            <span style={{ color: 'greenyellow', fontWeight: 600 }}>Academics.</span>{' '}
+            <span style={{ color: 'greenyellow', fontWeight: 600 }}>Finance.</span>{' '}
+            <span style={{ color: 'greenyellow', fontWeight: 600 }}>Attendance.</span>{' '}
+            <span style={{ color: 'greenyellow', fontWeight: 600 }}>Reporting.</span>{' '}
+            Genesis OS gives school
             administrators, teachers, and accountants a single platform built
             for the Ghanaian school context.
           </motion.p>
@@ -175,21 +179,6 @@ export default function LandingPage() {
               Explore the Platform <ChevronRight size={18} />
             </Link>
           </motion.div>
-
-          <motion.div
-            className="hero-trust-strip"
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            transition={{ delay: 0.6 }}
-          >
-            <span><ShieldCheck size={14} /> Data Isolated</span>
-            <span className="trust-divider" />
-            <span><Lock size={14} /> Role-Based Access</span>
-            <span className="trust-divider" />
-            <span><School size={14} /> JHS &amp; SHS Ready</span>
-            <span className="trust-divider" />
-            <span><GraduationCap size={14} /> NaCCA Compatible</span>
-          </motion.div>
         </div>
 
         <motion.div
@@ -202,52 +191,71 @@ export default function LandingPage() {
       </section>
 
       {/* CINEMATIC PRODUCT EXPERIENCE SCENES */}
-      <div id="solutions"><SceneOneToFour /></div>
+     {/* <div id="solutions"><SceneOneToFour /></div> */}
       <SceneFiveProductReveal />
-      <div id="features"><SceneSixToEight /></div>
-      <SceneElevenFinance />
-      <SceneTwelveStudent />
+      <div id="features"><SceneSixToEight /></div> 
+      <SceneElevenFinance /> 
+      <SceneTwelveStudent /> 
       <SceneFourteenZoomOut />
 
       {/* SECURITY */}
-      <section className="story-chapter bg-slate security-section" id="security">
+      {/* <section className="story-chapter security-section" id="security" style={{ background: '#020617', color: 'white' }}>
         <MotionDiv
           className="story-text-center"
           initial={{ opacity: 0, y: 30 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
         >
-          <h2 className="chapter-title">
-            Because school information should be<br />controlled, not scattered.
+          <h2 className="chapter-title" style={{ color: 'white' }}>
+            Because school information should be<br /><span style={{color:"greenyellow"}}>CONTROLLED</span>, not <span style={{ color: '#ef4444' }}>SCATTERED</span>.
           </h2>
-          <p className="chapter-subtitle" style={{ marginTop: '0.75rem' }}>
+          <p className="chapter-subtitle" style={{ marginTop: '0.75rem', color: '#94a3b8' }}>
             Every role sees exactly what they need. Nothing more.
           </p>
         </MotionDiv>
 
-        <div className="perspective-grid">
-          <MotionDiv className="security-card" initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ delay: 0.05 }}>
-            <div className="security-card-icon"><Lock size={24} /></div>
-            <h3>Role-Based Access</h3>
-            <p>People access what they are responsible for. Nothing more.</p>
+        <div className="security-bento">
+          <MotionDiv className="security-card span-2" initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ delay: 0.05 }}>
+            <div className="security-card-content">
+              <div className="security-card-icon"><Globe size={28} /></div>
+              <div>
+                <h3>Data Isolation</h3>
+                <p>Schools remain logically separated in our multi-tenant architecture. Your institution's data is fundamentally siloed from everyone else.</p>
+              </div>
+            </div>
           </MotionDiv>
+
           <MotionDiv className="security-card" initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ delay: 0.1 }}>
-            <div className="security-card-icon"><Globe size={24} /></div>
-            <h3>Data Isolation</h3>
-            <p>Schools remain logically separated. Your data is yours.</p>
+            <div className="security-card-content">
+              <div className="security-card-icon"><Lock size={28} /></div>
+              <div>
+                <h3>Role-Based Access</h3>
+                <p>Teachers, accountants, and admins only see what they are authorized to see.</p>
+              </div>
+            </div>
           </MotionDiv>
+
           <MotionDiv className="security-card" initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ delay: 0.15 }}>
-            <div className="security-card-icon"><Fingerprint size={24} /></div>
-            <h3>Accountability</h3>
-            <p>Important actions are tracked and logged where supported.</p>
+            <div className="security-card-content">
+              <div className="security-card-icon"><Fingerprint size={28} /></div>
+              <div>
+                <h3>Accountability</h3>
+                <p>Every significant action is tracked. Know who modified a grade and exactly when.</p>
+              </div>
+            </div>
           </MotionDiv>
-          <MotionDiv className="security-card" initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ delay: 0.2 }}>
-            <div className="security-card-icon"><ShieldCheck size={24} /></div>
-            <h3>Controlled Permissions</h3>
-            <p>Administrative capabilities are governed by permissions.</p>
+
+          <MotionDiv className="security-card span-2" initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ delay: 0.2 }}>
+            <div className="security-card-content">
+              <div className="security-card-icon"><ShieldCheck size={28} /></div>
+              <div>
+                <h3>Controlled Permissions</h3>
+                <p>Administrative capabilities are strictly governed by granular permissions, preventing unauthorized sweeping changes to school settings.</p>
+              </div>
+            </div>
           </MotionDiv>
         </div>
-      </section>
+      </section> */}
 
       {/* FINAL CTA */}
       <section className="story-chapter final-cta">
