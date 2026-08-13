@@ -25,7 +25,8 @@ import {
   CalendarDays,
   WalletCards,
   FileText,
-  ChevronDown
+  ChevronDown,
+  User
 } from 'lucide-react';
 import './LandingPage.css';
 import Logo from '../../components/Common/Logo';
@@ -33,10 +34,6 @@ import { API_BASE_URL } from '../../api/config';
 import { usePremiumNotification } from '../../context/PremiumNotificationProvider';
 import LegalDocumentPage from './LegalDocumentPage';
 
-import heroImg from '../../assets/marketing/hero.png';
-import academicsImg from '../../assets/marketing/academics.png';
-import financeImg from '../../assets/marketing/finance.png';
-import debtImg from '../../assets/marketing/debt.png';
 
 // AD Imports
 import academicsCoreImg from '../../assets/marketing/AD/ACADEMICS CORE.png';
@@ -189,356 +186,305 @@ export default function LandingPage() {
         </div>
       </nav>
 
-      {/* 2. Hero Section - Show the Product Immediately */}
-      <section className="hero-section" id="product">
+      {/* CHAPTER 1: THE SCHOOL */}
+      <section className="story-chapter" id="product">
         <MotionDiv 
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.6 }}
+          className="story-text-center"
+          initial={{ opacity: 0, y: 30 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, margin: "-50px" }}
+          transition={{ duration: 0.8 }}
         >
-          <h1 className="hero-title">
-            Run your school from one <span className="u-text-gradient">intelligent system.</span>
-          </h1>
-          <p className="hero-subtitle">
-            Genesis OS brings academics, attendance, student records, finance and school administration together in one secure platform built for modern schools.
-          </p>
-          <div className="hero-actions">
-            <button className="btn-primary" onClick={() => setActiveModal('lead')}>
-              Book a Demo <ArrowUpRight size={18} />
-            </button>
-            <a href="#solutions" className="btn-secondary">
-              See How It Works <ChevronDown size={18} />
-            </a>
+          <h1 className="story-headline">Your school is already generating the information you need.</h1>
+          <p className="story-subtitle">Genesis OS brings academics, attendance, student records, finance and administration into one connected system.</p>
+          <div className="hero-actions" style={{ justifyContent: 'center' }}>
+            <button className="btn-primary" onClick={() => setActiveModal('lead')}>Book a School Demo</button>
+            <a href="#demo" className="btn-secondary">See Genesis OS in Action</a>
           </div>
         </MotionDiv>
-
         <MotionDiv 
-          className="hero-image-wrapper"
-          initial={{ opacity: 0, scale: 0.95, y: 30 }}
-          animate={{ opacity: 1, scale: 1, y: 0 }}
-          transition={{ duration: 0.8, delay: 0.2 }}
+          className="story-visual-large"
+          initial={{ opacity: 0, scale: 0.95 }}
+          whileInView={{ opacity: 1, scale: 1 }}
+          viewport={{ once: true }}
+          transition={{ duration: 1, delay: 0.2 }}
         >
-          {/* Actual Product Screenshot */}
-          <img src={heroImg} alt="Genesis OS Administrator Dashboard showing real-time metrics" />
+          <img src={financeOversightImg} alt="Genesis OS Administrator Dashboard" onClick={() => setActiveImage(financeOversightImg)} style={{ cursor: 'zoom-in' }} />
         </MotionDiv>
       </section>
 
-      {/* 3. Trust Strip */}
-      <div className="trust-strip">
-        <h4>Designed around Ghanaian school workflows and academic requirements</h4>
-        <div className="trust-metrics">
-          <div className="trust-metric">
-            <ShieldCheck className="u-text-emerald-600" size={24} />
-            Secure Multi-School Architecture
+      {/* CHAPTER 2: SCHOOL IN MOTION */}
+      <section className="story-chapter bg-slate overflow-hidden">
+        <MotionDiv 
+          className="story-text-center"
+          initial={{ opacity: 0 }}
+          whileInView={{ opacity: 1 }}
+          viewport={{ once: true }}
+        >
+          <div className="flow-diagram">
+            <span className="flow-node">Students</span> <ChevronRight className="flow-arrow"/>
+            <span className="flow-node">Attendance</span> <ChevronRight className="flow-arrow"/>
+            <span className="flow-node">Academic Records</span> <ChevronRight className="flow-arrow"/>
+            <span className="flow-node">Teachers</span> <ChevronRight className="flow-arrow"/>
+            <span className="flow-node">Finance</span> <ChevronRight className="flow-arrow"/>
+            <span className="flow-node">Administration</span>
           </div>
-          <div className="trust-metric">
-            <Users className="u-text-cyan-600" size={24} />
-            Role-Based Access
-          </div>
-          <div className="trust-metric">
-            <Activity className="u-text-amber-600" size={24} />
-            Full Auditability
-          </div>
-        </div>
-      </div>
+        </MotionDiv>
+      </section>
 
-      {/* 4. Problem Section */}
-      <section className="section-padding bg-slate" id="solutions">
-        <div className="section-header">
-          <h2>School administration shouldn't feel this complicated.</h2>
-          <p>Running a modern school generates thousands of records every day. When those records are disconnected, problems hide in the gaps.</p>
-        </div>
-        <div className="problem-grid">
-          <div className="problem-card">
-            <FileText className="u-text-red-500" size={32} />
-            <h3>Fragmented Records</h3>
-            <p>Student information is spread across books, spreadsheets, and different disconnected systems, making it hard to find what you need.</p>
-          </div>
-          <div className="problem-card">
-            <BookOpen className="u-text-amber-500" size={32} />
-            <h3>Missing Academic Info</h3>
-            <p>Incomplete marks can remain completely unnoticed until the end of the term when results are frantically being prepared.</p>
-          </div>
-          <div className="problem-card">
-            <CalendarDays className="u-text-cyan-500" size={32} />
-            <h3>Attendance Gaps</h3>
-            <p>Administrators struggle to quickly identify truancy patterns and missing daily registers across all classes.</p>
-          </div>
-          <div className="problem-card">
-            <WalletCards className="u-text-emerald-500" size={32} />
-            <h3>Financial Uncertainty</h3>
-            <p>Schools lack a clear, instant picture of generated invoices, actual payments, and total outstanding balances.</p>
-          </div>
+      {/* CHAPTER 3: THE CLASSROOM */}
+      <section className="story-chapter" id="demo">
+        <div className="story-split">
+          <MotionDiv 
+            className="story-text-side"
+            initial={{ opacity: 0, x: -30 }}
+            whileInView={{ opacity: 1, x: 0 }}
+            viewport={{ once: true, margin: "-100px" }}
+          >
+            <h2 className="chapter-title">It starts in the classroom.</h2>
+            <p className="chapter-subtitle">Teachers record attendance, enter grades and manage the information that keeps the school running.</p>
+          </MotionDiv>
+          <MotionDiv 
+            className="story-visual-side"
+            initial={{ opacity: 0, x: 30 }}
+            whileInView={{ opacity: 1, x: 0 }}
+            viewport={{ once: true, margin: "-100px" }}
+          >
+            <div className="simulated-ui-card">
+              <div className="ui-header">
+                <h3>JHS 2 Attendance</h3>
+                <span className="ui-badge bg-emerald">Status OPEN</span>
+              </div>
+              <div className="ui-table">
+                <div className="ui-row"><div className="ui-cell">Kwame Jesus</div><div className="ui-cell u-text-emerald-600">/</div><div className="ui-cell u-text-emerald-600">/</div></div>
+                <div className="ui-row"><div className="ui-cell">Kofi Joseph</div><div className="ui-cell u-text-red-500">A</div><div className="ui-cell u-text-emerald-600">/</div></div>
+                <div className="ui-row"><div className="ui-cell">Mary Koomson</div><div className="ui-cell u-text-emerald-600">/</div><div className="ui-cell u-text-emerald-600">/</div></div>
+              </div>
+              <div className="ui-footer">
+                <button className="ui-btn"><Sparkles size={16}/> Magic Fill</button>
+              </div>
+            </div>
+          </MotionDiv>
         </div>
       </section>
 
-      {/* 5. See Genesis OS in Action (Showcase) */}
-      <section className="section-padding" id="features">
-        <div className="section-header">
-          <span>See Genesis OS in Action</span>
-          <h2>Turn school data into actionable information.</h2>
-        </div>
-
-        {/* Academics Showcase */}
-        <div className="showcase-row">
-          <div className="showcase-content">
-            <h3>Academic Records</h3>
-            <p>Stop hunting down missing scores at the end of the term. Genesis OS instantly identifies exactly which subjects and teachers require attention before reports can be generated.</p>
-            <div className="trust-metric u-mb-4" style={{ color: '#0f172a' }}>
-              <ArrowUpRight className="u-text-cyan-600" />
-              "12 students have incomplete grades."
-            </div>
-            <button className="btn-secondary" onClick={() => setActiveModal('lead')}>Explore Academic Records</button>
-          </div>
-          <div className="showcase-visual">
-            <img src={academicsImg} alt="Genesis OS Academic Records tracking" />
-          </div>
-        </div>
-
-        {/* Finance Showcase */}
-        <div className="showcase-row reverse">
-          <div className="showcase-content">
-            <h3>Financial Certainty</h3>
-            <p>Every cedi is tracked. Generate student ledgers, monitor outstanding balances, and securely log fee payments in real-time, giving you total financial clarity.</p>
-            <div className="trust-metric u-mb-4" style={{ color: '#0f172a' }}>
-              <ArrowUpRight className="u-text-emerald-600" />
-              "GHS 12,450 outstanding this term."
-            </div>
-            <button className="btn-secondary" onClick={() => setActiveModal('lead')}>Explore Finance</button>
-          </div>
-          <div className="showcase-visual">
-            <img src={debtImg} alt="Genesis OS Fee Arrears tracking" />
-          </div>
-        </div>
-      </section>
-
-      {/* 6. Built for Real School Work (Workflows) */}
-      <section className="section-padding bg-slate">
-        <div className="section-header">
-          <h2>Built for real school work.</h2>
-          <p>From the classroom to the headmaster's office, Genesis OS streamlines the actual processes that make your school function.</p>
-        </div>
-
-        <div className="workflow-track">
-          <div className="workflow-step">
-            <div className="workflow-icon"><BookOpen size={24} /></div>
-            <div className="workflow-content">
-              <h4>1. Teacher records grades</h4>
-              <p>Teachers log into their focused portal to enter continuous assessments and exam marks for their specific subjects.</p>
-            </div>
-          </div>
-          <div className="workflow-step">
-            <div className="workflow-icon"><Search size={24} /></div>
-            <div className="workflow-content">
-              <h4>2. System identifies gaps</h4>
-              <p>Genesis OS automatically scans the database to find incomplete records or anomalies.</p>
-            </div>
-          </div>
-          <div className="workflow-step">
-            <div className="workflow-icon"><Activity size={24} /></div>
-            <div className="workflow-content">
-              <h4>3. Administrator reviews</h4>
-              <p>The Headmaster sees exactly which classes and teachers require attention on their dashboard.</p>
-            </div>
-          </div>
-          <div className="workflow-step">
-            <div className="workflow-icon"><FileText size={24} /></div>
-            <div className="workflow-content">
-              <h4>4. Final records prepared</h4>
-              <p>Clean, accurate, GES-aligned report cards are generated instantly for the entire school.</p>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* 6.5. Video Showcases */}
-      <section className="section-padding" style={{ background: '#0f172a' }}>
-        <div className="section-header">
-          <h2 style={{ color: 'white' }}>Watch Genesis OS in Action</h2>
-          <p style={{ color: '#cbd5e1' }}>See how schools are using Genesis OS to streamline fee collection, eliminate arrears, and automate financial accountability.</p>
-        </div>
-        <div style={{ display: 'flex', gap: '2rem', flexWrap: 'wrap', justifyContent: 'center' }}>
-          <TikTokEmbed videoId="7672978835108990215" />
-          <TikTokEmbed videoId="7672719160396270856" />
-        </div>
-      </section>
-
-      {/* 6.75. Full Capabilities Array (Bento Grid) */}
-      <section className="section-padding bg-slate" id="capabilities">
-        <div className="section-header">
-          <h2>Every module your school needs.</h2>
-          <p>A comprehensive operating layer covering enrollment, academics, grading, and complex financial reporting.</p>
-        </div>
-        <div className="bento-grid">
+      {/* CHAPTER 4: THE RECORDS & THE PROBLEM */}
+      <section className="story-chapter bg-slate">
+        <MotionDiv 
+          className="story-text-center u-mb-8"
+          initial={{ opacity: 0, y: 30 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true }}
+        >
+          <h2 className="chapter-title">Then the grades start coming in.</h2>
+        </MotionDiv>
+        
+        <div className="story-split" style={{ alignItems: 'flex-start' }}>
+          <MotionDiv 
+            className="story-visual-side"
+            initial={{ opacity: 0, scale: 0.95 }}
+            whileInView={{ opacity: 1, scale: 1 }}
+            viewport={{ once: true }}
+          >
+             <img src={gradesEntryImg} alt="Grades Entry" className="story-image" onClick={() => setActiveImage(gradesEntryImg)} />
+          </MotionDiv>
           
-          <div className="bento-card">
-            <div className="bento-card-content">
-              <h3>Intelligent Enrollment</h3>
-              <p>Track admission metrics, onboard hundreds of students instantly via batch upload, and monitor year-over-year enrollment trends.</p>
+          <MotionDiv 
+            className="story-text-side problem-state"
+            initial={{ opacity: 0, x: 30 }}
+            whileInView={{ opacity: 1, x: 0 }}
+            viewport={{ once: true, margin: "-200px" }}
+          >
+            <h2 className="chapter-title u-text-amber-500">Something is missing.</h2>
+            <div className="problem-alert">
+              <div className="alert-row"><FileText size={20}/> <span>12 incomplete grades</span></div>
+              <div className="alert-row"><Users size={20}/> <span>3 teachers require attention</span></div>
+              <div className="alert-row"><Layers size={20}/> <span>2 classes affected</span></div>
             </div>
-            <div className="bento-card-visual" onClick={() => setActiveImage(enrollmentIntelImg)}>
-              <img src={enrollmentIntelImg} alt="Enrollment Intelligence Dashboard" />
-            </div>
-          </div>
-
-          <div className="bento-card">
-            <div className="bento-card-content">
-              <h3>Academic Core & Grading</h3>
-              <p>Define dynamic grading criteria, track continuous assessments, and let the system automatically compute term results and class rankings.</p>
-            </div>
-            <div className="bento-card-visual" onClick={() => setActiveImage(academicsCoreImg)}>
-              <img src={academicsCoreImg} alt="Academic Core Dashboard" />
-            </div>
-          </div>
-
-          <div className="bento-card">
-            <div className="bento-card-content">
-              <h3>Finance Oversight</h3>
-              <p>Get a bird's eye view of the school's total revenue, expected fee inflows, and departmental budgeting.</p>
-            </div>
-            <div className="bento-card-visual" onClick={() => setActiveImage(financeOversightImg)}>
-              <img src={financeOversightImg} alt="Finance Oversight Dashboard" />
-            </div>
-          </div>
-
-          <div className="bento-card">
-            <div className="bento-card-content">
-              <h3>Grade Entry & Analytics</h3>
-              <p>Teachers use a focused interface to enter marks, while administrators view macro analytics to identify struggling cohorts.</p>
-            </div>
-            <div className="bento-card-visual" onClick={() => setActiveImage(gradesEntryImg)}>
-              <img src={gradesEntryImg} alt="Grades Entry Screen" />
-            </div>
-          </div>
-
-          <div className="bento-card">
-            <div className="bento-card-content">
-              <h3>Batch Operations</h3>
-              <p>Migrate thousands of legacy student records in seconds with structured, error-checked batch onboarding tools.</p>
-            </div>
-            <div className="bento-card-visual" onClick={() => setActiveImage(batchOnboardImg)}>
-              <img src={batchOnboardImg} alt="Batch Onboard Students" />
-            </div>
-          </div>
-
-          <div className="bento-card">
-            <div className="bento-card-content">
-              <h3>Financial Reporting Hub</h3>
-              <p>Generate precise, auditable reports on ledgers, arrears, and fee collections required for stakeholders and board meetings.</p>
-            </div>
-            <div className="bento-card-visual" onClick={() => setActiveImage(financeReportImg)}>
-              <img src={financeReportImg} alt="Finance Report Hub" />
-            </div>
-          </div>
-
+          </MotionDiv>
         </div>
       </section>
 
-      {/* 7. Role-Based Experience */}
-      <section className="section-padding">
-        <div className="section-header">
-          <h2>One system. Different perspectives.</h2>
-          <p>Genesis OS understands that different people work differently. Everyone gets exactly the tools they need.</p>
+      {/* CHAPTER 5: THE HEADMASTER */}
+      <section className="story-chapter">
+        <MotionDiv 
+          className="story-text-center"
+          initial={{ opacity: 0, y: 30 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true }}
+        >
+          <h2 className="chapter-title">The headmaster shouldn't have to chase information.</h2>
+          <p className="chapter-subtitle">Genesis OS turns school data into something administrators can act on.</p>
+        </MotionDiv>
+        <MotionDiv 
+          className="story-visual-large"
+          initial={{ opacity: 0, scale: 0.95 }}
+          whileInView={{ opacity: 1, scale: 1 }}
+          viewport={{ once: true }}
+        >
+          <div style={{ position: 'relative' }}>
+            <img src={academicsCoreImg} alt="Academic Dashboard" className="story-image" onClick={() => setActiveImage(academicsCoreImg)} />
+            <MotionDiv 
+              className="insight-pointer"
+              initial={{ opacity: 0, scale: 0 }}
+              whileInView={{ opacity: 1, scale: 1 }}
+              transition={{ delay: 0.5, type: 'spring' }}
+              viewport={{ once: true }}
+            >
+              <span className="pulse-dot"></span>
+              <div className="insight-card">
+                <strong>Academic Records</strong>
+                <span>3 teachers have incomplete submissions.</span>
+              </div>
+            </MotionDiv>
+          </div>
+        </MotionDiv>
+      </section>
+
+      {/* CHAPTER 6: THE SCHOOL OFFICE */}
+      <section className="story-chapter bg-slate">
+        <div className="story-split reverse">
+          <MotionDiv 
+            className="story-text-side"
+            initial={{ opacity: 0, x: 30 }}
+            whileInView={{ opacity: 1, x: 0 }}
+            viewport={{ once: true }}
+          >
+            <h2 className="chapter-title">And the school office has its own story.</h2>
+            <div className="simulated-receipt">
+              <div className="receipt-header">Student Ledger: Demo Student</div>
+              <div className="receipt-row"><span>School Fees</span> <span>GHS 1,200.00</span></div>
+              <div className="receipt-row paid"><span>Paid</span> <span>GHS 800.00</span></div>
+              <div className="receipt-divider"></div>
+              <div className="receipt-row total"><span>Outstanding</span> <span className="u-text-amber-600">GHS 400.00</span></div>
+            </div>
+          </MotionDiv>
+          <MotionDiv 
+            className="story-visual-side"
+            initial={{ opacity: 0, x: -30 }}
+            whileInView={{ opacity: 1, x: 0 }}
+            viewport={{ once: true }}
+          >
+             <img src={financeReportImg} alt="Finance Report" className="story-image" onClick={() => setActiveImage(financeReportImg)} />
+          </MotionDiv>
         </div>
-        <div className="role-grid">
-          <div className="role-card">
+      </section>
+
+      {/* CHAPTER 7: THE STUDENT */}
+      <section className="story-chapter">
+        <MotionDiv 
+          className="story-text-center"
+          initial={{ opacity: 0, y: 30 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true }}
+        >
+          <h2 className="chapter-title">One student. One connected record.</h2>
+          <div className="student-thread">
+            <div className="student-avatar"><User size={40}/></div>
+            <div className="thread-lines">
+               <div className="thread-line"><CalendarDays size={16}/> Attendance</div>
+               <div className="thread-line"><BookOpen size={16}/> Academic records</div>
+               <div className="thread-line"><WalletCards size={16}/> Finance</div>
+               <div className="thread-line"><Activity size={16}/> Conduct</div>
+               <div className="thread-line"><FileText size={16}/> Reports</div>
+            </div>
+          </div>
+        </MotionDiv>
+      </section>
+
+      {/* CHAPTER 8: DIFFERENT PERSPECTIVES */}
+      <section className="story-chapter bg-slate">
+        <MotionDiv 
+          className="story-text-center"
+          initial={{ opacity: 0, y: 30 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true }}
+        >
+          <h2 className="chapter-title">Everyone sees the school differently.</h2>
+        </MotionDiv>
+        <div className="perspective-grid">
+          <MotionDiv className="role-card" whileHover={{ y: -5 }}>
             <div className="role-icon"><ShieldCheck size={28} /></div>
             <h3>Headmaster</h3>
-            <p>Monitor the school, track overall attendance, and make informed decisions from a high-level view.</p>
-          </div>
-          <div className="role-card">
+            <p>School-wide visibility.</p>
+          </MotionDiv>
+          <MotionDiv className="role-card" whileHover={{ y: -5 }}>
             <div className="role-icon"><BookOpen size={28} /></div>
             <h3>Teacher</h3>
-            <p>Manage daily attendance, input grades effortlessly, and focus on classroom responsibilities.</p>
-          </div>
-          <div className="role-card">
+            <p>Classroom workflow.</p>
+          </MotionDiv>
+          <MotionDiv className="role-card" whileHover={{ y: -5 }}>
+            <div className="role-icon"><Layers size={28} /></div>
+            <h3>Administrator</h3>
+            <p>Records and operations.</p>
+          </MotionDiv>
+          <MotionDiv className="role-card" whileHover={{ y: -5 }}>
             <div className="role-icon"><WalletCards size={28} /></div>
             <h3>Accountant</h3>
-            <p>Manage fee structures, process payments, and maintain accurate financial student ledgers.</p>
-          </div>
-          <div className="role-card">
-            <div className="role-icon"><Users size={28} /></div>
-            <h3>Parent</h3>
-            <p>Access relevant student information, track term progress, and stay informed on fee requirements.</p>
-          </div>
+            <p>Financial information.</p>
+          </MotionDiv>
         </div>
       </section>
 
-      {/* 8. Security & Accountability */}
-      <section className="section-padding bg-slate" id="security">
-        <div className="section-header">
-          <h2>Security & Accountability</h2>
-          <p>Trust is critical for school software. Genesis OS is built on strict data governance principles.</p>
-        </div>
-        <div className="role-grid">
+      {/* CHAPTER 9: ZOOM OUT */}
+      <section className="story-chapter cinematic-zoom" style={{ minHeight: '60vh', display: 'flex', alignItems: 'center' }}>
+        <MotionDiv 
+          className="story-text-center"
+          initial={{ scale: 0.8, opacity: 0 }}
+          whileInView={{ scale: 1, opacity: 1 }}
+          transition={{ duration: 1.5, ease: "easeOut" }}
+          viewport={{ once: true }}
+        >
+          <h2 className="chapter-title" style={{ marginBottom: '1rem', color: '#64748b' }}>One school. One connected system.</h2>
+          <h1 className="payoff-title">Genesis OS</h1>
+          <p className="payoff-subtitle">The operating system for your school.</p>
+        </MotionDiv>
+      </section>
+
+      {/* CHAPTER 10: SECURITY */}
+      <section className="story-chapter bg-slate" id="security">
+        <MotionDiv 
+          className="story-text-center"
+          initial={{ opacity: 0, y: 30 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true }}
+        >
+          <h2 className="chapter-title">Because school information should be controlled, not scattered.</h2>
+        </MotionDiv>
+        <div className="perspective-grid">
           <div className="problem-card" style={{ border: 'none', background: 'transparent' }}>
             <Lock className="u-text-slate-700" size={32} />
             <h3>Role-Based Access</h3>
-            <p>People only access information appropriate to their responsibilities.</p>
+            <p>People access what they are responsible for.</p>
           </div>
           <div className="problem-card" style={{ border: 'none', background: 'transparent' }}>
             <Globe className="u-text-slate-700" size={32} />
             <h3>Data Isolation</h3>
-            <p>Each school's data remains logically separated using strict multi-tenant architecture.</p>
+            <p>Schools remain logically separated.</p>
           </div>
           <div className="problem-card" style={{ border: 'none', background: 'transparent' }}>
             <Fingerprint className="u-text-slate-700" size={32} />
             <h3>Accountability</h3>
-            <p>Important administrative and financial actions are tracked with secure audit logs.</p>
+            <p>Important actions can be tracked where supported.</p>
+          </div>
+          <div className="problem-card" style={{ border: 'none', background: 'transparent' }}>
+            <ShieldCheck className="u-text-slate-700" size={32} />
+            <h3>Controlled Permissions</h3>
+            <p>Administrative capabilities are governed by permissions.</p>
           </div>
         </div>
       </section>
 
-      {/* 9. FAQ Section */}
-      <section className="section-padding" id="faq">
-        <div className="section-header">
-          <h2>Got questions? We have answers.</h2>
-          <p>Everything you need to know about setting up Genesis OS in your school.</p>
-        </div>
-        <div className="faq-grid">
-          {[
-            { q: "What type of schools is Genesis OS designed for?", a: "It is built for Ghanaian early childhood, primary, and Junior High Schools aligned with GES/NaCCA frameworks." },
-            { q: "Can Genesis OS manage multiple classes and subjects?", a: "Yes. You can configure any number of departments, classes, and subjects to match your exact curriculum." },
-            { q: "Can teachers enter grades themselves?", a: "Absolutely. Teachers get secure logins to enter continuous assessments and exam marks for only their assigned subjects." },
-            { q: "Can administrators see incomplete academic records?", a: "Yes. The academic engine explicitly highlights missing grades, making it impossible for incomplete records to slip through." },
-            { q: "Can Genesis OS manage school fees and payments?", a: "Yes. The finance module tracks invoices, logs payments, generates receipts, and calculates outstanding arrears instantly." },
-            { q: "How are user permissions handled?", a: "Strict role-based access ensures teachers cannot see financial data, and accountants cannot alter academic records." },
-            { q: "Can Genesis OS work with our existing school processes?", a: "Yes. The system is designed around standard Ghanaian workflows, meaning it easily maps onto your current operational habits." },
-            { q: "Can we request a demonstration?", a: "Yes! Click the 'Book a School Demo' button anywhere on this page to schedule a guided walkthrough." }
-          ].map((faq, i) => (
-            <div className="faq-card" key={i} onClick={() => setOpenFaq(openFaq === i ? null : i)} style={{ cursor: 'pointer' }}>
-              <div className="faq-question">
-                {faq.q}
-                <ChevronDown size={20} style={{ transform: openFaq === i ? 'rotate(180deg)' : 'rotate(0deg)', transition: 'transform 0.2s' }} />
-              </div>
-              <AnimatePresence>
-                {openFaq === i && (
-                  <MotionDiv
-                    initial={{ height: 0, opacity: 0 }}
-                    animate={{ height: 'auto', opacity: 1 }}
-                    exit={{ height: 0, opacity: 0 }}
-                    style={{ overflow: 'hidden' }}
-                  >
-                    <p className="faq-answer">{faq.a}</p>
-                  </MotionDiv>
-                )}
-              </AnimatePresence>
-            </div>
-          ))}
-        </div>
-      </section>
-
-      {/* 10. Final CTA */}
-      <section className="final-cta">
-        <h2>Your school already generates the information you need.</h2>
-        <p>Genesis OS helps you turn it into something useful.</p>
-        <div className="hero-actions" style={{ marginBottom: 0 }}>
+      {/* CTA */}
+      <section className="story-chapter final-cta">
+        <h2 className="chapter-title" style={{ color: 'white' }}>Ready to see your school differently?</h2>
+        <p className="story-subtitle" style={{ color: '#cbd5e1', maxWidth: '600px', margin: '0 auto 2.5rem' }}>
+          Book a short Genesis OS demonstration and see how the platform fits into your school's workflow.
+        </p>
+        <div className="hero-actions" style={{ marginBottom: 0, justifyContent: 'center' }}>
           <button className="btn-primary" style={{ background: 'white', color: '#0f172a' }} onClick={() => setActiveModal('lead')}>
-            Book a Demo
+            Book a School Demo
           </button>
-          <Link to="/login" className="btn-outline-white">
-            Explore the Platform
-          </Link>
         </div>
       </section>
 
