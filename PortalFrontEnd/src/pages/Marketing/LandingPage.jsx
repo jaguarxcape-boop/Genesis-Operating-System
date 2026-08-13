@@ -105,6 +105,7 @@ const TikTokEmbed = ({ videoId, username = "genesisoperatingsystem" }) => {
 export default function LandingPage() {
   const { notify } = usePremiumNotification();
   const [activeModal, setActiveModal] = useState('none');
+  const [activeImage, setActiveImage] = useState(null);
   const [formData, setFormData] = useState({ schoolName: '', level: '', email: '', phone: '', location: '' });
   const [submittedLead, setSubmittedLead] = useState(null);
   const [isDeploying, setIsDeploying] = useState(false);
@@ -374,7 +375,7 @@ export default function LandingPage() {
               <h3>Intelligent Enrollment</h3>
               <p>Track admission metrics, onboard hundreds of students instantly via batch upload, and monitor year-over-year enrollment trends.</p>
             </div>
-            <div className="bento-card-visual">
+            <div className="bento-card-visual" onClick={() => setActiveImage(enrollmentIntelImg)}>
               <img src={enrollmentIntelImg} alt="Enrollment Intelligence Dashboard" />
             </div>
           </div>
@@ -384,7 +385,7 @@ export default function LandingPage() {
               <h3>Academic Core & Grading</h3>
               <p>Define dynamic grading criteria, track continuous assessments, and let the system automatically compute term results and class rankings.</p>
             </div>
-            <div className="bento-card-visual">
+            <div className="bento-card-visual" onClick={() => setActiveImage(academicsCoreImg)}>
               <img src={academicsCoreImg} alt="Academic Core Dashboard" />
             </div>
           </div>
@@ -394,7 +395,7 @@ export default function LandingPage() {
               <h3>Finance Oversight</h3>
               <p>Get a bird's eye view of the school's total revenue, expected fee inflows, and departmental budgeting.</p>
             </div>
-            <div className="bento-card-visual">
+            <div className="bento-card-visual" onClick={() => setActiveImage(financeOversightImg)}>
               <img src={financeOversightImg} alt="Finance Oversight Dashboard" />
             </div>
           </div>
@@ -404,7 +405,7 @@ export default function LandingPage() {
               <h3>Grade Entry & Analytics</h3>
               <p>Teachers use a focused interface to enter marks, while administrators view macro analytics to identify struggling cohorts.</p>
             </div>
-            <div className="bento-card-visual">
+            <div className="bento-card-visual" onClick={() => setActiveImage(gradesEntryImg)}>
               <img src={gradesEntryImg} alt="Grades Entry Screen" />
             </div>
           </div>
@@ -414,7 +415,7 @@ export default function LandingPage() {
               <h3>Batch Operations</h3>
               <p>Migrate thousands of legacy student records in seconds with structured, error-checked batch onboarding tools.</p>
             </div>
-            <div className="bento-card-visual">
+            <div className="bento-card-visual" onClick={() => setActiveImage(batchOnboardImg)}>
               <img src={batchOnboardImg} alt="Batch Onboard Students" />
             </div>
           </div>
@@ -424,7 +425,7 @@ export default function LandingPage() {
               <h3>Financial Reporting Hub</h3>
               <p>Generate precise, auditable reports on ledgers, arrears, and fee collections required for stakeholders and board meetings.</p>
             </div>
-            <div className="bento-card-visual">
+            <div className="bento-card-visual" onClick={() => setActiveImage(financeReportImg)}>
               <img src={financeReportImg} alt="Finance Report Hub" />
             </div>
           </div>
@@ -599,6 +600,30 @@ export default function LandingPage() {
       </footer>
 
       {/* Modals (Preserved identically to keep functionality) */}
+      <AnimatePresence>
+        {activeImage && (
+          <MotionDiv 
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            className="modal-overlay"
+            onClick={() => setActiveImage(null)}
+            style={{ zIndex: 9999, padding: '2rem' }}
+          >
+            <MotionDiv 
+              initial={{ scale: 0.95, opacity: 0 }}
+              animate={{ scale: 1, opacity: 1 }}
+              exit={{ scale: 0.95, opacity: 0 }}
+              onClick={(e) => e.stopPropagation()}
+              style={{ position: 'relative', maxWidth: '90vw', maxHeight: '90vh', display: 'flex', justifyContent: 'center' }}
+            >
+              <button className="modal-close" onClick={() => setActiveImage(null)} style={{ position: 'absolute', top: '-40px', right: '0', color: 'white', background: 'transparent', border: 'none', cursor: 'pointer' }}><X size={28} /></button>
+              <img src={activeImage} alt="Expanded interface view" style={{ maxWidth: '100%', maxHeight: '90vh', objectFit: 'contain', borderRadius: '8px', boxShadow: '0 25px 50px -12px rgba(0,0,0,0.5)' }} />
+            </MotionDiv>
+          </MotionDiv>
+        )}
+      </AnimatePresence>
+
       <AnimatePresence>
         {activeModal !== 'none' && (
           <MotionDiv 

@@ -145,18 +145,42 @@
   margin: 0;
 }
 .bento-card-visual {
-  background: #f8fafc;
-  padding: 1.5rem 1.5rem 0 1.5rem;
+  background: #f1f5f9;
+  padding: 1.5rem;
   border-top: 1px solid #e2e8f0;
   margin-top: auto;
+  cursor: pointer;
+  overflow: hidden;
+  position: relative;
 }
 .bento-card-visual img {
   width: 100%;
   display: block;
-  border-radius: 8px 8px 0 0;
+  border-radius: 6px;
   border: 1px solid #e2e8f0;
-  border-bottom: none;
-  box-shadow: 0 -4px 10px rgba(0,0,0,0.05);
+  box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+  transition: transform 0.3s ease;
+}
+.bento-card-visual:hover img {
+  transform: scale(1.05);
+}
+.bento-card-visual::after {
+  content: 'Click to expand';
+  position: absolute;
+  inset: 0;
+  background: rgba(15, 23, 42, 0.4);
+  color: white;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 600;
+  font-size: 1.1rem;
+  opacity: 0;
+  transition: opacity 0.2s;
+  backdrop-filter: blur(2px);
+}
+.bento-card-visual:hover::after {
+  opacity: 1;
 }
 
 /* Workflow Steps */
