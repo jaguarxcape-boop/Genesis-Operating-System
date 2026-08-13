@@ -38,6 +38,18 @@ import academicsImg from '../../assets/marketing/academics.png';
 import financeImg from '../../assets/marketing/finance.png';
 import debtImg from '../../assets/marketing/debt.png';
 
+// AD Imports
+import academicsCoreImg from '../../assets/marketing/AD/ACADEMICS CORE.png';
+import assignHodImg from '../../assets/marketing/AD/ASSIGN HOD.png';
+import batchOnboardImg from '../../assets/marketing/AD/BATCH ONBOARD STUDENTS .png';
+import departmentsImg from '../../assets/marketing/AD/DEPARTMENTS.png';
+import enrollmentIntelImg from '../../assets/marketing/AD/ENROLLMENT_INTELLIGENCE.png';
+import financeOversightImg from '../../assets/marketing/AD/FINANCE OVERSIGHT DASHBOARD.png';
+import financeReportImg from '../../assets/marketing/AD/FINANCE REPORT HUB.png';
+import gradesAnalyticsImg from '../../assets/marketing/AD/GRADES ANALYTICS.png';
+import gradesEntryImg from '../../assets/marketing/AD/GRADES ENTRY.png';
+import gradingCriteriaImg from '../../assets/marketing/AD/GRADING CRITERA.png';
+
 const MotionDiv = motion.div;
 const MotionSection = motion.section;
 
@@ -346,6 +358,77 @@ export default function LandingPage() {
         <div style={{ display: 'flex', gap: '2rem', flexWrap: 'wrap', justifyContent: 'center' }}>
           <TikTokEmbed videoId="7672978835108990215" />
           <TikTokEmbed videoId="7672719160396270856" />
+        </div>
+      </section>
+
+      {/* 6.75. Full Capabilities Array (Bento Grid) */}
+      <section className="section-padding bg-slate" id="capabilities">
+        <div className="section-header">
+          <h2>Every module your school needs.</h2>
+          <p>A comprehensive operating layer covering enrollment, academics, grading, and complex financial reporting.</p>
+        </div>
+        <div className="bento-grid">
+          
+          <div className="bento-card">
+            <div className="bento-card-content">
+              <h3>Intelligent Enrollment</h3>
+              <p>Track admission metrics, onboard hundreds of students instantly via batch upload, and monitor year-over-year enrollment trends.</p>
+            </div>
+            <div className="bento-card-visual">
+              <img src={enrollmentIntelImg} alt="Enrollment Intelligence Dashboard" />
+            </div>
+          </div>
+
+          <div className="bento-card">
+            <div className="bento-card-content">
+              <h3>Academic Core & Grading</h3>
+              <p>Define dynamic grading criteria, track continuous assessments, and let the system automatically compute term results and class rankings.</p>
+            </div>
+            <div className="bento-card-visual">
+              <img src={academicsCoreImg} alt="Academic Core Dashboard" />
+            </div>
+          </div>
+
+          <div className="bento-card">
+            <div className="bento-card-content">
+              <h3>Finance Oversight</h3>
+              <p>Get a bird's eye view of the school's total revenue, expected fee inflows, and departmental budgeting.</p>
+            </div>
+            <div className="bento-card-visual">
+              <img src={financeOversightImg} alt="Finance Oversight Dashboard" />
+            </div>
+          </div>
+
+          <div className="bento-card">
+            <div className="bento-card-content">
+              <h3>Grade Entry & Analytics</h3>
+              <p>Teachers use a focused interface to enter marks, while administrators view macro analytics to identify struggling cohorts.</p>
+            </div>
+            <div className="bento-card-visual">
+              <img src={gradesEntryImg} alt="Grades Entry Screen" />
+            </div>
+          </div>
+
+          <div className="bento-card">
+            <div className="bento-card-content">
+              <h3>Batch Operations</h3>
+              <p>Migrate thousands of legacy student records in seconds with structured, error-checked batch onboarding tools.</p>
+            </div>
+            <div className="bento-card-visual">
+              <img src={batchOnboardImg} alt="Batch Onboard Students" />
+            </div>
+          </div>
+
+          <div className="bento-card">
+            <div className="bento-card-content">
+              <h3>Financial Reporting Hub</h3>
+              <p>Generate precise, auditable reports on ledgers, arrears, and fee collections required for stakeholders and board meetings.</p>
+            </div>
+            <div className="bento-card-visual">
+              <img src={financeReportImg} alt="Finance Report Hub" />
+            </div>
+          </div>
+
         </div>
       </section>
 
