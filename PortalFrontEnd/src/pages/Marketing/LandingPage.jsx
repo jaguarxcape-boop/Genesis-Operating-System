@@ -41,6 +41,30 @@ import debtImg from '../../assets/marketing/debt.png';
 const MotionDiv = motion.div;
 const MotionSection = motion.section;
 
+const TikTokEmbed = ({ videoId, username = "genesisoperatingsystem" }) => {
+  useEffect(() => {
+    if (!document.querySelector('script[src="https://www.tiktok.com/embed.js"]')) {
+      const script = document.createElement('script');
+      script.src = "https://www.tiktok.com/embed.js";
+      script.async = true;
+      document.body.appendChild(script);
+    }
+  }, []);
+
+  return (
+    <div style={{ display: 'flex', justifyContent: 'center', width: '100%', maxWidth: '325px' }}>
+      <blockquote 
+        className="tiktok-embed" 
+        cite={`https://www.tiktok.com/@${username}/video/${videoId}`} 
+        data-video-id={videoId} 
+        style={{ maxWidth: '605px', minWidth: '325px', margin: 0, borderRadius: '12px' }}
+      >
+        <section></section>
+      </blockquote>
+    </div>
+  );
+};
+
 export default function LandingPage() {
   const { notify } = usePremiumNotification();
   const [activeModal, setActiveModal] = useState('none');
@@ -285,6 +309,18 @@ export default function LandingPage() {
               <p>Clean, accurate, GES-aligned report cards are generated instantly for the entire school.</p>
             </div>
           </div>
+        </div>
+      </section>
+
+      {/* 6.5. Video Showcases */}
+      <section className="section-padding" style={{ background: '#0f172a' }}>
+        <div className="section-header">
+          <h2 style={{ color: 'white' }}>Watch Genesis OS in Action</h2>
+          <p style={{ color: '#cbd5e1' }}>See how schools are using Genesis OS to streamline fee collection, eliminate arrears, and automate financial accountability.</p>
+        </div>
+        <div style={{ display: 'flex', gap: '2rem', flexWrap: 'wrap', justifyContent: 'center' }}>
+          <TikTokEmbed videoId="7672978835108990215" />
+          <TikTokEmbed videoId="7672719160396270856" />
         </div>
       </section>
 
