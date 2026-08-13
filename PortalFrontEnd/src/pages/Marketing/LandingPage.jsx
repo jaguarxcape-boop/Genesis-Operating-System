@@ -42,27 +42,50 @@ const MotionDiv = motion.div;
 const MotionSection = motion.section;
 
 const TikTokEmbed = ({ videoId, username = "genesisoperatingsystem" }) => {
+  const [shouldLoad, setShouldLoad] = useState(false);
+  const containerRef = React.useRef(null);
+
   useEffect(() => {
-    if (!document.querySelector('script[src="https://www.tiktok.com/embed.js"]')) {
+    const observer = new IntersectionObserver((entries) => {
+      if (entries[0].isIntersecting) {
+        setShouldLoad(true);
+        observer.disconnect();
+      }
+    }, { rootMargin: '400px' }); // Load before it comes into view
+
+    if (containerRef.current) {
+      observer.observe(containerRef.current);
+    }
+    return () => observer.disconnect();
+  }, []);
+
+  useEffect(() => {
+    if (shouldLoad && !document.querySelector('script[src="https://www.tiktok.com/embed.js"]')) {
       const script = document.createElement('script');
       script.src = "https://www.tiktok.com/embed.js";
       script.async = true;
       document.body.appendChild(script);
     }
-  }, []);
+  }, [shouldLoad]);
 
   return (
-    <div style={{ display: 'flex', justifyContent: 'center', width: '100%', maxWidth: '325px', height: '560px', overflow: 'hidden' }}>
-      <div style={{ transform: 'scale(0.85)', transformOrigin: 'top center', width: '100%' }}>
-        <blockquote 
-          className="tiktok-embed" 
-          cite={`https://www.tiktok.com/@${username}/video/${videoId}`} 
-          data-video-id={videoId} 
-          style={{ maxWidth: '605px', minWidth: '325px', margin: 0, borderRadius: '12px' }}
-        >
-          <section></section>
-        </blockquote>
-      </div>
+    <div ref={containerRef} style={{ display: 'flex', justifyContent: 'center', width: '100%', maxWidth: '325px', height: '560px', overflow: 'hidden', background: '#1e293b', borderRadius: '12px' }}>
+      {shouldLoad ? (
+        <div style={{ transform: 'scale(0.85)', transformOrigin: 'top center', width: '100%' }}>
+          <blockquote 
+            className="tiktok-embed" 
+            cite={`https://www.tiktok.com/@${username}/video/${videoId}`} 
+            data-video-id={videoId} 
+            style={{ maxWidth: '605px', minWidth: '325px', margin: 0, borderRadius: '12px' }}
+          >
+            <section></section>
+          </blockquote>
+        </div>
+      ) : (
+        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', height: '100%', color: '#64748b' }}>
+          <Sparkles size={18} style={{ marginRight: '8px' }} /> Loading Video...
+        </div>
+      )}
     </div>
   );
 };
