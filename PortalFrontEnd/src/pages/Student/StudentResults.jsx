@@ -44,25 +44,27 @@ export default function StudentResults() {
     return (
       <div className="results-error-container">
         {withheldData ? (
-          <div className="u-flex-col u-flex-center u-py-24 u-px-6 u-text-center">
-            <div className="u-w-20 u-h-20 u-rounded-full u-bg-red-500/10 u-flex-center u-mb-6">
-              <Lock className="u-w-10 u-h-10 u-text-red-400" />
+          <div className="access-restricted-mobile-view">
+            <div className="restricted-glow-header">
+              <div className="restricted-icon-shield">
+                <Lock className="lock-icon-minimal" />
+              </div>
             </div>
-            <h3 className="u-text-2xl u-font-bold  u-mb-2">Archive Access Restricted</h3>
-            <div className="u-bg-slate-800/50 u-p-6 u-rounded-2xl u-border u-border-slate-700 u-max-w-md u-w-full">
-              <p className="u-text-slate-300 u-mb-4 u-text-lg">
-                {withheldData.message}
+            
+            <h1 className="restricted-title-main">Access Restricted</h1>
+            
+            <div className="restricted-message-box">
+              <p className="restricted-body-text">
+                {withheldData.message || "Your results are withheld due to outstanding fee arrears. Please settle your account to view your report card."}
               </p>
+              
               {withheldData.balance && (
-                <div className="u-flex u-justify-between u-items-center u-pt-4 u-border-t u-border-slate-700">
-                  <span className="u-text-slate-400 u-text-sm">Current Arrears:</span>
-                  <span className="u-text-red-400 u-font-bold u-text-xl">GH₵{Math.abs(withheldData.balance).toFixed(2)}</span>
+                <div className="restricted-arrears-stack">
+                  <span className="arrears-label-text">Current Arrears:</span>
+                  <span className="arrears-amount-text">GH₵{Math.abs(withheldData.balance).toFixed(2)}</span>
                 </div>
               )}
             </div>
-            <p className="u-text-slate-500 u-mt-6 u-text-sm">
-              Please contact the bursar or administration office to resolve this hold.
-            </p>
           </div>
         ) : (
           <div className="error-card">

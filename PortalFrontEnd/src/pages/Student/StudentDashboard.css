@@ -1109,3 +1109,97 @@
   opacity: 0.9;
   /* shadow inherited */
 }
+
+/* ============================================================
+   MOBILE UI FIRST - RESPONSIVE LAYOUT
+   ============================================================ */
+
+@media (max-width: 1024px) {
+  .student-dashboard {
+    /* Provide bottom clearance so the MobileNav tab bar doesn't cover content */
+    padding-bottom: 90px !important;
+  }
+  
+  .premium-container {
+    padding: 1rem 1rem !important;
+  }
+
+  /* Hero Section */
+  .dashboard-hero-premium {
+    flex-direction: column !important;
+    align-items: flex-start !important;
+    padding: 2rem 1.5rem !important;
+    gap: 2rem;
+  }
+  
+  .hero-content {
+    width: 100% !important;
+  }
+
+  .hero-content h1 {
+    font-size: 2.2rem !important;
+    margin-bottom: 0.5rem !important;
+  }
+
+  .hero-placement-premium {
+    width: 100% !important;
+    align-self: center;
+  }
+
+  /* Stats Grid */
+  .stats-grid-premium {
+    grid-template-columns: repeat(2, 1fr) !important;
+    gap: 1rem !important;
+    margin-bottom: 1.5rem !important;
+  }
+
+  .neu-stat {
+    padding: 1.25rem 1rem !important;
+  }
+  
+  .neu-stat__icon {
+    width: 40px !important;
+    height: 40px !important;
+    margin-bottom: 0.75rem !important;
+  }
+
+  .neu-stat__value {
+    font-size: 1.5rem !important;
+  }
+  
+  .neu-stat__label {
+    font-size: 0.8rem !important;
+  }
+
+  /* Lower Grid */
+  .dashboard-lower-grid {
+    grid-template-columns: 1fr !important;
+    gap: 1.5rem !important;
+    margin-bottom: 1.5rem !important;
+  }
+
+  /* Performance Table (Responsive) */
+  .recent-activity-section .panel-header-premium {
+    padding: 1.5rem 1.25rem !important;
+  }
+
+  .activity-table-container {
+    overflow-x: auto !important;
+    padding: 0 0.5rem !important;
+  }
+
+  .premium-table {
+    min-width: 500px !important; /* Forces scroll if too narrow, ensuring legibility */
+  }
+
+  .premium-table th, .premium-table td {
+    padding: 1rem 0.75rem !important;
+  }
+}
+
+@media (max-width: 480px) {
+  /* Ultra-small phones */
+  .stats-grid-premium {
+    grid-template-columns: 1fr !important;
+  }
+}
