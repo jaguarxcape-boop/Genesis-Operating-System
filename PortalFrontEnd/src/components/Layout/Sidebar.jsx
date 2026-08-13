@@ -302,6 +302,9 @@ const AdminNav = ({ onSectionToggle }) => {
         <Link to={PATHS.ADMIN.GRADING_SETTINGS} className={`nav-link-premium ${isActive(PATHS.ADMIN.GRADING_SETTINGS) ? 'active' : ''}`}>
           <Settings size={20} /> <span>System Calibrations</span>
         </Link>
+        <Link to={PATHS.ADMIN.SECURITY_LOGS} className={`nav-link-premium ${isActive(PATHS.ADMIN.SECURITY_LOGS) ? 'active' : ''}`}>
+          <ShieldCheck size={20} /> <span>Security Logs</span>
+        </Link>
       </SectionContent>
 
       {/* Academic Management */}

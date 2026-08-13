@@ -100,8 +100,8 @@ def record_security_event(
     resolved_identifier = normalize_identifier(identifier) or getattr(user, 'username_handle', '') or getattr(user, 'username', '')
 
     return SecurityAuditLog.objects.create(
-        school=resolved_school,
-        user=user,
+        school_id=resolved_school.id if resolved_school else None,
+        user_id=user.id if user else None,
         identifier=resolved_identifier,
         event_type=event_type,
         outcome=outcome,

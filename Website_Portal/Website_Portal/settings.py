@@ -217,6 +217,20 @@ else:
         }
     }
 
+LOG_DATABASE_URL = os.environ.get("LOG_DATABASE_URL")
+if LOG_DATABASE_URL:
+    DATABASES["audit_logs"] = dj_database_url.config(
+        default=LOG_DATABASE_URL,
+        conn_max_age=600,
+        conn_health_checks=True,
+        ssl_require=True,
+    )
+else:
+    # Smart fallback for local development: map audit_logs to default
+    DATABASES["audit_logs"] = DATABASES["default"]
+
+DATABASE_ROUTERS = ['accounts.routers.AuditLogRouter']
+
 # ---------------------------------------------------------------------------
 # Database Diagnostic Logging & SQLite WAL Configuration
 # ---------------------------------------------------------------------------

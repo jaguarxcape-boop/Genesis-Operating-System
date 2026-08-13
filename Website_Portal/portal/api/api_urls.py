@@ -20,6 +20,7 @@ from .admin_views import (
     AdminReportCardTemplatesView,
     AdminReportCardTemplatePreviewView,
     AdminSetReportCardTemplateView,
+    AdminSecurityLogsView,
     AdminAssignmentDeficitMonitorView,
     AdminGradingMonitorView,
     AdminOversightDashboardView,
@@ -269,6 +270,11 @@ urlpatterns = [
         "admin/report-card/set-template/",
         AdminSetReportCardTemplateView.as_view(),
         name="api_admin_set_report_card_template",
+    ),
+    path(
+        "admin/security-logs/",
+        AdminSecurityLogsView.as_view(),
+        name="api_admin_security_logs",
     ),
     # --- CSRF Seed (SPA helper) ---
     # GET /api/csrf/seed/

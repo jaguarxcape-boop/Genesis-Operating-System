@@ -60,6 +60,7 @@ export const PATHS = {
     DASHBOARD: '/admin/dashboard',
     SETUP_WIZARD: '/admin/setup',
     GRADING_SETTINGS: '/admin/grading-settings',
+    SECURITY_LOGS: '/admin/security-logs',
     FINANCE_BASE: '/admin/finance',
     FINANCE_DASHBOARD: '/admin/finance/dashboard',
     FINANCE_STUDENT: '/admin/finance/student-finance',

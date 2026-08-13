@@ -58,6 +58,7 @@ const AdminGradingSettings = lazy(() => import('../pages/Admin/AdminGradingSetti
 const EndCycleDashboard = lazy(() => import('../pages/Admin/EndCycleDashboard'));
 const PeopleManager = lazy(() => import('../pages/Admin/PeopleManager'));
 const AdminRoles = lazy(() => import('../pages/Admin/AdminRoles'));
+const AdminSecurityLogs = lazy(() => import('../pages/Admin/AdminSecurityLogs'));
 const AdminPermissions = lazy(() => import('../pages/Admin/AdminPermissions'));
 const DepartmentManager = lazy(() => import('../pages/Admin/DepartmentManager'));
 const AcademicsManager = lazy(() => import('../pages/Admin/AcademicsManager'));
@@ -226,6 +227,7 @@ export const router = createBrowserRouter([
                 ), // Intercepts Admin pages natively inside Layout
                 children: [
                     { path: PATHS.ADMIN.DASHBOARD, element: <SuspenseWrapper><AdminDashboard /></SuspenseWrapper> },
+                    { path: PATHS.ADMIN.SECURITY_LOGS, element: <SuspenseWrapper><AdminSecurityLogs /></SuspenseWrapper> },
                     { path: PATHS.ADMIN.GRADING_SETTINGS, element: <ProtectedRoute requiredPermission="academics.manage_academics"><SuspenseWrapper><AdminGradingSettings /></SuspenseWrapper></ProtectedRoute> },
                     
                     // Finance Routing Domain

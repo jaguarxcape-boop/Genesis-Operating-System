@@ -334,6 +334,7 @@ class SecurityAuditLog(models.Model):
         related_name='security_audit_logs',
         null=True,
         blank=True,
+        db_constraint=False,
     )
     user = models.ForeignKey(
         'accounts.User',
@@ -341,6 +342,7 @@ class SecurityAuditLog(models.Model):
         related_name='security_audit_logs',
         null=True,
         blank=True,
+        db_constraint=False,
     )
     identifier = models.CharField(max_length=255, blank=True)
     event_type = models.CharField(max_length=40, choices=EventType.choices)
