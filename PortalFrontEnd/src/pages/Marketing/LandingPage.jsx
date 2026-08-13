@@ -106,6 +106,7 @@ export default function LandingPage() {
   const { notify } = usePremiumNotification();
   const [activeModal, setActiveModal] = useState('none');
   const [activeImage, setActiveImage] = useState(null);
+  const [isZoomed, setIsZoomed] = useState(false);
   const [formData, setFormData] = useState({ schoolName: '', level: '', email: '', phone: '', location: '' });
   const [submittedLead, setSubmittedLead] = useState(null);
   const [isDeploying, setIsDeploying] = useState(false);
@@ -607,7 +608,7 @@ export default function LandingPage() {
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             className="modal-overlay"
-            onClick={() => setActiveImage(null)}
+            onClick={() => { setActiveImage(null); setIsZoomed(false); }}
             style={{ zIndex: 9999, padding: '2rem' }}
           >
             <MotionDiv 
@@ -615,10 +616,38 @@ export default function LandingPage() {
               animate={{ scale: 1, opacity: 1 }}
               exit={{ scale: 0.95, opacity: 0 }}
               onClick={(e) => e.stopPropagation()}
-              style={{ position: 'relative', maxWidth: '90vw', maxHeight: '90vh', display: 'flex', justifyContent: 'center' }}
+              style={{ 
+                position: 'relative', 
+                width: '100%', 
+                height: '100%', 
+                overflow: 'auto',
+                display: 'flex', 
+                justifyContent: isZoomed ? 'flex-start' : 'center',
+                alignItems: isZoomed ? 'flex-start' : 'center'
+              }}
             >
-              <button className="modal-close" onClick={() => setActiveImage(null)} style={{ position: 'absolute', top: '-40px', right: '0', color: 'white', background: 'transparent', border: 'none', cursor: 'pointer' }}><X size={28} /></button>
-              <img src={activeImage} alt="Expanded interface view" style={{ maxWidth: '100%', maxHeight: '90vh', objectFit: 'contain', borderRadius: '8px', boxShadow: '0 25px 50px -12px rgba(0,0,0,0.5)' }} />
+              <button 
+                className="modal-close" 
+                onClick={() => { setActiveImage(null); setIsZoomed(false); }} 
+                style={{ position: 'fixed', top: '1.5rem', right: '1.5rem', color: 'white', background: 'rgba(15, 23, 42, 0.6)', borderRadius: '50%', padding: '0.5rem', border: 'none', cursor: 'pointer', zIndex: 10000, backdropFilter: 'blur(4px)' }}
+              >
+                <X size={28} />
+              </button>
+              <img 
+                src={activeImage} 
+                alt="Expanded interface view" 
+                onClick={() => setIsZoomed(!isZoomed)}
+                style={{ 
+                  width: isZoomed ? '250%' : 'auto',
+                  maxWidth: isZoomed ? 'none' : '100%', 
+                  maxHeight: isZoomed ? 'none' : '100%', 
+                  objectFit: 'contain', 
+                  borderRadius: '8px', 
+                  boxShadow: '0 25px 50px -12px rgba(0,0,0,0.5)',
+                  cursor: isZoomed ? 'zoom-out' : 'zoom-in',
+                  transition: 'width 0.3s ease, max-width 0.3s ease, max-height 0.3s ease'
+                }} 
+              />
             </MotionDiv>
           </MotionDiv>
         )}
