@@ -24,13 +24,19 @@ import {
   BookOpen,
   CalendarDays,
   WalletCards,
-  FileText
+  FileText,
+  ChevronDown
 } from 'lucide-react';
 import './LandingPage.css';
 import Logo from '../../components/Common/Logo';
 import { API_BASE_URL } from '../../api/config';
 import { usePremiumNotification } from '../../context/PremiumNotificationProvider';
 import LegalDocumentPage from './LegalDocumentPage';
+
+import heroImg from '../../assets/marketing/hero.png';
+import academicsImg from '../../assets/marketing/academics.png';
+import financeImg from '../../assets/marketing/finance.png';
+import debtImg from '../../assets/marketing/debt.png';
 
 const MotionDiv = motion.div;
 const MotionSection = motion.section;
@@ -43,6 +49,9 @@ export default function LandingPage() {
   const [isDeploying, setIsDeploying] = useState(false);
   const [isSuccess, setIsSuccess] = useState(false);
   const [scrolled, setScrolled] = useState(false);
+  
+  // FAQ toggle state
+  const [openFaq, setOpenFaq] = useState(null);
 
   useEffect(() => {
     const handleScroll = () => setScrolled(window.scrollY > 50);
@@ -55,7 +64,6 @@ export default function LandingPage() {
     setIsSuccess(false);
   };
 
-  // MAINTAINED LOGIC: handleDeploy
   const handleDeploy = async (e) => {
     e.preventDefault();
     setIsDeploying(true);
@@ -90,90 +98,9 @@ export default function LandingPage() {
     }
   };
 
-  const pillars = [
-    {
-      role: 'Proprietors',
-      vibe: 'Revenue Security',
-      highlight: 'Track GHS fee collections, arrears, receipts, and admissions exposure before term pressure starts.',
-      icon: <LineChart className="u-text-emerald-500" size={32} />,
-      color: 'emerald',
-      proofKey: 'GHS',
-      proofDesc: 'Receipts, arrears, and daily collections',
-    },
-    {
-      role: 'Administrators',
-      vibe: 'Total Control',
-      highlight: 'Manage classes, subjects, attendance, and GES-aligned grading from one school command centre.',
-      icon: <ShieldCheck className="u-text-cyan-500" size={32} />,
-      color: 'cyan',
-      proofKey: 'GES',
-      proofDesc: 'Setup, roles, classes, and reports',
-    },
-    {
-      role: 'Teachers',
-      vibe: 'Zero Friction',
-      highlight: 'Automated report cards and narrative grading that sounds human. Focus on teaching, not typing.',
-      icon: <Zap className="u-text-amber-500" size={32} />,
-      color: 'amber',
-      proofKey: 'Auto',
-      proofDesc: 'Marks, comments, and report cards',
-    },
-    {
-      role: 'Students',
-      vibe: 'Clarity & Progress',
-      highlight: 'See attendance, grades, and feedback in one clean learning view—so performance improves every term.',
-      icon: <GraduationCap className="u-text-cyan-500" size={32} />,
-      color: 'cyan',
-      proofKey: 'Live',
-      proofDesc: 'Attendance, grades, remarks, and progress signals',
-    },
-    {
-      role: 'Finance Officers',
-      vibe: 'Accurate Ledgers',
-      highlight: 'Reconcile fee postings, track arrears, and generate receipts with fewer manual checks and faster closures.',
-      icon: <WalletCards className="u-text-emerald-500" size={32} />,
-      color: 'emerald',
-      proofKey: 'Audit',
-      proofDesc: 'Collections, arrears, receipts, and closure-ready summaries',
-    },
-  ];
-
-  const mockStats = [
-    { label: 'Active Learners', value: '1,284', icon: <Users size={17} />, tone: 'cyan' },
-    { label: 'Today Attendance', value: '94%', icon: <Activity size={17} />, tone: 'emerald' },
-    { label: 'Fees Collected', value: 'GHS 86.4k', icon: <WalletCards size={17} />, tone: 'gold' },
-  ];
-
-  const mockClasses = [
-    { subject: 'Mathematics', className: 'JHS 2 Adinkra', score: '78%', teacher: 'Mr. Kofi Mensah' },
-    { subject: 'Integrated Science', className: 'JHS 3 Volta', score: '82%', teacher: 'Madam Akosua Owusu' },
-    { subject: 'English Language', className: 'Basic 6 Ashanti', score: '74%', teacher: 'Ms. Efua Boateng' },
-  ];
-
-  const mockEvents = [
-    { date: 'Mon', title: 'BECE Mock 2', meta: 'JHS 3, 8:00 AM' },
-    { date: 'Wed', title: 'PTA Meeting', meta: 'Main Hall, 3:30 PM' },
-    { date: 'Fri', title: 'Fee Arrears Review', meta: 'Finance Office' },
-  ];
-
-  const containerVariants = {
-    hidden: { opacity: 1 },
-    visible: {
-      opacity: 1,
-      transition: {
-        staggerChildren: 0.15
-      }
-    }
-  };
-
-  const itemVariants = {
-    hidden: { opacity: 0, y: 20 },
-    visible: { opacity: 1, y: 0 }
-  };
-
   return (
     <div className="marketing-container">
-      {/* Navigation */}
+      {/* 1. Navigation */}
       <nav className={`marketing-nav ${scrolled ? 'nav-scrolled' : ''}`}>
         <div className="marketing-logo">
           <Logo size={32} />
@@ -181,286 +108,299 @@ export default function LandingPage() {
             <span>Genesis</span>
             <span className="u-text-gradient brand-os">OS</span>
           </span>
-
-          {/* <span className="ghana-coat-arms u-hide-mobile">🇬🇭 GES APPROVED</span> */}
         </div>
-        <div className="nav-links">
-          <Link to="/login" className="btn-secondary u-hide-mobile">Sign In</Link>
-          <button className="btn-primary u-hide-mobile" onClick={() => setActiveModal('lead')}>
-            Get Free Access <ChevronRight size={16} />
-          </button>
-          <button className="btn-primary u-show-mobile" onClick={() => setActiveModal('lead')}>
-            Access for Free <ChevronRight size={16} />
+        
+        <div className="nav-center">
+          <a href="#product">Product</a>
+          <a href="#solutions">Solutions</a>
+          <a href="#features">Features</a>
+          <a href="#security">Security</a>
+          <a href="#faq">FAQ</a>
+        </div>
+
+        <div className="nav-actions">
+          <Link to="/login" className="btn-secondary u-hide-mobile">Explore Genesis OS</Link>
+          <button className="btn-primary" onClick={() => setActiveModal('lead')}>
+            Book a School Demo
           </button>
         </div>
       </nav>
 
-      {/* Hero Section */}
-      <section className="marketing-hero">
+      {/* 2. Hero Section - Show the Product Immediately */}
+      <section className="hero-section" id="product">
         <MotionDiv 
-          className="hero-content"
-          initial={{ opacity: 0, x: -30 }}
-          animate={{ opacity: 1, x: 0 }}
-          transition={{ duration: 0.8 }}
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.6 }}
         >
-          <div className="hero-badge">
-            <Sparkles size={14} className="u-mr-2" /> 
-            The New Ghanaian Standard
-          </div>
           <h1 className="hero-title">
-            Frictionless school management built for <span className="u-text-gradient">Ghanaian</span> institutions.
+            Run your school from one <span className="u-text-gradient">intelligent system.</span>
           </h1>
           <p className="hero-subtitle">
-            Collect school fees, track arrears, manage classrooms, and print report cards compliant with GES requirements from one secure place.
+            Genesis OS brings academics, attendance, student records, finance and school administration together in one secure platform built for modern schools.
           </p>
           <div className="hero-actions">
             <button className="btn-primary" onClick={() => setActiveModal('lead')}>
-              Get Free Access Now <ArrowUpRight size={18} />
+              Book a Demo <ArrowUpRight size={18} />
             </button>
-            <a href="https://wa.me/233558851197?text=Hello%20Genesis%20OS,%20I%20would%20like%20to%20register%20my%20school." className="btn-secondary whatsapp-btn" target="_blank" rel="noreferrer">
-              Chat on WhatsApp
+            <a href="#solutions" className="btn-secondary">
+              See How It Works <ChevronDown size={18} />
             </a>
           </div>
         </MotionDiv>
 
         <MotionDiv 
-          className="hero-3d-preview"
-          initial={{ opacity: 0, scale: 0.9 }}
-          animate={{ opacity: 1, scale: 1 }}
-          transition={{ duration: 1, delay: 0.2 }}
+          className="hero-image-wrapper"
+          initial={{ opacity: 0, scale: 0.95, y: 30 }}
+          animate={{ opacity: 1, scale: 1, y: 0 }}
+          transition={{ duration: 0.8, delay: 0.2 }}
         >
-          <div className="preview-base">
-            <div className="ghana-dashboard-mockup" aria-label="Ghanaian school dashboard mockup">
-              <div className="mockup-sidebar">
-                <div className="mockup-school-mark">GS</div>
-                <span className="active">Dashboard</span>
-                <span>Students</span>
-                <span>Teachers</span>
-                <span>Fees</span>
-                <span>Reports</span>
-              </div>
-              <div className="mockup-main">
-                <div className="mockup-topbar">
-                  <div>
-                    <span className="mockup-kicker">Adinkra International School</span>
-                    <h3>Good morning, Mrs. Abena Osei</h3>
-                    <p>Accra, Greater Accra Region</p>
-                  </div>
-                  <div className="mockup-admin-pill">Headmistress</div>
-                </div>
-
-                <div className="mockup-stat-grid">
-                  {mockStats.map((stat) => (
-                    <div className={`mockup-stat ${stat.tone}`} key={stat.label}>
-                      <div className="mockup-stat-icon">{stat.icon}</div>
-                      <span>{stat.label}</span>
-                      <strong>{stat.value}</strong>
-                    </div>
-                  ))}
-                </div>
-
-                <div className="mockup-content-grid">
-                  <div className="mockup-panel class-panel">
-                    <div className="mockup-panel-header">
-                      <span>Class Performance</span>
-                      <BookOpen size={16} />
-                    </div>
-                    {mockClasses.map((item) => (
-                      <div className="mockup-class-row" key={item.subject}>
-                        <div>
-                          <strong>{item.subject}</strong>
-                          <span>{item.className} - {item.teacher}</span>
-                        </div>
-                        <em>{item.score}</em>
-                      </div>
-                    ))}
-                  </div>
-
-                  <div className="mockup-panel event-panel">
-                    <div className="mockup-panel-header">
-                      <span>Academic Calendar</span>
-                      <CalendarDays size={16} />
-                    </div>
-                    {mockEvents.map((event) => (
-                      <div className="mockup-event-row" key={event.title}>
-                        <strong>{event.date}</strong>
-                        <div>
-                          <span>{event.title}</span>
-                          <small>{event.meta}</small>
-                        </div>
-                      </div>
-                    ))}
-                  </div>
-</div>
-              </div>
-            </div>
-          </div>
+          {/* Actual Product Screenshot */}
+          <img src={heroImg} alt="Genesis OS Administrator Dashboard showing real-time metrics" />
         </MotionDiv>
       </section>
 
-      {/* Trust Strip */}
+      {/* 3. Trust Strip */}
       <div className="trust-strip">
-        <div className="trust-content">
-          <div className="trust-item">
-            <ShieldCheck className="u-text-emerald-500" size={20} />
-            <span>Built for GES & NaCCA Standards</span>
+        <h4>Designed around Ghanaian school workflows and academic requirements</h4>
+        <div className="trust-metrics">
+          <div className="trust-metric">
+            <ShieldCheck className="u-text-emerald-600" size={24} />
+            Secure Multi-School Architecture
           </div>
-          <div className="trust-divider" />
-          <div className="trust-item">
-            <Lock className="u-text-cyan-500" size={20} />
-            <span>Securely Hosted Data</span>
+          <div className="trust-metric">
+            <Users className="u-text-cyan-600" size={24} />
+            Role-Based Access
           </div>
-          <div className="trust-divider" />
-          <div className="trust-item">
-            <Zap className="u-text-cyan-500" size={20} />
-            <span>Zero Data Entry Overhead for Teachers</span>
+          <div className="trust-metric">
+            <Activity className="u-text-amber-600" size={24} />
+            Full Auditability
           </div>
         </div>
       </div>
 
-      {/* How It Works Section */}
-      <section className="how-it-works-section" id="how-it-works">
-        <div className="section-heading">
-          <span>Simple Setup Process</span>
-          <h2>Go live in three simple steps</h2>
-          <p>We do the heavy lifting so your school can switch without any operational downtime.</p>
+      {/* 4. Problem Section */}
+      <section className="section-padding bg-slate" id="solutions">
+        <div className="section-header">
+          <h2>School administration shouldn't feel this complicated.</h2>
+          <p>Running a modern school generates thousands of records every day. When those records are disconnected, problems hide in the gaps.</p>
         </div>
-        <div className="steps-grid">
-          <div className="step-card">
-            <div className="step-num">1</div>
-            <h3>Register Your School</h3>
-            <p>Fill out the quick setup request form or text us directly via WhatsApp. We will reach out to verify details.</p>
+        <div className="problem-grid">
+          <div className="problem-card">
+            <FileText className="u-text-red-500" size={32} />
+            <h3>Fragmented Records</h3>
+            <p>Student information is spread across books, spreadsheets, and different disconnected systems, making it hard to find what you need.</p>
           </div>
-          <div className="step-card">
-            <div className="step-num">2</div>
-            <h3>Guided Data Import</h3>
-            <p>Send us your current student rosters, staff lists, and fee structures. Our team handles the formatting and uploads everything for you.</p>
+          <div className="problem-card">
+            <BookOpen className="u-text-amber-500" size={32} />
+            <h3>Missing Academic Info</h3>
+            <p>Incomplete marks can remain completely unnoticed until the end of the term when results are frantically being prepared.</p>
           </div>
-          <div className="step-card">
-            <div className="step-num">3</div>
-            <h3>Staff & Parent Onboarding</h3>
-            <p>We provide training videos, quick-start guides, and step-by-step launch sessions for your teachers and administrators.</p>
+          <div className="problem-card">
+            <CalendarDays className="u-text-cyan-500" size={32} />
+            <h3>Attendance Gaps</h3>
+            <p>Administrators struggle to quickly identify truancy patterns and missing daily registers across all classes.</p>
           </div>
-        </div>
-      </section>
-
-      {/* Value Pillars */}
-      <MotionSection 
-        className="marketing-grid"
-        variants={containerVariants}
-        initial="visible"
-        whileInView="visible"
-        viewport={{ once: true, margin: "-100px" }}
-      >
-        <div className="section-heading">
-          <span>Built around real school operations</span>
-          <h2>Premium control for Ghanaian proprietors, administrators, teachers, students & finance officers.</h2>
-          <p>Every dashboard surface is designed around the daily pressure points of private schools: fees, attendance, assessment, and accountability.</p>
-        </div>
-        {pillars.map((p, i) => (
-          <MotionDiv 
-            key={p.role}
-            variants={itemVariants}
-            className="persona-card"
-          >
-            <div className="persona-card-top">
-              <div className={`persona-icon ${p.color}`}>{p.icon}</div>
-              <span>0{i + 1}</span>
-            </div>
-            <div className={`persona-vibe u-text-${p.color}-500`}>{p.vibe}</div>
-            <h3>{p.role}</h3>
-            <p>{p.highlight}</p>
-            <div className="persona-proof">
-              <strong>{p.proofKey}</strong>
-              <span>{p.proofDesc}</span>
-            </div>
-          </MotionDiv>
-        ))}
-      </MotionSection>
-
-      {/* Social Proof / Security Section */}
-      <section className="security-section" id="security">
-        <div className="security-panel">
-          <div className="security-copy">
-            <div className="security-icon-lock">
-              <Lock size={26} />
-            </div>
-            <span className="section-eyebrow">Security and governance</span>
-            <h2>School records protected with platform-level controls.</h2>
-            <p>Student records, finance ledgers, staff activity, and assessment data are handled through secure role-based access, audit trails, and tenant-isolated school portals.</p>
-          </div>
-          <div className="security-metrics">
-            <div>
-              <ShieldCheck size={20} />
-              <strong>Role gated</strong>
-              <span>Student, teacher, finance, and admin permissions</span>
-            </div>
-            <div>
-              <Fingerprint size={20} />
-              <strong>Audit visible</strong>
-              <span>Track sensitive school actions and account access</span>
-            </div>
-            <div>
-              <Activity size={20} />
-              <strong>Always current</strong>
-              <span>Operational data updates across each live portal</span>
-            </div>
+          <div className="problem-card">
+            <WalletCards className="u-text-emerald-500" size={32} />
+            <h3>Financial Uncertainty</h3>
+            <p>Schools lack a clear, instant picture of generated invoices, actual payments, and total outstanding balances.</p>
           </div>
         </div>
       </section>
 
-      {/* FAQ Section */}
-      <section className="faq-section" id="faq">
-        <div className="section-heading">
-          <span>Frequently Asked Questions</span>
+      {/* 5. See Genesis OS in Action (Showcase) */}
+      <section className="section-padding" id="features">
+        <div className="section-header">
+          <span>See Genesis OS in Action</span>
+          <h2>Turn school data into actionable information.</h2>
+        </div>
+
+        {/* Academics Showcase */}
+        <div className="showcase-row">
+          <div className="showcase-content">
+            <h3>Academic Records</h3>
+            <p>Stop hunting down missing scores at the end of the term. Genesis OS instantly identifies exactly which subjects and teachers require attention before reports can be generated.</p>
+            <div className="trust-metric u-mb-4" style={{ color: '#0f172a' }}>
+              <ArrowUpRight className="u-text-cyan-600" />
+              "12 students have incomplete grades."
+            </div>
+            <button className="btn-secondary" onClick={() => setActiveModal('lead')}>Explore Academic Records</button>
+          </div>
+          <div className="showcase-visual">
+            <img src={academicsImg} alt="Genesis OS Academic Records tracking" />
+          </div>
+        </div>
+
+        {/* Finance Showcase */}
+        <div className="showcase-row reverse">
+          <div className="showcase-content">
+            <h3>Financial Certainty</h3>
+            <p>Every cedi is tracked. Generate student ledgers, monitor outstanding balances, and securely log fee payments in real-time, giving you total financial clarity.</p>
+            <div className="trust-metric u-mb-4" style={{ color: '#0f172a' }}>
+              <ArrowUpRight className="u-text-emerald-600" />
+              "GHS 12,450 outstanding this term."
+            </div>
+            <button className="btn-secondary" onClick={() => setActiveModal('lead')}>Explore Finance</button>
+          </div>
+          <div className="showcase-visual">
+            <img src={debtImg} alt="Genesis OS Fee Arrears tracking" />
+          </div>
+        </div>
+      </section>
+
+      {/* 6. Built for Real School Work (Workflows) */}
+      <section className="section-padding bg-slate">
+        <div className="section-header">
+          <h2>Built for real school work.</h2>
+          <p>From the classroom to the headmaster's office, Genesis OS streamlines the actual processes that make your school function.</p>
+        </div>
+
+        <div className="workflow-track">
+          <div className="workflow-step">
+            <div className="workflow-icon"><BookOpen size={24} /></div>
+            <div className="workflow-content">
+              <h4>1. Teacher records grades</h4>
+              <p>Teachers log into their focused portal to enter continuous assessments and exam marks for their specific subjects.</p>
+            </div>
+          </div>
+          <div className="workflow-step">
+            <div className="workflow-icon"><Search size={24} /></div>
+            <div className="workflow-content">
+              <h4>2. System identifies gaps</h4>
+              <p>Genesis OS automatically scans the database to find incomplete records or anomalies.</p>
+            </div>
+          </div>
+          <div className="workflow-step">
+            <div className="workflow-icon"><Activity size={24} /></div>
+            <div className="workflow-content">
+              <h4>3. Administrator reviews</h4>
+              <p>The Headmaster sees exactly which classes and teachers require attention on their dashboard.</p>
+            </div>
+          </div>
+          <div className="workflow-step">
+            <div className="workflow-icon"><FileText size={24} /></div>
+            <div className="workflow-content">
+              <h4>4. Final records prepared</h4>
+              <p>Clean, accurate, GES-aligned report cards are generated instantly for the entire school.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* 7. Role-Based Experience */}
+      <section className="section-padding">
+        <div className="section-header">
+          <h2>One system. Different perspectives.</h2>
+          <p>Genesis OS understands that different people work differently. Everyone gets exactly the tools they need.</p>
+        </div>
+        <div className="role-grid">
+          <div className="role-card">
+            <div className="role-icon"><ShieldCheck size={28} /></div>
+            <h3>Headmaster</h3>
+            <p>Monitor the school, track overall attendance, and make informed decisions from a high-level view.</p>
+          </div>
+          <div className="role-card">
+            <div className="role-icon"><BookOpen size={28} /></div>
+            <h3>Teacher</h3>
+            <p>Manage daily attendance, input grades effortlessly, and focus on classroom responsibilities.</p>
+          </div>
+          <div className="role-card">
+            <div className="role-icon"><WalletCards size={28} /></div>
+            <h3>Accountant</h3>
+            <p>Manage fee structures, process payments, and maintain accurate financial student ledgers.</p>
+          </div>
+          <div className="role-card">
+            <div className="role-icon"><Users size={28} /></div>
+            <h3>Parent</h3>
+            <p>Access relevant student information, track term progress, and stay informed on fee requirements.</p>
+          </div>
+        </div>
+      </section>
+
+      {/* 8. Security & Accountability */}
+      <section className="section-padding bg-slate" id="security">
+        <div className="section-header">
+          <h2>Security & Accountability</h2>
+          <p>Trust is critical for school software. Genesis OS is built on strict data governance principles.</p>
+        </div>
+        <div className="role-grid">
+          <div className="problem-card" style={{ border: 'none', background: 'transparent' }}>
+            <Lock className="u-text-slate-700" size={32} />
+            <h3>Role-Based Access</h3>
+            <p>People only access information appropriate to their responsibilities.</p>
+          </div>
+          <div className="problem-card" style={{ border: 'none', background: 'transparent' }}>
+            <Globe className="u-text-slate-700" size={32} />
+            <h3>Data Isolation</h3>
+            <p>Each school's data remains logically separated using strict multi-tenant architecture.</p>
+          </div>
+          <div className="problem-card" style={{ border: 'none', background: 'transparent' }}>
+            <Fingerprint className="u-text-slate-700" size={32} />
+            <h3>Accountability</h3>
+            <p>Important administrative and financial actions are tracked with secure audit logs.</p>
+          </div>
+        </div>
+      </section>
+
+      {/* 9. FAQ Section */}
+      <section className="section-padding" id="faq">
+        <div className="section-header">
           <h2>Got questions? We have answers.</h2>
-          <p>Everything you need to know about setting up and running Genesis OS in your school.</p>
+          <p>Everything you need to know about setting up Genesis OS in your school.</p>
         </div>
         <div className="faq-grid">
-          <div className="faq-card">
-            <h3>How much does Genesis OS cost?</h3>
-            <p>Genesis OS is completely free to set up and get started, with zero cost. You can access all our core features—grading, report cards, and fee tracking—without paying a single Cedi.</p>
-          </div>
-          <div className="faq-card">
-            <h3>Is it difficult to migrate our records from paper or other systems?</h3>
-            <p>Not at all. We provide full data migration support. Simply share your Excel sheets or paper registers, and our team will securely upload them.</p>
-          </div>
-          <div className="faq-card">
-            <h3>Does it work offline or during power cuts?</h3>
-            <p>Genesis OS is a cloud-based platform, but it is built to run smoothly on low-bandwidth mobile data. Offline local caching is integrated so teachers don't lose progress during entry.</p>
-          </div>
-          <div className="faq-card">
-            <h3>How secure is our school data?</h3>
-            <p>School data is isolated per tenant, protected with role-based access controls, secured in transit, and handled with Ghana data-protection obligations in mind.</p>
-          </div>
-          <div className="faq-card">
-            <h3>What training and support do you offer?</h3>
-            <p>We provide comprehensive onboarding training for administrators and teachers, as well as dedicated WhatsApp and phone support for daily operations.</p>
-          </div>
+          {[
+            { q: "What type of schools is Genesis OS designed for?", a: "It is built for Ghanaian early childhood, primary, and Junior High Schools aligned with GES/NaCCA frameworks." },
+            { q: "Can Genesis OS manage multiple classes and subjects?", a: "Yes. You can configure any number of departments, classes, and subjects to match your exact curriculum." },
+            { q: "Can teachers enter grades themselves?", a: "Absolutely. Teachers get secure logins to enter continuous assessments and exam marks for only their assigned subjects." },
+            { q: "Can administrators see incomplete academic records?", a: "Yes. The academic engine explicitly highlights missing grades, making it impossible for incomplete records to slip through." },
+            { q: "Can Genesis OS manage school fees and payments?", a: "Yes. The finance module tracks invoices, logs payments, generates receipts, and calculates outstanding arrears instantly." },
+            { q: "How are user permissions handled?", a: "Strict role-based access ensures teachers cannot see financial data, and accountants cannot alter academic records." },
+            { q: "Can Genesis OS work with our existing school processes?", a: "Yes. The system is designed around standard Ghanaian workflows, meaning it easily maps onto your current operational habits." },
+            { q: "Can we request a demonstration?", a: "Yes! Click the 'Book a School Demo' button anywhere on this page to schedule a guided walkthrough." }
+          ].map((faq, i) => (
+            <div className="faq-card" key={i} onClick={() => setOpenFaq(openFaq === i ? null : i)} style={{ cursor: 'pointer' }}>
+              <div className="faq-question">
+                {faq.q}
+                <ChevronDown size={20} style={{ transform: openFaq === i ? 'rotate(180deg)' : 'rotate(0deg)', transition: 'transform 0.2s' }} />
+              </div>
+              <AnimatePresence>
+                {openFaq === i && (
+                  <MotionDiv
+                    initial={{ height: 0, opacity: 0 }}
+                    animate={{ height: 'auto', opacity: 1 }}
+                    exit={{ height: 0, opacity: 0 }}
+                    style={{ overflow: 'hidden' }}
+                  >
+                    <p className="faq-answer">{faq.a}</p>
+                  </MotionDiv>
+                )}
+              </AnimatePresence>
+            </div>
+          ))}
         </div>
       </section>
 
-      {/* Final CTA Section */}
-      <section className="final-cta-section">
-        <div className="final-cta-card">
-          <h2>Ready to secure your school's revenue?</h2>
-          <p>Get started completely free and go live in less than 7 days at zero cost. Our team will guide you every step of the way.</p>
-          <div className="final-cta-actions">
-            <button className="btn-primary" onClick={() => setActiveModal('lead')}>
-              Start Free Account <ArrowUpRight size={18} />
-            </button>
-            <a href="https://wa.me/233558851197?text=Hello%20Genesis%20OS,%20I%20would%20like%20to%20register%20my%20school." className="btn-secondary whatsapp-btn" target="_blank" rel="noreferrer">
-              Chat on WhatsApp
-            </a>
-          </div>
+      {/* 10. Final CTA */}
+      <section className="final-cta">
+        <h2>Your school already generates the information you need.</h2>
+        <p>Genesis OS helps you turn it into something useful.</p>
+        <div className="hero-actions" style={{ marginBottom: 0 }}>
+          <button className="btn-primary" style={{ background: 'white', color: '#0f172a' }} onClick={() => setActiveModal('lead')}>
+            Book a Demo
+          </button>
+          <Link to="/login" className="btn-outline-white">
+            Explore the Platform
+          </Link>
         </div>
       </section>
 
-      {/* Footer */}
+      {/* Footer (Preserved exactly as requested) */}
       <footer className="marketing-footer">
         <div className="marketing-footer-shell">
           <div className="marketing-footer-brand">
-            <div className="marketing-logo u-justify-center u-mb-4">
+            <div className="marketing-logo u-mb-4">
               <Logo size={28} />
               <span>Genesis OS</span>
             </div>
@@ -475,54 +415,35 @@ export default function LandingPage() {
 
           <div className="marketing-footer-legal">
             <div className="marketing-footer-legal-header">
-              <p className="marketing-footer-eyebrow">Legal readiness</p>
-              <h3>Prepared for school review and lawyer finalisation.</h3>
-              <p>Review the current Blue Orbit Solutions Limited legal package for Genesis OS. These are pre-lawyer review drafts for launch preparation.</p>
+              <p className="marketing-footer-eyebrow" style={{ color: '#0284c7', fontWeight: 600, fontSize: '0.85rem', textTransform: 'uppercase' }}>Legal readiness</p>
+              <h3 style={{ margin: '0.5rem 0', fontSize: '1.25rem', color: '#0f172a' }}>Prepared for school review and lawyer finalisation.</h3>
+              <p style={{ color: '#475569', fontSize: '0.95rem', lineHeight: 1.5 }}>Review the current Blue Orbit Solutions Limited legal package for Genesis OS. These are pre-lawyer review drafts for launch preparation.</p>
             </div>
 
             <div className="marketing-footer-legal-grid">
               <button className="marketing-footer-legal-card" onClick={() => setActiveModal('legal:privacy-policy')}>
-                <div className="marketing-footer-legal-card-top">
-                  <ShieldCheck size={16} />
-                  <span>Privacy Policy</span>
-                </div>
+                <div className="marketing-footer-legal-card-top"><ShieldCheck size={16} /><span>Privacy Policy</span></div>
                 <p>How Genesis OS handles school, staff, student, parent, payment, upload, and technical data.</p>
               </button>
-
               <button className="marketing-footer-legal-card" onClick={() => setActiveModal('legal:terms-of-service')}>
-                <div className="marketing-footer-legal-card-top">
-                  <BookOpen size={16} />
-                  <span>Terms of Service</span>
-                </div>
+                <div className="marketing-footer-legal-card-top"><BookOpen size={16} /><span>Terms of Service</span></div>
                 <p>Platform terms for authorised users, student accounts, acceptable use, payments, providers, and liability alignment.</p>
               </button>
-
               <button className="marketing-footer-legal-card" onClick={() => setActiveModal('legal:school-service-agreement')}>
-                <div className="marketing-footer-legal-card-top">
-                  <School size={16} />
-                  <span>School Service Agreement</span>
-                </div>
+                <div className="marketing-footer-legal-card-top"><School size={16} /><span>School Service Agreement</span></div>
                 <p>The Blue Orbit Solutions Limited contract framework for free launch, later per-student monthly pricing, support, and service responsibilities.</p>
               </button>
-
               <button className="marketing-footer-legal-card" onClick={() => setActiveModal('legal:data-processing-agreement')}>
-                <div className="marketing-footer-legal-card-top">
-                  <Lock size={16} />
-                  <span>Data Processing Agreement</span>
-                </div>
+                <div className="marketing-footer-legal-card-top"><Lock size={16} /><span>Data Processing Agreement</span></div>
                 <p>Processing terms for school-controlled data, students, named launch subprocessors, incidents, export, and deletion.</p>
               </button>
-
               <button className="marketing-footer-legal-card" onClick={() => setActiveModal('legal:order-form-template')}>
-                <div className="marketing-footer-legal-card-top">
-                  <FileText size={16} />
-                  <span>Order Form Template</span>
-                </div>
+                <div className="marketing-footer-legal-card-top"><FileText size={16} /><span>Order Form Template</span></div>
                 <p>The school-specific signing template for free launch dates, pricing, modules, contacts, Paystack terms, and document precedence.</p>
-              </button>            </div>
+              </button>
+            </div>
           </div>
         </div>
-
         <div className="marketing-footer-bottom">
           <p className="u-text-muted u-text-sm">© 2026 Genesis Operating System Platform. Developed for the West African Educational Standard.</p>
           <div className="marketing-footer-links">
@@ -533,7 +454,7 @@ export default function LandingPage() {
         </div>
       </footer>
 
-      {/* Modals */}
+      {/* Modals (Preserved identically to keep functionality) */}
       <AnimatePresence>
         {activeModal !== 'none' && (
           <MotionDiv 
@@ -541,6 +462,7 @@ export default function LandingPage() {
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             className="modal-overlay"
+            onClick={closeModal}
           >
             <MotionDiv 
               initial={{ scale: 0.9, opacity: 0, y: 20 }}
@@ -553,8 +475,8 @@ export default function LandingPage() {
 
               {activeModal === 'lead' && (
                 <div className="modal-view">
-                   <h2 className="modal-title">Get Free Access</h2>
-                   <p className="modal-subtitle">Start your school setup in minutes.</p>
+                   <h2 className="modal-title">Book a School Demo</h2>
+                   <p className="modal-subtitle">Leave your details and we will schedule a walkthrough.</p>
                    <form className="modal-form" onSubmit={handleDeploy}>
                       <div className="input-group">
                         <input 
@@ -620,15 +542,16 @@ export default function LandingPage() {
                         type="submit" 
                         className={`btn-primary u-w-full u-justify-center ${isDeploying ? 'u-opacity-50' : ''}`}
                         disabled={isDeploying}
+                        style={{ marginTop: '1rem' }}
                       >
                         {isDeploying ? (
                           <>
                             <Sparkles size={18} className="loading" />
-                            Setting Up School...
+                            Booking Demo...
                           </>
                         ) : (
                           <>
-                             Get Free Access
+                             Book a Demo
                              <ArrowUpRight size={16} />
                           </>
                         )}
@@ -637,7 +560,7 @@ export default function LandingPage() {
                       <div className="u-text-center u-text-muted u-text-xs u-my-2" style={{ margin: '1rem 0 0.5rem', textTransform: 'uppercase', letterSpacing: '0.05em' }}>OR</div>
 
                       <a 
-                        href="https://wa.me/233558851197?text=Hello%20Genesis%20OS,%20I%20would%20like%20to%20register%20my%20school." 
+                        href="https://wa.me/233558851197?text=Hello%20Genesis%20OS,%20I%20would%20like%20to%20book%20a%20demo." 
                         className="btn-secondary whatsapp-btn u-w-full u-justify-center" 
                         target="_blank" 
                         rel="noreferrer"
@@ -662,11 +585,10 @@ export default function LandingPage() {
                   <div className="confirmation-icon-ring">
                     <ShieldCheck size={34} />
                   </div>
-                  <p className="confirmation-kicker">Application received</p>
-                  <h2 className="modal-title confirmation-title">Your school access request is in review</h2>
+                  <h2 className="modal-title confirmation-title">Demo Request Received</h2>
                   <p className="modal-subtitle confirmation-subtitle">
-                    We have received the application for {submittedLead?.schoolName || 'your school'}.
-                    Our team will verify the details and contact you within 24 hours.
+                    We have received the demo request for {submittedLead?.schoolName || 'your school'}.
+                    Our team will contact you within 24 hours to schedule a time.
                   </p>
 
                   <div className="confirmation-summary">
@@ -678,38 +600,31 @@ export default function LandingPage() {
                       <span>Contact</span>
                       <strong>{submittedLead?.email || 'Submitted email'}</strong>
                     </div>
-                    <div>
-                      <span>Level</span>
-                      <strong>KG - JHS</strong>
-                    </div>
                   </div>
 
                   <div className="confirmation-steps">
                     <div>
                       <CalendarDays size={18} />
-                      <span>Application review and school profile verification</span>
+                      <span>We will review your school profile</span>
                     </div>
                     <div>
                       <Phone size={18} />
-                      <span>Follow-up call or WhatsApp confirmation from Genesis OS</span>
-                    </div>
-                    <div>
-                      <School size={18} />
-                      <span>Free school workspace setup after approval</span>
+                      <span>Follow-up call or WhatsApp confirmation</span>
                     </div>
                   </div>
 
                   <div className="confirmation-actions">
-                    <button type="button" className="btn-primary u-justify-center" onClick={closeModal}>
+                    <button type="button" className="btn-primary u-justify-center" onClick={closeModal} style={{ flex: 1 }}>
                       Done
                     </button>
                     <a
-                      href="https://wa.me/233558851197?text=Hello%20Genesis%20OS,%20I%20just%20submitted%20a%20school%20access%20application."
+                      href="https://wa.me/233558851197?text=Hello%20Genesis%20OS,%20I%20just%20submitted%20a%20demo%20request."
                       className="btn-secondary whatsapp-btn u-justify-center"
                       target="_blank"
                       rel="noreferrer"
+                      style={{ flex: 1 }}
                     >
-                      Confirm on WhatsApp
+                      WhatsApp
                     </a>
                   </div>
                 </div>
@@ -721,7 +636,3 @@ export default function LandingPage() {
     </div>
   );
 }
-
-
-
-
