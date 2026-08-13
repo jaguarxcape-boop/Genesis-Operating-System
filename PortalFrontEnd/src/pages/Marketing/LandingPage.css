@@ -598,3 +598,48 @@
   .story-chapter { padding: 4rem 1.5rem; min-height: auto; }
 }
 
+
+/* --- CINEMATIC PRODUCT EXPERIENCE SCROLL STYLES --- */
+.cinematic-sticky-container {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  width: 100%;
+  overflow: hidden;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  flex-direction: column;
+}
+
+.cinematic-huge {
+  font-size: clamp(3rem, 6vw, 6rem);
+  font-weight: 900;
+  letter-spacing: -0.04em;
+  line-height: 1.05;
+  margin: 0;
+  will-change: transform, opacity;
+}
+
+.cinematic-statement {
+  font-size: clamp(1.25rem, 2.5vw, 2.5rem);
+  font-weight: 500;
+  color: #94a3b8;
+  line-height: 1.4;
+  margin: 0;
+  will-change: transform, opacity;
+}
+
+.cinematic-product-hero {
+  width: 100%;
+  border-radius: 16px;
+  box-shadow: 0 40px 80px rgba(0,0,0,0.2);
+  border: 1px solid rgba(0,0,0,0.05);
+  will-change: transform, opacity;
+}
+
+.cinematic-shadow {
+  box-shadow: 0 30px 60px rgba(0,0,0,0.2);
+  border-radius: 12px;
+}
+

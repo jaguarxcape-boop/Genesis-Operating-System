@@ -34,6 +34,15 @@ import { API_BASE_URL } from '../../api/config';
 import { usePremiumNotification } from '../../context/PremiumNotificationProvider';
 import LegalDocumentPage from './LegalDocumentPage';
 
+import {
+  SceneOneToFour,
+  SceneFiveProductReveal,
+  SceneSixToEight,
+  SceneElevenFinance,
+  SceneTwelveStudent,
+  SceneFourteenZoomOut
+} from './CinematicScenes';
+
 
 // AD Imports
 import academicsCoreImg from '../../assets/marketing/AD/ACADEMICS CORE.png';
@@ -186,263 +195,16 @@ export default function LandingPage() {
         </div>
       </nav>
 
-      {/* CHAPTER 1: THE SCHOOL */}
-      <section className="story-chapter" id="product">
-        <MotionDiv 
-          className="story-text-center"
-          initial={{ opacity: 0, y: 30 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, margin: "-50px" }}
-          transition={{ duration: 0.8 }}
-        >
-          <h1 className="story-headline">Your school is already generating the information you need.</h1>
-          <p className="story-subtitle">Genesis OS brings academics, attendance, student records, finance and administration into one connected system.</p>
-          <div className="hero-actions" style={{ justifyContent: 'center' }}>
-            <button className="btn-primary" onClick={() => setActiveModal('lead')}>Book a School Demo</button>
-            <a href="#demo" className="btn-secondary">See Genesis OS in Action</a>
-          </div>
-        </MotionDiv>
-        <MotionDiv 
-          className="story-visual-large"
-          initial={{ opacity: 0, scale: 0.95 }}
-          whileInView={{ opacity: 1, scale: 1 }}
-          viewport={{ once: true }}
-          transition={{ duration: 1, delay: 0.2 }}
-        >
-          <img src={financeOversightImg} alt="Genesis OS Administrator Dashboard" onClick={() => setActiveImage(financeOversightImg)} style={{ cursor: 'zoom-in' }} />
-        </MotionDiv>
-      </section>
+      {/* CINEMATIC PRODUCT EXPERIENCE SCENES */}
+      <SceneOneToFour />
+      <SceneFiveProductReveal />
+      <SceneSixToEight />
+      <SceneElevenFinance />
+      <SceneTwelveStudent />
+      <SceneFourteenZoomOut />
 
-      {/* CHAPTER 2: SCHOOL IN MOTION */}
-      <section className="story-chapter bg-slate overflow-hidden">
-        <MotionDiv 
-          className="story-text-center"
-          initial={{ opacity: 0 }}
-          whileInView={{ opacity: 1 }}
-          viewport={{ once: true }}
-        >
-          <div className="flow-diagram">
-            <span className="flow-node">Students</span> <ChevronRight className="flow-arrow"/>
-            <span className="flow-node">Attendance</span> <ChevronRight className="flow-arrow"/>
-            <span className="flow-node">Academic Records</span> <ChevronRight className="flow-arrow"/>
-            <span className="flow-node">Teachers</span> <ChevronRight className="flow-arrow"/>
-            <span className="flow-node">Finance</span> <ChevronRight className="flow-arrow"/>
-            <span className="flow-node">Administration</span>
-          </div>
-        </MotionDiv>
-      </section>
-
-      {/* CHAPTER 3: THE CLASSROOM */}
-      <section className="story-chapter" id="demo">
-        <div className="story-split">
-          <MotionDiv 
-            className="story-text-side"
-            initial={{ opacity: 0, x: -30 }}
-            whileInView={{ opacity: 1, x: 0 }}
-            viewport={{ once: true, margin: "-100px" }}
-          >
-            <h2 className="chapter-title">It starts in the classroom.</h2>
-            <p className="chapter-subtitle">Teachers record attendance, enter grades and manage the information that keeps the school running.</p>
-          </MotionDiv>
-          <MotionDiv 
-            className="story-visual-side"
-            initial={{ opacity: 0, x: 30 }}
-            whileInView={{ opacity: 1, x: 0 }}
-            viewport={{ once: true, margin: "-100px" }}
-          >
-            <div className="simulated-ui-card">
-              <div className="ui-header">
-                <h3>JHS 2 Attendance</h3>
-                <span className="ui-badge bg-emerald">Status OPEN</span>
-              </div>
-              <div className="ui-table">
-                <div className="ui-row"><div className="ui-cell">Kwame Jesus</div><div className="ui-cell u-text-emerald-600">/</div><div className="ui-cell u-text-emerald-600">/</div></div>
-                <div className="ui-row"><div className="ui-cell">Kofi Joseph</div><div className="ui-cell u-text-red-500">A</div><div className="ui-cell u-text-emerald-600">/</div></div>
-                <div className="ui-row"><div className="ui-cell">Mary Koomson</div><div className="ui-cell u-text-emerald-600">/</div><div className="ui-cell u-text-emerald-600">/</div></div>
-              </div>
-              <div className="ui-footer">
-                <button className="ui-btn"><Sparkles size={16}/> Magic Fill</button>
-              </div>
-            </div>
-          </MotionDiv>
-        </div>
-      </section>
-
-      {/* CHAPTER 4: THE RECORDS & THE PROBLEM */}
-      <section className="story-chapter bg-slate">
-        <MotionDiv 
-          className="story-text-center u-mb-8"
-          initial={{ opacity: 0, y: 30 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-        >
-          <h2 className="chapter-title">Then the grades start coming in.</h2>
-        </MotionDiv>
-        
-        <div className="story-split" style={{ alignItems: 'flex-start' }}>
-          <MotionDiv 
-            className="story-visual-side"
-            initial={{ opacity: 0, scale: 0.95 }}
-            whileInView={{ opacity: 1, scale: 1 }}
-            viewport={{ once: true }}
-          >
-             <img src={gradesEntryImg} alt="Grades Entry" className="story-image" onClick={() => setActiveImage(gradesEntryImg)} />
-          </MotionDiv>
-          
-          <MotionDiv 
-            className="story-text-side problem-state"
-            initial={{ opacity: 0, x: 30 }}
-            whileInView={{ opacity: 1, x: 0 }}
-            viewport={{ once: true, margin: "-200px" }}
-          >
-            <h2 className="chapter-title u-text-amber-500">Something is missing.</h2>
-            <div className="problem-alert">
-              <div className="alert-row"><FileText size={20}/> <span>12 incomplete grades</span></div>
-              <div className="alert-row"><Users size={20}/> <span>3 teachers require attention</span></div>
-              <div className="alert-row"><Layers size={20}/> <span>2 classes affected</span></div>
-            </div>
-          </MotionDiv>
-        </div>
-      </section>
-
-      {/* CHAPTER 5: THE HEADMASTER */}
-      <section className="story-chapter">
-        <MotionDiv 
-          className="story-text-center"
-          initial={{ opacity: 0, y: 30 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-        >
-          <h2 className="chapter-title">The headmaster shouldn't have to chase information.</h2>
-          <p className="chapter-subtitle">Genesis OS turns school data into something administrators can act on.</p>
-        </MotionDiv>
-        <MotionDiv 
-          className="story-visual-large"
-          initial={{ opacity: 0, scale: 0.95 }}
-          whileInView={{ opacity: 1, scale: 1 }}
-          viewport={{ once: true }}
-        >
-          <div style={{ position: 'relative' }}>
-            <img src={academicsCoreImg} alt="Academic Dashboard" className="story-image" onClick={() => setActiveImage(academicsCoreImg)} />
-            <MotionDiv 
-              className="insight-pointer"
-              initial={{ opacity: 0, scale: 0 }}
-              whileInView={{ opacity: 1, scale: 1 }}
-              transition={{ delay: 0.5, type: 'spring' }}
-              viewport={{ once: true }}
-            >
-              <span className="pulse-dot"></span>
-              <div className="insight-card">
-                <strong>Academic Records</strong>
-                <span>3 teachers have incomplete submissions.</span>
-              </div>
-            </MotionDiv>
-          </div>
-        </MotionDiv>
-      </section>
-
-      {/* CHAPTER 6: THE SCHOOL OFFICE */}
-      <section className="story-chapter bg-slate">
-        <div className="story-split reverse">
-          <MotionDiv 
-            className="story-text-side"
-            initial={{ opacity: 0, x: 30 }}
-            whileInView={{ opacity: 1, x: 0 }}
-            viewport={{ once: true }}
-          >
-            <h2 className="chapter-title">And the school office has its own story.</h2>
-            <div className="simulated-receipt">
-              <div className="receipt-header">Student Ledger: Demo Student</div>
-              <div className="receipt-row"><span>School Fees</span> <span>GHS 1,200.00</span></div>
-              <div className="receipt-row paid"><span>Paid</span> <span>GHS 800.00</span></div>
-              <div className="receipt-divider"></div>
-              <div className="receipt-row total"><span>Outstanding</span> <span className="u-text-amber-600">GHS 400.00</span></div>
-            </div>
-          </MotionDiv>
-          <MotionDiv 
-            className="story-visual-side"
-            initial={{ opacity: 0, x: -30 }}
-            whileInView={{ opacity: 1, x: 0 }}
-            viewport={{ once: true }}
-          >
-             <img src={financeReportImg} alt="Finance Report" className="story-image" onClick={() => setActiveImage(financeReportImg)} />
-          </MotionDiv>
-        </div>
-      </section>
-
-      {/* CHAPTER 7: THE STUDENT */}
-      <section className="story-chapter">
-        <MotionDiv 
-          className="story-text-center"
-          initial={{ opacity: 0, y: 30 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-        >
-          <h2 className="chapter-title">One student. One connected record.</h2>
-          <div className="student-thread">
-            <div className="student-avatar"><User size={40}/></div>
-            <div className="thread-lines">
-               <div className="thread-line"><CalendarDays size={16}/> Attendance</div>
-               <div className="thread-line"><BookOpen size={16}/> Academic records</div>
-               <div className="thread-line"><WalletCards size={16}/> Finance</div>
-               <div className="thread-line"><Activity size={16}/> Conduct</div>
-               <div className="thread-line"><FileText size={16}/> Reports</div>
-            </div>
-          </div>
-        </MotionDiv>
-      </section>
-
-      {/* CHAPTER 8: DIFFERENT PERSPECTIVES */}
-      <section className="story-chapter bg-slate">
-        <MotionDiv 
-          className="story-text-center"
-          initial={{ opacity: 0, y: 30 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-        >
-          <h2 className="chapter-title">Everyone sees the school differently.</h2>
-        </MotionDiv>
-        <div className="perspective-grid">
-          <MotionDiv className="role-card" whileHover={{ y: -5 }}>
-            <div className="role-icon"><ShieldCheck size={28} /></div>
-            <h3>Headmaster</h3>
-            <p>School-wide visibility.</p>
-          </MotionDiv>
-          <MotionDiv className="role-card" whileHover={{ y: -5 }}>
-            <div className="role-icon"><BookOpen size={28} /></div>
-            <h3>Teacher</h3>
-            <p>Classroom workflow.</p>
-          </MotionDiv>
-          <MotionDiv className="role-card" whileHover={{ y: -5 }}>
-            <div className="role-icon"><Layers size={28} /></div>
-            <h3>Administrator</h3>
-            <p>Records and operations.</p>
-          </MotionDiv>
-          <MotionDiv className="role-card" whileHover={{ y: -5 }}>
-            <div className="role-icon"><WalletCards size={28} /></div>
-            <h3>Accountant</h3>
-            <p>Financial information.</p>
-          </MotionDiv>
-        </div>
-      </section>
-
-      {/* CHAPTER 9: ZOOM OUT */}
-      <section className="story-chapter cinematic-zoom" style={{ minHeight: '60vh', display: 'flex', alignItems: 'center' }}>
-        <MotionDiv 
-          className="story-text-center"
-          initial={{ scale: 0.8, opacity: 0 }}
-          whileInView={{ scale: 1, opacity: 1 }}
-          transition={{ duration: 1.5, ease: "easeOut" }}
-          viewport={{ once: true }}
-        >
-          <h2 className="chapter-title" style={{ marginBottom: '1rem', color: '#64748b' }}>One school. One connected system.</h2>
-          <h1 className="payoff-title">Genesis OS</h1>
-          <p className="payoff-subtitle">The operating system for your school.</p>
-        </MotionDiv>
-      </section>
-
-      {/* CHAPTER 10: SECURITY */}
-      <section className="story-chapter bg-slate" id="security">
+      {/* CHAPTER 15: SECURITY */}
+      <section className="story-chapter bg-slate" id="security" style={{ minHeight: '50vh', padding: '6rem 2rem' }}>
         <MotionDiv 
           className="story-text-center"
           initial={{ opacity: 0, y: 30 }}
@@ -476,10 +238,10 @@ export default function LandingPage() {
       </section>
 
       {/* CTA */}
-      <section className="story-chapter final-cta">
-        <h2 className="chapter-title" style={{ color: 'white' }}>Ready to see your school differently?</h2>
+      <section className="story-chapter final-cta" style={{ minHeight: '40vh', padding: '6rem 2rem' }}>
+        <h2 className="chapter-title" style={{ color: 'white' }}>Your school is already running.</h2>
         <p className="story-subtitle" style={{ color: '#cbd5e1', maxWidth: '600px', margin: '0 auto 2.5rem' }}>
-          Book a short Genesis OS demonstration and see how the platform fits into your school's workflow.
+          Genesis OS helps you see it. Book a short demonstration today.
         </p>
         <div className="hero-actions" style={{ marginBottom: 0, justifyContent: 'center' }}>
           <button className="btn-primary" style={{ background: 'white', color: '#0f172a' }} onClick={() => setActiveModal('lead')}>
