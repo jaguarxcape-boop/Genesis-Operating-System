@@ -34,7 +34,7 @@ from datetime import date, timedelta
 from decimal import Decimal
 
 # --- Django bootstrap ---
-ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 DJANGO_ROOT = os.path.join(ROOT, "Website_Portal")
 if DJANGO_ROOT not in sys.path:
     sys.path.insert(0, DJANGO_ROOT)

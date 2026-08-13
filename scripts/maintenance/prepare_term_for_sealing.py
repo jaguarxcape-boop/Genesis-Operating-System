@@ -4,7 +4,7 @@ import django
 from datetime import date, timedelta
 
 # Add the Website_Portal directory to sys.path so django apps can be found
-sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), '..', 'Website_Portal')))
+sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..', 'Website_Portal')))
 
 # Setup Django
 os.environ.setdefault('DJANGO_SETTINGS_MODULE', 'Website_Portal.settings')
