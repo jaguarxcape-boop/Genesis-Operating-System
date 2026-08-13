@@ -1,32 +1,26 @@
-import React, { useState, useEffect } from 'react';
+﻿import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import { 
   ShieldCheck, 
-  LineChart, 
   Globe, 
   ArrowUpRight, 
   Fingerprint, 
-  Activity, 
-  Zap, 
-  Search, 
   School, 
   X, 
   GraduationCap,
   Sparkles,
   Lock,
   ChevronRight,
+  ChevronDown,
   Mail,
   Phone,
   MapPin,
   Layers,
-  Users,
   BookOpen,
   CalendarDays,
-  WalletCards,
   FileText,
-  ChevronDown,
-  User
+  MessageCircle,
 } from 'lucide-react';
 import './LandingPage.css';
 import Logo from '../../components/Common/Logo';
@@ -43,70 +37,7 @@ import {
   SceneFourteenZoomOut
 } from './CinematicScenes';
 
-
-// AD Imports
-import academicsCoreImg from '../../assets/marketing/AD/ACADEMICS CORE.png';
-import assignHodImg from '../../assets/marketing/AD/ASSIGN HOD.png';
-import batchOnboardImg from '../../assets/marketing/AD/BATCH ONBOARD STUDENTS .png';
-import departmentsImg from '../../assets/marketing/AD/DEPARTMENTS.png';
-import enrollmentIntelImg from '../../assets/marketing/AD/ENROLLMENT_INTELLIGENCE.png';
-import financeOversightImg from '../../assets/marketing/AD/FINANCE OVERSIGHT DASHBOARD.png';
-import financeReportImg from '../../assets/marketing/AD/FINANCE REPORT HUB.png';
-import gradesAnalyticsImg from '../../assets/marketing/AD/GRADES ANALYTICS.png';
-import gradesEntryImg from '../../assets/marketing/AD/GRADES ENTRY.png';
-import gradingCriteriaImg from '../../assets/marketing/AD/GRADING CRITERA.png';
-
 const MotionDiv = motion.div;
-const MotionSection = motion.section;
-
-const TikTokEmbed = ({ videoId, username = "genesisoperatingsystem" }) => {
-  const [shouldLoad, setShouldLoad] = useState(false);
-  const containerRef = React.useRef(null);
-
-  useEffect(() => {
-    const observer = new IntersectionObserver((entries) => {
-      if (entries[0].isIntersecting) {
-        setShouldLoad(true);
-        observer.disconnect();
-      }
-    }, { rootMargin: '400px' }); // Load before it comes into view
-
-    if (containerRef.current) {
-      observer.observe(containerRef.current);
-    }
-    return () => observer.disconnect();
-  }, []);
-
-  useEffect(() => {
-    if (shouldLoad && !document.querySelector('script[src="https://www.tiktok.com/embed.js"]')) {
-      const script = document.createElement('script');
-      script.src = "https://www.tiktok.com/embed.js";
-      script.async = true;
-      document.body.appendChild(script);
-    }
-  }, [shouldLoad]);
-
-  return (
-    <div ref={containerRef} style={{ display: 'flex', justifyContent: 'center', width: '100%', maxWidth: '325px', height: '560px', overflow: 'hidden', background: '#1e293b', borderRadius: '12px' }}>
-      {shouldLoad ? (
-        <div style={{ transform: 'scale(0.85)', transformOrigin: 'top center', width: '100%' }}>
-          <blockquote 
-            className="tiktok-embed" 
-            cite={`https://www.tiktok.com/@${username}/video/${videoId}`} 
-            data-video-id={videoId} 
-            style={{ maxWidth: '605px', minWidth: '325px', margin: 0, borderRadius: '12px' }}
-          >
-            <section></section>
-          </blockquote>
-        </div>
-      ) : (
-        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', height: '100%', color: '#64748b' }}>
-          <Sparkles size={18} style={{ marginRight: '8px' }} /> Loading Video...
-        </div>
-      )}
-    </div>
-  );
-};
 
 export default function LandingPage() {
   const { notify } = usePremiumNotification();
@@ -118,14 +49,28 @@ export default function LandingPage() {
   const [isDeploying, setIsDeploying] = useState(false);
   const [isSuccess, setIsSuccess] = useState(false);
   const [scrolled, setScrolled] = useState(false);
-  
-  // FAQ toggle state
-  const [openFaq, setOpenFaq] = useState(null);
+  const [activeSection, setActiveSection] = useState('product');
 
   useEffect(() => {
     const handleScroll = () => setScrolled(window.scrollY > 50);
     window.addEventListener('scroll', handleScroll);
     return () => window.removeEventListener('scroll', handleScroll);
+  }, []);
+
+  // Scroll spy — highlights the active nav link as user scrolls
+  useEffect(() => {
+    const sectionIds = ['product', 'solutions', 'features', 'security'];
+    const observers = sectionIds.map(id => {
+      const el = document.getElementById(id);
+      if (!el) return null;
+      const observer = new IntersectionObserver(
+        ([entry]) => { if (entry.isIntersecting) setActiveSection(id); },
+        { threshold: 0.25, rootMargin: '-64px 0px 0px 0px' }
+      );
+      observer.observe(el);
+      return observer;
+    });
+    return () => observers.forEach(obs => obs?.disconnect());
   }, []);
 
   const closeModal = () => {
@@ -136,7 +81,6 @@ export default function LandingPage() {
   const handleDeploy = async (e) => {
     e.preventDefault();
     setIsDeploying(true);
-    
     try {
       const response = await fetch(`${API_BASE_URL}/marketing/leads/`, {
         method: 'POST',
@@ -149,9 +93,7 @@ export default function LandingPage() {
           location: formData.location
         }),
       });
-
       if (!response.ok) throw new Error('Registration failed.');
-
       setSubmittedLead({
         schoolName: formData.schoolName,
         email: formData.email,
@@ -169,7 +111,8 @@ export default function LandingPage() {
 
   return (
     <div className="marketing-container">
-      {/* 1. Navigation */}
+
+      {/* NAVIGATION */}
       <nav className={`marketing-nav ${scrolled ? 'nav-scrolled' : ''}`}>
         <div className="marketing-logo">
           <Logo size={32} />
@@ -178,13 +121,12 @@ export default function LandingPage() {
             <span className="u-text-gradient brand-os">OS</span>
           </span>
         </div>
-        
+
         <div className="nav-center">
-          <a href="#product">Product</a>
-          <a href="#solutions">Solutions</a>
-          <a href="#features">Features</a>
-          <a href="#security">Security</a>
-          <a href="#faq">FAQ</a>
+          <a href="#product"   className={activeSection === 'product'   ? 'nav-link-active' : ''}>Product</a>
+          <a href="#solutions" className={activeSection === 'solutions' ? 'nav-link-active' : ''}>Solutions</a>
+          <a href="#features"  className={activeSection === 'features'  ? 'nav-link-active' : ''}>Features</a>
+          <a href="#security"  className={activeSection === 'security'  ? 'nav-link-active' : ''}>Security</a>
         </div>
 
         <div className="nav-actions">
@@ -195,62 +137,157 @@ export default function LandingPage() {
         </div>
       </nav>
 
+      {/* HERO SECTION */}
+      <section className="hero-landing" id="product">
+        <div className="hero-landing-inner">
+          <motion.div
+            className="hero-landing-badge"
+            initial={{ opacity: 0, y: -10 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 0.1 }}
+          >
+            <Sparkles size={13} />
+            <span>Built for GES / NaCCA-Aligned Ghanaian Schools</span>
+          </motion.div>
+
+          <motion.h1
+            className="hero-landing-headline"
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 0.2 }}
+          >
+            One connected system<br />
+            <span className="u-text-gradient">for your school.</span>
+          </motion.h1>
+
+          <motion.p
+            className="hero-landing-sub"
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 0.3 }}
+          >
+            Academics. Finance. Attendance. Reporting. Genesis OS gives school
+            administrators, teachers, and accountants a single platform built
+            for the Ghanaian school context.
+          </motion.p>
+
+          <motion.div
+            className="hero-landing-actions"
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 0.4 }}
+          >
+            <button className="btn-primary btn-primary--hero" onClick={() => setActiveModal('lead')}>
+              Book a School Demo <ArrowUpRight size={18} />
+            </button>
+            <Link to="/login" className="btn-outline-white">
+              Explore the Platform <ChevronRight size={18} />
+            </Link>
+          </motion.div>
+
+          <motion.div
+            className="hero-trust-strip"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            transition={{ delay: 0.6 }}
+          >
+            <span><ShieldCheck size={14} /> Data Isolated</span>
+            <span className="trust-divider" />
+            <span><Lock size={14} /> Role-Based Access</span>
+            <span className="trust-divider" />
+            <span><School size={14} /> JHS &amp; SHS Ready</span>
+            <span className="trust-divider" />
+            <span><GraduationCap size={14} /> NaCCA Compatible</span>
+          </motion.div>
+        </div>
+
+        <motion.div
+          className="hero-scroll-hint"
+          animate={{ y: [0, 8, 0] }}
+          transition={{ repeat: Infinity, duration: 2, ease: 'easeInOut' }}
+        >
+          <ChevronDown size={22} />
+        </motion.div>
+      </section>
+
       {/* CINEMATIC PRODUCT EXPERIENCE SCENES */}
-      <SceneOneToFour />
+      <div id="solutions"><SceneOneToFour /></div>
       <SceneFiveProductReveal />
-      <SceneSixToEight />
+      <div id="features"><SceneSixToEight /></div>
       <SceneElevenFinance />
       <SceneTwelveStudent />
       <SceneFourteenZoomOut />
 
-      {/* CHAPTER 15: SECURITY */}
-      <section className="story-chapter bg-slate" id="security" style={{ minHeight: '50vh', padding: '6rem 2rem' }}>
-        <MotionDiv 
+      {/* SECURITY */}
+      <section className="story-chapter bg-slate security-section" id="security">
+        <MotionDiv
           className="story-text-center"
           initial={{ opacity: 0, y: 30 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
         >
-          <h2 className="chapter-title">Because school information should be controlled, not scattered.</h2>
+          <h2 className="chapter-title">
+            Because school information should be<br />controlled, not scattered.
+          </h2>
+          <p className="chapter-subtitle" style={{ marginTop: '0.75rem' }}>
+            Every role sees exactly what they need. Nothing more.
+          </p>
         </MotionDiv>
+
         <div className="perspective-grid">
-          <div className="problem-card" style={{ border: 'none', background: 'transparent' }}>
-            <Lock className="u-text-slate-700" size={32} />
+          <MotionDiv className="security-card" initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ delay: 0.05 }}>
+            <div className="security-card-icon"><Lock size={24} /></div>
             <h3>Role-Based Access</h3>
-            <p>People access what they are responsible for.</p>
-          </div>
-          <div className="problem-card" style={{ border: 'none', background: 'transparent' }}>
-            <Globe className="u-text-slate-700" size={32} />
+            <p>People access what they are responsible for. Nothing more.</p>
+          </MotionDiv>
+          <MotionDiv className="security-card" initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ delay: 0.1 }}>
+            <div className="security-card-icon"><Globe size={24} /></div>
             <h3>Data Isolation</h3>
-            <p>Schools remain logically separated.</p>
-          </div>
-          <div className="problem-card" style={{ border: 'none', background: 'transparent' }}>
-            <Fingerprint className="u-text-slate-700" size={32} />
+            <p>Schools remain logically separated. Your data is yours.</p>
+          </MotionDiv>
+          <MotionDiv className="security-card" initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ delay: 0.15 }}>
+            <div className="security-card-icon"><Fingerprint size={24} /></div>
             <h3>Accountability</h3>
-            <p>Important actions can be tracked where supported.</p>
-          </div>
-          <div className="problem-card" style={{ border: 'none', background: 'transparent' }}>
-            <ShieldCheck className="u-text-slate-700" size={32} />
+            <p>Important actions are tracked and logged where supported.</p>
+          </MotionDiv>
+          <MotionDiv className="security-card" initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ delay: 0.2 }}>
+            <div className="security-card-icon"><ShieldCheck size={24} /></div>
             <h3>Controlled Permissions</h3>
             <p>Administrative capabilities are governed by permissions.</p>
+          </MotionDiv>
+        </div>
+      </section>
+
+      {/* FINAL CTA */}
+      <section className="story-chapter final-cta">
+        <MotionDiv
+          style={{ textAlign: 'center', width: '100%', maxWidth: '700px' }}
+          initial={{ opacity: 0, y: 30 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true }}
+        >
+          <h2 className="cta-headline">Your school is already running.</h2>
+          <p className="cta-subtitle">
+            Genesis OS helps you see it clearly. Book a short demonstration today.
+          </p>
+          <div className="cta-actions">
+            <button className="btn-cta-primary" onClick={() => setActiveModal('lead')}>
+              Book a School Demo <ArrowUpRight size={18} />
+            </button>
+            <a
+              href="https://wa.me/233558851197?text=Hello%20Genesis%20OS,%20I%20would%20like%20to%20book%20a%20demo."
+              className="btn-cta-whatsapp"
+              target="_blank"
+              rel="noreferrer"
+            >
+              <MessageCircle size={18} />
+              Chat on WhatsApp
+            </a>
           </div>
-        </div>
+        </MotionDiv>
       </section>
 
-      {/* CTA */}
-      <section className="story-chapter final-cta" style={{ minHeight: '40vh', padding: '6rem 2rem' }}>
-        <h2 className="chapter-title" style={{ color: 'white' }}>Your school is already running.</h2>
-        <p className="story-subtitle" style={{ color: '#cbd5e1', maxWidth: '600px', margin: '0 auto 2.5rem' }}>
-          Genesis OS helps you see it. Book a short demonstration today.
-        </p>
-        <div className="hero-actions" style={{ marginBottom: 0, justifyContent: 'center' }}>
-          <button className="btn-primary" style={{ background: 'white', color: '#0f172a' }} onClick={() => setActiveModal('lead')}>
-            Book a School Demo
-          </button>
-        </div>
-      </section>
-
-      {/* Footer (Preserved exactly as requested) */}
+      {/* FOOTER */}
       <footer className="marketing-footer">
         <div className="marketing-footer-shell">
           <div className="marketing-footer-brand">
@@ -259,47 +296,49 @@ export default function LandingPage() {
               <span>Genesis OS</span>
             </div>
             <p className="u-text-muted u-text-sm u-mb-6">
-              A calm, secure operating layer for schools that want better control, clearer governance, and smoother daily operations.
+              A calm, secure operating layer for schools that want better control,
+              clearer governance, and smoother daily operations.
             </p>
             <div className="marketing-footer-socials">
-              <Link to="/privacy" id="footer-privacy-link">Privacy policy</Link>
-              <a href="https://wa.me/233558851197" target="_blank" rel="noreferrer">WhatsApp support</a>
+              <a href="https://wa.me/233558851197" target="_blank" rel="noreferrer">WhatsApp Support</a>
+              <Link to="/privacy" id="footer-privacy-link">Privacy Policy</Link>
             </div>
           </div>
 
           <div className="marketing-footer-legal">
-            <div className="marketing-footer-legal-header">
-              <p className="marketing-footer-eyebrow" style={{ color: '#0284c7', fontWeight: 600, fontSize: '0.85rem', textTransform: 'uppercase' }}>Legal readiness</p>
-              <h3 style={{ margin: '0.5rem 0', fontSize: '1.25rem', color: '#0f172a' }}>Prepared for school review and lawyer finalisation.</h3>
-              <p style={{ color: '#475569', fontSize: '0.95rem', lineHeight: 1.5 }}>Review the current Blue Orbit Solutions Limited legal package for Genesis OS. These are pre-lawyer review drafts for launch preparation.</p>
-            </div>
-
-            <div className="marketing-footer-legal-grid">
-              <button className="marketing-footer-legal-card" onClick={() => setActiveModal('legal:privacy-policy')}>
-                <div className="marketing-footer-legal-card-top"><ShieldCheck size={16} /><span>Privacy Policy</span></div>
-                <p>How Genesis OS handles school, staff, student, parent, payment, upload, and technical data.</p>
+            <p className="marketing-footer-eyebrow" style={{ color: '#0284c7', fontWeight: 600, fontSize: '0.78rem', textTransform: 'uppercase', letterSpacing: '0.06em', marginBottom: '0.5rem' }}>
+              Legal Documents
+            </p>
+            <h3 style={{ margin: '0 0 0.4rem', fontSize: '1.05rem', color: '#0f172a', fontWeight: 700 }}>
+              Platform agreements &amp; policies
+            </h3>
+            <p style={{ color: '#64748b', fontSize: '0.875rem', lineHeight: 1.5, marginBottom: '1.25rem' }}>
+              Blue Orbit Solutions Limited — Genesis OS legal package.
+            </p>
+            <div className="marketing-footer-legal-links">
+              <button className="footer-legal-link" onClick={() => setActiveModal('legal:privacy-policy')}>
+                <ShieldCheck size={13} /> Privacy Policy
               </button>
-              <button className="marketing-footer-legal-card" onClick={() => setActiveModal('legal:terms-of-service')}>
-                <div className="marketing-footer-legal-card-top"><BookOpen size={16} /><span>Terms of Service</span></div>
-                <p>Platform terms for authorised users, student accounts, acceptable use, payments, providers, and liability alignment.</p>
+              <button className="footer-legal-link" onClick={() => setActiveModal('legal:terms-of-service')}>
+                <BookOpen size={13} /> Terms of Service
               </button>
-              <button className="marketing-footer-legal-card" onClick={() => setActiveModal('legal:school-service-agreement')}>
-                <div className="marketing-footer-legal-card-top"><School size={16} /><span>School Service Agreement</span></div>
-                <p>The Blue Orbit Solutions Limited contract framework for free launch, later per-student monthly pricing, support, and service responsibilities.</p>
+              <button className="footer-legal-link" onClick={() => setActiveModal('legal:school-service-agreement')}>
+                <School size={13} /> School Agreement
               </button>
-              <button className="marketing-footer-legal-card" onClick={() => setActiveModal('legal:data-processing-agreement')}>
-                <div className="marketing-footer-legal-card-top"><Lock size={16} /><span>Data Processing Agreement</span></div>
-                <p>Processing terms for school-controlled data, students, named launch subprocessors, incidents, export, and deletion.</p>
+              <button className="footer-legal-link" onClick={() => setActiveModal('legal:data-processing-agreement')}>
+                <Lock size={13} /> Data Processing
               </button>
-              <button className="marketing-footer-legal-card" onClick={() => setActiveModal('legal:order-form-template')}>
-                <div className="marketing-footer-legal-card-top"><FileText size={16} /><span>Order Form Template</span></div>
-                <p>The school-specific signing template for free launch dates, pricing, modules, contacts, Paystack terms, and document precedence.</p>
+              <button className="footer-legal-link" onClick={() => setActiveModal('legal:order-form-template')}>
+                <FileText size={13} /> Order Form
               </button>
             </div>
           </div>
         </div>
+
         <div className="marketing-footer-bottom">
-          <p className="u-text-muted u-text-sm">© 2026 Genesis Operating System Platform. Developed for the West African Educational Standard.</p>
+          <p className="u-text-muted u-text-sm">
+            &copy; 2026 Genesis Operating System Platform. Developed for the West African Educational Standard.
+          </p>
           <div className="marketing-footer-links">
             <Link to="/privacy">Privacy</Link>
             <a href="#security">Security</a>
@@ -308,10 +347,10 @@ export default function LandingPage() {
         </div>
       </footer>
 
-      {/* Modals (Preserved identically to keep functionality) */}
+      {/* IMAGE ZOOM MODAL */}
       <AnimatePresence>
         {activeImage && (
-          <MotionDiv 
+          <MotionDiv
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
@@ -319,58 +358,59 @@ export default function LandingPage() {
             onClick={() => { setActiveImage(null); setIsZoomed(false); }}
             style={{ zIndex: 9999, padding: '2rem' }}
           >
-            <MotionDiv 
+            <MotionDiv
               initial={{ scale: 0.95, opacity: 0 }}
               animate={{ scale: 1, opacity: 1 }}
               exit={{ scale: 0.95, opacity: 0 }}
               onClick={(e) => e.stopPropagation()}
-              style={{ 
-                position: 'relative', 
-                width: '100%', 
-                height: '100%', 
+              style={{
+                position: 'relative',
+                width: '100%',
+                height: '100%',
                 overflow: 'auto',
-                display: 'flex', 
+                display: 'flex',
                 justifyContent: isZoomed ? 'flex-start' : 'center',
                 alignItems: isZoomed ? 'flex-start' : 'center'
               }}
             >
-              <button 
-                className="modal-close" 
-                onClick={() => { setActiveImage(null); setIsZoomed(false); }} 
-                style={{ position: 'fixed', top: '1.5rem', right: '1.5rem', color: 'white', background: 'rgba(15, 23, 42, 0.6)', borderRadius: '50%', padding: '0.5rem', border: 'none', cursor: 'pointer', zIndex: 10000, backdropFilter: 'blur(4px)' }}
+              <button
+                className="modal-close"
+                onClick={() => { setActiveImage(null); setIsZoomed(false); }}
+                style={{ position: 'fixed', top: '1.5rem', right: '1.5rem', color: 'white', background: 'rgba(15,23,42,0.6)', borderRadius: '50%', padding: '0.5rem', border: 'none', cursor: 'pointer', zIndex: 10000, backdropFilter: 'blur(4px)' }}
               >
                 <X size={28} />
               </button>
-              <img 
-                src={activeImage} 
-                alt="Expanded interface view" 
+              <img
+                src={activeImage}
+                alt="Expanded interface view"
                 onClick={() => setIsZoomed(!isZoomed)}
-                style={{ 
+                style={{
                   width: isZoomed ? '250%' : 'auto',
-                  maxWidth: isZoomed ? 'none' : '100%', 
-                  maxHeight: isZoomed ? 'none' : '100%', 
-                  objectFit: 'contain', 
-                  borderRadius: '8px', 
+                  maxWidth: isZoomed ? 'none' : '100%',
+                  maxHeight: isZoomed ? 'none' : '100%',
+                  objectFit: 'contain',
+                  borderRadius: '8px',
                   boxShadow: '0 25px 50px -12px rgba(0,0,0,0.5)',
                   cursor: isZoomed ? 'zoom-out' : 'zoom-in',
                   transition: 'width 0.3s ease, max-width 0.3s ease, max-height 0.3s ease'
-                }} 
+                }}
               />
             </MotionDiv>
           </MotionDiv>
         )}
       </AnimatePresence>
 
+      {/* LEAD / LEGAL / CONFIRMATION MODAL */}
       <AnimatePresence>
         {activeModal !== 'none' && (
-          <MotionDiv 
+          <MotionDiv
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             className="modal-overlay"
             onClick={closeModal}
           >
-            <MotionDiv 
+            <MotionDiv
               initial={{ scale: 0.9, opacity: 0, y: 20 }}
               animate={{ scale: 1, opacity: 1, y: 0 }}
               exit={{ scale: 0.9, opacity: 0, y: 20 }}
@@ -381,102 +421,98 @@ export default function LandingPage() {
 
               {activeModal === 'lead' && (
                 <div className="modal-view">
-                   <h2 className="modal-title">Book a School Demo</h2>
-                   <p className="modal-subtitle">Leave your details and we will schedule a walkthrough.</p>
-                   <form className="modal-form" onSubmit={handleDeploy}>
-                      <div className="input-group">
-                        <input 
-                          type="text" 
-                          placeholder="Legal School Name" 
-                          required 
-                          value={formData.schoolName}
-                          onChange={(e) => setFormData({...formData, schoolName: e.target.value})}
-                        />
-                        <School className="input-icon" size={18} />
-                      </div>
+                  <h2 className="modal-title">Book a School Demo</h2>
+                  <p className="modal-subtitle">Leave your details and we will schedule a walkthrough.</p>
+                  <form className="modal-form" onSubmit={handleDeploy}>
+                    <div className="input-group">
+                      <input
+                        type="text"
+                        placeholder="Legal School Name"
+                        required
+                        value={formData.schoolName}
+                        onChange={(e) => setFormData({...formData, schoolName: e.target.value})}
+                      />
+                      <School className="input-icon" size={18} />
+                    </div>
 
-                      <div className="input-group">
-                        <select 
-                          required 
-                          value={formData.level}
-                          onChange={(e) => setFormData({...formData, level: e.target.value})}
-                          className="u-w-full"
-                        >
-                          <option value="">Institution Level</option>
-                          <option value="early_childhood">Pre-School (Creche/Nursery/KG)</option>
-                          <option value="primary">Primary Only (Basic 1-6)</option>
-                          <option value="jhs">Junior High Only (JHS 1-3)</option>
-                          <option value="basic">Basic School (Pre-School to JHS)</option>
-                        </select>
-                        <Layers className="input-icon" size={18} />
-                      </div>
-
-                      <div className="input-group">
-                        <input 
-                          type="email" 
-                          placeholder="Admin Email" 
-                          required 
-                          value={formData.email}
-                          onChange={(e) => setFormData({...formData, email: e.target.value})}
-                        />
-                        <Mail className="input-icon" size={18} />
-                      </div>
-
-                      <div className="input-group">
-                        <input 
-                          type="tel" 
-                          placeholder="Phone Number" 
-                          required 
-                          value={formData.phone}
-                          onChange={(e) => setFormData({...formData, phone: e.target.value})}
-                        />
-                        <Phone className="input-icon" size={18} />
-                      </div>
-
-                      <div className="input-group">
-                        <input 
-                          type="text" 
-                          placeholder="Location (City/Region)" 
-                          required 
-                          value={formData.location}
-                          onChange={(e) => setFormData({...formData, location: e.target.value})}
-                        />
-                        <MapPin className="input-icon" size={18} />
-                      </div>
-
-                      <button 
-                        type="submit" 
-                        className={`btn-primary u-w-full u-justify-center ${isDeploying ? 'u-opacity-50' : ''}`}
-                        disabled={isDeploying}
-                        style={{ marginTop: '1rem' }}
+                    <div className="input-group input-group--select">
+                      <select
+                        required
+                        value={formData.level}
+                        onChange={(e) => setFormData({...formData, level: e.target.value})}
+                        className="u-w-full"
                       >
-                        {isDeploying ? (
-                          <>
-                            <Sparkles size={18} className="loading" />
-                            Booking Demo...
-                          </>
-                        ) : (
-                          <>
-                             Book a Demo
-                             <ArrowUpRight size={16} />
-                          </>
-                        )}
-                      </button>
+                        <option value="">Institution Level</option>
+                        <option value="early_childhood">Pre-School (Creche/Nursery/KG)</option>
+                        <option value="primary">Primary Only (Basic 1-6)</option>
+                        <option value="jhs">Junior High Only (JHS 1-3)</option>
+                        <option value="basic">Basic School (Pre-School to JHS)</option>
+                      </select>
+                      <Layers className="input-icon" size={18} />
+                      <ChevronDown className="select-chevron" size={16} />
+                    </div>
 
-                      <div className="u-text-center u-text-muted u-text-xs u-my-2" style={{ margin: '1rem 0 0.5rem', textTransform: 'uppercase', letterSpacing: '0.05em' }}>OR</div>
+                    <div className="input-group">
+                      <input
+                        type="email"
+                        placeholder="Admin Email"
+                        required
+                        value={formData.email}
+                        onChange={(e) => setFormData({...formData, email: e.target.value})}
+                      />
+                      <Mail className="input-icon" size={18} />
+                    </div>
 
-                      <a 
-                        href="https://wa.me/233558851197?text=Hello%20Genesis%20OS,%20I%20would%20like%20to%20book%20a%20demo." 
-                        className="btn-secondary whatsapp-btn u-w-full u-justify-center" 
-                        target="_blank" 
-                        rel="noreferrer"
-                        style={{ display: 'flex', gap: '0.75rem', alignItems: 'center' }}
-                      >
-                        Chat on WhatsApp
-                      </a>
-                   </form>
+                    <div className="input-group">
+                      <input
+                        type="tel"
+                        placeholder="Phone Number"
+                        required
+                        value={formData.phone}
+                        onChange={(e) => setFormData({...formData, phone: e.target.value})}
+                      />
+                      <Phone className="input-icon" size={18} />
+                    </div>
+
+                    <div className="input-group">
+                      <input
+                        type="text"
+                        placeholder="Location (City/Region)"
+                        required
+                        value={formData.location}
+                        onChange={(e) => setFormData({...formData, location: e.target.value})}
+                      />
+                      <MapPin className="input-icon" size={18} />
+                    </div>
+
+                    <button
+                      type="submit"
+                      className={`btn-primary u-w-full u-justify-center ${isDeploying ? 'u-opacity-50' : ''}`}
+                      disabled={isDeploying}
+                      style={{ marginTop: '1rem' }}
+                    >
+                      {isDeploying ? (
+                        <><Sparkles size={18} className="loading" /> Booking Demo...</>
+                      ) : (
+                        <> Book a Demo <ArrowUpRight size={16} /></>
+                      )}
+                    </button>
+
+                    <div className="modal-divider">OR</div>
+
+                    <a
+                      href="https://wa.me/233558851197?text=Hello%20Genesis%20OS,%20I%20would%20like%20to%20book%20a%20demo."
+                      className="btn-whatsapp u-w-full u-justify-center"
+                      target="_blank"
+                      rel="noreferrer"
+                    >
+                      <MessageCircle size={18} />
+                      Chat on WhatsApp
+                    </a>
+                  </form>
                 </div>
               )}
+
               {activeModal?.startsWith?.('legal:') && (
                 <div className="modal-view modal-legal">
                   {(() => {
@@ -486,6 +522,7 @@ export default function LandingPage() {
                   })()}
                 </div>
               )}
+
               {activeModal === 'confirmation' && isSuccess && (
                 <div className="modal-view confirmation-view">
                   <div className="confirmation-icon-ring">
@@ -525,11 +562,12 @@ export default function LandingPage() {
                     </button>
                     <a
                       href="https://wa.me/233558851197?text=Hello%20Genesis%20OS,%20I%20just%20submitted%20a%20demo%20request."
-                      className="btn-secondary whatsapp-btn u-justify-center"
+                      className="btn-whatsapp u-justify-center"
                       target="_blank"
                       rel="noreferrer"
                       style={{ flex: 1 }}
                     >
+                      <MessageCircle size={18} />
                       WhatsApp
                     </a>
                   </div>

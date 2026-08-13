@@ -23,28 +23,28 @@ export const SceneOneToFour = () => {
       <div className="cinematic-sticky-container">
         
         {/* Scene 1 */}
-        <motion.div style={{ opacity: s1Opacity, position: 'absolute', textAlign: 'center' }}>
-          <h1 className="cinematic-huge">A school never stops moving.</h1>
+        <motion.div style={{ opacity: s1Opacity, position: 'absolute', textAlign: 'center' }} className="cinematic-scene-inner">
+          <h2 className="cinematic-huge">A school never stops moving.</h2>
         </motion.div>
 
         {/* Scene 2 */}
-        <motion.div style={{ opacity: s2Opacity, position: 'absolute', width: '100%', maxWidth: '800px', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '2rem' }}>
-           <h2 className="cinematic-statement" style={{ textAlign: 'center' }}>Every day, your school generates thousands of pieces of information.</h2>
+        <motion.div style={{ opacity: s2Opacity, position: 'absolute', width: '100%', maxWidth: '800px', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '2rem' }} className="cinematic-scene-inner">
+           <p className="cinematic-statement" style={{ textAlign: 'center' }}>Every day, your school generates thousands of pieces of information.</p>
         </motion.div>
 
         {/* Scene 3 */}
-        <motion.div style={{ opacity: s3Opacity, position: 'absolute', textAlign: 'center' }}>
-          <h1 className="cinematic-huge" style={{ color: '#94a3b8' }}>The problem isn't the information.</h1>
-          <h1 className="cinematic-huge u-mt-4">It's keeping everything connected.</h1>
+        <motion.div style={{ opacity: s3Opacity, position: 'absolute', textAlign: 'center' }} className="cinematic-scene-inner">
+          <h2 className="cinematic-huge" style={{ color: '#94a3b8' }}>The problem isn't the information.</h2>
+          <h2 className="cinematic-huge u-mt-4">It's keeping everything connected.</h2>
         </motion.div>
 
         {/* Scene 4 */}
-        <motion.div style={{ opacity: s4Opacity, scale: s4Scale, position: 'absolute', textAlign: 'center' }}>
+        <motion.div style={{ opacity: s4Opacity, scale: s4Scale, position: 'absolute', textAlign: 'center' }} className="cinematic-scene-inner">
           <div className="marketing-logo" style={{ fontSize: '3rem', justifyContent: 'center', marginBottom: '1rem' }}>
              <ShieldCheck size={64} className="u-text-cyan-400" />
           </div>
-          <h1 className="cinematic-huge u-text-gradient">GENESIS OS</h1>
-          <h2 className="cinematic-statement u-mt-4">One connected system for your school.</h2>
+          <h2 className="cinematic-huge u-text-gradient">GENESIS OS</h2>
+          <p className="cinematic-statement u-mt-4">One connected system for your school.</p>
         </motion.div>
       </div>
     </div>
@@ -88,9 +88,9 @@ export const SceneSixToEight = () => {
       <div className="cinematic-sticky-container">
         
         {/* Scene 6 */}
-        <motion.div style={{ opacity: s6Opacity, position: 'absolute', width: '100%', maxWidth: '1200px', display: 'flex', alignItems: 'center', gap: '4rem', padding: '2rem' }}>
+        <motion.div style={{ opacity: s6Opacity, position: 'absolute', width: '100%', maxWidth: '1200px', display: 'flex', alignItems: 'center', gap: '4rem', padding: '2rem' }} className="cinematic-scene-inner">
           <div style={{ flex: 1 }}>
-            <h1 className="cinematic-huge">It starts in the classroom.</h1>
+            <h2 className="cinematic-huge">It starts in the classroom.</h2>
             <p className="cinematic-statement u-mt-4">One classroom. One record at a time.</p>
           </div>
           <div style={{ flex: 1 }}>
@@ -105,8 +105,8 @@ export const SceneSixToEight = () => {
         </motion.div>
 
         {/* Scene 7 & 8 */}
-        <motion.div style={{ opacity: s7Opacity, position: 'absolute', width: '100%', maxWidth: '1200px', padding: '2rem' }}>
-          <h1 className="cinematic-huge u-mb-8 u-text-center">Then the grades start coming in.</h1>
+        <motion.div style={{ opacity: s7Opacity, position: 'absolute', width: '100%', maxWidth: '1200px', padding: '2rem' }} className="cinematic-scene-inner">
+          <h2 className="cinematic-huge u-mb-8 u-text-center">Then the grades start coming in.</h2>
           <div style={{ display: 'flex', gap: '4rem', alignItems: 'center' }}>
             <div style={{ flex: 1, position: 'relative' }}>
               <img src={gradesEntryImg} className="story-image" alt="Grades Entry" />
@@ -123,8 +123,8 @@ export const SceneSixToEight = () => {
         </motion.div>
 
         {/* Scene 9 */}
-        <motion.div style={{ opacity: s9Opacity, position: 'absolute', width: '100%', maxWidth: '1200px', padding: '2rem', display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
-          <h1 className="cinematic-huge u-text-center u-mb-8">The headmaster shouldn't have to chase information.</h1>
+        <motion.div style={{ opacity: s9Opacity, position: 'absolute', width: '100%', maxWidth: '1200px', padding: '2rem', display: 'flex', flexDirection: 'column', alignItems: 'center' }} className="cinematic-scene-inner">
+          <h2 className="cinematic-huge u-text-center u-mb-8">The headmaster shouldn't have to chase information.</h2>
           <div style={{ position: 'relative', width: '100%', maxWidth: '900px' }}>
             <img src={academicsCoreImg} className="story-image" alt="Academic Core" />
             <div className="insight-pointer" style={{ top: '25%', right: '15%' }}>
@@ -152,7 +152,7 @@ export const SceneElevenFinance = () => {
       <div className="cinematic-sticky-container">
         <motion.div style={{ opacity, y, width: '100%', maxWidth: '1200px', display: 'flex', gap: '4rem', alignItems: 'center', padding: '2rem' }}>
           <div style={{ flex: 1 }}>
-            <h1 className="cinematic-huge">And the school office has its own story.</h1>
+            <h2 className="cinematic-huge">And the school office has its own story.</h2>
             <p className="cinematic-statement u-mt-4" style={{ color: '#94a3b8' }}>Every cedi is visible, connected, and accounted for.</p>
           </div>
           <div style={{ flex: 1 }}>
@@ -172,8 +172,8 @@ export const SceneTwelveStudent = () => {
   return (
     <div ref={ref} style={{ height: "150vh", position: "relative", background: "white" }}>
       <div className="cinematic-sticky-container">
-        <motion.div style={{ opacity, textAlign: 'center' }}>
-          <h1 className="cinematic-huge u-mb-8">One student. One connected record.</h1>
+        <motion.div style={{ opacity, textAlign: 'center' }} className="cinematic-scene-inner">
+          <h2 className="cinematic-huge u-mb-8">One student. One connected record.</h2>
           <div className="student-thread" style={{ scale: 1.2 }}>
             <div className="student-avatar"><User size={48}/></div>
             <div className="thread-lines">
@@ -199,10 +199,10 @@ export const SceneFourteenZoomOut = () => {
   return (
     <div ref={ref} style={{ height: "150vh", position: "relative", background: "#020617", color: "white" }}>
       <div className="cinematic-sticky-container">
-        <motion.div style={{ scale, opacity, textAlign: 'center' }}>
-          <h1 className="cinematic-huge" style={{ fontSize: '6rem', lineHeight: 1 }}>ONE SCHOOL.</h1>
-          <h1 className="cinematic-huge" style={{ fontSize: '6rem', lineHeight: 1, color: '#94a3b8' }}>ONE CONNECTED SYSTEM.</h1>
-          <h1 className="cinematic-huge u-text-gradient u-mt-8" style={{ fontSize: '8rem' }}>GENESIS OS.</h1>
+        <motion.div style={{ scale, opacity, textAlign: 'center' }} className="cinematic-scene-inner">
+          <h2 className="cinematic-huge cinematic-huge--xl">ONE SCHOOL.</h2>
+          <h2 className="cinematic-huge cinematic-huge--xl" style={{ color: '#94a3b8' }}>ONE CONNECTED SYSTEM.</h2>
+          <h2 className="cinematic-huge cinematic-huge--xxl u-text-gradient u-mt-8">GENESIS OS.</h2>
         </motion.div>
       </div>
     </div>
