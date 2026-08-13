@@ -52,15 +52,17 @@ const TikTokEmbed = ({ videoId, username = "genesisoperatingsystem" }) => {
   }, []);
 
   return (
-    <div style={{ display: 'flex', justifyContent: 'center', width: '100%', maxWidth: '325px' }}>
-      <blockquote 
-        className="tiktok-embed" 
-        cite={`https://www.tiktok.com/@${username}/video/${videoId}`} 
-        data-video-id={videoId} 
-        style={{ maxWidth: '605px', minWidth: '325px', margin: 0, borderRadius: '12px' }}
-      >
-        <section></section>
-      </blockquote>
+    <div style={{ display: 'flex', justifyContent: 'center', width: '100%', maxWidth: '325px', height: '560px', overflow: 'hidden' }}>
+      <div style={{ transform: 'scale(0.85)', transformOrigin: 'top center', width: '100%' }}>
+        <blockquote 
+          className="tiktok-embed" 
+          cite={`https://www.tiktok.com/@${username}/video/${videoId}`} 
+          data-video-id={videoId} 
+          style={{ maxWidth: '605px', minWidth: '325px', margin: 0, borderRadius: '12px' }}
+        >
+          <section></section>
+        </blockquote>
+      </div>
     </div>
   );
 };
