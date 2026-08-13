@@ -1144,3 +1144,76 @@
   }
 }
 
+/* ============================================================
+   MOBILE-FIRST CINEMATIC SCENES OVERRIDE
+   ============================================================ */
+@media (max-width: 1024px) {
+  /* Disable 400vh scroll-jacking containers */
+  div[style*="height: 400vh"],
+  div[style*="height: 200vh"],
+  div[style*="height: 150vh"],
+  .cinematic-chapter {
+    height: auto !important;
+    min-height: auto !important;
+    padding: 4rem 0 !important;
+  }
+
+  /* Disable sticky positioning */
+  .cinematic-sticky-container {
+    position: relative !important;
+    height: auto !important;
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 4rem !important;
+    overflow: visible !important;
+  }
+
+  /* Override Framer Motion inline animations */
+  .cinematic-scene-inner,
+  .cinematic-sticky-container > div,
+  .cinematic-sticky-container > motion\.div {
+    position: relative !important;
+    opacity: 1 !important;
+    transform: none !important;
+    scale: 1 !important;
+    top: auto !important;
+    left: auto !important;
+    right: auto !important;
+    bottom: auto !important;
+    padding: 1rem !important;
+  }
+
+  /* Ensure horizontal alignment stacks */
+  .cinematic-scene-inner {
+    flex-direction: column !important;
+    gap: 2rem !important;
+  }
+
+  /* Typography scaling */
+  .cinematic-huge {
+    font-size: 2.2rem !important;
+    line-height: 1.2 !important;
+  }
+
+  /* Image scaling and horizontal scroll */
+  .story-image,
+  .cinematic-product-hero {
+    width: 100% !important;
+    height: 350px !important;
+    object-fit: cover !important;
+    object-position: left top !important;
+    border-radius: 12px !important;
+  }
+
+  /* Ensure the container of the image allows it to be full width */
+  .cinematic-scene-inner > div,
+  .cinematic-scene-inner > motion\.div {
+    width: 100% !important;
+    max-width: 100% !important;
+  }
+
+  /* Specific fix for Scene 9 Insight Pointer */
+  .insight-pointer {
+    display: none !important; /* Hide floating tooltips on mobile */
+  }
+}
