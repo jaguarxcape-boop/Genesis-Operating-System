@@ -1106,42 +1106,41 @@
 }
 
 
- @ m e d i a   ( m a x - w i d t h :   1 0 2 4 p x )   { 
-     . s t u d e n t - c o n n e c t e d - l a y o u t   { 
-         f l e x - d i r e c t i o n :   c o l u m n   ! i m p o r t a n t ; 
-         g a p :   1 . 5 r e m   ! i m p o r t a n t ; 
-     } 
-     . s t u d e n t - t h r e a d   { 
-         f l e x - d i r e c t i o n :   r o w   ! i m p o r t a n t ; 
-         o v e r f l o w - x :   a u t o ; 
-         p a d d i n g - b o t t o m :   1 r e m ; 
-         w i d t h :   1 0 0 % ; 
-         m a r g i n - b o t t o m :   1 r e m ; 
-     } 
-     . s t u d e n t - a v a t a r   {   
-         d i s p l a y :   n o n e   ! i m p o r t a n t ;   
-     } 
-     . t h r e a d - l i n e s   { 
-         f l e x - d i r e c t i o n :   r o w   ! i m p o r t a n t ; 
-         g a p :   1 r e m   ! i m p o r t a n t ; 
-         w i d t h :   m a x - c o n t e n t ; 
-     } 
-     . t h r e a d - l i n e   { 
-         w i d t h :   a u t o   ! i m p o r t a n t ; 
-         p a d d i n g :   0 . 7 5 r e m   1 . 2 5 r e m   ! i m p o r t a n t ; 
-         w h i t e - s p a c e :   n o w r a p ; 
-         f o n t - s i z e :   0 . 9 r e m   ! i m p o r t a n t ; 
-     } 
-     . t h r e a d - l i n e s : : b e f o r e   { 
-         t o p :   5 0 %   ! i m p o r t a n t ; 
-         l e f t :   0   ! i m p o r t a n t ; 
-         r i g h t :   0   ! i m p o r t a n t ; 
-         b o t t o m :   a u t o   ! i m p o r t a n t ; 
-         w i d t h :   1 0 0 %   ! i m p o r t a n t ; 
-         h e i g h t :   3 p x   ! i m p o r t a n t ; 
-         b a c k g r o u n d :   l i n e a r - g r a d i e n t ( t o   r i g h t ,   v a r ( - - t h r e a d - c o l o r ,   # 0 2 8 4 c 7 )   0 % ,   v a r ( - - t h r e a d - c o l o r ,   # 0 2 8 4 c 7 )   7 0 % ,   t r a n s p a r e n t   1 0 0 % )   ! i m p o r t a n t ; 
-         t r a n s f o r m :   t r a n s l a t e Y ( - 5 0 % )   ! i m p o r t a n t ; 
-     } 
- } 
-  
- 
+@media (max-width: 1024px) {
+  .student-connected-layout {
+    flex-direction: column !important;
+    gap: 1.5rem !important;
+  }
+  .student-thread {
+    flex-direction: row !important;
+    overflow-x: auto;
+    padding-bottom: 1rem;
+    width: 100%;
+    margin-bottom: 1rem;
+  }
+  .student-avatar { 
+    display: none !important; 
+  }
+  .thread-lines {
+    flex-direction: row !important;
+    gap: 1rem !important;
+    width: max-content;
+  }
+  .thread-line {
+    width: auto !important;
+    padding: 0.75rem 1.25rem !important;
+    white-space: nowrap;
+    font-size: 0.9rem !important;
+  }
+  .thread-lines::before {
+    top: 50% !important;
+    left: 0 !important;
+    right: 0 !important;
+    bottom: auto !important;
+    width: 100% !important;
+    height: 3px !important;
+    background: linear-gradient(to right, var(--thread-color, #0284c7) 0%, var(--thread-color, #0284c7) 70%, transparent 100%) !important;
+    transform: translateY(-50%) !important;
+  }
+}
+
