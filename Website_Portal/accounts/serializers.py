@@ -17,7 +17,7 @@ User = get_user_model()
 class TenantTokenObtainPairSerializer(TokenObtainPairSerializer):
     """
     Subdomain-aware Token Serializer that bridges the gap between 
-    React's 'username' field and Genesis OS's 'username_handle'.
+    React's 'username' field and GenesisOs's 'username_handle'.
     """
     username = serializers.CharField(write_only=True)
 

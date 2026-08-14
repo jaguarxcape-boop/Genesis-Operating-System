@@ -67,13 +67,13 @@ export default function PrivacyPolicy() {
     loadMarkdown();
     window.scrollTo({ top: 0, behavior: 'smooth' });
     const prevTitle = document.title;
-    document.title = 'Privacy Policy | Genesis OS';
+    document.title = 'Privacy Policy | GenesisOs';
     const metaDesc = document.querySelector('meta[name="description"]');
     const prevDesc = metaDesc?.getAttribute('content') ?? '';
     if (metaDesc) {
       metaDesc.setAttribute(
         'content',
-        'Read the Genesis OS Privacy Policy. Learn how we collect, use, and protect data for Ghanaian educational institutions.'
+        'Read the GenesisOs Privacy Policy. Learn how we collect, use, and protect data for Ghanaian educational institutions.'
       );
     }
     const canonical = document.querySelector('link[rel="canonical"]');
@@ -101,7 +101,7 @@ export default function PrivacyPolicy() {
     printWindow.document.write(`<!doctype html>
 <html>
   <head>
-    <title>Privacy Policy - Genesis OS</title>
+    <title>Privacy Policy - GenesisOs</title>
     <style>
       @page { margin: 0.65in; }
       * { box-sizing: border-box; }
@@ -120,7 +120,7 @@ export default function PrivacyPolicy() {
   </head>
   <body>
     <main>
-      <div class="print-meta">Last updated August 7, 2026 | Genesis OS</div>
+      <div class="print-meta">Last updated August 7, 2026 | GenesisOs</div>
       ${printableMarkup}
     </main>
   </body>
@@ -155,7 +155,7 @@ export default function PrivacyPolicy() {
         </button>
         <div className="pp-topbar-brand">
           <Globe className="pp-brand-icon" size={18} />
-          <span>Genesis OS</span>
+          <span>GenesisOs</span>
         </div>
         <div className="pp-topbar-actions">
           <button className="pp-download-btn" onClick={handleDownloadPdf} disabled={loading}>
@@ -193,7 +193,7 @@ export default function PrivacyPolicy() {
             </nav>
             <div className="pp-sidebar-badge pp-toc-drawer-badge">
               <Shield size={13} />
-              Genesis OS Privacy Notice
+              GenesisOs Privacy Notice
             </div>
           </div>
         </div>
@@ -212,7 +212,7 @@ export default function PrivacyPolicy() {
           </nav>
           <div className="pp-sidebar-badge">
             <Shield size={14} />
-            Genesis OS Privacy Notice
+            GenesisOs Privacy Notice
           </div>
         </aside>
 

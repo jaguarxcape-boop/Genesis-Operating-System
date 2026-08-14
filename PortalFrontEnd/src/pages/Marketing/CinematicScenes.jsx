@@ -134,7 +134,7 @@ export const SceneOneToFour = () => {
         {/* Scene 4 */}
         <motion.div style={{ opacity: s4Opacity, scale: s4Scale, position: 'absolute', width: '100%', maxWidth: '1000px', textAlign: 'center' }} className="cinematic-scene-inner">
            <p className="cinematic-statement u-mb-8">It shouldn't be this hard.</p>
-           <h2 className="cinematic-huge" style={{ color: '#0284c7' }}>Enter Genesis OS.</h2>
+           <h2 className="cinematic-huge" style={{ color: '#0284c7' }}>Enter GenesisOs.</h2>
         </motion.div>
       </div>
     </div>
@@ -152,7 +152,7 @@ export const SceneFiveProductReveal = () => {
       <div className="cinematic-sticky-container"><br/><br/>
           <h2 className="cinematic-huge u-mb-8 u-text-center">Financial Oversight</h2>
         <motion.div style={{ scale, opacity, width: '100%', maxWidth: '1200px', padding: '2rem' }}>
-          <img src={financeOversightImg} alt="Genesis OS Product Reveal" className="cinematic-product-hero" />
+          <img src={financeOversightImg} alt="GenesisOs Product Reveal" className="cinematic-product-hero" />
         </motion.div>
       </div>
     </div>

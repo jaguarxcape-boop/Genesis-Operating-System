@@ -191,7 +191,7 @@ def generate_assessment_template(school, assignment, students, conduct_options, 
         ws.append([]) # Spacer
         cert_row = ws.max_row + 1
         ws.merge_cells(f'A{cert_row}:H{cert_row}')
-        ws[f'A{cert_row}'] = f"Certified by Genesis Operating System | Institutional Governance Standard v2.4 | Generated on {timezone.now().strftime('%Y-%m-%d %H:%M')}"
+        ws[f'A{cert_row}'] = f"Certified by GenesisOs | Institutional Governance Standard v2.4 | Generated on {timezone.now().strftime('%Y-%m-%d %H:%M')}"
         ws[f'A{cert_row}'].font = cert_font
         ws[f'A{cert_row}'].alignment = Alignment(horizontal="left")
 

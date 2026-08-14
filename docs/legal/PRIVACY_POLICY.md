@@ -1,6 +1,6 @@
 # Privacy Policy
 
-**Genesis OS**
+**GenesisOs**
 **Effective Date:** August 7, 2026
 **Last Updated:** August 7, 2026
 
@@ -8,9 +8,9 @@
 
 ## 1. Introduction
 
-This Privacy Policy explains how Genesis OS ("Genesis OS," "we," "our," or "us") collects, uses, stores, shares, and protects personal data through the Genesis OS web application and related services.
+This Privacy Policy explains how GenesisOs ("GenesisOs," "we," "our," or "us") collects, uses, stores, shares, and protects personal data through the GenesisOs web application and related services.
 
-Genesis OS is a school-management platform used by educational institutions to manage student records, staff records, academic operations, finance, and communications. In practice, the subscribing school is usually the entity that determines the purposes and means of processing for school-related data, while Genesis OS provides the platform and technical services on the school’s behalf.
+GenesisOs is a school-management platform used by educational institutions to manage student records, staff records, academic operations, finance, and communications. In practice, the subscribing school is usually the entity that determines the purposes and means of processing for school-related data, while GenesisOs provides the platform and technical services on the school’s behalf.
 
 By using the Platform, you acknowledge that you have read and understood this Privacy Policy. If you do not agree with this policy, you should stop using the Platform.
 
@@ -18,15 +18,15 @@ By using the Platform, you acknowledge that you have read and understood this Pr
 
 ## 2. Who We Are and Our Role
 
-Genesis OS is a service provider and processor for the educational institutions that use the Platform. The school or institution that subscribes to Genesis OS is generally the data controller for the personal data it collects and instructs us to process.
+GenesisOs is a service provider and processor for the educational institutions that use the Platform. The school or institution that subscribes to GenesisOs is generally the data controller for the personal data it collects and instructs us to process.
 
-Genesis OS processes personal data to provide the service, maintain security, operate reporting and finance features, and support the school’s administrative workflows.
+GenesisOs processes personal data to provide the service, maintain security, operate reporting and finance features, and support the school’s administrative workflows.
 
 ---
 
 ## 3. Scope of This Policy
 
-This policy applies to information collected through the Genesis OS application, APIs, login flows, uploaded files, email notifications, payment integrations, and supporting infrastructure.
+This policy applies to information collected through the GenesisOs application, APIs, login flows, uploaded files, email notifications, payment integrations, and supporting infrastructure.
 
 The Platform uses tenant-based access controls, which means data belonging to one school is not intended to be visible to another school’s users.
 
@@ -63,7 +63,7 @@ We may process class or form assignments, subject data, assessment scores, exami
 Where a school uses the Platform for health or safety purposes, we may process limited medical or welfare information such as allergies, blood group, or medical conditions. This information is handled as a restricted category of personal data and is only processed where necessary for the school’s educational or safeguarding purposes.
 
 ### 5.6 Financial and payment information
-We may process fee assessments, invoices, payment histories, ledger balances, transaction references, payment statuses, and receipt-related information. Genesis OS does not normally collect raw card numbers, bank account numbers, or mobile-money PINs directly; those are handled by the payment service provider when a payment is initiated.
+We may process fee assessments, invoices, payment histories, ledger balances, transaction references, payment statuses, and receipt-related information. GenesisOs does not normally collect raw card numbers, bank account numbers, or mobile-money PINs directly; those are handled by the payment service provider when a payment is initiated.
 
 ### 5.7 Files, media, and uploads
 The Platform can store uploaded documents, images, birth certificates, report cards, BECE results, student photos, staff photos, and other files attached to school records.
@@ -102,7 +102,7 @@ We do not use personal data for advertising, behavioural marketing, or data brok
 
 ## 8. Legal Bases and Purposes
 
-Where applicable, Genesis OS processes data on the basis of:
+Where applicable, GenesisOs processes data on the basis of:
 
 - Contract: to provide the service requested by the school
 - Legitimate interests: to maintain security, protect systems, manage access, diagnose issues, and operate the Platform
@@ -115,9 +115,9 @@ The school remains responsible for deciding the lawful basis for the school’s 
 
 ## 9. Children and Guardian-Related Data
 
-Genesis OS is used in schools, and this may involve the processing of data relating to children. The Platform may allow students to access academic information or submit school-related requests through a student portal.
+GenesisOs is used in schools, and this may involve the processing of data relating to children. The Platform may allow students to access academic information or submit school-related requests through a student portal.
 
-Because the school is the institution that determines how student data is used, parents and guardians should direct questions about collection, access, correction, or deletion of child-related data to the relevant school administration. Genesis OS will support the school’s requests and provide the tools needed to manage such requests where technically feasible.
+Because the school is the institution that determines how student data is used, parents and guardians should direct questions about collection, access, correction, or deletion of child-related data to the relevant school administration. GenesisOs will support the school’s requests and provide the tools needed to manage such requests where technically feasible.
 
 ---
 
@@ -203,7 +203,7 @@ Depending on the applicable law and the role of the school as data controller, i
 - Object to certain processing activities
 - Lodge a complaint with the relevant supervisory authority
 
-Because the school typically controls the school’s own data processing and records, requests relating to student, parent, or staff data should generally be directed to the relevant school administrator or data protection contact at the school. Genesis OS will assist where possible and where technically feasible.
+Because the school typically controls the school’s own data processing and records, requests relating to student, parent, or staff data should generally be directed to the relevant school administrator or data protection contact at the school. GenesisOs will assist where possible and where technically feasible.
 
 ---
 
@@ -215,12 +215,12 @@ We may update this Privacy Policy from time to time to reflect changes to the Pl
 
 ## 18. Contact Us
 
-If you have questions about this Privacy Policy or the way Genesis OS handles personal data, please contact the Platform support team or the relevant school administrator.
+If you have questions about this Privacy Policy or the way GenesisOs handles personal data, please contact the Platform support team or the relevant school administrator.
 
-**Genesis Operating System**
+**GenesisOs**
 Email: privacy@genesisengine.org
 Website: genesisengine.org
 
 ---
 
-This Privacy Policy is intended to describe the current practices of Genesis OS as implemented in the Platform. It is provided for informational purposes and should be read together with any school-specific privacy notices or contractual terms applicable to the institution using the service.
+This Privacy Policy is intended to describe the current practices of GenesisOs as implemented in the Platform. It is provided for informational purposes and should be read together with any school-specific privacy notices or contractual terms applicable to the institution using the service.

@@ -4,7 +4,7 @@ import './ConductPointsGuide.css';
 
 /**
  * ConductPointsGuide — Slide-out documentation panel explaining the
- * Genesis OS demerit/merit points system end-to-end.
+ * GenesisOs demerit/merit points system end-to-end.
  */
 export default function ConductPointsGuide({ isOpen, onClose }) {
   if (!isOpen) return null;
@@ -18,7 +18,7 @@ export default function ConductPointsGuide({ isOpen, onClose }) {
             <BookOpen size={22} />
             <div>
               <h2>Conduct Points System</h2>
-              <p className="guide-subtitle">How demerit and merit points work in Genesis OS</p>
+              <p className="guide-subtitle">How demerit and merit points work in GenesisOs</p>
             </div>
           </div>
           <button className="guide-close-btn" onClick={onClose} aria-label="Close guide"><X size={20} /></button>

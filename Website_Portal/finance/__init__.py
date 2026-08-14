@@ -1,9 +1,9 @@
 """
-Genesis OS — Finance Platform
+GenesisOs — Finance Platform
 ==============================
 Phase 0: Finance Foundation
 
-This package is the root of the Genesis OS Finance Platform.
+This package is the root of the GenesisOs Finance Platform.
 It is intentionally kept minimal at this stage — it registers the Django app
 and serves as the namespace anchor for all future finance bounded contexts.
 

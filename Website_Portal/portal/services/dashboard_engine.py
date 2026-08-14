@@ -6,7 +6,7 @@ from portal.api.permissions import is_admin_or_manager
 
 class DashboardEngine:
     """
-    Universal Dashboard Engine for Genesis OS v2.
+    Universal Dashboard Engine for GenesisOs v2.
     Pipeline:
       User -> School Context -> Workspace Registry -> Permissions -> Widget Registry -> Structured JSON Response
     """

@@ -13,7 +13,7 @@ Why 'finance' and not 'finance_core'?
   This keeps migrations centralized and avoids cross-app FK complexity
   at the early phases of the platform's lifecycle.
 
-  If Genesis OS ever scales to require independent deployability of finance
+  If GenesisOs ever scales to require independent deployability of finance
   contexts, the sub-packages can be promoted to separate Django apps at
   that point — the FK references and permission codenames are already
   namespaced for clean separation.

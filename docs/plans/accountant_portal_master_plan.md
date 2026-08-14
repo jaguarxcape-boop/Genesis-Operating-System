@@ -1,8 +1,8 @@
-# Genesis OS — Accountant Portal Master Architecture & Implementation Specification
+# GenesisOs — Accountant Portal Master Architecture & Implementation Specification
 
 ## Executive Summary
 
-The Genesis OS Accountant Portal is an enterprise-grade financial management module designed specifically for multi-tenant educational institutions. Adhering strictly to Generally Accepted Accounting Principles (GAAP) and International Financial Reporting Standards (IFRS), it implements robust double-entry bookkeeping, complete auditability, role-based security, automated financial workflows, and resource-efficient cloud operations.
+The GenesisOs Accountant Portal is an enterprise-grade financial management module designed specifically for multi-tenant educational institutions. Adhering strictly to Generally Accepted Accounting Principles (GAAP) and International Financial Reporting Standards (IFRS), it implements robust double-entry bookkeeping, complete auditability, role-based security, automated financial workflows, and resource-efficient cloud operations.
 
 This specification serves as the authoritative implementation blueprint for developers, accountants, auditors, and school administrators.
 

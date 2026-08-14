@@ -37,7 +37,7 @@ class WidgetRegistry:
             "employee_id": staff.employee_id if staff and staff.employee_id else f"EMP-{user.id}",
             "position": designation,
             "department": dept_name,
-            "institution_name": school.name if school else "Genesis Operating System",
+            "institution_name": school.name if school else "GenesisOs",
             "institution_type": school_type,
             "active_year": active_year.year if active_year else "N/A",
             "active_term": active_term.get_term_display() if active_term else "N/A",

@@ -859,12 +859,12 @@ def get_report_card_context(student, term, enrollment):
         "finance": _get_finance_context(student, term),
         "template_id": student.school.report_card_template,
         "platform": {
-            "brand": "Genesis Operating System",
+            "brand": "GenesisOs",
             "version": "v2.4",
             "standard": "GES Calibrated",
             "verification_id": f"GOS-{str(student.uuid)[:8].upper()}-{term.id}",
             "tagline": "Certified Institutional Integrity",
-            "footer_seal": "Powered by the Genesis Operating System",
+            "footer_seal": "Powered by the GenesisOs",
         },
     }
 

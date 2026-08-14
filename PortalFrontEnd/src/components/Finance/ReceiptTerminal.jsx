@@ -143,7 +143,7 @@ const ReceiptTerminal = ({ transaction, school, onClose }) => {
             </p>
             <div className="footer-seal">
               <CheckCircle size={14} />
-              <span>Genesis OS | Institutional Verification Secured</span>
+              <span>GenesisOs | Institutional Verification Secured</span>
             </div>
           </div>
         </div>

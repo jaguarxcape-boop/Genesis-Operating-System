@@ -1,22 +1,33 @@
 import { create } from 'zustand';
 import { ENDPOINTS, PLATFORM_DOMAIN } from '../api/config';
+
+const getManifestIconSrc = (logo) => {
+    if (!logo || typeof logo !== 'string') return '/icon-512.png';
+    try {
+        return new URL(logo, window.location.origin).href;
+    } catch {
+        return '/icon-512.png';
+    }
+};
+
 const updateDynamicManifest = (name, color, logo) => {
+    const iconSrc = getManifestIconSrc(logo);
     const manifest = {
-        "name": name || "Genesis Operating System",
-        "short_name": name ? name.split(' ')[0] : "Genesis OS",
-        "description": `Official Institutional Portal for ${name || "Genesis OS"}`,
-        "start_url": window.location.origin,
+        "name": name || "GenesisOs",
+        "short_name": name ? name.split(' ')[0] : "GenesisOs",
+        "description": `Official Institutional Portal for ${name || "GenesisOs"}`,
+        "start_url": new URL("/", window.location.origin).href,
         "display": "standalone",
         "background_color": "#020617",
         "theme_color": color || "#0f172a",
         "icons": [
             {
-                "src": logo || "/icon-512.png",
+                "src": iconSrc,
                 "sizes": "512x512",
                 "type": "image/png"
             },
             {
-                "src": logo || "/icon-512.png",
+                "src": iconSrc,
                 "sizes": "192x192",
                 "type": "image/png"
             }
@@ -33,7 +44,7 @@ const updateDynamicManifest = (name, color, logo) => {
 };
 const useTenantStore = create((set, get) => ({
     schoolId: null,
-    schoolName: 'Genesis Operating System',
+    schoolName: 'GenesisOs',
     subdomain: null,
     logoUrl: null,
     primaryColor: '#06b6d4',
@@ -61,10 +72,10 @@ const useTenantStore = create((set, get) => ({
                 set({
                     isMarketingSite: true,
                     isLoading: false,
-                    schoolName: 'Genesis Operating System'
+                    schoolName: 'GenesisOs'
                 });
-                updateDynamicManifest('Genesis Operating System', '#0f172a', '/icon-512.png');
-                document.title = "Genesis Operating System | Elite Institutional Governance & Revenue Security";
+                updateDynamicManifest('GenesisOs', '#0f172a', '/icon-512.png');
+                document.title = "GenesisOs | Elite Institutional Governance & Revenue Security";
                 const metaDescription = document.querySelector('meta[name="description"]');
                 if (metaDescription) {
                     metaDescription.setAttribute('content', "The high-fidelity operating system for modern Ghanaian institutions. Secure your revenue with our Inter-School Debt Ledger and automate your GES compliance.");
@@ -86,8 +97,35 @@ const useTenantStore = create((set, get) => ({
             let targetSubdomain = hostname.replace(`.${PLATFORM_DOMAIN}`, '');
             set({ isMarketingSite: false });
 
+            // SWR (Stale-While-Revalidate) Cache implementation
+            const cacheKey = `tenant_config_${targetSubdomain}`;
+            const cachedData = sessionStorage.getItem(cacheKey);
+            if (cachedData) {
+                try {
+                    const data = JSON.parse(cachedData);
+                    set({
+                        schoolId: data.id,
+                        schoolName: data.name,
+                        subdomain: data.subdomain,
+                        logoUrl: data.logoUrl,
+                        primaryColor: data.primaryColor || '#06b6d4',
+                        motto: data.motto || '',
+                        address: data.address || '',
+                        phone: data.phone || '',
+                        email: data.email || '',
+                        resultsWithholdingThreshold: data.resultsWithholdingThreshold || 0,
+                        isLoading: false,
+                        tenantNotFound: false
+                    });
+                    updateDynamicManifest(data.name, data.primaryColor, data.logoUrl);
+                    document.title = `${data.name} | GenesisOs`;
+                } catch (e) {
+                    console.warn("Tenant cache corrupted, fetching fresh.");
+                }
+            }
 
-            // Hit the real backend endpoint
+
+            // Hit the real backend endpoint (Revalidation)
             const response = await fetch(`${ENDPOINTS.TENANT_CONFIG}?subdomain=${targetSubdomain}`);
 
             if (!response.ok) {
@@ -101,6 +139,9 @@ const useTenantStore = create((set, get) => ({
             }
 
             const data = await response.json();
+            
+            // Save fresh data to cache
+            sessionStorage.setItem(cacheKey, JSON.stringify(data));
 
             set({
                 schoolId: data.id,
@@ -118,12 +159,12 @@ const useTenantStore = create((set, get) => ({
             });
 
             updateDynamicManifest(data.name, data.primaryColor, data.logoUrl);
-            document.title = `${data.name} | Genesis OS`;
+            document.title = `${data.name} | GenesisOs`;
 
             // Dynamic Meta Description for Schools
             const metaDescription = document.querySelector('meta[name="description"]');
             if (metaDescription) {
-                metaDescription.setAttribute('content', `Welcome to the official portal for ${data.name}. Manage academics, finance, and institutional governance powered by Genesis OS.`);
+                metaDescription.setAttribute('content', `Welcome to the official portal for ${data.name}. Manage academics, finance, and institutional governance powered by GenesisOs.`);
             }
 
             let oldLink = document.querySelector("link[rel~='icon']");
@@ -144,7 +185,7 @@ const useTenantStore = create((set, get) => ({
             set({
                 error: null,
                 isLoading: false,
-                schoolName: 'Genesis Operating System'
+                schoolName: 'GenesisOs'
             });
         }
     }

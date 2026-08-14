@@ -1,4 +1,4 @@
-﻿import React, { useEffect, useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { ArrowLeft, ShieldCheck, BookOpen, Lock, School, Sparkles, Download, FileText } from 'lucide-react';
 import ReactMarkdown from 'react-markdown';
@@ -8,7 +8,7 @@ const documentCatalog = {
   '/legal/privacy-policy': {
     title: 'Privacy Policy',
     eyebrow: 'Privacy notice',
-    summary: 'How Genesis OS, operated by Blue Orbit Solutions Limited, handles school, staff, student, parent, guardian, finance, upload, and technical data.',
+    summary: 'How GenesisOs, operated by Blue Orbit Solutions Limited, handles school, staff, student, parent, guardian, finance, upload, and technical data.',
     updated: 'August 7, 2026',
     icon: ShieldCheck,
   },
@@ -71,10 +71,10 @@ export default function LegalDocumentPage({ overridePath, embedded = false } = {
         const text = await res.text();
         setMarkdown(text);
         const title = docMeta.title || (text.match(/^#\s+(.+)$/m) || [])[1] || 'Legal Document';
-        document.title = `${title} | Genesis OS`;
+        document.title = `${title} | GenesisOs`;
       } catch (err) {
         setMarkdown(`# ${docMeta.title}\n\nUnable to load this legal document at this time.`);
-        document.title = `${docMeta.title} | Genesis OS`;
+        document.title = `${docMeta.title} | GenesisOs`;
       } finally {
         setLoading(false);
         if (!embedded) {
@@ -96,7 +96,7 @@ export default function LegalDocumentPage({ overridePath, embedded = false } = {
     printWindow.document.write(`<!doctype html>
 <html>
   <head>
-    <title>${docMeta.title} - Genesis OS</title>
+    <title>${docMeta.title} - GenesisOs</title>
     <style>
       @page { margin: 0.65in; }
       * { box-sizing: border-box; }
@@ -118,7 +118,7 @@ export default function LegalDocumentPage({ overridePath, embedded = false } = {
   </head>
   <body>
     <main>
-      <div class="print-meta">Last updated ${docMeta.updated} | Genesis OS | Operated by Blue Orbit Solutions Limited</div>
+      <div class="print-meta">Last updated ${docMeta.updated} | GenesisOs | Operated by Blue Orbit Solutions Limited</div>
       ${printableMarkup}
     </main>
   </body>
@@ -177,7 +177,7 @@ export default function LegalDocumentPage({ overridePath, embedded = false } = {
               <span>Operated by Blue Orbit Solutions Limited</span>
               <span className="legal-doc-meta-pill">
                 <Sparkles size={14} />
-                Published on Genesis OS
+                Published on GenesisOs
               </span>
             </div>
           </div>

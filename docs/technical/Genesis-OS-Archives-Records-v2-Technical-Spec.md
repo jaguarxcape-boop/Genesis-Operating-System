@@ -1,4 +1,4 @@
-# Genesis OS: Institutional Archives & Records — Technical Specification v2.0
+# GenesisOs: Institutional Archives & Records — Technical Specification v2.0
 ### (Revised for Real-World Operational Workflows: Secretary, Headmaster/Assistant Headmaster, Finance Officer)
 
 **Document status:** Revision of v1.0 (baseline architectural overview)

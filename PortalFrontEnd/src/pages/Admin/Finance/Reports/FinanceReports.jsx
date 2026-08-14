@@ -2,6 +2,7 @@ import React from 'react';
 import { useNavigate } from 'react-router-dom';
 import { PATHS } from '../../../../routes/paths';
 import { PieChart, TrendingUp, BarChart, Activity, ShieldAlert, ArrowLeft } from 'lucide-react';
+import '../../AdminFinance.css';
 import GlassCard from '../../../../components/Common/GlassCard';
 
 export default function FinanceReports() {
@@ -35,7 +36,7 @@ export default function FinanceReports() {
               <h3 style={{ margin: 0, color: '#fff', fontSize: '1.1rem' }}>Trial Balance</h3>
             </div>
             <p style={{ color: 'rgba(255,255,255,0.7)', fontSize: '0.9rem', marginBottom: '1.5rem' }}>View the consolidated trial balance for the current fiscal period.</p>
-            <button className="premium-btn primary sm" onClick={() => navigate(PATHS.ADMIN.FINANCE_REPORT_TRIAL_BALANCE)}>View Report</button>
+            <button className="finance-report-btn" onClick={() => navigate(PATHS.ADMIN.FINANCE_REPORT_TRIAL_BALANCE)}>View Report</button>
           </div>
         </GlassCard>
 
@@ -49,7 +50,7 @@ export default function FinanceReports() {
               <h3 style={{ margin: 0, color: '#fff', fontSize: '1.1rem' }}>Income Statement</h3>
             </div>
             <p style={{ color: 'rgba(255,255,255,0.7)', fontSize: '0.9rem', marginBottom: '1.5rem' }}>Track revenue and expenses across your institutional charts.</p>
-            <button className="premium-btn primary sm" onClick={() => navigate(PATHS.ADMIN.FINANCE_REPORT_INCOME_STATEMENT)}>View Report</button>
+            <button className="finance-report-btn" onClick={() => navigate(PATHS.ADMIN.FINANCE_REPORT_INCOME_STATEMENT)}>View Report</button>
           </div>
         </GlassCard>
 
@@ -63,7 +64,7 @@ export default function FinanceReports() {
               <h3 style={{ margin: 0, color: '#fff', fontSize: '1.1rem' }}>Balance Sheet</h3>
             </div>
             <p style={{ color: 'rgba(255,255,255,0.7)', fontSize: '0.9rem', marginBottom: '1.5rem' }}>Review the institutional assets, liabilities, and equity balances.</p>
-            <button className="premium-btn primary sm" onClick={() => navigate(PATHS.ADMIN.FINANCE_REPORT_BALANCE_SHEET)}>View Report</button>
+            <button className="finance-report-btn" onClick={() => navigate(PATHS.ADMIN.FINANCE_REPORT_BALANCE_SHEET)}>View Report</button>
           </div>
         </GlassCard>
         
@@ -77,7 +78,7 @@ export default function FinanceReports() {
               <h3 style={{ margin: 0, color: '#fff', fontSize: '1.1rem' }}>Cash Flow Statement</h3>
             </div>
             <p style={{ color: 'rgba(255,255,255,0.7)', fontSize: '0.9rem', marginBottom: '1.5rem' }}>Monitor the inflow and outflow of cash across accounts.</p>
-            <button className="premium-btn primary sm" onClick={() => navigate(PATHS.ADMIN.FINANCE_REPORT_CASH_FLOW)}>View Report</button>
+            <button className="finance-report-btn" onClick={() => navigate(PATHS.ADMIN.FINANCE_REPORT_CASH_FLOW)}>View Report</button>
           </div>
         </GlassCard>
       </div>

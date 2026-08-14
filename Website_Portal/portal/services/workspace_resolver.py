@@ -13,7 +13,7 @@ class ResolvedWorkspace:
 
 class WorkspaceResolver:
     """
-    Decoupled Workspace Resolution Engine for Genesis OS.
+    Decoupled Workspace Resolution Engine for GenesisOs.
     Determines user operational domain (Workspace) based on Capabilities & Permissions,
     eliminating legacy title-based VP hardcoding.
     """

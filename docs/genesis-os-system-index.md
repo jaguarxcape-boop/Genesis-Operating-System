@@ -1,4 +1,4 @@
-# Genesis OS — Comprehensive System Index & Audit Report
+# GenesisOs — Comprehensive System Index & Audit Report
 **Version**: 1.0  
 **Audit Date**: 2026-07-04  
 **Auditor**: AI Systems Auditor (Full-Stack)
@@ -445,7 +445,7 @@ A class like "JHS 2 Blue" in Year N is the **same `SchoolForm` record** in Year 
 ### Knowledge Items (Explicit Facts for KI Extraction)
 
 **KI-1: Multi-Tenancy Strategy**  
-Genesis OS uses shared-database, shared-schema multi-tenancy with a `school_id` FK on every model via `TenantAwareModel`. Isolation is enforced at the manager level (`TenantAwareManager` using Python `contextvars.ContextVar`), the middleware level (`TenantMiddleware` with subdomain + header detection), and the model save level (context injection + `full_clean()`). Fail-closed: if no school context exists, queries return empty. All models have an `unfiltered_objects` manager that bypasses isolation for system-level operations.
+GenesisOs uses shared-database, shared-schema multi-tenancy with a `school_id` FK on every model via `TenantAwareModel`. Isolation is enforced at the manager level (`TenantAwareManager` using Python `contextvars.ContextVar`), the middleware level (`TenantMiddleware` with subdomain + header detection), and the model save level (context injection + `full_clean()`). Fail-closed: if no school context exists, queries return empty. All models have an `unfiltered_objects` manager that bypasses isolation for system-level operations.
 
 **KI-2: Academic Year/Term State Machine**  
 States: `INACTIVE → ACTIVE → ARCHIVED` (AcademicYear), `inactive → active → locked` (AcademicTerm). Valid transitions: Only one active year and one active term per school at any time. Term locking is a prerequisite for year archiving. Third-term sealing atomically triggers year archival. The lifecycle engine lives in `academics/lifecycle.py` with `TermRolloverManager` and `YearRolloverManager`. The Term 3 → Term 1 (new year) boundary requires: (1) ensuring next AcademicYear exists, (2) generating PromotionDecision stubs, (3) sealing third term + archiving year atomically, (4) activating new year + creating first term, (5) applying promotions to create new enrollments.

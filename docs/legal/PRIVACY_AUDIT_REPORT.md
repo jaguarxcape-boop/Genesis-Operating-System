@@ -2,11 +2,11 @@
 
 ## Executive Summary
 
-The existing privacy policy was broadly aligned with the product’s intent, but it was not fully grounded in the current implementation. The codebase shows that Genesis OS processes a wide range of student, parent, staff, academic, finance, and security data through a multi-tenant school-management platform.
+The existing privacy policy was broadly aligned with the product’s intent, but it was not fully grounded in the current implementation. The codebase shows that GenesisOs processes a wide range of student, parent, staff, academic, finance, and security data through a multi-tenant school-management platform.
 
 The updated policy now reflects the actual implementation more closely by:
 
-- clarifying the role of the school as the primary controller for school data and Genesis OS as the service provider/processor
+- clarifying the role of the school as the primary controller for school data and GenesisOs as the service provider/processor
 - covering student, guardian, staff, academic, finance, health/safety, file-upload, and security-log data
 - describing the real browser storage and authentication mechanisms used by the app
 - reflecting the actual third-party integrations used in the codebase
@@ -41,7 +41,7 @@ The earlier policy was directionally correct, but several points were too broad,
 
 - It overstated the clarity of deletion and retention automation without direct implementation evidence.
 - It described browser storage in a way that did not precisely match the app’s current session-storage pattern.
-- It did not clearly distinguish between school-controlled data processing and Genesis OS service-provider processing.
+- It did not clearly distinguish between school-controlled data processing and GenesisOs service-provider processing.
 - It could be more explicit about the fact that health/safety data is a restricted category handled in limited circumstances.
 - It should be explicit that the app uses a tenant-based system with school-level data isolation.
 
@@ -60,7 +60,7 @@ The updated policy reflects these as service providers and processors without ov
 ## Recommended Product and Governance Follow-Ups
 
 1. Ensure the public privacy notice and the school-specific onboarding materials are aligned.
-2. Confirm whether the school or Genesis OS should be listed as the named contact point for data subject requests.
+2. Confirm whether the school or GenesisOs should be listed as the named contact point for data subject requests.
 3. Add a documented data retention schedule and deletion workflow for each major data category.
 4. Review whether any special-category data should be collected only with clearly documented school-level approval and consent processes.
 5. Keep the privacy policy updated whenever new integrations, data categories, or storage mechanisms are introduced.

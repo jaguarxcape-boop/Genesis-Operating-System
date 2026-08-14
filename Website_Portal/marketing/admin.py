@@ -28,7 +28,7 @@ class InstitutionalLeadAdmin(admin.ModelAdmin):
                 
                 # Only show credential card if it's a new deployment or re-deployment
                 msg_type = messages.SUCCESS if report.get('is_new') else messages.INFO
-                prefix = "Genesis OS deployed:" if report.get('is_new') else "Genesis OS already active:"
+                prefix = "GenesisOs deployed:" if report.get('is_new') else "GenesisOs already active:"
                 
                 self.message_user(
                     request, 
@@ -72,7 +72,7 @@ class InstitutionalLeadAdmin(admin.ModelAdmin):
                     self.message_user(
                         request,
                         format_html(
-                            "🚀 <b>Genesis OS Initiated for {}</b><br>"
+                            "🚀 <b>GenesisOs Initiated for {}</b><br>"
                             "Subdomain: {}<br>"
                             "Admin Handle: {}<br>"
                             "Initial Password: <code>{}</code>",

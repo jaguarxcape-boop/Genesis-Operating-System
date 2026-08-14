@@ -1,6 +1,6 @@
-﻿# Privacy Policy
+# Privacy Policy
 
-**Genesis OS**
+**GenesisOs**
 **Operator:** Blue Orbit Solutions Limited
 **Effective Date:** August 7, 2026
 **Last Updated:** August 7, 2026
@@ -9,11 +9,11 @@
 
 ## 1. Introduction
 
-This Privacy Policy explains how Genesis OS ("Genesis OS," "we," "our," or "us") collects, uses, stores, shares, and protects personal data through the Genesis OS web application and related services.
+This Privacy Policy explains how GenesisOs ("GenesisOs," "we," "our," or "us") collects, uses, stores, shares, and protects personal data through the GenesisOs web application and related services.
 
-Genesis OS is operated by Blue Orbit Solutions Limited as a school-management platform for educational institutions. Schools use Genesis OS to manage student records, staff records, academic operations, finance, attendance, communications, reports, parent or guardian access, and student portal access.
+GenesisOs is operated by Blue Orbit Solutions Limited as a school-management platform for educational institutions. Schools use GenesisOs to manage student records, staff records, academic operations, finance, attendance, communications, reports, parent or guardian access, and student portal access.
 
-In practice, the subscribing school is usually the entity that determines the purposes and means of processing school-related data, while Genesis OS provides the platform and technical services on the school's behalf.
+In practice, the subscribing school is usually the entity that determines the purposes and means of processing school-related data, while GenesisOs provides the platform and technical services on the school's behalf.
 
 By using the Platform, you acknowledge that you have read and understood this Privacy Policy. If you do not agree with this policy, you should stop using the Platform.
 
@@ -21,9 +21,9 @@ By using the Platform, you acknowledge that you have read and understood this Pr
 
 ## 2. Who We Are and Our Role
 
-Genesis OS is operated by Blue Orbit Solutions Limited. Genesis OS is generally a service provider and processor for the educational institutions that use the Platform. The school or institution that subscribes to Genesis OS is generally the data controller for the personal data it collects and instructs us to process.
+GenesisOs is operated by Blue Orbit Solutions Limited. GenesisOs is generally a service provider and processor for the educational institutions that use the Platform. The school or institution that subscribes to GenesisOs is generally the data controller for the personal data it collects and instructs us to process.
 
-Genesis OS processes personal data to provide the service, maintain security, operate reporting and finance features, support student and parent access, and support the school's administrative workflows.
+GenesisOs processes personal data to provide the service, maintain security, operate reporting and finance features, support student and parent access, and support the school's administrative workflows.
 
 Blue Orbit Solutions Limited's registration number, registered office, data protection supervisor details, and formal complaint route should be added to the final public version before customer launch.
 
@@ -31,7 +31,7 @@ Blue Orbit Solutions Limited's registration number, registered office, data prot
 
 ## 3. Scope of This Policy
 
-This policy applies to information collected through the Genesis OS application, APIs, login flows, uploaded files, email notifications, payment integrations, and supporting infrastructure.
+This policy applies to information collected through the GenesisOs application, APIs, login flows, uploaded files, email notifications, payment integrations, and supporting infrastructure.
 
 The Platform uses tenant-based access controls, which means data belonging to one school is not intended to be visible to another school's users.
 
@@ -71,9 +71,9 @@ Where a school uses the Platform for health or safety purposes, we may process l
 ### 5.6 Financial and payment information
 We may process fee assessments, invoices, payment histories, ledger balances, transaction references, payment statuses, and receipt-related information.
 
-Genesis OS may provide payment links or payment integrations through Paystack. Genesis OS does not normally collect raw card numbers, bank account numbers, or mobile-money PINs directly; those are handled by Paystack or the relevant payment method provider when a payment is initiated.
+GenesisOs may provide payment links or payment integrations through Paystack. GenesisOs does not normally collect raw card numbers, bank account numbers, or mobile-money PINs directly; those are handled by Paystack or the relevant payment method provider when a payment is initiated.
 
-Unless expressly agreed otherwise with a School, Genesis OS does not hold, pool, control, or settle school fee funds on behalf of the School.
+Unless expressly agreed otherwise with a School, GenesisOs does not hold, pool, control, or settle school fee funds on behalf of the School.
 
 ### 5.7 Files, media, and uploads
 The Platform can store uploaded documents, images, birth certificates, report cards, BECE results, student photos, staff photos, and other files attached to school records.
@@ -113,7 +113,7 @@ We do not use personal data for advertising, behavioural marketing, or data brok
 
 ## 8. Legal Bases and Purposes
 
-Where applicable, Genesis OS processes data on the basis of:
+Where applicable, GenesisOs processes data on the basis of:
 
 - Contract: to provide the service requested by the school
 - Legitimate interests: to maintain security, protect systems, manage access, diagnose issues, and operate the Platform
@@ -126,13 +126,13 @@ The school remains responsible for deciding the lawful basis for the school's ow
 
 ## 9. Children and Student Data
 
-Genesis OS is used in schools, and this may involve the processing of data relating to children. The Platform may allow students to access academic information, portal features, or school-related workflows through direct student accounts.
+GenesisOs is used in schools, and this may involve the processing of data relating to children. The Platform may allow students to access academic information, portal features, or school-related workflows through direct student accounts.
 
 Student accounts are created or authorised by school administrators. The School is responsible for deciding which students receive accounts and for providing any parent or guardian notices or approvals required by applicable law or school policy.
 
-Because the School determines how student data is used, parents and guardians should direct questions about collection, access, correction, or deletion of child-related data to the relevant school administration. Genesis OS will support the school's requests and provide tools needed to manage such requests where reasonably possible and technically feasible.
+Because the School determines how student data is used, parents and guardians should direct questions about collection, access, correction, or deletion of child-related data to the relevant school administration. GenesisOs will support the school's requests and provide tools needed to manage such requests where reasonably possible and technically feasible.
 
-Genesis OS does not knowingly sell student data, broker student data, use student data for advertising, or use student data for behavioural marketing.
+GenesisOs does not knowingly sell student data, broker student data, use student data for advertising, or use student data for behavioural marketing.
 
 ---
 
@@ -172,7 +172,7 @@ The Platform currently uses or may use the following service providers for launc
 - Neon for cloud database services
 - Brevo for transactional email
 
-These providers may process personal data on our behalf as part of delivering the service. Provider processing locations, retention periods, and configuration details should be confirmed in the Genesis OS subprocessor schedule before customer signature.
+These providers may process personal data on our behalf as part of delivering the service. Provider processing locations, retention periods, and configuration details should be confirmed in the GenesisOs subprocessor schedule before customer signature.
 
 ---
 
@@ -195,7 +195,7 @@ We implement technical and organisational safeguards intended to protect persona
 - Storage controls for uploaded files and school records
 - Use of established cloud providers for hosting, database, media, email, payment, and monitoring services
 
-No system is completely secure, and users should also protect their own login credentials. Genesis OS should not claim specific certifications, complete security, or verified encryption-at-rest status unless confirmed for the deployed production environment.
+No system is completely secure, and users should also protect their own login credentials. GenesisOs should not claim specific certifications, complete security, or verified encryption-at-rest status unless confirmed for the deployed production environment.
 
 ---
 
@@ -225,7 +225,7 @@ Depending on the applicable law and the role of the school as data controller, i
 - Object to certain processing activities
 - Lodge a complaint with the relevant supervisory authority
 
-Because the school typically controls the school's own data processing and records, requests relating to student, parent, guardian, or staff data should generally be directed to the relevant school administrator or data protection contact at the school. Genesis OS will assist where possible and where technically feasible.
+Because the school typically controls the school's own data processing and records, requests relating to student, parent, guardian, or staff data should generally be directed to the relevant school administrator or data protection contact at the school. GenesisOs will assist where possible and where technically feasible.
 
 ---
 
@@ -237,9 +237,9 @@ We may update this Privacy Policy from time to time to reflect changes to the Pl
 
 ## 18. Contact Us
 
-If you have questions about this Privacy Policy or the way Genesis OS handles personal data, please contact the Platform support team or the relevant school administrator.
+If you have questions about this Privacy Policy or the way GenesisOs handles personal data, please contact the Platform support team or the relevant school administrator.
 
-**Genesis OS**  
+**GenesisOs**  
 Operated by Blue Orbit Solutions Limited  
 Email: privacy@genesisengine.org  
 Website: genesisengine.org
@@ -248,4 +248,4 @@ The final customer-facing version should add Blue Orbit Solutions Limited's regi
 
 ---
 
-This Privacy Policy is intended to describe the current practices of Genesis OS as implemented in the Platform. It is provided for informational purposes and should be read together with any school-specific privacy notices or contractual terms applicable to the institution using the service.
+This Privacy Policy is intended to describe the current practices of GenesisOs as implemented in the Platform. It is provided for informational purposes and should be read together with any school-specific privacy notices or contractual terms applicable to the institution using the service.

@@ -263,7 +263,7 @@ def prepare_term_data(school, active_year, term_choice):
     print("Term preparation complete.")
 
 def prepare_term():
-    print("=== Genesis OS: Prepare Term for Sealing ===")
+    print("=== GenesisOs: Prepare Term for Sealing ===")
     
     # 1. Resolve school by subdomain
     subdomain = get_school_subdomain()

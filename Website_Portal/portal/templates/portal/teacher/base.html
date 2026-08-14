@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>{% block title %}Teacher Portal{% endblock %} | {{ request.user.school.name|default:"Genesis Operating System" }}</title>
+    <title>{% block title %}Teacher Portal{% endblock %} | {{ request.user.school.name|default:"GenesisOs" }}</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
     <style>
         :root {
@@ -132,7 +132,7 @@
 <body>
     <nav class="navbar navbar-expand-lg navbar-dark">
         <div class="container-fluid">
-            <span class="navbar-brand">{{ request.user.school.name|default:"Genesis Operating System" }} - Teacher</span>
+            <span class="navbar-brand">{{ request.user.school.name|default:"GenesisOs" }} - Teacher</span>
         </div>
     </nav>
 
@@ -173,7 +173,7 @@
     </div>
     
     <footer>
-        <p>&copy; {% now "Y" %} {{ request.user.school.name|default:"Genesis Operating System" }}. All rights reserved.</p>
+        <p>&copy; {% now "Y" %} {{ request.user.school.name|default:"GenesisOs" }}. All rights reserved.</p>
     </footer>
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>

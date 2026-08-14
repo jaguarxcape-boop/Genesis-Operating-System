@@ -6,7 +6,7 @@ import './GenesisLoader.css';
 
 const GenesisLoader = ({ 
   loading = false, 
-  message = "Calibrating Genesis Operating System...",
+  message = "Calibrating GenesisOs...",
   fullScreen = false 
 }) => {
   const [show, setShow] = useState(loading);
@@ -43,7 +43,7 @@ const GenesisLoader = ({
                 transition={{ duration: 2, repeat: Infinity, ease: "linear" }}
               />
               <div className="loader-central-icon">
-                <img src={logo} alt="Genesis OS Logo" className="icon-crown-premium" style={{ objectFit: 'contain' }} />
+                <img src={logo} alt="GenesisOs Logo" className="icon-crown-premium" style={{ objectFit: 'contain' }} />
               </div>
             </div>
             

@@ -1,4 +1,4 @@
-﻿# Genesis OS Pre-Launch Legal and Contractual Audit
+# GenesisOs Pre-Launch Legal and Contractual Audit
 
 **Audit date:** August 7, 2026
 **Disclaimer:** Legal-risk and drafting-quality audit only; not legal advice or legal certification.
@@ -6,7 +6,7 @@
 
 ## 1. Executive Summary
 
-Genesis OS should not sign its first school customer using the four documents exactly as written. The documents are directionally appropriate, but still skeletal for a school SaaS platform processing student, parent, staff, academic, finance, authentication, uploaded-file, technical, and payment-reference data.
+GenesisOs should not sign its first school customer using the four documents exactly as written. The documents are directionally appropriate, but still skeletal for a school SaaS platform processing student, parent, staff, academic, finance, authentication, uploaded-file, technical, and payment-reference data.
 
 The Privacy Policy is the strongest document because it describes many actual data practices. The DPA is directionally correct but incomplete for controller/processor allocation, subprocessors, breach handling, transfer mechanics, audit assistance, retention, and deletion. The School Service Agreement is too thin to serve as the primary commercial contract. The Terms of Service are closer to a short website terms page than a SaaS end-user/customer terms instrument.
 
@@ -18,10 +18,10 @@ Primary pre-launch risks are unclear legal entity identity, missing order form h
 
 | Area | Rating | Reason |
 |---|---:|---|
-| Contracting party identity | CRITICAL | Genesis OS legal entity, address, registration and contracting capacity are not identified. |
+| Contracting party identity | CRITICAL | GenesisOs legal entity, address, registration and contracting capacity are not identified. |
 | Commercial terms | HIGH | Pricing, taxes, refunds, renewals, failed payments, cancellation and suspension cure periods are absent. |
 | DPA completeness | HIGH | No full processing schedule, subprocessor approval model, international transfer mechanics, audit rights, or detailed deletion/backup terms. |
-| Children's/student data | HIGH | Documents mention minors, but do not fully allocate school vs Genesis OS responsibilities. |
+| Children's/student data | HIGH | Documents mention minors, but do not fully allocate school vs GenesisOs responsibilities. |
 | Liability | HIGH | Service Agreement and Terms do not align; carve-outs and indemnities are missing. |
 | Privacy accuracy | MEDIUM-HIGH | Mostly plausible, but provider names, regions, retention periods and deletion workflows remain unconfirmed. |
 | Frontend legal publication | MEDIUM | Public legal pages/downloads are useful, but public standard docs must not replace signed school-specific contract terms. |
@@ -29,7 +29,7 @@ Primary pre-launch risks are unclear legal entity identity, missing order form h
 ## 3. Legal Relationship Map
 
 ```text
-Genesis OS
+GenesisOs
   |
   +-- School / subscribing institution
   |     +-- Students
@@ -47,13 +47,13 @@ Genesis OS
 
 | Question | Current answer | Audit view |
 |---|---|---|
-| Who contracts? | Genesis OS and School; users accept Terms. | Incomplete because Genesis OS legal entity and document hierarchy are unclear. |
+| Who contracts? | GenesisOs and School; users accept Terms. | Incomplete because GenesisOs legal entity and document hierarchy are unclear. |
 | Who is customer? | School. | Mostly clear. Terms should say parents/students/staff access through School, not as independent customers unless separately agreed. |
-| Who owns data? | School owns school records; Genesis OS owns platform. | Good baseline, but needs limited licence to process/display/host data. |
-| Who determines purposes? | School generally controller; Genesis OS processor. | Directionally correct, but DPA hedges too much and should identify Genesis OS independent-controller activities. |
+| Who owns data? | School owns school records; GenesisOs owns platform. | Good baseline, but needs limited licence to process/display/host data. |
+| Who determines purposes? | School generally controller; GenesisOs processor. | Directionally correct, but DPA hedges too much and should identify GenesisOs independent-controller activities. |
 | Who manages users? | School manages accounts/roles/credentials. | Good baseline, but needs staff departure, misuse, emergency access and admin-control detail. |
 | Who gets authority for children's data? | School. | Correct direction, too thin for launch. |
-| Who handles rights requests? | School; Genesis OS assists. | Correct structure, but no workflow, timing, verification or escalation. |
+| Who handles rights requests? | School; GenesisOs assists. | Correct structure, but no workflow, timing, verification or escalation. |
 | Who pays? | School. | Commercial terms are missing. |
 
 Key ambiguity: Terms, Service Agreement, DPA and Privacy Policy all apply in overlapping ways, but no order-of-precedence clause tells a school which document wins if provisions conflict.
@@ -71,11 +71,11 @@ Verified sources consulted:
 
 DPC guidance indicates organisations processing personal data should register, renew registration every two years, appoint/train a data protection supervisor, publish an organisational privacy policy, inform data subjects of key processing details, and comply with data protection principles. The Privacy Policy supports openness but the documents do not confirm DPC registration, data protection supervisor, registered entity, address, or complaint route.
 
-Cybersecurity Act licensing appears focused on providers of cybersecurity services for reward. **UNVERIFIED LEGAL PROPOSITION:** Genesis OS likely does not need CSA cybersecurity-service licensing merely because it secures its own SaaS platform, unless it offers cybersecurity services separately. Ghanaian lawyer confirmation is recommended.
+Cybersecurity Act licensing appears focused on providers of cybersecurity services for reward. **UNVERIFIED LEGAL PROPOSITION:** GenesisOs likely does not need CSA cybersecurity-service licensing merely because it secures its own SaaS platform, unless it offers cybersecurity services separately. Ghanaian lawyer confirmation is recommended.
 
-Electronic contracting matters because Genesis OS relies on order forms, onboarding records and online terms. **UNVERIFIED LEGAL PROPOSITION:** Ghana electronic transaction/e-signature requirements should be checked for clickwrap/order-form acceptance logs.
+Electronic contracting matters because GenesisOs relies on order forms, onboarding records and online terms. **UNVERIFIED LEGAL PROPOSITION:** Ghana electronic transaction/e-signature requirements should be checked for clickwrap/order-form acceptance logs.
 
-Payments matter because implementation references Paystack and provider choices including Hubtel. If Genesis OS only integrates payment providers and never holds funds, risk is lower. If Genesis OS receives, pools, controls or settles school funds, payment regulatory advice should be obtained.
+Payments matter because implementation references Paystack and provider choices including Hubtel. If GenesisOs only integrates payment providers and never holds funds, risk is lower. If GenesisOs receives, pools, controls or settles school funds, payment regulatory advice should be obtained.
 
 ## 5. School Service Agreement Audit
 
@@ -85,7 +85,7 @@ Payments matter because implementation references Paystack and provider choices 
 - **Affected clause:** section 1
 - **Why it matters:** The school cannot identify the contracting party for enforcement, notices, tax, DPC registration, invoices or liability.
 - **Recommended solution:** Insert full legal name, registration number, registered office, tax/VAT status if applicable, and contact address.
-- **Drafting approach:** "[Legal Entity Name], a company incorporated in Ghana with registration number [x], trading as Genesis OS..."
+- **Drafting approach:** "[Legal Entity Name], a company incorporated in Ghana with registration number [x], trading as GenesisOs..."
 - **Lawyer review:** Strongly recommended.
 
 ### SSA-2: Order form and document hierarchy missing
@@ -127,7 +127,7 @@ Payments matter because implementation references Paystack and provider choices 
 - **Risk:** HIGH
 - **Affected clause:** section 12
 - **Related clauses:** Terms section 9; DPA silent
-- **Why it matters:** The Service Agreement has a Genesis OS cap; the Terms only excludes indirect damages. No indemnities or carve-outs for IP, confidentiality, data protection, payment obligations, fraud/wilful misconduct beyond the current carve-out.
+- **Why it matters:** The Service Agreement has a GenesisOs cap; the Terms only excludes indirect damages. No indemnities or carve-outs for IP, confidentiality, data protection, payment obligations, fraud/wilful misconduct beyond the current carve-out.
 - **Recommended solution:** Harmonise liability across documents and decide higher/uncapped carve-outs.
 - **Lawyer review:** Strongly recommended.
 
@@ -152,7 +152,7 @@ Payments matter because implementation references Paystack and provider choices 
 - **Risk:** HIGH
 - **Affected clause:** section 1
 - **Why it matters:** The DPA says roles may vary. That is true but not enough. Schools need a default allocation.
-- **Recommended solution:** State that for school records, School is controller and Genesis OS is processor. Separately identify Genesis OS independent-controller activities, if any: account administration, support records, billing, legal compliance, security logs, business contacts.
+- **Recommended solution:** State that for school records, School is controller and GenesisOs is processor. Separately identify GenesisOs independent-controller activities, if any: account administration, support records, billing, legal compliance, security logs, business contacts.
 - **Lawyer review:** Strongly recommended.
 
 ### DPA-2: Processing schedule missing
@@ -225,14 +225,14 @@ Payments matter because implementation references Paystack and provider choices 
 - **Risk:** MEDIUM
 - **Affected clause:** section 8
 - **Why it matters:** School operations involving minors may not always rely on consent. Overstating consent can create operational problems.
-- **Recommended solution:** Clarify that School determines lawful basis for school-controlled records; Genesis OS processes under contract/instructions; consent only where actually obtained and applicable.
+- **Recommended solution:** Clarify that School determines lawful basis for school-controlled records; GenesisOs processes under contract/instructions; consent only where actually obtained and applicable.
 
 ### PP-4: Children's data section too short
 
 - **Risk:** HIGH
 - **Affected clause:** section 9
 - **Why it matters:** Basic-school platform processes minors' academic, attendance, conduct, finance, guardian and possibly health/safety information.
-- **Recommended solution:** Expand with school authority, guardian requests through school, Genesis OS assistance, access controls, limited use and sensitive-data caution.
+- **Recommended solution:** Expand with school authority, guardian requests through school, GenesisOs assistance, access controls, limited use and sensitive-data caution.
 - **Lawyer review:** Strongly recommended.
 
 ### PP-5: Retention too indefinite
@@ -284,7 +284,7 @@ Payments matter because implementation references Paystack and provider choices 
 
 - **Risk:** MEDIUM-HIGH
 - **Affected clause:** section 5
-- **Why it matters:** Genesis OS needs a limited licence to host, process, display, transmit, back up and support user/school content.
+- **Why it matters:** GenesisOs needs a limited licence to host, process, display, transmit, back up and support user/school content.
 - **Recommended solution:** Add limited service-operation licence without ownership transfer.
 
 ### TOS-5: Liability and indemnity missing/inconsistent
@@ -298,7 +298,7 @@ Payments matter because implementation references Paystack and provider choices 
 
 | Issue | Service Agreement | DPA | Privacy Policy | Terms | Consistent? |
 |---|---|---|---|---|---|
-| Legal entity | Generic Genesis OS | Generic | Generic plus email/site | Generic | No: legal identity missing everywhere. |
+| Legal entity | Generic GenesisOs | Generic | Generic plus email/site | Generic | No: legal identity missing everywhere. |
 | Customer | School | School | School usually controller | User or organisation | Partly: Terms need hierarchy. |
 | Data ownership | School owns records | Not explicit | School controls records | School retains rights | Mostly, but DPA should repeat. |
 | Controller/processor | Points to DPA | School generally controller, Genesis processor | Same | Refers to privacy/DPA | Partly: DPA is too hedged. |
@@ -319,9 +319,9 @@ Payments matter because implementation references Paystack and provider choices 
 
 **Legal requirement:** Verified Ghana sources establish general data-protection duties of openness, lawfulness, purpose limitation, security safeguards, retention not longer than necessary, data-subject participation, privacy-policy publication and DPC registration. I did not verify a Ghana-specific children's online privacy law equivalent to COPPA, and I do not assume GDPR or foreign laws apply.
 
-**Contractual requirement:** Because Genesis OS targets basic schools, contracts should expressly allocate responsibility for student/minor data, parent/guardian notices, authority to provide records, guardian access/correction/deletion requests, student portal access, staff access, sensitive health/safety information, disclosures, retention and breach escalation.
+**Contractual requirement:** Because GenesisOs targets basic schools, contracts should expressly allocate responsibility for student/minor data, parent/guardian notices, authority to provide records, guardian access/correction/deletion requests, student portal access, staff access, sensitive health/safety information, disclosures, retention and breach escalation.
 
-**Good practice:** Add a Student and Guardian Data annex. State that Genesis OS will not sell, broker or use student data for advertising. The Privacy Policy already says no advertising/data brokering; retain that commitment.
+**Good practice:** Add a Student and Guardian Data annex. State that GenesisOs will not sell, broker or use student data for advertising. The Privacy Policy already says no advertising/data brokering; retain that commitment.
 
 **Current implementation:** Available docs/code show student profiles, guardian data, academic records, attendance, conduct/discipline, finance, uploaded files/photos/documents, account/session data and audit/security logs. Tenant isolation, role-based controls and sessionStorage/JWT are implemented.
 
@@ -402,7 +402,7 @@ The documents are not overly aggressive; incompleteness is the larger issue. Sch
 ## 16. Drafting/Language Issues
 
 - Customer-facing source docs still include draft-review language.
-- Encoding artifacts appear in text, e.g. `schoolâ€™s`, `â€œLast Updatedâ€`.
+- Encoding artifacts appear in text, e.g. `school’s`, `“Last Updated”`.
 - Definitions are missing or inconsistent: School, User, Platform, Services, School Data, Personal Data, Confidential Information, Controller, Processor.
 - Capitalisation of defined terms is inconsistent.
 - DPA should be restructured into main terms plus schedules.
@@ -413,7 +413,7 @@ The documents are not overly aggressive; incompleteness is the larger issue. Sch
 
 ### A. Corporate/legal entity
 
-1. What is the exact legal entity operating Genesis OS? Affects all documents.
+1. What is the exact legal entity operating GenesisOs? Affects all documents.
 2. Is it Ghana-incorporated, and what are registration number, address, TIN/VAT details? Affects contract, tax, DPC and notices.
 
 ### B. Business model
@@ -428,13 +428,13 @@ The documents are not overly aggressive; incompleteness is the larger issue. Sch
 
 ### D. Payments
 
-7. Does Genesis OS ever receive, hold, pool, control or settle school fee funds? Affects payment regulatory/legal risk.
+7. Does GenesisOs ever receive, hold, pool, control or settle school fee funds? Affects payment regulatory/legal risk.
 8. Which payment providers are live at launch: Paystack, Hubtel, both, neither? Affects Privacy/DPA/subprocessors.
 9. What are refund/cancellation/failed payment policies? Affects Service Agreement and Terms.
 
 ### E. Data processing
 
-10. Has Genesis OS registered with Ghana DPC or will it before launch? Affects Privacy/DPA.
+10. Has GenesisOs registered with Ghana DPC or will it before launch? Affects Privacy/DPA.
 11. Who is the data protection supervisor/contact? Affects Privacy Policy.
 
 ### F. Children's data
@@ -455,7 +455,7 @@ The documents are not overly aggressive; incompleteness is the larger issue. Sch
 ### I. Data retention
 
 18. What are retention periods for active schools, terminated schools, backups, audit logs, finance records and support logs? Affects all data documents.
-19. Can Genesis OS technically delete tenant data while preserving required audit/payment records? Affects deletion promises.
+19. Can GenesisOs technically delete tenant data while preserving required audit/payment records? Affects deletion promises.
 
 ### J. Security
 
@@ -464,12 +464,12 @@ The documents are not overly aggressive; incompleteness is the larger issue. Sch
 
 ### K. International users
 
-22. Will Genesis OS serve schools outside Ghana? Affects foreign law analysis.
+22. Will GenesisOs serve schools outside Ghana? Affects foreign law analysis.
 
 ### L. Intellectual property
 
-23. May Genesis OS use school names/logos in marketing? Affects publicity clause.
-24. May Genesis OS use aggregated/anonymised usage data to improve product? Affects Privacy/DPA/Terms.
+23. May GenesisOs use school names/logos in marketing? Affects publicity clause.
+24. May GenesisOs use aggregated/anonymised usage data to improve product? Affects Privacy/DPA/Terms.
 
 ### M. Dispute resolution
 
@@ -498,11 +498,11 @@ Suggested clause snippets:
 
 **Order of precedence:** If there is any conflict, the following order applies unless expressly stated otherwise: signed Order Form, DPA, School Service Agreement, Terms of Service, Privacy Policy and documentation.
 
-**School authority:** The School represents that it has the authority required under applicable law and school policies to provide School Data, including student, parent/guardian, staff, academic, attendance, conduct, finance and uploaded records, to Genesis OS for processing through the Services.
+**School authority:** The School represents that it has the authority required under applicable law and school policies to provide School Data, including student, parent/guardian, staff, academic, attendance, conduct, finance and uploaded records, to GenesisOs for processing through the Services.
 
-**Limited data licence:** The School grants Genesis OS a limited, non-exclusive licence to host, store, copy, transmit, display, process and otherwise use School Data solely as necessary to provide, secure, support and maintain the Services in accordance with the Agreement and DPA.
+**Limited data licence:** The School grants GenesisOs a limited, non-exclusive licence to host, store, copy, transmit, display, process and otherwise use School Data solely as necessary to provide, secure, support and maintain the Services in accordance with the Agreement and DPA.
 
-**Incident notice:** Genesis OS will notify the School without undue delay after becoming aware of a confirmed or reasonably suspected personal data incident affecting School Data, including known facts, affected data categories, likely consequences, mitigation steps and a contact point.
+**Incident notice:** GenesisOs will notify the School without undue delay after becoming aware of a confirmed or reasonably suspected personal data incident affecting School Data, including known facts, affected data categories, likely consequences, mitigation steps and a contact point.
 
 ## 19. Final Risk Scorecard
 
@@ -559,7 +559,7 @@ This is an analytical risk score, not a legal certification.
 3. Children's/minors' data language.
 4. International transfers.
 5. Liability caps and data protection carve-outs.
-6. Payment regulatory risk if Genesis OS touches funds.
+6. Payment regulatory risk if GenesisOs touches funds.
 7. Electronic contracting/order form acceptance under Ghana law.
 8. Ghana dispute venue/courts/mediation/arbitration choice.
 

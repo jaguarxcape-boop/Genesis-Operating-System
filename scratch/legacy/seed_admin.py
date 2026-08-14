@@ -25,7 +25,7 @@ def seed_superuser():
 
     # Check if any superuser already exists
     if not User.objects.filter(is_superuser=True).exists():
-        print(f">>> Initializing Genesis OS Platform Admin: {username}...")
+        print(f">>> Initializing GenesisOs Platform Admin: {username}...")
         try:
             User.objects.create_superuser(
                 username=username,

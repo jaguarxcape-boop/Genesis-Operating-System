@@ -1,5 +1,5 @@
 """
-API Serializers for the Genesis OS Portal REST API.
+API Serializers for the GenesisOs Portal REST API.
 Each serializer controls what data shape is sent to / accepted from the React frontend.
 """
 from django.contrib.auth.password_validation import validate_password

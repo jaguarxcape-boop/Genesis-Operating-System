@@ -1,6 +1,6 @@
-# Genesis OS Legal Documents
+# GenesisOs Legal Documents
 
-This folder contains draft legal documentation for Genesis OS to support a first school launch.
+This folder contains draft legal documentation for GenesisOs to support a first school launch.
 
 These documents are intended to be reviewed and adapted by a qualified Ghanaian lawyer before execution.
 

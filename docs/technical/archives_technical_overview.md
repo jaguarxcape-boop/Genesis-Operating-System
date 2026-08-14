@@ -1,6 +1,6 @@
-# Genesis OS: Archives & Records Technical Overview
+# GenesisOs: Archives & Records Technical Overview
 
-This document provides a detailed breakdown of the backend architecture, state management, components, styling, and data formats for the **Institutional Archives & Records** system in Genesis OS.
+This document provides a detailed breakdown of the backend architecture, state management, components, styling, and data formats for the **Institutional Archives & Records** system in GenesisOs.
 
 ---
 

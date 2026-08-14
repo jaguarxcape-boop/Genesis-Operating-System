@@ -121,7 +121,7 @@ export const getInstitutionalUrl = (subdomain, path = '') => {
 };
 
 /**
- * Returns the root URL of the Genesis OS platform (Landing Page).
+ * Returns the root URL of the GenesisOs platform (Landing Page).
  */
 export const getPlatformRootUrl = () => {
     const protocol = window.location.protocol;

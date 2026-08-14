@@ -32,7 +32,7 @@ export default function UnknownSchool() {
         <h1 className="error-title">Institutional Not Found</h1>
         <p className="error-description">
           The school or institution you are looking for is not currently registered on the 
-          <strong> Genesis OS Platform</strong>.
+          <strong> GenesisOs Platform</strong>.
         </p>
 
         <div className="guidance-box">

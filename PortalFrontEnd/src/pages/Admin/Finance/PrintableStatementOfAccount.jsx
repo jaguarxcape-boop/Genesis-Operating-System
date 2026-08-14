@@ -1,5 +1,6 @@
 import React from 'react';
 import { QrCode } from 'lucide-react';
+import '../AdminFinance.css';
 import './StudentLedger.css';
 
 export default function PrintableStatementOfAccount({ ledgerData }) {
@@ -166,7 +167,7 @@ export default function PrintableStatementOfAccount({ ledgerData }) {
         <div className="soa-instructions-box">
           <h4 className="instructions-title">Payment Instructions</h4>
           <p className="instructions-text">
-            Parents and guardians are kindly requested to make all payments through the <strong>Genesis OS Parent/Ward Portal</strong> to ensure immediate receipting and automatic balance updates.
+            Parents and guardians are kindly requested to make all payments through the <strong>GenesisOs Parent/Ward Portal</strong> to ensure immediate receipting and automatic balance updates.
           </p>
           <p className="instructions-text">
             Please do not send cash directly with students. If you require assistance, contact the Finance Office.
@@ -222,7 +223,7 @@ export default function PrintableStatementOfAccount({ ledgerData }) {
           Printed: {generatedDate} at {generatedTime}
         </div>
         <div className="footer-col text-right brand-col">
-          <strong>Genesis OS</strong> Finance Platform
+          <strong>GenesisOs</strong> Finance Platform
         </div>
       </div>
     </div>

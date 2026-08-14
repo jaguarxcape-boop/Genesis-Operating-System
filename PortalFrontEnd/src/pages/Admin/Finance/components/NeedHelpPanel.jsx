@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { HelpCircle, X, CheckCircle2, ChevronRight, Info } from 'lucide-react';
+import '../../AdminFinance.css';
 import { Link } from 'react-router-dom';
 import { useThemeStore } from '../../../../store/themeStore';
 

@@ -73,7 +73,7 @@ class BrevoMessagingService:
 
             <div style="padding: 40px; background: #ffffff; border: 1px solid #e2e8f0; border-top: none; border-radius: 0 0 12px 12px;">
                 <h2 style="font-size: 20px; margin-bottom: 20px;">Welcome to the Digital Spine of Education,</h2>
-                <p>An institutional tenant for <strong>{school_name}</strong> has been successfully provisioned on the Genesis Operating System.</p>
+                <p>An institutional tenant for <strong>{school_name}</strong> has been successfully provisioned on the GenesisOs.</p>
 
                 <div style="background: #f8fafc; border: 1px solid #e2e8f0; padding: 25px; border-radius: 8px; margin: 30px 0;">
                     <h3 style="font-size: 14px; color: #64748b; margin-top: 0; text-transform: uppercase;">Your Access Keys:</h3>
@@ -90,18 +90,18 @@ class BrevoMessagingService:
                 <p style="margin-top: 40px; font-size: 13px; color: #64748b;">
                     If you did not request this deployment, please ignore this email or contact support.
                     <br><br>
-                    The Genesis OS Team
+                    The GenesisOs Team
                 </p>
             </div>
 
             <div style="padding: 20px; text-align: center; font-size: 12px; color: #94a3b8;">
-                &copy; 2026 Genesis Operating System Platform. High-Fidelity School Management.
+                &copy; 2026 GenesisOs Platform. High-Fidelity School Management.
             </div>
         </div>
         """
 
         payload = {
-            "sender": {"name": "Genesis Operating System Support", "email": settings.DEFAULT_FROM_EMAIL},
+            "sender": {"name": "GenesisOs Support", "email": settings.DEFAULT_FROM_EMAIL},
             "to": [{"email": recipient_email}],
             "subject": f"Institutional Access Granted: {school_name}",
             "htmlContent": html_content,
@@ -159,7 +159,7 @@ class BrevoMessagingService:
                 </p>
             </div>
             <div style="padding: 20px; text-align: center; font-size: 11px; color: #94a3b8;">
-                &copy; 2026 Genesis Operating System. Automated Institutional Dispatch.
+                &copy; 2026 GenesisOs. Automated Institutional Dispatch.
             </div>
         </div>
         """

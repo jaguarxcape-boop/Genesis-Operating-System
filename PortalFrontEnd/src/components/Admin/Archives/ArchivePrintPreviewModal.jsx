@@ -92,7 +92,7 @@ export default function ArchivePrintPreviewModal({ isOpen, onClose, title, yearI
         <div className="archive-print-content-title">{title}</div>
         <div className="archive-print-content">{children}</div>
         <div className="archive-print-footer">
-          <span>Printed from Genesis OS — {new Date().toLocaleDateString('en-GH', { day: '2-digit', month: 'long', year: 'numeric' })}</span>
+          <span>Printed from GenesisOs — {new Date().toLocaleDateString('en-GH', { day: '2-digit', month: 'long', year: 'numeric' })}</span>
           <span className="archive-print-footer-right">This document contains sealed, read-only records.</span>
         </div>
       </div>

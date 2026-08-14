@@ -1,7 +1,7 @@
 # TODO — Minimalistic & Humanized Landing Page Redesign
 
 ## Goal
-Redesign the Genesis OS marketing landing page into a warm, human, minimal aesthetic — removing all "AI" neon/glassmorphism colors (cyan, glowing emerald, dark cyber gradients) while preserving all content, functionality (lead form, WhatsApp, modals, responsive nav), and the Ghanaian brand identity.
+Redesign the GenesisOs marketing landing page into a warm, human, minimal aesthetic — removing all "AI" neon/glassmorphism colors (cyan, glowing emerald, dark cyber gradients) while preserving all content, functionality (lead form, WhatsApp, modals, responsive nav), and the Ghanaian brand identity.
 
 ## Design Direction
 - Warm, light, editorial feel (trusted education brand).

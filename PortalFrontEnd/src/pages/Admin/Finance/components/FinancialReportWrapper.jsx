@@ -1,5 +1,6 @@
 import React, { useEffect, useState, useCallback } from 'react';
 import { RefreshCw, Printer, AlertCircle, Calendar } from 'lucide-react';
+import '../../AdminFinance.css';
 import GlassCard from '../../../../components/Common/GlassCard';
 import PremiumButton from '../../../../components/Common/PremiumButton';
 import { apiGet } from '../../../../api/auth/client';
@@ -113,7 +114,7 @@ export default function FinancialReportWrapper({
       {/* Report Content */}
       <div className="u-bg-white u-text-slate-900 u-p-8 u-rounded-xl u-shadow-xl print-container" style={{ minHeight: '800px' }}>
         <div className="u-text-center u-mb-8 border-b-2 border-slate-900 pb-4">
-          <h2 className="u-text-2xl u-font-bold uppercase tracking-wider">Genesis OS</h2>
+          <h2 className="u-text-2xl u-font-bold uppercase tracking-wider">GenesisOs</h2>
           <h3 className="u-text-xl u-font-semibold mt-2">{title}</h3>
           <p className="u-text-sm u-text-slate-600 mt-1">
             {filters.period_id 

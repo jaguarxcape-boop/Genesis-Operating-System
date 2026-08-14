@@ -16,7 +16,7 @@ What is intentionally absent:
 Permission enforcement:
   Every finance endpoint requires authentication (IsAuthenticated default).
   Sensitive endpoints additionally check the specific finance.* permission
-  using the has_perm() pattern consistent with the rest of Genesis OS.
+  using the has_perm() pattern consistent with the rest of GenesisOs.
 
 URL prefix: /api/finance/
 Registered in: Website_Portal/urls.py (updated separately)
@@ -69,7 +69,7 @@ def finance_status(request):
 
     return Response(
         {
-            "finance_platform": "Genesis OS Finance Platform v1.0 (Phase 0)",
+            "finance_platform": "GenesisOs Finance Platform v1.0 (Phase 0)",
             "school": school.subdomain,
             "currency": finance_settings.primary_currency,
             "clearance_enabled": finance_settings.finance_clearance_enabled,

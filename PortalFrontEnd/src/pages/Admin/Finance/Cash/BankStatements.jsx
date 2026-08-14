@@ -1,5 +1,6 @@
 import React, { useEffect, useState, useRef } from 'react';
 import { UploadCloud, FileText, Download, CheckCircle, AlertCircle } from 'lucide-react';
+import '../../AdminFinance.css';
 import GlassCard from '../../../../components/Common/GlassCard';
 import PremiumButton from '../../../../components/Common/PremiumButton';
 import { apiGet, apiPost } from '../../../../api/auth/client';

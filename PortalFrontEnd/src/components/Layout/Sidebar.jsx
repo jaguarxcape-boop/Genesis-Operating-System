@@ -522,7 +522,7 @@ export default function Sidebar({ isOpen, onClose }) {
           {logoUrl ? (
             <img src={logoUrl} alt="School Logo" className="logo-icon-premium sidebar-logo-img" />
           ) : (
-            <img src={logo} alt="Genesis OS Logo" className="logo-icon-premium sidebar-logo-img" style={{ objectFit: 'contain' }} />
+            <img src={logo} alt="GenesisOs Logo" className="logo-icon-premium sidebar-logo-img" style={{ objectFit: 'contain' }} />
           )}
           <div className="sidebar-branding-text">
             <h2 className="sidebar-title-premium">{schoolName}</h2>

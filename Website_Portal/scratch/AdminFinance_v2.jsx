@@ -164,7 +164,7 @@ const AdminFinance = () => {
         <Wallet className="brand-icon" />
         <div>
           <h3>Finance Hub</h3>
-          <span>Genesis OS v2.4</span>
+          <span>GenesisOs v2.4</span>
         </div>
       </div>
       

@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { apiGet } from '../../../../api/auth/client';
 import { History, CheckCircle2, XCircle, FileJson } from 'lucide-react';
+import '../../AdminFinance.css';
 import './Payments.css';
 
 export default function WebhookLogs() {

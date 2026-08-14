@@ -248,7 +248,7 @@ export default function FinanceDashboard() {
       <div className="admin-header tour-admin-header" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '1rem' }}>
         <div>
           <h1 className="admin-title">Finance Dashboard</h1>
-          <p className="admin-subtitle">Role-based controls for Genesis OS financial operations.</p>
+          <p className="admin-subtitle">Role-based controls for GenesisOs financial operations.</p>
         </div>
         <button
           onClick={() => setRunTour(true)}

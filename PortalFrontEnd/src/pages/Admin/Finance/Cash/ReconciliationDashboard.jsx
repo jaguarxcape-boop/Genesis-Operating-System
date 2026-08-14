@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { RefreshCw, Play, CheckCircle, AlertTriangle } from 'lucide-react';
+import '../../AdminFinance.css';
 import GlassCard from '../../../../components/Common/GlassCard';
 import PremiumButton from '../../../../components/Common/PremiumButton';
 import { apiGet, apiPost } from '../../../../api/auth/client';
@@ -104,7 +105,7 @@ export default function ReconciliationDashboard() {
       <div className="admin-header">
         <div>
           <h1 className="admin-title">Bank Reconciliation</h1>
-          <p className="admin-subtitle">Match bank statements against Genesis OS ledgers.</p>
+          <p className="admin-subtitle">Match bank statements against GenesisOs ledgers.</p>
         </div>
       </div>
 

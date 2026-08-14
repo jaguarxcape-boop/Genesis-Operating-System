@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { apiGet } from '../../../../api/auth/client';
 import { PieChart, CheckCircle2, Clock } from 'lucide-react';
+import '../../AdminFinance.css';
 import './Payments.css';
 
 export default function SettlementReports() {

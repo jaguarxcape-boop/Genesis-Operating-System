@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { DollarSign, Building2 } from 'lucide-react';
+import '../../AdminFinance.css';
 import GlassCard from '../../../../components/Common/GlassCard';
 import { apiGet } from '../../../../api/auth/client';
 import { useTitle } from '../../../../hooks/useTitle';

@@ -1,15 +1,14 @@
 import React from 'react';
-import logo from '../../assets/logo.png';
+import logo from '../../assets/genesisos-wordmark.svg';
 
 export default function Logo({ size = 32, className = '' }) {
   return (
     <img 
       src={logo} 
-      alt="Genesis OS Logo" 
-      width={size} 
+      alt="GenesisOs Logo" 
       height={size} 
       className={`brand-logo-img ${className}`}
-      style={{ objectFit: 'contain' }}
+      style={{ objectFit: 'contain', height: size, width: 'auto' }}
     />
   );
 }

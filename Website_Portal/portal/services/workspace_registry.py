@@ -13,7 +13,7 @@ class WorkspaceConfig:
 
 class WorkspaceRegistry:
     """
-    Universal Registry for Genesis OS v2 Operational Workspaces.
+    Universal Registry for GenesisOs v2 Operational Workspaces.
     Maps department categories, staff categories, designations, and permissions
     to extensible operational workspace configurations.
     """

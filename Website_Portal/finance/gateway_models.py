@@ -9,7 +9,7 @@ from finance.billing_models import StudentCharge
 from accounts.models import User
 
 # In a real environment, this key should come from an environment variable.
-# For Genesis OS render-free tier without env secrets, we use a fallback or the SECRET_KEY.
+# For GenesisOs render-free tier without env secrets, we use a fallback or the SECRET_KEY.
 def get_fernet_key():
     key = settings.SECRET_KEY[:32].encode()
     return base64.urlsafe_b64encode(key.ljust(32, b'0'))

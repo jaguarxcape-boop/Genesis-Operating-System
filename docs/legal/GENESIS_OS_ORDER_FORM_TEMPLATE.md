@@ -1,10 +1,10 @@
-﻿# Genesis OS Standard Order Form Template
+# GenesisOs Standard Order Form Template
 
 Pre-lawyer review template. Complete this form for each School before signature and review it with a qualified Ghanaian lawyer.
 
 ## 1. Parties
 
-**Provider:** Blue Orbit Solutions Limited, operating Genesis OS
+**Provider:** Blue Orbit Solutions Limited, operating GenesisOs
 
 **School:** [Full legal name of school]
 
@@ -12,7 +12,7 @@ Pre-lawyer review template. Complete this form for each School before signature 
 
 **Authorised school signatory:** [Name, title, email]
 
-**Genesis OS signatory:** [Name, title, email]
+**GenesisOs signatory:** [Name, title, email]
 
 ## 2. Effective Date and Term
 
@@ -26,7 +26,7 @@ Pre-lawyer review template. Complete this form for each School before signature 
 
 ## 3. Services and Modules
 
-Genesis OS will provide the following modules unless changed by written agreement:
+GenesisOs will provide the following modules unless changed by written agreement:
 
 - school administration
 - student management
@@ -60,9 +60,9 @@ If yes, the free launch applies from [date] to [date] unless extended in writing
 
 ## 5. Payment Processing
 
-Genesis OS may provide payment links or payment integrations through Paystack.
+GenesisOs may provide payment links or payment integrations through Paystack.
 
-Unless expressly agreed otherwise, Genesis OS does not hold, pool, control, or settle school fee funds on behalf of the School.
+Unless expressly agreed otherwise, GenesisOs does not hold, pool, control, or settle school fee funds on behalf of the School.
 
 ## 6. Student Accounts
 
@@ -74,7 +74,7 @@ The School is responsible for deciding which students receive accounts and for p
 
 **School admin contact:** [Name, email, phone]
 
-**Genesis OS support contact:** [Email]
+**GenesisOs support contact:** [Email]
 
 **Privacy/data contact:** [Email]
 
@@ -95,10 +95,10 @@ The School is responsible for deciding which students receive accounts and for p
 This Order Form is governed by the following documents:
 
 1. this signed Order Form
-2. Genesis OS Data Processing Agreement
-3. Genesis OS School Service Agreement
-4. Genesis OS Terms of Service
-5. Genesis OS Privacy Policy and documentation
+2. GenesisOs Data Processing Agreement
+3. GenesisOs School Service Agreement
+4. GenesisOs Terms of Service
+5. GenesisOs Privacy Policy and documentation
 
 ## 10. Signatures
 

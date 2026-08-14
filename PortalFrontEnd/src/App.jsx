@@ -66,9 +66,9 @@ function App() {
       <div className="genesis-setup-guard">
         <div className="genesis-calibration-content">
           <div className="genesis-logo-pulse">
-            <img src={logo} alt="Genesis OS" className="genesis-icon" style={{ width: 48, height: 48, objectFit: 'contain' }} />
+            <img src={logo} alt="GenesisOs" className="genesis-icon" style={{ width: 48, height: 48, objectFit: 'contain' }} />
           </div>
-          <h1 className="genesis-brand-text">Genesis Operating System</h1>
+          <h1 className="genesis-brand-text">GenesisOs</h1>
           <div className="genesis-loading-bar">
             <div className="genesis-progress-glow"></div>
           </div>
@@ -92,9 +92,9 @@ function App() {
             <div className="genesis-setup-guard">
               <div className="genesis-calibration-content">
                 <div className="genesis-logo-pulse">
-                  <img src={logo} alt="Genesis OS" className="genesis-icon" style={{ width: 48, height: 48, objectFit: 'contain' }} />
+                  <img src={logo} alt="GenesisOs" className="genesis-icon" style={{ width: 48, height: 48, objectFit: 'contain' }} />
                 </div>
-                <h1 className="genesis-brand-text">Genesis Operating System</h1>
+                <h1 className="genesis-brand-text">GenesisOs</h1>
                 <div className="genesis-loading-bar">
                   <div className="genesis-progress-glow"></div>
                 </div>

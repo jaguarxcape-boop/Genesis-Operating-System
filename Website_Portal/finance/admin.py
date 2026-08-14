@@ -4,7 +4,7 @@ Finance Platform — Admin Registration
 Phase 0 Deliverable: Django admin registration for Finance Platform models.
 
 Why register in admin?
-  Genesis OS uses the Django admin for superuser/platform-level inspection
+  GenesisOs uses the Django admin for superuser/platform-level inspection
   and debugging. All finance models should be visible to superusers for
   operational support, even if the primary interface is the React frontend.
 

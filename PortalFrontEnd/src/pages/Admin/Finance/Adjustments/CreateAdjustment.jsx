@@ -2,11 +2,12 @@ import React, { useState } from 'react';
 import { useAdjustmentStore } from '../../../../store/adjustmentStore';
 import { useNavigate } from 'react-router-dom';
 import { ArrowLeft, Save, AlertCircle } from 'lucide-react';
+import '../../AdminFinance.css';
 import PremiumButton from '../../../../components/Common/PremiumButton';
 import { useTitle } from '../../../../hooks/useTitle';
 import { PATHS } from '../../../../routes/paths';
 import './Adjustments.css';
-import '../../AdminFinance.css';
+
 
 const CreateAdjustment = () => {
     useTitle('Create Adjustment');

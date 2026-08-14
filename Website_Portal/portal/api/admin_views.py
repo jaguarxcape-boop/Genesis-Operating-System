@@ -960,7 +960,7 @@ class AdminOversightDashboardView(APIView):
             
         if not recent_activity:
             recent_activity = [
-                {'id': 1, 'type': 'System Initialized', 'desc': 'Genesis OS setup completed', 'time': 'Recently', 'status': 'success'}
+                {'id': 1, 'type': 'System Initialized', 'desc': 'GenesisOs setup completed', 'time': 'Recently', 'status': 'success'}
             ]
         
         upcoming_tasks = []

@@ -212,7 +212,7 @@ class Command(BaseCommand):
 
             for year in approaching_years:
                 days_left = (year.ended_at - timezone.now().date()).days
-                subject = f'[Genesis OS] Academic Year "{year.year}" ends in {days_left} day(s)'
+                subject = f'[GenesisOs] Academic Year "{year.year}" ends in {days_left} day(s)'
                 body = (
                     f'This is an automated reminder.\n\n'
                     f'The academic year "{year.year}" is scheduled to end on {year.ended_at} '

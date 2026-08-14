@@ -1,6 +1,6 @@
 /**
  * Auth Redirect Utilities
- * Django-style `next` parameter helpers for the Genesis OS frontend.
+ * Django-style `next` parameter helpers for the GenesisOs frontend.
  *
  * These utilities centralize the capture, sanitization, and restoration of a
  * user's originally-requested page across the login flow. They guard against

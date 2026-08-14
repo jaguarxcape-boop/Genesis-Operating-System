@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { useAuth } from '../../../../hooks/useAuth';
 import { apiGet, apiPost, apiPatch, apiDelete } from '../../../../api/auth/client';
 import { Settings, Shield, Plus, Edit2, Trash2, CheckCircle2, AlertCircle } from 'lucide-react';
+import '../../AdminFinance.css';
 import useTenantStore from '../../../../store/tenantStore';
 import './Payments.css';
 

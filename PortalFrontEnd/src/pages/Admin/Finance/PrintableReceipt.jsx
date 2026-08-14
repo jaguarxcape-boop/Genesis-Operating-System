@@ -1,5 +1,6 @@
 import React from 'react';
 import { QrCode } from 'lucide-react';
+import '../AdminFinance.css';
 import './StudentLedger.css';
 
 // Simple helper to convert number to words (for enterprise feel)

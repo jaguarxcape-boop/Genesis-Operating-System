@@ -147,7 +147,7 @@ from portal.mixins import TenantAwareModel
 
 class User(AbstractUser, TenantAwareModel):
     """
-    Core User model for the Genesis OS Platform.
+    Core User model for the GenesisOs Platform.
     Handles authentication and Role-Based Access Control (RBAC).
     """
     uuid = models.UUIDField(default=uuid.uuid4, editable=False, unique=True)

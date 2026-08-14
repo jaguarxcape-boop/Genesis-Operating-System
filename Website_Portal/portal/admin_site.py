@@ -7,7 +7,7 @@ from academics.models import AcademicYear, AcademicTerm
 class PortalAdminSite(AdminSite):
     # High-Fidelity Branding
     site_header = "Genesis Engine | Institutional Control"
-    site_title = "Genesis OS"
+    site_title = "GenesisOs"
     index_title = "Institutional Command Center"
 
     def index(self, request, extra_context=None):

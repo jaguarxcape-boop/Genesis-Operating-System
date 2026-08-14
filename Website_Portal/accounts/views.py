@@ -181,7 +181,7 @@ class UserViewSet(viewsets.ModelViewSet):
 class TenantTokenObtainPairView(TokenObtainPairView):
     """
     Subdomain-aware JWT Token view that bridges labels between
-    React (Vite) and Genesis OS (Django).
+    React (Vite) and GenesisOs (Django).
     """
 
     serializer_class = TenantTokenObtainPairSerializer
