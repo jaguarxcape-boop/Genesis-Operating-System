@@ -1,5 +1,5 @@
 <svg width="640" height="220" viewBox="0 0 640 220" xmlns="http://www.w3.org/2000/svg">
-  <style>@import url('https://fonts.googleapis.com/css2?family=Outfit:wght@700&display=swap');</style>
+  <style>@import url('https://fonts.googleapis.com/css2?family=Outfit:wght@700&amp;display=swap');</style>
   <defs>
     <linearGradient id="dawn" x1="0%" y1="0%" x2="100%" y2="100%">
       <stop offset="0%" stop-color="#ff9166"/>

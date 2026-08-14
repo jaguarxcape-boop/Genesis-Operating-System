@@ -29,6 +29,7 @@ import studentDashboardImg from '../../../assets/marketing/AD/studentdashboard.p
 import studentStatementImg from '../../../assets/marketing/AD/student_statement_of_account.png';
 import studentConductImg from '../../../assets/marketing/AD/student_conduct.png';
 import reportCardImg from '../../../assets/marketing/AD/student_results_archive_report_card.png';
+import wordmark from '../../../assets/genesisos-wordmark.svg';
 
 const MotionDiv = motion.div;
 
@@ -41,7 +42,6 @@ export default function MarketingFooter({ onOpenLegal }) {
     <div className="marketing-footer-brand">
       <div className="marketing-logo u-mb-4">
         <Logo size={28} />
-        <span>GenesisOs</span>
       </div>
       <p className="u-text-muted u-text-sm u-mb-6">
         A calm, secure operating layer for schools that want better control,

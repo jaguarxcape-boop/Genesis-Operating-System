@@ -28,6 +28,7 @@ import studentDashboardImg from '../../../assets/marketing/AD/studentdashboard.p
 import studentStatementImg from '../../../assets/marketing/AD/student_statement_of_account.png';
 import studentConductImg from '../../../assets/marketing/AD/student_conduct.png';
 import reportCardImg from '../../../assets/marketing/AD/student_results_archive_report_card.png';
+import wordmark from '../../../assets/genesisos-wordmark.svg';
 
 const MotionDiv = motion.div;
 
@@ -37,7 +38,7 @@ export default function MarketingNav({ scrolled, activeSection, onBookDemo }) {
     <nav className={`marketing-nav ${scrolled ? 'nav-scrolled' : ''}`}>
       <div className="marketing-logo">
         <Logo size={32} />
-        <span className="brand-name">GenesisOs</span>
+     
       </div>
 
       <div className="nav-center">
