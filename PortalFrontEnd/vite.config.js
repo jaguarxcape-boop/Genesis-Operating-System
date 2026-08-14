@@ -4,7 +4,6 @@ import { fileURLToPath } from 'node:url'
 import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
 import { VitePWA } from 'vite-plugin-pwa'
-import vitePrerender from 'vite-plugin-prerender-k'
 
 // https://vite.dev/config/
 export default defineConfig({
@@ -58,19 +57,7 @@ export default defineConfig({
           }
         }
       }
-    },
-    vitePrerender({
-      staticDir: path.resolve(fileURLToPath(import.meta.url), '..', 'dist'),
-      routes: [
-        '/',
-        '/privacy',
-        '/legal/privacy-policy',
-        '/legal/terms-of-service',
-        '/legal/school-service-agreement',
-        '/legal/data-processing-agreement',
-        '/legal/order-form-template'
-      ],
-    })
+    }
   ],
   base: '/static/',
   server: {
