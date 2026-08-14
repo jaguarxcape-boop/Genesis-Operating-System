@@ -17,6 +17,7 @@ import {
   Download,
 } from 'lucide-react';
 import ReactMarkdown from 'react-markdown';
+import { Helmet } from 'react-helmet-async';
 import './PrivacyPolicy.css';
 
 const sections = [
@@ -145,6 +146,11 @@ export default function PrivacyPolicy() {
 
   return (
     <div className="pp-root">
+      <Helmet>
+        <title>Privacy Policy | GenesisOs</title>
+        <meta name="description" content="Read the GenesisOs Privacy Policy. Learn how we collect, use, and protect data for Ghanaian educational institutions." />
+        <link rel="canonical" href="https://genesisengine.org/privacy" />
+      </Helmet>
       <div className="pp-glow pp-glow-1" />
       <div className="pp-glow pp-glow-2" />
 

@@ -1,5 +1,6 @@
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
+import { HelmetProvider } from 'react-helmet-async'
 import * as Sentry from '@sentry/react'
 import './styles/variables.css'
 import './css/neu.css'
@@ -24,8 +25,10 @@ if (sentryDsn) {
 
 createRoot(document.getElementById('root')).render(
   <StrictMode>
-    <Sentry.ErrorBoundary fallback={<p>Something went wrong. Please refresh and try again.</p>}>
-      <App />
-    </Sentry.ErrorBoundary>
+    <HelmetProvider>
+      <Sentry.ErrorBoundary fallback={<p>Something went wrong. Please refresh and try again.</p>}>
+        <App />
+      </Sentry.ErrorBoundary>
+    </HelmetProvider>
   </StrictMode>,
 )

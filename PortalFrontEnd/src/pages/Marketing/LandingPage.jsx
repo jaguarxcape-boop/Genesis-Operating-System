@@ -15,6 +15,7 @@ import { usePremiumNotification } from '../../context/PremiumNotificationProvide
 import { LandingPageContent, MarketingNav } from './LandingPageSections';
 import LandingZoomModals from './LandingZoomModals';
 import LandingLeadLegalModal from './LandingLeadLegalModal';
+import { Helmet } from 'react-helmet-async';
 
 
 export default function LandingPage() {
@@ -123,6 +124,10 @@ export default function LandingPage() {
 
   return (
     <div className="marketing-container">
+      <Helmet>
+        <title>GenesisOs | Elite Institutional Governance</title>
+        <meta name="description" content="Secure your revenue and automate your governance. The professional standard for Ghanaian schools." />
+      </Helmet>
 
       <MarketingNav
         scrolled={scrolled}

@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { ArrowLeft, ShieldCheck, BookOpen, Lock, School, Sparkles, Download, FileText } from 'lucide-react';
 import ReactMarkdown from 'react-markdown';
+import { Helmet } from 'react-helmet-async';
 import './LegalDocumentPage.css';
 
 const documentCatalog = {
@@ -149,6 +150,11 @@ export default function LegalDocumentPage({ overridePath, embedded = false } = {
 
   return (
     <div className={`legal-doc-page ${embedded ? 'legal-doc-page-embedded' : ''}`}>
+      <Helmet>
+        <title>{docMeta.title} | GenesisOs</title>
+        <meta name="description" content={docMeta.summary} />
+        <link rel="canonical" href={`https://genesisengine.org${pathname}`} />
+      </Helmet>
       <div className="legal-doc-shell">
         {!embedded && (
           <button className="legal-doc-back" onClick={() => navigate('/')}>
