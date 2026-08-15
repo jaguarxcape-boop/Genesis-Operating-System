@@ -276,6 +276,7 @@
   padding: 1.5rem;
   border-top: 1px solid rgba(255, 255, 255, 0.05);
   background: rgba(0, 0, 0, 0.2);
+  overflow-x: auto;
 }
 
 .teacher-action-bar, .teacher-subjects {
@@ -383,8 +384,16 @@
 @media (max-width: 768px) {
   .attention-header {
     flex-direction: column;
-    align-items: flex-start;
+    align-items: stretch;
     gap: 16px;
+  }
+  
+  .view-toggle {
+    width: 100%;
+  }
+
+  .toggle-btn {
+    flex: 1;
   }
   
   .monitor-card-header {
@@ -392,9 +401,23 @@
     align-items: flex-start;
     gap: 12px;
   }
+
+  .monitor-card-primary {
+    width: 100%;
+    align-items: flex-start;
+  }
+
+  .monitor-card-primary > svg {
+    margin-top: 4px;
+  }
+
+  .card-title-group {
+    flex: 1;
+  }
   
   .monitor-card-actions {
     align-self: flex-start;
+    padding-left: 2.125rem; /* 18px icon + 1rem gap */
   }
   
   .stat-card {
@@ -402,7 +425,22 @@
     align-items: flex-start;
   }
   
-  .monitor-stats-grid {
+  .overview-stats-grid {
     grid-template-columns: 1fr;
+  }
+
+  .monitor-card-body {
+    padding: 1rem;
+  }
+
+  .teacher-action-bar, .teacher-subjects {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 12px;
+  }
+
+  .details-table th, .details-table td {
+    padding: 0.75rem 0.5rem;
+    font-size: 0.85rem;
   }
 }

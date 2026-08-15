@@ -18,10 +18,12 @@ import {
 } from 'lucide-react'
 import { apiGet, apiPost, apiPatch, apiDelete } from '../../api/auth/client'
 import { useTitle } from '../../hooks/useTitle'
+import { useMediaQuery } from '../../hooks/useMediaQuery'
 import './DepartmentManager.css'
 
 export default function DepartmentManager() {
   useTitle('Department Management')
+  const isMobile = useMediaQuery('(max-width: 768px)')
 
   const [departments, setDepartments] = useState([])
   const [staffOptions, setStaffOptions] = useState([])
@@ -293,21 +295,10 @@ export default function DepartmentManager() {
 
       {/* MAIN GRID CONTENT */}
       {loading ? (
-        <div className="dept-mgr-grid">
+        <div className="dept-list-container">
           {[1, 2, 3, 4, 5, 6].map(i => (
-            <div key={i} className="dept-card animate-pulse" style={{ border: '1px solid var(--border-glass)', background: 'var(--glass-bg)' }}>
-              <div className="dept-card__header">
-                <div className="dept-card__title-wrap" style={{ width: '100%' }}>
-                  <div style={{ width: '70%', height: '20px', background: 'var(--border-glass)', borderRadius: '4px', marginBottom: '8px' }}></div>
-                  <div style={{ width: '30%', height: '16px', background: 'var(--border-glass)', borderRadius: '12px' }}></div>
-                </div>
-              </div>
-              <div className="dept-card__body" style={{ marginTop: '20px' }}>
-                <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-                  <div style={{ width: '32px', height: '32px', borderRadius: '50%', background: 'var(--border-glass)' }}></div>
-                  <div style={{ width: '60%', height: '14px', background: 'var(--border-glass)', borderRadius: '4px' }}></div>
-                </div>
-              </div>
+            <div key={i} className="dept-list-row animate-pulse" style={{ borderBottom: '1px solid var(--border-glass)', background: 'transparent', padding: '16px' }}>
+              <div style={{ width: '100%', height: '24px', background: 'var(--border-glass)', borderRadius: '4px' }}></div>
             </div>
           ))}
         </div>
@@ -333,76 +324,81 @@ export default function DepartmentManager() {
           </button>
         </div>
       ) : (
-        <div className="dept-mgr-grid">
+        <div className="dept-list-container">
+          {!isMobile && (
+            <div className="dept-list-header">
+              <div className="header-cell">Department Name</div>
+              <div className="header-cell">Category</div>
+              <div className="header-cell">Head of Department</div>
+              <div className="header-cell">Staff</div>
+              <div className="header-cell">Students/Ops</div>
+              <div className="header-cell actions">Actions</div>
+            </div>
+          )}
+
           {filteredDepartments.map((dept) => {
             const isAcademic = dept.category === 'ACADEMIC'
             const hasHod = Boolean(dept.head_of_department_name && dept.head_of_department_name !== 'Unassigned')
 
-            return (
-              <div key={dept.id} className={`dept-card ${isAcademic ? 'dept-card--academic' : 'dept-card--admin'}`}>
-                <div className="dept-card__header">
-                  <div className="dept-card__title-wrap">
-                    <h3 className="dept-card__name">{dept.name}</h3>
-                    <span className={`dept-badge ${isAcademic ? 'badge-academic' : 'badge-admin'}`}>
-                      {isAcademic ? <GraduationCap size={12} /> : <Briefcase size={12} />}
-                      {isAcademic ? 'Academic' : 'Administrative'}
-                    </span>
-                  </div>
-
-                  <div className="dept-card__actions">
-                    <button
-                      className="dept-action-btn"
-                      onClick={() => handleOpenEdit(dept)}
-                      title="Edit Department"
-                    >
-                      <Edit2 size={14} />
-                    </button>
-                    <button
-                      className="dept-action-btn dept-action-btn--delete"
-                      onClick={() => setDeletingDept(dept)}
-                      title="Delete Department"
-                    >
-                      <Trash2 size={14} />
-                    </button>
+            if (isMobile) {
+              return (
+                <div key={dept.id} className="dept-list-row mobile-row">
+                  <div className="mobile-row-main">
+                    <div className="mobile-row-info">
+                      <div className="mobile-title-wrap">
+                        <h3 className="dept-name">{dept.name}</h3>
+                        <span className={`dept-dot ${isAcademic ? 'dot-academic' : 'dot-admin'}`} title={isAcademic ? 'Academic' : 'Administrative'}></span>
+                      </div>
+                      <div className="mobile-sub-info">
+                        <span className={`hod-badge ${hasHod ? 'has-hod' : 'no-hod'}`}>
+                          {hasHod ? <><UserCheck size={12} /> {dept.head_of_department_name}</> : <><AlertTriangle size={12} /> Unassigned</>}
+                        </span>
+                        <span className="count-badge"><Users size={12} /> {dept.staff_count ?? 0}</span>
+                        {isAcademic ? (
+                          <span className="count-badge"><BookOpen size={12} /> {dept.student_count ?? 0}</span>
+                        ) : (
+                          <span className="count-badge"><Briefcase size={12} /> Ops</span>
+                        )}
+                      </div>
+                    </div>
+                    <div className="mobile-row-actions">
+                      <button className="mobile-action-btn edit" onClick={() => handleOpenEdit(dept)}><Edit2 size={16} /></button>
+                      <button className="mobile-action-btn delete" onClick={() => setDeletingDept(dept)}><Trash2 size={16} /></button>
+                    </div>
                   </div>
                 </div>
+              )
+            }
 
-                <div className="dept-card__body">
-                  <div className="dept-info-row">
-                    <span className="info-label">Department Head</span>
-                    <span className={`info-val ${hasHod ? 'has-hod' : 'no-hod'}`}>
-                      {hasHod ? (
-                        <>
-                          <UserCheck size={13} />
-                          {dept.head_of_department_name}
-                        </>
-                      ) : (
-                        <>
-                          <AlertTriangle size={13} />
-                          Unassigned
-                        </>
-                      )}
-                    </span>
-                  </div>
-
-                  <div className="dept-card__stats">
-                    <div className="stat-pill">
-                      <Users size={14} />
-                      <span>{dept.staff_count ?? 0} Staff</span>
-                    </div>
-
-                    {isAcademic ? (
-                      <div className="stat-pill">
-                        <BookOpen size={14} />
-                        <span>{dept.student_count ?? 0} Students</span>
-                      </div>
-                    ) : (
-                      <div className="stat-pill">
-                        <Briefcase size={14} />
-                        <span>Operational</span>
-                      </div>
-                    )}
-                  </div>
+            return (
+              <div key={dept.id} className="dept-list-row desktop-row">
+                <div className="list-cell title-cell">
+                  <strong>{dept.name}</strong>
+                </div>
+                <div className="list-cell category-cell">
+                  <span className={`dept-badge ${isAcademic ? 'badge-academic' : 'badge-admin'}`}>
+                    {isAcademic ? <GraduationCap size={12} /> : <Briefcase size={12} />}
+                    {isAcademic ? 'Academic' : 'Administrative'}
+                  </span>
+                </div>
+                <div className="list-cell hod-cell">
+                  <span className={`info-val ${hasHod ? 'has-hod' : 'no-hod'}`}>
+                    {hasHod ? <><UserCheck size={13} /> {dept.head_of_department_name}</> : <><AlertTriangle size={13} /> Unassigned</>}
+                  </span>
+                </div>
+                <div className="list-cell count-cell">
+                  <div className="stat-pill"><Users size={14} /> <span>{dept.staff_count ?? 0}</span></div>
+                </div>
+                <div className="list-cell count-cell">
+                  {isAcademic ? (
+                    <div className="stat-pill"><BookOpen size={14} /> <span>{dept.student_count ?? 0}</span></div>
+                  ) : (
+                    <div className="stat-pill"><Briefcase size={14} /> <span>Operational</span></div>
+                  )}
+                </div>
+                <div className="list-cell actions-cell">
+                  <button className="dept-action-btn" onClick={() => handleOpenEdit(dept)} title="Edit"><Edit2 size={14} /></button>
+                  <button className="dept-action-btn dept-action-btn--delete" onClick={() => setDeletingDept(dept)} title="Delete"><Trash2 size={14} /></button>
                 </div>
               </div>
             )

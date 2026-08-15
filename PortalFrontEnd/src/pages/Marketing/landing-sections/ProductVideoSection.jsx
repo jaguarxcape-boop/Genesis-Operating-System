@@ -1,8 +1,10 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { motion } from 'framer-motion';
 import { Maximize2 } from 'lucide-react';
+import { useMediaQuery } from '../../../hooks/useMediaQuery';
 
 export default function ProductVideoSection({ dashboardVideos, onVideoZoom }) {
+  const isMobile = useMediaQuery('(max-width: 768px)');
   const [activeStep, setActiveStep] = useState(0);
   const observer = useRef(null);
   const videoRefs = useRef([]);
@@ -44,7 +46,7 @@ export default function ProductVideoSection({ dashboardVideos, onVideoZoom }) {
         vid.pause();
       }
     });
-  }, [activeStep]);
+  }, [activeStep, isMobile]);
 
   return (
     <section className="product-video-section" id="features">
@@ -93,17 +95,27 @@ export default function ProductVideoSection({ dashboardVideos, onVideoZoom }) {
             {dashboardVideos.map((video, idx) => (
               <article className="product-video-card product-video-card--featured scroll-spy-item" data-index={idx} key={video.label}>
                 <div className="product-video-frame product-video-frame--zoomable">
-                  <video 
-                    ref={el => videoRefs.current[idx] = el}
-                    muted 
-                    loop 
-                    playsInline 
-                    preload="none" 
-                    aria-label={`${video.label} preview`}
-                  >
-                    <source src={video.webm} type="video/webm" />
-                    <source src={video.mp4} type="video/mp4" />
-                  </video>
+                  {isMobile ? (
+                    <video 
+                      key={`mobile-${idx}`}
+                      ref={el => videoRefs.current[idx] = el}
+                      muted loop playsInline preload="none" aria-label={`${video.label} mobile preview`}
+                    >
+                      {video.smallWebm && <source src={video.smallWebm} type="video/webm" />}
+                      {video.smallMp4 && <source src={video.smallMp4} type="video/mp4" />}
+                      Your browser does not support HTML5 video.
+                    </video>
+                  ) : (
+                    <video 
+                      key={`desktop-${idx}`}
+                      ref={el => videoRefs.current[idx] = el}
+                      muted loop playsInline preload="none" aria-label={`${video.label} desktop preview`}
+                    >
+                      {video.webm && <source src={video.webm} type="video/webm" />}
+                      {video.mp4 && <source src={video.mp4} type="video/mp4" />}
+                      Your browser does not support HTML5 video.
+                    </video>
+                  )}
                   <button
                     type="button"
                     className="product-video-zoom"

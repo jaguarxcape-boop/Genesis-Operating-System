@@ -2,10 +2,16 @@ import React, { useState, useEffect } from 'react';
 import './LandingPage.css';
 import gradesVideoMp4 from '../../assets/marketing/AD/motion ad/compressed/manage_student_grades_big.mp4';
 import gradesVideoWebm from '../../assets/marketing/AD/motion ad/compressed/manage_student_grades_big.webm';
+import gradesVideoSmallMp4 from '../../assets/marketing/AD/motion ad/compressed/manage_student_grades_small.mp4';
+import gradesVideoSmallWebm from '../../assets/marketing/AD/motion ad/compressed/manage_student_grades_small.webm';
 import studentDashboardMp4 from '../../assets/marketing/AD/motion ad/compressed/student_dashboard_big.mp4';
 import studentDashboardWebm from '../../assets/marketing/AD/motion ad/compressed/student_dashboard_big.webm';
+import studentDashboardSmallMp4 from '../../assets/marketing/AD/motion ad/compressed/student_dashboard_small.mp4';
+import studentDashboardSmallWebm from '../../assets/marketing/AD/motion ad/compressed/student_dashboard_small.webm';
 import billingVideoMp4 from '../../assets/marketing/AD/motion ad/compressed/billing_department_big.mp4';
 import billingVideoWebm from '../../assets/marketing/AD/motion ad/compressed/billing_department_big.webm';
+import billingVideoSmallMp4 from '../../assets/marketing/AD/motion ad/compressed/billing_department_small.mp4';
+import billingVideoSmallWebm from '../../assets/marketing/AD/motion ad/compressed/billing_department_small.webm';
 import departmentsVideoMp4 from '../../assets/marketing/AD/motion ad/compressed/view_departments_big.mp4';
 import departmentsVideoWebm from '../../assets/marketing/AD/motion ad/compressed/view_departments_big.webm';
 import teacherVideoMp4 from '../../assets/marketing/AD/motion ad/compressed/teacher_dashboard_big.mp4';
@@ -37,18 +43,24 @@ export default function LandingPage() {
       title: 'Students see their academic life, finance, and records from one place.',
       webm: studentDashboardWebm,
       mp4: studentDashboardMp4,
+      smallWebm: studentDashboardSmallWebm,
+      smallMp4: studentDashboardSmallMp4,
     },
     {
       label: 'Grades workflow',
       title: 'Teachers enter marks and leaders monitor academic progress.',
       webm: gradesVideoWebm,
       mp4: gradesVideoMp4,
+      smallWebm: gradesVideoSmallWebm,
+      smallMp4: gradesVideoSmallMp4,
     },
     {
       label: 'Billing office',
       title: 'Fees, payments, and balances move through a connected finance workflow.',
-      webm: billingVideoWebm,
+      webm: null, // 0-byte file causing 416
       mp4: billingVideoMp4,
+      smallWebm: billingVideoSmallWebm,
+      smallMp4: billingVideoSmallMp4,
     },
     {
       label: 'Departments',

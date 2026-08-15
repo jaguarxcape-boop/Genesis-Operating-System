@@ -39,11 +39,11 @@ export default function FeeStructureManager() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
 
-  // Filter State
-  const [targetScopeFilter, setTargetScopeFilter] = useState('ALL'); // 'ALL', 'DEPARTMENT', 'FORM'
+  // Filter State removed - using hierarchical grouping
 
   // Expanded Cards Tracker
   const [expandedCards, setExpandedCards] = useState({});
+  const [expandedDepartments, setExpandedDepartments] = useState({}); // Track expanded department sections
 
   // Structure Modal State
   const [showStructureModal, setShowStructureModal] = useState(false);
@@ -312,12 +312,129 @@ export default function FeeStructureManager() {
       .replace(/\b\w/g, (c) => c.toUpperCase());
   };
 
-  const filteredStructures = structures.filter(s => {
-    if (targetScopeFilter === 'ALL') return true;
-    if (targetScopeFilter === 'DEPARTMENT') return Boolean(s.department);
-    if (targetScopeFilter === 'FORM') return Boolean(s.school_form);
-    return true;
-  });
+  const getDepartmentStructures = (deptId) => {
+    return structures.filter(s => {
+      if (s.department === deptId) return true;
+      if (s.school_form) {
+        const form = forms.find(f => f.id === s.school_form);
+        if (form && form.department === deptId) return true;
+      }
+      return false;
+    });
+  };
+
+  const getOrphanedStructures = () => {
+    return structures.filter(s => {
+      if (s.department) return false;
+      if (s.school_form) {
+        const form = forms.find(f => f.id === s.school_form);
+        if (form && form.department) return false;
+      }
+      return true;
+    });
+  };
+
+  const orphanedStructures = getOrphanedStructures();
+
+  const toggleDepartmentExpand = (deptId) => {
+    setExpandedDepartments(prev => ({ ...prev, [deptId]: !prev[deptId] }));
+  };
+
+  const renderStructureCard = (s, isDept) => {
+    const items = s.items || [];
+    const totalAmount = items.reduce((acc, item) => acc + parseFloat(item.amount || 0), 0);
+    const isExpanded = expandedCards[s.id];
+
+    return (
+      <div className="finance-minimalist-card" key={s.id} style={{ padding: '1rem', overflow: 'hidden', borderLeft: isDept ? '3px solid #00d2ff' : '3px solid #a855f7' }}>
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: '0.5rem' }}>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '0.35rem' }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', flexWrap: 'wrap' }}>
+              <h3 style={{ fontSize: '1rem', fontWeight: 700, color: '#fff', margin: 0 }}>
+                {isDept ? `${formatDisplayName(s.department_name)} Base` : `${s.school_form_name} Override`}
+              </h3>
+              <span style={{
+                padding: '2px 6px',
+                borderRadius: '6px',
+                fontSize: '0.65rem',
+                fontWeight: 700,
+                background: isDept ? 'rgba(0, 210, 255, 0.15)' : 'rgba(168, 85, 247, 0.15)',
+                color: isDept ? '#00d2ff' : '#a855f7',
+                textTransform: 'uppercase',
+                letterSpacing: '0.02em'
+              }}>
+                {isDept ? 'Dept' : 'Class'}
+              </span>
+            </div>
+            <p style={{ fontSize: '0.75rem', color: '#94a3b8', margin: 0 }}>
+              {items.length} item{items.length !== 1 ? 's' : ''} configured
+            </p>
+          </div>
+
+          <div style={{ textAlign: 'right' }}>
+            <span style={{ fontSize: '1.1rem', fontWeight: 800, color: '#10b981' }}>{formatCurrency(totalAmount)}</span>
+          </div>
+        </div>
+
+        {/* Action Toolbar Row - Compact */}
+        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginTop: '1rem', paddingTop: '0.75rem', borderTop: '1px solid rgba(255, 255, 255, 0.08)' }}>
+          <div style={{ display: 'flex', gap: '0.5rem' }}>
+            <PremiumButton variant="primary" size="sm" onClick={() => handleOpenGenerateModal(s)} style={{ padding: '4px 10px', fontSize: '0.75rem', minHeight: '28px' }}>
+              <Zap size={12} style={{ marginRight: '4px' }} /> Bill
+            </PremiumButton>
+            <PremiumButton variant="secondary" size="sm" onClick={() => toggleExpand(s.id)} style={{ padding: '4px 10px', fontSize: '0.75rem', minHeight: '28px' }}>
+              {isExpanded ? <ChevronUp size={12} style={{ marginRight: '4px' }} /> : <FileText size={12} style={{ marginRight: '4px' }} />}
+              {isExpanded ? 'Hide' : 'Items'}
+            </PremiumButton>
+          </div>
+          
+          <div style={{ display: 'flex', gap: '0.35rem' }}>
+            <button onClick={() => handleOpenStructureModal(s)} style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', background: 'rgba(255,255,255,0.06)', border: '1px solid rgba(255,255,255,0.1)', color: '#cbd5e1', padding: '6px', borderRadius: '6px', cursor: 'pointer' }}>
+              <Edit2 size={13} />
+            </button>
+            <button onClick={() => handleDeleteStructure(s)} style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', background: 'rgba(239,68,68,0.1)', border: '1px solid rgba(239,68,68,0.2)', color: '#ef4444', padding: '6px', borderRadius: '6px', cursor: 'pointer' }}>
+              <Trash2 size={13} />
+            </button>
+          </div>
+        </div>
+
+        {/* Expandable Line Items Table */}
+        {isExpanded && (
+          <div style={{ marginTop: '1rem', paddingTop: '1rem', borderTop: '1px solid rgba(255, 255, 255, 0.08)' }}>
+            <table className="premium-table" style={{ width: '100%', fontSize: '0.75rem' }}>
+              <thead>
+                <tr>
+                  <th style={{ padding: '0.5rem 0.25rem' }}>Category</th>
+                  <th style={{ padding: '0.5rem 0.25rem' }}>Amount</th>
+                  <th style={{ padding: '0.5rem 0.25rem' }}>Type</th>
+                </tr>
+              </thead>
+              <tbody>
+                {items.map((item, idx) => (
+                  <tr key={idx}>
+                    <td style={{ fontWeight: 600, color: '#fff', padding: '0.5rem 0.25rem' }}>{item.fee_category_name}</td>
+                    <td style={{ fontWeight: 600, color: '#34d399', padding: '0.5rem 0.25rem' }}>{formatCurrency(item.amount)}</td>
+                    <td style={{ padding: '0.5rem 0.25rem' }}>
+                      <span style={{
+                        padding: '0.15rem 0.4rem',
+                        borderRadius: '999px',
+                        fontSize: '0.65rem',
+                        fontWeight: 600,
+                        background: item.is_mandatory ? 'rgba(52, 211, 153, 0.15)' : 'rgba(255, 255, 255, 0.1)',
+                        color: item.is_mandatory ? '#34d399' : 'rgba(255, 255, 255, 0.6)'
+                      }}>
+                        {item.is_mandatory ? 'Mandatory' : 'Optional'}
+                      </span>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </div>
+    );
+  };
 
   return (
     <div className="container-premium finance-settings-page">
@@ -328,45 +445,28 @@ export default function FeeStructureManager() {
             'Edit or delete an existing fee structure.',
             'Generate student bills based on these structures.'
         ]}
-        helpfulTip="You must create a fee structure before you can generate student bills or collect fees."
+        helpfulTip="Fee structures are grouped by Department. Base department billing applies to all students, while class-level overrides apply specific bills to specific forms."
       />
 
       {/* Header Area */}
       <div className="admin-header" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '1rem' }}>
         <div>
-          <h1 className="admin-title">
+          <h1 className="admin-title" style={{ fontSize: '1.5rem', marginBottom: '0.25rem' }}>
             Fee Structures
           </h1>
-          <p className="admin-subtitle">
+          <p className="admin-subtitle" style={{ fontSize: '0.85rem' }}>
             Define itemized term billing for the school's active term ({activeTerm?.term || 'Current Term'} {activeYear?.year || ''}).
           </p>
         </div>
-        <div style={{ display: 'flex', gap: '0.75rem' }}>
-          <button type="button" className="finance-minimalist-btn finance-minimalist-btn-outline" onClick={fetchData} disabled={loading}>
+        <div style={{ display: 'flex', gap: '0.5rem', width: '100%', maxWidth: '350px' }}>
+          <button type="button" className="finance-minimalist-btn finance-minimalist-btn-outline" onClick={fetchData} disabled={loading} style={{ flex: 1, padding: '0.5rem', fontSize: '0.85rem', justifyContent: 'center' }}>
             <RefreshCw size={14} style={{ marginRight: '0.4rem' }} />
             Refresh
           </button>
-          <button type="button" className="finance-minimalist-btn" onClick={() => handleOpenStructureModal(null)}>
+          <button type="button" className="finance-minimalist-btn" onClick={() => handleOpenStructureModal(null)} style={{ flex: 2, padding: '0.5rem', fontSize: '0.85rem', justifyContent: 'center' }}>
             <Plus size={14} style={{ marginRight: '0.4rem' }} />
-            Create Fee Structure
+            Create Structure
           </button>
-        </div>
-      </div>
-
-      {/* Filter Bar */}
-      <div className="finance-minimalist-card" style={{ marginBottom: '1.5rem', padding: '1rem 1.25rem' }}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: '1rem', flexWrap: 'wrap' }}>
-          <span style={{ fontSize: '0.875rem', fontWeight: 600, color: 'rgba(255, 255, 255, 0.7)' }}>Billing Scope Filter:</span>
-          <select
-            value={targetScopeFilter}
-            onChange={(e) => setTargetScopeFilter(e.target.value)}
-            className="finance-minimalist-input"
-            style={{ maxWidth: '280px' }}
-          >
-            <option value="ALL">All Fee Structures</option>
-            <option value="DEPARTMENT">Department-Level Structures (Default)</option>
-            <option value="FORM">Class-Level Override Structures</option>
-          </select>
         </div>
       </div>
 
@@ -384,7 +484,7 @@ export default function FeeStructureManager() {
             <p style={{ margin: 0, fontWeight: 500 }}>Fetching institutional fee structures...</p>
           </div>
         </div>
-      ) : filteredStructures.length === 0 ? (
+      ) : structures.length === 0 ? (
         <div className="finance-minimalist-card">
           <div style={{ padding: '3.5rem', textAlign: 'center' }}>
             <div style={{ display: 'flex', justifyContent: 'center', marginBottom: '1rem' }}>
@@ -403,146 +503,74 @@ export default function FeeStructureManager() {
           </div>
         </div>
       ) : (
-        <div style={{ display: 'flex', flexDirection: 'column', gap: '1.25rem' }}>
-          {filteredStructures.map((s) => {
-            const items = s.items || [];
-            const totalAmount = items.reduce((acc, item) => acc + parseFloat(item.amount || 0), 0);
-            const isExpanded = expandedCards[s.id];
-            const isDept = Boolean(s.department);
+        <div style={{ display: 'flex', flexDirection: 'column', gap: '2.5rem' }}>
+          {departments.map((dept) => {
+            const deptStructures = getDepartmentStructures(dept.id);
+            if (deptStructures.length === 0) return null;
+
+            const isDeptExpanded = expandedDepartments[dept.id] !== false; // Default to open
 
             return (
-              <div className="finance-minimalist-card" key={s.id} style={{ padding: 0, overflow: 'hidden' }}>
-                <div style={{ padding: '1.25rem 1.5rem' }}>
-                  {/* Top Header & Total Billing Fee Pill */}
-                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '1rem', paddingBottom: '1rem', borderBottom: '1px solid rgba(255, 255, 255, 0.08)' }}>
-                    <div>
-                      <div style={{ display: 'flex', alignItems: 'center', gap: '0.65rem', flexWrap: 'wrap' }}>
-                        {isDept ? (
-                          <Building2 size={22} style={{ color: '#00d2ff' }} />
-                        ) : (
-                          <GraduationCap size={22} style={{ color: '#a855f7' }} />
-                        )}
-                        <h2 style={{ fontSize: '1.25rem', fontWeight: 700, color: '#ffffff', margin: 0 }}>
-                          {isDept ? `${formatDisplayName(s.department_name)} Department` : s.school_form_name}
-                        </h2>
-                        <span style={{
-                          padding: '0.25rem 0.65rem',
-                          borderRadius: '999px',
-                          fontSize: '0.7rem',
-                          fontWeight: 700,
-                          background: isDept ? 'rgba(0, 210, 255, 0.15)' : 'rgba(168, 85, 247, 0.15)',
-                          border: `1px solid ${isDept ? 'rgba(0, 210, 255, 0.3)' : 'rgba(168, 85, 247, 0.3)'}`,
-                          color: isDept ? '#00d2ff' : '#a855f7',
-                          textTransform: 'uppercase',
-                          letterSpacing: '0.05em'
-                        }}>
-                          {isDept ? 'Department Billing' : 'Class Override'}
-                        </span>
-                        <span style={{
-                          padding: '0.25rem 0.65rem',
-                          borderRadius: '999px',
-                          fontSize: '0.7rem',
-                          fontWeight: 600,
-                          background: 'rgba(255, 255, 255, 0.06)',
-                          border: '1px solid rgba(255, 255, 255, 0.12)',
-                          color: 'rgba(255, 255, 255, 0.85)'
-                        }}>
-                          {s.term_name} ({s.academic_year_name})
-                        </span>
-                      </div>
-                      <p style={{ fontSize: '0.85rem', color: '#94a3b8', margin: '0.4rem 0 0' }}>
-                        {items.length} itemized fee line item{items.length !== 1 ? 's' : ''} configured
-                      </p>
-                    </div>
-
-                    {/* Total Billing Fee Box */}
-                    <div style={{ background: 'rgba(16, 185, 129, 0.08)', border: '1px solid rgba(16, 185, 129, 0.25)', padding: '0.5rem 1rem', borderRadius: '12px', textAlign: 'right' }}>
-                      <span style={{ fontSize: '0.7rem', fontWeight: 600, color: '#94a3b8', textTransform: 'uppercase', letterSpacing: '0.05em', display: 'block' }}>Total Billing Fee</span>
-                      <span style={{ fontSize: '1.25rem', fontWeight: 800, color: '#10b981' }}>{formatCurrency(totalAmount)}</span>
-                    </div>
+              <div key={dept.id} className="department-grouping" style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
+                <div 
+                  onClick={() => toggleDepartmentExpand(dept.id)}
+                  style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', paddingBottom: '0.5rem', borderBottom: '2px solid rgba(255,255,255,0.1)', cursor: 'pointer' }}
+                >
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', flexWrap: 'wrap' }}>
+                    <Layers size={20} style={{ color: '#cbd5e1' }} />
+                    <h2 style={{ fontSize: '1.15rem', fontWeight: 800, color: '#f8fafc', margin: 0, lineHeight: 1.2 }}>
+                      {formatDisplayName(dept.name)} Dept.
+                    </h2>
+                    <span style={{ fontSize: '0.7rem', color: '#94a3b8', background: 'rgba(255,255,255,0.05)', padding: '2px 6px', borderRadius: '12px' }}>
+                      {deptStructures.length} Structure{deptStructures.length !== 1 ? 's' : ''}
+                    </span>
                   </div>
-
-                  {/* Action Toolbar Row */}
-                  <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '0.75rem', marginTop: '1rem' }}>
-                    <div style={{ display: 'flex', alignItems: 'center', gap: '0.6rem', flexWrap: 'wrap' }}>
-                      <PremiumButton
-                        variant="primary"
-                        size="sm"
-                        onClick={() => handleOpenGenerateModal(s)}
-                      >
-                        <Zap size={14} style={{ marginRight: '0.4rem' }} />
-                        Generate Charges
-                      </PremiumButton>
-
-                      <PremiumButton
-                        variant="secondary"
-                        size="sm"
-                        onClick={() => handleOpenStructureModal(s)}
-                      >
-                        <Edit2 size={14} style={{ marginRight: '0.4rem' }} />
-                        Edit Structure
-                      </PremiumButton>
-
-                      <PremiumButton
-                        variant="danger"
-                        size="sm"
-                        onClick={() => handleDeleteStructure(s)}
-                      >
-                        <Trash2 size={14} style={{ marginRight: '0.4rem' }} />
-                        Delete
-                      </PremiumButton>
-                    </div>
-
-                    <PremiumButton
-                      variant="secondary"
-                      size="sm"
-                      onClick={() => toggleExpand(s.id)}
-                    >
-                      {isExpanded ? <ChevronUp size={14} style={{ marginRight: '0.4rem' }} /> : <ChevronDown size={14} style={{ marginRight: '0.4rem' }} />}
-                      {isExpanded ? 'Hide Line Items' : `View Line Items (${items.length})`}
-                    </PremiumButton>
+                  <div>
+                    {isDeptExpanded ? <ChevronUp size={20} style={{ color: '#94a3b8' }} /> : <ChevronDown size={20} style={{ color: '#94a3b8' }} />}
                   </div>
-
-                  {/* Expandable Line Items Table */}
-                  {isExpanded && (
-                    <div style={{ marginTop: '1.25rem', paddingTop: '1rem', borderTop: '1px solid rgba(255, 255, 255, 0.08)' }}>
-                      <table className="premium-table" style={{ width: '100%', fontSize: '0.85rem' }}>
-                        <thead>
-                          <tr>
-                            <th>Category</th>
-                            <th>Amount</th>
-                            <th>Mandatory</th>
-                            <th>Notes</th>
-                          </tr>
-                        </thead>
-                        <tbody>
-                          {items.map((item, idx) => (
-                            <tr key={idx}>
-                              <td style={{ fontWeight: 600, color: '#fff' }}>{item.fee_category_name}</td>
-                              <td style={{ fontWeight: 600, color: '#34d399' }}>{formatCurrency(item.amount)}</td>
-                              <td>
-                                <span style={{
-                                  padding: '0.15rem 0.5rem',
-                                  borderRadius: '999px',
-                                  fontSize: '0.7rem',
-                                  fontWeight: 600,
-                                  background: item.is_mandatory ? 'rgba(52, 211, 153, 0.15)' : 'rgba(255, 255, 255, 0.1)',
-                                  color: item.is_mandatory ? '#34d399' : 'rgba(255, 255, 255, 0.6)'
-                                }}>
-                                  {item.is_mandatory ? 'Mandatory' : 'Optional'}
-                                </span>
-                              </td>
-                              <td style={{ opacity: 0.7 }}>{item.notes || '—'}</td>
-                            </tr>
-                          ))}
-                        </tbody>
-                      </table>
-                    </div>
-                  )}
                 </div>
+                
+                {isDeptExpanded && (
+                  <div style={{ display: 'flex', flexDirection: 'column', gap: '1.25rem', paddingLeft: '1rem' }}>
+                    {deptStructures.map(s => renderStructureCard(s, Boolean(s.department)))}
+                  </div>
+                )}
               </div>
             );
           })}
+
+          {orphanedStructures.length > 0 && (
+            <div className="department-grouping" style={{ display: 'flex', flexDirection: 'column', gap: '1rem', marginTop: '2rem' }}>
+              <div 
+                onClick={() => toggleDepartmentExpand('orphaned')}
+                style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', paddingBottom: '0.5rem', borderBottom: '2px solid rgba(255,255,255,0.1)', cursor: 'pointer' }}
+              >
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', flexWrap: 'wrap' }}>
+                    <AlertCircle size={20} style={{ color: '#fbbf24' }} />
+                    <h2 style={{ fontSize: '1.15rem', fontWeight: 800, color: '#f8fafc', margin: 0, lineHeight: 1.2 }}>
+                      Other / Unassigned
+                    </h2>
+                    <span style={{ fontSize: '0.7rem', color: '#94a3b8', background: 'rgba(255,255,255,0.05)', padding: '2px 6px', borderRadius: '12px' }}>
+                      {orphanedStructures.length} Structure{orphanedStructures.length !== 1 ? 's' : ''}
+                    </span>
+                  </div>
+                <div>
+                  {expandedDepartments['orphaned'] !== false ? <ChevronUp size={20} style={{ color: '#94a3b8' }} /> : <ChevronDown size={20} style={{ color: '#94a3b8' }} />}
+                </div>
+              </div>
+              
+              {expandedDepartments['orphaned'] !== false && (
+                <>
+                  <p style={{ margin: 0, fontSize: '0.85rem', color: '#94a3b8' }}>
+                    These class-level fee structures belong to forms that do not map to an existing department.
+                  </p>
+                  <div style={{ display: 'flex', flexDirection: 'column', gap: '1.25rem', paddingLeft: '1rem' }}>
+                    {orphanedStructures.map(s => renderStructureCard(s, false))}
+                  </div>
+                </>
+              )}
+            </div>
+          )}
         </div>
       )}
 

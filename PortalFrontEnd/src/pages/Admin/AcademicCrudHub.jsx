@@ -31,10 +31,13 @@ import {
 } from 'lucide-react';
 import './AcademicCrudHub.css';
 import IncompleteGradesMonitor from './components/IncompleteGradesMonitor';
+import MobileIncompleteGradesMonitor from '../Mobile/Admin/Academics/MobileIncompleteGradesMonitor';
+import { useMediaQuery } from '../../hooks/useMediaQuery';
 
 export default function AcademicCrudHub() {
   const [activeTab, setActiveTab] = useState('overview');
   const [loading, setLoading] = useState(false);
+  const isMobile = useMediaQuery('(max-width: 768px)');
   const [savingId, setSavingId] = useState(null);
   const [error, setError] = useState('');
   const [success, setSuccess] = useState('');
@@ -410,8 +413,8 @@ export default function AcademicCrudHub() {
       </div>
 
       {activeTab === 'overview' && (
-        <div className="hm-content-area" style={{ padding: '0 2rem 2rem 2rem' }}>
-          <IncompleteGradesMonitor />
+        <div className="hm-content-area" style={{ padding: isMobile ? '0' : '0 2rem 2rem 2rem' }}>
+          {isMobile ? <MobileIncompleteGradesMonitor /> : <IncompleteGradesMonitor />}
         </div>
       )}
 

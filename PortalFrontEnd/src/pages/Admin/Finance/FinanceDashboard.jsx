@@ -36,6 +36,8 @@ import NeedHelpPanel from './components/NeedHelpPanel';
 import InfoTooltip from '../../../components/Common/InfoTooltip';
 import '../AdminCommon.css';
 import '../AdminFinance.css';
+import { useMediaQuery } from '../../../hooks/useMediaQuery';
+import MobileFinanceDashboard from '../../Mobile/Admin/Finance/MobileFinanceDashboard';
 
 const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || '';
 
@@ -205,6 +207,7 @@ export default function FinanceDashboard() {
   const { user } = useAuth();
   const isSuperOrAdmin = user?.role === 'ADMIN' || user?.is_superuser;
   const [runTour, setRunTour] = useState(false);
+  const isMobile = useMediaQuery('(max-width: 768px)');
 
   useEffect(() => {
     const hasCompletedTour = localStorage.getItem('genesis_finance_tour_completed');
@@ -229,6 +232,10 @@ export default function FinanceDashboard() {
   const monitoringItems = filterItems('monitoring');
 
   const totalVisible = setupItems.length + billingItems.length + dailyItems.length + monitoringItems.length;
+
+  if (isMobile) {
+    return <MobileFinanceDashboard />;
+  }
 
   return (
     <div className="container-premium">

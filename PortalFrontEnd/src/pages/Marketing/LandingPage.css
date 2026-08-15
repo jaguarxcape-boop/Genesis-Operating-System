@@ -2639,16 +2639,24 @@ body,
   }
 
   .story-youtube-crop,
-  .product-video-frame,
   .product-video-modal-frame {
     aspect-ratio: 16 / 9;
   }
 
+  .product-video-frame {
+    aspect-ratio: auto;
+  }
+
   .story-youtube-crop iframe,
-  .product-video-frame iframe,
-  .product-video-frame video,
   .product-video-modal-frame video {
     object-fit: contain;
+  }
+
+  .product-video-frame iframe,
+  .product-video-frame video {
+    position: static;
+    height: auto;
+    object-fit: cover;
   }
 
   .school-day-section,
