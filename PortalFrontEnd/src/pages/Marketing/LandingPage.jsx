@@ -137,8 +137,8 @@ export default function LandingPage() {
   return (
     <div className="marketing-container">
       <Helmet>
-        <title>GenesisOs | Elite Institutional Governance</title>
-        <meta name="description" content="Secure your revenue and automate your governance. The professional standard for Ghanaian schools." />
+        <title>Welcome to Genesis OS — Your School's New Home</title>
+        <meta name="description" content="Experience a simpler, smarter way to run your school's daily activities. Click to see how easy it can be!" />
       </Helmet>
 
       <MarketingNav

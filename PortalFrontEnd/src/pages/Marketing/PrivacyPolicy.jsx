@@ -18,6 +18,7 @@ import {
 } from 'lucide-react';
 import ReactMarkdown from 'react-markdown';
 import { Helmet } from 'react-helmet-async';
+import GenesisLoader from '../../components/Common/GenesisLoader';
 import './PrivacyPolicy.css';
 
 const sections = [
@@ -224,7 +225,9 @@ export default function PrivacyPolicy() {
 
         <main className="pp-main">
           {loading ? (
-            <div className="pp-markdown-loading">Loading privacy policy...</div>
+            <div className="pp-markdown-loading" style={{ minHeight: '400px', position: 'relative' }}>
+              <GenesisLoader loading={true} message="Loading Privacy Policy..." />
+            </div>
           ) : (
             <article className="pp-markdown-content" ref={printContentRef}>
               <ReactMarkdown components={markdownComponents}>{markdown}</ReactMarkdown>

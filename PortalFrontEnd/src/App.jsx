@@ -9,8 +9,8 @@ const LandingPage = lazy(() => import('./pages/Marketing/LandingPage'))
 const PrivacyPolicy = lazy(() => import('./pages/Marketing/PrivacyPolicy'))
 const LegalDocumentPage = lazy(() => import('./pages/Marketing/LegalDocumentPage'))
 import { router } from './routes' 
-import { Crown } from 'lucide-react'
 import logo from './assets/logo.png'
+import GenesisLoader from './components/Common/GenesisLoader'
 import { PremiumNotificationProvider } from './context/PremiumNotificationProvider'
 import './App.css'
 
@@ -62,20 +62,7 @@ function App() {
   // Only show the full-screen boot loader during the very first cold start.
   // After that, individual pages manage their own loading states.
   if (!hasBootstrapped && (isTenantLoading || isCheckingAuth)) {
-    return (
-      <div className="genesis-setup-guard">
-        <div className="genesis-calibration-content">
-          <div className="genesis-logo-pulse">
-            <img src={logo} alt="GenesisOs" className="genesis-icon" style={{ width: 48, height: 48, objectFit: 'contain' }} />
-          </div>
-          <h1 className="genesis-brand-text">GenesisOs</h1>
-          <div className="genesis-loading-bar">
-            <div className="genesis-progress-glow"></div>
-          </div>
-          <p className="genesis-status-text">Calibrating Institutional Context...</p>
-        </div>
-      </div>
-    )
+    return <GenesisLoader loading={true} message="Calibrating Institutional Context..." fullScreen={true} />
   }
   
   // If the subdomain is invalid, show the premium error page

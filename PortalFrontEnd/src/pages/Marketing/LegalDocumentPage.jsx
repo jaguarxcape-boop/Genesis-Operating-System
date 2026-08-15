@@ -3,6 +3,7 @@ import { useLocation, useNavigate } from 'react-router-dom';
 import { ArrowLeft, ShieldCheck, BookOpen, Lock, School, Sparkles, Download, FileText } from 'lucide-react';
 import ReactMarkdown from 'react-markdown';
 import { Helmet } from 'react-helmet-async';
+import GenesisLoader from '../../components/Common/GenesisLoader';
 import './LegalDocumentPage.css';
 
 const documentCatalog = {
@@ -190,7 +191,9 @@ export default function LegalDocumentPage({ overridePath, embedded = false } = {
 
           <div className="legal-doc-content">
             {loading ? (
-              <div className="legal-markdown-loading">Loading document...</div>
+              <div className="legal-markdown-loading" style={{ minHeight: '400px', position: 'relative' }}>
+                <GenesisLoader loading={true} message="Loading document..." />
+              </div>
             ) : (
               <article className="legal-markdown-article" ref={printContentRef}>
                 <ReactMarkdown components={markdownComponents}>{markdown}</ReactMarkdown>

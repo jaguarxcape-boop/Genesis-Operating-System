@@ -75,20 +75,8 @@ const useTenantStore = create((set, get) => ({
                     schoolName: 'GenesisOs'
                 });
                 updateDynamicManifest('GenesisOs', '#0f172a', '/icon-512.png');
-                document.title = "GenesisOs | Elite Institutional Governance & Revenue Security";
-                const metaDescription = document.querySelector('meta[name="description"]');
-                if (metaDescription) {
-                    metaDescription.setAttribute('content', "The high-fidelity operating system for modern Ghanaian institutions. Secure your revenue with our Inter-School Debt Ledger and automate your GES compliance.");
-                }
-                let oldLink = document.querySelector("link[rel~='icon']");
-                if (oldLink) {
-                    const newLink = document.createElement('link');
-                    newLink.rel = 'icon';
-                    newLink.type = 'image/svg+xml';
-                    newLink.href = '/favicon.svg';
-                    document.head.removeChild(oldLink);
-                    document.head.appendChild(newLink);
-                }
+                // Removed manual overrides of document.title, meta description, and favicon
+                // These are now handled natively by index.html and react-helmet-async
                 return;
             }
 
