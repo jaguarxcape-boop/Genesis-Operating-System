@@ -17,17 +17,6 @@ import {
   FileText,
 } from 'lucide-react';
 import Logo from '../../../components/Common/Logo';
-import teachersAttendanceImg from '../../../assets/marketing/AD/teachers_attendance_students.png';
-import gradesEntryImg from '../../../assets/marketing/AD/GRADES ENTRY.png';
-import gradesAnalyticsImg from '../../../assets/marketing/AD/GRADES ANALYTICS.png';
-import financeOversightImg from '../../../assets/marketing/AD/FINANCE OVERSIGHT DASHBOARD.png';
-import financeReportImg from '../../../assets/marketing/AD/FINANCE REPORT HUB.png';
-import adminDashboardOverviewImg from '../../../assets/marketing/AD/admin_dashboard_overview.png';
-import academicsCoreImg from '../../../assets/marketing/AD/ACADEMICS CORE.png';
-import studentDashboardImg from '../../../assets/marketing/AD/studentdashboard.png';
-import studentStatementImg from '../../../assets/marketing/AD/student_statement_of_account.png';
-import studentConductImg from '../../../assets/marketing/AD/student_conduct.png';
-import reportCardImg from '../../../assets/marketing/AD/student_results_archive_report_card.png';
 
 import studentDashboardMp4 from '../../../assets/marketing/AD/motion ad/compressed/student_dashboard_big.mp4';
 import studentDashboardWebm from '../../../assets/marketing/AD/motion ad/compressed/student_dashboard_big.webm';
@@ -38,9 +27,55 @@ export default function HeroSection({ onBookDemo }) {
   return (
     <>
 {/* HERO SECTION */}
+
 <section className="story-hero" id="product">
+
   <div className="story-hero-copy">
    
+      <motion.div
+        initial={{ opacity: 0, y: 18 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ delay: 0.1, duration: 0.6 }}
+        style={{
+          display: 'flex',
+          justifyContent: 'flex-start',
+          marginBottom: '1.5rem',
+          position: 'relative',
+          zIndex: 10
+        }}
+      >
+        <div style={{
+          background: 'rgba(30, 30, 30, 0.9)',
+          backdropFilter: 'blur(12px)',
+          WebkitBackdropFilter: 'blur(12px)',
+          border: '1px solid rgba(0, 0, 0, 0.1)',
+          borderRadius: '9999px',
+          padding: '8px 20px',
+          display: 'inline-flex',
+          alignItems: 'center',
+          gap: '10px',
+          boxShadow: '0 10px 30px rgba(0, 0, 0, 0.08)'
+        }}>
+          <div style={{
+            background: 'rgba(230, 100, 60, 0.15)',
+            padding: '4px',
+            borderRadius: '50%',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center'
+          }}>
+            <School size={14} color="#E6643C" />
+          </div>
+          <span style={{
+            color: '#F9F6F0',
+            fontWeight: '500',
+            fontSize: '0.85rem',
+            letterSpacing: '0.5px'
+          }}>
+            The ultimate school management system built for, with, and by schools
+          </span>
+        </div>
+      </motion.div>
 
     <motion.h1
       className="story-hero-title"
