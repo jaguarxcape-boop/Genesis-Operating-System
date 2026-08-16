@@ -22,6 +22,7 @@ python manage.py collectstatic --no-input
 
 echo "Running Migrations..."
 python manage.py migrate
+python manage.py migrate accounts --database audit_logs
 
 # echo "Seeding Platform Administrator..."
 python ../scripts/seeds/seed_admin.py

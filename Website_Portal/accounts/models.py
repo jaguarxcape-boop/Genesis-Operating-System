@@ -330,7 +330,7 @@ class SecurityAuditLog(models.Model):
 
     school = models.ForeignKey(
         'accounts.School',
-        on_delete=models.SET_NULL,
+        on_delete=models.DO_NOTHING,
         related_name='security_audit_logs',
         null=True,
         blank=True,
@@ -338,7 +338,7 @@ class SecurityAuditLog(models.Model):
     )
     user = models.ForeignKey(
         'accounts.User',
-        on_delete=models.SET_NULL,
+        on_delete=models.DO_NOTHING,
         related_name='security_audit_logs',
         null=True,
         blank=True,
