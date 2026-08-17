@@ -24,6 +24,21 @@ echo "Running Migrations..."
 python manage.py migrate
 python manage.py migrate accounts --database audit_logs
 
+echo "Ensuring SecurityAuditLog table exists in audit_logs database..."
+python manage.py shell -c "
+from django.db import connections
+from accounts.models import SecurityAuditLog
+
+connection = connections['audit_logs']
+with connection.schema_editor() as schema_editor:
+    tables = connection.introspection.table_names()
+    if SecurityAuditLog._meta.db_table not in tables:
+        schema_editor.create_model(SecurityAuditLog)
+        print('Table created successfully.')
+    else:
+        print('Table already exists.')
+"
+
 # echo "Seeding Platform Administrator..."
 python ../scripts/seeds/seed_admin.py
 
