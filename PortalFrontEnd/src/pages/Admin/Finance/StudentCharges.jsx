@@ -1,5 +1,4 @@
 import React, { useEffect, useState } from 'react';
-import GlassCard from '../../../components/Common/GlassCard';
 import PremiumButton from '../../../components/Common/PremiumButton';
 import GenesisLoader from '../../../components/Common/GenesisLoader';
 import { useTitle } from '../../../hooks/useTitle';

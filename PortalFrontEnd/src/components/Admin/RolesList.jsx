@@ -3,7 +3,7 @@ import GlassCard from '../Common/GlassCard';
 import PremiumButton from '../Common/PremiumButton';
 import { listRoles, deleteRole } from '../../api/admin/roles';
 import RoleForm from './RoleForm';
-import { Shield, Edit2, Trash2, Plus } from 'lucide-react';
+import { Shield, Edit2, Plus } from 'lucide-react';
 import './RolesList.css';
 
 export default function RolesList() {

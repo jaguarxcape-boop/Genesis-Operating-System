@@ -7,19 +7,13 @@ import {
   CartesianGrid,
   Tooltip,
   ResponsiveContainer,
-  AreaChart,
-  Area,
-  Cell,
-  Legend,
   LineChart,
   Line
 } from 'recharts';
 import {
   TrendingUp,
-  Award,
   Target,
   Loader2,
-  BookOpen,
   ArrowUpRight,
   ArrowDownRight,
   Filter,

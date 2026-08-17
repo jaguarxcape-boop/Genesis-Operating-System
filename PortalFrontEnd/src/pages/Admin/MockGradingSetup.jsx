@@ -1,14 +1,10 @@
 import React, { useState, useEffect } from 'react';
 import { 
-  Trophy, 
   Plus, 
   Trash2, 
   Edit2, 
-  Save, 
-  X, 
   RefreshCcw,
   CheckCircle2,
-  AlertCircle,
   Loader2,
   ChevronRight,
   FolderOpen

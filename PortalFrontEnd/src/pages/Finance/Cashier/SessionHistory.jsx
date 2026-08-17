@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import useCashierStore from '../../../store/cashierStore';
-import { History, Eye, Search, Filter, RefreshCw } from 'lucide-react';
+import { History, Eye, Filter, RefreshCw } from 'lucide-react';
 import SessionDetail from './SessionDetail';
 import './CashierStyles.css';
 

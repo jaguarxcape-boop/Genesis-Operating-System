@@ -14,19 +14,14 @@ import {
   bulkFinalizeGrades
 } from '../../api/admin/academics';
 import {
-  FileText,
   BookOpen,
   Users,
   Save,
-  Edit2,
   AlertCircle,
-  Calendar,
   Loader2,
   X,
   TrendingUp,
   CheckCircle,
-  BarChart3,
-  Award,
   Activity
 } from 'lucide-react';
 import './AcademicCrudHub.css';

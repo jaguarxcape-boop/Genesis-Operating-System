@@ -2,7 +2,7 @@ import React, { useState, useEffect, useRef } from 'react';
 import { ShieldAlert, ArrowRight, ArrowLeft, Copy, CheckCircle, FileText, Upload, AlertTriangle, GraduationCap, Briefcase } from 'lucide-react';
 import PremiumButton from '../Common/PremiumButton';
 import PremiumModal from '../Common/PremiumModal';
-import { registerStudentProfile, registerTeacherProfile, registerUser, validateStudentCredentials } from '../../api/admin/people';
+import { registerStudentProfile, registerTeacherProfile, validateStudentCredentials } from '../../api/admin/people';
 import { 
   registerStudentProfile as vpRegisterStudentProfile,
   registerTeacherProfile as vpRegisterTeacherProfile,

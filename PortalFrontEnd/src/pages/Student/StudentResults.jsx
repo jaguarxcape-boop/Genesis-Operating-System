@@ -1,7 +1,7 @@
 import { studentGetResults } from '../../api/student/student'
 import { useNavigate } from 'react-router-dom'
 import { PATHS } from '../../routes/paths'
-import { Clock, BookOpen, Calendar, FileText, ChevronRight, Download, Lock, ShieldCheck } from 'lucide-react'
+import { BookOpen, Calendar, FileText, ChevronRight, Lock, ShieldCheck } from 'lucide-react'
 import './StudentResults.css'
 import { useState, useEffect } from 'react'
 

@@ -2,7 +2,6 @@ import React from 'react';
 import { Joyride, STATUS } from 'react-joyride';
 import { useThemeStore } from '../../../../store/themeStore';
 import { useAuth } from '../../../../hooks/useAuth';
-import { motion, AnimatePresence } from 'framer-motion';
 import { Info, CheckCircle2, ChevronRight, ChevronLeft, X } from 'lucide-react';
 import '../../AdminFinance.css';
 

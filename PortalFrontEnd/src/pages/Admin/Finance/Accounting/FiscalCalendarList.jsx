@@ -1,6 +1,6 @@
 import React, { useEffect, useState, useCallback } from 'react';
 import { 
-  Calendar, Plus, AlertCircle, RefreshCw, CheckCircle, XCircle, FileText, Lock
+  Calendar, Plus, AlertCircle, RefreshCw, CheckCircle, FileText, Lock
 } from 'lucide-react';
 import GlassCard from '../../../../components/Common/GlassCard';
 import PremiumButton from '../../../../components/Common/PremiumButton';

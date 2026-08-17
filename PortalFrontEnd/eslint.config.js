@@ -3,6 +3,7 @@ import globals from 'globals'
 import reactHooks from 'eslint-plugin-react-hooks'
 import reactRefresh from 'eslint-plugin-react-refresh'
 import reactPlugin from 'eslint-plugin-react'
+import unusedImports from 'eslint-plugin-unused-imports'
 import { defineConfig, globalIgnores } from 'eslint/config'
 
 export default defineConfig([
@@ -16,6 +17,7 @@ export default defineConfig([
     ],
     plugins: {
       react: reactPlugin,
+      'unused-imports': unusedImports,
     },
     languageOptions: {
       ecmaVersion: 2020,
@@ -30,7 +32,12 @@ export default defineConfig([
       // Recognize JSX usage so components/imports used in JSX aren't flagged as unused
       'react/jsx-uses-vars': 'error',
       'react/jsx-uses-react': 'error',
-      'no-unused-vars': ['error', { varsIgnorePattern: '^[A-Z_]' }],
+      'no-unused-vars': 'off',
+      'unused-imports/no-unused-imports': 'error',
+      'unused-imports/no-unused-vars': [
+        'warn',
+        { 'vars': 'all', 'varsIgnorePattern': '^[A-Z_]', 'args': 'after-used', 'argsIgnorePattern': '^[A-Z_]' }
+      ],
     },
   },
 ])

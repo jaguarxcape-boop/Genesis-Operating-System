@@ -12,17 +12,12 @@ import {
   MessagesSquare,
   TrendingUp,
   UserCheck,
-  Award,
-  AlertCircle,
   TrendingDown,
   Minus,
-  CreditCard,
   Gavel,
-  Scale,
   X
 } from 'lucide-react'
 import { apiPost } from '../../api/auth/client'
-import SessionInactive from '../Common/SessionInactive'
 import './StudentDashboard.css'
 
 export default function StudentDashboard() {

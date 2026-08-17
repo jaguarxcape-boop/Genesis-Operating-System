@@ -5,8 +5,6 @@ import {
     FileText,
     PlusCircle,
     CheckCircle,
-    XCircle,
-    Clock,
     Search,
     Filter
 } from 'lucide-react';

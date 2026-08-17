@@ -6,9 +6,7 @@ import {
   CheckCircle2, 
   AlertCircle, 
   Loader2, 
-  Save, 
-  LayoutGrid,
-  History
+  Save
 } from 'lucide-react'
 import PremiumButton from '../../components/Common/PremiumButton';
 

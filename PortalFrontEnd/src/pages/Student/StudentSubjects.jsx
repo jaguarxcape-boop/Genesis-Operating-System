@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { motion } from 'framer-motion';
-import { BookOpen, User, Hash, Globe, Shapes, ChevronRight, AlertCircle } from 'lucide-react';
+import { BookOpen, User, Hash, Globe, Shapes, AlertCircle } from 'lucide-react';
 import { studentGetSubjects } from '../../api/student/student';
 import { useAuth } from '../../hooks/useAuth';
 import './StudentPages.css';

@@ -1,13 +1,11 @@
 import React, { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { 
-  ArrowLeft, Download, Printer, Filter, ChevronDown, CheckCircle, 
-  AlertCircle, CreditCard, PlusCircle, Calendar, RefreshCw 
+  ArrowLeft, Download, Printer, Filter, CheckCircle, CreditCard, PlusCircle, RefreshCw 
 } from 'lucide-react';
 import PremiumButton from '../../../components/Common/PremiumButton';
 import { apiGet } from '../../../api/auth/client';
 import { usePremiumNotification } from '../../../context/PremiumNotificationProvider';
-import { API_BASE_URL } from '../../../api/config';
 import PrintableStatementOfAccount from './PrintableStatementOfAccount';
 import './StudentLedger.css';
 

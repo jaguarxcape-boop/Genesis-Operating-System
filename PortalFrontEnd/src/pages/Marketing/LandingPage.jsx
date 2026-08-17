@@ -9,7 +9,6 @@ import studentDashboardWebm from '../../assets/marketing/AD/motion ad/compressed
 import studentDashboardSmallMp4 from '../../assets/marketing/AD/motion ad/compressed/student_dashboard_small.mp4';
 import studentDashboardSmallWebm from '../../assets/marketing/AD/motion ad/compressed/student_dashboard_small.webm';
 import billingVideoMp4 from '../../assets/marketing/AD/motion ad/compressed/billing_department_big.mp4';
-import billingVideoWebm from '../../assets/marketing/AD/motion ad/compressed/billing_department_big.webm';
 import billingVideoSmallMp4 from '../../assets/marketing/AD/motion ad/compressed/billing_department_small.mp4';
 import billingVideoSmallWebm from '../../assets/marketing/AD/motion ad/compressed/billing_department_small.webm';
 import departmentsVideoMp4 from '../../assets/marketing/AD/motion ad/compressed/view_departments_big.mp4';

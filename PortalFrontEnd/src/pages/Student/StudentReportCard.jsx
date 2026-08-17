@@ -1,10 +1,8 @@
  import React, { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { studentGetReportCard, studentGetResults } from '../../api/student/student';
-import { PATHS } from '../../routes/paths';
 import useTenantStore from '../../store/tenantStore';
-import { Lock, AlertCircle, ShieldCheck } from 'lucide-react';
-import useAcademicStore from '../../store/academicStore';
+import { Lock, AlertCircle } from 'lucide-react';
 import logo from '../../assets/logo.png';
 import './StudentReportCard.css';
 import StandardClassicReportCard from './StandardClassicReportCard';

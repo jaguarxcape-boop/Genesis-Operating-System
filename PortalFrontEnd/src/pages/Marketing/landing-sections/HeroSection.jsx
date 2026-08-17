@@ -1,22 +1,11 @@
 import React from 'react';
-import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import {
-  ShieldCheck,
-  Globe,
   ArrowUpRight,
-  Fingerprint,
   School,
-  GraduationCap,
-  ChevronRight,
   ChevronDown,
-  MessageCircle,
-  Maximize2,
-  BookOpen,
-  CalendarDays,
-  FileText,
+  CheckCircle2,
 } from 'lucide-react';
-import Logo from '../../../components/Common/Logo';
 
 import studentDashboardMp4 from '../../../assets/marketing/AD/motion ad/compressed/student_dashboard_big.mp4';
 import studentDashboardWebm from '../../../assets/marketing/AD/motion ad/compressed/student_dashboard_big.webm';
@@ -72,7 +61,7 @@ export default function HeroSection({ onBookDemo }) {
             fontSize: '0.85rem',
             letterSpacing: '0.5px'
           }}>
-            The ultimate school management system built for, with, and by schools
+            Built specifically for Ghanaian JHS, SHS, and Basic Schools
           </span>
         </div>
       </motion.div>
@@ -83,7 +72,7 @@ export default function HeroSection({ onBookDemo }) {
       animate={{ opacity: 1, y: 0 }}
       transition={{ delay: 0.5 }}
     >
-      Run your school from one connected system.
+      Stop chasing fees and paper report cards.
     </motion.h1>
 
     <motion.p
@@ -92,8 +81,7 @@ export default function HeroSection({ onBookDemo }) {
       animate={{ opacity: 1, y: 0 }}
       transition={{ delay: 0.24 }}
     >
-      GenesisOs connects academics, finance, attendance, student records,
-      reporting, and leadership oversight in one secure platform for Ghanaian schools.
+      Genesis OS gives school owners total visibility. Unify your fee collections, grading, and attendance in one dashboard—across all your branches.
     </motion.p>
 
     <motion.div
@@ -103,9 +91,11 @@ export default function HeroSection({ onBookDemo }) {
       transition={{ delay: 0.32 }}
     >
       <button className="btn-primary btn-primary--hero" onClick={onBookDemo}>
-        Get Free Access<ArrowUpRight size={18} />
+        Request Your Free Setup <ArrowUpRight size={18} />
       </button>
-  
+      <div style={{ marginTop: '1rem', display: 'flex', alignItems: 'center', gap: '8px', fontSize: '0.85rem', color: '#555' }}>
+         <CheckCircle2 size={16} color="#4ade80" /> Fast onboarding, no credit card required.
+      </div>
     </motion.div>
 
  

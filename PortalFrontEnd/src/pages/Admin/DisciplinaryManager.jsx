@@ -1,11 +1,10 @@
-import React, { useState, useEffect, useCallback, useRef } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { apiGet, apiPost } from '../../api/auth/client';
 import { 
   AlertTriangle, 
   Gavel, 
   FileText, 
   CheckCircle2, 
-  XCircle, 
   Plus, 
   Search, 
   Filter, 
@@ -15,7 +14,6 @@ import {
   Loader2,
   Users,
   Clock,
-  Zap,
   UserCheck,
   X,
   ChevronLeft,

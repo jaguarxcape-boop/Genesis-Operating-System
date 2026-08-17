@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import useCashierStore from '../../../store/cashierStore';
-import { ArrowLeft, User, Calendar, Coins, CheckCircle, ShieldAlert, Check, Activity } from 'lucide-react';
+import { ArrowLeft, User, Calendar, Coins, CheckCircle, ShieldAlert, Activity } from 'lucide-react';
 import { API_BASE_URL } from '../../../api/config';
 import './CashierStyles.css';
 

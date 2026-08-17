@@ -1,22 +1,14 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { motion, AnimatePresence } from 'framer-motion';
+import { motion } from 'framer-motion';
 import {
   Users,
-  CreditCard,
   BookOpen,
-  Calendar,
   ArrowUpRight,
-  Search,
   CheckCircle2,
-  Settings,
-  Zap,
   Crown,
-  Sun,
-  Moon,
   AlertCircle,
-  TrendingUp,
-  BarChart3
+  TrendingUp
 } from 'lucide-react';
 import GlassCard from '../../components/Common/GlassCard';
 import PremiumButton from '../../components/Common/PremiumButton';
@@ -24,15 +16,12 @@ import ReadinessCommandCenter from '../../components/Admin/ReadinessCommandCente
 import SetupGuideSidebar from '../../components/Admin/SetupGuideSidebar';
 import './AdminCommon.css';
 import './AdminDashboard.css';
-import {
-  XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, AreaChart, Area
-} from 'recharts';
+
 import { useTitle } from '../../hooks/useTitle';
 import { apiGet } from '../../api/auth/client';
 import { PATHS } from '../../routes/paths';
 import { useThemeStore } from '../../store/themeStore';
 import useTenantStore from '../../store/tenantStore';
-import ReadinessGauge from '../../components/Admin/ReadinessGauge';
 import { useAuth } from '../../hooks/useAuth';
 
 const AdminDashboard = () => {

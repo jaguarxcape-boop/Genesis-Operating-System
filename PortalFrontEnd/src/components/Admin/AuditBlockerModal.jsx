@@ -5,7 +5,6 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { 
   AlertCircle, 
   X, 
-  CheckCircle2, 
   Lock,
   ChevronRight,
   ShieldAlert

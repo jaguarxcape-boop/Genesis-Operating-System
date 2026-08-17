@@ -218,6 +218,7 @@ else:
     }
 
 LOG_DATABASE_URL = os.environ.get("LOG_DATABASE_URL")
+DATABASE_ROUTERS = []
 if LOG_DATABASE_URL:
     DATABASES["audit_logs"] = dj_database_url.config(
         default=LOG_DATABASE_URL,
@@ -225,11 +226,11 @@ if LOG_DATABASE_URL:
         conn_health_checks=True,
         ssl_require=True,
     )
+    DATABASE_ROUTERS.append('accounts.routers.AuditLogRouter')
 else:
     # Smart fallback for local development: map audit_logs to default
+    # without using the router, so migrations don't skip the table.
     DATABASES["audit_logs"] = DATABASES["default"]
-
-DATABASE_ROUTERS = ['accounts.routers.AuditLogRouter']
 
 # ---------------------------------------------------------------------------
 # Database Diagnostic Logging & SQLite WAL Configuration

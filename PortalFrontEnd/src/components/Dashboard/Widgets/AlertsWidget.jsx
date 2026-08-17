@@ -1,5 +1,5 @@
 import React from 'react'
-import { AlertTriangle, Info } from 'lucide-react'
+import { AlertTriangle } from 'lucide-react'
 
 export default function AlertsWidget({ data = [] }) {
   if (!data || data.length === 0) return null

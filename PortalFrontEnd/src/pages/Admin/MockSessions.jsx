@@ -5,8 +5,6 @@ import {
   Plus, 
   Upload, 
   FileSpreadsheet, 
-  Search, 
-  MoreVertical, 
   Trash2, 
   Edit2, 
   CheckCircle2, 

@@ -4,15 +4,13 @@ import {
   HelpCircle, 
   ChevronDown, 
   ChevronUp, 
-  Zap, 
   BookOpen, 
   ShieldCheck, 
   CreditCard,
   User,
   Settings,
   Search,
-  MessageCircle,
-  ExternalLink
+  MessageCircle
 } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { PATHS } from '../../routes/paths';

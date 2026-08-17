@@ -14,7 +14,6 @@ import {
   Check,
   Ban
 } from 'lucide-react';
-import PremiumButton from '../../../components/Common/PremiumButton';
 import PremiumModal from '../../../components/Common/PremiumModal';
 import { useTitle } from '../../../hooks/useTitle';
 import { apiGet, apiPost, apiPatch, apiDelete } from '../../../api/auth/client';

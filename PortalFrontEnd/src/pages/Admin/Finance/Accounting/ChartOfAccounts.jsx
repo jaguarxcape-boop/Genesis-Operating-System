@@ -1,6 +1,5 @@
 import React, { useEffect, useState, useCallback, useMemo } from 'react';
-import { 
-  Plus, Edit2, Trash2, CheckCircle2, XCircle, 
+import { Edit2, Trash2, CheckCircle2, XCircle, 
   FolderPlus, RefreshCw, AlertCircle, Search, 
   Layers, FolderOpen, FileText, ChevronRight, ChevronDown
 } from 'lucide-react';

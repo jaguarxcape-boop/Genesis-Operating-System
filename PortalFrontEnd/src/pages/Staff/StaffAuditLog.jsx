@@ -3,15 +3,9 @@ import { useNavigate } from 'react-router-dom'
 import { teacherGetAuditLog } from '../../api/staff/teacher'
 import { PATHS } from '../../routes/paths'
 import { 
-  History, 
-  Search, 
-  Filter,
-  Calendar,
+  Search,
   ChevronLeft,
-  Loader2,
   Clock, 
-  User, 
-  BookOpen, 
   Activity 
 } from 'lucide-react'
 import './StaffAuditLog.css'

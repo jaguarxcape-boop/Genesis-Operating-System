@@ -1,6 +1,5 @@
 import React, { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { motion } from 'framer-motion';
 import {
   Globe,
   Shield,
@@ -8,12 +7,6 @@ import {
   ArrowLeft,
   List,
   X,
-  Mail,
-  Users,
-  Globe2,
-  RefreshCw,
-  AlertTriangle,
-  Lock,
   Download,
 } from 'lucide-react';
 import ReactMarkdown from 'react-markdown';

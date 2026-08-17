@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
-import { UserPlus, CheckCircle2, Search, Filter, ShieldAlert, RefreshCw, BookOpen, Building2 } from 'lucide-react'
+import { UserPlus, CheckCircle2, Search, ShieldAlert, RefreshCw } from 'lucide-react'
 import { useAuthStore } from '../../store/authStore'
 import GlassCard from '../../components/Common/GlassCard'
 import PremiumButton from '../../components/Common/PremiumButton'

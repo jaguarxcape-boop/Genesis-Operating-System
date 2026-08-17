@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { API_BASE_URL } from '../../../api/config';
-import { CreditCard, CheckCircle2, AlertCircle, Printer } from 'lucide-react';
+import { CheckCircle2, AlertCircle, Printer } from 'lucide-react';
 import { useAuthStore } from '../../../store/authStore';
 import { PATHS } from '../../../routes/paths';
 import GlassCard from '../../../components/Common/GlassCard';

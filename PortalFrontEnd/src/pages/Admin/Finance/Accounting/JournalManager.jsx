@@ -1,7 +1,6 @@
 import React, { useEffect, useState, useCallback, useMemo } from 'react';
 import { 
-  Plus, Trash2, CheckCircle2, FileText, RefreshCw, AlertCircle, 
-  Search, ArrowRightCircle
+  Plus, Trash2, CheckCircle2, FileText, RefreshCw, AlertCircle, ArrowRightCircle
 } from 'lucide-react';
 import GlassCard from '../../../../components/Common/GlassCard';
 import PremiumButton from '../../../../components/Common/PremiumButton';

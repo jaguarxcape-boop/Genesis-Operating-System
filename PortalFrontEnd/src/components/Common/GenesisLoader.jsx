@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Crown, Cpu, ShieldCheck, Zap } from 'lucide-react';
+import { Cpu, ShieldCheck, Zap } from 'lucide-react';
 import logo from '../../assets/logo.png';
 import './GenesisLoader.css';
 

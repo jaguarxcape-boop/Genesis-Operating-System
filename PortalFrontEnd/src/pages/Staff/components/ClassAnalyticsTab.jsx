@@ -1,7 +1,6 @@
 import React, { useState, useEffect } from 'react'
 import { 
-  BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, 
-  LineChart, Line, AreaChart, Area, Cell 
+  BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, AreaChart, Area, Cell 
 } from 'recharts'
 import { 
   TrendingUp, 
@@ -9,7 +8,6 @@ import {
   Users, 
   Target, 
   Award,
-  ChevronRight,
   TrendingDown,
   Activity
 } from 'lucide-react'

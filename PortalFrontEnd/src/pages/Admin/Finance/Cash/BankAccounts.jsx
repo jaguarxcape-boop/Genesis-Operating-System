@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { Building2, Plus, Edit2, Trash2, Wallet, Search } from 'lucide-react';
+import { Plus, Edit2, Trash2, Wallet, Search } from 'lucide-react';
 import '../../AdminFinance.css';
 import GlassCard from '../../../../components/Common/GlassCard';
 import PremiumButton from '../../../../components/Common/PremiumButton';

@@ -7,14 +7,12 @@ import {
   Search,
   Filter,
   ArrowLeft,
-  Calendar,
   School,
-  PieChart as PieChartIcon,
   Download,
   ChevronDown
 } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
-import { motion, AnimatePresence } from 'framer-motion';
+import { motion } from 'framer-motion';
 import {
   AreaChart,
   Area,
@@ -25,9 +23,7 @@ import {
   ResponsiveContainer,
   BarChart,
   Bar,
-  Cell,
-  PieChart,
-  Pie
+  Cell
 } from 'recharts';
 
 import GlassCard from '../../components/Common/GlassCard';

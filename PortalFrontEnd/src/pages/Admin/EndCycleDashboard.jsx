@@ -8,8 +8,8 @@ import { motion } from 'framer-motion';
  */
 void motion;
 import {
-  Calendar, Lock, Archive, CheckCircle2, AlertCircle,
-  ArrowRight, ArrowLeft, RefreshCcw, Zap, Loader2, Play, ShieldCheck
+  Calendar, Lock, CheckCircle2,
+  ArrowRight, ArrowLeft, RefreshCcw, Play, ShieldCheck
 } from 'lucide-react';
 import GlassCard from '../../components/Common/GlassCard';
 import PremiumButton from '../../components/Common/PremiumButton';

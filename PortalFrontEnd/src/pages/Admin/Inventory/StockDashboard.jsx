@@ -4,7 +4,7 @@ import GlassCard from "../../../components/Common/GlassCard";
 import GenesisLoader from "../../../components/Common/GenesisLoader";
 import PremiumButton from "../../../components/Common/PremiumButton";
 import { apiGet } from '../../../api/auth/client';
-import { Plus, Search, Archive } from 'lucide-react';
+import { Plus, Search } from 'lucide-react';
 import '../AdminCommon.css';
 
 export default function StockDashboard() {

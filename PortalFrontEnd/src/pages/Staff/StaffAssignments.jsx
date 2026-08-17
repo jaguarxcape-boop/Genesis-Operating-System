@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { teacherGetAssignments } from '../../api/staff/teacher'
 import { PATHS } from '../../routes/paths'
-import { Inbox, Calendar, LayoutDashboard } from 'lucide-react'
+import { Inbox } from 'lucide-react'
 import './StaffAssignments.css'
 
 export default function StaffAssignments() {

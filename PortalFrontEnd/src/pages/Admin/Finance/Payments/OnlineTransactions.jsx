@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { apiGet, apiPost } from '../../../../api/auth/client';
-import { CreditCard, Search, CheckCircle2, XCircle, Clock, AlertCircle, RefreshCw } from 'lucide-react';
+import { CreditCard, CheckCircle2, XCircle, Clock, AlertCircle, RefreshCw } from 'lucide-react';
 import '../../AdminFinance.css';
 import './Payments.css';
 

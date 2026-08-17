@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { 
   Users, 
@@ -10,21 +10,8 @@ import {
   PieChart, 
   ArrowRight,
   DollarSign,
-  LineChart,
-  Target,
-  Box,
-  Gift,
   PlayCircle,
-  ChevronDown,
-  ChevronUp,
   Settings,
-  Layers,
-  Building2,
-  ToggleLeft,
-  ToggleRight,
-  Landmark,
-  BarChart3,
-  Scale,
   History
 } from 'lucide-react';
 import { useAuth } from '../../../hooks/useAuth';

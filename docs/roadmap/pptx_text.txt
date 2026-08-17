@@ -1,0 +1,589 @@
+
+--- Slide ppt/slides/slide1.xml ---
+GENESIS OS
+12-Month Company & Product Operating Plan
+August 2026 – August 2027
+Founder-led • Investor-readable • Evidence-driven
+A working plan for turning a technically strong product into a sustainable company.
+
+--- Slide ppt/slides/slide2.xml ---
+1. Where Genesis OS Is Today
+Genesis OS is a multi-tenant cloud-based school management system being developed primarily for Ghanaian basic, JHS and SHS institutions. The product has already grown beyond an idea: it contains a substantial academic core, student lifecycle management, attendance, role-based access control and a detailed finance module.
+The company, however, is still at the beginning of its commercial journey. There are currently no paying schools, no revenue, and approximately 10 schools have been spoken to. The company is in the process of registration and is expected to receive its documents around 23 August 2026.
+This creates a very important reality: Genesis OS has built more product than it has yet built business evidence. The next 12 months therefore cannot be treated as simply another period of feature development. They must be a period of validation, learning, disciplined execution and commercial proof.
+
+--- Slide ppt/slides/slide3.xml ---
+Our starting position
+Area
+Current reality
+Product
+Substantial working SaaS product with academic, finance, attendance, student lifecycle and RBAC capabilities.
+Customers
+Approximately 10 schools contacted; 0 paying schools.
+Revenue
+₵0 to date.
+Funding
+Gideon is currently funding development, hosting and SMS-related costs.
+Pricing hypothesis
+₵3 per student per term, with the school billing students.
+Market
+Primarily Ghanaian schools; Genesis OS is intended to be one product within a broader company.
+12-month ambition
+At least 20 onboarded schools.
+3–5 year ambition
+At least 100 schools.
+Biggest immediate question
+Will schools pay for Genesis OS, continue using it, and recommend it?
+Biggest company risk
+Founder dependency and unclear founder/director operating systems.
+
+--- Slide ppt/slides/slide4.xml ---
+2. Why Genesis OS Exists
+Genesis OS exists to provide schools with a more capable and affordable alternative to the systems they may already use, while remaining close enough to the real needs of Ghanaian schools to adapt quickly when customers identify problems or opportunities.
+The company's intended advantage is not simply that it has more features. Genesis aims to listen closely to schools, understand how they actually operate, and improve the product around those real workflows.
+
+--- Slide ppt/slides/slide5.xml ---
+Our initial strategic focus
+Serve Ghanaian schools exceptionally well before attempting international expansion.
+Prioritize reliability, trust and customer outcomes over feature volume.
+Use real school feedback to decide what should be built next.
+Build a repeatable commercial engine before aggressively scaling headcount or infrastructure.
+Preserve founder control while creating meaningful checks, accountability and institutional systems.
+
+--- Slide ppt/slides/slide6.xml ---
+3. What We Know, What We Believe, and What We Need to Discover
+A major discipline for the next year is separating evidence from assumptions. This prevents the company from treating founder expectations as market facts.
+
+--- Slide ppt/slides/slide7.xml ---
+Confirmed
+Genesis OS has a multi-tenant architecture with tenant-aware models and middleware.
+Academic, finance, attendance and student lifecycle functionality exists in the product.
+The finance module is relatively mature compared with the company's current commercial maturity.
+There are currently no paying schools and no company revenue.
+Approximately 10 schools have been spoken to.
+The company is being registered.
+Gideon currently performs most technical/product work and funds major development and operating costs.
+The founders/directors expect to contribute to school acquisition and day-to-day operations.
+
+--- Slide ppt/slides/slide8.xml ---
+Current hypotheses
+Schools will consider Genesis OS sufficiently valuable to pay approximately ₵3 per student per term.
+An integrated academic + finance + attendance platform is a meaningful value proposition.
+Customer responsiveness can become a competitive advantage.
+SMS communication will be important for Ghanaian parents, including parents without smartphones.
+A network of directors and marketers can generate school leads.
+20 schools within 12 months is achievable if a repeatable acquisition process is established.
+
+--- Slide ppt/slides/slide9.xml ---
+Questions we must answer with evidence
+Why do schools choose Genesis OS instead of their current system or manual processes?
+What features actually influence a purchase decision?
+What price will schools accept without destroying margins?
+How much does it cost to acquire one paying school?
+How long does onboarding take?
+How many schools remain active after one term?
+Which acquisition channel produces the highest-quality schools?
+What support burden does each school create?
+What responsibilities can be delegated away from Gideon without reducing quality?
+
+--- Slide ppt/slides/slide10.xml ---
+4. Genesis OS Operating Principles
+Principle
+Meaning
+Schools before features
+We build around demonstrated customer problems rather than assumptions.
+Reliability before complexity
+A smaller dependable system is more valuable than a larger unreliable one.
+Payment is evidence
+Interest is encouraging; usage is stronger; payment and retention are stronger evidence.
+One owner per outcome
+If everyone owns something, accountability becomes unclear.
+Titles require responsibility
+A founder/director/CMO title must correspond to measurable contribution.
+Family is not a substitute for governance
+Family relationships should not automatically determine corporate authority, equity or operational control.
+Founder control must coexist with checks
+Gideon retains defined reserved powers while directors provide structured challenge and oversight.
+Customer feedback informs, not dictates
+We listen carefully without allowing individual requests to randomly drive the product.
+Learn before scaling
+We should not scale a sales process that has not yet been proven.
+
+--- Slide ppt/slides/slide11.xml ---
+5. The 12-Month Company North Star
+By August 2027, Genesis OS should not merely have more features. It should have evidence that it can operate as a real software business.
+
+--- Slide ppt/slides/slide12.xml ---
+Primary outcome
+At least 20 paying/onboarded schools, with evidence of continued use and a repeatable process for acquiring and supporting schools.
+
+--- Slide ppt/slides/slide13.xml ---
+Three levels of success
+Level
+Outcome
+Minimum
+10 paying schools with meaningful usage and documented lessons.
+Target
+20 paying schools with a repeatable acquisition/onboarding process.
+Exceptional
+30+ paying schools with strong retention, healthy economics and operational maturity.
+
+--- Slide ppt/slides/slide14.xml ---
+The target is not sufficient by itself
+Twenty schools that do not use the system meaningfully are not a successful outcome. School count must be accompanied by retention, usage, customer satisfaction, support quality, reliability and financial sustainability.
+
+--- Slide ppt/slides/slide15.xml ---
+6. Annual Objectives & Key Results
+Objective
+Goal
+Key results / evidence
+Objective 1
+Prove that schools will pay for and continue using Genesis OS.
+Reach 20 paying/onboarded schools; complete meaningful pilot/usage cycles; document churn and reasons; establish a customer feedback loop.
+Objective 2
+Make Genesis OS safe and reliable enough for real schools.
+Harden authentication and authorization; verify tenant isolation; implement tested backups/restoration; improve monitoring; reduce critical production risks.
+Objective 3
+Build a repeatable school acquisition process.
+Define lead stages; track prospects; measure demos, pilots, conversions and referrals; identify the best-performing acquisition channels.
+Objective 4
+Create a functioning operating company rather than a founder-dependent project.
+Assign accountable owners; establish regular leadership meetings; document recurring processes; delegate operational responsibilities progressively.
+Objective 5
+Understand whether the ₵3/student/term model is economically sustainable.
+Track revenue, direct service costs, SMS costs, support burden, acquisition cost and gross contribution per school; review pricing using evidence.
+
+--- Slide ppt/slides/slide16.xml ---
+7. 12-Month Execution Roadmap
+At a glance — full detail for each phase follows below.
+Phase
+Dates
+Guiding Question
+Exit Condition
+1 — Become Ready
+Aug–Sep 2026
+Can we safely put a real school on Genesis OS?
+Real school onboarded; support & recovery process defined; no critical security blocker.
+2 — Learn
+Sep–Nov 2026
+Will schools actually use it daily?
+Pilot schools use the product meaningfully; major blockers understood.
+3 — Prove
+Nov 2026–Feb 2027
+Will schools pay, and stay?
+First paying schools; evidence of continued use; clearer unit economics.
+4 — Repeat
+Feb–May 2027
+Can we repeat it without reinventing?
+Lead → demo → pilot → payment repeatable, with measurable conversion.
+5 — Scale Carefully
+May–Aug 2027
+Can we grow without quality collapsing?
+Approach/exceed 20 schools; reliable ops; reduced founder dependency.
+
+--- Slide ppt/slides/slide17.xml ---
+Phase 1 — Become Ready
+Aug–Sep 2026 | Can we safely and confidently put a real school on Genesis OS?
+
+--- Slide ppt/slides/slide18.xml ---
+Key work:
+Production security review and authentication hardening.
+Verify tenant isolation and sensitive-data access controls.
+Automated database backup strategy and restoration test.
+Monitoring, error tracking and incident response procedure.
+Clarify production deployment and database capacity.
+Document pilot onboarding process.
+Finalize company registration and basic operating records.
+Exit condition: A real school can be onboarded with a defined support and recovery process, and no known critical security blocker.
+
+--- Slide ppt/slides/slide19.xml ---
+Phase 2 — Learn
+Sep–Nov 2026 | Will schools actually use Genesis OS in their daily operations?
+
+--- Slide ppt/slides/slide20.xml ---
+Key work:
+Run controlled pilots with a small number of schools.
+Observe admin, teacher, finance and student workflows.
+Collect structured feedback rather than informal opinions only.
+Fix onboarding, reliability and workflow friction.
+Implement the most commercially important communication capability, beginning with SMS where justified by pilot evidence.
+Avoid large feature expansions that are not tied to observed problems.
+Exit condition: Pilot schools use the product meaningfully, major blockers are understood, and the company can explain why a school would continue.
+
+--- Slide ppt/slides/slide21.xml ---
+Phase 3 — Prove
+Nov 2026–Feb 2027 | Will schools pay, and will they continue?
+
+--- Slide ppt/slides/slide22.xml ---
+Key work:
+Convert successful pilots into paying customers.
+Test pricing and billing assumptions.
+Measure onboarding time, support load and school engagement.
+Establish customer success/check-in routines.
+Create simple sales materials, demo flow and proposal process.
+Document reasons for wins and losses.
+Exit condition: First meaningful set of paying schools, with evidence of continued use and clearer unit economics.
+
+--- Slide ppt/slides/slide23.xml ---
+Phase 4 — Repeat
+Feb–May 2027 | Can we acquire and onboard schools without reinventing the process every time?
+
+--- Slide ppt/slides/slide24.xml ---
+Key work:
+Formalize the sales funnel.
+Train marketers/directors on a common pitch and qualification process.
+Track leads and conversion stages.
+Develop referral mechanisms.
+Standardize school onboarding and training.
+Introduce support documentation and escalation procedures.
+Exit condition: The company can repeatedly move prospects from lead → demo → pilot → payment with measurable conversion rates.
+
+--- Slide ppt/slides/slide25.xml ---
+Phase 5 — Scale Carefully
+May–Aug 2027 | Can Genesis OS support growth without quality collapsing?
+
+--- Slide ppt/slides/slide26.xml ---
+Key work:
+Review infrastructure and database performance.
+Introduce or strengthen background processing for heavy operations.
+Improve reporting and customer success operations.
+Delegate recurring operational work.
+Review staffing needs.
+Assess whether the product/business is ready for 20+ schools at sustainable margins.
+Exit condition: Genesis approaches/exceeds 20 schools with reliable operations, clearer economics and reduced founder dependency.
+
+--- Slide ppt/slides/slide27.xml ---
+8. Product Roadmap — Build What the Business Needs
+The product roadmap should be subordinate to company objectives. Genesis should resist the temptation to keep adding sophisticated modules simply because they are technically interesting.
+Priority
+Area
+Reason
+P0
+Security, authentication, authorization, tenant isolation
+Schools will entrust Genesis with sensitive student and financial data.
+P0
+Backups, restoration, monitoring and production reliability
+Trust and continuity are prerequisites for school adoption.
+P0
+Real-school onboarding and support workflow
+The company must learn from actual usage.
+P1
+SMS/communication infrastructure
+Important for Ghanaian parent communication, subject to pilot validation and cost control.
+P1
+Server-side report card generation
+Official documents should not depend solely on browser printing.
+P1
+Teacher grading workflow locking/approval
+Reduce operational and result-integrity risks.
+P1
+Parent-specific workflows
+Parents should not simply inherit student experiences.
+P2
+Background jobs for heavy operations
+Reduce timeout/DoS risk as school count grows.
+P2
+Payment gateway integration
+Commercial convenience once billing demand is validated.
+Later
+Payroll/HR expansion
+Do not prioritize before core academic/finance workflows are battle-tested.
+
+--- Slide ppt/slides/slide28.xml ---
+9. Customer & Sales Roadmap
+The first sales system should be simple enough to operate manually and measurable enough to improve.
+
+--- Slide ppt/slides/slide29.xml ---
+Initial funnel:
+Prospect → Qualified lead → Demo → Pilot → Paying school → Active school → Renewal/retention → Referral
+
+--- Slide ppt/slides/slide30.xml ---
+Every prospect should teach us something
+Metric
+What we need to learn
+Prospects contacted
+How large is the reachable market through our current channels?
+Qualified leads
+How many actually have the problem and authority to buy?
+Demos
+Does the product communicate value clearly?
+Pilots
+Will schools actually use the system?
+Paid conversions
+Will schools pay?
+Retention
+Does Genesis remain valuable after initial excitement?
+Referrals
+Do satisfied schools recommend Genesis?
+CAC
+Can we acquire schools profitably?
+
+--- Slide ppt/slides/slide31.xml ---
+10. Business Model & Financial Discipline
+The current pricing hypothesis is ₵3 per student per term, with the school billing students. This should be treated as a hypothesis until validated against willingness to pay and actual service costs.
+
+--- Slide ppt/slides/slide32.xml ---
+Example economics
+A school with 500 students would generate approximately ₵1,500 per term at ₵3 per student. At three terms, that is approximately ₵4,500 per year before direct and operating costs.
+This example is not a forecast. It is a framework for asking whether the price leaves enough room for SMS, hosting, support, payment costs, sales acquisition, development and other expenses.
+
+--- Slide ppt/slides/slide33.xml ---
+Metrics to establish
+Monthly revenue and annualized revenue.
+Direct cost per school/student.
+Gross contribution per school.
+Customer acquisition cost (CAC).
+Customer lifetime value (LTV), once enough retention data exists.
+Monthly operating burn.
+Cash runway.
+Average support effort per school.
+Average school size and revenue per school.
+
+--- Slide ppt/slides/slide34.xml ---
+11. Founder, Director & Team Operating Model
+Genesis currently has a founder-heavy structure. Gideon originated the product, performs the primary technical work, leads product development, handles major financial responsibilities and currently makes major decisions. This is understandable at the current stage but creates key-person and governance risk.
+Person / group
+Current role
+Primary accountability
+Freduah Gideon Adu
+Founder; CEO; CTO; finance lead
+Product, architecture, major technical decisions, major financial decisions, company strategy and overall execution.
+Amoah Bridget Yayra
+Co-founder; Secretary; CMO responsibilities
+Governance support, coordination, marketing/customer development, founder challenge and operational support.
+Adubofour Joseph
+Director; CMO
+School acquisition, leads, marketing and commercial relationships.
+Freduah Andrews Appiadu
+Director / strategic family representative role under discussion
+Role should be tied to defined responsibilities and not exist solely to reserve equity for family.
+Recruited marketers
+Marketing/sales contributors
+Generating qualified school leads and supporting conversions under agreed targets.
+
+--- Slide ppt/slides/slide35.xml ---
+Founder dependency plan
+Stage
+Gideon's expected role
+Now
+Primary technical builder and major operational decision maker.
+Early customers
+Still deeply involved in product, architecture and critical customer issues.
+20-school stage
+Shift routine operations, onboarding and support away from founder where possible.
+Beyond 20 schools
+Focus increasingly on strategy, architecture, product direction, key partnerships and company leadership.
+
+--- Slide ppt/slides/slide36.xml ---
+12. Governance: Control With Checks
+Genesis needs a governance system that prevents founder isolation and destructive internal conflict without making the company impossible to lead. The goal is not to eliminate Gideon's authority; it is to make the exercise of that authority visible, accountable and deliberate.
+
+--- Slide ppt/slides/slide37.xml ---
+Recommended operating principles
+Define which decisions the CEO can make independently.
+Define a short list of reserved matters requiring board/director approval.
+Create a regular directors' meeting with written decisions and action owners.
+Use financial reporting so major spending is visible.
+Require disclosure and management of conflicts of interest.
+Use written role descriptions and measurable expectations for directors and marketers.
+Separate personal/family relationships from formal company decision rights.
+Use appropriate legal advice for shareholder agreements, vesting, director powers and reserved matters.
+Any founder override power should be narrowly defined, documented and reviewable rather than informal.
+
+--- Slide ppt/slides/slide38.xml ---
+Equity note
+The exact equity split should not be finalized solely from friendship, family relationship or initial enthusiasm. It should reflect founding contribution, ongoing responsibility, capital contribution, strategic value and future commitment. Where appropriate, vesting or performance-based arrangements can prevent inactive participants from retaining large amounts of equity indefinitely. Final terms should be reviewed by a qualified Ghanaian lawyer/company secretary.
+
+--- Slide ppt/slides/slide39.xml ---
+13. Risks & Responses
+Risk
+Severity
+Why it matters
+Response
+Founder dependency
+High
+Gideon remains the bottleneck for technology, product and major decisions.
+Document processes; delegate; recruit technical/operational capacity as economics allow.
+No product-market fit
+High
+Schools may not pay or may not use the product consistently.
+Run pilots, measure usage and conversion, and prioritize evidence over feature volume.
+Pricing too low
+High
+₵3/student/term may not cover direct service and support costs.
+Track unit economics and test pricing before scaling.
+Founder/director conflict
+High
+Different expectations around equity, authority and contribution may create conflict.
+Written roles, governance rules, regular meetings and formal shareholder/director agreements.
+Family-business conflict
+Medium/High
+Family relationships may complicate difficult corporate decisions.
+Use formal company roles and performance expectations independent of family status.
+Security/data incident
+High
+Genesis handles student, staff and financial information.
+Security audit, tenant isolation tests, backups, access controls, monitoring and incident response.
+Infrastructure bottlenecks
+Medium/High
+Heavy synchronous operations may fail as usage grows.
+Background workers, performance testing and capacity planning.
+Sales team underperformance
+Medium
+Marketers may generate activity but not qualified schools.
+Measure qualified leads, demos and conversions, not just outreach volume.
+Overbuilding
+High
+Engineering effort may continue without corresponding commercial progress.
+Require customer/business justification for major new modules.
+
+--- Slide ppt/slides/slide40.xml ---
+14. Monthly Genesis OS Reality Dashboard
+This dashboard should be updated every month. It is deliberately short. Its purpose is to show the real state of the company rather than the amount of work completed.
+Metric
+Current baseline
+Target / direction
+Paying schools
+0
+20 by Aug 2027
+Schools contacted
+≈10
+Grow consistently while improving qualification
+Revenue
+₵0
+Establish repeatable revenue
+CAC
+Unknown
+Measure and reduce toward sustainable economics
+Retention
+Unknown
+Establish after meaningful school usage cycles
+Gross contribution
+Unknown
+Establish per school/student
+Monthly burn
+To establish
+Keep visible and controlled
+Critical security issues
+To audit
+0 unresolved critical issues before production scaling
+Support burden
+Unknown
+Measure and reduce through onboarding/documentation
+Founder dependency
+Very high
+Reduce progressively
+
+--- Slide ppt/slides/slide41.xml ---
+15. Quarterly Review: Start, Stop, Continue, Double Down
+Every quarter, leadership should review evidence and change the plan when necessary. The roadmap is not a promise to continue doing the same thing regardless of what the market says.
+START: What did we learn that requires a new action?
+STOP: What consumes time or money without producing meaningful value?
+CONTINUE: What is working and should remain part of the operating system?
+DOUBLE DOWN: What is working unusually well and deserves more people, time or money?
+
+--- Slide ppt/slides/slide42.xml ---
+16. Immediate 30-Day Priorities
+Complete company registration process and organize corporate records.
+Complete a focused security and authentication review of the existing portal, especially student accounts.
+Establish reliable database backups and test restoration.
+Define the pilot onboarding process for a real school.
+Return to the 10 schools already contacted and classify them: interested, qualified, pilot-ready, not interested, or unknown.
+Secure the first small number of pilot schools rather than pursuing large-scale marketing immediately.
+Create a simple prospect/demo/pilot/customer tracking sheet or CRM process.
+Document founder/director responsibilities and expected contributions.
+Begin a monthly company dashboard covering schools, revenue, costs, product incidents and sales funnel.
+Identify the minimum communication capability needed for pilots, with SMS prioritized only if customer evidence supports it.
+
+--- Slide ppt/slides/slide43.xml ---
+17. What Genesis OS Should NOT Do Yet
+Do not build every feature requested by every school.
+Do not prioritize complex HR/payroll or alumni systems before the core product is battle-tested.
+Do not scale paid marketing before understanding conversion and retention.
+Do not give away large amounts of equity simply to keep people emotionally included.
+Do not allow family relationships to substitute for documented governance.
+Do not assume 20 schools means success if the schools are inactive or unprofitable.
+Do not hide product limitations from pilot schools; use them as structured learning opportunities.
+Do not allow Gideon to remain the permanent bottleneck for every operational decision.
+
+--- Slide ppt/slides/slide44.xml ---
+18. 3–5 Year Direction
+Genesis OS is intended to primarily serve Ghana in its initial stage and is one product among several the company may eventually build. The long-term ambition is to establish a strong education-software business with at least 100 schools and a platform that can support larger operational scale.
+
+--- Slide ppt/slides/slide45.xml ---
+The 3–5 year strategy should remain conditional on evidence. Before expanding aggressively, Genesis should have:
+A proven customer acquisition process.
+Strong retention and customer satisfaction.
+Sustainable unit economics.
+Reliable infrastructure and operational support.
+A leadership structure that does not require the founder to personally execute every important task.
+A clear understanding of which product modules actually drive revenue and retention.
+
+--- Slide ppt/slides/slide46.xml ---
+19. The Core Questions Leadership Must Keep Asking
+Are schools actually getting enough value from Genesis OS to change their current behavior?
+Are we building what schools need or what we personally find interesting?
+Can we acquire a school profitably?
+Can we keep a school for multiple terms?
+What is our strongest reason for winning against existing alternatives?
+What part of the company currently depends too heavily on Gideon?
+Are the directors contributing in measurable ways?
+Are we making decisions because they are good for Genesis or because of personal relationships?
+If revenue stopped tomorrow, how long could the company continue operating?
+What did customers teach us this month that should change our plan?
+
+--- Slide ppt/slides/slide47.xml ---
+20. Definition of Success in August 2027
+Genesis OS will consider the first year successful if it has moved from a founder-built product with no revenue into a functioning company with real customers, real evidence and a repeatable operating system.
+At least 20 schools are paying/onboarded, or the company has clear evidence explaining why a different target is more rational.
+Schools use Genesis OS meaningfully rather than merely creating accounts.
+The company understands why customers buy, why they leave, and what keeps them.
+The sales funnel is measurable.
+The pricing model has been tested against real costs and customer willingness to pay.
+Core security, backups and production reliability are treated as operating requirements, not optional engineering work.
+Directors and marketers have clear responsibilities and measurable contributions.
+Gideon remains capable of leading product and technology without being the only person who can operate the company.
+Leadership reviews the business using evidence rather than assumptions.
+Genesis has a credible foundation from which to pursue the next stage of growth.
+FINAL FOUNDER NOTE
+Genesis OS does not need to prove that it can build software. It already has substantial evidence of that. The next chapter is proving that it can build a business.
+The objective of this plan is therefore not to predict the future perfectly. It is to create a disciplined way for the founders and directors to make decisions, test assumptions, learn from schools, protect the company, and change direction when the evidence demands it.
+If Genesis reaches August 2027 with fewer than 20 schools but has discovered a strong, repeatable, profitable customer segment, that learning may be more valuable than reaching an arbitrary number. Conversely, reaching 20 schools without retention or sustainable economics should not be treated as a victory.
+Build the product. Listen to the schools. Measure the business. Protect the company. Learn quickly. Scale what works.
+
+--- Slide ppt/slides/slide48.xml ---
+Appendix A: Glossary of Terms
+Plain-English translations of terms used throughout this plan.
+
+--- Slide ppt/slides/slide49.xml ---
+Technical Terms
+Multi-tenant — One system serving many schools, with each school’s data walled off from the others.
+Tenant isolation — The guarantee that one school can never see or touch another school’s data.
+RBAC (role-based access control) — Each user only gets the permissions their role needs — a teacher cannot open finance records.
+Authentication vs. authorization — Authentication proves who you are (login); authorization decides what you’re allowed to do once you’re in.
+Middleware — Code that runs automatically on every request before it reaches the main app — how tenant isolation gets enforced everywhere.
+Production — The live system real schools use, as opposed to a test copy.
+Monitoring / error tracking — Automated alerts when something breaks, so problems are caught before a school has to report them.
+Background jobs — Work the server does behind the scenes instead of making a user’s browser sit and wait.
+DoS risk (denial of service) — Too many heavy requests overwhelm the server and real users can’t get through — an attack, or accidental overload from growth.
+Server-side generation — The official document (e.g. a report card) is built by the server itself, not a user’s browser, so every copy looks identical and can’t be tampered with.
+
+--- Slide ppt/slides/slide50.xml ---
+Financial & Sales Terms
+CAC (customer acquisition cost) — Total cost to win one paying school, divided by how many schools were won.
+LTV (lifetime value) — Total revenue expected from one school over the whole time they stay — compared against CAC to check the economics make sense.
+Gross contribution — Revenue from a school minus the direct cost of serving that school (hosting, SMS, support).
+Unit economics — Shorthand for whether ONE customer makes financial sense, separate from whether the whole company is profitable yet.
+Monthly burn — How much cash goes out per month, net of revenue.
+Cash runway — How many months the company can keep going at the current burn rate before running out of money.
+Churn — Schools that stop using or paying — the opposite of retention.
+Funnel — The staged path a prospect moves through: Prospect → Qualified lead → Demo → Pilot → Paying school → Referral.
+Qualified lead — A prospect confirmed to actually have the problem and the authority to buy — not just anyone who was contacted.
+
+--- Slide ppt/slides/slide51.xml ---
+Governance & Legal Terms
+Reserved matters — A specific list of decisions Gideon cannot make alone — they legally require director/board sign-off (e.g. major spending, equity changes).
+Key-person risk / founder dependency — The risk that the company can’t function if one specific person becomes unavailable, because too much knowledge and authority sits with them alone.
+Conflict of interest — When someone’s personal stake (family relationship, side deal) could bias a company decision they’re making — governance requires this be disclosed, not hidden.
+Vesting — Equity earned gradually over time (e.g. over four years) rather than all at once — protects the company if someone leaves early holding a stake they haven’t earned yet.
+Shareholder / director agreement — The legal document that formalizes who owns what and who decides what.

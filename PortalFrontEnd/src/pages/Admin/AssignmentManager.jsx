@@ -1,8 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { 
-  Users, BookOpen, GraduationCap, 
-  Plus, Save, List, Filter, 
+  Plus, Save, 
   Trash2, CheckCircle2, AlertCircle,
   Network, ShieldUser
 } from 'lucide-react';
@@ -10,7 +9,6 @@ import GlassCard from '../../components/Common/GlassCard';
 import PremiumButton from '../../components/Common/PremiumButton';
 import { getStaff, assignSubjectToTeacher } from '../../api/admin/people';
 import { getDepartments, getForms, getSubjects, getTerms } from '../../api/admin/academics';
-import { apiGet } from '../../api/auth/client';
 import './AdminCommon.css';
 import './AssignmentManager.css';
 

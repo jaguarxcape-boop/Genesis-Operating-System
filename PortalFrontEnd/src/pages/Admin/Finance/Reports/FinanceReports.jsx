@@ -1,7 +1,7 @@
 import React from 'react';
 import { useNavigate } from 'react-router-dom';
 import { PATHS } from '../../../../routes/paths';
-import { PieChart, TrendingUp, BarChart, Activity, ShieldAlert, ArrowLeft } from 'lucide-react';
+import { TrendingUp, BarChart, Activity, ShieldAlert, ArrowLeft } from 'lucide-react';
 import '../../AdminFinance.css';
 import GlassCard from '../../../../components/Common/GlassCard';
 

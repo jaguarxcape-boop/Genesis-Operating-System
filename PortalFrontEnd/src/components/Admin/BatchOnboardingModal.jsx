@@ -1,5 +1,5 @@
 import React, { useState, useRef } from 'react';
-import { ShieldAlert, ArrowRight, ArrowLeft, Copy, CheckCircle, FileText, Upload, AlertTriangle, Loader2 } from 'lucide-react';
+import { ArrowRight, Copy, CheckCircle, FileText, Upload, AlertTriangle } from 'lucide-react';
 import PremiumButton from '../Common/PremiumButton';
 import PremiumModal from '../Common/PremiumModal';
 import { bulkImportStudents, bulkImportStaff } from '../../api/admin/people';

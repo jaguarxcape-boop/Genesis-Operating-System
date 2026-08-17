@@ -1,12 +1,9 @@
 import React from 'react';
-import MarketingNav from './landing-sections/MarketingNav';
 import HeroSection from './landing-sections/HeroSection';
-import SchoolDaySection from './landing-sections/SchoolDaySection';
-import StoryFlowSection from './landing-sections/StoryFlowSection';
+import StatsSection from './landing-sections/StatsSection';
 import ProductVideoSection from './landing-sections/ProductVideoSection';
 import ProductStorySection from './landing-sections/ProductStorySection';
 import LeadershipSection from './landing-sections/LeadershipSection';
-import StudentRecordSection from './landing-sections/StudentRecordSection';
 import SecuritySection from './landing-sections/SecuritySection';
 import FinalCtaSection from './landing-sections/FinalCtaSection';
 import MarketingFooter from './landing-sections/MarketingFooter';
@@ -17,9 +14,7 @@ export function LandingPageContent({ dashboardVideos, onBookDemo, onImageZoom, o
   return (
     <>
       <HeroSection onBookDemo={onBookDemo} />
-      {/* TODO GET RID OF THE SCHOOLDAY SECTION COMPONENT ENTIRELEY*/}
-      {/* <SchoolDaySection /> */}
-      {/* <StoryFlowSection /> */}
+      <StatsSection />
       <ProductVideoSection dashboardVideos={dashboardVideos} onVideoZoom={onVideoZoom} />
       <ProductStorySection onImageZoom={onImageZoom} onVideoZoom={onVideoZoom} />
       <LeadershipSection onImageZoom={onImageZoom} />

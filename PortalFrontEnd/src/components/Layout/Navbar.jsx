@@ -1,10 +1,9 @@
-import React, { useState } from 'react'
+import React from 'react'
 import { useAuth } from '../../hooks/useAuth'
 import { useThemeStore } from '../../store/themeStore'
-import { Link, useLocation } from 'react-router-dom'
-import { Crown, Sun, Moon } from 'lucide-react'
+import { useLocation } from 'react-router-dom'
+import { Sun, Moon } from 'lucide-react'
 import useTenantStore from '../../store/tenantStore'
-import { PATHS } from '../../routes/paths'
 import './Navbar.css'
 import Breadcrumbs from './Breadcrumbs'
 

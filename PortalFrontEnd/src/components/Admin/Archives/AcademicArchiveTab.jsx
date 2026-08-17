@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useRef, useState, useCallback } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { useArchiveStore } from '../../../store/archiveStore';
 import { archiveApi } from '../../../api/admin/archives';
 import ArchiveStudentHistoryDrawer from './ArchiveStudentHistoryDrawer';

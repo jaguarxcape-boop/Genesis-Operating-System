@@ -1,10 +1,9 @@
 import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { motion, AnimatePresence } from 'framer-motion';
+import { motion } from 'framer-motion';
 import { 
   Users, BookOpen, FileText, CreditCard, Clock, AlertTriangle, 
-  PieChart, ArrowRight, DollarSign, Settings, Bell, Search, History,
-  Home, Activity, User, PlusCircle, MoreHorizontal
+  PieChart, DollarSign, Settings, Bell, Search, History, User, MoreHorizontal
 } from 'lucide-react';
 import { useAuth } from '../../../../hooks/useAuth';
 import { hasRoutePermission } from '../../../../routes/routeManifest';

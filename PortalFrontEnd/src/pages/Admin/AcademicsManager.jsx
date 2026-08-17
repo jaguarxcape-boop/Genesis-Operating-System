@@ -1,14 +1,13 @@
 import React, { useState, useEffect } from 'react';
 import { useSearchParams, useNavigate } from 'react-router-dom';
 import {
-  BookOpen, Map, GraduationCap, Building2, Layers, Plus, Calendar, Hash, User, Info,
-  Settings, Search, Filter, TrendingUp, Zap, Briefcase, Users, UserCheck, ShieldCheck, Check, Menu, X, AlertCircle, RefreshCcw,
+  BookOpen, Map, GraduationCap, Building2, Layers, Plus, Calendar, Hash, User,
+  Settings, Search, Zap, Briefcase, Users, UserCheck, ShieldCheck, Check, X, AlertCircle, RefreshCcw,
   ArrowUpDown, ArrowUp, ArrowDown, MoreVertical, Eye, Edit2, Trash2, Download, List, LayoutGrid, UserX
 } from 'lucide-react';
 import GlassCard from '../../components/Common/GlassCard';
 import PremiumButton from '../../components/Common/PremiumButton';
 import PremiumModal from '../../components/Common/PremiumModal';
-import Pagination from '../../components/Common/Pagination';
 import PersonDetailDrawer from '../../components/Admin/PersonDetailDrawer';
 import {
   getYears, getTerms, getDepartments, getForms, getSubjects,

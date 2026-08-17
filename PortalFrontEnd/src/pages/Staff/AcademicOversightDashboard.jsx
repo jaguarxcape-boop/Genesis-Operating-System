@@ -4,15 +4,9 @@ import { Link } from 'react-router-dom'
 import { apiGet } from '../../api/auth/client'
 import { PATHS } from '../../routes/paths'
 import { useAuthStore } from '../../store/authStore'
-import {
-  LayoutDashboard, Users, BookOpen, GraduationCap, Building2,
-  FileText, Activity, AlertCircle, TrendingUp, CheckCircle,
-  PlusCircle, Bell, Settings, Search, Menu, X, CheckCircle2,
-  ChevronRight, ArrowUpRight, ArrowDownRight, Check, Calendar,
-  UserX, UserPlus, Award, Shield
+import { Users, BookOpen, GraduationCap, Building2, Activity, AlertCircle, ArrowUpRight, ArrowDownRight, Shield
 } from 'lucide-react'
-import {
-  LineChart, Line, BarChart, Bar, AreaChart, Area, PieChart, Pie, Cell,
+import { BarChart, Bar, PieChart, Pie, Cell,
   XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer
 } from 'recharts'
 

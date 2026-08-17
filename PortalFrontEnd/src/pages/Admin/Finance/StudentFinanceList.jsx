@@ -2,14 +2,11 @@ import React, { useEffect, useState, useCallback } from 'react';
 import { 
   Search, 
   Filter, 
-  CreditCard, 
   AlertTriangle, 
   User, 
-  FileText, 
   RefreshCw, 
   Eye, 
-  ShieldAlert, 
-  CheckCircle,
+  ShieldAlert,
   TrendingDown,
   Wallet
 } from 'lucide-react';

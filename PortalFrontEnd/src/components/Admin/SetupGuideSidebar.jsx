@@ -1,9 +1,9 @@
 import React from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { 
-  X, CheckCircle2, Circle, ArrowRight, 
+  X, CheckCircle2, ArrowRight, 
   Building2, Calendar, Library, Users, 
-  Network, Wallet, GraduationCap 
+  Network, GraduationCap 
 } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import PremiumButton from '../Common/PremiumButton';

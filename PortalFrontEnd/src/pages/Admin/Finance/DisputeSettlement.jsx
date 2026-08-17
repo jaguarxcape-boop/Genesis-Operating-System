@@ -1,15 +1,11 @@
 import React, { useState, useEffect } from 'react';
 import { 
   Search, 
-  Filter, 
-  Wallet, 
   History, 
   AlertCircle,
-  Download,
   ShieldCheck,
   Calendar,
-  User,
-  CreditCard
+  User
 } from 'lucide-react';
 import GlassCard from '../../../components/Common/GlassCard';
 import PremiumButton from '../../../components/Common/PremiumButton';

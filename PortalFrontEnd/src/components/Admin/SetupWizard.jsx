@@ -12,7 +12,6 @@ import {
   ArrowRight, 
   Loader2, 
   Sparkles,
-  School as SchoolIcon,
   AlertCircle,
   X,
   RefreshCcw,
@@ -20,7 +19,7 @@ import {
   Edit2
 } from 'lucide-react';
 import { updateInstitutionalIdentity, applyAcademicTemplate, bypassOnboarding, syncAssignments } from '../../api/admin/onboarding';
-import { createYear, createTerm, getYears, getTerms, updateYear, updateTerm, forceArchiveYear, closeTerm } from '../../api/admin/academics';
+import { createYear, createTerm, getYears, getTerms, updateYear, forceArchiveYear, closeTerm } from '../../api/admin/academics';
 import { useAuthStore } from '../../store/authStore';
 import './SetupWizard.css';
 

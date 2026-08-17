@@ -59,6 +59,9 @@ export default defineConfig({
       }
     }
   ],
+  esbuild: {
+    drop: ['console', 'debugger']
+  },
   base: '/static/',
   server: {
     port: 5173,

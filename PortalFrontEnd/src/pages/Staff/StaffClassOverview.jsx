@@ -13,7 +13,6 @@ import {
   ExternalLink,
   ShieldAlert,
   ShieldCheck,
-  Mail,
   Calendar,
   X
 } from 'lucide-react'
