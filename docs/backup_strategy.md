@@ -65,4 +65,12 @@ The `audit_logs` database is hosted on Neon and isolated by design.
 - **Independent Lifecycle**: It is entirely excluded from tenant-level rollbacks or primary DB disasters. If a tenant's grades on Render are rolled back to yesterday, the audit log on Neon MUST NOT be rolled back. It must retain the record of the original mistake and the subsequent restoration.
 - **Neon Native Backups**: Instead of traditional dumps, we rely on Neon's native serverless features:
   - **Time Travel & Branching**: Neon allows instant branching of the database from any point in time. In the event of an audit log corruption (e.g., an unauthorized `DELETE` if credentials leak), we can instantly branch the data from immediately before the incident and swap connection strings, minimizing downtime.
-  - **Archival**: For long-term retention (beyond Neon's standard history limits), a periodic background job extracts the immutable records to cold storage (e.g., AWS S3/Glacier).
+  - **Archival (Long-Term Backup Workflow)**: Because Neon's history retention is limited (typically 7–30 days depending on the tier), we must extract and cold-store older logs to maintain compliance and keep database sizes manageable.
+    
+    **The Archival Process:**
+    1. **Trigger**: A scheduled monthly Celery task (or cron job) triggers a custom Django management command (`manage.py archive_audit_logs`).
+    2. **Extraction**: The script queries the `audit_logs` database for all `SecurityAuditLog` records where `created_at` falls within the previous calendar month.
+    3. **Serialization**: The records are streamed into a compressed CSV file (e.g., `audit_logs_YYYY_MM.csv.gz`).
+    4. **Cold Storage**: The compressed file is uploaded to an off-site S3 bucket (or Cloudflare R2) designated exclusively for audit logs.
+       - *Security Requirement*: The target bucket MUST have **Object Lock (WORM - Write Once Read Many)** enabled to ensure the logs cannot be maliciously tampered with or deleted after archival.
+    5. **Pruning (Optional)**: Once the S3 upload is cryptographically verified, the script can safely delete those archived records from the active Neon database to optimize performance and reduce compute/storage costs.
