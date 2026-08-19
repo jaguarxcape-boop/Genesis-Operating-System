@@ -61,7 +61,7 @@ class TenantTokenObtainPairSerializerTests(TestCase):
         self.assertIn('refresh', serializer.validated_data)
 
 
-@override_settings(ALLOWED_HOSTS=["testserver", "localhost", "127.0.0.1"])
+@override_settings(ALLOWED_HOSTS=["testserver", "localhost", "127.0.0.1"], DEBUG=True)
 class AccountManagementAuthorizationTests(TestCase):
     def setUp(self):
         self.client = APIClient()

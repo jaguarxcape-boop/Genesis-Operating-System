@@ -91,3 +91,37 @@ class TenantMiddleware:
 
         school = School.objects.filter(subdomain=subdomain).first()
         return school.id if school else None
+
+from django.http import JsonResponse
+
+class SubscriptionMiddleware:
+    """
+    Enforces subscription state. If a school's subscription is PAST_DUE, 
+    it blocks all API requests except billing and auth endpoints, returning a 403.
+    The frontend should intercept this 403 and redirect to the LockdownScreen.
+    """
+    def __init__(self, get_response):
+        self.get_response = get_response
+
+    def __call__(self, request):
+        school_id = getattr(request, 'school_id', None)
+        
+        if school_id and request.path.startswith('/api/'):
+            # Allow billing, auth, and webhook endpoints
+            allowed_paths = ['/api/billing/', '/api/auth/', '/api/webhooks/']
+            if not any(request.path.startswith(path) for path in allowed_paths):
+                from accounts.models import SchoolSubscription
+                try:
+                    sub = SchoolSubscription.objects.get(school_id=school_id)
+                    if sub.status == SchoolSubscription.Status.PAST_DUE:
+                        return JsonResponse({
+                            'error': 'Subscription Suspended', 
+                            'code': 'SUBSCRIPTION_PAST_DUE',
+                            'detail': 'Your school\'s subscription is past due. Please settle your invoice to restore access.'
+                        }, status=403)
+                except SchoolSubscription.DoesNotExist:
+                    pass
+
+        response = self.get_response(request)
+        return response
+

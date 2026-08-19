@@ -10,7 +10,7 @@ const documentCatalog = {
   '/legal/privacy-policy': {
     title: 'Privacy Policy',
     eyebrow: 'Privacy notice',
-    summary: 'How GenesisOs, operated by Blue Orbit Solutions Limited, handles school, staff, student, parent, guardian, finance, upload, and technical data.',
+    summary: 'How GenesisOs, operated by Red Orbit Solutions Limited, handles school, staff, student, parent, guardian, finance, upload, and technical data.',
     updated: 'August 7, 2026',
     icon: ShieldCheck,
   },
@@ -24,7 +24,7 @@ const documentCatalog = {
   '/legal/school-service-agreement': {
     title: 'School Service Agreement',
     eyebrow: 'School contract',
-    summary: 'The school-facing agreement for Blue Orbit Solutions Limited and subscribing schools, including free launch terms, per-student monthly pricing, Paystack integration, and service responsibilities.',
+    summary: 'The school-facing agreement for Red Orbit Solutions Limited and subscribing schools, including free launch terms, per-student monthly pricing, Paystack integration, and service responsibilities.',
     updated: 'August 7, 2026',
     icon: School,
   },
@@ -120,7 +120,7 @@ export default function LegalDocumentPage({ overridePath, embedded = false } = {
   </head>
   <body>
     <main>
-      <div class="print-meta">Last updated ${docMeta.updated} | GenesisOs | Operated by Blue Orbit Solutions Limited</div>
+      <div class="print-meta">Last updated ${docMeta.updated} | GenesisOs | Operated by Red Orbit Solutions Limited</div>
       ${printableMarkup}
     </main>
   </body>
@@ -181,7 +181,7 @@ export default function LegalDocumentPage({ overridePath, embedded = false } = {
             <div className="legal-doc-status">Pre-lawyer review draft. Final customer documents still require Ghanaian lawyer review.</div>
             <div className="legal-doc-meta">
               <span>Last updated {docMeta.updated}</span>
-              <span>Operated by Blue Orbit Solutions Limited</span>
+              <span>Operated by Red Orbit Solutions Limited</span>
               <span className="legal-doc-meta-pill">
                 <Sparkles size={14} />
                 Published on GenesisOs

@@ -376,3 +376,64 @@ class SecurityAuditLog(models.Model):
     def __str__(self):
         subject = self.user.username if self.user_id else self.identifier or 'anonymous'
         return f'{self.get_event_type_display()} {self.outcome} for {subject}'
+
+class SchoolSubscription(models.Model):
+    """
+    SaaS subscription details for a Genesis OS tenant (School).
+    """
+    class Status(models.TextChoices):
+        ACTIVE = 'ACTIVE', 'Active'
+        PAST_DUE = 'PAST_DUE', 'Past Due'
+        CANCELED = 'CANCELED', 'Canceled'
+        TRIALING = 'TRIALING', 'Trialing'
+        FREE_LAUNCH = 'FREE_LAUNCH', 'Free Launch'
+
+    school = models.OneToOneField(
+        School, 
+        on_delete=models.CASCADE, 
+        related_name='subscription'
+    )
+    status = models.CharField(max_length=20, choices=Status.choices, default=Status.FREE_LAUNCH)
+    price_per_student = models.DecimalField(max_digits=10, decimal_places=2, default=30.00, help_text="Configurable price per student per year.")
+    paystack_customer_code = models.CharField(max_length=100, blank=True, null=True)
+    paystack_subscription_code = models.CharField(max_length=100, blank=True, null=True)
+    current_period_end = models.DateTimeField(blank=True, null=True, help_text="When the current subscription cycle ends.")
+    
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        db_table = 'portal_schoolsubscription'
+
+    def __str__(self):
+        return f"{self.school.name} - {self.status}"
+
+
+class SubscriptionInvoice(models.Model):
+    """
+    Immutable ledger of invoices generated for the SaaS subscription.
+    """
+    class Status(models.TextChoices):
+        PENDING = 'PENDING', 'Pending'
+        PAID = 'PAID', 'Paid'
+        FAILED = 'FAILED', 'Failed'
+
+    subscription = models.ForeignKey(
+        SchoolSubscription, 
+        on_delete=models.PROTECT, 
+        related_name='invoices'
+    )
+    amount_due = models.DecimalField(max_digits=12, decimal_places=2)
+    student_count_at_billing = models.IntegerField(default=0)
+    status = models.CharField(max_length=20, choices=Status.choices, default=Status.PENDING)
+    paystack_reference = models.CharField(max_length=150, unique=True, db_index=True)
+    
+    issued_at = models.DateTimeField(auto_now_add=True)
+    paid_at = models.DateTimeField(blank=True, null=True)
+    
+    class Meta:
+        db_table = 'portal_subscriptioninvoice'
+        ordering = ['-issued_at']
+
+    def __str__(self):
+        return f"Invoice {self.paystack_reference} - {self.status}"

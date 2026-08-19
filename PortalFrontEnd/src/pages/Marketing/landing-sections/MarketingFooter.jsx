@@ -1,6 +1,7 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
+import { ShieldCheck, BookOpen, School, Lock, FileText } from 'lucide-react';
 
 
 import Logo from '../../../components/Common/Logo';
@@ -35,9 +36,9 @@ export default function MarketingFooter({ onOpenLegal }) {
         Platform agreements &amp; policies
       </h3>
       <p style={{ color: '#64748b', fontSize: '0.875rem', lineHeight: 1.5, marginBottom: '1.25rem' }}>
-        Blue Orbit Solutions Limited — GenesisOs legal package.
+        Red Orbit Solutions Limited — GenesisOs legal package.
       </p>
-      {/* <div className="marketing-footer-legal-links">
+      <div className="marketing-footer-legal-links">
         <button className="footer-legal-link" onClick={() => onOpenLegal('privacy-policy')}>
           <ShieldCheck size={13} /> Privacy Policy
         </button>
@@ -53,7 +54,7 @@ export default function MarketingFooter({ onOpenLegal }) {
         <button className="footer-legal-link" onClick={() => onOpenLegal('order-form-template')}>
           <FileText size={13} /> Order Form
         </button>
-      </div> */}
+      </div>
     </div>
   </div>
 

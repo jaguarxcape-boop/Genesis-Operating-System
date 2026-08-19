@@ -22,7 +22,8 @@ import {
   AlertTriangle,
   ChevronDown,
   Clock,
-  Tag
+  Tag,
+  Receipt
 } from 'lucide-react'
 import { Link, useLocation } from 'react-router-dom'
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
@@ -453,6 +454,9 @@ const AdminNav = ({ onSectionToggle }) => {
       <SectionContent id="account">
         <Link to={PATHS.ADMIN.PROFILE} className={`nav-link-premium ${isActive(PATHS.ADMIN.PROFILE) ? 'active' : ''}`}>
           <UserCircle size={20} /> <span>My Profile</span>
+        </Link>
+        <Link to={PATHS.ADMIN.BILLING} className={`nav-link-premium ${isActive(PATHS.ADMIN.BILLING) ? 'active' : ''}`}>
+          <Receipt size={20} /> <span>Subscription & Billing</span>
         </Link>
       </SectionContent>
 

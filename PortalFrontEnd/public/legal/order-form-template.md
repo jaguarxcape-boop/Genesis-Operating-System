@@ -4,7 +4,7 @@ Pre-lawyer review template. Complete this form for each School before signature 
 
 ## 1. Parties
 
-**Provider:** Blue Orbit Solutions Limited, operating GenesisOs
+**Provider:** Red Orbit Solutions Limited, operating GenesisOs
 
 **School:** [Full legal name of school]
 
@@ -102,7 +102,7 @@ This Order Form is governed by the following documents:
 
 ## 10. Signatures
 
-**For Blue Orbit Solutions Limited**
+**For Red Orbit Solutions Limited**
 
 Name:
 

@@ -68,5 +68,11 @@ export default defineConfig({
     // Enable wildcard host support
     host: '0.0.0.0',
     allowedHosts: true, // Allow all subdomains (e.g. school1.localhost)
+    proxy: {
+      '/api': {
+        target: 'http://127.0.0.1:8000',
+        changeOrigin: false, // Preserve original Host header for multi-tenancy
+      }
+    }
   }
 })

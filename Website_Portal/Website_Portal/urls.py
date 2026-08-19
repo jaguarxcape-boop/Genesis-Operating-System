@@ -14,6 +14,7 @@ from django.http import JsonResponse
 
 from portal.admin_site import admin_site
 from accounts.views import TenantTokenObtainPairView, TenantTokenRefreshView, CurrentUserView, LogoutView
+from portal.webhook_views import PaystackWebhookView
 
 urlpatterns = [
     # Genesis Command Center
@@ -44,6 +45,12 @@ urlpatterns = [
 
     # Finance Platform (Phase 0+)
     path('api/finance/', include('finance.urls', namespace='finance')),
+
+    # SaaS Billing (Genesis OS Platform Subscription)
+    path('api/billing/', include('accounts.billing_urls')),
+
+    # Webhooks (Paystack - CSRF exempt, signature-verified)
+    path('api/webhooks/paystack/', PaystackWebhookView.as_view(), name='paystack-webhook'),
 
     # Ping Endpoint for UptimeRobot
     path('api/ping/', lambda r: JsonResponse({'status': 'ok'})),

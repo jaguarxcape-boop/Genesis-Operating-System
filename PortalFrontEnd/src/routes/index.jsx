@@ -70,6 +70,7 @@ const ResultsClearance = lazy(() => import('../pages/Admin/ResultsClearance'));
 const DisciplinaryManager = lazy(() => import('../pages/Admin/DisciplinaryManager'));
 const MockExamManager = lazy(() => import('../pages/Admin/MockExamManager'));
 const AdminArchives = lazy(() => import('../pages/Admin/AdminArchives'));
+const SubscriptionDashboard = lazy(() => import('../pages/Admin/Billing/SubscriptionDashboard'));
 const AcademicCrudHub = lazy(() => import('../pages/Admin/AcademicCrudHub'));
 const ReportCardTemplateGallery = lazy(() => import('../pages/Admin/ReportCardTemplateGallery'));
 const CashierOperations = lazy(() => import('../pages/Finance/Cashier/CashierOperations'));
@@ -314,6 +315,7 @@ export const router = createBrowserRouter([
                     { path: PATHS.ADMIN.REPORT_CARD_TEMPLATES, element: <SuspenseWrapper><ReportCardTemplateGallery /></SuspenseWrapper> },
                     { path: PATHS.ADMIN.ARCHIVES_BASE, element: <SuspenseWrapper><AdminArchives /></SuspenseWrapper> },
                     { path: PATHS.ADMIN.ARCHIVES_YEAR(), element: <SuspenseWrapper><AdminArchives /></SuspenseWrapper> },
+                    { path: PATHS.ADMIN.BILLING, element: <SuspenseWrapper><SubscriptionDashboard /></SuspenseWrapper> },
                     { path: "/admin", element: <Navigate to={PATHS.ADMIN.DASHBOARD} replace /> }
                 ]
             }

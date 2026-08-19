@@ -122,5 +122,6 @@ export const PATHS = {
     REPORT_CARD_TEMPLATES: '/admin/report-card-templates',
     ARCHIVES_BASE: '/admin/archives',
     ARCHIVES_YEAR: (yearId = ':yearId') => `/admin/archives/${yearId}`,
+    BILLING: '/admin/billing',
   }
 };

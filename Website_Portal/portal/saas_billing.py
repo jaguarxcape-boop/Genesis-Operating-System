@@ -1,0 +1,159 @@
+import os
+import hmac
+import hashlib
+import requests
+import uuid
+from decimal import Decimal
+from datetime import datetime, timedelta
+from django.conf import settings
+from django.utils import timezone
+from django.db import transaction
+
+from accounts.models import School, SchoolSubscription, SubscriptionInvoice
+
+class SaaS_BillingEngine:
+    """
+    Core Engine for Genesis OS Platform SaaS Billing.
+    Handles calculation, invoicing, and Paystack integration.
+    """
+    
+    PAYSTACK_SECRET_KEY = getattr(settings, 'PAYSTACK_SECRET_KEY', '')
+    PAYSTACK_PUBLIC_KEY = getattr(settings, 'PAYSTACK_PUBLIC_KEY', '')
+    PAYSTACK_BASE_URL = "https://api.paystack.co"
+
+    @classmethod
+    def get_headers(cls):
+        return {
+            "Authorization": f"Bearer {cls.PAYSTACK_SECRET_KEY}",
+            "Content-Type": "application/json"
+        }
+
+    @classmethod
+    def calculate_active_students(cls, school):
+        """
+        Count the number of active, non-graduated students currently enrolled in the school.
+        """
+        # Assuming we can query User with role=STUDENT and school=school
+        from accounts.models import User
+        count = User.objects.filter(school=school, role=User.Role.STUDENT, is_active=True, is_deleted=False).count()
+        return count
+
+    @classmethod
+    def calculate_annual_bill(cls, school):
+        """
+        Calculates the bill for a school for the upcoming year.
+        """
+        try:
+            subscription = school.subscription
+        except SchoolSubscription.DoesNotExist:
+            subscription = SchoolSubscription.objects.create(school=school)
+        
+        student_count = cls.calculate_active_students(school)
+        price_per_student = subscription.price_per_student
+        
+        total_amount = Decimal(student_count) * price_per_student
+        return total_amount, student_count
+
+    @classmethod
+    def generate_annual_invoice(cls, school):
+        """
+        Generates a SubscriptionInvoice exactly 1 month before the current subscription ends.
+        """
+        subscription = school.subscription
+        total_amount, student_count = cls.calculate_annual_bill(school)
+        
+        reference = f"GEN-SUB-{school.id}-{uuid.uuid4().hex[:8].upper()}"
+        
+        invoice = SubscriptionInvoice.objects.create(
+            subscription=subscription,
+            amount_due=total_amount,
+            student_count_at_billing=student_count,
+            status=SubscriptionInvoice.Status.PENDING,
+            paystack_reference=reference
+        )
+        return invoice
+
+    @classmethod
+    def initialize_payment(cls, invoice, email):
+        """
+        Calls Paystack API to initialize a checkout for the generated invoice.
+        """
+        url = f"{cls.PAYSTACK_BASE_URL}/transaction/initialize"
+        
+        # Paystack expects amount in pesewas/kobo (lowest denomination)
+        amount_in_pesewas = int(invoice.amount_due * 100)
+        
+        payload = {
+            "email": email,
+            "amount": amount_in_pesewas,
+            "reference": invoice.paystack_reference,
+            "callback_url": f"https://genesisengine.org/admin/billing/callback",
+            "metadata": {
+                "invoice_id": invoice.id,
+                "school_id": invoice.subscription.school.id,
+                "type": "SAAS_SUBSCRIPTION"
+            }
+        }
+        
+        response = requests.post(url, json=payload, headers=cls.get_headers())
+        if response.status_code == 200:
+            return response.json()
+        else:
+            # Handle error
+            return {"status": False, "message": response.text}
+
+    @classmethod
+    @transaction.atomic
+    def process_webhook(cls, payload, signature):
+        """
+        Verifies and processes a Paystack webhook.
+        """
+        # 1. Verify Signature
+        payload_bytes = payload if isinstance(payload, bytes) else payload.encode('utf-8')
+        expected_signature = hmac.new(
+            cls.PAYSTACK_SECRET_KEY.encode('utf-8'),
+            payload_bytes,
+            hashlib.sha512
+        ).hexdigest()
+
+        if expected_signature != signature:
+            raise ValueError("Invalid Signature")
+
+        # 2. Process Event
+        import json
+        data = json.loads(payload)
+        event = data.get('event')
+        
+        if event == 'charge.success':
+            reference = data['data']['reference']
+            amount_paid = Decimal(data['data']['amount']) / Decimal(100) # Convert from pesewas
+            
+            try:
+                invoice = SubscriptionInvoice.objects.get(paystack_reference=reference)
+            except SubscriptionInvoice.DoesNotExist:
+                return {"status": "ignored", "reason": "Invoice not found"}
+                
+            if invoice.status == SubscriptionInvoice.Status.PAID:
+                return {"status": "ignored", "reason": "Already paid"}
+                
+            # 3. Strict Amount Validation
+            if amount_paid >= invoice.amount_due:
+                invoice.status = SubscriptionInvoice.Status.PAID
+                invoice.paid_at = timezone.now()
+                invoice.save()
+                
+                # Update subscription
+                sub = invoice.subscription
+                sub.status = SchoolSubscription.Status.ACTIVE
+                # Extend by 1 year from current end, or 1 year from now if expired
+                if sub.current_period_end and sub.current_period_end > timezone.now():
+                    sub.current_period_end = sub.current_period_end + timedelta(days=365)
+                else:
+                    sub.current_period_end = timezone.now() + timedelta(days=365)
+                sub.save()
+                
+                return {"status": "success"}
+            else:
+                return {"status": "ignored", "reason": "Partial payment not accepted"}
+                
+        return {"status": "ignored", "reason": "Unhandled event type"}

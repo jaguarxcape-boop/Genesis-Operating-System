@@ -1,0 +1,428 @@
+/* SubscriptionDashboard.css — Genesis OS Billing UI */
+
+.sub-dashboard {
+  padding: 1.5rem 2rem;
+  max-width: 1200px;
+  margin: 0 auto;
+}
+
+/* Header */
+.sub-header {
+  margin-bottom: 2rem;
+}
+
+.sub-title {
+  font-size: 1.75rem;
+  font-weight: 700;
+  color: var(--text-primary, #e2e8f0);
+  margin: 0;
+}
+
+.sub-subtitle {
+  font-size: 0.9rem;
+  color: var(--text-secondary, #94a3b8);
+  margin-top: 0.25rem;
+}
+
+/* Cards Grid */
+.sub-cards-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 1rem;
+  margin-bottom: 1.5rem;
+}
+
+.sub-card {
+  background: var(--card-bg, rgba(15, 23, 42, 0.6));
+  border: 1px solid var(--border-color, rgba(148, 163, 184, 0.1));
+  border-radius: 12px;
+  padding: 1.25rem;
+  transition: border-color 0.2s ease;
+}
+
+.sub-card:hover {
+  border-color: rgba(99, 102, 241, 0.3);
+}
+
+.sub-plan-card {
+  background: linear-gradient(135deg, rgba(99, 102, 241, 0.08), rgba(139, 92, 246, 0.08));
+  border-color: rgba(99, 102, 241, 0.2);
+}
+
+.sub-card-header {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.8rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--text-secondary, #94a3b8);
+  margin-bottom: 1rem;
+}
+
+.sub-card-body {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+/* Status Badges */
+.sub-status-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.3rem 0.75rem;
+  border-radius: 20px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  width: fit-content;
+}
+
+.badge-active {
+  background: rgba(16, 185, 129, 0.15);
+  color: #34d399;
+  border: 1px solid rgba(16, 185, 129, 0.3);
+}
+
+.badge-free {
+  background: rgba(99, 102, 241, 0.15);
+  color: #818cf8;
+  border: 1px solid rgba(99, 102, 241, 0.3);
+}
+
+.badge-past-due {
+  background: rgba(239, 68, 68, 0.15);
+  color: #f87171;
+  border: 1px solid rgba(239, 68, 68, 0.3);
+}
+
+.badge-canceled {
+  background: rgba(107, 114, 128, 0.15);
+  color: #9ca3af;
+  border: 1px solid rgba(107, 114, 128, 0.3);
+}
+
+.badge-trial {
+  background: rgba(245, 158, 11, 0.15);
+  color: #fbbf24;
+  border: 1px solid rgba(245, 158, 11, 0.3);
+}
+
+/* Plan Pricing */
+.sub-plan-price {
+  display: flex;
+  flex-direction: column;
+}
+
+.sub-price-amount {
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: var(--text-primary, #e2e8f0);
+}
+
+.sub-price-label {
+  font-size: 0.8rem;
+  color: var(--text-secondary, #94a3b8);
+}
+
+/* Metrics */
+.sub-metric {
+  font-size: 2rem;
+  font-weight: 700;
+  color: var(--text-primary, #e2e8f0);
+}
+
+.sub-metric-currency {
+  font-size: 1.5rem;
+  color: #34d399;
+}
+
+.sub-metric-date {
+  font-size: 1.1rem;
+}
+
+.sub-metric-label {
+  font-size: 0.78rem;
+  color: var(--text-secondary, #94a3b8);
+  margin: 0;
+}
+
+/* Payment Banner */
+.sub-payment-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: linear-gradient(135deg, rgba(239, 68, 68, 0.08), rgba(245, 158, 11, 0.08));
+  border: 1px solid rgba(239, 68, 68, 0.25);
+  border-radius: 12px;
+  padding: 1.25rem 1.5rem;
+  margin-bottom: 1.5rem;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+
+.sub-payment-info {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.75rem;
+  color: #fbbf24;
+}
+
+.sub-payment-info h3 {
+  margin: 0;
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: var(--text-primary, #e2e8f0);
+}
+
+.sub-payment-info p {
+  margin: 0.25rem 0 0;
+  font-size: 0.85rem;
+  color: var(--text-secondary, #94a3b8);
+}
+
+.sub-payment-info code {
+  background: rgba(99, 102, 241, 0.15);
+  color: #818cf8;
+  padding: 0.1rem 0.4rem;
+  border-radius: 4px;
+  font-size: 0.8rem;
+}
+
+/* Buttons */
+.sub-pay-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.65rem 1.5rem;
+  background: linear-gradient(135deg, #6366f1, #8b5cf6);
+  color: white;
+  border: none;
+  border-radius: 8px;
+  font-size: 0.9rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  white-space: nowrap;
+}
+
+.sub-pay-btn:hover:not(:disabled) {
+  transform: translateY(-1px);
+  box-shadow: 0 4px 16px rgba(99, 102, 241, 0.3);
+}
+
+.sub-pay-btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.sub-generate-section {
+  margin-bottom: 1.5rem;
+  text-align: center;
+}
+
+.sub-generate-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.75rem 2rem;
+  background: var(--card-bg, rgba(15, 23, 42, 0.6));
+  color: var(--text-primary, #e2e8f0);
+  border: 1px solid var(--border-color, rgba(148, 163, 184, 0.15));
+  border-radius: 8px;
+  font-size: 0.9rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.sub-generate-btn:hover:not(:disabled) {
+  border-color: rgba(99, 102, 241, 0.4);
+  background: rgba(99, 102, 241, 0.08);
+}
+
+.sub-generate-btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+/* Invoice Section */
+.sub-invoices-section {
+  background: var(--card-bg, rgba(15, 23, 42, 0.6));
+  border: 1px solid var(--border-color, rgba(148, 163, 184, 0.1));
+  border-radius: 12px;
+  padding: 1.5rem;
+}
+
+.sub-section-header {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: 1.25rem;
+  color: var(--text-primary, #e2e8f0);
+}
+
+.sub-section-header h2 {
+  margin: 0;
+  font-size: 1.1rem;
+  font-weight: 600;
+}
+
+/* Table */
+.sub-table-wrapper {
+  overflow-x: auto;
+}
+
+.sub-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.85rem;
+}
+
+.sub-table th {
+  text-align: left;
+  padding: 0.75rem 1rem;
+  font-weight: 600;
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--text-secondary, #94a3b8);
+  border-bottom: 1px solid var(--border-color, rgba(148, 163, 184, 0.1));
+}
+
+.sub-table td {
+  padding: 0.75rem 1rem;
+  color: var(--text-primary, #e2e8f0);
+  border-bottom: 1px solid var(--border-color, rgba(148, 163, 184, 0.05));
+}
+
+.sub-table tbody tr:hover {
+  background: rgba(99, 102, 241, 0.04);
+}
+
+.sub-table code {
+  background: rgba(99, 102, 241, 0.1);
+  color: #818cf8;
+  padding: 0.15rem 0.4rem;
+  border-radius: 4px;
+  font-size: 0.8rem;
+}
+
+/* Invoice Status */
+.sub-inv-status {
+  display: inline-block;
+  padding: 0.2rem 0.6rem;
+  border-radius: 12px;
+  font-size: 0.72rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+
+.sub-inv-paid {
+  background: rgba(16, 185, 129, 0.15);
+  color: #34d399;
+}
+
+.sub-inv-pending {
+  background: rgba(245, 158, 11, 0.15);
+  color: #fbbf24;
+}
+
+.sub-inv-failed {
+  background: rgba(239, 68, 68, 0.15);
+  color: #f87171;
+}
+
+/* Empty State */
+.sub-empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 3rem 1rem;
+  color: var(--text-secondary, #64748b);
+  text-align: center;
+}
+
+.sub-empty-state p {
+  margin: 0;
+  font-size: 0.9rem;
+}
+
+/* Loading & Error */
+.sub-loading {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1rem;
+  min-height: 400px;
+  color: var(--text-secondary, #94a3b8);
+}
+
+.sub-error {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 3rem;
+  color: #f87171;
+  text-align: center;
+}
+
+.sub-retry-btn {
+  padding: 0.5rem 1.25rem;
+  background: transparent;
+  color: var(--text-primary, #e2e8f0);
+  border: 1px solid var(--border-color, rgba(148, 163, 184, 0.2));
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: 0.85rem;
+  transition: all 0.2s ease;
+}
+
+.sub-retry-btn:hover {
+  border-color: rgba(99, 102, 241, 0.4);
+}
+
+/* Spinners */
+@keyframes sub-spin {
+  to { transform: rotate(360deg); }
+}
+
+.sub-spinner {
+  animation: sub-spin 1s linear infinite;
+}
+
+.sub-spinner-sm {
+  animation: sub-spin 1s linear infinite;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+  .sub-dashboard {
+    padding: 1rem;
+  }
+
+  .sub-cards-grid {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .sub-payment-banner {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .sub-pay-btn {
+    width: 100%;
+    justify-content: center;
+  }
+}
+
+@media (max-width: 480px) {
+  .sub-cards-grid {
+    grid-template-columns: 1fr;
+  }
+}
