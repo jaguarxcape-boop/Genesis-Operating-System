@@ -107,23 +107,40 @@ class SubscriptionMiddleware:
         school_id = getattr(request, 'school_id', None)
         
         if school_id and request.path.startswith('/api/'):
-            # Allow billing, auth, and webhook endpoints
-            allowed_paths = ['/api/billing/', '/api/auth/', '/api/webhooks/']
+            # Allow billing, auth, webhook, and public tenant config endpoints
+            allowed_paths = [
+                '/api/billing/', 
+                '/api/auth/', 
+                '/api/webhooks/', 
+                '/api/token/', 
+                '/api/accounts/tenants/config/'
+            ]
             if not any(request.path.startswith(path) for path in allowed_paths):
                 from accounts.models import SchoolSubscription
                 from django.core.cache import cache
                 
                 cache_key = f'school_subscription_status_{school_id}'
-                status = cache.get(cache_key)
+                status = None
+                try:
+                    status = cache.get(cache_key)
+                except Exception as e:
+                    import logging
+                    logging.getLogger('portal').warning(f"Cache error in SubscriptionMiddleware: {e}")
                 
                 if status is None:
                     try:
                         sub = SchoolSubscription.objects.get(school_id=school_id)
                         status = sub.status
-                        cache.set(cache_key, status, 60 * 15) # Cache for 15 minutes
+                        try:
+                            cache.set(cache_key, status, 60 * 15) # Cache for 15 minutes
+                        except Exception:
+                            pass
                     except SchoolSubscription.DoesNotExist:
                         status = 'NOT_FOUND'
-                        cache.set(cache_key, status, 60 * 15)
+                        try:
+                            cache.set(cache_key, status, 60 * 15)
+                        except Exception:
+                            pass
                 
                 if status == SchoolSubscription.Status.PAST_DUE:
                     return JsonResponse({

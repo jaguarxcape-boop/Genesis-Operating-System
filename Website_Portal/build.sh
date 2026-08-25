@@ -24,6 +24,9 @@ echo "Running Migrations..."
 python manage.py migrate
 python manage.py migrate accounts --database audit_logs
 
+echo "Initializing Cache Table..."
+python manage.py createcachetable genesis_cache_table
+
 echo "Ensuring SecurityAuditLog table exists in audit_logs database..."
 python manage.py shell -c "
 from django.db import connections
