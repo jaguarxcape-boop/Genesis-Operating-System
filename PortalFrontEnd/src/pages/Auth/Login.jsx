@@ -9,6 +9,7 @@ import './Login.css'
 import { getInstitutionalUrl } from '../../api/config'
 import { usePremiumNotification } from '../../context/PremiumNotificationProvider'
 import { sanitizeNextPath } from '../../utils/authRedirect'
+import OtpInput from '../../components/common/OtpInput'
 
 /**
  * Login Page
@@ -226,24 +227,16 @@ export default function Login() {
                 )}
                 
                 <div className="form-group premium-input-group">
-                  <label htmlFor="otpCode">4-Digit Verification Code</label>
-                  <p className="helper-text" style={{ fontSize: '0.85rem', color: 'var(--text-secondary)', marginBottom: '8px' }}>
+                  <label>4-Digit Verification Code</label>
+                  <p className="helper-text" style={{ fontSize: '0.85rem', color: 'var(--text-secondary)', marginBottom: '16px' }}>
                     Enter the code sent to {phoneHint}.
                   </p>
-                  <div className="input-with-icon">
-                    <ShieldCheck size={18} className="input-icon" />
-                    <input
-                      type="text"
-                      id="otpCode"
-                      name="otpCode"
-                      value={otpCode}
-                      onChange={handleOtpChange}
-                      placeholder="e.g. 1234"
-                      disabled={isLoading}
-                      maxLength={4}
-                      required
-                    />
-                  </div>
+                  <OtpInput
+                    length={4}
+                    value={otpCode}
+                    onChange={setOtpCode}
+                    disabled={isLoading}
+                  />
                 </div>
 
                 <button
