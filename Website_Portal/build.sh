@@ -42,6 +42,20 @@ with connection.schema_editor() as schema_editor:
         print('Table already exists.')
 "
 
+echo "Ensuring finance_expense table exists in default database (migration bypass fix)..."
+python manage.py shell -c "
+from django.db import connection
+from finance.expense_models import Expense
+
+with connection.schema_editor() as schema_editor:
+    tables = connection.introspection.table_names()
+    if Expense._meta.db_table not in tables:
+        schema_editor.create_model(Expense)
+        print('Expense table created successfully.')
+    else:
+        print('Expense table already exists.')
+"
+
 # echo "Seeding Platform Administrator..."
 python ../scripts/seeds/seed_admin.py
 

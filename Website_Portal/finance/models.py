@@ -37,6 +37,9 @@ from finance.payroll_models import (
     PayrollPeriod, PayrollRun, EmployeeLoan, PayrollItem, PayrollPolicy, PayrollApproval
 )
 
+# --- Expenses ---
+from finance.expense_models import Expense
+
 __all__ = [
     # Phase 0
     "FinanceSettings",
