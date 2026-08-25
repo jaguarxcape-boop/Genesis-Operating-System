@@ -15,6 +15,7 @@ import {
   X,
 } from 'lucide-react';
 import LegalDocumentPage from './LegalDocumentPage';
+import { PATHS } from '../../routes/paths';
 
 const MotionDiv = motion.div;
 
@@ -129,7 +130,7 @@ export default function LandingLeadLegalModal({
                     <div className="modal-divider">OR</div>
 
                     <a
-                      href="https://wa.me/233558851197?text=Hello%20GenesisOs,%20I%20would%20like%20to%20book%20a%20demo."
+                      href={PATHS.EXTERNAL.WHATSAPP_DEMO}
                       className="btn-whatsapp u-w-full u-justify-center"
                       target="_blank"
                       rel="noreferrer"
@@ -189,7 +190,7 @@ export default function LandingLeadLegalModal({
                       Done
                     </button>
                     <a
-                      href="https://wa.me/233558851197?text=Hello%20Genesis%20OS,%20I%20just%20submitted%20a%20demo%20request."
+                      href={PATHS.EXTERNAL.WHATSAPP_DEMO_SUBMITTED}
                       className="btn-whatsapp u-justify-center"
                       target="_blank"
                       rel="noreferrer"

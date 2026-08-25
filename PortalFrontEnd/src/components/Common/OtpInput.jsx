@@ -69,20 +69,19 @@ const OtpInput = ({ length = 4, value = "", onChange, disabled = false }) => {
                         textAlign: 'center',
                         fontSize: '24px',
                         fontWeight: 'bold',
-                        backgroundColor: 'var(--bg-elevated)',
-                        border: '1px solid var(--border-color)',
-                        borderRadius: '8px',
+                        backgroundColor: 'var(--navy-bg, #111827)',
+                        border: 'none',
+                        borderRadius: '12px',
                         color: 'var(--text-primary)',
                         outline: 'none',
                         transition: 'all 0.2s ease',
+                        boxShadow: 'inset 4px 4px 8px var(--neu-dark, #0a0e17), inset -4px -4px 8px var(--neu-light, #182237)'
                     }}
                     onFocus={(e) => {
-                        e.target.style.borderColor = 'var(--primary-color)';
-                        e.target.style.boxShadow = '0 0 0 2px rgba(6, 182, 212, 0.2)';
+                        e.target.style.boxShadow = 'inset 6px 6px 12px var(--neu-dark, #0a0e17), inset -6px -6px 12px var(--neu-light, #182237), 0 0 0 2px var(--primary-accent, #3b82f6)';
                     }}
                     onBlur={(e) => {
-                        e.target.style.borderColor = 'var(--border-color)';
-                        e.target.style.boxShadow = 'none';
+                        e.target.style.boxShadow = 'inset 4px 4px 8px var(--neu-dark, #0a0e17), inset -4px -4px 8px var(--neu-light, #182237)';
                     }}
                 />
             ))}

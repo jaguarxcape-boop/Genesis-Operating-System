@@ -1,7 +1,8 @@
 import React from 'react';
+import GenesisLogo from '../../components/GenesisLogo';
 import './StandardClassicReportCard.css';
 
-const StandardClassicReportCard = ({ data, logoUrl, logo, schoolName, motto, address, phone, email }) => {
+const StandardClassicReportCard = ({ data, logoUrl, schoolName, motto, address, phone, email }) => {
   if (!data) return null;
 
   const {
@@ -28,7 +29,7 @@ const StandardClassicReportCard = ({ data, logoUrl, logo, schoolName, motto, add
       <header className="classic-header">
         <div className="classic-header-content">
           <div className="classic-logo-container">
-            <img src={logoUrl || logo} alt="School Logo" className="classic-school-logo" />
+            {logoUrl ? <img src={logoUrl} alt="School Logo" className="classic-school-logo" /> : <GenesisLogo height="48px" className="classic-school-logo" />}
           </div>
           <div className="classic-school-details">
             <h1 className="classic-school-name">{schoolName}</h1>

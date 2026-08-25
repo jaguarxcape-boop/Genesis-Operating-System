@@ -32,7 +32,7 @@ import { useAuthStore } from '../../store/authStore'
 import { PATHS } from '../../routes/paths'
 import { ADMIN_ROUTE_MANIFEST, hasRoutePermission } from '../../routes/routeManifest'
 import useTenantStore from '../../store/tenantStore'
-import logo from '../../assets/logo.png'
+import GenesisLogo from '../GenesisLogo'
 import './Sidebar.css'
 
 const StudentNav = () => {
@@ -168,6 +168,38 @@ const StudentNav = () => {
   )
 }
 
+
+const AmbassadorNav = () => {
+  const location = useLocation()
+  const isActive = (path) => location.pathname.startsWith(path)
+
+  return (
+    <>
+      <Link to={PATHS.AMBASSADOR.DASHBOARD} className={`nav-link-premium ${isActive(PATHS.AMBASSADOR.DASHBOARD) ? 'active' : ''}`}>
+        <LayoutDashboard size={20} /> <span>Ambassador Hub</span>
+      </Link>
+      <Link to={PATHS.AMBASSADOR.WALLET} className={`nav-link-premium ${isActive(PATHS.AMBASSADOR.WALLET) ? 'active' : ''}`}>
+        <CreditCard size={20} /> <span>Commissions Wallet</span>
+      </Link>
+    </>
+  )
+}
+
+const SalesNav = () => {
+  const location = useLocation()
+  const isActive = (path) => location.pathname.startsWith(path)
+
+  return (
+    <>
+      <Link to={PATHS.SALES.DASHBOARD} className={`nav-link-premium ${isActive(PATHS.SALES.DASHBOARD) ? 'active' : ''}`}>
+        <LayoutDashboard size={20} /> <span>Pipeline</span>
+      </Link>
+      <Link to={PATHS.SALES.PROFILE} className={`nav-link-premium ${isActive(PATHS.SALES.PROFILE) ? 'active' : ''}`}>
+        <UserCircle size={20} /> <span>My Profile</span>
+      </Link>
+    </>
+  )
+}
 
 const AdminNav = ({ onSectionToggle }) => {
   const location = useLocation()
@@ -512,6 +544,8 @@ export default function Sidebar({ isOpen, onClose }) {
       case 'ADMIN': return <AdminNav onSectionToggle={preserveSidebarScroll} />
       case 'STAFF': return <StaffNav />
       case 'STUDENT': return <StudentNav />
+      case 'SALES': return <SalesNav />
+      case 'AMBASSADOR': return <AmbassadorNav />
       default: return null
     }
   }
@@ -523,7 +557,7 @@ export default function Sidebar({ isOpen, onClose }) {
           {logoUrl ? (
             <img src={logoUrl} alt="School Logo" className="logo-icon-premium sidebar-logo-img" />
           ) : (
-            <img src={logo} alt="GenesisOs Logo" className="logo-icon-premium sidebar-logo-img" style={{ objectFit: 'contain' }} />
+            <GenesisLogo height="36px" className="logo-icon-premium sidebar-logo-img" />
           )}
           <div className="sidebar-branding-text">
             <h2 className="sidebar-title-premium">{schoolName}</h2>

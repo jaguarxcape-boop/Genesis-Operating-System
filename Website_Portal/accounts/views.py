@@ -9,7 +9,13 @@ from rest_framework_simplejwt.exceptions import InvalidToken
 from rest_framework_simplejwt.views import TokenRefreshView
 
 from accounts.models import User, School
-from accounts.security import record_security_event
+from accounts.security import (
+    record_security_event,
+    get_lockout_state,
+    register_login_failure,
+    seconds_until_lockout_expires,
+    clear_login_failures
+)
 from .serializers import TenantTokenObtainPairSerializer
 from .api.serializers import UserSerializer, SchoolSerializer
 from portal.api.throttles import LoginRateThrottle, TokenRefreshRateThrottle
@@ -185,14 +191,14 @@ class TenantTokenObtainPairView(TokenObtainPairView):
     """
 
     serializer_class = TenantTokenObtainPairSerializer
-    # throttle_classes = [LoginRateThrottle]
+    throttle_classes = [LoginRateThrottle]
 
 
 class VerifyOTPView(APIView):
     """
     Verifies the SMS OTP and issues JWT tokens if valid.
     """
-    # throttle_classes = [LoginRateThrottle]
+    throttle_classes = [LoginRateThrottle]
     authentication_classes = []
     permission_classes = []
 
@@ -206,6 +212,20 @@ class VerifyOTPView(APIView):
         user = User.unfiltered_objects.filter(username_handle=username_handle).first()
         if not user:
             return Response({'detail': 'Invalid user.'}, status=status.HTTP_400_BAD_REQUEST)
+
+        locked_until = get_lockout_state(username_handle, user.school_id)
+        if locked_until:
+            retry_after_seconds = seconds_until_lockout_expires(locked_until)
+            record_security_event(
+                event_type='LOCKOUT',
+                outcome='LOCKED',
+                request=request,
+                user=user,
+                identifier=username_handle,
+                description='Blocked OTP attempt while lockout window was active.',
+                metadata={'retry_after_seconds': retry_after_seconds},
+            )
+            return Response({'detail': f'Too many failed attempts. Try again in {max(1, retry_after_seconds // 60)} minute(s).'}, status=status.HTTP_403_FORBIDDEN)
 
         from accounts.models import OneTimePassword
         from django.contrib.auth.hashers import check_password
@@ -226,11 +246,26 @@ class VerifyOTPView(APIView):
         if not check_password(otp_code, otp_record.code):
             otp_record.attempt_count += 1
             otp_record.save()
+            
+            failures, new_locked_until = register_login_failure(username_handle, user.school_id)
+            if new_locked_until:
+                record_security_event(
+                    event_type='LOCKOUT',
+                    outcome='LOCKED',
+                    request=request,
+                    user=user,
+                    identifier=username_handle,
+                    description='Account locked after repeated failed OTP attempts.',
+                    metadata={'failed_attempts': failures, 'locked_until': new_locked_until.isoformat()},
+                )
+                return Response({'detail': 'Too many failed login attempts. Try again in 15 minute(s).'}, status=status.HTTP_403_FORBIDDEN)
+                
             return Response({'detail': 'Invalid OTP code.'}, status=status.HTTP_400_BAD_REQUEST)
 
         # Mark OTP as used
         otp_record.is_used = True
         otp_record.save()
+        clear_login_failures(username_handle, user.school_id)
 
         # Generate tokens
         # We instantiate the serializer with skip_otp to bypass the OTP generation logic
@@ -253,7 +288,7 @@ class VerifyOTPView(APIView):
 
 
 class TenantTokenRefreshView(TokenRefreshView):
-    throttle_classes = [TokenRefreshRateThrottle]
+    # throttle_classes = [TokenRefreshRateThrottle]
 
     def post(self, request, *args, **kwargs):
         refresh_token = request.data.get('refresh')

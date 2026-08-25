@@ -4,6 +4,7 @@ import { ArrowLeft, ShieldCheck, BookOpen, Lock, School, Sparkles, Download, Fil
 import ReactMarkdown from 'react-markdown';
 import { Helmet } from 'react-helmet-async';
 import GenesisLoader from '../../components/Common/GenesisLoader';
+import { PATHS } from '../../routes/paths';
 import './LegalDocumentPage.css';
 
 const documentCatalog = {
@@ -158,7 +159,7 @@ export default function LegalDocumentPage({ overridePath, embedded = false } = {
       </Helmet>
       <div className="legal-doc-shell">
         {!embedded && (
-          <button className="legal-doc-back" onClick={() => navigate('/')}>
+          <button className="legal-doc-back" onClick={() => navigate(PATHS.MARKETING.HOME)}>
             <ArrowLeft size={16} />
             Back to home
           </button>

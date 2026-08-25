@@ -3,7 +3,7 @@ import { useParams, useNavigate } from 'react-router-dom';
 import { studentGetReportCard, studentGetResults } from '../../api/student/student';
 import useTenantStore from '../../store/tenantStore';
 import { Lock, AlertCircle } from 'lucide-react';
-import logo from '../../assets/logo.png';
+import GenesisLogo from '../../components/GenesisLogo';
 import './StudentReportCard.css';
 import StandardClassicReportCard from './StandardClassicReportCard';
 
@@ -153,7 +153,6 @@ export default function StudentReportCard() {
         <StandardClassicReportCard 
           data={data} 
           logoUrl={logoUrl} 
-          logo={logo} 
           schoolName={schoolName} 
           motto={motto} 
           address={address} 
@@ -165,7 +164,7 @@ export default function StudentReportCard() {
         {/* School Header */}
         <header className="report-header">
           <div className="header-top">
-            <img src={logoUrl || logo} alt="School Logo" className="school-logo" />
+            {logoUrl ? <img src={logoUrl} alt="School Logo" className="school-logo" /> : <GenesisLogo height="48px" className="school-logo" />}
             <div className="school-details">
               <h1 className="school-name">{schoolName}</h1>
 
@@ -178,7 +177,7 @@ export default function StudentReportCard() {
                 <span>{email || "NO EMAIL SET YET"}</span>
               </div>
             </div>
-            <img src={logoUrl || logo} alt="School Logo" className="school-logo" />
+            {logoUrl ? <img src={logoUrl} alt="School Logo" className="school-logo" /> : <GenesisLogo height="48px" className="school-logo" />}
           </div>
           <div className="report-title-strip">
             <h2>TERMINAL REPORT SHEET</h2>

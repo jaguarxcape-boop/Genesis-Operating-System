@@ -67,22 +67,37 @@ const useTenantStore = create((set, get) => ({
             // If hostname matches the PLATFORM_DOMAIN exactly or is 'www' prefix
             const isRoot = (hostname === PLATFORM_DOMAIN) || (hostname === `www.${PLATFORM_DOMAIN}`);
 
+            // Exception: If the user is trying to access internal routes on the root domain
+            const isInternalRoute = window.location.pathname.startsWith('/sales') || 
+                                    window.location.pathname.startsWith('/static/sales') ||
+                                    window.location.pathname === '/login' ||
+                                    window.location.pathname === '/static/login';
 
-            if (isRoot) {
+            if (isRoot && !isInternalRoute) {
                 set({
                     isMarketingSite: true,
                     isLoading: false,
                     schoolName: 'GenesisOs'
                 });
                 updateDynamicManifest('GenesisOs', '#0f172a', '/icon-512.png');
-                // Removed manual overrides of document.title, meta description, and favicon
-                // These are now handled natively by index.html and react-helmet-async
                 return;
             }
 
             // 2. Extract subdomain for Portal Mode
-            // Strips the platform domain suffix to get the school unique handle
             let targetSubdomain = hostname.replace(`.${PLATFORM_DOMAIN}`, '');
+            
+            // If it's an internal route on the root domain, mock an internal tenant context
+            if (isRoot && isInternalRoute) {
+                set({
+                    isMarketingSite: false,
+                    isLoading: false,
+                    tenantNotFound: false,
+                    schoolName: 'GenesisOs Internal',
+                    subdomain: 'internal'
+                });
+                return;
+            }
+
             set({ isMarketingSite: false });
 
             // SWR (Stale-While-Revalidate) Cache implementation

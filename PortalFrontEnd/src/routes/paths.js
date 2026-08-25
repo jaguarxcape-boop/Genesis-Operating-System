@@ -7,6 +7,18 @@
 
 export const PATHS = {
   // Public Paths
+  MARKETING: {
+    HOME: '/',
+    PRIVACY: '/privacy',
+    LEGAL: (documentId = ':documentId') => `/legal/${documentId}`,
+  },
+  EXTERNAL: {
+    WHATSAPP_SUPPORT: 'https://wa.me/233558851197',
+    WHATSAPP_DEMO: 'https://wa.me/233558851197?text=Hello%20GenesisOs,%20I%20would%20like%20to%20book%20a%20demo.',
+    WHATSAPP_DEMO_SUBMITTED: 'https://wa.me/233558851197?text=Hello%20Genesis%20OS,%20I%20just%20submitted%20a%20demo%20request.',
+    WHATSAPP_MESSAGE_US: "https://wa.me/233558851197?text=Hello%20GenesisOs,%20I'm%20a%20school%20owner/admin%20and%20I%20would%20like%20to%20message%20you.",
+    SUPPORT_EMAIL: 'mailto:support@genesisos.com',
+  },
   AUTH: {
     LOGIN: '/login',
   },
@@ -15,6 +27,20 @@ export const PATHS = {
   COMMON: {
     DASHBOARD: '/dashboard', // Redirects natively downwards based on user.role
     FAQ: '/support/faq',
+  },
+
+  // Sales Paths (e.g. user.role === 'SALES')
+  SALES: {
+    DASHBOARD: '/sales/dashboard',
+    PROFILE: '/sales/profile',
+  },
+
+  // Ambassador Paths (e.g. user.role === 'AMBASSADOR')
+  AMBASSADOR: {
+    ROOT: '/ambassador',
+    APPLY: '/ambassador/apply',
+    DASHBOARD: '/ambassador/dashboard',
+    WALLET: '/ambassador/wallet',
   },
 
   // Student Paths (e.g. user.role === 'STUDENT')

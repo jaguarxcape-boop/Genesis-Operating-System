@@ -24,6 +24,15 @@ const NotFound = lazy(() => import('../pages/Common/NotFound')); // Ensure this 
 const PrivacyPolicy = lazy(() => import('../pages/Marketing/PrivacyPolicy'));
 const LegalDocumentPage = lazy(() => import('../pages/Marketing/LegalDocumentPage'));
 
+// Sales Pages
+const SalesDashboard = lazy(() => import('../pages/Sales/SalesDashboard'));
+const SalesProfile = lazy(() => import('../pages/Sales/SalesProfile'));
+
+// Ambassador Pages
+const AmbassadorDashboard = lazy(() => import('../pages/Ambassador/AmbassadorDashboard'));
+const AmbassadorWallet = lazy(() => import('../pages/Ambassador/AmbassadorWallet'));
+const AmbassadorApplication = lazy(() => import('../pages/Ambassador/AmbassadorApplication'));
+
 // Student Pages
 const StudentDashboard = lazy(() => import('../pages/Student/StudentDashboard'));
 const StudentSubjects = lazy(() => import('../pages/Student/StudentSubjects'));
@@ -148,10 +157,13 @@ const routerBasename = isViteDev ? '/static' : '/';
 
 export const router = createBrowserRouter([
     // Public / Fallback
-    { path: "/", element: <Navigate to={PATHS.COMMON.DASHBOARD} replace /> },
+    { path: PATHS.MARKETING.HOME, element: <Navigate to={PATHS.COMMON.DASHBOARD} replace /> },
     { path: PATHS.AUTH.LOGIN, element: <SuspenseWrapper><Login /></SuspenseWrapper> },
-    { path: "/privacy", element: <SuspenseWrapper><PrivacyPolicy /></SuspenseWrapper> },
-    { path: "/legal/*", element: <SuspenseWrapper><LegalDocumentPage /></SuspenseWrapper> },
+    { path: PATHS.AMBASSADOR.APPLY, element: <SuspenseWrapper><AmbassadorApplication /></SuspenseWrapper> },
+    
+    // Marketing Routing Domain
+    { path: PATHS.MARKETING.PRIVACY, element: <SuspenseWrapper><PrivacyPolicy /></SuspenseWrapper> },
+    { path: PATHS.MARKETING.LEGAL('*'), element: <SuspenseWrapper><LegalDocumentPage /></SuspenseWrapper> },
     
     // Admin Setup Wizard (Secured but bypasses layout/guard)
     {
@@ -216,6 +228,24 @@ export const router = createBrowserRouter([
                     { path: PATHS.STAFF.MOCK_EXAMS, element: <SuspenseWrapper><StaffMockExamManager /></SuspenseWrapper> },
                     { path: '/staff/my-employment', element: <Navigate to={PATHS.STAFF.PAYSLIPS} replace /> },
                     { path: PATHS.STAFF.PAYSLIPS, element: <SuspenseWrapper><MyPayslips /></SuspenseWrapper> },
+                ]
+            },
+
+            // Sales Routing Domain
+            {
+                element: <ProtectedRoute requiredRole="SALES"><Outlet /></ProtectedRoute>,
+                children: [
+                    { path: PATHS.SALES.DASHBOARD, element: <SuspenseWrapper><SalesDashboard /></SuspenseWrapper> },
+                    { path: PATHS.SALES.PROFILE, element: <SuspenseWrapper><SalesProfile /></SuspenseWrapper> },
+                ]
+            },
+
+            // Ambassador Routing Domain
+            {
+                element: <ProtectedRoute requiredRole="AMBASSADOR"><Outlet /></ProtectedRoute>,
+                children: [
+                    { path: PATHS.AMBASSADOR.DASHBOARD, element: <SuspenseWrapper><AmbassadorDashboard /></SuspenseWrapper> },
+                    { path: PATHS.AMBASSADOR.WALLET, element: <SuspenseWrapper><AmbassadorWallet /></SuspenseWrapper> },
                 ]
             },
 

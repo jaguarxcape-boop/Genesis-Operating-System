@@ -12,6 +12,7 @@ import {
 import ReactMarkdown from 'react-markdown';
 import { Helmet } from 'react-helmet-async';
 import GenesisLoader from '../../components/Common/GenesisLoader';
+import { PATHS } from '../../routes/paths';
 import './PrivacyPolicy.css';
 
 const sections = [
@@ -149,7 +150,7 @@ export default function PrivacyPolicy() {
       <div className="pp-glow pp-glow-2" />
 
       <nav className="pp-topbar">
-        <button className="pp-back-btn" onClick={() => navigate('/')} id="pp-back-btn">
+        <button className="pp-back-btn" onClick={() => navigate(PATHS.MARKETING.HOME)} id="pp-back-btn">
           <ArrowLeft size={16} />
           <span className="pp-back-label">Back to Home</span>
         </button>

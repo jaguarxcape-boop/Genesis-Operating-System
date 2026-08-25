@@ -3,6 +3,7 @@ import { motion } from 'framer-motion';
 import { School, HelpCircle, ArrowLeft, PlusCircle } from 'lucide-react';
 import './UnknownSchool.css';
 import { getPlatformRootUrl } from '../../api/config';
+import { PATHS } from '../../routes/paths';
 
 /**
  * UnknownSchool Page
@@ -58,7 +59,7 @@ export default function UnknownSchool() {
         </div>
 
         <div className="support-footer">
-          Need help? <a href="mailto:support@genesisos.com">Contact Genesis Support</a>
+          Need help? <a href={PATHS.EXTERNAL.SUPPORT_EMAIL}>Contact Genesis Support</a>
         </div>
       </motion.div>
     </div>

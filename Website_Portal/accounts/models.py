@@ -117,18 +117,26 @@ class TenantAwareUserManager(UserManager, TenantAwareManager):
     Ensures that user queries are scoped to the current school and 
     automatically injects the school into new user instances.
     """
+    def get_base_queryset(self):
+        """
+        Returns the raw Django Manager queryset with system-wide filters 
+        (like soft-deletes) applied, but without any Tenant Isolation applied.
+        """
+        # We explicitly use models.Manager to avoid MRO issues
+        queryset = models.Manager.get_queryset(self)
+        
+        # 1. Soft Delete Filtering
+        if not getattr(self, '_ignore_soft_delete', False):
+            queryset = queryset.filter(is_deleted=False)
+            
+        return queryset
+
     def get_queryset(self):
         """
         Overridden to allow global lookups (no school ID) for authentication 
         purposes, while still enforcing school isolation when a context IS present.
         """
-        # We explicitly use models.Manager to avoid MRO issues with TenantAwareManager's 
-        # Fail-Closed get_queryset logic.
-        queryset = models.Manager.get_queryset(self)
-        
-        # 1. Soft Delete Filtering (mimics TenantAwareManager)
-        if not getattr(self, '_ignore_soft_delete', False):
-            queryset = queryset.filter(is_deleted=False)
+        queryset = self.get_base_queryset()
             
         # 2. Tenant Isolation logic
         from portal.tenant_context import get_current_school_id, is_genesis_root
@@ -151,9 +159,9 @@ class TenantAwareUserManager(UserManager, TenantAwareManager):
         and standard backends to identify the user uniquely even without 
         a school context.
         """
-        # We MUST use the base queryset here to bypass the tenant filter,
+        # We use the base queryset here to bypass the tenant filter,
         # otherwise we can't find the user to authenticate them.
-        return super().get_queryset().get(username_handle=username)
+        return self.get_base_queryset().get(username_handle=username)
 
     def _create_user(self, username, email, password, **extra_fields):
         # Ensure we don't accidentally create a user without a school 
@@ -197,6 +205,8 @@ class User(AbstractUser, TenantAwareModel):
         STAFF = 'STAFF', 'Staff'
         STUDENT = 'STUDENT', 'Student'
         PARENT = 'PARENT', 'Parent'
+        SALES = 'SALES', 'Sales'
+        AMBASSADOR = 'AMBASSADOR', 'Ambassador'
  
 
     username_validator = UnicodeUsernameValidator()

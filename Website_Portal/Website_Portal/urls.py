@@ -34,17 +34,19 @@ urlpatterns = [
     path('api/', include('portal.api.api_urls')),
     # Shared/Public API Endpoints
     path('api/accounts/', include('accounts.public_urls')),
-    path('api/academics/', include('academics.urls')), 
-    path('api/attendance/', include('attendance.urls')),
     
     # Admin-Specific Namespace
     path('api/admin/accounts/', include('accounts.urls')),
     path('api/admin/students/', include('students.urls')),
     path('api/admin/staff/', include('staff.urls')),
     path('api/exams/', include('exams.urls')),
+    path('api/academics/', include('academics.urls')),
+    path('api/attendance/', include('attendance.urls')),
     path('api/marketing/', include('marketing.urls')),
-
-    # Finance Platform (Phase 0+)
+    path('api/ambassadors/', include('ambassadors.urls')),
+    
+    # -------------------------------------------------------------------------
+    # Core Finance Module API Routes
     path('api/finance/', include('finance.urls', namespace='finance')),
 
     # SaaS Billing (Genesis OS Platform Subscription)

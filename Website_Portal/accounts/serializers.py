@@ -133,15 +133,13 @@ class TenantTokenObtainPairSerializer(TokenObtainPairSerializer):
                 created_at__gte=timezone.now() - timedelta(minutes=15)
             ).order_by('-created_at')
             
-            # --- TEMPORARILY DISABLED RATE LIMITING ---
-            # if recent_otps.count() >= 3:
-            #     raise ValidationError({'detail': 'Too many OTP requests. Please try again in 15 minutes.'})
+            if recent_otps.count() >= 3:
+                raise ValidationError({'detail': 'Too many OTP requests. Please try again in 15 minutes.'})
                 
-            # if recent_otps.exists():
-            #     last_otp = recent_otps.first()
-            #     if timezone.now() < last_otp.created_at + timedelta(seconds=60):
-            #         raise ValidationError({'detail': 'Please wait 60 seconds before requesting a new OTP.'})
-            # ------------------------------------------
+            if recent_otps.exists():
+                last_otp = recent_otps.first()
+                if timezone.now() < last_otp.created_at + timedelta(seconds=60):
+                    raise ValidationError({'detail': 'Please wait 60 seconds before requesting a new OTP.'})
 
             from .otp_dispatchers import HubtelSMSDispatcher, TwilioWhatsAppDispatcher
             from django.contrib.auth.hashers import make_password

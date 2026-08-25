@@ -55,12 +55,12 @@ export default function MobileNav({ onToggleSidebar, role }) {
     )
   }
 
-  // Existing role-based nav for Admin/Staff
+  // Existing role-based nav for Admin/Staff/Sales
   return (
     <nav className="mobile-nav">
       <div className="mobile-nav-content">
         <NavLink
-          to={isTeacher ? PATHS.STAFF.DASHBOARD : isAdmin ? PATHS.ADMIN.DASHBOARD : PATHS.STUDENT.DASHBOARD}
+          to={isTeacher ? PATHS.STAFF.DASHBOARD : isAdmin ? PATHS.ADMIN.DASHBOARD : (role === 'SALES' ? PATHS.SALES.DASHBOARD : PATHS.STUDENT.DASHBOARD)}
           className={({ isActive }) => `mobile-nav-item ${isActive ? 'active' : ''}`}
         >
           <LayoutDashboard size={22} />
@@ -98,7 +98,7 @@ export default function MobileNav({ onToggleSidebar, role }) {
         )}
 
         <NavLink
-          to={isTeacher ? PATHS.STAFF.PROFILE : isAdmin ? PATHS.ADMIN.PROFILE : PATHS.STUDENT.PROFILE}
+          to={isTeacher ? PATHS.STAFF.PROFILE : isAdmin ? PATHS.ADMIN.PROFILE : (role === 'SALES' ? PATHS.SALES.PROFILE : PATHS.STUDENT.PROFILE)}
           className={({ isActive }) => `mobile-nav-item ${isActive ? 'active' : ''}`}
         >
           <UserCircle size={22} />

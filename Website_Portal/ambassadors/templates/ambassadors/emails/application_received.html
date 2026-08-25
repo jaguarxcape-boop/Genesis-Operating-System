@@ -1,0 +1,13 @@
+{% extends "emails/base_email.html" %}
+
+{% block content %}
+    <h2>Application Received</h2>
+    <p>Hi {{ first_name }},</p>
+    <p>Thank you for applying to the Genesis OS Ambassador Program. We have successfully received your application, and our team is currently reviewing your details.</p>
+    <p>We are excited about the prospect of partnering with you. We will contact you shortly via email or phone regarding the next steps.</p>
+    <p>Best regards,<br><strong>The GenesisOs Team</strong></p>
+{% endblock %}
+
+{% block footer_reason %}
+You are receiving this email because you applied to the GenesisOs Ambassador Program.
+{% endblock %}

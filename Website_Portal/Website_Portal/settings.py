@@ -154,6 +154,7 @@ INSTALLED_APPS = [
     "staff",
     "attendance",
     "marketing",
+    "ambassadors",
     "exams",
     "finance",
     "finance_enterprise",
@@ -387,7 +388,7 @@ DATA_UPLOAD_MAX_NUMBER_FIELDS = 10000
 # ---------------------------------------------------------------------------
 REST_FRAMEWORK = {
     "DEFAULT_AUTHENTICATION_CLASSES": (
-        "rest_framework_simplejwt.authentication.JWTAuthentication",
+        "accounts.authentication.TenantAwareJWTAuthentication",
     ),
     "DEFAULT_PERMISSION_CLASSES": ("rest_framework.permissions.IsAuthenticated",),
     "DEFAULT_RENDERER_CLASSES": ("rest_framework.renderers.JSONRenderer",),

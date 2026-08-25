@@ -2,7 +2,8 @@ import React from 'react';
 import { motion } from 'framer-motion';
 
 
-import Logo from '../../../components/Common/Logo';
+import GenesisLogo from '../../../components/GenesisLogo';
+import { PATHS } from '../../../routes/paths';
 
 const MotionDiv = motion.div;
 
@@ -11,8 +12,7 @@ export default function MarketingNav({ scrolled, activeSection, onBookDemo }) {
     <>
     <nav className={`marketing-nav ${scrolled ? 'nav-scrolled' : ''}`}>
       <div className="marketing-logo">
-        <Logo size={32} />
-     
+        <GenesisLogo height="64px" theme="light" />
       </div>
 
       <div className="nav-center">
@@ -23,7 +23,24 @@ export default function MarketingNav({ scrolled, activeSection, onBookDemo }) {
       </div>
 
       <div className="nav-actions">
- 
+        <a 
+          href={PATHS.AMBASSADOR.APPLY} 
+          className="hide-on-mobile" 
+          style={{ 
+            marginRight: '1rem', 
+            textDecoration: 'none', 
+            color: '#1e293b', 
+            fontWeight: '600',
+            fontSize: '0.95rem',
+            padding: '0.5rem 1rem',
+            borderRadius: '9999px',
+            backgroundColor: '#f1f5f9',
+            border: '1px solid #e2e8f0',
+            transition: 'all 0.2s ease'
+          }}
+        >
+          Ambassador Program
+        </a>
         <button className="btn-primary" onClick={onBookDemo}>
           Get Free Setup
         </button>

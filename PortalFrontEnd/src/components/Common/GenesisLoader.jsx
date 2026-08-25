@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Cpu, ShieldCheck, Zap } from 'lucide-react';
-import logo from '../../assets/logo.png';
+import GenesisLogo from '../GenesisLogo';
 import './GenesisLoader.css';
 
 const GenesisLoader = ({ 
@@ -43,7 +43,7 @@ const GenesisLoader = ({
                 transition={{ duration: 2, repeat: Infinity, ease: "linear" }}
               />
               <div className="loader-central-icon">
-                <img src={logo} alt="GenesisOs Logo" className="icon-crown-premium" style={{ objectFit: 'contain' }} />
+                <GenesisLogo height="36px" className="icon-crown-premium" />
               </div>
             </div>
             

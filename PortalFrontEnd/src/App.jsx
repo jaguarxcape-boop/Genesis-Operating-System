@@ -8,8 +8,9 @@ import UnknownSchool from './pages/Common/UnknownSchool'
 const LandingPage = lazy(() => import('./pages/Marketing/LandingPage'))
 const PrivacyPolicy = lazy(() => import('./pages/Marketing/PrivacyPolicy'))
 const LegalDocumentPage = lazy(() => import('./pages/Marketing/LegalDocumentPage'))
+const AmbassadorApplication = lazy(() => import('./pages/Ambassador/AmbassadorApplication'))
 import { router } from './routes' 
-import logo from './assets/logo.png'
+import GenesisLogo from './components/GenesisLogo'
 import GenesisLoader from './components/Common/GenesisLoader'
 import { PremiumNotificationProvider } from './context/PremiumNotificationProvider'
 import './App.css'
@@ -70,16 +71,19 @@ function App() {
     return <UnknownSchool />
   }
 
+  const isViteDev = window.location.port === '5173';
+  const routerBasename = isViteDev ? '/static' : '/';
+
   // The entire application tree is now dictated securely by src/routes/index.jsx
   return (
     <PremiumNotificationProvider>
       {isMarketingSite ? (
-        <BrowserRouter>
+        <BrowserRouter basename={routerBasename}>
           <Suspense fallback={
             <div className="genesis-setup-guard">
               <div className="genesis-calibration-content">
                 <div className="genesis-logo-pulse">
-                  <img src={logo} alt="GenesisOs" className="genesis-icon" style={{ width: 48, height: 48, objectFit: 'contain' }} />
+                  <GenesisLogo height="48px" className="genesis-icon" />
                 </div>
                 <h1 className="genesis-brand-text">GenesisOs</h1>
                 <div className="genesis-loading-bar">
@@ -92,6 +96,7 @@ function App() {
               <Route path="/" element={<LandingPage />} />
               <Route path="/privacy" element={<PrivacyPolicy />} />
               <Route path="/legal/*" element={<LegalDocumentPage />} />
+              <Route path="/ambassador/apply" element={<AmbassadorApplication />} />
               {/* Catch-all: redirect unknown marketing paths to home */}
               <Route path="*" element={<LandingPage />} />
             </Routes>

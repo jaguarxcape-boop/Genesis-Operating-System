@@ -16,9 +16,7 @@ export default function Navbar({ onToggleSidebar }) {
   if (!user) return null
 
   const handleToggle = () => {
-    if (window.innerWidth <= 1024) {
-      onToggleSidebar();
-    }
+    onToggleSidebar();
   };
 
   return (
@@ -29,7 +27,7 @@ export default function Navbar({ onToggleSidebar }) {
             className="hamburger-btn-premium" 
             onClick={handleToggle}
             aria-label="Toggle Sidebar"
-            style={{ cursor: window.innerWidth > 1024 ? 'default' : 'pointer' }}
+            style={{ cursor: 'pointer' }}
           >
             <span></span>
             <span></span>
@@ -37,8 +35,8 @@ export default function Navbar({ onToggleSidebar }) {
           </button>
           <div 
             className="breadcrumb-wrapper-mobile" 
-            onClick={window.innerWidth <= 1024 ? handleToggle : undefined}
-            style={{ cursor: window.innerWidth > 1024 ? 'default' : 'pointer' }}
+            onClick={handleToggle}
+            style={{ cursor: 'pointer' }}
           >
             <Breadcrumbs />
           </div>

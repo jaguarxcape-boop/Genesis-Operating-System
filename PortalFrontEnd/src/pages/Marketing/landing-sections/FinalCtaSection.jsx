@@ -4,6 +4,7 @@ import {
   ArrowUpRight,
   MessageCircle,
 } from 'lucide-react';
+import { PATHS } from '../../../routes/paths';
 
 const MotionDiv = motion.div;
 
@@ -41,7 +42,7 @@ export default function FinalCtaSection({ onBookDemo }) {
       </button>
 
       <a
-        href="https://wa.me/233558851197?text=Hello%20GenesisOs,%20I'm%20a%20school%20owner/admin%20and%20I%20would%20like%20to%20message%20you."
+        href={PATHS.EXTERNAL.WHATSAPP_MESSAGE_US}
         target="_blank"
         rel="noreferrer"
         style={{

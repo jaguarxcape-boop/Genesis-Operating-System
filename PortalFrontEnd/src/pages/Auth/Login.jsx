@@ -190,7 +190,7 @@ export default function Login() {
     <div className="login-page-premium">
       {/* Background Watermark Layer */}
       {logoUrl && (
-        <div className="login-watermark-layer">
+        <div className="login-watermark-layer ambient-float">
           <img src={logoUrl} alt="" className="watermark-logo" />
         </div>
       )}
@@ -199,7 +199,7 @@ export default function Login() {
         
         {/* Left Side: Login Form */}
         <div className="login-form-side">
-          <div className="login-container-premium">
+          <div className="login-container-premium animate-on-load-left">
             <div className="login-header">
               
               <h2 className="login-title">Sign In</h2>
@@ -349,7 +349,7 @@ export default function Login() {
 
         {/* Right Side: Hero Content */}
         <div className="login-hero-side">
-          <div className="hero-content">
+          <div className="hero-content animate-on-load-right">
  
             <h1 className="hero-title">
               Welcome to <br/>
@@ -368,6 +368,9 @@ export default function Login() {
           &copy; {new Date().getFullYear()} {schoolId ? schoolName : 'Genesis OS'}. All rights reserved.
         </div>
         <div className="footer-right">
+          <a href={PATHS.AMBASSADOR.APPLY} className="footer-link" style={{ marginRight: '1.5rem', textDecoration: 'underline', color: 'inherit', fontWeight: '500' }}>
+            Ambassador Program
+          </a>
           Powered by {schoolId ? schoolName : 'Genesis OS'}
         </div>
       </div>

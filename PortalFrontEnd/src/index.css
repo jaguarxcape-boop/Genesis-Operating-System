@@ -107,20 +107,21 @@ a:hover {
 
 /* Premium Glassmorphism Utilities */
 .glass-panel {
-  background: var(--bg-glass);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
-  border: 1px solid var(--border-glass);
+  background: var(--glass-bg);
+  backdrop-filter: var(--glass-blur);
+  -webkit-backdrop-filter: var(--glass-blur);
+  border: 1px solid var(--glass-border);
   border-radius: 16px;
-  box-shadow: var(--shadow-glass);
+  box-shadow: inset 1px 1px 0px rgba(255,255,255,0.05), var(--shadow-glass);
 }
 
 .glass-card {
-  background: var(--bg-glass);
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
-  border: 1px solid var(--border-glass);
+  background: var(--glass-bg);
+  backdrop-filter: var(--glass-blur);
+  -webkit-backdrop-filter: var(--glass-blur);
+  border: 1px solid var(--glass-border);
   border-radius: 12px;
+  box-shadow: inset 1px 1px 0px rgba(255,255,255,0.05), 0 4px 15px rgba(0,0,0,0.2);
   transition: var(--transition-smooth);
 }
 
@@ -144,11 +145,16 @@ h1, h2, h3, h4 {
 /* Custom Scrollbar */
 ::-webkit-scrollbar {
   width: 6px;
+  height: 6px;
 }
 
 ::-webkit-scrollbar-thumb {
   background: var(--secondary);
   border-radius: 10px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
 }
 
 /* Layout Core */

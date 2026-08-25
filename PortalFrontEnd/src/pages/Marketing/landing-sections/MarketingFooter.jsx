@@ -5,6 +5,7 @@ import { ShieldCheck, BookOpen, School, Lock, FileText } from 'lucide-react';
 
 
 import Logo from '../../../components/Common/Logo';
+import { PATHS } from '../../../routes/paths';
 
 const MotionDiv = motion.div;
 
@@ -23,8 +24,8 @@ export default function MarketingFooter({ onOpenLegal }) {
         clearer governance, and smoother daily operations.
       </p>
       <div className="marketing-footer-socials">
-        <a href="https://wa.me/233558851197" target="_blank" rel="noreferrer">WhatsApp Support</a>
-        <Link to="/privacy" id="footer-privacy-link">Privacy Policy</Link>
+        <a href={PATHS.EXTERNAL.WHATSAPP_SUPPORT} target="_blank" rel="noreferrer">WhatsApp Support</a>
+        <Link to={PATHS.MARKETING.PRIVACY} id="footer-privacy-link">Privacy Policy</Link>
       </div>
     </div>
 
@@ -63,9 +64,9 @@ export default function MarketingFooter({ onOpenLegal }) {
       &copy; 2026 GenesisOs Platform. Developed for the West African Educational Standard.
     </p>
     <div className="marketing-footer-links">
-      <Link to="/privacy">Privacy</Link>
+      <Link to={PATHS.MARKETING.PRIVACY}>Privacy</Link>
       <a href="#security">Security</a>
-      <a href="https://wa.me/233558851197" target="_blank" rel="noreferrer">Support</a>
+      <a href={PATHS.EXTERNAL.WHATSAPP_SUPPORT} target="_blank" rel="noreferrer">Support</a>
     </div>
   </div>
 </footer>
