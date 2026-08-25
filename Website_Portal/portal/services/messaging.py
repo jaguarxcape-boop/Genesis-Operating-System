@@ -1,4 +1,5 @@
 import logging
+from email.utils import parseaddr
 
 import requests
 from django.conf import settings
@@ -101,7 +102,7 @@ class BrevoMessagingService:
         """
 
         payload = {
-            "sender": {"name": "GenesisOs Support", "email": settings.DEFAULT_FROM_EMAIL},
+            "sender": {"name": "GenesisOs Support", "email": parseaddr(settings.DEFAULT_FROM_EMAIL)[1]},
             "to": [{"email": recipient_email}],
             "subject": f"Institutional Access Granted: {school_name}",
             "htmlContent": html_content,
@@ -165,7 +166,7 @@ class BrevoMessagingService:
         """
 
         payload = {
-            "sender": {"name": f"{school_name} Administration", "email": settings.DEFAULT_FROM_EMAIL},
+            "sender": {"name": f"{school_name} Administration", "email": parseaddr(settings.DEFAULT_FROM_EMAIL)[1]},
             "to": [{"email": user.email}],
             "subject": f"Welcome to {school_name}: Your Student Portal Access",
             "htmlContent": html_content,
@@ -222,7 +223,7 @@ class BrevoMessagingService:
         """
 
         payload = {
-            "sender": {"name": f"{school_name} Administration", "email": settings.DEFAULT_FROM_EMAIL},
+            "sender": {"name": f"{school_name} Administration", "email": parseaddr(settings.DEFAULT_FROM_EMAIL)[1]},
             "to": [{"email": user.email}],
             "subject": f"{school_name}: Your Staff Portal Credentials",
             "htmlContent": html_content,
@@ -315,7 +316,7 @@ class BrevoMessagingService:
         """
 
         payload = {
-            "sender": {"name": f"{school_name} Finance", "email": settings.DEFAULT_FROM_EMAIL},
+            "sender": {"name": f"{school_name} Finance", "email": parseaddr(settings.DEFAULT_FROM_EMAIL)[1]},
             "to": [{"email": profile.guardian_email}],
             "subject": f"Payment Receipt - {school_name}",
             "htmlContent": html_content,
@@ -324,3 +325,69 @@ class BrevoMessagingService:
 
         return cls._dispatch_payload(payload)
 
+    @classmethod
+    def send_ambassador_welcome(cls, user, password):
+        """
+        Sends a welcome email to an ambassador when they pass verification,
+        including their auto-generated access credentials.
+        """
+        first_name = user.first_name or "Partner"
+        protocol = settings.PORTAL_PROTOCOL
+        parent_host = settings.PARENT_HOST
+        login_url = f"{protocol}://{parent_host}/login"
+        username_handle = user.username_handle or user.email
+        
+        html_content = f"""
+        <div style="font-family: 'Inter', sans-serif; max-width: 600px; margin: 0 auto; color: #1e293b; line-height: 1.6;">
+            <div style="background: #0f172a; padding: 40px; text-align: center; border-radius: 12px 12px 0 0;">
+                <h1 style="color: #06b6d4; margin: 0; font-size: 28px; letter-spacing: -0.05em;">GENESIS OS</h1>
+                <p style="color: #94a3b8; font-size: 14px; margin-top: 10px; text-transform: uppercase; letter-spacing: 0.1em;">Ambassador Program</p>
+            </div>
+
+            <div style="padding: 40px; background: #ffffff; border: 1px solid #e2e8f0; border-top: none; border-radius: 0 0 12px 12px;">
+                <h2 style="font-size: 20px; margin-bottom: 20px;">Welcome to the Team, {first_name}!</h2>
+                <p>Congratulations! Your ambassador application has been verified and approved.</p>
+                <p>Your next step is to log into your dashboard to complete a quick onboarding module and access your unique referral link.</p>
+                
+                <div style="margin: 32px 0; padding: 25px; border-radius: 14px; background: #f8fafc; border: 1px solid #e2e8f0;">
+                    <h3 style="margin: 0 0 15px; font-size: 14px; color: #64748b; text-transform: uppercase;">Your Access Keys:</h3>
+                    <p style="margin: 0 0 10px;"><strong>Username:</strong> <code style="font-size: 15px; color: #0f172a; background: #e2e8f0; padding: 2px 6px; border-radius: 4px;">{username_handle}</code></p>
+                    <p style="margin: 0 0 10px;"><strong>Temporary Password:</strong> <code style="font-size: 15px; color: #0f172a; background: #e2e8f0; padding: 2px 6px; border-radius: 4px;">{password}</code></p>
+                </div>
+                
+                <div style="text-align: center; margin-top: 40px;">
+                    <a href="{login_url}" style="background: #06b6d4; color: white; padding: 16px 32px; text-decoration: none; border-radius: 6px; font-weight: bold; display: inline-block;">Login to Dashboard</a>
+                </div>
+
+                <p style="margin-top: 40px; font-size: 13px; color: #64748b;">
+                    We are thrilled to have you on board! Please change your password after your first login.
+                    <br><br>
+                    The GenesisOs Team
+                </p>
+            </div>
+
+            <div style="padding: 20px; text-align: center; font-size: 12px; color: #94a3b8;">
+                &copy; 2026 GenesisOs Platform.
+            </div>
+        </div>
+        """
+
+        text_content = (
+            f"Hello {first_name},\n\n"
+            f"Congratulations! Your ambassador application has been verified and approved.\n\n"
+            f"Your Access Keys:\n"
+            f"Username: {username_handle}\n"
+            f"Temporary Password: {password}\n\n"
+            f"Please log in at {login_url} to complete your onboarding and access your referral link.\n\n"
+            f"The GenesisOs Team"
+        )
+
+        payload = {
+            "sender": {"name": "GenesisOs Ambassador Program", "email": parseaddr(settings.DEFAULT_FROM_EMAIL)[1]},
+            "to": [{"email": user.email}],
+            "subject": "You're Approved! Welcome to the Genesis OS Ambassador Program",
+            "htmlContent": html_content,
+            "textContent": text_content,
+        }
+
+        return cls._dispatch_payload(payload)

@@ -43,11 +43,18 @@ class AmbassadorDashboardView(views.APIView):
         profile = getattr(request.user, 'ambassador_profile', None)
         onboarding_status = profile.onboarding_status if profile else 'PENDING_VERIFICATION'
 
+        # Fetch referral link regardless of active status so we can show it to verified users
+        try:
+            link = ReferralLink.objects.get(ambassador=request.user)
+            referral_link_data = ReferralLinkSerializer(link).data
+        except ReferralLink.DoesNotExist:
+            referral_link_data = None
+
         if onboarding_status != 'ACTIVE':
             return Response({
                 'onboarding_status': onboarding_status,
                 'stats': None,
-                'referral_link': None
+                'referral_link': referral_link_data
             })
 
         leads = InstitutionalLead.objects.filter(referred_by=request.user)
@@ -59,11 +66,13 @@ class AmbassadorDashboardView(views.APIView):
         total_earnings = commissions.aggregate(Sum('amount'))['amount__sum'] or 0.00
         pending_payouts = commissions.filter(status=CommissionRecord.StatusChoices.PENDING).aggregate(Sum('amount'))['amount__sum'] or 0.00
 
-        # Ensure referral link exists
-        link, created = ReferralLink.objects.get_or_create(
-            ambassador=request.user,
-            defaults={'code': f"AMB-{request.user.id or request.user.username[:4].upper()}"}
-        )
+        # If we reach here (ACTIVE), ensure the link exists if it somehow didn't
+        if not referral_link_data:
+            link, _ = ReferralLink.objects.get_or_create(
+                ambassador=request.user,
+                defaults={'code': f"AMB-{request.user.id or request.user.username[:4].upper()}"}
+            )
+            referral_link_data = ReferralLinkSerializer(link).data
 
         return Response({
             'onboarding_status': onboarding_status,
@@ -74,7 +83,7 @@ class AmbassadorDashboardView(views.APIView):
                 'total_earnings': total_earnings,
                 'pending_payouts': pending_payouts,
             },
-            'referral_link': ReferralLinkSerializer(link).data
+            'referral_link': referral_link_data
         })
 
 class AmbassadorLeadViewSet(viewsets.ModelViewSet):
@@ -107,3 +116,16 @@ class AmbassadorCommissionViewSet(viewsets.ReadOnlyModelViewSet):
 
     def get_queryset(self):
         return CommissionRecord.objects.filter(ambassador=self.request.user).order_by('-created_at')
+
+from rest_framework.generics import RetrieveUpdateAPIView
+from .serializers import AmbassadorProfileUpdateSerializer
+
+class AmbassadorProfileView(RetrieveUpdateAPIView):
+    """
+    Retrieve or update the ambassador's own profile.
+    """
+    permission_classes = [IsAmbassador]
+    serializer_class = AmbassadorProfileUpdateSerializer
+
+    def get_object(self):
+        return self.request.user

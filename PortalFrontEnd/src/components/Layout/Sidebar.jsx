@@ -178,8 +178,14 @@ const AmbassadorNav = () => {
       <Link to={PATHS.AMBASSADOR.DASHBOARD} className={`nav-link-premium ${isActive(PATHS.AMBASSADOR.DASHBOARD) ? 'active' : ''}`}>
         <LayoutDashboard size={20} /> <span>Ambassador Hub</span>
       </Link>
+      <Link to={PATHS.AMBASSADOR.LEADS} className={`nav-link-premium ${isActive(PATHS.AMBASSADOR.LEADS) ? 'active' : ''}`}>
+        <Users size={20} /> <span>My Leads</span>
+      </Link>
       <Link to={PATHS.AMBASSADOR.WALLET} className={`nav-link-premium ${isActive(PATHS.AMBASSADOR.WALLET) ? 'active' : ''}`}>
         <CreditCard size={20} /> <span>Commissions Wallet</span>
+      </Link>
+      <Link to={PATHS.AMBASSADOR.PROFILE} className={`nav-link-premium ${isActive(PATHS.AMBASSADOR.PROFILE) ? 'active' : ''}`}>
+        <UserCircle size={20} /> <span>My Profile</span>
       </Link>
     </>
   )

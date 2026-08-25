@@ -67,11 +67,19 @@ const useTenantStore = create((set, get) => ({
             // If hostname matches the PLATFORM_DOMAIN exactly or is 'www' prefix
             const isRoot = (hostname === PLATFORM_DOMAIN) || (hostname === `www.${PLATFORM_DOMAIN}`);
 
-            // Exception: If the user is trying to access internal routes on the root domain
-            const isInternalRoute = window.location.pathname.startsWith('/sales') || 
-                                    window.location.pathname.startsWith('/static/sales') ||
-                                    window.location.pathname === '/login' ||
-                                    window.location.pathname === '/static/login';
+            // Normalize path to ignore /static for matching
+            let pathToCheck = window.location.pathname;
+            if (pathToCheck.startsWith('/static')) {
+                pathToCheck = pathToCheck.substring(7) || '/';
+            }
+
+            const internalPrefixes = ['/sales', '/login', '/admin', '/staff', '/student', '/dashboard', '/ambassador'];
+            let isInternalRoute = internalPrefixes.some(prefix => pathToCheck.startsWith(prefix));
+            
+            // Exception: /ambassador/apply belongs to the marketing site
+            if (pathToCheck.startsWith('/ambassador/apply')) {
+                isInternalRoute = false;
+            }
 
             if (isRoot && !isInternalRoute) {
                 set({

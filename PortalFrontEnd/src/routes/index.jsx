@@ -31,7 +31,9 @@ const SalesProfile = lazy(() => import('../pages/Sales/SalesProfile'));
 // Ambassador Pages
 const AmbassadorDashboard = lazy(() => import('../pages/Ambassador/AmbassadorDashboard'));
 const AmbassadorWallet = lazy(() => import('../pages/Ambassador/AmbassadorWallet'));
+const AmbassadorLeads = lazy(() => import('../pages/Ambassador/AmbassadorLeads'));
 const AmbassadorApplication = lazy(() => import('../pages/Ambassador/AmbassadorApplication'));
+const AmbassadorProfile = lazy(() => import('../pages/Ambassador/AmbassadorProfile'));
 
 // Student Pages
 const StudentDashboard = lazy(() => import('../pages/Student/StudentDashboard'));
@@ -245,7 +247,10 @@ export const router = createBrowserRouter([
                 element: <ProtectedRoute requiredRole="AMBASSADOR"><Outlet /></ProtectedRoute>,
                 children: [
                     { path: PATHS.AMBASSADOR.DASHBOARD, element: <SuspenseWrapper><AmbassadorDashboard /></SuspenseWrapper> },
+                    { path: PATHS.AMBASSADOR.LEADS, element: <SuspenseWrapper><AmbassadorLeads /></SuspenseWrapper> },
                     { path: PATHS.AMBASSADOR.WALLET, element: <SuspenseWrapper><AmbassadorWallet /></SuspenseWrapper> },
+                    { path: PATHS.AMBASSADOR.PROFILE, element: <SuspenseWrapper><AmbassadorProfile /></SuspenseWrapper> },
+                    { path: PATHS.AMBASSADOR.ROOT, element: <Navigate to={PATHS.AMBASSADOR.DASHBOARD} replace /> },
                 ]
             },
 

@@ -117,3 +117,31 @@ class AmbassadorRegistrationSerializer(serializers.ModelSerializer):
             logger.error(f"Failed to send ambassador registration emails for {email}: {str(e)}")
 
         return user
+
+class AmbassadorProfileUpdateSerializer(serializers.ModelSerializer):
+    phone_number = serializers.CharField(source='ambassador_profile.phone_number', required=False, allow_blank=True, allow_null=True)
+    region = serializers.CharField(source='ambassador_profile.region', required=False, allow_blank=True, allow_null=True)
+    location = serializers.CharField(source='ambassador_profile.location', required=False, allow_blank=True, allow_null=True)
+
+    class Meta:
+        model = User
+        fields = ['first_name', 'last_name', 'phone_number', 'region', 'location']
+        
+    def update(self, instance, validated_data):
+        profile_data = validated_data.pop('ambassador_profile', {})
+        
+        instance.first_name = validated_data.get('first_name', instance.first_name)
+        instance.last_name = validated_data.get('last_name', instance.last_name)
+        instance.save()
+        
+        if hasattr(instance, 'ambassador_profile'):
+            profile = instance.ambassador_profile
+            if 'phone_number' in profile_data:
+                profile.phone_number = profile_data['phone_number']
+            if 'region' in profile_data:
+                profile.region = profile_data['region']
+            if 'location' in profile_data:
+                profile.location = profile_data['location']
+            profile.save()
+            
+        return instance

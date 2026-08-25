@@ -129,11 +129,13 @@ export default function Login() {
     }
 
     // Smart Institutional Redirection Check
+    // We differentiate an email address from a tenant handle (e.g. kofi@achimoto) by checking for a dot in the domain.
     if (formData.username.includes('@')) {
       const targetSubdomain = formData.username.split('@').pop()
       const currentSubdomain = useTenantStore.getState().subdomain
 
-      if (currentSubdomain && targetSubdomain !== currentSubdomain) {
+      // If it contains a dot, it's a standard email address, not a tenant subdomain.
+      if (!targetSubdomain.includes('.') && currentSubdomain && targetSubdomain !== currentSubdomain) {
         const msg = `Institutional Mismatch: Redirecting you to ${targetSubdomain.replace(/-/g, ' ').toUpperCase()} portal...`
         setLocalError(msg)
         notify(msg, 'warning')

@@ -81,6 +81,25 @@ export default function LandingPage() {
     return () => window.removeEventListener('scroll', handleScroll);
   }, []);
 
+  // Parse Referral Code and Auto-open Setup Modal
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    const refCode = params.get('ref');
+    
+    if (refCode) {
+      // Persist in case they close modal and reopen later
+      sessionStorage.setItem('genesis_referral_code', refCode);
+      
+      // Give a tiny delay for smooth animation after initial paint
+      setTimeout(() => {
+        setActiveModal('lead');
+      }, 500);
+      
+      // Clean up URL to look nicer
+      window.history.replaceState({}, document.title, window.location.pathname);
+    }
+  }, []);
+
   // Scroll spy — highlights the active nav link as user scrolls
   useEffect(() => {
     const sectionIds = ['product', 'solutions', 'features', 'security'];
@@ -106,16 +125,23 @@ export default function LandingPage() {
     e.preventDefault();
     setIsDeploying(true);
     try {
+      const payload = {
+        school_name: formData.schoolName,
+        institution_level: formData.level || 'basic',
+        admin_email: formData.email,
+        phone_number: formData.phone,
+        location: formData.location
+      };
+      
+      const storedRef = sessionStorage.getItem('genesis_referral_code');
+      if (storedRef) {
+        payload.referral_code = storedRef;
+      }
+
       const response = await fetch(`${API_BASE_URL}/marketing/leads/`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          school_name: formData.schoolName,
-          institution_level: formData.level || 'basic',
-          admin_email: formData.email,
-          phone_number: formData.phone,
-          location: formData.location
-        }),
+        body: JSON.stringify(payload),
       });
       if (!response.ok) throw new Error('Registration failed.');
       setSubmittedLead({

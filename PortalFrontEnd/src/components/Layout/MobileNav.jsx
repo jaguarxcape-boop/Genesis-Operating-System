@@ -32,6 +32,7 @@ export default function MobileNav({ onToggleSidebar, role }) {
   const isTeacher = role === 'TEACHER'
   const isAdmin = role === 'ADMIN'
   const isStudent = role === 'STUDENT'
+  const isAmbassador = role === 'AMBASSADOR'
 
   // Student-specific tabs: Home, Subjects, Grades, Finance, Profile
   const studentTabs = [
@@ -40,6 +41,14 @@ export default function MobileNav({ onToggleSidebar, role }) {
     { to: PATHS.STUDENT.GRADES, icon: Users, label: 'Grades' },
     { to: PATHS.STUDENT.FINANCE, icon: Wallet, label: 'Finance' },
     { to: PATHS.STUDENT.PROFILE, icon: UserCircle, label: 'Profile' },
+  ]
+
+  // Ambassador-specific tabs
+  const ambassadorTabs = [
+    { to: PATHS.AMBASSADOR.DASHBOARD, icon: LayoutDashboard, label: 'Home' },
+    { to: PATHS.AMBASSADOR.LEADS, icon: Users, label: 'Leads' },
+    { to: PATHS.AMBASSADOR.WALLET, icon: Wallet, label: 'Wallet' },
+    { to: PATHS.AMBASSADOR.PROFILE, icon: UserCircle, label: 'Profile' },
   ]
 
   // Render a student-specific native-style bottom tab bar
@@ -55,6 +64,19 @@ export default function MobileNav({ onToggleSidebar, role }) {
     )
   }
 
+  // Render an ambassador-specific native-style bottom tab bar
+  if (isAmbassador) {
+    return (
+      <nav className="mobile-nav student-mobile-nav">
+        <div className="mobile-nav-content student-tab-bar">
+          {ambassadorTabs.map((tab) => (
+            <StudentTabItem key={tab.to} {...tab} />
+          ))}
+        </div>
+      </nav>
+    )
+  }
+
   // Existing role-based nav for Admin/Staff/Sales
   return (
     <nav className="mobile-nav">
@@ -62,6 +84,7 @@ export default function MobileNav({ onToggleSidebar, role }) {
         <NavLink
           to={isTeacher ? PATHS.STAFF.DASHBOARD : isAdmin ? PATHS.ADMIN.DASHBOARD : (role === 'SALES' ? PATHS.SALES.DASHBOARD : PATHS.STUDENT.DASHBOARD)}
           className={({ isActive }) => `mobile-nav-item ${isActive ? 'active' : ''}`}
+
         >
           <LayoutDashboard size={22} />
           <span>Home</span>

@@ -2,9 +2,11 @@ from rest_framework import serializers
 from .models import InstitutionalLead, LeadActivity
 
 class InstitutionalLeadSerializer(serializers.ModelSerializer):
+    referral_code = serializers.CharField(write_only=True, required=False)
+
     class Meta:
         model = InstitutionalLead
-        fields = ['school_name', 'institution_level', 'admin_email', 'phone_number', 'location', 'uuid', 'created_at']
+        fields = ['school_name', 'institution_level', 'admin_email', 'phone_number', 'location', 'uuid', 'created_at', 'referral_code']
         read_only_fields = ['uuid', 'created_at']
 
 class LeadActivitySerializer(serializers.ModelSerializer):

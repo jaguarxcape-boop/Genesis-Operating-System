@@ -14,6 +14,20 @@ class LeadCaptureView(generics.CreateAPIView):
     permission_classes = [AllowAny]
     throttle_classes = [AnonRateThrottle]
 
+    def perform_create(self, serializer):
+        referral_code = serializer.validated_data.pop('referral_code', None)
+        lead = serializer.save()
+
+        if referral_code:
+            from ambassadors.models import ReferralLink
+            try:
+                link = ReferralLink.objects.get(code=referral_code)
+                lead.referred_by = link.ambassador
+                lead.lead_source = InstitutionalLead.LeadSourceChoices.REFERRAL
+                lead.save(update_fields=['referred_by', 'lead_source'])
+            except ReferralLink.DoesNotExist:
+                pass # Gracefully handle invalid referral codes
+
 from rest_framework import viewsets
 from rest_framework.permissions import IsAuthenticated
 from accounts.models import User

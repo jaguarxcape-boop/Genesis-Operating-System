@@ -45,6 +45,9 @@ export default function Dashboard() {
         case 'PARENT':
           targetPath = PATHS.STUDENT.DASHBOARD;
           break;
+        case 'AMBASSADOR':
+          targetPath = PATHS.AMBASSADOR.DASHBOARD;
+          break;
         default:
           console.error('Unknown user role detected at Dashboard Dispatcher:', user.role);
           navigate(PATHS.AUTH.LOGIN, { replace: true });

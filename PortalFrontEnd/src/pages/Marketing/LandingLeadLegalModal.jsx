@@ -114,6 +114,18 @@ export default function LandingLeadLegalModal({
                       <MapPin className="input-icon" size={18} />
                     </div>
 
+                    {sessionStorage.getItem('genesis_referral_code') && (
+                      <div className="input-group" style={{ opacity: 0.7 }}>
+                        <input
+                          type="text"
+                          readOnly
+                          value={`Referred by Code: ${sessionStorage.getItem('genesis_referral_code')}`}
+                          title="This referral code was automatically applied."
+                        />
+                        <Sparkles className="input-icon" size={18} style={{ color: 'var(--primary-color)' }} />
+                      </div>
+                    )}
+
                     <button
                       type="submit"
                       className={`btn-primary u-w-full u-justify-center ${isDeploying ? 'u-opacity-50' : ''}`}

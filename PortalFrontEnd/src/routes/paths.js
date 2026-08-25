@@ -40,7 +40,9 @@ export const PATHS = {
     ROOT: '/ambassador',
     APPLY: '/ambassador/apply',
     DASHBOARD: '/ambassador/dashboard',
+    LEADS: '/ambassador/leads',
     WALLET: '/ambassador/wallet',
+    PROFILE: '/ambassador/profile',
   },
 
   // Student Paths (e.g. user.role === 'STUDENT')

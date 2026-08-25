@@ -1,10 +1,12 @@
 import React, { useState, useEffect } from 'react';
 import { useAuthStore } from '../../store/authStore';
-import { Copy, CheckCircle, Clock, PlayCircle, Activity, Briefcase, Users, DollarSign, ExternalLink, ShieldCheck } from 'lucide-react';
-import Swal from 'sweetalert2';
+import { Copy, Clock, PlayCircle, Activity, Briefcase, Users, DollarSign, ShieldCheck } from 'lucide-react';
+import { usePremiumNotification } from '../../context/PremiumNotificationProvider';
+import './Ambassador.css';
 
 const AmbassadorDashboard = () => {
     const { user } = useAuthStore();
+    const { notify } = usePremiumNotification();
     const [stats, setStats] = useState(null);
     const [referralLink, setReferralLink] = useState(null);
     const [onboardingStatus, setOnboardingStatus] = useState(null);
@@ -14,7 +16,7 @@ const AmbassadorDashboard = () => {
     useEffect(() => {
         const fetchDashboard = async () => {
             try {
-                const token = sessionStorage.getItem('access');
+                const token = sessionStorage.getItem('accessToken');
                 const res = await fetch('/api/ambassadors/dashboard/', {
                     headers: {
                         'Authorization': `Bearer ${token}`
@@ -37,40 +39,31 @@ const AmbassadorDashboard = () => {
 
     const handleCopy = (link) => {
         navigator.clipboard.writeText(link);
-        Swal.fire({
-            toast: true,
-            position: 'top-end',
-            icon: 'success',
-            title: 'Referral link copied!',
-            showConfirmButton: false,
-            timer: 2000,
-            background: '#111827',
-            color: '#fff'
-        });
+        notify('Referral link copied to clipboard!', 'success');
     };
 
     if (loading) return (
-        <div className="u-flex u-items-center u-justify-center u-min-h-[50vh]">
-            <div className="u-animate-spin u-rounded-full u-h-12 u-w-12 u-border-b-2 u-border-cyan-600"></div>
+        <div className="ambassador-loading-container">
+            <div className="ambassador-spinner-large"></div>
         </div>
     );
     
-    if (error) return <div className="u-p-6 u-text-red-500 u-text-center u-font-medium">Error: {error}</div>;
+    if (error) return <div className="ambassador-error-msg">Error: {error}</div>;
 
     // --- Onboarding Flow States ---
     if (onboardingStatus === 'PENDING_VERIFICATION') {
         return (
-            <div className="u-p-6 u-max-w-2xl u-mx-auto u-mt-12">
-                <div className="u-bg-white/80 u-backdrop-blur-xl u-p-10 u-rounded-3xl u-shadow-[0_8px_30px_rgb(0,0,0,0.04)] u-border u-border-slate-100 u-text-center">
-                    <div className="u-inline-flex u-p-4 u-bg-amber-50 u-text-amber-500 u-rounded-full u-mb-6">
+            <div className="ambassador-onboarding-container">
+                <div className="ambassador-onboarding-card">
+                    <div className="ambassador-icon-badge amber-badge">
                         <Clock size={40} />
                     </div>
-                    <h2 className="u-text-2xl u-font-bold u-text-slate-900 u-mb-4">Verification Pending</h2>
-                    <p className="u-text-slate-500 u-mb-6 u-leading-relaxed">
+                    <h2 className="ambassador-onboarding-title">Verification Pending</h2>
+                    <p className="ambassador-onboarding-desc">
                         Your ambassador application is currently under review by our team. 
                         We will notify you via email as soon as your account is approved!
                     </p>
-                    <div className="u-inline-flex u-items-center u-px-4 u-py-1.5 u-bg-amber-100 u-text-amber-700 u-rounded-full u-font-semibold u-text-sm">
+                    <div className="ambassador-status-pill amber-pill">
                         Status: Pending Review
                     </div>
                 </div>
@@ -79,19 +72,38 @@ const AmbassadorDashboard = () => {
     }
 
     if (onboardingStatus === 'VERIFICATION_SUCCESSFUL') {
+        const fullLink = `${window.location.origin}/?ref=${referralLink?.code}`;
+
         return (
-            <div className="u-p-6 u-max-w-2xl u-mx-auto u-mt-12">
-                <div className="u-bg-white/80 u-backdrop-blur-xl u-p-10 u-rounded-3xl u-shadow-[0_8px_30px_rgb(0,0,0,0.04)] u-border u-border-slate-100 u-text-center">
-                    <div className="u-inline-flex u-p-4 u-bg-emerald-50 u-text-emerald-500 u-rounded-full u-mb-6">
+            <div className="ambassador-onboarding-container">
+                <div className="ambassador-onboarding-card">
+                    <div className="ambassador-icon-badge emerald-badge">
                         <ShieldCheck size={40} />
                     </div>
-                    <h2 className="u-text-2xl u-font-bold u-text-slate-900 u-mb-4">Verification Successful!</h2>
-                    <p className="u-text-slate-500 u-mb-8 u-leading-relaxed">
-                        Congratulations! Your account has been verified. The next step is to complete our short Ambassador Training module to get familiar with Genesis OS.
+                    <h2 className="ambassador-onboarding-title">Verification Successful!</h2>
+                    <p className="ambassador-onboarding-desc">
+                        Congratulations! Your account has been verified. The Ambassador Training module is coming soon! In the meantime, you can start referring schools right away by sharing your unique link below.
                     </p>
-                    <button className="u-inline-flex u-items-center u-gap-2 u-px-8 u-py-3.5 u-bg-blue-600 hover:u-bg-blue-700 u-text-white u-rounded-xl u-font-semibold u-transition-colors u-shadow-md">
-                        <PlayCircle size={20} /> Start Training
-                    </button>
+                    
+                    {referralLink && (
+                        <div className="ambassador-referral-actions" style={{ justifyContent: 'center', marginTop: '1.5rem', background: 'rgba(0,0,0,0.2)', padding: '1.5rem', borderRadius: '1rem', border: '1px solid rgba(255,255,255,0.05)' }}>
+                            <div className="ambassador-referral-input-wrapper">
+                                <input 
+                                    type="text" 
+                                    readOnly 
+                                    value={fullLink} 
+                                    className="ambassador-referral-input"
+                                    style={{ borderColor: 'rgba(255,255,255,0.2)' }}
+                                />
+                            </div>
+                            <button 
+                                onClick={() => handleCopy(fullLink)}
+                                className="ambassador-btn ambassador-btn-accent"
+                            >
+                                <Copy size={18} /> <span>Copy Link</span>
+                            </button>
+                        </div>
+                    )}
                 </div>
             </div>
         );
@@ -99,16 +111,16 @@ const AmbassadorDashboard = () => {
 
     if (onboardingStatus === 'IN_TRAINING') {
         return (
-            <div className="u-p-6 u-max-w-2xl u-mx-auto u-mt-12">
-                <div className="u-bg-white/80 u-backdrop-blur-xl u-p-10 u-rounded-3xl u-shadow-[0_8px_30px_rgb(0,0,0,0.04)] u-border u-border-slate-100 u-text-center">
-                    <div className="u-inline-flex u-p-4 u-bg-blue-50 u-text-blue-500 u-rounded-full u-mb-6">
+            <div className="ambassador-onboarding-container">
+                <div className="ambassador-onboarding-card">
+                    <div className="ambassador-icon-badge blue-badge">
                         <PlayCircle size={40} />
                     </div>
-                    <h2 className="u-text-2xl u-font-bold u-text-slate-900 u-mb-4">Training in Progress</h2>
-                    <p className="u-text-slate-500 u-mb-8 u-leading-relaxed">
+                    <h2 className="ambassador-onboarding-title">Training in Progress</h2>
+                    <p className="ambassador-onboarding-desc">
                         You are currently enrolled in the Ambassador Training program. Complete your training and pass the quick review to unlock your dashboard and referral link.
                     </p>
-                    <button className="u-inline-flex u-items-center u-gap-2 u-px-8 u-py-3.5 u-bg-blue-100 hover:u-bg-blue-200 u-text-blue-700 u-rounded-xl u-font-semibold u-transition-colors">
+                    <button className="ambassador-btn ambassador-btn-secondary">
                         Continue Training
                     </button>
                 </div>
@@ -118,102 +130,104 @@ const AmbassadorDashboard = () => {
 
     if (onboardingStatus === 'REJECTED') {
         return (
-            <div className="u-p-6 u-max-w-2xl u-mx-auto u-mt-12">
-                <div className="u-bg-red-50 u-p-10 u-rounded-3xl u-text-center u-border u-border-red-100">
-                    <h2 className="u-text-xl u-font-bold u-text-red-800 u-mb-3">Application Not Approved</h2>
-                    <p className="u-text-red-600">We are unable to approve your application at this time.</p>
+            <div className="ambassador-onboarding-container">
+                <div className="ambassador-onboarding-card red-card">
+                    <h2 className="ambassador-onboarding-title red-title">Application Not Approved</h2>
+                    <p className="ambassador-onboarding-desc red-desc">We are unable to approve your application at this time.</p>
                 </div>
             </div>
         );
     }
 
     // --- ACTIVE State (Dashboard) ---
-    const fullLink = `${window.location.origin}/apply?ref=${referralLink?.code}`;
+    const fullLink = `${window.location.origin}/?ref=${referralLink?.code}`;
 
     return (
-        <div className="u-p-4 md:u-p-8 u-max-w-7xl u-mx-auto">
-            <div className="u-flex u-flex-col md:u-flex-row md:u-items-center u-justify-between u-mb-8 u-gap-4">
+        <div className="ambassador-page-container">
+            <div className="ambassador-page-header">
                 <div>
-                    <h1 className="u-text-2xl md:u-text-3xl u-font-bold u-text-slate-900 u-tracking-tight">Dashboard</h1>
-                    <p className="u-text-slate-500 u-mt-1">Welcome back, {user?.first_name || 'Ambassador'}</p>
+                    <h1 className="ambassador-page-title">Ambassador Hub</h1>
+                    <p className="ambassador-page-subtitle">Welcome back, {user?.first_name || 'Ambassador'}</p>
                 </div>
             </div>
             
-            {/* Referral Link Card - Premium Mobile First */}
-            <div className="u-relative u-overflow-hidden u-bg-white u-p-6 md:u-p-8 u-rounded-3xl u-shadow-[0_8px_30px_rgb(0,0,0,0.04)] u-border u-border-slate-100 u-mb-8">
-                {/* Decorative background gradient */}
-                <div className="u-absolute u-top-0 u-right-0 u-w-64 u-h-64 u-bg-gradient-to-br u-from-blue-50 u-to-cyan-50 u-rounded-full u-blur-3xl u-opacity-70 u--translate-y-1/2 u-translate-x-1/3 u-pointer-events-none"></div>
+            {/* Referral Link Card - Premium Redesign */}
+            <div className="ambassador-referral-banner">
+                {/* Decorative background glow */}
+                <div className="ambassador-referral-glow"></div>
                 
-                <div className="u-relative u-z-10">
-                    <h2 className="u-text-lg u-font-semibold u-text-slate-900 u-mb-1">Your Referral Link</h2>
-                    <p className="u-text-sm u-text-slate-500 u-mb-5">Share this link with schools to track your leads securely.</p>
+                <div className="ambassador-referral-content">
+                    <h2 className="ambassador-banner-title">Your Invite Link</h2>
+                    <p className="ambassador-banner-desc">
+                        Share this unique link with school administrators. When they sign up using your link, you'll earn a commission on their subscription.
+                    </p>
                     
-                    <div className="u-flex u-flex-col sm:u-flex-row u-items-stretch sm:u-items-center u-gap-3">
-                        <div className="u-flex-1 u-relative">
+                    <div className="ambassador-referral-actions">
+                        <div className="ambassador-referral-input-wrapper">
                             <input 
                                 type="text" 
                                 readOnly 
                                 value={fullLink} 
-                                className="u-w-full u-pl-4 u-pr-4 u-py-3.5 u-bg-slate-50/50 focus:u-bg-white u-border u-border-slate-200 u-rounded-xl u-font-mono u-text-sm u-text-slate-700 focus:u-outline-none focus:u-ring-2 focus:u-ring-blue-500/20 u-transition-all"
+                                className="ambassador-referral-input"
                             />
                         </div>
                         <button 
                             onClick={() => handleCopy(fullLink)}
-                            className="u-flex u-items-center u-justify-center u-gap-2 u-px-6 u-py-3.5 u-bg-slate-900 hover:u-bg-slate-800 u-text-white u-rounded-xl u-font-medium u-transition-colors u-shadow-sm"
+                            className="ambassador-btn ambassador-btn-accent"
                         >
-                            <Copy size={18} /> <span className="sm:u-hidden md:u-inline">Copy Link</span>
+                            <Copy size={18} /> <span>Copy Link</span>
                         </button>
                     </div>
                     
-                    <div className="u-mt-6 u-flex u-items-center u-gap-2 u-text-sm u-text-slate-500">
-                        <Activity size={16} className="u-text-emerald-500" />
-                        Link has been clicked <strong className="u-text-slate-700">{referralLink?.clicks || 0} times</strong>
+                    <div className="ambassador-referral-stats">
+                        <Activity size={16} />
+                        <span>Link has been clicked <strong>{referralLink?.clicks || 0} times</strong></span>
                     </div>
                 </div>
             </div>
 
-            {/* 2x2 Stats Grid for Mobile (Consolidated View) */}
-            <div className="u-grid u-grid-cols-2 lg:u-grid-cols-4 u-gap-4 md:u-gap-6">
+            {/* 4-column Stats Grid */}
+            <div className="ambassador-stats-grid">
                 <StatCard 
                     title="Total Leads" 
                     value={stats?.total_leads} 
-                    icon={<Users size={20} className="u-text-blue-500" />}
-                    bgColor="u-bg-blue-50"
+                    icon={<Users size={20} className="icon-blue" />}
+                    badgeClass="bg-blue-light"
                 />
                 <StatCard 
                     title="Leads Pending" 
                     value={stats?.leads_pending} 
-                    icon={<Clock size={20} className="u-text-amber-500" />}
-                    bgColor="u-bg-amber-50"
+                    icon={<Clock size={20} className="icon-amber" />}
+                    badgeClass="bg-amber-light"
                 />
                 <StatCard 
                     title="Leads Won" 
                     value={stats?.leads_won} 
-                    icon={<Briefcase size={20} className="u-text-emerald-500" />}
-                    bgColor="u-bg-emerald-50"
+                    icon={<Briefcase size={20} className="icon-emerald" />}
+                    badgeClass="bg-emerald-light"
                 />
                 <StatCard 
                     title="Earnings" 
                     value={`GH₵${stats?.total_earnings || '0.00'}`} 
                     isCurrency 
-                    icon={<DollarSign size={20} className="u-text-indigo-500" />}
-                    bgColor="u-bg-indigo-50"
+                    icon={<DollarSign size={20} className="icon-indigo" />}
+                    badgeClass="bg-indigo-light"
                 />
             </div>
         </div>
     );
 };
 
-const StatCard = ({ title, value, isCurrency, icon, bgColor }) => (
-    <div className="u-bg-white u-p-5 md:u-p-6 u-rounded-3xl u-shadow-[0_4px_20px_rgb(0,0,0,0.03)] u-border u-border-slate-100 u-flex u-flex-col u-justify-between u-transition-transform hover:u--translate-y-1">
-        <div className="u-flex u-items-center u-justify-between u-mb-4">
-            <div className={`u-p-2.5 ${bgColor} u-rounded-xl`}>
+const StatCard = ({ title, value, isCurrency, icon, badgeClass }) => (
+    <div className="ambassador-stat-card">
+        <div className="ambassador-stat-header">
+            <div className={`ambassador-stat-icon-wrapper ${badgeClass}`}>
                 {icon}
             </div>
         </div>
-        <div>
-            <h3 className="u-text-xs md:u-text-sm u-font-medium u-text-slate-500 u-mb-1">{title}</h3>
-            <p className={`u-text-2xl md:u-text-3xl u-font-bold u-tracking-tight ${isCurrency ? 'u-text-indigo-600' : 'u-text-slate-900'}`}>
+        <div className="ambassador-stat-body">
+            <h3 className="ambassador-stat-title">{title}</h3>
+            <p className={`ambassador-stat-value ${isCurrency ? 'text-indigo' : 'text-primary'}`}>
                 {value}
             </p>
         </div>
