@@ -511,6 +511,7 @@ SECURE_REFERRER_POLICY = os.environ.get("DJANGO_SECURE_REFERRER_POLICY", "same-o
 # ---------------------------------------------------------------------------
 BREVO_API_KEY = os.environ.get("BREVO_API_KEY", "")
 DEFAULT_FROM_EMAIL = os.environ.get("DEFAULT_FROM_EMAIL", "support@genesisengine.org")
+SALES_LEAD_EMAIL = os.environ.get("SALES_LEAD_EMAIL", "sales@genesisengine.org")
 
 ANYMAIL = {
     "SENDINBLUE_API_KEY": BREVO_API_KEY,
