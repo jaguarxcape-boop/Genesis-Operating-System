@@ -33,9 +33,36 @@ class SaaS_BillingEngine:
         """
         Count the number of active, non-graduated students currently enrolled in the school.
         """
-        # Assuming we can query User with role=STUDENT and school=school
-        from accounts.models import User
-        count = User.objects.filter(school=school, role=User.Role.STUDENT, is_active=True, is_deleted=False).count()
+        from students.models import StudentEnrollment
+        # Count unique students with a current enrollment that is not withdrawn/completed
+        count = StudentEnrollment.objects.filter(
+            school=school, 
+            is_current=True,
+            status__in=[
+                StudentEnrollment.EnrollmentStatus.ACTIVE,
+                StudentEnrollment.EnrollmentStatus.PROMOTED,
+                StudentEnrollment.EnrollmentStatus.REPEATED
+            ],
+            student__is_active=True
+        ).values('student_id').distinct().count()
+        
+        # If 0, check if we're between academic years. Fallback to any recent enrollment.
+        if count == 0:
+            count = StudentEnrollment.objects.filter(
+                school=school,
+                status__in=[
+                    StudentEnrollment.EnrollmentStatus.ACTIVE,
+                    StudentEnrollment.EnrollmentStatus.PROMOTED,
+                    StudentEnrollment.EnrollmentStatus.REPEATED
+                ],
+                student__is_active=True
+            ).values('student_id').distinct().count()
+            
+        # Absolute fallback for brand new schools
+        if count == 0:
+            from accounts.models import User
+            count = User.objects.filter(school=school, role=User.Role.STUDENT, is_active=True, is_deleted=False).count()
+            
         return count
 
     @classmethod
@@ -81,7 +108,8 @@ class SaaS_BillingEngine:
         url = f"{cls.PAYSTACK_BASE_URL}/transaction/initialize"
         
         # Paystack expects amount in pesewas/kobo (lowest denomination)
-        amount_in_pesewas = int(invoice.amount_due * 100)
+        # Use strict Decimal quantization to avoid precision loss
+        amount_in_pesewas = int((invoice.amount_due * Decimal('100')).quantize(Decimal('1')))
         
         payload = {
             "email": email,
@@ -145,12 +173,20 @@ class SaaS_BillingEngine:
                 # Update subscription
                 sub = invoice.subscription
                 sub.status = SchoolSubscription.Status.ACTIVE
-                # Extend by 1 year from current end, or 1 year from now if expired
+                
+                from dateutil.relativedelta import relativedelta
+                # Extend by exactly 1 calendar year from current end, or 1 year from now if expired
                 if sub.current_period_end and sub.current_period_end > timezone.now():
-                    sub.current_period_end = sub.current_period_end + timedelta(days=365)
+                    sub.current_period_end = sub.current_period_end + relativedelta(years=1)
                 else:
-                    sub.current_period_end = timezone.now() + timedelta(days=365)
+                    sub.current_period_end = timezone.now() + relativedelta(years=1)
                 sub.save()
+                
+                # Void any older pending invoices for this school to prevent duplicate accidental payments
+                SubscriptionInvoice.objects.filter(
+                    subscription=sub,
+                    status=SubscriptionInvoice.Status.PENDING
+                ).exclude(id=invoice.id).update(status=SubscriptionInvoice.Status.VOID)
                 
                 return {"status": "success"}
             else:

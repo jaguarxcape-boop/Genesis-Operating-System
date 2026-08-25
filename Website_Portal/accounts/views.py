@@ -185,7 +185,71 @@ class TenantTokenObtainPairView(TokenObtainPairView):
     """
 
     serializer_class = TenantTokenObtainPairSerializer
-    throttle_classes = [LoginRateThrottle]
+    # throttle_classes = [LoginRateThrottle]
+
+
+class VerifyOTPView(APIView):
+    """
+    Verifies the SMS OTP and issues JWT tokens if valid.
+    """
+    # throttle_classes = [LoginRateThrottle]
+    authentication_classes = []
+    permission_classes = []
+
+    def post(self, request):
+        username_handle = request.data.get('username_handle')
+        otp_code = request.data.get('otp')
+
+        if not username_handle or not otp_code:
+            return Response({'detail': 'Both username_handle and otp are required.'}, status=status.HTTP_400_BAD_REQUEST)
+
+        user = User.unfiltered_objects.filter(username_handle=username_handle).first()
+        if not user:
+            return Response({'detail': 'Invalid user.'}, status=status.HTTP_400_BAD_REQUEST)
+
+        from accounts.models import OneTimePassword
+        from django.contrib.auth.hashers import check_password
+        
+        # Get the latest OTP
+        otp_record = OneTimePassword.objects.filter(user=user).order_by('-created_at').first()
+
+        if not otp_record or not otp_record.is_valid():
+            return Response({'detail': 'Invalid or expired OTP session.'}, status=status.HTTP_400_BAD_REQUEST)
+
+        # Basic brute force protection (lockout after 3 attempts)
+        if otp_record.attempt_count >= 3:
+            otp_record.is_used = True
+            otp_record.save()
+            return Response({'detail': 'Too many failed attempts. Please request a new OTP.'}, status=status.HTTP_400_BAD_REQUEST)
+
+        # Verify Code
+        if not check_password(otp_code, otp_record.code):
+            otp_record.attempt_count += 1
+            otp_record.save()
+            return Response({'detail': 'Invalid OTP code.'}, status=status.HTTP_400_BAD_REQUEST)
+
+        # Mark OTP as used
+        otp_record.is_used = True
+        otp_record.save()
+
+        # Generate tokens
+        # We instantiate the serializer with skip_otp to bypass the OTP generation logic
+        serializer = TenantTokenObtainPairSerializer(context={'request': request, 'skip_otp': True})
+        refresh = serializer.get_token(user)
+
+        record_security_event(
+            event_type='LOGIN',
+            outcome='SUCCESS',
+            request=request,
+            user=user,
+            identifier=username_handle,
+            description='Successful login via OTP.',
+        )
+
+        return Response({
+            'refresh': str(refresh),
+            'access': str(refresh.access_token),
+        }, status=status.HTTP_200_OK)
 
 
 class TenantTokenRefreshView(TokenRefreshView):

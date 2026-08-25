@@ -117,6 +117,75 @@ class TenantTokenObtainPairSerializer(TokenObtainPairSerializer):
             )
             raise AuthenticationFailed('Your account is pending approval. Please contact the administrator.')
 
+        # OTP Check for ADMINs
+        if self.user.role == User.Role.ADMIN and not self.context.get('skip_otp'):
+            from django.utils import timezone
+            from datetime import timedelta
+            from accounts.models import OneTimePassword
+            from rest_framework.exceptions import ValidationError
+            import random
+            
+            if not hasattr(self.user, 'admin_profile') or not self.user.admin_profile.phone_number:
+                raise ValidationError({'detail': 'Account configuration incomplete. Please contact the system administrator.'})
+
+            recent_otps = OneTimePassword.objects.filter(
+                user=self.user, 
+                created_at__gte=timezone.now() - timedelta(minutes=15)
+            ).order_by('-created_at')
+            
+            # --- TEMPORARILY DISABLED RATE LIMITING ---
+            # if recent_otps.count() >= 3:
+            #     raise ValidationError({'detail': 'Too many OTP requests. Please try again in 15 minutes.'})
+                
+            # if recent_otps.exists():
+            #     last_otp = recent_otps.first()
+            #     if timezone.now() < last_otp.created_at + timedelta(seconds=60):
+            #         raise ValidationError({'detail': 'Please wait 60 seconds before requesting a new OTP.'})
+            # ------------------------------------------
+
+            from .otp_dispatchers import HubtelSMSDispatcher, TwilioWhatsAppDispatcher
+            from django.contrib.auth.hashers import make_password
+            import random
+            
+            # Generate a random 4-digit code
+            code = f"{random.randint(0, 9999):04d}"
+            hashed_code = make_password(code)
+            
+            ph = self.user.admin_profile.phone_number
+            
+            # Determine Delivery Channel
+            request = self.context.get('request')
+            delivery_channel = request.data.get('delivery_channel', 'SMS') if request else 'SMS'
+            
+            dispatcher = None
+            if delivery_channel == 'WHATSAPP':
+                dispatcher = TwilioWhatsAppDispatcher()
+            else:
+                dispatcher = HubtelSMSDispatcher()
+                
+            try:
+                dispatcher.send(phone_number=ph, code=code, user=self.user)
+            except Exception as e:
+                # If WhatsApp fails, we could theoretically fallback to SMS automatically here,
+                # but we will just return the error for now as per design.
+                raise ValidationError({'detail': str(e)})
+            
+            OneTimePassword.objects.create(
+                user=self.user,
+                code=hashed_code,
+                delivery_channel=delivery_channel,
+                expires_at=timezone.now() + timedelta(minutes=5)
+            )
+            
+            phone_hint = ph[:4] + "***" + ph[-3:] if len(ph) >= 7 else "***"
+                
+            raise ValidationError({
+                'requires_otp': True,
+                'username_handle': self.user.username_handle,
+                'phone_hint': phone_hint,
+                'detail': f'OTP sent via {delivery_channel}.'
+            })
+
         clear_login_failures(resolved_identifier, school_id)
         record_security_event(
             event_type='LOGIN',

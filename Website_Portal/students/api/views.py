@@ -190,47 +190,6 @@ class StudentSubjectsView(APIView):
             'term': active_term.get_term_display() if active_term else 'N/A'
         })
 
-class StudentGradesView(APIView):
-    permission_classes = [IsAuthenticated, IsAcademicSessionActive]
-    def get(self, request):
-        student = request.user.student_profile
-        active_term = AcademicTerm.objects.filter(school=student.school, is_active=True).first()
-        
-        if not active_term or not active_term.results_released:
-            return Response({'grades': [], 'released': False, 'message': 'Results for this term have not yet been officially released.'})
-
-        # --- Clearance Check ---
-        clearance = get_student_clearance(student)
-        if not clearance['cleared']:
-            return Response({
-                'grades': [], 
-                'released': True, 
-                'withheld': True, 
-                'withholding_type': clearance['type'],
-                'message': clearance['message'],
-                'balance': clearance.get('balance')
-            }, status=403)
-
-        grades = GradeResult.objects.filter(student=student, term=active_term).select_related('subject', 'term')
-        
-        def get_remark(letter):
-            mapping = {'A1': 'Excellent', 'B2': 'Very Good', 'B3': 'Good', 'C4': 'Credit', 'C5': 'Credit', 'C6': 'Credit', 'D7': 'Pass', 'E8': 'Pass', 'F9': 'Fail'}
-            return mapping.get(letter, 'N/A')
-
-        grade_list = [
-            {
-                'id': g.id,
-                'subject': g.subject.name if g.subject else None,
-                'score': float(g.total_score) if g.total_score is not None else None,
-                'grade': g.grade_letter or 'N/A',
-                'remark': get_remark(g.grade_letter) if g.grade_letter else 'Pending',
-                'term': g.term.get_term_display() if g.term else None,
-                'is_complete': g.entry_status == 'COMPLETE'
-            }
-            for g in grades
-        ]
-        return Response({'grades': grade_list, 'released': True})
-
 class StudentResultsView(APIView):
     permission_classes = [IsAuthenticated, IsAcademicSessionActive]
     def get(self, request):
@@ -341,7 +300,7 @@ class AdminClearanceView(APIView):
                 'name': s.user.get_full_name(),
                 'admission_number': s.admission_number,
                 'form': s.form.name if s.form else 'N/A',
-                'balance': float(balance),
+                'balance': str(balance),
                 'manual_block': s.manual_results_block,
                 'withholding_message': s.withholding_message
             })

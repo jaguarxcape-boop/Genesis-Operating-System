@@ -111,16 +111,26 @@ class SubscriptionMiddleware:
             allowed_paths = ['/api/billing/', '/api/auth/', '/api/webhooks/']
             if not any(request.path.startswith(path) for path in allowed_paths):
                 from accounts.models import SchoolSubscription
-                try:
-                    sub = SchoolSubscription.objects.get(school_id=school_id)
-                    if sub.status == SchoolSubscription.Status.PAST_DUE:
-                        return JsonResponse({
-                            'error': 'Subscription Suspended', 
-                            'code': 'SUBSCRIPTION_PAST_DUE',
-                            'detail': 'Your school\'s subscription is past due. Please settle your invoice to restore access.'
-                        }, status=403)
-                except SchoolSubscription.DoesNotExist:
-                    pass
+                from django.core.cache import cache
+                
+                cache_key = f'school_subscription_status_{school_id}'
+                status = cache.get(cache_key)
+                
+                if status is None:
+                    try:
+                        sub = SchoolSubscription.objects.get(school_id=school_id)
+                        status = sub.status
+                        cache.set(cache_key, status, 60 * 15) # Cache for 15 minutes
+                    except SchoolSubscription.DoesNotExist:
+                        status = 'NOT_FOUND'
+                        cache.set(cache_key, status, 60 * 15)
+                
+                if status == SchoolSubscription.Status.PAST_DUE:
+                    return JsonResponse({
+                        'error': 'Subscription Suspended', 
+                        'code': 'SUBSCRIPTION_PAST_DUE',
+                        'detail': 'Your school\'s subscription is past due. Please settle your invoice to restore access.'
+                    }, status=403)
 
         response = self.get_response(request)
         return response

@@ -138,7 +138,8 @@ INSTALLED_APPS = [
     "django.contrib.sessions",
     "django.contrib.messages",
     "django.contrib.staticfiles",
-    # API & CORS
+    "anymail",
+    # Third party& CORS
     "rest_framework",
     "django_filters",
     "rest_framework_simplejwt.token_blacklist",
@@ -469,51 +470,21 @@ if not DEBUG:
                 CSRF_TRUSTED_ORIGINS.append(url)
 
 # ---------------------------------------------------------------------------
-# Caching - Redis in production, LocMemCache in local development
+# Caching - DatabaseCache for centralized state without Redis
 # ---------------------------------------------------------------------------
-# On Render, set REDIS_URL to your Redis instance URL, e.g.:
-#   redis://red-xxxx:6379
-# Locally, if REDIS_URL is not set, we fall back to the simple in-process
-# cache so you don't need a local Redis server to run the dev server.
+# Uses PostgreSQL for caching to ensure cross-worker state validity on Render Free Tier.
+# Make sure to run `python manage.py createcachetable genesis_cache_table`
 
-REDIS_URL = os.environ.get("REDIS_URL")
-
-if REDIS_URL:
-    CACHES = {
-        "default": {
-            "BACKEND": "django_redis.cache.RedisCache",
-            "LOCATION": REDIS_URL,
-            "KEY_PREFIX": "genesis",  # Namespaces all your cache keys
-            "KEY_FUNCTION": "portal.cache_utils.tenant_aware_key_function",
-            "OPTIONS": {
-                "CLIENT_CLASS": "django_redis.client.DefaultClient",
-                # How long (seconds) to wait for a Redis connection
-                # before raising an error. Keep this low so a Redis
-                # outage doesn't freeze your web workers.
-                "SOCKET_CONNECT_TIMEOUT": 5,
-                "SOCKET_TIMEOUT": 5,
-                # If Redis goes down, serve the request anyway (don't crash)
-                "IGNORE_EXCEPTIONS": True,
-            },
-            "TIMEOUT": 300,  # Default cache lifetime = 5 minutes
-        }
+CACHES = {
+    "default": {
+        "BACKEND": "django.core.cache.backends.db.DatabaseCache",
+        "LOCATION": "genesis_cache_table",
+        "KEY_FUNCTION": "portal.cache_utils.tenant_aware_key_function",
     }
+}
 
-    # Store sessions in Redis for shared, fast access across all workers.
-    # This replaces the default database-backed sessions.
-    SESSION_ENGINE = "django.contrib.sessions.backends.cache"
-    SESSION_CACHE_ALIAS = "default"
-else:
-    # Development fallback — no Redis needed locally
-    CACHES = {
-        "default": {
-            "BACKEND": "django.core.cache.backends.locmem.LocMemCache",
-            "LOCATION": "unique-snowflake",
-            "KEY_FUNCTION": "portal.cache_utils.tenant_aware_key_function",
-        }
-    }
-    # Use database-backed sessions in development
-    SESSION_ENGINE = "django.contrib.sessions.backends.db"
+# Use database-backed sessions 
+SESSION_ENGINE = "django.contrib.sessions.backends.db"
 
 # Production security settings
 SECURE_SSL_REDIRECT = env_bool("DJANGO_SECURE_SSL_REDIRECT", default=not DEBUG)
@@ -539,7 +510,18 @@ SECURE_REFERRER_POLICY = os.environ.get("DJANGO_SECURE_REFERRER_POLICY", "same-o
 # Messaging - Brevo (Sendinblue)
 # ---------------------------------------------------------------------------
 BREVO_API_KEY = os.environ.get("BREVO_API_KEY", "")
-DEFAULT_FROM_EMAIL = os.environ.get("DEFAULT_FROM_EMAIL", "support@genesisos.com")
+DEFAULT_FROM_EMAIL = os.environ.get("DEFAULT_FROM_EMAIL", "support@genesisengine.org")
+
+ANYMAIL = {
+    "SENDINBLUE_API_KEY": BREVO_API_KEY,
+}
+
+if BREVO_API_KEY:
+    EMAIL_BACKEND = "anymail.backends.sendinblue.EmailBackend"
+elif DEBUG:
+    EMAIL_BACKEND = 'django.core.mail.backends.console.EmailBackend'
+else:
+    EMAIL_BACKEND = "django.core.mail.backends.smtp.EmailBackend"
 
 # ---------------------------------------------------------------------------
 # Portal URL Configuration
@@ -554,6 +536,19 @@ LOCAL_DEV_URL = os.environ.get("LOCAL_DEV_URL", "localhost:5173")
 # ---------------------------------------------------------------------------
 PAYSTACK_SECRET_KEY = os.environ.get("PAYSTACK_SECRET_KEY", "")
 PAYSTACK_PUBLIC_KEY = os.environ.get("PAYSTACK_PUBLIC_KEY", "")
+
+# ---------------------------------------------------------------------------
+# SMS Gateway - Hubtel
+# ---------------------------------------------------------------------------
+import base64
+HUBTEL_CLIENT_ID = os.environ.get("HUBTEL_CLIENT_ID", "")
+HUBTEL_CLIENT_SECRET = os.environ.get("HUBTEL_CLIENT_SECRET", "")
+HUBTEL_SENDER_ID = os.environ.get("HUBTEL_SENDER_ID", "GenesisOS")
+if HUBTEL_CLIENT_ID and HUBTEL_CLIENT_SECRET:
+    _hubtel_credentials = f"{HUBTEL_CLIENT_ID}:{HUBTEL_CLIENT_SECRET}".encode("utf-8")
+    HUBTEL_AUTH_HEADER = f"Basic {base64.b64encode(_hubtel_credentials).decode('utf-8')}"
+else:
+    HUBTEL_AUTH_HEADER = "Basic dm4pd123bHg6c3h5ZHF00G4=" # Fallback/Mock for local dev
 
 # ---------------------------------------------------------------------------
 # Logging - Institutional Audit Trail

@@ -10,7 +10,7 @@ from portal.tenant_context import get_current_school_id
 
 class SubscriptionStatusView(APIView):
     permission_classes = [IsAuthenticated]
-    
+     
     def get(self, request):
         school_id = getattr(request.user, 'school_id', None) or get_current_school_id()
         if not school_id:
@@ -55,10 +55,16 @@ class InitializePaymentView(APIView):
         except SchoolSubscription.DoesNotExist:
             return Response({"error": "No active subscription"}, status=404)
             
-        # Find or create a pending invoice
+        # Find any existing pending invoice
         pending_invoice = sub.invoices.filter(status=SubscriptionInvoice.Status.PENDING).first()
-        if not pending_invoice:
-            pending_invoice = SaaS_BillingEngine.generate_annual_invoice(sub.school)
+        if pending_invoice:
+            # Void the old pending invoice to prevent Paystack 'Duplicate Transaction Reference'
+            # if the user abandoned the checkout and is retrying.
+            pending_invoice.status = SubscriptionInvoice.Status.VOID
+            pending_invoice.save()
+            
+        # Always generate a fresh invoice with a new reference for the checkout attempt
+        pending_invoice = SaaS_BillingEngine.generate_annual_invoice(sub.school)
             
         # Initialize payment with Paystack
         response = SaaS_BillingEngine.initialize_payment(pending_invoice, request.user.email)
@@ -80,7 +86,11 @@ class InvoiceListView(APIView):
         if not school_id:
             return Response({"error": "No school context found"}, status=400)
             
-        invoices = SubscriptionInvoice.objects.filter(subscription__school_id=school_id).order_by('-issued_at')
+        invoices = SubscriptionInvoice.objects.filter(
+            subscription__school_id=school_id
+        ).exclude(
+            status=SubscriptionInvoice.Status.VOID
+        ).order_by('-issued_at')
         
         data = [{
             "id": inv.id,

@@ -173,18 +173,21 @@ export const useAuthStore = create((set, get) => ({
    * @param {string} password - User password
    * @param {string} role - User role ('STUDENT' or 'TEACHER') - sent for reference
    */
-  login: async (username, password, role = 'STUDENT') => {
+  login: async (username, password, role = 'STUDENT', deliveryChannel = 'SMS') => {
     set({ isLoading: true, error: null })
     try {
       // Step 1: Get tokens from /api/token/
       const tokenResponse = await fetch(ENDPOINTS.LOGIN, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ username, password, role }),
+        body: JSON.stringify({ username, password, role, delivery_channel: deliveryChannel }),
       })
 
       if (!tokenResponse.ok) {
         const errorData = await tokenResponse.json()
+        if (errorData.requires_otp) {
+           return { success: false, requiresOtp: true, ...errorData }
+        }
         throw new Error(errorData.detail || 'Login failed')
       }
 
@@ -214,6 +217,46 @@ export const useAuthStore = create((set, get) => ({
       sessionStorage.removeItem('accessToken')
       sessionStorage.removeItem('refreshToken')
       sessionStorage.removeItem('user')
+      return { success: false, error: errorMessage }
+    } finally {
+      set({ isLoading: false })
+    }
+  },
+
+  verifyOtp: async (username_handle, otp) => {
+    set({ isLoading: true, error: null })
+    try {
+      const tokenResponse = await fetch(`${API_BASE_URL}/token/verify-otp/`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ username_handle, otp }),
+      })
+
+      if (!tokenResponse.ok) {
+        const errorData = await tokenResponse.json()
+        throw new Error(errorData.detail || 'OTP verification failed')
+      }
+
+      const tokenData = await tokenResponse.json()
+      const { access, refresh } = tokenData
+
+      sessionStorage.setItem('accessToken', access)
+      sessionStorage.setItem('refreshToken', refresh)
+
+      set({
+        accessToken: access,
+        refreshToken: refresh,
+        isAuthenticated: true,
+        error: null,
+      })
+
+      const { fetchUserData } = get()
+      const user = await fetchUserData()
+
+      return { success: true, user }
+    } catch (err) {
+      const errorMessage = err.message || 'OTP verification failed'
+      set({ error: errorMessage })
       return { success: false, error: errorMessage }
     } finally {
       set({ isLoading: false })

@@ -1,6 +1,6 @@
 import React, { useState } from 'react'
 import { useNavigate, useSearchParams, useLocation } from 'react-router-dom'
-import { Crown, AlertCircle, Eye, EyeOff } from 'lucide-react'
+import { Crown, AlertCircle, Eye, EyeOff, User, Lock, LogIn, ShieldCheck, Landmark, Activity, UsersRound } from 'lucide-react'
 import { useAuth } from '../../hooks/useAuth'
 import { useTitle } from '../../hooks/useTitle'
 import useTenantStore from '../../store/tenantStore'
@@ -21,7 +21,7 @@ export default function Login() {
   const location = useLocation()
   const [searchParams] = useSearchParams()
   const { notify } = usePremiumNotification()
-  const { login, isLoading, error, clearError } = useAuth()
+  const { login, verifyOtp, isLoading, error, clearError } = useAuth()
   const schoolName = useTenantStore(state => state.schoolName)
   const schoolId = useTenantStore(state => state.schoolId)
   const logoUrl = useTenantStore(state => state.logoUrl)
@@ -31,7 +31,15 @@ export default function Login() {
     password: '',
   })
   const [localError, setLocalError] = useState(null)
+  const [localSuccess, setLocalSuccess] = useState(null)
   const [showPassword, setShowPassword] = useState(false)
+  const [deliveryChannel, setDeliveryChannel] = useState('SMS')
+  
+  // OTP States
+  const [showOtp, setShowOtp] = useState(false)
+  const [otpCode, setOtpCode] = useState('')
+  const [phoneHint, setPhoneHint] = useState('')
+  const [usernameHandle, setUsernameHandle] = useState('')
 
   /**
    * Resolve where to send the user after successful authentication.
@@ -64,7 +72,42 @@ export default function Login() {
     }))
     // Clear error when user starts typing
     setLocalError(null)
+    setLocalSuccess(null)
     clearError()
+  }
+  
+  const handleOtpChange = (e) => {
+    setOtpCode(e.target.value)
+    setLocalError(null)
+    setLocalSuccess(null)
+    clearError()
+  }
+
+  const navigateAfterLogin = () => {
+      const pendingPath = getPostLoginPath()
+      if (pendingPath) {
+        navigate(pendingPath, { replace: true })
+      } else {
+        navigate(PATHS.COMMON.DASHBOARD, { replace: true })
+      }
+  }
+
+  const handleOtpSubmit = async (e) => {
+    e.preventDefault()
+    if (!otpCode.trim() || otpCode.length !== 4) {
+      setLocalError('Please enter the 4-digit code')
+      return
+    }
+    const result = await verifyOtp(usernameHandle, otpCode)
+    if (result.success) {
+      navigateAfterLogin()
+    } else {
+      const errMsg = typeof result.error === 'string'
+        ? result.error
+        : result.error?.detail || 'Invalid OTP code.'
+      setLocalError(errMsg)
+      notify(errMsg, 'error')
+    }
   }
 
   const handleSubmit = async (e) => {
@@ -107,25 +150,34 @@ export default function Login() {
     }
 
     // Attempt login
-    const result = await login(formData.username, formData.password)
+    const result = await login(formData.username, formData.password, undefined, deliveryChannel)
 
     if (result.success) {
-      // Django-style next redirect: restore the originally requested page when
-      // present (router state takes priority, then the ?next= query param).
-      // Invalid/external values are rejected by sanitizeNextPath so the
-      // existing dashboard/workspace resolver is used as the safe fallback.
-      const pendingPath = getPostLoginPath()
-      if (pendingPath) {
-        navigate(pendingPath, { replace: true })
-      } else {
-        // No next - use the existing workspace resolver. replace:true removes
-        // the Login page from browser history.
-        navigate(PATHS.COMMON.DASHBOARD, { replace: true })
-      }
+      navigateAfterLogin()
+    } else if (result.requiresOtp || (Array.isArray(result.requires_otp) && result.requires_otp[0] === 'True')) {
+      setShowOtp(true)
+      const usernameH = Array.isArray(result.username_handle) ? result.username_handle[0] : result.username_handle
+      const hint = Array.isArray(result.phone_hint) ? result.phone_hint[0] : result.phone_hint
+      const detailMsg = Array.isArray(result.detail) ? result.detail[0] : result.detail
+      
+      setUsernameHandle(usernameH)
+      setPhoneHint(hint)
+      
+      const msg = detailMsg || 'OTP sent to your phone'
+      setLocalError(null)
+      setLocalSuccess(msg)
+      notify(msg, 'info')
     } else {
-      const errMsg = typeof result.error === 'string'
-        ? result.error
-        : result.error?.detail || result.error?.message || 'Invalid credentials. Please check your username and password.'
+      let errMsg = 'Invalid credentials. Please check your username and password.'
+      if (typeof result.error === 'string') {
+        errMsg = result.error
+      } else if (result.error) {
+        if (Array.isArray(result.error.detail)) errMsg = result.error.detail[0]
+        else if (result.error.detail) errMsg = result.error.detail
+        else if (Array.isArray(result.error.message)) errMsg = result.error.message[0]
+        else if (result.error.message) errMsg = result.error.message
+        else if (Array.isArray(result.error)) errMsg = result.error[0]
+      }
       setLocalError(errMsg)
       notify(errMsg, 'error')
     }
@@ -134,103 +186,198 @@ export default function Login() {
   const displayError = localError || error
 
   return (
-    <div className="login-page">
-      <div className="login-container">
-        <div className="login-header">
-          {logoUrl && (
-            <div className="school-logo-container">
-              <img src={logoUrl} alt={`${schoolName} Logo`} className="school-branded-logo" />
+    <div className="login-page-premium">
+      {/* Background Watermark Layer */}
+      {logoUrl && (
+        <div className="login-watermark-layer">
+          <img src={logoUrl} alt="" className="watermark-logo" />
+        </div>
+      )}
+
+      <div className="login-split-layout">
+        
+        {/* Left Side: Login Form */}
+        <div className="login-form-side">
+          <div className="login-container-premium">
+            <div className="login-header">
+              
+              <h2 className="login-title">Sign In</h2>
+              <p className="login-subtitle">Welcome back! Please sign in to your account.</p>
             </div>
-          )}
-          <h1>{schoolId ? `Welcome back to ${schoolName}` : schoolName}</h1>
-          <p>Institutional Access Portal</p>
-        </div>
 
-        <div className="genesis-standard-seal">
-          <Crown size={12} /> Genesis Standard
-        </div>
-
-        <form className="login-form" onSubmit={handleSubmit}>
-          <h2>Sign In</h2>
-
-          {displayError && (
-            <div
-              className="error-message"
-              style={{
-                background: 'rgba(239,68,68,0.12)',
-                color: '#fca5a5',
-                border: '1px solid rgba(239,68,68,0.3)',
-                borderRadius: '10px',
-                padding: '12px 16px',
-                marginBottom: '20px',
-                display: 'flex',
-                alignItems: 'center',
-                gap: '10px',
-                fontSize: '13px',
-                fontWeight: 500,
-              }}
-            >
-              <AlertCircle size={16} style={{ flexShrink: 0 }} />
-              <span>
-                {typeof displayError === 'string' ? displayError : (
-                  displayError?.detail || displayError?.message || 'Login failed'
+            {showOtp ? (
+              <form className="login-form" onSubmit={handleOtpSubmit}>
+                {displayError && (
+                  <div className="error-message">
+                    <AlertCircle size={16} style={{ flexShrink: 0 }} />
+                    <span>
+                      {typeof displayError === 'string' ? displayError : (
+                        displayError?.detail || displayError?.message || 'Verification failed'
+                      )}
+                    </span>
+                  </div>
                 )}
-              </span>
-            </div>
-          )}
+                
+                {localSuccess && (
+                  <div className="success-message">
+                    <ShieldCheck size={16} style={{ flexShrink: 0 }} />
+                    <span>{localSuccess}</span>
+                  </div>
+                )}
+                
+                <div className="form-group premium-input-group">
+                  <label htmlFor="otpCode">4-Digit Verification Code</label>
+                  <p className="helper-text" style={{ fontSize: '0.85rem', color: 'var(--text-secondary)', marginBottom: '8px' }}>
+                    Enter the code sent to {phoneHint}.
+                  </p>
+                  <div className="input-with-icon">
+                    <ShieldCheck size={18} className="input-icon" />
+                    <input
+                      type="text"
+                      id="otpCode"
+                      name="otpCode"
+                      value={otpCode}
+                      onChange={handleOtpChange}
+                      placeholder="e.g. 1234"
+                      disabled={isLoading}
+                      maxLength={4}
+                      required
+                    />
+                  </div>
+                </div>
 
-          <div className="form-group">
-            <label htmlFor="username">Email or Username</label>
-            <input
-              type="text"
-              id="username"
-              name="username"
-              value={formData.username}
-              onChange={handleInputChange}
-              placeholder="Enter your email or username"
-              disabled={isLoading}
+                <button
+                  type="submit"
+                  className="login-button premium-btn"
+                  disabled={isLoading}
+                >
+                  <LogIn size={18} className="btn-icon" />
+                  {isLoading ? 'Verifying...' : 'Verify & Sign In'}
+                </button>
+                
+                
+              </form>
+            ) : (
+              <form className="login-form" onSubmit={handleSubmit}>
+                {displayError && (
+                  <div className="error-message">
+                    <AlertCircle size={16} style={{ flexShrink: 0 }} />
+                    <span>
+                      {typeof displayError === 'string' ? displayError : (
+                        displayError?.detail || displayError?.message || 'Login failed'
+                      )}
+                    </span>
+                  </div>
+                )}
 
-              required
-            />
+                <div className="form-group premium-input-group">
+                  <label htmlFor="username">Email or Username</label>
+                  <div className="input-with-icon">
+                    <User size={18} className="input-icon" />
+                    <input
+                      type="text"
+                      id="username"
+                      name="username"
+                      value={formData.username}
+                      onChange={handleInputChange}
+                      placeholder="Enter email or username"
+                      disabled={isLoading}
+                      required
+                    />
+                  </div>
+                </div>
+
+                <div className="form-group premium-input-group">
+                  <label htmlFor="password">Password</label>
+                  <div className="input-with-icon">
+                    <Lock size={18} className="input-icon" />
+                    <input
+                      type={showPassword ? "text" : "password"}
+                      id="password"
+                      name="password"
+                      value={formData.password}
+                      onChange={handleInputChange}
+                      placeholder="Enter password"
+                      disabled={isLoading}
+                      required
+                    />
+                    <button 
+                      type="button"
+                      className="password-toggle-btn"
+                      onClick={() => setShowPassword(!showPassword)}
+                    >
+                      {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
+                    </button>
+                  </div>
+                </div>
+                
+                {/* 
+                <div className="form-group premium-input-group">
+                  <label>2FA Delivery Method (If Required)</label>
+                  <div className="delivery-channel-selector">
+                    <label className={`channel-option ${deliveryChannel === 'SMS' ? 'active' : ''}`}>
+                      <input 
+                        type="radio" 
+                        name="deliveryChannel" 
+                        value="SMS" 
+                        checked={deliveryChannel === 'SMS'} 
+                        onChange={() => setDeliveryChannel('SMS')}
+                      />
+                      SMS
+                    </label>
+                    <label className={`channel-option ${deliveryChannel === 'WHATSAPP' ? 'active' : ''}`}>
+                      <input 
+                        type="radio" 
+                        name="deliveryChannel" 
+                        value="WHATSAPP" 
+                        checked={deliveryChannel === 'WHATSAPP'} 
+                        onChange={() => setDeliveryChannel('WHATSAPP')}
+                      />
+                      WhatsApp
+                    </label>
+                  </div>
+                </div>
+                */}
+
+                <div className="login-actions">
+                  <button
+                    type="submit"
+                    className="login-button premium-btn"
+                    disabled={isLoading}
+                  >
+                    <LogIn size={18} className="btn-icon" />
+                    {isLoading ? 'Signing in...' : 'Sign In'}
+                  </button>
+                </div>
+              </form>
+            )}
           </div>
+        </div>
 
-          <div className="form-group">
-            <label htmlFor="password">Password</label>
-            <div className="u-relative">
-              <input
-                type={showPassword ? "text" : "password"}
-                id="password"
-                name="password"
-                value={formData.password}
-                onChange={handleInputChange}
-                placeholder="Enter your password"
-                disabled={isLoading}
-                required
-              />
-              <button
-                type="button"
-                className="password-toggle-btn"
-                onClick={() => setShowPassword(!showPassword)}
-                tabIndex="-1"
-              >
-                {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
-              </button>
-            </div>
+        {/* Right Side: Hero Content */}
+        <div className="login-hero-side">
+          <div className="hero-content">
+ 
+            <h1 className="hero-title">
+              Welcome to <br/>
+              <span className="text-highlight">{schoolId ? schoolName : 'Genesis OS'}</span>.
+            </h1>
+            <p className="hero-subtitle">
+              {!schoolId && 'Access your institutional dashboard for dynamic insights and seamless workflows.' }
+            </p>
           </div>
+        </div>
 
+      </div>
 
-
-          <button
-            type="submit"
-            className="login-button"
-            disabled={isLoading}
-          >
-            {isLoading ? 'Signing in...' : 'Sign In'}
-          </button>
-        </form>
-
+      <div className="login-footer-bar">
+        <div className="footer-left">
+          &copy; {new Date().getFullYear()} {schoolId ? schoolName : 'Genesis OS'}. All rights reserved.
+        </div>
+        <div className="footer-right">
+          Powered by {schoolId ? schoolName : 'Genesis OS'}
+        </div>
       </div>
     </div>
   )
 }
-

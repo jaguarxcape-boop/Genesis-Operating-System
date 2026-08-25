@@ -61,6 +61,28 @@ class School(models.Model):
     def __str__(self):
         return self.name
 
+    def save(self, *args, **kwargs):
+        is_new = self.pk is None
+        old_subdomain = None
+        
+        # 1. Capture the existing subdomain before saving
+        if not is_new:
+            old_subdomain = School.objects.filter(pk=self.pk).values_list('subdomain', flat=True).first()
+            
+        # 2. Save the School record
+        super().save(*args, **kwargs)
+        
+        # 3. If the subdomain changed, cascade the update to all Users efficiently
+        if not is_new and old_subdomain and old_subdomain != self.subdomain:
+            from accounts.models import User
+            from django.db.models import Value
+            from django.db.models.functions import Concat
+            
+            # Use a single SQL query to update all users at once for maximum performance.
+            User.unfiltered_objects.filter(school_id=self.pk).update(
+                username_handle=Concat('username', Value('@'), Value(self.subdomain))
+            )
+
 
 class Role(TenantAwareModel):
     """
@@ -417,6 +439,7 @@ class SubscriptionInvoice(models.Model):
         PENDING = 'PENDING', 'Pending'
         PAID = 'PAID', 'Paid'
         FAILED = 'FAILED', 'Failed'
+        VOID = 'VOID', 'Void'
 
     subscription = models.ForeignKey(
         SchoolSubscription, 
@@ -437,3 +460,228 @@ class SubscriptionInvoice(models.Model):
 
     def __str__(self):
         return f"Invoice {self.paystack_reference} - {self.status}"
+        # 3. Superusers are automatically admins and approved
+        if self.is_superuser:
+            self.role = self.Role.ADMIN
+            self.is_approved = True
+        elif self.is_staff and self.role == self.Role.ADMIN:
+            self.is_approved = True
+            
+        # 3. Email Normalization (Force-to-Null)
+        # Ensures that empty or whitespace strings don't collide in the unique constraint.
+        if self.email is not None:
+            self.email = self.email.strip()
+            if not self.email:
+                self.email = None
+
+        super().save(*args, **kwargs)
+
+    class Meta:
+        db_table = 'portal_user'
+        constraints = [
+            models.UniqueConstraint(fields=['school', 'username'], name='unique_username_per_school'),
+            models.UniqueConstraint(
+                fields=['school', 'email'], 
+                name='unique_email_per_school',
+                condition=models.Q(email__isnull=False) & ~models.Q(email='')
+            ),
+        ]
+
+def admin_profile_path(instance, filename):
+    return tenant_directory_path(instance, filename, prefix='admin/photos')
+
+class AdminProfile(TenantAwareModel):
+    """
+    Role-specific profile for Institutional Administrators.
+    Stores metadata not present in the core User model.
+    """
+    school = models.ForeignKey(
+        'accounts.School', 
+        on_delete=models.CASCADE,
+        related_name="admin_profile_records",
+        null=True, 
+        blank=True
+    )
+    user = models.OneToOneField(User, on_delete=models.CASCADE, related_name='admin_profile')
+    profile_picture = models.ImageField(upload_to=admin_profile_path, blank=True, null=True)
+    phone_number = models.CharField(max_length=20, blank=True, null=True)
+    bio = models.TextField(blank=True, null=True)
+    
+    # Audit metadata
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        db_table = 'portal_adminprofile'
+
+    def save(self, *args, **kwargs):
+        # Synchronize institutional context to parent User
+        if self.school_id and self.user_id:
+            # We use .update() followed by a fresh save on User if handle needs sync,
+            # or simply ensure User has the school.
+            if self.user.school_id != self.school_id:
+                self.user.school_id = self.school_id
+                self.user.save(update_fields=['school', 'username_handle'])
+                
+        super().save(*args, **kwargs)
+
+    def __str__(self):
+        return f"Admin Profile: {self.user.get_full_name()}"
+
+
+class SecurityAuditLog(models.Model):
+    class EventType(models.TextChoices):
+        LOGIN = 'LOGIN', 'Login'
+        TOKEN_REFRESH = 'TOKEN_REFRESH', 'Token Refresh'
+        LOGOUT = 'LOGOUT', 'Logout'
+        PASSWORD_CHANGE = 'PASSWORD_CHANGE', 'Password Change'
+        IDENTITY_CHANGE = 'IDENTITY_CHANGE', 'Identity Change'
+        PROFILE_UPDATE = 'PROFILE_UPDATE', 'Profile Update'
+        LOCKOUT = 'LOCKOUT', 'Lockout'
+
+    class Outcome(models.TextChoices):
+        SUCCESS = 'SUCCESS', 'Success'
+        FAILURE = 'FAILURE', 'Failure'
+        LOCKED = 'LOCKED', 'Locked'
+        INFO = 'INFO', 'Info'
+
+    school = models.ForeignKey(
+        'accounts.School',
+        on_delete=models.DO_NOTHING,
+        related_name='security_audit_logs',
+        null=True,
+        blank=True,
+        db_constraint=False,
+    )
+    user = models.ForeignKey(
+        'accounts.User',
+        on_delete=models.DO_NOTHING,
+        related_name='security_audit_logs',
+        null=True,
+        blank=True,
+        db_constraint=False,
+    )
+    identifier = models.CharField(max_length=255, blank=True)
+    event_type = models.CharField(max_length=40, choices=EventType.choices)
+    outcome = models.CharField(max_length=20, choices=Outcome.choices)
+    ip_address = models.GenericIPAddressField(null=True, blank=True)
+    user_agent = models.TextField(blank=True)
+    description = models.CharField(max_length=255, blank=True)
+    metadata = models.JSONField(default=dict, blank=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        db_table = 'portal_securityauditlog'
+        ordering = ['-created_at', '-id']
+        indexes = [
+            models.Index(fields=['user', 'created_at']),
+            models.Index(fields=['school', 'created_at']),
+            models.Index(fields=['identifier', 'created_at']),
+            models.Index(fields=['event_type', 'created_at']),
+        ]
+
+    def save(self, *args, **kwargs):
+        from django.core.exceptions import ValidationError
+        if self.pk:
+            raise ValidationError("Security audit logs are immutable and cannot be modified.")
+        super().save(*args, **kwargs)
+
+    def delete(self, *args, **kwargs):
+        from django.core.exceptions import ValidationError
+        raise ValidationError("Security audit logs are immutable and cannot be deleted.")
+
+    def __str__(self):
+        subject = self.user.username if self.user_id else self.identifier or 'anonymous'
+        return f'{self.get_event_type_display()} {self.outcome} for {subject}'
+
+class SchoolSubscription(models.Model):
+    """
+    SaaS subscription details for a Genesis OS tenant (School).
+    """
+    class Status(models.TextChoices):
+        ACTIVE = 'ACTIVE', 'Active'
+        PAST_DUE = 'PAST_DUE', 'Past Due'
+        CANCELED = 'CANCELED', 'Canceled'
+        TRIALING = 'TRIALING', 'Trialing'
+        FREE_LAUNCH = 'FREE_LAUNCH', 'Free Launch'
+
+    school = models.OneToOneField(
+        School, 
+        on_delete=models.CASCADE, 
+        related_name='subscription'
+    )
+    status = models.CharField(max_length=20, choices=Status.choices, default=Status.FREE_LAUNCH)
+    price_per_student = models.DecimalField(max_digits=10, decimal_places=2, default=30.00, help_text="Configurable price per student per year.")
+    paystack_customer_code = models.CharField(max_length=100, blank=True, null=True)
+    paystack_subscription_code = models.CharField(max_length=100, blank=True, null=True)
+    current_period_end = models.DateTimeField(blank=True, null=True, help_text="When the current subscription cycle ends.")
+    
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        db_table = 'portal_schoolsubscription'
+
+    def __str__(self):
+        return f"{self.school.name} - {self.status}"
+
+
+class SubscriptionInvoice(models.Model):
+    """
+    Immutable ledger of invoices generated for the SaaS subscription.
+    """
+    class Status(models.TextChoices):
+        PENDING = 'PENDING', 'Pending'
+        PAID = 'PAID', 'Paid'
+        FAILED = 'FAILED', 'Failed'
+        VOID = 'VOID', 'Void'
+
+    subscription = models.ForeignKey(
+        SchoolSubscription, 
+        on_delete=models.PROTECT, 
+        related_name='invoices'
+    )
+    amount_due = models.DecimalField(max_digits=12, decimal_places=2)
+    student_count_at_billing = models.IntegerField(default=0)
+    status = models.CharField(max_length=20, choices=Status.choices, default=Status.PENDING)
+    paystack_reference = models.CharField(max_length=150, unique=True, db_index=True)
+    
+    issued_at = models.DateTimeField(auto_now_add=True)
+    paid_at = models.DateTimeField(blank=True, null=True)
+    
+    class Meta:
+        db_table = 'portal_subscriptioninvoice'
+        ordering = ['-issued_at']
+
+    def __str__(self):
+        return f"Invoice {self.paystack_reference} - {self.status}"
+
+from django.db.models.signals import post_save, post_delete
+from django.dispatch import receiver
+from django.core.cache import cache
+
+@receiver(post_save, sender=SchoolSubscription)
+@receiver(post_delete, sender=SchoolSubscription)
+def invalidate_subscription_cache(sender, instance, **kwargs):
+    cache_key = f'school_subscription_status_{instance.school_id}'
+    cache.delete(cache_key)
+
+class OneTimePassword(models.Model):
+    user = models.ForeignKey(User, on_delete=models.CASCADE, related_name='otps')
+    code = models.CharField(max_length=255)  # Hashed OTP code
+    delivery_channel = models.CharField(max_length=50, default='SMS')
+    attempt_count = models.IntegerField(default=0)
+    expires_at = models.DateTimeField()
+    is_used = models.BooleanField(default=False)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        db_table = 'portal_onetimepassword'
+        ordering = ['-created_at']
+
+    def is_valid(self):
+        from django.utils import timezone
+        return not self.is_used and timezone.now() <= self.expires_at
+
+    def __str__(self):
+        return f"OTP for {self.user.username_handle}"

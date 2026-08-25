@@ -22,7 +22,6 @@ from .admin_views import (
     AdminSetReportCardTemplateView,
     AdminSecurityLogsView,
     AdminAssignmentDeficitMonitorView,
-    AdminGradingMonitorView,
     AdminOversightDashboardView,
     AdminIncompleteGradesMonitorView,
 )
@@ -32,7 +31,6 @@ from students.api.views import (
     StudentProfileView,
     StudentAttendanceView,
     StudentSubjectsView,
-    StudentGradesView,
     StudentResultsView,
     StudentRemarksView,
     AdminClearanceView,
@@ -82,7 +80,6 @@ urlpatterns = [
     path(
         "student/subjects/", StudentSubjectsView.as_view(), name="api_student_subjects"
     ),
-    path("student/grades/", StudentGradesView.as_view(), name="api_student_grades"),
     path("student/results/", StudentResultsView.as_view(), name="api_student_results"),
     path(
         "student/attendance/",
@@ -177,16 +174,6 @@ urlpatterns = [
         AdminOversightDashboardView.as_view(),
         name="api_vp_dashboard",
     ),
-    path(
-        "staff/vp-grading-monitor/",
-        DisabledView.as_view(),
-        name="api_vp_grading_monitor",
-    ),
-    path(
-        "staff/vp-assignment-deficits/",
-        DisabledView.as_view(),
-        name="api_vp_assignment_deficits",
-    ),
     # --- VP Admissions ---
     # Pending approvals
     path(
@@ -237,11 +224,6 @@ urlpatterns = [
         "admin/assignment-deficits/",
         AdminAssignmentDeficitMonitorView.as_view(),
         name="api_admin_assignment_deficits",
-    ),
-    path(
-        "admin/grading-monitor/",
-        AdminGradingMonitorView.as_view(),
-        name="api_admin_grading_monitor",
     ),
     path(
         "admin/academics/monitor/",

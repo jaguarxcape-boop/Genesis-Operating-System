@@ -888,25 +888,25 @@ def _get_finance_context(student, term):
             term=term
         ).aggregate(total=Sum('amount'))['total'] or 0.00
         
-        arrears = float(profile.outstanding_balance)
-        credit = float(profile.credit_balance)
+        arrears = str(profile.outstanding_balance)
+        credit = str(profile.credit_balance)
         
         return {
             "breakdown": [],
-            "term_billing": float(term_charges),
+            "term_billing": str(term_charges),
             "arrears": arrears,
             "total_payable": arrears,
             "credit_balance": credit,
-            "is_clear": arrears <= 0,
+            "is_clear": profile.outstanding_balance <= 0,
             "currency": "GH₵",
         }
     except Exception:
         return {
             "breakdown": [],
-            "term_billing": 0.0,
-            "arrears": 0.0,
-            "total_payable": 0.0,
-            "credit_balance": 0.0,
+            "term_billing": "0.00",
+            "arrears": "0.00",
+            "total_payable": "0.00",
+            "credit_balance": "0.00",
             "is_clear": True,
             "currency": "GH₵",
         }

@@ -169,12 +169,19 @@ const useTenantStore = create((set, get) => ({
 
         } catch (error) {
             console.error("Critical: Failed to hydrate SaaS tenant configuration", error);
-            // On hard error (network), still fallback to generic
-            set({
-                error: null,
-                isLoading: false,
-                schoolName: 'GenesisOs'
-            });
+            // On hard error (network), preserve cache if it exists, otherwise fallback to generic
+            if (!get().schoolId) {
+                set({
+                    error: null,
+                    isLoading: false,
+                    schoolName: 'GenesisOs'
+                });
+            } else {
+                set({
+                    error: null,
+                    isLoading: false
+                });
+            }
         }
     }
 }));

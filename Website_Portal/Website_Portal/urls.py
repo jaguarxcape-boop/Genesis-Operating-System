@@ -13,7 +13,7 @@ from django.views.generic import TemplateView
 from django.http import JsonResponse
 
 from portal.admin_site import admin_site
-from accounts.views import TenantTokenObtainPairView, TenantTokenRefreshView, CurrentUserView, LogoutView
+from accounts.views import TenantTokenObtainPairView, TenantTokenRefreshView, CurrentUserView, LogoutView, VerifyOTPView
 from portal.webhook_views import PaystackWebhookView
 
 urlpatterns = [
@@ -23,6 +23,7 @@ urlpatterns = [
     # --- REST API ---
     # Auth: obtain and refresh JWT tokens
     path('api/token/', TenantTokenObtainPairView.as_view(), name='token_obtain_pair'),
+    path('api/token/verify-otp/', VerifyOTPView.as_view(), name='token_verify_otp'),
     path('api/token/refresh/', TenantTokenRefreshView.as_view(), name='token_refresh'),
     
     # Auth endpoints (Moved to portal.api.api_urls for enhanced functionality)

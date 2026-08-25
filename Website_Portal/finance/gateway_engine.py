@@ -372,7 +372,7 @@ class PaymentPlatformService:
         
         try:
             with transaction.atomic():
-                tx = PaymentTransaction.objects.get(school=school, reference=reference)
+                tx = PaymentTransaction.objects.select_for_update().get(school=school, reference=reference)
                 
                 # Check status mappings
                 is_success = False
