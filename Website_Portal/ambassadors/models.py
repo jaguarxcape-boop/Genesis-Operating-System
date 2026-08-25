@@ -22,6 +22,9 @@ class AmbassadorProfile(models.Model):
     def __str__(self):
         return f"{self.user.username_handle} - {self.onboarding_status}"
 
+    class Meta:
+        app_label = 'ambassadors'
+
 class ReferralLink(models.Model):
     ambassador = models.OneToOneField(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name='referral_link')
     code = models.CharField(max_length=20, unique=True, help_text="Unique tracking code for the ambassador")
@@ -30,6 +33,9 @@ class ReferralLink(models.Model):
 
     def __str__(self):
         return f"{self.ambassador.username_handle} - {self.code}"
+
+    class Meta:
+        app_label = 'ambassadors'
 
 class CommissionRecord(models.Model):
     class StatusChoices(models.TextChoices):
@@ -47,3 +53,6 @@ class CommissionRecord(models.Model):
 
     def __str__(self):
         return f"{self.ambassador.username_handle} - {self.amount} ({self.status})"
+
+    class Meta:
+        app_label = 'ambassadors'
