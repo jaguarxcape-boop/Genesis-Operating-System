@@ -9,7 +9,7 @@ import './Login.css'
 import { getInstitutionalUrl } from '../../api/config'
 import { usePremiumNotification } from '../../context/PremiumNotificationProvider'
 import { sanitizeNextPath } from '../../utils/authRedirect'
-import OtpInput from '../../components/common/OtpInput'
+import OtpInput from '../../components/Common/OtpInput'
 
 /**
  * Login Page
