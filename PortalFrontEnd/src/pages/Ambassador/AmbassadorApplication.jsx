@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useRef, useEffect } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import { usePremiumNotification } from '../../context/PremiumNotificationProvider';
 import { User, Mail, Phone, MapPin, Map, AlertCircle, ShieldCheck, BookOpen, Megaphone, Wallet, ArrowRight } from 'lucide-react';
@@ -17,10 +17,24 @@ const AmbassadorApplication = () => {
     const [localSuccess, setLocalSuccess] = useState(null);
     const [isSubmitted, setIsSubmitted] = useState(false);
     
+    const formRef = useRef(null);
+    const isFirstRender = useRef(true);
+
     // Desktop users start at Step 1 (form) since they see the pitch on the right.
     // Mobile users start at Step 0 (pitch) since the right side is hidden.
     const isDesktop = window.innerWidth > 900;
     const [currentStep, setCurrentStep] = useState(0);
+
+    // Scroll form into view when currentStep changes (except on first mount)
+    useEffect(() => {
+        if (isFirstRender.current) {
+            isFirstRender.current = false;
+            return;
+        }
+        if (formRef.current) {
+            formRef.current.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+    }, [currentStep]);
     
     const [formData, setFormData] = useState({
         first_name: '',
@@ -141,7 +155,7 @@ const AmbassadorApplication = () => {
                             </div>
                         ) : (
                             <>
-                            <form className="login-form" onSubmit={handleSubmit}>
+                            <form ref={formRef} className="login-form" onSubmit={handleSubmit}>
                                 {localError && (
                                     <div className="error-message">
                                         <AlertCircle size={16} style={{ flexShrink: 0 }} />
@@ -158,9 +172,7 @@ const AmbassadorApplication = () => {
 
                                 {currentStep > 0 && (
                                     <div className="wizard-progress">
-                                          <h1 style={{ fontSize: 'clamp(1.5rem, 8vw, 2rem)', fontWeight: '700', color: 'var(--text-primary)' }}>
-                                                Become an Ambassador
-                                            </h1>
+                                          
                                         <div className="progress-bar-bg" style={{ height: '4px', backgroundColor: 'rgba(255,255,255,0.1)', borderRadius: '2px', marginBottom: '1.5rem', display: 'flex', overflow: 'hidden' }}>
                                             <motion.div 
                                                 className="progress-bar-fill"
