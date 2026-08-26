@@ -123,9 +123,9 @@ const AmbassadorApplication = () => {
                 <Link to={PATHS.MARKETING.HOME} className="ambassador-logo-link">
                     <GenesisLogo className="ambassador-logo" />
                 </Link>
-                <Link to={PATHS.AUTH.LOGIN} className="ambassador-header-link hide-on-mobile" style={{ color: 'var(--text-secondary)', textDecoration: 'none', fontWeight: '500', transition: 'color 0.2s', fontSize: '0.95rem' }}>
+                <a href={PATHS.AUTH.LOGIN} className="ambassador-header-link hide-on-mobile" style={{ color: 'var(--text-secondary)', textDecoration: 'none', fontWeight: '500', transition: 'color 0.2s', fontSize: '0.95rem' }}>
                     Sign in to Dashboard
-                </Link>
+                </a>
             </div>
 
             {/* Background Watermark Layer - Subtly increased visibility but remains strictly behind content */}
@@ -344,7 +344,7 @@ const AmbassadorApplication = () => {
 
                             <div className="form-options" style={{ justifyContent: 'center', marginTop: '1.5rem' }}>
                                 <span style={{ color: 'var(--text-secondary)' }}>
-                                    Already an Ambassador? <Link to={PATHS.AUTH.LOGIN} className="forgot-password">Sign in</Link>
+                                    Already an Ambassador? <a href={PATHS.AUTH.LOGIN} className="forgot-password">Sign in</a>
                                 </span>
                             </div>
                         </form>
