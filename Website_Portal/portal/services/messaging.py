@@ -117,11 +117,11 @@ class BrevoMessagingService:
         """
         school = getattr(user, "school", None)
         protocol = settings.PORTAL_PROTOCOL
-        parent_host = settings.PARENT_HOST
+        host = settings.LOCAL_DEV_URL if settings.DEBUG else settings.PARENT_HOST
         
-        login_url = f"{protocol}://portal.{parent_host}"
+        login_url = f"{protocol}://portal.{host}"
         if school and getattr(school, "subdomain", None):
-            login_url = f"{protocol}://{school.subdomain}.{parent_host}"
+            login_url = f"{protocol}://{school.subdomain}.{host}"
 
         school_name = getattr(school, "name", "Your Institution")
         username_handle = getattr(user, "username_handle", "") or user.username
@@ -182,11 +182,11 @@ class BrevoMessagingService:
         """
         school = getattr(user, "school", None)
         protocol = settings.PORTAL_PROTOCOL
-        parent_host = settings.PARENT_HOST
+        host = settings.LOCAL_DEV_URL if settings.DEBUG else settings.PARENT_HOST
         
-        login_url = f"{protocol}://portal.{parent_host}"
+        login_url = f"{protocol}://portal.{host}"
         if school and getattr(school, "subdomain", None):
-            login_url = f"{protocol}://{school.subdomain}.{parent_host}"
+            login_url = f"{protocol}://{school.subdomain}.{host}"
 
         school_name = getattr(school, "name", "Your Institution")
         username_handle = getattr(user, "username_handle", "") or user.username
@@ -333,8 +333,8 @@ class BrevoMessagingService:
         """
         first_name = user.first_name or "Partner"
         protocol = settings.PORTAL_PROTOCOL
-        parent_host = settings.PARENT_HOST
-        login_url = f"{protocol}://{parent_host}/login"
+        host = settings.LOCAL_DEV_URL if settings.DEBUG else settings.PARENT_HOST
+        login_url = f"{protocol}://{host}/login"
         username_handle = user.username_handle or user.email
         
         html_content = f"""
