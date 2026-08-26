@@ -82,7 +82,7 @@ const AmbassadorDashboard = () => {
                     </div>
                     <h2 className="ambassador-onboarding-title">Verification Successful!</h2>
                     <p className="ambassador-onboarding-desc">
-                        Congratulations! Your account has been verified. You can start referring schools right away by sharing your unique link below.
+                        Congratulations, {user?.first_name || 'Ambassador'}! Your account has been verified. You can start referring schools right away by sharing your unique link below.
                     </p>
 
                     <div style={{ 

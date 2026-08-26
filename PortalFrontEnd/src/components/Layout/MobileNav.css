@@ -13,14 +13,15 @@
 }
 
 .mobile-nav-content {
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
+  display: flex;
+  justify-content: space-around;
+  align-items: stretch;
   height: 100%;
-  max-width: 600px;
-  margin: 0 auto;
+  width: 100%;
 }
 
 .mobile-nav-item {
+  flex: 1 1 0%;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -104,14 +105,15 @@
 }
 
 .student-tab-bar {
-  display: grid;
-  grid-template-columns: repeat(5, 1fr);
+  display: flex;
+  justify-content: space-around;
+  align-items: stretch;
   height: 100%;
-  max-width: 600px;
-  margin: 0 auto;
+  width: 100%;
 }
 
 .student-tab-item {
+  flex: 1 1 0%;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -161,6 +163,8 @@
 .student-tab-indicator {
   position: absolute;
   top: 0;
+  left: 50%;
+  transform: translateX(-50%);
   width: 32px;
   height: 3px;
   border-radius: 0 0 6px 6px;
