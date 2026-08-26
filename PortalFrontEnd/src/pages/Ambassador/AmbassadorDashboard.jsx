@@ -82,8 +82,37 @@ const AmbassadorDashboard = () => {
                     </div>
                     <h2 className="ambassador-onboarding-title">Verification Successful!</h2>
                     <p className="ambassador-onboarding-desc">
-                        Congratulations! Your account has been verified. The Ambassador Training module is coming soon! In the meantime, you can start referring schools right away by sharing your unique link below.
+                        Congratulations! Your account has been verified. You can start referring schools right away by sharing your unique link below.
                     </p>
+
+                    <div style={{ 
+                        margin: '1.5rem auto', 
+                        padding: '1.25rem', 
+                        background: 'rgba(59, 130, 246, 0.08)', 
+                        border: '1px solid rgba(59, 130, 246, 0.2)', 
+                        borderRadius: '12px',
+                        display: 'flex',
+                        flexDirection: 'column',
+                        gap: '0.5rem',
+                        textAlign: 'center',
+                        maxWidth: '450px'
+                    }}>
+                        <span style={{ 
+                            color: '#60a5fa', 
+                            fontSize: '0.75rem', 
+                            fontWeight: '700',
+                            textTransform: 'uppercase',
+                            letterSpacing: '0.1em'
+                        }}>
+                            Ambassador Training Module
+                        </span>
+                        <h3 style={{ margin: 0, fontSize: '1.1rem', color: '#ffffff', fontWeight: '600' }}>
+                            🚀 Coming Soon!
+                        </h3>
+                        <p style={{ margin: 0, fontSize: '0.85rem', color: '#94a3b8', lineHeight: '1.4' }}>
+                            We are preparing a quick walkthrough to show you how to pitch Genesis OS and maximize your referral conversions. We'll email you the moment it goes live!
+                        </p>
+                    </div>
                     
                     {referralLink && (
                         <div className="ambassador-referral-actions" style={{ justifyContent: 'center', marginTop: '1.5rem', background: 'rgba(0,0,0,0.2)', padding: '1.5rem', borderRadius: '1rem', border: '1px solid rgba(255,255,255,0.05)' }}>

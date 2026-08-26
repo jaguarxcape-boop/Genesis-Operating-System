@@ -556,6 +556,18 @@ export default function Sidebar({ isOpen, onClose }) {
     }
   }
 
+  const getDisplayName = () => {
+    if (schoolName === 'GenesisOs Internal') {
+      switch (user?.role) {
+        case 'AMBASSADOR': return 'Ambassador Hub';
+        case 'SALES': return 'Sales Hub';
+        case 'ADMIN': return 'Genesis OS Admin';
+        default: return 'Genesis OS';
+      }
+    }
+    return schoolName;
+  }
+
   return (
     <aside className={`sidebar-premium ${isOpen ? 'open' : ''}`}>
         <div className="sidebar-header-premium">
@@ -566,7 +578,7 @@ export default function Sidebar({ isOpen, onClose }) {
             <GenesisLogo height="36px" className="logo-icon-premium sidebar-logo-img" />
           )}
           <div className="sidebar-branding-text">
-            <h2 className="sidebar-title-premium">{schoolName}</h2>
+            <h2 className="sidebar-title-premium">{getDisplayName()}</h2>
           </div>
         </div>
         <button className="close-btn-premium" onClick={onClose}>
