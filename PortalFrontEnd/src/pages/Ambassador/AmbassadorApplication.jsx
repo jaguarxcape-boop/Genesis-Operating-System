@@ -171,18 +171,20 @@ const AmbassadorApplication = () => {
                                 )}
 
                                 {currentStep > 0 && (
-                                    <div className="wizard-progress">
-                                          
-                                        <div className="progress-bar-bg" style={{ height: '4px', backgroundColor: 'rgba(255,255,255,0.1)', borderRadius: '2px', marginBottom: '1.5rem', display: 'flex', overflow: 'hidden' }}>
-                                            <motion.div 
-                                                className="progress-bar-fill"
-                                                initial={{ width: '33%' }}
-                                                animate={{ width: `${(currentStep / 3) * 100}%` }}
-                                                transition={{ duration: 0.3 }}
-                                                style={{ height: '100%', backgroundColor: '#007BFF', borderRadius: '2px' }}
-                                            />
-                                        </div>
-                                        <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '1.5rem', color: 'var(--text-secondary)', fontSize: '0.8rem' }}>
+                                     <div className="wizard-progress">
+                                         <h1 style={{ fontSize: 'clamp(1.5rem, 8vw, 2rem)', fontWeight: '700', color: 'var(--text-primary)', marginBottom: '1.25rem', textAlign: 'center' }}>
+                                             Become an Ambassador
+                                         </h1>
+                                         <div className="progress-bar-bg" style={{ height: '4px', backgroundColor: 'rgba(255,255,255,0.1)', borderRadius: '2px', marginBottom: '1.5rem', display: 'flex', overflow: 'hidden' }}>
+                                             <motion.div 
+                                                 className="progress-bar-fill"
+                                                 initial={{ width: '33%' }}
+                                                 animate={{ width: `${(currentStep / 3) * 100}%` }}
+                                                 transition={{ duration: 0.3 }}
+                                                 style={{ height: '100%', backgroundColor: '#007BFF', borderRadius: '2px' }}
+                                             />
+                                         </div>
+                                         <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '1.5rem', color: 'var(--text-secondary)', fontSize: '0.8rem' }}>
                                             <span>Step {currentStep} of 3</span>
                                             <span>{currentStep === 1 ? 'Personal Details' : currentStep === 2 ? 'Contact Info' : 'Location'}</span>
                                         </div>
