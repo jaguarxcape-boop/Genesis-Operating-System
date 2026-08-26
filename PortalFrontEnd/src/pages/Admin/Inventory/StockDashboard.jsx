@@ -79,8 +79,8 @@ export default function StockDashboard() {
                           </span>
                         </td>
                         <td>{reorderLevel}</td>
-                        <td>GHS {unitValue.toFixed(2)}</td>
-                        <td>GHS {(currentStock * unitValue).toFixed(2)}</td>
+                        <td>GH₵ {unitValue.toFixed(2)}</td>
+                        <td>GH₵ {(currentStock * unitValue).toFixed(2)}</td>
                       </tr>
                     );
                   })

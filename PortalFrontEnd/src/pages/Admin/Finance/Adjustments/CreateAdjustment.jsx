@@ -122,7 +122,7 @@ const CreateAdjustment = () => {
                         </div>
                     ) : (
                         <div className="finance-settings-form-group">
-                            <label className="finance-settings-form-label">Amount (GHS)</label>
+                            <label className="finance-settings-form-label">Amount (GH₵)</label>
                             <input
                                 type="number"
                                 name="amount"

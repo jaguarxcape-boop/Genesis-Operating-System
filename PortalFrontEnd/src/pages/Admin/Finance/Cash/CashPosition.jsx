@@ -46,7 +46,7 @@ export default function CashPosition() {
               </div>
               <h3 className="text-slate-400 u-font-medium u-text-sm u-mb-1 relative z-10 uppercase tracking-wider">Total Cash Equivalents</h3>
               <div className="u-text-4xl u-font-bold text-white relative z-10">
-                GHS {Number(position?.total_cash || 0).toLocaleString(undefined, {minimumFractionDigits: 2})}
+                GH₵ {Number(position?.total_cash || 0).toLocaleString(undefined, {minimumFractionDigits: 2})}
               </div>
             </GlassCard>
           </div>
@@ -67,7 +67,7 @@ export default function CashPosition() {
                 <div className="u-mt-auto u-pt-4 border-t border-slate-700/50">
                   <p className="u-text-xs text-slate-500 u-mb-1 font-mono">{acc.account_number}</p>
                   <div className="u-text-2xl u-font-bold text-emerald-400">
-                    GHS {Number(acc.balance).toLocaleString(undefined, {minimumFractionDigits: 2})}
+                    GH₵ {Number(acc.balance).toLocaleString(undefined, {minimumFractionDigits: 2})}
                   </div>
                 </div>
               </GlassCard>

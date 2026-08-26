@@ -105,7 +105,7 @@ export default function WardFinanceDashboard() {
     
     const payAmount = customAmount ? parseFloat(customAmount) : selectedAmount;
     if (payAmount <= 0 || payAmount > selectedAmount) {
-      setPaymentError(`Please enter an amount between GHS 0.01 and GHS ${selectedAmount.toFixed(2)}`);
+      setPaymentError(`Please enter an amount between GH₵ 0.01 and GH₵ ${selectedAmount.toFixed(2)}`);
       setInitLoading(false);
       return;
     }
@@ -205,7 +205,7 @@ return (
           <div className="ward-finance-hero-main">
             <span className="ward-finance-hero-label">Outstanding Balance</span>
             <h1 className="ward-finance-hero-value" style={{ color: totalOutstanding > 0 ? '#fb923c' : '#34d399' }}>
-              GHS {totalOutstanding.toFixed(2)}
+              GH₵ {totalOutstanding.toFixed(2)}
             </h1>
             <p className="ward-finance-hero-subtext">
               {totalOutstanding > 0 ? 'Action required to clear your balance.' : 'All fees are cleared!'}
@@ -214,12 +214,12 @@ return (
           <div className="ward-finance-hero-secondary">
             <div className="ward-finance-hero-metric">
               <span className="metric-label">Total Billed</span>
-              <span className="metric-value">GHS {summary.total_charges?.toFixed(2) || '0.00'}</span>
+              <span className="metric-value">GH₵ {summary.total_charges?.toFixed(2) || '0.00'}</span>
             </div>
             <div className="ward-finance-hero-divider"></div>
             <div className="ward-finance-hero-metric">
               <span className="metric-label">Total Paid</span>
-              <span className="metric-value" style={{ color: '#34d399' }}>GHS {summary.total_payments?.toFixed(2) || '0.00'}</span>
+              <span className="metric-value" style={{ color: '#34d399' }}>GH₵ {summary.total_payments?.toFixed(2) || '0.00'}</span>
             </div>
           </div>
         </GlassCard>
@@ -289,7 +289,7 @@ return (
                           <p style={{ fontSize: '0.875rem', color: '#94a3b8', margin: '0.25rem 0 0 0' }}>Due: {charge.due_date ? new Date(charge.due_date).toLocaleDateString() : 'Immediate'}</p>
                         </div>
                         <div className="ward-finance-charge-amount">
-                          <p style={{ fontSize: '1.25rem', fontWeight: 'bold', color: '#f1f5f9', margin: '0' }}>GHS {parseFloat(charge.amount_due).toFixed(2)}</p>
+                          <p style={{ fontSize: '1.25rem', fontWeight: 'bold', color: '#f1f5f9', margin: '0' }}>GH₵ {parseFloat(charge.amount_due).toFixed(2)}</p>
                         </div>
                       </div>
                     </div>
@@ -308,11 +308,11 @@ return (
                 <div className="space-y-4 mb-6">
                   <div style={{ display: 'flex', justifyContent: 'space-between', color: 'var(--color-text-muted)', fontSize: '0.875rem', marginBottom: '0.5rem' }}>
                     <span>Total Outstanding</span>
-                    <span style={{ fontWeight: '500', color: 'var(--color-text-primary)' }}>GHS {totalOutstanding.toFixed(2)}</span>
+                    <span style={{ fontWeight: '500', color: 'var(--color-text-primary)' }}>GH₵ {totalOutstanding.toFixed(2)}</span>
                   </div>
                   <div style={{ display: 'flex', justifyContent: 'space-between', color: 'var(--color-text-muted)', fontSize: '0.875rem', borderBottom: '1px solid var(--border-color)', paddingBottom: '1rem', marginBottom: '1rem' }}>
                     <span>Selected to Pay</span>
-                    <span style={{ fontWeight: 'bold', color: 'var(--color-primary)', fontSize: '1.125rem' }}>GHS {selectedAmount.toFixed(2)}</span>
+                    <span style={{ fontWeight: 'bold', color: 'var(--color-primary)', fontSize: '1.125rem' }}>GH₵ {selectedAmount.toFixed(2)}</span>
                   </div>
                 </div>
 
@@ -325,7 +325,7 @@ return (
                         Amount to Pay (Edit if paying partially)
                       </label>
                       <div style={{ position: 'relative' }}>
-                        <span style={{ position: 'absolute', left: '1rem', top: '50%', transform: 'translateY(-50%)', color: 'var(--color-text-muted)', fontSize: '0.9rem', fontWeight: '600' }}>GHS</span>
+                        <span style={{ position: 'absolute', left: '1rem', top: '50%', transform: 'translateY(-50%)', color: 'var(--color-text-muted)', fontSize: '0.9rem', fontWeight: '600' }}>GH₵</span>
                         <input
                           type="number"
                           min="0.01"
@@ -397,7 +397,7 @@ return (
                       ) : selectedAmount === 0 ? (
                         <>Select fees to pay</>
                       ) : (
-                        <>Pay GHS {(customAmount !== '' ? parseFloat(customAmount) || 0 : selectedAmount).toFixed(2)} Securely</>
+                        <>Pay GH₵ {(customAmount !== '' ? parseFloat(customAmount) || 0 : selectedAmount).toFixed(2)} Securely</>
                       )}
                     </PremiumButton>
                   </div>
@@ -475,9 +475,9 @@ return (
                              </div>
                            )}
                         </td>
-                        <td style={{ padding: '1rem', fontWeight: '500', color: '#e2e8f0', textAlign: 'right' }}>{entry.debit > 0 ? `GHS ${parseFloat(entry.debit).toFixed(2)}` : '-'}</td>
-                        <td style={{ padding: '1rem', fontWeight: '500', color: '#34d399', textAlign: 'right' }}>{entry.credit > 0 ? `GHS ${parseFloat(entry.credit).toFixed(2)}` : '-'}</td>
-                        <td style={{ padding: '1rem', fontWeight: '600', color: '#ffffff', textAlign: 'right' }}>GHS {parseFloat(entry.balance).toFixed(2)}</td>
+                        <td style={{ padding: '1rem', fontWeight: '500', color: '#e2e8f0', textAlign: 'right' }}>{entry.debit > 0 ? `GH₵ ${parseFloat(entry.debit).toFixed(2)}` : '-'}</td>
+                        <td style={{ padding: '1rem', fontWeight: '500', color: '#34d399', textAlign: 'right' }}>{entry.credit > 0 ? `GH₵ ${parseFloat(entry.credit).toFixed(2)}` : '-'}</td>
+                        <td style={{ padding: '1rem', fontWeight: '600', color: '#ffffff', textAlign: 'right' }}>GH₵ {parseFloat(entry.balance).toFixed(2)}</td>
                         <td style={{ padding: '1rem', textAlign: 'right' }}>
                           {entry.type !== 'ADJUSTMENT' && entry.credit > 0 && (
                             <button 

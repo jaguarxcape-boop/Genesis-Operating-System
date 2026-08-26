@@ -156,7 +156,7 @@ export default function GeneralLedger() {
             <GlassCard className="u-p-6 text-center u-bg-cyan-500/10 u-border-cyan-500/20">
               <div className="u-text-sm u-text-cyan-400 u-font-medium u-uppercase u-tracking-wider u-mb-2">Total Balance</div>
               <div className="u-text-3xl u-font-mono u-font-bold u-text-white">
-                GHS {ledgerData.total_balance?.toFixed(2)}
+                GH₵ {ledgerData.total_balance?.toFixed(2)}
               </div>
               <div className="u-text-xs u-text-slate-400 u-mt-2">
                 Normal Balance: {ledgerData.account.normal_balance}

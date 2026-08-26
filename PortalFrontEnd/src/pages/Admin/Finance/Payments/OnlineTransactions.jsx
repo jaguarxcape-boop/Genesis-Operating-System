@@ -83,7 +83,7 @@ export default function OnlineTransactions() {
                     <td className="font-mono">{tx.reference}</td>
                     <td>{tx.paid_by_name || 'Unknown'}</td>
                     <td>{tx.gateway_provider}</td>
-                    <td style={{fontWeight: 500}}>GHS {parseFloat(tx.amount).toFixed(2)}</td>
+                    <td style={{fontWeight: 500}}>GH₵ {parseFloat(tx.amount).toFixed(2)}</td>
                     <td>{getStatusBadge(tx.status)}</td>
                     <td style={{textAlign: 'right'}}>
                       <button 

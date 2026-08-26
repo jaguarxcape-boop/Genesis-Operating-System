@@ -95,7 +95,7 @@ function AmbassadorAnnouncement() {
               </span>
             </div>
             <h3 style={{ margin: 0, fontSize: '1.4rem', fontWeight: '700', color: '#ffffff', letterSpacing: '-0.02em', marginBottom: '0.5rem' }}>
-              Earn Up to 15% Recurring Commission
+              Earn Up to GH₵500 in Commission
             </h3>
             <p style={{ margin: 0, fontSize: '0.925rem', color: '#94a3b8', lineHeight: '1.5' }}>
               Help basic and secondary schools digitize their operations. Introduce Genesis OS to school owners, administrators, or coordinators and earn monthly rewards.

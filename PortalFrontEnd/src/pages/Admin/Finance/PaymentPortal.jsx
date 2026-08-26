@@ -184,7 +184,7 @@ export default function PaymentPortal() {
                   <th style={{ padding: '1rem', borderBottom: '1px solid rgba(51, 65, 85, 0.5)', color: '#94a3b8', fontWeight: 600, fontSize: '0.875rem' }}>Student</th>
                   <th style={{ padding: '1rem', borderBottom: '1px solid rgba(51, 65, 85, 0.5)', color: '#94a3b8', fontWeight: 600, fontSize: '0.875rem' }}>Method</th>
                   <th style={{ padding: '1rem', borderBottom: '1px solid rgba(51, 65, 85, 0.5)', color: '#94a3b8', fontWeight: 600, fontSize: '0.875rem' }}>Status</th>
-                  <th style={{ padding: '1rem', borderBottom: '1px solid rgba(51, 65, 85, 0.5)', color: '#94a3b8', fontWeight: 600, fontSize: '0.875rem', textAlign: 'right' }}>Amount (GHS)</th>
+                  <th style={{ padding: '1rem', borderBottom: '1px solid rgba(51, 65, 85, 0.5)', color: '#94a3b8', fontWeight: 600, fontSize: '0.875rem', textAlign: 'right' }}>Amount (GH₵)</th>
                   <th style={{ padding: '1rem', borderBottom: '1px solid rgba(51, 65, 85, 0.5)', color: '#94a3b8', fontWeight: 600, fontSize: '0.875rem', textAlign: 'right' }}>Actions</th>
                 </tr>
               </thead>

@@ -208,7 +208,7 @@ const AmbassadorApplication = () => {
                                                 Become an Ambassador
                                             </h1>
                                             <p style={{ color: 'var(--text-secondary)', fontSize: '1rem', lineHeight: '1.6', marginTop: '1rem', maxWidth: '380px', margin: '1rem auto 0 auto' }}>
-                                                Partner with Genesis OS, bring schools on board, and earn up to <strong style={{ color: '#007BFF', fontSize: '1.05em' }}>500 GHS</strong> for every successful referral.
+                                                Partner with Genesis OS, bring schools on board, and earn up to <strong style={{ color: '#007BFF', fontSize: '1.05em' }}>GH₵500</strong> for every successful referral.
                                             </p>
                                         </motion.div>
                                     )}
@@ -392,7 +392,7 @@ const AmbassadorApplication = () => {
                                 </div>
                                 <div>
                                     <h3 style={{ fontSize: '1.1rem', marginBottom: '0.2rem' }}>3. Convert & Earn</h3>
-                                    <p style={{ margin: 0, fontSize: '0.95rem', color: 'var(--text-secondary)' }}>Receive a commission of up to <strong style={{ color: '#007BFF' }}>500 GHS</strong> for every successful school subscription.</p>
+                                    <p style={{ margin: 0, fontSize: '0.95rem', color: 'var(--text-secondary)' }}>Receive a commission of up to <strong style={{ color: '#007BFF' }}>GH₵500</strong> for every successful school subscription.</p>
                                 </div>
                             </div>
                         </div>

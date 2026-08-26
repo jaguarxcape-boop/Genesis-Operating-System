@@ -59,7 +59,7 @@ export default function SettlementReports() {
                     <td>{new Date(set.settlement_date).toLocaleDateString()}</td>
                     <td className="font-mono">{set.settlement_reference}</td>
                     <td>{set.provider}</td>
-                    <td style={{fontWeight: 500}} className="text-emerald">GHS {parseFloat(set.amount).toFixed(2)}</td>
+                    <td style={{fontWeight: 500}} className="text-emerald">GH₵ {parseFloat(set.amount).toFixed(2)}</td>
                     <td>
                       {set.status === 'COMPLETED' ? 
                         <span className="badge-active"><CheckCircle2 size={12}/> Completed</span> : 

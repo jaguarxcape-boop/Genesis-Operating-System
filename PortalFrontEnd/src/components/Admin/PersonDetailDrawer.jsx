@@ -1465,16 +1465,16 @@ export default function PersonDetailDrawer({ person, onClose, role, onUpdateSucc
                     <div className="pdd-ledger-card">
                       <div className="pdd-ledger-stat">
                         <span className="pdd-ledger-stat-label">Total Fees</span>
-                        <span className="pdd-ledger-stat-value">{ledger.currency || 'GHS'} {Number(ledger.total_fees || 0).toLocaleString()}</span>
+                        <span className="pdd-ledger-stat-value">{ledger.currency === 'GHS' ? 'GH₵' : (ledger.currency || 'GH₵')} {Number(ledger.total_fees || 0).toLocaleString()}</span>
                       </div>
                       <div className="pdd-ledger-stat">
                         <span className="pdd-ledger-stat-label">Total Paid</span>
-                        <span className="pdd-ledger-stat-value pdd-ledger-stat-value--paid">{ledger.currency || 'GHS'} {Number(ledger.total_paid || 0).toLocaleString()}</span>
+                        <span className="pdd-ledger-stat-value pdd-ledger-stat-value--paid">{ledger.currency === 'GHS' ? 'GH₵' : (ledger.currency || 'GH₵')} {Number(ledger.total_paid || 0).toLocaleString()}</span>
                       </div>
                       <div className="pdd-ledger-stat">
                         <span className="pdd-ledger-stat-label">Balance Due</span>
                         <span className={`pdd-ledger-stat-value${Number(ledger.balance || 0) > 0 ? ' pdd-ledger-stat-value--owed' : ' pdd-ledger-stat-value--clear'}`}>
-                          {ledger.currency || 'GHS'} {Number(ledger.balance || 0).toLocaleString()}
+                          {ledger.currency === 'GHS' ? 'GH₵' : (ledger.currency || 'GH₵')} {Number(ledger.balance || 0).toLocaleString()}
                         </span>
                       </div>
                       {Number(ledger.balance || 0) > 0 && (
@@ -1561,7 +1561,7 @@ export default function PersonDetailDrawer({ person, onClose, role, onUpdateSucc
 
                       <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
                         <div>
-                          <label style={{ display: 'block', fontSize: '0.75rem', color: '#94a3b8', marginBottom: '0.25rem' }}>Amount ({ledger?.currency || 'GHS'}) <span style={{color: '#ef4444'}}>*</span></label>
+                          <label style={{ display: 'block', fontSize: '0.75rem', color: '#94a3b8', marginBottom: '0.25rem' }}>Amount ({ledger?.currency === 'GHS' ? 'GH₵' : (ledger?.currency || 'GH₵')}) <span style={{color: '#ef4444'}}>*</span></label>
                           <input 
                             type="number" 
                             step="0.01" 
