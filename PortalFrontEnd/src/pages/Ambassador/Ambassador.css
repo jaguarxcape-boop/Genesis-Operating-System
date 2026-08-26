@@ -104,10 +104,39 @@
     color: #ffffff !important;
 }
 
-/* Datalist tweaks */
-.input-with-icon datalist {
-    background-color: var(--navy-bg);
-    color: var(--text-primary);
+/* Select and Datalist tweaks */
+.input-with-icon select {
+    width: 100%;
+    background-color: var(--navy-bg) !important;
+    border: none;
+    border-radius: 12px;
+    padding: 0.75rem 2rem 0.75rem 2.75rem; /* extra padding on right for custom arrow icon */
+    color: var(--text-primary) !important;
+    font-size: 0.95rem;
+    transition: all 0.2s;
+    box-shadow: inset 4px 4px 8px var(--neu-dark), inset -4px -4px 8px var(--neu-light) !important;
+    -webkit-appearance: none;
+    -moz-appearance: none;
+    appearance: none;
+    background-image: url("data:image/svg+xml;charset=UTF-8,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%239ca3af' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3e%3cpolyline points='6 9 12 15 18 9'%3e%3c/polyline%3e%3c/svg%3e");
+    background-repeat: no-repeat;
+    background-position: right 1rem center;
+    background-size: 1.2em;
+    cursor: pointer;
+}
+
+.input-with-icon select:focus {
+    outline: none;
+    box-shadow: inset 6px 6px 12px var(--neu-dark), inset -6px -6px 12px var(--neu-light), 0 0 0 2px var(--primary-accent) !important;
+}
+
+.input-with-icon select option {
+    background-color: #111827; /* Dark background matching --navy-bg */
+    color: #f9fafb; /* Light text matching --text-primary */
+}
+
+.input-with-icon select option:disabled {
+    color: #6b7280; /* Muted color for default placeholder */
 }
 
 ::-webkit-calendar-picker-indicator {

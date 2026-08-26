@@ -158,6 +158,9 @@ const AmbassadorApplication = () => {
 
                                 {currentStep > 0 && (
                                     <div className="wizard-progress">
+                                          <h1 style={{ fontSize: 'clamp(1.5rem, 8vw, 2rem)', fontWeight: '700', color: 'var(--text-primary)' }}>
+                                                Become an Ambassador
+                                            </h1>
                                         <div className="progress-bar-bg" style={{ height: '4px', backgroundColor: 'rgba(255,255,255,0.1)', borderRadius: '2px', marginBottom: '1.5rem', display: 'flex', overflow: 'hidden' }}>
                                             <motion.div 
                                                 className="progress-bar-fill"
@@ -195,7 +198,7 @@ const AmbassadorApplication = () => {
                                             </p>
                                         </motion.div>
                                     )}
-
+   
                                     {currentStep === 1 && (
                                     <motion.div
                                         key="step1"
@@ -264,34 +267,31 @@ const AmbassadorApplication = () => {
                                                 <label>Region</label>
                                                 <div className="input-with-icon">
                                                     <Map size={18} className="input-icon" />
-                                                    <input 
+                                                    <select 
                                                         required 
-                                                        type="text" 
                                                         name="region" 
                                                         value={formData.region} 
                                                         onChange={handleChange} 
-                                                        list="ghana-regions" 
-                                                        placeholder="Select Region"
                                                         disabled={isLoading}
-                                                    />
-                                                    <datalist id="ghana-regions">
-                                                        <option value="Greater Accra" />
-                                                        <option value="Ashanti" />
-                                                        <option value="Central" />
-                                                        <option value="Eastern" />
-                                                        <option value="Western" />
-                                                        <option value="Northern" />
-                                                        <option value="Volta" />
-                                                        <option value="Upper East" />
-                                                        <option value="Upper West" />
-                                                        <option value="Bono" />
-                                                        <option value="Bono East" />
-                                                        <option value="Ahafo" />
-                                                        <option value="Savannah" />
-                                                        <option value="North East" />
-                                                        <option value="Oti" />
-                                                        <option value="Western North" />
-                                                    </datalist>
+                                                    >
+                                                        <option value="" disabled>Select Region</option>
+                                                        <option value="Greater Accra">Greater Accra</option>
+                                                        <option value="Ashanti">Ashanti</option>
+                                                        <option value="Central">Central</option>
+                                                        <option value="Eastern">Eastern</option>
+                                                        <option value="Western">Western</option>
+                                                        <option value="Northern">Northern</option>
+                                                        <option value="Volta">Volta</option>
+                                                        <option value="Upper East">Upper East</option>
+                                                        <option value="Upper West">Upper West</option>
+                                                        <option value="Bono">Bono</option>
+                                                        <option value="Bono East">Bono East</option>
+                                                        <option value="Ahafo">Ahafo</option>
+                                                        <option value="Savannah">Savannah</option>
+                                                        <option value="North East">North East</option>
+                                                        <option value="Oti">Oti</option>
+                                                        <option value="Western North">Western North</option>
+                                                    </select>
                                                 </div>
                                             </div>
                                             <div className="form-group premium-input-group">
