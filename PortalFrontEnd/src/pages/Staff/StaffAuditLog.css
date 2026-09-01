@@ -31,14 +31,14 @@
 
 .audit-log-controls {
   padding: 20px;
-  border-bottom: 1px solid var(--border-color);
+  border-bottom: none;
   display: flex;
   justify-content: space-between;
   align-items: center;
 }
 
 .audit-log-search {
-  background: var(--color-surface-hover);
+  background: var(--neu-surface-raised);
   padding: 8px 16px;
   border-radius: 10px;
   display: flex;
@@ -85,8 +85,8 @@
 }
 
 .audit-table thead tr {
-  background: var(--color-surface-soft);
-  border-bottom: 1px solid var(--border-color);
+  background: var(--neu-surface);
+  border-bottom: none;
 }
 
 .audit-table th {
@@ -98,12 +98,12 @@
 }
 
 .log-row {
-  border-bottom: 1px solid var(--border-color);
+  border-bottom: none;
   transition: background 0.2s;
 }
 
 .log-row:hover {
-  background: var(--color-surface-hover);
+  background: var(--neu-surface-raised);
 }
 
 .log-row td {
@@ -177,7 +177,7 @@
 .audit-actions {
   padding: 24px;
   border-top: 1px solid var(--border-color);
-  background: var(--color-surface-soft);
+  background: var(--neu-surface);
   display: flex;
   justify-content: flex-end;
 }

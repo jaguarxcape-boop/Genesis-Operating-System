@@ -37,9 +37,14 @@ class PaymentService:
         if not allocations:
             return None, "At least one allocation must be provided."
 
-        active_session = CashierService.get_active_session(school, user)
-        if not active_session:
-            return None, "You must have an open cashier session to record payments."
+        from finance.settings_model import FinanceSettings
+        finance_settings = FinanceSettings.get_for_school(school)
+
+        active_session = None
+        if finance_settings.enable_cashier_sessions:
+            active_session = CashierService.get_active_session(school, user)
+            if not active_session:
+                return None, "You must have an open cashier session to record payments."
 
         try:
             student_financial_profile = StudentFinancialProfile.unfiltered_objects.select_for_update().get(

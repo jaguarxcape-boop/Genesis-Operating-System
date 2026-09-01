@@ -81,7 +81,7 @@ const AuditBlockerModal = ({ isOpen, onClose, blockers, type = "Year" }) => {
         value: blockers?.pending_payments,
         desc: 'Pending bank deposits or unverified transactions detected.',
         actionLabel: 'Verify Payments',
-        path: PATHS.ADMIN.FINANCE_BASE
+        path: PATHS.ADMIN.FINANCE_HUB
     }
   ].filter(item => item.value !== undefined && item.value > 0);
 

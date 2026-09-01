@@ -3,6 +3,7 @@ import { ArrowRight, Copy, CheckCircle, FileText, Upload, AlertTriangle } from '
 import PremiumButton from '../Common/PremiumButton';
 import PremiumModal from '../Common/PremiumModal';
 import { bulkImportStudents, bulkImportStaff } from '../../api/admin/people';
+import * as XLSX from 'xlsx';
 import './BatchOnboardingModal.css';
 
 const IMPORT_BATCH_SIZE = 2;
@@ -86,6 +87,21 @@ export default function BatchOnboardingModal({ isOpen, onClose, onSuccess, targe
 
     return 'OTHER';
   };
+
+  const cleanText = (val) => (val || '').toString().trim().replace(/\s+/g, ' ');
+
+  const formatPhoneNumber = (val) => {
+    let str = (val || '').toString().trim().replace(/\s+/g, '');
+    if (!str) return '';
+    if ((str.startsWith('2') || str.startsWith('5')) && str.length === 9) {
+      return '0' + str;
+    }
+    if (str.startsWith('233') && str.length === 12) {
+      return '+' + str;
+    }
+    return str;
+  };
+
   const [step, setStep] = useState(1); // 1: Upload & Map, 2: Importing, 3: Completed Summary
   const [isImporting, setIsImporting] = useState(false);
   const [progress, setProgress] = useState(0);
@@ -141,22 +157,22 @@ export default function BatchOnboardingModal({ isOpen, onClose, onSuccess, targe
     const hints = targetRole === 'STUDENT' ? studentHints : teacherHints;
     const sample = targetRole === 'STUDENT' ? studentSample : teacherSample;
 
-    const toCsvRow = (row) => row.map(val => `"${(val || '').toString().replace(/"/g, '""')}"`).join(',');
-
-    const csvContent = [toCsvRow(headers), toCsvRow(hints), toCsvRow(sample)].join('\n');
-    const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
-    const url = URL.createObjectURL(blob);
-    const link = document.createElement('a');
-    link.href = url;
-    link.setAttribute('download', `${targetRole.toLowerCase()}_onboarding_template.csv`);
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
+    const wb = XLSX.utils.book_new();
+    const ws = XLSX.utils.aoa_to_sheet([headers, hints, sample]);
+    XLSX.utils.book_append_sheet(wb, ws, 'Template');
+    XLSX.writeFile(wb, `${targetRole.toLowerCase()}_onboarding_template.xlsx`);
   };
 
   const parseSmartDate = (dateStr) => {
     if (!dateStr) return null;
-    const clean = dateStr.trim().replace(/\//g, '-');
+    
+    // Check if it's already a Date object (parsed by xlsx)
+    if (dateStr instanceof Date) {
+      if (isNaN(dateStr.getTime())) return null;
+      return dateStr.toISOString().split('T')[0];
+    }
+    
+    const clean = String(dateStr).trim().replace(/\//g, '-');
 
     // YYYY-MM-DD
     if (/^\d{4}-\d{1,2}-\d{1,2}$/.test(clean)) {
@@ -186,36 +202,6 @@ export default function BatchOnboardingModal({ isOpen, onClose, onSuccess, targe
     return null;
   };
 
-  const parseCSV = (text) => {
-    const lines = [];
-    let row = [""];
-    let insideQuote = false;
-    for (let i = 0; i < text.length; i++) {
-      const char = text[i];
-      const nextChar = text[i + 1];
-      if (char === '"') {
-        if (insideQuote && nextChar === '"') {
-          row[row.length - 1] += '"';
-          i++;
-        } else {
-          insideQuote = !insideQuote;
-        }
-      } else if (char === ',' && !insideQuote) {
-        row.push("");
-      } else if ((char === '\r' || char === '\n') && !insideQuote) {
-        if (char === '\r' && nextChar === '\n') i++;
-        lines.push(row);
-        row = [""];
-      } else {
-        row[row.length - 1] += char;
-      }
-    }
-    if (row.length > 1 || row[0] !== "") {
-      lines.push(row);
-    }
-    return lines;
-  };
-
   const handleFileChange = (e) => {
     const selectedFile = e.target.files[0];
     if (!selectedFile) return;
@@ -226,17 +212,22 @@ export default function BatchOnboardingModal({ isOpen, onClose, onSuccess, targe
   const processFile = (selectedFile) => {
     const reader = new FileReader();
     reader.onload = (event) => {
-      const text = event.target.result;
-      const parsed = parseCSV(text);
+      const data = new Uint8Array(event.target.result);
+      const workbook = XLSX.read(data, { type: 'array', cellDates: true });
+      const firstSheetName = workbook.SheetNames[0];
+      const worksheet = workbook.Sheets[firstSheetName];
+      // Generate array of arrays
+      const parsed = XLSX.utils.sheet_to_json(worksheet, { header: 1 });
+      
       if (parsed.length <= 1) {
-        setWarnings(["The selected CSV file appears to be empty or contains only headers."]);
+        setWarnings(["The selected Excel/CSV file appears to be empty or contains only headers."]);
         return;
       }
 
-      const rawHeaders = parsed[0].map(h => h.trim().toLowerCase());
+      const rawHeaders = (parsed[0] || []).map(h => String(h).trim().toLowerCase());
       const rawRows = parsed.slice(1).filter(row => {
-        if (!row.some(cell => cell.trim() !== '')) return false;
-        const firstCell = row[0].trim().toUpperCase();
+        if (!row || !row.some(cell => cell !== null && cell !== undefined && String(cell).trim() !== '')) return false;
+        const firstCell = String(row[0] || '').trim().toUpperCase();
         if (firstCell.startsWith('[HINT]') || firstCell.startsWith('[SAMPLE]')) return false;
         return true;
       });
@@ -247,7 +238,7 @@ export default function BatchOnboardingModal({ isOpen, onClose, onSuccess, targe
 
       const missing = requiredFields.filter(field => !rawHeaders.includes(field));
       if (missing.length > 0) {
-        setWarnings([`Validation Error: Missing required columns in CSV: ${missing.join(', ')}`]);
+        setWarnings([`Validation Error: Missing required columns: ${missing.join(', ')}`]);
         setParsedRows([]);
         return;
       }
@@ -260,15 +251,16 @@ export default function BatchOnboardingModal({ isOpen, onClose, onSuccess, targe
       rawRows.forEach((row, index) => {
         const item = {};
         rawHeaders.forEach((header, colIdx) => {
-          item[header] = (row[colIdx] || '').trim();
+          item[header] = row[colIdx] !== undefined && row[colIdx] !== null ? row[colIdx] : '';
         });
 
-        const rowNum = index + 2; // CSV index is 2-based (1-based + header)
+        const rowNum = index + 2; // Index is 2-based (1-based + header)
 
         // Find matching Department ID
         let resolvedDept = '';
         if (item.department) {
-          const deptMatch = departments.find(d => d.name?.toLowerCase() === item.department.toLowerCase());
+          const itemDeptStr = cleanText(item.department).toLowerCase();
+          const deptMatch = departments.find(d => cleanText(d.name).toLowerCase() === itemDeptStr);
           if (deptMatch) {
             resolvedDept = deptMatch.id;
           } else {
@@ -284,7 +276,8 @@ export default function BatchOnboardingModal({ isOpen, onClose, onSuccess, targe
         let resolvedForm = '';
         if (role === 'STUDENT') {
           if (item.form) {
-            const formMatch = forms.find(f => f.name?.toLowerCase() === item.form.toLowerCase());
+            const itemFormStr = cleanText(item.form).toLowerCase();
+            const formMatch = forms.find(f => cleanText(f.name).toLowerCase() === itemFormStr);
             if (formMatch) {
               resolvedForm = formMatch.id;
             } else {
@@ -299,9 +292,10 @@ export default function BatchOnboardingModal({ isOpen, onClose, onSuccess, targe
 
         let resolvedClassDesignation = '';
         if (role === 'STAFF') {
-          if (item.designation && item.designation.trim().toUpperCase() === 'CLASS_TEACHER') {
+          if (item.designation && String(item.designation).trim().toUpperCase() === 'CLASS_TEACHER') {
             if (item.class_designation) {
-              const formMatch = forms.find(f => f.name?.toLowerCase() === item.class_designation.toLowerCase());
+              const classDesStr = cleanText(item.class_designation).toLowerCase();
+              const formMatch = forms.find(f => cleanText(f.name).toLowerCase() === classDesStr);
               if (formMatch) {
                 resolvedClassDesignation = formMatch.id;
               } else {
@@ -323,63 +317,56 @@ export default function BatchOnboardingModal({ isOpen, onClose, onSuccess, targe
             currentWarnings.push(`Row ${rowNum}: Date of Birth "${item.date_of_birth}" is an invalid format. Use DD/MM/YYYY or YYYY-MM-DD.`);
             criticalErrorFound = true;
           } else {
-            const d = new Date(smartDate);
-            if (isNaN(d.getTime())) {
-              currentWarnings.push(`Row ${rowNum}: Date of Birth "${item.date_of_birth}" is not a real calendar date.`);
-              criticalErrorFound = true;
-            } else {
-              resolvedDateOfBirth = smartDate;
-            }
+            resolvedDateOfBirth = smartDate;
           }
         }
 
         // Format student or staff payload structure
         const mapped = {};
         if (role === 'STUDENT') {
-          mapped.user_first_name = item.first_name || '';
-          mapped.user_last_name = item.last_name || '';
-          mapped.user_other_names = item.other_names || '';
-          mapped.user_email = item.email || '';
-          mapped.other_names = item.other_names || '';
-          mapped.gender = (item.gender || 'MALE').toUpperCase();
+          mapped.user_first_name = String(item.first_name || '').trim();
+          mapped.user_last_name = String(item.last_name || '').trim();
+          mapped.user_other_names = String(item.other_names || '').trim();
+          mapped.user_email = String(item.email || '').trim();
+          mapped.other_names = String(item.other_names || '').trim();
+          mapped.gender = (String(item.gender || 'MALE')).toUpperCase();
           mapped.date_of_birth = resolvedDateOfBirth;
-          mapped.enrollment_type = (item.enrollment_type || 'DAY').toUpperCase();
+          mapped.enrollment_type = (String(item.enrollment_type || 'DAY')).toUpperCase();
           mapped.department = resolvedDept;
           mapped.form = resolvedForm;
           mapped.guardian_title = 'Mr.';
-          mapped.guardian_name = item.guardian_name || 'Guardian';
+          mapped.guardian_name = String(item.guardian_name || 'Guardian').trim();
           mapped.guardian_relationship = 'GUARDIAN';
-          mapped.guardian_phone = item.guardian_phone || '';
-          mapped.residential_address = item.residential_address || '';
-          mapped.previous_school = item.previous_school || '';
-          mapped.formName = item.form || '';
+          mapped.guardian_phone = formatPhoneNumber(item.guardian_phone);
+          mapped.residential_address = String(item.residential_address || '').trim();
+          mapped.previous_school = String(item.previous_school || '').trim();
+          mapped.formName = String(item.form || '').trim();
         } else {
-          mapped.user_first_name = item.first_name || '';
-          mapped.user_last_name = item.last_name || '';
-          mapped.user_other_names = item.other_names || '';
-          mapped.user_email = item.email || '';
-          mapped.gender = (item.gender || 'MALE').toUpperCase();
+          mapped.user_first_name = String(item.first_name || '').trim();
+          mapped.user_last_name = String(item.last_name || '').trim();
+          mapped.user_other_names = String(item.other_names || '').trim();
+          mapped.user_email = String(item.email || '').trim();
+          mapped.gender = (String(item.gender || 'MALE')).toUpperCase();
           mapped.date_of_birth = resolvedDateOfBirth;
-          mapped.nationality = (item.nationality || 'GHANAIAN').toUpperCase();
-          mapped.national_id = item.national_id || '';
-          mapped.marital_status = (item.marital_status || 'SINGLE').toUpperCase();
-          mapped.designation = (item.designation || 'SUBJECT_TEACHER').toUpperCase();
+          mapped.nationality = (String(item.nationality || 'GHANAIAN')).toUpperCase();
+          mapped.national_id = String(item.national_id || '').trim();
+          mapped.marital_status = (String(item.marital_status || 'SINGLE')).toUpperCase();
+          mapped.designation = (String(item.designation || 'SUBJECT_TEACHER')).toUpperCase();
           mapped.class_designation = resolvedClassDesignation;
-          mapped.qualification = (item.qualification || 'DEGREE').toUpperCase();
-          mapped.staff_category = (item.staff_category || 'TEACHING').toUpperCase();
+          mapped.qualification = (String(item.qualification || 'DEGREE')).toUpperCase();
+          mapped.staff_category = (String(item.staff_category || 'TEACHING')).toUpperCase();
           if (mapped.staff_category === 'TEACHING') {
-            mapped.specialization = (item.specialization || 'GENERAL').toUpperCase();
+            mapped.specialization = (String(item.specialization || 'GENERAL')).toUpperCase();
           } else {
             mapped.specialization = 'OTHER'; // Default for non-teaching
           }
-          // Convenience mapping: normalize common specialization labels to backend canonical keys.
           mapped.specialization = mapSpecializationAlias(item.specialization || 'GENERAL');
           mapped.department = resolvedDept;
-          mapped.emergency_contact_name = item.emergency_contact_name || 'Emergency Contact';
-          mapped.emergency_contact_phone = item.emergency_contact_phone || '';
-          mapped.employment_type = (item.employment_type || 'FULL_TIME').toUpperCase();
-          mapped.teaching_assignments = item.teaching_assignments || '';
-          mapped.formName = item.class_designation || '';
+          mapped.emergency_contact_name = String(item.emergency_contact_name || 'Emergency Contact').trim();
+          mapped.emergency_contact_phone = formatPhoneNumber(item.emergency_contact_phone);
+          mapped.employment_type = (String(item.employment_type || 'FULL_TIME')).toUpperCase();
+          mapped.teaching_assignments = cleanText(item.teaching_assignments);
+          mapped.formName = String(item.class_designation || '').trim();
         }
 
         resolvedRows.push(mapped);
@@ -389,7 +376,7 @@ export default function BatchOnboardingModal({ isOpen, onClose, onSuccess, targe
       setParsedRows(resolvedRows);
       setHasCriticalErrors(criticalErrorFound);
     };
-    reader.readAsText(selectedFile);
+    reader.readAsArrayBuffer(selectedFile);
   };
 
   const handleStartImport = async () => {
@@ -493,15 +480,10 @@ export default function BatchOnboardingModal({ isOpen, onClose, onSuccess, targe
       r.error || ''
     ]);
 
-    const csvContent = [headers.join(','), ...rows.map(row => row.map(val => `"${val.replace(/"/g, '""')}"`).join(','))].join('\n');
-    const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
-    const url = URL.createObjectURL(blob);
-    const link = document.createElement('a');
-    link.href = url;
-    link.setAttribute('download', `Imported_${role.toLowerCase()}s_credentials_${new Date().toISOString().split('T')[0]}.csv`);
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
+    const wb = XLSX.utils.book_new();
+    const ws = XLSX.utils.aoa_to_sheet([headers, ...rows]);
+    XLSX.utils.book_append_sheet(wb, ws, 'Credentials');
+    XLSX.writeFile(wb, `Imported_${role.toLowerCase()}s_credentials_${new Date().toISOString().split('T')[0]}.xlsx`);
   };
 
   const downloadFailedRowsOnly = () => {
@@ -534,15 +516,10 @@ export default function BatchOnboardingModal({ isOpen, onClose, onSuccess, targe
       }
     });
 
-    const csvContent = [headers.join(','), ...rows.map(row => row.map(val => `"${(val || '').toString().replace(/"/g, '""')}"`).join(','))].join('\n');
-    const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
-    const url = URL.createObjectURL(blob);
-    const link = document.createElement('a');
-    link.href = url;
-    link.setAttribute('download', `Failed_Onboarding_Rows_${new Date().toISOString().split('T')[0]}.csv`);
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
+    const wb = XLSX.utils.book_new();
+    const ws = XLSX.utils.aoa_to_sheet([headers, ...rows]);
+    XLSX.utils.book_append_sheet(wb, ws, 'Failed Rows');
+    XLSX.writeFile(wb, `Failed_Onboarding_Rows_${new Date().toISOString().split('T')[0]}.xlsx`);
   };
 
   const copyToClipboard = (text) => {
@@ -610,10 +587,10 @@ export default function BatchOnboardingModal({ isOpen, onClose, onSuccess, targe
           <div className="batch-instructions-card">
             <h4 className="card-title">Institutional Formatting Rules</h4>
             <p className="card-desc">
-              Prepare a CSV file according to the template columns. The template includes <strong>[HINT]</strong> and <strong>[SAMPLE]</strong> rows with valid options for departments and classes—you can safely leave them in, the system will ignore them!
+              Prepare an Excel (.xlsx) file according to the template columns. The template includes <strong>[HINT]</strong> and <strong>[SAMPLE]</strong> rows with valid options for departments and classes—you can safely leave them in, the system will ignore them!
             </p>
             <PremiumButton type="button" variant="glass" size="sm" onClick={() => downloadTemplate(role)}>
-              <FileText className="icon-sm u-mr-2" /> Download Sample Template CSV
+              <FileText className="icon-sm u-mr-2" /> Download Sample Template Excel
             </PremiumButton>
           </div>
 
@@ -698,13 +675,13 @@ export default function BatchOnboardingModal({ isOpen, onClose, onSuccess, targe
               ref={fileInputRef}
               type="file"
               id="csv-file-upload"
-              accept=".csv"
+              accept=".xlsx,.csv"
               onChange={handleFileChange}
               hidden
             />
             <label htmlFor="csv-file-upload" className={`upload-drop-zone ${file ? 'has-file' : ''}`}>
               <Upload className="upload-icon-pulse" size={32} />
-              <span>{file ? `File Ready: ${file.name}` : 'Drag & Drop CSV File here or Click to Browse'}</span>
+              <span>{file ? `File Ready: ${file.name}` : 'Drag & Drop Excel/CSV File here or Click to Browse'}</span>
             </label>
           </div>
 
@@ -861,7 +838,7 @@ export default function BatchOnboardingModal({ isOpen, onClose, onSuccess, targe
             <div className="credentials-action-bar u-flex-between u-gap-4 u-mb-4 u-p-3 u-bg-white-5 u-rounded">
               <span className="u-text-xs u-font-bold u-text-accent-gold u-uppercase">Auto-Generated Credentials Vault</span>
               <PremiumButton type="button" variant="primary" size="sm" onClick={downloadCredentialsReport}>
-                <FileText className="icon-sm u-mr-2" /> Download Credentials List CSV
+                <FileText className="icon-sm u-mr-2" /> Download Credentials List Excel
               </PremiumButton>
             </div>
           )}
@@ -921,7 +898,7 @@ export default function BatchOnboardingModal({ isOpen, onClose, onSuccess, targe
           <div className="modal-action-row u-mt-6">
             {failureCount > 0 && (
               <PremiumButton type="button" variant="glass" style={{ flex: 1 }} onClick={downloadFailedRowsOnly}>
-                <AlertTriangle className="icon-sm u-mr-2 u-text-accent-gold" /> Download Failed Rows CSV
+                <AlertTriangle className="icon-sm u-mr-2 u-text-accent-gold" /> Download Failed Rows Excel
               </PremiumButton>
             )}
             <PremiumButton type="button" variant="primary" style={{ flex: 2 }} onClick={handleClose}>

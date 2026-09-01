@@ -50,6 +50,32 @@ class School(models.Model):
         help_text="Enable Advanced Enterprise Finance capabilities (Accounting Core, Fiscal Controls, etc.)"
     )
 
+    # --- Communication & SMS Configurations ---
+    enable_attendance_sms = models.BooleanField(
+        default=False,
+        help_text="Enable automatic SMS notifications to parents for daily attendance."
+    )
+    hubtel_sender_id = models.CharField(
+        max_length=11, 
+        default="GenesisOS",
+        help_text="Registered Hubtel Sender ID (max 11 characters). Must be approved by Telecoms."
+    )
+    sms_template_present = models.CharField(
+        max_length=160,
+        default="Notice from {school}: {student} is present in school today ({date}).",
+        help_text="Available tags: {school}, {student}, {date}"
+    )
+    sms_template_absent = models.CharField(
+        max_length=160,
+        default="Notice from {school}: {student} was marked ABSENT today ({date}). Please contact us if unaware.",
+        help_text="Available tags: {school}, {student}, {date}"
+    )
+    sms_template_late = models.CharField(
+        max_length=160,
+        default="Notice from {school}: {student} arrived LATE today ({date}).",
+        help_text="Available tags: {school}, {student}, {date}"
+    )
+
     created_at = models.DateTimeField(auto_now_add=True)
 
     class Meta:
@@ -420,13 +446,19 @@ class SchoolSubscription(models.Model):
         TRIALING = 'TRIALING', 'Trialing'
         FREE_LAUNCH = 'FREE_LAUNCH', 'Free Launch'
 
+    class Package(models.TextChoices):
+        CORE = 'CORE', 'Core'
+        CONVENIENCE = 'CONVENIENCE', 'Convenience'
+        SUPER_INTELLIGENCE = 'SUPER_INTELLIGENCE', 'Super Intelligence'
+
     school = models.OneToOneField(
         School, 
         on_delete=models.CASCADE, 
         related_name='subscription'
     )
     status = models.CharField(max_length=20, choices=Status.choices, default=Status.FREE_LAUNCH)
-    price_per_student = models.DecimalField(max_digits=10, decimal_places=2, default=30.00, help_text="Configurable price per student per year.")
+    package = models.CharField(max_length=50, choices=Package.choices, default=Package.CORE)
+    price_per_student = models.DecimalField(max_digits=10, decimal_places=2, default=8.00, help_text="Configurable price per student per term/year.")
     paystack_customer_code = models.CharField(max_length=100, blank=True, null=True)
     paystack_subscription_code = models.CharField(max_length=100, blank=True, null=True)
     current_period_end = models.DateTimeField(blank=True, null=True, help_text="When the current subscription cycle ends.")
@@ -437,8 +469,12 @@ class SchoolSubscription(models.Model):
     class Meta:
         db_table = 'portal_schoolsubscription'
 
+    @property
+    def can_send_sms(self):
+        return True
+
     def __str__(self):
-        return f"{self.school.name} - {self.status}"
+        return f"{self.school.name} - {self.status} ({self.get_package_display()})"
 
 
 class SubscriptionInvoice(models.Model):

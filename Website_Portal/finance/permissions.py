@@ -43,10 +43,17 @@ class FinancePermissions:
         user.has_perm(f"finance.{FinancePermissions.VIEW_DASHBOARD}")
     """
 
-    # 15 Consolidated Permissions
+    # Aggregated "Supervisor" Permissions
     VIEW_DASHBOARD = "view_dashboard"
     MANAGE_BILLING = "manage_billing"
     MANAGE_COLLECTIONS = "manage_collections"
+
+    # Cashier Session granular permissions (Phase 5 harden)
+    # A user holding MANAGE_COLLECTIONS implicitly grants all of these.
+    OPEN_CASH_SESSION = "open_cash_session"
+    CLOSE_CASH_SESSION = "close_cash_session"
+    REVIEW_CASH_SESSION = "review_cash_session"
+    VIEW_CASHIER_SESSIONS = "view_cashier_sessions"
     VIEW_STUDENT_ACCOUNTS = "view_student_accounts"
     MANAGE_STUDENT_ACCOUNTS = "manage_student_accounts"
     VIEW_EXPENSES = "view_expenses"
@@ -64,6 +71,7 @@ class FinancePermissions:
     # Convenience: All codenames (for the status API permissions map)
     ALL_CODENAMES = [
         VIEW_DASHBOARD, MANAGE_BILLING, MANAGE_COLLECTIONS,
+        OPEN_CASH_SESSION, CLOSE_CASH_SESSION, REVIEW_CASH_SESSION, VIEW_CASHIER_SESSIONS,
         VIEW_STUDENT_ACCOUNTS, MANAGE_STUDENT_ACCOUNTS, VIEW_EXPENSES,
         MANAGE_EXPENSES, APPROVE_EXPENSES, VIEW_CASHBOOK, MANAGE_CASHBOOK,
         MANAGE_BANK_ACCOUNTS, VIEW_REPORTS, EXPORT_REPORTS,

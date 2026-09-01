@@ -250,13 +250,35 @@ class FinanceSettings(FinanceAuditableModel):
             "Chart of Accounts, Journals, General Ledger, Accounting Periods, "
             "Fiscal Calendar, Posting Rules, and Financial Events."
         ),
-    )
+        )
     enable_enterprise_modules = models.BooleanField(
         default=False,
         help_text=(
             "Show enterprise modules on the Finance Dashboard: "
             "Executive Dashboard, Budgeting, Fixed Assets, Grants & Funds, "
             "Bank Reconciliation, and Procurement."
+        ),
+    )
+    momo_variance_tolerance = models.DecimalField(
+        max_digits=10,
+        decimal_places=2,
+        default=Decimal('0.00'),
+        help_text=(
+            "Allowed difference (in minor currency units) between the counted "
+            "MoMo wallet balance and the system total before a session is "
+            "flagged DISCREPANCY. Default 0.00 = must reconcile exactly. "
+            "Phase 6: Cash Drawer Completion."
+        ),
+    )
+    bank_variance_tolerance = models.DecimalField(
+        max_digits=10,
+        decimal_places=2,
+        default=Decimal('0.00'),
+        help_text=(
+            "Allowed difference between counted bank/cheque deposits and the "
+            "system total before a session is flagged DISCREPANCY. "
+            "Default 0.00 = must reconcile exactly. "
+            "Phase 6: Cash Drawer Completion."
         ),
     )
 
@@ -271,6 +293,11 @@ class FinanceSettings(FinanceAuditableModel):
             ("view_dashboard", "View Finance Dashboard"),
             ("manage_billing", "Manage Billing (Fee Categories, Structures, Charges)"),
             ("manage_collections", "Manage Collections (Collect Fees, Reversals, Cashier Sessions)"),
+            # Cashier Session granular permissions (Phase 5 harden)
+            ("open_cash_session", "Open a Cashier Session"),
+            ("close_cash_session", "Close a Cashier Session"),
+            ("review_cash_session", "Review a Cashier Session Discrepancy"),
+            ("view_cashier_sessions", "View Cashier Sessions"),
             ("view_student_accounts", "View Student Financial Records"),
             ("manage_student_accounts", "Manage Student Financial Records"),
             ("view_expenses", "View Expenses"),

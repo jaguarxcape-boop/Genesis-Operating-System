@@ -10,26 +10,32 @@
 
 :root {
   /* Register Specific Light Theme Variables for Desktop */
-  --reg-bg: #F6F7F9;
-  --reg-surface: #FFFFFF;
-  --reg-border: #E5E7EB;
-  --reg-border-strong: #D1D5DB;
+  --reg-bg: #eef2f6; /* Neumorphic Base */
+  --reg-surface: #eef2f6;
+  --reg-border: #d1d9e6;
+  --reg-border-strong: #c8d0e7;
   
-  --reg-text-main: #111827;
-  --reg-text-muted: #6B7280;
-  --reg-text-faint: #9CA3AF;
+  --reg-text-main: #2d3748;
+  --reg-text-muted: #718096;
+  --reg-text-faint: #a0aec0;
   
-  /* Attendance State Colors */
-  --state-present: #10B981;
-  --state-present-bg: rgba(16, 185, 129, 0.1);
-  --state-absent: #EF4444;
-  --state-absent-bg: rgba(239, 68, 68, 0.1);
-  --state-late: #F59E0B;
-  --state-late-bg: rgba(245, 158, 11, 0.1);
-  --state-excused: #3B82F6;
-  --state-excused-bg: rgba(59, 130, 246, 0.1);
-  --state-empty: #F3F4F6;
-  --state-empty-border: #D1D5DB;
+  /* Neumorphic Shadows */
+  --neu-shadow-raised: 6px 6px 12px #c8d0e7, -6px -6px 12px #ffffff;
+  --neu-shadow-inset: inset 4px 4px 8px #c8d0e7, inset -4px -4px 8px #ffffff;
+  --neu-shadow-hover: 2px 2px 5px #c8d0e7, -2px -2px 5px #ffffff;
+  --neu-shadow-floating: 10px 10px 20px rgba(0,0,0,0.05), -10px -10px 20px #ffffff;
+
+  /* Attendance State Colors - Softened for Neumorphism */
+  --state-present: #38A169;
+  --state-present-bg: #e6f6ec;
+  --state-absent: #E53E3E;
+  --state-absent-bg: #fdeded;
+  --state-late: #DD6B20;
+  --state-late-bg: #fdf2e8;
+  --state-excused: #3182CE;
+  --state-excused-bg: #eaf3fb;
+  --state-empty: #eef2f6;
+  --state-empty-border: transparent;
 }
 
 /* Base Container */
@@ -613,67 +619,6 @@
     font-family: var(--font-family-base, sans-serif);
   }
   
-  /* 1. Register Identity */
-  .register-identity {
-    background: var(--reg-surface);
-    border: 1px solid var(--reg-border);
-    border-radius: 8px;
-    padding: 24px;
-    text-align: center;
-    margin-bottom: 24px;
-    position: relative;
-    box-shadow: 0 1px 3px rgba(0,0,0,0.05);
-  }
-  
-  /* Decorative inner border for official feel */
-  .register-identity-inner {
-    border: 1px solid var(--reg-border-strong);
-    padding: 24px;
-  }
-  
-  .register-identity-school {
-    font-family: 'Times New Roman', Times, serif;
-    font-size: 24px;
-    text-transform: uppercase;
-    font-weight: bold;
-    margin: 0 0 8px 0;
-    letter-spacing: 0.05em;
-  }
-  
-  .register-identity-title {
-    font-size: 14px;
-    text-transform: uppercase;
-    font-weight: 600;
-    margin: 0 0 24px 0;
-    color: var(--reg-text-muted);
-  }
-  
-  .register-identity-grid {
-    display: flex;
-    justify-content: center;
-    gap: 48px;
-    flex-wrap: wrap;
-  }
-  
-  .identity-item {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 4px;
-  }
-  
-  .identity-label {
-    font-size: 10px;
-    text-transform: uppercase;
-    font-weight: 700;
-    color: var(--reg-text-faint);
-  }
-  
-  .identity-value {
-    font-size: 14px;
-    font-weight: 500;
-  }
-
   /* 2. Controls Area (Header, Summary, Nav) */
   .register-controls-area {
     margin-bottom: 24px;
@@ -707,33 +652,36 @@
     display: flex;
     align-items: center;
     gap: 8px;
-    padding: 8px 16px;
-    border-radius: 6px;
+    padding: 10px 20px;
+    border-radius: 20px;
     font-size: 13px;
     font-weight: 600;
     cursor: pointer;
-    transition: all 0.2s;
-  }
-  
-  .btn-secondary {
+    transition: all 0.2s ease;
+    border: none;
     background: var(--reg-surface);
-    border: 1px solid var(--reg-border);
     color: var(--reg-text-main);
+    box-shadow: var(--neu-shadow-raised);
   }
   
-  .btn-secondary:hover {
-    background: var(--reg-bg);
+  .btn-secondary:hover, .btn-magic:hover {
+    box-shadow: var(--neu-shadow-hover);
+    transform: translateY(1px);
+  }
+  
+  .btn-secondary:active, .btn-magic:active {
+    box-shadow: var(--neu-shadow-inset);
+    transform: translateY(2px);
   }
   
   .btn-magic {
-    background: var(--color-primary, #1a5490);
-    border: 1px solid transparent;
-    color: white;
+    color: var(--color-primary, #3b82f6);
   }
   
   .btn-magic:disabled {
     opacity: 0.5;
     cursor: not-allowed;
+    box-shadow: none;
   }
   
   /* Summary */
@@ -745,12 +693,13 @@
   
   .summary-item {
     background: var(--reg-surface);
-    border: 1px solid var(--reg-border);
-    border-radius: 6px;
-    padding: 10px 16px;
+    border: none;
+    border-radius: 16px;
+    padding: 12px 20px;
     display: flex;
     align-items: center;
     gap: 12px;
+    box-shadow: var(--neu-shadow-raised);
   }
   
   .s-label {
@@ -824,20 +773,7 @@
     margin-bottom: 32px;
   }
   
-  .bulk-action-bar {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    padding: 12px 24px;
-    background: rgba(59, 130, 246, 0.05);
-    border-bottom: 1px solid var(--reg-border);
-  }
-  
-  .bulk-info {
-    font-size: 14px;
-    font-weight: 600;
-    color: var(--color-primary, #1a5490);
-  }
+
   
   .btn-primary {
     background: var(--color-primary, #1a5490);
@@ -849,18 +785,33 @@
     cursor: pointer;
   }
   
-  /* Desktop Table */
   .register-table.desktop {
     width: 100%;
-    border-collapse: collapse;
+    border-collapse: separate;
+    border-spacing: 0 10px;
     min-width: 800px;
   }
   
   .register-table.desktop th,
   .register-table.desktop td {
     padding: 12px 16px;
-    border-bottom: 1px solid var(--reg-border);
-    border-right: 1px solid var(--reg-border);
+    border: none;
+    background: var(--reg-surface);
+  }
+  
+  .register-table.desktop tbody tr {
+    box-shadow: var(--neu-shadow-raised);
+    border-radius: 20px;
+  }
+  
+  .register-table.desktop tbody td:first-child {
+    border-top-left-radius: 20px;
+    border-bottom-left-radius: 20px;
+  }
+  
+  .register-table.desktop tbody td:last-child {
+    border-top-right-radius: 20px;
+    border-bottom-right-radius: 20px;
   }
   
   .register-table.desktop th:last-child,
@@ -869,7 +820,7 @@
   }
   
   .register-table.desktop thead th {
-    background: var(--reg-bg);
+    background: transparent;
     color: var(--reg-text-muted);
     font-size: 11px;
     text-transform: uppercase;
@@ -883,7 +834,7 @@
   .th-sticky, .td-sticky {
     position: sticky;
     z-index: 11;
-    background: var(--reg-surface);
+    background: inherit;
   }
   
   .register-table.desktop thead .th-sticky {
@@ -891,13 +842,12 @@
     z-index: 12;
   }
   
-  .th-select, .td-select { left: 0; width: 40px; text-align: center; }
-  .th-index, .td-index { left: 40px; width: 40px; text-align: center; color: var(--reg-text-faint); }
-  .th-student, .td-student { left: 80px; width: 220px; font-weight: 600; }
+  .th-index, .td-index { left: 0; width: 40px; text-align: center; color: var(--reg-text-faint); }
+  .th-student, .td-student { left: 40px; width: 220px; font-weight: 600; }
   
-  /* After last sticky col, add a stronger border */
+  /* After last sticky col, remove the strong border */
   .th-student, .td-student {
-    border-right: 2px solid var(--reg-border-strong) !important;
+    border-right: none !important;
   }
   
   .student-name-text {
@@ -948,23 +898,35 @@
     height: 40px;
   }
   
-  /* Mark Cell Button */
+  /* Mark Cell Button - Neumorphic */
   .mark-cell-btn {
-    width: 100%;
-    height: 38px;
-    border-radius: 4px;
-    border: 1px solid transparent;
+    width: 32px;
+    height: 32px;
+    margin: 0 auto;
+    border-radius: 50%;
+    border: none;
     font-family: var(--font-family-mono, monospace);
-    font-size: 16px;
+    font-size: 14px;
     font-weight: bold;
     cursor: pointer;
-    background: transparent;
-    transition: all 0.1s;
+    background: var(--reg-surface);
+    color: var(--reg-text-muted);
+    box-shadow: var(--neu-shadow-raised);
+    transition: all 0.2s ease;
+    display: flex;
+    align-items: center;
+    justify-content: center;
   }
   
   .mark-cell-btn:hover:not(.readonly) {
-    background: var(--reg-bg);
-    border-color: var(--reg-border);
+    box-shadow: var(--neu-shadow-hover);
+    transform: translateY(1px);
+  }
+  
+  .mark-cell-btn.state-present,
+  .mark-cell-btn.state-other {
+    box-shadow: var(--neu-shadow-inset);
+    transform: translateY(1px);
   }
   
   .mark-cell-btn:focus-visible {
@@ -986,11 +948,13 @@
   
   .closing-badge {
     background: var(--reg-surface);
-    border: 1px solid var(--reg-border);
-    padding: 4px 8px;
+    border: none;
+    padding: 6px 12px;
     border-radius: 12px;
     font-size: 11px;
+    font-weight: 700;
     display: inline-block;
+    box-shadow: var(--neu-shadow-inset);
   }
   
   /* Save Experience Bar */
@@ -999,9 +963,11 @@
     align-items: center;
     justify-content: space-between;
     background: var(--reg-surface);
-    border: 1px solid var(--reg-border);
-    border-radius: 8px;
+    border: none;
+    border-radius: 16px;
     padding: 16px 24px;
+    margin-top: 24px;
+    box-shadow: var(--neu-shadow-raised);
   }
   
   .save-status-indicator {
@@ -1071,19 +1037,7 @@
   .th-select, .td-select {
     display: none !important;
   }
-  
-  .register-identity {
-    border: none !important;
-    box-shadow: none !important;
-    padding: 0 !important;
-    margin-bottom: 20px !important;
-  }
-  
-  .register-identity-inner {
-    border: 2px solid black !important;
-    padding: 15px !important;
-  }
-  
+
   .register-table-wrapper {
     border: none !important;
     box-shadow: none !important;
@@ -1114,12 +1068,159 @@
   
   .closing-badge {
     border: none !important;
-    padding: 0 !important;
   }
 }
+
+/* Modern UI Enhancements */
+.register-table tbody tr {
+  transition: background-color 0.2s ease, transform 0.2s ease;
+}
+
+.register-table tbody tr:hover {
+  background: rgba(255, 255, 255, 0.03) !important;
+}
+
+
 
 /* UX Enhancement Styles */
 .row-focused td { background-color: rgba(59, 130, 246, 0.1) !important; border-top: 1px solid var(--color-primary, #3b82f6) !important; border-bottom: 1px solid var(--color-primary, #3b82f6) !important; }
 .filter-toggle-btn { background: none; border: none; padding: 8px; border-radius: 8px; cursor: pointer; display: flex; align-items: center; justify-content: center; }
 .filter-toggle-btn.active { background-color: rgba(59, 130, 246, 0.1); }
 .desktop-search-filter { background: var(--color-surface, #1e293b); padding: 4px 12px; border-radius: 8px; border: 1px solid var(--border-color, #334155); }
+
+/* SMS Notification Modal */
+.sms-modal-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background-color: rgba(15, 23, 42, 0.7);
+  backdrop-filter: blur(4px);
+}
+.sms-modal-content {
+  background-color: var(--neu-surface, #ffffff);
+  border-radius: 16px;
+  box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+  padding: 24px;
+  width: 100%;
+  max-width: 28rem;
+  margin: 0 16px;
+  color: var(--neu-text, #334155);
+}
+.sms-modal-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: var(--color-primary, #4f46e5);
+  margin-bottom: 16px;
+}
+.sms-modal-header h3 {
+  font-size: 1.25rem;
+  font-weight: 600;
+  margin: 0;
+}
+.sms-modal-body-text {
+  color: var(--neu-text-secondary, #475569);
+  margin-bottom: 24px;
+  line-height: 1.625;
+}
+.sms-modal-alert {
+  background-color: rgba(245, 158, 11, 0.1);
+  border: 1px solid rgba(245, 158, 11, 0.2);
+  border-radius: 8px;
+  padding: 16px;
+  margin-bottom: 24px;
+  color: #b45309;
+  font-size: 0.875rem;
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+}
+.sms-modal-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 12px;
+}
+.sms-modal-btn {
+  padding: 8px 16px;
+  font-weight: 500;
+  border-radius: 8px;
+  transition: all 0.2s;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  border: none;
+}
+.sms-modal-btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+.sms-modal-btn-secondary {
+  color: var(--neu-text, #334155);
+  background-color: var(--neu-surface-raised, #f1f5f9);
+}
+.sms-modal-btn-secondary:hover:not(:disabled) {
+  background-color: var(--neu-surface-pressed, #e2e8f0);
+}
+.sms-modal-btn-primary {
+  color: #ffffff;
+  background-color: var(--color-primary, #4f46e5);
+  box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+}
+.sms-modal-btn-primary:hover:not(:disabled) {
+  background-color: var(--color-primary-dark, #4338ca);
+}
+
+/* ========================================= */
+/* SURGICAL UI REFINEMENTS (TODAY & STICKY BAR) */
+/* ========================================= */
+
+.active-day-col {
+  background-color: rgba(99, 102, 241, 0.08) !important;
+  border-top-left-radius: 12px;
+  border-top-right-radius: 12px;
+}
+
+.inactive-day-col {
+  opacity: 0.6;
+}
+
+.active-day-td {
+  background-color: rgba(99, 102, 241, 0.03) !important;
+  border-left: 1px solid rgba(99, 102, 241, 0.2);
+  border-right: 1px solid rgba(99, 102, 241, 0.2);
+}
+
+.inactive-day-td {
+  opacity: 0.7;
+}
+
+/* Make Today's button slightly more prominent */
+.active-day-td .mark-cell-btn {
+  transform: scale(1.05);
+  box-shadow: var(--neu-shadow-sm);
+}
+
+.sticky-action-bar {
+  position: sticky;
+  bottom: 24px;
+  z-index: 100;
+  margin-top: 32px;
+  display: flex;
+  justify-content: flex-end;
+}
+
+.action-bar-content {
+  background: var(--neu-surface);
+  border: 1px solid var(--neu-surface-inset);
+  border-radius: 16px;
+  padding: 16px 24px;
+  display: flex;
+  align-items: center;
+  gap: 32px;
+  box-shadow: 0 10px 40px -10px rgba(0,0,0,0.2);
+  backdrop-filter: blur(8px);
+}

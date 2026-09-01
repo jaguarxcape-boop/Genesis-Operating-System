@@ -78,6 +78,7 @@ export default function StaffGradeEntry() {
   // Derived State
   const dirtyCount = students.filter(s => s.isDirty).length
   const incompleteCount = students.filter(s => s.status !== 'COMPLETE').length
+  const isWindowClosed = gradingStatus && !gradingStatus.ca_open && !gradingStatus.exam_open
 
   const criteriaLabels = criteria?.labels || {
     test_1: 'Test 1',
@@ -151,6 +152,12 @@ export default function StaffGradeEntry() {
   const handleImportExcel = async (e) => {
     const file = e.target.files[0]
     if (!file) return
+
+    if (isWindowClosed) {
+      notify({ type: 'error', message: 'Grading window is closed. Imports are disabled.' })
+      e.target.value = ''
+      return
+    }
 
     setIsImporting(true)
     setImportResult(null)
@@ -263,6 +270,11 @@ export default function StaffGradeEntry() {
   }
 
   const handleSave = async () => {
+    if (isWindowClosed) {
+      notify({ type: 'error', message: 'Grading window is closed. Saves are disabled.' })
+      return
+    }
+
     const dirtyStudents = students.filter(s => s.isDirty)
     if (dirtyStudents.length === 0) return
 
@@ -412,6 +424,15 @@ export default function StaffGradeEntry() {
     <div className="premium-grade-entry">
       {/* Removed old notification banner - now using usePremiumNotification */}
 
+      {isWindowClosed && (
+        <div className="alert-banner window-closed-banner" style={{ backgroundColor: '#fee2e2', color: '#991b1b', padding: '12px 16px', display: 'flex', alignItems: 'center', gap: '8px', borderBottom: '1px solid #fecaca' }}>
+          <AlertCircle size={20} />
+          <span>
+            <strong>Grading Window Closed:</strong> You cannot edit or submit grades at this time. Please contact the administrator to request an extension.
+          </span>
+        </div>
+      )}
+
       <header className="grade-header">
         <div className="header-zone-nav">
           <button className="btn-back-circle" onClick={() => navigate(PATHS.STAFF.ASSIGNMENTS)} title="Back">
@@ -458,9 +479,9 @@ export default function StaffGradeEntry() {
                       accept=".xlsx" 
                       onChange={handleImportExcel}
                       hidden
-                      disabled={isImporting}
+                      disabled={isImporting || isWindowClosed}
                     />
-                    <label htmlFor="header-upload" className={`btn-item-action ${isImporting ? 'importing disabled' : ''} ${importSuccess ? 'import-success' : ''}`}>
+                    <label htmlFor="header-upload" className={`btn-item-action ${(isImporting || isWindowClosed) ? 'importing disabled' : ''} ${importSuccess ? 'import-success' : ''}`}>
                       {isImporting ? (
                         <Loader2 className="spinner" size={16} />
                       ) : importSuccess ? (
@@ -490,7 +511,7 @@ export default function StaffGradeEntry() {
                  <button 
                    className="btn-save-premium" 
                    onClick={handleSave}
-                   disabled={saving || dirtyCount === 0 || isLocked}
+                   disabled={saving || dirtyCount === 0 || isLocked || isWindowClosed}
                  >
                    {saving ? <Loader2 className="spinner" size={16} /> : <Save size={16} />}
                    <span>{saving ? 'Saving...' : 'Commit'}</span>

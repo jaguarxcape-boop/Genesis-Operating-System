@@ -70,18 +70,18 @@ const useCashierStore = create((set, get) => ({
         }
     },
 
-    closeSession: async (sessionId, actualCash, notes) => {
+    closeSession: async (sessionId, actualCash, actualMomo, actualBank, notes) => {
         set({ isLoading: true, error: null });
         try {
             const response = await fetch(`${API_BASE_URL}/finance/cashier-sessions/${sessionId}/close/`, {
                 method: 'POST',
                 headers: get().getHeaders(),
-                body: JSON.stringify({ actual_cash: actualCash, notes })
+                body: JSON.stringify({ actual_cash: actualCash, actual_momo: actualMomo, actual_bank: actualBank, notes })
             });
             if (response.ok) {
                 const data = await response.json();
                 set({ activeSession: null, sessionSummary: null });
-                return { success: true, session: data.session };
+                return { success: true, session: data };
             } else {
                 const errData = await response.json();
                 throw new Error(errData.error || 'Failed to close session');

@@ -7,6 +7,9 @@ import LeadershipSection from './landing-sections/LeadershipSection';
 import SecuritySection from './landing-sections/SecuritySection';
 import FinalCtaSection from './landing-sections/FinalCtaSection';
 import MarketingFooter from './landing-sections/MarketingFooter';
+import AiCapabilitiesStrip from './landing-sections/AiCapabilitiesStrip';
+import AgentWorkflowSection from './landing-sections/AgentWorkflowSection';
+import PricingSection from './landing-sections/PricingSection';
 import { Link } from 'react-router-dom';
 import { ArrowRight, Gift } from 'lucide-react';
 
@@ -136,14 +139,19 @@ export function LandingPageContent({ dashboardVideos, onBookDemo, onImageZoom, o
   return (
     <>
       <HeroSection onBookDemo={onBookDemo} />
+      {/* AI Capabilities strip immediately after the hero — makes the AI identity unmissable */}
+      <AiCapabilitiesStrip />
       <AmbassadorAnnouncement />
       <StatsSection />
       <ProductVideoSection dashboardVideos={dashboardVideos} onVideoZoom={onVideoZoom} />
       <ProductStorySection onImageZoom={onImageZoom} onVideoZoom={onVideoZoom} />
+      {/* Agentic workflow flow after the story section */}
+      <AgentWorkflowSection />
       <LeadershipSection onImageZoom={onImageZoom} />
       {/* TODO ENABLE THIS STUDENTRECORDSECTION AFTER WE HAVE ENOUGH DATA FOR STUDENTS YEARLY AND INTER-TERM RECORDS */}
      {/* <StudentRecordSection onImageZoom={onImageZoom} /> */}
       <SecuritySection />
+      <PricingSection onBookDemo={onBookDemo} />
       <FinalCtaSection onBookDemo={onBookDemo} />
       <MarketingFooter onOpenLegal={onOpenLegal} />
     </>

@@ -7,16 +7,29 @@ import './PremiumNotification.css';
 
 const NotificationContext = createContext(null);
 
+/**
+ * Smart default durations by toast type.
+ * success/info are brief confirmations; warnings and errors need more reading time.
+ * Callers can override by passing an explicit duration as the third argument to notify().
+ */
+const DURATIONS = {
+  success: 2500,
+  info:    3000,
+  warning: 6000,
+  error:   8000,
+};
+
 export const PremiumNotificationProvider = ({ children }) => {
   const [toasts, setToasts] = useState([]);
   const [confirmConfig, setConfirmConfig] = useState(null);
 
-  const notify = useCallback((message, type = 'info', duration = 5000) => {
+  const notify = useCallback((message, type = 'info', duration) => {
+    const resolvedDuration = duration ?? DURATIONS[type] ?? 5000;
     const id = Math.random().toString(36).substr(2, 9);
-    setToasts((prev) => [...prev, { id, message, type }]);
+    setToasts((prev) => [...prev, { id, message, type, duration: resolvedDuration }]);
     setTimeout(() => {
       setToasts((prev) => prev.filter((t) => t.id !== id));
-    }, duration);
+    }, resolvedDuration);
   }, []);
 
   const confirm = useCallback((title, message, options = {}) => {
@@ -91,6 +104,12 @@ export const PremiumNotificationProvider = ({ children }) => {
                 >
                   <X size={16} />
                 </button>
+
+                {/* Animated progress bar showing remaining display time */}
+                <div
+                  className="toast-progress-bar"
+                  style={{ animationDuration: `${toast.duration}ms` }}
+                />
               </motion.div>
             );
           })}

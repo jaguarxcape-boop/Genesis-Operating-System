@@ -781,6 +781,47 @@ class DashboardView(APIView):
             
             unsubmitted_teachers_count = len(unsubmitted_teachers)
 
+        # Build attendance_today metrics
+        today = timezone.localdate()
+        from attendance.models import ClassAttendanceSession, StudentAttendanceRecord
+        from students.models import StudentSMSLog
+        
+        forms_submitted = ClassAttendanceSession.objects.filter(
+            school=school, 
+            calendar_day__date=today, 
+            is_submitted=True
+        ).count()
+        
+        today_records = StudentAttendanceRecord.objects.filter(
+            school=school, 
+            session__calendar_day__date=today, 
+            is_current=True
+        )
+        present_count = today_records.filter(attendance_status='PRESENT').count()
+        absent_count = today_records.filter(attendance_status='ABSENT').count()
+        late_count = today_records.filter(attendance_status='LATE').count()
+        
+        # Calculate pending notifications (Absent & Late) where no SMS log exists for today
+        pending_records = today_records.filter(attendance_status__in=['ABSENT', 'LATE'])
+        # Find students who already received an SMS for ATTENDANCE today
+        notified_student_ids = StudentSMSLog.objects.filter(
+            student__school=school,
+            category=StudentSMSLog.Category.ATTENDANCE,
+            sent_at__date=today
+        ).values_list('student_id', flat=True)
+        
+        pending_notifications = pending_records.exclude(student_id__in=notified_student_ids).count()
+
+        attendance_today = {
+            "date": today.isoformat(),
+            "total_forms": count_forms,
+            "forms_submitted": forms_submitted,
+            "present": present_count,
+            "absent": absent_count,
+            "late": late_count,
+            "pending_notifications": pending_notifications
+        }
+
         dashboard_data = {
             "role": "ADMIN",
             "readiness_score": score,
@@ -799,6 +840,7 @@ class DashboardView(APIView):
             "roadmap": roadmap,
             "tasks": tasks,
             "loading": False,
+            "attendance_today": attendance_today,
         }
 
         return Response(dashboard_data)

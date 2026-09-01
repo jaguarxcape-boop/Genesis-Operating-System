@@ -12,7 +12,7 @@ const ICON_MAP = {
 export default function OperationalSnapshotWidget({ data = [] }) {
   if (!data || data.length === 0) return null
 
-  return (
+  return ( 
     <div className="dash-snapshot-grid">
       {data.map((metric) => {
         const IconComponent = ICON_MAP[metric.icon] || Activity

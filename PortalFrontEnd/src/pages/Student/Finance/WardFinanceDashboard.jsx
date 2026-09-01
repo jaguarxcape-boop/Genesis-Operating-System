@@ -1,8 +1,9 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { Link } from 'react-router-dom';
 import { API_BASE_URL } from '../../../api/config';
-import { CheckCircle2, AlertCircle, Printer } from 'lucide-react';
+import { CheckCircle2, AlertCircle, Printer, Loader2, X } from 'lucide-react';
 import { useAuthStore } from '../../../store/authStore';
+import { usePremiumNotification } from '../../../context/PremiumNotificationProvider';
 import { PATHS } from '../../../routes/paths';
 import GlassCard from '../../../components/Common/GlassCard';
 import PremiumButton from '../../../components/Common/PremiumButton';
@@ -24,6 +25,20 @@ export default function WardFinanceDashboard() {
   const [error, setError] = useState(null);
   const [paymentError, setPaymentError] = useState(null);
   const [customAmount, setCustomAmount] = useState('');
+
+  const { notify } = usePremiumNotification();
+
+  // ── System ⇄ user communication during the payment lifecycle ──────────────
+  const [verifying, setVerifying] = useState(false);        // overlay shown while the gateway is being confirmed
+  const [paymentResult, setPaymentResult] = useState(null); // final success / not-confirmed / webhook-pending modal
+  const [gatewayNotice, setGatewayNotice] = useState(null); // inline "secure window opened" guidance
+  const [pendingReference, setPendingReference] = useState(null);
+  const verifyingRef = useRef(false);
+
+  const setVerifyingState = (value) => {
+    verifyingRef.current = value;
+    setVerifying(value);
+  };
   
   const [printMode, setPrintMode] = useState('statement');
   const [selectedReceipt, setSelectedReceipt] = useState(null);
@@ -39,9 +54,9 @@ export default function WardFinanceDashboard() {
     }
   }, []);
 
-  const fetchData = async () => {
+  const fetchData = async (showLoader = true) => {
     try {
-      setLoading(true);
+      if (showLoader) setLoading(true);
       const res = await fetch(`${API_BASE_URL}/finance/my-ledger/`, { 
         headers: { 'Authorization': `Bearer ${accessToken}` } 
       });
@@ -52,7 +67,7 @@ export default function WardFinanceDashboard() {
       console.error(err);
       setError(err.message);
     } finally {
-      setLoading(false);
+      if (showLoader) setLoading(false);
     }
   };
 
@@ -102,6 +117,8 @@ export default function WardFinanceDashboard() {
   const handlePay = async () => {
     if (selectedCharges.length === 0) return;
     setPaymentError(null);
+    setGatewayNotice(null);
+    setPaymentResult(null);
     
     const payAmount = customAmount ? parseFloat(customAmount) : selectedAmount;
     if (payAmount <= 0 || payAmount > selectedAmount) {
@@ -131,10 +148,18 @@ export default function WardFinanceDashboard() {
       
       if (data.inline) {
         if (!window.PaystackPop) {
-          alert("Payment gateway is still loading. Please try again in a moment.");
+          setPaymentError("Payment gateway is still loading. Please try again in a moment.");
+          notify("Payment gateway is still loading. Please try again in a moment.", 'warning');
           setInitLoading(false);
           return;
         }
+
+        // Tell the user what is about to happen so they are never left guessing.
+        setPendingReference(data.reference);
+        setGatewayNotice({
+          type: 'info',
+          message: 'A secure payment window has opened. Complete the payment to finish — no charge is applied until you authorise it.'
+        });
 
         const handler = window.PaystackPop.setup({
           key: data.public_key,
@@ -143,6 +168,10 @@ export default function WardFinanceDashboard() {
           currency: 'GHS',
           ref: data.reference,
           callback: function(response) {
+            // The instant the user finishes paying we show progress, so the
+            // verification delay never feels like a silent freeze.
+            setGatewayNotice(null);
+            setVerifyingState(true);
             (async () => {
               try {
                 const verifyRes = await fetch(`${API_BASE_URL}/finance/online-payments/verify/`, {
@@ -153,26 +182,65 @@ export default function WardFinanceDashboard() {
                   },
                   body: JSON.stringify({ reference: response.reference })
                 });
-                
-                if (!verifyRes.ok) {
-                   alert("Payment succeeded but verification failed. It will be verified shortly by the background webhook.");
+                const verifyData = await verifyRes.json().catch(() => ({}));
+
+                if (verifyRes.ok && verifyData.transaction_status === 'SUCCESSFUL') {
+                  setPaymentResult({
+                    type: 'success',
+                    title: 'Payment Successful',
+                    message: `Your payment of GH₵ ${payAmount.toFixed(2)} was verified and applied to your account.`,
+                    reference: response.reference
+                  });
+                  notify(`Payment of GH₵ ${payAmount.toFixed(2)} was successful. Reference: ${response.reference}`, 'success', 8000);
+                } else if (verifyRes.ok && verifyData.transaction_status === 'FAILED') {
+                  setPaymentResult({
+                    type: 'error',
+                    title: 'Payment Not Confirmed',
+                    message: 'Your payment provider reported that the transaction was not completed. Nothing was charged to your account.',
+                    reference: response.reference
+                  });
                 } else {
-                   alert('Payment successfully verified! Reference: ' + response.reference);
+                  setPaymentResult({
+                    type: 'pending',
+                    title: 'Payment Received — Verifying Shortly',
+                    message: (verifyData && verifyData.error) || 'Your payment could not be confirmed instantly. It will be finalised automatically by the background webhook — your balance will update without any further action from you.',
+                    reference: response.reference
+                  });
                 }
               } catch (err) {
-                 console.error("Verification error:", err);
+                console.error("Verification error:", err);
+                setPaymentResult({
+                  type: 'pending',
+                  title: 'Payment Received — Verifying Shortly',
+                  message: 'We could not confirm your payment right now. It will be verified shortly by the background webhook — no further action is needed.',
+                  reference: response.reference
+                });
+              } finally {
+                setVerifyingState(false);
               }
-              fetchData();
+              // Refresh silently so the confirmation modal stays front and center.
+              await fetchData(false);
               setSelectedCharges([]);
+              setPendingReference(null);
+              // If the webhook had not landed yet, let the ledger settle naturally.
+              setTimeout(() => fetchData(false), 4000);
+              setTimeout(() => fetchData(false), 10000);
             })();
           },
           onClose: function() {
-            // User closed the popup
-            console.log("Payment window closed");
+            // User closed the popup without authorising the payment.
+            setInitLoading(false);
+            if (!verifyingRef.current) {
+              setGatewayNotice(null);
+              notify('Payment window closed — no amount was charged. Your outstanding balance remains unchanged.', 'info');
+            }
           }
         });
+        // Release the init button; the user is now in the secure window.
+        setTimeout(() => setInitLoading(false), 300);
         handler.openIframe();
       } else if (data.checkout_url) {
+        setGatewayNotice({ type: 'info', message: 'Redirecting you to the secure checkout page…' });
         window.location.href = data.checkout_url;
       } else {
         setPaymentError("Payment gateway configuration error. Please contact administration.");
@@ -198,6 +266,22 @@ return (
           </div>
         </div>
       </div>
+
+      {/* Inline system communication while the secure payment window is open */}
+      {gatewayNotice && (
+        <div className="payment-gateway-notice hide-on-print" role="status" aria-live="polite">
+          <div className={`payment-gateway-notice-icon ${gatewayNotice.type}`}>
+            {gatewayNotice.type === 'info' ? <AlertCircle size={18} /> : <CheckCircle2 size={18} />}
+          </div>
+          <div className="payment-gateway-notice-body">
+            <span className="payment-gateway-notice-label">Payment Gateway</span>
+            <p>{gatewayNotice.message}</p>
+          </div>
+          <button className="payment-gateway-notice-close" onClick={() => setGatewayNotice(null)} aria-label="Dismiss notice">
+            <X size={16} />
+          </button>
+        </div>
+      )}
 
       {/* Hero Dashboard (Balance Overview) */}
       <div className="hide-on-print ward-finance-hero-container">
@@ -393,7 +477,9 @@ return (
                       style={{ width: '100%', justifyContent: 'center', padding: '1rem', fontSize: '1.1rem', borderRadius: '12px' }}
                     >
                       {initLoading ? (
-                        <span className="animate-pulse">Processing...</span>
+                        <span className="inline-flex items-center gap-2">
+                          <Loader2 size={18} className="spin-animation" /> Contacting gateway…
+                        </span>
                       ) : selectedAmount === 0 ? (
                         <>Select fees to pay</>
                       ) : (
@@ -499,6 +585,52 @@ return (
           </GlassCard>
         </div>
       )}
+
+      {/* Payment verification overlay — keeps the user informed while the gateway is being checked */}
+      {verifying && (
+        <div className="payment-verifying-overlay" role="alertdialog" aria-modal="true" aria-labelledby="pv-title">
+          <div className="payment-verifying-card">
+            <div className="payment-verifying-spinner" aria-hidden="true"></div>
+            <h3 id="pv-title">Verifying your payment…</h3>
+            <p>We are confirming your transaction with the payment provider. This usually takes just a few seconds.</p>
+            <div className="payment-verifying-ref">
+              <Loader2 size={14} className="spin-animation" />
+              <span>Reference: {pendingReference || '…'}</span>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Payment result modal — shows the transaction number instead of a jarring browser alert */}
+      {paymentResult && (
+        <div className="payment-result-overlay" role="dialog" aria-modal="true" aria-labelledby="payment-result-title">
+          <div className={`payment-result-card ${paymentResult.type}`}>
+            <button className="payment-result-close" onClick={() => setPaymentResult(null)} aria-label="Dismiss">
+              <X size={20} />
+            </button>
+            <div className={`payment-result-icon ${paymentResult.type}`}>
+              {paymentResult.type === 'success'
+                ? <CheckCircle2 size={40} />
+                : <AlertCircle size={40} />}
+            </div>
+            <h3 id="payment-result-title">{paymentResult.title}</h3>
+            <p>{paymentResult.message}</p>
+            {paymentResult.reference && (
+              <div className="payment-result-reference">
+                <span>Transaction Reference</span>
+                <code>{paymentResult.reference}</code>
+              </div>
+            )}
+            {paymentResult.type === 'pending' && (
+              <p className="payment-result-hint">Your updated statement is shown below as soon as it settles.</p>
+            )}
+            <button className={`payment-result-cta ${paymentResult.type}`} onClick={() => setPaymentResult(null)}>
+              {paymentResult.type === 'success' ? 'Done' : 'OK'}
+            </button>
+          </div>
+        </div>
+      )}
+
       </div>
     </div>
   );

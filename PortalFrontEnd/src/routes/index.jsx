@@ -83,6 +83,7 @@ const MockExamManager = lazy(() => import('../pages/Admin/MockExamManager'));
 const AdminArchives = lazy(() => import('../pages/Admin/AdminArchives'));
 const SubscriptionDashboard = lazy(() => import('../pages/Admin/Billing/SubscriptionDashboard'));
 const AcademicCrudHub = lazy(() => import('../pages/Admin/AcademicCrudHub'));
+const AdminAttendanceMonitor = lazy(() => import('../pages/Admin/AdminAttendanceMonitor'));
 const ReportCardTemplateGallery = lazy(() => import('../pages/Admin/ReportCardTemplateGallery'));
 const CashierOperations = lazy(() => import('../pages/Finance/Cashier/CashierOperations'));
 const SessionHistory = lazy(() => import('../pages/Finance/Cashier/SessionHistory'));
@@ -92,13 +93,15 @@ const ApprovalQueue = lazy(() => import('../pages/Admin/Finance/Adjustments/Appr
 const FinanceReports = lazy(() => import('../pages/Admin/Finance/Reports/FinanceReports'));
 
 // Finance Pages
-const FinanceDashboard = lazy(() => import('../pages/Admin/Finance/FinanceDashboard'));
+
+const FinanceHub = lazy(() => import('../pages/Admin/Finance/FinanceHub'));
 const StudentFinanceList = lazy(() => import('../pages/Admin/Finance/StudentFinanceList'));
 const StudentLedger = lazy(() => import('../pages/Admin/Finance/StudentLedger'));
 const FeeCategoryManager = lazy(() => import('../pages/Admin/Finance/FeeCategoryManager'));
 const FeeStructureManager = lazy(() => import('../pages/Admin/Finance/FeeStructureManager'));
 const StudentCharges = lazy(() => import('../pages/Admin/Finance/StudentCharges'));
 const PaymentPortal = lazy(() => import('../pages/Admin/Finance/PaymentPortal'));
+const CommunicationsHub = lazy(() => import('../pages/Admin/Communications/CommunicationsHub'));
 
 // Accounting Core (Phase 7)
 const ChartOfAccounts = lazy(() => import('../pages/Admin/Finance/Accounting/ChartOfAccounts'));
@@ -267,16 +270,17 @@ export const router = createBrowserRouter([
                     { path: PATHS.ADMIN.GRADING_SETTINGS, element: <ProtectedRoute requiredPermission="academics.manage_academics"><SuspenseWrapper><AdminGradingSettings /></SuspenseWrapper></ProtectedRoute> },
                     
                     // Finance Routing Domain
-                    { path: PATHS.ADMIN.FINANCE_BASE, element: <Navigate to={PATHS.ADMIN.FINANCE_DASHBOARD} replace /> },
-                    { path: PATHS.ADMIN.FINANCE_DASHBOARD, element: <ProtectedRoute requiredPermission="finance.view_dashboard"><SuspenseWrapper><FinanceDashboard /></SuspenseWrapper></ProtectedRoute> },
+                    { path: PATHS.ADMIN.FINANCE_BASE, element: <Navigate to={PATHS.ADMIN.FINANCE_HUB} replace /> },
+                    { path: PATHS.ADMIN.FINANCE_HUB, element: <ProtectedRoute requiredPermission="finance.view_dashboard"><SuspenseWrapper><FinanceHub /></SuspenseWrapper></ProtectedRoute> },
                     { path: PATHS.ADMIN.FINANCE_SETTINGS, element: <ProtectedRoute requiredPermission="manage_school_settings"><SuspenseWrapper><FinanceSettings /></SuspenseWrapper></ProtectedRoute> },
+                    { path: PATHS.ADMIN.COMMUNICATIONS, element: <ProtectedRoute allowStaffWithPerms={true}><SuspenseWrapper><CommunicationsHub /></SuspenseWrapper></ProtectedRoute> },
                     { path: PATHS.ADMIN.FINANCE_STUDENT, element: <ProtectedRoute requiredPermission="finance.view_student_accounts"><SuspenseWrapper><StudentFinanceList /></SuspenseWrapper></ProtectedRoute> },
                     { path: PATHS.ADMIN.FINANCE_STUDENT_LEDGER(), element: <ProtectedRoute requiredPermission="finance.view_student_accounts"><SuspenseWrapper><StudentLedger /></SuspenseWrapper></ProtectedRoute> },
                     { path: PATHS.ADMIN.FINANCE_FEE_CATEGORIES, element: <ProtectedRoute requiredPermission="finance.view_fee_categories"><SuspenseWrapper><FeeCategoryManager /></SuspenseWrapper></ProtectedRoute> },
                     { path: PATHS.ADMIN.FINANCE_FEE_STRUCTURES, element: <ProtectedRoute requiredPermission="finance.view_fee_structures"><SuspenseWrapper><FeeStructureManager /></SuspenseWrapper></ProtectedRoute> },
                     { path: PATHS.ADMIN.FINANCE_CHARGES, element: <ProtectedRoute requiredPermission="finance.view_student_charges"><SuspenseWrapper><StudentCharges /></SuspenseWrapper></ProtectedRoute> },
-                    { path: PATHS.ADMIN.FINANCE_PAYMENTS, element: <ProtectedRoute requiredPermission={['finance.record_payment', 'finance.view_payments']}><SuspenseWrapper><PaymentPortal /></SuspenseWrapper></ProtectedRoute> },
-                    { path: PATHS.ADMIN.FINANCE_CASHIER, element: <ProtectedRoute requiredPermission="finance.open_cash_session"><SuspenseWrapper><CashierOperations /></SuspenseWrapper></ProtectedRoute> },
+                    { path: PATHS.ADMIN.FINANCE_PAYMENTS, element: <ProtectedRoute requiredPermission={['finance.manage_collections', 'finance.record_payment', 'finance.view_payments']}><SuspenseWrapper><PaymentPortal /></SuspenseWrapper></ProtectedRoute> },
+                    { path: PATHS.ADMIN.FINANCE_CASHIER, element: <ProtectedRoute requiredPermission={['finance.open_cash_session', 'finance.manage_collections']}><SuspenseWrapper><CashierOperations /></SuspenseWrapper></ProtectedRoute> },
                     { path: PATHS.ADMIN.FINANCE_ADJUSTMENTS, element: <ProtectedRoute requiredPermission="finance.create_adjustment"><SuspenseWrapper><AdjustmentList /></SuspenseWrapper></ProtectedRoute> },
                     
                     // Legacy/Existing Finance paths (redirected/updated)
@@ -347,6 +351,7 @@ export const router = createBrowserRouter([
                     { path: PATHS.ADMIN.DISCIPLINARY, element: <ProtectedRoute requiredPermission="students.manage_student_discipline"><SuspenseWrapper><DisciplinaryManager /></SuspenseWrapper></ProtectedRoute> },
                     { path: PATHS.ADMIN.MOCK_EXAMS, element: <SuspenseWrapper><MockExamManager /></SuspenseWrapper> },
                     { path: PATHS.ADMIN.ACADEMIC_CRUD, element: <SuspenseWrapper><AcademicCrudHub /></SuspenseWrapper> },
+                    { path: PATHS.ADMIN.ATTENDANCE_REVIEW, element: <SuspenseWrapper><AdminAttendanceMonitor /></SuspenseWrapper> },
                     { path: PATHS.ADMIN.REPORT_CARD_TEMPLATES, element: <SuspenseWrapper><ReportCardTemplateGallery /></SuspenseWrapper> },
                     { path: PATHS.ADMIN.ARCHIVES_BASE, element: <SuspenseWrapper><AdminArchives /></SuspenseWrapper> },
                     { path: PATHS.ADMIN.ARCHIVES_YEAR(), element: <SuspenseWrapper><AdminArchives /></SuspenseWrapper> },

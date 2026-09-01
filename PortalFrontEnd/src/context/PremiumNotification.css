@@ -11,9 +11,12 @@
 
 .premium-toast {
   pointer-events: auto;
+  position: relative;           /* anchors the progress bar */
+  overflow: hidden;             /* clips bar to rounded corners */
   min-width: 340px;
   max-width: 480px;
   padding: 1rem 1.25rem;
+  padding-bottom: 1.3rem;       /* extra space for the progress bar */
   border-radius: 16px;
   background: rgba(13, 20, 36, 0.85);
   backdrop-filter: blur(20px) saturate(200%);
@@ -35,6 +38,12 @@
   background: rgba(18, 26, 45, 0.9);
   border-color: rgba(255, 255, 255, 0.15);
 }
+
+/* Pause the countdown bar on hover so users can finish reading */
+.premium-toast:hover .toast-progress-bar {
+  animation-play-state: paused;
+}
+
 
 .premium-toast::before {
   content: '';
@@ -119,3 +128,26 @@
   background: rgba(255, 255, 255, 0.1);
   color: white;
 }
+
+/* ── Progress bar ─────────────────────────────────────────────────────────── */
+@keyframes toast-progress-shrink {
+  from { width: 100%; }
+  to   { width: 0%; }
+}
+
+.toast-progress-bar {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  height: 3px;
+  width: 100%;
+  border-radius: 0 0 16px 16px;
+  animation: toast-progress-shrink linear forwards;
+  /* duration is set inline via style={{ animationDuration }} */
+}
+
+/* Match bar colour to toast type */
+.premium-toast.success .toast-progress-bar { background: #10b981; }
+.premium-toast.error   .toast-progress-bar { background: #ef4444; }
+.premium-toast.warning .toast-progress-bar { background: #f59e0b; }
+.premium-toast.info    .toast-progress-bar { background: #0ea5e9; }

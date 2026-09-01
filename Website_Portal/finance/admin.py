@@ -24,7 +24,12 @@ from finance.models import FinanceSettings
 from finance.numbering import FinanceSequence
 
 
-@admin.register(FinanceSequence)
+def safe_register(model, admin_class):
+    if admin.site.is_registered(model):
+        admin.site.unregister(model)
+    admin.site.register(model, admin_class)
+
+
 class FinanceSequenceAdmin(admin.ModelAdmin):
     list_display = ["school", "document_type", "fiscal_year", "last_sequence"]
     list_filter = ["document_type", "fiscal_year", "school"]
@@ -44,7 +49,9 @@ class FinanceSequenceAdmin(admin.ModelAdmin):
         return False
 
 
-@admin.register(FinanceSettings)
+safe_register(FinanceSequence, FinanceSequenceAdmin)
+
+
 class FinanceSettingsAdmin(admin.ModelAdmin):
     list_display = [
         "school",
@@ -114,5 +121,8 @@ class FinanceSettingsAdmin(admin.ModelAdmin):
                 "classes": ("collapse",),
                 "fields": ("created_at", "updated_at", "created_by", "last_modified_by"),
             },
-        ),
+                ),
     )
+
+
+safe_register(FinanceSettings, FinanceSettingsAdmin)

@@ -31,6 +31,9 @@ from finance.adjustment_models import FinancialAdjustment
 # --- Phase 11: Payment Gateways & Webhooks ---
 from finance.gateway_models import PaymentGateway, PaymentTransaction, WebhookLog
 
+# --- Security Audit ---
+from finance.security import FinanceSecurityEvent
+
 # --- Phase 13: Payroll & HR Integration ---
 from finance.payroll_models import (
     SalaryComponent, SalaryStructure, StaffSalaryAssignment, StatutoryDeductionRule,
@@ -66,6 +69,8 @@ __all__ = [
     "PaymentGateway",
     "PaymentTransaction",
     "WebhookLog",
+    # Security
+    "FinanceSecurityEvent",
     # Phase 13
     "SalaryComponent",
     "SalaryStructure",

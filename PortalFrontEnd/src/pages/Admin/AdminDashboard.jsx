@@ -18,11 +18,12 @@ import './AdminCommon.css';
 import './AdminDashboard.css';
 
 import { useTitle } from '../../hooks/useTitle';
-import { apiGet } from '../../api/auth/client';
+import { apiGet, apiPost } from '../../api/auth/client';
 import { PATHS } from '../../routes/paths';
 import { useThemeStore } from '../../store/themeStore';
 import useTenantStore from '../../store/tenantStore';
 import { useAuth } from '../../hooks/useAuth';
+import Swal from 'sweetalert2';
 
 const AdminDashboard = () => {
   useTitle('Command Center');
@@ -68,6 +69,59 @@ const AdminDashboard = () => {
   useEffect(() => {
     fetchData();
   }, []);
+
+  const handleDispatchSMS = async () => {
+    if (!stats?.attendance_today) return;
+    const { pending_notifications, absent } = stats.attendance_today;
+    
+    if (pending_notifications === 0) {
+      Swal.fire({
+        title: 'All Caught Up',
+        text: 'No pending absence notifications for today.',
+        icon: 'info',
+        confirmButtonColor: 'var(--primary-accent)'
+      });
+      return;
+    }
+
+    const result = await Swal.fire({
+      title: 'Send absence notifications?',
+      html: `
+        <div style="text-align: left; margin-top: 10px;">
+          <p><strong>${pending_notifications}</strong> students are currently pending notifications.</p>
+          <p>Messages will be sent to their registered parent/guardian contacts.</p>
+        </div>
+      `,
+      icon: 'warning',
+      showCancelButton: true,
+      confirmButtonColor: 'var(--primary-accent)',
+      cancelButtonColor: '#6b7280',
+      confirmButtonText: `Send ${pending_notifications} Notifications`,
+      cancelButtonText: 'Cancel'
+    });
+
+    if (result.isConfirmed) {
+      try {
+        const response = await apiPost('/admin/dispatch-attendance-sms/');
+        if (response.success) {
+          Swal.fire({
+            title: 'Dispatched!',
+            text: `Successfully dispatched ${response.dispatched_count} notifications.`,
+            icon: 'success',
+            confirmButtonColor: 'var(--primary-accent)'
+          });
+          fetchData(); // refresh the dashboard stats
+        }
+      } catch (err) {
+        Swal.fire({
+          title: 'Error',
+          text: err.message || 'Failed to dispatch notifications.',
+          icon: 'error',
+          confirmButtonColor: 'var(--primary-accent)'
+        });
+      }
+    }
+  };
 
   /* Redundant local toggleTheme removed in favor of useThemeStore */
 
@@ -137,6 +191,56 @@ const AdminDashboard = () => {
           readiness={stats.readiness_score}
           roadmap={stats.roadmap}
         />
+
+        {/* Today's Attendance Widget */}
+        {stats?.attendance_today && (
+          <motion.div variants={itemVariants} className="u-mb-8">
+            <GlassCard
+              className="kpi-card-premium"
+              style={{ '--orb-color': 'var(--primary-accent)', padding: '1.5rem', display: 'flex', flexDirection: 'column', gap: '1rem' }}
+            >
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '1rem' }}>
+                <div>
+                  <h3 style={{ fontSize: '1.25rem', fontWeight: '600', color: 'var(--text-primary)', display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+                    <BookOpen className="u-w-5 u-h-5" style={{ color: 'var(--primary-accent)' }} /> 
+                    Today's Attendance — {new Date(stats.attendance_today.date).toLocaleDateString('en-GB', { day: 'numeric', month: 'long' })}
+                  </h3>
+                  <div style={{ display: 'flex', gap: '1.5rem', marginTop: '1rem', color: 'var(--text-secondary)', fontSize: '0.9rem' }}>
+                    <span><strong>Classes submitted:</strong> {stats.attendance_today.forms_submitted} / {stats.attendance_today.total_forms}</span>
+                    <span><strong style={{color: 'var(--text-success)'}}>Present:</strong> {stats.attendance_today.present}</span>
+                    <span><strong style={{color: 'var(--text-warning)'}}>Absent:</strong> {stats.attendance_today.absent}</span>
+                    <span><strong style={{color: 'var(--text-warning)'}}>Late:</strong> {stats.attendance_today.late}</span>
+                  </div>
+                </div>
+
+                <div style={{ display: 'flex', alignItems: 'center', gap: '1rem', background: 'rgba(0,0,0,0.2)', padding: '1rem', borderRadius: '12px', border: '1px solid rgba(255,255,255,0.05)' }}>
+                  <div style={{ textAlign: 'right' }}>
+                    <div style={{ fontSize: '1.1rem', fontWeight: 'bold', color: stats.attendance_today.pending_notifications > 0 ? 'var(--genesis-gold-imperial)' : 'var(--text-success)' }}>
+                      {stats.attendance_today.pending_notifications} pending notifications
+                    </div>
+                  </div>
+                  <div style={{ display: 'flex', gap: '0.5rem' }}>
+                    <PremiumButton 
+                      variant="secondary" 
+                      onClick={() => navigate(PATHS.ADMIN.ATTENDANCE_REVIEW)}
+                      style={{ padding: '0.5rem 1rem', fontSize: '0.85rem' }}
+                    >
+                      Review
+                    </PremiumButton>
+                    <PremiumButton 
+                      variant="primary" 
+                      onClick={handleDispatchSMS}
+                      disabled={stats.attendance_today.pending_notifications === 0}
+                      style={{ padding: '0.5rem 1rem', fontSize: '0.85rem' }}
+                    >
+                      Notify Parents
+                    </PremiumButton>
+                  </div>
+                </div>
+              </div>
+            </GlassCard>
+          </motion.div>
+        )}
 
         {/* KPI Grid */}
         <div className="kpi-grid-premium">

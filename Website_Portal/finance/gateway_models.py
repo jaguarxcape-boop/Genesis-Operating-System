@@ -3,16 +3,31 @@ from decimal import Decimal
 from cryptography.fernet import Fernet
 import json
 import base64
+import os
 from django.conf import settings
 from finance.base_models import FinanceTenantAwareModel, FinanceAuditableModel, FinanceImmutableModel
 from finance.billing_models import StudentCharge
 from accounts.models import User
 
-# In a real environment, this key should come from an environment variable.
-# For GenesisOs render-free tier without env secrets, we use a fallback or the SECRET_KEY.
+
 def get_fernet_key():
-    key = settings.SECRET_KEY[:32].encode()
-    return base64.urlsafe_b64encode(key.ljust(32, b'0'))
+    """
+    Returns the Fernet encryption key used to protect gateway credentials.
+
+    Priority:
+      1. PAYSTACK_ENCRYPTION_KEY environment variable (recommended for production).
+      2. Django SECRET_KEY fallback (legacy / development only).
+
+    In production, always set PAYSTACK_ENCRYPTION_KEY to a 32-byte secret
+    stored outside the codebase and database.
+    """
+    env_key = os.environ.get("PAYSTACK_ENCRYPTION_KEY", "").strip()
+    if env_key:
+        key = env_key.encode("utf-8")
+    else:
+        # Legacy fallback — not recommended for production.
+        key = settings.SECRET_KEY[:32].encode("utf-8")
+    return base64.urlsafe_b64encode(key.ljust(32, b"0"))
 
 class PaymentGateway(FinanceAuditableModel):
     """

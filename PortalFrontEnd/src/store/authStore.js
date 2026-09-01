@@ -223,6 +223,28 @@ export const useAuthStore = create((set, get) => ({
     }
   },
 
+  /**
+   * resendOtp — Re-triggers the OTP SMS by calling the login endpoint again.
+   * Does NOT update auth state on success — only returns the OTP-required signal.
+   * The caller is responsible for resetting their countdown timer.
+   */
+  resendOtp: async (username, password, deliveryChannel = 'SMS') => {
+    try {
+      const res = await fetch(ENDPOINTS.LOGIN, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ username, password, delivery_channel: deliveryChannel }),
+      })
+      const data = await res.json()
+      if (data.requires_otp) {
+        return { success: true, ...data }
+      }
+      return { success: false, error: data.detail || 'Unexpected response from server.' }
+    } catch (err) {
+      return { success: false, error: err.message || 'Failed to resend OTP.' }
+    }
+  },
+
   verifyOtp: async (username_handle, otp) => {
     set({ isLoading: true, error: null })
     try {

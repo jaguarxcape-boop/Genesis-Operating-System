@@ -167,6 +167,7 @@
 }
 
 .btn-support {
+  display: block;
   width: 100%;
   padding: 0.75rem;
   background: var(--color-primary);
@@ -175,6 +176,8 @@
   border-radius: 12px;
   font-weight: 600;
   cursor: pointer;
+  text-align: center;
+  text-decoration: none;
 }
 
 .faq-results-count {

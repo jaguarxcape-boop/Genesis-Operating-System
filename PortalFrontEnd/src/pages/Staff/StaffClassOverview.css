@@ -5,7 +5,7 @@
   margin: 0 auto;
   padding: 24px var(--container-padding);
   min-height: 100vh;
-  background-color: var(--color-background);
+  background-color: var(--neu-surface-inset);
 }
 
 .overview-header {
@@ -58,10 +58,10 @@
 }
 
 .btn-action-secondary {
-  background: var(--glass-bg);
+  background: var(--neu-surface);
   color: var(--color-text-primary);
-  border: 1px solid var(--glass-border);
-  backdrop-filter: var(--glass-blur);
+  border: none;
+  
 }
 
 .btn-action-primary:hover, .btn-action-secondary:hover {
@@ -133,9 +133,9 @@
   align-items: center;
   gap: 8px;
   padding: 6px 12px;
-  background: var(--glass-bg);
-  backdrop-filter: var(--glass-blur);
-  border: 1px solid var(--glass-border);
+  background: var(--neu-surface);
+  
+  border: none;
   border-radius: 99px;
   color: var(--color-text-primary);
   font-size: 0.8rem;
@@ -231,17 +231,17 @@
 
 /* Roster Table container */
 .roster-container {
-  background: var(--color-surface);
+  background: var(--neu-surface);
   border-radius: var(--radius-xl);
   box-shadow: var(--shadow-sm);
   overflow: hidden;
-  border: 1px solid var(--border-color);
+  border: none;
   width: 100%;
 }
 
 .roster-controls {
   padding: 16px;
-  border-bottom: 1px solid var(--border-color);
+  border-bottom: none;
   display: flex;
   justify-content: space-between;
   align-items: center;
@@ -265,8 +265,8 @@
 .search-wrapper input {
   width: 100%;
   padding: 12px 12px 12px 40px;
-  border: 1px solid var(--border-color);
-  background: var(--color-surface-hover);
+  border: none;
+  background: var(--neu-surface-raised);
   color: var(--color-text-primary);
   outline: none;
   transition: border-color 0.2s;
@@ -293,12 +293,12 @@
   text-transform: uppercase;
   color: var(--color-text-muted);
   font-weight: 700;
-  background-color: var(--color-surface-soft);
+  background-color: var(--neu-surface);
 }
 
 .roster-table td {
   padding: 12px 16px;
-  border-bottom: 1px solid var(--border-color);
+  border-bottom: none;
   vertical-align: middle;
 }
 
@@ -311,7 +311,7 @@
 .avatar {
   width: 40px;
   height: 40px;
-  background: var(--color-surface-hover);
+  background: var(--neu-surface-raised);
   color: var(--color-primary);
   border-radius: 9999px;
   display: flex;
@@ -337,7 +337,7 @@
 }
 
 .adm-code {
-  background: var(--color-surface-soft);
+  background: var(--neu-surface);
   color: var(--color-text-muted);
   padding: 4px 8px;
   border-radius: 6px;
@@ -423,8 +423,8 @@
 .assessment-portal-card {
   margin-bottom: 32px;
   padding: 24px;
-  background: var(--color-surface);
-  border: 1px solid var(--border-color);
+  background: var(--neu-surface);
+  border: none;
   border-radius: 16px;
   box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
 }

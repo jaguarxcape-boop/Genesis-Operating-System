@@ -14,6 +14,7 @@ export default function AlertsWidget({ data = [] }) {
       </div>
 
       <div className="alerts-list">
+         
         {data.map((alert) => (
           <div key={alert.id} className={`alert-banner severity-${alert.severity?.toLowerCase()}`}>
             <AlertTriangle size={16} />

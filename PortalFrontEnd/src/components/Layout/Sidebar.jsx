@@ -23,6 +23,7 @@ import {
   ChevronDown,
   Clock,
   Tag,
+  Megaphone,
   Receipt
 } from 'lucide-react'
 import { Link, useLocation } from 'react-router-dom'
@@ -379,11 +380,7 @@ const AdminNav = ({ onSectionToggle }) => {
           <SectionHeader id="finance" icon={CreditCard} label="Finance" />
           <SectionContent id="finance">
             {/* 0. Overview */}
-            {(hasRoutePermission(user, 'finance.access') || isSuperOrAdmin) && (
-              <Link to={PATHS.ADMIN.FINANCE_DASHBOARD} className={`nav-link-premium ${isActive(PATHS.ADMIN.FINANCE_DASHBOARD) ? 'active' : ''}`}>
-                <LayoutDashboard size={20} /> <span>Finance Hub</span>
-              </Link>
-            )}
+            
 
             <div className="genesis-sidebar-divider my-2 border-t border-slate-700/50 mx-4" />
             <div className="px-4 py-1 text-xs font-semibold text-slate-400 uppercase tracking-wider">1. Foundation & Setup</div>
@@ -437,12 +434,8 @@ const AdminNav = ({ onSectionToggle }) => {
                 <CreditCard size={20} /> <span>Payment Ledger</span>
               </Link>
             )}
-            {(hasRoutePermission(user, 'finance.view_student_accounts') || isSuperOrAdmin) && (
-              <Link to={PATHS.ADMIN.FINANCE_RECEIPTS} className={`nav-link-premium ${isActive(PATHS.ADMIN.FINANCE_RECEIPTS) ? 'active' : ''}`}>
-                <FileText size={20} /> <span>Receipts Archive</span>
-              </Link>
-            )}
-
+          
+ 
             <div className="genesis-sidebar-divider my-2 border-t border-slate-700/50 mx-4" />
             <div className="px-4 py-1 text-xs font-semibold text-slate-400 uppercase tracking-wider">4. Monitoring</div>
 
@@ -464,6 +457,17 @@ const AdminNav = ({ onSectionToggle }) => {
 
 
       {/* Operations */}
+      {(isSuperOrAdmin || hasRoutePermission(user, 'communications.manage_announcements') || hasRoutePermission(user, 'communications.send_announcement')) && (
+        <>
+          <SectionHeader id="communications" icon={Megaphone} label="Communications" />
+          <SectionContent id="communications">
+            <Link to={PATHS.ADMIN.COMMUNICATIONS} className={`nav-link-premium ${isActive(PATHS.ADMIN.COMMUNICATIONS) ? 'active' : ''}`}>
+              <Megaphone size={20} /> <span>Announcements & SMS</span>
+            </Link>
+          </SectionContent>
+        </>
+      )}
+
       <SectionHeader id="operations" icon={RefreshCw} label="Operations" />
       <SectionContent id="operations">
         {roadmap?.temporal_ready && (

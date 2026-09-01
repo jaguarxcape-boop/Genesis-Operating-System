@@ -1,3 +1,4 @@
+from finance.views import finance_status, finance_settings_view, verify_finance_action
 from django.urls import path, include
 from rest_framework.routers import DefaultRouter
 
@@ -74,6 +75,7 @@ router.register(r'payroll-policies', PayrollPolicyViewSet, basename='payroll-pol
 urlpatterns = [
     # Phase 0 Endpoints
     path("status/", finance_status, name="finance_status"),
+    path("settings/verify-action/", verify_finance_action, name="verify_finance_action"),
     path("settings/", finance_settings_view, name="finance_settings"),
     path("settings/advanced-mode/", FinanceSettingsView.as_view(), name="finance_settings_advanced"),
     path("setup-status/", FinanceSetupStatusView.as_view(), name="finance_setup_status"),

@@ -3,7 +3,13 @@ from django.utils.html import format_html
 from .models import InstitutionalLead
 from .services import GenesisSeedingService
 
-@admin.register(InstitutionalLead)
+
+def safe_register(model, admin_class):
+    if admin.site.is_registered(model):
+        admin.site.unregister(model)
+    admin.site.register(model, admin_class)
+
+
 class InstitutionalLeadAdmin(admin.ModelAdmin):
     list_display = ['school_name', 'subdomain', 'institution_level', 'status', 'created_at', 'deployment_status']
     list_filter = ['status', 'institution_level']
@@ -81,9 +87,12 @@ class InstitutionalLeadAdmin(admin.ModelAdmin):
                             report['admin_user'].username_handle,
                             report['temp_password']
                         ),
-                        messages.SUCCESS
+                                                messages.SUCCESS
                     )
             except ValidationError as e:
                 self.message_user(request, f"Deployment aborted: {', '.join(e.messages)}", messages.ERROR)
             except Exception as e:
                 self.message_user(request, f"Automatic deployment failed: {str(e)}", messages.ERROR)
+
+
+safe_register(InstitutionalLead, InstitutionalLeadAdmin)

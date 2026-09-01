@@ -1,12 +1,10 @@
 import React, { useEffect, useState } from 'react'
 import { apiGet } from '../../api/auth/client'
 import HeroWidget from '../../components/Dashboard/Widgets/HeroWidget'
+import TimetableWidget from '../../components/Dashboard/Widgets/TimetableWidget'
 import PrioritiesWidget from '../../components/Dashboard/Widgets/PrioritiesWidget'
 import OperationalSnapshotWidget from '../../components/Dashboard/Widgets/OperationalSnapshotWidget'
-import TaskCenterWidget from '../../components/Dashboard/Widgets/TaskCenterWidget'
 import AlertsWidget from '../../components/Dashboard/Widgets/AlertsWidget'
-import RecentActivityWidget from '../../components/Dashboard/Widgets/RecentActivityWidget'
-import AnnouncementsWidget from '../../components/Dashboard/Widgets/AnnouncementsWidget'
 import QuickActionsWidget from '../../components/Dashboard/Widgets/QuickActionsWidget'
 
 import './UniversalWorkspaceDashboard.css'
@@ -72,16 +70,14 @@ export default function UniversalWorkspaceDashboard() {
 
       {/* 5. MAIN WORKSPACE GRID */}
       <div className="workspace-two-col-grid">
-        {/* Left Column: Tasks & Quick Actions */}
+        {/* Left Column: Quick Actions */}
         <div className="col-main">
-          <TaskCenterWidget data={widgets.tasks} readOnly={permissions.read_only} />
           <QuickActionsWidget data={widgets.quick_actions} readOnly={permissions.read_only} />
         </div>
 
-        {/* Right Column: Activity Feed & Announcements */}
+        {/* Right Column: Timetable */}
         <div className="col-side">
-          <RecentActivityWidget data={widgets.activity} />
-          <AnnouncementsWidget data={widgets.announcements} />
+          <TimetableWidget data={widgets.timetable} />
         </div>
       </div>
     </div>

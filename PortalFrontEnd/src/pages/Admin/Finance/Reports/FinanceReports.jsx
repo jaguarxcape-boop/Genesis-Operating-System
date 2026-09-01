@@ -15,7 +15,7 @@ export default function FinanceReports() {
           <h1 className="admin-title">Finance Reports Hub</h1>
           <p className="admin-subtitle">Comprehensive financial analytics and statements</p>
         </div>
-        <button className="back-link-btn" onClick={() => navigate(PATHS.ADMIN.FINANCE_DASHBOARD)}>
+        <button className="back-link-btn" onClick={() => navigate(PATHS.ADMIN.FINANCE_HUB)}>
           <ArrowLeft size={16} style={{ marginRight: '0.5rem' }} /> Back to Finance Hub
         </button>
       </div>

@@ -254,6 +254,7 @@ class SubjectAssignment(TenantAwareModel):
         constraints = [
             models.UniqueConstraint(
                 fields=['school', 'subject', 'form', 'term'],
+                condition=models.Q(is_deleted=False),
                 name='unique_subject_form_term_assignment_staff',
             ),
         ]
@@ -300,7 +301,7 @@ class FormAssignment(TenantAwareModel):
         constraints = [
             models.UniqueConstraint(
                 fields=['school', 'form', 'term', 'is_active'],
-                condition=models.Q(is_active=True),
+                condition=models.Q(is_active=True, is_deleted=False),
                 name='unique_active_form_tutor_per_term_staff',
             ),
         ]
@@ -318,8 +319,20 @@ class FormAssignment(TenantAwareModel):
             if self.teacher.department_id and self.form.department_id and self.teacher.department_id != self.form.department_id:
                 errors['teacher'] = 'Teacher and Form must be in the same department.'
 
+        if self.is_active and self.form_id and self.term_id:
+            from portal.tenant_context import get_current_school_id
+            existing = FormAssignment.unfiltered_objects.filter(
+                school_id=getattr(self, 'school_id', None) or get_current_school_id(),
+                form_id=self.form_id,
+                term_id=self.term_id,
+                is_active=True
+            ).exclude(pk=self.pk)
+            if existing.exists():
+                errors['form'] = "This class already has an active tutor assigned for this term. Please deactivate the current assignment first."
+
         if errors:
-            raise ValidationError(errors)
+            from rest_framework.exceptions import ValidationError as DRFValidationError
+            raise DRFValidationError(errors)
 
     def __str__(self):
         status = "Active" if self.is_active else "Inactive"

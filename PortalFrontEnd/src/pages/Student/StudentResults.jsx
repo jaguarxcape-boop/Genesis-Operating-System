@@ -1,7 +1,7 @@
 import { studentGetResults } from '../../api/student/student'
-import { useNavigate } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
 import { PATHS } from '../../routes/paths'
-import { BookOpen, Calendar, FileText, ChevronRight, Lock, ShieldCheck } from 'lucide-react'
+import { BookOpen, Calendar, FileText, ChevronRight, Lock, ShieldCheck, Wallet, ArrowRight } from 'lucide-react'
 import './StudentResults.css'
 import { useState, useEffect } from 'react'
 
@@ -64,6 +64,17 @@ export default function StudentResults() {
                   <span className="arrears-amount-text">GH₵{Math.abs(withheldData.balance).toFixed(2)}</span>
                 </div>
               )}
+
+              <div className="restricted-actions">
+                <Link to={PATHS.STUDENT.FINANCE} className="btn-restricted-primary">
+                  <Wallet size={18} />
+                  <span>Go to Fees &amp; Clear Arrears</span>
+                  <ArrowRight size={18} />
+                </Link>
+                <p className="restricted-contact-hint">
+                  Payments made online are verified instantly — your archive unlocks automatically once your account is settled.
+                </p>
+              </div>
             </div>
           </div>
         ) : (
@@ -85,6 +96,7 @@ export default function StudentResults() {
       {/* Hero Section */}
       <div className="results-hero">
         <div className="hero-content">
+          <p className="summary-tag">Academic Summary</p>
           <h1>Results Archive</h1>
           <p className="hero-subtext">
             Consolidated results for every term with completed scores.
@@ -141,7 +153,9 @@ export default function StudentResults() {
                     <div className="term-indicator">{termGroup.term_name.toUpperCase()}</div>
                     <div className="term-details">
                       <h3>{termGroup.term_name}</h3>
-                      <p>{termGroup.completion_status === 'ongoing' ? 'Session Ongoing' : 'Completed Archive'}</p>
+                      <span className={`term-status-chip ${termGroup.completion_status === 'ongoing' ? 'is-ongoing' : 'is-completed'}`}>
+                        {termGroup.completion_status === 'ongoing' ? 'Session Ongoing' : 'Completed Archive'}
+                      </span>
                     </div>
                   </div>
 

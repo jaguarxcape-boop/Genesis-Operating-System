@@ -24,7 +24,12 @@ class CashierSession(FinanceTenantAwareModel):
         REVIEWED = "REVIEWED", "Reviewed & Resolved"
 
     id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
-    session_number = models.CharField(max_length=50, unique=True, editable=False)
+    # NOTE: session_number is intentionally NOT globally unique. It is scoped to
+    # (school, session_number) via the unique constraint in Meta. The number is
+    # generated from the school abbreviation (which is NOT globally unique), so
+    # making it globally unique would cause cross-tenant collisions where two
+    # schools with the same abbreviation cannot both open sessions.
+    session_number = models.CharField(max_length=50, editable=False)
     
     cashier = models.ForeignKey(
         settings.AUTH_USER_MODEL,
@@ -69,13 +74,47 @@ class CashierSession(FinanceTenantAwareModel):
     )
     
     cash_variance = models.DecimalField(
-        max_digits=12, 
-        decimal_places=2, 
-        null=True, 
+        max_digits=12,
+        decimal_places=2,
+        null=True,
         blank=True,
         help_text="Actual - Expected. Negative means short, positive means over."
     )
-    
+
+    actual_momo = models.DecimalField(
+        max_digits=12,
+        decimal_places=2,
+        null=True,
+        blank=True,
+        validators=[MinValueValidator(Decimal('0.00'))],
+        help_text="Physical MoMo wallet balance counted by the cashier upon closure."
+    )
+
+    momo_variance = models.DecimalField(
+        max_digits=12,
+        decimal_places=2,
+        null=True,
+        blank=True,
+        help_text="actual_momo - total_mobile_money. Negative=short, positive=over."
+    )
+
+    actual_bank = models.DecimalField(
+        max_digits=12,
+        decimal_places=2,
+        null=True,
+        blank=True,
+        validators=[MinValueValidator(Decimal('0.00'))],
+        help_text="Bank/cheque deposits counted by the cashier upon closure."
+    )
+
+    bank_variance = models.DecimalField(
+        max_digits=12,
+        decimal_places=2,
+        null=True,
+        blank=True,
+        help_text="actual_bank - total_bank. Negative=short, positive=over."
+    )
+
     total_mobile_money = models.DecimalField(
         max_digits=12, decimal_places=2, default=Decimal('0.00'),
         help_text="Snapshot of MoMo collections when session closed."
@@ -103,6 +142,17 @@ class CashierSession(FinanceTenantAwareModel):
     notes = models.TextField(blank=True, help_text="Cashier closing notes or variance explanation.")
     review_notes = models.TextField(blank=True, help_text="Supervisor review notes.")
 
+    reconciled_modes = models.JSONField(
+        null=True,
+        blank=True,
+        help_text=(
+            "Snapshot of per-mode reconciliation (cash, momo, bank, online) "
+            "captured at close time. Includes the tolerance values that were in "
+            "effect so that later policy changes do not retroactively alter "
+            "historical sessions."
+        ),
+    )
+
     class Meta:
         db_table = "finance_cashier_session"
         ordering = ["-opened_at"]
@@ -114,7 +164,14 @@ class CashierSession(FinanceTenantAwareModel):
                 fields=['cashier', 'status'],
                 condition=models.Q(status="OPEN"),
                 name="unique_open_session_per_cashier"
-            )
+            ),
+            # A given session_number is unique within a school (tenant). This keeps
+            # numbering clean per tenant without breaking cross-tenant isolation
+            # when two schools happen to share the same abbreviation.
+            models.UniqueConstraint(
+                fields=['school', 'session_number'],
+                name="unique_session_number_per_school"
+            ),
         ]
 
     def __str__(self):

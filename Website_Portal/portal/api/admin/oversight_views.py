@@ -1,0 +1,662 @@
+"""
+portal/api/admin/oversight_views.py
+Admin API views for assignment deficit monitoring and the oversight dashboard.
+"""
+
+import calendar
+
+from django.db import models
+from django.db.models import Q, Count
+from django.db.models.functions import TruncMonth
+from django.utils import timezone
+
+from rest_framework.views import APIView
+from rest_framework.response import Response
+from rest_framework.permissions import IsAuthenticated
+
+from academics.models import (
+    AcademicYear, AcademicTerm, Department, SchoolForm,
+    GradeResult, Subject, Timetable, GradingCriteria,
+)
+from staff.models import StaffProfile, FormAssignment, SubjectAssignment
+from students.models import StudentEnrollment, StudentProfile, DisciplinaryIncident
+from attendance.models import StudentAttendanceRecord
+from accounts.models import SecurityAuditLog
+from portal.tenant_context import get_current_school_id
+
+
+class AdminAssignmentDeficitMonitorView(APIView):
+    """
+    GET /api/teacher/vp-assignment-deficits/
+    Returns subject-class teacher assignment coverage for the active academic term.
+    """
+    permission_classes = [IsAuthenticated]
+
+    def get(self, request):
+        role = getattr(request.user, 'role', None)
+        has_access = (
+            role == 'ADMIN' or
+            request.user.has_perm('staff.manage_staff_assignments') or
+            request.user.has_perm('academics.manage_curriculum') or
+            request.user.has_perm('academics.manage_grades')
+        )
+        if not has_access:
+            return Response({'detail': 'You do not have permission to access this resource.'}, status=403)
+
+        school_id = get_current_school_id()
+        if not school_id:
+            return Response({'detail': 'No school context.'}, status=400)
+
+        active_year = AcademicYear.objects.filter(
+            school_id=school_id,
+            is_active=True,
+        ).order_by('-updated_at', '-pk').first()
+        active_term = AcademicTerm.objects.filter(
+            school_id=school_id,
+            is_active=True,
+            year=active_year,
+        ).order_by('-updated_at', '-pk').first() if active_year else None
+
+        if not active_term:
+            return Response({'detail': 'No active term set.'}, status=400)
+
+        department_id = request.query_params.get('department_id')
+        form_id = request.query_params.get('form_id')
+
+        assignment_form_ids = list(
+            SchoolForm.objects.filter(
+                school_id=school_id,
+            ).values_list('id', flat=True)
+        )
+
+        filter_form_ids = assignment_form_ids
+        if department_id and department_id != 'ALL':
+            filter_form_ids = [
+                fid for fid in filter_form_ids
+                if str(SchoolForm.objects.filter(id=fid, school_id=school_id).values_list('department_id', flat=True).first() or '') == str(department_id)
+            ]
+
+        if form_id and form_id != 'ALL':
+            filter_form_ids = [int(form_id)] if str(form_id).isdigit() else []
+
+        enrollment_counts = {
+            row['form_id']: row['student_count']
+            for row in StudentEnrollment.objects.filter(
+                school_id=school_id,
+                academic_year=active_year,
+                is_current=True,
+                form__isnull=False,
+                form_id__in=filter_form_ids,
+            ).values('form_id').annotate(student_count=models.Count('id'))
+        }
+
+        all_active_forms = list(SchoolForm.objects.filter(
+            school_id=school_id,
+            id__in=filter_form_ids,
+        ).select_related('department').order_by('department__name', 'name'))
+
+        forms_qs = SchoolForm.objects.filter(
+            school_id=school_id,
+            id__in=filter_form_ids,
+        ).select_related('department').prefetch_related('subjects').order_by('department__name', 'name')
+
+        assignments = {
+            (assignment.form_id, assignment.subject_id): assignment
+            for assignment in SubjectAssignment.objects.filter(
+                school_id=school_id,
+                term=active_term,
+                form_id__in=filter_form_ids,
+            ).select_related('teacher__user', 'teacher__department', 'subject', 'form')
+        }
+
+        eligible_teacher_counts = {}
+        for row in StaffProfile.objects.filter(
+            school_id=school_id,
+            is_active=True,
+            status='ACTIVE',
+        ).values('department_id').annotate(count=models.Count('id')):
+            eligible_teacher_counts[row['department_id']] = row['count']
+
+        rows = []
+        department_map = {}
+        affected_form_ids = set()
+        summary = {
+            'expected': 0,
+            'assigned': 0,
+            'deficit': 0,
+            'missing': 0,
+            'inactive_teacher': 0,
+            'coverage_pct': 0.0,
+            'affected_students': 0,
+        }
+
+        for form in forms_qs:
+            subjects = sorted(form.subjects.all(), key=lambda subject: subject.name)
+            student_count = enrollment_counts.get(form.id, 0)
+            department_name = form.department.name if form.department else 'Unassigned'
+
+            dept_row = department_map.setdefault(
+                department_name,
+                {
+                    'name': department_name,
+                    'expected': 0,
+                    'assigned': 0,
+                    'deficit': 0,
+                    'coverage_pct': 0.0,
+                },
+            )
+
+            for subject in subjects:
+                assignment = assignments.get((form.id, subject.id))
+                teacher = assignment.teacher if assignment else None
+                teacher_active = bool(
+                    teacher
+                    and teacher.is_active
+                    and teacher.status == StaffProfile.EmploymentStatus.ACTIVE
+                )
+
+                if assignment is None:
+                    row_status = 'MISSING_ASSIGNMENT'
+                    summary['missing'] += 1
+                elif not teacher_active:
+                    row_status = 'INACTIVE_TEACHER'
+                    summary['inactive_teacher'] += 1
+                else:
+                    row_status = 'COVERED'
+
+                is_deficit = row_status != 'COVERED'
+                if is_deficit:
+                    affected_form_ids.add(form.id)
+
+                summary['expected'] += 1
+                dept_row['expected'] += 1
+                if is_deficit:
+                    summary['deficit'] += 1
+                    dept_row['deficit'] += 1
+                else:
+                    summary['assigned'] += 1
+                    dept_row['assigned'] += 1
+
+                rows.append({
+                    'id': f'{form.id}-{subject.id}',
+                    'department_id': form.department_id,
+                    'department': department_name,
+                    'form_id': form.id,
+                    'form': form.name,
+                    'form_code': form.code,
+                    'subject_id': subject.id,
+                    'subject': subject.name,
+                    'subject_code': subject.code,
+                    'student_count': student_count,
+                    'status': row_status,
+                    'teacher': {
+                        'id': teacher.id,
+                        'uuid': str(teacher.uuid),
+                        'name': teacher.user.get_full_name() if teacher.user else 'Unknown Teacher',
+                        'employee_id': teacher.employee_id,
+                        'status': teacher.status,
+                    } if teacher else None,
+                    'assignment_id': assignment.id if assignment else None,
+                    'eligible_teacher_count': eligible_teacher_counts.get(form.department_id, 0),
+                })
+
+        for row in department_map.values():
+            row['coverage_pct'] = round((row['assigned'] / row['expected'] * 100), 1) if row['expected'] else 0.0
+
+        summary['coverage_pct'] = round((summary['assigned'] / summary['expected'] * 100), 1) if summary['expected'] else 0.0
+        summary['affected_students'] = sum(enrollment_counts.get(form_id, 0) for form_id in affected_form_ids)
+
+        department_options = {}
+        for form in all_active_forms:
+            if form.department_id and form.department_id not in department_options:
+                department_options[form.department_id] = {
+                    'id': form.department_id,
+                    'name': form.department.name,
+                }
+
+        form_options = [
+            {
+                'id': form.id,
+                'name': form.name,
+                'code': form.code,
+                'department_id': form.department_id,
+                'department': form.department.name if form.department else 'Unassigned',
+            }
+            for form in all_active_forms
+        ]
+
+        # --- Form Tutor (Class Teacher) Assignments ---
+        form_assignments = {
+            assignment.form_id: assignment
+            for assignment in FormAssignment.objects.filter(
+                school_id=school_id,
+                term=active_term,
+                is_active=True,
+                form_id__in=filter_form_ids,
+            ).select_related('teacher__user', 'teacher__department', 'form')
+        }
+
+        form_tutor_summary = {
+            'expected': 0,
+            'assigned': 0,
+            'deficit': 0,
+            'missing': 0,
+            'inactive_teacher': 0,
+            'coverage_pct': 0.0,
+            'affected_students': 0,
+        }
+        
+        form_tutor_rows = []
+        affected_tutor_form_ids = set()
+
+        for form in all_active_forms:
+            student_count = enrollment_counts.get(form.id, 0)
+            department_name = form.department.name if form.department else 'Unassigned'
+            
+            assignment = form_assignments.get(form.id)
+            teacher = assignment.teacher if assignment else None
+            teacher_active = bool(
+                teacher
+                and teacher.is_active
+                and teacher.status == StaffProfile.EmploymentStatus.ACTIVE
+            )
+            
+            if assignment is None:
+                row_status = 'MISSING_ASSIGNMENT'
+                form_tutor_summary['missing'] += 1
+            elif not teacher_active:
+                row_status = 'INACTIVE_TEACHER'
+                form_tutor_summary['inactive_teacher'] += 1
+            else:
+                row_status = 'COVERED'
+                
+            is_deficit = row_status != 'COVERED'
+            if is_deficit:
+                affected_tutor_form_ids.add(form.id)
+                form_tutor_summary['deficit'] += 1
+            else:
+                form_tutor_summary['assigned'] += 1
+                
+            form_tutor_summary['expected'] += 1
+            
+            form_tutor_rows.append({
+                'id': f'tutor-{form.id}',
+                'department_id': form.department_id,
+                'department': department_name,
+                'form_id': form.id,
+                'form': form.name,
+                'form_code': form.code,
+                'student_count': student_count,
+                'status': row_status,
+                'teacher': {
+                    'id': teacher.id,
+                    'uuid': str(teacher.uuid),
+                    'name': teacher.user.get_full_name() if teacher.user else 'Unknown Teacher',
+                    'employee_id': teacher.employee_id,
+                    'status': teacher.status,
+                } if teacher else None,
+                'assignment_id': assignment.id if assignment else None,
+            })
+            
+        form_tutor_summary['coverage_pct'] = round((form_tutor_summary['assigned'] / form_tutor_summary['expected'] * 100), 1) if form_tutor_summary['expected'] else 0.0
+        form_tutor_summary['affected_students'] = sum(enrollment_counts.get(form_id, 0) for form_id in affected_tutor_form_ids)
+
+        return Response({
+            'active_year': active_year.year if active_year else 'N/A',
+            'active_term': active_term.get_term_display() if active_term else 'N/A',
+            'summary': summary,
+            'deficits': rows,
+            'form_tutor_summary': form_tutor_summary,
+            'form_tutor_deficits': form_tutor_rows,
+            'departments': sorted(department_map.values(), key=lambda row: row['name']),
+            'forms': sorted({row['form'] for row in rows}),
+            'filter_options': {
+                'departments': sorted(department_options.values(), key=lambda row: row['name']),
+                'forms': form_options,
+            },
+            'generated_at': timezone.now().isoformat(),
+        })
+
+
+class AdminOversightDashboardView(APIView):
+    """
+    GET /api/staff/vp-dashboard/
+    Restored oversight endpoint returning rich payload for the SaaS redesign.
+    """
+    permission_classes = [IsAuthenticated]
+
+    def get(self, request):
+        user = request.user
+        role = getattr(user, 'role', None)
+        
+        has_access = (
+            role == 'ADMIN' or
+            user.has_perm('academics.manage_curriculum') or
+            user.has_perm('accounts.manage_users_roles')
+        )
+        if not has_access:
+            return Response({'detail': 'You do not have permission to access the Oversight Dashboard.'}, status=403)
+            
+        school_id = get_current_school_id()
+        if not school_id:
+            return Response({'detail': 'No school context.'}, status=400)
+            
+        active_year = AcademicYear.objects.filter(school_id=school_id, is_active=True).order_by('-updated_at').first()
+        active_term = AcademicTerm.objects.filter(school_id=school_id, is_active=True, year=active_year).order_by('-updated_at').first() if active_year else None
+
+        # Institution Summary
+        students_count = StudentProfile.objects.filter(school_id=school_id).count()
+        teachers_count = StaffProfile.objects.filter(school_id=school_id, is_active=True).count()
+        departments_count = Department.objects.filter(school_id=school_id).count()
+        forms_count = SchoolForm.objects.filter(school_id=school_id).count()
+        
+        # Dynamic Metrics
+        pending_approvals = DisciplinaryIncident.objects.filter(school_id=school_id, status='PENDING').count()
+        
+        # Admissions in the last 12 months
+        one_year_ago = timezone.now() - timezone.timedelta(days=365)
+        admissions = StudentProfile.objects.filter(school_id=school_id, created_at__gte=one_year_ago).count()
+
+        # Grading Health
+        grading_complete = 0
+        grading_total = 0
+        deficit_count = 0
+        
+        if active_term:
+            assignments = SubjectAssignment.objects.filter(school_id=school_id, term=active_term)
+            for assignment in assignments:
+                enrollments_count = StudentEnrollment.objects.filter(
+                    school_id=school_id, form=assignment.form, academic_year=active_year, is_current=True
+                ).count()
+                grading_total += enrollments_count
+                
+                complete_count = GradeResult.objects.filter(
+                    school_id=school_id, term=active_term, subject=assignment.subject, entry_status='COMPLETE',
+                    student__enrollments__form=assignment.form, student__enrollments__is_current=True, student__enrollments__academic_year=active_year
+                ).count()
+                grading_complete += complete_count
+
+            all_forms = SchoolForm.objects.filter(school_id=school_id)
+            for form in all_forms:
+                required_subjects = Subject.objects.filter(school_id=school_id, department=form.department) if form.department else []
+                for subject in required_subjects:
+                    has_assignment = SubjectAssignment.objects.filter(school_id=school_id, term=active_term, form=form, subject=subject).exists()
+                    if not has_assignment:
+                        deficit_count += 1
+                        
+        # Form Tutor (Class Teacher) Deficits
+        form_tutor_deficit_count = 0
+        if active_term:
+            all_forms = SchoolForm.objects.filter(school_id=school_id)
+            for form in all_forms:
+                has_tutor = FormAssignment.objects.filter(school_id=school_id, term=active_term, form=form, is_active=True).exists()
+                if not has_tutor:
+                    form_tutor_deficit_count += 1
+
+        grading_completion_pct = (grading_complete / grading_total * 100) if grading_total > 0 else 0
+
+        # Dynamic Attendance
+        attendance_pct = 0
+        if active_term:
+            total_att = StudentAttendanceRecord.objects.filter(session__term=active_term, session__school_id=school_id).count()
+            if total_att > 0:
+                present_att = StudentAttendanceRecord.objects.filter(
+                    session__term=active_term, 
+                    session__school_id=school_id, 
+                    attendance_status__in=['PRESENT', 'LATE']
+                ).count()
+                attendance_pct = (present_att / total_att) * 100
+
+        # Dynamic Health Metrics
+        active_students_count = StudentProfile.objects.filter(school_id=school_id, is_active=True).count()
+        enrollment_health = (active_students_count / students_count * 100) if students_count > 0 else 0
+        
+        last_year = timezone.now() - timezone.timedelta(days=730)
+        admissions_last_year = StudentProfile.objects.filter(school_id=school_id, created_at__gte=last_year, created_at__lt=one_year_ago).count()
+        admissions_progress = min(100, (admissions / admissions_last_year * 100)) if admissions_last_year > 0 else (100 if admissions > 0 else 0)
+        
+        # Dynamic Analytics
+        six_months_ago = timezone.now() - timezone.timedelta(days=180)
+        
+        enrollment_qs = StudentProfile.objects.filter(school_id=school_id, created_at__gte=six_months_ago) \
+            .annotate(month=TruncMonth('created_at')) \
+            .values('month') \
+            .annotate(value=Count('id')) \
+            .order_by('month')
+            
+        enrollment_trend = []
+        for e in enrollment_qs:
+            if e['month']:
+                month_name = calendar.month_abbr[e['month'].month]
+                enrollment_trend.append({'month': month_name, 'value': e['value']})
+                
+        if not enrollment_trend:
+            enrollment_trend = [{'month': calendar.month_abbr[(timezone.now().month - i - 1) % 12 + 1], 'value': 0} for i in range(5, -1, -1)]
+        
+        analytics = {
+            'enrollment_trend': enrollment_trend,
+            'admissions_by_month': enrollment_trend,
+            'students_by_department': [],
+            'staff_distribution': [],
+            'grade_completion': [
+                {'name': 'Complete', 'value': int(grading_completion_pct)},
+                {'name': 'Incomplete', 'value': 100 - int(grading_completion_pct)}
+            ]
+        }
+
+        departments = Department.objects.filter(school_id=school_id)
+        for dept in departments:
+            count = StudentProfile.objects.filter(school_id=school_id, department=dept).count()
+            analytics['students_by_department'].append({'name': dept.name, 'value': count})
+            staff_count = StaffProfile.objects.filter(school_id=school_id, department=dept).count()
+            analytics['staff_distribution'].append({'name': dept.name, 'value': staff_count})
+            
+        # Dynamic Recent Activity
+        recent_activity = []
+        try:
+            from django.utils.timesince import timesince
+            logs = SecurityAuditLog.objects.filter(school_id=school_id).order_by('-created_at')[:5]
+            for log in logs:
+                recent_activity.append({
+                    'id': log.id,
+                    'type': log.get_event_type_display() if hasattr(log, 'get_event_type_display') else log.event_type,
+                    'desc': f"User performed {log.event_type}",
+                    'time': f"{timesince(log.created_at)} ago",
+                    'status': 'success' if log.outcome == 'SUCCESS' else 'danger'
+                })
+        except Exception:
+            pass
+            
+        if not recent_activity:
+            recent_activity = [
+                {'id': 1, 'type': 'System Initialized', 'desc': 'GenesisOs setup completed', 'time': 'Recently', 'status': 'success'}
+            ]
+        
+        upcoming_tasks = []
+        if deficit_count > 0:
+            upcoming_tasks.append({'id': 'deficits', 'title': f'{deficit_count} Unassigned Subjects', 'type': 'Assignment Deficits', 'badge': 'High'})
+        if form_tutor_deficit_count > 0:
+            upcoming_tasks.append({'id': 'tutor_deficits', 'title': f'{form_tutor_deficit_count} Unassigned Classes', 'type': 'Class Tutors', 'badge': 'High'})
+        if grading_total > 0 and grading_completion_pct < 100:
+            upcoming_tasks.append({'id': 'grades', 'title': f'Incomplete Grading ({round(100 - grading_completion_pct)}%)', 'type': 'Grading', 'badge': 'Medium'})
+            
+        # --- Operational Governance Checks ---
+        all_forms = SchoolForm.objects.filter(school_id=school_id)
+
+        classes_without_teacher = []
+        for form in all_forms:
+            has_tutor = FormAssignment.objects.filter(
+                school_id=school_id, term=active_term, form=form, is_active=True
+            ).exists() if active_term else FormAssignment.objects.filter(
+                school_id=school_id, form=form, is_active=True
+            ).exists()
+            if not has_tutor:
+                classes_without_teacher.append({'id': form.id, 'name': form.name})
+
+        subjects_without_teacher = []
+        for form in all_forms:
+            req_subjects = Subject.objects.filter(school_id=school_id, department=form.department) if form.department else Subject.objects.filter(school_id=school_id)
+            for subject in req_subjects:
+                has_assignment = SubjectAssignment.objects.filter(
+                    school_id=school_id, term=active_term, form=form, subject=subject
+                ).exists() if active_term else SubjectAssignment.objects.filter(
+                    school_id=school_id, form=form, subject=subject
+                ).exists()
+                if not has_assignment:
+                    subjects_without_teacher.append({'class_name': form.name, 'subject_name': subject.name})
+
+        students_without_class = []
+        unplaced_students = StudentProfile.objects.filter(school_id=school_id, is_active=True, form__isnull=True)
+        for student in unplaced_students:
+            s_name = f"{student.user.first_name} {student.user.last_name}".strip() if student.user else f"Student #{student.id}"
+            students_without_class.append({'id': student.id, 'name': s_name or f"Student #{student.id}"})
+
+        teachers_without_department = []
+        unassigned_dept_teachers = StaffProfile.objects.filter(
+            school_id=school_id, is_active=True, staff_category='TEACHING', department__isnull=True
+        )
+        for teacher in unassigned_dept_teachers:
+            t_name = f"{teacher.user.first_name} {teacher.user.last_name}".strip() if teacher.user else f"Teacher #{teacher.id}"
+            teachers_without_department.append({'id': teacher.id, 'name': t_name or f"Teacher #{teacher.id}"})
+
+        teachers_without_assignment = []
+        all_teachers = StaffProfile.objects.filter(school_id=school_id, is_active=True, staff_category='TEACHING')
+        for teacher in all_teachers:
+            has_teach_assignment = SubjectAssignment.objects.filter(
+                school_id=school_id, teacher=teacher, term=active_term
+            ).exists() if active_term else SubjectAssignment.objects.filter(
+                school_id=school_id, teacher=teacher
+            ).exists()
+            if not has_teach_assignment:
+                t_name = f"{teacher.user.first_name} {teacher.user.last_name}".strip() if teacher.user else f"Teacher #{teacher.id}"
+                teachers_without_assignment.append({'id': teacher.id, 'name': t_name or f"Teacher #{teacher.id}"})
+
+        classes_without_timetable = []
+        for form in all_forms:
+            has_tt = Timetable.objects.filter(
+                school_id=school_id, term=active_term, form=form
+            ).exists() if active_term else Timetable.objects.filter(
+                school_id=school_id, form=form
+            ).exists()
+            if not has_tt:
+                classes_without_timetable.append({'id': form.id, 'name': form.name})
+
+        subjects_without_grading = []
+        has_grading_config = GradingCriteria.objects.filter(school_id=school_id).exists()
+        if active_term and active_term.grading_criteria:
+            has_grading_config = True
+        if not has_grading_config:
+            for form in all_forms:
+                req_subjects = Subject.objects.filter(school_id=school_id, department=form.department) if form.department else Subject.objects.filter(school_id=school_id)
+                for subject in req_subjects:
+                    subjects_without_grading.append({'class_name': form.name, 'subject_name': subject.name})
+
+        pending_admissions = []
+        from accounts.models import User as AccountUser
+        unapproved_users = AccountUser.objects.filter(school_id=school_id, is_approved=False, role='STUDENT')
+        for user_obj in unapproved_users:
+            u_name = f"{user_obj.first_name} {user_obj.last_name}".strip() or user_obj.username
+            pending_admissions.append({'id': user_obj.id, 'applicant': u_name})
+
+        operational_governance = {
+            "classes_without_teacher": classes_without_teacher,
+            "subjects_without_teacher": subjects_without_teacher,
+            "students_without_class": students_without_class,
+            "teachers_without_department": teachers_without_department,
+            "teachers_without_assignment": teachers_without_assignment,
+            "classes_without_timetable": classes_without_timetable,
+            "subjects_without_grading": subjects_without_grading,
+            "pending_admissions": pending_admissions,
+        }
+
+        # Dynamic Trends
+        students_this_term = StudentProfile.objects.filter(school_id=school_id, created_at__gte=active_term.starts_on).count() if active_term and active_term.starts_on else 0
+        if students_this_term > 0:
+            students_trend_text = f"+{students_this_term} this term"
+            students_trend_dir = "up"
+        elif len(students_without_class) > 0:
+            students_trend_text = f"{len(students_without_class)} unplaced"
+            students_trend_dir = "down"
+        else:
+            students_trend_text = "No new enrollments"
+            students_trend_dir = "neutral"
+
+        admissions_growth = ((admissions - admissions_last_year) / admissions_last_year * 100) if admissions_last_year > 0 else (100 if admissions > 0 else 0)
+        admissions_growth_text = f"{'+' if admissions_growth > 0 else ''}{int(admissions_growth)}% vs last year"
+        admissions_trend_dir = "up" if admissions_growth > 0 else ("down" if admissions_growth < 0 else "neutral")
+
+        if len(teachers_without_assignment) > 0:
+            staff_trend_text = f"{len(teachers_without_assignment)} unassigned"
+            staff_trend_dir = "down"
+        elif len(teachers_without_department) > 0:
+            staff_trend_text = f"{len(teachers_without_department)} no dept"
+            staff_trend_dir = "down"
+        else:
+            staff_on_leave = StaffProfile.objects.filter(school_id=school_id, status='ON_LEAVE').count()
+            if staff_on_leave > 0:
+                staff_trend_text = f"{staff_on_leave} on leave"
+                staff_trend_dir = "down"
+            else:
+                new_hires_this_year = StaffProfile.objects.filter(school_id=school_id, created_at__gte=active_year.starts_at).count() if active_year and active_year.starts_at else 0
+                if new_hires_this_year > 0:
+                    staff_trend_text = f"+{new_hires_this_year} new hires"
+                    staff_trend_dir = "up"
+                else:
+                    staff_trend_text = "Fully assigned"
+                    staff_trend_dir = "neutral"
+
+        approvals_trend_text = f"{pending_approvals} pending" if pending_approvals > 0 else "All caught up"
+        approvals_trend_dir = "neutral" if pending_approvals > 0 else "up"
+
+        inactive_depts = Department.objects.filter(school_id=school_id, is_active=False).count() if hasattr(Department, 'is_active') else 0
+        if len(teachers_without_department) > 0:
+            depts_trend_text = f"{len(teachers_without_department)} staff missing dept"
+            depts_trend_dir = "down"
+        elif inactive_depts > 0:
+            depts_trend_text = f"{inactive_depts} inactive"
+            depts_trend_dir = "down"
+        else:
+            depts_trend_text = "All active"
+            depts_trend_dir = "up"
+
+        if len(classes_without_teacher) > 0:
+            forms_trend_text = f"{len(classes_without_teacher)} missing tutor"
+            forms_trend_dir = "down"
+        elif len(classes_without_timetable) > 0:
+            forms_trend_text = f"{len(classes_without_timetable)} no timetable"
+            forms_trend_dir = "down"
+        else:
+            forms_trend_text = "All active"
+            forms_trend_dir = "up"
+            
+        trends = {
+            'students': {'text': students_trend_text, 'dir': students_trend_dir},
+            'admissions': {'text': admissions_growth_text, 'dir': admissions_trend_dir},
+            'teachers': {'text': staff_trend_text, 'dir': staff_trend_dir},
+            'approvals': {'text': approvals_trend_text, 'dir': approvals_trend_dir},
+            'departments': {'text': depts_trend_text, 'dir': depts_trend_dir},
+            'forms': {'text': forms_trend_text, 'dir': forms_trend_dir},
+        }
+
+        return Response({
+            'institution_summary': {
+                'students': students_count,
+                'teachers': teachers_count,
+                'departments': departments_count,
+                'admissions': admissions,
+                'pending_approvals': pending_approvals,
+                'forms': forms_count,
+            },
+            'trends': trends,
+            'institution_health': {
+                'enrollment_health': round(enrollment_health),
+                'admissions_progress': round(admissions_progress),
+                'attendance': round(attendance_pct),
+                'grading_completion': round(grading_completion_pct)
+            },
+            'analytics': analytics,
+            'recent_activity': recent_activity,
+            'upcoming_tasks': upcoming_tasks,
+            'operational_governance': operational_governance
+        })
+

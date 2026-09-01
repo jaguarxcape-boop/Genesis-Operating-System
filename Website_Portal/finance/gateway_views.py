@@ -1,6 +1,6 @@
 from rest_framework import viewsets, permissions, status
 from rest_framework.response import Response
-from rest_framework.decorators import action
+from rest_framework.decorators import action, api_view, permission_classes, throttle_classes
 from rest_framework.views import APIView
 from rest_framework.throttling import UserRateThrottle
 from django.core.exceptions import ValidationError
@@ -8,6 +8,11 @@ from accounts.models import School
 
 from finance.gateway_models import PaymentGateway, PaymentTransaction, Settlement, WebhookLog
 from finance.gateway_engine import PaymentPlatformService
+from finance.security import (
+    SensitiveActionToken,
+    FinanceSecurityEvent,
+    log_security_event,
+)
 
 import logging
 import requests
@@ -16,9 +21,37 @@ logger = logging.getLogger('finance')
 from rest_framework import serializers
 
 
+class SensitiveActionThrottle(UserRateThrottle):
+    """Limits sensitive finance settings changes to 5 per minute per user."""
+    scope = 'finance_sensitive_action'
+
+
 class OnlinePaymentThrottle(UserRateThrottle):
     """Limits individual users to 10 payment initialisations or verifications per hour."""
     scope = 'online_payment'
+
+
+def require_action_token(action):
+    """
+    Decorator that requires a valid X-Action-Token header for sensitive endpoints.
+    """
+    def decorator(view_func):
+        def wrapper(request, *args, **kwargs):
+            token = request.headers.get("X-Action-Token", "")
+            if not SensitiveActionToken.validate(token, request.user, action):
+                log_security_event(
+                    request,
+                    FinanceSecurityEvent.EventType.SENSITIVE_ACTION_DENIED,
+                    description=f"Missing or invalid action token for {action}",
+                    metadata={"action": action},
+                )
+                return Response(
+                    {"error": "Re-authentication required. Please verify your password."},
+                    status=status.HTTP_403_FORBIDDEN,
+                )
+            return view_func(request, *args, **kwargs)
+        return wrapper
+    return decorator
 
 class PaymentGatewaySerializer(serializers.ModelSerializer):
     config = serializers.JSONField(write_only=True, required=False)
@@ -87,6 +120,7 @@ class PaymentGatewayViewSet(viewsets.ModelViewSet):
         return PaymentGateway.objects.filter(school=self.request.user.school).order_by('provider')
 
     @action(detail=False, methods=['get', 'patch'])
+    @throttle_classes([SensitiveActionThrottle])
     def paystack(self, request):
         gateway, created = PaymentGateway.objects.get_or_create(
             school=request.user.school, provider=PaymentGateway.Provider.PAYSTACK
@@ -99,28 +133,40 @@ class PaymentGatewayViewSet(viewsets.ModelViewSet):
                 'has_secret_key': bool(config.get('secret_key'))
             })
         elif request.method == 'PATCH':
+            # Require re-authentication token for any modification.
+            token = request.headers.get("X-Action-Token", "")
+            if not SensitiveActionToken.validate(token, request.user, "paystack"):
+                log_security_event(
+                    request,
+                    FinanceSecurityEvent.EventType.SENSITIVE_ACTION_DENIED,
+                    description="Missing or invalid action token for Paystack update",
+                    metadata={"action": "paystack"},
+                )
+                return Response(
+                    {"error": "Re-authentication required. Please verify your password."},
+                    status=status.HTTP_403_FORBIDDEN,
+                )
+
             data = request.data
             is_active = data.get('is_active')
-                
-            config = gateway.get_config()
+            old_config = gateway.get_config()
+
+            config = old_config.copy()
             if 'public_key' in data:
                 config['public_key'] = data['public_key']
             if 'secret_key' in data:
                 config['secret_key'] = data['secret_key']
-            
+
             if 'public_key' in data or 'secret_key' in data:
                 gateway.set_config(config)
-                
+
             if is_active is not None:
                 if is_active:
-                    # Validate that keys exist before allowing activation
                     if not config.get('public_key') or not config.get('secret_key'):
                         return Response({'error': 'Both Public Key and Secret Key are required to activate the gateway.'}, status=status.HTTP_400_BAD_REQUEST)
-                    
                     gateway.is_active = True
                     gateway.is_default = True
-                    
-                    # Sync with FinanceSettings
+
                     from finance.settings_model import FinanceSettings
                     f_settings = FinanceSettings.get_for_school(request.user.school)
                     if not f_settings.enable_online_payments:
@@ -128,9 +174,26 @@ class PaymentGatewayViewSet(viewsets.ModelViewSet):
                         f_settings.save(update_fields=['enable_online_payments'])
                 else:
                     gateway.is_active = False
-                
+
             gateway.save()
-            return Response({'status': 'updated'})
+
+            log_security_event(
+                request,
+                FinanceSecurityEvent.EventType.PAYSTACK_KEY_UPDATED,
+                description="Paystack gateway configuration updated",
+                metadata={
+                    "public_key_changed": data.get('public_key') != old_config.get('public_key'),
+                    "secret_key_changed": bool(data.get('secret_key')),
+                    "is_active": gateway.is_active,
+                },
+            )
+
+            return Response({
+                'status': 'updated',
+                'is_active': gateway.is_active,
+                'public_key': config.get('public_key', ''),
+                'has_secret_key': bool(config.get('secret_key')),
+            })
 
     @action(detail=False, methods=['post'])
     def verify_paystack(self, request):

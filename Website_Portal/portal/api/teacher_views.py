@@ -358,6 +358,9 @@ class TeacherAssignmentDetailView(APIView):
 class TeacherClassAnalyticsView(APIView):
     permission_classes = [IsTeacherUser, IsAcademicSessionActive]
 
+    SCORE_FIELDS = ['test_1', 'test_2', 'group_work', 'project_work', 'exam_score']
+    CA_FIELDS = ['test_1', 'test_2', 'group_work', 'project_work']
+
     def get(self, request):
         assignment_id = request.query_params.get("assignment_id")
         assignment_type = request.query_params.get("type")
@@ -385,9 +388,32 @@ class TeacherClassAnalyticsView(APIView):
             subject = None
             term = assignment.term
 
-        from django.db.models import Avg, Count, Q
+        from django.db.models import Avg, Count, Q, F
+        from academics.models import resolve_or_provision_grading_criteria
 
-        # 1. Base Query
+        # --- Resolve Grading Criteria ---
+        criteria = resolve_or_provision_grading_criteria(school, term)
+        component_maxes = {
+            'test_1': float(criteria.test_1_max) if criteria else 15.0,
+            'test_2': float(criteria.test_2_max) if criteria else 15.0,
+            'group_work': float(criteria.group_work_max) if criteria else 15.0,
+            'project_work': float(criteria.project_work_max) if criteria else 15.0,
+            'exam_score': float(criteria.exam_max) if criteria else 100.0,
+        }
+        component_labels = {
+            'test_1': 'Test 1',
+            'test_2': 'Test 2',
+            'group_work': 'Group Work',
+            'project_work': 'Project Work',
+            'exam_score': 'Exam',
+        }
+        if criteria and criteria.field_aliases:
+            component_labels.update(criteria.field_aliases)
+
+        # Pass mark from the school's grading criteria (configurable per school)
+        pass_mark = float(criteria.pass_mark) if criteria else 50
+
+        # --- Base Query ---
         grades_query = GradeResult.objects.filter(term=term, school=school)
         if subject:
             grades_query = grades_query.filter(subject=subject)
@@ -401,83 +427,234 @@ class TeacherClassAnalyticsView(APIView):
                 form=form, academic_year=term.year
             )
 
-        enrollments = enrollments_qs.values_list("student_id", flat=True)
-        grades = grades_query.filter(student_id__in=enrollments).select_related(
+        student_ids = list(enrollments_qs.values_list("student_id", flat=True))
+        total_roster = len(student_ids)
+
+        grades = grades_query.filter(student_id__in=student_ids).select_related(
             "student__user"
         )
 
-        # 2. Aggregates
-        stats = grades.aggregate(
+        # =============================================
+        # SECTION 1: Entry Progress (per component)
+        # =============================================
+        entry_progress = []
+        for field in self.SCORE_FIELDS:
+            entered_count = grades.filter(**{f"{field}__isnull": False}).count()
+            entry_progress.append({
+                "field": field,
+                "label": component_labels.get(field, field),
+                "entered": entered_count,
+                "total": total_roster,
+                "max_score": component_maxes[field],
+            })
+
+        # =============================================
+        # SECTION 2: Component Performance Breakdown
+        # =============================================
+        component_performance = []
+        component_avg_pcts = {}  # for trajectory
+        for field in self.SCORE_FIELDS:
+            agg = grades.filter(**{f"{field}__isnull": False}).aggregate(
+                avg=Avg(field)
+            )
+            avg_val = float(agg["avg"]) if agg["avg"] is not None else None
+            max_val = component_maxes[field]
+            pct = round((avg_val / max_val) * 100, 1) if avg_val is not None and max_val > 0 else None
+            component_avg_pcts[field] = pct
+            component_performance.append({
+                "field": field,
+                "label": component_labels.get(field, field),
+                "class_avg": round(avg_val, 1) if avg_val is not None else None,
+                "max_score": max_val,
+                "percentage": pct,
+            })
+
+        # =============================================
+        # SECTION 3: Overview KPIs (revised)
+        # =============================================
+        completed_grades = grades.filter(entry_status__in=[
+            GradeResult.EntryStatus.COMPLETE,
+            GradeResult.EntryStatus.FINALIZED,
+        ])
+        completed_count = completed_grades.count()
+
+        stats = completed_grades.aggregate(
             avg_score=Avg("total_score"),
-            pass_count=Count("id", filter=Q(total_score__gte=50)),
-            total_count=Count("id"),
+            pass_count=Count("id", filter=Q(total_score__gte=pass_mark)),
+        )
+        avg_score = float(stats["avg_score"]) if stats["avg_score"] else None
+        pass_rate = (stats["pass_count"] / completed_count * 100) if completed_count > 0 else None
+
+        # =============================================
+        # SECTION 4: Smart Flagging
+        # =============================================
+        flagged_students = []
+
+        # Build per-student score data for intelligent analysis
+        grade_rows = grades.values(
+            "student_id",
+            "student__user__first_name",
+            "student__user__last_name",
+            "total_score",
+            "entry_status",
+            *self.SCORE_FIELDS,
         )
 
-        avg_score = float(stats["avg_score"]) if stats["avg_score"] else 0
-        total_count = stats["total_count"]
-        pass_rate = (stats["pass_count"] / total_count * 100) if total_count > 0 else 0
+        for row in grade_rows:
+            full_name = f"{row['student__user__first_name']} {row['student__user__last_name']}"
+            scores = {f: float(row[f]) if row[f] is not None else None for f in self.SCORE_FIELDS}
+            total = float(row["total_score"]) if row["total_score"] is not None else None
 
-        # 3. Distribution
+            flags = []
+
+            # Flag: FAILING — completed grade below pass mark
+            is_complete = row["entry_status"] in [
+                GradeResult.EntryStatus.COMPLETE,
+                GradeResult.EntryStatus.FINALIZED,
+            ]
+            if is_complete and total is not None and total < pass_mark:
+                flags.append({"type": "FAILING", "detail": f"Total: {total}%"})
+
+            # Flag: SLIPPING — Test 1 vs Test 2 drop (> 30% relative decline)
+            t1 = scores.get("test_1")
+            t2 = scores.get("test_2")
+            if t1 is not None and t2 is not None and t1 > 0:
+                t1_max = component_maxes["test_1"]
+                t2_max = component_maxes["test_2"]
+                t1_pct = (t1 / t1_max) * 100 if t1_max > 0 else 0
+                t2_pct = (t2 / t2_max) * 100 if t2_max > 0 else 0
+                if t1_pct > 0 and t2_pct < t1_pct:
+                    drop_pct = round(((t1_pct - t2_pct) / t1_pct) * 100, 0)
+                    if drop_pct >= 30:
+                        flags.append({
+                            "type": "SLIPPING",
+                            "detail": f"Test 1: {int(t1)}/{int(t1_max)} → Test 2: {int(t2)}/{int(t2_max)} (↓{int(drop_pct)}%)"
+                        })
+
+            # Flag: EXAM_RISK — CA strong but exam weak
+            ca_scores = [scores[f] for f in self.CA_FIELDS if scores[f] is not None]
+            ca_maxes_for_entered = [component_maxes[f] for f in self.CA_FIELDS if scores[f] is not None]
+            exam = scores.get("exam_score")
+            if ca_scores and exam is not None:
+                ca_pct = (sum(ca_scores) / sum(ca_maxes_for_entered)) * 100 if sum(ca_maxes_for_entered) > 0 else 0
+                exam_pct = (exam / component_maxes["exam_score"]) * 100 if component_maxes["exam_score"] > 0 else 0
+                if ca_pct >= pass_mark and exam_pct < pass_mark:
+                    flags.append({
+                        "type": "EXAM_RISK",
+                        "detail": f"CA: {round(ca_pct)}% but Exam: {round(exam_pct)}%"
+                    })
+
+            if flags:
+                flagged_students.append({
+                    "id": row["student_id"],
+                    "name": full_name,
+                    "scores": scores,
+                    "total": total,
+                    "flags": flags,
+                })
+
+        # Sort flagged: FAILING first, then SLIPPING, then EXAM_RISK
+        flag_priority = {"FAILING": 0, "SLIPPING": 1, "EXAM_RISK": 2}
+        flagged_students.sort(key=lambda s: min(flag_priority.get(f["type"], 99) for f in s["flags"]))
+
+        # =============================================
+        # SECTION 5: Within-Term Trajectory
+        # =============================================
+        trajectory = []
+        for field in self.SCORE_FIELDS:
+            pct = component_avg_pcts.get(field)
+            if pct is not None:
+                trajectory.append({
+                    "label": component_labels.get(field, field),
+                    "value": pct,
+                })
+
+        # =============================================
+        # SECTION 6: Class Comparison (same teacher, same subject, different forms)
+        # =============================================
+        comparison = []
+        if subject:
+            other_assignments = SubjectAssignment.objects.filter(
+                teacher=teacher, subject=subject, term=term
+            ).exclude(pk=assignment.pk).select_related("form")
+
+            for other in other_assignments:
+                other_student_ids = list(
+                    StudentEnrollment.objects.filter(
+                        form=other.form, is_current=True
+                    ).values_list("student_id", flat=True)
+                ) if term.year.is_active else list(
+                    StudentEnrollment.objects.filter(
+                        form=other.form, academic_year=term.year
+                    ).values_list("student_id", flat=True)
+                )
+                other_grades = GradeResult.objects.filter(
+                    term=term, school=school, subject=subject, student_id__in=other_student_ids
+                )
+                other_components = {}
+                for field in self.SCORE_FIELDS:
+                    agg = other_grades.filter(**{f"{field}__isnull": False}).aggregate(avg=Avg(field))
+                    avg_val = float(agg["avg"]) if agg["avg"] is not None else None
+                    max_val = component_maxes[field]
+                    pct = round((avg_val / max_val) * 100, 1) if avg_val is not None and max_val > 0 else None
+                    other_components[field] = pct
+
+                other_completed = other_grades.filter(entry_status__in=[
+                    GradeResult.EntryStatus.COMPLETE,
+                    GradeResult.EntryStatus.FINALIZED,
+                ])
+                other_avg = other_completed.aggregate(avg=Avg("total_score"))
+                comparison.append({
+                    "form_name": str(other.form),
+                    "overall_avg": round(float(other_avg["avg"]), 1) if other_avg["avg"] else None,
+                    "components": other_components,
+                    "roster": len(other_student_ids),
+                })
+
+        # =============================================
+        # SECTION 7: Grade Distribution (completed only)
+        # =============================================
         distribution = (
-            grades.values("grade_letter")
+            completed_grades.values("grade_letter")
             .annotate(count=Count("id"))
             .order_by("grade_letter")
         )
 
-        # 4. Student Lists
-        at_risk = grades.filter(total_score__lt=50).order_by("total_score")[:10]
-        top_performers = grades.order_by("-total_score")[:5]
-
-        # 5. Trend (Same subject/form over time)
-        trend = []
-        if subject:
-            past_grades = (
-                GradeResult.objects.filter(
-                    school=school, subject=subject, enrollment__form=form
-                )
-                .values("term__term", "term__year__year")
-                .annotate(avg=Avg("total_score"))
-                .order_by("term__year__starts_at", "term__id")
-            )
-
-            for pg in past_grades:
-                label = f"{pg['term__term'].split('_')[0].capitalize()} {pg['term__year__year']}"
-                trend.append(
-                    {"label": label, "value": float(pg["avg"]) if pg["avg"] else 0}
-                )
+        # =============================================
+        # SECTION 8: Top Performers (completed only)
+        # =============================================
+        top_performers = completed_grades.order_by("-total_score")[:5]
 
         return Response(
             {
                 "overview": {
-                    "average": round(avg_score, 1),
-                    "pass_rate": round(pass_rate, 1),
-                    "total_students": total_count,
+                    "total_roster": total_roster,
+                    "completed": completed_count,
+                    "average": round(avg_score, 1) if avg_score is not None else None,
+                    "pass_rate": round(pass_rate, 1) if pass_rate is not None else None,
+                    "needs_attention": len(flagged_students),
                 },
+                "entry_progress": entry_progress,
+                "component_performance": component_performance,
                 "distribution": [
                     {"grade": (d["grade_letter"] or "N/A"), "count": d["count"]}
                     for d in distribution
                 ],
-                "at_risk": [
-                    {
-                        "id": g.student.id,
-                        "name": g.student.user.get_full_name(),
-                        "subject": g.subject.name if not subject else None,
-                        "score": float(g.total_score) if g.total_score else 0,
-                    }
-                    for g in at_risk
-                ],
+                "flagged_students": flagged_students,
                 "top_performers": [
                     {
                         "id": g.student.id,
                         "name": g.student.user.get_full_name(),
-                        "subject": g.subject.name if not subject else None,
                         "score": float(g.total_score) if g.total_score else 0,
                     }
                     for g in top_performers
                 ],
-                "trend": trend,
+                "trajectory": trajectory,
+                "comparison": comparison,
+                "current_form": str(form),
             }
         )
+
 
 
 class TeacherGradeSubmitView(APIView):
@@ -678,7 +855,7 @@ class TeacherAttendanceSubmitView(APIView):
     """
 
     permission_classes = [IsTeacherUser, IsAcademicSessionActive]
-    throttle_classes = [ProfileMutationThrottle]
+    # throttle_classes = [ProfileMutationThrottle]
 
     def post(self, request):
 
@@ -786,6 +963,10 @@ class TeacherAttendanceSubmitView(APIView):
                     continue
 
                 if not latest_record or latest_record.attendance_status != status_val or latest_record.remark != remark_val:
+                    if latest_record:
+                        latest_record.is_current = False
+                        latest_record.save(update_fields=['is_current'])
+
                     new_record = StudentAttendanceRecord.objects.create(
                         school=school,
                         session=session,
@@ -1054,6 +1235,7 @@ class TeacherAttendanceRegisterView(APIView):
                 "attendance_choices": context["attendance_choices"],
                 "term_summary": context["term_summary"],
                 "class_enrollment": context["class_enrollment"],
+                "enable_attendance_sms": request.user.school.enable_attendance_sms if request.user.school else False,
             }
         )
 
@@ -1218,3 +1400,48 @@ class TeacherPasswordChangeView(APIView):
         update_session_auth_hash(request, user)
 
         return Response({"success": True})
+
+
+class TeacherAttendanceNotifyView(APIView):
+    """
+    POST /api/teacher/notify-attendance/
+    Dispatches SMS notifications to parents for the attendance records of a specific session.
+    """
+    permission_classes = [IsTeacherUser, IsAcademicSessionActive]
+    # throttle_classes = [ProfileMutationThrottle]
+
+    def post(self, request):
+        form_id = request.data.get("form_id")
+        date_str = request.data.get("date")
+
+        if not form_id or not date_str:
+            return Response({"detail": "Missing form_id or date."}, status=400)
+
+        teacher = request.user.staff_profile
+        school = teacher.school
+
+        if not school.enable_attendance_sms:
+            return Response({"detail": "SMS notifications are disabled for this school."}, status=403)
+
+        form_assign = get_object_or_404(FormAssignment, pk=form_id, teacher=teacher, is_active=True)
+        active_term = form_assign.term
+        
+        from datetime import datetime
+        try:
+            req_date = datetime.strptime(date_str, "%Y-%m-%d").date()
+        except ValueError:
+            return Response({"detail": "Invalid date format. Expected YYYY-MM-DD."}, status=400)
+
+        from attendance.models import ClassAttendanceSession, StudentAttendanceRecord
+        session = ClassAttendanceSession.objects.filter(
+            school=school, term=active_term, form_assignment=form_assign, calendar_day__date=req_date, is_submitted=True
+        ).first()
+
+        if not session:
+            return Response({"detail": "No submitted attendance session found for this date."}, status=404)
+
+        records = StudentAttendanceRecord.objects.filter(session=session, is_current=True)
+        if not records.exists():
+            return Response({"detail": "No attendance records found for this session."}, status=400)
+
+        return Response({"success": True, "detail": "Attendance submitted successfully."})

@@ -130,7 +130,7 @@ class TenantAwareModel(models.Model):
         # We call full_clean() here to ensure that all multi-tenant isolation rules 
         # (defined in clean() methods) are enforced regardless of how the object is saved.
         # This catch-all ensures data integrity for both API and programmatic saves.
-        if not is_testing:
+        if not is_testing and not getattr(self, '_ignore_full_clean', False):
             self.full_clean()
             
         super().save(*args, **kwargs)
