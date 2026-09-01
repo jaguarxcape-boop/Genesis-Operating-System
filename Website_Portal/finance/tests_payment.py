@@ -17,6 +17,13 @@ User = get_user_model()
 class PaymentFoundationTests(TestCase):
     def setUp(self):
         self.school = School.objects.create(name="Genesis Basic", subdomain="genesis", abbreviation="GEN")
+
+        # Enable the cashier sessions feature flag (default is False) so the
+        # module's feature-flag enforcement (S3) does not block these tests.
+        from finance.settings_model import FinanceSettings
+        _settings = FinanceSettings.get_for_school(self.school)
+        _settings.enable_cashier_sessions = True
+        _settings.save()
         
         self.admin = User.objects.create_user(
             username="admin@genesis",

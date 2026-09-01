@@ -162,8 +162,8 @@ export default function LandingPage() {
   return (
     <div className="marketing-container">
       <Helmet>
-        <title>Welcome to Genesis OS — Your School's New Home</title>
-        <meta name="description" content="Experience a simpler, smarter way to run your school's daily activities. Click to see how easy it can be!" />
+        <title>Genesis OS — Agentic AI School Management for Ghana</title>
+        <meta name="description" content="AI-powered school management for Ghanaian JHS, SHS, and Basic schools. Automate grading, report cards, promotions, and fee collection with Genesis OS." />
       </Helmet>
 
       <MarketingNav

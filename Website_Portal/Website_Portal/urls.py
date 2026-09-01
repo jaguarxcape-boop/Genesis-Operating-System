@@ -49,6 +49,9 @@ urlpatterns = [
     # Core Finance Module API Routes
     path('api/finance/', include('finance.urls', namespace='finance')),
 
+    # Communications (Announcements / SMS / Email broadcast)
+    path('api/communications/', include('communications.urls', namespace='communications')),
+
     # SaaS Billing (Genesis OS Platform Subscription)
     path('api/billing/', include('accounts.billing_urls')),
 

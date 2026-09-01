@@ -53,7 +53,7 @@ class SubjectAdmin(TenantAwareAdminMixin, admin.ModelAdmin):
 safe_register(Subject, SubjectAdmin)
 
 class GradingCriteriaAdmin(TenantAwareAdminMixin, admin.ModelAdmin):
-    list_display = ['name', 'is_active', 'ca_weightage', 'exam_weightage']
+    list_display = ['name', 'is_active', 'ca_weightage', 'exam_weightage', 'pass_mark']
     list_filter = ['is_active']
 safe_register(GradingCriteria, GradingCriteriaAdmin)
 

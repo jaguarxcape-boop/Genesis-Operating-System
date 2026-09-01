@@ -48,12 +48,35 @@ class DashboardEngine:
         hero = WidgetRegistry.resolve_hero(user, school, active_year, active_term, workspace_config)
         priorities = WidgetRegistry.resolve_priorities(user, school, active_year, active_term, workspace_key)
         snapshot = WidgetRegistry.resolve_operational_snapshot(user, school, active_year, active_term, workspace_key)
-        tasks = WidgetRegistry.resolve_tasks(user)
         alerts = WidgetRegistry.resolve_alerts(school, active_term)
-        activity = WidgetRegistry.resolve_activity(user, school)
-        announcements = WidgetRegistry.resolve_announcements(school)
+        timetable = WidgetRegistry.resolve_timetable(user, active_term)
 
-        # 4. Assemble Structured JSON Schema
+        # 4. Filter Quick Actions
+        filtered_quick_actions = []
+        has_calendar_days = False
+        has_active_grading_window = False
+        
+        if active_term:
+            from attendance.models import SchoolCalendarDay
+            from academics.models import GradingWindow
+            from django.utils import timezone
+            from django.db.models import Q
+            
+            has_calendar_days = SchoolCalendarDay.objects.filter(term=active_term).exists()
+            has_active_grading_window = GradingWindow.objects.filter(
+                term=active_term,
+                starts_at__lte=timezone.now(),
+                ends_at__gte=timezone.now()
+            ).filter(Q(ca_editing_allowed=True) | Q(exam_editing_allowed=True)).exists()
+            
+        for action in workspace_config.quick_actions:
+            if action.get("id") == "take_attendance" and not has_calendar_days:
+                continue
+            if action.get("id") == "enter_grades" and not has_active_grading_window:
+                continue
+            filtered_quick_actions.append(action)
+
+        # 5. Assemble Structured JSON Schema
         return {
             "role": getattr(user, "role", "STAFF"),
             "workspace": workspace_key,
@@ -65,10 +88,8 @@ class DashboardEngine:
                 "hero": hero,
                 "priorities": priorities,
                 "snapshot": snapshot,
-                "tasks": tasks,
+                "timetable": timetable,
                 "alerts": alerts,
-                "activity": activity,
-                "announcements": announcements,
-                "quick_actions": workspace_config.quick_actions,
+                "quick_actions": filtered_quick_actions,
             },
         }

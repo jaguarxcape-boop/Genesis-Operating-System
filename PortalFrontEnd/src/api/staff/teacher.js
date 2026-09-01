@@ -312,12 +312,6 @@ export async function teacherSubmitGrades(grades) {
  * @param {string} date - 'YYYY-MM-DD'
  * @param {array} records - [{ student_id, status }]
  */
-/**
- * Submit attendance for a class
- * @param {number|string} formId 
- * @param {string} date - 'YYYY-MM-DD'
- * @param {array} records - [{ student_id, status }]
- */
 export async function teacherSubmitAttendance(formId, date, records) {
   return apiPost('/staff/submit-attendance/', {
     form_id: formId,
@@ -325,6 +319,13 @@ export async function teacherSubmitAttendance(formId, date, records) {
     records: records
   })
 }
+
+/**
+ * Trigger SMS attendance notifications for a specific session
+ */
+export const teacherNotifyAttendance = async (formId, date) => {
+  return await apiPost('/staff/notify-attendance/', { form_id: formId, date });
+};
 
 /**
  * Submit attendance for a class in chunks

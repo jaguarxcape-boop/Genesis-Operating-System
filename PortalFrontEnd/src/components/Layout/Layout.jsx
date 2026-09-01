@@ -45,12 +45,12 @@ export default function Layout() {
     }
   }, [location.pathname])
 
-  // Responsive synchronization: Ensure sidebar is open on desktop by default
+  // Responsive synchronization: Ensure sidebar logic handles mobile/desktop switch gracefully
   useEffect(() => {
     const handleResize = () => {
-      if (window.innerWidth > 1024) {
-        setSidebarOpen(true) // Sidebar stays open on desktop
-      }
+      // We don't force sidebarOpen=true on desktop anymore because 
+      // we want the user to be able to collapse it manually.
+      // If window gets small, it automatically uses the mobile overlay logic.
     }
 
     // Initial check

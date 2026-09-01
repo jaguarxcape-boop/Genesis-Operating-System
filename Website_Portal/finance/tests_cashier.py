@@ -21,6 +21,13 @@ class CashierSessionTests(TestCase):
     def setUp(self):
         # 1. Setup Tenant (School)
         self.school = School.objects.create(name="Genesis Base School", abbreviation="GEN")
+
+        # Enable the cashier sessions feature flag (default is False) so the
+        # module's feature-flag enforcement (S3) does not block these tests.
+        from finance.settings_model import FinanceSettings
+        _settings = FinanceSettings.get_for_school(self.school)
+        _settings.enable_cashier_sessions = True
+        _settings.save()
         
         # 2. Setup Cashier
         self.cashier = User.objects.create_user(
@@ -162,3 +169,85 @@ class CashierSessionTests(TestCase):
         )
         self.assertEqual(reviewed.status, CashierSession.SessionStatus.REVIEWED)
         self.assertEqual(reviewed.review_notes, "Approved shortage")
+
+    def test_feature_flag_disabled_blocks_open_session(self):
+        """S3: When enable_cashier_sessions is False, session opening is blocked."""
+        from finance.settings_model import FinanceSettings
+        settings = FinanceSettings.get_for_school(self.school)
+        settings.enable_cashier_sessions = False
+        settings.save()
+
+        session, error = CashierService.open_session(self.school, self.cashier, Decimal('50.00'))
+        self.assertIsNone(session)
+        self.assertIn("not enabled", error.lower())
+
+    def test_cross_school_same_session_number_allowed(self):
+        """B1: Two schools sharing an abbreviation can both open #0001 sessions."""
+        # Second school with the SAME abbreviation (only subdomain must be unique).
+        school2 = School.objects.create(
+            name="Adom Academy", subdomain="adom", abbreviation="GEN"
+        )
+        from finance.settings_model import FinanceSettings
+        s2_settings = FinanceSettings.get_for_school(school2)
+        s2_settings.enable_cashier_sessions = True
+        s2_settings.save()
+
+        cashier2 = User.objects.create_user(
+            username="bursar2",
+            username_handle="bursar2@adom.genesisos.com",
+            password="password",
+            email="bursar2@test.com",
+            school=school2,
+            role=User.Role.STAFF
+        )
+
+        # Both schools should be able to open their FIRST session (#0001 each).
+        session1, err1 = CashierService.open_session(self.school, self.cashier, Decimal('0.00'))
+        session2, err2 = CashierService.open_session(school2, cashier2, Decimal('0.00'))
+
+        self.assertIsNone(err1, f"school1 open failed: {err1}")
+        self.assertIsNone(err2, f"school2 open failed: {err2}")
+        self.assertEqual(session1.session_number, session2.session_number)
+        self.assertNotEqual(session1.school_id, session2.school_id)
+
+    def test_summary_buckets_bank_draft_and_online(self):
+        """B4/B5: Bank Draft lands in the bank bucket; Online is a display-only
+        bucket and must NOT affect expected_cash/cash_variance."""
+        session, _ = CashierService.open_session(self.school, self.cashier, Decimal('50.00'))
+
+        from finance.payment_engine import PaymentService
+        # Bank Draft payment
+        PaymentService.record_payment(
+            school=self.school,
+            user=self.cashier,
+            student_profile_id=self.student_profile.id,
+            amount=Decimal('100.00'),
+            payment_method=StudentPayment.PaymentMethod.BANK_DRAFT,
+            allocations=[{"charge_id": self.charge.id, "amount": Decimal('100.00')}]
+        )
+        # Online payment (display-only, NOT in the till)
+        PaymentService.record_payment(
+            school=self.school,
+            user=self.cashier,
+            student_profile_id=self.student_profile.id,
+            amount=Decimal('80.00'),
+            payment_method=StudentPayment.PaymentMethod.ONLINE,
+            allocations=[{"charge_id": self.charge.id, "amount": Decimal('80.00')}]
+        )
+
+        summary, _ = CashierService.get_session_summary(self.school, session.id)
+
+        # Bank Draft counted under bank
+        self.assertEqual(summary['total_bank_collected'], Decimal('100.00'))
+        # Online surfaced in its own display bucket
+        self.assertEqual(summary['total_online_collected'], Decimal('80.00'))
+        # Buckets sum to the grand total
+        total_parts = (
+            summary['total_cash_collected']
+            + summary['total_momo_collected']
+            + summary['total_bank_collected']
+            + summary['total_online_collected']
+        )
+        self.assertEqual(total_parts, summary['total_collected'])
+        # Online must NOT affect expected cash (still just float + cash)
+        self.assertEqual(summary['expected_cash'], Decimal('50.00'))

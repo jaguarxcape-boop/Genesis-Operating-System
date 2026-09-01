@@ -157,6 +157,7 @@ INSTALLED_APPS = [
     "ambassadors",
     "exams",
     "finance",
+    "communications",
     "finance_enterprise",
 ]
 
@@ -403,6 +404,8 @@ REST_FRAMEWORK = {
         "profile_mutation": "12/hour",
         "sensitive_user_action": "20/hour",
         "online_payment": "10/hour",  # Payment init and verification (FINDING-08)
+        "finance_sensitive_action": "5/minute",  # Paystack key / sensitive finance settings changes
+        "communications_send": "10/minute",  # Announcement creates + sends (supports progress polling)
     },
 }
 
@@ -438,6 +441,7 @@ CORS_ALLOW_CREDENTIALS = True
 
 CORS_ALLOW_HEADERS = list(default_headers) + [
     "x-school-id",
+    "x-action-token",
 ]
 
 CORS_EXPOSE_HEADERS = [
@@ -550,6 +554,9 @@ if HUBTEL_CLIENT_ID and HUBTEL_CLIENT_SECRET:
     HUBTEL_AUTH_HEADER = f"Basic {base64.b64encode(_hubtel_credentials).decode('utf-8')}"
 else:
     HUBTEL_AUTH_HEADER = "Basic dm4pd123bHg6c3h5ZHF00G4=" # Fallback/Mock for local dev
+
+MOCK_SMS = env_bool("MOCK_SMS", default=False)
+MOCK_WHATSAPP = env_bool("MOCK_WHATSAPP", default=False)
 
 # ---------------------------------------------------------------------------
 # Logging - Institutional Audit Trail

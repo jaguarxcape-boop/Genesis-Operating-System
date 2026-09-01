@@ -192,6 +192,10 @@ class StudentProfile(TenantAwareModel):
     def __str__(self):
         return f"{self.user.get_full_name()} ({self.admission_number})"
 
+     
+    def get_full_name(self):
+        return f"{self.user.get_full_name()}"
+    
     @property
     def current_enrollment(self):
         return self.enrollments.select_related(
@@ -472,4 +476,20 @@ class DisciplinaryAppealTask(TenantAwareModel):
     class Meta:
         db_table = 'portal_disciplinaryappealtask'
         ordering = ['-created_at']
+
+
+class StudentSMSLog(TenantAwareModel):
+    class Category(models.TextChoices):
+        ATTENDANCE = 'ATTENDANCE', 'Attendance'
+        GENERAL = 'GENERAL', 'General'
+
+    student = models.ForeignKey(StudentProfile, on_delete=models.CASCADE, related_name='sms_logs')
+    term = models.ForeignKey('academics.AcademicTerm', on_delete=models.CASCADE, related_name='sms_logs')
+    category = models.CharField(max_length=20, choices=Category.choices, default=Category.ATTENDANCE)
+    message = models.TextField()
+    sent_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        db_table = 'portal_studentsmslog'
+        ordering = ['-sent_at']
 

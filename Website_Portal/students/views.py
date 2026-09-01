@@ -224,48 +224,53 @@ class StudentProfileViewSet(viewsets.ModelViewSet):
                 password = generate_temporary_password()
                 item['user_password'] = password
         
-        # STEP 2: Import profiles
-        for idx, item in enumerate(profiles_data):
-            item['send_credentials_email'] = send_email
-            first_name = item.get('user_first_name', '')
-            last_name = item.get('user_last_name', '')
+        # STEP 2: Import profiles in chunks to avoid DB locks and freezes
+        batch_size = 10
+        for chunk_start in range(0, len(profiles_data), batch_size):
+            chunk = profiles_data[chunk_start:chunk_start + batch_size]
             
-            try:
-                with transaction.atomic():
-                    serializer = self.get_serializer(data=item)
-                    if serializer.is_valid():
-                        profile = serializer.save(school=school)
-                        if school:
-                            StudentProfile.automate_enrollment(profile, school)
-                        
-                        # Get password from serializer instance (stored during create)
-                        password = getattr(serializer, '_generated_password', None) or 'Already set'
-                        
-                        results.append({
-                            'index': idx,
-                            'success': True,
-                            'name': f"{first_name} {last_name}",
-                            'username': serializer.data.get('user_username') or item.get('user_username'),
-                            'password': password,
-                            'error': None
-                        })
-                    else:
-                        errors = serializer.errors
-                        err_msg = format_serializer_errors(errors)
+            with transaction.atomic():
+                for idx_offset, item in enumerate(chunk):
+                    idx = chunk_start + idx_offset
+                    item['send_credentials_email'] = send_email
+                    first_name = item.get('user_first_name', '')
+                    last_name = item.get('user_last_name', '')
+                    
+                    try:
+                        serializer = self.get_serializer(data=item)
+                        if serializer.is_valid():
+                            profile = serializer.save(school=school)
+                            if school:
+                                StudentProfile.automate_enrollment(profile, school)
+                            
+                            # Get password from serializer instance (stored during create)
+                            password = getattr(serializer, '_generated_password', None) or 'Already set'
+                            
+                            results.append({
+                                'index': idx,
+                                'success': True,
+                                'name': f"{first_name} {last_name}",
+                                'username': serializer.data.get('user_username') or item.get('user_username'),
+                                'password': password,
+                                'error': None
+                            })
+                        else:
+                            errors = serializer.errors
+                            err_msg = format_serializer_errors(errors)
+                            results.append({
+                                'index': idx,
+                                'success': False,
+                                'name': f"{first_name} {last_name}",
+                                'error': err_msg
+                            })
+                    except Exception as e:
+                        formatted_error = format_error_message(e)
                         results.append({
                             'index': idx,
                             'success': False,
                             'name': f"{first_name} {last_name}",
-                            'error': err_msg
+                            'error': formatted_error
                         })
-            except Exception as e:
-                formatted_error = format_error_message(e)
-                results.append({
-                    'index': idx,
-                    'success': False,
-                    'name': f"{first_name} {last_name}",
-                    'error': formatted_error
-                })
         
         # Sort results by index to maintain order
         results.sort(key=lambda x: x.get('index', 0))

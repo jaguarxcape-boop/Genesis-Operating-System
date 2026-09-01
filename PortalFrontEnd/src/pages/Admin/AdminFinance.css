@@ -2114,3 +2114,284 @@ select.finance-minimalist-input {
     transform: translateY(0);
     box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
 }
+/* ── Finance Settings Page Layout ── */
+.finance-settings-page {
+    max-width: 860px;
+    margin: 0 auto;
+    padding: 2rem 1.5rem;
+    min-height: 100vh;
+}
+
+.finance-settings-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.finance-settings-header-content {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+}
+
+.finance-settings-header-icon {
+    width: 3rem;
+    height: 3rem;
+    border-radius: 12px;
+    background: rgba(0, 210, 255, 0.1);
+    border: 1px solid rgba(0, 210, 255, 0.15);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #00d2ff;
+}
+
+.finance-settings-title {
+    font-size: 1.35rem;
+    font-weight: 700;
+    color: #f1f5f9;
+    margin: 0;
+}
+
+.finance-settings-subtitle {
+    font-size: 0.85rem;
+    color: #94a3b8;
+    margin: 0.2rem 0 0;
+}
+
+/* ── Tabs ── */
+.finance-settings-tabs {
+    display: flex;
+    gap: 0.25rem;
+    padding: 0.3rem;
+    background: rgba(15, 23, 42, 0.6);
+    border: 1px solid rgba(255, 255, 255, 0.06);
+    border-radius: 10px;
+    width: fit-content;
+}
+
+.finance-settings-tab {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.55rem 1.1rem;
+    border-radius: 8px;
+    font-size: 0.85rem;
+    font-weight: 500;
+    background: transparent;
+    color: #94a3b8;
+    border: none;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    white-space: nowrap;
+}
+
+.finance-settings-tab:hover {
+    color: #cbd5e1;
+    background: rgba(255, 255, 255, 0.04);
+}
+
+.finance-settings-tab.active {
+    background: rgba(0, 210, 255, 0.12);
+    color: #00d2ff;
+    font-weight: 600;
+    box-shadow: 0 0 0 1px rgba(0, 210, 255, 0.25);
+}
+
+/* ── Toggle Row ── */
+.finance-settings-toggle-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1.5rem;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+.finance-settings-toggle-text h3 {
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: #e2e8f0;
+    margin: 0;
+}
+
+.finance-settings-toggle-text p {
+    font-size: 0.78rem;
+    color: #94a3b8;
+    margin: 0.15rem 0 0;
+}
+
+.finance-settings-toggle-group {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    flex-shrink: 0;
+}
+
+.finance-settings-toggle-label {
+    font-size: 0.78rem;
+    font-weight: 500;
+    color: #94a3b8;
+}
+
+/* ── Form ── */
+.finance-settings-form-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1rem;
+}
+
+.finance-settings-form-group {
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+}
+
+.finance-settings-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    font-size: 0.8rem;
+    font-weight: 500;
+    color: #94a3b8;
+}
+
+.finance-settings-input {
+    width: 100%;
+    padding: 0.65rem 0.8rem;
+    background: rgba(15, 23, 42, 0.5);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 8px;
+    color: #e2e8f0;
+    font-size: 0.88rem;
+    font-family: inherit;
+    outline: none;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+    box-sizing: border-box;
+}
+
+.finance-settings-input:focus {
+    border-color: rgba(0, 210, 255, 0.4);
+    box-shadow: 0 0 0 3px rgba(0, 210, 255, 0.1);
+    background: rgba(15, 23, 42, 0.7);
+}
+
+.finance-settings-input.has-error {
+    border-color: rgba(239, 68, 68, 0.5);
+}
+
+.finance-settings-input::placeholder {
+    color: #475569;
+}
+
+.finance-settings-input:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+.finance-settings-field-error {
+    color: #f87171;
+    font-size: 0.75rem;
+    margin: 0;
+    display: flex;
+    align-items: center;
+    gap: 0.3rem;
+}
+
+.finance-settings-help-text {
+    color: #64748b;
+    font-size: 0.72rem;
+    margin-top: 0.15rem;
+}
+
+/* ── Env Badge ── */
+.finance-settings-env-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.5rem 0.9rem;
+    border-radius: 8px;
+    font-size: 0.8rem;
+    background: rgba(148, 163, 184, 0.08);
+    border: 1px solid rgba(148, 163, 184, 0.12);
+    color: #94a3b8;
+}
+
+/* ── Security Notice ── */
+.finance-settings-security-note {
+    display: flex;
+    gap: 0.8rem;
+    padding: 0.9rem 1rem;
+    background: rgba(0, 210, 255, 0.04);
+    border: 1px solid rgba(0, 210, 255, 0.1);
+    border-radius: 8px;
+}
+
+.finance-settings-security-icon {
+    flex-shrink: 0;
+    color: #00d2ff;
+    margin-top: 0.1rem;
+}
+
+.finance-settings-security-content h4 {
+    font-size: 0.82rem;
+    font-weight: 600;
+    color: #cbd5e1;
+    margin: 0 0 0.2rem;
+}
+
+.finance-settings-security-content p {
+    font-size: 0.76rem;
+    color: #94a3b8;
+    margin: 0;
+    line-height: 1.5;
+}
+
+/* ── Form Actions (Save / Cancel) ── */
+.finance-settings-form-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 0.75rem;
+}
+
+.finance-minimalist-btn-secondary {
+    background: transparent !important;
+    border: 1px solid rgba(255, 255, 255, 0.1) !important;
+    color: #94a3b8 !important;
+    box-shadow: none !important;
+}
+
+.finance-minimalist-btn-secondary:hover:not(:disabled) {
+    background: rgba(255, 255, 255, 0.04) !important;
+    border-color: rgba(255, 255, 255, 0.2) !important;
+    color: #e2e8f0 !important;
+}
+
+.finance-settings-save-btn {
+    background: linear-gradient(135deg, #00d2ff, #3a7bd5) !important;
+    border: none !important;
+    color: #fff !important;
+    box-shadow: 0 2px 8px rgba(0, 210, 255, 0.25) !important;
+}
+
+.finance-settings-save-btn:hover:not(:disabled) {
+    box-shadow: 0 4px 16px rgba(0, 210, 255, 0.35) !important;
+    transform: translateY(-1px) !important;
+}
+
+.finance-settings-save-btn:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+    box-shadow: none !important;
+}
+
+/* ── Loading ── */
+.finance-settings-loading {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 1rem;
+    padding: 4rem 2rem;
+    color: #94a3b8;
+    font-size: 0.9rem;
+}

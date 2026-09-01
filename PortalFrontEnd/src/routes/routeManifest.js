@@ -135,7 +135,7 @@ export const ADMIN_ROUTE_MANIFEST = [
       {
         id: 'finance_dashboard',
         label: 'Finance Hub',
-        path: PATHS.ADMIN.FINANCE_DASHBOARD,
+        path: PATHS.ADMIN.FINANCE_HUB,
         icon: LayoutDashboard,
         requiredPermissions: ['finance.view_dashboard'],
       },

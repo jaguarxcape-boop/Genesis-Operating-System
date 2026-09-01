@@ -3,17 +3,39 @@ from django.contrib.auth.admin import UserAdmin
 from .models import User, School, AdminProfile
 from portal.mixins import TenantAwareAdminMixin
 
-@admin.register(School)
+
+def safe_register(model, admin_class):
+    if admin.site.is_registered(model):
+        admin.site.unregister(model)
+    admin.site.register(model, admin_class)
+
+
 class SchoolAdmin(admin.ModelAdmin):
-    list_display = ['name', 'subdomain', 'contact_email', 'phone_number', 'created_at']
-    search_fields = ['name', 'subdomain', 'contact_email']
+    list_display = ['name', 'subdomain', 'contact_email', 'enable_attendance_sms', 'hubtel_sender_id']
+    search_fields = ['name', 'subdomain', 'contact_email', 'hubtel_sender_id']
     readonly_fields = ['uuid', 'created_at']
     ordering = ['name']
+    
+    fieldsets = (
+        ('Basic Information', {
+            'fields': ('name', 'subdomain', 'uuid', 'created_at')
+        }),
+        ('Contact Details', {
+            'fields': ('contact_email', 'phone_number', 'address')
+        }),
+        ('SMS & Communication (Superuser Only)', {
+            'fields': ('enable_attendance_sms', 'hubtel_sender_id', 'sms_template_present', 'sms_template_absent', 'sms_template_late'),
+            'description': 'Configure the Hubtel Sender ID and SMS text templates for this school.'
+        }),
+        )
+
+
+safe_register(School, SchoolAdmin)
+
 
 if admin.site.is_registered(User):
     admin.site.unregister(User)
 
-@admin.register(User)
 class CustomUserAdmin(TenantAwareAdminMixin, UserAdmin):
     model = User
     list_display = ['username', 'email', 'first_name', 'last_name', 'role', 'is_approved', 'is_staff']
@@ -57,9 +79,13 @@ class CustomUserAdmin(TenantAwareAdminMixin, UserAdmin):
                         fields.insert(0, 'school')
                     options['fields'] = tuple(fields)
                     break
-        return tuple(add_fieldsets)
+            return tuple(add_fieldsets)
 
-@admin.register(AdminProfile)
+safe_register(User, CustomUserAdmin)
+
+
 class AdminProfileAdmin(TenantAwareAdminMixin, admin.ModelAdmin):
     list_display = ['user', 'phone_number']
     search_fields = ['user__last_name', 'user__first_name']
+
+safe_register(AdminProfile, AdminProfileAdmin)

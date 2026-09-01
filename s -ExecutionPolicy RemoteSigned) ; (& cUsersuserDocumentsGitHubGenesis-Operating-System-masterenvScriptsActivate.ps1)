@@ -1,0 +1,130 @@
+warning: in the working copy of 'PortalFrontEnd/src/api/admin/attendance.js', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'PortalFrontEnd/src/components/Common/OtpInput.jsx', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'PortalFrontEnd/src/context/PremiumNotification.css', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'PortalFrontEnd/src/context/PremiumNotificationProvider.jsx', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'PortalFrontEnd/src/pages/Admin/AcademicsManager.jsx', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'PortalFrontEnd/src/pages/Admin/AdminProfile.jsx', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'PortalFrontEnd/src/pages/Admin/Finance/PaymentPortal.jsx', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'PortalFrontEnd/src/pages/Auth/Login.jsx', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'PortalFrontEnd/src/pages/Common/FAQPage.css', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'PortalFrontEnd/src/pages/Common/FAQPage.jsx', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'PortalFrontEnd/src/pages/Finance/Cashier/ActiveSessionDashboard.jsx', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'PortalFrontEnd/src/pages/Marketing/LandingPageSections.jsx', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'PortalFrontEnd/src/pages/Marketing/landing-sections/HeroSection.jsx', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'PortalFrontEnd/src/pages/Staff/AttendanceRegister.css', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'PortalFrontEnd/src/pages/Staff/UniversalWorkspaceDashboard.css', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'PortalFrontEnd/src/pages/Staff/components/ClassAnalyticsTab.jsx', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Website_Portal/academics/admin.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Website_Portal/accounts/admin.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Website_Portal/portal/api/admin_views.py', LF will be replaced by CRLF the next time Git touches it
+ .blackbox/skills/autonomous-agent/SKILL.md         |   12 [31m-[m
+ PortalFrontEnd/package.json                        |    2 [32m+[m[31m-[m
+ PortalFrontEnd/src/api/admin/attendance.js         |    9 [32m+[m
+ PortalFrontEnd/src/api/staff/teacher.js            |   13 [32m+[m[31m-[m
+ .../src/components/Admin/AuditBlockerModal.jsx     |    2 [32m+[m[31m-[m
+ .../src/components/Admin/BatchOnboardingModal.jsx  |  211 [32m+[m[31m-[m
+ PortalFrontEnd/src/components/Common/OtpInput.jsx  |   38 [32m+[m[31m-[m
+ .../components/Dashboard/Widgets/AlertsWidget.jsx  |    1 [32m+[m
+ .../Dashboard/Widgets/AnnouncementsWidget.jsx      |   31 [31m-[m
+ .../components/Dashboard/Widgets/HeroWidget.jsx    |   10 [32m+[m[31m-[m
+ .../Widgets/OperationalSnapshotWidget.jsx          |    2 [32m+[m[31m-[m
+ .../Dashboard/Widgets/RecentActivityWidget.jsx     |   31 [31m-[m
+ .../Dashboard/Widgets/TaskCenterWidget.jsx         |   59 [31m-[m
+ .../src/components/Layout/Breadcrumbs.jsx          |   13 [32m+[m[31m-[m
+ PortalFrontEnd/src/components/Layout/Layout.jsx    |    8 [32m+[m[31m-[m
+ PortalFrontEnd/src/components/Layout/Sidebar.css   |   23 [32m+[m[31m-[m
+ PortalFrontEnd/src/components/Layout/Sidebar.jsx   |   26 [32m+[m[31m-[m
+ PortalFrontEnd/src/context/PremiumNotification.css |   32 [32m+[m
+ .../src/context/PremiumNotificationProvider.jsx    |   25 [32m+[m[31m-[m
+ PortalFrontEnd/src/hooks/useAuth.js                |    5 [32m+[m[31m-[m
+ .../src/pages/Admin/AcademicsManager.jsx           | 3081 [32m+++[m[31m-----------------[m
+ PortalFrontEnd/src/pages/Admin/AdminDashboard.jsx  |  106 [32m+[m[31m-[m
+ PortalFrontEnd/src/pages/Admin/AdminFinance.css    |  281 [32m++[m
+ .../src/pages/Admin/AdminGradingSettings.jsx       |   23 [32m+[m[31m-[m
+ PortalFrontEnd/src/pages/Admin/AdminProfile.jsx    |  134 [32m+[m
+ .../src/pages/Admin/Finance/FinanceDashboard.jsx   |  329 [31m---[m
+ .../src/pages/Admin/Finance/FinanceSettings.jsx    |  786 [32m+++[m[31m--[m
+ .../src/pages/Admin/Finance/PaymentPortal.jsx      |  293 [32m+[m[31m-[m
+ .../pages/Admin/Finance/Reports/FinanceReports.jsx |    2 [32m+[m[31m-[m
+ PortalFrontEnd/src/pages/Auth/Login.css            |  104 [32m+[m
+ PortalFrontEnd/src/pages/Auth/Login.jsx            |  344 [32m++[m[31m-[m
+ PortalFrontEnd/src/pages/Common/FAQPage.css        |    3 [32m+[m
+ PortalFrontEnd/src/pages/Common/FAQPage.jsx        |  609 [32m++[m[31m--[m
+ .../Finance/Cashier/ActiveSessionDashboard.jsx     |   61 [32m+[m[31m-[m
+ .../src/pages/Finance/Cashier/CloseSession.jsx     |  118 [32m+[m[31m-[m
+ .../src/pages/Finance/Cashier/SessionDetail.jsx    |  154 [32m+[m[31m-[m
+ PortalFrontEnd/src/pages/Marketing/LandingPage.css |  312 [32m++[m
+ PortalFrontEnd/src/pages/Marketing/LandingPage.jsx |    4 [32m+[m[31m-[m
+ .../src/pages/Marketing/LandingPageSections.jsx    |    6 [32m+[m
+ .../Marketing/landing-sections/FinalCtaSection.jsx |    6 [32m+[m[31m-[m
+ .../Marketing/landing-sections/HeroSection.jsx     |  268 [32m+[m[31m-[m
+ .../Admin/Finance/MobileFinanceDashboard.jsx       |  155 [31m-[m
+ .../src/pages/Staff/AcademicGradingOverview.css    |    6 [32m+[m[31m-[m
+ .../src/pages/Staff/AcademicOversightDashboard.css |    4 [32m+[m[31m-[m
+ .../src/pages/Staff/AttendanceRegister.css         |  399 [32m++[m[31m-[m
+ .../src/pages/Staff/AttendanceRegister.jsx         |  430 [32m+[m[31m--[m
+ .../src/pages/Staff/NonTeachingStaffDashboard.css  |    2 [32m+[m[31m-[m
+ .../src/pages/Staff/StaffAssignmentAnalytics.css   |   20 [32m+[m[31m-[m
+ .../src/pages/Staff/StaffAssignments.css           |   10 [32m+[m[31m-[m
+ PortalFrontEnd/src/pages/Staff/StaffAuditLog.css   |   14 [32m+[m[31m-[m
+ .../src/pages/Staff/StaffClassOverview.css         |   36 [32m+[m[31m-[m
+ PortalFrontEnd/src/pages/Staff/StaffDashboard.css  |   74 [32m+[m[31m-[m
+ PortalFrontEnd/src/pages/Staff/StaffGradeEntry.css |   34 [32m+[m[31m-[m
+ PortalFrontEnd/src/pages/Staff/StaffGradeEntry.jsx |   27 [32m+[m[31m-[m
+ PortalFrontEnd/src/pages/Staff/StaffProfile.css    |   52 [32m+[m[31m-[m
+ PortalFrontEnd/src/pages/Staff/StaffRemarks.css    |   32 [32m+[m[31m-[m
+ .../pages/Staff/UniversalWorkspaceDashboard.css    |  172 [32m++[m
+ .../pages/Staff/UniversalWorkspaceDashboard.jsx    |   12 [32m+[m[31m-[m
+ .../pages/Staff/components/ClassAnalyticsTab.jsx   |  441 [32m++[m[31m-[m
+ PortalFrontEnd/src/routes/index.jsx                |   15 [32m+[m[31m-[m
+ PortalFrontEnd/src/routes/paths.js                 |    4 [32m+[m[31m-[m
+ PortalFrontEnd/src/routes/routeManifest.js         |    2 [32m+[m[31m-[m
+ PortalFrontEnd/src/store/authStore.js              |   22 [32m+[m
+ PortalFrontEnd/src/store/cashierStore.js           |    6 [32m+[m[31m-[m
+ Website_Portal/.env                                |    6 [32m+[m[31m-[m
+ .../__pycache__/settings.cpython-314.pyc           |  Bin [31m18355[m -> [32m18577[m bytes
+ .../__pycache__/urls.cpython-314.pyc               |  Bin [31m3339[m -> [32m3451[m bytes
+ Website_Portal/Website_Portal/settings.py          |    7 [32m+[m
+ Website_Portal/Website_Portal/urls.py              |    3 [32m+[m
+ Website_Portal/academics/admin.py                  |    2 [32m+[m[31m-[m
+ .../academics/migrations/0001_initial.py           |   63 [32m+[m[31m-[m
+ .../academics/migrations/0002_initial.py           |   71 [32m+[m[31m-[m
+ ..._academicterm_report_cards_released_and_more.py |   23 [31m-[m
+ .../academics/migrations/0004_archiveaccesslog.py  |   35 [31m-[m
+ .../academics/migrations/0005_archive_v2_models.py |  122 [31m-[m
+ .../0006_add_app_level_logical_permissions.py      |   17 [31m-[m
+ .../migrations/0007_consolidate_permissions.py     |   62 [31m-[m
+ ...ar_options_alter_department_options_and_more.py |   26 [31m-[m
+ ...09_department_category_alter_department_name.py |   23 [31m-[m
+ ...010_academicterm_is_ca_grading_open_and_more.py |   23 [31m-[m
+ ...ove_academicterm_is_ca_grading_open_and_more.py |   42 [31m-[m
+ .../0012_provision_initial_grading_windows.py      |   37 [31m-[m
+ Website_Portal/academics/models.py                 |   33 [32m+[m[31m-[m
+ Website_Portal/accounts/admin.py                   |   17 [32m+[m[31m-[m
+ Website_Portal/accounts/migrations/0001_initial.py |   99 [32m+[m[31m-[m
+ .../0002_school_results_withholding_threshold.py   |   18 [31m-[m
+ ..._role_user_roles_role_unique_role_per_school.py |   41 [31m-[m
+ .../migrations/0004_role_school_required.py        |   29 [31m-[m
+ .../accounts/migrations/0005_alter_user_role.py    |   18 [31m-[m
+ .../0006_add_report_card_template_to_school.py     |   18 [31m-[m
+ .../0007_add_app_level_logical_permissions.py      |   17 [31m-[m
+ .../accounts/migrations/0008_alter_user_role.py    |   18 [31m-[m
+ .../accounts/migrations/0009_alter_user_role.py    |   18 [31m-[m
+ .../0010_school_is_advanced_finance_enabled.py     |   18 [31m-[m
+ .../0011_alter_securityauditlog_school_and_more.py |   25 [31m-[m
+ .../0012_alter_securityauditlog_school_and_more.py |   25 [31m-[m
+ .../0013_ensure_securityauditlog_table.py          |   19 [31m-[m
+ ...school_is_active_user_platform_role_and_more.py |   28 [31m-[m
+ ...is_active_remove_user_platform_role_and_more.py |   26 [31m-[m
+ .../0016_schoolsubscription_subscriptioninvoice.py |   48 [31m-[m
+ .../0017_alter_subscriptioninvoice_status.py       |   18 [31m-[m
+ .../accounts/migrations/0018_onetimepassword.py    |   30 [31m-[m
+ .../0019_remove_onetimepassword_code_and_more.py   |   27 [31m-[m
+ ...emove_onetimepassword_hubtel_prefix_and_more.py |   37 [31m-[m
+ .../accounts/migrations/0021_alter_user_role.py    |   18 [31m-[m
+ .../accounts/migrations/0022_alter_user_role.py    |   18 [31m-[m
+ Website_Portal/accounts/models.py                  |   23 [32m+[m
+ Website_Portal/accounts/otp_dispatchers.py         |  120 [32m+[m[31m-[m
+ .../ambassadors/migrations/0001_initial.py         |   18 [32m+[m[31m-[m
+ .../migrations/0002_ambassadorprofile.py           |   28 [31m-[m
+ ...dorprofile

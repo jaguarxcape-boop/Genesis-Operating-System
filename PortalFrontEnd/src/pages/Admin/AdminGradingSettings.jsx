@@ -55,6 +55,7 @@ export default function AdminGradingSettings() {
     exam_max: 100,
     ca_weightage: 50,
     exam_weightage: 50,
+    pass_mark: 50,
     is_active: false
   })
 
@@ -102,6 +103,7 @@ export default function AdminGradingSettings() {
             exam_max: 100,
             ca_weightage: 50,
             exam_weightage: 50,
+            pass_mark: 50,
             is_active: false
         })
         setFieldAliases({
@@ -132,6 +134,7 @@ export default function AdminGradingSettings() {
         exam_max: c.exam_max,
         ca_weightage: c.ca_weightage,
         exam_weightage: c.exam_weightage,
+        pass_mark: c.pass_mark !== undefined ? c.pass_mark : 50,
         is_active: c.is_active
     })
     setFieldAliases(c.field_aliases || {
@@ -224,8 +227,9 @@ export default function AdminGradingSettings() {
                 </div>
               </div>
 
-              <div className="exam-max">
-                 {c.field_aliases?.exam_max || 'Exam'} Max Score: <strong>{c.exam_max}</strong>
+              <div className="exam-max" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                 <span>{c.field_aliases?.exam_max || 'Exam'} Max: <strong>{c.exam_max}</strong></span>
+                 <span style={{ color: '#ef4444', fontWeight: 600 }}>Pass Mark: {c.pass_mark !== undefined ? c.pass_mark : 50}%</span>
               </div>
             </div>
 
@@ -313,7 +317,7 @@ export default function AdminGradingSettings() {
               </div>
 
               <div className="weight-config">
-                <h3>Weightage Distribution</h3>
+                <h3>Weightage Distribution & Thresholds</h3>
                 <div className="form-row">
                   <div className="form-section">
                     <label>CA Weight (%)</label>
@@ -338,6 +342,19 @@ export default function AdminGradingSettings() {
                         onChange={e => {
                             const val = Math.min(100, Math.max(0, Number(e.target.value)));
                             setFormData({...formData, exam_weightage: val, ca_weightage: 100 - val});
+                        }} 
+                    />
+                  </div>
+                  <div className="form-section">
+                    <label>Pass Mark (%)</label>
+                    <input 
+                        type="number" 
+                        min="0" 
+                        max="100" 
+                        value={formData.pass_mark} 
+                        onChange={e => {
+                            const val = Math.min(100, Math.max(0, Number(e.target.value)));
+                            setFormData({...formData, pass_mark: val});
                         }} 
                     />
                   </div>

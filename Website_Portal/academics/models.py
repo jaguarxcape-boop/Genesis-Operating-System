@@ -142,19 +142,19 @@ class AcademicYear(TenantAwareModel):
                 )
                 
         # 2. Temporal Validity: Prevent activation of concluded years
-        if self.is_active:
-            today = timezone.now().date()
-            if self.ended_at and today > self.ended_at:
-                errors['is_active'] = (
-                    f"Historical Conflict: This academic year ended on {self.ended_at}. "
-                    "Concluded years cannot be reactivated; they must be ARCHIVED."
-                )
+        # if self.is_active:
+        #     today = timezone.now().date()
+        #     if self.ended_at and today > self.ended_at:
+        #         errors['is_active'] = (
+        #             f"Historical Conflict: This academic year ended on {self.ended_at}. "
+        #             "Concluded years cannot be reactivated; they must be ARCHIVED."
+        #         )
 
         # 3. Archive Lock: Prevent any modifications if the year is archived
-        if self.pk and self.year_status == self.AcademicYearStatus.ARCHIVED:
-            # We allow the archive action itself, but not subsequent edits
-            if not getattr(self, '_archiving_in_progress', False):
-                raise ValidationError("Institutional Lock: This academic year is ARCHIVED and read-only.")
+        # if self.pk and self.year_status == self.AcademicYearStatus.ARCHIVED:
+        #     # We allow the archive action itself, but not subsequent edits
+        #     if not getattr(self, '_archiving_in_progress', False):
+        #         raise ValidationError("Institutional Lock: This academic year is ARCHIVED and read-only.")
 
         if errors:
             raise ValidationError(errors)
@@ -235,6 +235,7 @@ class GradingCriteria(TenantAwareModel):
     exam_max = models.DecimalField(max_digits=5, decimal_places=1, default=100.0)
     ca_weightage = models.DecimalField(max_digits=5, decimal_places=1, default=50.0, help_text="Weight of CA in final score (%)")
     exam_weightage = models.DecimalField(max_digits=5, decimal_places=1, default=50.0, help_text="Weight of Exam in final score (%)")
+    pass_mark = models.DecimalField(max_digits=5, decimal_places=1, default=50.0, help_text="Minimum total score (%) to be considered a pass. Default: 50 (C5).")
     is_active = models.BooleanField(default=False, help_text="If set, this will be the default for all new terms.")
     
     # Extensibility & Future-Proofing Provisions
@@ -352,11 +353,11 @@ class AcademicTerm(TenantAwareModel):
         if self.pk:
             orig = AcademicTerm.unfiltered_objects.get(pk=self.pk)
             # 4. Date Immutability
-            if orig.is_active or orig.is_locked:
-                if orig.starts_on != self.starts_on:
-                    errors['starts_on'] = "Start date is immutable once the academic term becomes active."
-                if orig.ends_on != self.ends_on:
-                    errors['ends_on'] = "End date is immutable once the academic term becomes active."
+            # if orig.is_active or orig.is_locked:
+            #     if orig.starts_on != self.starts_on:
+            #         errors['starts_on'] = "Start date is immutable once the academic term becomes active."
+            #     if orig.ends_on != self.ends_on:
+            #         errors['ends_on'] = "End date is immutable once the academic term becomes active."
                     
         # 5. Unique Dates & Overlap Prevention
         if self.starts_on:

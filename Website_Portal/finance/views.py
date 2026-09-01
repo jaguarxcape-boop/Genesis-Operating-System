@@ -28,8 +28,9 @@ from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 from rest_framework import status
 
-from finance.models import FinanceSettings
+from finance.models import FinanceSettings, FinanceSecurityEvent
 from finance.permissions import FinancePermissions
+from finance.security import SensitiveActionToken, log_security_event
 from accounts.models import School
 
 logger = logging.getLogger("finance")
@@ -143,9 +144,33 @@ def finance_settings_view(request):
         "finance_clearance_enabled",
         "enable_advanced_accounting",
         "enable_enterprise_modules",
+        "enable_cashier_sessions",
+        "momo_variance_tolerance",
+        "bank_variance_tolerance",
     ]
 
+    # Sensitive cashier fields require a valid action token.
+    sensitive_cashier_fields = {
+        "enable_cashier_sessions",
+        "momo_variance_tolerance",
+        "bank_variance_tolerance",
+    }
+    if any(field in request.data for field in sensitive_cashier_fields):
+        token = request.headers.get("X-Action-Token", "")
+        if not SensitiveActionToken.validate(token, request.user, "cashier"):
+            log_security_event(
+                request,
+                FinanceSecurityEvent.EventType.SENSITIVE_ACTION_DENIED,
+                description="Missing or invalid action token for cashier settings update",
+                metadata={"action": "cashier"},
+            )
+            return Response(
+                {"error": "Re-authentication required. Please verify your password."},
+                status=status.HTTP_403_FORBIDDEN,
+            )
+
     updated_fields = []
+    old_cashier_enabled = settings_obj.enable_cashier_sessions
     for field in writable_fields:
         if field in request.data:
             setattr(settings_obj, field, request.data[field])
@@ -163,6 +188,18 @@ def finance_settings_view(request):
             school.subdomain,
             updated_fields,
         )
+
+        if "enable_cashier_sessions" in request.data:
+            new_cashier_enabled = request.data["enable_cashier_sessions"]
+            log_security_event(
+                request,
+                FinanceSecurityEvent.EventType.CASHIER_SESSIONS_TOGGLED,
+                description=f"Cashier sessions toggled from {old_cashier_enabled} to {new_cashier_enabled}",
+                metadata={
+                    "previous_value": old_cashier_enabled,
+                    "new_value": new_cashier_enabled,
+                },
+            )
 
     return Response(_serialize_settings(settings_obj))
 
@@ -192,4 +229,53 @@ def _serialize_settings(obj: FinanceSettings) -> dict:
             "advanced_accounting": obj.enable_advanced_accounting,
             "enterprise_modules": obj.enable_enterprise_modules,
         },
+        "cashier": {
+            "enabled": obj.enable_cashier_sessions,
+            "momo_variance_tolerance": str(obj.momo_variance_tolerance),
+            "bank_variance_tolerance": str(obj.bank_variance_tolerance),
+        },
     }
+
+
+@api_view(["POST"])
+@permission_classes([IsAuthenticated])
+def verify_finance_action(request):
+    """
+    POST /api/finance/settings/verify-action/
+
+    Verifies the user's password (and optionally action type) and returns a
+    short-lived signed token that must be included as X-Action-Token when
+    performing sensitive finance operations (Paystack updates, cashier toggle).
+    """
+    school = _get_request_school(request)
+    if not school:
+        return Response({"error": "No institutional context found."}, status=status.HTTP_403_FORBIDDEN)
+
+    password = request.data.get("password", "").strip()
+    action = request.data.get("action", "")
+    if not password:
+        return Response({"error": "Password is required."}, status=status.HTTP_400_BAD_REQUEST)
+    if action not in ("paystack", "cashier"):
+        return Response({"error": "Invalid action type."}, status=status.HTTP_400_BAD_REQUEST)
+
+    if not request.user.check_password(password):
+        log_security_event(
+            request,
+            FinanceSecurityEvent.EventType.REAUTH_FAILED,
+            description=f"Failed re-authentication attempt for action: {action}",
+            metadata={"action": action},
+        )
+        return Response(
+            {"error": "Incorrect password. Please try again."},
+            status=status.HTTP_403_FORBIDDEN,
+        )
+
+    token = SensitiveActionToken.generate(request.user, action)
+    log_security_event(
+        request,
+        FinanceSecurityEvent.EventType.REAUTH_REQUIRED,
+        description=f"Re-authentication successful for action: {action}",
+        metadata={"action": action},
+    )
+    return Response({"token": token, "expires_in": 600})
+

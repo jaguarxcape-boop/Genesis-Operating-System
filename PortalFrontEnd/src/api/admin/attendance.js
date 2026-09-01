@@ -18,3 +18,12 @@ export const updateCalendarDay = async (id, payload) => {
 export const deleteCalendarDay = async (id) => {
   return await apiDelete(`${API_BASE}/calendar/${id}/`);
 };
+
+export const getAttendanceReview = async (params = {}) => {
+  const query = new URLSearchParams(params).toString();
+  return await apiGet(`/admin/attendance-review/${query ? `?${query}` : ''}`);
+};
+
+export const dispatchAttendanceSMS = async (payload = {}) => {
+  return await apiPost('/admin/dispatch-attendance-sms/', payload);
+};

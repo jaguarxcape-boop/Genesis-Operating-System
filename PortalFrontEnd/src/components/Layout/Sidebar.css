@@ -463,10 +463,25 @@
   }
 
   .sidebar-premium:not(.open) {
-    width: 0;
-    margin-left: -280px;
-    opacity: 0;
-    pointer-events: none;
+    width: 80px;
+  }
+
+  .sidebar-premium:not(.open) .sidebar-title-premium,
+  .sidebar-premium:not(.open) .sidebar-motto,
+  .sidebar-premium:not(.open) .nav-link-premium span,
+  .sidebar-premium:not(.open) .nav-link-logout span,
+  .sidebar-premium:not(.open) .nav-section-title {
+    display: none;
+  }
+
+  .sidebar-premium:not(.open) .logo-box {
+    justify-content: center;
+    padding: 0.5rem;
+    gap: 0;
+  }
+
+  .sidebar-premium:not(.open) .sidebar-branding-text {
+    display: none;
   }
 }
 

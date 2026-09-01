@@ -11,7 +11,7 @@ from .api_views import (
     MeView,
     LogoutView,
     PasswordChangeView,
-    DashboardView,
+    DashboardView, 
     AdminGradingCriteriaView,
     DisabledView,
 )
@@ -24,8 +24,10 @@ from .admin_views import (
     AdminAssignmentDeficitMonitorView,
     AdminOversightDashboardView,
     AdminIncompleteGradesMonitorView,
+    AdminCommunicationSettingsView,
+    AdminDispatchAttendanceSMSView,
+    AdminAttendanceReviewView,
 )
-
 
 from students.api.views import (
     StudentProfileView,
@@ -56,6 +58,7 @@ from .api_views import (
     TeacherClassExcelImportView,
     TeacherChunkedImportView,
 )
+from .teacher_views import TeacherAttendanceNotifyView
 
 urlpatterns = [
     # --- System Vitals ---
@@ -122,6 +125,11 @@ urlpatterns = [
         "staff/submit-attendance/",
         TeacherAttendanceSubmitView.as_view(),
         name="api_teacher_submit_attendance",
+    ),
+    path(
+        "staff/notify-attendance/",
+        TeacherAttendanceNotifyView.as_view(),
+        name="api_teacher_notify_attendance",
     ),
     path(
         "staff/submit-remarks/",
@@ -237,6 +245,22 @@ urlpatterns = [
         name="api_admin_clearance_toggle",
     ),
 
+    # --- Admin Action Routes ---
+    path(
+        "admin/communication-settings/",
+        AdminCommunicationSettingsView.as_view(),
+        name="api_admin_communication_settings",
+    ),
+    path(
+        "admin/dispatch-attendance-sms/",
+        AdminDispatchAttendanceSMSView.as_view(),
+        name="api_admin_dispatch_attendance_sms",
+    ),
+    path(
+        "admin/attendance-review/",
+        AdminAttendanceReviewView.as_view(),
+        name="api_admin_attendance_review",
+    ),
     # --- Admin: Report Card Designer ---
     path(
         "admin/report-card/templates/",

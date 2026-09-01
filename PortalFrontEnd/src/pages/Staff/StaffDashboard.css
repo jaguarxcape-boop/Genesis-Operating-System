@@ -38,7 +38,7 @@
   margin: 0 auto;
   padding: var(--padding-container);
   min-height: 100vh;
-  background: var(--color-background);
+  background: var(--neu-surface-inset);
   position: relative;
   overflow-x: hidden;
   display: flex;
@@ -126,8 +126,8 @@
 /* Hero Header */
 .hero-header {
   background: var(--gradient-glass), var(--gradient-primary);
-  -webkit-backdrop-filter: var(--glass-blur);
-  backdrop-filter: var(--glass-blur);
+  -webkit-
+  
   border-radius: var(--radius-xl);
   padding: var(--spacing-3xl);
   margin-bottom: var(--spacing-4xl);
@@ -187,7 +187,7 @@
   animation: hodPulse 2.5s ease-in-out infinite;
   font-family: var(--font-family-heading);
   border: 1px solid rgba(255, 255, 255, 0.8);
-  backdrop-filter: blur(10px);
+  
   position: relative;
   overflow: hidden;
 }
@@ -217,9 +217,9 @@
 }
 
 .stat-card {
-  background: var(--glass-bg);
-  backdrop-filter: var(--glass-blur);
-  border: 1px solid var(--glass-border);
+  background: var(--neu-surface);
+  
+  border: none;
   border-radius: var(--radius-lg);
   padding: var(--spacing-xl);
   display: flex;
@@ -279,9 +279,9 @@ section {
 }
 
 .section-header.glass {
-  background: var(--glass-bg);
-  backdrop-filter: var(--glass-blur);
-  border: 1px solid var(--glass-border);
+  background: var(--neu-surface);
+  
+  border: none;
   border-radius: var(--radius-xl);
   padding: var(--spacing-xl) var(--spacing-2xl);
   box-shadow: var(--shadow-glass);
@@ -339,9 +339,9 @@ section {
 }
 
 .glass-card {
-  background: var(--glass-bg);
-  backdrop-filter: var(--glass-blur);
-  border: 1px solid var(--glass-border);
+  background: var(--neu-surface);
+  
+  border: none;
   border-radius: var(--radius-xl);
   padding: var(--spacing-2xl);
   box-shadow: var(--shadow-md);
@@ -412,17 +412,17 @@ section {
 }
 
 .metric-item {
-  background: var(--color-surface-hover);
+  background: var(--neu-surface-raised);
   padding: var(--spacing-lg);
   border-radius: var(--radius-lg);
   text-align: center;
   transition: all var(--transition-fast);
-  border: 1px solid var(--glass-border);
+  border: none;
   cursor: default;
 }
 
 .metric-item:hover {
-  background: var(--color-surface);
+  background: var(--neu-surface);
   box-shadow: var(--shadow-sm);
   border-color: var(--color-primary-light);
 }
@@ -473,15 +473,15 @@ section {
 }
 
 .progress-container {
-  background: var(--color-background);
+  background: var(--neu-surface-inset);
   border-radius: var(--radius-lg);
   padding: var(--spacing-md);
-  border: 1px solid var(--glass-border);
+  border: none;
 }
 
 .progress-bar {
   height: 12px;
-  background: var(--color-surface-hover);
+  background: var(--neu-surface-raised);
   border-radius: 6px;
   overflow: hidden;
   margin-bottom: var(--spacing-sm);
@@ -524,8 +524,8 @@ section {
   align-items: center;
   gap: var(--spacing-lg);
   padding: var(--spacing-lg) var(--spacing-xl);
-  background: var(--color-surface-hover);
-  border: 1px solid var(--glass-border);
+  background: var(--neu-surface-raised);
+  border: none;
   border-radius: var(--radius-lg);
 }
 
@@ -609,8 +609,8 @@ section {
   top: 100%;
   left: 0;
   right: 0;
-  background: var(--color-surface);
-  border: 1px solid var(--glass-border);
+  background: var(--neu-surface);
+  border: none;
   border-radius: var(--radius-md);
   box-shadow: var(--shadow-lg);
   z-index: var(--z-dropdown);
@@ -632,7 +632,7 @@ section {
 }
 
 .dropdown-menu button:hover {
-  background: var(--color-surface-hover);
+  background: var(--neu-surface-raised);
   color: var(--color-primary);
 }
 
@@ -698,9 +698,9 @@ section {
 }
 
 .subject-card {
-  background: var(--glass-bg);
-  backdrop-filter: var(--glass-blur);
-  border: 1px solid var(--glass-border);
+  background: var(--neu-surface);
+  
+  border: none;
   border-radius: var(--radius-xl);
   padding: var(--spacing-2xl);
   display: flex;
@@ -825,9 +825,9 @@ section {
 
 .class-row-premium {
   padding: var(--spacing-lg) var(--spacing-xl);
-  background: var(--glass-bg);
-  backdrop-filter: var(--glass-blur);
-  border: 1px solid var(--glass-border);
+  background: var(--neu-surface);
+  
+  border: none;
   border-radius: var(--radius-xl);
   transition: all var(--transition-normal);
 }
@@ -863,7 +863,7 @@ section {
   font-size: 0.7rem;
   font-weight: 600;
   background: rgba(255, 255, 255, 0.05);
-  border: 1px solid var(--glass-border);
+  border: none;
   color: var(--color-text-secondary);
 }
 
@@ -909,7 +909,7 @@ section {
   padding: 8px 16px;
   background: var(--color-primary-glass);
   color: var(--color-primary);
-  border: 1px solid var(--glass-border);
+  border: none;
   border-radius: 10px;
   font-size: 0.85rem;
   font-weight: 700;
@@ -1051,7 +1051,7 @@ section {
   font-size: var(--font-size-base);
   font-weight: var(--font-weight-bold);
   cursor: pointer;
-  backdrop-filter: blur(10px);
+  
   transition: all var(--transition-normal);
   white-space: nowrap;
 }
@@ -1120,7 +1120,7 @@ section {
   font-weight: var(--font-weight-bold);
   cursor: pointer;
   transition: all var(--transition-normal);
-  backdrop-filter: blur(4px);
+  
 }
 
 .btn-hero-outline:hover {
@@ -1136,8 +1136,8 @@ section {
 }
 
 .btn-analytics-icon {
-  background: var(--glass-bg);
-  border: 1px solid var(--glass-border);
+  background: var(--neu-surface);
+  border: none;
   width: 44px;
   height: 44px;
   border-radius: var(--radius-md);
@@ -1171,7 +1171,7 @@ html[data-theme='dark'] .highlight-text {
   background: rgba(245, 158, 11, 0.1);
   border: 1px solid rgba(245, 158, 11, 0.2);
   border-radius: 16px;
-  backdrop-filter: blur(10px);
+  
 }
 
 .archive-banner .banner-content {

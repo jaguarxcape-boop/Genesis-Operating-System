@@ -219,6 +219,58 @@ class FinanceNumberingService:
         return number
 
     @staticmethod
+    @transaction.atomic
+    def generate_numbers_bulk(
+        school,
+        document_type: str,
+        count: int,
+        format_template: str = None,
+    ) -> list:
+        """
+        Atomically allocates a block of sequence numbers.
+        """
+        valid_types = [choice[0] for choice in DocumentType.choices]
+        if document_type not in valid_types:
+            raise ValueError(f"Invalid document_type: '{document_type}'.")
+        
+        if count <= 0:
+            return []
+
+        fiscal_year = timezone.now().year
+
+        counter, _ = FinanceSequence.unfiltered_objects.select_for_update().get_or_create(
+            school=school,
+            document_type=document_type,
+            fiscal_year=fiscal_year,
+            defaults={"last_sequence": 0},
+        )
+
+        start_seq = counter.last_sequence + 1
+        counter.last_sequence += count
+        counter.save(update_fields=["last_sequence"])
+
+        template = format_template or DEFAULT_FORMATS.get(
+            document_type,
+            "{ABBREV}/{TYPE}/{YEAR}/{SEQ:06d}",
+        )
+        abbreviation = (school.abbreviation or school.name[:3]).upper()
+
+        numbers = []
+        for seq in range(start_seq, start_seq + count):
+            numbers.append(template.format(
+                ABBREV=abbreviation,
+                TYPE=document_type[:3],
+                YEAR=fiscal_year,
+                SEQ=seq,
+            ))
+
+        logger.info(
+            "[FinanceNumberingService] Bulk generated %d %s numbers | School: %s",
+            count, document_type, school.subdomain
+        )
+        return numbers
+
+    @staticmethod
     def peek_next_number(school, document_type: str, format_template: str = None) -> str:
         """
         Returns what the NEXT number would be, WITHOUT incrementing the counter.

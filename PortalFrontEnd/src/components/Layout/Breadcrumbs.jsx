@@ -26,13 +26,16 @@ const routeLabels = {
 
 export default function Breadcrumbs() {
   const location = useLocation()
-  const pathnames = location.pathname.split('/').filter((x) => x && x !== 'static')
+  
+  // Filter out 'static', UUIDs, and numeric IDs to prevent 'Details' breadcrumb
+  const pathnames = location.pathname.split('/').filter((x) => {
+    if (!x || x === 'static') return false;
+    if (/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(x)) return false;
+    if (/^\d+$/.test(x)) return false;
+    return true;
+  });
 
   const getLabel = (path) => {
-    // Check if path is a UUID or dynamic ID (usually has hyphens and numbers or is very long)
-    if (/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(path) || /^\d+$/.test(path)) {
-      return 'Details'
-    }
     return routeLabels[path.toLowerCase()] || path.charAt(0).toUpperCase() + path.slice(1)
   }
 

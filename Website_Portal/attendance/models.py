@@ -42,8 +42,8 @@ class SchoolCalendarDay(TenantAwareModel):
 
     def clean(self):
         errors = {}
-        if getattr(self, 'term_id', None) and self.term.ended_at:
-            raise ValidationError("This term has ended. No further changes can be made to its records.")
+        # if getattr(self, 'term_id', None) and self.term.ended_at:
+        #     raise ValidationError("This term has ended. No further changes can be made to its records.")
 
         label = (self.label or '').strip()
         if self.term_id:
@@ -103,7 +103,7 @@ class ClassAttendanceSession(TenantAwareModel):
     )
     calendar_day = models.ForeignKey(
         SchoolCalendarDay,
-        on_delete=models.PROTECT,
+        on_delete=models.CASCADE,
         related_name='attendance_sessions',
     )
     marked_by = models.ForeignKey(
@@ -120,8 +120,8 @@ class ClassAttendanceSession(TenantAwareModel):
 
     def clean(self):
         errors = {}
-        if getattr(self, 'term_id', None) and self.term.ended_at:
-            raise ValidationError("This term has ended. No further changes can be made to its records.")
+        # if getattr(self, 'term_id', None) and self.term.ended_at:
+        #     raise ValidationError("This term has ended. No further changes can be made to its records.")
 
         if self.form_assignment_id and self.term_id and self.form_assignment.term_id != self.term_id:
             errors['form_assignment'] = 'Attendance session term must match the class-teacher assignment term.'
@@ -169,7 +169,7 @@ class StudentAttendanceRecord(TenantAwareModel):
 
     session = models.ForeignKey(
         ClassAttendanceSession,
-        on_delete=models.PROTECT,
+        on_delete=models.CASCADE,
         related_name='student_records',
     )
     student = models.ForeignKey(
@@ -209,8 +209,8 @@ class StudentAttendanceRecord(TenantAwareModel):
 
     def clean(self):
         errors = {}
-        if getattr(self, 'session_id', None) and getattr(self.session, 'term_id', None) and self.session.term.ended_at:
-            raise ValidationError("This term has ended. No further changes can be made to its records.")
+        # if getattr(self, 'session_id', None) and getattr(self.session, 'term_id', None) and self.session.term.ended_at:
+        #     raise ValidationError("This term has ended. No further changes can be made to its records.")
 
         if self.enrollment_id and self.student_id and self.enrollment.student_id != self.student_id:
             errors['enrollment'] = 'Attendance enrollment must belong to the selected student.'

@@ -20,9 +20,9 @@
 /* 1. Header System - Semantic 3-Zone Layout */
 .grade-header {
   background: var(--bg-surface);
-  border: 1px solid var(--glass-border);
+  border: none;
   border-radius: 24px;
-  backdrop-filter: var(--glass-blur);
+  
   box-shadow: var(--shadow-glass);
   
   display: grid;
@@ -66,8 +66,8 @@
   width: 40px;
   height: 40px;
   border-radius: 12px;
-  border: 1px solid var(--glass-border);
-  background: var(--glass-bg);
+  border: none;
+  background: var(--neu-surface);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -106,7 +106,7 @@
   padding: 8px 14px;
   border-radius: 10px;
   background: rgba(255, 255, 255, 0.05);
-  border: 1px solid var(--glass-border);
+  border: none;
   color: var(--text-secondary);
   font-size: 0.8rem;
   font-weight: 700;
@@ -124,7 +124,7 @@
   padding: 8px 14px;
   border-radius: 10px;
   background: rgba(255, 255, 255, 0.05);
-  border: 1px solid var(--glass-border);
+  border: none;
   color: var(--text-secondary);
   font-size: 0.8rem;
   font-weight: 700;
@@ -344,13 +344,13 @@
   justify-content: center;
   padding: 1rem;
   background: rgba(2, 6, 23, 0.72);
-  backdrop-filter: blur(10px);
+  
 }
 
 .import-overlay-content {
   width: min(420px, 100%);
   background: var(--bg-surface);
-  border: 1px solid var(--glass-border);
+  border: none;
   border-radius: 20px;
   box-shadow: var(--shadow-glass);
   padding: 1.5rem;
@@ -404,7 +404,7 @@
 /* 6. Spreadsheet View */
 .spreadsheet-wrapper {
   background: var(--bg-surface);
-  border: 1px solid var(--glass-border);
+  border: none;
   border-radius: 24px;
   overflow-x: auto; /* Enable horizontal scroll */
   overflow-y: auto; /* Allow vertical scroll instead of disturbing fixed-height parents */
@@ -527,7 +527,7 @@
   width: 60px;
   padding: 8px;
   background: rgba(255, 255, 255, 0.03);
-  border: 1px solid var(--glass-border);
+  border: none;
   border-radius: 10px;
   color: #fff;
   text-align: center;
@@ -581,7 +581,7 @@
 
 .p-btn, .p-num {
   background: rgba(255, 255, 255, 0.03);
-  border: 1px solid var(--glass-border);
+  border: none;
   color: var(--text-secondary);
   padding: 0.5rem 1.25rem;
   border-radius: 12px;
@@ -769,10 +769,10 @@
     display: grid !important;
     grid-template-columns: 1fr 1fr;
     gap: 8px !important;
-    background: var(--glass-bg);
+    background: var(--neu-surface);
     padding: 10px 14px !important;
     border-radius: 12px;
-    border: 1px solid var(--glass-border);
+    border: none;
   }
 }
 
@@ -890,7 +890,7 @@
 
   .student-grade-card {
     background: var(--bg-surface);
-    border: 1px solid var(--glass-border);
+    border: none;
     border-radius: 16px;
     padding: 1rem;
     margin-bottom: 0.75rem;
@@ -1024,7 +1024,7 @@
     width: 100%;
     padding: 12px;
     background: rgba(255, 255, 255, 0.05) !important;
-    border: 1px solid var(--glass-border) !important;
+    border: none !important;
     border-radius: 10px;
     color: #fff !important;
     font-size: 1.25rem !important;
@@ -1063,7 +1063,7 @@
     left: 0;
     right: 0;
     background: rgba(15, 23, 42, 0.98);
-    backdrop-filter: blur(20px);
+    
     padding: 0.6rem 1rem;
     border-top: 1px solid rgba(255, 255, 255, 0.1);
     display: flex;
@@ -1131,7 +1131,7 @@
     align-items: center;
     gap: 10px;
     box-shadow: 0 10px 25px rgba(0, 0, 0, 0.4);
-    backdrop-filter: blur(10px);
+    
     border: 1px solid rgba(255, 255, 255, 0.1);
   }
 

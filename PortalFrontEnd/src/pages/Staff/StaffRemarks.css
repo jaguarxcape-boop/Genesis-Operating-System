@@ -3,7 +3,7 @@
   margin: 0 auto;
   padding: 40px 24px;
   min-height: 100vh;
-  background: var(--color-background);
+  background: var(--neu-surface-inset);
 }
 
 /* Header Styles */
@@ -24,8 +24,8 @@
   width: 44px;
   height: 44px;
   border-radius: 50%;
-  background: var(--color-surface);
-  border: 1px solid var(--border-color);
+  background: var(--neu-surface);
+  border: none;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -36,7 +36,7 @@
 }
 
 .btn-back-circle:hover {
-  background: var(--color-surface-hover);
+  background: var(--neu-surface-raised);
   color: var(--color-text-primary);
   transform: translateX(-2px);
 }
@@ -69,7 +69,7 @@
   border-radius: 9999px;
   font-size: 0.75rem;
   font-weight: 700;
-  border: 1px solid var(--glass-border);
+  border: none;
 }
 
 .btn-save-premium {
@@ -93,7 +93,7 @@
 }
 
 .btn-save-premium:disabled {
-  background: var(--color-surface-hover);
+  background: var(--neu-surface-raised);
   color: var(--color-text-muted);
   box-shadow: none;
   cursor: not-allowed;
@@ -128,12 +128,12 @@
 }
 
 .btn-template-action {
-  background: var(--color-surface);
+  background: var(--neu-surface);
   color: var(--color-text-primary);
   padding: 10px 16px;
   border-radius: 12px;
   font-weight: 600;
-  border: 1px solid var(--border-color);
+  border: none;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -221,7 +221,7 @@
 
 /* Tools Bar */
 .remarks-tools {
-  background: var(--color-surface);
+  background: var(--neu-surface);
   padding: 20px;
   border-radius: 16px;
   margin-bottom: 32px;
@@ -229,14 +229,14 @@
   justify-content: space-between;
   align-items: center;
   box-shadow: var(--shadow-sm);
-  border: 1px solid var(--border-color);
+  border: none;
 }
 
 .search-box-premium {
   display: flex;
   align-items: center;
   gap: 12px;
-  background: var(--color-surface-hover);
+  background: var(--neu-surface-raised);
   padding: 10px 16px;
   border-radius: 10px;
   flex: 1;
@@ -267,11 +267,11 @@
 }
 
 .premium-remark-card {
-  background: var(--color-surface);
+  background: var(--neu-surface);
   border-radius: 20px;
   padding: 24px;
   box-shadow: var(--shadow-sm);
-  border: 1px solid var(--border-color);
+  border: none;
   transition: all 0.3s ease;
   animation: slideUp 0.5s ease-out forwards;
   opacity: 0;
@@ -362,7 +362,7 @@
   font-family: inherit;
   font-size: 0.95rem;
   transition: all 0.2s;
-  background: var(--color-surface);
+  background: var(--neu-surface);
   color: var(--color-text-primary);
 }
 
@@ -408,12 +408,12 @@
 }
 
 .selection-card {
-  background: var(--color-surface);
+  background: var(--neu-surface);
   padding: 32px;
   border-radius: 24px;
   text-align: center;
   cursor: pointer;
-  border: 1px solid var(--border-color);
+  border: none;
   transition: all 0.3s;
 }
 

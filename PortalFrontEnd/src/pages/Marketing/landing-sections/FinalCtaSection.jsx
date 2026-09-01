@@ -19,9 +19,11 @@ export default function FinalCtaSection({ onBookDemo }) {
     whileInView={{ opacity: 1, y: 0 }}
     viewport={{ once: true }}
   >
-    <h2 className="cta-headline">Ready to modernize your school operations?</h2>
+    <h2 className="cta-headline">Ready to let AI run your school operations?</h2>
     <p className="cta-subtitle">
-      Join forward-thinking school owners. Let us show you exactly how Genesis OS connects your finance, academics, and administration in a free 15-minute walkthrough.
+      Join forward-thinking school owners using Genesis OS agents for automated grading,
+      AI-generated report cards, fee reconciliation, and promotion decisions —
+      all without manual work. We'll have your school live within 24 hours.
     </p>
 
     <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '1rem', marginTop: '2.5rem' }}>

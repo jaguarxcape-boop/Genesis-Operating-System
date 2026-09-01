@@ -2,7 +2,7 @@ from datetime import date, datetime
 from typing import Dict, Any, List
 from django.utils import timezone
 from django.db.models import Q
-from academics.models import AcademicYear, AcademicTerm, GradeResult, GradeAuditLog
+from academics.models import AcademicYear, AcademicTerm, GradeResult, GradeAuditLog, GradingWindow, Timetable
 from staff.models import StaffProfile, SubjectAssignment, FormAssignment
 from students.models import StudentEnrollment
 from accounts.models import SecurityAuditLog
@@ -57,35 +57,66 @@ class WidgetRegistry:
         if workspace_key in ["ACADEMIC_TEACHING", "ACADEMIC_OVERSIGHT"] and staff and active_term:
             # 1. Attendance Priority
             form_assignments = FormAssignment.objects.filter(teacher=staff, term=active_term, is_active=True)
+            is_weekend = today.weekday() >= 5
+            
             for fa in form_assignments:
-                attendance_submitted = ClassAttendanceSession.objects.filter(
-                    form_assignment=fa, calendar_day__date=today, is_submitted=True
-                ).exists()
-                if not attendance_submitted:
-                    priorities.append({
-                        "id": f"p_att_{fa.id}",
-                        "title": f"Take Attendance: {fa.form.name}",
-                        "description": f"Class attendance register for {fa.form.name} has not been submitted today.",
-                        "urgency": "HIGH",
-                        "action_label": "Mark Register",
-                        "action_path": "/staff/assignments",
-                    })
+                if is_weekend:
+                    from datetime import timedelta
+                    from attendance.models import SchoolCalendarDay
+                    # Check past 5 days (Mon-Fri)
+                    past_days = [today - timedelta(days=i) for i in range(1, 6)]
+                    open_days = SchoolCalendarDay.objects.filter(
+                        term=active_term, date__in=past_days, day_status=SchoolCalendarDay.DayStatus.OPEN
+                    ).count()
+                    submitted = ClassAttendanceSession.objects.filter(
+                        form_assignment=fa, calendar_day__date__in=past_days, is_submitted=True
+                    ).count()
+                    missing = open_days - submitted
+                    if missing > 0:
+                        priorities.append({
+                            "id": f"p_att_{fa.id}_catchup",
+                            "title": f"Catch Up: {fa.form.name} Attendance",
+                            "description": f"You missed {missing} attendance register(s) this past week. Please catch up!",
+                            "urgency": "HIGH",
+                            "action_label": "Mark Register",
+                            "action_path": f"/staff/attendance/{fa.id}",
+                        })
+                else:
+                    attendance_submitted = ClassAttendanceSession.objects.filter(
+                        form_assignment=fa, calendar_day__date=today, is_submitted=True
+                    ).exists()
+                    if not attendance_submitted:
+                        priorities.append({
+                            "id": f"p_att_{fa.id}",
+                            "title": f"Take Attendance: {fa.form.name}",
+                            "description": f"Class attendance register for {fa.form.name} has not been submitted today.",
+                            "urgency": "HIGH",
+                            "action_label": "Mark Register",
+                            "action_path": f"/staff/attendance/{fa.id}",
+                        })
 
             # 2. Grade Entry Priority
-            assignments = SubjectAssignment.objects.filter(teacher=staff, term=active_term)
-            for sa in assignments:
-                pending_count = GradeResult.objects.filter(assignment=sa, term=active_term).exclude(
-                    entry_status=GradeResult.EntryStatus.COMPLETE
-                ).count()
-                if pending_count > 0:
-                    priorities.append({
-                        "id": f"p_grade_{sa.id}",
-                        "title": f"Complete Grades: {sa.subject.name} ({sa.form.name})",
-                        "description": f"{pending_count} student grade results are pending completion.",
-                        "urgency": "MEDIUM",
-                        "action_label": "Enter Grades",
-                        "action_path": "/staff/assignments",
-                    })
+            has_active_grading_window = GradingWindow.objects.filter(
+                term=active_term,
+                starts_at__lte=timezone.now(),
+                ends_at__gte=timezone.now()
+            ).filter(Q(ca_editing_allowed=True) | Q(exam_editing_allowed=True)).exists()
+            
+            if has_active_grading_window:
+                assignments = SubjectAssignment.objects.filter(teacher=staff, term=active_term)
+                for sa in assignments:
+                    pending_count = GradeResult.objects.filter(assignment=sa, term=active_term).exclude(
+                        entry_status=GradeResult.EntryStatus.COMPLETE
+                    ).count()
+                    if pending_count > 0:
+                        priorities.append({
+                            "id": f"p_grade_{sa.id}",
+                            "title": f"Complete Grades: {sa.subject.name} ({sa.form.name})",
+                            "description": f"{pending_count} student grade results are pending completion.",
+                            "urgency": "MEDIUM",
+                            "action_label": "Enter Grades",
+                            "action_path": "/staff/assignments",
+                        })
 
         if workspace_key == "ACADEMIC_OVERSIGHT" and school and active_term:
             unassigned_forms_count = FormAssignment.objects.filter(term=active_term, is_active=False).count()
@@ -110,14 +141,24 @@ class WidgetRegistry:
             })
 
         if not priorities:
-            priorities.append({
-                "id": "p_clear",
-                "title": "All Immediate Priorities Completed",
-                "description": "No urgent operational blockers detected for your shift today.",
-                "urgency": "ROUTINE",
-                "action_label": "View Profile",
-                "action_path": "/staff/profile",
-            })
+            if today.weekday() >= 5:
+                priorities.append({
+                    "id": "p_clear_weekend",
+                    "title": "🏖️ It's the weekend!",
+                    "description": "No attendance or urgent tasks required today. Enjoy your weekend!",
+                    "urgency": "ROUTINE",
+                    "action_label": "View Profile",
+                    "action_path": "/staff/profile",
+                })
+            else:
+                priorities.append({
+                    "id": "p_clear",
+                    "title": "All Immediate Priorities Completed",
+                    "description": "No urgent operational blockers detected for your shift today.",
+                    "urgency": "ROUTINE",
+                    "action_label": "View Profile",
+                    "action_path": "/staff/profile",
+                })
 
         return priorities
 
@@ -127,24 +168,103 @@ class WidgetRegistry:
         staff = getattr(user, "staff_profile", None)
 
         if workspace_key == "ACADEMIC_TEACHING" and staff and active_term:
+            from django.db import models
+            kpis = []
+            
             subject_assignments = SubjectAssignment.objects.filter(teacher=staff, term=active_term)
             form_assignments = FormAssignment.objects.filter(teacher=staff, term=active_term, is_active=True)
 
-            form_ids = list(form_assignments.values_list("form_id", flat=True)) + list(subject_assignments.values_list("form_id", flat=True))
-            total_students = StudentEnrollment.objects.filter(
-                form_id__in=set(form_ids), academic_year=active_year, is_current=True
-            ).count() if active_year else 0
+            # 1. Base Subject Teacher KPIs
+            if subject_assignments.exists():
+                subject_form_ids = list(subject_assignments.values_list("form_id", flat=True))
+                total_students = StudentEnrollment.objects.filter(
+                    form_id__in=set(subject_form_ids), academic_year=active_year, is_current=True
+                ).count() if active_year else 0
+                
+                kpis.append({"key": "subjects_count", "label": "My Assigned Subjects", "value": subject_assignments.count(), "sub": "", "icon": "PenTool", "color": "emerald"})
+                kpis.append({"key": "students_count", "label": "My Class Learners", "value": total_students, "sub": "Total Learners I Teach", "icon": "Users", "color": "purple"})
 
-            pending_grades = GradeResult.objects.filter(assignment__in=subject_assignments, term=active_term).exclude(
-                entry_status=GradeResult.EntryStatus.COMPLETE
-            ).count()
+            # 2. Form Master KPIs
+            if form_assignments.exists():
+                form_ids = list(form_assignments.values_list("form_id", flat=True))
+                form_class_size = StudentEnrollment.objects.filter(
+                    form_id__in=set(form_ids), academic_year=active_year, is_current=True
+                ).count() if active_year else 0
+                
+                from attendance.models import StudentAttendanceRecord, ClassAttendanceSession
+                today = timezone.now().date()
+                
+                # Check if attendance is actually marked today
+                session_marked = ClassAttendanceSession.objects.filter(
+                    term=active_term,
+                    form_assignment__form_id__in=form_ids,
+                    calendar_day__date=today,
+                    is_submitted=True
+                ).exists()
 
-            return [
-                {"key": "classes_count", "label": "Form Tutor Classes", "value": form_assignments.count(), "sub": "Assigned Classes", "icon": "BookOpen", "color": "blue"},
-                {"key": "subjects_count", "label": "Subjects Taught", "value": subject_assignments.count(), "sub": "Active Markbooks", "icon": "PenTool", "color": "emerald"},
-                {"key": "students_count", "label": "Students Reached", "value": total_students, "sub": "Enrolled Learners", "icon": "Users", "color": "purple"},
-                {"key": "pending_corrections", "label": "Pending Mark Entries", "value": pending_grades, "sub": "Awaiting Finalization", "icon": "Clock", "color": "amber"},
-            ]
+                if session_marked:
+                    absent_today = StudentAttendanceRecord.objects.filter(
+                        session__term=active_term,
+                        session__form_assignment__form_id__in=form_ids,
+                        session__calendar_day__date=today,
+                        attendance_status__in=[StudentAttendanceRecord.AttendanceStatus.ABSENT, StudentAttendanceRecord.AttendanceStatus.UNAUTHORIZED_ABSENT],
+                        is_current=True
+                    ).count()
+                    
+                    if absent_today > 0:
+                        attendance_val = f"{absent_today} Absent"
+                        attendance_sub = f"Out of {form_class_size} students"
+                        color = "amber"
+                    else:
+                        attendance_val = "All Present"
+                        attendance_sub = "100% Present Today"
+                        color = "emerald"
+                else:
+                    attendance_val = "Not Marked"
+                    attendance_sub = "Action Required"
+                    color = "red"
+                
+                kpis.append({"key": "form_size", "label": "My Assigned Class Size", "value": form_class_size, "sub": "Assigned Students I Mentor", "icon": "BookOpen", "color": "blue"})
+                
+                
+            # 3. Head of Department KPIs
+            from academics.models import Department, Subject
+            departments_headed = Department.objects.filter(head_of_department=staff)
+            if departments_headed.exists():
+                dept_staff = StaffProfile.objects.filter(department__in=departments_headed, is_active=True, is_deleted=False).count()
+                
+                dept_subjects = Subject.objects.filter(department__in=departments_headed)
+                pending_dept_grades = GradeResult.objects.filter(
+                    subject__in=dept_subjects, term=active_term
+                ).exclude(entry_status=GradeResult.EntryStatus.COMPLETE).count()
+                
+                kpis.append({"key": "dept_staff", "label": "Department Staff", "value": dept_staff, "sub": "Teachers in Unit", "icon": "Briefcase", "color": "blue"})
+                if pending_dept_grades > 0:
+                    kpis.append({"key": "dept_pending_grades", "label": "Dept. Pending Grades", "value": pending_dept_grades, "sub": "Unfinalized Mark Entries", "icon": "AlertCircle", "color": "amber"})
+
+            # 4. Actionable / Pending Grades (for their own subjects)
+            from academics.models import GradingWindow
+            from django.db.models import Q
+            
+            has_active_grading_window = GradingWindow.objects.filter(
+                term=active_term,
+                starts_at__lte=timezone.now(),
+                ends_at__gte=timezone.now()
+            ).filter(Q(ca_editing_allowed=True) | Q(exam_editing_allowed=True)).exists()
+
+            if has_active_grading_window:
+                pending_grades = GradeResult.objects.filter(assignment__in=subject_assignments, term=active_term).exclude(
+                    entry_status=GradeResult.EntryStatus.COMPLETE
+                ).count()
+                
+                if pending_grades > 0:
+                    kpis.append({"key": "pending_corrections", "label": "Pending Mark Entries", "value": pending_grades, "sub": "Awaiting Finalization", "icon": "Clock", "color": "amber"})
+
+            # Fallback if no roles
+            if not kpis:
+                 kpis.append({"key": "status", "label": "Operational Status", "value": "Active", "sub": "Ready for assignment", "icon": "CheckCircle2", "color": "emerald"})
+
+            return kpis
 
         if workspace_key == "ACADEMIC_OVERSIGHT" and school:
             total_students = StudentEnrollment.objects.filter(school=school, is_current=True, is_deleted=False).count()
@@ -168,21 +288,7 @@ class WidgetRegistry:
             {"key": "operational_status", "label": "Division Status", "value": "Active", "sub": "Operational Shift", "icon": "CheckCircle2", "color": "purple"},
         ]
 
-    @staticmethod
-    def resolve_tasks(user) -> List[Dict[str, Any]]:
-        """Answers: What tasks do I need to complete?"""
-        tasks = []
-        staff = getattr(user, "staff_profile", None)
 
-        if staff:
-            if staff.staff_category == "TEACHING":
-                tasks.append({"id": "task_att", "title": "Submit daily class attendance register", "priority": "HIGH", "due": "Today", "completed": False})
-                tasks.append({"id": "task_mark", "title": "Update assessment marks in markbook", "priority": "ROUTINE", "due": "End of Week", "completed": False})
-            else:
-                tasks.append({"id": "task_dept", "title": "Check departmental operational requests", "priority": "HIGH", "due": "Today", "completed": False})
-                tasks.append({"id": "task_prof", "title": "Update employee contact credentials", "priority": "ROUTINE", "due": "This Term", "completed": False})
-
-        return tasks
 
     @staticmethod
     def resolve_alerts(school, active_term) -> List[Dict[str, Any]]:
@@ -197,47 +303,63 @@ class WidgetRegistry:
         return alerts
 
     @staticmethod
-    def resolve_activity(user, school) -> List[Dict[str, Any]]:
-        """Answers: What has changed since I last logged in?"""
-        activities = []
+    def resolve_timetable(user, active_term) -> Dict[str, Any]:
+        """Answers: Where am I supposed to be right now?"""
+        staff = getattr(user, "staff_profile", None)
+        if not staff or not active_term:
+            return {"now": None, "next": None, "schedule": []}
 
-        # Query SecurityAuditLog
-        if school:
-            logs = SecurityAuditLog.objects.filter(school=school).order_by("-created_at")[:5]
-            for log in logs:
-                activities.append({
-                    "id": f"log_{log.id}",
-                    "timestamp": log.created_at.strftime("%I:%M %p"),
-                    "text": log.description or f"Security event: {log.event_type}",
-                    "user_name": log.identifier or (log.user.username if log.user else "System"),
-                })
+        # Django's isoweekday: Monday is 1, Sunday is 7.
+        # Timetable.DayOfWeek: Monday is 1, Friday is 5.
+        now = timezone.now()
+        today_dow = now.isoweekday()
+        
+        if today_dow > 5:
+            return {"now": None, "next": None, "schedule": [], "message": "It's the weekend! Relax and enjoy."}
 
-        if not activities:
-            activities.append({
-                "id": "act_init",
-                "timestamp": timezone.now().strftime("%I:%M %p"),
-                "text": "Universal Operational Workspace session initialized.",
-                "user_name": user.username,
-            })
+        # Fetch today's schedule
+        schedule_qs = Timetable.objects.filter(
+            teacher=staff,
+            term=active_term,
+            day_of_week=today_dow
+        ).select_related('subject', 'form').order_by('start_time')
 
-        return activities
+        if not schedule_qs.exists():
+            return {"now": None, "next": None, "schedule": [], "message": "You have a free schedule today."}
 
-    @staticmethod
-    def resolve_announcements(school) -> List[Dict[str, Any]]:
-        """Answers: What institutional updates exist?"""
-        active_year = AcademicYear.objects.filter(school=school, is_active=True).first() if school else None
-        active_term = AcademicTerm.objects.filter(school=school, is_active=True, year=active_year).first() if active_year else None
+        current_time = now.time()
+        
+        now_class = None
+        next_class = None
+        schedule_list = []
 
-        year_label = active_year.year if active_year else "Current Academic Session"
-        term_label = active_term.get_term_display() if active_term else "Active Term"
-
-        return [
-            {
-                "id": "anc_session",
-                "title": f"Academic Term Operational Circular ({term_label} - {year_label})",
-                "date": timezone.now().strftime("%b %d, %Y"),
-                "author": "Institutional Administration",
-                "content": f"Official active operational session is set to {term_label} ({year_label}). All markbooks, attendance sessions, and departmental activities are logged under this term.",
-                "badge": "OFFICIAL",
+        for entry in schedule_qs:
+            is_now = entry.start_time <= current_time <= entry.end_time
+            is_past = current_time > entry.end_time
+            
+            item = {
+                "id": str(entry.id),
+                "subject": entry.subject.name,
+                "form": entry.form.name,
+                "start": entry.start_time.strftime("%I:%M %p").lstrip('0'),
+                "end": entry.end_time.strftime("%I:%M %p").lstrip('0'),
+                "is_now": is_now,
+                "is_past": is_past
             }
-        ]
+            schedule_list.append(item)
+            
+            if is_now:
+                now_class = item
+            elif not is_past and next_class is None:
+                next_class = item
+
+        return {
+            "now": now_class,
+            "next": next_class,
+            "schedule": schedule_list,
+            "message": None
+        }
+
+
+
+

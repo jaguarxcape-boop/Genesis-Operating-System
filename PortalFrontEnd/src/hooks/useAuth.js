@@ -19,8 +19,8 @@ export function useAuth() {
   const logout = useAuthStore((state) => state.logout)
   const clearError = useAuthStore((state) => state.clearError)
   const fetchUserProfile = useAuthStore((state) => state.fetchUserProfile)
-
   const verifyOtp = useAuthStore((state) => state.verifyOtp)
+  const resendOtp = useAuthStore((state) => state.resendOtp)
 
   // Memoize the returned object to maintain reference stability
   return useMemo(
@@ -36,7 +36,8 @@ export function useAuth() {
       clearError,
       fetchUserProfile,
       verifyOtp,
+      resendOtp,
     }),
-    [user, accessToken, refreshToken, isLoading, error, isAuthenticated, login, logout, clearError, fetchUserProfile, verifyOtp]
+    [user, accessToken, refreshToken, isLoading, error, isAuthenticated, login, logout, clearError, fetchUserProfile, verifyOtp, resendOtp]
   )
 }

@@ -1,17 +1,36 @@
-import React, { useRef } from 'react';
+import React, { useRef, useEffect } from 'react';
 
-const OtpInput = ({ length = 4, value = "", onChange, disabled = false }) => {
+/**
+ * OtpInput — Individual-box OTP entry component.
+ *
+ * Props:
+ *   length      — number of digits (default 4)
+ *   value       — controlled string value
+ *   onChange    — called with the new string whenever a digit changes
+ *   onComplete  — called with the full value when all digits are filled
+ *   disabled    — disables all inputs
+ *   autoFocus   — focuses the first box on mount
+ */
+const OtpInput = ({ length = 4, value = "", onChange, onComplete, disabled = false, autoFocus = false }) => {
     const inputRefs = useRef([]);
     
     // Ensure value is an array of correct length
     const otpArray = value.split('').concat(Array(length).fill('')).slice(0, length);
+
+    // Auto-focus first box when the component mounts (e.g. OTP screen appears)
+    useEffect(() => {
+        if (autoFocus) {
+            // Small delay ensures the DOM is ready after an animation/transition
+            const t = setTimeout(() => inputRefs.current[0]?.focus(), 80);
+            return () => clearTimeout(t);
+        }
+    }, [autoFocus]);
 
     const handleChange = (e, index) => {
         const char = e.target.value;
         if (char && isNaN(char)) return; // Only allow numbers
 
         const newOtp = [...otpArray];
-        // If they typed something, take the last character typed (in case of multiple)
         newOtp[index] = char ? char.slice(-1) : "";
         const newValue = newOtp.join("");
         onChange(newValue);
@@ -19,6 +38,11 @@ const OtpInput = ({ length = 4, value = "", onChange, disabled = false }) => {
         // Auto-focus next input
         if (char && index < length - 1) {
             inputRefs.current[index + 1]?.focus();
+        }
+
+        // Auto-submit: call onComplete when all digits are filled
+        if (onComplete && newValue.length === length && newOtp.every(d => d !== '')) {
+            onComplete(newValue);
         }
     };
 
@@ -32,7 +56,8 @@ const OtpInput = ({ length = 4, value = "", onChange, disabled = false }) => {
             newOtp[idx] = char;
         });
         
-        onChange(newOtp.join(""));
+        const newValue = newOtp.join("");
+        onChange(newValue);
         
         // Focus the next empty box or the last box
         const nextEmptyIndex = newOtp.findIndex(val => val === "");
@@ -40,6 +65,11 @@ const OtpInput = ({ length = 4, value = "", onChange, disabled = false }) => {
             inputRefs.current[nextEmptyIndex]?.focus();
         } else {
             inputRefs.current[length - 1]?.focus();
+        }
+
+        // Auto-submit on paste if all digits are filled
+        if (onComplete && newValue.length === length && newOtp.every(d => d !== '')) {
+            onComplete(newValue);
         }
     };
 

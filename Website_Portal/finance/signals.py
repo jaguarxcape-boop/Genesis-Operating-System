@@ -16,7 +16,7 @@ def create_student_financial_profile(sender, instance, created, **kwargs):
     Listens for new StudentProfile creations and automatically sets up their
     Financial Profile and Account Number.
     """
-    if not created:
+    if not created or getattr(instance, '_skip_signals', False):
         return
 
     # Must have an active school context
