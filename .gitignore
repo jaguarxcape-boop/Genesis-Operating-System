@@ -71,3 +71,5 @@ Thumbs.db
 # Management Artifacts
 management/tests/data/extracted_urls.json
 management/scripts/maintenance/orphaned_students_report.csv
+
+*.pre-split.bak
