@@ -1,0 +1,626 @@
+@import '../../../../styles/variables.css';
+
+/* ==========================================================================
+   Institutional Archives — "sealed ledger" theme
+   Local tokens fall back to sane defaults if not present in variables.css,
+   so this file is safe to drop in without touching the global stylesheet.
+   ========================================================================== */
+
+.admin-archives-page {
+  --archive-ink: #05070e;
+  --archive-sepia-1: rgba(196, 155, 74, 0.08);
+  --archive-sepia-2: rgba(120, 90, 40, 0.10);
+  --archive-hairline: rgba(212, 175, 55, 0.22);
+  --archive-hairline-soft: rgba(212, 175, 55, 0.12);
+  --archive-shadow: rgba(0, 0, 0, 0.45);
+
+  width: 100%;
+  height: 100%;
+  padding: var(--spacing-xl);
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-xl);
+  position: relative;
+  overflow-y: auto;
+
+  /* Vignette + sepia wash beneath everything else, so live UI still reads
+     as "navy app" but with warmth pooling at the edges like an old page. */
+  background:
+    radial-gradient(ellipse 120% 80% at 50% -10%, var(--archive-sepia-1), transparent 60%),
+    radial-gradient(ellipse 100% 60% at 50% 110%, var(--archive-sepia-2), transparent 55%);
+}
+
+/* Fine paper-grain layer, independent of any global .glass-noise-overlay */
+.admin-archives-page::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  opacity: 0.05;
+  mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+/* --------------------------------------------------------------------------
+   Watermark — a wax-seal ring around the lock, not just a giant faint icon
+   -------------------------------------------------------------------------- */
+.archives-watermark {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: min(38vw, 420px);
+  height: min(38vw, 420px);
+  color: var(--genesis-gold);
+  opacity: 0.05;
+  pointer-events: none;
+  z-index: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.archives-watermark svg {
+  width: 46%;
+  height: 46%;
+}
+
+.archives-watermark::before,
+.archives-watermark::after {
+  content: '';
+  position: absolute;
+  border-radius: 50%;
+  border: 1px solid currentColor;
+}
+
+.archives-watermark::before {
+  inset: 0;
+}
+
+.archives-watermark::after {
+  inset: 14%;
+}
+
+/* --------------------------------------------------------------------------
+   Header
+   -------------------------------------------------------------------------- */
+.archives-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  flex-wrap: wrap;
+  gap: var(--spacing-md);
+  z-index: 1;
+  padding-bottom: var(--spacing-md);
+  border-bottom: 1px solid var(--archive-hairline-soft);
+}
+
+.archives-header-title-group {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.archives-header-title {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-md);
+  color: var(--genesis-gold);
+  font-family: var(--font-heading);
+  letter-spacing: 0.02em;
+  margin: 0;
+}
+
+.archives-header-title svg {
+  filter: drop-shadow(0 0 6px rgba(212, 175, 55, 0.25));
+}
+
+.archives-header-subtitle {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  padding-left: calc(32px + var(--spacing-md));
+  font-size: 0.8rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--text-secondary);
+  opacity: 0.75;
+}
+
+.archives-header-actions {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 8px;
+}
+
+.archive-seal-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 10px;
+  border: 1px solid var(--archive-hairline);
+  border-radius: var(--radius-full);
+  color: var(--genesis-gold);
+  font-size: 0.7rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  background: rgba(212, 175, 55, 0.05);
+}
+
+.archive-seal-badge svg {
+  width: 11px;
+  height: 11px;
+}
+
+/* --------------------------------------------------------------------------
+   Year selector — styled as an ornate dropdown, not a generic <select>
+   -------------------------------------------------------------------------- */
+.year-selector select {
+  appearance: none;
+  background:
+    linear-gradient(rgba(255, 255, 255, 0.03), rgba(255, 255, 255, 0.03)),
+    var(--color-surface);
+  border: 1px solid var(--archive-hairline);
+  color: var(--text-primary);
+  padding: var(--spacing-sm) 2.25rem var(--spacing-sm) var(--spacing-md);
+  border-radius: var(--radius-md);
+  font-family: var(--font-heading);
+  font-size: 1.05rem;
+  cursor: pointer;
+  outline: none;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' stroke='%23D4AF37' stroke-width='1.4' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 0.9rem center;
+}
+
+.year-selector select:hover {
+  border-color: var(--archive-hairline);
+}
+
+.year-selector select:focus {
+  border-color: var(--genesis-gold);
+  box-shadow: 0 0 0 3px rgba(212, 175, 55, 0.12);
+}
+
+.year-selector select option {
+  background: var(--color-surface);
+  color: var(--text-primary);
+}
+
+/* --------------------------------------------------------------------------
+   KPI halo
+   -------------------------------------------------------------------------- */
+.archives-kpi-halo {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+  gap: var(--spacing-md);
+  z-index: 1;
+}
+
+.archive-kpi-card {
+  position: relative;
+  padding: var(--spacing-lg) var(--spacing-md);
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--archive-hairline-soft);
+  background: linear-gradient(150deg, rgba(255, 255, 255, 0.035), rgba(0, 0, 0, 0.12));
+  transition: transform 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+}
+
+.archive-kpi-card:hover {
+  transform: translateY(-2px);
+  border-color: var(--archive-hairline);
+  box-shadow: 0 10px 24px var(--archive-shadow);
+}
+
+/* corner brackets — museum-placard framing */
+.archive-kpi-card::before,
+.archive-kpi-card::after {
+  content: '';
+  position: absolute;
+  width: 12px;
+  height: 12px;
+  border-color: var(--archive-hairline);
+  opacity: 0.8;
+}
+
+.archive-kpi-card::before {
+  top: 8px;
+  left: 8px;
+  border-top: 1px solid;
+  border-left: 1px solid;
+}
+
+.archive-kpi-card::after {
+  bottom: 8px;
+  right: 8px;
+  border-bottom: 1px solid;
+  border-right: 1px solid;
+}
+
+.archive-kpi-label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--text-secondary);
+  font-size: 0.82rem;
+  letter-spacing: 0.03em;
+  margin-bottom: 0.6rem;
+}
+
+.archive-kpi-value {
+  font-size: clamp(1.5rem, 2vw + 1rem, 2.1rem);
+  color: var(--genesis-gold);
+  font-family: var(--font-heading);
+  line-height: 1;
+}
+
+/* --------------------------------------------------------------------------
+   Tabs
+   -------------------------------------------------------------------------- */
+.archive-tabs-container {
+  display: flex;
+  gap: var(--spacing-sm);
+ 
+  padding: 2px 2px var(--spacing-sm);
+  z-index: 1;
+  scrollbar-width: none;
+}
+
+.archive-tabs-container::-webkit-scrollbar {
+  display: none;
+}
+
+.archive-tab-btn {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid var(--archive-hairline-soft);
+  color: var(--text-secondary);
+  padding: var(--spacing-sm) var(--spacing-lg);
+  border-radius: var(--radius-full);
+  cursor: pointer;
+  transition: background 0.25s ease, color 0.25s ease, border-color 0.25s ease;
+  white-space: nowrap;
+  font-family: var(--font-heading);
+  letter-spacing: 0.01em;
+}
+
+.archive-tab-btn:hover {
+  background: rgba(255, 255, 255, 0.08);
+  color: var(--text-primary);
+  border-color: var(--archive-hairline);
+}
+
+.archive-tab-btn.active {
+  background: var(--genesis-gold);
+  color: var(--color-background);
+  border-color: var(--genesis-gold);
+  box-shadow: 0 4px 14px rgba(212, 175, 55, 0.28);
+}
+
+.archive-tab-btn svg {
+  flex-shrink: 0;
+}
+
+/* --------------------------------------------------------------------------
+   Content area — the "open page" of the ledger
+   -------------------------------------------------------------------------- */
+.archive-content-area {
+  flex: 1 1 auto;
+  min-height: 420px; /* prevents collapse when an ancestor's height isn't fully resolved */
+  z-index: 1;
+  background: rgba(255, 255, 255, 0.02);
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--archive-hairline-soft);
+  border-top: 2px solid var(--archive-hairline);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  box-shadow: 0 20px 44px var(--archive-shadow);
+}
+
+.archive-table-container {
+  flex: 1 1 auto;
+  min-height: 320px; /* same fix: guarantees room for rows even if flex-basis resolves oddly */
+  overflow: auto;
+  padding: var(--spacing-md);
+}
+
+.archive-filter-bar {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  align-items: center;
+  gap: var(--spacing-md);
+  padding: var(--spacing-md);
+  border-bottom: 1px solid var(--archive-hairline-soft);
+}
+
+.archive-filter-search {
+  position: relative;
+  flex: 1;
+  min-width: 220px;
+}
+
+.archive-filter-search svg {
+  position: absolute;
+  left: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--text-secondary);
+  pointer-events: none;
+}
+
+.archive-filter-search input {
+  width: 100%;
+  padding: 10px 10px 10px 35px;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid var(--archive-hairline-soft);
+  border-radius: var(--radius-md);
+  color: var(--text-primary);
+  outline: none;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.archive-filter-search input:focus {
+  border-color: var(--genesis-gold);
+  box-shadow: 0 0 0 3px rgba(212, 175, 55, 0.1);
+}
+
+.archive-filter-search input::placeholder {
+  color: var(--text-secondary);
+  opacity: 0.6;
+}
+
+.archive-filter-select {
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid var(--archive-hairline-soft);
+  color: var(--text-primary);
+  padding: var(--spacing-sm) var(--spacing-md);
+  border-radius: var(--radius-md);
+  font-family: var(--font-heading);
+  cursor: pointer;
+  outline: none;
+  transition: border-color 0.2s ease;
+}
+
+.archive-filter-select:focus {
+  border-color: var(--genesis-gold);
+}
+
+/* --------------------------------------------------------------------------
+   Table
+   -------------------------------------------------------------------------- */
+.archive-sort-th {
+  cursor: pointer;
+  user-select: none;
+  white-space: nowrap;
+  transition: color 0.2s ease;
+}
+
+.archive-sort-th:hover {
+  color: var(--text-primary);
+}
+
+.archive-sort-th.active {
+  color: var(--genesis-gold);
+}
+
+.archive-sort-indicator {
+  margin-left: 8px;
+  font-size: 0.8rem;
+  color: var(--genesis-gold);
+}
+
+.genesis-table,
+.archive-table-container table {
+  border-collapse: separate;
+  border-spacing: 0;
+  width: 100%;
+}
+
+.genesis-table thead th,
+.archive-table-container table thead th {
+  position: sticky;
+  top: 0;
+  background: rgb(10, 15, 28); /* solid — no blur/transparency, so nothing can bleed through */
+  box-shadow: 0 1px 0 var(--archive-hairline), 0 8px 10px -8px rgba(0, 0, 0, 0.6);
+  padding: 10px 12px;
+  text-align: left;
+  font-size: 0.78rem;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--text-secondary);
+  white-space: nowrap;
+  z-index: 2;
+}
+
+.genesis-table tbody tr {
+  transition: background 0.15s ease;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+}
+
+.genesis-table tbody tr:nth-child(even) {
+  background: rgba(255, 255, 255, 0.012);
+}
+
+.genesis-table tbody tr:hover {
+  background: rgba(212, 175, 55, 0.06) !important;
+}
+
+.genesis-table tbody td {
+  padding: 10px 12px;
+  color: var(--text-primary);
+  white-space: nowrap;
+}
+
+/* --------------------------------------------------------------------------
+   Skeleton loading — sepia shimmer instead of neutral white
+   -------------------------------------------------------------------------- */
+.skeleton-box {
+  background: linear-gradient(
+    90deg,
+    rgba(212, 175, 55, 0.06) 25%,
+    rgba(212, 175, 55, 0.14) 50%,
+    rgba(212, 175, 55, 0.06) 75%
+  );
+  background-size: 200% 100%;
+  animation: shimmer 1.6s ease-in-out infinite;
+  border-radius: var(--radius-sm);
+}
+
+@keyframes shimmer {
+  0% { background-position: 200% 0; }
+  100% { background-position: -200% 0; }
+}
+
+.skeleton-text {
+  height: 1rem;
+  margin-bottom: 0.5rem;
+  border-radius: var(--radius-sm);
+}
+
+.skeleton-title {
+  height: 2rem;
+  width: 50%;
+}
+
+.skeleton-table-row {
+  height: 3rem;
+  margin-bottom: 1rem;
+}
+
+/* --------------------------------------------------------------------------
+   Empty state — framed like a museum placard, not a blank panel
+   -------------------------------------------------------------------------- */
+.empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: var(--spacing-xl);
+  color: var(--text-secondary);
+  text-align: center;
+  height: 100%;
+  position: relative;
+}
+
+.empty-state::before {
+  content: '';
+  position: absolute;
+  inset: var(--spacing-lg);
+  border: 1px dashed var(--archive-hairline-soft);
+  border-radius: var(--radius-md);
+  pointer-events: none;
+}
+
+.empty-state h2 {
+  font-family: var(--font-heading);
+  color: var(--text-primary);
+  margin: 0 0 0.4rem;
+  letter-spacing: 0.01em;
+}
+
+.empty-state p {
+  max-width: 32ch;
+  margin: 0;
+  font-size: 0.92rem;
+}
+
+/* --------------------------------------------------------------------------
+   Responsive
+   -------------------------------------------------------------------------- */
+@media (max-width: 1024px) {
+  .archives-kpi-halo {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (max-width: 768px) {
+  .admin-archives-page {
+    padding: var(--spacing-md);
+    gap: var(--spacing-lg);
+  }
+
+  .archives-header {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--spacing-sm);
+  }
+
+  .archives-header-actions {
+    align-items: flex-start;
+    width: 100%;
+  }
+
+  .archives-header-title {
+    font-size: 1.4rem;
+  }
+
+  .archives-header-subtitle {
+    padding-left: 0;
+  }
+
+  .year-selector {
+    width: 100%;
+  }
+
+  .year-selector select {
+    width: 100%;
+  }
+
+  .archives-kpi-halo {
+    grid-template-columns: 1fr;
+  }
+
+  .archive-tabs-container {
+    width: 100%;
+    -webkit-overflow-scrolling: touch; /* crucial for iOS momentum scroll */
+    mask-image: linear-gradient(to right, black 92%, transparent);
+    -webkit-mask-image: linear-gradient(to right, black 92%, transparent);
+  }
+
+  .archive-table-container {
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .archive-filter-bar {
+    justify-content: stretch;
+  }
+
+  .archive-filter-search {
+    min-width: 100%;
+  }
+}
+
+@media (max-width: 480px) {
+  .archives-watermark {
+    width: 70vw;
+    height: 70vw;
+  }
+
+  .archive-kpi-value {
+    font-size: 1.6rem;
+  }
+
+  .archive-tab-btn {
+    padding: var(--spacing-sm) var(--spacing-md);
+    font-size: 0.85rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .archive-kpi-card,
+  .archive-tab-btn,
+  .skeleton-box {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+

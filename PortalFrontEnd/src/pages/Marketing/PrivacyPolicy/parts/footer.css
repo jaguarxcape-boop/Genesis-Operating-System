@@ -1,0 +1,70 @@
+/* ══════════════════════════════════════════
+   LINKS
+══════════════════════════════════════════ */
+.pp-link {
+  color: hsl(var(--cyan-400));
+  text-decoration: none;
+  font-weight: 500;
+  transition: opacity 0.2s;
+  word-break: break-word;
+}
+.pp-link:hover { opacity: 0.75; text-decoration: underline; }
+
+/* ══════════════════════════════════════════
+   FOOTER NOTE
+══════════════════════════════════════════ */
+.pp-footer-note {
+  margin-top: 2.5rem;
+  padding: 1.5rem;
+  background: hsla(0, 0%, 100%, 0.02);
+  border: 1px solid var(--glass-border);
+  border-radius: 14px;
+  font-size: 0.8rem;
+  color: hsl(var(--text-muted));
+  line-height: 1.75;
+}
+
+/* ══════════════════════════════════════════
+   RESPONSIVE — TABLET (≤ 1024px)
+   Sidebar becomes a horizontal scrollable strip
+══════════════════════════════════════════ */
+@media (max-width: 1024px) {
+  .pp-layout {
+    grid-template-columns: 1fr;
+    gap: 0;
+    padding: 2rem 4% 5rem;
+  }
+
+  .pp-sidebar {
+    position: static;
+    padding-right: 0;
+    border-right: none;
+    border-bottom: 1px solid var(--glass-border);
+    margin-bottom: 2rem;
+    padding-bottom: 1.25rem;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+  }
+  .pp-sidebar-label { display: none; }
+  .pp-toc {
+    flex-direction: row;
+    flex-wrap: wrap;
+    gap: 0.3rem;
+    margin-bottom: 0;
+  }
+  .pp-toc-item {
+    padding: 0.375rem 0.65rem;
+    font-size: 0.75rem;
+    border: 1px solid var(--glass-border);
+    white-space: nowrap;
+    width: auto;
+  }
+  .pp-toc-arrow { display: none; }
+  .pp-sidebar-badge {
+    margin-left: auto;
+    white-space: nowrap;
+  }
+}
+

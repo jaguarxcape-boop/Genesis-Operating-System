@@ -1,0 +1,591 @@
+/* --- CINEMATIC PRODUCT EXPERIENCE SCROLL STYLES --- */
+.cinematic-sticky-container {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  width: 100%;
+  overflow: hidden;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  flex-direction: column;
+}
+
+.cinematic-huge {
+  font-size: clamp(3rem, 6vw, 6rem);
+  font-weight: 900;
+  letter-spacing: -0.04em;
+  line-height: 1.05;
+  margin: 0;
+  will-change: transform, opacity;
+}
+
+.cinematic-statement {
+  font-size: clamp(1.25rem, 2.5vw, 2.5rem);
+  font-weight: 500;
+  color: #94a3b8;
+  line-height: 1.4;
+  margin: 0;
+  will-change: transform, opacity;
+}
+
+.cinematic-product-hero {
+  width: 100%;
+  border-radius: 16px;
+  box-shadow: 0 40px 80px rgba(0,0,0,0.2);
+  border: 1px solid rgba(0,0,0,0.05);
+  will-change: transform, opacity;
+}
+
+.cinematic-shadow {
+  box-shadow: 0 30px 60px rgba(0,0,0,0.2);
+  border-radius: 12px;
+}
+
+/* ============================================================
+   HERO LANDING SECTION
+   ============================================================ */
+.hero-landing {
+  min-height: 100vh;
+  background: #0f172a;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  padding: 7rem 2rem 5rem;
+  position: relative;
+  overflow: hidden;
+  text-align: center;
+}
+.hero-landing::before {
+  content: '';
+  position: absolute;
+  top: -200px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 900px;
+  height: 900px;
+  background: radial-gradient(ellipse at center, rgba(2, 132, 199, 0.13) 0%, transparent 70%);
+  pointer-events: none;
+  z-index: 0;
+}
+.hero-landing-inner {
+  max-width: 900px;
+  width: 100%;
+  position: relative;
+  z-index: 1;
+}
+.hero-landing-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  background: rgba(2, 132, 199, 0.1);
+  border: 1px solid rgba(2, 132, 199, 0.25);
+  color: #7dd3fc;
+  padding: 0.4rem 1rem;
+  border-radius: 100px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  margin-bottom: 2rem;
+}
+.hero-landing-headline {
+  font-size: clamp(2.5rem, 6vw, 5rem);
+  font-weight: 900;
+  letter-spacing: -0.04em;
+  line-height: 1.05;
+  color: white;
+  margin-bottom: 1.5rem;
+}
+.hero-landing-sub {
+  font-size: clamp(1rem, 2vw, 1.2rem);
+  color: #94a3b8;
+  line-height: 1.7;
+  max-width: 680px;
+  margin: 0 auto 2.5rem;
+}
+.hero-landing-actions {
+  display: flex;
+  gap: 1rem;
+  justify-content: center;
+  flex-wrap: wrap;
+  margin-bottom: 3rem;
+}
+.btn-primary--hero {
+  padding: 1rem 2rem;
+  font-size: 1rem;
+  border-radius: 8px;
+}
+.hero-trust-strip {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1.25rem;
+  flex-wrap: wrap;
+  color: #475569;
+  font-size: 0.78rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+}
+.hero-trust-strip span {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+.trust-divider {
+  display: block;
+  width: 1px;
+  height: 14px;
+  background: #1e293b;
+  flex-shrink: 0;
+}
+.hero-scroll-hint {
+  position: absolute;
+  bottom: 2rem;
+  left: 50%;
+  transform: translateX(-50%);
+  color: #334155;
+  z-index: 1;
+}
+
+/* ============================================================
+   NAV — ACTIVE LINK STATE
+   ============================================================ */
+.nav-link-active {
+  color: #0284c7 !important;
+  font-weight: 600;
+}
+
+/* ============================================================
+   SECURITY CARDS
+   ============================================================ */
+.security-section {
+  min-height: 70vh;
+  padding: 7rem 2rem;
+}
+
+.security-bento {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1.5rem;
+  max-width: 1100px;
+  margin: 4rem auto 0;
+}
+
+.security-card {
+  background: #020617;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 24px;
+  padding: 2.5rem;
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.02), 0 20px 40px -15px rgba(0, 0, 0, 0.5);
+  min-height: 280px;
+  transition: transform 0.3s ease, border-color 0.3s ease;
+}
+
+.security-card.span-2 {
+  grid-column: span 2;
+}
+
+.security-card::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0; bottom: 0;
+  background: radial-gradient(circle at top right, rgba(2, 132, 199, 0.15), transparent 60%);
+  pointer-events: none;
+}
+
+.security-card:hover {
+  transform: translateY(-4px);
+  border-color: rgba(2, 132, 199, 0.4);
+}
+
+.security-card-content {
+  position: relative;
+  z-index: 1;
+}
+
+.security-card-icon {
+  color: #38bdf8;
+  margin-bottom: 2rem;
+  display: inline-block;
+}
+
+.security-card h3 {
+  font-size: 1.35rem;
+  font-weight: 700;
+  color: #f8fafc;
+  margin: 0 0 0.5rem;
+  letter-spacing: -0.01em;
+}
+.security-card p {
+  color: #94a3b8;
+  line-height: 1.6;
+  margin: 0;
+  font-size: 1.05rem;
+}
+
+@media (max-width: 900px) {
+  .security-bento {
+    grid-template-columns: 1fr;
+  }
+  .security-card.span-2 {
+    grid-column: span 1;
+  }
+}
+
+/* ============================================================
+   FINAL CTA SECTION
+   ============================================================ */
+.final-cta {
+  min-height: 65vh;
+}
+.cta-headline {
+  font-size: clamp(2.25rem, 5vw, 3.75rem);
+  font-weight: 900;
+  letter-spacing: -0.03em;
+  color: white;
+  margin-bottom: 1rem;
+  line-height: 1.1;
+}
+.cta-subtitle {
+  color: #94a3b8;
+  font-size: 0.95rem;
+  max-width: 520px;
+  margin: 0 auto 2.5rem;
+  line-height: 1.6;
+}
+.cta-actions {
+  display: flex;
+  gap: 1rem;
+  justify-content: center;
+  flex-wrap: wrap;
+}
+.btn-cta-primary {
+  background: white;
+  color: #0f172a;
+  padding: 1rem 2rem;
+  border-radius: 8px;
+  font-weight: 700;
+  font-size: 1rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  border: none;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+.btn-cta-primary:hover {
+  background: #f1f5f9;
+  transform: translateY(-2px);
+  box-shadow: 0 8px 20px rgba(0,0,0,0.15);
+}
+.btn-cta-whatsapp {
+  background: rgba(37, 211, 102, 0.1);
+  color: #4ade80;
+  border: 1px solid rgba(37, 211, 102, 0.25);
+  padding: 1rem 2rem;
+  border-radius: 8px;
+  font-weight: 700;
+  font-size: 1rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  text-decoration: none;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+.btn-cta-whatsapp:hover {
+  background: rgba(37, 211, 102, 0.18);
+  transform: translateY(-2px);
+}
+
+/* ============================================================
+   WHATSAPP BUTTON — MODAL & CONFIRMATION
+   ============================================================ */
+.btn-whatsapp {
+  background: #25D366;
+  color: white;
+  padding: 0.75rem 1.5rem;
+  border-radius: 6px;
+  font-weight: 600;
+  font-size: 0.95rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  text-decoration: none;
+  cursor: pointer;
+  border: none;
+  transition: all 0.2s;
+  box-sizing: border-box;
+}
+.btn-whatsapp:hover {
+  background: #1ebe5c;
+  transform: translateY(-1px);
+}
+
+/* ============================================================
+   MODAL — OR DIVIDER & SELECT CHEVRON
+   ============================================================ */
+.modal-divider {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  margin: 1rem 0 0.75rem;
+  color: #94a3b8;
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.modal-divider::before,
+.modal-divider::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: #e2e8f0;
+}
+.input-group--select select {
+  -webkit-appearance: none;
+  appearance: none;
+  padding-right: 2.5rem;
+  cursor: pointer;
+}
+.select-chevron {
+  position: absolute;
+  right: 0.75rem;
+  top: 50%;
+  transform: translateY(-50%);
+  color: #94a3b8;
+  pointer-events: none;
+}
+
+/* ============================================================
+   FOOTER — SOCIALS & COMPACT LEGAL LINKS
+   ============================================================ */
+.marketing-footer-socials {
+  display: flex;
+  gap: 1.25rem;
+  flex-wrap: wrap;
+}
+.marketing-footer-socials a {
+  color: #475569;
+  text-decoration: none;
+  font-size: 0.875rem;
+  font-weight: 500;
+  transition: color 0.2s;
+}
+.marketing-footer-socials a:hover {
+  color: #0284c7;
+}
+.marketing-footer-legal-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+}
+.footer-legal-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.4rem 0.875rem;
+  background: white;
+  border: 1px solid #e2e8f0;
+  border-radius: 6px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: #475569;
+  cursor: pointer;
+  transition: all 0.2s;
+  text-decoration: none;
+  line-height: 1;
+}
+.footer-legal-link:hover {
+  border-color: #0284c7;
+  color: #0284c7;
+  background: #eff6ff;
+}
+
+/* ============================================================
+   CINEMATIC HUGE — SIZE MODIFIER CLASSES
+   (Replace inline font-size overrides in SceneFourteenZoomOut)
+   ============================================================ */
+.cinematic-huge--xl {
+  font-size: clamp(2.5rem, 5vw, 5rem);
+  line-height: 1.1;
+}
+.cinematic-huge--xxl {
+  font-size: clamp(3rem, 6vw, 6.5rem);
+  line-height: 1.1;
+}
+
+/* ============================================================
+   MOBILE — CINEMATIC SCENE INNER PADDING
+   ============================================================ */
+@media (max-width: 768px) {
+  .cinematic-scene-inner {
+    padding-left: 1.25rem !important;
+    padding-right: 1.25rem !important;
+    box-sizing: border-box;
+    width: 100%;
+  }
+  .cinematic-huge {
+    font-size: clamp(1.75rem, 7vw, 3rem) !important;
+  }
+  .cinematic-huge--xl {
+    font-size: clamp(2rem, 8vw, 3.5rem) !important;
+  }
+  .cinematic-huge--xxl {
+    font-size: clamp(2.25rem, 9vw, 4rem) !important;
+  }
+  .hero-landing {
+    padding: 6rem 1.5rem 4rem;
+    min-height: auto;
+  }
+  .hero-trust-strip {
+    gap: 0.75rem;
+  }
+  .trust-divider {
+    display: none;
+  }
+  .hero-landing-actions {
+    flex-direction: column;
+    align-items: center;
+  }
+  .btn-primary--hero,
+  .btn-outline-white {
+    width: 100%;
+    justify-content: center;
+  }
+  .cta-actions {
+    flex-direction: column;
+    align-items: center;
+  }
+  .btn-cta-primary,
+  .btn-cta-whatsapp {
+    width: 100%;
+    justify-content: center;
+  }
+  .security-section {
+    padding: 4rem 1.5rem;
+    min-height: auto;
+  }
+}
+
+
+@media (max-width: 1024px) {
+  .student-connected-layout {
+    flex-direction: column !important;
+    gap: 1.5rem !important;
+  }
+  .student-thread {
+    flex-direction: row !important;
+    overflow-x: auto;
+    padding-bottom: 1rem;
+    width: 100%;
+    margin-bottom: 1rem;
+  }
+  .student-avatar { 
+    display: none !important; 
+  }
+  .thread-lines {
+    flex-direction: row !important;
+    gap: 1rem !important;
+    width: max-content;
+  }
+  .thread-line {
+    width: auto !important;
+    padding: 0.75rem 1.25rem !important;
+    white-space: nowrap;
+    font-size: 0.9rem !important;
+  }
+  .thread-lines::before {
+    top: 50% !important;
+    left: 0 !important;
+    right: 0 !important;
+    bottom: auto !important;
+    width: 100% !important;
+    height: 3px !important;
+    background: linear-gradient(to right, var(--thread-color, #0284c7) 0%, var(--thread-color, #0284c7) 70%, transparent 100%) !important;
+    transform: translateY(-50%) !important;
+  }
+}
+
+/* ============================================================
+   MOBILE-FIRST CINEMATIC SCENES OVERRIDE
+   ============================================================ */
+@media (max-width: 1024px) {
+  /* Disable 400vh scroll-jacking containers */
+  div[style*="height: 400vh"],
+  div[style*="height: 200vh"],
+  div[style*="height: 150vh"],
+  .cinematic-chapter {
+    height: auto !important;
+    min-height: auto !important;
+    padding: 4rem 0 !important;
+  }
+
+  /* Disable sticky positioning */
+  .cinematic-sticky-container {
+    position: relative !important;
+    height: auto !important;
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 4rem !important;
+    overflow: visible !important;
+  }
+
+  /* Override Framer Motion inline animations */
+  .cinematic-scene-inner,
+  .cinematic-sticky-container > div,
+  .cinematic-sticky-container > motion\.div {
+    position: relative !important;
+    opacity: 1 !important;
+    transform: none !important;
+    scale: 1 !important;
+    top: auto !important;
+    left: auto !important;
+    right: auto !important;
+    bottom: auto !important;
+    padding: 1rem !important;
+  }
+
+  /* Ensure horizontal alignment stacks */
+  .cinematic-scene-inner {
+    flex-direction: column !important;
+    gap: 2rem !important;
+  }
+
+  /* Typography scaling */
+  .cinematic-huge {
+    font-size: 2.2rem !important;
+    line-height: 1.2 !important;
+  }
+
+  /* Image scaling and horizontal scroll */
+  .story-image,
+  .cinematic-product-hero {
+    width: 100% !important;
+    height: 350px !important;
+    object-fit: cover !important;
+    object-position: left top !important;
+    border-radius: 12px !important;
+  }
+
+  /* Ensure the container of the image allows it to be full width */
+  .cinematic-scene-inner > div,
+  .cinematic-scene-inner > motion\.div {
+    width: 100% !important;
+    max-width: 100% !important;
+  }
+
+  /* Specific fix for Scene 9 Insight Pointer */
+  .insight-pointer {
+    display: none !important; /* Hide floating tooltips on mobile */
+  }
+}
+

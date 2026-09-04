@@ -1,0 +1,486 @@
+/* Mobile responsiveness pass */
+html,
+body,
+#root {
+  max-width: 100%;
+}
+
+.marketing-container {
+  overflow-x: clip;
+}
+
+.image-zoom-modal-overlay {
+  z-index: 9999;
+  padding: 2rem;
+}
+
+.image-zoom-modal-stage {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: auto;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  overscroll-behavior: contain;
+}
+
+.image-zoom-modal-stage--zoomed {
+  justify-content: flex-start;
+  align-items: flex-start;
+}
+
+.image-zoom-modal-close {
+  position: fixed;
+  top: 1.5rem;
+  right: 1.5rem;
+  z-index: 10000;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  color: #fff;
+  background: rgba(15, 23, 42, 0.68);
+  cursor: pointer;
+  backdrop-filter: blur(4px);
+}
+
+.image-zoom-modal-image {
+  width: auto;
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+  border-radius: 8px;
+  box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+  cursor: zoom-in;
+  transition: width 0.3s ease, max-width 0.3s ease, max-height 0.3s ease;
+}
+
+.image-zoom-modal-image--zoomed {
+  width: 250%;
+  max-width: none;
+  max-height: none;
+  cursor: zoom-out;
+}
+
+@media (max-width: 1024px) {
+  .story-section-shell,
+  .landing-section-shell,
+  .marketing-footer-shell,
+  .marketing-footer-bottom {
+    width: min(100% - 2rem, 980px);
+  }
+
+  .story-hero {
+    grid-template-columns: 1fr;
+    min-height: auto;
+    gap: 2rem;
+    padding: 7rem 1rem 4rem;
+  }
+
+  .story-hero-copy,
+  .story-hero-media {
+    max-width: 100%;
+  }
+
+  .story-hero-media {
+    width: min(100%, 820px);
+    margin: 0 auto;
+  }
+
+  .leadership-visual-grid,
+  .student-journey-layout,
+  .product-story-card--scene,
+  .story-split-layout {
+    grid-template-columns: 1fr;
+  }
+
+  .leadership-main-screen,
+  .student-journey-main,
+  .product-story-feature-image {
+    min-height: auto;
+  }
+}
+
+@media (max-width: 760px) {
+  .marketing-nav {
+    min-height: 64px;
+    height: auto;
+    padding: 0.65rem 1rem;
+    gap: 0.75rem;
+  }
+
+  .marketing-logo {
+    min-width: 0;
+  }
+
+  .marketing-logo .brand-name,
+  .marketing-logo > span {
+    font-size: 1rem;
+    white-space: nowrap;
+  }
+
+  .nav-center,
+  .btn-secondary.u-hide-mobile {
+    display: none !important;
+  }
+
+  .nav-actions {
+    margin-left: auto;
+    min-width: 0;
+  }
+
+  .nav-actions .btn-primary {
+    min-height: 2.75rem;
+    padding: 0 0.9rem;
+    font-size: 0.82rem;
+    white-space: nowrap;
+  }
+
+  .story-hero {
+    padding: 6rem 1rem 3rem;
+    gap: 1.5rem;
+  }
+
+  .story-hero-title {
+    font-size: clamp(2.35rem, 12vw, 3.8rem);
+    line-height: 0.98;
+  }
+
+  .story-hero-subtitle {
+    font-size: 1rem;
+    line-height: 1.65;
+  }
+
+  .story-hero-actions {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 0.75rem;
+    width: 100%;
+  }
+
+  .story-hero-actions .btn-primary,
+  .story-hero-actions .btn-outline-white,
+  .cta-actions .btn-cta-primary,
+  .cta-actions .btn-cta-whatsapp {
+    width: 100%;
+    justify-content: center;
+    min-height: 3rem;
+  }
+
+  .story-hero-proof {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.55rem;
+  }
+
+  .story-hero-proof span {
+    width: 100%;
+    min-width: 0;
+    justify-content: center;
+    font-size: 0.78rem;
+  }
+
+  .story-youtube-crop,
+  .product-video-modal-frame {
+    aspect-ratio: 16 / 9;
+  }
+
+  .product-video-frame {
+    aspect-ratio: auto;
+  }
+
+  .story-youtube-crop iframe,
+  .product-video-modal-frame video {
+    object-fit: contain;
+  }
+
+  .product-video-frame iframe,
+  .product-video-frame video {
+    position: static;
+    height: auto;
+    object-fit: cover;
+  }
+
+  .school-day-section,
+  .story-flow-section,
+  .product-video-section,
+  .product-story-section,
+  .leadership-section,
+  .student-record-section,
+  .landing-security-section,
+  .final-cta {
+    padding-left: 0;
+    padding-right: 0;
+  }
+
+  .story-section-heading h2,
+  .leadership-heading h2,
+  .landing-section-heading h2,
+  .cta-headline {
+    font-size: clamp(2rem, 10vw, 3rem);
+    line-height: 1.02;
+  }
+
+  .product-video-grid,
+  .product-story-grid,
+  .leadership-visual-grid,
+  .student-journey-layout,
+  .landing-security-grid,
+  .story-problem-grid {
+    grid-template-columns: 1fr !important;
+  }
+
+  .product-video-card,
+  .product-story-card,
+  .landing-security-card {
+    padding: 0.9rem;
+  }
+
+  .product-video-card--featured {
+    grid-template-columns: 1fr;
+  }
+
+  .product-video-card--featured h3,
+  .product-video-card h3 {
+    font-size: 1.08rem;
+    line-height: 1.25;
+  }
+
+  .product-video-zoom {
+    opacity: 1;
+    transform: none;
+    right: 0.6rem;
+    bottom: 0.6rem;
+  }
+
+  .product-story-supporting-images,
+  .student-journey-rail {
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(240px, 82vw);
+    grid-template-columns: none !important;
+    overflow-x: auto;
+    gap: 0.85rem;
+    padding-bottom: 0.35rem;
+    scroll-snap-type: x mandatory;
+    overscroll-behavior-x: contain;
+    scrollbar-width: thin;
+  }
+
+  .product-story-supporting-images button,
+  .student-journey-rail button {
+    scroll-snap-align: start;
+    min-width: 0;
+  }
+
+  .product-story-feature-image img,
+  .product-story-supporting-images img,
+  .product-story-image img,
+  .leadership-main-screen img,
+  .leadership-support-screen img,
+  .student-journey-main img,
+  .student-journey-rail img {
+    object-fit: contain;
+  }
+
+  .leadership-side-story {
+    grid-template-columns: 1fr;
+  }
+
+  .story-photo-placeholder {
+    min-height: 280px;
+  }
+
+  .product-video-modal-overlay,
+  .image-zoom-modal-overlay {
+    padding: 0.75rem;
+  }
+
+  .product-video-modal {
+    width: 96vw;
+    max-height: 90vh;
+    padding: 0.75rem;
+    gap: 0.75rem;
+  }
+
+  .product-video-modal-close,
+  .image-zoom-modal-close {
+    top: 0.75rem;
+    right: 0.75rem;
+    width: 2.75rem;
+    height: 2.75rem;
+  }
+
+  .product-video-modal-copy h3 {
+    font-size: 1rem;
+  }
+
+  .image-zoom-modal-stage {
+    height: 100dvh;
+  }
+
+  .image-zoom-modal-image--zoomed {
+    width: 180%;
+  }
+
+  .marketing-footer-shell {
+    grid-template-columns: 1fr;
+    gap: 2rem;
+  }
+
+  .marketing-footer-legal-links {
+    display: grid;
+    grid-template-columns: 1fr;
+  }
+
+  .footer-legal-link {
+    width: 100%;
+    justify-content: flex-start;
+  }
+
+  .marketing-footer-bottom {
+    flex-direction: column;
+    align-items: stretch;
+    text-align: center;
+    gap: 1rem;
+  }
+
+  .marketing-footer-links {
+    justify-content: center;
+    flex-wrap: wrap;
+  }
+}
+
+@media (max-width: 480px) {
+  .story-section-shell,
+  .landing-section-shell,
+  .marketing-footer-shell,
+  .marketing-footer-bottom {
+    width: min(100% - 1.25rem, 440px);
+  }
+
+  .marketing-nav {
+    padding-inline: 0.75rem;
+  }
+
+  .nav-actions .btn-primary {
+    padding-inline: 0.75rem;
+  }
+
+  .story-hero {
+    padding-top: 5.5rem;
+  }
+
+  .story-hero-proof {
+    grid-template-columns: 1fr;
+  }
+
+  .product-story-supporting-images,
+  .student-journey-rail {
+    grid-auto-columns: minmax(230px, 88vw);
+  }
+
+  .story-photo-placeholder {
+    min-height: 240px;
+  }
+
+  .image-zoom-modal-image--zoomed {
+    width: 165%;
+  }
+}
+
+
+/* ============================================================
+   SCROLL SPY LAYOUT FOR PRODUCT VIDEOS
+   ============================================================ */
+.scroll-spy-layout {
+  display: grid;
+  grid-template-columns: 200px 1fr;
+  gap: 4rem;
+  align-items: start;
+  max-width: 1200px;
+  margin: 0 auto;
+}
+
+.scroll-spy-sidebar {
+  position: sticky;
+  top: 140px; /* offset for nav */
+}
+
+.scroll-spy-nav {
+  display: flex;
+  gap: 2rem;
+  height: 100%;
+}
+
+.scroll-spy-line {
+  width: 2px;
+  background: rgba(234, 217, 196, 0.6);
+  border-radius: 2px;
+  position: relative;
+  height: auto;
+  min-height: 200px;
+}
+
+.scroll-spy-progress {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  background: var(--clay, #b85c38);
+  border-radius: 2px;
+}
+
+.scroll-spy-labels {
+  display: flex;
+  flex-direction: column;
+  gap: 2rem;
+  padding-top: 0;
+}
+
+.scroll-spy-label {
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: var(--warm-muted, #6f6255);
+  cursor: pointer;
+  transition: all 0.3s ease;
+  position: relative;
+}
+
+.scroll-spy-label:hover {
+  color: var(--warm-ink, #211a12);
+}
+
+.scroll-spy-label.active {
+  color: var(--clay, #b85c38);
+  font-weight: 800;
+  transform: translateX(5px);
+}
+
+.scroll-spy-content {
+  display: flex;
+  flex-direction: column;
+  gap: 6rem;
+}
+
+.scroll-spy-item {
+  scroll-margin-top: 140px; /* Offset to ensure it sits nicely below nav */
+}
+
+@media (max-width: 900px) {
+  .scroll-spy-layout {
+    grid-template-columns: 1fr;
+  }
+  .scroll-spy-sidebar {
+    display: none; /* Hide on mobile */
+  }
+  .scroll-spy-content {
+    gap: 3rem;
+  }
+}
+

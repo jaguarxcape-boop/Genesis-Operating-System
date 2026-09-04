@@ -1,0 +1,206 @@
+/* ==========================================================================
+   TINY SCREENS (<= 380px) - optimize for responsiveness under ~360px
+   ========================================================================== */
+@media (max-width: 380px) {
+    .mock-manager-container {
+        padding: 1rem;
+    }
+
+    .mock-header-premium {
+        margin-bottom: 1.5rem;
+        padding: 1.25rem;
+        border-radius: 18px;
+    }
+
+    .mock-header-premium .header-info {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 0.85rem;
+    }
+
+    .mock-header-premium .icon-wrapper {
+        width: 48px;
+        height: 48px;
+    }
+
+    .mock-header-premium h1 {
+        font-size: 1.55rem;
+    }
+
+    .mock-header-premium p {
+        font-size: 0.95rem;
+        max-width: 100%;
+    }
+
+    .mock-tabs {
+        width: 100%;
+        overflow-x: auto;
+        overflow-y: hidden;
+        scrollbar-width: none;
+        margin-bottom: 1.25rem;
+    }
+
+    .mock-tabs::-webkit-scrollbar {
+        display: none;
+    }
+
+    .mock-tab {
+        padding: 0.65rem 1rem;
+        border-radius: 10px;
+        font-size: 0.95rem;
+        white-space: nowrap;
+    }
+
+    .mock-tab svg {
+        flex: 0 0 auto;
+    }
+}
+
+
+.session-sub-tabs {
+    display: flex;
+    background: rgba(255, 255, 255, 0.03);
+    padding: 0.4rem;
+    border-radius: 14px;
+    gap: 0.25rem;
+}
+
+.sub-tab {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    padding: 0.75rem;
+    border-radius: 10px;
+    background: transparent;
+    border: none;
+    color: rgba(255, 255, 255, 0.5);
+    font-size: 0.85rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s;
+}
+
+.sub-tab:hover {
+    color: #fff;
+}
+
+.sub-tab.active {
+    background: #6366f1;
+    color: #fff;
+    box-shadow: 0 4px 12px rgba(99, 102, 241, 0.2);
+}
+
+.imported-list {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    margin-top: 1.5rem;
+}
+
+.imported-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 1.25rem;
+    border-radius: 16px;
+}
+
+.item-info {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+}
+
+.subject-name {
+    font-weight: 700;
+    font-size: 1rem;
+}
+
+.record-count {
+    font-size: 0.8rem;
+    color: rgba(255, 255, 255, 0.4);
+}
+
+.btn-wipe {
+    padding: 0.6rem 1rem;
+    background: rgba(239, 68, 68, 0.1);
+    border: 1px solid rgba(239, 68, 68, 0.2);
+    border-radius: 10px;
+    color: #f87171;
+    font-size: 0.8rem;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    cursor: pointer;
+    transition: all 0.2s;
+}
+
+.btn-wipe:hover {
+    background: #ef4444;
+    color: #fff;
+}
+
+.empty-state.mini {
+    padding: 2rem;
+    background: rgba(255, 255, 255, 0.01);
+    border: 1px dashed rgba(255, 255, 255, 0.05);
+}
+
+.session-title-area {
+    background: rgba(255, 255, 255, 0.02);
+    border: 1px solid rgba(255, 255, 255, 0.05);
+    padding: 1.5rem;
+    border-radius: 20px;
+}
+
+.title-display {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.title-display h3 {
+    font-size: 1.25rem;
+    font-weight: 700;
+}
+
+.btn-rename {
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    color: rgba(255, 255, 255, 0.6);
+    padding: 0.5rem 1rem;
+    border-radius: 10px;
+    font-size: 0.85rem;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    cursor: pointer;
+    transition: all 0.2s;
+}
+
+.btn-rename:hover {
+    background: rgba(99, 102, 241, 0.1);
+    color: #6366f1;
+}
+
+.rename-field {
+    display: flex;
+    gap: 1rem;
+    align-items: center;
+}
+
+.rename-field input {
+    flex: 1;
+    background: rgba(0, 0, 0, 0.2);
+    border: 1px solid #6366f1;
+    color: #fff;
+    padding: 0.75rem 1rem;
+    border-radius: 12px;
+    font-size: 1.1rem;
+    font-weight: 600;
+    outline: none;
+}
+

@@ -1,0 +1,311 @@
+/* ==========================================================================
+   AI IDENTITY OVERHAUL STYLES (Professional Theme)
+   ========================================================================== */
+
+/* Hero Section Updates */
+.hero-ai-badge {
+  background: rgba(255, 255, 255, 0.95);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(0, 0, 0, 0.08);
+  border-radius: 9999px;
+  padding: 8px 20px;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.04);
+  color: #334155;
+  font-weight: 600;
+  font-size: 0.85rem;
+  letter-spacing: 0.2px;
+}
+
+.hero-ai-badge svg {
+  color: #0ea5e9;
+}
+
+.hero-ai-badge-divider {
+  width: 1px;
+  height: 14px;
+  background: #e2e8f0;
+}
+
+.hero-cycling-verb-wrapper {
+  display: inline-flex;
+  position: relative;
+  min-width: 280px;
+  text-align: left;
+  vertical-align: bottom;
+  color: #0ea5e9; /* Sky blue */
+}
+
+.hero-cycling-verb {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  white-space: nowrap;
+}
+
+@media (max-width: 768px) {
+  .hero-cycling-verb-wrapper {
+    min-width: auto;
+    display: block;
+    height: 1.2em;
+  }
+}
+
+.hero-trust-ticks {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 1.5rem;
+}
+
+.hero-trust-tick {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.9rem;
+  color: #475569;
+  font-weight: 500;
+}
+
+.hero-trust-tick .tick-icon {
+  color: #10b981;
+}
+
+/* AI Capabilities Strip */
+.ai-strip {
+  position: relative;
+  background-color: #f8fafc; /* Light slate */
+  padding: 6rem 1.5rem;
+  border-top: 1px solid #e2e8f0;
+  border-bottom: 1px solid #e2e8f0;
+}
+
+.ai-strip-inner {
+  position: relative;
+  z-index: 1;
+  max-width: 1200px;
+  margin: 0 auto;
+}
+
+.ai-strip-heading {
+  text-align: center;
+  margin-bottom: 4rem;
+  max-width: 700px;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+.ai-strip-kicker {
+  display: inline-block;
+  color: #0ea5e9;
+  font-size: 0.85rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  margin-bottom: 1rem;
+}
+
+.ai-strip-title {
+  font-size: clamp(2rem, 4vw, 3rem);
+  font-weight: 800;
+  color: #0f172a;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+  margin-bottom: 1.5rem;
+}
+
+.ai-strip-title-accent {
+  background: linear-gradient(135deg, #0ea5e9 0%, #3b82f6 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.ai-strip-sub {
+  color: #475569;
+  font-size: 1.1rem;
+  line-height: 1.6;
+}
+
+.ai-strip-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: 1.5rem;
+}
+
+.ai-agent-card {
+  position: relative;
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  padding: 2rem;
+  transition: all 0.2s ease;
+  box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
+}
+
+.ai-agent-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.08);
+  border-color: #cbd5e1;
+}
+
+.ai-agent-icon {
+  width: 48px;
+  height: 48px;
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 1.5rem;
+  background: #f0f9ff;
+}
+
+.ai-agent-name {
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: #1e293b;
+  margin-bottom: 0.75rem;
+}
+
+.ai-agent-desc {
+  font-size: 0.95rem;
+  color: #64748b;
+  line-height: 1.6;
+  margin: 0;
+}
+
+/* Agent Workflow Section */
+.agent-workflow-section {
+  padding: 6rem 1.5rem;
+  background-color: transparent;
+}
+
+.workflow-sub {
+  color: #64748b;
+  font-size: 1.1rem;
+  max-width: 600px;
+  margin: 1rem auto 0;
+  line-height: 1.6;
+}
+
+.workflow-steps-row {
+  display: flex;
+  flex-direction: column;
+  gap: 2rem;
+  margin-top: 4rem;
+  max-width: 1000px;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+@media (min-width: 1024px) {
+  .workflow-steps-row {
+    flex-direction: row;
+    align-items: flex-start;
+    justify-content: space-between;
+  }
+}
+
+.workflow-step-wrapper {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  flex: 1;
+  position: relative;
+}
+
+@media (min-width: 1024px) {
+  .workflow-step-wrapper {
+    flex-direction: row;
+  }
+}
+
+.workflow-step {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  width: 100%;
+  max-width: 280px;
+  position: relative;
+  z-index: 2;
+}
+
+.workflow-step-num {
+  font-size: 0.85rem;
+  font-weight: 800;
+  margin-bottom: 1rem;
+  color: #94a3b8;
+}
+
+.workflow-step-icon {
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 1.5rem;
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05);
+}
+
+.workflow-step-title {
+  font-size: 1.15rem;
+  font-weight: 700;
+  color: #1e293b;
+  margin-bottom: 0.5rem;
+}
+
+.workflow-step-desc {
+  font-size: 0.95rem;
+  color: #64748b;
+  line-height: 1.5;
+  margin: 0;
+}
+
+.workflow-connector {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #cbd5e1;
+  margin: 1.5rem 0;
+  transform-origin: center top;
+}
+
+@media (min-width: 1024px) {
+  .workflow-connector {
+    position: absolute;
+    top: 54px; /* Align with middle of the 64px icon (32 + top padding) */
+    left: calc(50% + 40px);
+    width: calc(100% - 80px);
+    margin: 0;
+    transform-origin: left center;
+  }
+}
+
+.workflow-connector-arrow {
+  display: none;
+}
+
+@media (min-width: 1024px) {
+  .workflow-connector-arrow {
+    display: block;
+    position: absolute;
+    right: -10px;
+  }
+  
+  .workflow-connector::before {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 0;
+    right: 0;
+    height: 2px;
+    background-image: linear-gradient(90deg, #e2e8f0 50%, transparent 50%);
+    background-size: 12px 2px;
+  }
+}

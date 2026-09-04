@@ -1,0 +1,46 @@
+/* ========================================
+   PERSON DETAIL DRAWER: NON-TEACHING STYLES
+   ======================================== */
+
+/* Operational Role section wrapper */
+.pdd-operational-role {
+    background: rgba(20, 184, 166, 0.03);
+    border: 1px solid rgba(20, 184, 166, 0.1);
+    border-radius: 12px;
+}
+
+/* Category badge inside the operational role card */
+.pdd-nt-category-badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 3px 10px;
+    border-radius: 12px;
+    font-size: 0.7rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    background: rgba(20, 184, 166, 0.1);
+    border: 1px solid rgba(20, 184, 166, 0.25);
+    color: #2dd4bf;
+}
+
+/* Employment status colour variants */
+.pdd-employment-status {
+    font-weight: 600;
+}
+
+.pdd-employment-status--active {
+    color: #34d399;
+}
+
+.pdd-employment-status--on_leave {
+    color: #fbbf24;
+}
+
+.pdd-employment-status--sabbatical {
+    color: #a78bfa;
+}
+
+.pdd-employment-status--resigned {
+    color: #f87171;
+}

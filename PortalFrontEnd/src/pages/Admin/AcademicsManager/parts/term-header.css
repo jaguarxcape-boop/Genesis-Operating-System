@@ -1,0 +1,256 @@
+/* Make the status badge look like a pill */
+.subjects-stats-banner .academic-status-badge {
+  padding: 6px 12px;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  background: rgba(255,255,255,0.02);
+  color: var(--text-muted);
+  border: 1px solid rgba(255,255,255,0.04);
+}
+
+.subjects-stats-banner .academic-status-badge.active {
+  background: linear-gradient(90deg, rgba(16,185,129,0.08), rgba(56,189,248,0.04));
+  color: #10b981;
+  border-color: rgba(16,185,129,0.12);
+  box-shadow: 0 8px 20px -12px rgba(16,185,129,0.12);
+}
+
+/* Compact icon/text for session banner */
+.subjects-stats-banner .entity-meta-row { margin-top: 0; }
+
+/* Small utility so header buttons align nicely */
+.u-flex-center-between > .premium-btn,
+.u-flex-center-between > button,
+.u-flex-center-between > .config-btn {
+  align-self: flex-start;
+}
+
+/* --- Detail Navigation Bar (Clean Spacing & Responsive Actions) --- */
+.academics-detail-nav-bar {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  width: 100%;
+  margin-bottom: 24px !important;
+  margin-top: 4px;
+  padding: 14px 18px;
+  background: rgba(15, 23, 42, 0.45);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 16px;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
+}
+
+.academics-nav-actions-group {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}
+
+.academics-nav-actions-group button,
+.academics-nav-actions-group .premium-button {
+  margin: 0 !important;
+  flex-shrink: 0;
+}
+
+/* --- Term Focus Header (Consolidated & Refined) --- */
+/* --- Term Focus Header & Tag Stats (Simplicity & Space-Saving) --- */
+.term-focus-header {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 16px;
+  background: rgba(15, 23, 42, 0.45);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 14px;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.term-focus-main {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.term-focus-icon {
+  width: 38px;
+  height: 38px;
+  background: rgba(56, 189, 248, 0.12);
+  border: 1px solid rgba(56, 189, 248, 0.3);
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--primary-accent);
+  flex-shrink: 0;
+}
+
+.term-focus-icon svg { width: 20px; height: 20px; color: #38bdf8; }
+
+.term-focus-info {
+  min-width: 0;
+  flex: 1;
+}
+
+.focus-title {
+  font-size: 1.15rem;
+  font-weight: 700;
+  color: #fff;
+  margin: 0;
+  line-height: 1.2;
+}
+
+.focus-subtitle {
+  font-size: 0.78rem;
+  color: var(--text-muted);
+  margin: 2px 0 0 0;
+  opacity: 0.8;
+}
+
+.term-focus-stats,
+.academics-stats-tags-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: 0 1 auto;
+  flex-wrap: wrap;
+}
+
+/* Teacher Avatar Cell Styles */
+.teacher-avatar-cell {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.teacher-avatar-container {
+  position: relative;
+  width: 28px;
+  height: 28px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  z-index: 1;
+  transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.teacher-avatar-img {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+.teacher-avatar-fallback {
+  font-size: 0.75rem;
+  font-weight: 800;
+  color: var(--accent-gold, #F59E0B);
+  text-transform: uppercase;
+}
+
+/* Bouncy Zoom Popup Hover Effect */
+.teacher-avatar-container:hover {
+  transform: scale(2.2);
+  z-index: 10;
+  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.5), 0 0 12px rgba(245, 158, 11, 0.3);
+  border-color: var(--accent-gold, #F59E0B);
+}
+
+/* Tag style for selected elements and stats */
+.focus-stat-item,
+.academics-tag-pill {
+  display: inline-flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 12px;
+  background: rgba(15, 23, 42, 0.65);
+  border: 1px solid rgba(56, 189, 248, 0.22);
+  border-radius: 20px;
+  font-size: 0.76rem;
+  font-weight: 600;
+  color: rgba(255, 255, 255, 0.85);
+  min-width: auto;
+  white-space: nowrap;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+  transition: all 0.2s ease;
+}
+
+.focus-stat-item:hover,
+.academics-tag-pill:hover {
+  background: rgba(56, 189, 248, 0.1);
+  border-color: rgba(56, 189, 248, 0.4);
+}
+
+.stat-label,
+.academics-tag-pill .tag-label {
+  font-size: 0.73rem;
+  text-transform: none;
+  letter-spacing: normal;
+  font-weight: 600;
+  color: rgba(255, 255, 255, 0.7);
+  margin: 0;
+}
+
+.stat-value-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.stat-value,
+.academics-tag-pill .tag-value {
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: #38bdf8;
+  font-family: monospace, sans-serif;
+  background: rgba(56, 189, 248, 0.12);
+  padding: 1px 6px;
+  border-radius: 10px;
+}
+
+.focus-stat-divider {
+  display: none !important;
+}
+
+.focus-status-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 10px;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 20px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+
+.focus-status-pill.active {
+  background: rgba(16, 185, 129, 0.12);
+  border-color: rgba(16, 185, 129, 0.35);
+  color: #34d399;
+}
+
+.focus-status-pill .status-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: currentColor;
+  box-shadow: 0 0 8px currentColor;
+}

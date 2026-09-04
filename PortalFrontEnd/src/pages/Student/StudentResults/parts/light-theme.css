@@ -1,0 +1,52 @@
+/* ============================================================
+   LIGHT THEME OVERRIDES ([data-theme='light'])
+   Ensures WCAG AA contrast and crisp neumorphic tactile surfaces
+   ============================================================ */
+
+[data-theme='light'] .results-hero {
+  background: #ffffff !important;
+  color: #0f172a !important;
+  border: 1px solid rgba(226, 232, 240, 0.9) !important;
+  box-shadow: 6px 6px 18px rgba(163, 177, 198, 0.25), -6px -6px 18px rgba(255, 255, 255, 0.9) !important;
+}
+
+[data-theme='light'] .results-hero h1 {
+  color: #0f172a !important;
+}
+
+[data-theme='light'] .hero-subtext {
+  color: #475569 !important;
+}
+
+[data-theme='light'] .summary-tag {
+  color: #0284c7 !important;
+}
+
+[data-theme='light'] .results-table-modern thead th {
+  background: #f8fafc !important;
+  color: #475569 !important;
+  border-bottom: 1px solid #e2e8f0 !important;
+}
+
+[data-theme='light'] .results-table-modern tbody td {
+  color: #0f172a !important;
+  border-bottom: 1px solid #f1f5f9 !important;
+}
+
+[data-theme='light'] .results-table-modern tbody tr:nth-child(even) {
+  background: #f8fafc !important;
+}
+
+[data-theme='light'] .results-card,
+[data-theme='light'] .term-results-card,
+[data-theme='light'] .grade-breakdown-card {
+  background: #ffffff !important;
+  border: 1px solid rgba(226, 232, 240, 0.9) !important;
+  box-shadow: 4px 4px 14px rgba(163, 177, 198, 0.2), -4px -4px 14px rgba(255, 255, 255, 0.9) !important;
+}
+
+[data-theme='light'] .term-results-card h3,
+[data-theme='light'] .grade-breakdown-card h3 {
+  color: #0f172a !important;
+}
+
