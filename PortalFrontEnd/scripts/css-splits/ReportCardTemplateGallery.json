@@ -1,0 +1,8 @@
+{
+  "original": "src/pages/Admin/ReportCardTemplateGallery.css",
+  "parts": [
+    { "file": "core.css", "from": 1, "to": 913 },
+    { "file": "responsive.css", "from": 914, "to": 1018 },
+    { "file": "mockup.css", "from": 1019 }
+  ]
+}

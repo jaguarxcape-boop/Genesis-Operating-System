@@ -1,0 +1,7 @@
+{
+  "original": "src/pages/Staff/StaffProfile.css",
+  "parts": [
+    { "file": "core.css", "from": 1, "to": 862 },
+    { "file": "tabs-light.css", "from": 863 }
+  ]
+}

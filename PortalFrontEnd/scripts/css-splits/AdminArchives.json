@@ -1,0 +1,9 @@
+{
+  "original": "src/pages/Admin/AdminArchives.css",
+  "parts": [
+    { "file": "core.css", "from": 1, "to": 626 },
+    { "file": "academic-archive.css", "from": 627, "to": 719 },
+    { "file": "search-logs.css", "from": 720, "to": 1108 },
+    { "file": "print.css", "from": 1109 }
+  ]
+}

@@ -1,0 +1,10 @@
+{
+  "original": "src/pages/Marketing/PrivacyPolicy.css",
+  "parts": [
+    { "file": "nav.css", "from": 1, "to": 223 },
+    { "file": "layout-content.css", "from": 224, "to": 445 },
+    { "file": "content-elements.css", "from": 446, "to": 692 },
+    { "file": "footer.css", "from": 693, "to": 762 },
+    { "file": "responsive.css", "from": 763 }
+  ]
+}

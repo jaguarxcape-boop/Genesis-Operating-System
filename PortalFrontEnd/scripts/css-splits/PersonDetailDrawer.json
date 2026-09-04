@@ -1,0 +1,8 @@
+{
+  "original": "src/components/Admin/PersonDetailDrawer.css",
+  "parts": [
+    { "file": "core.css", "from": 1, "to": 865 },
+    { "file": "security.css", "from": 866, "to": 1197 },
+    { "file": "responsive.css", "from": 1198 }
+  ]
+}

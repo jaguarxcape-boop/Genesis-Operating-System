@@ -1,0 +1,8 @@
+{
+  "original": "src/pages/Admin/AdminDashboard.css",
+  "parts": [
+    { "file": "core.css", "from": 1, "to": 570 },
+    { "file": "responsive.css", "from": 571, "to": 1293 },
+    { "file": "attendance-widget.css", "from": 1294 }
+  ]
+}

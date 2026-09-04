@@ -1,0 +1,8 @@
+{
+  "original": "src/pages/Student/StudentResults.css",
+  "parts": [
+    { "file": "core.css", "from": 1, "to": 890 },
+    { "file": "archive-polish.css", "from": 891, "to": 1164 },
+    { "file": "light-theme.css", "from": 1165 }
+  ]
+}

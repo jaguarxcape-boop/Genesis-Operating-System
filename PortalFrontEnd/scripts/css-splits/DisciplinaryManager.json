@@ -1,0 +1,7 @@
+{
+  "original": "src/pages/Admin/DisciplinaryManager.css",
+  "parts": [
+    { "file": "core.css", "from": 1, "to": 272 },
+    { "file": "log-modal.css", "from": 273 }
+  ]
+}
