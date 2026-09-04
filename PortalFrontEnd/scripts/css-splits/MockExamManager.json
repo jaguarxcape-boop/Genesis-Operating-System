@@ -6,10 +6,10 @@
     { "file": "responsive-tiny.css", "from": 1983, "to": 2188 },
     { "file": "light-theme.css", "from": 2189, "to": 2647 },
     { "file": "triage-studio.css", "from": 2648, "to": 2948 },
-    { "file": "analytics.css", "from": 2949, "to": 3270 },
-    { "file": "responsive-diagnostic.css", "from": 3271, "to": 3495 },
-    { "file": "directory.css", "from": 3496, "to": 3807 },
-    { "file": "studio.css", "from": 3808, "to": 4336 },
-    { "file": "report-preview.css", "from": 4337, "to": 5209 }
+    { "file": "analytics.css", "from": 2949, "to": 3414 },
+    { "file": "responsive-diagnostic.css", "from": 3415, "to": 3639 },
+    { "file": "directory.css", "from": 3640, "to": 3951 },
+    { "file": "studio.css", "from": 3952, "to": 4480 },
+    { "file": "report-preview.css", "from": 4481 }
   ]
 }

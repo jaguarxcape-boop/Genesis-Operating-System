@@ -40,16 +40,27 @@ for (const manifestPath of manifests) {
 
   const backup = fs.readFileSync(backupPath, 'utf8');
   const eol = backup.includes('\r\n') ? '\r\n' : '\n';
-  const folderName = path.basename(originalPath).replace(/\.css$/i, '');
 
   // 1. parity -----------------------------------------------------------------
+  // The split rewrites @import paths pointing at styles/variables.css to be
+  // relative to the parts dir; apply the same rewrite to the snapshot before
+  // comparing so parity still proves the CONTENT is untouched.
+  const folderName = path.basename(originalPath).replace(/\.css$/i, '');
+  const partsDir = path.join(path.dirname(originalPath), folderName, 'parts');
+  const variablesTarget = path.resolve(root, 'src/styles/variables.css');
+  const variablesRel = path.relative(partsDir, variablesTarget).split(path.sep).join('/');
+  const backupFixed = backup.replace(
+    /(@import\s+)(['"])([^'"\n]*styles\/variables\.css)(\2)/g,
+    (_m, pre, q, _spec, q2) => `${pre}${q}${variablesRel}${q2}`
+  );
+
   let reconstructed = '';
   for (const part of manifest.parts) {
-    const partPath = path.join(path.dirname(originalPath), folderName, 'parts', part.file);
+    const partPath = path.join(partsDir, part.file);
     reconstructed += fs.readFileSync(partPath, 'utf8');
   }
   // parts are written so that their concatenation reproduces the snapshot exactly
-  if (reconstructed !== backup) {
+  if (reconstructed !== backupFixed) {
     console.error(`FAIL  ${name}: parity mismatch (parts !== snapshot, byte-for-byte)`);
     failures++;
     continue;
