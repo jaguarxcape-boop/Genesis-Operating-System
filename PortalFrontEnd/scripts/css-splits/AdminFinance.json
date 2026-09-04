@@ -1,0 +1,12 @@
+{
+  "original": "src/pages/Admin/AdminFinance.css",
+  "parts": [
+    { "file": "core.css", "from": 1, "to": 535 },
+    { "file": "help-tour.css", "from": 536, "to": 954 },
+    { "file": "chart-of-accounts.css", "from": 955, "to": 1218 },
+    { "file": "bank-accounts.css", "from": 1219, "to": 1334 },
+    { "file": "forms-payroll.css", "from": 1335, "to": 1725 },
+    { "file": "settings-redesigned.css", "from": 1726, "to": 2083 },
+    { "file": "reports-settings.css", "from": 2084 }
+  ]
+}
