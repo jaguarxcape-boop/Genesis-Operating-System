@@ -1,0 +1,12 @@
+{
+  "original": "src/pages/Marketing/LandingPage.css",
+  "parts": [
+    { "file": "core.css", "from": 1, "to": 389 },
+    { "file": "storytelling.css", "from": 390, "to": 723 },
+    { "file": "cinematic.css", "from": 724, "to": 1314 },
+    { "file": "warm-minimal.css", "from": 1315, "to": 1623 },
+    { "file": "story-led.css", "from": 1624, "to": 2547 },
+    { "file": "responsive-videos.css", "from": 2548, "to": 3033 },
+    { "file": "ai-identity.css", "from": 3034 }
+  ]
+}
