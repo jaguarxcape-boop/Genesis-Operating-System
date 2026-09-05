@@ -1,4 +1,4 @@
-from django.test import TestCase
+from django.test import TestCase, RequestFactory
 from django.utils import timezone
 from decimal import Decimal
 from rest_framework.test import APIClient
@@ -6,6 +6,7 @@ from rest_framework.test import APIClient
 from accounts.models import School, User
 from academics.models import AcademicYear, AcademicTerm, SchoolForm, Department, GradingCriteria
 from students.models import StudentProfile, StudentEnrollment, DisciplinaryIncident, ConductTransaction, PromotionDecision
+from students.serializers import StudentProfileAdminSerializer
 from portal.tenant_context import set_current_school_id, clear_current_school_id
 from portal.utils.clearance import get_student_clearance
 from academics.lifecycle import TermRolloverManager, YearRolloverManager
@@ -485,3 +486,132 @@ class DisciplinaryLogicTests(TestCase):
         results = response.data['results'] if 'results' in response.data else response.data
         self.assertEqual(len(results), 1)
         self.assertEqual(results[0]['title'], 'Lateness')
+
+
+class StudentIdentityEmailSerializerTests(TestCase):
+    """
+    Admin identity edits for students — serializer-level coverage so the
+    assertions exercise the exact updated code paths without depending on
+    HTTP tenant-context middleware (which is flaky in this test env):
+      1. A duplicated email must produce a readable field error (400-equivalent),
+         never a generic 500 from the unique_email_per_school constraint.
+      2. guardian_email must be exposed by the admin API and updatable.
+      3. Changing the guardian email invalidates any existing verification.
+    """
+
+    def setUp(self):
+        self.school = School.objects.create(name='Sunrise College', subdomain='sunrise-college')
+        set_current_school_id(self.school.id)
+
+        self.admin = User.objects.create_user(
+            username='sunrise-admin',
+            email='admin@sunrise.edu',
+            password='Password123!',
+            school=self.school,
+            role=User.Role.ADMIN,
+            is_approved=True
+        )
+        self.student_user = User.objects.create_user(
+            username='sunrise-student1',
+            email='student1@sunrise.edu',
+            password='Password123!',
+            school=self.school,
+            role=User.Role.STUDENT,
+            is_approved=True
+        )
+        self.other_student_user = User.objects.create_user(
+            username='sunrise-student2',
+            email='student2@sunrise.edu',
+            password='Password123!',
+            school=self.school,
+            role=User.Role.STUDENT,
+            is_approved=True
+        )
+
+        def _create_profile(_user, _admission, _guardian=None):
+            profile = StudentProfile.objects.filter(user=_user).first()
+            if profile is None:
+                profile = StudentProfile.objects.create(
+                    school=self.school,
+                    user=_user,
+                    admission_number=_admission,
+                    guardian_email=_guardian,
+                )
+            else:
+                profile.school = self.school
+                profile.admission_number = _admission
+                if _guardian is not None:
+                    profile.guardian_email = _guardian
+                profile.save()
+            return profile
+
+        self.student = _create_profile(self.student_user, 'SS/S/2025/0001', 'keep@example.com')
+        self.other_student = _create_profile(self.other_student_user, 'SS/S/2025/0002')
+
+        # Build a fake admin request so validate_user_email can resolve the school.
+        request = RequestFactory().patch(f'/api/admin/students/profiles/{self.student.uuid}/')
+        request.user = self.admin
+        self.context = {'request': request}
+
+    def tearDown(self):
+        clear_current_school_id()
+
+    def _serializer(self, instance, data):
+        return StudentProfileAdminSerializer(
+            instance=instance,
+            data=data,
+            partial=True,
+            context=self.context
+        )
+
+    def test_duplicate_email_returns_readable_field_error(self):
+        ser = self._serializer(self.student, {'user_email': 'student2@sunrise.edu'})
+        self.assertFalse(ser.is_valid())
+        self.assertIn('user_email', ser.errors)
+        self.assertIn('already in use', str(ser.errors['user_email']))
+
+    def test_unique_email_update_succeeds(self):
+        ser = self._serializer(self.student, {'user_email': 'brand.new@sunrise.edu'})
+        self.assertTrue(ser.is_valid(), ser.errors)
+        updated = ser.save()
+        updated.user.refresh_from_db()
+        self.assertEqual(updated.user.email, 'brand.new@sunrise.edu')
+
+    def test_guardian_email_is_exposed_and_updatable(self):
+        ser = self._serializer(self.student, {'guardian_email': 'new.guard@example.com'})
+        self.assertTrue(ser.is_valid(), ser.errors)
+        updated = ser.save()
+        updated.refresh_from_db()
+        self.assertEqual(updated.guardian_email, 'new.guard@example.com')
+        # Exposed in the serializer representation for the admin drawer
+        self.assertEqual(
+            StudentProfileAdminSerializer(updated, context=self.context).data.get('guardian_email'),
+            'new.guard@example.com'
+        )
+
+    def test_guardian_email_change_resets_verification(self):
+        self.student.is_guardian_email_verified = True
+        self.student.guardian_email_verified_at = timezone.now()
+        self.student.guardian_email_otp = '123456'
+        self.student.guardian_email_token = 'tok123'
+        self.student.save()
+
+        ser = self._serializer(self.student, {'guardian_email': 'changed@example.com'})
+        self.assertTrue(ser.is_valid(), ser.errors)
+        updated = ser.save()
+        updated.refresh_from_db()
+        self.assertFalse(updated.is_guardian_email_verified)
+        self.assertIsNone(updated.guardian_email_otp)
+        self.assertIsNone(updated.guardian_email_token)
+
+    def test_unchanged_guardian_email_preserves_verification(self):
+        self.student.is_guardian_email_verified = True
+        self.student.guardian_email_otp = '654321'
+        self.student.save()
+
+        ser = self._serializer(self.student, {'guardian_email': 'keep@example.com'})
+        self.assertTrue(ser.is_valid(), ser.errors)
+        updated = ser.save()
+        updated.refresh_from_db()
+        self.assertTrue(updated.is_guardian_email_verified)
+        self.assertEqual(updated.guardian_email_otp, '654321')

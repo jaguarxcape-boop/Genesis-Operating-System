@@ -578,7 +578,9 @@ class DashboardView(APIView):
         # 1. Base Counts
         count_students = StudentProfile.objects.filter(school=school).count()
         count_teachers = StaffProfile.objects.filter(school=school).count()
-        count_forms = SchoolForm.objects.filter(school=school).count()
+        count_forms = SchoolForm.objects.filter(school=school).filter(
+            Q(department__isnull=True) | Q(department__is_deleted=False)
+        ).count()
         count_enrollments = StudentEnrollment.objects.filter(school=school).count()
 
         # 2. Roadmap Components (The 7 Pillars)

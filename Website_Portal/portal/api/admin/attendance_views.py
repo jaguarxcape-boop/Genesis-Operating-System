@@ -415,6 +415,8 @@ class AdminAttendanceReviewView(APIView):
             # Default: all statuses including PRESENT so KPI cards show the full picture
             statuses = ['PRESENT', 'ABSENT', 'LATE']
 
+        from django.db.models import Q
+
         # Get today's records matching statuses
         records = StudentAttendanceRecord.objects.filter(
             school=school,
@@ -423,6 +425,11 @@ class AdminAttendanceReviewView(APIView):
             attendance_status__in=statuses,
             # BUG-6 FIX: exclude soft-deleted students
             student__is_deleted=False,
+        ).filter(
+            Q(session__form_assignment__form__isnull=True) | (
+                Q(session__form_assignment__form__is_deleted=False) &
+                (Q(session__form_assignment__form__department__isnull=True) | Q(session__form_assignment__form__department__is_deleted=False))
+            )
         ).select_related('student__user', 'session__form_assignment__form')
 
         # Get logs of SMS sent for this date
@@ -455,8 +462,13 @@ class AdminAttendanceReviewView(APIView):
         from django.db.models import Count
         from datetime import timedelta
 
-        # 1. Register Status Accountability (ALL active SchoolForm classes in the school)
-        all_forms = SchoolForm.objects.filter(school=school)
+        # 1. Register Status Accountability (ALL active SchoolForm classes in the school whose department is active)
+        all_forms = SchoolForm.objects.filter(
+            school=school,
+            is_deleted=False
+        ).filter(
+            Q(department__isnull=True) | Q(department__is_deleted=False)
+        )
         active_assignments = FormAssignment.objects.filter(
             school=school,
             is_active=True
@@ -552,6 +564,9 @@ class AdminAttendanceReviewView(APIView):
                 school=school,
                 is_active=True,
                 is_deleted=False
+            ).filter(
+                Q(department__isnull=True) | Q(department__is_deleted=False),
+                Q(form__isnull=True) | Q(form__is_deleted=False)
             ).count()
         }
 

@@ -485,6 +485,20 @@ class Department(TenantAwareModel):
     def __str__(self):
         return f"{self.name} [{self.get_category_display()}]"
 
+    def delete(self, using=None, keep_parents=False):
+        """Soft delete the department and cascade soft-delete to its child forms and subjects."""
+        from django.utils import timezone
+        now = timezone.now()
+        self.is_deleted = True
+        self.deleted_at = now
+        self.save(update_fields=['is_deleted', 'deleted_at'])
+
+        for form in self.forms.filter(is_deleted=False):
+            form.delete(using=using, keep_parents=keep_parents)
+
+        for subject in self.subjects.filter(is_deleted=False):
+            subject.delete(using=using, keep_parents=keep_parents)
+
     class Meta:
         db_table = 'portal_department'
         permissions = [
@@ -526,6 +540,21 @@ class SchoolForm(TenantAwareModel):
             except SchoolForm.DoesNotExist:
                 pass
         super().clean()
+
+    def delete(self, using=None, keep_parents=False):
+        """Soft delete the class and deactivate associated active teacher assignments."""
+        from django.utils import timezone
+        now = timezone.now()
+        self.is_deleted = True
+        self.deleted_at = now
+        self.save(update_fields=['is_deleted', 'deleted_at'])
+
+        try:
+            from staff.models import FormAssignment, SubjectAssignment
+            FormAssignment.objects.filter(form=self, is_active=True).update(is_active=False)
+            SubjectAssignment.objects.filter(form=self).delete()
+        except Exception:
+            pass
 
     class Meta:
         db_table = 'portal_schoolform'
@@ -578,6 +607,20 @@ class Subject(TenantAwareModel):
         else:
             self.is_elective = True
         super().save(*args, **kwargs)
+
+    def delete(self, using=None, keep_parents=False):
+        """Soft delete the subject and clean up active teacher assignments."""
+        from django.utils import timezone
+        now = timezone.now()
+        self.is_deleted = True
+        self.deleted_at = now
+        self.save(update_fields=['is_deleted', 'deleted_at'])
+
+        try:
+            from staff.models import SubjectAssignment
+            SubjectAssignment.objects.filter(subject=self).delete()
+        except Exception:
+            pass
 
     class Meta:
         db_table = 'portal_subject'

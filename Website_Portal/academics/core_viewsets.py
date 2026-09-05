@@ -227,6 +227,20 @@ class DepartmentViewSet(viewsets.ModelViewSet):
 
     def destroy(self, request, *args, **kwargs):
         instance = self.get_object()
+        has_active_students = (
+            instance.students.filter(is_deleted=False, is_active=True).exists() or
+            instance.student_enrollments.filter(is_deleted=False, is_current=True).exists() or
+            instance.forms.filter(
+                is_deleted=False,
+                student_enrollments__is_deleted=False,
+                student_enrollments__is_current=True
+            ).exists()
+        )
+        if has_active_students:
+            return Response(
+                {"detail": "Cannot delete this department because there are active classes or students assigned to it."},
+                status=status.HTTP_400_BAD_REQUEST
+            )
         try:
             self.perform_destroy(instance)
             return Response(status=status.HTTP_204_NO_CONTENT)
@@ -325,7 +339,9 @@ class SchoolFormViewSet(viewsets.ModelViewSet):
 
     def get_queryset(self):
         user = self.request.user
-        queryset = SchoolForm.objects.all().annotate(
+        queryset = SchoolForm.objects.filter(
+            Q(department__isnull=True) | Q(department__is_deleted=False)
+        ).annotate(
             student_count=Count(
                 'student_enrollments',
                 filter=Q(student_enrollments__is_current=True, student_enrollments__is_deleted=False),
@@ -351,6 +367,15 @@ class SchoolFormViewSet(viewsets.ModelViewSet):
 
     def destroy(self, request, *args, **kwargs):
         instance = self.get_object()
+        has_students = (
+            instance.students.filter(is_deleted=False, is_active=True).exists() or
+            instance.student_enrollments.filter(is_deleted=False).exists()
+        )
+        if has_students:
+            return Response(
+                {"detail": "Cannot delete this class because there are students currently or previously enrolled in it."},
+                status=status.HTTP_400_BAD_REQUEST
+            )
         try:
             self.perform_destroy(instance)
             return Response(status=status.HTTP_204_NO_CONTENT)
@@ -366,7 +391,9 @@ class SubjectViewSet(viewsets.ModelViewSet):
 
     def get_queryset(self):
         user = self.request.user
-        queryset = Subject.objects.all().order_by('department', 'name')
+        queryset = Subject.objects.filter(
+            Q(department__isnull=True) | Q(department__is_deleted=False)
+        ).order_by('department', 'name')
         if getattr(user, 'role', '') == 'TEACHER':
             try:
                 staff_profile = user.staff_profile
@@ -383,7 +410,8 @@ class SubjectViewSet(viewsets.ModelViewSet):
             except AttributeError:
                 queryset = queryset.none()
 
-        form_id = self.request.query_params.get('form') or self.request.query_params.get('form_id')
+        query_params = getattr(self.request, 'query_params', getattr(self.request, 'GET', {}))
+        form_id = query_params.get('form') or query_params.get('form_id')
         if form_id:
             queryset = queryset.filter(forms__id=form_id)
 

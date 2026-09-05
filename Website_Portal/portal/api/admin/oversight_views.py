@@ -66,6 +66,8 @@ class AdminAssignmentDeficitMonitorView(APIView):
         assignment_form_ids = list(
             SchoolForm.objects.filter(
                 school_id=school_id,
+            ).filter(
+                models.Q(department__isnull=True) | models.Q(department__is_deleted=False)
             ).values_list('id', flat=True)
         )
 

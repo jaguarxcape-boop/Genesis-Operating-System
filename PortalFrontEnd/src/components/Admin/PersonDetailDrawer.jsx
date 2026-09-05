@@ -21,6 +21,32 @@ import { apiGet } from '../../api/auth/client';
 import { API_BASE_URL } from '../../api/config';
 import './PersonDetailDrawer.css';
 
+/**
+ * Extracts the most actionable server message from an API error.
+ * Handles DRF field errors ({user_email: [...]}), {detail: ...} payloads,
+ * and the Error.message produced by the api client.
+ */
+const extractErrorMessage = (err) => {
+  const fallback = 'Failed to save changes. Please check your network or try again.';
+  const data = err?.data;
+  if (data) {
+    if (typeof data === 'string') return data || fallback;
+    if (data.detail) return Array.isArray(data.detail) ? (data.detail[0] || fallback) : data.detail;
+    const keys = Object.keys(data);
+    for (const key of keys) {
+      if (['status', 'code', 'technical_details'].includes(key)) continue;
+      const val = data[key];
+      if (val === null || val === undefined || val === '') continue;
+      const msg = Array.isArray(val) ? val[0] : val;
+      if (typeof msg !== 'string' || !msg.trim()) continue;
+      if (key === 'non_field_errors') return msg;
+      const label = key.replace(/_/g, ' ').replace(/^\w/, c => c.toUpperCase());
+      return `${label}: ${msg}`;
+    }
+  }
+  return err?.message || fallback;
+};
+
 export default function PersonDetailDrawer({ person, onClose, role, onUpdateSuccess, isVP = false, initialView = 'info' }) {
   const navigate = useNavigate();
   const { notify, confirm } = usePremiumNotification();
@@ -333,7 +359,7 @@ export default function PersonDetailDrawer({ person, onClose, role, onUpdateSucc
       if (onUpdateSuccess) onUpdateSuccess();
     } catch (err) {
       console.error('Failed to update profile', err);
-      notify('Failed to save changes. Please check your network or try again.', 'error');
+      notify(extractErrorMessage(err), 'error');
     } finally {
       setLoading(false);
     }
@@ -710,6 +736,7 @@ export default function PersonDetailDrawer({ person, onClose, role, onUpdateSucc
                         </div>
                       </div>
 
+                      {role === 'STAFF' && (
                       <div className="pdd-field">
                         <label className="pdd-field-label">Assigned School Roles</label>
                         {rolesLoading ? (
@@ -734,6 +761,7 @@ export default function PersonDetailDrawer({ person, onClose, role, onUpdateSucc
                           </div>
                         )}
                       </div>
+                    )}
 
                       {/* Contact & Gender */}
                       <div className="pdd-form-grid pdd-form-grid--2 pdd-form-divider-top">
@@ -761,6 +789,24 @@ export default function PersonDetailDrawer({ person, onClose, role, onUpdateSucc
                           </select>
                         </div>
                       </div>
+
+                      {role === 'STUDENT' && (
+                        <div className="pdd-field" style={{ marginTop: '0.75rem' }}>
+                          <label className="pdd-field-label">Guardian Email</label>
+                          <input
+                            className="pdd-input"
+                            type="email"
+                            value={formData.guardian_email || ''}
+                            onChange={e => setFormData(prev => ({ ...prev, guardian_email: e.target.value }))}
+                            placeholder="parent@example.com"
+                          />
+                          {formData.is_guardian_email_verified && (
+                            <p className="pdd-muted-text" style={{ color: '#16a34a', marginTop: '0.35rem', display: 'flex', alignItems: 'center', gap: '0.35rem' }}>
+                              <ShieldCheck size={13} /> Guardian email verified
+                            </p>
+                          )}
+                        </div>
+                      )}
                     </div>
                   ) : (
                     <div className="pdd-contact-grid">
@@ -780,10 +826,20 @@ export default function PersonDetailDrawer({ person, onClose, role, onUpdateSucc
                         <Phone size={16} className="pdd-contact-icon" />
                         <span>{role === 'STUDENT' ? (formData.guardian_phone || 'No phone') : (formData.phone_number || 'No phone')}</span>
                       </div>
+                      {role === 'STUDENT' && (
+                        <div className="pdd-contact-item">
+                          <Mail size={16} className="pdd-contact-icon" />
+                          <span>{formData.guardian_email || 'No guardian email'}</span>
+                          {formData.is_guardian_email_verified && (
+                            <span style={{ color: '#16a34a', fontWeight: 600 }}> ✓</span>
+                          )}
+                        </div>
+                      )}
                       <div className="pdd-contact-item">
                         <ShieldCheck size={16} className="pdd-contact-icon" />
                         <span>{formData.user_is_approved ? 'Verified Access' : 'Awaiting Approval'}</span>
                       </div>
+                      {role === 'STAFF' && (
                       <div className="pdd-contact-item" style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-start', gap: '6px' }}>
                         <div style={{ display: 'flex', alignItems: 'center', gap: '6px', flexWrap: 'wrap' }}>
                           <KeyRound size={16} className="pdd-contact-icon" style={{ flexShrink: 0 }} />
@@ -835,6 +891,7 @@ export default function PersonDetailDrawer({ person, onClose, role, onUpdateSucc
                           </button>
                         )}
                       </div>
+                    )}
                     </div>
                   )}
                 </div>

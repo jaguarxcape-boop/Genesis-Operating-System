@@ -6,6 +6,7 @@ from academics.models import Subject
 import secrets
 import string
 from django.utils import timezone
+from django.db import IntegrityError
 
 class StudentProfileAdminSerializer(serializers.ModelSerializer):
     user_email = serializers.EmailField(required=False)
@@ -29,14 +30,15 @@ class StudentProfileAdminSerializer(serializers.ModelSerializer):
             'id', 'uuid', 'user_id', 'admission_number', 'admission_date', 'form', 'department',
             'department_name', 'form_name', 'elective_subjects',
             'is_active', 'is_alumnus', 'enrollment_type', 'date_of_birth', 'gender', 'other_names', 'nationality', 'religion',
-            'guardian_title', 'guardian_name', 'guardian_relationship', 'guardian_phone', 
+            'guardian_title', 'guardian_name', 'guardian_relationship', 'guardian_phone', 'guardian_email',
+            'is_guardian_email_verified',
             'residential_address', 'previous_school',
             'birth_certificate', 'report_card', 'bece_result',
             'user_email', 'user_username', 'user_password', 'user_first_name', 'user_last_name', 'user_other_names',
             'user_role', 'user_is_approved',
             'created_at', 'updated_at', 'send_credentials_email'
         ]
-        read_only_fields = ['user_id', 'admission_number']
+        read_only_fields = ['user_id', 'admission_number', 'is_guardian_email_verified']
 
     def validate_elective_subjects(self, value):
         from portal.tenant_context import get_current_school_id
@@ -47,6 +49,33 @@ class StudentProfileAdminSerializer(serializers.ModelSerializer):
             for subject in value:
                 if subject.school_id and subject.school_id != school_id:
                     raise serializers.ValidationError(f"Subject '{subject.name}' does not belong to your school.")
+        return value
+
+    def validate_user_email(self, value):
+        """
+        Surfaces a meaningful, field-level error when the submitted email
+        collides with the per-school unique constraint (unique_email_per_school).
+        The database IntegrityError is still caught as a backstop in update()
+        for race conditions, but this validator gives the UI a clean 400 early.
+        """
+        if not value:
+            return value
+        value = str(value).strip()
+
+        request = self.context.get('request')
+        school = getattr(getattr(request, 'user', None), 'school', None) if request else None
+        if school is None:
+            return value
+
+        qs = User.objects.filter(school=school, email=value)
+        if self.instance and getattr(self.instance, 'user_id', None):
+            qs = qs.exclude(pk=self.instance.user_id)
+
+        if qs.exists():
+            raise serializers.ValidationError(
+                'This email address is already in use by another account in this school. '
+                'Please enter a unique email address.'
+            )
         return value
 
     @staticmethod
@@ -220,15 +249,43 @@ class StudentProfileAdminSerializer(serializers.ModelSerializer):
             val = validated_data.pop(f'user_{f}', None)
             if val is not None:
                 user_changes[f] = val
-        
-        # 2. Update the Patient User metadata
+
+        # 2. If the guardian email is changing, invalidate any existing verification
+        #    so a stale OTP or "verified" flag can never apply to the new address.
+        if 'guardian_email' in validated_data and validated_data.get('guardian_email') != instance.guardian_email:
+            validated_data['is_guardian_email_verified'] = False
+            validated_data['guardian_email_verified_at'] = None
+            validated_data['guardian_email_otp'] = None
+            validated_data['guardian_email_token'] = None
+            validated_data['guardian_email_otp_expires_at'] = None
+
+        # 3. Update the User metadata. The (school, email) / (school, username)
+        #    unique constraints are enforced at the DB level — translate any
+        #    IntegrityError into a readable field error so the admin UI can
+        #    surface the real message instead of a generic 500.
         if user_changes:
             user = instance.user
             for attr, value in user_changes.items():
                 setattr(user, attr, value)
-            user.save()
-            
-        # 3. Update the Profile metadata
+            try:
+                user.save()
+            except IntegrityError as exc:
+                exc_str = str(exc).lower()
+                if 'email' in exc_str:
+                    raise serializers.ValidationError({
+                        'user_email': 'This email address is already in use by another account in this school. '
+                                      'Please enter a unique email address.'
+                    })
+                if 'username' in exc_str:
+                    raise serializers.ValidationError({
+                        'user_username': 'This username is already in use in this school. '
+                                         'Please enter a unique username.'
+                    })
+                raise serializers.ValidationError({
+                    'detail': f'Database constraint violation: {str(exc).splitlines()[0]}'
+                })
+
+        # 4. Update the Profile metadata
         instance = super().update(instance, validated_data)
         if elective_subjects is not None:
             instance.elective_subjects.set(elective_subjects)
