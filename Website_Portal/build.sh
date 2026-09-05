@@ -56,25 +56,6 @@ with connection.schema_editor() as schema_editor:
         print('Expense table already exists.')
 "
 
-echo "Ensuring finance_settings columns exist (migration bypass fix)..."
-python manage.py shell -c "
-from django.db import connection
-from finance.settings_model import FinanceSettings
-
-with connection.cursor() as cursor:
-    tables = connection.introspection.table_names()
-    if FinanceSettings._meta.db_table in tables:
-        existing_cols = [col.name for col in connection.introspection.get_table_description(cursor, FinanceSettings._meta.db_table)]
-        for field_name in ['enable_advanced_accounting', 'enable_enterprise_modules']:
-            if field_name not in existing_cols:
-                field = FinanceSettings._meta.get_field(field_name)
-                with connection.schema_editor() as editor:
-                    editor.add_field(FinanceSettings, field)
-                print(f'[MIGRATION BYPASS] Added missing column {field_name} to {FinanceSettings._meta.db_table}.')
-            else:
-                print(f'[MIGRATION BYPASS] Column {field_name} already exists in {FinanceSettings._meta.db_table}.')
-"
-
 # echo "Seeding Platform Administrator..."
 python ../scripts/seeds/seed_admin.py
 

@@ -184,12 +184,6 @@ export default function RoleForm({ role, isOpen, onClose }) {
       closeOnOverlayClick={!saving}
     >
       <form onSubmit={handleSave} className="role-form-container">
-        {error && (
-          <div className="role-form-error">
-            {error}
-          </div>
-        )}
-
         <div className="role-form-grid">
           <div className="role-input-group">
             <label>Role Name</label>
@@ -328,6 +322,12 @@ export default function RoleForm({ role, isOpen, onClose }) {
             Save Role
           </PremiumButton>
         </div>
+
+        {error && (
+          <div className="role-form-error role-form-error--below">
+            {error}
+          </div>
+        )}
       </form>
     </PremiumModal>
   );

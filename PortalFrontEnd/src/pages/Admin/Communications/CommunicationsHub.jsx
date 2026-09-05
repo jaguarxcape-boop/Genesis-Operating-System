@@ -43,6 +43,32 @@ Bursar's Office`,
   },
 };
 
+const extractErrorMessage = (data, fallback = 'An unexpected error occurred.') => {
+  if (!data) return fallback;
+  if (typeof data === 'string') return data;
+  if (data.error && typeof data.error === 'string') return data.error;
+  if (data.message && typeof data.message === 'string') return data.message;
+  if (data.detail && typeof data.detail === 'string') return data.detail;
+  if (Array.isArray(data.channels) && data.channels.length > 0 && typeof data.channels[0] === 'string') {
+    return data.channels[0];
+  }
+  if (Array.isArray(data.non_field_errors) && data.non_field_errors.length > 0 && typeof data.non_field_errors[0] === 'string') {
+    return data.non_field_errors[0];
+  }
+  if (typeof data === 'object') {
+    for (const key of Object.keys(data)) {
+      const val = data[key];
+      if (Array.isArray(val) && val.length > 0 && typeof val[0] === 'string') {
+        return val[0];
+      }
+      if (typeof val === 'string' && val.trim()) {
+        return val;
+      }
+    }
+  }
+  return fallback;
+};
+
 export default function CommunicationsHub() {
   useTitle('Communications Center');
   const { accessToken, hasSubscriptionFeature } = useAuthStore();
@@ -70,7 +96,30 @@ export default function CommunicationsHub() {
   const [isComposeOpen, setIsComposeOpen] = useState(false);
   const [title, setTitle] = useState('');
   const [body, setBody] = useState('');
-  const [channels, setChannels] = useState({ EMAIL: true, SMS: true });
+  const [channels, setChannels] = useState(() => ({
+    EMAIL: Boolean(hasSubscriptionFeature('comm_email')),
+    SMS: Boolean(hasSubscriptionFeature('comm_sms')),
+  }));
+
+  // Synchronize default channels to active subscription features when opening composer
+  useEffect(() => {
+    if (!composeDraftId && !isComposeOpen) {
+      setChannels({
+        EMAIL: Boolean(hasSubscriptionFeature('comm_email')),
+        SMS: Boolean(hasSubscriptionFeature('comm_sms')),
+      });
+    }
+  }, [hasSubscriptionFeature, composeDraftId, isComposeOpen]);
+
+  const handleOpenCompose = () => {
+    if (!composeDraftId) {
+      setChannels({
+        EMAIL: Boolean(hasSubscriptionFeature('comm_email')),
+        SMS: Boolean(hasSubscriptionFeature('comm_sms')),
+      });
+    }
+    setIsComposeOpen(true);
+  };
   const [audienceType, setAudienceType] = useState('ALL_PARENTS');
   const [formsSel, setFormsSel] = useState([]);
   const [deptsSel, setDeptsSel] = useState([]);
@@ -225,7 +274,10 @@ export default function CommunicationsHub() {
   const resetComposer = () => {
     setTitle('');
     setBody('');
-    setChannels({ EMAIL: true, SMS: true });
+    setChannels({
+      EMAIL: Boolean(hasSubscriptionFeature('comm_email')),
+      SMS: Boolean(hasSubscriptionFeature('comm_sms')),
+    });
     setAudienceType('ALL_PARENTS');
     setFormsSel([]);
     setDeptsSel([]);
@@ -246,6 +298,11 @@ export default function CommunicationsHub() {
       setComposeMsg({ tone: 'danger', text: 'Title and message body are required.' });
       return null;
     }
+    const activeChannels = Object.entries(channels).filter(([, v]) => v).map(([k]) => k);
+    if (activeChannels.length === 0) {
+      setComposeMsg({ tone: 'danger', text: 'Please select at least one delivery channel (Email or SMS).' });
+      return null;
+    }
     setComposeBusy(true);
     setComposeMsg(null);
     try {
@@ -262,8 +319,9 @@ export default function CommunicationsHub() {
           body: JSON.stringify(basePayload()),
         });
       }
-      if (!res.ok) throw new Error((await res.json().catch(() => ({}))).error || 'Could not save draft.');
-      const saved = await res.json();
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(extractErrorMessage(data, 'Could not save draft.'));
+      const saved = data;
       if (!id) {
         setComposeDraftId(saved.id);
         setAnnouncements(prev => [saved, ...prev]);
@@ -286,8 +344,8 @@ export default function CommunicationsHub() {
     setComposeBusy(true);
     try {
       const res = await fetch(`${API_BASE_URL}/communications/announcements/${id}/preview/`, { headers: authHeaders() });
-      if (!res.ok) throw new Error('Could not preview audience.');
-      const data = await res.json();
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(extractErrorMessage(data, 'Could not preview audience.'));
       setPreview(data);
     } catch (e) {
       setComposeMsg({ tone: 'danger', text: e.message });
@@ -300,6 +358,11 @@ export default function CommunicationsHub() {
       setComposeMsg({ tone: 'danger', text: 'Title and message body are required.' });
       return;
     }
+    const activeChannels = Object.entries(channels).filter(([, v]) => v).map(([k]) => k);
+    if (activeChannels.length === 0) {
+      setComposeMsg({ tone: 'danger', text: 'Please select at least one delivery channel (Email or SMS).' });
+      return;
+    }
     const id = composeDraftId || await saveDraft();
     if (!id) return;
 
@@ -307,8 +370,8 @@ export default function CommunicationsHub() {
     setComposeMsg(null);
     try {
       const res = await fetch(`${API_BASE_URL}/communications/announcements/${id}/preview/`, { headers: authHeaders() });
-      const previewData = await res.json();
-      if (!res.ok) throw new Error(previewData.error || 'Could not generate preview.');
+      const previewData = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(extractErrorMessage(previewData, 'Could not generate preview.'));
       
       setConfirmSendModal({
         id,
@@ -331,8 +394,8 @@ export default function CommunicationsHub() {
     setAnnActionId(ann.id);
     try {
       const res = await fetch(`${API_BASE_URL}/communications/announcements/${ann.id}/preview/`, { headers: authHeaders() });
-      const previewData = await res.json();
-      if (!res.ok) throw new Error(previewData.error || 'Could not generate preview.');
+      const previewData = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(extractErrorMessage(previewData, 'Could not generate preview.'));
 
       setConfirmSendModal({
         id: ann.id,
@@ -360,8 +423,8 @@ export default function CommunicationsHub() {
       const res = await fetch(`${API_BASE_URL}/communications/announcements/${id}/send/`, {
         method: 'POST', headers: authHeaders(),
       });
-      const data = await res.json();
-      if (!res.ok) throw new Error(data.error || 'Could not send announcement.');
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(extractErrorMessage(data, 'Could not send announcement.'));
 
       if (data.announcement) {
         setAnnouncements(prev => prev.map(a => a.id === data.announcement.id ? data.announcement : a));
@@ -410,8 +473,8 @@ export default function CommunicationsHub() {
           headers: { ...authHeaders(), 'Content-Type': 'application/json' },
           body: JSON.stringify({ limit: 50 })
         });
-        const data = await res.json();
-        if (!res.ok) throw new Error(data.error || 'Batch processing failed.');
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) throw new Error(extractErrorMessage(data, 'Batch processing failed.'));
         remaining = data.remaining;
         
         if (data.announcement) {
@@ -456,8 +519,8 @@ export default function CommunicationsHub() {
         method: 'POST',
         headers: authHeaders(),
       });
-      const data = await res.json();
-      if (!res.ok) throw new Error(data.error || 'Failed to sync status with Hubtel.');
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(extractErrorMessage(data, 'Failed to sync status with Hubtel.'));
       if (data.announcement) {
         setDeliverOpen(data.announcement);
         setAnnouncements(prev => prev.map(a => a.id === data.announcement.id ? data.announcement : a));
@@ -496,8 +559,8 @@ export default function CommunicationsHub() {
         method: 'POST', headers: { ...authHeaders(), 'Content-Type': 'application/json' },
         body: JSON.stringify({ fixes }),
       });
-      const data = await res.json();
-      if (!res.ok) throw new Error(data.error || 'Retry failed.');
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(extractErrorMessage(data, 'Retry failed.'));
       setRetryMsg({ tone: 'success', text: data.message });
       if (data.announcement) setAnnouncements(prev => prev.map(a => a.id === data.announcement.id ? data.announcement : a));
       setTimeout(() => { setRetryOpen(null); loadCredit(); }, 900);
@@ -515,8 +578,8 @@ export default function CommunicationsHub() {
         method: 'POST', headers: { ...authHeaders(), 'Content-Type': 'application/json' },
         body: JSON.stringify({ amount: topupAmount }),
       });
-      const data = await res.json();
-      if (!res.ok) throw new Error(data.error || 'Could not initialise top-up.');
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(extractErrorMessage(data, 'Could not initialise top-up.'));
       
       if (data.inline) {
         if (!window.PaystackPop) {
@@ -595,7 +658,7 @@ export default function CommunicationsHub() {
             <button
               type="button"
               className="comm-btn-new"
-              onClick={() => setIsComposeOpen(true)}
+              onClick={handleOpenCompose}
             >
               <Plus size={15} />
               <span>New announcement</span>
@@ -689,7 +752,7 @@ export default function CommunicationsHub() {
                       type="checkbox"
                       checked={channels.EMAIL}
                       onChange={() => {
-                        if (!hasSubscriptionFeature('comm_email')) {
+                        if (!channels.EMAIL && !hasSubscriptionFeature('comm_email')) {
                           setUpsellFeature('comm_email');
                           setPremiumUpsellModalOpen(true);
                           return;
@@ -707,7 +770,7 @@ export default function CommunicationsHub() {
                       type="checkbox"
                       checked={channels.SMS}
                       onChange={() => {
-                        if (!hasSubscriptionFeature('comm_sms')) {
+                        if (!channels.SMS && !hasSubscriptionFeature('comm_sms')) {
                           setUpsellFeature('comm_sms');
                           setPremiumUpsellModalOpen(true);
                           return;
@@ -994,7 +1057,7 @@ export default function CommunicationsHub() {
           <div className="comm-table-empty">
             <span>{searchTerm || statusFilter !== 'ALL' ? 'No announcements match your filter.' : 'No announcements sent yet.'}</span>
             {!isComposeOpen && (
-              <button type="button" className="comm-btn-ghost-sm" onClick={() => setIsComposeOpen(true)}>
+              <button type="button" className="comm-btn-ghost-sm" onClick={handleOpenCompose}>
                 + Create new announcement
               </button>
             )}

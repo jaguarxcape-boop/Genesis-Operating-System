@@ -14,6 +14,23 @@
   font-weight: 500;
 }
 
+.role-form-error--below {
+  margin-top: 1rem;
+  text-align: center;
+  animation: roleFormErrorSlideIn 0.3s ease-out;
+}
+
+@keyframes roleFormErrorSlideIn {
+  from {
+    opacity: 0;
+    transform: translateY(-8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
 .role-form-grid {
   display: grid;
   grid-template-columns: 1fr 1fr;

@@ -740,7 +740,10 @@ export default function PersonDetailDrawer({ person, onClose, role, onUpdateSucc
                       <div className="pdd-field">
                         <label className="pdd-field-label">Assigned School Roles</label>
                         {rolesLoading ? (
-                          <p className="pdd-muted-text">Loading available roles…</p>
+                          <div className="pdd-roles-loading">
+                            <Loader2 size={16} className="pdd-spin" />
+                            <span>Loading available roles…</span>
+                          </div>
                         ) : availableRoles.filter(roleOption => roleOption.slug === 'accountant').length === 0 ? (
                           <p className="pdd-muted-text">No custom roles are defined yet.</p>
                         ) : (

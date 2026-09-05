@@ -223,7 +223,7 @@ export default function StudentCharges({ isEmbedded = false }) {
       <div className="finance-minimalist-card">
         {loading ? (
           <div style={{ padding: '4rem 1rem', textAlign: 'center' }}>
-            <GenesisLoader message="Loading student charges..." />
+            <GenesisLoader loading={loading} message="Loading student charges..." />
           </div>
         ) : charges.length === 0 ? (
           <div style={{ padding: '4rem 2rem', textAlign: 'center', color: 'rgba(255, 255, 255, 0.5)' }}>

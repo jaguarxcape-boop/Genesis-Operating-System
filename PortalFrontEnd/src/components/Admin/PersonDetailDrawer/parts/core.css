@@ -685,6 +685,21 @@
   cursor: pointer;
 }
 
+/* ── Roles Loading Indicator ── */
+.pdd-roles-loading {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.75rem 0;
+  color: var(--text-muted, #94a3b8);
+  font-size: 0.85rem;
+}
+
+.pdd-roles-loading svg {
+  color: var(--primary-accent, #38bdf8);
+  flex-shrink: 0;
+}
+
 /* ── Career Load ── */
 .pdd-career-load {
   background: rgba(255, 255, 255, 0.02);
