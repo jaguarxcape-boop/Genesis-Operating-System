@@ -1,15 +1,15 @@
 import React, { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
-import { 
-  teacherGetAttendanceRegister, 
+import {
+  teacherGetAttendanceRegister,
   teacherSubmitAttendanceChunked,
 } from '../../api/staff/teacher';
 import {
   CheckCircle2, MoreVertical,
-  ChevronLeft, ChevronRight, Search,
+  ChevronLeft, ChevronRight,
   Users, Check, X, Cloud, ArrowLeft, Loader2, Clock3, AlertCircle, Minus
-} from 'lucide-react'; 
+} from 'lucide-react';
 import { usePremiumNotification } from '../../context/PremiumNotificationProvider';
 import { useAuthStore } from '../../store/authStore';
 import './AttendanceRegister.css';
@@ -25,23 +25,22 @@ export default function AttendanceRegister() {
   const navigate = useNavigate();
   const { notify } = usePremiumNotification();
   const { user } = useAuthStore();
-  
+
   // Data state
   const [data, setData] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   const [activeWeekIndex, setActiveWeekIndex] = useState(0);
-  
+
   // Save experience state
   const [saving, setSaving] = useState(false);
   const [progress, setProgress] = useState(null);
   const [hasUnsavedChanges, setHasUnsavedChanges] = useState(false);
-  
+
   // Interaction state
   const [selectedDayId, setSelectedDayId] = useState(null);
   const [showOverflowMenu, setShowOverflowMenu] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
-  
   // Detail View State (Mobile)
   const [editingStudentId, setEditingStudentId] = useState(null);
   const [detailLocalState, setDetailLocalState] = useState('');
@@ -63,11 +62,11 @@ export default function AttendanceRegister() {
       setLoading(true);
       setError(null);
       const res = await teacherGetAttendanceRegister(formId);
-      
+
       const weekPanels = Array.isArray(res?.week_panels) ? res.week_panels : [];
       let activeIdx = weekPanels.findIndex(p => p.is_selected);
       activeIdx = activeIdx >= 0 ? activeIdx : 0;
-      
+
       // Soft restore
       const panelDate = weekPanels[activeIdx]?.days?.[0]?.date || 'nodate';
       const draftKey = `attendance_draft_${user?.id || 'unknown'}_${formId}_${panelDate}`;
@@ -77,8 +76,38 @@ export default function AttendanceRegister() {
         try {
           const parsedDraft = JSON.parse(draft);
           if (weekPanels[activeIdx] && parsedDraft.days?.[0]?.date === weekPanels[activeIdx].days?.[0]?.date) {
-            weekPanels[activeIdx].student_rows = parsedDraft.student_rows;
-            hasDraft = true;
+
+            // Map parsed draft days to their dates
+            const draftDateMap = {};
+            if (parsedDraft.days) {
+              parsedDraft.days.forEach(d => { draftDateMap[d.id] = d.date; });
+            }
+
+            // Selectively merge the draft input data (status, remark) into the fresh structural data
+            let restoredAny = false;
+            weekPanels[activeIdx].student_rows.forEach(freshRow => {
+              const draftRow = parsedDraft.student_rows?.find(r => r.student_id === freshRow.student_id);
+              if (draftRow) {
+                freshRow.day_cells.forEach(freshCell => {
+                  const freshDay = weekPanels[activeIdx].days.find(d => d.id === freshCell.calendar_day_id);
+                  if (freshDay) {
+                    const draftCell = draftRow.day_cells?.find(dc => draftDateMap[dc.calendar_day_id] === freshDay.date);
+                    if (draftCell && draftCell.status !== '') {
+                      freshCell.status = draftCell.status;
+                      freshCell.status_code = draftCell.status_code;
+                      freshCell.status_label = draftCell.status_label;
+                      freshCell.status_tone = draftCell.status_tone;
+                      freshCell.remark = draftCell.remark || '';
+                      restoredAny = true;
+                    }
+                  }
+                });
+              }
+            });
+
+            if (restoredAny) {
+              hasDraft = true;
+            }
           }
         } catch {
           // ignore
@@ -90,7 +119,7 @@ export default function AttendanceRegister() {
         const todayString = new Date().toISOString().split('T')[0];
         const todayDay = weekPanels[activeIdx].days.find(d => d.date === todayString) || weekPanels[activeIdx].days[0];
         const targetDayId = todayDay.id;
-        
+
         let autoFilled = false;
         weekPanels[activeIdx].student_rows.forEach(row => {
           row.day_cells.forEach(cell => {
@@ -123,7 +152,7 @@ export default function AttendanceRegister() {
     ? Math.min(activeWeekIndex, weekPanels.length - 1)
     : 0;
   const hasWeekPanels = weekPanels.length > 0;
-  
+
   const activePanel = weekPanels[safeWeekIndex] ?? {
     label: 'No weeks available',
     range_label: 'Attendance calendar not generated.',
@@ -169,10 +198,10 @@ export default function AttendanceRegister() {
   useEffect(() => {
     const handleKeyDown = (e) => {
       if (!data || !hasWeekPanels || activePanel.student_rows.length === 0) return;
-      
+
       // Don't intercept if typing in an input/textarea
       if (document.activeElement && ['INPUT', 'TEXTAREA'].includes(document.activeElement.tagName)) return;
-      
+
       // We only care if we're on the desktop layout, but it's tricky to know perfectly.
       // A simple heuristic: if there's no editingStudentId (mobile detail view open).
       if (editingStudentId) return;
@@ -200,22 +229,22 @@ export default function AttendanceRegister() {
         setFocusedStudentId(visibleRows[prevIndex].student_id);
       } else if (['p', 'a', 'l'].includes(e.key.toLowerCase())) {
         if (!focusedStudentId) return;
-        
+
         // Find the first editable day to mark (for desktop, or if selectedDayId exists for mobile)
-        const targetDay = selectedDayId 
-          ? activePanel.days.find(d => d.id === selectedDayId) 
+        const targetDay = selectedDayId
+          ? activePanel.days.find(d => d.id === selectedDayId)
           : activePanel.days.find(d => {
-              const cell = visibleRows[Math.max(0, currentIndex)].day_cells.find(c => c.calendar_day_id === d.id);
-              return cell && cell.is_editable;
-            });
-            
+            const cell = visibleRows[Math.max(0, currentIndex)].day_cells.find(c => c.calendar_day_id === d.id);
+            return cell && cell.is_editable;
+          });
+
         if (targetDay) {
-           const statusMap = { 'p': 'PRESENT', 'a': 'ABSENT', 'l': 'LATE' };
-           handleMobileState(focusedStudentId, targetDay.id, statusMap[e.key.toLowerCase()]);
-           
-           // Auto-advance to next student
-           const nextIndex = currentIndex < visibleRows.length - 1 ? currentIndex + 1 : 0;
-           setFocusedStudentId(visibleRows[nextIndex].student_id);
+          const statusMap = { 'p': 'PRESENT', 'a': 'ABSENT', 'l': 'LATE' };
+          handleMobileState(focusedStudentId, targetDay.id, statusMap[e.key.toLowerCase()]);
+
+          // Auto-advance to next student
+          const nextIndex = currentIndex < visibleRows.length - 1 ? currentIndex + 1 : 0;
+          setFocusedStudentId(visibleRows[nextIndex].student_id);
         }
       }
     };
@@ -226,7 +255,7 @@ export default function AttendanceRegister() {
 
   const handleCycleState = (studentId, dayId, currentStat) => {
     if (data?.term_locked || !hasWeekPanels) return;
-    
+
     // Restrict editing to the particular day currently selected
     if (dayId !== selectedDayId) {
       notify("You are only allowed to edit the day you are actively marking.", "warning");
@@ -260,7 +289,7 @@ export default function AttendanceRegister() {
 
   const handleMobileState = (studentId, dayId, targetStatus, notes = undefined) => {
     if (data?.term_locked || !hasWeekPanels) return;
-    
+
     // Restrict editing to the particular day currently selected
     if (dayId !== selectedDayId) {
       notify("You are only allowed to edit the day you are actively marking.", "warning");
@@ -284,7 +313,7 @@ export default function AttendanceRegister() {
       cell.status_code = nextState.code;
       cell.status_label = nextState.label;
       cell.status_tone = nextState.tone;
-      
+
       if (notes !== undefined) {
         cell.remark = notes;
       }
@@ -365,7 +394,7 @@ export default function AttendanceRegister() {
       setProgress("0%");
       let totalRecords = 0;
       const daysToSave = [];
-      
+
       const activeDayObj = activePanel.days.find(d => d.id === selectedDayId);
       if (activeDayObj) {
         const firstCell = activePanel.student_rows[0]?.day_cells.find(c => c.calendar_day_id === activeDayObj.id);
@@ -378,7 +407,7 @@ export default function AttendanceRegister() {
           totalRecords += dayRecords.length;
         }
       }
-      
+
       let completedRecords = 0;
       for (const day of daysToSave) {
         await teacherSubmitAttendanceChunked(formId, day.date, day.records, (currentChunkEnd) => {
@@ -387,13 +416,13 @@ export default function AttendanceRegister() {
         });
         completedRecords += day.records.length;
       }
-      
+
       // Compute counts for confirmation
       const savedRecords = daysToSave.flatMap(d => d.records);
       const presentCount = savedRecords.filter(r => r.status === 'PRESENT').length;
       const absentCount = savedRecords.filter(r => r.status === 'ABSENT').length;
       const lateCount = savedRecords.filter(r => r.status === 'LATE').length;
-      
+
       notify(`Attendance submitted — Present: ${presentCount} · Absent: ${absentCount} · Late: ${lateCount}`, 'success');
       const panelDate = activePanel.days?.[0]?.date || 'nodate';
       const draftKey = `attendance_draft_${user?.id || 'unknown'}_${formId}_${panelDate}`;
@@ -418,7 +447,7 @@ export default function AttendanceRegister() {
       </div>
     );
   }
-  
+
   if (error) {
     return (
       <div className="p-8 text-center text-red-600 bg-red-50 rounded-lg m-6 border border-red-200">
@@ -432,7 +461,7 @@ export default function AttendanceRegister() {
   // --- Derived Stats (Today-focused) ---
   const totalStudents = data.class_enrollment.total || activePanel.student_rows.length;
   const attendanceOpen = activePanel.editable_day_count > 0;
-  
+
   // Calculate live counts for the selected day
   let presentCount = 0;
   let absentCount = 0;
@@ -449,15 +478,15 @@ export default function AttendanceRegister() {
   }
   const markedCount = presentCount + absentCount + lateCount;
   const progressPercent = totalStudents > 0 ? Math.round((markedCount / totalStudents) * 100) : 0;
-  
+
   const filteredStudents = activePanel.student_rows.filter(row => {
-    const matchesSearch = row.student_name.toLowerCase().includes(searchQuery.toLowerCase()) || 
+    const matchesSearch = row.student_name.toLowerCase().includes(searchQuery.toLowerCase()) ||
       (row.admission_number || '').toLowerCase().includes(searchQuery.toLowerCase());
-      
+
     if (showUnmarkedOnly) {
       let hasUnmarked = false;
       const isDesktop = window.innerWidth >= 1024;
-      
+
       if (!isDesktop && selectedDayId) {
         // Mobile view: only check the currently selected day
         const cell = row.day_cells.find(c => c.calendar_day_id === selectedDayId);
@@ -471,20 +500,20 @@ export default function AttendanceRegister() {
     }
     return matchesSearch;
   });
-  
+
   const activeDayObj = activePanel.days.find(d => d.id === selectedDayId);
-  const formattedDayText = activeDayObj 
+  const formattedDayText = activeDayObj
     ? new Date(activeDayObj.date).toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' })
     : '';
 
   return (
     <div className="attendance-register-container">
-      
+
       {/* ================================================================= */}
       {/* MOBILE EXPERIENCE (Native App Feel)                               */}
       {/* ================================================================= */}
       <div className="mobile-layout">
-        
+
         {/* MASTER LIST */}
         {!editingStudentId && (
           <>
@@ -495,11 +524,11 @@ export default function AttendanceRegister() {
                 <span>{data.form_name}</span>
               </div>
               <button className="icon-btn" onClick={() => setShowOverflowMenu(!showOverflowMenu)} aria-label="Menu"><MoreVertical size={20} /></button>
-              
+
             </header>
 
             <div className="mobile-content-padded">
-              
+
               <div className="nav-strip">
                 <button disabled={!hasWeekPanels || safeWeekIndex === 0} onClick={() => setActiveWeekIndex(prev => prev - 1)}>
                   <ChevronLeft size={20} />
@@ -518,8 +547,8 @@ export default function AttendanceRegister() {
                   {activePanel.days.map(day => {
                     const isSelected = day.id === selectedDayId;
                     return (
-                      <button 
-                        key={day.id} 
+                      <button
+                        key={day.id}
                         className={`day-cell ${isSelected ? 'selected' : ''}`}
                         onClick={() => setSelectedDayId(day.id)}
                       >
@@ -535,11 +564,11 @@ export default function AttendanceRegister() {
                 <div className="progress-labels">
                   <span>Today's Attendance</span>
                   <span className="marked-lbl">
-                    <span style={{color: 'var(--state-present)'}}>✓ {presentCount}</span>
+                    <span style={{ color: 'var(--state-present)' }}>✓ {presentCount}</span>
                     {' · '}
-                    <span style={{color: 'var(--state-absent)'}}>A {absentCount}</span>
+                    <span style={{ color: 'var(--state-absent)' }}>A {absentCount}</span>
                     {' · '}
-                    <span style={{color: 'var(--state-late)'}}>L {lateCount}</span>
+                    <span style={{ color: 'var(--state-late)' }}>L {lateCount}</span>
                   </span>
                 </div>
                 <div className="progress-bar-container">
@@ -549,8 +578,8 @@ export default function AttendanceRegister() {
               </div>
 
               <div className="search-filter-row">
-                 
-                <button 
+
+                <button
                   className={`filter-toggle-btn ${showUnmarkedOnly ? 'active' : ''}`}
                   onClick={() => setShowUnmarkedOnly(!showUnmarkedOnly)}
                   title="Show Unmarked Only"
@@ -558,18 +587,18 @@ export default function AttendanceRegister() {
                   <div style={{ position: 'relative' }}>
                     <Users size={20} className={showUnmarkedOnly ? 'text-primary' : 'text-gray'} />
                     {showUnmarkedOnly && (
-                      <div 
-                        style={{ 
-                          position: 'absolute', 
-                          top: -6, 
-                          right: -8, 
-                          background: 'var(--state-danger, #ef4444)', 
-                          color: 'white', 
-                          borderRadius: '50%', 
-                          width: 14, 
-                          height: 14, 
-                          display: 'flex', 
-                          alignItems: 'center', 
+                      <div
+                        style={{
+                          position: 'absolute',
+                          top: -6,
+                          right: -8,
+                          background: 'var(--state-danger, #ef4444)',
+                          color: 'white',
+                          borderRadius: '50%',
+                          width: 14,
+                          height: 14,
+                          display: 'flex',
+                          alignItems: 'center',
                           justifyContent: 'center',
                           border: '2px solid var(--neu-surface, #0f172a)'
                         }}
@@ -588,38 +617,38 @@ export default function AttendanceRegister() {
                   {filteredStudents.map(row => {
                     const cell = row.day_cells.find(c => c.calendar_day_id === selectedDayId);
                     if (!cell) return null;
-                    
+
                     const isPresent = cell.status === 'PRESENT';
                     const isAbsent = cell.status === 'ABSENT';
                     const isNotMarked = cell.status === '';
-                    
+
                     return (
                       <div key={row.student_id} className="swipeable-student-card-wrapper" style={{ position: 'relative', overflow: 'hidden', borderBottom: '1px solid var(--border-color, #334155)' }}>
                         <div className="swipe-bg swipe-bg-left" style={{ position: 'absolute', top: 0, bottom: 0, left: 0, width: '50%', background: 'var(--state-present)', display: 'flex', alignItems: 'center', paddingLeft: 16, zIndex: 1 }}>
-                           <Check color="white" />
+                          <Check color="white" />
                         </div>
                         <div className="swipe-bg swipe-bg-right" style={{ position: 'absolute', top: 0, bottom: 0, right: 0, width: '50%', background: 'var(--state-absent)', display: 'flex', alignItems: 'center', justifyContent: 'flex-end', paddingRight: 16, zIndex: 1 }}>
-                           <X color="white" />
+                          <X color="white" />
                         </div>
-                        <motion.div 
-                          className="student-card" 
+                        <motion.div
+                          className="student-card"
                           style={{ position: 'relative', zIndex: 2, background: 'var(--color-surface, #1e293b)', borderBottom: 'none' }}
                           drag="x"
                           dragConstraints={{ left: 0, right: 0 }}
                           dragElastic={0.5}
                           onDragEnd={(e, { offset }) => {
                             if (offset.x > 80) {
-                               handleMobileState(row.student_id, selectedDayId, 'PRESENT');
-                               quickSaveSingleRecord(row.student_id, selectedDayId, 'PRESENT', cell.remark);
+                              handleMobileState(row.student_id, selectedDayId, 'PRESENT');
+                              quickSaveSingleRecord(row.student_id, selectedDayId, 'PRESENT', cell.remark);
                             } else if (offset.x < -80) {
-                               handleMobileState(row.student_id, selectedDayId, 'ABSENT');
-                               quickSaveSingleRecord(row.student_id, selectedDayId, 'ABSENT', cell.remark);
+                              handleMobileState(row.student_id, selectedDayId, 'ABSENT');
+                              quickSaveSingleRecord(row.student_id, selectedDayId, 'ABSENT', cell.remark);
                             }
                           }}
                           onClick={(e) => {
-                             // Only open detail view if it was a click, not a drag
-                             if (e.defaultPrevented) return;
-                             openDetailView(row.student_id, cell.status, cell.remark);
+                            // Only open detail view if it was a click, not a drag
+                            if (e.defaultPrevented) return;
+                            openDetailView(row.student_id, cell.status, cell.remark);
                           }}
                         >
                           <div className="student-card-left">
@@ -739,14 +768,14 @@ export default function AttendanceRegister() {
                         <span className="status-date">{formattedDayText}</span>
                         <span className="status-name">
                           {detailLocalState === 'PRESENT' ? 'Present' :
-                           detailLocalState === 'ABSENT' ? 'Absent' :
-                           detailLocalState === 'LATE' ? 'Late' : 'Present'}
+                            detailLocalState === 'ABSENT' ? 'Absent' :
+                              detailLocalState === 'LATE' ? 'Late' : 'Present'}
                         </span>
                       </div>
                     </div>
 
                     <div className="mark-options-stack mt-4">
-                      <div 
+                      <div
                         className={`mark-option-row present ${detailLocalState === 'PRESENT' ? 'selected' : ''}`}
                         onClick={() => setDetailLocalState('PRESENT')}
                       >
@@ -759,7 +788,7 @@ export default function AttendanceRegister() {
                         <div className={`radio-circle ${detailLocalState === 'PRESENT' ? 'checked bg-green' : ''}`}></div>
                       </div>
 
-                      <div 
+                      <div
                         className={`mark-option-row absent ${detailLocalState === 'ABSENT' ? 'selected' : ''}`}
                         onClick={() => setDetailLocalState('ABSENT')}
                       >
@@ -772,7 +801,7 @@ export default function AttendanceRegister() {
                         <div className={`radio-circle ${detailLocalState === 'ABSENT' ? 'checked bg-red' : ''}`}></div>
                       </div>
 
-                      <div 
+                      <div
                         className={`mark-option-row late ${detailLocalState === 'LATE' ? 'selected' : ''}`}
                         onClick={() => setDetailLocalState('LATE')}
                       >
@@ -789,8 +818,8 @@ export default function AttendanceRegister() {
                     </div>
 
                     <div className="notes-textarea-wrap mt-4">
-                      <textarea 
-                        placeholder="Optional note..." 
+                      <textarea
+                        placeholder="Optional note..."
                         value={detailNotes}
                         onChange={(e) => setDetailNotes(e.target.value)}
                         maxLength={200}
@@ -815,7 +844,7 @@ export default function AttendanceRegister() {
       {/* DESKTOP EXPERIENCE (Digital School Register)                      */}
       {/* ================================================================= */}
       <div className="desktop-layout">
-        
+
         {/* 1. REGISTER HEADER & SUMMARY */}
         <div className="register-controls-area mt-4">
           <div className="controls-header items-start" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
@@ -827,7 +856,7 @@ export default function AttendanceRegister() {
                 <span>{data.academic_year_label}</span>
               </div>
             </div>
-            <div className="date-display text-right">
+            <div className="date-display text-right flex flex-col items-end gap-2">
               <span className="text-lg font-bold text-slate-700">{formattedDayText}</span>
             </div>
           </div>
@@ -835,9 +864,9 @@ export default function AttendanceRegister() {
           <div className="today-summary-card" style={{ border: '1px solid var(--neu-surface-inset)', borderRadius: '12px', padding: '20px', marginTop: '24px', backgroundColor: 'var(--neu-surface)', boxShadow: 'var(--neu-shadow-sm)' }}>
             <h3 style={{ margin: 0, fontSize: '0.85rem', textTransform: 'uppercase', letterSpacing: '0.05em', color: 'var(--text-muted)', marginBottom: '16px' }}>Today's Attendance</h3>
             <div style={{ display: 'flex', gap: '32px', fontSize: '1.1rem', fontWeight: 600 }}>
-              <span style={{ color: 'var(--state-present, #10b981)' }}>✓ <span style={{margin: '0 4px'}}>{presentCount}</span> Present</span>
-              <span style={{ color: 'var(--state-absent, #ef4444)' }}>A <span style={{margin: '0 4px'}}>{absentCount}</span> Absent</span>
-              <span style={{ color: 'var(--state-late, #f59e0b)' }}>L <span style={{margin: '0 4px'}}>{lateCount}</span> Late</span>
+              <span style={{ color: 'var(--state-present, #10b981)' }}>✓ <span style={{ margin: '0 4px' }}>{presentCount}</span> Present</span>
+              <span style={{ color: 'var(--state-absent, #ef4444)' }}>A <span style={{ margin: '0 4px' }}>{absentCount}</span> Absent</span>
+              <span style={{ color: 'var(--state-late, #f59e0b)' }}>L <span style={{ margin: '0 4px' }}>{lateCount}</span> Late</span>
             </div>
             <div style={{ marginTop: '16px', borderTop: '1px solid var(--neu-surface-inset)', paddingTop: '12px', fontSize: '0.9rem', color: 'var(--text-muted)' }}>
               {totalStudents} Students Enrolled
@@ -846,9 +875,9 @@ export default function AttendanceRegister() {
 
           {/* 4. WEEK NAVIGATION */}
           <div className="week-nav-bar">
-            <button 
+            <button
               className="week-nav-btn"
-              disabled={!hasWeekPanels || safeWeekIndex === 0} 
+              disabled={!hasWeekPanels || safeWeekIndex === 0}
               onClick={() => setActiveWeekIndex(prev => prev - 1)}
             >
               <ChevronLeft size={20} />
@@ -857,9 +886,9 @@ export default function AttendanceRegister() {
               <span className="week-title">{activePanel.label.toUpperCase()}</span>
               <span className="week-dates">{activePanel.range_label}</span>
             </div>
-            <button 
+            <button
               className="week-nav-btn"
-              disabled={!hasWeekPanels || safeWeekIndex === weekPanels.length - 1} 
+              disabled={!hasWeekPanels || safeWeekIndex === weekPanels.length - 1}
               onClick={() => setActiveWeekIndex(prev => prev + 1)}
             >
               <ChevronRight size={20} />
@@ -873,7 +902,7 @@ export default function AttendanceRegister() {
           </div>
         ) : (
           <div className="register-table-wrapper">
-            
+
             {/* 5. REGISTER TABLE */}
             <table className="register-table desktop">
               <thead>
@@ -881,7 +910,7 @@ export default function AttendanceRegister() {
                   <th className="th-sticky th-index">#</th>
                   <th className="th-sticky th-student">Student Name</th>
                   <th className="th-adm" style={{ opacity: 0.7, fontWeight: 500 }}>Adm No</th>
-                  
+
                   {activePanel.days.map(day => (
                     <th key={day.id} className={`th-day ${day.id === selectedDayId ? 'active-day-col' : 'inactive-day-col'}`}>
                       <div className="day-col-header" onClick={() => setSelectedDayId(day.id)} style={{ cursor: 'pointer', position: 'relative' }}>
@@ -891,7 +920,7 @@ export default function AttendanceRegister() {
                       </div>
                     </th>
                   ))}
-                  
+
                 </tr>
               </thead>
               <tbody>
@@ -902,7 +931,7 @@ export default function AttendanceRegister() {
                       <span className="student-name-text">{row.student_name}</span>
                     </td>
                     <td className="td-adm" style={{ opacity: 0.7 }}>{row.admission_number || '-'}</td>
-                    
+
                     {row.day_cells.map((cell, idx) => (
                       <td key={idx} className={`td-mark ${!cell.is_open ? 'is-closed' : ''} ${cell.calendar_day_id === selectedDayId ? 'active-day-td' : 'inactive-day-td'}`}>
                         {!cell.is_open ? (
@@ -910,7 +939,7 @@ export default function AttendanceRegister() {
                             {cell.status_label.substring(0, 3)}
                           </div>
                         ) : (
-                          <button 
+                          <button
                             className={`mark-cell-btn state-${cell.status_code === '/' ? 'present' : cell.status_code === '-' ? 'empty' : 'other'} ${(!cell.is_editable || cell.calendar_day_id !== selectedDayId) ? 'readonly' : ''}`}
                             onClick={() => handleCycleState(row.student_id, cell.calendar_day_id, cell.status)}
                             disabled={!cell.is_editable || data.term_locked || cell.calendar_day_id !== selectedDayId}
@@ -921,7 +950,7 @@ export default function AttendanceRegister() {
                         )}
                       </td>
                     ))}
-                    
+
                   </tr>
                 ))}
               </tbody>
@@ -931,9 +960,9 @@ export default function AttendanceRegister() {
             <div className="sticky-action-bar">
               <div className="action-bar-content">
                 <div className="action-summary" style={{ display: 'flex', gap: '24px', fontSize: '1.05rem', fontWeight: 600 }}>
-                  <span style={{ color: 'var(--state-present, #10b981)' }}>✓ <span style={{margin: '0 4px'}}>{presentCount}</span> Present</span>
-                  <span style={{ color: 'var(--state-absent, #ef4444)' }}>A <span style={{margin: '0 4px'}}>{absentCount}</span> Absent</span>
-                  <span style={{ color: 'var(--state-late, #f59e0b)' }}>L <span style={{margin: '0 4px'}}>{lateCount}</span> Late</span>
+                  <span style={{ color: 'var(--state-present, #10b981)' }}>✓ <span style={{ margin: '0 4px' }}>{presentCount}</span> Present</span>
+                  <span style={{ color: 'var(--state-absent, #ef4444)' }}>A <span style={{ margin: '0 4px' }}>{absentCount}</span> Absent</span>
+                  <span style={{ color: 'var(--state-late, #f59e0b)' }}>L <span style={{ margin: '0 4px' }}>{lateCount}</span> Late</span>
                 </div>
                 <button className={`btn-primary-large ${hasUnsavedChanges ? 'active pulse' : ''}`} onClick={handleSaveWeek} disabled={saving || !hasUnsavedChanges}>
                   {saving ? <Loader2 className="animate-spin" size={20} /> : 'Submit Attendance'}
@@ -944,8 +973,6 @@ export default function AttendanceRegister() {
         )}
 
       </div>
-
-
 
     </div>
   );

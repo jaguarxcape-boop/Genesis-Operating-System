@@ -1,5 +1,9 @@
 from rest_framework import permissions
 from academics.models import AcademicYear, AcademicTerm
+import logging
+
+
+logger = logging.getLogger('portal')
 
 
 def is_legacy_vp_deleted(user):
@@ -17,13 +21,8 @@ def is_admin_or_manager(user):
         return True
     
     # Delegated management via granular permissions
-    return (
-        user.has_perm('staff.manage_staff_records') or
-        user.has_perm('academics.manage_academics') or
-        user.has_perm('academics.manage_curriculum') or
-        user.has_perm('accounts.manage_school_settings') or
-        user.has_perm('finance.manage_fee_structures')
-    )
+    from portal.permissions_registry import CAPABILITY_REGISTRY
+    return any(user.has_perm(capability) for capability in CAPABILITY_REGISTRY)
 
 
 class IsTeacherUser(permissions.BasePermission):
@@ -149,10 +148,59 @@ class HasRequiredPermission(permissions.BasePermission):
         required_perm = required_perms.get(action_or_method)
         
         if not required_perm:
-             return True
+            logger.warning(
+                'RBAC denied unmapped action: user=%s view=%s action=%s',
+                getattr(user, 'pk', None),
+                view.__class__.__name__,
+                action_or_method,
+            )
+            self.message = 'This action has not been assigned a delegated capability.'
+            return False
              
         if isinstance(required_perm, list):
             # Allow access if the user has ANY of the permissions in the list
             return any(user.has_perm(p) for p in required_perm)
              
         return user.has_perm(required_perm)
+
+
+class VisionExtractionPermission(permissions.BasePermission):
+    """
+    Restricts the paid AI vision extraction endpoint to staff/teacher accounts
+    and administrators. Students, parents, sales and other roles must not be
+    able to invoke expensive third-party AI calls.
+    """
+    message = 'Staff or administrator access is required for AI extraction.'
+
+    def has_permission(self, request, view):
+        user = request.user
+        if not user or not user.is_authenticated:
+            return False
+
+        # Platform/root superusers and school admins always allowed.
+        if user.is_superuser or getattr(user, 'role', None) == 'ADMIN':
+            return True
+
+        # Teachers/staff with an active staff profile.
+        role = getattr(user, 'role', None)
+        if role in ('STAFF', 'TEACHER') and hasattr(user, 'staff_profile'):
+            return True
+
+        # Fallback: delegated academic management permission.
+        return user.has_perm('academics.manage_academics')
+
+def HasSubscriptionFeature(feature_code):
+    class _HasSubscriptionFeature(permissions.BasePermission):
+        def has_permission(self, request, view):
+            school = getattr(request.user, 'school', None)
+            if not school or not hasattr(school, 'subscription') or not school.subscription.plan:
+                self.message = f'Your current subscription plan does not include the required feature: {feature_code}.'
+                return False
+            
+            if school.subscription.plan.features.filter(code=feature_code).exists():
+                return True
+                
+            self.message = f'Your current subscription plan does not include the required feature: {feature_code}.'
+            return False
+            
+    return _HasSubscriptionFeature

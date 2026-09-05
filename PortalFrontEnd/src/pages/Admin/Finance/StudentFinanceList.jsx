@@ -91,6 +91,8 @@ export default function StudentFinanceList() {
         // Fallback hydration if UUID is missing
         setSelectedPerson({
           id: profile.student_id,
+          uuid: profile.student_uuid,
+          student_uuid: profile.student_uuid,
           admission_number: profile.admission_number,
           user_full_name: profile.student_name,
           form_name: profile.form_name
@@ -100,6 +102,8 @@ export default function StudentFinanceList() {
       console.warn('Could not fetch full student details, falling back to minimal payload:', err);
       setSelectedPerson({
         id: profile.student_id,
+        uuid: profile.student_uuid,
+        student_uuid: profile.student_uuid,
         admission_number: profile.admission_number,
         user_full_name: profile.student_name,
         form_name: profile.form_name

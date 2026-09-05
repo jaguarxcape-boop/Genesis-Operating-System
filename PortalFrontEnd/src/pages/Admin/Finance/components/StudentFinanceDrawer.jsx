@@ -1,10 +1,10 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { X, User, Hash, RefreshCw, DollarSign, Smartphone, Landmark, Globe, AlertTriangle, CheckCircle2 } from 'lucide-react';
+import { X, User, Hash, RefreshCw, DollarSign, AlertTriangle, CheckCircle2 } from 'lucide-react';
 import { apiGet, apiRequest } from '../../../../api/auth/client';
 
 export default function StudentFinanceDrawer({
-  isOpen, onClose, student, activeSession, cashierEnabled, onPaymentRecorded,
+  isOpen, onClose, student, activeSession, cashierEnabled, onPaymentRecorded, canRecordPayment = true,
 }) {
   const [ledger, setLedger] = useState(null);
   const [loading, setLoading] = useState(false);
@@ -69,7 +69,7 @@ const shiftBlocked = cashierEnabled && !activeSession;
     if (Math.abs(allocTotal - amount) > 0.01) { setPayError('Checked amounts must equal payment amount.'); return; }
     setPaying(true);
     try {
-      const body = { student_profile_id: student.id || student.student_id, amount, payment_method: payMethod, payment_reference: payReference, notes: '',
+      const body = { student_id: student.student_id || student.id, amount, payment_method: payMethod, payment_reference: payReference, notes: '',
         allocations: entries.map(([chargeId, amt]) => ({ charge_id: chargeId, amount: parseFloat(amt) })) };
       const res = await apiRequest('/finance/record-payment/', { method: 'POST', body: JSON.stringify(body) });
       if (res && !res.error) { setPaySuccess(res); setPayAmount(''); setPayReference(''); setPayAllocations({}); fetchLedger(); if (onPaymentRecorded) onPaymentRecorded(); }
@@ -134,25 +134,27 @@ const shiftBlocked = cashierEnabled && !activeSession;
                         const balance = parseFloat(c.balance || c.amount || 0) - parseFloat(c.paid_amount || 0);
                         const checked = !!payAllocations[c.id];
                         return (
-                          <div key={c.id} onClick={() => toggleAlloc(c.id, balance)}
-                            style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: 12, borderRadius: 8, cursor: 'pointer',
+                          <div key={c.id} onClick={() => canRecordPayment && toggleAlloc(c.id, balance)}
+                            style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: 12, borderRadius: 8, cursor: canRecordPayment ? 'pointer' : 'default',
                               background: checked ? 'rgba(6,182,212,0.08)' : 'rgba(255,255,255,0.02)',
                               border: `1px solid ${checked ? 'rgba(6,182,212,0.25)' : 'rgba(255,255,255,0.05)'}` }}>
                             <div style={{ flex: 1 }}>
                               <div style={{ color: '#e2e8f0', fontSize: '0.8125rem', fontWeight: 500 }}>{c.fee_category_name || c.fee_category || 'Charge'}</div>
                               <div style={{ color: '#64748b', fontSize: '0.6875rem', marginTop: 2 }}>{fmt(c.amount)} · Paid {fmt(c.paid_amount)} · Balance {fmt(balance)}</div>
                             </div>
-                            <div style={{ width: 20, height: 20, borderRadius: 4, flexShrink: 0, marginLeft: 12,
-                              border: `2px solid ${checked ? '#06b6d4' : 'rgba(255,255,255,0.2)'}`,
-                              background: checked ? '#06b6d4' : 'transparent',
-                              display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-                              {checked && <span style={{ color: '#000', fontSize: 12, fontWeight: 700 }}>✓</span>}
-                            </div>
+                            {canRecordPayment && (
+                              <div style={{ width: 20, height: 20, borderRadius: 4, flexShrink: 0, marginLeft: 12,
+                                border: `2px solid ${checked ? '#06b6d4' : 'rgba(255,255,255,0.2)'}`,
+                                background: checked ? '#06b6d4' : 'transparent',
+                                display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                                {checked && <span style={{ color: '#000', fontSize: 12, fontWeight: 700 }}>✓</span>}
+                              </div>
+                            )}
                           </div>);
                       })}
                     </div>
                   )}
-{tab === 'charges' && (
+                  {tab === 'charges' && canRecordPayment && (
                     <form onSubmit={handleRecordPayment} style={{ borderTop: '1px solid rgba(255,255,255,0.06)', paddingTop: 16, marginTop: 4 }}>
                       <h4 style={{ color: '#cbd5e1', fontSize: '0.8125rem', fontWeight: 600, margin: '0 0 12px 0', textTransform: 'uppercase', letterSpacing: '0.05em' }}>Record Payment</h4>
                       {paySuccess && <div style={{ padding: 12, background: 'rgba(34,197,94,0.08)', border: '1px solid rgba(34,197,94,0.2)', borderRadius: 8, color: '#4ade80', fontSize: '0.8125rem', marginBottom: 12 }}>

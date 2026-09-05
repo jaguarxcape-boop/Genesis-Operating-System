@@ -135,5 +135,6 @@ export const ENDPOINTS = {
     LOGOUT: `${API_BASE_URL}/auth/logout/`,
     ME: `${API_BASE_URL}/auth/me/`,
     TENANT_CONFIG: `${API_BASE_URL}/accounts/tenants/config/`,
+    VISION_EXTRACT: '/vision/extract-data/',
 };
 

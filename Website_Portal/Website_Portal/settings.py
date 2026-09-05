@@ -406,6 +406,7 @@ REST_FRAMEWORK = {
         "online_payment": "10/hour",  # Payment init and verification (FINDING-08)
         "finance_sensitive_action": "5/minute",  # Paystack key / sensitive finance settings changes
         "communications_send": "10/minute",  # Announcement creates + sends (supports progress polling)
+        "vision_extraction": "20/hour",  # Paid Gemini vision calls (cost-abuse guard)
     },
 }
 
@@ -521,7 +522,11 @@ ANYMAIL = {
     "SENDINBLUE_API_KEY": BREVO_API_KEY,
 }
 
-if BREVO_API_KEY:
+USE_CONSOLE_EMAIL = env_bool("USE_CONSOLE_EMAIL", default=False)
+
+if USE_CONSOLE_EMAIL:
+    EMAIL_BACKEND = 'django.core.mail.backends.console.EmailBackend'
+elif BREVO_API_KEY:
     EMAIL_BACKEND = "anymail.backends.sendinblue.EmailBackend"
 elif DEBUG:
     EMAIL_BACKEND = 'django.core.mail.backends.console.EmailBackend'

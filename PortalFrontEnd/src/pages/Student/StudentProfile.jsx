@@ -1,8 +1,24 @@
 import React, { useEffect, useState } from 'react';
-import { fetchStudentProfile, updateGuardianEmail } from '../../api/student/profile';
+import { 
+  fetchStudentProfile, 
+  updateGuardianEmail, 
+  requestGuardianEmailVerification, 
+  verifyGuardianEmailOTP 
+} from '../../api/student/profile';
 import { useNavigate } from 'react-router-dom';
 import { PATHS } from '../../routes/paths';
 import { usePremiumNotification } from '../../context/PremiumNotificationProvider';
+import { useAuthStore } from '../../store/authStore';
+import { 
+  ShieldCheck, 
+  AlertTriangle, 
+  Send, 
+  RefreshCw, 
+  X, 
+  CheckCircle2, 
+  Mail, 
+  KeyRound 
+} from 'lucide-react';
 import './StudentProfile.css';
 
 export default function StudentProfile() {
@@ -16,9 +32,29 @@ export default function StudentProfile() {
   const [isSavingEmail, setIsSavingEmail] = useState(false);
   const { showPremiumNotification } = usePremiumNotification();
 
+  // Email Verification State
+  const [showVerifyModal, setShowVerifyModal] = useState(false);
+  const [verificationOtp, setVerificationOtp] = useState('');
+  const [isRequestingOtp, setIsRequestingOtp] = useState(false);
+  const [isVerifyingOtp, setIsVerifyingOtp] = useState(false);
+  const [resendCountdown, setResendCountdown] = useState(0);
+
+  // Subscription Plan Data
+  const user = useAuthStore(state => state.user);
+  const planName = user?.subscription_plan_name || 'No Plan';
+  const features = user?.subscription_features_detailed || [];
+
   const navigate = useNavigate();
 
-   useEffect(() => {
+  useEffect(() => {
+    let timer;
+    if (resendCountdown > 0) {
+      timer = setTimeout(() => setResendCountdown(prev => prev - 1), 1000);
+    }
+    return () => clearTimeout(timer);
+  }, [resendCountdown]);
+
+  useEffect(() => {
     fetchStudentProfile()
       .then(data => {
         setProfile(data);
@@ -57,22 +93,81 @@ export default function StudentProfile() {
       setIsSavingEmail(true);
       await updateGuardianEmail(newGuardianEmail);
       
-      // Update local state
+      // Update local state - changing email resets verification
       setProfile(prev => ({
         ...prev,
         student: {
           ...prev.student,
-          guardian_email: newGuardianEmail
+          guardian_email: newGuardianEmail,
+          is_guardian_email_verified: false
         }
       }));
       
       setIsEditingEmail(false);
-      showPremiumNotification('success', 'Guardian email updated successfully.');
+      showPremiumNotification('success', 'Guardian email updated. Please verify the new address.');
     } catch (err) {
       console.error(err);
       showPremiumNotification('error', err.response?.data?.detail || 'Failed to update email.');
     } finally {
       setIsSavingEmail(false);
+    }
+  };
+
+  const handleStartVerification = async () => {
+    if (!student?.guardian_email) {
+      showPremiumNotification('error', 'Please enter a guardian email first.');
+      return;
+    }
+    setIsRequestingOtp(true);
+    try {
+      await requestGuardianEmailVerification();
+      setShowVerifyModal(true);
+      setVerificationOtp('');
+      setResendCountdown(60);
+      showPremiumNotification('success', `Verification code sent to ${student.guardian_email}`);
+    } catch (err) {
+      showPremiumNotification('error', err?.data?.detail || err?.message || 'Failed to send verification email.');
+    } finally {
+      setIsRequestingOtp(false);
+    }
+  };
+
+  const handleResendOtp = async () => {
+    if (resendCountdown > 0 || isRequestingOtp) return;
+    setIsRequestingOtp(true);
+    try {
+      await requestGuardianEmailVerification();
+      setResendCountdown(60);
+      showPremiumNotification('success', 'A new verification code has been dispatched.');
+    } catch (err) {
+      showPremiumNotification('error', err?.data?.detail || err?.message || 'Failed to resend code.');
+    } finally {
+      setIsRequestingOtp(false);
+    }
+  };
+
+  const handleConfirmOtp = async () => {
+    const cleanOtp = verificationOtp.trim();
+    if (cleanOtp.length !== 6) {
+      showPremiumNotification('error', 'Please enter a valid 6-digit code.');
+      return;
+    }
+    setIsVerifyingOtp(true);
+    try {
+      await verifyGuardianEmailOTP(cleanOtp);
+      setProfile(prev => ({
+        ...prev,
+        student: {
+          ...prev.student,
+          is_guardian_email_verified: true
+        }
+      }));
+      setShowVerifyModal(false);
+      showPremiumNotification('success', 'Guardian email verified successfully!');
+    } catch (err) {
+      showPremiumNotification('error', err?.data?.detail || err?.message || 'Invalid or expired verification code.');
+    } finally {
+      setIsVerifyingOtp(false);
     }
   };
 
@@ -92,33 +187,33 @@ export default function StudentProfile() {
         <div className="profile-card">
           <div className="card-header">
             <h3>Academic Placement</h3>
-            <p className="card-subtitle">Your current form, department, and assigned class teacher.</p>
+            <p className="card-subtitle">Your current official academic positioning in the school.</p>
           </div>
           <div className="card-body">
             <div className="data-row">
-              <span className="label">Form</span>
-              <span className="value">{current_enrollment?.form || 'N/A'}</span>
+              <span className="label">Current Class / Form</span>
+              <span className="value u-font-bold text-primary">{current_enrollment?.form || 'Unassigned'}</span>
             </div>
             <div className="data-row">
-              <span className="label">Department</span>
-              <span className="value">{current_enrollment?.department || 'N/A'}</span>
+              <span className="label">Academic Program</span>
+              <span className="value">{current_enrollment?.department || 'General'}</span>
             </div>
             <div className="data-row">
-              <span className="label">Academic Year</span>
-              <span className="value">{active_year || 'N/A'}</span>
+              <span className="label">Form Master / Class Tutor</span>
+              <span className="value">{form_teacher?.name || 'Unassigned'}</span>
             </div>
             <div className="data-row">
-              <span className="label">Class Teacher</span>
-              <span className="value">{form_teacher?.name || 'Not assigned'}</span>
+              <span className="label">Current Term</span>
+              <span className="value">{profile?.active_term || 'Term 1'} ({profile?.active_year || 'Current Academic Year'})</span>
             </div>
           </div>
         </div>
 
-        {/* Contact & Guardian */}
+        {/* Contact & Parent Info */}
         <div className="profile-card">
           <div className="card-header">
-            <h3>Contact & Guardian</h3>
-            <p className="card-subtitle">Reachable contact details on record.</p>
+            <h3>Contact &amp; Guardian Info</h3>
+            <p className="card-subtitle">Registered contact and emergency details.</p>
           </div>
           <div className="card-body">
              <div className="data-row">
@@ -143,38 +238,67 @@ export default function StudentProfile() {
             </div>
             <div className="data-row" style={isEditingEmail ? { alignItems: 'flex-start' } : {}}>
               <span className="label" style={isEditingEmail ? { marginTop: '0.25rem' } : {}}>Guardian Email</span>
-              <span className="value" style={isEditingEmail ? { width: '100%', maxWidth: '300px' } : {}}>
+              <span className="value" style={isEditingEmail ? { width: '100%', maxWidth: '340px' } : {}}>
                 {isEditingEmail ? (
-                  <div style={{ display: 'flex', gap: '0.5rem', width: '100%' }}>
-                    <input 
-                      type="email" 
-                      value={newGuardianEmail}
-                      onChange={(e) => setNewGuardianEmail(e.target.value)}
-                      placeholder="Enter parent email"
-                      style={{ flexGrow: 1, padding: '0.5rem', borderRadius: '4px', border: '1px solid #cbd5e1', backgroundColor: '#f8fafc', color: '#0f172a', fontSize: '0.875rem' }}
-                      disabled={isSavingEmail}
-                    />
-                    <button 
-                      onClick={handleSaveEmail} 
-                      disabled={isSavingEmail}
-                      style={{ padding: '0.5rem 1rem', backgroundColor: '#0ea5e9', color: 'white', border: 'none', borderRadius: '4px', cursor: 'pointer', fontSize: '0.875rem' }}
-                    >
-                      {isSavingEmail ? '...' : 'Save'}
-                    </button>
-                    <button 
-                      onClick={() => setIsEditingEmail(false)} 
-                      disabled={isSavingEmail}
-                      style={{ padding: '0.5rem 1rem', backgroundColor: '#f1f5f9', color: '#64748b', border: '1px solid #cbd5e1', borderRadius: '4px', cursor: 'pointer', fontSize: '0.875rem' }}
-                    >
-                      Cancel
-                    </button>
+                  <div style={{ display: 'flex', flexDirection: 'column', gap: '0.4rem', width: '100%' }}>
+                    <div style={{ display: 'flex', gap: '0.5rem', width: '100%' }}>
+                      <input 
+                        type="email" 
+                        value={newGuardianEmail}
+                        onChange={(e) => setNewGuardianEmail(e.target.value)}
+                        placeholder="Enter parent email"
+                        style={{ flexGrow: 1, padding: '0.5rem', borderRadius: '6px', border: '1px solid #cbd5e1', backgroundColor: '#f8fafc', color: '#0f172a', fontSize: '0.875rem' }}
+                        disabled={isSavingEmail}
+                      />
+                      <button 
+                        onClick={handleSaveEmail} 
+                        disabled={isSavingEmail}
+                        style={{ padding: '0.5rem 1rem', backgroundColor: '#0ea5e9', color: 'white', border: 'none', borderRadius: '6px', cursor: 'pointer', fontSize: '0.875rem', fontWeight: 600 }}
+                      >
+                        {isSavingEmail ? '...' : 'Save'}
+                      </button>
+                      <button 
+                        onClick={() => setIsEditingEmail(false)} 
+                        disabled={isSavingEmail}
+                        style={{ padding: '0.5rem 1rem', backgroundColor: '#f1f5f9', color: '#64748b', border: '1px solid #cbd5e1', borderRadius: '6px', cursor: 'pointer', fontSize: '0.875rem' }}
+                      >
+                        Cancel
+                      </button>
+                    </div>
+                    <span style={{ fontSize: '0.72rem', color: '#f59e0b' }}>
+                      ⚠️ Changing this address will require verification before attendance alerts can be sent.
+                    </span>
                   </div>
                 ) : (
-                  <div style={{ display: 'flex', alignItems: 'center', gap: '1rem' }}>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', flexWrap: 'wrap' }}>
                     <span>{student?.guardian_email || 'Not provided'}</span>
+                    
+                    {student?.guardian_email && (
+                      student?.is_guardian_email_verified ? (
+                        <span className="email-verify-badge verified">
+                          <ShieldCheck size={13} /> Verified
+                        </span>
+                      ) : (
+                        <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+                          <span className="email-verify-badge unverified">
+                            <AlertTriangle size={12} /> Unverified
+                          </span>
+                          <button
+                            type="button"
+                            className="btn-verify-now"
+                            onClick={handleStartVerification}
+                            disabled={isRequestingOtp}
+                          >
+                            <Mail size={12} />
+                            {isRequestingOtp ? 'Sending...' : 'Verify Now'}
+                          </button>
+                        </div>
+                      )
+                    )}
+
                     <button 
                       onClick={handleEditEmailClick}
-                      style={{ background: 'none', border: 'none', color: '#0ea5e9', cursor: 'pointer', fontSize: '0.875rem', padding: '0' }}
+                      style={{ background: 'none', border: 'none', color: '#0ea5e9', cursor: 'pointer', fontSize: '0.82rem', padding: '0', textDecoration: 'underline' }}
                     >
                       Edit
                     </button>
@@ -193,59 +317,154 @@ export default function StudentProfile() {
           </div>
           <div className="card-body">
             <div className="data-row">
-              <span className="label">Date of Birth</span>
-              <span className="value">{student?.date_of_birth ? new Date(student.date_of_birth).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' }) : '—'}</span>
-            </div>
-            <div className="data-row">
               <span className="label">Gender</span>
-              <span className="value">{student?.gender || '—'}</span>
+              <span className="value">{student?.gender || 'N/A'}</span>
             </div>
             <div className="data-row">
               <span className="label">Nationality</span>
-              <span className="value">{student?.nationality || '—'}</span>
+              <span className="value">{student?.nationality || 'N/A'}</span>
             </div>
             <div className="data-row">
               <span className="label">Religion</span>
-              <span className="value">{student?.religion || '—'}</span>
+              <span className="value">{student?.religion || 'N/A'}</span>
+            </div>
+            <div className="data-row">
+              <span className="label">Admission Date</span>
+              <span className="value">{student?.admission_date || 'N/A'}</span>
             </div>
           </div>
         </div>
 
-        {/* Attendance Snapshot */}
+        {/* Attendance Summary */}
         <div className="profile-card">
           <div className="card-header">
-            <h3>Attendance Snapshot</h3>
-            <p className="card-subtitle">Current term attendance summary.</p>
+            <h3>Attendance Overview</h3>
+            <p className="card-subtitle">Your attendance metrics for this term.</p>
           </div>
           <div className="card-body">
             <div className="data-row">
-              <span className="label">Attendance Rate</span>
-              <span className="value highlight">{attendance_summary?.rate || 0}%</span>
+              <span className="label">Days Present</span>
+              <span className="value u-font-bold text-success">{attendance_summary?.present || 0}</span>
             </div>
             <div className="data-row">
-              <span className="label">Present Days</span>
-              <span className="value">{attendance_summary?.present || 0}</span>
+              <span className="label">Days Absent</span>
+              <span className="value u-font-bold text-danger">{attendance_summary?.absent || 0}</span>
             </div>
             <div className="data-row">
-              <span className="label">Late Days</span>
-              <span className="value">{attendance_summary?.late || 0}</span>
+              <span className="label">Days Late</span>
+              <span className="value u-font-bold text-warning">{attendance_summary?.late || 0}</span>
             </div>
-            <div className="data-row">
-              <span className="label">Absent Days</span>
-              <span className="value">{attendance_summary?.absent || 0}</span>
+            <div className="data-row u-border-t u-border-white-5 u-pt-2 u-mt-2">
+              <span className="label">Overall Attendance Rate</span>
+              <span className="value u-font-bold">{attendance_summary?.rate ? `${attendance_summary.rate}%` : '100%'}</span>
             </div>
           </div>
         </div>
       </div>
 
-      <div className="profile-footer-actions">
-        <button className="btn-action-primary" onClick={() => navigate(PATHS.STUDENT.GRADES)}>View Grades</button>
-      </div>
+      {/* Guardian Email Verification Modal */}
+      {showVerifyModal && (
+        <div className="verify-modal-overlay">
+          <div className="verify-modal-box">
+            <button
+              type="button"
+              onClick={() => setShowVerifyModal(false)}
+              disabled={isVerifyingOtp}
+              style={{ position: 'absolute', top: '16px', right: '16px', background: 'none', border: 'none', color: 'var(--color-text-muted)', cursor: 'pointer' }}
+            >
+              <X size={20} />
+            </button>
 
-      <footer className="portal-footer">
-        <p>© {new Date().getFullYear()} {student?.school_name || 'GenesisOs'}. Institutional Excellence.</p>
-      </footer>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
+              <div style={{ width: '40px', height: '40px', borderRadius: '10px', background: 'rgba(2, 132, 199, 0.15)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#0284c7' }}>
+                <KeyRound size={20} />
+              </div>
+              <div>
+                <h3 style={{ margin: 0, fontSize: '1.1rem', fontWeight: 700, color: 'var(--color-text-primary)' }}>
+                  Verify Guardian Email
+                </h3>
+                <span style={{ fontSize: '0.75rem', color: 'var(--color-text-muted)' }}>
+                  Securing automated attendance updates
+                </span>
+              </div>
+            </div>
+
+            <p style={{ margin: 0, fontSize: '0.85rem', color: 'var(--color-text-secondary)', lineHeight: 1.5 }}>
+              A 6-digit confirmation code and a 1-click verification link were sent to:
+              <br />
+              <strong style={{ color: '#0284c7' }}>{student?.guardian_email}</strong>
+            </p>
+
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
+              <label style={{ fontSize: '0.75rem', fontWeight: 700, color: 'var(--color-text-muted)', textTransform: 'uppercase', letterSpacing: '0.05em' }}>
+                Enter 6-Digit Code
+              </label>
+              <input
+                type="text"
+                maxLength={6}
+                value={verificationOtp}
+                onChange={(e) => setVerificationOtp(e.target.value.replace(/[^0-9]/g, ''))}
+                placeholder="••••••"
+                className="otp-input-large"
+                autoFocus
+              />
+            </div>
+
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', fontSize: '0.78rem' }}>
+              <span style={{ color: 'var(--color-text-muted)' }}>
+                {resendCountdown > 0 ? (
+                  `Resend code in ${resendCountdown}s`
+                ) : (
+                  <button
+                    type="button"
+                    onClick={handleResendOtp}
+                    disabled={isRequestingOtp}
+                    style={{ background: 'none', border: 'none', color: '#0284c7', cursor: 'pointer', padding: 0, textDecoration: 'underline', fontWeight: 600 }}
+                  >
+                    Resend Code
+                  </button>
+                )}
+              </span>
+              <span style={{ color: 'var(--color-text-muted)', fontSize: '0.72rem' }}>
+                Valid for 30 minutes
+              </span>
+            </div>
+
+            <div style={{ background: 'rgba(2, 132, 199, 0.08)', borderRadius: '8px', padding: '10px 12px', fontSize: '0.75rem', color: 'var(--color-text-secondary)', lineHeight: 1.4 }}>
+              💡 <strong>Tip:</strong> Your guardian can also simply click the direct confirmation button sent to their email inbox.
+            </div>
+
+            <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '10px', marginTop: '4px' }}>
+              <button
+                type="button"
+                onClick={() => setShowVerifyModal(false)}
+                disabled={isVerifyingOtp}
+                style={{ padding: '8px 16px', background: 'transparent', border: '1px solid var(--color-border)', borderRadius: '8px', color: 'var(--color-text-secondary)', cursor: 'pointer', fontSize: '0.85rem' }}
+              >
+                Close
+              </button>
+              <button
+                type="button"
+                onClick={handleConfirmOtp}
+                disabled={isVerifyingOtp || verificationOtp.trim().length !== 6}
+                style={{
+                  padding: '8px 20px',
+                  background: (isVerifyingOtp || verificationOtp.trim().length !== 6) ? '#64748b' : 'linear-gradient(135deg, #0284c7 0%, #0369a1 100%)',
+                  border: 'none',
+                  borderRadius: '8px',
+                  color: '#ffffff',
+                  fontWeight: 600,
+                  fontSize: '0.85rem',
+                  cursor: (isVerifyingOtp || verificationOtp.trim().length !== 6) ? 'not-allowed' : 'pointer',
+                  boxShadow: '0 4px 12px rgba(2, 132, 199, 0.3)'
+                }}
+              >
+                {isVerifyingOtp ? 'Verifying...' : 'Verify Code'}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
-

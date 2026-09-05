@@ -32,6 +32,15 @@ export const useAuthStore = create((set, get) => ({
     return user.permissions?.includes(permString) || false;
   },
 
+  /**
+   * Helper to instantly verify if the school has a specific subscription feature
+   */
+  hasSubscriptionFeature: (featureCode) => {
+    const user = get().user;
+    if (!user || !user.subscription_features) return false;
+    return user.subscription_features.includes(featureCode);
+  },
+
   setSetupComplete: (status) => set({ setupComplete: status }),
 
   /**
@@ -104,9 +113,9 @@ export const useAuthStore = create((set, get) => ({
           isAuthenticated: !!user,
         })
 
-        // Security Hardening: We always trigger a background profile refresh 
-        // to ensure the 'Personnel Status' (Active/Leave/etc) is up-to-date,
-        // even if stale data exists in sessionStorage.
+        // Security Hardening: We always trigger a background user data & profile refresh 
+        // to ensure subscription features, permissions, and personnel status are always 100% real-time up-to-date.
+        get().fetchUserData();
         get().fetchUserProfile();
 
         // Always trigger a background status check so temporalDetails is available

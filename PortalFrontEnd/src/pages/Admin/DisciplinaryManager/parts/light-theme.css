@@ -1,0 +1,161 @@
+﻿/* ==========================================================================
+   DisciplinaryManager Light Theme Overrides (data-theme='light')
+   ========================================================================== */
+
+/* Container Background */
+[data-theme='light'] .disciplinary-container {
+  background: radial-gradient(circle at top left, rgba(241, 245, 249, 0.4), transparent),
+              radial-gradient(circle at bottom right, rgba(226, 232, 240, 0.3), transparent);
+}
+
+/* Header */
+[data-theme='light'] .disciplinary-header-bar {
+  border-bottom-color: #e2e8f0;
+}
+
+[data-theme='light'] .disciplinary-header-bar .header-icon {
+  color: #7c3aed;
+  background: rgba(124, 58, 237, 0.1);
+  border-color: rgba(124, 58, 237, 0.2);
+}
+
+[data-theme='light'] .disciplinary-header-bar h1 {
+  color: #0f172a;
+}
+
+[data-theme='light'] .disciplinary-header-bar .subtitle {
+  color: #64748b;
+}
+
+/* Stats Strip */
+[data-theme='light'] .stat-pill {
+  background: #ffffff;
+  border-color: #e2e8f0;
+  color: #475569;
+}
+
+[data-theme='light'] .stat-pill .stat-value {
+  color: #0f172a;
+}
+
+[data-theme='light'] .stat-pill .stat-label {
+  color: #64748b;
+}
+
+[data-theme='light'] .stat-severe {
+  border-color: rgba(239, 68, 68, 0.2);
+}
+
+/* Filter Panel */
+[data-theme='light'] .filter-panel-card {
+  background: #ffffff;
+  border-color: #e2e8f0;
+  box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.05);
+}
+
+[data-theme='light'] .search-box {
+  background: #f8fafc;
+  border-color: #e2e8f0;
+}
+
+[data-theme='light'] .search-box:focus-within {
+  border-color: #7c3aed;
+  box-shadow: 0 0 0 2px rgba(124, 58, 237, 0.1);
+}
+
+[data-theme='light'] .search-box input {
+  color: #0f172a;
+}
+
+[data-theme='light'] .filter-group {
+  background: #f8fafc;
+  border-color: #e2e8f0;
+}
+
+[data-theme='light'] .filter-group select {
+  color: #0f172a;
+}
+
+/* Incident Cards */
+[data-theme='light'] .incident-card {
+  background: #ffffff;
+  border-color: #e2e8f0;
+  box-shadow: 0 4px 20px 0 rgba(0, 0, 0, 0.05);
+}
+
+[data-theme='light'] .incident-card:hover {
+  border-color: rgba(124, 58, 237, 0.3);
+  box-shadow: 0 12px 30px 0 rgba(0, 0, 0, 0.08);
+}
+
+/* Severity Badges */
+[data-theme='light'] .severity-minor {
+  background: rgba(59, 130, 246, 0.1);
+  color: #2563eb;
+  border-color: rgba(59, 130, 246, 0.2);
+}
+
+[data-theme='light'] .severity-moderate {
+  background: rgba(245, 158, 11, 0.1);
+  color: #d97706;
+  border-color: rgba(245, 158, 11, 0.2);
+}
+
+[data-theme='light'] .severity-major {
+  background: rgba(239, 68, 68, 0.1);
+  color: #dc2626;
+  border-color: rgba(239, 68, 68, 0.2);
+}
+
+[data-theme='light'] .severity-severe {
+  background: rgba(167, 139, 250, 0.1);
+  color: #7c3aed;
+  border-color: rgba(167, 139, 250, 0.2);
+}
+
+/* Status Badges */
+[data-theme='light'] .status-reported {
+  background: rgba(156, 163, 175, 0.1);
+  color: #6b7280;
+}
+
+[data-theme='light'] .status-under_investigation {
+  background: rgba(251, 191, 36, 0.1);
+  color: #d97706;
+}
+
+[data-theme='light'] .status-resolved {
+  background: rgba(52, 211, 153, 0.1);
+  color: #16a34a;
+}
+
+/* Card Content */
+[data-theme='light'] .incident-card h3 {
+  color: #0f172a;
+}
+
+[data-theme='light'] .incident-card .description {
+  color: #475569;
+}
+
+[data-theme='light'] .student-badge-info {
+  color: #7c3aed;
+  background: rgba(124, 58, 237, 0.05);
+}
+
+[data-theme='light'] .meta-info {
+  color: #64748b;
+}
+
+[data-theme='light'] .surcharge-info {
+  color: #d97706;
+  background: rgba(245, 158, 11, 0.05);
+}
+
+[data-theme='light'] .incident-card-footer {
+  border-top-color: #f1f5f9;
+}
+
+[data-theme='light'] .incident-card-footer .reporter {
+  color: #94a3b8;
+}

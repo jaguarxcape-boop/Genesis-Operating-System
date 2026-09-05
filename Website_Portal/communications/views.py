@@ -5,6 +5,7 @@ Announcement CRUD + send/retry/preview actions and SMS credit top-up
 (Paystack charged to GenesisOS's own account, crediting the school).
 """
 import logging
+from decimal import Decimal
 
 from rest_framework import permissions, status, viewsets
 from rest_framework.response import Response
@@ -23,7 +24,7 @@ from .serializers import (
     AnnouncementSerializer,
     SmsCreditSerializer,
 )
-from .services import NotificationService, SmsCreditService
+from .services import NotificationService, SmsCreditService, normalize_phone
 
 logger = logging.getLogger("genesis_os_audit")
 
@@ -91,6 +92,50 @@ class AnnouncementViewSet(viewsets.ModelViewSet):
     # ------------------------------------------------------------------
     # Custom actions
     # ------------------------------------------------------------------
+
+    @action(detail=False, methods=["get"], url_path="debtor-count")
+    def debtor_count(self, request):
+        """Returns live debtor stats (guardians count, students count, total debt) for composer scope checking."""
+        school = get_school_from_request(request)
+        if not school:
+            return Response({"guardians_count": 0, "students_count": 0, "total_debt": "0.00"})
+
+        min_val = request.query_params.get("min_balance", "0.00") or "0.00"
+        try:
+            min_balance = Decimal(str(min_val))
+        except Exception:
+            min_balance = Decimal("0.00")
+
+        form_id = request.query_params.get("form_id")
+
+        qs = StudentProfile.objects.filter(is_active=True, school=school)
+        qs = qs.filter(financial_profile__outstanding_balance__gt=min_balance)
+        if form_id and form_id != 'null' and form_id != 'undefined':
+            try:
+                qs = qs.filter(form_id=int(form_id))
+            except (ValueError, TypeError):
+                pass
+
+        qs = qs.select_related("financial_profile")
+        students_count = qs.count()
+
+        guardians = set()
+        total_debt = Decimal("0.00")
+        for s in qs:
+            fin_prof = getattr(s, "financial_profile", None)
+            if fin_prof:
+                total_debt += fin_prof.outstanding_balance
+            phone = normalize_phone(s.guardian_phone)
+            email = (s.guardian_email or "").strip().lower()
+            key = phone or (f"EML:{email}" if email else None)
+            if key:
+                guardians.add(key)
+
+        return Response({
+            "guardians_count": len(guardians),
+            "students_count": students_count,
+            "total_debt": f"{total_debt:,.2f}",
+        })
 
     @action(detail=True, methods=["get"], url_path="preview")
     def preview(self, request, pk=None):
@@ -165,6 +210,17 @@ class AnnouncementViewSet(viewsets.ModelViewSet):
             qs = qs[: int(limit)]
         return Response(AnnouncementDispatchSerializer(qs, many=True).data)
 
+    @action(detail=True, methods=["post"], url_path="sync-status")
+    def sync_status(self, request, pk=None):
+        """On-demand sync of delivery status from SMS/Email providers."""
+        announcement = self.get_object()
+        result = NotificationService.sync_delivery_status(announcement)
+        return Response({
+            "message": "Delivery status synced.",
+            "result": result,
+            "announcement": self.get_serializer(announcement).data,
+        })
+
 
 # ---------------------------------------------------------------------------
 # SMS Credit — pre-paid balance + GenesisOS Paystack top-up
@@ -236,6 +292,12 @@ class SmsTopupInitializeAPIView(APIView):
             return Response(
                 {"error": "School context missing."},
                 status=status.HTTP_400_BAD_REQUEST,
+            )
+        sub = getattr(school, "subscription", None)
+        if not sub or not sub.can_send_sms:
+            return Response(
+                {"error": "Your school subscription plan does not support SMS dispatch. Please upgrade to a plan with the 'Communication Hub (SMS)' feature before purchasing credits."},
+                status=status.HTTP_403_FORBIDDEN,
             )
         amount = request.data.get("amount")
         try:
@@ -309,4 +371,5 @@ class HubtelDeliveryWebhookAPIView(APIView):
             return Response({"error": "Dispatch not found"}, status=status.HTTP_404_NOT_FOUND)
         except Exception as e:
             logger.error(f"Webhook processing error: {e}")
-            return Response({"error": "Internal Error"}, status=status.HTTP_500_INTERNAL_SERVER_ERROR)
+            return Response({"error": "Internal Error"}, 
+            status=status.HTTP_500_INTERNAL_SERVER_ERROR)

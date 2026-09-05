@@ -19,7 +19,7 @@ import { useTitle } from '../../hooks/useTitle';
 import './AdminProfile.css';
 
 export default function AdminProfile() {
-  useTitle('System Profile');
+  useTitle('Admin Profile & Governance');
   const [activeTab, setActiveTab] = useState('personal');
   const [user, setUser] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -47,14 +47,6 @@ export default function AdminProfile() {
   const [previewImage, setPreviewImage] = useState(null);
   const [selectedFile, setSelectedFile] = useState(null);
 
-  const [commData, setCommData] = useState({
-    enable_attendance_sms: false,
-    hubtel_sender_id: '',
-    sms_template_present: '',
-    sms_template_absent: '',
-    sms_template_late: ''
-  });
-
   useEffect(() => {
     fetchProfile();
   }, []);
@@ -75,15 +67,6 @@ export default function AdminProfile() {
       if (data.admin_profile?.profile_picture) {
         setPreviewImage(data.admin_profile.profile_picture);
       }
-      
-      const commRes = await apiGet('/admin/communication-settings/');
-      setCommData({
-        enable_attendance_sms: commRes.enable_attendance_sms || false,
-        hubtel_sender_id: commRes.hubtel_sender_id || '',
-        sms_template_present: commRes.sms_template_present || '',
-        sms_template_absent: commRes.sms_template_absent || '',
-        sms_template_late: commRes.sms_template_late || ''
-      });
     } catch (err) {
       console.error('Failed to fetch profile:', err);
       setMessage({ type: 'error', text: 'Failed to load profile data.' });
@@ -143,22 +126,6 @@ export default function AdminProfile() {
       triggerSuccess('password');
     } catch (err) {
         setMessage({ type: 'error', text: err.message || 'Failed to change password.' });
-    } finally {
-      setSaving(false);
-    }
-  };
-
-  const handleCommUpdate = async (e) => {
-    e.preventDefault();
-    setSaving(true);
-    setMessage(null);
-
-    try {
-      await apiPost('/admin/communication-settings/', commData);
-      setMessage({ type: 'success', text: 'Communication settings updated successfully!' });
-      triggerSuccess('communication');
-    } catch (err) {
-      setMessage({ type: 'error', text: err.message || 'Failed to update communication settings.' });
     } finally {
       setSaving(false);
     }
@@ -225,12 +192,6 @@ export default function AdminProfile() {
             onClick={() => setActiveTab('security')}
           >
             <Shield size={18} /> Security & Auth
-          </button>
-          <button 
-            className={`tab-link-premium ${activeTab === 'communication' ? 'active' : ''}`}
-            onClick={() => setActiveTab('communication')}
-          >
-            <Mail size={18} /> Communication
           </button>
         </div>
       </motion.div>
@@ -443,101 +404,6 @@ export default function AdminProfile() {
                       ) : (
                         <><Shield size={18} className="mgr-xs" /> Revise Access Credentials</>
                       )}
-                    </PremiumButton>
-                  </div>
-                </form>
-              </GlassCard>
-            </div>
-          )}
-
-          {activeTab === 'communication' && (
-            <div className="security-stack">
-              <GlassCard className="profile-form-card mgb-md" hover={false}>
-                <h3 className="section-subtitle-premium"><Mail size={16} /> SMS Communication Settings</h3>
-                <p className="section-desc-light">Configure automated SMS notifications sent to parents. Sender ID must be approved by GenesisOS.</p>
-                
-                <form onSubmit={handleCommUpdate} className="mgt-md">
-                  <div className="input-group-premium" style={{ marginBottom: '1.5rem' }}>
-                    <label style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', cursor: 'pointer' }}>
-                      <input 
-                        type="checkbox" 
-                        checked={commData.enable_attendance_sms}
-                        onChange={(e) => setCommData({...commData, enable_attendance_sms: e.target.checked})}
-                        style={{ width: '1.2rem', height: '1.2rem' }}
-                      />
-                      Enable Automated Attendance SMS
-                    </label>
-                  </div>
-
-                  <div className="input-group-premium mgt-md">
-                    <label>Hubtel Sender ID (Max 11 chars)</label>
-                    <div className="input-wrapper">
-                      <Hash className="input-icon" />
-                      <input 
-                        type="text" 
-                        maxLength={11}
-                        value={commData.hubtel_sender_id}
-                        onChange={(e) => setCommData({...commData, hubtel_sender_id: e.target.value})}
-                        disabled={!user?.is_superuser}
-                        placeholder="e.g. GenesisOS"
-                      />
-                    </div>
-                    {!user?.is_superuser && (
-                      <small style={{ color: 'var(--text-dim)', marginTop: '0.5rem', display: 'block' }}>
-                        * Only GenesisOS Support can modify the Sender ID due to Telecom regulations.
-                      </small>
-                    )}
-                  </div>
-
-                  <div className="input-group-premium mgt-md">
-                    <label>Template: Student Present</label>
-                    <div className="input-wrapper align-top">
-                      <textarea 
-                        value={commData.sms_template_present}
-                        onChange={(e) => setCommData({...commData, sms_template_present: e.target.value})}
-                        placeholder="Notice from {school}: {student} is present in school today ({date})."
-                        rows={2}
-                      />
-                    </div>
-                    <small style={{ color: 'var(--text-dim)' }}>Available tags: {'{school}, {student}, {date}'}</small>
-                  </div>
-
-                  <div className="input-group-premium mgt-md">
-                    <label>Template: Student Absent</label>
-                    <div className="input-wrapper align-top">
-                      <textarea 
-                        value={commData.sms_template_absent}
-                        onChange={(e) => setCommData({...commData, sms_template_absent: e.target.value})}
-                        placeholder="Notice from {school}: {student} was marked ABSENT today ({date})."
-                        rows={2}
-                      />
-                    </div>
-                  </div>
-
-                  <div className="input-group-premium mgt-md">
-                    <label>Template: Student Late</label>
-                    <div className="input-wrapper align-top">
-                      <textarea 
-                        value={commData.sms_template_late}
-                        onChange={(e) => setCommData({...commData, sms_template_late: e.target.value})}
-                        placeholder="Notice from {school}: {student} arrived LATE today ({date})."
-                        rows={2}
-                      />
-                    </div>
-                  </div>
-
-                  <div className="u-flex-end-group" style={{ marginTop: '2rem' }}>
-                    <PremiumButton 
-                      variant="primary" 
-                      type="submit" 
-                      loading={saving}
-                      className="button-full-mobile"
-                    >
-                       {savedStatus.communication ? (
-                         <><CheckCircle2 size={18} className="mgr-xs" /> Settings Saved</>
-                       ) : (
-                         <><Save size={18} className="mgr-xs" /> Save Configurations</>
-                       )}
                     </PremiumButton>
                   </div>
                 </form>

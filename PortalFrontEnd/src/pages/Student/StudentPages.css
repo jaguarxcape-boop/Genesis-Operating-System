@@ -539,3 +539,63 @@
 .icon-world { color: #22d3ee; }
 .icon-default { color: #94a3b8; }
 
+/* ============================================================
+   LIGHT THEME OVERRIDES ([data-theme='light'])
+   Ensures WCAG AA contrast and crisp neumorphic tactile surfaces
+   ============================================================ */
+
+[data-theme='light'] .header-meta h1 {
+    color: #0f172a !important;
+}
+
+[data-theme='light'] .pill-premium {
+    background: #f1f5f9 !important;
+    border-color: #e2e8f0 !important;
+    color: #334155 !important;
+}
+
+[data-theme='light'] .pill-premium.accent {
+    background: rgba(37, 99, 235, 0.1) !important;
+    border-color: rgba(37, 99, 235, 0.25) !important;
+    color: #1d4ed8 !important;
+}
+
+[data-theme='light'] .subject-card {
+    background: #ffffff !important;
+    border: 1px solid rgba(226, 232, 240, 0.8) !important;
+    box-shadow: 4px 4px 14px rgba(163, 177, 198, 0.25), -4px -4px 14px rgba(255, 255, 255, 0.9) !important;
+}
+
+[data-theme='light'] .subject-icon-box {
+    background: #f1f5f9 !important;
+    box-shadow: inset 2px 2px 5px rgba(163, 177, 198, 0.35), inset -2px -2px 5px #ffffff !important;
+}
+
+[data-theme='light'] .subject-name {
+    color: #0f172a !important;
+}
+
+[data-theme='light'] .subject-teacher {
+    color: #475569 !important;
+}
+
+[data-theme='light'] .subject-card-bottom {
+    border-top: 1px solid #f1f5f9 !important;
+}
+
+[data-theme='light'] .btn-open-subject {
+    color: #1a5490 !important;
+}
+
+[data-theme='light'] .btn-open-subject:hover {
+    color: #2563eb !important;
+}
+
+[data-theme='light'] .icon-math { color: #1d4ed8 !important; }
+[data-theme='light'] .icon-science { color: #15803d !important; }
+[data-theme='light'] .icon-language { color: #b45309 !important; }
+[data-theme='light'] .icon-creative { color: #9333ea !important; }
+[data-theme='light'] .icon-world { color: #0e7490 !important; }
+[data-theme='light'] .icon-default { color: #64748b !important; }
+
+

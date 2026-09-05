@@ -49,7 +49,7 @@ class DashboardEngine:
         priorities = WidgetRegistry.resolve_priorities(user, school, active_year, active_term, workspace_key)
         snapshot = WidgetRegistry.resolve_operational_snapshot(user, school, active_year, active_term, workspace_key)
         alerts = WidgetRegistry.resolve_alerts(school, active_term)
-        timetable = WidgetRegistry.resolve_timetable(user, active_term)
+        timetable = WidgetRegistry.resolve_timetable(user, active_term, workspace_key=workspace_key)
 
         # 4. Filter Quick Actions
         filtered_quick_actions = []
@@ -69,10 +69,14 @@ class DashboardEngine:
                 ends_at__gte=timezone.now()
             ).filter(Q(ca_editing_allowed=True) | Q(exam_editing_allowed=True)).exists()
             
+        is_admin = getattr(user, "role", "") == "ADMIN" or user.is_superuser
         for action in workspace_config.quick_actions:
             if action.get("id") == "take_attendance" and not has_calendar_days:
                 continue
             if action.get("id") == "enter_grades" and not has_active_grading_window:
+                continue
+            req_perm = action.get("required_permission")
+            if req_perm and not (is_admin or user.has_perm(req_perm)):
                 continue
             filtered_quick_actions.append(action)
 

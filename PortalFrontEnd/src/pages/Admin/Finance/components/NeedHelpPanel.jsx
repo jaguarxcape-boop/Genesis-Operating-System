@@ -5,7 +5,7 @@ import '../../AdminFinance.css';
 import { Link } from 'react-router-dom';
 import { useThemeStore } from '../../../../store/themeStore';
 
-const NeedHelpPanel = ({ purpose, commonTasks, helpfulTip }) => {
+const NeedHelpPanel = ({ purpose, commonTasks, helpfulTip, helpContent }) => {
     const [isOpen, setIsOpen] = useState(false);
     const { theme } = useThemeStore();
     const isDark = theme !== 'light';
@@ -68,6 +68,12 @@ const NeedHelpPanel = ({ purpose, commonTasks, helpfulTip }) => {
                                         {purpose}
                                     </p>
                                 </div>
+
+                                {helpContent && (
+                                    <div className="need-help-rich-content">
+                                        {helpContent}
+                                    </div>
+                                )}
 
                                 {/* Common Tasks */}
                                 {commonTasks && commonTasks.length > 0 && (

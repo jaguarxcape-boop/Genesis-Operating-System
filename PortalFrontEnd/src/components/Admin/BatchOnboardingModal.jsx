@@ -3,6 +3,7 @@ import { ArrowRight, Copy, CheckCircle, FileText, Upload, AlertTriangle } from '
 import PremiumButton from '../Common/PremiumButton';
 import PremiumModal from '../Common/PremiumModal';
 import { bulkImportStudents, bulkImportStaff } from '../../api/admin/people';
+import { useAuthStore } from '../../store/authStore';
 import * as XLSX from 'xlsx';
 import './BatchOnboardingModal.css';
 
@@ -14,9 +15,17 @@ export default function BatchOnboardingModal({ isOpen, onClose, onSuccess, targe
   const [warnings, setWarnings] = useState([]);
   const [hasCriticalErrors, setHasCriticalErrors] = useState(false);
 
+  React.useEffect(() => {
+    if (isOpen && targetRole) {
+      setRole(targetRole);
+    }
+  }, [isOpen, targetRole]);
+
   const [processedCount, setProcessedCount] = useState(0);
   const [activeIngesting, setActiveIngesting] = useState(null);
   const [queuedIngesting, setQueuedIngesting] = useState(null);
+  const { hasSubscriptionFeature } = useAuthStore();
+  const [premiumUpsellModalOpen, setPremiumUpsellModalOpen] = useState(false);
 
   // Client-side convenience layer for specialization aliasing.
   // Backend remains authoritative.
@@ -678,12 +687,55 @@ export default function BatchOnboardingModal({ isOpen, onClose, onSuccess, targe
               accept=".xlsx,.csv"
               onChange={handleFileChange}
               hidden
+              disabled={!hasSubscriptionFeature('enrollment_excel')}
             />
-            <label htmlFor="csv-file-upload" className={`upload-drop-zone ${file ? 'has-file' : ''}`}>
+            <label 
+              htmlFor={hasSubscriptionFeature('enrollment_excel') ? "csv-file-upload" : undefined}
+              className={`upload-drop-zone ${file ? 'has-file' : ''}`}
+              onClick={() => {
+                if (!hasSubscriptionFeature('enrollment_excel')) {
+                  setPremiumUpsellModalOpen(true);
+                }
+              }}
+              style={!hasSubscriptionFeature('enrollment_excel') ? { filter: 'grayscale(0.8)', opacity: 0.8, cursor: 'pointer' } : {}}
+            >
               <Upload className="upload-icon-pulse" size={32} />
-              <span>{file ? `File Ready: ${file.name}` : 'Drag & Drop Excel/CSV File here or Click to Browse'}</span>
+              <span>{file ? `File Ready: ${file.name}` : (hasSubscriptionFeature('enrollment_excel') ? 'Drag & Drop Excel/CSV File here or Click to Browse' : 'Excel Upload (Premium Required) 🔒')}</span>
             </label>
           </div>
+
+          <PremiumModal
+            isOpen={premiumUpsellModalOpen}
+            onClose={() => setPremiumUpsellModalOpen(false)}
+            title="Upgrade to Convenience Plan"
+            size="medium"
+            closeOnOverlayClick={true}
+            footer={(
+              <div className="u-flex u-justify-end u-gap-2">
+                <button
+                  className="btn-premium"
+                  onClick={() => setPremiumUpsellModalOpen(false)}
+                  type="button"
+                >
+                  Close
+                </button>
+              </div>
+            )}
+          >
+            <div className="u-flex u-flex-col u-gap-2">
+              <p>
+                The <strong>Excel Bulk Onboarding</strong> feature is not included in your current subscription plan.
+              </p>
+              <div style={{ padding: '12px', backgroundColor: 'var(--surface-2)', borderRadius: '8px', borderLeft: '3px solid #3b82f6', margin: '8px 0' }}>
+                <p style={{ margin: 0, fontSize: '0.9rem', color: 'var(--text-secondary)' }}>
+                  <em>💡 Sneak Peek: With Excel Onboarding, you can upload a single spreadsheet to register hundreds of students or staff members into Genesis OS instantly, rather than typing their details one by one!</em>
+                </p>
+              </div>
+              <p>
+                Please contact your school administrator to upgrade to the <strong>Convenience</strong> or <strong>Super Intelligence</strong> package.
+              </p>
+            </div>
+          </PremiumModal>
 
           {warnings.length > 0 && (
             <div className="warnings-display-box">

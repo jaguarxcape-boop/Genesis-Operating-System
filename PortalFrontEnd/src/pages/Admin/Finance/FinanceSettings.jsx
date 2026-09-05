@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { useAuthStore } from '../../../store/authStore';
+import PremiumModal from '../../../components/Common/PremiumModal';
 import { API_BASE_URL } from '../../../api/config';
 import {
   CreditCard,
@@ -19,7 +20,8 @@ import '../AdminFinance.css';
 
 export default function FinanceSettings() {
   useTitle('Finance Settings');
-  const { accessToken } = useAuthStore();
+  const { accessToken, hasSubscriptionFeature } = useAuthStore();
+  const [premiumUpsellModalOpen, setPremiumUpsellModalOpen] = useState(false);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   const [activeTab, setActiveTab] = useState('gateway');
@@ -297,7 +299,13 @@ export default function FinanceSettings() {
                 </span>
                 <button
                   type="button"
-                  onClick={() => setIsActive((v) => !v)}
+                  onClick={() => {
+                    if (!hasSubscriptionFeature('finance_online')) {
+                      setPremiumUpsellModalOpen(true);
+                      return;
+                    }
+                    setIsActive((v) => !v);
+                  }}
                   disabled={savingPaystack}
                   aria-pressed={isActive}
                   aria-label="Toggle Paystack payments"
@@ -305,6 +313,7 @@ export default function FinanceSettings() {
                 >
                   <span className="finance-minimalist-toggle-knob" />
                 </button>
+                {!hasSubscriptionFeature('finance_online') && <span style={{fontSize: '14px', marginLeft: '8px'}}>🔒</span>}
               </div>
             </div>
 
@@ -578,6 +587,39 @@ export default function FinanceSettings() {
           </div>
         </div>
       )}
+      
+      <PremiumModal
+        isOpen={premiumUpsellModalOpen}
+        onClose={() => setPremiumUpsellModalOpen(false)}
+        title="Upgrade to Core Plan"
+        size="medium"
+        closeOnOverlayClick={true}
+        footer={(
+          <div className="u-flex u-justify-end u-gap-2">
+            <button
+              className="btn-premium"
+              onClick={() => setPremiumUpsellModalOpen(false)}
+              type="button"
+            >
+              Close
+            </button>
+          </div>
+        )}
+      >
+        <div className="u-flex u-flex-col u-gap-2">
+          <p>
+            The <strong>Online Payment Gateway</strong> feature is not included in your current subscription plan.
+          </p>
+          <div style={{ padding: '12px', backgroundColor: 'var(--surface-2)', borderRadius: '8px', borderLeft: '3px solid #10b981', margin: '8px 0' }}>
+            <p style={{ margin: 0, fontSize: '0.9rem', color: 'var(--text-secondary)' }}>
+              <em>💡 Sneak Peek: Enable the Online Payment Gateway to allow parents to pay school fees directly from the Parent Portal using Mobile Money or Debit/Credit Cards. Payments are instantly reconciled with their ward's ledger—zero manual data entry required!</em>
+            </p>
+          </div>
+          <p>
+            Please contact your school administrator to upgrade to the <strong>Core</strong>, <strong>Convenience</strong>, or <strong>Super Intelligence</strong> package.
+          </p>
+        </div>
+      </PremiumModal>
     </div>
   );
 }

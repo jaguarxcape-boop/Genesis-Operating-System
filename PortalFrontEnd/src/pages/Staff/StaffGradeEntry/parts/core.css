@@ -792,3 +792,16 @@
   }
 }
 
+
+/* Error Highlighting for Failed Batch Rows */
+.row-entry.has-error {
+  background-color: rgba(239, 68, 68, 0.05) !important;
+}
+.row-entry.has-error td {
+  border-bottom: 1px solid #fca5a5 !important;
+}
+.row-entry.has-error .score-field.dirty {
+  border-color: #ef4444 !important;
+  background-color: #fef2f2 !important;
+}
+

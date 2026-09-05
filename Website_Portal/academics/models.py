@@ -620,7 +620,7 @@ class Timetable(TenantAwareModel):
 
         if self.teacher_id and self.day_of_week and self.start_time and self.end_time:
             # Prevent teacher double-booking globally across ANY class at that time
-            overlapping_teacher = Timetable.objects.filter(
+            overlapping_teacher = Timetable.unfiltered_objects.filter(
                 term=self.term,
                 teacher=self.teacher,
                 day_of_week=self.day_of_week,
@@ -634,7 +634,7 @@ class Timetable(TenantAwareModel):
 
         if self.form_id and self.day_of_week and self.start_time and self.end_time:
             # Prevent a class from having two overlapping subjects
-            overlapping_form = Timetable.objects.filter(
+            overlapping_form = Timetable.unfiltered_objects.filter(
                 term=self.term,
                 form=self.form,
                 day_of_week=self.day_of_week,

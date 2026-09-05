@@ -18,6 +18,11 @@ export default function SubscriptionDashboard() {
   const [error, setError] = useState(null)
 
   const accessToken = useAuthStore(state => state.accessToken)
+  const user = useAuthStore(state => state.user)
+
+  // Extract features from auth profile
+  const planName = user?.subscription_plan_name || 'No Plan'
+  const features = user?.subscription_features_detailed || []
 
   const fetchData = async () => {
     setLoading(true)
@@ -138,7 +143,7 @@ export default function SubscriptionDashboard() {
         <div className="sub-card sub-plan-card">
           <div className="sub-card-header">
             <Shield size={20} />
-            <span>Current Plan</span>
+            <span>Current Plan: <strong>{planName}</strong></span>
           </div>
           <div className="sub-card-body">
             {getStatusBadge(subscription?.status)}
@@ -192,6 +197,32 @@ export default function SubscriptionDashboard() {
             </p>
           </div>
         </div>
+      </div>
+
+      {/* Subscription Features Grid */}
+      <div className="sub-features-section">
+        <div className="sub-section-header">
+          <CheckCircle2 size={20} />
+          <h2>Unlocked Features</h2>
+        </div>
+        {features.length === 0 ? (
+          <div className="sub-empty-state">
+            <Shield size={40} />
+            <p>No features unlocked for this plan.</p>
+          </div>
+        ) : (
+          <div className="sub-features-grid">
+            {features.map((feature, idx) => (
+              <div key={idx} className="sub-feature-card">
+                <CheckCircle2 size={16} className="feature-check" />
+                <div>
+                  <h4>{feature.name}</h4>
+                  <p>{feature.description}</p>
+                </div>
+              </div>
+            ))}
+          </div>
+        )}
       </div>
 
       {/* Payment Action */}

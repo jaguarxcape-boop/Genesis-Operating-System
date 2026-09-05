@@ -63,6 +63,7 @@ class Announcement(FinanceAuditableModel):
         BY_FORM = "BY_FORM", "Specific Class(es)"
         BY_STUDENTS = "BY_STUDENTS", "Specific Students"
         BY_DEPARTMENT = "BY_DEPARTMENT", "Specific Department"
+        FEE_DEBTORS = "FEE_DEBTORS", "Fee Debtors"
 
     class Status(models.TextChoices):
         DRAFT = "DRAFT", "Draft"
@@ -88,6 +89,15 @@ class Announcement(FinanceAuditableModel):
     audience_departments = models.ManyToManyField(
         "academics.Department", blank=True,
         help_text="Target departments (when BY_DEPARTMENT)",
+    )
+    debtor_min_balance = models.DecimalField(
+        max_digits=12, decimal_places=2, default=0.00, blank=True,
+        help_text="Minimum outstanding fee balance owed (when FEE_DEBTORS)",
+    )
+    debtor_form = models.ForeignKey(
+        "academics.SchoolForm", on_delete=models.SET_NULL, null=True, blank=True,
+        related_name="debtor_announcements",
+        help_text="Optional specific class scope for fee debtors",
     )
     status = models.CharField(max_length=20, choices=Status.choices, default=Status.DRAFT)
     total_recipients = models.PositiveIntegerField(default=0)
@@ -134,6 +144,7 @@ class AnnouncementDispatch(models.Model):
     status = models.CharField(max_length=20, choices=Status.choices, default=Status.PENDING)
     provider_message_id = models.CharField(max_length=256, blank=True)
     error_message = models.TextField(blank=True)
+    rendered_body = models.TextField(blank=True, default="", help_text="Personalized rendered message content sent to this recipient.")
     sent_at = models.DateTimeField(null=True, blank=True)
     created_at = models.DateTimeField(auto_now_add=True)
 

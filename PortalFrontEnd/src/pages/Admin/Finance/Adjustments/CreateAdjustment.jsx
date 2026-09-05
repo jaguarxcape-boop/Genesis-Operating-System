@@ -46,7 +46,11 @@ const CreateAdjustment = () => {
         if (payload.percentage === '') payload.percentage = null;
 
         try {
-            await requestAdjustment(payload);
+            const res = await requestAdjustment(payload);
+            if (res && !res.success) {
+                setError(res.error || 'Failed to create adjustment.');
+                return;
+            }
             navigate(PATHS.ADMIN.FINANCE_ADJUSTMENTS);
         } catch (err) {
             setError(err.message || 'Failed to create adjustment.');
@@ -101,8 +105,10 @@ const CreateAdjustment = () => {
                             <option value="SCHOLARSHIP">Scholarship</option>
                             <option value="STAFF_WARD">Staff Ward Concession</option>
                             <option value="COMPASSION">Compassion / Hardship</option>
-                            <option value="FEE_WAIVER">Fee Waiver</option>
+                            <option value="WAIVER">Fee Waiver</option>
                             <option value="PROMOTIONAL">Promotional Discount</option>
+                            <option value="CREDIT">Financial Credit</option>
+                            <option value="ADMIN">Administrative Adjustment</option>
                         </select>
                     </div>
 

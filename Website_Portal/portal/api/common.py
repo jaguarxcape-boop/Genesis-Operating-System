@@ -21,7 +21,7 @@ from rest_framework_simplejwt.tokens import RefreshToken
 from rest_framework.parsers import MultiPartParser, FormParser, JSONParser
 
 from .api_serializers import MeSerializer, StudentProfileSummarySerializer
-from .permissions import IsTeacherUser, IsAcademicSessionActive
+from .permissions import IsTeacherUser, IsAcademicSessionActive, HasSubscriptionFeature
 from .throttles import ProfileMutationThrottle, SensitiveUserActionThrottle
 from ..audit import create_grade_audit_log
 from ..attendance import bulk_mark_present, save_class_attendance_register

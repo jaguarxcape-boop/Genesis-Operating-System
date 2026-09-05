@@ -5,7 +5,8 @@ import {
   teacherGetClassStudents,
   teacherGetAssignments,
   teacherImportRemarksChunked,
-  teacherSubmitRemarks 
+  teacherSubmitRemarks,
+  teacherGenerateAIRemarks
 } from '../../api/staff/teacher'
 import { PATHS } from '../../routes/paths'
 import {
@@ -21,9 +22,12 @@ import {
   Users,
   FileDown,
   Upload,
-  X
+  X,
 } from 'lucide-react'
 import PremiumModal from '../../components/Common/PremiumModal'
+import AILoadingProgress from '../../components/Common/AILoadingProgress'
+import NeedHelpPanel from '../Admin/Finance/components/NeedHelpPanel'
+import { useAuthStore } from '../../store/authStore'
 import './StaffRemarks.css'
 import { useMediaQuery } from '../../hooks/useMediaQuery'
 
@@ -44,11 +48,17 @@ export default function StaffRemarks() {
   const [notification, setNotification] = useState(null)
   const [isExporting, setIsExporting] = useState(false)
   const [isImporting, setIsImporting] = useState(false)
+  const [isGeneratingAI, setIsGeneratingAI] = useState(false)
   const [importResult, setImportResult] = useState(null)
   const [importProgress, setImportProgress] = useState({ current: 0, total: 0 })
-
   const [promotionBlockedModalOpen, setPromotionBlockedModalOpen] = useState(false)
   const promotionBlockedModalShownRef = useRef(false)
+  
+  const [premiumUpsellModalOpen, setPremiumUpsellModalOpen] = useState(false)
+  const [upsellFeature, setUpsellFeature] = useState('ai_remarks')
+
+  // Subscriptions & Auth
+  const hasSubscriptionFeature = useAuthStore(state => state.hasSubscriptionFeature)
 
   const loadRemarks = async () => {
     const res = await teacherGetClassStudents(formId, 'FORM')
@@ -63,6 +73,15 @@ export default function StaffRemarks() {
       conduct_options: res.conduct_options || []
     })
   }
+
+  // Auto-dismiss floating notifications after 4 seconds
+  useEffect(() => {
+    if (!notification) return
+    const timer = setTimeout(() => {
+      setNotification(null)
+    }, 4000)
+    return () => clearTimeout(timer)
+  }, [notification])
 
   useEffect(() => {
     async function init() {
@@ -207,45 +226,62 @@ export default function StaffRemarks() {
     }
   }
 
-  const handleMagicFill = () => {
-    if (data.is_locked) return
-    const conductRatings = data.conduct_options.length > 0 ? data.conduct_options : fallbackConductRatings
+  const handleMagicFill = async () => {
+    if (data.is_locked || !formId) return
 
-    const randomRemarks = [
-      "A highly disciplined student who shows great promise in academic pursuits.",
-      "Continues to show steady improvement in all areas. Encouraged to keep it up.",
-      "Very attentive in class and participates actively in group discussions.",
-      "A respectful and hardworking student. Maintain the standard.",
-      "Needs to put in more effort in core subjects. Potential is there.",
-      "Exhibits good leadership qualities and works well with peers.",
-      "Consistent performance throughout the term. Keep working hard.",
-      "A creative thinker who approaches problems with unique solutions."
-    ]
+    if (!hasSubscriptionFeature('ai_remarks')) {
+      setPremiumUpsellModalOpen(true)
+      return
+    }
 
-    const randomInterests = [
-      "Football, Chess", "Music, Reading", "Drawing, Gaming", "Swimming, Basketball",
-      "Science Club, Debate", "Singing, Dancing", "Coding, Robotics", "Athletics"
-    ]
+    const pendingStudents = data.students.filter(s => !s.remark || s.remark.trim() === '')
+    if (pendingStudents.length === 0) {
+      setNotification({ type: 'error', message: 'All students already have remarks.' })
+      return
+    }
 
-    setData(prev => ({
-      ...prev,
-      students: prev.students.map(s => {
-        const randomConduct = conductRatings[Math.floor(Math.random() * 3)] // Top 3 ratings
-        const randomRemark = randomRemarks[Math.floor(Math.random() * randomRemarks.length)]
-        const randomInterest = randomInterests[Math.floor(Math.random() * randomInterests.length)]
-
-        return {
-          ...s,
-          conduct: randomConduct,
-          remark: randomRemark,
-          interest: randomInterest,
-          isDirty: true
-        }
+    const studentsMissingConduct = pendingStudents.filter(s => !s.conduct || s.conduct.trim() === '')
+    if (studentsMissingConduct.length > 0) {
+      setNotification({
+        type: 'error',
+        message: `Enter a conduct rating for ${studentsMissingConduct.length} student${studentsMissingConduct.length === 1 ? '' : 's'} before generating remarks.`
       })
-    }))
+      return
+    }
 
-    setNotification({ type: 'success', message: 'Magic! Class remarks populated. Please review and save.' })
-    setTimeout(() => setNotification(null), 3000)
+    try {
+      setIsGeneratingAI(true)
+      const payload = pendingStudents.map(s => ({
+        id: s.id,
+        name: s.name,
+        conduct: s.conduct,
+        interest: s.interest
+      }))
+
+      const res = await teacherGenerateAIRemarks(formId, payload)
+      const aiRemarks = res.remarks || []
+
+      if (aiRemarks.length > 0) {
+        setData(prev => {
+          const next = { ...prev }
+          next.students = next.students.map(s => {
+            const generated = aiRemarks.find(ar => ar.student_id === s.id)
+            if (generated) {
+              return { ...s, remark: generated.remark, isDirty: true }
+            }
+            return s
+          })
+          return next
+        })
+        setNotification({ type: 'success', message: `Magic! AI generated remarks for ${aiRemarks.length} students.` })
+      } else {
+        setNotification({ type: 'error', message: 'AI generation failed or returned no results.' })
+      }
+    } catch (_err) {
+      setNotification({ type: 'error', message: _err?.message || 'Failed to generate AI remarks.' })
+    } finally {
+      setIsGeneratingAI(false)
+    }
   }
 
   if (loading) {
@@ -297,8 +333,18 @@ export default function StaffRemarks() {
     <div className="premium-remarks">
       {notification && (
         <div className={`notification ${notification.type} slide-in`}>
-          {notification.type === 'success' ? <CheckCircle2 size={18} /> : <AlertCircle size={18} />}
-          {notification.message}
+          <div className="notification-content">
+            {notification.type === 'success' ? <CheckCircle2 size={18} /> : <AlertCircle size={18} />}
+            <span>{notification.message}</span>
+          </div>
+          <button 
+            type="button" 
+            className="btn-notification-close" 
+            onClick={() => setNotification(null)}
+            title="Dismiss notification"
+          >
+            <X size={14} />
+          </button>
         </div>
       )}
 
@@ -334,6 +380,72 @@ export default function StaffRemarks() {
         </div>
       </PremiumModal>
 
+      <PremiumModal
+        isOpen={premiumUpsellModalOpen}
+        onClose={() => setPremiumUpsellModalOpen(false)}
+        title={upsellFeature === 'ai_remarks' ? "Upgrade to Super Intelligence" : "Upgrade to Convenience Plan"}
+        size="medium"
+        closeOnOverlayClick={true}
+        footer={(
+          <div className="u-flex u-justify-end u-gap-2">
+            <button
+              className="btn-premium"
+              onClick={() => {
+                setPremiumUpsellModalOpen(false)
+              }}
+              type="button"
+            >
+              Close
+            </button>
+          </div>
+        )}
+      >
+        <div className="u-flex u-flex-col u-gap-2">
+          {upsellFeature === 'ai_remarks' ? (
+            <>
+              <p>
+                The <strong>AI Remarks Auto-Fill</strong> feature is not included in your current subscription plan.
+              </p>
+              <div style={{ padding: '12px', backgroundColor: 'var(--surface-2)', borderRadius: '8px', borderLeft: '3px solid #10b981', margin: '8px 0' }}>
+                <p style={{ margin: 0, fontSize: '0.9rem', color: 'var(--text-secondary)' }}>
+                  <em>💡 Sneak Peek: With AI Remarks, you can instantly generate personalized, context-aware narrative comments for every student with one click.</em>
+                </p>
+              </div>
+              <p>
+                Please contact your school administrator to upgrade to the <strong>Super Intelligence</strong> package to unlock one-click AI narrative grading.
+              </p>
+            </>
+          ) : (
+            <>
+              <p>
+                The <strong>Excel Remarks Upload</strong> feature is not included in your current subscription plan.
+              </p>
+              <div style={{ padding: '12px', backgroundColor: 'var(--surface-2)', borderRadius: '8px', borderLeft: '3px solid #3b82f6', margin: '8px 0' }}>
+                <p style={{ margin: 0, fontSize: '0.9rem', color: 'var(--text-secondary)' }}>
+                  <em>💡 Sneak Peek: With Excel Remarks Upload, you can download a template and quickly paste in remarks offline before uploading to instantly update the whole class.</em>
+                </p>
+              </div>
+              <p>
+                Please contact your school administrator to upgrade to the <strong>Convenience</strong> or <strong>Super Intelligence</strong> package to unlock bulk offline updates.
+              </p>
+            </>
+          )}
+        </div>
+      </PremiumModal>
+
+      <PremiumModal
+        isOpen={isGeneratingAI}
+        onClose={() => {}}
+        title="AI Remarks Generation"
+        size="medium"
+        closeOnOverlayClick={false}
+      >
+        <AILoadingProgress 
+          title="Preparing student remarks"
+          subtitle="Reviewing the available student records."
+        />
+      </PremiumModal>
+
       <header className="remarks-header">
         <div className="header-left">
           <button className="btn-back-circle" onClick={() => navigate(PATHS.COMMON.DASHBOARD)}>
@@ -361,30 +473,47 @@ export default function StaffRemarks() {
               id="remarks-template-upload"
               accept=".xlsx"
               hidden
-              disabled={isImporting || data.is_locked}
+              disabled={isImporting || data.is_locked || !hasSubscriptionFeature('grade_entry_excel')}
               onChange={handleImportTemplate}
             />
             <label
-              htmlFor="remarks-template-upload"
-              className={`btn-template-action ${isImporting || data.is_locked ? 'disabled' : ''}`}
-              title="Import completed remarks template"
+              htmlFor={hasSubscriptionFeature('grade_entry_excel') ? "remarks-template-upload" : undefined}
+              className={`btn-template-action ${(isImporting || data.is_locked) ? 'importing' : ''}`}
+              title={hasSubscriptionFeature('grade_entry_excel') ? "Upload remarks template" : "Upload Remarks (Premium Required)"}
+              onClick={() => {
+                if (!hasSubscriptionFeature('grade_entry_excel')) {
+                  setUpsellFeature('grade_entry_excel');
+                  setPremiumUpsellModalOpen(true);
+                }
+              }}
+              style={!hasSubscriptionFeature('grade_entry_excel') ? { filter: 'grayscale(0.8)', opacity: 0.8, cursor: 'pointer' } : {}}
             >
               {isImporting ? <Loader2 className="spinner-small" /> : <Upload size={16} />}
               <span className="btn-text-desktop">
-                {isImporting && importProgress.total > 0
-                  ? `${importProgress.current}/${importProgress.total}`
-                  : isImporting ? 'Importing...' : 'Import'}
+                {isImporting ? 'Importing...' : 'Import'}
               </span>
+              {!hasSubscriptionFeature('grade_entry_excel') && <span style={{ fontSize: '10px', marginLeft: '4px' }}>🔒</span>}
             </label>
           </div>
           <button
             className="btn-magic-fill"
-            onClick={handleMagicFill}
-            disabled={saving || data.is_locked}
-            title="Auto-generate remarks for all students"
+            onClick={() => {
+              if (!hasSubscriptionFeature('ai_remarks')) {
+                setUpsellFeature('ai_remarks');
+                setPremiumUpsellModalOpen(true);
+                return;
+              }
+              handleMagicFill();
+            }}
+            disabled={saving || data.is_locked || isGeneratingAI}
+            title={hasSubscriptionFeature('ai_remarks') ? "Auto-generate AI remarks for all pending students" : "AI Remarks (Premium Required)"}
+            style={!hasSubscriptionFeature('ai_remarks') ? { filter: 'grayscale(0.8)', opacity: 0.8 } : {}}
           >
-            <Star size={16} />
-            <span className="btn-text-desktop">Magic Fill</span>
+            {isGeneratingAI ? <Loader2 className="spinner-small" /> : <Star size={16} />}
+            <span className="btn-text-desktop">
+              {isGeneratingAI ? 'Generating...' : 'AI Auto-Fill'}
+              {!hasSubscriptionFeature('ai_remarks') && ' 🔒'}
+            </span>
           </button>
           <button
             className="btn-save-premium"
@@ -396,6 +525,28 @@ export default function StaffRemarks() {
           </button>
         </div>
       </header>
+
+      <NeedHelpPanel
+        purpose="AI Auto-Fill helps you write a personalised comment for each student. It looks at the student information already recorded and gives you an editable draft. Nothing is saved automatically."
+        commonTasks={[
+          'Generate comments for students who do not have one yet.',
+          'Read and edit each suggested comment.',
+          'Complete the conduct rating and interests.',
+          'Save the comments after you are satisfied with them.'
+        ]}
+        helpfulTip="The AI is an assistant, not the final decision-maker. Please make sure every comment accurately reflects the student before saving."
+        helpContent={(
+          <div className="remarks-help-method">
+            <h3>How remarks are generated</h3>
+            <p><strong>School work:</strong> the AI looks at how the student performed across the subjects and class activities recorded for the term. It may recognise areas where the student is doing well and areas where more support is needed.</p>
+            <p><strong>Attendance:</strong> the AI considers how regularly the student attended compared with the school days available during the term. It does not treat holidays or closed school days as missed attendance.</p>
+            <p><strong>Progress:</strong> when an earlier term is available, the AI compares the student&apos;s current performance and attendance with that earlier term. It may describe the student as improving, staying steady, or needing additional support.</p>
+            <p><strong>Conduct and interests:</strong> the AI uses the conduct rating and interests entered by the class teacher to make the wording more personal. Conduct is based on the teacher&apos;s observations, not on marks or attendance alone.</p>
+            <p><strong>The final comment:</strong> the AI brings these observations together into a short, encouraging comment with a useful next step. If any data source is unavailable (e.g. no attendance records yet), the AI focuses on what is available.</p>
+            <p><strong>Your review matters:</strong> every AI comment is only a suggestion. Read it carefully, correct anything that is not accurate, and save it only when it represents the student fairly.</p>
+          </div>
+        )}
+      />
 
       {importResult && (
         <div className={`remarks-import-banner ${importResult.success ? 'success' : 'error'}`}>
@@ -565,6 +716,7 @@ export default function StaffRemarks() {
           </div>
         </div>
       )}
+
     </div>
   )
 }

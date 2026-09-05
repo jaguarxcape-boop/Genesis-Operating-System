@@ -89,3 +89,22 @@ class AdminProfileAdmin(TenantAwareAdminMixin, admin.ModelAdmin):
     search_fields = ['user__last_name', 'user__first_name']
 
 safe_register(AdminProfile, AdminProfileAdmin)
+
+from .models import SchoolSubscription, SubscriptionPlan, SubscriptionFeature
+
+class SubscriptionFeatureAdmin(admin.ModelAdmin):
+    list_display = ['name', 'code']
+    search_fields = ['name', 'code']
+
+class SubscriptionPlanAdmin(admin.ModelAdmin):
+    list_display = ['name']
+    filter_horizontal = ['features']
+
+class SchoolSubscriptionAdmin(admin.ModelAdmin):
+    list_display = ['school', 'status', 'plan', 'price_per_student']
+    list_filter = ['status', 'plan']
+    search_fields = ['school__name']
+
+safe_register(SubscriptionFeature, SubscriptionFeatureAdmin)
+safe_register(SubscriptionPlan, SubscriptionPlanAdmin)
+safe_register(SchoolSubscription, SchoolSubscriptionAdmin)

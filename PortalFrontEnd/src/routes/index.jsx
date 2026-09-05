@@ -14,10 +14,20 @@ const FallbackLoader = () => (
     </div>
 );
 
+const ADMIN_CAPABILITIES = [
+    'academics.manage_academics', 'academics.manage_timetables', 'academics.manage_grading',
+    'exams.manage_mock_exams', 'students.manage_admissions_records', 'students.manage_discipline',
+    'staff.manage_staff', 'finance.manage_collections', 'finance.manage_billing',
+    'finance.manage_student_accounts', 'finance.manage_accounting_reports', 'finance.manage_payroll',
+    'attendance.manage_attendance', 'communications.manage_communications',
+    'accounts.manage_roles_users', 'accounts.manage_school_settings',
+];
+
 // -------------------------------------------------------------
 // LAZY-LOADED ROUTE NODES (Split Bundles!)
 // -------------------------------------------------------------
 const Login = lazy(() => import('../pages/Auth/Login'));
+const VerifyGuardianEmail = lazy(() => import('../pages/Auth/VerifyGuardianEmail'));
 const Dashboard = lazy(() => import('../pages/Common/Dashboard'));
 const FAQPage = lazy(() => import('../pages/Common/FAQPage'));
 const NotFound = lazy(() => import('../pages/Common/NotFound')); // Ensure this exists
@@ -43,6 +53,7 @@ const StudentAttendance = lazy(() => import('../pages/Student/StudentAttendance'
 const StudentRemarks = lazy(() => import('../pages/Student/StudentRemarks'));
 const StudentProfile = lazy(() => import('../pages/Student/StudentProfile'));
 const StudentReportCard = lazy(() => import('../pages/Student/StudentReportCard'));
+const StudentAnalytics = lazy(() => import('../pages/Student/StudentAnalytics'));
 
 // Staff Pages
 const StaffDashboard = lazy(() => import('../pages/Staff/StaffDashboard'));
@@ -76,6 +87,7 @@ const AcademicsManager = lazy(() => import('../pages/Admin/AcademicsManager'));
 const AssignmentManager = lazy(() => import('../pages/Admin/AssignmentManager'));
 const AdminEnrollments = lazy(() => import('../pages/Admin/AdminEnrollments'));
 const AdminProfile = lazy(() => import('../pages/Admin/AdminProfile'));
+const InstitutionalProfile = lazy(() => import('../pages/Admin/InstitutionalProfile'));
 const DisputeSettlement = lazy(() => import('../pages/Admin/Finance/DisputeSettlement'));
 const ResultsClearance = lazy(() => import('../pages/Admin/ResultsClearance'));
 const DisciplinaryManager = lazy(() => import('../pages/Admin/DisciplinaryManager'));
@@ -84,6 +96,7 @@ const AdminArchives = lazy(() => import('../pages/Admin/AdminArchives'));
 const SubscriptionDashboard = lazy(() => import('../pages/Admin/Billing/SubscriptionDashboard'));
 const AcademicCrudHub = lazy(() => import('../pages/Admin/AcademicCrudHub'));
 const AdminAttendanceMonitor = lazy(() => import('../pages/Admin/AdminAttendanceMonitor'));
+const AdminAttendanceConfig = lazy(() => import('../pages/Admin/AdminAttendanceConfig'));
 const ReportCardTemplateGallery = lazy(() => import('../pages/Admin/ReportCardTemplateGallery'));
 const CashierOperations = lazy(() => import('../pages/Finance/Cashier/CashierOperations'));
 const SessionHistory = lazy(() => import('../pages/Finance/Cashier/SessionHistory'));
@@ -164,6 +177,7 @@ export const router = createBrowserRouter([
     // Public / Fallback
     { path: PATHS.MARKETING.HOME, element: <Navigate to={PATHS.COMMON.DASHBOARD} replace /> },
     { path: PATHS.AUTH.LOGIN, element: <SuspenseWrapper><Login /></SuspenseWrapper> },
+    { path: PATHS.AUTH.VERIFY_GUARDIAN_EMAIL, element: <SuspenseWrapper><VerifyGuardianEmail /></SuspenseWrapper> },
     { path: PATHS.AMBASSADOR.APPLY, element: <SuspenseWrapper><AmbassadorApplication /></SuspenseWrapper> },
     
     // Marketing Routing Domain
@@ -206,6 +220,7 @@ export const router = createBrowserRouter([
                     { path: PATHS.STUDENT.ATTENDANCE, element: <SuspenseWrapper><StudentAttendance /></SuspenseWrapper> },
                     { path: PATHS.STUDENT.REMARKS, element: <SuspenseWrapper><StudentRemarks /></SuspenseWrapper> },
                     { path: PATHS.STUDENT.PROFILE, element: <SuspenseWrapper><StudentProfile /></SuspenseWrapper> },
+                    { path: PATHS.STUDENT.ANALYTICS, element: <SuspenseWrapper><StudentAnalytics /></SuspenseWrapper> },
                     { path: PATHS.STUDENT.REPORT_CARD_ACTIVE, element: <SuspenseWrapper><StudentReportCard /></SuspenseWrapper> },
                     { path: PATHS.STUDENT.REPORT_CARD(), element: <SuspenseWrapper><StudentReportCard /></SuspenseWrapper> }, // Dynamic Param
                     { path: PATHS.STUDENT.FINANCE, element: <SuspenseWrapper><WardFinanceDashboard /></SuspenseWrapper> },
@@ -221,7 +236,7 @@ export const router = createBrowserRouter([
                     { path: PATHS.STAFF.GRADES(), element: <SuspenseWrapper><StaffGradeEntry /></SuspenseWrapper> },
                     { path: PATHS.STAFF.GRADES_FORM(), element: <SuspenseWrapper><StaffGradeEntry /></SuspenseWrapper> },
                     { path: PATHS.STAFF.ATTENDANCE(), element: <SuspenseWrapper><AttendanceRegister /></SuspenseWrapper> },
-                    // { path: PATHS.STAFF.REMARKS(), element: <SuspenseWrapper><StaffRemarks /></SuspenseWrapper> },
+                    { path: PATHS.STAFF.REMARKS(), element: <SuspenseWrapper><StaffRemarks /></SuspenseWrapper> },
                     { path: PATHS.STAFF.CLASS_OVERVIEW(), element: <SuspenseWrapper><StaffClassOverview /></SuspenseWrapper> },
                     { path: PATHS.STAFF.ANALYTICS(), element: <SuspenseWrapper><StaffAssignmentAnalytics /></SuspenseWrapper> },
                     { path: PATHS.STAFF.PROFILE, element: <SuspenseWrapper><StaffProfile /></SuspenseWrapper> },
@@ -260,33 +275,33 @@ export const router = createBrowserRouter([
             // Admin-Only Routing Domain
             {
                 element: (
-                    <ProtectedRoute requiredRole="ADMIN" allowStaffWithPerms={true}>
+                    <ProtectedRoute requiredAnyPermission={ADMIN_CAPABILITIES}>
                         <SetupGuard />
                     </ProtectedRoute>
                 ), // Intercepts Admin pages natively inside Layout
                 children: [
                     { path: PATHS.ADMIN.DASHBOARD, element: <SuspenseWrapper><AdminDashboard /></SuspenseWrapper> },
-                    { path: PATHS.ADMIN.SECURITY_LOGS, element: <SuspenseWrapper><AdminSecurityLogs /></SuspenseWrapper> },
+                    { path: PATHS.ADMIN.SECURITY_LOGS, element: <ProtectedRoute requiredPermission="accounts.manage_school_settings"><SuspenseWrapper><AdminSecurityLogs /></SuspenseWrapper></ProtectedRoute> },
                     { path: PATHS.ADMIN.GRADING_SETTINGS, element: <ProtectedRoute requiredPermission="academics.manage_academics"><SuspenseWrapper><AdminGradingSettings /></SuspenseWrapper></ProtectedRoute> },
                     
                     // Finance Routing Domain
                     { path: PATHS.ADMIN.FINANCE_BASE, element: <Navigate to={PATHS.ADMIN.FINANCE_HUB} replace /> },
-                    { path: PATHS.ADMIN.FINANCE_HUB, element: <ProtectedRoute requiredPermission="finance.view_dashboard"><SuspenseWrapper><FinanceHub /></SuspenseWrapper></ProtectedRoute> },
-                    { path: PATHS.ADMIN.FINANCE_SETTINGS, element: <ProtectedRoute requiredPermission="manage_school_settings"><SuspenseWrapper><FinanceSettings /></SuspenseWrapper></ProtectedRoute> },
-                    { path: PATHS.ADMIN.COMMUNICATIONS, element: <ProtectedRoute allowStaffWithPerms={true}><SuspenseWrapper><CommunicationsHub /></SuspenseWrapper></ProtectedRoute> },
-                    { path: PATHS.ADMIN.FINANCE_STUDENT, element: <ProtectedRoute requiredPermission="finance.view_student_accounts"><SuspenseWrapper><StudentFinanceList /></SuspenseWrapper></ProtectedRoute> },
-                    { path: PATHS.ADMIN.FINANCE_STUDENT_LEDGER(), element: <ProtectedRoute requiredPermission="finance.view_student_accounts"><SuspenseWrapper><StudentLedger /></SuspenseWrapper></ProtectedRoute> },
-                    { path: PATHS.ADMIN.FINANCE_FEE_CATEGORIES, element: <ProtectedRoute requiredPermission="finance.view_fee_categories"><SuspenseWrapper><FeeCategoryManager /></SuspenseWrapper></ProtectedRoute> },
-                    { path: PATHS.ADMIN.FINANCE_FEE_STRUCTURES, element: <ProtectedRoute requiredPermission="finance.view_fee_structures"><SuspenseWrapper><FeeStructureManager /></SuspenseWrapper></ProtectedRoute> },
-                    { path: PATHS.ADMIN.FINANCE_CHARGES, element: <ProtectedRoute requiredPermission="finance.view_student_charges"><SuspenseWrapper><StudentCharges /></SuspenseWrapper></ProtectedRoute> },
+                    { path: PATHS.ADMIN.FINANCE_HUB, element: <ProtectedRoute requiredAnyPermission={['finance.manage_collections', 'finance.manage_billing', 'finance.manage_student_accounts', 'finance.manage_accounting_reports', 'finance.manage_payroll']}><SuspenseWrapper><FinanceHub /></SuspenseWrapper></ProtectedRoute> },
+                    { path: PATHS.ADMIN.FINANCE_SETTINGS, element: <ProtectedRoute requiredPermission="accounts.manage_school_settings"><SuspenseWrapper><FinanceSettings /></SuspenseWrapper></ProtectedRoute> },
+                    { path: PATHS.ADMIN.COMMUNICATIONS, element: <ProtectedRoute requiredPermission="communications.manage_communications"><SuspenseWrapper><CommunicationsHub /></SuspenseWrapper></ProtectedRoute> },
+                    { path: PATHS.ADMIN.FINANCE_STUDENT, element: <ProtectedRoute requiredPermission="finance.manage_student_accounts"><SuspenseWrapper><StudentFinanceList /></SuspenseWrapper></ProtectedRoute> },
+                    { path: PATHS.ADMIN.FINANCE_STUDENT_LEDGER(), element: <ProtectedRoute requiredPermission="finance.manage_student_accounts"><SuspenseWrapper><StudentLedger /></SuspenseWrapper></ProtectedRoute> },
+                    { path: PATHS.ADMIN.FINANCE_FEE_CATEGORIES, element: <ProtectedRoute requiredPermission="finance.manage_billing"><SuspenseWrapper><FeeCategoryManager /></SuspenseWrapper></ProtectedRoute> },
+                    { path: PATHS.ADMIN.FINANCE_FEE_STRUCTURES, element: <ProtectedRoute requiredPermission="finance.manage_billing"><SuspenseWrapper><FeeStructureManager /></SuspenseWrapper></ProtectedRoute> },
+                    { path: PATHS.ADMIN.FINANCE_CHARGES, element: <ProtectedRoute requiredPermission="finance.manage_billing"><SuspenseWrapper><StudentCharges /></SuspenseWrapper></ProtectedRoute> },
                     { path: PATHS.ADMIN.FINANCE_PAYMENTS, element: <ProtectedRoute requiredPermission={['finance.manage_collections', 'finance.record_payment', 'finance.view_payments']}><SuspenseWrapper><PaymentPortal /></SuspenseWrapper></ProtectedRoute> },
                     { path: PATHS.ADMIN.FINANCE_CASHIER, element: <ProtectedRoute requiredPermission={['finance.open_cash_session', 'finance.manage_collections']}><SuspenseWrapper><CashierOperations /></SuspenseWrapper></ProtectedRoute> },
-                    { path: PATHS.ADMIN.FINANCE_ADJUSTMENTS, element: <ProtectedRoute requiredPermission="finance.create_adjustment"><SuspenseWrapper><AdjustmentList /></SuspenseWrapper></ProtectedRoute> },
+                    { path: PATHS.ADMIN.FINANCE_ADJUSTMENTS, element: <ProtectedRoute requiredPermission={['finance.manage_student_accounts', 'finance.create_adjustment']}><SuspenseWrapper><AdjustmentList /></SuspenseWrapper></ProtectedRoute> },
                     
                     // Legacy/Existing Finance paths (redirected/updated)
-                    { path: PATHS.ADMIN.FINANCE_CASHIER_HISTORY, element: <ProtectedRoute requiredPermission="finance.view_reports"><SuspenseWrapper><SessionHistory /></SuspenseWrapper></ProtectedRoute> },
-                    { path: PATHS.ADMIN.FINANCE_ADJUSTMENTS_CREATE, element: <ProtectedRoute requiredPermission="finance.create_adjustment"><SuspenseWrapper><CreateAdjustment /></SuspenseWrapper></ProtectedRoute> },
-                    { path: PATHS.ADMIN.FINANCE_ADJUSTMENTS_QUEUE, element: <ProtectedRoute requiredPermission="finance.approve_adjustment"><SuspenseWrapper><ApprovalQueue /></SuspenseWrapper></ProtectedRoute> },
+                    { path: PATHS.ADMIN.FINANCE_CASHIER_HISTORY, element: <ProtectedRoute requiredPermission={['finance.view_reports', 'finance.manage_collections']}><SuspenseWrapper><SessionHistory /></SuspenseWrapper></ProtectedRoute> },
+                    { path: PATHS.ADMIN.FINANCE_ADJUSTMENTS_CREATE, element: <ProtectedRoute requiredPermission={['finance.manage_student_accounts', 'finance.create_adjustment']}><SuspenseWrapper><CreateAdjustment /></SuspenseWrapper></ProtectedRoute> },
+                    { path: PATHS.ADMIN.FINANCE_ADJUSTMENTS_QUEUE, element: <ProtectedRoute requiredPermission={['finance.manage_student_accounts', 'finance.approve_adjustment', 'finance.approve_expenses']}><SuspenseWrapper><ApprovalQueue /></SuspenseWrapper></ProtectedRoute> },
 
                     // Accounting Core (Phase 7)
                     { path: PATHS.ADMIN.FINANCE_ACCOUNTING_COA, element: <ProtectedRoute requiredPermission="finance.view_chart_of_accounts"><SuspenseWrapper><ChartOfAccounts /></SuspenseWrapper></ProtectedRoute> },
@@ -324,38 +339,40 @@ export const router = createBrowserRouter([
                     { path: PATHS.ADMIN.FINANCE_SETTLEMENTS, element: <ProtectedRoute requiredPermission="finance.view_settlement_reports"><SuspenseWrapper><SettlementReports /></SuspenseWrapper></ProtectedRoute> },
 
                     // Payroll (Phase 13)
-                    { path: '/admin/finance/payroll', element: <Navigate to={PATHS.ADMIN.FINANCE_PAYROLL_DASHBOARD} replace /> },
+                    { path: '/admin/finance/payroll', element: <Navigate to={PATHS.ADMIN.FINANCE_HUB} replace /> },
 
                     // Phase 14 - Procurement, AP & Inventory
-                    { path: '/admin/finance/procurement', element: <Navigate to={PATHS.ADMIN.FINANCE_PROCUREMENT_DASHBOARD} replace /> },
-                    { path: '/admin/finance/accounts-payable', element: <Navigate to={PATHS.ADMIN.FINANCE_AP_INVOICES} replace /> },
+                    { path: '/admin/finance/procurement', element: <Navigate to={PATHS.ADMIN.FINANCE_HUB} replace /> },
+                    { path: '/admin/finance/accounts-payable', element: <Navigate to={PATHS.ADMIN.FINANCE_HUB} replace /> },
                     { path: '/admin/inventory', element: <Navigate to={PATHS.ADMIN.INVENTORY_DASHBOARD} replace /> },
                     { path: PATHS.ADMIN.INVENTORY_DASHBOARD, element: <ProtectedRoute requiredPermission="finance.manage_stock"><SuspenseWrapper><StockDashboard /></SuspenseWrapper></ProtectedRoute> },
 
                     // Phase 15 - Enterprise Budgeting, Assets, Grants & Executive Dashboard
-                    { path: '/admin/finance/budgeting', element: <Navigate to={PATHS.ADMIN.FINANCE_BUDGET_LIST} replace /> },
-                    { path: '/admin/finance/assets', element: <Navigate to={PATHS.ADMIN.FINANCE_ASSET_REGISTER} replace /> },
-                    { path: '/admin/finance/grants', element: <Navigate to={PATHS.ADMIN.FINANCE_GRANT_LIST} replace /> },
+                    { path: '/admin/finance/budgeting', element: <Navigate to={PATHS.ADMIN.FINANCE_HUB} replace /> },
+                    { path: '/admin/finance/assets', element: <Navigate to={PATHS.ADMIN.FINANCE_HUB} replace /> },
+                    { path: '/admin/finance/grants', element: <Navigate to={PATHS.ADMIN.FINANCE_HUB} replace /> },
 
                     { path: PATHS.ADMIN.END_CYCLE, element: <ProtectedRoute requiredPermission="academics.manage_academics"><SuspenseWrapper><EndCycleDashboard /></SuspenseWrapper></ProtectedRoute> },
-                    { path: PATHS.ADMIN.PEOPLE, element: <ProtectedRoute requiredPermission={['staff.manage_staff_records', 'students.manage_student_records']}><SuspenseWrapper><PeopleManager /></SuspenseWrapper></ProtectedRoute> },
-                    { path: PATHS.ADMIN.ROLES, element: <ProtectedRoute requiredPermission="accounts.manage_users_roles"><SuspenseWrapper><AdminRoles /></SuspenseWrapper></ProtectedRoute> },
-                    { path: PATHS.ADMIN.PERMISSIONS, element: <ProtectedRoute requiredPermission="accounts.manage_users_roles"><SuspenseWrapper><AdminPermissions /></SuspenseWrapper></ProtectedRoute> },
-                    { path: PATHS.ADMIN.DEPARTMENTS, element: <ProtectedRoute requiredPermission={['academics.manage_curriculum', 'academics.manage_academics']}><SuspenseWrapper><DepartmentManager /></SuspenseWrapper></ProtectedRoute> },
+                    { path: PATHS.ADMIN.PEOPLE, element: <ProtectedRoute requiredPermission={['staff.manage_staff', 'students.manage_admissions_records']}><SuspenseWrapper><PeopleManager /></SuspenseWrapper></ProtectedRoute> },
+                    { path: PATHS.ADMIN.ROLES, element: <ProtectedRoute requiredPermission="accounts.manage_roles_users"><SuspenseWrapper><AdminRoles /></SuspenseWrapper></ProtectedRoute> },
+                    { path: PATHS.ADMIN.PERMISSIONS, element: <ProtectedRoute requiredPermission="accounts.manage_roles_users"><SuspenseWrapper><AdminPermissions /></SuspenseWrapper></ProtectedRoute> },
+                    { path: PATHS.ADMIN.DEPARTMENTS, element: <ProtectedRoute requiredPermission="academics.manage_academics"><SuspenseWrapper><DepartmentManager /></SuspenseWrapper></ProtectedRoute> },
                     { path: PATHS.ADMIN.ACADEMICS, element: <ProtectedRoute requiredPermission="academics.manage_academics"><SuspenseWrapper><AcademicsManager /></SuspenseWrapper></ProtectedRoute> },
                     { path: PATHS.ADMIN.ASSIGNMENTS, element: <ProtectedRoute requiredPermission="academics.manage_timetables"><SuspenseWrapper><AssignmentManager /></SuspenseWrapper></ProtectedRoute> },
-                    { path: PATHS.ADMIN.ENROLLMENTS, element: <ProtectedRoute requiredPermission="students.manage_student_records"><SuspenseWrapper><AdminEnrollments /></SuspenseWrapper></ProtectedRoute> },
-                    { path: PATHS.ADMIN.PROFILE, element: <SuspenseWrapper><AdminProfile /></SuspenseWrapper> },
+                    { path: PATHS.ADMIN.ENROLLMENTS, element: <ProtectedRoute requiredPermission="students.manage_admissions_records"><SuspenseWrapper><AdminEnrollments /></SuspenseWrapper></ProtectedRoute> },
+                    { path: PATHS.ADMIN.PROFILE, element: <ProtectedRoute requiredPermission="accounts.manage_school_settings"><SuspenseWrapper><AdminProfile /></SuspenseWrapper></ProtectedRoute> },
+                    { path: PATHS.ADMIN.SCHOOL_PROFILE, element: <ProtectedRoute requiredPermission="accounts.manage_school_settings"><SuspenseWrapper><InstitutionalProfile /></SuspenseWrapper></ProtectedRoute> },
                     { path: PATHS.ADMIN.DISPUTES, element: <ProtectedRoute requiredPermission="manage_disputes"><SuspenseWrapper><DisputeSettlement /></SuspenseWrapper></ProtectedRoute> },
                     { path: PATHS.ADMIN.RESULTS_CLEARANCE, element: <SuspenseWrapper><ResultsClearance /></SuspenseWrapper> },
-                    { path: PATHS.ADMIN.DISCIPLINARY, element: <ProtectedRoute requiredPermission="students.manage_student_discipline"><SuspenseWrapper><DisciplinaryManager /></SuspenseWrapper></ProtectedRoute> },
-                    { path: PATHS.ADMIN.MOCK_EXAMS, element: <SuspenseWrapper><MockExamManager /></SuspenseWrapper> },
-                    { path: PATHS.ADMIN.ACADEMIC_CRUD, element: <SuspenseWrapper><AcademicCrudHub /></SuspenseWrapper> },
-                    { path: PATHS.ADMIN.ATTENDANCE_REVIEW, element: <SuspenseWrapper><AdminAttendanceMonitor /></SuspenseWrapper> },
-                    { path: PATHS.ADMIN.REPORT_CARD_TEMPLATES, element: <SuspenseWrapper><ReportCardTemplateGallery /></SuspenseWrapper> },
-                    { path: PATHS.ADMIN.ARCHIVES_BASE, element: <SuspenseWrapper><AdminArchives /></SuspenseWrapper> },
-                    { path: PATHS.ADMIN.ARCHIVES_YEAR(), element: <SuspenseWrapper><AdminArchives /></SuspenseWrapper> },
-                    { path: PATHS.ADMIN.BILLING, element: <SuspenseWrapper><SubscriptionDashboard /></SuspenseWrapper> },
+                    { path: PATHS.ADMIN.DISCIPLINARY, element: <ProtectedRoute requiredPermission="students.manage_discipline"><SuspenseWrapper><DisciplinaryManager /></SuspenseWrapper></ProtectedRoute> },
+                    { path: PATHS.ADMIN.MOCK_EXAMS, element: <ProtectedRoute requiredPermission="exams.manage_mock_exams"><SuspenseWrapper><MockExamManager /></SuspenseWrapper></ProtectedRoute> },
+                    { path: PATHS.ADMIN.ACADEMIC_CRUD, element: <ProtectedRoute requiredPermission="academics.manage_academics"><SuspenseWrapper><AcademicCrudHub /></SuspenseWrapper></ProtectedRoute> },
+                    { path: PATHS.ADMIN.ATTENDANCE_REVIEW, element: <ProtectedRoute requiredPermission="attendance.manage_attendance"><SuspenseWrapper><AdminAttendanceMonitor /></SuspenseWrapper></ProtectedRoute> },
+                    { path: PATHS.ADMIN.ATTENDANCE_CONFIG, element: <ProtectedRoute requiredPermission="attendance.manage_attendance"><SuspenseWrapper><AdminAttendanceConfig /></SuspenseWrapper></ProtectedRoute> },
+                    { path: PATHS.ADMIN.REPORT_CARD_TEMPLATES, element: <ProtectedRoute requiredPermission="academics.manage_grading"><SuspenseWrapper><ReportCardTemplateGallery /></SuspenseWrapper></ProtectedRoute> },
+                    { path: PATHS.ADMIN.ARCHIVES_BASE, element: <ProtectedRoute requiredPermission="accounts.manage_school_settings"><SuspenseWrapper><AdminArchives /></SuspenseWrapper></ProtectedRoute> },
+                    { path: PATHS.ADMIN.ARCHIVES_YEAR(), element: <ProtectedRoute requiredPermission="accounts.manage_school_settings"><SuspenseWrapper><AdminArchives /></SuspenseWrapper></ProtectedRoute> },
+                    { path: PATHS.ADMIN.BILLING, element: <ProtectedRoute requiredPermission="accounts.manage_school_settings"><SuspenseWrapper><SubscriptionDashboard /></SuspenseWrapper></ProtectedRoute> },
                     { path: "/admin", element: <Navigate to={PATHS.ADMIN.DASHBOARD} replace /> }
                 ]
             }

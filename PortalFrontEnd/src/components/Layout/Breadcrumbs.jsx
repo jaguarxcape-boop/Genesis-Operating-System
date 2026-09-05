@@ -24,6 +24,31 @@ const routeLabels = {
   'grading-settings': 'Calibrations'
 }
 
+const navigableBreadcrumbPaths = new Set([
+  PATHS.COMMON.DASHBOARD,
+  PATHS.COMMON.FAQ,
+  PATHS.STUDENT.DASHBOARD,
+  PATHS.STUDENT.SUBJECTS,
+  PATHS.STUDENT.RESULTS,
+  PATHS.STUDENT.ATTENDANCE,
+  PATHS.STUDENT.REMARKS,
+  PATHS.STUDENT.PROFILE,
+  PATHS.STUDENT.FINANCE,
+  PATHS.STAFF.DASHBOARD,
+  PATHS.STAFF.ASSIGNMENTS,
+  PATHS.STAFF.PROFILE,
+  PATHS.STAFF.AUDIT_LOG,
+  PATHS.ADMIN.DASHBOARD,
+  PATHS.ADMIN.FINANCE_BASE,
+  PATHS.ADMIN.FINANCE_HUB,
+  PATHS.ADMIN.ACADEMICS_BASE,
+  PATHS.ADMIN.PEOPLE_BASE,
+  PATHS.ADMIN.ENROLLMENTS,
+  PATHS.ADMIN.ASSIGNMENTS,
+  PATHS.ADMIN.PROFILE,
+  PATHS.ADMIN.ARCHIVES_BASE,
+])
+
 export default function Breadcrumbs() {
   const location = useLocation()
   
@@ -51,6 +76,7 @@ export default function Breadcrumbs() {
           const routeTo = `/${pathnames.slice(0, index + 1).join('/')}`
           const isLast = index === pathnames.length - 1
           const label = getLabel(name)
+          const canNavigate = navigableBreadcrumbPaths.has(routeTo)
 
           // Skip root "teacher" or "admin" if we are already showing "Dashboard" as root
           if ((name === 'teacher' || name === 'admin' || name === 'student') && index === 0) return null
@@ -58,7 +84,7 @@ export default function Breadcrumbs() {
           return (
             <li key={name} className="breadcrumb-item">
               <ChevronRight size={14} className="breadcrumb-separator" />
-              {isLast ? (
+              {isLast || !canNavigate ? (
                 <span className="breadcrumb-current">{label}</span>
               ) : (
                 <Link to={routeTo} className="breadcrumb-link">

@@ -18,12 +18,12 @@ class BankAccountViewSet(viewsets.ModelViewSet):
     serializer_class = BankAccountSerializer
     permission_classes = [permissions.IsAuthenticated, HasRequiredPermission]
     required_permissions = {
-        'list': ['finance.access'],
-        'retrieve': ['finance.access'],
-        'create': ['finance.manage_bank_accounts'],
-        'update': ['finance.manage_bank_accounts'],
-        'partial_update': ['finance.manage_bank_accounts'],
-        'destroy': ['finance.manage_bank_accounts'],
+        'list': 'finance.manage_accounting_reports',
+        'retrieve': 'finance.manage_accounting_reports',
+        'create': 'finance.manage_accounting_reports',
+        'update': 'finance.manage_accounting_reports',
+        'partial_update': 'finance.manage_accounting_reports',
+        'destroy': 'finance.manage_accounting_reports',
     }
 
     def get_queryset(self):
@@ -42,7 +42,8 @@ class CashPositionAPIView(APIView):
     """
     Returns total cash across all active bank accounts.
     """
-    permission_classes = [permissions.IsAuthenticated]
+    permission_classes = [permissions.IsAuthenticated, HasRequiredPermission]
+    required_permissions = {'GET': 'finance.manage_accounting_reports'}
 
     def get(self, request):
         accounts = BankAccount.objects.filter(status=BankAccount.Status.ACTIVE)

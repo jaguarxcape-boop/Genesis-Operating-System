@@ -15,3 +15,8 @@ class ProfileMutationThrottle(UserRateThrottle):
 
 class SensitiveUserActionThrottle(UserRateThrottle):
     scope = 'sensitive_user_action'
+
+
+class VisionExtractionThrottle(UserRateThrottle):
+    """Limits paid Gemini vision EXTRACT calls per user (cost-abuse guard)."""
+    scope = 'vision_extraction'

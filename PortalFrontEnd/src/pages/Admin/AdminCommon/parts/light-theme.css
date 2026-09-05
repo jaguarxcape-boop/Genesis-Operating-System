@@ -1,0 +1,310 @@
+﻿/* ==========================================================================
+   AdminCommon Light Theme Overrides (data-theme='light')
+   ==========================================================================
+   Provides light-theme overrides for shared admin components:
+   - Premium tables
+   - Select inputs
+   - Premium inputs
+   - Buttons
+   ========================================================================== */
+
+/* Premium Table System */
+[data-theme='light'] .premium-table th {
+  background: #f1f5f9;
+  color: #475569;
+  border-bottom: 1px solid #e2e8f0;
+}
+
+[data-theme='light'] .premium-table td {
+  color: #1e293b;
+  border-bottom: 1px solid #f1f5f9;
+}
+
+[data-theme='light'] .premium-table tbody tr:hover td {
+  background: #f8fafc;
+}
+/* Select Inputs */
+[data-theme='light'] select,
+[data-theme='light'] select.premium-input-sm {
+  background-color: #ffffff !important;
+  background-image: url("data:image/svg+xml;charset=UTF-8,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%231a5490' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3e%3cpolyline points='6 9 12 15 18 9'%3e%3c/polyline%3e%3c/svg%3e") !important;
+  border: 1px solid #e2e8f0 !important;
+  color: #0f172a !important;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.05) !important;
+}
+
+[data-theme='light'] select:hover,
+[data-theme='light'] select.premium-input-sm:hover {
+  background-color: #f8fafc !important;
+  border-color: rgba(56, 189, 248, 0.45) !important;
+  box-shadow: 0 0 12px rgba(56, 189, 248, 0.1) !important;
+}
+
+[data-theme='light'] select:focus,
+[data-theme='light'] select.premium-input-sm:focus {
+  border-color: #1a5490 !important;
+  box-shadow: 0 0 0 3px rgba(26, 84, 144, 0.15), 0 4px 12px rgba(0, 0, 0, 0.05) !important;
+}
+
+[data-theme='light'] select:disabled,
+[data-theme='light'] select.premium-input-sm:disabled {
+  opacity: 0.5 !important;
+  border-color: #e2e8f0 !important;
+}
+
+[data-theme='light'] select option {
+  background-color: #ffffff !important;
+  color: #0f172a !important;
+}
+
+[data-theme='light'] select option:checked {
+  background-color: #f1f5f9 !important;
+  color: #1a5490 !important;
+}
+
+/* Premium Inputs */
+[data-theme='light'] input.premium-input-sm,
+[data-theme='light'] textarea.premium-input-sm {
+  background-color: #ffffff;
+  border: 1px solid #e2e8f0;
+  color: #0f172a;
+}
+
+[data-theme='light'] input.premium-input-sm:focus,
+[data-theme='light'] textarea.premium-input-sm:focus {
+  border-color: #1a5490;
+  box-shadow: 0 0 0 3px rgba(26, 84, 144, 0.15);
+}
+
+/* Premium Buttons */
+[data-theme='light'] .premium-btn {
+  background: #f8fafc;
+  border-color: #e2e8f0;
+  color: #475569;
+}
+
+[data-theme='light'] .premium-btn:hover {
+  background: #f1f5f9;
+  border-color: #cbd5e1;
+}
+
+[data-theme='light'] .premium-btn--primary {
+  background: linear-gradient(135deg, #1a5490 0%, #2d7bb3 100%);
+  color: #ffffff;
+}
+
+[data-theme='light'] .premium-btn--secondary {
+  background: #f1f5f9;
+  border-color: #e2e8f0;
+  color: #475569;
+}
+
+[data-theme='light'] .premium-btn--danger {
+  background: linear-gradient(135deg, #dc2626 0%, #ef4444 100%);
+  color: #ffffff;
+}
+
+[data-theme='light'] .premium-btn--ghost {
+  background: transparent;
+  border-color: #e2e8f0;
+  color: #64748b;
+}
+
+[data-theme='light'] .premium-btn--ghost:hover {
+  background: #f8fafc;
+  color: #475569;
+}
+/* Admin Container & Sections */
+[data-theme='light'] .admin-container {
+  background: transparent;
+}
+
+[data-theme='light'] .admin-section {
+  background: transparent;
+}
+
+/* Glass Reduced */
+[data-theme='light'] .admin-glass-reduced {
+  background: rgba(255, 255, 255, 0.9) !important;
+  border-color: rgba(15, 23, 42, 0.08) !important;
+  box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.06) !important;
+  backdrop-filter: blur(12px) saturate(140%);
+}
+
+/* Status Badges */
+[data-theme='light'] .status-badge {
+  background: #f1f5f9;
+  color: #475569;
+  border-color: #e2e8f0;
+}
+
+[data-theme='light'] .status-badge--success {
+  background: #f0fdf4;
+  color: #16a34a;
+  border-color: #bbf7d0;
+}
+
+[data-theme='light'] .status-badge--warning {
+  background: #fffbeb;
+  color: #d97706;
+  border-color: #fde68a;
+}
+
+[data-theme='light'] .status-badge--danger {
+  background: #fef2f2;
+  color: #dc2626;
+  border-color: #fecaca;
+}
+
+[data-theme='light'] .status-badge--info {
+  background: #eff6ff;
+  color: #2563eb;
+  border-color: #bfdbfe;
+}
+
+/* Empty States */
+[data-theme='light'] .admin-empty-state {
+  color: #64748b;
+}
+
+[data-theme='light'] .admin-empty-state-icon {
+  color: #cbd5e1;
+}
+
+/* Loading States */
+[data-theme='light'] .admin-loading {
+  color: #64748b;
+}
+
+/* Pagination */
+[data-theme='light'] .admin-pagination {
+  background: #ffffff;
+  border-color: #e2e8f0;
+}
+
+[data-theme='light'] .admin-pagination button {
+  background: #f8fafc;
+  border-color: #e2e8f0;
+  color: #475569;
+}
+
+[data-theme='light'] .admin-pagination button:hover {
+  background: #f1f5f9;
+  border-color: #cbd5e1;
+}
+
+[data-theme='light'] .admin-pagination button.active {
+  background: #1a5490;
+  border-color: #1a5490;
+  color: #ffffff;
+}
+
+/* Filters */
+[data-theme='light'] .admin-filters {
+  background: #ffffff;
+  border-color: #e2e8f0;
+}
+
+[data-theme='light'] .admin-filter-chip {
+  background: #f1f5f9;
+  border-color: #e2e8f0;
+  color: #475569;
+}
+
+[data-theme='light'] .admin-filter-chip:hover {
+  background: #e2e8f0;
+}
+
+[data-theme='light'] .admin-filter-chip.active {
+  background: #1a5490;
+  border-color: #1a5490;
+  color: #ffffff;
+}
+/* Search */
+[data-theme='light'] .admin-search {
+  background: #ffffff;
+  border-color: #e2e8f0;
+  color: #0f172a;
+}
+
+[data-theme='light'] .admin-search::placeholder {
+  color: #94a3b8;
+}
+
+[data-theme='light'] .admin-search:focus {
+  border-color: #1a5490;
+  box-shadow: 0 0 0 3px rgba(26, 84, 144, 0.15);
+}
+
+/* Cards */
+[data-theme='light'] .admin-card {
+  background: #ffffff;
+  border-color: #e2e8f0;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+}
+
+[data-theme='light'] .admin-card:hover {
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.08);
+}
+
+[data-theme='light'] .admin-card-header {
+  border-bottom-color: #f1f5f9;
+}
+
+[data-theme='light'] .admin-card-title {
+  color: #0f172a;
+}
+
+[data-theme='light'] .admin-card-subtitle {
+  color: #64748b;
+}
+
+/* Modals */
+[data-theme='light'] .admin-modal-overlay {
+  background: rgba(15, 23, 42, 0.4);
+}
+
+[data-theme='light'] .admin-modal {
+  background: #ffffff;
+  border-color: #e2e8f0;
+  box-shadow: 0 24px 48px rgba(0, 0, 0, 0.12);
+}
+
+[data-theme='light'] .admin-modal-header {
+  border-bottom-color: #f1f5f9;
+}
+
+[data-theme='light'] .admin-modal-title {
+  color: #0f172a;
+}
+
+[data-theme='light'] .admin-modal-footer {
+  border-top-color: #f1f5f9;
+  background: #f8fafc;
+}
+
+/* Tooltips */
+[data-theme='light'] .admin-tooltip {
+  background: #0f172a;
+  color: #ffffff;
+}
+
+/* Dropdowns */
+[data-theme='light'] .admin-dropdown {
+  background: #ffffff;
+  border-color: #e2e8f0;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.08);
+}
+
+[data-theme='light'] .admin-dropdown-item {
+  color: #475569;
+}
+
+[data-theme='light'] .admin-dropdown-item:hover {
+  background: #f8fafc;
+  color: #0f172a;
+}
+
+[data-theme='light'] .admin-dropdown-divider {
+  background: #f1f5f9;
+}

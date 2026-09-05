@@ -18,7 +18,7 @@ from attendance.models import StudentAttendanceRecord, SchoolCalendarDay
 # from finance.models import StudentLedgerAccount (Finance module disabled)
 from portal.utils.clearance import get_student_clearance
 from portal.api.api_serializers import StudentProfileSummarySerializer
-from portal.api.permissions import IsAcademicSessionActive
+from portal.api.permissions import IsAcademicSessionActive, HasSubscriptionFeature
 
 class StudentProfileView(APIView):
     """
@@ -113,6 +113,8 @@ class StudentProfileView(APIView):
                 'guardian_name': student.guardian_name,
                 'guardian_phone': student.guardian_phone,
                 'guardian_email': student.guardian_email,
+                'is_guardian_email_verified': getattr(student, 'is_guardian_email_verified', False),
+                'guardian_email_verified_at': student.guardian_email_verified_at,
             },
             'active_year': getattr(active_year, 'year', None),
             'active_term': getattr(active_term, 'term', None),
@@ -138,14 +140,35 @@ class StudentProfileView(APIView):
             from django.core.exceptions import ValidationError
             email = request.data['guardian_email']
             if email:
+                email = email.strip().lower()
                 try:
                     validate_email(email)
                 except ValidationError:
                     return Response({"detail": "Invalid email format."}, status=status.HTTP_400_BAD_REQUEST)
+            else:
+                email = None
             
-            student.guardian_email = email
-            student.save(update_fields=['guardian_email', 'updated_at'])
-            return Response({"detail": "Profile updated successfully.", "guardian_email": student.guardian_email})
+            if student.guardian_email != email:
+                student.guardian_email = email
+                student.is_guardian_email_verified = False
+                student.guardian_email_verified_at = None
+                student.guardian_email_otp = None
+                student.guardian_email_token = None
+                student.guardian_email_otp_expires_at = None
+                student.save(update_fields=[
+                    'guardian_email',
+                    'is_guardian_email_verified',
+                    'guardian_email_verified_at',
+                    'guardian_email_otp',
+                    'guardian_email_token',
+                    'guardian_email_otp_expires_at',
+                    'updated_at'
+                ])
+            return Response({
+                "detail": "Profile updated successfully.",
+                "guardian_email": student.guardian_email,
+                "is_guardian_email_verified": student.is_guardian_email_verified
+            })
             
         return Response({"detail": "No valid fields provided for update."}, status=status.HTTP_400_BAD_REQUEST)
 
@@ -286,7 +309,11 @@ class AdminClearanceView(APIView):
     permission_classes = [IsAuthenticated]
 
     def get(self, request):
-        if request.user.role != 'ADMIN':
+        if not (
+            request.user.role == 'ADMIN'
+            or request.user.is_superuser
+            or request.user.has_perm('finance.manage_student_accounts')
+        ):
             return Response({'detail': 'Forbidden'}, status=403)
         
         school = request.user.school
@@ -311,7 +338,11 @@ class AdminClearanceToggleView(APIView):
     permission_classes = [IsAuthenticated]
 
     def post(self, request):
-        if request.user.role != 'ADMIN':
+        if not (
+            request.user.role == 'ADMIN'
+            or request.user.is_superuser
+            or request.user.has_perm('finance.manage_student_accounts')
+        ):
             return Response({'detail': 'Forbidden'}, status=403)
         
         student_id = request.data.get('student_id')
@@ -324,3 +355,54 @@ class AdminClearanceToggleView(APIView):
         student.save()
         
         return Response({'success': True})
+
+
+class StudentAnalyticsView(APIView):
+    """
+    GET /api/student/analytics/
+    Returns personalized exam analytics, Best-6 stanine aggregate,
+    placement readiness tier, core gatekeeper benchmarks, and AI coach recommendations.
+    Enforces student identity isolation and financial clearance check.
+    """
+    permission_classes = [IsAuthenticated, IsAcademicSessionActive, HasSubscriptionFeature('ai_exam_coach')]
+
+    def get(self, request):
+        user = request.user
+        student = None
+        
+        if getattr(user, 'role', '') == 'STUDENT':
+            if not hasattr(user, 'student_profile'):
+                return Response({'detail': 'No student profile found.'}, status=404)
+            student = user.student_profile
+        elif getattr(user, 'role', '') == 'PARENT':
+            from ..models import StudentProfile
+            student = StudentProfile.objects.filter(guardian_email=user.email).first()
+            if not student:
+                return Response({'detail': 'No student profile linked to this guardian account.'}, status=404)
+        elif getattr(user, 'role', '') in ('ADMIN', 'STAFF'):
+            student_id = request.query_params.get('student_id')
+            if not student_id:
+                return Response({'detail': 'student_id parameter required for administrative access.'}, status=400)
+            student = get_object_or_404(StudentProfile, id=student_id)
+        else:
+            return Response({'detail': 'Unauthorized role for analytics access.'}, status=403)
+
+        # 1. Financial Clearance Check
+        clearance = get_student_clearance(student)
+        if not clearance['cleared']:
+            withholding_msg = clearance['message']
+            if clearance['type'] == 'FINANCIAL':
+                withholding_msg = "Your diagnostic analytics are withheld due to outstanding fee arrears. Please settle your account to access your examination insights."
+            return Response({
+                'withheld': True,
+                'withholding_type': clearance['type'],
+                'message': withholding_msg,
+                'balance': clearance.get('balance')
+            }, status=403)
+
+        # 2. Compute calculated analytics. Generate the AI coach only when explicitly requested.
+        from exams.services import compute_student_exam_analytics
+        include_ai = request.query_params.get('include_ai') == '1'
+        analytics_data = compute_student_exam_analytics(student, include_ai_coach=include_ai)
+        return Response(analytics_data)
+

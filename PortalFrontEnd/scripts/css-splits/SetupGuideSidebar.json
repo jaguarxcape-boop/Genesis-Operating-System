@@ -1,0 +1,7 @@
+{
+  "original": "src/components/Admin/SetupGuideSidebar.css",
+  "parts": [
+    { "file": "core.css", "from": 1, "to": 223 },
+    { "file": "light-theme.css", "from": 224 }
+  ]
+}

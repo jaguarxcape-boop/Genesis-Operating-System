@@ -1,0 +1,73 @@
+/* ==========================================================================
+   SetupGuideSidebar Light Theme Overrides (data-theme='light')
+   ========================================================================== */
+
+[data-theme='light'] .setup-guide-sidebar {
+  background: rgba(255, 255, 255, 0.94);
+  border-left-color: #e2e8f0;
+  box-shadow: -20px 0 50px rgba(15, 23, 42, 0.12);
+}
+
+[data-theme='light'] .guide-header {
+  border-bottom-color: #f1f5f9;
+}
+
+[data-theme='light'] .guide-close-btn {
+  background: #f1f5f9;
+  color: #0f172a;
+}
+
+[data-theme='light'] .guide-close-btn:hover {
+  background: #e2e8f0;
+}
+
+[data-theme='light'] .progress-track {
+  background: #e2e8f0;
+}
+
+[data-theme='light'] .group-step-num {
+  background: #f1f5f9;
+  border-color: #e2e8f0;
+  color: #64748b;
+}
+
+[data-theme='light'] .group-icon-frame {
+  background: #f1f5f9;
+}
+
+[data-theme='light'] .group-items {
+  border-left-color: #e2e8f0;
+}
+
+[data-theme='light'] .genesis-item {
+  background: #ffffff;
+  border-color: #e2e8f0;
+}
+
+[data-theme='light'] .genesis-item:hover {
+  background: #f8fafc;
+  border-color: rgba(56, 189, 248, 0.35);
+  box-shadow: 0 8px 20px -8px rgba(15, 23, 42, 0.12);
+}
+
+[data-theme='light'] .genesis-item.ready {
+  background: rgba(16, 185, 129, 0.06);
+  border-color: rgba(16, 185, 129, 0.25);
+}
+
+[data-theme='light'] .empty-box {
+  border-color: #cbd5e1;
+}
+
+[data-theme='light'] .item-label {
+  color: #475569;
+}
+
+[data-theme='light'] .genesis-item.ready .item-label,
+[data-theme='light'] .genesis-item:hover .item-label {
+  color: #0f172a;
+}
+
+[data-theme='light'] .guide-footer {
+  border-top-color: #f1f5f9;
+}

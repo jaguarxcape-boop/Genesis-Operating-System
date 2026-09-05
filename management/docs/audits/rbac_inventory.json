@@ -1,0 +1,1557 @@
+[
+  {
+    "name": "Student Dashboard",
+    "path": "/student/dashboard",
+    "frontend_gate": "requiredRole",
+    "required_permissions": [],
+    "backend_gate": "DashboardView (user.role == 'STUDENT')",
+    "assignable": false,
+    "gap": "none"
+  },
+  {
+    "name": "Student Subjects",
+    "path": "/student/subjects",
+    "frontend_gate": "requiredRole",
+    "required_permissions": [],
+    "backend_gate": "StudentSubjectsView (IsAuthenticated, IsAcademicSessionActive)",
+    "assignable": false,
+    "gap": "none"
+  },
+  {
+    "name": "Student Attendance",
+    "path": "/student/attendance",
+    "frontend_gate": "requiredRole",
+    "required_permissions": [],
+    "backend_gate": "StudentAttendanceView (IsAuthenticated, IsAcademicSessionActive)",
+    "assignable": false,
+    "gap": "none"
+  },
+  {
+    "name": "Student Remarks",
+    "path": "/student/remarks",
+    "frontend_gate": "requiredRole",
+    "required_permissions": [],
+    "backend_gate": "StudentRemarksView (IsAuthenticated, IsAcademicSessionActive)",
+    "assignable": false,
+    "gap": "none"
+  },
+  {
+    "name": "Student Report Card (Active)",
+    "path": "/student/report-card/active",
+    "frontend_gate": "requiredRole",
+    "required_permissions": [],
+    "backend_gate": "StudentReportCardView (IsAuthenticated, IsAcademicSessionActive)",
+    "assignable": false,
+    "gap": "none"
+  },
+  {
+    "name": "Student Report Card (Archived)",
+    "path": "/student/report-card/archived",
+    "frontend_gate": "requiredRole",
+    "required_permissions": [],
+    "backend_gate": "StudentReportCardView (IsAuthenticated, IsAcademicSessionActive)",
+    "assignable": false,
+    "gap": "none"
+  },
+  {
+    "name": "Student AI Analytics",
+    "path": "/student/analytics",
+    "frontend_gate": "requiredRole",
+    "required_permissions": [],
+    "backend_gate": "DashboardView (user.role == 'STUDENT')",
+    "assignable": false,
+    "gap": "none"
+  },
+  {
+    "name": "Student Finance",
+    "path": "/student/finance",
+    "frontend_gate": "requiredRole",
+    "required_permissions": [],
+    "backend_gate": "MyLedgerStatementAPIView (IsAuthenticated)",
+    "assignable": false,
+    "gap": "none"
+  },
+  {
+    "name": "Student Results Archive",
+    "path": "/student/results",
+    "frontend_gate": "requiredRole",
+    "required_permissions": [],
+    "backend_gate": "StudentResultsView (IsAuthenticated, IsAcademicSessionActive)",
+    "assignable": false,
+    "gap": "none"
+  },
+  {
+    "name": "Student Profile",
+    "path": "/student/profile",
+    "frontend_gate": "requiredRole",
+    "required_permissions": [],
+    "backend_gate": "StudentProfileView (IsAuthenticated)",
+    "assignable": false,
+    "gap": "none"
+  },
+  {
+    "name": "Teacher Dashboard",
+    "path": "/staff/dashboard",
+    "frontend_gate": "requiredRole",
+    "required_permissions": [],
+    "backend_gate": "DashboardView (user.role == 'STAFF')",
+    "assignable": false,
+    "gap": "none"
+  },
+  {
+    "name": "VP Oversight Dashboard",
+    "path": "/staff/vp-dashboard",
+    "frontend_gate": "requiredPermission",
+    "required_permissions": [
+      "accounts.manage_users_roles"
+    ],
+    "backend_gate": "AdminOversightDashboardView (role == 'ADMIN' or academics.manage_curriculum or accounts.manage_users_roles)",
+    "assignable": true,
+    "gap": "none"
+  },
+  {
+    "name": "VP Admissions Hub",
+    "path": "/staff/vp-admissions",
+    "frontend_gate": "requiredPermission",
+    "required_permissions": [
+      "students.manage_student_records",
+      "staff.manage_staff_records"
+    ],
+    "backend_gate": "StudentProfileViewSet (HasRequiredPermission)",
+    "assignable": true,
+    "gap": "none"
+  },
+  {
+    "name": "Teacher Classes & Subjects",
+    "path": "/staff/assignments",
+    "frontend_gate": "requiredRole",
+    "required_permissions": [],
+    "backend_gate": "TeacherAssignmentsView (IsTeacherUser)",
+    "assignable": false,
+    "gap": "none"
+  },
+  {
+    "name": "Teacher Grading Logs",
+    "path": "/staff/audit-log",
+    "frontend_gate": "requiredRole",
+    "required_permissions": [],
+    "backend_gate": "TeacherAuditLogView (IsTeacherUser, IsAcademicSessionActive)",
+    "assignable": false,
+    "gap": "none"
+  },
+  {
+    "name": "Teacher Profile",
+    "path": "/staff/profile",
+    "frontend_gate": "requiredRole",
+    "required_permissions": [],
+    "backend_gate": "StaffProfileView (IsTeacherUser)",
+    "assignable": false,
+    "gap": "none"
+  },
+  {
+    "name": "Teacher Mock Exams",
+    "path": "/staff/mock-exams",
+    "frontend_gate": "requiredRole",
+    "required_permissions": [],
+    "backend_gate": "MockExaminationViewSet (IsAdminOrManagerReadOnly)",
+    "assignable": false,
+    "gap": "none"
+  },
+  {
+    "name": "Teacher Payslips",
+    "path": "/staff/payslips",
+    "frontend_gate": "requiredRole",
+    "required_permissions": [],
+    "backend_gate": "PayrollItemViewSet (IsAuthenticated)",
+    "assignable": false,
+    "gap": "none"
+  },
+  {
+    "name": "Sales Dashboard",
+    "path": "/sales/dashboard",
+    "frontend_gate": "requiredRole",
+    "required_permissions": [],
+    "backend_gate": "DashboardView (IsAuthenticated)",
+    "assignable": false,
+    "gap": "none"
+  },
+  {
+    "name": "Sales Profile",
+    "path": "/sales/profile",
+    "frontend_gate": "requiredRole",
+    "required_permissions": [],
+    "backend_gate": "MeView (IsAuthenticated)",
+    "assignable": false,
+    "gap": "none"
+  },
+  {
+    "name": "Ambassador Dashboard",
+    "path": "/ambassador/dashboard",
+    "frontend_gate": "requiredRole",
+    "required_permissions": [],
+    "backend_gate": "AmbassadorDashboardView (IsAuthenticated)",
+    "assignable": false,
+    "gap": "none"
+  },
+  {
+    "name": "Ambassador Leads",
+    "path": "/ambassador/leads",
+    "frontend_gate": "requiredRole",
+    "required_permissions": [],
+    "backend_gate": "AmbassadorLeadViewSet (IsAuthenticated)",
+    "assignable": false,
+    "gap": "none"
+  },
+  {
+    "name": "Ambassador Wallet",
+    "path": "/ambassador/wallet",
+    "frontend_gate": "requiredRole",
+    "required_permissions": [],
+    "backend_gate": "AmbassadorWalletView (IsAuthenticated)",
+    "assignable": false,
+    "gap": "none"
+  },
+  {
+    "name": "Ambassador Profile",
+    "path": "/ambassador/profile",
+    "frontend_gate": "requiredRole",
+    "required_permissions": [],
+    "backend_gate": "MeView (IsAuthenticated)",
+    "assignable": false,
+    "gap": "none"
+  },
+  {
+    "name": "Admin Dashboard",
+    "path": "/admin/dashboard",
+    "frontend_gate": "requiredRole",
+    "required_permissions": [],
+    "backend_gate": "DashboardView (user.role == 'ADMIN')",
+    "assignable": false,
+    "gap": "admin_wildcard"
+  },
+  {
+    "name": "Admin Security Logs Page",
+    "path": "/admin/security-logs",
+    "frontend_gate": "none",
+    "required_permissions": [
+      "accounts.view_security_logs"
+    ],
+    "backend_gate": "AdminSecurityLogsView (request.user.role != 'ADMIN' check)",
+    "assignable": false,
+    "gap": "frontend_only"
+  },
+  {
+    "name": "Admin Grading Settings",
+    "path": "/admin/grading-settings",
+    "frontend_gate": "requiredPermission",
+    "required_permissions": [
+      "academics.manage_academics"
+    ],
+    "backend_gate": "AdminGradingCriteriaView (request.user.role != 'ADMIN' check)",
+    "assignable": false,
+    "gap": "frontend_only"
+  },
+  {
+    "name": "Finance Hub",
+    "path": "/admin/finance/hub",
+    "frontend_gate": "requiredPermission",
+    "required_permissions": [
+      "finance.view_dashboard"
+    ],
+    "backend_gate": "FinanceDashboardWidgetsAPIView (IsAuthenticated only)",
+    "assignable": false,
+    "gap": "frontend_only"
+  },
+  {
+    "name": "Finance Settings",
+    "path": "/admin/finance/settings",
+    "frontend_gate": "requiredPermission",
+    "required_permissions": [
+      "finance.manage_finance_settings"
+    ],
+    "backend_gate": "FinanceSettingsView (HasRequiredPermission with un-prefixed manage_school_settings)",
+    "assignable": false,
+    "gap": "frontend_only"
+  },
+  {
+    "name": "Communications Hub",
+    "path": "/admin/communications",
+    "frontend_gate": "none",
+    "required_permissions": [],
+    "backend_gate": "AnnouncementViewSet (CanManageCommunications - auto allows all STAFF)",
+    "assignable": false,
+    "gap": "ungated"
+  },
+  {
+    "name": "Student Finance List",
+    "path": "/admin/finance/students",
+    "frontend_gate": "requiredPermission",
+    "required_permissions": [
+      "finance.view_student_accounts"
+    ],
+    "backend_gate": "StudentFinancialProfileViewSet (IsAuthenticated only)",
+    "assignable": false,
+    "gap": "frontend_only"
+  },
+  {
+    "name": "Student Ledger Statement",
+    "path": "/admin/finance/students/:admissionNumber/ledger",
+    "frontend_gate": "requiredPermission",
+    "required_permissions": [
+      "finance.view_student_accounts"
+    ],
+    "backend_gate": "StudentLedgerStatementAPIView (IsAuthenticated only)",
+    "assignable": false,
+    "gap": "frontend_only"
+  },
+  {
+    "name": "Fee Categories Manager",
+    "path": "/admin/finance/fee-categories",
+    "frontend_gate": "requiredPermission",
+    "required_permissions": [
+      "finance.view_fee_categories"
+    ],
+    "backend_gate": "FeeCategoryViewSet (IsAuthenticated only)",
+    "assignable": false,
+    "gap": "frontend_only"
+  },
+  {
+    "name": "Fee Structures Manager",
+    "path": "/admin/finance/fee-structures",
+    "frontend_gate": "requiredPermission",
+    "required_permissions": [
+      "finance.view_fee_structures"
+    ],
+    "backend_gate": "FeeStructureViewSet (IsAuthenticated only)",
+    "assignable": false,
+    "gap": "frontend_only"
+  },
+  {
+    "name": "Student Charges Manager",
+    "path": "/admin/finance/charges",
+    "frontend_gate": "requiredPermission",
+    "required_permissions": [
+      "finance.view_student_charges"
+    ],
+    "backend_gate": "StudentChargeViewSet (IsAuthenticated only)",
+    "assignable": false,
+    "gap": "frontend_only"
+  },
+  {
+    "name": "Finance Payment Portal",
+    "path": "/admin/finance/payments",
+    "frontend_gate": "requiredPermission",
+    "required_permissions": [
+      "finance.manage_collections",
+      "finance.record_payment",
+      "finance.view_payments"
+    ],
+    "backend_gate": "StudentPaymentViewSet (IsAuthenticated only)",
+    "assignable": false,
+    "gap": "frontend_only"
+  },
+  {
+    "name": "Cashier Operations",
+    "path": "/admin/finance/cashier",
+    "frontend_gate": "requiredPermission",
+    "required_permissions": [
+      "finance.open_cash_session",
+      "finance.manage_collections"
+    ],
+    "backend_gate": "CashierSessionViewSet (IsAuthenticated only)",
+    "assignable": false,
+    "gap": "frontend_only"
+  },
+  {
+    "name": "Financial Adjustments List",
+    "path": "/admin/finance/adjustments",
+    "frontend_gate": "requiredPermission",
+    "required_permissions": [
+      "finance.create_adjustment"
+    ],
+    "backend_gate": "FinancialAdjustmentViewSet (IsAuthenticated only)",
+    "assignable": false,
+    "gap": "frontend_only"
+  },
+  {
+    "name": "Cashier Session History",
+    "path": "/admin/finance/cashier/history",
+    "frontend_gate": "requiredPermission",
+    "required_permissions": [
+      "finance.view_reports"
+    ],
+    "backend_gate": "CashierSessionViewSet (IsAuthenticated only)",
+    "assignable": false,
+    "gap": "frontend_only"
+  },
+  {
+    "name": "Create Financial Adjustment",
+    "path": "/admin/finance/adjustments/create",
+    "frontend_gate": "requiredPermission",
+    "required_permissions": [
+      "finance.create_adjustment"
+    ],
+    "backend_gate": "FinancialAdjustmentViewSet (IsAuthenticated only)",
+    "assignable": false,
+    "gap": "frontend_only"
+  },
+  {
+    "name": "Financial Adjustments Queue",
+    "path": "/admin/finance/adjustments/queue",
+    "frontend_gate": "requiredPermission",
+    "required_permissions": [
+      "finance.approve_adjustment"
+    ],
+    "backend_gate": "FinancialAdjustmentViewSet (IsAuthenticated only)",
+    "assignable": false,
+    "gap": "frontend_only"
+  },
+  {
+    "name": "Chart of Accounts",
+    "path": "/admin/finance/accounting/coa",
+    "frontend_gate": "requiredPermission",
+    "required_permissions": [
+      "finance.view_chart_of_accounts"
+    ],
+    "backend_gate": "AccountViewSet in finance_enterprise (IsAuthenticated only)",
+    "assignable": false,
+    "gap": "frontend_only"
+  },
+  {
+    "name": "General Ledger Journals",
+    "path": "/admin/finance/accounting/journals",
+    "frontend_gate": "requiredPermission",
+    "required_permissions": [
+      "finance.view_journals"
+    ],
+    "backend_gate": "JournalEntryViewSet in finance_enterprise (IsAuthenticated only)",
+    "assignable": false,
+    "gap": "frontend_only"
+  },
+  {
+    "name": "Accounting Periods",
+    "path": "/admin/finance/accounting/periods",
+    "frontend_gate": "requiredPermission",
+    "required_permissions": [
+      "finance.view_accounting_periods"
+    ],
+    "backend_gate": "AccountingPeriodViewSet in finance_enterprise (IsAuthenticated only)",
+    "assignable": false,
+    "gap": "frontend_only"
+  },
+  {
+    "name": "General Ledger View",
+    "path": "/admin/finance/accounting/gl",
+    "frontend_gate": "requiredPermission",
+    "required_permissions": [
+      "finance.view_general_ledger"
+    ],
+    "backend_gate": "GeneralLedgerReportView in finance_enterprise (IsAuthenticated only)",
+    "assignable": false,
+    "gap": "frontend_only"
+  },
+  {
+    "name": "Posting Rules",
+    "path": "/admin/finance/accounting/posting-rules",
+    "frontend_gate": "requiredPermission",
+    "required_permissions": [
+      "finance.view_posting_rules"
+    ],
+    "backend_gate": "PostingRuleViewSet in finance_enterprise (IsAuthenticated only)",
+    "assignable": false,
+    "gap": "frontend_only"
+  },
+  {
+    "name": "Financial Events",
+    "path": "/admin/finance/accounting/events",
+    "frontend_gate": "requiredPermission",
+    "required_permissions": [
+      "finance.view_financial_events"
+    ],
+    "backend_gate": "FinancialEventViewSet in finance_enterprise (IsAuthenticated only)",
+    "assignable": false,
+    "gap": "frontend_only"
+  },
+  {
+    "name": "Fiscal Calendar",
+    "path": "/admin/finance/fiscal-calendar",
+    "frontend_gate": "requiredPermission",
+    "required_permissions": [
+      "finance.view_fiscal_calendar"
+    ],
+    "backend_gate": "FiscalYearViewSet in finance_enterprise (IsAuthenticated only)",
+    "assignable": false,
+    "gap": "frontend_only"
+  },
+  {
+    "name": "Finance Reports",
+    "path": "/admin/finance/reports",
+    "frontend_gate": "requiredPermission",
+    "required_permissions": [
+      "finance.view_reports"
+    ],
+    "backend_gate": "TrialBalanceReportView / IncomeStatementView (IsAuthenticated only)",
+    "assignable": false,
+    "gap": "frontend_only"
+  },
+  {
+    "name": "Trial Balance Report",
+    "path": "/admin/finance/reports/trial-balance",
+    "frontend_gate": "requiredPermission",
+    "required_permissions": [
+      "finance.view_trial_balance"
+    ],
+    "backend_gate": "TrialBalanceReportView in finance_enterprise (IsAuthenticated only)",
+    "assignable": false,
+    "gap": "frontend_only"
+  },
+  {
+    "name": "Income Statement Report",
+    "path": "/admin/finance/reports/income-statement",
+    "frontend_gate": "requiredPermission",
+    "required_permissions": [
+      "finance.view_income_statement"
+    ],
+    "backend_gate": "IncomeStatementReportView in finance_enterprise (IsAuthenticated only)",
+    "assignable": false,
+    "gap": "frontend_only"
+  },
+  {
+    "name": "Balance Sheet Report",
+    "path": "/admin/finance/reports/balance-sheet",
+    "frontend_gate": "requiredPermission",
+    "required_permissions": [
+      "finance.view_balance_sheet"
+    ],
+    "backend_gate": "BalanceSheetReportView in finance_enterprise (IsAuthenticated only)",
+    "assignable": false,
+    "gap": "frontend_only"
+  },
+  {
+    "name": "Cash Flow Statement Report",
+    "path": "/admin/finance/reports/cash-flow",
+    "frontend_gate": "requiredPermission",
+    "required_permissions": [
+      "finance.view_cash_flow"
+    ],
+    "backend_gate": "CashFlowReportView in finance_enterprise (IsAuthenticated only)",
+    "assignable": false,
+    "gap": "frontend_only"
+  },
+  {
+    "name": "Account Schedules Report",
+    "path": "/admin/finance/reports/account-schedule",
+    "frontend_gate": "requiredPermission",
+    "required_permissions": [
+      "finance.view_general_ledger_reports"
+    ],
+    "backend_gate": "AccountScheduleReportView in finance_enterprise (IsAuthenticated only)",
+    "assignable": false,
+    "gap": "frontend_only"
+  },
+  {
+    "name": "Bank Accounts Management",
+    "path": "/admin/finance/cash/accounts",
+    "frontend_gate": "requiredPermission",
+    "required_permissions": [
+      "finance.view_bank_accounts"
+    ],
+    "backend_gate": "BankAccountViewSet (HasRequiredPermission with phantom finance.access/finance.manage_bank_accounts)",
+    "assignable": false,
+    "gap": "frontend_only"
+  },
+  {
+    "name": "Bank Statements Import",
+    "path": "/admin/finance/cash/statements",
+    "frontend_gate": "requiredPermission",
+    "required_permissions": [
+      "finance.import_bank_statements"
+    ],
+    "backend_gate": "BankStatementImportView (IsAuthenticated only)",
+    "assignable": false,
+    "gap": "frontend_only"
+  },
+  {
+    "name": "Bank Reconciliation",
+    "path": "/admin/finance/cash/reconciliation",
+    "frontend_gate": "requiredPermission",
+    "required_permissions": [
+      "finance.view_bank_reconciliation"
+    ],
+    "backend_gate": "BankReconciliationView (IsAuthenticated only)",
+    "assignable": false,
+    "gap": "frontend_only"
+  },
+  {
+    "name": "Cash Position Monitor",
+    "path": "/admin/finance/cash/position",
+    "frontend_gate": "requiredPermission",
+    "required_permissions": [
+      "finance.view_cash_position"
+    ],
+    "backend_gate": "CashPositionAPIView (IsAuthenticated only)",
+    "assignable": false,
+    "gap": "frontend_only"
+  },
+  {
+    "name": "Payment Gateways Configuration",
+    "path": "/admin/finance/online/gateways",
+    "frontend_gate": "requiredPermission",
+    "required_permissions": [
+      "finance.manage_payment_gateways"
+    ],
+    "backend_gate": "PaymentGatewayViewSet (IsAuthenticated only)",
+    "assignable": false,
+    "gap": "frontend_only"
+  },
+  {
+    "name": "Online Payment Transactions",
+    "path": "/admin/finance/online/transactions",
+    "frontend_gate": "requiredPermission",
+    "required_permissions": [
+      "finance.view_payment_transactions"
+    ],
+    "backend_gate": "PaymentTransactionViewSet (IsAuthenticated only)",
+    "assignable": false,
+    "gap": "frontend_only"
+  },
+  {
+    "name": "Payment Webhook Logs",
+    "path": "/admin/finance/online/webhook-logs",
+    "frontend_gate": "requiredPermission",
+    "required_permissions": [
+      "finance.view_webhook_logs"
+    ],
+    "backend_gate": "WebhookLogViewSet (IsAuthenticated only)",
+    "assignable": false,
+    "gap": "frontend_only"
+  },
+  {
+    "name": "Settlement Reports",
+    "path": "/admin/finance/online/settlements",
+    "frontend_gate": "requiredPermission",
+    "required_permissions": [
+      "finance.view_settlement_reports"
+    ],
+    "backend_gate": "SettlementViewSet (IsAuthenticated only)",
+    "assignable": false,
+    "gap": "frontend_only"
+  },
+  {
+    "name": "Stock & Inventory Dashboard",
+    "path": "/admin/inventory/dashboard",
+    "frontend_gate": "requiredPermission",
+    "required_permissions": [
+      "finance.manage_stock"
+    ],
+    "backend_gate": "StockItemViewSet in finance_enterprise (IsAuthenticated only)",
+    "assignable": false,
+    "gap": "frontend_only"
+  },
+  {
+    "name": "End Cycle Operations",
+    "path": "/admin/end-cycle",
+    "frontend_gate": "requiredPermission",
+    "required_permissions": [
+      "academics.manage_academics"
+    ],
+    "backend_gate": "AcademicLifecycleViewSet (HasSchoolManagementPermission)",
+    "assignable": true,
+    "gap": "none"
+  },
+  {
+    "name": "People & Identity Management",
+    "path": "/admin/people",
+    "frontend_gate": "requiredPermission",
+    "required_permissions": [
+      "staff.manage_staff_records",
+      "students.manage_student_records"
+    ],
+    "backend_gate": "UserViewSet (HasRequiredPermission)",
+    "assignable": true,
+    "gap": "none"
+  },
+  {
+    "name": "Role Definitions",
+    "path": "/admin/roles",
+    "frontend_gate": "requiredPermission",
+    "required_permissions": [
+      "accounts.manage_users_roles"
+    ],
+    "backend_gate": "RoleViewSet (HasRequiredPermission)",
+    "assignable": true,
+    "gap": "none"
+  },
+  {
+    "name": "Permissions Matrix",
+    "path": "/admin/permissions",
+    "frontend_gate": "requiredPermission",
+    "required_permissions": [
+      "accounts.manage_users_roles"
+    ],
+    "backend_gate": "RoleViewSet (HasRequiredPermission)",
+    "assignable": true,
+    "gap": "none"
+  },
+  {
+    "name": "Departments Management",
+    "path": "/admin/departments",
+    "frontend_gate": "requiredPermission",
+    "required_permissions": [
+      "academics.manage_curriculum",
+      "academics.manage_academics"
+    ],
+    "backend_gate": "DepartmentViewSet (CanManageCurriculumOrTeacherReadOnly)",
+    "assignable": true,
+    "gap": "none"
+  },
+  {
+    "name": "Academics Core Manager",
+    "path": "/admin/academics",
+    "frontend_gate": "requiredPermission",
+    "required_permissions": [
+      "academics.manage_academics"
+    ],
+    "backend_gate": "AcademicYearViewSet (CanManageAcademicCalendar)",
+    "assignable": true,
+    "gap": "none"
+  },
+  {
+    "name": "Assignments & Timetable Manager",
+    "path": "/admin/assignments",
+    "frontend_gate": "requiredPermission",
+    "required_permissions": [
+      "academics.manage_timetables"
+    ],
+    "backend_gate": "TimetableViewSet (HasSchoolManagementPermission - blocks manage_timetables without manage_academics)",
+    "assignable": false,
+    "gap": "backend_only"
+  },
+  {
+    "name": "Enrollment Hub",
+    "path": "/admin/enrollments",
+    "frontend_gate": "requiredPermission",
+    "required_permissions": [
+      "students.manage_student_records"
+    ],
+    "backend_gate": "StudentEnrollmentViewSet (IsAdminOrManagerReadOnly - blocks manage_student_records)",
+    "assignable": false,
+    "gap": "backend_only"
+  },
+  {
+    "name": "Admin Profile",
+    "path": "/admin/profile",
+    "frontend_gate": "none",
+    "required_permissions": [],
+    "backend_gate": "MeView (IsAuthenticated)",
+    "assignable": false,
+    "gap": "ungated"
+  },
+  {
+    "name": "Dispute Settlement",
+    "path": "/admin/disputes",
+    "frontend_gate": "requiredPermission",
+    "required_permissions": [
+      "manage_disputes"
+    ],
+    "backend_gate": "FinancialAdjustmentViewSet (IsAuthenticated only)",
+    "assignable": false,
+    "gap": "frontend_only"
+  },
+  {
+    "name": "Results Clearance Hub",
+    "path": "/admin/results-clearance",
+    "frontend_gate": "none",
+    "required_permissions": [],
+    "backend_gate": "StudentProfileViewSet (HasRequiredPermission)",
+    "assignable": false,
+    "gap": "ungated"
+  },
+  {
+    "name": "Disciplinary Hub",
+    "path": "/admin/disciplinary",
+    "frontend_gate": "requiredPermission",
+    "required_permissions": [
+      "students.manage_student_discipline"
+    ],
+    "backend_gate": "DisciplinaryIncidentViewSet (HasRequiredPermission - fail-open on standard CRUD)",
+    "assignable": true,
+    "gap": "none"
+  },
+  {
+    "name": "Mock Examination Manager",
+    "path": "/admin/mock-exams",
+    "frontend_gate": "none",
+    "required_permissions": [],
+    "backend_gate": "MockExaminationViewSet (IsAdminOrManagerReadOnly - does not recognize manage_mock_exams)",
+    "assignable": false,
+    "gap": "ungated"
+  },
+  {
+    "name": "Academic Records (CRUD Hub)",
+    "path": "/admin/academic-crud",
+    "frontend_gate": "none",
+    "required_permissions": [],
+    "backend_gate": "Core academics viewsets (CanManageAcademics)",
+    "assignable": false,
+    "gap": "ungated"
+  },
+  {
+    "name": "Attendance Monitor & Review",
+    "path": "/admin/attendance-review",
+    "frontend_gate": "none",
+    "required_permissions": [],
+    "backend_gate": "AdminAttendanceReviewView (role != 'ADMIN' check + crash on admin_profile)",
+    "assignable": false,
+    "gap": "ungated"
+  },
+  {
+    "name": "Attendance Messaging Configuration",
+    "path": "/admin/attendance-config",
+    "frontend_gate": "none",
+    "required_permissions": [],
+    "backend_gate": "AdminCommunicationSettingsView (IsAuthenticated only + crash on admin_profile)",
+    "assignable": false,
+    "gap": "ungated"
+  },
+  {
+    "name": "Report Card Template Gallery",
+    "path": "/admin/report-card-templates",
+    "frontend_gate": "none",
+    "required_permissions": [],
+    "backend_gate": "AdminReportCardTemplatesView (IsAuthenticated only)",
+    "assignable": false,
+    "gap": "ungated"
+  },
+  {
+    "name": "Institution Historical Archives",
+    "path": "/admin/archives",
+    "frontend_gate": "none",
+    "required_permissions": [],
+    "backend_gate": "ArchiveYearListView (IsAdminOrManagerReadOnly)",
+    "assignable": false,
+    "gap": "ungated"
+  },
+  {
+    "name": "Year Historical Archive View",
+    "path": "/admin/archives/:year",
+    "frontend_gate": "none",
+    "required_permissions": [],
+    "backend_gate": "ArchiveSummaryMetricsView (IsAdminOrManagerReadOnly)",
+    "assignable": false,
+    "gap": "ungated"
+  },
+  {
+    "name": "Subscription & Billing Hub",
+    "path": "/admin/billing",
+    "frontend_gate": "none",
+    "required_permissions": [],
+    "backend_gate": "SchoolSubscriptionView (IsAuthenticated only)",
+    "assignable": false,
+    "gap": "ungated"
+  },
+  {
+    "name": "API Token Obtain Pair",
+    "path": "/api/token/",
+    "frontend_gate": "none",
+    "required_permissions": [],
+    "backend_gate": "AllowAny",
+    "assignable": false,
+    "gap": "none"
+  },
+  {
+    "name": "API Token Verify OTP",
+    "path": "/api/token/verify-otp/",
+    "frontend_gate": "none",
+    "required_permissions": [],
+    "backend_gate": "AllowAny",
+    "assignable": false,
+    "gap": "none"
+  },
+  {
+    "name": "API Token Refresh",
+    "path": "/api/token/refresh/",
+    "frontend_gate": "none",
+    "required_permissions": [],
+    "backend_gate": "AllowAny",
+    "assignable": false,
+    "gap": "none"
+  },
+  {
+    "name": "API Current User Me",
+    "path": "/api/auth/me/",
+    "frontend_gate": "none",
+    "required_permissions": [],
+    "backend_gate": "IsAuthenticated",
+    "assignable": false,
+    "gap": "none"
+  },
+  {
+    "name": "API User Management (UserViewSet)",
+    "path": "/api/admin/accounts/users/",
+    "frontend_gate": "requiredPermission",
+    "required_permissions": [
+      "accounts.manage_users_roles"
+    ],
+    "backend_gate": "HasRequiredPermission (accounts.manage_users_roles, students.manage_student_records, staff.manage_staff_records)",
+    "assignable": true,
+    "gap": "none"
+  },
+  {
+    "name": "API Role Management (RoleViewSet)",
+    "path": "/api/admin/accounts/roles/",
+    "frontend_gate": "requiredPermission",
+    "required_permissions": [
+      "accounts.manage_users_roles"
+    ],
+    "backend_gate": "HasRequiredPermission (accounts.manage_users_roles)",
+    "assignable": true,
+    "gap": "none"
+  },
+  {
+    "name": "API Role Permissions Discovery",
+    "path": "/api/admin/accounts/roles/permissions/",
+    "frontend_gate": "requiredPermission",
+    "required_permissions": [
+      "accounts.manage_users_roles"
+    ],
+    "backend_gate": "HasRequiredPermission (accounts.manage_users_roles)",
+    "assignable": true,
+    "gap": "none"
+  },
+  {
+    "name": "API Security Audit Logs",
+    "path": "/api/admin/security-logs/",
+    "frontend_gate": "none",
+    "required_permissions": [
+      "accounts.view_security_logs"
+    ],
+    "backend_gate": "IsAuthenticated + role != 'ADMIN' check",
+    "assignable": false,
+    "gap": "admin_wildcard"
+  },
+  {
+    "name": "API Academic Years (AcademicYearViewSet)",
+    "path": "/api/academics/years/",
+    "frontend_gate": "requiredPermission",
+    "required_permissions": [
+      "academics.manage_academics"
+    ],
+    "backend_gate": "CanManageAcademicCalendar (academics.manage_academics)",
+    "assignable": true,
+    "gap": "none"
+  },
+  {
+    "name": "API Academic Terms (AcademicTermViewSet)",
+    "path": "/api/academics/terms/",
+    "frontend_gate": "requiredPermission",
+    "required_permissions": [
+      "academics.manage_academics"
+    ],
+    "backend_gate": "CanManageAcademicCalendarOrTeacherReadOnly (academics.manage_academics or STAFF read)",
+    "assignable": true,
+    "gap": "none"
+  },
+  {
+    "name": "API Departments (DepartmentViewSet)",
+    "path": "/api/academics/departments/",
+    "frontend_gate": "requiredPermission",
+    "required_permissions": [
+      "academics.manage_curriculum",
+      "academics.manage_academics"
+    ],
+    "backend_gate": "CanManageCurriculumOrTeacherReadOnly (academics.manage_academics or STAFF read)",
+    "assignable": true,
+    "gap": "none"
+  },
+  {
+    "name": "API Forms / Classes (SchoolFormViewSet)",
+    "path": "/api/academics/forms/",
+    "frontend_gate": "requiredPermission",
+    "required_permissions": [
+      "academics.manage_curriculum",
+      "academics.manage_academics"
+    ],
+    "backend_gate": "CanManageCurriculumOrTeacherReadOnly (academics.manage_academics or STAFF read)",
+    "assignable": true,
+    "gap": "none"
+  },
+  {
+    "name": "API Subjects (SubjectViewSet)",
+    "path": "/api/academics/subjects/",
+    "frontend_gate": "requiredPermission",
+    "required_permissions": [
+      "academics.manage_curriculum",
+      "academics.manage_academics"
+    ],
+    "backend_gate": "CanManageCurriculumOrTeacherReadOnly (academics.manage_academics or STAFF read)",
+    "assignable": true,
+    "gap": "none"
+  },
+  {
+    "name": "API Timetable Management (TimetableViewSet)",
+    "path": "/api/academics/timetables/",
+    "frontend_gate": "requiredPermission",
+    "required_permissions": [
+      "academics.manage_timetables"
+    ],
+    "backend_gate": "HasSchoolManagementPermission (fails for user with only manage_timetables)",
+    "assignable": false,
+    "gap": "backend_only"
+  },
+  {
+    "name": "API Grading Criteria (GradingCriteriaViewSet)",
+    "path": "/api/academics/grading-criteria/",
+    "frontend_gate": "requiredPermission",
+    "required_permissions": [
+      "academics.manage_academics"
+    ],
+    "backend_gate": "HasSchoolManagementPermission",
+    "assignable": true,
+    "gap": "none"
+  },
+  {
+    "name": "API Grade Results (GradeResultViewSet)",
+    "path": "/api/academics/grade-results/",
+    "frontend_gate": "none",
+    "required_permissions": [],
+    "backend_gate": "HasSchoolManagementPermission",
+    "assignable": true,
+    "gap": "backend_only"
+  },
+  {
+    "name": "API Grade Audit Logs (GradeAuditLogViewSet)",
+    "path": "/api/academics/grade-audit-logs/",
+    "frontend_gate": "none",
+    "required_permissions": [],
+    "backend_gate": "HasSchoolManagementPermission",
+    "assignable": true,
+    "gap": "backend_only"
+  },
+  {
+    "name": "API Class Teacher Remarks (ClassTeacherRemarkViewSet)",
+    "path": "/api/academics/teacher-remarks/",
+    "frontend_gate": "none",
+    "required_permissions": [],
+    "backend_gate": "HasSchoolManagementPermission",
+    "assignable": true,
+    "gap": "backend_only"
+  },
+  {
+    "name": "API Promotion Decisions (PromotionDecisionViewSet in academics)",
+    "path": "/api/academics/promotion-decisions/",
+    "frontend_gate": "none",
+    "required_permissions": [],
+    "backend_gate": "HasSchoolManagementPermission",
+    "assignable": true,
+    "gap": "backend_only"
+  },
+  {
+    "name": "API Academic Lifecycle (AcademicLifecycleViewSet)",
+    "path": "/api/academics/lifecycle/",
+    "frontend_gate": "requiredPermission",
+    "required_permissions": [
+      "academics.manage_academics"
+    ],
+    "backend_gate": "HasSchoolManagementPermission",
+    "assignable": true,
+    "gap": "none"
+  },
+  {
+    "name": "API Student Profiles (StudentProfileViewSet)",
+    "path": "/api/admin/students/profiles/",
+    "frontend_gate": "requiredPermission",
+    "required_permissions": [
+      "students.manage_student_records"
+    ],
+    "backend_gate": "HasRequiredPermission (students.view_studentprofile, students.manage_student_records, students.manage_student_discipline, accounts.manage_admissions)",
+    "assignable": true,
+    "gap": "none"
+  },
+  {
+    "name": "API Student Enrollments (StudentEnrollmentViewSet)",
+    "path": "/api/admin/students/enrollments/",
+    "frontend_gate": "requiredPermission",
+    "required_permissions": [
+      "students.manage_student_records"
+    ],
+    "backend_gate": "IsAdminOrManagerReadOnly (fails for user with only manage_student_records)",
+    "assignable": false,
+    "gap": "backend_only"
+  },
+  {
+    "name": "API Disciplinary Incidents (DisciplinaryIncidentViewSet)",
+    "path": "/api/admin/students/disciplinary/",
+    "frontend_gate": "requiredPermission",
+    "required_permissions": [
+      "students.manage_student_discipline"
+    ],
+    "backend_gate": "HasRequiredPermission (fail-open on CRUD actions)",
+    "assignable": true,
+    "gap": "ungated"
+  },
+  {
+    "name": "API Conduct Transactions (ConductTransactionViewSet)",
+    "path": "/api/admin/students/conduct/",
+    "frontend_gate": "none",
+    "required_permissions": [],
+    "backend_gate": "HasRequiredPermission (fail-open on CRUD actions)",
+    "assignable": true,
+    "gap": "ungated"
+  },
+  {
+    "name": "API Disciplinary Appeal Tasks (DisciplinaryAppealTaskViewSet)",
+    "path": "/api/admin/students/appeals/",
+    "frontend_gate": "none",
+    "required_permissions": [],
+    "backend_gate": "HasRequiredPermission (fail-open on CRUD actions)",
+    "assignable": true,
+    "gap": "ungated"
+  },
+  {
+    "name": "API Surcharge Billing (SurchargeBillingView)",
+    "path": "/api/admin/students/surcharge-billing/",
+    "frontend_gate": "none",
+    "required_permissions": [],
+    "backend_gate": "IsAuthenticated only",
+    "assignable": false,
+    "gap": "ungated"
+  },
+  {
+    "name": "API Staff Profiles (StaffProfileViewSet)",
+    "path": "/api/admin/staff/profiles/",
+    "frontend_gate": "requiredPermission",
+    "required_permissions": [
+      "staff.manage_staff_records"
+    ],
+    "backend_gate": "HasRequiredPermission (staff.manage_staff_records)",
+    "assignable": true,
+    "gap": "none"
+  },
+  {
+    "name": "API Staff Subject Assignments (SubjectAssignmentViewSet)",
+    "path": "/api/admin/staff/subject-assignments/",
+    "frontend_gate": "none",
+    "required_permissions": [],
+    "backend_gate": "HasSchoolManagementPermission",
+    "assignable": true,
+    "gap": "backend_only"
+  },
+  {
+    "name": "API Staff Form Assignments (FormAssignmentViewSet)",
+    "path": "/api/admin/staff/form-assignments/",
+    "frontend_gate": "none",
+    "required_permissions": [],
+    "backend_gate": "HasSchoolManagementPermission",
+    "assignable": true,
+    "gap": "backend_only"
+  },
+  {
+    "name": "API Assignment Deficit Monitor",
+    "path": "/api/teacher/vp-assignment-deficits/",
+    "frontend_gate": "none",
+    "required_permissions": [],
+    "backend_gate": "IsAuthenticated + check for role == 'ADMIN' or manage_staff_assignments or manage_curriculum or manage_grades",
+    "assignable": true,
+    "gap": "backend_only"
+  },
+  {
+    "name": "API Admin Oversight Dashboard",
+    "path": "/api/staff/vp-dashboard/",
+    "frontend_gate": "requiredPermission",
+    "required_permissions": [
+      "accounts.manage_users_roles"
+    ],
+    "backend_gate": "IsAuthenticated + check for role == 'ADMIN' or manage_curriculum or manage_users_roles",
+    "assignable": true,
+    "gap": "none"
+  },
+  {
+    "name": "API Admin Incomplete Grades Monitor",
+    "path": "/api/admin/academics/monitor/",
+    "frontend_gate": "none",
+    "required_permissions": [],
+    "backend_gate": "IsAuthenticated only",
+    "assignable": false,
+    "gap": "ungated"
+  },
+  {
+    "name": "API Admin Report Card Templates List",
+    "path": "/api/admin/report-card-templates/",
+    "frontend_gate": "none",
+    "required_permissions": [],
+    "backend_gate": "IsAuthenticated only",
+    "assignable": false,
+    "gap": "ungated"
+  },
+  {
+    "name": "API Admin Report Card Template Preview",
+    "path": "/api/admin/report-card-templates/preview/",
+    "frontend_gate": "none",
+    "required_permissions": [],
+    "backend_gate": "IsAuthenticated only",
+    "assignable": false,
+    "gap": "ungated"
+  },
+  {
+    "name": "API Admin Set Report Card Template",
+    "path": "/api/admin/report-card-templates/set-active/",
+    "frontend_gate": "none",
+    "required_permissions": [],
+    "backend_gate": "IsAuthenticated + role != 'ADMIN' check",
+    "assignable": false,
+    "gap": "admin_wildcard"
+  },
+  {
+    "name": "API Communication Settings",
+    "path": "/api/admin/communication-settings/",
+    "frontend_gate": "none",
+    "required_permissions": [],
+    "backend_gate": "IsAuthenticated only + crashes on admin_profile for non-admin",
+    "assignable": false,
+    "gap": "ungated"
+  },
+  {
+    "name": "API Dispatch Attendance SMS",
+    "path": "/api/admin/dispatch-attendance-sms/",
+    "frontend_gate": "none",
+    "required_permissions": [],
+    "backend_gate": "IsAuthenticated + role != 'ADMIN' check",
+    "assignable": false,
+    "gap": "admin_wildcard"
+  },
+  {
+    "name": "API Attendance Review",
+    "path": "/api/admin/attendance-review/",
+    "frontend_gate": "none",
+    "required_permissions": [],
+    "backend_gate": "IsAuthenticated + role != 'ADMIN' check",
+    "assignable": false,
+    "gap": "admin_wildcard"
+  },
+  {
+    "name": "API Attendance Override",
+    "path": "/api/admin/attendance-override/",
+    "frontend_gate": "none",
+    "required_permissions": [],
+    "backend_gate": "IsAuthenticated + role != 'ADMIN' check",
+    "assignable": false,
+    "gap": "admin_wildcard"
+  },
+  {
+    "name": "API Fee Categories (FeeCategoryViewSet)",
+    "path": "/api/finance/fee-categories/",
+    "frontend_gate": "requiredPermission",
+    "required_permissions": [
+      "finance.view_fee_categories"
+    ],
+    "backend_gate": "IsAuthenticated only",
+    "assignable": false,
+    "gap": "frontend_only"
+  },
+  {
+    "name": "API Fee Structures (FeeStructureViewSet)",
+    "path": "/api/finance/fee-structures/",
+    "frontend_gate": "requiredPermission",
+    "required_permissions": [
+      "finance.view_fee_structures"
+    ],
+    "backend_gate": "IsAuthenticated only",
+    "assignable": false,
+    "gap": "frontend_only"
+  },
+  {
+    "name": "API Student Charges (StudentChargeViewSet)",
+    "path": "/api/finance/student-charges/",
+    "frontend_gate": "requiredPermission",
+    "required_permissions": [
+      "finance.view_student_charges"
+    ],
+    "backend_gate": "IsAuthenticated only",
+    "assignable": false,
+    "gap": "frontend_only"
+  },
+  {
+    "name": "API Student Financial Profiles",
+    "path": "/api/finance/student-profiles/",
+    "frontend_gate": "requiredPermission",
+    "required_permissions": [
+      "finance.view_student_accounts"
+    ],
+    "backend_gate": "IsAuthenticated only",
+    "assignable": false,
+    "gap": "frontend_only"
+  },
+  {
+    "name": "API Student Payments (StudentPaymentViewSet)",
+    "path": "/api/finance/payments/",
+    "frontend_gate": "requiredPermission",
+    "required_permissions": [
+      "finance.manage_collections",
+      "finance.record_payment",
+      "finance.view_payments"
+    ],
+    "backend_gate": "IsAuthenticated only",
+    "assignable": false,
+    "gap": "frontend_only"
+  },
+  {
+    "name": "API Record Payment",
+    "path": "/api/finance/record-payment/",
+    "frontend_gate": "requiredPermission",
+    "required_permissions": [
+      "finance.manage_collections",
+      "finance.record_payment"
+    ],
+    "backend_gate": "IsAuthenticated only",
+    "assignable": false,
+    "gap": "frontend_only"
+  },
+  {
+    "name": "API Payment Reversals",
+    "path": "/api/finance/payment-reversals/",
+    "frontend_gate": "none",
+    "required_permissions": [],
+    "backend_gate": "IsAuthenticated only",
+    "assignable": false,
+    "gap": "ungated"
+  },
+  {
+    "name": "API Cashier Sessions (CashierSessionViewSet)",
+    "path": "/api/finance/cashier-sessions/",
+    "frontend_gate": "requiredPermission",
+    "required_permissions": [
+      "finance.open_cash_session",
+      "finance.manage_collections"
+    ],
+    "backend_gate": "IsAuthenticated only",
+    "assignable": false,
+    "gap": "frontend_only"
+  },
+  {
+    "name": "API Financial Adjustments (FinancialAdjustmentViewSet)",
+    "path": "/api/finance/adjustments/",
+    "frontend_gate": "requiredPermission",
+    "required_permissions": [
+      "finance.create_adjustment",
+      "finance.approve_adjustment"
+    ],
+    "backend_gate": "IsAuthenticated only",
+    "assignable": false,
+    "gap": "frontend_only"
+  },
+  {
+    "name": "API Bank Accounts (BankAccountViewSet)",
+    "path": "/api/finance/bank-accounts/",
+    "frontend_gate": "requiredPermission",
+    "required_permissions": [
+      "finance.view_bank_accounts"
+    ],
+    "backend_gate": "HasRequiredPermission (phantom finance.access, finance.manage_bank_accounts)",
+    "assignable": false,
+    "gap": "frontend_only"
+  },
+  {
+    "name": "API Cash Position",
+    "path": "/api/finance/cash-position/",
+    "frontend_gate": "requiredPermission",
+    "required_permissions": [
+      "finance.view_cash_position"
+    ],
+    "backend_gate": "IsAuthenticated only",
+    "assignable": false,
+    "gap": "frontend_only"
+  },
+  {
+    "name": "API Payment Gateways (PaymentGatewayViewSet)",
+    "path": "/api/finance/payment-gateways/",
+    "frontend_gate": "requiredPermission",
+    "required_permissions": [
+      "finance.manage_payment_gateways"
+    ],
+    "backend_gate": "IsAuthenticated only",
+    "assignable": false,
+    "gap": "frontend_only"
+  },
+  {
+    "name": "API Payment Transactions (PaymentTransactionViewSet)",
+    "path": "/api/finance/payment-transactions/",
+    "frontend_gate": "requiredPermission",
+    "required_permissions": [
+      "finance.view_payment_transactions"
+    ],
+    "backend_gate": "IsAuthenticated only",
+    "assignable": false,
+    "gap": "frontend_only"
+  },
+  {
+    "name": "API Payment Settlements (SettlementViewSet)",
+    "path": "/api/finance/settlements/",
+    "frontend_gate": "requiredPermission",
+    "required_permissions": [
+      "finance.view_settlement_reports"
+    ],
+    "backend_gate": "IsAuthenticated only",
+    "assignable": false,
+    "gap": "frontend_only"
+  },
+  {
+    "name": "API Payment Webhook Logs (WebhookLogViewSet)",
+    "path": "/api/finance/webhook-logs/",
+    "frontend_gate": "requiredPermission",
+    "required_permissions": [
+      "finance.view_webhook_logs"
+    ],
+    "backend_gate": "IsAuthenticated only",
+    "assignable": false,
+    "gap": "frontend_only"
+  },
+  {
+    "name": "API Payroll Grades (PayGradeViewSet)",
+    "path": "/api/finance/pay-grades/",
+    "frontend_gate": "none",
+    "required_permissions": [],
+    "backend_gate": "HasPayrollPermission (hardcoded return True for all authenticated users)",
+    "assignable": false,
+    "gap": "ungated"
+  },
+  {
+    "name": "API Payroll Salary Scales (SalaryScaleViewSet)",
+    "path": "/api/finance/salary-scales/",
+    "frontend_gate": "none",
+    "required_permissions": [],
+    "backend_gate": "HasPayrollPermission (hardcoded return True for all authenticated users)",
+    "assignable": false,
+    "gap": "ungated"
+  },
+  {
+    "name": "API Payroll Policies (PayrollPolicyViewSet)",
+    "path": "/api/finance/payroll-policies/",
+    "frontend_gate": "none",
+    "required_permissions": [],
+    "backend_gate": "HasPayrollPermission (hardcoded return True for all authenticated users)",
+    "assignable": false,
+    "gap": "ungated"
+  },
+  {
+    "name": "API Payroll Components (SalaryComponentViewSet)",
+    "path": "/api/finance/salary-components/",
+    "frontend_gate": "none",
+    "required_permissions": [],
+    "backend_gate": "HasPayrollPermission (hardcoded return True for all authenticated users)",
+    "assignable": false,
+    "gap": "ungated"
+  },
+  {
+    "name": "API Payroll Structures (SalaryStructureViewSet)",
+    "path": "/api/finance/salary-structures/",
+    "frontend_gate": "none",
+    "required_permissions": [],
+    "backend_gate": "HasPayrollPermission (hardcoded return True for all authenticated users)",
+    "assignable": false,
+    "gap": "ungated"
+  },
+  {
+    "name": "API Staff Salary Assignments (StaffSalaryAssignmentViewSet)",
+    "path": "/api/finance/salary-assignments/",
+    "frontend_gate": "none",
+    "required_permissions": [],
+    "backend_gate": "HasPayrollPermission (hardcoded return True for all authenticated users)",
+    "assignable": false,
+    "gap": "ungated"
+  },
+  {
+    "name": "API Payroll Periods (PayrollPeriodViewSet)",
+    "path": "/api/finance/payroll-periods/",
+    "frontend_gate": "none",
+    "required_permissions": [],
+    "backend_gate": "HasPayrollPermission (hardcoded return True for all authenticated users)",
+    "assignable": false,
+    "gap": "ungated"
+  },
+  {
+    "name": "API Payroll Items (PayrollItemViewSet)",
+    "path": "/api/finance/payroll-items/",
+    "frontend_gate": "none",
+    "required_permissions": [],
+    "backend_gate": "IsAuthenticated only",
+    "assignable": false,
+    "gap": "ungated"
+  },
+  {
+    "name": "API Mock Grading Systems (MockGradingSystemViewSet)",
+    "path": "/api/exams/grading-systems/",
+    "frontend_gate": "none",
+    "required_permissions": [],
+    "backend_gate": "IsAuthenticated only",
+    "assignable": false,
+    "gap": "ungated"
+  },
+  {
+    "name": "API Mock Grading Scales (MockGradingScaleViewSet)",
+    "path": "/api/exams/grading-scales/",
+    "frontend_gate": "none",
+    "required_permissions": [],
+    "backend_gate": "IsAuthenticated only",
+    "assignable": false,
+    "gap": "ungated"
+  },
+  {
+    "name": "API Mock Examinations (MockExaminationViewSet)",
+    "path": "/api/exams/examinations/",
+    "frontend_gate": "none",
+    "required_permissions": [
+      "exams.manage_mock_exams"
+    ],
+    "backend_gate": "IsAdminOrManagerReadOnly (does not check manage_mock_exams)",
+    "assignable": false,
+    "gap": "backend_only"
+  },
+  {
+    "name": "API Mock Results (MockResultViewSet)",
+    "path": "/api/exams/results/",
+    "frontend_gate": "none",
+    "required_permissions": [
+      "exams.manage_mock_exams"
+    ],
+    "backend_gate": "IsAdminOrManagerReadOnly (does not check manage_mock_exams)",
+    "assignable": false,
+    "gap": "backend_only"
+  },
+  {
+    "name": "API Announcements (AnnouncementViewSet)",
+    "path": "/api/communications/announcements/",
+    "frontend_gate": "none",
+    "required_permissions": [],
+    "backend_gate": "CanManageCommunications (STAFF bypass)",
+    "assignable": false,
+    "gap": "ungated"
+  },
+  {
+    "name": "API Communications SMS Credit",
+    "path": "/api/communications/sms-credit/",
+    "frontend_gate": "none",
+    "required_permissions": [],
+    "backend_gate": "CanManageCommunications (STAFF bypass)",
+    "assignable": false,
+    "gap": "ungated"
+  },
+  {
+    "name": "API Communications SMS Topup Initialize",
+    "path": "/api/communications/sms-topup/initialize/",
+    "frontend_gate": "none",
+    "required_permissions": [],
+    "backend_gate": "CanManageCommunications (STAFF bypass)",
+    "assignable": false,
+    "gap": "ungated"
+  },
+  {
+    "name": "API Communications SMS Topup Verify",
+    "path": "/api/communications/sms-topup/verify/",
+    "frontend_gate": "none",
+    "required_permissions": [],
+    "backend_gate": "CanManageCommunications (STAFF bypass)",
+    "assignable": false,
+    "gap": "ungated"
+  }
+]

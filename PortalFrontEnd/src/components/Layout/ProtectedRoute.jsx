@@ -14,7 +14,7 @@ import './ProtectedRoute.css'
  *     <StudentDashboard />
  *   </ProtectedRoute>
  */
-export default function ProtectedRoute({ children, requiredRole = null, requiredPermission = null, allowStaffWithPerms = false }) {
+export default function ProtectedRoute({ children, requiredRole = null, requiredPermission = null, requiredAnyPermission = null, allowStaffWithPerms = false }) {
   const { isAuthenticated, user, isLoading } = useAuth()
   const hasPermission = useAuthStore(state => state.hasPermission)
   const location = useLocation()
@@ -89,6 +89,20 @@ export default function ProtectedRoute({ children, requiredRole = null, required
         <div className="access-denied-container">
           <h1>Access Denied</h1>
           <p>You do not have the specific clearance required to access this operational module.</p>
+        </div>
+      )
+    }
+  }
+
+  if (requiredAnyPermission) {
+    const permissions = user?.permissions || []
+    const isSuperOrAdmin = user?.role === 'ADMIN' || user?.is_superuser
+    const isGranted = isSuperOrAdmin || requiredAnyPermission.some((perm) => permissions.includes(perm) || hasPermission(perm))
+    if (!isGranted) {
+      return (
+        <div className="access-denied-container">
+          <h1>Access Denied</h1>
+          <p>You do not have a delegated capability for this area.</p>
         </div>
       )
     }

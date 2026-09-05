@@ -2,7 +2,7 @@ from .view_common import *
 
 class AcademicYearViewSet(viewsets.ModelViewSet):
     serializer_class = AcademicYearSerializer
-    permission_classes = [CanManageAcademicCalendar]
+    permission_classes = [CanManageAcademicsOrTeacherReadOnly]
 
     def get_queryset(self):
         queryset = AcademicYear.objects.all()
@@ -168,7 +168,7 @@ class GradingWindowViewSet(viewsets.ModelViewSet):
     - Filterable by ?term=<id>.
     """
     serializer_class = GradingWindowSerializer
-    permission_classes = [CanManageAcademicCalendar]
+    permission_classes = [CanManageGradingWindows]
 
     def get_queryset(self):
         from .models import GradingWindow
@@ -479,10 +479,29 @@ class SubjectViewSet(viewsets.ModelViewSet):
 
 class TimetableViewSet(viewsets.ModelViewSet):
     serializer_class = TimetableSerializer
-    permission_classes = [HasSchoolManagementPermission]
+    permission_classes = [CanManageTimetables]
 
     def get_queryset(self):
-        return Timetable.objects.all().order_by('term', 'form', 'day_of_week', 'start_time')
+        school = getattr(self.request.user, 'school', None)
+        queryset = Timetable.unfiltered_objects.filter(school=school) if school else Timetable.unfiltered_objects.none()
+        term_id = self.request.query_params.get('term')
+        form_id = self.request.query_params.get('form')
+        teacher_id = self.request.query_params.get('teacher')
+        if term_id:
+            queryset = queryset.filter(term_id=term_id)
+        if form_id:
+            queryset = queryset.filter(form_id=form_id)
+        if teacher_id:
+            queryset = queryset.filter(teacher_id=teacher_id)
+        return queryset.select_related('term', 'form', 'subject', 'teacher__user').order_by(
+            'term', 'form', 'day_of_week', 'start_time'
+        )
+
+    def perform_create(self, serializer):
+        serializer.save(school=self.request.user.school)
+
+    def perform_update(self, serializer):
+        serializer.save(school=self.request.user.school)
 
 class GradingCriteriaViewSet(viewsets.ModelViewSet):
     serializer_class = GradingCriteriaSerializer

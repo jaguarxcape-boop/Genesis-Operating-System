@@ -1,0 +1,7 @@
+{
+  "original": "src/components/Admin/ReadinessCommandCenter.css",
+  "parts": [
+    { "file": "core.css", "from": 1, "to": 356 },
+    { "file": "light-theme.css", "from": 357 }
+  ]
+}

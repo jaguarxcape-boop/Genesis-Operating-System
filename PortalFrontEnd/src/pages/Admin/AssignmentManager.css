@@ -207,6 +207,136 @@
   margin-bottom: 2rem;
 }
 
+.timetable-editor {
+  margin-top: 2rem;
+  padding-top: 1.5rem;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.saved-assignment-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  margin-top: 1.5rem;
+}
+
+.saved-assignment-list h3 {
+  margin: 0 0 0.25rem;
+  color: white;
+  font-size: 0.9rem;
+}
+
+.saved-assignment-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  min-height: 44px;
+  padding: 0.35rem 0.5rem 0.35rem 0.8rem;
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  border-radius: 10px;
+  color: var(--text-muted);
+  font-size: 0.8rem;
+}
+
+.saved-assignment-row .row-delete-btn {
+  flex: 0 0 36px;
+  width: 36px;
+  height: 36px;
+}
+
+.timetable-editor-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 1rem;
+}
+
+.timetable-editor-header h3 {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 0;
+  color: white;
+  font-size: 1rem;
+}
+
+.timetable-editor-header p {
+  margin: 0.4rem 0 0;
+  color: var(--text-muted);
+  font-size: 0.8rem;
+}
+
+.timetable-editor-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 0.5rem;
+}
+
+.timetable-slot-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.timetable-slot-row {
+  display: grid;
+  grid-template-columns: 1.2fr 1fr 0.9fr 0.75fr 0.75fr minmax(150px, 1.3fr) 44px;
+  gap: 0.65rem;
+  align-items: center;
+  padding: 0.65rem;
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.025);
+}
+
+.timetable-slot-summary {
+  min-width: 0;
+  color: var(--text-muted);
+  font-size: 0.75rem;
+  line-height: 1.35;
+}
+
+@media (max-width: 1280px) {
+  .timetable-slot-row {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) 44px;
+  }
+
+  .timetable-slot-summary {
+    grid-column: span 2;
+  }
+}
+
+@media (max-width: 640px) {
+  .timetable-editor-header {
+    flex-direction: column;
+  }
+
+  .timetable-editor-actions {
+    width: 100%;
+    justify-content: stretch;
+  }
+
+  .timetable-editor-actions button {
+    flex: 1;
+  }
+
+  .timetable-slot-row {
+    grid-template-columns: minmax(0, 1fr) 44px;
+  }
+
+  .timetable-slot-row > *:not(.row-delete-btn) {
+    grid-column: 1;
+  }
+
+  .timetable-slot-row .row-delete-btn {
+    grid-column: 2;
+    grid-row: 1;
+  }
+}
+
 .empty-state-container {
   display: flex;
   flex-direction: column;

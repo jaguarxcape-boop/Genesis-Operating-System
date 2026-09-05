@@ -75,32 +75,32 @@ const ReadinessCommandCenter = ({ isLoading = false, readiness, roadmap, onLaunc
       >
         <div className="command-card-content">
           <div className="gauge-section" style={{ display: 'flex', justifyContent: 'center', alignItems: 'center' }}>
-            <div style={{ width: '90px', height: '90px', borderRadius: '50%', border: '4px solid var(--border-glass)', background: 'var(--glass-bg)' }} className="animate-pulse" />
+            <div className="command-skeleton-ring" />
           </div>
 
           <div className="info-section" style={{ width: '100%' }}>
             <div className="status-header">
               <div className="status-badge" style={{ background: 'var(--glass-bg)', border: 'none' }}>
-                <div className="animate-pulse" style={{ width: '80px', height: '12px', background: 'var(--border-glass)', borderRadius: '4px' }}></div>
+                <div className="command-skeleton-bar" style={{ width: '80px', height: '12px' }}></div>
               </div>
               <h2 className="command-title animate-pulse">
-                <div style={{ width: '250px', height: '28px', background: 'var(--border-glass)', borderRadius: '6px', marginTop: '10px' }}></div>
+                <div className="command-skeleton-bar" style={{ width: '250px', height: '28px', marginTop: '10px' }}></div>
               </h2>
             </div>
             
             <div className="command-description animate-pulse" style={{ display: 'flex', flexDirection: 'column', gap: '10px', marginTop: '1rem', marginBottom: '1.5rem' }}>
-              <div style={{ width: '100%', height: '12px', background: 'var(--border-glass)', borderRadius: '4px' }}></div>
-              <div style={{ width: '85%', height: '12px', background: 'var(--border-glass)', borderRadius: '4px' }}></div>
+              <div className="command-skeleton-bar" style={{ width: '100%', height: '12px' }}></div>
+              <div className="command-skeleton-bar" style={{ width: '85%', height: '12px' }}></div>
             </div>
 
             <div className="command-roadmap-summary animate-pulse" style={{ display: 'flex', gap: '12px', marginBottom: '1.5rem' }}>
               {[1, 2, 3, 4].map(i => (
-                <div key={i} style={{ width: '90px', height: '28px', background: 'var(--border-glass)', borderRadius: '16px' }}></div>
+                <div key={i} className="command-skeleton-bar" style={{ width: '90px', height: '28px', borderRadius: '16px' }}></div>
               ))}
             </div>
 
             <div className="command-actions animate-pulse">
-               <div style={{ width: '220px', height: '48px', background: 'var(--border-glass)', borderRadius: '12px' }}></div>
+               <div className="command-skeleton-bar" style={{ width: '220px', height: '48px', borderRadius: '12px' }}></div>
             </div>
           </div>
         </div>
@@ -139,11 +139,11 @@ const ReadinessCommandCenter = ({ isLoading = false, readiness, roadmap, onLaunc
           <div className="status-header">
             {isFrozen ? (
               <div className="status-badge frozen">
-                <Zap className="u-w-3 u-h-3" /> INSTITUTION FROZEN
+                <Zap size={12} /> INSTITUTION FROZEN
               </div>
             ) : (
               <div className="status-badge live">
-                <ShieldCheck className="u-w-3 u-h-3" /> FULLY OPERATIONAL
+                <ShieldCheck size={12} /> FULLY OPERATIONAL
               </div>
             )}
             <h2 className="command-title">Institutional <span className="u-text-gradient-imperial">Genesis</span></h2>
@@ -161,7 +161,7 @@ const ReadinessCommandCenter = ({ isLoading = false, readiness, roadmap, onLaunc
             <div className="rollover-action-grid">
               <div className="rollover-stat-card glass-panel">
                 <div className="rollover-stat-header">
-                  <GraduationCap size={18} className="u-text-cyan-400" />
+                  <GraduationCap size={18} className="rollover-stat-icon rollover-stat-icon--promotion" />
                   <span>PROMOTION ENGINE</span>
                 </div>
                 <div className="rollover-stat-value">{counts?.pending_promotions || 0}</div>
@@ -169,7 +169,8 @@ const ReadinessCommandCenter = ({ isLoading = false, readiness, roadmap, onLaunc
                 <PremiumButton 
                   variant="secondary" 
                   size="sm" 
-                  className="u-w-full u-mt-3"
+                  fullWidth
+                  style={{ marginTop: '0.75rem' }}
                   onClick={() => navigate('/admin/promotions')}
                 >
                   Execute Promotions
@@ -178,7 +179,7 @@ const ReadinessCommandCenter = ({ isLoading = false, readiness, roadmap, onLaunc
 
               <div className="rollover-stat-card glass-panel">
                 <div className="rollover-stat-header">
-                  <Zap size={18} className="u-text-amber-400" />
+                  <Zap size={18} className="rollover-stat-icon rollover-stat-icon--finance" />
                   <span>FINANCIAL ROLLOVER</span>
                 </div>
                 <div className="rollover-stat-value">GH₵ {counts?.unsettled_arrears?.toLocaleString() || '0'}</div>
@@ -186,7 +187,8 @@ const ReadinessCommandCenter = ({ isLoading = false, readiness, roadmap, onLaunc
                 <PremiumButton 
                   variant="secondary" 
                   size="sm" 
-                  className="u-w-full u-mt-3"
+                  fullWidth
+                  style={{ marginTop: '0.75rem' }}
                   onClick={() => navigate(PATHS.ADMIN.FINANCE_ROLLOVER)}
                 >
                   Transfer Balances
@@ -207,7 +209,7 @@ const ReadinessCommandCenter = ({ isLoading = false, readiness, roadmap, onLaunc
                 variants={item}
                 className={`roadmap-mini-badge ${phase.ready ? 'ready' : ''}`}
               >
-                {phase.ready ? <CheckCircle2 size={12} className="u-text-accent-emerald" /> : <Circle size={12} className="u-opacity-40" />}
+                {phase.ready ? <CheckCircle2 size={12} className="phase-ready-icon" /> : <Circle size={12} className="phase-pending-icon" />}
                 <span className="badge-icon-wrap">{phase.icon}</span>
                 <span className="badge-label">{phase.label}</span>
               </motion.div>
@@ -221,9 +223,9 @@ const ReadinessCommandCenter = ({ isLoading = false, readiness, roadmap, onLaunc
               onClick={onLaunchGuide}
               className="setup-cta-button"
             >
-              <Sparkles className="u-w-5 u-h-5 u-mr-2" /> 
+              <Sparkles size={20} style={{ marginRight: '0.5rem', flexShrink: 0 }} />
               {isFrozen ? "RESUME GENESIS SEQUENCE" : "MANAGE ARCHITECTURE"}
-              <ArrowRight className="u-ml-3 u-w-5 u-h-5" />
+              <ArrowRight size={20} style={{ marginLeft: '0.75rem', flexShrink: 0 }} />
             </PremiumButton>
           </div>
         </div>

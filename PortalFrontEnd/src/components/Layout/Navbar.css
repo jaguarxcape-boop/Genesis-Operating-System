@@ -118,6 +118,19 @@
   border: 1px solid rgba(212, 160, 23, 0.2);
 }
 
+.plan-badge {
+  font-size: 0.65rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  padding: 2px 8px;
+  border-radius: 4px;
+  margin-top: 2px;
+  background: rgba(16, 185, 129, 0.1);
+  color: #10b981;
+  border: 1px solid rgba(16, 185, 129, 0.2);
+}
+
 .logout-btn {
   background: rgba(225, 29, 72, 0.05);
   border: 1px solid rgba(225, 29, 72, 0.2);
@@ -237,6 +250,46 @@
 /* Desktop fixes */
 @media (min-width: 1025px) {
   /* Let it show on desktop */
+}
+
+/* Light theme: keep the authenticated user block readable on the pale navbar. */
+[data-theme='light'] .navbar {
+  background: rgba(255, 255, 255, 0.92);
+  border-bottom-color: rgba(15, 23, 42, 0.1);
+  box-shadow: 0 4px 24px rgba(15, 23, 42, 0.08);
+}
+
+[data-theme='light'] .user-info {
+  border-left-color: rgba(15, 23, 42, 0.12);
+}
+
+[data-theme='light'] .user-name {
+  color: #0f172a;
+}
+
+[data-theme='light'] .role-badge {
+  background: #f1f5f9;
+  color: #475569;
+  border: 1px solid #e2e8f0;
+}
+
+[data-theme='light'] .plan-badge {
+  background: #f8fafc;
+  color: #475569;
+  border: 1px solid #e2e8f0;
+}
+
+[data-theme='light'] .logout-btn {
+  background: #ffffff;
+  color: #64748b;
+  border: 1px solid #e2e8f0;
+}
+
+[data-theme='light'] .logout-btn:hover {
+  background: #fef2f2;
+  color: #dc2626;
+  border-color: #fecaca;
+  box-shadow: 0 4px 12px rgba(220, 38, 38, 0.1);
 }
 
 @media print {

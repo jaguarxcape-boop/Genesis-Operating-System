@@ -1,17 +1,13 @@
 import React from 'react'
 import { useAuth } from '../../hooks/useAuth'
 import { useThemeStore } from '../../store/themeStore'
-import { useLocation } from 'react-router-dom'
 import { Sun, Moon } from 'lucide-react'
-import useTenantStore from '../../store/tenantStore'
 import './Navbar.css'
 import Breadcrumbs from './Breadcrumbs'
 
 export default function Navbar({ onToggleSidebar }) {
   const { user, logout } = useAuth()
   const { theme, toggleTheme } = useThemeStore()
-  const schoolName = useTenantStore(state => state.schoolName)
-  const location = useLocation()
 
   if (!user) return null
 
@@ -53,9 +49,14 @@ export default function Navbar({ onToggleSidebar }) {
             <span className="user-name">
               {user.first_name && user.last_name ? `${user.first_name} ${user.last_name}` : (user.full_name || user.username)}
             </span>
-            <span className={`role-badge role-${user.role?.toLowerCase()}`}>
-              {user.role}
-            </span>
+            <div style={{ display: 'flex', gap: '8px', alignItems: 'center' }}>
+              <span className={`role-badge role-${user.role?.toLowerCase()}`}>
+                {user.role}
+              </span>
+              <span className="plan-badge" title="Current Subscription Plan">
+                {user.subscription_plan_name ? `${user.subscription_plan_name} Plan` : 'Free Plan'}
+              </span>
+            </div>
           </div>
         </div>
         

@@ -1,19 +1,19 @@
 import React, { useState, useEffect } from 'react'
 import { useParams, useNavigate } from 'react-router-dom'
-import { 
-  teacherGetClassStudents, 
+import {
+  teacherGetClassStudents,
   teacherSubmitGrades,
   teacherGetAssessmentTemplate,
   teacherImportAssessmentsChunked
 } from '../../api/staff/teacher'
 import { PATHS } from '../../routes/paths'
 import { usePremiumNotification } from '../../context/PremiumNotificationProvider'
-import { 
-  ChevronLeft, 
+import {
+  ChevronLeft,
   ChevronDown,
-  Save, 
-  Search, 
-  Loader2, 
+  Save,
+  Search,
+  Loader2,
   CheckCircle2,
   AlertCircle,
   ShieldCheck,
@@ -21,11 +21,16 @@ import {
   Upload,
   X,
   PieChart as ChartIcon,
-  Table as TableIcon
+  Table as TableIcon,
+  Camera,
+  Wand2
 } from 'lucide-react'
 import './StaffGradeEntry.css'
 import ClassAnalyticsTab from './components/ClassAnalyticsTab'
 import { useMediaQuery } from '../../hooks/useMediaQuery'
+import SmartCaptureModal from '../../components/SmartCapture/SmartCaptureModal'
+import PremiumModal from '../../components/Common/PremiumModal'
+import { useAuthStore } from '../../store/authStore'
 import Swal from 'sweetalert2'
 
 const SCORE_FIELDS = ['test_1', 'group_work', 'test_2', 'project_work', 'exam_score']
@@ -43,7 +48,7 @@ export default function StaffGradeEntry() {
   const { assignmentId, formId } = useParams()
   const navigate = useNavigate()
   const activeAssignmentId = assignmentId || formId
-  
+
   const [loading, setLoading] = useState(true)
   const [students, setStudents] = useState([])
   const [criteria, setCriteria] = useState(null)
@@ -53,7 +58,7 @@ export default function StaffGradeEntry() {
   const [saving, setSaving] = useState(false)
   const isMobile = useMediaQuery('(max-width: 768px)')
   const { notify } = usePremiumNotification()
-  
+
   const [isExporting, setIsExporting] = useState(false)
   const [isImporting, setIsImporting] = useState(false)
   const [importResult, setImportResult] = useState(null)
@@ -61,7 +66,71 @@ export default function StaffGradeEntry() {
   const [importProgress, setImportProgress] = useState({ current: 0, total: 0 })
   const [activeTab, setActiveTab] = useState('ENTRY') // 'ENTRY' or 'ANALYTICS'
   const [expandedStudents, setExpandedStudents] = useState(new Set())
-  
+  const [isSmartCaptureOpen, setIsSmartCaptureOpen] = useState(false)
+  const [premiumUpsellModalOpen, setPremiumUpsellModalOpen] = useState(false)
+  const [upsellFeature, setUpsellFeature] = useState('grade_entry_ai')
+
+  // Auth Store
+  const hasSubscriptionFeature = useAuthStore(state => state.hasSubscriptionFeature)
+
+  const handleSmartCaptureData = (extractedData) => {
+    setIsSmartCaptureOpen(false);
+    const extractedByStudent = new Map(extractedData.map(item => [item.student_id, item]));
+    const mappedCount = students.filter(student => extractedByStudent.has(student.id)).length;
+    setStudents(prev => {
+      const next = prev.map(s => {
+        const item = extractedByStudent.get(s.id);
+        if (item) {
+          const newScores = { ...s.scores };
+          let updated = false;
+
+          SCORE_FIELDS.forEach(field => {
+            if (item[field] !== undefined && item[field] !== null) {
+              const numericScore = Number(item[field]);
+              if (Number.isFinite(numericScore)) {
+                newScores[field] = Math.round(numericScore).toString();
+                updated = true;
+              }
+            }
+          });
+
+          // Fallback for old single score mechanism
+          if (!updated && item.score !== undefined && item.score !== null) {
+            const numericScore = Number(item.score);
+            if (Number.isFinite(numericScore)) {
+              newScores.exam_score = Math.round(numericScore).toString();
+              updated = true;
+            }
+          }
+
+          if (updated) {
+            const { caSubtotal, total } = calculatePreviewTotals(newScores);
+            const isSet = (field) => (
+              newScores[field] !== null &&
+              newScores[field] !== undefined &&
+              newScores[field] !== ''
+            );
+            const allSet = SCORE_FIELDS.every(isSet);
+            return {
+              ...s,
+              scores: newScores,
+              caSubtotal,
+              total: allSet ? total : s.total,
+              isDirty: true
+            };
+          }
+        }
+        return s;
+      });
+      return next;
+    });
+    if (mappedCount > 0) {
+      notify({ type: 'success', message: `Smart Capture updated grades for ${mappedCount} students.` });
+    } else {
+      notify({ type: 'warning', message: 'No matching grades found.' });
+    }
+  }
+
   const toggleExpand = (id) => {
     setExpandedStudents(prev => {
       const next = new Set(prev)
@@ -70,7 +139,7 @@ export default function StaffGradeEntry() {
       return next
     })
   }
-  
+
   // Pagination State
   const [currentPage, setCurrentPage] = useState(1)
   const itemsPerPage = 25
@@ -123,7 +192,7 @@ export default function StaffGradeEntry() {
   useEffect(() => {
     setCurrentPage(1)
   }, [searchTerm])
-  
+
   // Refresh Protection: Handle habitual refreshers
   useEffect(() => {
     const handleBeforeUnload = (e) => {
@@ -163,12 +232,12 @@ export default function StaffGradeEntry() {
     setImportResult(null)
     setImportSuccess(false)
     setImportProgress({ current: 0, total: 0 })
-    
+
     try {
       const response = await teacherImportAssessmentsChunked(file, (current, total) => {
         setImportProgress({ current, total })
       }, activeAssignmentId)
-      
+
       // Aggregate results from chunked responses
       let totalUpdated = 0;
       let totalErrors = 0;
@@ -219,15 +288,15 @@ export default function StaffGradeEntry() {
     const gw = toNumber(scores.group_work)
     const pw = toNumber(scores.project_work)
     const exam = toNumber(scores.exam_score)
-    
+
     const caSubtotal = s1 + s2 + gw + pw
     const caMax = criteria.test_1_max + criteria.test_2_max + criteria.group_work_max + criteria.project_work_max
-    
+
     // Dynamic weighted logic: (CA / caMax * caWeightage) + (Exam / examMax * examWeightage)
     const caWeighted = caMax ? (caSubtotal / caMax) * criteria.ca_weightage : 0
     const examWeighted = criteria.exam_max ? (exam / criteria.exam_max) * criteria.exam_weightage : 0
     const total = Math.round(caWeighted + examWeighted)
-    
+
     return { caSubtotal, total }
   }
 
@@ -252,17 +321,17 @@ export default function StaffGradeEntry() {
       if (s.id === studentId) {
         const updatedScores = { ...s.scores, [field]: processedValue === '' ? null : processedValue }
         const { caSubtotal, total } = calculatePreviewTotals(updatedScores)
-        
+
         // Check if all components are present for a full total preview
         const isSet = (f) => updatedScores[f] !== null && updatedScores[f] !== undefined && updatedScores[f] !== ''
         const allSet = SCORE_FIELDS.every(isSet)
 
-        return { 
-          ...s, 
-          scores: updatedScores, 
+        return {
+          ...s,
+          scores: updatedScores,
           caSubtotal,
           total: allSet ? total : s.total,
-          isDirty: true 
+          isDirty: true
         }
       }
       return s
@@ -284,31 +353,35 @@ export default function StaffGradeEntry() {
         grade_id: s.grade_id,
         scores: s.scores
       })).filter(g => g.grade_id)
-      
+
       let totalUpdated = 0;
       let totalErrors = 0;
-      let failedGradeIds = new Set();
+      let failedGradeErrors = new Map();
 
       // Save in batches of 2
       for (let i = 0; i < allPayloads.length; i += 2) {
         const batch = allPayloads.slice(i, i + 2);
         const res = await teacherSubmitGrades(batch);
-        
-        if (res.success) {
+
+        if (res && typeof res.updated_count !== 'undefined') {
           totalUpdated += res.updated_count || 0;
           totalErrors += res.error_count || 0;
           if (res.errors && res.errors.length > 0) {
             res.errors.forEach(errStr => {
-              const match = errStr.match(/Grade (\d+):/);
-              if (match) failedGradeIds.add(Number(match[1]));
+              const match = errStr.match(/Grade (\d+)(?: |:)/);
+              if (match) {
+                const gradeId = Number(match[1]);
+                const cleanMsg = errStr.replace(/^Grade \d+(?: |:)\s*/, '');
+                failedGradeErrors.set(gradeId, cleanMsg);
+              }
             });
           }
         } else {
           totalErrors += batch.length;
-          batch.forEach(b => failedGradeIds.add(b.grade_id));
+          batch.forEach(b => failedGradeErrors.set(b.grade_id, 'Network error or unknown failure'));
         }
       }
-      
+
       if (totalErrors === 0) {
         Swal.fire({
           title: 'Success!',
@@ -328,27 +401,28 @@ export default function StaffGradeEntry() {
           color: '#fff'
         });
       }
-      
+
       // CRITICAL: Refetch to get fresh status ('COMPLETE', 'IN_PROGRESS') and server-calc totals
       const freshData = await teacherGetClassStudents(activeAssignmentId, 'SUBJECT');
-      
+
       // Merge fresh data with local dirty state for failed students
       setStudents(prev => {
         return freshData.students.map(serverStudent => {
           const localStudent = prev.find(s => s.id === serverStudent.id);
-          if (localStudent && failedGradeIds.has(serverStudent.grade_id)) {
+          if (localStudent && failedGradeErrors.has(serverStudent.grade_id)) {
             // Keep local typed data and mark with error
             return {
-               ...serverStudent,
-               scores: localStudent.scores,
-               isDirty: true,
-               hasError: true
+              ...serverStudent,
+              scores: localStudent.scores,
+              isDirty: true,
+              hasError: true,
+              errorMessage: failedGradeErrors.get(serverStudent.grade_id)
             }
           }
-          return { ...serverStudent, isDirty: false, hasError: false }
+          return { ...serverStudent, isDirty: false, hasError: false, errorMessage: null }
         });
       });
-      
+
       setIsLocked(freshData.is_locked)
       setGradingStatus(freshData.grading_status ?? null)
       setCriteria(freshData.criteria || null)
@@ -372,7 +446,7 @@ export default function StaffGradeEntry() {
 
     setStudents(prev => prev.map(s => {
       const randomScore = (max) => Math.round(Math.random() * (max * 0.4) + (max * 0.6)) // 60% to 100%, whole number
-      
+
       const updatedScores = {
         test_1: randomScore(criteria.test_1_max),
         test_2: randomScore(criteria.test_2_max),
@@ -382,20 +456,20 @@ export default function StaffGradeEntry() {
       }
 
       const { caSubtotal, total } = calculatePreviewTotals(updatedScores)
-      
-      return { 
-        ...s, 
-        scores: updatedScores, 
+
+      return {
+        ...s,
+        scores: updatedScores,
         caSubtotal,
         total,
-        isDirty: true 
+        isDirty: true
       }
     }))
 
     notify({ type: 'success', message: 'Magic! All students populated with random scores. Don\'t forget to save.' })
   }
 
-  const filteredStudents = students.filter(s => 
+  const filteredStudents = students.filter(s =>
     (s.name || '').toLowerCase().includes(searchTerm.toLowerCase()) ||
     (s.admission_number || '').toLowerCase().includes(searchTerm.toLowerCase())
   )
@@ -442,14 +516,14 @@ export default function StaffGradeEntry() {
 
         <div className="header-zone-tabs">
           <div className="tab-switcher-premium">
-            <button 
+            <button
               className={`tab-btn ${activeTab === 'ENTRY' ? 'active' : ''}`}
               onClick={() => setActiveTab('ENTRY')}
             >
               <TableIcon size={16} />
               <span>Entry</span>
             </button>
-            <button 
+            <button
               className={`tab-btn ${activeTab === 'ANALYTICS' ? 'active' : ''}`}
               onClick={() => setActiveTab('ANALYTICS')}
             >
@@ -460,69 +534,98 @@ export default function StaffGradeEntry() {
         </div>
 
         <div className="header-zone-actions">
-           {activeTab === 'ENTRY' && (
-             <div className="action-group">
-                <div className="action-group-sub">
-                  <button 
-                    className="btn-item-action" 
-                    onClick={handleDownloadTemplate}
-                    disabled={isExporting}
-                    title="Export Excel Template"
+          {activeTab === 'ENTRY' && (
+            <div className="action-group">
+              <div className="action-group-sub">
+                <button
+                  className="btn-item-action"
+                  onClick={handleDownloadTemplate}
+                  disabled={isExporting}
+                  title="Export Excel Template"
+                >
+                  <FileDown size={16} />
+                  <span className="btn-text-desktop">Template</span>
+                </button>
+                <button
+                  className="btn-item-action"
+                  onClick={() => {
+                    if (!hasSubscriptionFeature('grade_entry_ai')) {
+                      setUpsellFeature('grade_entry_ai');
+                      setPremiumUpsellModalOpen(true);
+                    } else {
+                      setIsSmartCaptureOpen(true);
+                    }
+                  }}
+                  title={hasSubscriptionFeature('grade_entry_ai') ? "Smart Capture" : "Smart Capture (Premium Required)"}
+                  style={!hasSubscriptionFeature('grade_entry_ai') ? { filter: 'grayscale(0.8)', opacity: 0.8 } : {}}
+                >
+                  <Wand2 size={16} />
+                  {!hasSubscriptionFeature('grade_entry_ai') && <span style={{ fontSize: '10px', marginLeft: '4px' }}>🔒</span>}
+                  <span className="btn-text-desktop">Smart Capture</span>
+                </button>
+                <div className="upload-wrapper">
+                  <input
+                    type="file"
+                    id="header-upload"
+                    accept=".xlsx"
+                    onChange={handleImportExcel}
+                    hidden
+                    disabled={isImporting || isWindowClosed || !hasSubscriptionFeature('grade_entry_excel')}
+                  />
+                  <label 
+                    htmlFor={hasSubscriptionFeature('grade_entry_excel') ? "header-upload" : undefined}
+                    className={`btn-item-action ${(isImporting || isWindowClosed) ? 'importing disabled' : ''} ${importSuccess ? 'import-success' : ''}`}
+                    onClick={() => {
+                      if (!hasSubscriptionFeature('grade_entry_excel')) {
+                        setUpsellFeature('grade_entry_excel');
+                        setPremiumUpsellModalOpen(true);
+                      }
+                    }}
+                    style={!hasSubscriptionFeature('grade_entry_excel') ? { filter: 'grayscale(0.8)', opacity: 0.8, cursor: 'pointer' } : {}}
+                    title={hasSubscriptionFeature('grade_entry_excel') ? "Import Excel" : "Import Excel (Premium Required)"}
                   >
-                    <FileDown size={16} />
-                    <span className="btn-text-desktop">Template</span>
-                  </button>
-                  <div className="upload-wrapper">
-                    <input 
-                      type="file" 
-                      id="header-upload" 
-                      accept=".xlsx" 
-                      onChange={handleImportExcel}
-                      hidden
-                      disabled={isImporting || isWindowClosed}
-                    />
-                    <label htmlFor="header-upload" className={`btn-item-action ${(isImporting || isWindowClosed) ? 'importing disabled' : ''} ${importSuccess ? 'import-success' : ''}`}>
-                      {isImporting ? (
-                        <Loader2 className="spinner" size={16} />
-                      ) : importSuccess ? (
-                        <CheckCircle2 size={16} />
-                      ) : (
-                        <Upload size={16} />
-                      )}
-                      <span className="btn-text-desktop">
-                        {isImporting ? 'Importing...' : importSuccess ? 'Done!' : 'Import'}
-                      </span>
-                    </label>
-                  </div>
+                    {isImporting ? (
+                      <Loader2 className="spinner" size={16} />
+                    ) : importSuccess ? (
+                      <CheckCircle2 size={16} />
+                    ) : (
+                      <Upload size={16} />
+                    )}
+                    <span className="btn-text-desktop">
+                      {isImporting ? 'Importing...' : importSuccess ? 'Done!' : 'Import'}
+                    </span>
+                    {!hasSubscriptionFeature('grade_entry_excel') && <span style={{ fontSize: '10px', marginLeft: '4px' }}>🔒</span>}
+                  </label>
                 </div>
+              </div>
 
-               <div className="divider-v"></div>
+              <div className="divider-v"></div>
 
-               <div className="action-group-sub">
-                 <button 
-                   className="btn-magic-fill" 
-                   onClick={handleMagicFill}
-                   disabled={saving || isLocked}
-                   title="Magic Fill - Auto-populate random scores"
-                 >
-                   <ShieldCheck size={16} />
-                   <span className="btn-text-desktop">Fill</span>
-                 </button>
-                 <button 
-                   className="btn-save-premium" 
-                   onClick={handleSave}
-                   disabled={saving || dirtyCount === 0 || isLocked || isWindowClosed}
-                 >
-                   {saving ? <Loader2 className="spinner" size={16} /> : <Save size={16} />}
-                   <span>{saving ? 'Saving...' : 'Commit'}</span>
-                 </button>
-               </div>
-             </div>
-           )}
+              <div className="action-group-sub">
+                <button
+                  className="btn-magic-fill"
+                  onClick={handleMagicFill}
+                  disabled={saving || isLocked}
+                  title="Magic Fill - Auto-populate random scores"
+                >
+                  <ShieldCheck size={16} />
+                  <span className="btn-text-desktop">Fill</span>
+                </button>
+                <button
+                  className="btn-save-premium"
+                  onClick={handleSave}
+                  disabled={saving || dirtyCount === 0 || isLocked || isWindowClosed}
+                >
+                  {saving ? <Loader2 className="spinner" size={16} /> : <Save size={16} />}
+                  <span>{saving ? 'Saving...' : 'Commit'}</span>
+                </button>
+              </div>
+            </div>
+          )}
         </div>
       </header>
 
-   
+
 
       {/* Import Loading Overlay */}
       {isImporting && (
@@ -531,8 +634,8 @@ export default function StaffGradeEntry() {
             <Loader2 className="spinner" size={32} />
             <p>Processing {importProgress.current}/{importProgress.total} students...</p>
             <div className="progress-bar-container">
-              <div 
-                className="progress-bar-fill" 
+              <div
+                className="progress-bar-fill"
                 style={{ width: `${importProgressPercent}%` }}
               ></div>
             </div>
@@ -594,16 +697,16 @@ export default function StaffGradeEntry() {
           <section className="grade-tools">
             <div className="search-box-premium">
               <Search size={18} />
-              <input 
-                type="text" 
-                placeholder="Search students..." 
+              <input
+                type="text"
+                placeholder="Search students..."
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
               />
             </div>
             <div className="tool-stats">
-               <span>Class Size: <strong>{students.length}</strong></span>
-               <span>Incomplete: <strong>{incompleteCount}</strong></span>
+              <span>Class Size: <strong>{students.length}</strong></span>
+              <span>Incomplete: <strong>{incompleteCount}</strong></span>
             </div>
           </section>
 
@@ -613,7 +716,7 @@ export default function StaffGradeEntry() {
                 {paginatedStudents.length > 0 ? paginatedStudents.map((s) => {
                   const currentCA = s.isDirty ? (s.caSubtotal || 0) : (toNumber(s.scores.test_1) + toNumber(s.scores.test_2) + toNumber(s.scores.group_work) + toNumber(s.scores.project_work))
                   const statusClass = s.status === 'COMPLETE' ? 'complete' : s.status === 'IN_PROGRESS' ? 'draft' : 'pending'
-                  
+
                   return (
                     <div key={s.id} className={`student-grade-card ${s.isDirty ? 'is-dirty' : ''} ${expandedStudents.has(s.id) ? 'expanded' : 'collapsed'}`}>
                       <div className="card-header" onClick={() => toggleExpand(s.id)}>
@@ -624,7 +727,7 @@ export default function StaffGradeEntry() {
                             <code>{s.admission_number}</code>
                           </div>
                         </div>
-                        
+
                         <div className="header-right-meta">
                           {!expandedStudents.has(s.id) && (
                             <div className="collapsed-stats">
@@ -645,9 +748,9 @@ export default function StaffGradeEntry() {
                           <div className="card-inputs-grid">
                             <div className="input-group">
                               <label>{criteriaLabels.test_1}</label>
-                              <input 
-                                type="number" 
-                                value={s.scores.test_1 ?? ''} 
+                              <input
+                                type="number"
+                                value={s.scores.test_1 ?? ''}
                                 onChange={(e) => handleScoreChange(s.id, 'test_1', e.target.value)}
                                 onClick={(e) => e.stopPropagation()}
                                 disabled={isLocked || saving || (gradingStatus && !gradingStatus.ca_open)}
@@ -656,9 +759,9 @@ export default function StaffGradeEntry() {
                             </div>
                             <div className="input-group">
                               <label>{criteriaLabels.test_2}</label>
-                              <input 
-                                type="number" 
-                                value={s.scores.test_2 ?? ''} 
+                              <input
+                                type="number"
+                                value={s.scores.test_2 ?? ''}
                                 onChange={(e) => handleScoreChange(s.id, 'test_2', e.target.value)}
                                 onClick={(e) => e.stopPropagation()}
                                 disabled={isLocked || saving || (gradingStatus && !gradingStatus.ca_open)}
@@ -667,9 +770,9 @@ export default function StaffGradeEntry() {
                             </div>
                             <div className="input-group">
                               <label>{criteriaLabels.group_work}</label>
-                              <input 
-                                type="number" 
-                                value={s.scores.group_work ?? ''} 
+                              <input
+                                type="number"
+                                value={s.scores.group_work ?? ''}
                                 onChange={(e) => handleScoreChange(s.id, 'group_work', e.target.value)}
                                 onClick={(e) => e.stopPropagation()}
                                 disabled={isLocked || saving || (gradingStatus && !gradingStatus.ca_open)}
@@ -678,9 +781,9 @@ export default function StaffGradeEntry() {
                             </div>
                             <div className="input-group">
                               <label>{criteriaLabels.project_work}</label>
-                              <input 
-                                type="number" 
-                                value={s.scores.project_work ?? ''} 
+                              <input
+                                type="number"
+                                value={s.scores.project_work ?? ''}
                                 onChange={(e) => handleScoreChange(s.id, 'project_work', e.target.value)}
                                 onClick={(e) => e.stopPropagation()}
                                 disabled={isLocked || saving || (gradingStatus && !gradingStatus.ca_open)}
@@ -689,10 +792,10 @@ export default function StaffGradeEntry() {
                             </div>
                             <div className="input-group full">
                               <label>{criteriaLabels.exam_score}</label>
-                              <input 
+                              <input
                                 className="exam-input-mobile"
-                                type="number" 
-                                value={s.scores.exam_score ?? ''} 
+                                type="number"
+                                value={s.scores.exam_score ?? ''}
                                 onChange={(e) => handleScoreChange(s.id, 'exam_score', e.target.value)}
                                 onClick={(e) => e.stopPropagation()}
                                 disabled={isLocked || saving || (gradingStatus && !gradingStatus.exam_open)}
@@ -741,7 +844,7 @@ export default function StaffGradeEntry() {
                       const currentCA = s.isDirty ? (s.caSubtotal || 0) : (toNumber(s.scores.test_1) + toNumber(s.scores.test_2) + toNumber(s.scores.group_work) + toNumber(s.scores.project_work))
                       const statusClass = s.status === 'COMPLETE' ? 'complete' : s.status === 'IN_PROGRESS' ? 'draft' : 'pending'
                       const statusLabel = s.status === 'COMPLETE' ? 'Complete' : s.status === 'IN_PROGRESS' ? 'In Progress' : 'Empty'
-                      
+
                       return (
                         <tr key={s.id} className={`row-entry ${s.isDirty ? 'is-dirty' : ''} ${s.hasError ? 'has-error' : ''}`}>
                           <td className="sticky-col">
@@ -750,15 +853,20 @@ export default function StaffGradeEntry() {
                               <div className="name-group">
                                 <h4>{s.name}</h4>
                                 <code>{s.admission_number}</code>
+                                {s.hasError && s.errorMessage && (
+                                  <div style={{ color: '#ef4444', fontSize: '11px', marginTop: '4px', maxWidth: '200px', lineHeight: '1.2' }}>
+                                    {s.errorMessage}
+                                  </div>
+                                )}
                               </div>
                             </div>
                           </td>
                           <td className="input-cell">
                             <div className="score-input-container">
-                              <input 
+                              <input
                                 className={`score-field ${s.isDirty ? 'dirty' : ''}`}
-                                type="number" 
-                                value={s.scores.test_1 ?? ''} 
+                                type="number"
+                                value={s.scores.test_1 ?? ''}
                                 onChange={(e) => handleScoreChange(s.id, 'test_1', e.target.value)}
                                 disabled={isLocked || saving || (gradingStatus && !gradingStatus.ca_open)}
                               />
@@ -766,10 +874,10 @@ export default function StaffGradeEntry() {
                           </td>
                           <td className="input-cell">
                             <div className="score-input-container">
-                              <input 
+                              <input
                                 className={`score-field ${s.isDirty ? 'dirty' : ''}`}
-                                type="number" 
-                                value={s.scores.group_work ?? ''} 
+                                type="number"
+                                value={s.scores.group_work ?? ''}
                                 onChange={(e) => handleScoreChange(s.id, 'group_work', e.target.value)}
                                 disabled={isLocked || saving || (gradingStatus && !gradingStatus.ca_open)}
                               />
@@ -777,10 +885,10 @@ export default function StaffGradeEntry() {
                           </td>
                           <td className="input-cell">
                             <div className="score-input-container">
-                              <input 
+                              <input
                                 className={`score-field ${s.isDirty ? 'dirty' : ''}`}
-                                type="number" 
-                                value={s.scores.test_2 ?? ''} 
+                                type="number"
+                                value={s.scores.test_2 ?? ''}
                                 onChange={(e) => handleScoreChange(s.id, 'test_2', e.target.value)}
                                 disabled={isLocked || saving || (gradingStatus && !gradingStatus.ca_open)}
                               />
@@ -788,10 +896,10 @@ export default function StaffGradeEntry() {
                           </td>
                           <td className="input-cell">
                             <div className="score-input-container">
-                              <input 
+                              <input
                                 className={`score-field ${s.isDirty ? 'dirty' : ''}`}
-                                type="number" 
-                                value={s.scores.project_work ?? ''} 
+                                type="number"
+                                value={s.scores.project_work ?? ''}
                                 onChange={(e) => handleScoreChange(s.id, 'project_work', e.target.value)}
                                 disabled={isLocked || saving || (gradingStatus && !gradingStatus.ca_open)}
                               />
@@ -802,10 +910,10 @@ export default function StaffGradeEntry() {
                           </td>
                           <td className="input-cell">
                             <div className="score-input-container">
-                              <input 
+                              <input
                                 className={`score-field ${s.isDirty ? 'dirty' : ''}`}
-                                type="number" 
-                                value={s.scores.exam_score ?? ''} 
+                                type="number"
+                                value={s.scores.exam_score ?? ''}
                                 onChange={(e) => handleScoreChange(s.id, 'exam_score', e.target.value)}
                                 disabled={isLocked || saving || (gradingStatus && !gradingStatus.exam_open)}
                               />
@@ -834,43 +942,43 @@ export default function StaffGradeEntry() {
             )}
           </div>
 
-            {totalPages > 1 && (
-              <div className="pagination-premium">
-                <div className="pagination-info">
-                  Showing <strong>{Math.min(filteredStudents.length, (currentPage - 1) * itemsPerPage + 1)}</strong> - <strong>{Math.min(filteredStudents.length, currentPage * itemsPerPage)}</strong> of <strong>{filteredStudents.length}</strong> students
-                </div>
-                <div className="pagination-controls">
-                  <button 
-                    className="p-btn" 
-                    disabled={currentPage === 1}
-                    onClick={() => setCurrentPage(prev => prev - 1)}
-                  >
-                    Previous
-                  </button>
-                  <div className="p-numbers">
-                    {[...Array(totalPages)].map((_, i) => (
-                      <button 
-                        key={i + 1}
-                        className={`p-num ${currentPage === i + 1 ? 'active' : ''}`}
-                        onClick={() => setCurrentPage(i + 1)}
-                      >
-                        {i + 1}
-                      </button>
-                    ))}
-                  </div>
-                  <button 
-                    className="p-btn" 
-                    disabled={currentPage === totalPages}
-                    onClick={() => setCurrentPage(prev => prev + 1)}
-                  >
-                    Next
-                  </button>
-                </div>
+          {totalPages > 1 && (
+            <div className="pagination-premium">
+              <div className="pagination-info">
+                Showing <strong>{Math.min(filteredStudents.length, (currentPage - 1) * itemsPerPage + 1)}</strong> - <strong>{Math.min(filteredStudents.length, currentPage * itemsPerPage)}</strong> of <strong>{filteredStudents.length}</strong> students
               </div>
-            )}
+              <div className="pagination-controls">
+                <button
+                  className="p-btn"
+                  disabled={currentPage === 1}
+                  onClick={() => setCurrentPage(prev => prev - 1)}
+                >
+                  Previous
+                </button>
+                <div className="p-numbers">
+                  {[...Array(totalPages)].map((_, i) => (
+                    <button
+                      key={i + 1}
+                      className={`p-num ${currentPage === i + 1 ? 'active' : ''}`}
+                      onClick={() => setCurrentPage(i + 1)}
+                    >
+                      {i + 1}
+                    </button>
+                  ))}
+                </div>
+                <button
+                  className="p-btn"
+                  disabled={currentPage === totalPages}
+                  onClick={() => setCurrentPage(prev => prev + 1)}
+                >
+                  Next
+                </button>
+              </div>
+            </div>
+          )}
         </>
       ) : (
-      <ClassAnalyticsTab assignmentId={activeAssignmentId} type="SUBJECT" />
+        <ClassAnalyticsTab assignmentId={activeAssignmentId} type="SUBJECT" />
       )}
       {activeTab === 'ENTRY' && isMobile && (
         <div className="sticky-action-bar-mobile">
@@ -882,12 +990,29 @@ export default function StaffGradeEntry() {
             )}
           </div>
           <div className="bar-actions">
+            <button
+              className="btn-magic-bar"
+              onClick={() => {
+                if (!hasSubscriptionFeature('grade_entry_ai')) {
+                  setUpsellFeature('grade_entry_ai');
+                  setPremiumUpsellModalOpen(true);
+                } else {
+                  setIsSmartCaptureOpen(true);
+                }
+              }}
+              disabled={isLocked || saving}
+              title={hasSubscriptionFeature('grade_entry_ai') ? "Smart Capture" : "Smart Capture (Premium Required)"}
+              style={!hasSubscriptionFeature('grade_entry_ai') ? { filter: 'grayscale(0.8)', opacity: 0.8 } : {}}
+            >
+              <Camera size={18} />
+              {!hasSubscriptionFeature('grade_entry_ai') && <span style={{ fontSize: '10px', marginLeft: '2px' }}>🔒</span>}
+            </button>
             <button className="btn-magic-bar" onClick={handleMagicFill} disabled={isLocked || saving}>
               <ShieldCheck size={18} />
             </button>
-            <button 
-              className="btn-save-bar" 
-              onClick={handleSave} 
+            <button
+              className="btn-save-bar"
+              onClick={handleSave}
               disabled={saving || dirtyCount === 0 || isLocked}
             >
               {saving ? <Loader2 className="spinner" size={18} /> : <Save size={18} />}
@@ -896,6 +1021,68 @@ export default function StaffGradeEntry() {
           </div>
         </div>
       )}
+
+      <PremiumModal
+        isOpen={premiumUpsellModalOpen}
+        onClose={() => setPremiumUpsellModalOpen(false)}
+        title={upsellFeature === 'grade_entry_ai' ? "Upgrade to Super Intelligence" : "Upgrade to Convenience Plan"}
+        size="medium"
+        closeOnOverlayClick={true}
+        footer={(
+          <div className="u-flex u-justify-end u-gap-2">
+            <button
+              className="btn-premium"
+              onClick={() => {
+                setPremiumUpsellModalOpen(false)
+              }}
+              type="button"
+            >
+              Close
+            </button>
+          </div>
+        )}
+      >
+        <div className="u-flex u-flex-col u-gap-2">
+          {upsellFeature === 'grade_entry_ai' ? (
+            <>
+              <p>
+                The <strong>AI Grade Capture</strong> feature is not included in your current subscription plan.
+              </p>
+              <div style={{ padding: '12px', backgroundColor: 'var(--surface-2)', borderRadius: '8px', borderLeft: '3px solid #10b981', margin: '8px 0' }}>
+                <p style={{ margin: 0, fontSize: '0.9rem', color: 'var(--text-secondary)' }}>
+                  <em>💡 Sneak Peek: With AI Grade Capture, you can simply snap a picture of your physical grade sheets, and the AI will instantly extract the handwritten scores and populate this entire grid automatically. No more manual data entry!</em>
+                </p>
+              </div>
+              <p>
+                Please contact your school administrator to upgrade to the <strong>Super Intelligence</strong> package to unlock instant vision grading.
+              </p>
+            </>
+          ) : (
+            <>
+              <p>
+                The <strong>Excel Grade Upload</strong> feature is not included in your current subscription plan.
+              </p>
+              <div style={{ padding: '12px', backgroundColor: 'var(--surface-2)', borderRadius: '8px', borderLeft: '3px solid #3b82f6', margin: '8px 0' }}>
+                <p style={{ margin: 0, fontSize: '0.9rem', color: 'var(--text-secondary)' }}>
+                  <em>💡 Sneak Peek: With Excel Grade Upload, you can download a pre-formatted template, fill it in offline, and upload it to instantly populate grades for the entire class.</em>
+                </p>
+              </div>
+              <p>
+                Please contact your school administrator to upgrade to the <strong>Convenience</strong> or <strong>Super Intelligence</strong> package to unlock bulk offline grading.
+              </p>
+            </>
+          )}
+        </div>
+      </PremiumModal>
+
+      <SmartCaptureModal
+        isOpen={isSmartCaptureOpen}
+        onClose={() => setIsSmartCaptureOpen(false)}
+        onDataExtracted={handleSmartCaptureData}
+        contextType="grades"
+        criteria={criteria}
+        expectedStudents={students.map(r => ({ student_id: r.id, name: r.name, admission_number: r.admission_number }))}
+      />
     </div>
   )
 }

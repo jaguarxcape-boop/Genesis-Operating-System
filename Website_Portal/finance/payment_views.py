@@ -10,6 +10,7 @@ from finance.permissions import FinancePermissions
 from finance.billing_models import StudentCharge
 from students.models import StudentProfile
 from accounts.models import School
+from portal.api.permissions import HasRequiredPermission
 
 
 def get_school_from_request(request):
@@ -82,7 +83,11 @@ class StudentPaymentViewSet(viewsets.ReadOnlyModelViewSet):
     further restricted to only that student's own payments.
     """
     serializer_class = StudentPaymentSerializer
-    permission_classes = [permissions.IsAuthenticated]
+    permission_classes = [permissions.IsAuthenticated, HasRequiredPermission]
+    required_permissions = {
+        'list': 'finance.manage_collections',
+        'retrieve': 'finance.manage_collections',
+    }
 
     def get_queryset(self):
         school = get_school_from_request(self.request)
@@ -110,20 +115,16 @@ class StudentPaymentViewSet(viewsets.ReadOnlyModelViewSet):
 
     def check_permissions(self, request):
         super().check_permissions(request)
-        if not request.user.has_perm(f"finance.{FinancePermissions.MANAGE_COLLECTIONS}"):
-            self.permission_denied(request, message="You do not have permission to view payments.")
 
 
 class PaymentRecordingAPIView(views.APIView):
     """
     Endpoint to record a new payment.
     """
-    permission_classes = [permissions.IsAuthenticated]
+    permission_classes = [permissions.IsAuthenticated, HasRequiredPermission]
+    required_permissions = {'POST': 'finance.manage_collections'}
 
     def post(self, request, *args, **kwargs):
-        if not request.user.has_perm(f"finance.{FinancePermissions.MANAGE_COLLECTIONS}"):
-            return Response({"error": "You do not have permission to record payments."}, status=status.HTTP_403_FORBIDDEN)
-
         serializer = RecordPaymentInputSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
         data = serializer.validated_data
@@ -160,7 +161,13 @@ class PaymentReversalViewSet(viewsets.ModelViewSet):
     Always scoped to the request tenant (school).
     """
     serializer_class = PaymentReversalRequestSerializer
-    permission_classes = [permissions.IsAuthenticated]
+    permission_classes = [permissions.IsAuthenticated, HasRequiredPermission]
+    required_permissions = {
+        'list': 'finance.manage_collections',
+        'retrieve': 'finance.manage_collections',
+        'create': 'finance.manage_collections',
+        'approve': 'finance.manage_collections',
+    }
     http_method_names = ['get', 'post', 'head', 'options']
 
     def get_queryset(self):

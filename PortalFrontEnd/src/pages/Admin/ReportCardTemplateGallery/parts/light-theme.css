@@ -1,0 +1,66 @@
+﻿/* ==========================================================================
+   ReportCardTemplateGallery Light Theme Overrides (data-theme='light')
+   ========================================================================== */
+
+/* The gallery already uses a light-oriented --g-* token system.
+   These overrides ensure proper theme switching when data-theme="light" is set. */
+
+/* Eyebrow - restore visibility in light theme if needed */
+[data-theme='light'] .eyebrow {
+  /* display: none was in original - keeping it hidden or restore based on design */
+}
+
+/* Modal Overlay */
+[data-theme='light'] .gallery-modal-overlay {
+  background: rgba(15, 23, 42, 0.4);
+}
+
+/* Modal Content */
+[data-theme='light'] .gallery-modal {
+  background: #ffffff;
+  box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+}
+
+/* Drag Handle */
+[data-theme='light'] .gallery-drag-handle {
+  background: #e5e7eb;
+}
+
+/* Scrollbar Track */
+[data-theme='light'] .gallery-scroll-track {
+  background: #e2e8f0;
+}
+
+/* Dashed Border Elements */
+[data-theme='light'] .gallery-dashed-border {
+  border-color: rgba(37, 99, 235, 0.4);
+}
+
+[data-theme='light'] .gallery-dashed-text {
+  color: rgba(37, 99, 235, 0.6);
+}
+
+/* Action Button Hover */
+[data-theme='light'] .gallery-action-btn:hover {
+  background: rgba(37, 99, 235, 0.1);
+}
+
+/* Badge Adjustments */
+[data-theme='light'] .badge--success {
+  background: #ECFDF5;
+  color: #059669;
+}
+
+/* Inline Status */
+[data-theme='light'] .inline-status {
+  background: #EFF6FF;
+  color: #1D4ED8;
+  border-color: #BFDBFE;
+}
+
+/* Selected Action */
+[data-theme='light'] .primary-action--selected {
+  background: #059669;
+  border-color: #059669;
+  color: #ffffff;
+}

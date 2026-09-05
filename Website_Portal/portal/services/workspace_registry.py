@@ -64,9 +64,15 @@ class WorkspaceRegistry:
                 "alerts", "quick_actions", "recent_activity", "announcements"
             ],
             quick_actions=[
-                {"id": "view_ledger", "label": "View Fee Ledger", "icon": "PieChart", "path": "/admin/finance"},
-                {"id": "fee_structure", "label": "Fee Structures", "icon": "FileSpreadsheet", "path": "/admin/finance"},
-                {"id": "financial_reports", "label": "Financial Reports", "icon": "BarChart3", "path": "/admin/finance"},
+                {"id": "cashier_tills", "label": "Cashier Shifts & Tills", "icon": "Landmark", "path": "/admin/finance/cashier", "required_permission": "finance.manage_collections"},
+                {"id": "cashier_history", "label": "Shift History & Audits", "icon": "History", "path": "/admin/finance/cashier?tab=history", "required_permission": "finance.view_cashier_sessions"},
+                {"id": "view_ledger", "label": "Student Ledgers & Profiles", "icon": "DollarSign", "path": "/admin/finance/student-finance", "required_permission": "finance.view_student_accounts"},
+                {"id": "adjustments", "label": "Fee Adjustments & Waivers", "icon": "Receipt", "path": "/admin/finance/adjustments", "required_permission": "finance.manage_student_accounts"},
+                {"id": "debtors_tracking", "label": "Debtors & Defaulters", "icon": "PieChart", "path": "/admin/finance/student-finance?status=ARREARS", "required_permission": "finance.manage_student_accounts"},
+                {"id": "fee_structure", "label": "Fee Structures & Levies", "icon": "FileSpreadsheet", "path": "/admin/finance/fee-structures", "required_permission": "finance.manage_billing"},
+                {"id": "fee_categories", "label": "Fee Categories & Buckets", "icon": "Layers", "path": "/admin/finance/fee-categories", "required_permission": "finance.manage_billing"},
+                {"id": "student_charges", "label": "Student Charges & Obligations", "icon": "FileText", "path": "/admin/finance/charges", "required_permission": "finance.manage_billing"},
+                {"id": "financial_reports", "label": "Reports & Cashbook", "icon": "BarChart3", "path": "/admin/finance/reports", "required_permission": "finance.manage_accounting_reports"},
             ],
         ),
         "HUMAN_RESOURCES": WorkspaceConfig(
@@ -140,27 +146,37 @@ class WorkspaceRegistry:
         if getattr(user, "role", "") == "ADMIN" or user.is_superuser:
             return "ACADEMIC_OVERSIGHT"
 
-        staff = getattr(user, "staff_profile", None)
-        if not staff:
-            return "ADMINISTRATIVE_GENERAL"
+        # 1. Direct Permission & Capability Checks
+        if (
+            user.has_perm("finance.manage_collections")
+            or user.has_perm("finance.manage_student_accounts")
+            or user.has_perm("finance.manage_billing")
+            or user.has_perm("finance.manage_accounting_reports")
+        ):
+            return "FINANCE_ACCOUNTS"
 
-        # 1. Executive / Oversight check
+        staff = getattr(user, "staff_profile", None)
+
+        # 2. Executive / Oversight check
         if (
             user.has_perm("academics.view_academic_oversight")
             or user.has_perm("staff.manage_staff_assignments")
             or user.has_perm("academics.manage_curriculum")
-            or (staff.designation in ["HOD", "VP"])
+            or (staff and staff.designation in ["HOD", "VP"])
         ):
             return "ACADEMIC_OVERSIGHT"
 
-        # 2. Teaching category check
+        if not staff:
+            return "ADMINISTRATIVE_GENERAL"
+
+        # 3. Teaching category check
         if staff.staff_category == "TEACHING":
             return "ACADEMIC_TEACHING"
 
-        # 3. Non-Teaching Administrative Department checks
+        # 4. Non-Teaching Administrative Department checks
         dept_name = staff.department.name.upper() if staff.department else ""
 
-        if any(keyword in dept_name for keyword in ["BURSARY", "FINANCE", "ACCOUNT", "TREASURY"]):
+        if any(keyword in dept_name for keyword in ["BURSARY", "FINANCE", "ACCOUNT", "TREASURY", "CASH", "REVENUE"]):
             return "FINANCE_ACCOUNTS"
         if any(keyword in dept_name for keyword in ["HR", "HUMAN RESOURCE", "PERSONNEL"]):
             return "HUMAN_RESOURCES"

@@ -19,22 +19,20 @@
   font-size: 2.5rem;
   font-weight: 800;
   margin: 0 0 0.5rem 0;
-  color: #fff;
+  color: var(--color-text-primary);
   letter-spacing: -0.02em;
 }
 
 .attendance-subtitle {
-  color: #94a3b8;
+  color: var(--color-text-muted);
   font-size: 1.1rem;
 }
 
 .attendance-glass-panel {
-  background: var(--glass-bg, rgba(255, 255, 255, 0.03));
-  backdrop-filter: var(--glass-blur, blur(10px));
-  -webkit-backdrop-filter: var(--glass-blur, blur(10px));
-  border: 1px solid var(--glass-border, rgba(255, 255, 255, 0.05));
+  background: var(--neu-surface-raised, rgba(255, 255, 255, 0.03));
+  border: 1px solid var(--border-color, rgba(255, 255, 255, 0.05));
   border-radius: 24px;
-  box-shadow: 0 15px 35px rgba(0, 0, 0, 0.2);
+  box-shadow: var(--neu-shadow-raised, 0 15px 35px rgba(0, 0, 0, 0.2));
   overflow: hidden;
   padding: 2rem;
 }
@@ -59,14 +57,14 @@
   display: flex;
   align-items: center;
   gap: 0.5rem;
-  background: rgba(0, 0, 0, 0.2);
-  border: 1px solid rgba(255, 255, 255, 0.05);
+  background: var(--neu-surface-inset, rgba(0, 0, 0, 0.2));
+  border: 1px solid var(--border-color, rgba(255, 255, 255, 0.05));
   border-radius: 12px;
   padding: 0.4rem 0.8rem;
 }
 
 .filter-icon {
-  color: #94a3b8;
+  color: var(--color-text-muted);
   width: 16px;
   height: 16px;
 }
@@ -74,7 +72,7 @@
 .filter-select {
   background: transparent;
   border: none;
-  color: #e2e8f0;
+  color: var(--color-text-primary);
   font-size: 0.9rem;
   font-weight: 500;
   outline: none;
@@ -90,19 +88,19 @@
 }
 
 .filter-select option {
-  background: #1e293b;
-  color: #e2e8f0;
+  background: var(--color-surface, #1e293b);
+  color: var(--color-text-primary, #e2e8f0);
 }
 
 .sort-button {
   display: flex;
   align-items: center;
   gap: 0.5rem;
-  background: rgba(0, 0, 0, 0.2);
-  border: 1px solid rgba(255, 255, 255, 0.05);
+  background: var(--neu-surface-inset, rgba(0, 0, 0, 0.2));
+  border: 1px solid var(--border-color, rgba(255, 255, 255, 0.05));
   border-radius: 12px;
   padding: 0.5rem 1rem;
-  color: #e2e8f0;
+  color: var(--color-text-primary);
   font-size: 0.9rem;
   font-weight: 500;
   cursor: pointer;
@@ -110,8 +108,7 @@
 }
 
 .sort-button:hover {
-  background: rgba(255, 255, 255, 0.05);
-  border-color: rgba(255, 255, 255, 0.1);
+  filter: brightness(1.05);
 }
 
 .attendance-table-container {
@@ -128,19 +125,19 @@
 .attendance-premium-table th {
   text-align: left;
   padding: 1.25rem 1.5rem;
-  background: rgba(255, 255, 255, 0.02);
+  background: var(--neu-surface-inset, rgba(255, 255, 255, 0.02));
   font-size: 0.75rem;
   font-weight: 800;
-  color: #64748b;
+  color: var(--color-text-muted);
   text-transform: uppercase;
   letter-spacing: 0.1em;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+  border-bottom: 1px solid var(--border-color, rgba(255, 255, 255, 0.05));
 }
 
 .attendance-premium-table td {
   padding: 1.5rem;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.05);
-  color: #e2e8f0;
+  border-bottom: 1px solid var(--border-color, rgba(255, 255, 255, 0.05));
+  color: var(--color-text-primary);
   font-size: 1rem;
   vertical-align: middle;
 }
@@ -159,11 +156,11 @@
 
 .date-cell {
   font-weight: 600;
-  color: #fff;
+  color: var(--color-text-primary);
 }
 
 .term-cell {
-  color: #94a3b8;
+  color: var(--color-text-muted);
 }
 
 /* Status Badges */
@@ -180,27 +177,43 @@
 }
 
 .attendance-status-badge.present {
-  background: rgba(16, 185, 129, 0.1);
-  color: #10b981;
-  border: 1px solid rgba(16, 185, 129, 0.2);
+  background: rgba(16, 185, 129, 0.12);
+  color: #16a34a;
+  border: 1px solid rgba(16, 185, 129, 0.25);
+}
+
+[data-theme='dark'] .attendance-status-badge.present {
+  color: #4ade80;
 }
 
 .attendance-status-badge.absent {
-  background: rgba(244, 63, 94, 0.1);
-  color: #f43f5e;
-  border: 1px solid rgba(244, 63, 94, 0.2);
+  background: rgba(244, 63, 94, 0.12);
+  color: #dc2626;
+  border: 1px solid rgba(244, 63, 94, 0.25);
+}
+
+[data-theme='dark'] .attendance-status-badge.absent {
+  color: #f87171;
 }
 
 .attendance-status-badge.late {
-  background: rgba(245, 158, 11, 0.1);
-  color: #f59e0b;
-  border: 1px solid rgba(245, 158, 11, 0.2);
+  background: rgba(245, 158, 11, 0.12);
+  color: #d97706;
+  border: 1px solid rgba(245, 158, 11, 0.25);
+}
+
+[data-theme='dark'] .attendance-status-badge.late {
+  color: #fbbf24;
 }
 
 .attendance-status-badge.unknown {
-  background: rgba(100, 116, 139, 0.1);
+  background: rgba(100, 116, 139, 0.12);
+  color: #475569;
+  border: 1px solid rgba(100, 116, 139, 0.25);
+}
+
+[data-theme='dark'] .attendance-status-badge.unknown {
   color: #94a3b8;
-  border: 1px solid rgba(100, 116, 139, 0.2);
 }
 
 /* Empty State */
@@ -215,13 +228,13 @@
 
 .empty-icon {
   font-size: 3rem;
-  color: #64748b;
+  color: var(--color-text-muted);
   margin-bottom: 1.5rem;
-  opacity: 0.5;
+  opacity: 0.6;
 }
 
 .empty-text {
-  color: #94a3b8;
+  color: var(--color-text-muted);
   font-size: 1.1rem;
   font-weight: 500;
 }
@@ -269,7 +282,7 @@
 }
 
 .summary-card-neu {
-  background: var(--neu-surface);
+  background: var(--neu-surface-raised);
   border-radius: var(--neu-radius);
   padding: 1.5rem;
   display: flex;
@@ -277,7 +290,7 @@
   justify-content: center;
   align-items: center;
   box-shadow: var(--neu-shadow-raised);
-  border: 1px solid var(--neu-surface-raised);
+  border: 1px solid var(--border-color);
   transition: transform 0.3s ease;
 }
 
@@ -313,7 +326,7 @@
 .text-warning { color: var(--color-warning); }
 
 .neu-button--danger {
-  background: var(--neu-surface);
+  background: var(--neu-surface-raised);
   color: var(--color-danger);
   border: 1px solid var(--color-danger);
 }
@@ -322,3 +335,47 @@
   background: rgba(239, 68, 68, 0.1);
   box-shadow: var(--neu-shadow-inset-sm);
 }
+
+/* ============================================================
+   LIGHT THEME OVERRIDES ([data-theme='light'])
+   Ensures WCAG AA contrast and crisp neumorphic tactile surfaces
+   ============================================================ */
+
+[data-theme='light'] .attendance-glass-panel,
+[data-theme='light'] .summary-card-neu {
+  background: #ffffff !important;
+  border: 1px solid rgba(226, 232, 240, 0.9) !important;
+  box-shadow: 6px 6px 18px rgba(163, 177, 198, 0.25), -6px -6px 18px rgba(255, 255, 255, 0.9) !important;
+}
+
+[data-theme='light'] .filter-group,
+[data-theme='light'] .sort-button {
+  background: #f1f5f9 !important;
+  border-color: #cbd5e1 !important;
+  color: #0f172a !important;
+}
+
+[data-theme='light'] .filter-select {
+  color: #0f172a !important;
+}
+
+[data-theme='light'] .filter-select option {
+  background: #ffffff !important;
+  color: #0f172a !important;
+}
+
+[data-theme='light'] .attendance-premium-table th {
+  background: #f8fafc !important;
+  color: #475569 !important;
+  border-bottom: 1px solid #e2e8f0 !important;
+}
+
+[data-theme='light'] .attendance-premium-table td {
+  color: #0f172a !important;
+  border-bottom: 1px solid #f1f5f9 !important;
+}
+
+[data-theme='light'] .attendance-premium-table tbody tr:hover {
+  background: #f8fafc !important;
+}
+

@@ -51,8 +51,22 @@ export const useAdjustmentStore = create((set, get) => ({
             });
 
             if (!response.ok) {
-                const errData = await response.json();
-                throw new Error(errData.detail || 'Failed to request adjustment');
+                let errorMsg = 'Failed to request adjustment';
+                try {
+                    const errData = await response.json();
+                    if (errData.error) {
+                        errorMsg = errData.error;
+                    } else if (errData.detail) {
+                        errorMsg = errData.detail;
+                    } else if (typeof errData === 'object') {
+                        const messages = Object.entries(errData).map(([k, v]) => {
+                            const val = Array.isArray(v) ? v.join(' ') : v;
+                            return `${k}: ${val}`;
+                        });
+                        if (messages.length > 0) errorMsg = messages.join(' | ');
+                    }
+                } catch (_) {}
+                throw new Error(errorMsg);
             }
             const newAdjustment = await response.json();
 

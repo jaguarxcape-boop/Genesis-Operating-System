@@ -744,3 +744,403 @@
   color: var(--text-tertiary, #64748b);
   margin: 0;
 }
+
+/* ============================================================
+   LIGHT THEME OVERRIDES ([data-theme='light'])
+   Ensures WCAG AA contrast and crisp neumorphic tactile surfaces
+   ============================================================ */
+
+[data-theme='light'] .universal-workspace-dashboard {
+  color: #0f172a !important;
+}
+
+[data-theme='light'] .dash-hero-widget {
+  background: #ffffff !important;
+  border: 1px solid rgba(226, 232, 240, 0.9) !important;
+  box-shadow: 6px 6px 20px rgba(163, 177, 198, 0.28), -6px -6px 20px rgba(255, 255, 255, 0.95) !important;
+}
+
+[data-theme='light'] .hero-title {
+  color: #0f172a !important;
+}
+
+[data-theme='light'] .hero-subtitle {
+  color: #475569 !important;
+}
+
+[data-theme='light'] .hero-subtitle strong {
+  color: #0f172a !important;
+}
+
+[data-theme='light'] .hero-meta-group {
+  border-top: 1px solid #e2e8f0 !important;
+}
+
+[data-theme='light'] .hero-meta-pill {
+  background: #f1f5f9 !important;
+  border-color: #cbd5e1 !important;
+  color: #475569 !important;
+}
+
+[data-theme='light'] .hero-meta-pill.time {
+  color: #0284c7 !important;
+}
+
+[data-theme='light'] .hero-meta-pill strong {
+  color: #0f172a !important;
+}
+
+[data-theme='light'] .hero-badge {
+  background: #eff6ff !important;
+  border-color: #bfdbfe !important;
+  color: #1d4ed8 !important;
+}
+
+[data-theme='light'] .dash-widget-card,
+[data-theme='light'] .snapshot-card {
+  background: #ffffff !important;
+  border: 1px solid rgba(226, 232, 240, 0.9) !important;
+  box-shadow: 4px 4px 16px rgba(163, 177, 198, 0.22), -4px -4px 16px rgba(255, 255, 255, 0.9) !important;
+}
+
+[data-theme='light'] .widget-header h3 {
+  color: #0f172a !important;
+}
+
+[data-theme='light'] .workspace-section .section-title {
+  color: #475569 !important;
+}
+
+[data-theme='light'] .priority-item {
+  background: #f8fafc !important;
+  border-color: #e2e8f0 !important;
+}
+
+[data-theme='light'] .priority-item.urgency-high {
+  background: #fff1f2 !important;
+  border-color: #fecdd3 !important;
+}
+
+[data-theme='light'] .priority-item h4 {
+  color: #0f172a !important;
+}
+
+[data-theme='light'] .priority-item.urgency-high h4 {
+  color: #be123c !important;
+}
+
+[data-theme='light'] .priority-item p {
+  color: #475569 !important;
+}
+
+[data-theme='light'] .priority-action-btn {
+  background: #f1f5f9 !important;
+  border: 1px solid #cbd5e1 !important;
+  color: #0f172a !important;
+}
+
+[data-theme='light'] .priority-action-btn:hover {
+  background: #e2e8f0 !important;
+}
+
+[data-theme='light'] .snapshot-card-header .label {
+  color: #475569 !important;
+}
+
+[data-theme='light'] .snapshot-card .val {
+  color: #0f172a !important;
+}
+
+[data-theme='light'] .snapshot-card .sub {
+  color: #64748b !important;
+}
+
+[data-theme='light'] .action-btn-tile {
+  background: #f8fafc !important;
+  border-color: #e2e8f0 !important;
+  color: #0f172a !important;
+  box-shadow: 2px 2px 8px rgba(163, 177, 198, 0.15) !important;
+}
+
+[data-theme='light'] .action-btn-tile:hover {
+  background: #f1f5f9 !important;
+  border-color: #2563eb !important;
+}
+
+[data-theme='light'] .tile-icon {
+  color: #2563eb !important;
+}
+
+[data-theme='light'] .tile-label {
+  color: #0f172a !important;
+}
+
+[data-theme='light'] .tile-arrow {
+  color: #64748b !important;
+}
+
+[data-theme='light'] .task-row {
+  background: #f8fafc !important;
+  border-color: #e2e8f0 !important;
+}
+
+[data-theme='light'] .task-title {
+  color: #0f172a !important;
+}
+
+[data-theme='light'] .details-col h5 {
+  color: #0f172a !important;
+}
+
+[data-theme='light'] .time-col .start,
+[data-theme='light'] .details-col p {
+  color: #475569 !important;
+}
+
+[data-theme='light'] .line-col .dot {
+  border-color: #ffffff !important;
+}
+
+[data-theme='light'] .line-col .line {
+  background: #e2e8f0 !important;
+}
+
+/* FINANCE OPERATIONS CARD STYLES */
+.finance-operations-card {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.till-status-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 10px;
+  border-radius: 20px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+}
+
+.till-status-badge--open {
+  background: rgba(16, 185, 129, 0.12);
+  border: 1px solid rgba(16, 185, 129, 0.3);
+  color: #10b981;
+}
+
+.till-status-badge--idle {
+  background: rgba(148, 163, 184, 0.1);
+  border: 1px solid rgba(148, 163, 184, 0.25);
+  color: #94a3b8;
+}
+
+.finance-inflow-hero {
+  background: linear-gradient(135deg, rgba(30, 41, 59, 0.6) 0%, rgba(15, 23, 42, 0.8) 100%);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 14px;
+  padding: 18px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.inflow-hero-label {
+  font-size: 0.8rem;
+  font-weight: 500;
+  color: #94a3b8;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.inflow-hero-val {
+  font-size: 1.85rem;
+  font-weight: 800;
+  color: #34d399;
+  letter-spacing: -0.02em;
+}
+
+.finance-channels-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+  margin-top: 4px;
+}
+
+.channel-pill {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px;
+  border-radius: 10px;
+  background: rgba(15, 23, 42, 0.7);
+  border: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+.channel-text {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.channel-name {
+  font-size: 0.7rem;
+  color: #94a3b8;
+  font-weight: 600;
+  text-transform: uppercase;
+}
+
+.channel-amount {
+  font-size: 0.82rem;
+  font-weight: 700;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.channel-cash {
+  color: #34d399;
+  border-color: rgba(52, 211, 153, 0.2);
+}
+
+.channel-momo {
+  color: #fbbf24;
+  border-color: rgba(251, 191, 36, 0.2);
+}
+
+.channel-bank {
+  color: #60a5fa;
+  border-color: rgba(96, 165, 250, 0.2);
+}
+
+.finance-stream-container {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.stream-title-group {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: #cbd5e1;
+}
+
+.stream-count {
+  font-size: 0.75rem;
+  padding: 2px 8px;
+  border-radius: 10px;
+  background: rgba(56, 189, 248, 0.1);
+  color: #38bdf8;
+  font-weight: 600;
+}
+
+.finance-stream-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  max-height: 240px;
+  overflow-y: auto;
+}
+
+.stream-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 10px 14px;
+  border-radius: 10px;
+  background: rgba(15, 23, 42, 0.5);
+  border: 1px solid rgba(255, 255, 255, 0.05);
+  transition: all 0.2s ease;
+}
+
+.stream-item:hover {
+  background: rgba(30, 41, 59, 0.6);
+  border-color: rgba(255, 255, 255, 0.12);
+}
+
+.stream-item-left {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.stream-item-name {
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: #f1f5f9;
+}
+
+.stream-item-meta {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.stream-rcpt {
+  font-size: 0.72rem;
+  color: #64748b;
+  font-family: monospace;
+}
+
+.stream-method-tag {
+  font-size: 0.68rem;
+  font-weight: 600;
+  padding: 1px 6px;
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.06);
+  color: #94a3b8;
+}
+
+.stream-item-right {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 2px;
+}
+
+.stream-item-amt {
+  font-size: 0.92rem;
+  font-weight: 700;
+  color: #34d399;
+}
+
+.stream-item-time {
+  font-size: 0.72rem;
+  color: #64748b;
+}
+
+.priority-action-btn--readonly {
+  background: rgba(251, 146, 60, 0.08) !important;
+  border-color: rgba(251, 146, 60, 0.25) !important;
+  color: #fb923c !important;
+}
+
+.priority-action-btn--readonly:hover {
+  background: rgba(251, 146, 60, 0.16) !important;
+  border-color: rgba(251, 146, 60, 0.45) !important;
+}
+
+/* Light Theme overrides for Finance Operations */
+[data-theme='light'] .finance-inflow-hero {
+  background: #f8fafc !important;
+  border-color: #e2e8f0 !important;
+}
+
+[data-theme='light'] .channel-pill {
+  background: #ffffff !important;
+  border-color: #e2e8f0 !important;
+}
+
+[data-theme='light'] .stream-item {
+  background: #ffffff !important;
+  border-color: #e2e8f0 !important;
+}
+
+[data-theme='light'] .stream-item-name {
+  color: #0f172a !important;
+}
+
+

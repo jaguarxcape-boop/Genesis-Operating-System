@@ -73,7 +73,28 @@ class School(models.Model):
     sms_template_late = models.CharField(
         max_length=160,
         default="Notice from {school}: {student} arrived LATE today ({date}).",
-        help_text="Available tags: {school}, {student}, {date}"
+        help_text="Available tags: {school}, {student}, {date}, {class}"
+    )
+    sms_template_excused = models.CharField(
+        max_length=160,
+        default="Notice from {school}: {student} has an EXCUSED absence for today ({date}).",
+        help_text="Available tags: {school}, {student}, {date}, {class}"
+    )
+    email_template_present = models.TextField(
+        default="Notice from {school}: Your ward {student} ({class}) arrived safely and is present in school today ({date}).",
+        help_text="Available tags: {school}, {student}, {date}, {class}"
+    )
+    email_template_absent = models.TextField(
+        default="Notice from {school}: Your ward {student} ({class}) was marked ABSENT today ({date}). If you are unaware of this absence, please contact school administration immediately.",
+        help_text="Available tags: {school}, {student}, {date}, {class}"
+    )
+    email_template_late = models.TextField(
+        default="Notice from {school}: Your ward {student} ({class}) arrived LATE today ({date}). Please ensure timely arrival for upcoming class sessions.",
+        help_text="Available tags: {school}, {student}, {date}, {class}"
+    )
+    email_template_excused = models.TextField(
+        default="Notice from {school}: Your ward {student} ({class}) has been marked with an EXCUSED absence for today ({date}).",
+        help_text="Available tags: {school}, {student}, {date}, {class}"
     )
 
     created_at = models.DateTimeField(auto_now_add=True)
@@ -435,6 +456,34 @@ class SecurityAuditLog(models.Model):
         subject = self.user.username if self.user_id else self.identifier or 'anonymous'
         return f'{self.get_event_type_display()} {self.outcome} for {subject}'
 
+class SubscriptionFeature(models.Model):
+    """
+    Individual SaaS features that can be assigned to subscription plans.
+    """
+    name = models.CharField(max_length=100, help_text="e.g. 'Grade Entry (Excel)'")
+    code = models.CharField(max_length=100, unique=True, help_text="Internal code for backend checks, e.g. 'grade_entry_excel'")
+    description = models.TextField(blank=True, null=True)
+
+    class Meta:
+        db_table = 'portal_subscriptionfeature'
+
+    def __str__(self):
+        return f"{self.name} ({self.code})"
+
+class SubscriptionPlan(models.Model):
+    """
+    Subscription tiers grouping multiple features together.
+    """
+    name = models.CharField(max_length=100, unique=True, help_text="e.g. 'Core', 'Convenience', 'Super Intelligence'")
+    features = models.ManyToManyField(SubscriptionFeature, blank=True, related_name='plans')
+    base_price_per_student = models.DecimalField(max_digits=10, decimal_places=2, default=8.00, help_text="Default base price per student for this tier.")
+    
+    class Meta:
+        db_table = 'portal_subscriptionplan'
+
+    def __str__(self):
+        return self.name
+
 class SchoolSubscription(models.Model):
     """
     SaaS subscription details for a Genesis OS tenant (School).
@@ -446,18 +495,13 @@ class SchoolSubscription(models.Model):
         TRIALING = 'TRIALING', 'Trialing'
         FREE_LAUNCH = 'FREE_LAUNCH', 'Free Launch'
 
-    class Package(models.TextChoices):
-        CORE = 'CORE', 'Core'
-        CONVENIENCE = 'CONVENIENCE', 'Convenience'
-        SUPER_INTELLIGENCE = 'SUPER_INTELLIGENCE', 'Super Intelligence'
-
     school = models.OneToOneField(
         School, 
         on_delete=models.CASCADE, 
         related_name='subscription'
     )
     status = models.CharField(max_length=20, choices=Status.choices, default=Status.FREE_LAUNCH)
-    package = models.CharField(max_length=50, choices=Package.choices, default=Package.CORE)
+    plan = models.ForeignKey(SubscriptionPlan, on_delete=models.SET_NULL, null=True, blank=True, related_name='subscriptions')
     price_per_student = models.DecimalField(max_digits=10, decimal_places=2, default=8.00, help_text="Configurable price per student per term/year.")
     paystack_customer_code = models.CharField(max_length=100, blank=True, null=True)
     paystack_subscription_code = models.CharField(max_length=100, blank=True, null=True)
@@ -470,11 +514,24 @@ class SchoolSubscription(models.Model):
         db_table = 'portal_schoolsubscription'
 
     @property
+    def is_in_good_standing(self):
+        return self.status in [
+            self.Status.ACTIVE,
+            self.Status.TRIALING,
+            self.Status.FREE_LAUNCH,
+        ]
+
+    @property
     def can_send_sms(self):
-        return True
+        return self.is_in_good_standing and self.plan is not None and self.plan.features.filter(code='comm_sms').exists()
+
+    @property
+    def can_send_email(self):
+        return self.is_in_good_standing and self.plan is not None and self.plan.features.filter(code='comm_email').exists()
 
     def __str__(self):
-        return f"{self.school.name} - {self.status} ({self.get_package_display()})"
+        plan_name = self.plan.name if self.plan else "No Plan"
+        return f"{self.school.name} - {self.status} ({plan_name})"
 
 
 class SubscriptionInvoice(models.Model):

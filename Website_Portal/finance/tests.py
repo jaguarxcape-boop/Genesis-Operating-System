@@ -207,8 +207,9 @@ class FinancePermissionsTest(TestCase):
     def test_all_phase_0_permissions_exist(self):
         """All Phase 0 permission codenames must be registered after migration."""
         phase_0_perms = [
-            "view_dashboard", "manage_billing", "manage_collections", 
-            "view_student_accounts", "manage_student_accounts", "view_expenses", 
+            "access", "view_dashboard", "manage_billing", "manage_collections",
+            "view_student_accounts", "manage_student_accounts",
+            "view_student_financial_profile", "view_student_statements", "view_expenses",
             "manage_expenses", "approve_expenses", "view_cashbook", 
             "manage_cashbook", "manage_bank_accounts", "view_reports", 
             "export_reports", "manage_finance_settings", "view_audit_logs"
@@ -219,6 +220,22 @@ class FinancePermissionsTest(TestCase):
                 codename=codename,
             ).exists()
             self.assertTrue(exists, f"finance.{codename} permission not found.")
+
+    def test_student_account_capability_grants_api_permissions(self):
+        """The delegated student-account capability must satisfy its API gates."""
+        from portal.permissions_registry import CAPABILITY_REGISTRY
+
+        grants = {
+            f"{app_label}.{codename}"
+            for app_label, codename in CAPABILITY_REGISTRY[
+                "finance.manage_student_accounts"
+            ]["grants"]
+        }
+        self.assertTrue({
+            "finance.access",
+            "finance.view_student_financial_profile",
+            "finance.view_student_statements",
+        }.issubset(grants))
 
 
 from rest_framework.test import APIClient, APITestCase

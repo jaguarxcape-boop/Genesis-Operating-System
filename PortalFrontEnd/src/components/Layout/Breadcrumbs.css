@@ -60,6 +60,12 @@
   border: 1px solid var(--glass-border);
 }
 
+[data-theme='light'] .breadcrumb-current {
+  color: #0f172a;
+  background: #f1f5f9;
+  border-color: #e2e8f0;
+}
+
 @media (max-width: 768px) {
   .breadcrumbs-premium {
     margin-left: 0;

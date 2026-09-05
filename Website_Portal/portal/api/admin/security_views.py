@@ -6,6 +6,7 @@ Admin API views for security audit logs.
 from rest_framework.views import APIView
 from rest_framework.response import Response
 from rest_framework.permissions import IsAuthenticated
+from portal.api.permissions import HasRequiredPermission
 from rest_framework.pagination import PageNumberPagination
 from django.db.models import Q
 
@@ -25,12 +26,10 @@ class AdminSecurityLogsView(APIView):
     Returns a paginated list of security audit logs for the current tenant.
     Restricted to ADMIN users.
     """
-    permission_classes = [IsAuthenticated]
+    permission_classes = [IsAuthenticated, HasRequiredPermission]
+    required_permissions = {'GET': 'accounts.manage_school_settings'}
 
     def get(self, request):
-        if getattr(request.user, 'role', None) != 'ADMIN' and not request.user.is_superuser:
-            return Response({"detail": "Admin access required."}, status=403)
-            
         school_id = get_current_school_id()
         queryset = SecurityAuditLog.objects.filter(school_id=school_id).order_by('-created_at')
 

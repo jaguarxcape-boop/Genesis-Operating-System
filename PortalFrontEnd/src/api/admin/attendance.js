@@ -27,3 +27,15 @@ export const getAttendanceReview = async (params = {}) => {
 export const dispatchAttendanceSMS = async (payload = {}) => {
   return await apiPost('/admin/dispatch-attendance-sms/', payload);
 };
+
+export const overrideStudentAttendance = async (payload = {}) => {
+  return await apiPost('/admin/attendance-override/', payload);
+};
+
+export const getAttendanceCommunicationSettings = async () => {
+  return await apiGet('/admin/communication-settings/');
+};
+
+export const saveAttendanceCommunicationSettings = async (payload = {}) => {
+  return await apiPost('/admin/communication-settings/', payload);
+};

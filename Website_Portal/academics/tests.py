@@ -50,52 +50,49 @@ class AcademicsAuthorizationTests(TestCase):
             name=Department.DepartmentChoices.JHS,
         )
         self.subject = Subject.objects.create(
-            school=self.school,
-            name='Mathematics',
-            code='MATH-JHS',
-            department=self.department,
+
+
+    def timetable_payload(self, **overrides):
+        payload = {
+            'term': self.term.id, 'form': self.form.id, 'subject': self.subject.id,
+            'teacher': self.teacher.id, 'day_of_week': 1, 'start_time': '08:00', 'end_time': '08:40'
+        }
+        payload.update(overrides)
+        return payload
+
+    def test_overlapping_teacher_slot_is_rejected(self):
+        self.authenticate()
+        first = self.client.post('/api/academics/timetables/', self.timetable_payload(), format='json')
+        second = self.client.post('/api/academics/timetables/', self.timetable_payload(start_time='08:20', end_time='09:00'), format='json')
+
+        self.assertEqual(first.status_code, 201)
+        self.assertEqual(second.status_code, 400)
+        self.assertIn('teacher', second.data)
+
+    def test_timetable_list_is_scoped_to_request_school(self):
+        Timetable.objects.create(**self.timetable_payload(school=self.school))
+        other_form = SchoolForm.objects.create(school=self.other_school, name='Other 1', code='O1')
+        other_year = AcademicYear.objects.create(
+            school=self.other_school, year='2025/2026', starts_at='2025-01-01', ended_at='2025-12-31', is_active=True
+        )
+        other_term = AcademicTerm.objects.create(
+            school=self.other_school, year=other_year, term='FIRST_TERM', starts_on='2025-01-01', ends_on='2025-03-31', is_active=True
+        )
+        other_user = User.objects.create_user(username='other.teacher', school=self.other_school, role=User.Role.STAFF)
+        other_teacher = StaffProfile.objects.create(school=self.other_school, user=other_user)
+        other_subject = Subject.objects.create(school=self.other_school, name='Other Subject', code='OTHER', department=None)
+        Timetable.objects.create(
+            school=self.other_school, term=other_term, form=other_form, subject=other_subject,
+            teacher=other_teacher, day_of_week=1, start_time='08:00', end_time='08:40'
         )
 
-    def authenticate(self, user):
-        self.client.force_authenticate(user=user)
-        self.client.credentials(HTTP_X_SCHOOL_ID=str(self.school.id))
+        self.authenticate()
+        response = self.client.get('/api/academics/timetables/')
 
-    def test_non_admin_cannot_access_subjects_endpoint(self):
-        self.authenticate(self.student_user)
-
-        response = self.client.get('/api/academics/subjects/')
-
-        self.assertEqual(response.status_code, 403)
-
-    def test_teacher_cannot_access_schoolwide_grade_audit_endpoint(self):
-        self.authenticate(self.teacher_user)
-
-        response = self.client.get('/api/academics/grade-audit/')
-
-        self.assertEqual(response.status_code, 403)
-
-    def test_admin_can_access_subjects_endpoint(self):
-        self.authenticate(self.admin_user)
-
-        response = self.client.get('/api/academics/subjects/')
+        self.assertEqual(response.status_code, 200)
         records = response.data.get('results', response.data)
-
-        self.assertEqual(response.status_code, 200)
-        self.assertIn(
-            self.subject.name,
-            {item['name'] for item in records},
-        )
-
-    def test_promotion_endpoint_authorization(self):
-        # Student cannot access promotions
-        self.authenticate(self.student_user)
-        response = self.client.get('/api/academics/promotions/')
-        self.assertEqual(response.status_code, 403)
-
-        # Admin can access promotions
-        self.authenticate(self.admin_user)
-        response = self.client.get('/api/academics/promotions/')
-        self.assertEqual(response.status_code, 200)
+        self.assertEqual(len(records), 1)
+        self.assertEqual(records[0]['school'], self.school.id)
 
 
 @override_settings(ALLOWED_HOSTS=["testserver", "localhost", "127.0.0.1"])

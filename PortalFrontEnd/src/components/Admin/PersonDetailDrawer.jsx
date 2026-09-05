@@ -35,8 +35,8 @@ export default function PersonDetailDrawer({ person, onClose, role, onUpdateSucc
   const isSuperOrAdmin = user?.role === 'ADMIN' || user?.is_superuser;
   const hasPerm = (key) => isSuperOrAdmin || permissions.includes(key);
 
-  const canManageStudent = hasPerm('students.manage_student_records') || hasPerm('accounts.manage_admissions');
-  const canManageStaff = hasPerm('staff.manage_staff_records');
+  const canManageStudent = hasPerm('students.manage_admissions_records') || hasPerm('students.manage_student_records') || hasPerm('accounts.manage_admissions');
+  const canManageStaff = hasPerm('staff.manage_staff') || hasPerm('staff.manage_staff_records');
 
   const targetIsStudent = role === 'STUDENT' || person?.role === 'STUDENT' || Boolean(person?.admission_number);
   const targetIsStaff = role === 'STAFF' || person?.role === 'STAFF' || person?.role === 'TEACHER' || Boolean(person?.employee_id);
@@ -480,10 +480,18 @@ export default function PersonDetailDrawer({ person, onClose, role, onUpdateSucc
       notify('Please select a role to assign.', 'error');
       return;
     }
+    const selectedId = Number(selectedRoleId);
+    if (!selectedId) {
+      notify('Unable to resolve a valid role identifier.', 'error');
+      return;
+    }
+    const targetRole = availableRoles.find((r) => r.id === selectedId);
+    if (targetRole && targetRole.is_assignable === false) {
+      notify(targetRole.out_of_plan_reason || 'This role contains capabilities outside your active subscription plan.', 'error');
+      return;
+    }
     setSavingAssignment(true);
     try {
-      const selectedId = Number(selectedRoleId);
-      if (!selectedId) throw new Error('Unable to resolve a valid role identifier.');
       const newRoles = Array.from(new Set([...
         selectedRoleIds.map((id) => Number(id)),
         selectedId
@@ -496,7 +504,7 @@ export default function PersonDetailDrawer({ person, onClose, role, onUpdateSucc
       notify('Role assigned successfully.', 'success');
     } catch (e) {
       console.error('Failed to assign role', e);
-      notify('Failed to assign role.', 'error');
+      notify(e.message || 'Failed to assign role.', 'error');
     } finally {
       setSavingAssignment(false);
     }
@@ -781,8 +789,15 @@ export default function PersonDetailDrawer({ person, onClose, role, onUpdateSucc
                           <KeyRound size={16} className="pdd-contact-icon" style={{ flexShrink: 0 }} />
                           {assignedRoles.length > 0 ? (
                             assignedRoles.map((roleOption) => (
-                              <span key={roleOption.id} className="pdd-role-tag-assignment">
+                              <span 
+                                key={roleOption.id} 
+                                className={`pdd-role-tag-assignment ${roleOption.is_assignable === false ? 'pdd-role-tag-locked' : ''}`}
+                                title={roleOption.is_assignable === false ? roleOption.out_of_plan_reason : ''}
+                              >
                                 <span>{roleOption.name}</span>
+                                {roleOption.is_assignable === false && (
+                                  <Lock size={11} style={{ color: '#f59e0b', marginLeft: '4px' }} />
+                                )}
                                 {isSuperOrAdmin && (
                                   <button
                                     type="button"
@@ -1132,7 +1147,13 @@ export default function PersonDetailDrawer({ person, onClose, role, onUpdateSucc
                       >
                         <option value="">Select Role to Assign</option>
                         {availableRoles.map((r) => (
-                          <option key={r.id} value={r.id}>{r.name}</option>
+                          <option 
+                            key={r.id} 
+                            value={r.id}
+                            disabled={r.is_assignable === false}
+                          >
+                            {r.name}{r.is_assignable === false ? ' (Locked - Plan Upgrade Required)' : ''}
+                          </option>
                         ))}
                       </select>
                       <PremiumButton
@@ -1629,7 +1650,11 @@ export default function PersonDetailDrawer({ person, onClose, role, onUpdateSucc
                               setPaymentError(null);
                               try {
                                 // 1. Fetch pending charges for auto-allocation
-                                const chargesRes = await apiGet(`/finance/student-charges/?student_uuid=${person.student_uuid || person.uuid}`);
+                                const studentUuid = person.student_uuid || person.uuid;
+                                if (!studentUuid) {
+                                  throw new Error('Student identifier is unavailable. Please close and reopen the student record.');
+                                }
+                                const chargesRes = await apiGet(`/finance/student-charges/?student_uuid=${studentUuid}`);
                                 let pendingCharges = (chargesRes.results || chargesRes || []).filter(c => c.status === 'PENDING' || c.status === 'PARTIALLY_PAID');
                                 
                                 // Sort oldest first (assuming ID order is chronological enough)

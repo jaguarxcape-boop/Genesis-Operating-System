@@ -16,6 +16,8 @@ from .api_views import (
     DisabledView,
 )
 
+from .ai_views import AIGenerateRemarksView
+
 from .admin_views import (
     AdminReportCardTemplatesView,
     AdminReportCardTemplatePreviewView,
@@ -27,6 +29,7 @@ from .admin_views import (
     AdminCommunicationSettingsView,
     AdminDispatchAttendanceSMSView,
     AdminAttendanceReviewView,
+    AdminAttendanceOverrideView,
 )
 
 from students.api.views import (
@@ -35,8 +38,14 @@ from students.api.views import (
     StudentSubjectsView,
     StudentResultsView,
     StudentRemarksView,
+    StudentAnalyticsView,
     AdminClearanceView,
     AdminClearanceToggleView,
+)
+from students.api.guardian_verification_views import (
+    RequestGuardianEmailVerificationView,
+    VerifyGuardianEmailOTPView,
+    PublicVerifyGuardianEmailView,
 )
 
 # Re-importing everything else from api_views for stability
@@ -45,6 +54,7 @@ from .api_views import (
     TeacherAssignmentsView,
     TeacherClassStudentsView,
     TeacherClassAnalyticsView,
+    TeacherClassAnalyticsAIView,
     TeacherGradeSubmitView,
     TeacherAttendanceSubmitView,
     TeacherRemarksSubmitView,
@@ -59,8 +69,11 @@ from .api_views import (
     TeacherChunkedImportView,
 )
 from .teacher_views import TeacherAttendanceNotifyView
+from .vision_views import VisionExtractionView
 
 urlpatterns = [
+    # --- AI Vision ---
+    path("vision/extract-data/", VisionExtractionView.as_view(), name="api_vision_extract"),
     # --- System Vitals ---
     path("health/", HealthCheckView.as_view(), name="api_health_check"),
     # --- Auth ---
@@ -79,6 +92,21 @@ urlpatterns = [
         StudentProfileView.as_view(),
         name="api_student_profile_alias",
     ),
+    path(
+        "student/guardian-email/request-verification/",
+        RequestGuardianEmailVerificationView.as_view(),
+        name="api_student_guardian_email_request_verification",
+    ),
+    path(
+        "student/guardian-email/verify-otp/",
+        VerifyGuardianEmailOTPView.as_view(),
+        name="api_student_guardian_email_verify_otp",
+    ),
+    path(
+        "public/verify-guardian-email/",
+        PublicVerifyGuardianEmailView.as_view(),
+        name="api_public_verify_guardian_email",
+    ),
     # --- Student Features ---
     path(
         "student/subjects/", StudentSubjectsView.as_view(), name="api_student_subjects"
@@ -90,6 +118,11 @@ urlpatterns = [
         name="api_student_attendance",
     ),
     path("student/remarks/", StudentRemarksView.as_view(), name="api_student_remarks"),
+    path(
+        "student/analytics/",
+        StudentAnalyticsView.as_view(),
+        name="api_student_analytics",
+    ),
     path(
         "student/report-card/",
         StudentReportCardView.as_view(),
@@ -115,6 +148,11 @@ urlpatterns = [
         "staff/class-analytics/",
         TeacherClassAnalyticsView.as_view(),
         name="api_teacher_class_analytics",
+    ),
+    path(
+        "staff/class-analytics-ai/",
+        TeacherClassAnalyticsAIView.as_view(),
+        name="api_teacher_class_analytics_ai",
     ),
     path(
         "staff/submit-grades/",
@@ -175,7 +213,12 @@ urlpatterns = [
     path(
         "staff/class-students/import-chunk/",
         TeacherChunkedImportView.as_view(),
-        name="api_teacher_class_import_chunk",
+        name="api_teacher_chunked_import",
+    ),
+    path(
+        "staff/generate-remarks-ai/",
+        AIGenerateRemarksView.as_view(),
+        name="api_teacher_generate_remarks_ai",
     ),
     path(
         "staff/vp-dashboard/",
@@ -260,6 +303,11 @@ urlpatterns = [
         "admin/attendance-review/",
         AdminAttendanceReviewView.as_view(),
         name="api_admin_attendance_review",
+    ),
+    path(
+        "admin/attendance-override/",
+        AdminAttendanceOverrideView.as_view(),
+        name="api_admin_attendance_override",
     ),
     # --- Admin: Report Card Designer ---
     path(

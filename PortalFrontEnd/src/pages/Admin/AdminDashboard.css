@@ -6,3 +6,5 @@
 @import './AdminDashboard/parts/core.css';
 @import './AdminDashboard/parts/responsive.css';
 @import './AdminDashboard/parts/attendance-widget.css';
+@import './AdminDashboard/parts/light-theme.css';
+

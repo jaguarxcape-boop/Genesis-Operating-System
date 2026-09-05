@@ -25,6 +25,8 @@
   --g-shadow-lg: 0 8px 24px rgba(15, 23, 42, 0.08);
   --g-shadow-xl: 0 16px 48px rgba(15, 23, 42, 0.12);
   --g-transition: 150ms ease;
+  --g-success: #059669;
+  --g-primary-border: #BFDBFE;
 }
 
 /* ---------- Shell ---------- */
@@ -52,10 +54,6 @@
   color: var(--g-text);
   letter-spacing: -0.025em;
   line-height: 1.2;
-}
-
-.eyebrow {
-  display: none;
 }
 
 .subtle-copy {
@@ -490,7 +488,8 @@
 }
 
 .primary-action--selected {
-  background: #059669;
+  background: var(--g-success);
+  border-color: var(--g-success);
 }
 
 .primary-action--selected:hover {

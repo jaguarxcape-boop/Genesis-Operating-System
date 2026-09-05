@@ -2,6 +2,7 @@
 /* Import after page-specific CSS to override */
 
 @import '../../styles/variables.css';
+@import './AdminCommon/parts/light-theme.css';
 
 /* Reduced Glassmorphism for Clarity */
 .admin-glass-reduced {

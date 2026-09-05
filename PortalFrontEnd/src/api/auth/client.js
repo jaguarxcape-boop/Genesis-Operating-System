@@ -15,7 +15,7 @@ import { API_BASE_URL } from '../config'
  * @returns {Promise<object>} - Parsed JSON response
  */
 export async function apiRequest(endpoint, options = {}) {
-  const { method = 'GET', headers = {}, body, skipAuth = false, ...restOptions } = options
+  const { method = 'GET', headers = {}, body, skipAuth = false, timeoutMs = 60000, ...restOptions } = options
 
   // Get current tokens from auth store
   const { accessToken, refreshAccessToken, logout } = useAuthStore.getState()
@@ -99,7 +99,7 @@ export async function apiRequest(endpoint, options = {}) {
     credentials: 'include',
     body: isFormData ? body : (body ? JSON.stringify(body) : undefined),
     ...restOptions,
-  })
+  }, timeoutMs)
 
   // Handle 401 Unauthorized - token may have expired
   if (response.status === 401) {
@@ -120,7 +120,7 @@ export async function apiRequest(endpoint, options = {}) {
         body: isFormData ? body : (body ? JSON.stringify(body) : undefined),
         ...restOptions,
         skipAuth: skipAuth, // Pass skipAuth to the retried request
-      })
+      }, timeoutMs)
     } else {
       // Refresh failed - user must login again via standardized store method
       logout(true)

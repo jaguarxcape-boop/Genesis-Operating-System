@@ -90,6 +90,24 @@ export const updateSubject = async (id, payload) => {
     return await apiPatch(`${API_BASE}/subjects/${id}/`, payload);
 };
 
+// --- Timetable ---
+export const getTimetables = async (params = {}) => {
+    const query = new URLSearchParams(params).toString();
+    return await apiGet(`${API_BASE}/timetables/${query ? `?${query}` : ''}`);
+};
+
+export const createTimetable = async (payload) => {
+    return await apiPost(`${API_BASE}/timetables/`, payload);
+};
+
+export const updateTimetable = async (id, payload) => {
+    return await apiPatch(`${API_BASE}/timetables/${id}/`, payload);
+};
+
+export const deleteTimetable = async (id) => {
+    return await apiDelete(`${API_BASE}/timetables/${id}/`);
+};
+
 export const closeTerm = async (termId, payload) => {
     return await apiPost(`${API_BASE}/lifecycle/term/${termId}/close/`, payload);
 };

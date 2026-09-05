@@ -37,6 +37,9 @@ class AnnouncementSerializer(serializers.ModelSerializer):
     audience_forms_detail = serializers.SerializerMethodField()
     audience_departments_detail = serializers.SerializerMethodField()
     audience_students_detail = serializers.SerializerMethodField()
+    debtor_form_name = serializers.CharField(
+        source="debtor_form.name", read_only=True, default=None
+    )
 
     class Meta:
         model = Announcement
@@ -45,6 +48,7 @@ class AnnouncementSerializer(serializers.ModelSerializer):
             "audience_forms", "audience_forms_detail",
             "audience_departments", "audience_departments_detail",
             "audience_students", "audience_students_detail",
+            "debtor_min_balance", "debtor_form", "debtor_form_name",
             "status", "total_recipients", "total_dispatched",
             "total_delivered", "total_failed",
             "sms_cost_estimated", "sms_cost_actual",
@@ -126,6 +130,20 @@ class AnnouncementSerializer(serializers.ModelSerializer):
         unknown = set(value) - valid
         if unknown:
             raise serializers.ValidationError(f"Unknown channel: {', '.join(sorted(unknown))}")
+
+        request = self.context.get("request")
+        school = getattr(getattr(request, "user", None), "school", None) if request else None
+        if school:
+            sub = getattr(school, "subscription", None)
+            if "SMS" in value and (not sub or not sub.can_send_sms):
+                raise serializers.ValidationError(
+                    "Your subscription plan does not include Direct SMS Blasting ('comm_sms'). Please upgrade your plan."
+                )
+            if "EMAIL" in value and (not sub or not sub.can_send_email):
+                raise serializers.ValidationError(
+                    "Your subscription plan does not include Bulk Email Broadcasting ('comm_email'). Please upgrade your plan."
+                )
+
         return value
 
 

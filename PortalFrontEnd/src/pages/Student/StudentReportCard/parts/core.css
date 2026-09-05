@@ -7,6 +7,16 @@
   --report-navy: var(--color-primary);
   --report-border: var(--border-color);
   --report-stripe: var(--color-surface-soft);
+  /* Gallery-design-token aliases for mockup context coexistence */
+  --g-text: var(--color-text-primary);
+  --g-text-secondary: var(--color-text-secondary);
+  --g-text-tertiary: var(--color-text-muted, #94A3B8);
+  --g-surface: var(--color-surface, #FFFFFF);
+  --g-bg: var(--color-background, #F8FAFC);
+  --g-border: var(--border-color, #E2E8F0);
+  --g-primary: var(--color-primary, #2563EB);
+  --g-primary-hover: var(--color-primary-hover, #1D4ED8);
+  --g-primary-soft: var(--color-primary-soft, #EFF6FF);
 }
 
 .report-container {

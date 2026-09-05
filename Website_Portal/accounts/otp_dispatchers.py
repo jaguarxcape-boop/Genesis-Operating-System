@@ -84,7 +84,7 @@ class HubtelSMSDispatcher(BaseOTPDispatcher):
                     pass
                 raise Exception(f"SMS Gateway Error: {error_msg}")
             
-            return data.get('MessageId')
+            return data.get('messageId') or data.get('MessageId') or data.get('id')
         except Exception as e:
             # If the exception is already one of our custom user-facing ones, re-raise it
             if "SMS Gateway Error" in str(e) or "Insufficient prepaid balance" in str(e):
@@ -102,6 +102,48 @@ class HubtelSMSDispatcher(BaseOTPDispatcher):
             except Exception:
                 pass
             raise Exception(f"Network error while reaching SMS Gateway: {str(e)}")
+
+    def check_delivery_status(self, message_id):
+        """
+        Queries Hubtel API for delivery status of a sent message.
+        Returns mapped status string ('DELIVERED', 'FAILED', 'SENT') or None.
+        """
+        if not message_id:
+            return None
+
+        client_id = getattr(settings, 'HUBTEL_CLIENT_ID', '')
+        client_secret = getattr(settings, 'HUBTEL_CLIENT_SECRET', '')
+        if not client_id or not client_secret:
+            return None
+
+        url = f"https://smsc.hubtel.com/v1/messages/{message_id}"
+        params = {
+            'clientid': client_id,
+            'clientsecret': client_secret,
+        }
+        try:
+            response = requests.get(url, params=params, auth=(client_id, client_secret), timeout=8)
+            if response.status_code == 200:
+                data = response.json()
+                raw_status = (
+                    data.get("status") 
+                    or data.get("Status") 
+                    or data.get("deliveryStatus") 
+                    or data.get("DeliveryStatus")
+                )
+                if isinstance(raw_status, str):
+                    s_lower = raw_status.strip().lower()
+                    if s_lower in ("delivered", "success"):
+                        return "DELIVERED"
+                    elif s_lower in ("failed", "undelivered", "rejected"):
+                        return "FAILED"
+                    elif s_lower in ("pending", "sent", "enroute"):
+                        return "SENT"
+                elif raw_status == 0:
+                    return "DELIVERED"
+        except Exception as e:
+            logger.error(f"[HUBTEL] Failed to query delivery status for {message_id}: {e}")
+        return None
 
 class TwilioWhatsAppDispatcher(BaseOTPDispatcher):
     def send(self, phone_number, code, user=None):

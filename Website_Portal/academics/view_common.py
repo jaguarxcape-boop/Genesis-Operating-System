@@ -157,6 +157,34 @@ class CanManageAcademicsOrTeacherReadOnly(IsAuthenticated):
         return False
 
 
+class CanManageGradingWindows(IsAuthenticated):
+    """
+    Grants access to ADMIN users and Staff explicitly granted 'manage_grading',
+    'manage_academics', or 'manage_academic_calendar'.
+    Teachers and staff have read-only access to view active grading windows.
+    """
+    def has_permission(self, request, view):
+        is_authenticated = super().has_permission(request, view)
+        if not is_authenticated:
+            return False
+            
+        user = request.user
+        if getattr(user, 'role', '') == 'ADMIN':
+            return True
+            
+        if (
+            user.has_perm('academics.manage_grading') or
+            user.has_perm('academics.manage_academics') or
+            user.has_perm('academics.manage_academic_calendar')
+        ):
+            return True
+            
+        if getattr(user, 'role', '') in ('STAFF', 'TEACHER') and request.method in ('GET', 'HEAD', 'OPTIONS'):
+            return True
+            
+        return False
+
+
 # Aliases for backwards compatibility
 CanManageAcademicCalendar = CanManageAcademics
 CanManageCurriculum = CanManageAcademics

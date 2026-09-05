@@ -7,37 +7,17 @@
   width: 100%;
   background: var(--g-surface);
   border: 1px solid var(--g-border);
-  border-radius: var(--g-radius-sm);
-  padding: 12px 10px;
+  border-radius: var(--g-radius-md);
+  padding: 24px 20px;
   display: flex;
   flex-direction: column;
-  gap: 6px;
-  font-size: 0.563rem;
+  gap: 12px;
+  font-size: 0.688rem;
   color: var(--g-text);
-  box-shadow: var(--g-shadow-sm);
+  box-shadow: 0 4px 24px rgba(0,0,0,0.08);
   overflow: hidden;
-}
-
-.mockup--large {
-  padding: 24px 20px;
-  gap: 12px;
-  font-size: 0.688rem;
-  border-radius: var(--g-radius-md);
   max-width: 320px;
   min-height: 380px;
-  box-shadow: 0 4px 24px rgba(0,0,0,0.08);
-}
-
-/* ---------- Mockup Shared ---------- */
-.mockup {
-  background: var(--g-surface);
-  padding: 24px 20px;
-  gap: 12px;
-  font-size: 0.688rem;
-  border-radius: var(--g-radius-md);
-  max-width: 320px;
-  min-height: 380px;
-  box-shadow: 0 4px 24px rgba(0,0,0,0.08);
 }
 
 .mockup__branding {
@@ -523,8 +503,8 @@
   aspect-ratio: 1 / 1.414;
   min-height: auto;
   font-size: 0.85rem; /* Scale up slightly for A4 reading */
-  box-shadow: 0 10px 40px rgba(0,0,0,0.15);
-  background: #ffffff;
+  box-shadow: var(--g-shadow-xl);
+  background: var(--g-surface);
 }
 .mockup--a4 .mockup__school-name {
   font-size: 1.4rem;
@@ -558,6 +538,15 @@
   font-size: 0.65rem;
 }
 
+/* ---------- Scaled Mockup Container ---------- */
+.mockup--scaled {
+  overflow: hidden;
+  background: #e2e8f0;
+  border-radius: var(--g-radius-sm);
+  position: relative;
+  margin: 0 auto;
+}
+
 /* ---------- Restored Modal CSS ---------- */
 .modal-backdrop {
   position: fixed;
@@ -573,7 +562,7 @@
 
 .preview-modal {
   background: var(--g-bg);
-  border-radius: 12px;
+  border-radius: var(--g-radius-md);
   width: 100%;
   max-width: 1100px;
   max-height: 90vh;
@@ -638,17 +627,17 @@
 }
 
 .primary-action--selected {
-  background: #059669 !important;
+  background: var(--g-success) !important;
   color: white !important;
-  border-color: #059669 !important;
+  border-color: var(--g-success) !important;
 }
 
 /* ---------- Status Message ---------- */
 .inline-status {
   padding: 16px;
-  background: #EFF6FF;
-  border: 1px solid #BFDBFE;
-  color: #1D4ED8;
+  background: var(--g-primary-soft);
+  border: 1px solid var(--g-primary-border);
+  color: var(--g-primary-hover);
   border-radius: var(--g-radius-md);
   margin-bottom: 24px;
   font-size: 0.875rem;

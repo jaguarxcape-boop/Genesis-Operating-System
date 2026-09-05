@@ -41,12 +41,12 @@ class StudentProfileViewSet(viewsets.ModelViewSet):
     serializer_class = StudentProfileAdminSerializer
     permission_classes = [HasRequiredPermission]
     required_permissions = {
-        'list': ['students.view_studentprofile', 'students.manage_student_records', 'students.manage_student_discipline', 'accounts.manage_admissions'],
-        'retrieve': ['students.view_studentprofile', 'students.manage_student_records', 'students.manage_student_discipline', 'accounts.manage_admissions'],
-        'create': ['students.manage_student_records', 'accounts.manage_admissions'],
-        'update': ['students.manage_student_records', 'accounts.manage_admissions'],
-        'partial_update': ['students.manage_student_records', 'accounts.manage_admissions'],
-        'destroy': ['students.manage_student_records', 'accounts.manage_admissions'],
+        'list': 'students.manage_admissions_records',
+        'retrieve': 'students.manage_admissions_records',
+        'create': 'students.manage_admissions_records',
+        'update': 'students.manage_admissions_records',
+        'partial_update': 'students.manage_admissions_records',
+        'destroy': 'students.manage_admissions_records',
     }
     lookup_field = 'uuid'
     pagination_class = None
@@ -279,7 +279,16 @@ class StudentProfileViewSet(viewsets.ModelViewSet):
 
 class StudentEnrollmentViewSet(viewsets.ModelViewSet):
     serializer_class = StudentEnrollmentSerializer
-    permission_classes = [IsAdminOrManagerReadOnly]
+    permission_classes = [IsAuthenticated, HasRequiredPermission]
+    required_permissions = {
+        'list': 'students.manage_admissions_records',
+        'retrieve': 'students.manage_admissions_records',
+        'create': 'students.manage_admissions_records',
+        'update': 'students.manage_admissions_records',
+        'partial_update': 'students.manage_admissions_records',
+        'destroy': 'students.manage_admissions_records',
+        'summary': 'students.manage_admissions_records',
+    }
     pagination_class = None
 
     def get_queryset(self):
@@ -389,10 +398,16 @@ class DisciplinaryIncidentViewSet(viewsets.ModelViewSet):
     serializer_class = DisciplinaryIncidentSerializer
     permission_classes = [IsAuthenticated, HasRequiredPermission]
     required_permissions = {
-        'bulk_log': 'students.manage_student_discipline',
-        'resolve_incident': 'students.manage_student_discipline',
-        'analytics': 'students.manage_student_discipline',
-        'export_report': 'students.manage_student_discipline',
+        'list': 'students.manage_discipline',
+        'retrieve': 'students.manage_discipline',
+        'create': 'students.manage_discipline',
+        'update': 'students.manage_discipline',
+        'partial_update': 'students.manage_discipline',
+        'destroy': 'students.manage_discipline',
+        'bulk_log': 'students.manage_discipline',
+        'resolve_incident': 'students.manage_discipline',
+        'analytics': 'students.manage_discipline',
+        'export_report': 'students.manage_discipline',
     }
 
     def get_queryset(self):
@@ -404,7 +419,7 @@ class DisciplinaryIncidentViewSet(viewsets.ModelViewSet):
         # Non-admins only see resolved incidents, or those they reported or investigate
         # EXCEPT for Disciplinary Masters who can see all incidents.
         if user.role not in ('ADMIN', 'ACCOUNTANT'):
-            if not user.has_perm('students.manage_student_discipline'):
+            if not user.has_perm('students.manage_discipline'):
                 qs = qs.filter(Q(status='RESOLVED') | Q(reported_by=user) | Q(assigned_investigator=user))
         
         student_id = self.request.query_params.get('student_id')
@@ -706,7 +721,13 @@ class ConductTransactionViewSet(viewsets.ModelViewSet):
     serializer_class = ConductTransactionSerializer
     permission_classes = [IsAuthenticated, HasRequiredPermission]
     required_permissions = {
-        'log_merit': 'students.manage_student_discipline',
+        'list': 'students.manage_discipline',
+        'retrieve': 'students.manage_discipline',
+        'create': 'students.manage_discipline',
+        'update': 'students.manage_discipline',
+        'partial_update': 'students.manage_discipline',
+        'destroy': 'students.manage_discipline',
+        'log_merit': 'students.manage_discipline',
     }
 
     def get_queryset(self):
@@ -714,7 +735,7 @@ class ConductTransactionViewSet(viewsets.ModelViewSet):
         qs = ConductTransaction.objects.all().select_related('student__user', 'term', 'recorded_by')
         
         if user.role not in ('ADMIN', 'ACCOUNTANT'):
-            if not user.has_perm('students.manage_student_discipline'):
+            if not user.has_perm('students.manage_discipline'):
                 qs = qs.filter(student__user=user)
             
         student_id = self.request.query_params.get('student_id')
@@ -768,7 +789,13 @@ class DisciplinaryAppealTaskViewSet(viewsets.ModelViewSet):
     serializer_class = DisciplinaryAppealTaskSerializer
     permission_classes = [IsAuthenticated, HasRequiredPermission]
     required_permissions = {
-        'resolve_appeal': 'students.manage_student_discipline',
+        'list': 'students.manage_discipline',
+        'retrieve': 'students.manage_discipline',
+        'create': 'students.manage_discipline',
+        'update': 'students.manage_discipline',
+        'partial_update': 'students.manage_discipline',
+        'destroy': 'students.manage_discipline',
+        'resolve_appeal': 'students.manage_discipline',
     }
 
     def get_queryset(self):
@@ -776,7 +803,7 @@ class DisciplinaryAppealTaskViewSet(viewsets.ModelViewSet):
         qs = DisciplinaryAppealTask.objects.all().select_related('incident', 'student__user', 'term', 'resolved_by')
         
         if user.role not in ('ADMIN', 'ACCOUNTANT'):
-            if user.has_perm('students.manage_student_discipline'):
+            if user.has_perm('students.manage_discipline'):
                 pass
             elif user.role == 'STUDENT':
                 qs = qs.filter(student__user=user)

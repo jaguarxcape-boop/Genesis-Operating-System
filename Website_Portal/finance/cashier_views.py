@@ -10,6 +10,7 @@ from finance.cashier_models import CashierSession
 from finance.cashier_engine import CashierService
 from finance.permissions import FinancePermissions
 from accounts.models import School
+from portal.api.permissions import HasRequiredPermission
 
 logger = logging.getLogger('genesis_os_audit')
 
@@ -60,7 +61,15 @@ class CashierSessionViewSet(viewsets.ReadOnlyModelViewSet):
     write verbs (POST/PUT/PATCH/DELETE) are deliberately disabled so clients
     cannot tamper with session state or bypass the reconciliation audit trail.
     """
-    permission_classes = [IsAuthenticated]
+    permission_classes = [IsAuthenticated, HasRequiredPermission]
+    required_permissions = {
+        'list': 'finance.manage_collections',
+        'retrieve': 'finance.manage_collections',
+        'active_session': 'finance.manage_collections',
+        'open_session': 'finance.manage_collections',
+        'close_session': 'finance.manage_collections',
+        'review_session': 'finance.manage_collections',
+    }
     serializer_class = CashierSessionSerializer
     http_method_names = ["get", "post", "head", "options"]
 
@@ -72,8 +81,6 @@ class CashierSessionViewSet(viewsets.ReadOnlyModelViewSet):
 
     def check_permissions(self, request):
         super().check_permissions(request)
-        if request.method in ["GET"] and not _has_cashier_perm(request.user, FinancePermissions.VIEW_CASHIER_SESSIONS):
-            self.permission_denied(request, message="You do not have permission to view cashier sessions.")
 
     def list(self, request, *args, **kwargs):
         qs = self.get_queryset()
@@ -257,7 +264,8 @@ class CashierSessionSummaryAPIView(views.APIView):
     """
     Get real-time summary for a cashier session.
     """
-    permission_classes = [IsAuthenticated]
+    permission_classes = [IsAuthenticated, HasRequiredPermission]
+    required_permissions = {'GET': 'finance.manage_collections'}
 
     def get(self, request, session_id):
         school = get_school_from_request(request)

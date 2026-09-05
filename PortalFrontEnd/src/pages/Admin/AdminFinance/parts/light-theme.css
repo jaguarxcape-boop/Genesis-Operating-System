@@ -1,0 +1,264 @@
+﻿/* ==========================================================================
+   AdminFinance Light Theme Overrides (data-theme='light')
+   ========================================================================== */
+
+/* Header Icon Chip */
+[data-theme='light'] .finance-settings-header-icon {
+  background: rgba(56, 189, 248, 0.1);
+  border-color: rgba(56, 189, 248, 0.2);
+  color: #1a5490;
+}
+
+/* Loading State */
+[data-theme='light'] .finance-settings-loading {
+  color: #64748b;
+}
+
+/* Alerts */
+[data-theme='light'] .finance-alert-error {
+  background: #fef2f2;
+  border-color: #fecaca;
+  color: #dc2626;
+}
+
+[data-theme='light'] .finance-alert-success {
+  background: #f0fdf4;
+  border-color: #bbf7d0;
+  color: #16a34a;
+}
+
+/* Settings Card */
+[data-theme='light'] .finance-settings-card-header {
+  border-bottom-color: #e2e8f0;
+}
+
+[data-theme='light'] .finance-settings-card-icon {
+  background: rgba(56, 189, 248, 0.1);
+  border-color: rgba(56, 189, 248, 0.2);
+  color: #1a5490;
+}
+
+[data-theme='light'] .finance-settings-card-header h2 {
+  color: #0f172a;
+}
+
+[data-theme='light'] .finance-settings-card-header p {
+  color: #64748b;
+}
+
+/* Toggle Row */
+[data-theme='light'] .finance-settings-toggle-row {
+  border-bottom-color: #e2e8f0;
+}
+
+[data-theme='light'] .finance-settings-toggle-text h3 {
+  color: #0f172a;
+}
+
+/* Status Pill */
+[data-theme='light'] .finance-status--active {
+  background: #f0fdf4;
+  color: #16a34a;
+  border-color: #bbf7d0;
+}
+
+[data-theme='light'] .finance-status--inactive {
+  background: #f1f5f9;
+  color: #64748b;
+  border-color: #e2e8f0;
+}
+
+/* Toggle Switch */
+[data-theme='light'] .finance-toggle-track {
+  background: #cbd5e1;
+}
+
+[data-theme='light'] .finance-toggle-track.active {
+  background: linear-gradient(135deg, #1a5490 0%, #38bdf8 100%);
+}
+
+[data-theme='light'] .finance-toggle-track.active .finance-toggle-thumb {
+  background: #ffffff;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.15);
+}
+
+[data-theme='light'] .finance-toggle-thumb {
+  background: #ffffff;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
+}
+
+/* Section Divider */
+[data-theme='light'] .finance-settings-section {
+  border-bottom-color: #e2e8f0;
+}
+
+[data-theme='light'] .finance-settings-section-label {
+  color: #475569;
+}
+
+/* Form Elements */
+[data-theme='light'] .finance-form-input {
+  background: rgba(56, 189, 248, 0.05);
+  border-color: rgba(56, 189, 248, 0.15);
+  color: #1a5490;
+}
+
+[data-theme='light'] .finance-form-input:focus {
+  border-color: #1a5490;
+  box-shadow: 0 0 0 3px rgba(26, 84, 144, 0.1);
+}
+
+[data-theme='light'] .finance-form-input::placeholder {
+  color: #94a3b8;
+}
+
+/* Code Preview */
+[data-theme='light'] .finance-code-preview {
+  border-color: #e2e8f0;
+  background: linear-gradient(135deg, #f8fafc 0%, #f1f5f9 100%);
+}
+
+[data-theme='light'] .finance-code-preview code {
+  background-color: rgba(255, 255, 255, 0.8);
+  color: #0f172a;
+}
+
+/* Rate Pill */
+[data-theme='light'] .finance-rate-pill {
+  background: rgba(59, 130, 246, 0.1);
+  color: #2563eb;
+}
+
+[data-theme='light'] .finance-rate-pill--success {
+  background: rgba(16, 185, 129, 0.1);
+  color: #16a34a;
+}
+
+/* Save Button */
+[data-theme='light'] .finance-save-btn {
+  color: #ffffff;
+}
+
+[data-theme='light'] .finance-save-btn:disabled {
+  color: #94a3b8;
+}
+
+/* Advanced Section */
+[data-theme='light'] .finance-advanced-toggle {
+  background: rgba(56, 189, 248, 0.05);
+  border-color: rgba(56, 189, 248, 0.15);
+}
+
+[data-theme='light'] .finance-advanced-toggle span {
+  color: #1a5490;
+}
+
+[data-theme='light'] .finance-advanced-toggle svg {
+  color: rgba(125, 211, 252, 0.9);
+}
+
+/* Danger Zone */
+[data-theme='light'] .finance-danger-zone {
+  border-color: #e2e8f0;
+}
+
+[data-theme='light'] .finance-danger-zone .finance-settings-section-label {
+  color: #dc2626;
+}
+
+[data-theme='light'] .finance-text-muted {
+  color: #94a3b8;
+}
+/* Setup Wizard */
+[data-theme='light'] .finance-setup-wizard {
+  border-color: #e2e8f0;
+}
+
+[data-theme='light'] .finance-setup-header {
+  border-bottom-color: #e2e8f0;
+  background: linear-gradient(135deg, #f8fafc 0%, #f1f5f9 100%);
+}
+
+[data-theme='light'] .finance-setup-title-text h2 {
+  color: #0f172a;
+}
+
+[data-theme='light'] .finance-setup-title-text p {
+  color: #94a3b8;
+}
+
+[data-theme='light'] .finance-setup-progress-text {
+  color: #475569;
+}
+
+[data-theme='light'] .finance-setup-progress-track {
+  background-color: #e2e8f0;
+}
+
+[data-theme='light'] .finance-setup-progress-fill {
+  background-color: #1a5490;
+}
+
+[data-theme='light'] .finance-setup-progress-fill.is-complete {
+  background-color: #16a34a;
+}
+
+[data-theme='light'] .finance-setup-chevron {
+  color: #94a3b8;
+}
+
+/* Task List */
+[data-theme='light'] .finance-setup-task-card {
+  border-color: #e2e8f0;
+  background-color: #ffffff;
+}
+
+[data-theme='light'] .finance-setup-task-card:hover {
+  background-color: #f8fafc;
+  border-color: rgba(59, 130, 246, 0.3);
+}
+
+[data-theme='light'] .finance-setup-task-card.is-complete {
+  border-color: rgba(16, 185, 129, 0.2);
+  background-color: #f0fdf4;
+}
+
+[data-theme='light'] .finance-setup-task-card.is-complete:hover {
+  background-color: #dcfce7;
+}
+
+[data-theme='light'] .finance-setup-task-icon-status svg {
+  color: #94a3b8;
+}
+
+[data-theme='light'] .finance-setup-task-card:hover .finance-setup-task-icon-status svg {
+  color: #1a5490;
+}
+
+[data-theme='light'] .finance-setup-task-icon-status.is-complete svg {
+  color: #16a34a;
+}
+
+[data-theme='light'] .finance-setup-task-content h3 {
+  color: #0f172a;
+}
+
+[data-theme='light'] .finance-setup-task-card.is-complete .finance-setup-task-content h3 {
+  color: #475569;
+}
+
+[data-theme='light'] .finance-setup-task-content p {
+  color: #94a3b8;
+}
+
+[data-theme='light'] .finance-setup-task-arrow {
+  color: #94a3b8;
+}
+
+[data-theme='light'] .finance-setup-task-card:hover .finance-setup-task-arrow {
+  color: #1a5490;
+}
+
+[data-theme='light'] .finance-setup-task-arrow.is-complete {
+  color: rgba(16, 185, 129, 0.5);
+}

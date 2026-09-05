@@ -332,7 +332,8 @@ class AdminOversightDashboardView(APIView):
         has_access = (
             role == 'ADMIN' or
             user.has_perm('academics.manage_curriculum') or
-            user.has_perm('accounts.manage_users_roles')
+            user.has_perm('academics.manage_academics') or
+            user.has_perm('staff.manage_staff_records')
         )
         if not has_access:
             return Response({'detail': 'You do not have permission to access the Oversight Dashboard.'}, status=403)
