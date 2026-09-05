@@ -94,6 +94,7 @@ export default function CommunicationsHub() {
 
   // ---- Composer (On-demand) -------------------------------------------
   const [isComposeOpen, setIsComposeOpen] = useState(false);
+  const [composeDraftId, setComposeDraftId] = useState(null);
   const [title, setTitle] = useState('');
   const [body, setBody] = useState('');
   const [channels, setChannels] = useState(() => ({
@@ -135,7 +136,6 @@ export default function CommunicationsHub() {
   const [debtorCount, setDebtorCount] = useState(null);
   const [debtorCountLoading, setDebtorCountLoading] = useState(false);
 
-  const [composeDraftId, setComposeDraftId] = useState(null);
   const [preview, setPreview] = useState(null);
   const [composeBusy, setComposeBusy] = useState(false);
   const [composeMsg, setComposeMsg] = useState(null);
