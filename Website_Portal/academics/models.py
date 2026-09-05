@@ -519,6 +519,8 @@ class SchoolForm(TenantAwareModel):
     capacity = models.IntegerField(default=40, help_text="Maximum number of students for this class.")
 
     def __str__(self):
+        if not self.department_id:
+            return f"[NO DEPT] {self.name}"
         dept_code = self.department.name if self.department else "NO DEPT"
         return f"[{dept_code}] {self.name}"
 
