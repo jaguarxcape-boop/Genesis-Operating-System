@@ -199,15 +199,26 @@
   background: var(--bg-surface);
   border-radius: 20px;
   border: 1px solid var(--glass-border);
-  overflow: hidden;
+  overflow-x: auto;
+  overflow-y: visible;
   box-shadow: var(--shadow-premium);
   max-width: 100%;
+  height: auto;
+  max-height: none;
 }
 
 .clearance-table {
   width: 100%;
   border-collapse: collapse;
   table-layout: auto;
+  height: auto;
+  max-height: none;
+}
+
+.clearance-table tbody {
+  height: auto;
+  max-height: none;
+  overflow: visible;
 }
 
 .clearance-table th {
@@ -527,6 +538,7 @@
 
   .clearance-table-wrapper {
     overflow-x: auto;
+    overflow-y: visible;
     -webkit-overflow-scrolling: touch;
   }
 
@@ -634,6 +646,8 @@
   }
 
   .clearance-table tbody {
+    height: auto;
+    max-height: none;
     display: flex;
     flex-direction: column;
     gap: 14px;

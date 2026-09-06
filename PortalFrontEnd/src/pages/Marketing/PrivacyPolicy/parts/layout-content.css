@@ -1,0 +1,222 @@
+/* ══════════════════════════════════════════
+   TWO-COLUMN LAYOUT
+══════════════════════════════════════════ */
+.pp-layout {
+  display: grid;
+  grid-template-columns: 240px 1fr;
+  gap: 0 2rem;
+  max-width: 1300px;
+  margin: 0 auto;
+  padding: 3rem 5% 6rem;
+  position: relative;
+  z-index: 1;
+}
+
+/* ══════════════════════════════════════════
+   DESKTOP SIDEBAR
+══════════════════════════════════════════ */
+.pp-sidebar {
+  position: sticky;
+  top: 96px;
+  align-self: start;
+  max-height: calc(100vh - 112px);
+  overflow-y: auto;
+  height: fit-content;
+  padding-right: 1.5rem;
+  border-right: 1px solid var(--glass-border);
+}
+
+.pp-sidebar-label {
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: hsl(var(--text-muted));
+  margin-bottom: 0.875rem;
+}
+
+.pp-toc {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  margin-bottom: 1.75rem;
+}
+
+.pp-toc-item {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  background: transparent;
+  border: none;
+  color: hsl(var(--text-secondary));
+  font-size: 0.78rem;
+  font-weight: 500;
+  padding: 0.5rem 0.65rem;
+  border-radius: 9px;
+  cursor: pointer;
+  text-align: left;
+  transition: all 0.22s ease;
+  font-family: var(--font-main);
+  width: 100%;
+}
+.pp-toc-item:hover {
+  background: hsla(189, 94%, 53%, 0.08);
+  color: hsl(var(--cyan-400));
+}
+.pp-toc-icon { flex-shrink: 0; opacity: 0.65; }
+.pp-toc-arrow { margin-left: auto; opacity: 0.35; flex-shrink: 0; }
+
+.pp-sidebar-badge {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  background: hsla(160, 84%, 39%, 0.1);
+  border: 1px solid hsla(160, 84%, 39%, 0.25);
+  border-radius: 10px;
+  padding: 0.55rem 0.875rem;
+  font-size: 0.7rem;
+  font-weight: 700;
+  color: hsl(160, 84%, 55%);
+  letter-spacing: 0.03em;
+}
+
+/* ══════════════════════════════════════════
+   MAIN CONTENT
+══════════════════════════════════════════ */
+.pp-main {
+  min-width: 0; /* prevent grid blowout */
+}
+
+/* ══════════════════════════════════════════
+   HERO
+══════════════════════════════════════════ */
+.pp-hero {
+  margin-bottom: 3.5rem;
+  padding-bottom: 3rem;
+  border-bottom: 1px solid var(--glass-border);
+}
+.pp-hero-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  background: hsla(189, 94%, 43%, 0.1);
+  border: 1px solid hsla(189, 94%, 43%, 0.2);
+  border-radius: 999px;
+  color: hsl(var(--cyan-400));
+  font-size: 0.68rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  padding: 0.375rem 0.875rem;
+  margin-bottom: 1.25rem;
+}
+.pp-hero-title {
+  font-family: var(--font-heading);
+  font-size: clamp(1.85rem, 5vw, 3.5rem);
+  font-weight: 800;
+  line-height: 1.1;
+  letter-spacing: -0.03em;
+  margin-bottom: 1rem;
+}
+.pp-gradient-text {
+  background: linear-gradient(135deg, hsl(var(--cyan-400)), hsl(160, 84%, 55%));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+.pp-hero-sub {
+  font-size: 0.875rem;
+  color: hsl(var(--text-muted));
+  line-height: 1.6;
+}
+
+/* ══════════════════════════════════════════
+   SECTIONS
+══════════════════════════════════════════ */
+.pp-section {
+  margin-bottom: 3.5rem;
+  padding-bottom: 3.5rem;
+  border-bottom: 1px solid var(--glass-border);
+}
+.pp-section:last-of-type {
+  border-bottom: none;
+}
+.pp-section p {
+  color: hsl(var(--text-secondary));
+  line-height: 1.75;
+  margin-bottom: 1rem;
+  font-size: 0.925rem;
+}
+
+.pp-section-header {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  margin-bottom: 1.75rem;
+  flex-wrap: wrap;
+}
+.pp-section-num {
+  font-size: 0.68rem;
+  font-weight: 700;
+  color: hsl(var(--cyan-400));
+  letter-spacing: 0.08em;
+  font-family: var(--font-heading);
+  opacity: 0.7;
+  flex-shrink: 0;
+}
+.pp-section-icon { color: hsl(var(--cyan-400)); flex-shrink: 0; }
+.pp-section-title {
+  font-family: var(--font-heading);
+  font-size: clamp(1.2rem, 3vw, 1.55rem);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+.pp-subheading {
+  font-family: var(--font-heading);
+  font-size: clamp(0.95rem, 2vw, 1.05rem);
+  font-weight: 600;
+  color: hsl(var(--text-primary));
+  margin: 1.75rem 0 0.65rem;
+}
+
+/* ══════════════════════════════════════════
+   CALLOUTS
+══════════════════════════════════════════ */
+.pp-callout {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.75rem;
+  border-radius: 14px;
+  padding: 1rem 1.25rem;
+  margin: 1.25rem 0;
+  font-size: 0.875rem;
+  line-height: 1.65;
+}
+.pp-callout p {
+  margin: 0;
+  font-size: 0.875rem;
+}
+.pp-callout-icon { flex-shrink: 0; margin-top: 2px; }
+
+.pp-callout-cyan {
+  background: hsla(189, 94%, 43%, 0.08);
+  border: 1px solid hsla(189, 94%, 43%, 0.2);
+  color: hsl(var(--text-secondary));
+}
+.pp-callout-cyan .pp-callout-icon { color: hsl(var(--cyan-400)); }
+
+.pp-callout-amber {
+  background: hsla(40, 96%, 56%, 0.07);
+  border: 1px solid hsla(40, 96%, 56%, 0.2);
+  color: hsl(var(--text-secondary));
+}
+.pp-callout-amber .pp-callout-icon { color: hsl(40, 96%, 65%); }
+
+.pp-callout-emerald {
+  background: hsla(160, 84%, 39%, 0.08);
+  border: 1px solid hsla(160, 84%, 39%, 0.2);
+  color: hsl(var(--text-secondary));
+}
+.pp-callout-emerald .pp-callout-icon { color: hsl(160, 84%, 55%); }
+

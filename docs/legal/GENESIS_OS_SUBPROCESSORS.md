@@ -14,6 +14,7 @@ GenesisOs is operated by Blue Orbit Solutions Limited. GenesisOs uses third-part
 | Brevo | Transactional email | Names, email addresses, account notices, password-reset emails, payment receipts, notification metadata | Confirm sender domains, processing region, retention, and contract terms. |
 | Paystack | Payment links, payment processing workflow, payment verification | Payment references, payer identifiers, transaction statuses, fee/invoice references, receipt data | GenesisOs says it does not hold, pool, control, or settle school fee funds unless separately agreed. Confirm exact payment flow. |
 | Sentry | Error monitoring and diagnostics | Error events, device/browser data, technical logs, user/account identifiers where configured | Confirm production PII settings, replay settings, sampling, retention, and data scrubbing configuration. |
+| Google AI (Gemini) | AI-powered image and document data extraction (Smart Capture: grades, attendance, remarks) | Uploaded images of mark sheets, attendance registers, and remark sheets (may contain student names, admission numbers, scores, and attendance data), extracted results returned to the platform | Confirm Gemini API data-governance settings on the API key (zero-retention / no-training-data), processing region, and model terms. |
 
 ## Change Notice
 
@@ -21,7 +22,7 @@ GenesisOs should provide reasonable notice before adding or replacing a material
 
 ## Processing Locations
 
-Processing locations depend on the configured regions and service terms of the providers above. Before signature, GenesisOs should confirm production regions for Render, Neon, Cloudinary, Brevo, Paystack, and Sentry and update this schedule.
+Processing locations depend on the configured regions and service terms of the providers above. Before signature, GenesisOs should confirm production regions for Render, Neon, Cloudinary, Brevo, Paystack, Sentry, and Google AI (Gemini) and update this schedule.
 
 ## Payment Provider Clarification
 
@@ -37,4 +38,5 @@ Before first customer signature, confirm and document:
 - Brevo sender account and retention settings
 - Paystack merchant/payment flow
 - Sentry PII, replay, retention, and sampling settings
+- Google AI (Gemini) API key data-governance settings (zero-retention / no-training-data) and prompt-data retention
 - whether any SMS, analytics, support-chat, or file-scanning providers are also used

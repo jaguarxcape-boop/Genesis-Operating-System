@@ -4,6 +4,8 @@ import { studentGetReportCard, studentGetResults } from '../../api/student/stude
 import useTenantStore from '../../store/tenantStore';
 import { Lock, AlertCircle } from 'lucide-react';
 import GenesisLogo from '../../components/GenesisLogo';
+import AccessRestrictedCard from '../../components/Common/AccessRestrictedCard';
+import { PATHS } from '../../routes/paths';
 import './StudentReportCard.css';
 import StandardClassicReportCard from './StandardClassicReportCard';
 
@@ -75,29 +77,34 @@ export default function StudentReportCard() {
     </div>
   );
 
-  if (error || withheldData) {
+  if (withheldData) {
+    return (
+      <AccessRestrictedCard
+        title="Access Restricted"
+        message={withheldData.message || "Your results are withheld due to outstanding fee arrears. Please settle your account to view your report card."}
+        balance={withheldData.balance}
+        financePath={PATHS.STUDENT.FINANCE}
+        onBack={() => navigate(-1)}
+      />
+    );
+  }
+
+  if (error) {
     const isLocked = error?.toLowerCase().includes('not been released') || error?.toLowerCase().includes('not released');
 
     return (
       <div className="report-error-container">
-        <div className={`glass-card report-error-card ${isLocked || withheldData ? 'locked' : ''}`}>
+        <div className={`glass-card report-error-card ${isLocked ? 'locked' : ''}`}>
           <div className="report-error-icon-wrapper">
-            <div className={`report-error-icon-circle ${isLocked || withheldData ? 'bg-amber' : 'bg-slate'}`}>
-              {withheldData ? <Lock className="icon-red" /> : isLocked ? <Lock className="icon-amber" /> : <AlertCircle className="icon-slate" />}
+            <div className={`report-error-icon-circle ${isLocked ? 'bg-amber' : 'bg-slate'}`}>
+              {isLocked ? <Lock className="icon-amber" /> : <AlertCircle className="icon-slate" />}
             </div>
           </div>
           <h3 className="report-error-title">
-            {withheldData ? 'Access Restricted' : isLocked ? 'Report Cards Pending' : 'Archive Access'}
+            {isLocked ? 'Report Cards Pending' : 'Archive Access'}
           </h3>
           <p className="report-error-desc">
-            {withheldData ? (
-              <>
-                <span className="desc-message">{withheldData.message}</span>
-                {withheldData.balance && (
-                  <span className="desc-balance">Current Arrears: GH₵{Math.abs(withheldData.balance).toFixed(2)}</span>
-                )}
-              </>
-            ) : isLocked
+            {isLocked
               ? "Official report cards for this term are currently undergoing final auditing by the school administration and have not yet been released. Please check back later."
               : (error?.includes('restricted') ? 'The portal is currently in rollover mode, but historical report cards remain accessible.' : error)}
           </p>

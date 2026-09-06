@@ -1,0 +1,102 @@
+/* Error states for failed saves */
+.row-entry.has-error td {
+  background-color: rgba(239, 68, 68, 0.1) !important;
+  border-top: 1px solid rgba(239, 68, 68, 0.3) !important;
+  border-bottom: 1px solid rgba(239, 68, 68, 0.3) !important;
+}
+
+/* ============================================================
+   LIGHT THEME OVERRIDES ([data-theme='light'])
+   Ensures WCAG AA contrast and crisp neumorphic tactile surfaces
+   ============================================================ */
+
+[data-theme='light'] .grade-header {
+  background: #ffffff !important;
+  border: 1px solid rgba(226, 232, 240, 0.9) !important;
+  box-shadow: 6px 6px 18px rgba(163, 177, 198, 0.25), -6px -6px 18px rgba(255, 255, 255, 0.9) !important;
+}
+
+[data-theme='light'] .btn-back-circle {
+  background: #f1f5f9 !important;
+  color: #0f172a !important;
+  border: 1px solid #e2e8f0 !important;
+}
+
+[data-theme='light'] .search-box-premium input {
+  background: #f1f5f9 !important;
+  border-color: #cbd5e1 !important;
+  color: #0f172a !important;
+}
+
+[data-theme='light'] .grade-table-premium {
+  background: #ffffff !important;
+}
+
+[data-theme='light'] .grade-table-premium th {
+  background: #f8fafc !important;
+  color: #475569 !important;
+  border-bottom: 2px solid #e2e8f0 !important;
+}
+
+[data-theme='light'] .grade-table-premium td {
+  color: #0f172a !important;
+  border-bottom: 1px solid #f1f5f9 !important;
+}
+
+[data-theme='light'] .grade-table-premium th:first-child,
+[data-theme='light'] .grade-table-premium td:first-child {
+  background: #ffffff !important;
+  box-shadow: 4px 0 10px rgba(163, 177, 198, 0.2) !important;
+  border-right: 1px solid #e2e8f0 !important;
+}
+
+[data-theme='light'] .name-group h4 {
+  color: #0f172a !important;
+}
+
+[data-theme='light'] .name-group code {
+  color: #64748b !important;
+}
+
+[data-theme='light'] .score-field {
+  background: #f1f5f9 !important;
+  border-color: #cbd5e1 !important;
+  color: #0f172a !important;
+}
+
+[data-theme='light'] .score-field:focus {
+  background: #ffffff !important;
+  border-color: #2563eb !important;
+  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.2) !important;
+}
+
+[data-theme='light'] .score-field.dirty {
+  background: #fffbeb !important;
+  border-color: #f59e0b !important;
+  color: #b45309 !important;
+}
+
+[data-theme='light'] .ca-total-cell {
+  color: #0f172a !important;
+}
+
+[data-theme='light'] .grand-total-cell {
+  color: #1a5490 !important;
+}
+
+[data-theme='light'] .row-entry:hover td {
+  background-color: #f8fafc !important;
+}
+
+[data-theme='light'] .row-entry.is-dirty td {
+  background-color: #fffdf5 !important;
+}
+
+[data-theme='light'] .table-scroll {
+  background: #ffffff !important;
+  border: 1px solid rgba(226, 232, 240, 0.9) !important;
+  border-radius: var(--neu-radius) !important;
+  box-shadow: 4px 4px 16px rgba(163, 177, 198, 0.2) !important;
+}
+
+

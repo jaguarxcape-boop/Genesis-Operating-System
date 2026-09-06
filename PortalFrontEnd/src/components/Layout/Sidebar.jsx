@@ -10,6 +10,7 @@ import {
   RefreshCw,
   CheckCircle2,
   Calendar,
+  CalendarCheck,
   BarChart3,
   PieChart,
   MessagesSquare,
@@ -62,6 +63,9 @@ const StudentNav = () => {
       )}
       <Link to={PATHS.STUDENT.REPORT_CARD_ACTIVE} className={`nav-link-premium ${isActive(PATHS.STUDENT.REPORT_CARD_ACTIVE) ? 'active' : ''}`}>
         <FileText size={20} /> <span>Report Cards</span>
+      </Link>
+      <Link to={PATHS.STUDENT.ANALYTICS} className={`nav-link-premium ${isActive(PATHS.STUDENT.ANALYTICS) ? 'active' : ''}`}>
+        <BarChart3 size={20} /> <span>AI Analytics</span>
       </Link>
       <Link to={PATHS.STUDENT.FINANCE} className={`nav-link-premium ${isActive(PATHS.STUDENT.FINANCE) ? 'active' : ''}`}>
         <CreditCard size={20} /> <span>My Finance</span>
@@ -252,8 +256,9 @@ const AdminNav = ({ onSectionToggle }) => {
   // Section state management initialized with active route checking
   const [openSections, setOpenSections] = useState(() => ({
     quickLaunch: true,
-    setup: location.pathname.startsWith('/admin/people') || location.pathname.startsWith('/admin/departments') || location.pathname.startsWith('/admin/roles') || location.pathname.startsWith('/admin/permissions') || location.pathname.startsWith('/admin/grading-settings'),
+    setup: location.pathname.startsWith('/admin/institutional-profile') || location.pathname.startsWith('/admin/people') || location.pathname.startsWith('/admin/departments') || location.pathname.startsWith('/admin/roles') || location.pathname.startsWith('/admin/permissions') || location.pathname.startsWith('/admin/grading-settings'),
     academic: location.pathname.startsWith('/admin/academics') || location.pathname.startsWith('/admin/enrollments') || location.pathname.startsWith('/admin/mock-exams') || location.pathname.startsWith('/admin/report-card-templates'),
+    attendance: location.pathname.startsWith('/admin/attendance'),
     finance: location.pathname.startsWith('/admin/finance'),
     operations: location.pathname.startsWith('/admin/end-cycle') || location.pathname.startsWith('/admin/disputes') || location.pathname.startsWith('/admin/results-clearance') || location.pathname.startsWith('/admin/disciplinary'),
     records: location.pathname.startsWith('/admin/archives'),
@@ -266,7 +271,9 @@ const AdminNav = ({ onSectionToggle }) => {
       setOpenSections(prev => ({ ...prev, finance: true }))
     } else if (location.pathname.startsWith('/admin/academics') || location.pathname.startsWith('/admin/enrollments') || location.pathname.startsWith('/admin/mock-exams') || location.pathname.startsWith('/admin/report-card-templates')) {
       setOpenSections(prev => ({ ...prev, academic: true }))
-    } else if (location.pathname.startsWith('/admin/people') || location.pathname.startsWith('/admin/departments') || location.pathname.startsWith('/admin/roles') || location.pathname.startsWith('/admin/permissions') || location.pathname.startsWith('/admin/grading-settings')) {
+    } else if (location.pathname.startsWith('/admin/attendance')) {
+      setOpenSections(prev => ({ ...prev, attendance: true }))
+    } else if (location.pathname.startsWith('/admin/institutional-profile') || location.pathname.startsWith('/admin/people') || location.pathname.startsWith('/admin/departments') || location.pathname.startsWith('/admin/roles') || location.pathname.startsWith('/admin/permissions') || location.pathname.startsWith('/admin/grading-settings')) {
       setOpenSections(prev => ({ ...prev, setup: true }))
     } else if (location.pathname.startsWith('/admin/end-cycle') || location.pathname.startsWith('/admin/disputes') || location.pathname.startsWith('/admin/results-clearance') || location.pathname.startsWith('/admin/disciplinary')) {
       setOpenSections(prev => ({ ...prev, operations: true }))
@@ -320,6 +327,9 @@ const AdminNav = ({ onSectionToggle }) => {
       {/* System Setup */}
       <SectionHeader id="setup" icon={Shield} label="System Setup" />
       <SectionContent id="setup">
+        <Link to={PATHS.ADMIN.SCHOOL_PROFILE} className={`nav-link-premium ${isActive(PATHS.ADMIN.SCHOOL_PROFILE) ? 'active' : ''}`}>
+          <Building2 size={20} /> <span>Institutional Profile</span>
+        </Link>
         {roadmap?.structural_ready && (
           <>
             <Link to={PATHS.ADMIN.PEOPLE_BASE} className={`nav-link-premium ${isActive(PATHS.ADMIN.PEOPLE_BASE) ? 'active' : ''}`}>
@@ -361,6 +371,17 @@ const AdminNav = ({ onSectionToggle }) => {
         </Link>
         <Link to={PATHS.ADMIN.MOCK_EXAMS} className={`nav-link-premium ${isActive(PATHS.ADMIN.MOCK_EXAMS) ? 'active' : ''}`}>
           <PieChart size={20} /> <span>Mock Examinations</span>
+        </Link>
+      </SectionContent>
+
+      {/* Attendance Management */}
+      <SectionHeader id="attendance" icon={CalendarCheck} label="Attendance" />
+      <SectionContent id="attendance">
+        <Link to={PATHS.ADMIN.ATTENDANCE_REVIEW} className={`nav-link-premium ${isActive(PATHS.ADMIN.ATTENDANCE_REVIEW) ? 'active' : ''}`}>
+          <CheckCircle2 size={20} /> <span>View Attendance</span>
+        </Link>
+        <Link to={PATHS.ADMIN.ATTENDANCE_CONFIG} className={`nav-link-premium ${isActive(PATHS.ADMIN.ATTENDANCE_CONFIG) ? 'active' : ''}`}>
+          <MessagesSquare size={20} /> <span>Configure Attendance Messages</span>
         </Link>
       </SectionContent>
 

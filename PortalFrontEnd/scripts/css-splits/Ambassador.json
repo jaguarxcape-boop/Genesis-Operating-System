@@ -1,0 +1,8 @@
+{
+  "original": "src/pages/Ambassador/Ambassador.css",
+  "parts": [
+    { "file": "core.css", "from": 1, "to": 265 },
+    { "file": "leads-analytics.css", "from": 266, "to": 392 },
+    { "file": "dashboard-wallet.css", "from": 393 }
+  ]
+}

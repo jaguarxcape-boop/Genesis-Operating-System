@@ -66,6 +66,10 @@ export const assignSubjectToTeacher = async (payload) => {
     return await apiPost(`${API_BASE}/staff/subject-assignments/`, payload);
 };
 
+export const deleteSubjectAssignment = async (id) => {
+    return await apiDelete(`${API_BASE}/staff/subject-assignments/${id}/`);
+};
+
 export const assignFormToTeacher = async (payload) => {
     return await apiPost(`${API_BASE}/staff/form-assignments/`, payload);
 };

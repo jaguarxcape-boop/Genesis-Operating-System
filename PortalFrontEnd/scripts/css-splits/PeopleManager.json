@@ -1,0 +1,8 @@
+{
+  "original": "src/pages/Admin/PeopleManager.css",
+  "parts": [
+    { "file": "core.css", "from": 1, "to": 509 },
+    { "file": "responsive.css", "from": 510, "to": 970 },
+    { "file": "staff-tables.css", "from": 971 }
+  ]
+}

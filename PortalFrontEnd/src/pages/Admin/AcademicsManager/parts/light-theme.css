@@ -1,0 +1,70 @@
+﻿/* ==========================================================================
+   AcademicsManager Light Theme Overrides (data-theme='light')
+   ========================================================================== */
+
+/* Tab Bar */
+[data-theme='light'] .academics-tab-bar {
+  background: #f1f5f9;
+  border-color: #e2e8f0;
+}
+
+[data-theme='light'] .academics-nav-btn:hover {
+  background: #e2e8f0;
+  color: #0f172a;
+}
+
+[data-theme='light'] .academics-nav-btn.active {
+  background: rgba(56, 189, 248, 0.1);
+  border-color: rgba(56, 189, 248, 0.3);
+  color: #1a5490;
+  box-shadow: 0 4px 15px -5px rgba(56, 189, 248, 0.15);
+}
+
+/* Entity Cards */
+[data-theme='light'] .academics-entity-card {
+  background: #ffffff !important;
+  border-color: #e2e8f0 !important;
+}
+
+[data-theme='light'] .academics-entity-card::before {
+  background: linear-gradient(135deg, rgba(56, 189, 248, 0.03) 0%, transparent 100%);
+}
+
+[data-theme='light'] .academics-entity-card:hover {
+  background: #f8fafc !important;
+  border-color: rgba(56, 189, 248, 0.3) !important;
+  box-shadow: 0 12px 24px -8px rgba(0, 0, 0, 0.08);
+}
+
+/* Status Badges */
+[data-theme='light'] .academic-status-badge {
+  background: #f1f5f9;
+  color: #475569;
+  border-color: #e2e8f0;
+}
+
+[data-theme='light'] .academic-status-badge.active {
+  background: rgba(16, 185, 129, 0.1);
+  color: #16a34a;
+  border-color: rgba(16, 185, 129, 0.2);
+  box-shadow: 0 0 10px rgba(16, 185, 129, 0.05);
+}
+
+/* Subject Type Badges */
+[data-theme='light'] .subject-type-badge.core {
+  background: rgba(56, 189, 248, 0.1);
+  color: #1a5490;
+  border-color: rgba(56, 189, 248, 0.2);
+}
+
+[data-theme='light'] .subject-type-badge.elective {
+  background: rgba(232, 121, 249, 0.1);
+  color: #c026d3;
+  border-color: rgba(232, 121, 249, 0.2);
+}
+
+[data-theme='light'] .subject-type-badge.optional {
+  background: rgba(245, 158, 11, 0.1);
+  color: #d97706;
+  border-color: rgba(245, 158, 11, 0.2);
+}

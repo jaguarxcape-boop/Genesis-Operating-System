@@ -1,0 +1,93 @@
+/* ==========================================================================
+   Academic Archive (Mark Sheet + Ledger enhancements)
+   ========================================================================== */
+.archive-view-toggle {
+  display: inline-flex;
+  border: 1px solid var(--archive-hairline);
+  border-radius: var(--radius-full);
+  padding: 2px;
+  gap: 2px;
+  align-items: center;
+}
+
+.archive-view-toggle button {
+  background: transparent;
+  border: none;
+  color: var(--text-secondary);
+  padding: 6px 14px;
+  border-radius: var(--radius-full);
+  font-size: 0.82rem;
+  cursor: pointer;
+  transition: background 0.2s ease, color 0.2s ease;
+}
+
+.archive-view-toggle button.active {
+  background: var(--genesis-gold);
+  color: var(--color-background);
+}
+
+.marksheet-sticky-col {
+  position: sticky;
+  background: rgb(10, 15, 28);
+  z-index: 1;
+}
+
+.marksheet-summary-col {
+  border-left: 2px solid var(--archive-hairline);
+}
+
+.grade-chip {
+  display: inline-block;
+  padding: 1px 7px;
+  border-radius: var(--radius-full);
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
+.archive-row-group-start td {
+  border-top: 1px solid var(--archive-hairline-soft);
+}
+
+.archive-ditto {
+  color: var(--text-secondary);
+  opacity: 0.4;
+}
+
+.archive-current-student-strip {
+  position: sticky;
+  top: 41px; /* match sticky thead height */
+  z-index: 1;
+  padding: 4px 12px;
+  font-size: 0.75rem;
+  color: var(--genesis-gold);
+  background: rgba(10, 15, 28, 0.85);
+  border-bottom: 1px solid var(--archive-hairline-soft);
+  width: 100%;
+  box-sizing: border-box;
+}
+
+/* CSV Download & Visual Insights Enhancements */
+.archive-csv-btn {
+  transition: transform 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease !important;
+}
+
+.archive-csv-btn:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px rgba(212, 175, 55, 0.2) !important;
+}
+
+.archives-insights-panel {
+  animation: fadeInDown 0.3s ease-out;
+}
+
+@keyframes fadeInDown {
+  from {
+    opacity: 0;
+    transform: translateY(-8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+

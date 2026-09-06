@@ -7,6 +7,9 @@
   --secondary: #1e293b;
   --accent-emerald: #10b981;
   --accent-gold: #f59e0b;
+  --accent-purple: #a855f7;
+  --primary-accent-rgb: 56, 189, 248;
+  --bg-glass: rgba(255, 255, 255, 0.03);
   
   --bg-main: #020617;
   --bg-surface: #0f172a;
@@ -43,8 +46,11 @@
 [data-theme='light'] {
   --primary: #f8fafc;
   --primary-accent: #0284c7;
+  --primary-accent-rgb: 2, 132, 199;
+  --accent-purple: #7c3aed;
   --secondary: #f1f5f9;
   --bg-main: #f1f5f9;
+  --bg-glass: rgba(255, 255, 255, 0.8);
   --bg-surface: #ffffff;
   --glass-bg: rgba(255, 255, 255, 0.8);
   --glass-border: rgba(0, 0, 0, 0.05);

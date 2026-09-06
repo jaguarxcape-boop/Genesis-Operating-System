@@ -1,0 +1,8 @@
+{
+  "original": "src/pages/Admin/Communications/CommunicationsHub.css",
+  "parts": [
+    { "file": "core.css", "from": 1, "to": 670 },
+    { "file": "table.css", "from": 671, "to": 1110 },
+    { "file": "modals.css", "from": 1111 }
+  ]
+}

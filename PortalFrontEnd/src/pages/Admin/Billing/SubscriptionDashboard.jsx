@@ -1,12 +1,13 @@
 import { useState, useEffect } from 'react'
 import { 
   CreditCard, Users, CalendarClock, AlertTriangle, 
-  CheckCircle2, ExternalLink, Receipt, Loader2, 
+  CheckCircle2, Receipt, Loader2, 
   ArrowRight, Shield, Clock 
 } from 'lucide-react'
 import './SubscriptionDashboard.css'
 
 import { useAuthStore } from '../../../store/authStore'
+import { usePremiumNotification } from '../../../context/PremiumNotificationProvider'
 
 const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || ''
 
@@ -18,6 +19,12 @@ export default function SubscriptionDashboard() {
   const [error, setError] = useState(null)
 
   const accessToken = useAuthStore(state => state.accessToken)
+  const user = useAuthStore(state => state.user)
+  const { notify } = usePremiumNotification()
+
+  // Extract features from auth profile
+  const planName = user?.subscription_plan_name || 'No Plan'
+  const features = user?.subscription_features_detailed || []
 
   const fetchData = async () => {
     setLoading(true)
@@ -49,10 +56,19 @@ export default function SubscriptionDashboard() {
 
   useEffect(() => {
     fetchData()
+
+    // Dynamically load Paystack Inline SDK if not already loaded
+    if (!window.PaystackPop) {
+      const script = document.createElement('script')
+      script.src = 'https://js.paystack.co/v1/inline.js'
+      script.async = true
+      document.body.appendChild(script)
+    }
   }, [])
 
   const handlePay = async () => {
     setPaying(true)
+    setError(null)
     try {
       const res = await fetch(`${API_BASE_URL}/api/billing/pay/`, {
         method: 'POST',
@@ -62,14 +78,62 @@ export default function SubscriptionDashboard() {
         }
       })
       const data = await res.json()
-      if (data.checkout_url) {
-        window.open(data.checkout_url, '_blank')
+      if (!res.ok) {
+        throw new Error(data.error || data.details || 'Payment initialization failed')
+      }
+
+      const hasInline = Boolean(window.PaystackPop && (data.access_code || data.public_key))
+
+      if (hasInline) {
+        const handler = window.PaystackPop.setup({
+          key: data.public_key,
+          email: data.email || user?.email,
+          amount: data.amount,
+          currency: data.currency || 'GHS',
+          ref: data.reference,
+          access_code: data.access_code,
+          callback: async function(response) {
+            notify('Payment received! Verifying and activating subscription...', 'info', 5000)
+            setPaying(true)
+            try {
+              const verifyRes = await fetch(`${API_BASE_URL}/api/billing/verify/`, {
+                method: 'POST',
+                headers: {
+                  Authorization: `Bearer ${accessToken}`,
+                  'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({ reference: response.reference || data.reference })
+              })
+              const verifyData = await verifyRes.json()
+              if (verifyRes.ok && verifyData.success) {
+                notify('Subscription payment verified! Your platform subscription is now active.', 'success', 8000)
+              } else {
+                notify('Payment received. Subscription status will update shortly via webhook.', 'info', 8000)
+              }
+            } catch (vErr) {
+              console.error('Verification error', vErr)
+              notify('Payment completed. Updating subscription status...', 'info', 6000)
+            } finally {
+              fetchData()
+              setPaying(false)
+            }
+          },
+          onClose: function() {
+            setPaying(false)
+            notify('Payment checkout window closed.', 'info', 3000)
+          }
+        })
+        handler.openIframe()
+      } else if (data.checkout_url) {
+        // Fallback to hosted redirect if inline SDK is blocked or unavailable
+        window.location.href = data.checkout_url
       } else {
         setError(data.error || 'Payment initialization failed')
+        setPaying(false)
       }
     } catch (err) {
-      setError('Failed to initialize payment')
-    } finally {
+      setError(err.message || 'Failed to initialize payment')
+      notify(err.message || 'Payment initialization failed', 'error')
       setPaying(false)
     }
   }
@@ -138,7 +202,7 @@ export default function SubscriptionDashboard() {
         <div className="sub-card sub-plan-card">
           <div className="sub-card-header">
             <Shield size={20} />
-            <span>Current Plan</span>
+            <span>Current Plan: <strong>{planName}</strong></span>
           </div>
           <div className="sub-card-body">
             {getStatusBadge(subscription?.status)}
@@ -194,6 +258,32 @@ export default function SubscriptionDashboard() {
         </div>
       </div>
 
+      {/* Subscription Features Grid */}
+      <div className="sub-features-section">
+        <div className="sub-section-header">
+          <CheckCircle2 size={20} />
+          <h2>Unlocked Features</h2>
+        </div>
+        {features.length === 0 ? (
+          <div className="sub-empty-state">
+            <Shield size={40} />
+            <p>No features unlocked for this plan.</p>
+          </div>
+        ) : (
+          <div className="sub-features-grid">
+            {features.map((feature, idx) => (
+              <div key={idx} className="sub-feature-card">
+                <CheckCircle2 size={16} className="feature-check" />
+                <div>
+                  <h4>{feature.name}</h4>
+                  <p>{feature.description}</p>
+                </div>
+              </div>
+            ))}
+          </div>
+        )}
+      </div>
+
       {/* Payment Action */}
       {subscription?.has_pending_invoice && (
         <div className="sub-payment-banner">
@@ -216,7 +306,7 @@ export default function SubscriptionDashboard() {
             {paying ? (
               <><Loader2 className="sub-spinner-sm" size={16} /> Processing...</>
             ) : (
-              <>Pay Now <ExternalLink size={16} /></>
+              <>Pay Now <CreditCard size={16} /></>
             )}
           </button>
         </div>

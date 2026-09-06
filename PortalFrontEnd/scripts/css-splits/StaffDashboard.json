@@ -1,0 +1,8 @@
+{
+  "original": "src/pages/Staff/StaffDashboard.css",
+  "parts": [
+    { "file": "core.css", "from": 1, "to": 734 },
+    { "file": "responsive.css", "from": 735, "to": 814 },
+    { "file": "class-hub.css", "from": 815 }
+  ]
+}

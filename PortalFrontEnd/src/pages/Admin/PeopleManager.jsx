@@ -18,8 +18,22 @@ import './AdminCommon.css';
 
 
 export default function PeopleManager() {
+  const { user, roadmap, bootstrapAuth } = useAuthStore();
+  const permissions = user?.permissions || [];
+  const isSuperOrAdmin = user?.role === 'ADMIN' || user?.is_superuser;
+  const hasPerm = (key) => isSuperOrAdmin || permissions.includes(key);
+
+  const canManageStudent = isSuperOrAdmin || hasPerm('students.manage_admissions_records') || hasPerm('students.manage_student_records') || hasPerm('accounts.manage_admissions');
+  const canManageStaff = isSuperOrAdmin || hasPerm('staff.manage_staff') || hasPerm('staff.manage_staff_records');
+
   const [searchParams, setSearchParams] = useSearchParams();
-  const [activeTab, setActiveTab] = useState(searchParams.get('tab') || 'approvals');
+  const [activeTab, setActiveTab] = useState(() => {
+    const tabParam = searchParams.get('tab');
+    if (tabParam) return tabParam;
+    if (!canManageStudent && canManageStaff) return 'staff';
+    if (!canManageStaff && canManageStudent) return 'students';
+    return 'approvals';
+  });
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedPerson, setSelectedPerson] = useState(null);
 
@@ -47,15 +61,7 @@ export default function PeopleManager() {
   const [currentPage, setCurrentPage] = useState(1);
   const itemsPerPage = 20;
 
-  const { user, roadmap, bootstrapAuth } = useAuthStore();
   const isArchitectureReady = roadmap?.structural_ready && roadmap?.curriculum_ready;
-
-  const permissions = user?.permissions || [];
-  const isSuperOrAdmin = user?.role === 'ADMIN' || user?.is_superuser;
-  const hasPerm = (key) => isSuperOrAdmin || permissions.includes(key);
-
-  const canManageStudent = isSuperOrAdmin || hasPerm('students.manage_student_records') || hasPerm('accounts.manage_admissions');
-  const canManageStaff = isSuperOrAdmin || hasPerm('staff.manage_staff_records');
 
   useEffect(() => {
     const tab = searchParams.get('tab');
@@ -64,12 +70,14 @@ export default function PeopleManager() {
   }, [searchParams]);
 
   useEffect(() => {
-    if (!canManageStudent && canManageStaff && activeTab === 'students') {
-      setActiveTab('staff');
-    } else if (!canManageStaff && canManageStudent && activeTab === 'staff') {
-      setActiveTab('students');
+    if (!searchParams.get('tab')) {
+      if (!canManageStudent && canManageStaff && activeTab !== 'staff') {
+        setActiveTab('staff');
+      } else if (!canManageStaff && canManageStudent && activeTab !== 'students') {
+        setActiveTab('students');
+      }
     }
-  }, [canManageStudent, canManageStaff, activeTab]);
+  }, [canManageStudent, canManageStaff, searchParams]);
 
   useEffect(() => {
     fetchData();
@@ -294,7 +302,7 @@ export default function PeopleManager() {
         isOpen={isModalOpen}
         onClose={() => setIsModalOpen(false)}
         onSuccess={fetchData}
-        initialRole={activeTab === 'staff' ? 'STAFF' : 'STUDENT'}
+        initialRole={activeTab === 'staff' || (!canManageStudent && canManageStaff) ? 'STAFF' : 'STUDENT'}
       />
       <BatchOnboardingModal
         isOpen={isBatchModalOpen}
@@ -307,6 +315,7 @@ export default function PeopleManager() {
           }
         }}
         onSuccess={fetchData}
+        targetRole={activeTab === 'staff' || (!canManageStudent && canManageStaff) ? 'STAFF' : 'STUDENT'}
         departments={departments}
         forms={forms}
       />

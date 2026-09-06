@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import PremiumModal from '../Common/PremiumModal';
 import PremiumButton from '../Common/PremiumButton';
 import { listRolePermissions, createRole, updateRole } from '../../api/admin/roles';
-import { ChevronDown, ChevronRight, CheckSquare, Square } from 'lucide-react';
+import { ChevronDown, ChevronRight, CheckSquare, Square, Lock } from 'lucide-react';
 import { useAuthStore } from '../../store/authStore';
 import './RoleForm.css';
 
@@ -109,9 +109,15 @@ export default function RoleForm({ role, isOpen, onClose }) {
     setCollapsedGroups(prev => ({ ...prev, [group]: !prev[group] }));
   };
 
+  const isPermissionAssignable = (p) => {
+    if (p.is_locked) return false;
+    if (isAdmin) return true;
+    return hasPermission(`${p.content_type}.${p.codename}`);
+  };
+
   const toggleGroupPermissions = (group, groupPerms, e) => {
     e.stopPropagation();
-    const assignablePerms = isAdmin ? groupPerms : groupPerms.filter(p => hasPermission(`${p.content_type}.${p.codename}`));
+    const assignablePerms = groupPerms.filter(isPermissionAssignable);
     const groupIds = assignablePerms.map(p => p.id);
     
     if (groupIds.length === 0) return;
@@ -127,7 +133,7 @@ export default function RoleForm({ role, isOpen, onClose }) {
   };
 
   const allPermissionIds = availablePermissions.map(p => p.id);
-  const assignableAllPerms = isAdmin ? availablePermissions : availablePermissions.filter(p => hasPermission(`${p.content_type}.${p.codename}`));
+  const assignableAllPerms = availablePermissions.filter(isPermissionAssignable);
   const assignableAllIds = assignableAllPerms.map(p => p.id);
   const isAllSelected = assignableAllIds.every(id => permissions.includes(id)) && assignableAllIds.length > 0;
 
@@ -178,12 +184,6 @@ export default function RoleForm({ role, isOpen, onClose }) {
       closeOnOverlayClick={!saving}
     >
       <form onSubmit={handleSave} className="role-form-container">
-        {error && (
-          <div className="role-form-error">
-            {error}
-          </div>
-        )}
-
         <div className="role-form-grid">
           <div className="role-input-group">
             <label>Role Name</label>
@@ -275,13 +275,14 @@ export default function RoleForm({ role, isOpen, onClose }) {
                     <div className="permission-grid">
                       {groupPerms.map((permission) => {
                         const permString = `${permission.content_type}.${permission.codename}`;
-                        const canAssign = isAdmin || hasPermission(permString);
+                        const isLocked = Boolean(permission.is_locked);
+                        const canAssign = isPermissionAssignable(permission);
                         
                         return (
                           <label 
                             key={permission.id} 
-                            className={`permission-item ${permissions.includes(permission.id) ? 'active' : ''} ${!canAssign ? 'disabled-permission' : ''}`}
-                            title={!canAssign ? "You cannot grant this permission because you do not possess it." : ""}
+                            className={`permission-item ${permissions.includes(permission.id) ? 'active' : ''} ${!canAssign ? 'disabled-permission' : ''} ${isLocked ? 'locked-permission' : ''}`}
+                            title={isLocked ? (permission.locked_reason || `Requires ${permission.required_plan} plan`) : (!canAssign ? "You cannot grant this permission because you do not possess it." : "")}
                           >
                             <input
                               type="checkbox"
@@ -290,7 +291,18 @@ export default function RoleForm({ role, isOpen, onClose }) {
                               onChange={() => togglePermission(permission.id)}
                               disabled={saving || !canAssign}
                             />
-                            <span className="permission-name">{permission.displayName || permission.name}</span>
+                            <div className="permission-info-wrapper">
+                              <span className="permission-name">{permission.displayName || permission.name}</span>
+                              {isLocked && (
+                                <span 
+                                  className={`permission-locked-badge ${permission.required_plan_code === 'CONVENIENCE' ? 'badge-convenience' : 'badge-super-intelligence'}`}
+                                  title={permission.locked_reason || `Requires ${permission.required_plan} plan`}
+                                >
+                                  <Lock size={12} />
+                                  <span>{permission.required_plan || 'Upgrade'}</span>
+                                </span>
+                              )}
+                            </div>
                           </label>
                         );
                       })}
@@ -310,6 +322,12 @@ export default function RoleForm({ role, isOpen, onClose }) {
             Save Role
           </PremiumButton>
         </div>
+
+        {error && (
+          <div className="role-form-error role-form-error--below">
+            {error}
+          </div>
+        )}
       </form>
     </PremiumModal>
   );

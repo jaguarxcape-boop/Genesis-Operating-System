@@ -39,4 +39,5 @@ from portal.api.admin.attendance_views import (
     AdminCommunicationSettingsView,
     AdminDispatchAttendanceSMSView,
     AdminAttendanceReviewView,
+    AdminAttendanceOverrideView,
 )

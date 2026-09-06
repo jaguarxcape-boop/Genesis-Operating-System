@@ -1,0 +1,8 @@
+{
+  "original": "src/pages/Staff/StaffGradeEntry.css",
+  "parts": [
+    { "file": "core.css", "from": 1, "to": 794 },
+    { "file": "mobile.css", "from": 795, "to": 1191 },
+    { "file": "light-theme.css", "from": 1192 }
+  ]
+}

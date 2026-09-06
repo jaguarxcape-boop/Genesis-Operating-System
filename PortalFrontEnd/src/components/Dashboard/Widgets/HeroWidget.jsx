@@ -8,11 +8,19 @@ export default function HeroWidget({ data, readOnly = false }) {
     <div className="dash-hero-widget">
       <div className="hero-main-info">
         <div className="hero-badge-row">
-          
+          {data.workspace_label && (
+            <div className="hero-badge">
+              <Building2 size={12} />
+              <span>{data.workspace_label}</span>
+            </div>
+          )}
           {readOnly && (
-            <div className="hero-badge hero-badge--readonly">
+            <div
+              className="hero-badge hero-badge--readonly"
+              title="Staff placed in this division without custom permissions have view-only access. An administrator can assign roles (e.g. Bursar, Cashier, Accountant) for full transaction access."
+            >
               <Eye size={12} />
-              <span>Read-Only Access</span>
+              <span>View-Only Access (No Roles Assigned)</span>
             </div>
           )}
         </div>

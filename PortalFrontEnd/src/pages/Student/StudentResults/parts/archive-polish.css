@@ -1,0 +1,274 @@
+/* ============================================================
+   ACCESS RESTRICTED MOBILE UI
+   ============================================================ */
+.access-restricted-mobile-view {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 60vh;
+  padding: 3rem 2rem;
+  text-align: center;
+  background: rgba(15, 23, 42, 0.4);
+  border: 1px solid rgba(239, 68, 68, 0.15);
+  border-radius: var(--radius-lg, 24px);
+  box-shadow: 0 20px 40px -15px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.05);
+  margin: 2rem auto;
+  max-width: 500px;
+  position: relative;
+  overflow: hidden;
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
+
+.restricted-glow-header {
+  margin-bottom: 1.5rem;
+  position: relative;
+  z-index: 2;
+}
+
+/* Semi-circle glow effect at the top */
+.access-restricted-mobile-view::before {
+  content: "";
+  position: absolute;
+  top: -100px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 200px;
+  height: 200px;
+  background: radial-gradient(circle, rgba(239, 68, 68, 0.15) 0%, transparent 70%);
+  border-radius: 50%;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.restricted-icon-shield {
+  width: 72px;
+  height: 72px;
+  background: rgba(239, 68, 68, 0.1);
+  border: 1px solid rgba(239, 68, 68, 0.25);
+  border-radius: 50%;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  margin: 0 auto;
+  box-shadow: 0 0 20px rgba(239, 68, 68, 0.15);
+}
+
+.lock-icon-minimal {
+  color: #ef4444;
+  width: 32px;
+  height: 32px;
+  display: block; /* Make sure the lock icon is visible */
+}
+
+.restricted-title-main {
+  font-size: clamp(1.8rem, 4vw, 2.2rem);
+  font-weight: 800;
+  color: #f8fafc;
+  margin-bottom: 1rem;
+  line-height: 1.2;
+  letter-spacing: -0.03em;
+  position: relative;
+  z-index: 2;
+}
+
+.restricted-message-box {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+  position: relative;
+  z-index: 2;
+}
+
+.restricted-body-text {
+  font-size: 1rem;
+  color: #cbd5e1;
+  line-height: 1.6;
+  margin: 0;
+  font-weight: 400;
+}
+
+.restricted-arrears-stack {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.25rem;
+  margin: 0.5rem 0;
+  padding: 1rem;
+  background: rgba(239, 68, 68, 0.05);
+  border: 1px dashed rgba(239, 68, 68, 0.2);
+  border-radius: 12px;
+}
+
+.arrears-label-text {
+  font-size: 0.85rem;
+  color: #fca5a5;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.arrears-amount-text {
+  font-size: 2rem;
+  color: #ef4444;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  line-height: 1;
+}
+
+/* ============================================================
+   RESULTS ARCHIVE â€“ PAGE POLISH
+   ============================================================ */
+
+/* Self-contained spinner (not dependent on StudentReportCard.css) */
+.results-loading-container .modern-spinner {
+  width: 44px;
+  height: 44px;
+  border: 3px solid rgba(13, 148, 136, 0.14);
+  border-top-color: var(--accent-teal, #0d9488);
+  border-right-color: rgba(13, 148, 136, 0.45);
+  border-radius: 50%;
+  animation: results-spin 0.9s linear infinite;
+}
+
+@keyframes results-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.results-loading-container p {
+  color: var(--text-muted, #94a3b8);
+  font-weight: 600;
+}
+
+/* Stat cards â€“ gentle lift on hover */
+.results-stat-card.neu-card {
+  transition: transform 0.25s ease, box-shadow 0.25s ease;
+}
+
+.results-stat-card.neu-card:hover {
+  transform: translateY(-3px);
+  box-shadow: var(--neu-shadow-raised-sm, 0 10px 22px rgba(0, 0, 0, 0.35));
+}
+
+.score-val {
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+}
+
+/* Term status chip */
+.term-status-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  margin-top: 0.45rem;
+  padding: 0.3rem 0.75rem;
+  border-radius: 999px;
+  font-size: 0.7rem;
+  font-weight: 800;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  width: fit-content;
+  border: 1px solid transparent;
+}
+
+.term-status-chip::before {
+  content: '';
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+.term-status-chip.is-completed {
+  color: #34d399;
+  background: rgba(16, 185, 129, 0.1);
+  border-color: rgba(16, 185, 129, 0.25);
+}
+
+.term-status-chip.is-ongoing {
+  color: #fbbf24;
+  background: rgba(245, 158, 11, 0.1);
+  border-color: rgba(245, 158, 11, 0.25);
+}
+
+/* Restricted state – direct path to clear arrears */
+.restricted-actions {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1.25rem;
+  margin-top: 0.5rem;
+  width: 100%;
+}
+
+.btn-restricted-primary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem;
+  padding: 1rem 1.5rem;
+  border-radius: 14px;
+  background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
+  color: #ffffff;
+  font-weight: 700;
+  font-size: 1rem;
+  text-decoration: none;
+  box-shadow: 0 8px 20px -8px rgba(239, 68, 68, 0.6);
+  transition: transform 0.2s ease, box-shadow 0.2s ease, filter 0.2s ease;
+  width: 100%;
+}
+
+.btn-restricted-primary:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 12px 24px -8px rgba(239, 68, 68, 0.75);
+  filter: brightness(1.05);
+}
+
+.btn-restricted-primary:active {
+  transform: translateY(0);
+}
+
+.restricted-contact-hint {
+  margin: 0;
+  font-size: 0.85rem;
+  color: var(--text-muted, #94a3b8);
+  line-height: 1.5;
+  text-align: center;
+}
+
+/* Desktop polish – sticky table headers, zebra rows, bounded scroll */
+@media (min-width: 701px) {
+  .table-responsive-premium {
+    overflow-y: auto;
+    max-height: min(52vh, 440px);
+    scrollbar-width: thin;
+    scrollbar-color: rgba(13, 148, 136, 0.4) transparent;
+  }
+
+  .results-table-modern thead th {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    background: rgba(15, 23, 42, 0.96);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    border-bottom: 1px solid rgba(13, 148, 136, 0.3);
+  }
+
+  .results-table-modern tbody tr:nth-child(even) {
+    background: rgba(148, 163, 184, 0.04);
+  }
+}
+
+/* Restore natural flow on mobile card layout */
+@media (max-width: 700px) {
+  .table-responsive-premium {
+    max-height: none;
+    overflow-y: visible;
+  }
+}
+

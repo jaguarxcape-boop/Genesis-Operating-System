@@ -42,7 +42,13 @@ class SchoolViewSet(viewsets.ModelViewSet):
     """
     queryset = School.objects.all()
     serializer_class = SchoolSerializer
-    permission_classes = [InternalAdminPermission]
+    permission_classes = [IsAuthenticated, HasRequiredPermission]
+    required_permissions = {
+        'list': 'accounts.manage_school_settings',
+        'retrieve': 'accounts.manage_school_settings',
+        'update': 'accounts.manage_school_settings',
+        'partial_update': 'accounts.manage_school_settings',
+    }
 
     def get_queryset(self):
         # Only genesis-root admins should see all schools.
@@ -63,15 +69,15 @@ class UserViewSet(viewsets.ModelViewSet):
     serializer_class = UserSerializer
     permission_classes = [HasRequiredPermission]
     required_permissions = {
-        'list': ['accounts.manage_users_roles', 'students.manage_student_records', 'staff.manage_staff_records'],
-        'retrieve': ['accounts.manage_users_roles', 'students.manage_student_records', 'staff.manage_staff_records'],
-        'pending': ['accounts.manage_users_roles', 'students.manage_student_records', 'staff.manage_staff_records'],
-        'approve': ['accounts.manage_users_roles', 'students.manage_student_records', 'staff.manage_staff_records'],
-        'approve_all': ['accounts.manage_users_roles', 'students.manage_student_records', 'staff.manage_staff_records'],
-        'create': ['accounts.manage_users_roles', 'students.manage_student_records', 'staff.manage_staff_records'],
-        'update': ['accounts.manage_users_roles', 'students.manage_student_records', 'staff.manage_staff_records'],
-        'partial_update': ['accounts.manage_users_roles', 'students.manage_student_records', 'staff.manage_staff_records'],
-        'destroy': ['accounts.manage_users_roles', 'students.manage_student_records', 'staff.manage_staff_records'],
+        'list': ['accounts.manage_users_roles', 'students.manage_student_records', 'students.manage_admissions_records', 'staff.manage_staff_records', 'staff.manage_staff'],
+        'retrieve': ['accounts.manage_users_roles', 'students.manage_student_records', 'students.manage_admissions_records', 'staff.manage_staff_records', 'staff.manage_staff'],
+        'pending': ['accounts.manage_users_roles', 'students.manage_student_records', 'students.manage_admissions_records', 'staff.manage_staff_records', 'staff.manage_staff'],
+        'approve': ['accounts.manage_users_roles', 'students.manage_student_records', 'students.manage_admissions_records', 'staff.manage_staff_records', 'staff.manage_staff'],
+        'approve_all': ['accounts.manage_users_roles', 'students.manage_student_records', 'students.manage_admissions_records', 'staff.manage_staff_records', 'staff.manage_staff'],
+        'create': ['accounts.manage_users_roles', 'students.manage_student_records', 'students.manage_admissions_records', 'staff.manage_staff_records', 'staff.manage_staff'],
+        'update': ['accounts.manage_users_roles', 'students.manage_student_records', 'students.manage_admissions_records', 'staff.manage_staff_records', 'staff.manage_staff'],
+        'partial_update': ['accounts.manage_users_roles', 'students.manage_student_records', 'students.manage_admissions_records', 'staff.manage_staff_records', 'staff.manage_staff'],
+        'destroy': ['accounts.manage_users_roles', 'students.manage_student_records', 'students.manage_admissions_records', 'staff.manage_staff_records', 'staff.manage_staff'],
     }
     lookup_field = 'uuid'
 
@@ -82,7 +88,7 @@ class UserViewSet(viewsets.ModelViewSet):
         if role == User.Role.STAFF:
             user = self.request.user
             if getattr(user, 'role', None) != 'ADMIN' and not user.is_superuser:
-                if not (user.has_perm('staff.manage_staff_records') or user.has_perm('accounts.manage_users_roles')):
+                if not (user.has_perm('staff.manage_staff_records') or user.has_perm('staff.manage_staff') or user.has_perm('accounts.manage_users_roles')):
                     from rest_framework.exceptions import PermissionDenied
                     raise PermissionDenied('You do not have permission to create staff user accounts.')
         serializer.save()
@@ -105,7 +111,7 @@ class UserViewSet(viewsets.ModelViewSet):
 
         role = serializer.validated_data.get('role') or target_instance.role
         if role == User.Role.STAFF and not is_admin:
-            if not (user.has_perm('staff.manage_staff_records') or user.has_perm('accounts.manage_users_roles')):
+            if not (user.has_perm('staff.manage_staff_records') or user.has_perm('staff.manage_staff') or user.has_perm('accounts.manage_users_roles')):
                 from rest_framework.exceptions import PermissionDenied
                 raise PermissionDenied('You do not have permission to modify staff user accounts.')
         serializer.save()
@@ -123,8 +129,15 @@ class UserViewSet(viewsets.ModelViewSet):
         # Role-based queryset isolation for delegated managers
         is_admin = getattr(user, 'role', None) == 'ADMIN' or user.is_superuser
         if not is_admin:
-            has_student_perm = user.has_perm('students.manage_student_records') or user.has_perm('accounts.manage_admissions')
-            has_staff_perm = user.has_perm('staff.manage_staff_records')
+            has_student_perm = (
+                user.has_perm('students.manage_student_records')
+                or user.has_perm('students.manage_admissions_records')
+                or user.has_perm('accounts.manage_admissions')
+            )
+            has_staff_perm = (
+                user.has_perm('staff.manage_staff_records')
+                or user.has_perm('staff.manage_staff')
+            )
 
             if has_student_perm and not has_staff_perm:
                 qs = qs.filter(role=User.Role.STUDENT)

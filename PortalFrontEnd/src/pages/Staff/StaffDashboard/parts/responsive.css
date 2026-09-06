@@ -1,0 +1,80 @@
+/* Responsive Design - Mobile First */
+@media (max-width: 768px) {
+  .teacher-dashboard {
+    padding: var(--spacing-xl) var(--container-padding) calc(var(--mobile-nav-height) + var(--spacing-xl));
+  }
+
+  .hero-header {
+    background: var(--gradient-primary);
+    padding: var(--spacing-2xl) var(--container-padding);
+    margin-bottom: var(--spacing-xl);
+    border-radius: 0 0 var(--radius-xl) var(--radius-xl);
+    margin-left: calc(var(--container-padding) * -1);
+    margin-right: calc(var(--container-padding) * -1);
+    margin-top: 0; /* Removed negative margin to prevent hiding under navbar */
+    border: none;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-xl);
+    text-align: center;
+  }
+
+  .hero-content {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--spacing-md);
+  }
+
+  .hero-title {
+    font-size: 1.5rem !important;
+    line-height: 1.2;
+    margin: 0;
+    -webkit-text-fill-color: white !important; /* Ensure visibility on blue */
+    color: white !important;
+  }
+
+  .hero-subtitle {
+    font-size: 0.85rem;
+    color: rgba(255, 255, 255, 0.9);
+  }
+
+  .hero-stats {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: var(--spacing-sm);
+    width: 100%;
+  }
+
+  .stat-card {
+    background: rgba(255, 255, 255, 0.1);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    padding: var(--spacing-md);
+    border-radius: var(--radius-lg);
+    flex-direction: column;
+    align-items: center;
+    gap: var(--spacing-xs);
+    box-shadow: none;
+  }
+
+  .stat-icon {
+    width: 36px;
+    height: 36px;
+    font-size: 1rem;
+    margin: 0;
+    background: rgba(255, 255, 255, 0.15);
+    color: white;
+  }
+
+  .stat-info .stat-label {
+    font-size: 0.6rem;
+    color: rgba(255, 255, 255, 0.8);
+  }
+
+  .stat-info .stat-value {
+    font-size: 1rem;
+    color: white;
+  }
+}
+

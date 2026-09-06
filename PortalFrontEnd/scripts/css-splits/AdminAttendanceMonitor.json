@@ -1,0 +1,10 @@
+{
+  "original": "src/pages/Admin/AdminAttendanceMonitor.css",
+  "parts": [
+    { "file": "core.css", "from": 1, "to": 630 },
+    { "file": "health-monitor.css", "from": 631, "to": 903 },
+    { "file": "mockup.css", "from": 904, "to": 1058 },
+    { "file": "modals-mobile.css", "from": 1059, "to": 1401 },
+    { "file": "mobile-revamp.css", "from": 1402 }
+  ]
+}

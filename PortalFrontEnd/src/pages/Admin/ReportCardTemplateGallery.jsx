@@ -542,16 +542,11 @@ const StudentPortalReportCardMockup = ({ subjects, schoolName, logoUrl, motto, c
 
   return (
     <div
-      className={`mockup ${large ? 'mockup--large' : ''}`}
+      className={`mockup ${large ? 'mockup--large' : ''} ${a4 ? 'mockup--a4' : ''} mockup--scaled`}
       aria-hidden="true"
       style={{
-        overflow: 'hidden',
         width: `${scaledWidthPx}px`,
         height: containerHeight,
-        background: '#e2e8f0',
-        borderRadius: '8px',
-        position: 'relative',
-        margin: '0 auto',
       }}
     >
       <div

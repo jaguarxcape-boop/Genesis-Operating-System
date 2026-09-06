@@ -1,0 +1,8 @@
+{
+  "original": "src/pages/Student/StudentDashboard.css",
+  "parts": [
+    { "file": "core.css", "from": 1, "to": 852 },
+    { "file": "conduct-portfolio.css", "from": 853, "to": 1112 },
+    { "file": "mobile-light.css", "from": 1113 }
+  ]
+}

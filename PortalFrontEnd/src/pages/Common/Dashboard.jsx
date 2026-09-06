@@ -30,8 +30,7 @@ export default function Dashboard() {
           const hasManagementPerm = user?.permissions?.some(p => [
             'staff.manage_staff_records',
             'academics.manage_academics',
-            'academics.manage_curriculum',
-            'accounts.manage_school_settings'
+            'academics.manage_curriculum'
           ].includes(p));
 
           if (hasManagementPerm) {

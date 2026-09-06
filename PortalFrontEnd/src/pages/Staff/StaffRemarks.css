@@ -62,6 +62,19 @@
   justify-content: flex-end;
 }
 
+.remarks-help-method h3 {
+  margin: 0 0 12px;
+  color: inherit;
+  font-size: 1rem;
+}
+
+.remarks-help-method p {
+  margin: 0 0 12px;
+  color: inherit;
+  font-size: 0.84rem;
+  line-height: 1.55;
+}
+
 .unsaved-badge {
   background: var(--card-bg-warning);
   color: var(--color-warning);
@@ -598,3 +611,149 @@
     /* display: none !important; */
   }
 }
+
+/* Notification Toast Styles - Positioned safely below the global navbar */
+.notification {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 12px 18px;
+  border-radius: 14px;
+  font-size: 14px;
+  font-weight: 600;
+  animation: slideIn 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+  box-shadow: 0 12px 36px rgba(0, 0, 0, 0.45);
+  position: fixed;
+  top: 84px;
+  right: 24px;
+  z-index: 9999;
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  max-width: 440px;
+}
+
+.notification-content {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.btn-notification-close {
+  background: transparent;
+  border: none;
+  color: currentColor;
+  opacity: 0.6;
+  cursor: pointer;
+  padding: 4px;
+  border-radius: 6px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.15s ease;
+  margin-left: 8px;
+}
+
+.btn-notification-close:hover {
+  opacity: 1;
+  background: rgba(255, 255, 255, 0.1);
+}
+
+.notification.success {
+  color: #34d399;
+  background: rgba(15, 23, 42, 0.94);
+  border: 1px solid rgba(16, 185, 129, 0.4);
+  box-shadow: 0 12px 36px rgba(0, 0, 0, 0.5), 0 0 20px rgba(16, 185, 129, 0.15);
+}
+
+[data-theme='light'] .notification.success,
+:root:not([data-theme='dark']) .notification.success {
+  color: #065f46;
+  background: rgba(255, 255, 255, 0.98);
+  border: 1px solid rgba(16, 185, 129, 0.35);
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.12), 0 0 15px rgba(16, 185, 129, 0.1);
+}
+
+.notification.error {
+  color: #f87171;
+  background: rgba(15, 23, 42, 0.94);
+  border: 1px solid rgba(239, 68, 68, 0.4);
+  box-shadow: 0 12px 36px rgba(0, 0, 0, 0.5), 0 0 20px rgba(239, 68, 68, 0.15);
+}
+
+[data-theme='light'] .notification.error,
+:root:not([data-theme='dark']) .notification.error {
+  color: #991b1b;
+  background: rgba(255, 255, 255, 0.98);
+  border: 1px solid rgba(239, 68, 68, 0.35);
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.12), 0 0 15px rgba(239, 68, 68, 0.1);
+}
+
+@media (max-width: 768px) {
+  .notification {
+    top: 72px;
+    right: 16px;
+    left: 16px;
+    max-width: unset;
+  }
+}
+
+@keyframes slideIn {
+  from {
+    opacity: 0;
+    transform: translateY(-10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* ============================================================
+   LIGHT THEME OVERRIDES ([data-theme='light'])
+   Ensures WCAG AA contrast and crisp neumorphic tactile surfaces
+   ============================================================ */
+
+[data-theme='light'] .premium-remarks {
+  background: var(--color-background);
+}
+
+[data-theme='light'] .remarks-tools {
+  background: #ffffff !important;
+  border: 1px solid rgba(226, 232, 240, 0.9) !important;
+  box-shadow: 4px 4px 16px rgba(163, 177, 198, 0.2) !important;
+}
+
+[data-theme='light'] .search-box-premium {
+  background: #f1f5f9 !important;
+  border: 1px solid #cbd5e1 !important;
+}
+
+[data-theme='light'] .search-box-premium input {
+  color: #0f172a !important;
+}
+
+[data-theme='light'] .btn-template-action {
+  background: #f1f5f9 !important;
+  border: 1px solid #cbd5e1 !important;
+  color: #0f172a !important;
+}
+
+[data-theme='light'] .premium-remark-card {
+  background: #ffffff !important;
+  border: 1px solid rgba(226, 232, 240, 0.9) !important;
+  box-shadow: 4px 4px 16px rgba(163, 177, 198, 0.2) !important;
+}
+
+[data-theme='light'] .student-name {
+  color: #0f172a !important;
+}
+
+[data-theme='light'] .remark-field textarea,
+[data-theme='light'] .conduct-field textarea,
+[data-theme='light'] .remark-textarea {
+  background: #f1f5f9 !important;
+  border: 1px solid #cbd5e1 !important;
+  color: #0f172a !important;
+}
+

@@ -1,0 +1,190 @@
+/* ==========================================================================
+   Phase 1 — Print Preview Modal
+   ========================================================================== */
+
+.archive-print-modal-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 9998;
+  background: rgba(0, 0, 0, 0.8);
+  display: flex;
+  flex-direction: column;
+  overflow: auto;
+}
+
+.archive-print-modal-controls {
+  background: var(--bg-card, #0d1829);
+  border-bottom: 1px solid var(--archive-hairline);
+  padding: 12px 24px;
+  flex-shrink: 0;
+  position: sticky;
+  top: 0;
+  z-index: 1;
+}
+
+.archive-print-modal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.archive-print-modal-title {
+  font-weight: 600;
+  font-size: 0.95rem;
+}
+
+.archive-print-modal-actions {
+  display: flex;
+  gap: 8px;
+}
+
+.archive-print-btn-primary {
+  background: var(--genesis-gold);
+  color: #000;
+  border: none;
+  border-radius: 8px;
+  padding: 8px 18px;
+  font-weight: 600;
+  font-size: 0.875rem;
+  cursor: pointer;
+  transition: opacity 0.2s;
+}
+
+.archive-print-btn-primary:hover { opacity: 0.88; }
+
+.archive-print-btn-secondary {
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid var(--archive-hairline);
+  border-radius: 8px;
+  color: var(--text-muted, #888);
+  padding: 8px 14px;
+  font-size: 0.875rem;
+  cursor: pointer;
+  transition: color 0.2s;
+}
+
+.archive-print-btn-secondary:hover { color: var(--text-primary, #fff); }
+
+.archive-print-modal-hint {
+  font-size: 0.78rem;
+  color: var(--text-muted, #888);
+  margin: 6px 0 0;
+  font-style: italic;
+}
+
+.archive-print-zone {
+  background: #fff;
+  color: #111;
+  max-width: 210mm;
+  margin: 24px auto;
+  padding: 20mm;
+  box-shadow: 0 4px 40px rgba(0, 0, 0, 0.4);
+  min-height: 297mm;
+}
+
+.archive-print-letterhead {
+  border-bottom: 2px solid #c49b4a;
+  padding-bottom: 12px;
+  margin-bottom: 16px;
+  display: none; /* shown only @media print via .no-screen */
+}
+
+.no-screen { display: none; }
+
+.archive-print-school-name {
+  font-size: 1.1rem;
+  font-weight: 700;
+  color: #1a1a1a;
+}
+
+.archive-print-year-badge {
+  font-size: 0.85rem;
+  color: #888;
+  font-style: italic;
+}
+
+.archive-print-content-title {
+  font-size: 1rem;
+  font-weight: 600;
+  margin-bottom: 16px;
+  color: #1a1a1a;
+}
+
+.archive-print-footer {
+  display: none; /* shown only in print */
+  border-top: 1px solid #ddd;
+  padding-top: 8px;
+  margin-top: 24px;
+  font-size: 0.75rem;
+  color: #888;
+  justify-content: space-between;
+}
+
+/* ==========================================================================
+   Phase 1 — @media print
+   Suppresses all UI chrome; shows only .archive-print-zone content.
+   ========================================================================== */
+
+@media print {
+  @page {
+    size: landscape;
+    margin: 15mm;
+  }
+
+  /* Hide everything except the print zone */
+  body > *:not(.archive-print-modal-overlay),
+  .no-print,
+  .archive-print-modal-controls,
+  .admin-archives-page > *:not(.archive-print-zone),
+  .sidebar, nav, header,
+  .archive-tabs-container,
+  .archives-header,
+  .archives-kpi-halo,
+  .archives-insights-panel,
+  .archives-watermark,
+  .glass-noise-overlay,
+  .archive-log-panel,
+  .archive-search-dropdown {
+    display: none !important;
+  }
+
+  /* Print zone fills the page */
+  .archive-print-modal-overlay {
+    position: static;
+    background: #fff;
+    overflow: visible;
+  }
+
+  .archive-print-zone {
+    box-shadow: none;
+    margin: 0;
+    padding: 0;
+    max-width: none;
+  }
+
+  /* Show print-only elements */
+  .no-screen { display: block !important; }
+  .archive-print-letterhead { display: block; }
+  .archive-print-footer { display: flex; }
+
+  /* Suppress the sepia background gradient and paper grain */
+  .admin-archives-page {
+    background: #fff !important;
+  }
+
+  .admin-archives-page::before {
+    display: none !important;
+  }
+
+  /* Table print rules */
+  table { border-collapse: collapse; width: 100%; }
+  th, td { border: 1px solid #ddd; padding: 4px 8px; font-size: 10pt; }
+  th { background: #f8f4e8; color: #1a1a1a; border-color: #c49b4a; }
+
+  /* Keep gold hairlines on table headers */
+  .archive-mark-table thead th {
+    border-bottom: 2px solid #c49b4a !important;
+  }
+}
+

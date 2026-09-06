@@ -406,6 +406,7 @@ REST_FRAMEWORK = {
         "online_payment": "10/hour",  # Payment init and verification (FINDING-08)
         "finance_sensitive_action": "5/minute",  # Paystack key / sensitive finance settings changes
         "communications_send": "10/minute",  # Announcement creates + sends (supports progress polling)
+        "vision_extraction": "20/hour",  # Paid Gemini vision calls (cost-abuse guard)
     },
 }
 
@@ -521,12 +522,26 @@ ANYMAIL = {
     "SENDINBLUE_API_KEY": BREVO_API_KEY,
 }
 
-if BREVO_API_KEY:
+USE_CONSOLE_EMAIL = env_bool("USE_CONSOLE_EMAIL", default=False)
+
+if USE_CONSOLE_EMAIL:
+    EMAIL_BACKEND = 'django.core.mail.backends.console.EmailBackend'
+elif BREVO_API_KEY:
     EMAIL_BACKEND = "anymail.backends.sendinblue.EmailBackend"
 elif DEBUG:
     EMAIL_BACKEND = 'django.core.mail.backends.console.EmailBackend'
 else:
     EMAIL_BACKEND = "django.core.mail.backends.smtp.EmailBackend"
+
+# ---------------------------------------------------------------------------
+# Global Admin Lead & System Notifications
+# ---------------------------------------------------------------------------
+GLOBAL_ADMIN_EMAIL = os.environ.get("GLOBAL_ADMIN_EMAIL", DEFAULT_FROM_EMAIL)
+GLOBAL_ADMIN_PHONE = os.environ.get("GLOBAL_ADMIN_PHONE", "")
+NOTIFY_ADMIN_ON_NEW_LEAD_EMAIL = env_bool("NOTIFY_ADMIN_ON_NEW_LEAD_EMAIL", default=True)
+NOTIFY_ADMIN_ON_NEW_LEAD_SMS = env_bool("NOTIFY_ADMIN_ON_NEW_LEAD_SMS", default=True)
+SEND_APPLICANT_LEAD_CONFIRMATION = env_bool("SEND_APPLICANT_LEAD_CONFIRMATION", default=True)
+SEND_APPLICANT_LEAD_SMS = env_bool("SEND_APPLICANT_LEAD_SMS", default=True)
 
 # ---------------------------------------------------------------------------
 # Portal URL Configuration
@@ -543,8 +558,14 @@ PAYSTACK_SECRET_KEY = os.environ.get("PAYSTACK_SECRET_KEY", "")
 PAYSTACK_PUBLIC_KEY = os.environ.get("PAYSTACK_PUBLIC_KEY", "")
 
 # ---------------------------------------------------------------------------
-# SMS Gateway - Hubtel
+# SMS Gateway - Vynfy (Primary) & Hubtel (Legacy Fallback)
 # ---------------------------------------------------------------------------
+VYNFY_API_KEY = os.environ.get("VYNFY_API_KEY", "")
+VYNFY_WEBHOOK_SECRET = os.environ.get("VYNFY_WEBHOOK_SECRET", "")
+VYNFY_SENDER_ID = os.environ.get("VYNFY_SENDER_ID", "GenesisOs")
+VYNFY_SANDBOX = env_bool("VYNFY_SANDBOX", default=False)
+SMS_GATEWAY = os.environ.get("SMS_GATEWAY", "vynfy").lower()
+
 import base64
 HUBTEL_CLIENT_ID = os.environ.get("HUBTEL_CLIENT_ID", "")
 HUBTEL_CLIENT_SECRET = os.environ.get("HUBTEL_CLIENT_SECRET", "")

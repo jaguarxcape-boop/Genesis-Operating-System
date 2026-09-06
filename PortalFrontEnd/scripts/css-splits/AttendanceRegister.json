@@ -1,0 +1,8 @@
+{
+  "original": "src/pages/Staff/AttendanceRegister.css",
+  "parts": [
+    { "file": "mobile-layout.css", "from": 1, "to": 606 },
+    { "file": "desktop-layout.css", "from": 607, "to": 1021 },
+    { "file": "print-enhancements.css", "from": 1022 }
+  ]
+}

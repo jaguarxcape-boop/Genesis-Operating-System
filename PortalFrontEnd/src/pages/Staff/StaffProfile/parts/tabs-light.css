@@ -1,0 +1,138 @@
+/* ============================================================
+   PROFILE TABS & BUTTONS SYSTEM
+   ============================================================ */
+
+.profile-tabs {
+  display: flex;
+  gap: 10px;
+  margin-bottom: 2rem;
+  flex-wrap: wrap;
+}
+
+.profile-tabs .tab-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 24px;
+  border-radius: 12px;
+  font-size: 0.95rem;
+  font-weight: 700;
+  cursor: pointer;
+  background: var(--neu-surface-raised);
+  border: 1px solid var(--border-color);
+  color: var(--color-text-muted);
+  box-shadow: var(--neu-shadow-raised-sm);
+  transition: all 0.2s ease;
+}
+
+.profile-tabs .tab-btn:hover {
+  transform: translateY(-1px);
+  color: var(--color-text-primary);
+}
+
+.profile-tabs .tab-btn.active {
+  background: var(--color-primary);
+  color: #ffffff !important;
+  border-color: var(--color-primary);
+  box-shadow: 0 4px 14px rgba(26, 84, 144, 0.3);
+}
+
+.btn-premium-cyan {
+  background: var(--color-primary, #1a5490);
+  color: #ffffff !important;
+  border: none;
+  border-radius: 12px;
+  padding: 0.75rem 1.4rem;
+  font-weight: 700;
+  font-size: 0.88rem;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  box-shadow: 0 4px 12px rgba(26, 84, 144, 0.25);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.btn-secondary {
+  background: var(--neu-surface-raised);
+  border: 1px solid var(--border-color);
+  color: var(--color-text-primary);
+  border-radius: 12px;
+  padding: 0.75rem 1.4rem;
+  font-weight: 700;
+  font-size: 0.88rem;
+  cursor: pointer;
+  box-shadow: var(--neu-shadow-raised-sm);
+  transition: all 0.2s ease;
+}
+
+/* ============================================================
+   LIGHT THEME OVERRIDES ([data-theme='light'])
+   Ensures WCAG AA contrast and crisp neumorphic tactile surfaces
+   ============================================================ */
+
+[data-theme='light'] .teacher-profile {
+  background: var(--color-background);
+}
+
+[data-theme='light'] .profile-hero {
+  background: #ffffff !important;
+  border: 1px solid rgba(226, 232, 240, 0.9) !important;
+  box-shadow: 6px 6px 20px rgba(163, 177, 198, 0.28), -6px -6px 20px rgba(255, 255, 255, 0.95) !important;
+}
+
+[data-theme='light'] .hero-info h1 {
+  color: #0f172a !important;
+}
+
+[data-theme='light'] .profile-role {
+  color: #475569 !important;
+}
+
+[data-theme='light'] .stat {
+  background: #f1f5f9 !important;
+  border: 1px solid #e2e8f0 !important;
+  color: #0f172a !important;
+}
+
+[data-theme='light'] .stat::before {
+  color: #1a5490 !important;
+}
+
+[data-theme='light'] .btn-secondary {
+  background: #f1f5f9 !important;
+  border-color: #cbd5e1 !important;
+  color: #0f172a !important;
+}
+
+[data-theme='light'] .profile-tabs .tab-btn {
+  background: #ffffff !important;
+  border-color: #e2e8f0 !important;
+  color: #475569 !important;
+}
+
+[data-theme='light'] .profile-tabs .tab-btn.active {
+  background: #1a5490 !important;
+  color: #ffffff !important;
+  border-color: #1a5490 !important;
+}
+
+[data-theme='light'] .info-card {
+  background: #ffffff !important;
+  border: 1px solid rgba(226, 232, 240, 0.9) !important;
+  box-shadow: 4px 4px 16px rgba(163, 177, 198, 0.2) !important;
+}
+
+[data-theme='light'] .info-card h3 {
+  color: #0f172a !important;
+}
+
+[data-theme='light'] .info-item span:last-child {
+  color: #0f172a !important;
+}
+
+[data-theme='light'] .info-item .label {
+  color: #475569 !important;
+}
+
+

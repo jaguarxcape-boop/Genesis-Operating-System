@@ -141,7 +141,7 @@ class TenantTokenObtainPairSerializer(TokenObtainPairSerializer):
                 if timezone.now() < last_otp.created_at + timedelta(seconds=60):
                     raise ValidationError({'detail': 'Please wait 60 seconds before requesting a new OTP.'})
 
-            from .otp_dispatchers import HubtelSMSDispatcher, TwilioWhatsAppDispatcher
+            from .otp_dispatchers import get_sms_dispatcher, TwilioWhatsAppDispatcher
             from django.contrib.auth.hashers import make_password
             import random
             
@@ -159,7 +159,7 @@ class TenantTokenObtainPairSerializer(TokenObtainPairSerializer):
             if delivery_channel == 'WHATSAPP':
                 dispatcher = TwilioWhatsAppDispatcher()
             else:
-                dispatcher = HubtelSMSDispatcher()
+                dispatcher = get_sms_dispatcher()
                 
             try:
                 dispatcher.send(phone_number=ph, code=code, user=self.user)

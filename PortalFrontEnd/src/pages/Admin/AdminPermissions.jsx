@@ -93,7 +93,10 @@ export default function AdminPermissions() {
         
         if (roles.length > 0) {
           setSelectedRole(roles[0])
-          setSelectedPermissions((roles[0].permissions || []).map(p => typeof p === 'number' ? p : p.id))
+          const availableSet = new Set((permsRes || []).map(p => p.id))
+          setSelectedPermissions(
+            (roles[0].permissions || []).map(p => typeof p === 'number' ? p : p.id).filter(id => availableSet.has(id))
+          )
         }
       } catch (error) {
         notify(error.message || 'Failed to load data.', 'error')
@@ -127,7 +130,10 @@ export default function AdminPermissions() {
     const role = allRoles.find(r => r.id === roleId)
     if (role) {
       setSelectedRole(role)
-      setSelectedPermissions((role.permissions || []).map(p => typeof p === 'number' ? p : p.id))
+      const availableSet = new Set((availablePermissions || []).map(p => p.id))
+      setSelectedPermissions(
+        (role.permissions || []).map(p => typeof p === 'number' ? p : p.id).filter(id => availableSet.has(id))
+      )
     }
   }
 

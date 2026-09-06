@@ -1,0 +1,229 @@
+/* ============================================================
+   MOBILE UI FIRST - RESPONSIVE LAYOUT
+   ============================================================ */
+
+@media (max-width: 1024px) {
+  .student-dashboard {
+    /* Provide bottom clearance so the MobileNav tab bar doesn't cover content */
+    padding-bottom: 90px !important;
+  }
+  
+  .premium-container {
+    padding: 1rem 1rem !important;
+  }
+
+  /* Hero Section */
+  .dashboard-hero-premium {
+    flex-direction: column !important;
+    align-items: flex-start !important;
+    padding: 2rem 1.5rem !important;
+    gap: 2rem;
+  }
+  
+  .hero-content {
+    width: 100% !important;
+  }
+
+  .hero-content h1 {
+    font-size: 2.2rem !important;
+    margin-bottom: 0.5rem !important;
+  }
+
+  .hero-placement-premium {
+    width: 100% !important;
+    align-self: center;
+  }
+
+  /* Stats Grid */
+  .stats-grid-premium {
+    grid-template-columns: repeat(2, 1fr) !important;
+    gap: 1rem !important;
+    margin-bottom: 1.5rem !important;
+  }
+
+  .neu-stat {
+    padding: 1.25rem 1rem !important;
+  }
+  
+  .neu-stat__icon {
+    width: 40px !important;
+    height: 40px !important;
+    margin-bottom: 0.75rem !important;
+  }
+
+  .neu-stat__value {
+    font-size: 1.5rem !important;
+  }
+  
+  .neu-stat__label {
+    font-size: 0.8rem !important;
+  }
+
+  /* Lower Grid */
+  .dashboard-lower-grid {
+    grid-template-columns: 1fr !important;
+    gap: 1.5rem !important;
+    margin-bottom: 1.5rem !important;
+  }
+
+  /* Performance Table (Responsive) */
+  .recent-activity-section .panel-header-premium {
+    padding: 1.5rem 1.25rem !important;
+  }
+
+  .activity-table-container {
+    overflow-x: auto !important;
+    padding: 0 0.5rem !important;
+  }
+
+  .premium-table {
+    min-width: 500px !important; /* Forces scroll if too narrow, ensuring legibility */
+  }
+
+  .premium-table th, .premium-table td {
+    padding: 1rem 0.75rem !important;
+  }
+}
+
+@media (max-width: 480px) {
+  /* Ultra-small phones */
+  .stats-grid-premium {
+    grid-template-columns: 1fr !important;
+  }
+}
+
+/* ============================================================
+   LIGHT THEME OVERRIDES ([data-theme='light'])
+   Ensures WCAG AA contrast and crisp neumorphic tactile surfaces
+   ============================================================ */
+
+[data-theme='light'] .dashboard-hero-premium {
+  background: #ffffff !important;
+  border: 1px solid rgba(226, 232, 240, 0.9) !important;
+  box-shadow: 8px 8px 24px rgba(163, 177, 198, 0.3), -8px -8px 24px rgba(255, 255, 255, 0.95) !important;
+}
+
+[data-theme='light'] .hero-content h1 {
+  color: #0f172a !important;
+}
+
+[data-theme='light'] .text-gradient {
+  background: linear-gradient(135deg, #b45309, #0f172a) !important;
+  -webkit-background-clip: text !important;
+  -webkit-text-fill-color: transparent !important;
+}
+
+[data-theme='light'] .placement-card-premium {
+  background: #f8fafc !important;
+  border: 1px solid #e2e8f0 !important;
+  box-shadow: inset 2px 2px 6px rgba(163, 177, 198, 0.35), inset -2px -2px 6px #ffffff !important;
+}
+
+[data-theme='light'] .form-name-premium {
+  color: #0f172a !important;
+}
+
+[data-theme='light'] .class-level-premium {
+  color: #b45309 !important;
+}
+
+[data-theme='light'] .form-teacher-box {
+  background: #ffffff !important;
+  border: 1px solid #e2e8f0 !important;
+  box-shadow: 2px 2px 6px rgba(163, 177, 198, 0.25), -2px -2px 6px #ffffff !important;
+}
+
+[data-theme='light'] .meta-label {
+  color: #64748b !important;
+}
+
+[data-theme='light'] .meta-name {
+  color: #0f172a !important;
+}
+
+/* Stat Cards in Light Mode */
+[data-theme='light'] .stat-card-premium,
+[data-theme='light'] .neu-stat {
+  background: #ffffff !important;
+  border: 1px solid rgba(226, 232, 240, 0.9) !important;
+  box-shadow: 4px 4px 14px rgba(163, 177, 198, 0.25), -4px -4px 14px rgba(255, 255, 255, 0.9) !important;
+}
+
+[data-theme='light'] .stat-value,
+[data-theme='light'] .neu-stat__value {
+  color: #0f172a !important;
+}
+
+[data-theme='light'] .stat-label,
+[data-theme='light'] .neu-stat__label {
+  color: #475569 !important;
+}
+
+[data-theme='light'] .stat-icon-wrapper,
+[data-theme='light'] .neu-stat__icon {
+  background: #f1f5f9 !important;
+  box-shadow: inset 2px 2px 5px rgba(163, 177, 198, 0.35), inset -2px -2px 5px #ffffff !important;
+}
+
+[data-theme='light'] .stat-icon-wrapper.subjects { color: #0284c7 !important; }
+[data-theme='light'] .stat-icon-wrapper.average { color: #b45309 !important; }
+[data-theme='light'] .stat-icon-wrapper.attendance { color: #15803d !important; }
+[data-theme='light'] .stat-icon-wrapper.progress { color: #7c3aed !important; }
+[data-theme='light'] .stat-icon-wrapper.finance { color: #dc2626 !important; }
+
+/* Panels & Tables in Light Mode */
+[data-theme='light'] .glass-panel,
+[data-theme='light'] .neu-panel,
+[data-theme='light'] .academic-overview-section,
+[data-theme='light'] .recent-activity-section,
+[data-theme='light'] .conduct-status-panel {
+  background: #ffffff !important;
+  border: 1px solid rgba(226, 232, 240, 0.9) !important;
+  box-shadow: 6px 6px 18px rgba(163, 177, 198, 0.25), -6px -6px 18px rgba(255, 255, 255, 0.9) !important;
+}
+
+[data-theme='light'] .panel-header-premium h2,
+[data-theme='light'] .panel-header-premium h3 {
+  color: #0f172a !important;
+}
+
+[data-theme='light'] .panel-header-premium p {
+  color: #475569 !important;
+}
+
+[data-theme='light'] .premium-table th {
+  background: #f8fafc !important;
+  color: #475569 !important;
+  border-bottom: 1px solid #e2e8f0 !important;
+}
+
+[data-theme='light'] .premium-table td {
+  color: #0f172a !important;
+  border-bottom: 1px solid #f1f5f9 !important;
+}
+
+[data-theme='light'] .subject-cell .subject-name {
+  color: #0f172a !important;
+}
+
+[data-theme='light'] .subject-cell .subject-code {
+  color: #64748b !important;
+}
+
+/* Modals in Light Mode */
+[data-theme='light'] .conduct-modal-container {
+  background: #ffffff !important;
+  border: 1px solid #e2e8f0 !important;
+  box-shadow: 0 20px 40px rgba(0, 0, 0, 0.15) !important;
+  color: #0f172a !important;
+}
+
+[data-theme='light'] .conduct-modal-container h2,
+[data-theme='light'] .conduct-modal-container h3 {
+  color: #0f172a !important;
+}
+
+[data-theme='light'] .conduct-modal-container p {
+  color: #334155 !important;
+}
+

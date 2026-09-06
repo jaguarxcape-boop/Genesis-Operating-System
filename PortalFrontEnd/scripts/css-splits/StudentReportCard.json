@@ -1,0 +1,8 @@
+{
+  "original": "src/pages/Student/StudentReportCard.css",
+  "parts": [
+    { "file": "core.css", "from": 1, "to": 897 },
+    { "file": "print.css", "from": 898, "to": 1276 },
+    { "file": "error-light.css", "from": 1277 }
+  ]
+}

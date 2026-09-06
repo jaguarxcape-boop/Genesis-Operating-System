@@ -201,12 +201,28 @@ class StudentProfileSerializer(serializers.ModelSerializer):
 
 
 class PermissionSerializer(serializers.ModelSerializer):
+    category = serializers.SerializerMethodField()
+    capability_label = serializers.SerializerMethodField()
+    capability_description = serializers.SerializerMethodField()
     content_type = serializers.CharField(source='content_type.app_label', read_only=True)
     model = serializers.CharField(source='content_type.model', read_only=True)
 
+    def get_capability(self, obj):
+        from portal.permissions_registry import CAPABILITY_REGISTRY
+        return CAPABILITY_REGISTRY.get(f'{obj.content_type.app_label}.{obj.codename}')
+
+    def get_category(self, obj):
+        return (self.get_capability(obj) or {}).get('domain')
+
+    def get_capability_label(self, obj):
+        return (self.get_capability(obj) or {}).get('label')
+
+    def get_capability_description(self, obj):
+        return (self.get_capability(obj) or {}).get('description')
+
     class Meta:
         model = Permission
-        fields = ['id', 'content_type', 'model', 'codename', 'name']
+        fields = ['id', 'content_type', 'model', 'codename', 'name', 'category', 'capability_label', 'capability_description']
 
 
 class RoleSerializer(serializers.ModelSerializer):
@@ -235,8 +251,19 @@ class RoleSerializer(serializers.ModelSerializer):
         return value
 
     def validate_permissions(self, permissions):
+        from portal.permissions_registry import get_allowed_permission_codenames
         request = self.context.get('request')
         user = getattr(request, 'user', None)
+        allowed_codenames = get_allowed_permission_codenames()
+        unknown = [
+            f'{p.content_type.app_label}.{p.codename}'
+            for p in permissions
+            if f'{p.content_type.app_label}.{p.codename}' not in allowed_codenames
+        ]
+        if unknown:
+            raise serializers.ValidationError(
+                f'Only canonical delegated capabilities may be assigned: {", ".join(unknown)}.'
+            )
         if user and not (getattr(user, 'role', None) == 'ADMIN' or user.is_superuser):
             user_perms = user.get_all_permissions()
             for p in permissions:
@@ -246,6 +273,24 @@ class RoleSerializer(serializers.ModelSerializer):
                         f"Permission Ceiling Violation: You cannot grant '{perm_string}' because you do not possess this clearance."
                     )
         return permissions
+
+    def create(self, validated_data):
+        from portal.permissions_registry import expand_permissions_with_grants
+        permissions = validated_data.pop('permissions', None)
+        instance = super().create(validated_data)
+        if permissions is not None:
+            expanded = expand_permissions_with_grants(permissions)
+            instance.permissions.set(expanded)
+        return instance
+
+    def update(self, instance, validated_data):
+        from portal.permissions_registry import expand_permissions_with_grants
+        permissions = validated_data.pop('permissions', None)
+        instance = super().update(instance, validated_data)
+        if permissions is not None:
+            expanded = expand_permissions_with_grants(permissions)
+            instance.permissions.set(expanded)
+        return instance
 
     def validate(self, attrs):
         request = self.context.get('request')

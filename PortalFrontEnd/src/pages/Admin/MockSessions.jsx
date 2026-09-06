@@ -9,6 +9,7 @@ import {
   Edit2, 
   CheckCircle2, 
   AlertCircle,
+  AlertTriangle,
   Loader2,
   Users,
   Clock,
@@ -16,11 +17,21 @@ import {
   Download,
   Eye,
   Settings2,
-  RefreshCcw
+  RefreshCcw,
+  Search,
+  Check,
+  X,
+  FileText,
+  ArrowLeft,
+  Award,
+  Layers,
+  Filter,
+  BookOpen
 } from 'lucide-react';
 import examApi from '../../api/admin/exams';
 import { getSubjects, getForms } from '../../api/admin/academics';
 import PremiumButton from '../../components/Common/PremiumButton';
+import PremiumModal from '../../components/Common/PremiumModal';
 import { useAuthStore } from '../../store/authStore';
 
 export default function MockSessions({ readOnly = false }) {
@@ -33,7 +44,10 @@ export default function MockSessions({ readOnly = false }) {
   const [uploading, setUploading] = useState(false);
   const [error, setError] = useState(null);
   const [success, setSuccess] = useState(null);
-  const { temporalDetails } = useAuthStore();
+  const { temporalDetails, hasSubscriptionFeature } = useAuthStore();
+  
+  const [premiumUpsellModalOpen, setPremiumUpsellModalOpen] = useState(false);
+  const [upsellFeature, setUpsellFeature] = useState('mock_exam_excel');
 
   const [formData, setFormData] = useState({
     id: null,
@@ -51,6 +65,13 @@ export default function MockSessions({ readOnly = false }) {
   const [importResults, setImportResults] = useState(null);
   const [previewData, setPreviewData] = useState(null);
   const [previewing, setPreviewing] = useState(false);
+  const [previewErrors, setPreviewErrors] = useState([]);
+  const [previewTab, setPreviewTab] = useState('ready'); // 'all', 'ready', 'errors'
+  const [previewSearch, setPreviewSearch] = useState('');
+  const [selectedRowIndices, setSelectedRowIndices] = useState(() => new Set());
+  const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
+  const [classFilter, setClassFilter] = useState('ALL');
+  const [searchQuery, setSearchQuery] = useState('');
 
   useEffect(() => {
     loadData();
@@ -97,6 +118,7 @@ export default function MockSessions({ readOnly = false }) {
       }
       
       setFormData({ id: null, name: '', grading_system: '', target_form_ids: [], date_conducted: new Date().toISOString().split('T')[0], description: '' });
+      setIsCreateModalOpen(false);
       loadData();
     } catch (err) {
       setError(err.data?.errors?.join(', ') || 'Failed to save session. Ensure all fields are valid.');
@@ -149,27 +171,47 @@ export default function MockSessions({ readOnly = false }) {
     }
   };
 
-  const handlePreview = async () => {
-    if (!selectedFile || !importSession) return;
+  const runPreviewVerification = async (fileToVerify) => {
+    const targetFile = fileToVerify || selectedFile;
+    if (!targetFile || !importSession) return;
     setPreviewing(true);
     setError(null);
+    setPreviewErrors([]);
     try {
       const res = await examApi.importMockResults(
         importSession.id, 
-        selectedFile, 
+        targetFile, 
         selectedSubject === 'all' ? null : selectedSubject,
         true // dryRun
       );
-      setPreviewData(res.preview);
-      if (res.errors?.length > 0) {
-        setError(`${res.errors.length} issues found in the file. See below.`);
-      }
+      const readyList = res.preview || [];
+      const errorList = res.errors || [];
+      setPreviewData(readyList);
+      setPreviewErrors(errorList);
+      setSelectedRowIndices(new Set(readyList.map((_, i) => i)));
+      setPreviewTab(readyList.length > 0 ? 'ready' : 'errors');
     } catch (err) {
-      setError(err.message || 'Preview failed.');
+      setError(err.data?.detail || err.message || 'Verification failed. Ensure the file contains valid columns.');
     } finally {
       setPreviewing(false);
     }
   };
+
+  const handlePreview = () => runPreviewVerification(selectedFile);
+  const formatDate = (dateStr) => {
+    if (!dateStr) return 'No date set';
+    try {
+      const parts = dateStr.split('T')[0].split('-');
+      if (parts.length === 3) {
+        const d = new Date(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2]));
+        return d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
+      }
+      return dateStr;
+    } catch {
+      return dateStr;
+    }
+  };
+
 
   const handleDeleteSubjectResults = async (subjectId) => {
     if (!window.confirm("Wipe all results for this subject? This cannot be undone.")) return;
@@ -248,79 +290,256 @@ export default function MockSessions({ readOnly = false }) {
     return acc;
   }, {});
 
-  const previewModal = previewData && (
+    const previewModal = previewData && (
     <div className="preview-modal-overlay">
-      <div className="preview-modal-content premium-glass">
+      <div className="preview-modal-content premium-glass mock-preview-studio">
+        {/* Modal Header */}
         <div className="modal-header">
           <div className="header-titles">
-            <h3>Data Verification Suite</h3>
-            <p>Source: {selectedFile?.name}</p>
+            <div className="studio-badge">
+              <FileSpreadsheet size={18} />
+              <span>VERIFY UPLOADED SCORES</span>
+            </div>
+            <h3>{importSession.name} — Uploaded Scores Review</h3>
+            <p className="source-label">Source File: <strong>{selectedFile?.name}</strong> ({(selectedFile?.size / 1024).toFixed(1)} KB)</p>
           </div>
           <button className="btn-close-modal" onClick={() => setPreviewData(null)}>&times;</button>
         </div>
         
-        <div className="modal-body">
+        <div className="modal-body studio-body">
+          {/* Top KPI Metrics Strip */}
           <div className="modal-summary-bar">
             <div className="summary-stat-pill">
-              <span className="s-label">Total Records</span>
+              <span className="s-label">Total Records Found</span>
+              <span className="s-value">{previewData.length + previewErrors.length}</span>
+            </div>
+            <div className="summary-stat-pill success-pill">
+              <span className="s-label">Ready to Import</span>
               <span className="s-value">{previewData.length}</span>
             </div>
-            <div className="summary-stat-pill">
+            <div className="summary-stat-pill info-pill">
               <span className="s-label">New Entries</span>
               <span className="s-value">{previewData.filter(r => r.action === 'Create').length}</span>
             </div>
-            <div className="summary-stat-pill">
-              <span className="s-label">Updates</span>
+            <div className="summary-stat-pill warning-pill">
+              <span className="s-label">Overwrites / Updates</span>
               <span className="s-value">{previewData.filter(r => r.action === 'Update').length}</span>
+            </div>
+            {previewErrors.length > 0 && (
+              <div className="summary-stat-pill error-pill">
+                <span className="s-label">Flagged Issues</span>
+                <span className="s-value">{previewErrors.length}</span>
+              </div>
+            )}
+          </div>
+
+          {/* Search and Triage Tabs Bar */}
+          <div className="studio-filter-toolbar">
+            <div className="triage-tabs">
+              <button 
+                type="button" 
+                className={`triage-tab ${previewTab === 'ready' ? 'active' : ''}`}
+                onClick={() => setPreviewTab('ready')}
+              >
+                <CheckCircle2 size={15} />
+                <span>Ready Records ({previewData.length})</span>
+              </button>
+
+              <button 
+                type="button" 
+                className={`triage-tab ${previewTab === 'all' ? 'active' : ''}`}
+                onClick={() => setPreviewTab('all')}
+              >
+                <span>All Rows ({previewData.length + previewErrors.length})</span>
+              </button>
+
+              {previewErrors.length > 0 && (
+                <button 
+                  type="button" 
+                  className={`triage-tab error-tab ${previewTab === 'errors' ? 'active' : ''}`}
+                  onClick={() => setPreviewTab('errors')}
+                >
+                  <AlertTriangle size={15} />
+                  <span>Issues &amp; Warnings ({previewErrors.length})</span>
+                </button>
+              )}
+            </div>
+
+            <div className="studio-search-box">
+              <Search size={15} />
+              <input 
+                type="text" 
+                placeholder="Search student, ID, subject..."
+                value={previewSearch}
+                onChange={e => setPreviewSearch(e.target.value)}
+              />
             </div>
           </div>
 
-          <div className="preview-table-wrapper">
-            <table className="preview-table">
-              <thead>
-                <tr>
-                  <th>Student Identity</th>
-                  <th>Academic Subject</th>
-                  <th>Raw Score</th>
-                  <th>System Impact</th>
-                </tr>
-              </thead>
-              <tbody>
-                {previewData.map((row, i) => (
-                  <tr key={i}>
-                    <td>
-                      <div className="student-cell">
-                        <span className="name">{row.student_name}</span>
-                        <span className="id">{row.admission_number}</span>
-                      </div>
-                    </td>
-                    <td>{row.subject}</td>
-                    <td><span className="score-badge">{row.score}</span></td>
-                    <td>
-                      <span className={`status-pill ${row.action.toLowerCase()}`}>
-                        {row.action}
-                      </span>
-                    </td>
+          {/* Table Content depending on active tab */}
+          {previewTab === 'errors' ? (
+            <div className="preview-table-wrapper">
+              <table className="preview-table errors-table">
+                <thead>
+                  <tr>
+                    <th>Row #</th>
+                    <th>Admission No.</th>
+                    <th>Student Name</th>
+                    <th>Subject</th>
+                    <th>Score</th>
+                    <th>Flag Reason</th>
                   </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+                </thead>
+                <tbody>
+                  {previewErrors
+                    .filter(err => {
+                      if (!previewSearch.trim()) return true;
+                      const q = previewSearch.toLowerCase();
+                      return (
+                        err.admission_number?.toLowerCase().includes(q) ||
+                        err.student_name?.toLowerCase().includes(q) ||
+                        err.subject?.toLowerCase().includes(q) ||
+                        err.reason?.toLowerCase().includes(q)
+                      );
+                    })
+                    .map((err, i) => (
+                      <tr key={i} className="error-row">
+                        <td className="row-idx-cell">#{err.row || i + 2}</td>
+                        <td><code>{err.admission_number || '—'}</code></td>
+                        <td>{err.student_name || '—'}</td>
+                        <td>{err.subject || '—'}</td>
+                        <td><span className="score-badge error-badge">{err.score || '—'}</span></td>
+                        <td className="error-reason-cell">
+                          <AlertCircle size={14} />
+                          <span>{err.reason}</span>
+                        </td>
+                      </tr>
+                    ))}
+                </tbody>
+              </table>
+            </div>
+          ) : (
+            <div className="preview-table-wrapper">
+              <table className="preview-table">
+                <thead>
+                  <tr>
+                    <th style={{ width: '40px', textAlign: 'center' }}>
+                      <input 
+                        type="checkbox" 
+                        checked={selectedRowIndices.size === previewData.length && previewData.length > 0}
+                        onChange={(e) => {
+                          if (e.target.checked) {
+                            setSelectedRowIndices(new Set(previewData.map((_, idx) => idx)));
+                          } else {
+                            setSelectedRowIndices(new Set());
+                          }
+                        }}
+                        title="Toggle selection for all rows"
+                      />
+                    </th>
+                    <th>#</th>
+                    <th>Student Identity</th>
+                    <th>Subject</th>
+                    <th>Raw Score</th>
+                    <th>Derived Grade</th>
+                    <th>Impact</th>
+                    <th>Status</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {previewData
+                    .map((row, originalIdx) => ({ row, originalIdx }))
+                    .filter(({ row }) => {
+                      if (!previewSearch.trim()) return true;
+                      const q = previewSearch.toLowerCase();
+                      return (
+                        row.student_name?.toLowerCase().includes(q) ||
+                        row.admission_number?.toLowerCase().includes(q) ||
+                        row.subject?.toLowerCase().includes(q)
+                      );
+                    })
+                    .map(({ row, originalIdx }, displayIdx) => {
+                      const isSelected = selectedRowIndices.has(originalIdx);
+                      const isDistinction = row.score >= 80;
+                      const isCredit = row.score >= 65 && row.score < 80;
+                      const isPass = row.score >= 50 && row.score < 65;
+                      const isFail = row.score < 50;
+
+                      return (
+                        <tr key={originalIdx} className={!isSelected ? 'row-excluded' : ''}>
+                          <td style={{ textAlign: 'center' }}>
+                            <input 
+                              type="checkbox" 
+                              checked={isSelected}
+                              onChange={() => {
+                                setSelectedRowIndices(prev => {
+                                  const next = new Set(prev);
+                                  if (next.has(originalIdx)) next.delete(originalIdx);
+                                  else next.add(originalIdx);
+                                  return next;
+                                });
+                              }}
+                            />
+                          </td>
+                          <td className="row-num">{displayIdx + 1}</td>
+                          <td>
+                            <div className="student-cell">
+                              <span className="name">{row.student_name}</span>
+                              <span className="id">{row.admission_number}</span>
+                            </div>
+                          </td>
+                          <td>
+                            <span className="subject-tag">{row.subject}</span>
+                          </td>
+                          <td>
+                            <span className={`score-badge ${isDistinction ? 'distinction' : isCredit ? 'credit' : isPass ? 'pass' : 'fail'}`}>
+                              {row.score}%
+                            </span>
+                          </td>
+                          <td>
+                            <span className={`grade-stanine-pill ${isDistinction ? 'grade-1' : isCredit ? 'grade-2' : isPass ? 'grade-4' : 'grade-9'}`}>
+                              Grade {row.grade || '—'}
+                            </span>
+                          </td>
+                          <td>
+                            <span className={`status-pill ${row.action.toLowerCase()}`}>
+                              {row.action === 'Create' ? '+ New Entry' : '↻ Update'}
+                            </span>
+                          </td>
+                          <td>
+                            <span className="ready-indicator">
+                              <CheckCircle2 size={14} /> Ready
+                            </span>
+                          </td>
+                        </tr>
+                      );
+                    })}
+                </tbody>
+              </table>
+            </div>
+          )}
         </div>
 
-        <div className="modal-footer">
+        {/* Modal Sticky Footer */}
+        <div className="modal-footer studio-footer">
           <div className="footer-stats">
-            <span>Ready for Ingestion: <strong>{previewData.length} Records</strong></span>
+            <span>Selected for Import: <strong>{selectedRowIndices.size} of {previewData.length} Records</strong></span>
+            {previewErrors.length > 0 && (
+              <span className="footer-warning-text">• {previewErrors.length} rows ignored due to format issues</span>
+            )}
           </div>
           <div className="footer-actions">
-            <button className="btn-secondary" onClick={() => setPreviewData(null)}>Abort</button>
+            <button className="btn-secondary" onClick={() => setPreviewData(null)} disabled={uploading}>
+              Cancel
+            </button>
             <PremiumButton 
               variant="primary" 
               onClick={handleImport}
               loading={uploading}
+              disabled={selectedRowIndices.size === 0}
               icon={<CheckCircle2 size={16} />}
             >
-              Execute Import
+              Confirm &amp; Import ({selectedRowIndices.size})
             </PremiumButton>
           </div>
         </div>
@@ -328,343 +547,586 @@ export default function MockSessions({ readOnly = false }) {
     </div>
   );
 
+  // Filter sessions by class and search query
+  const filteredSessions = sessions.filter(sess => {
+    const matchesClass = classFilter === 'ALL' || (sess.target_form_name || 'Unassigned Class') === classFilter;
+    const matchesSearch = !searchQuery.trim() || 
+      (sess.name && sess.name.toLowerCase().includes(searchQuery.toLowerCase())) ||
+      (sess.target_form_name && sess.target_form_name.toLowerCase().includes(searchQuery.toLowerCase()));
+    return matchesClass && matchesSearch;
+  });
+
+  // Unique class names for filter pills
+  const uniqueClassNames = Array.from(new Set(sessions.map(s => s.target_form_name || 'Unassigned Class'))).sort();
+
   return (
     <>
-    {previewData && createPortal(previewModal, document.body)}
-    <div className={`grading-scale-container ${readOnly && !importSession ? 'readonly-layout' : ''}`}>
-      <div className="scale-list-section">
-        <h2>Mock Exam Sessions</h2>
-        <p className="mgb-md">
-          {readOnly 
-            ? `View active mock examinations for the ${temporalDetails?.year_label} academic year.` 
-            : `Manage independent mock examinations for the ${temporalDetails?.year_label} academic year.`
-          }
-        </p>
+      {previewData && createPortal(previewModal, document.body)}
 
-        {success && <div className="notification success"><CheckCircle2 size={18} /> {success}</div>}
-        {error && <div className="notification error"><AlertCircle size={18} /> {error}</div>}
+      {/* Notifications */}
+      {success && (
+        <div className="toast-success mgb-md">
+          <CheckCircle2 size={18} />
+          {success}
+        </div>
+      )}
+      {error && (
+        <div className="notification error mgb-md">
+          <AlertCircle size={18} /> 
+          {error}
+        </div>
+      )}
 
-        <div className="scale-list">
-          {sessions.length > 0 ? (
-            Object.entries(
-              sessions.reduce((acc, sess) => {
-                const group = sess.target_form_name || 'Unassigned Class';
-                if (!acc[group]) acc[group] = [];
-                acc[group].push(sess);
-                return acc;
-              }, {})
-            ).sort().map(([groupName, groupSessions]) => (
-              <div key={groupName} className="class-group-section mgb-lg">
-                <h3 className="class-group-title text-purple mgb-sm">{groupName} Mocks</h3>
-                <div className="class-group-grid">
-                  {groupSessions.map(sess => (
-                    <div key={sess.id} className="scale-card">
-                      <div className="grade-info">
-                        <div className="grade-badge">
-                          <FileSpreadsheet size={24} />
-                        </div>
-                        <div className="range-info">
-                          <h4>{sess.name}</h4>
-                          <p><Clock size={14} className="inline-icon" /> {sess.date_conducted || 'No date set'}</p>
-                          <span className="system-tag">{sess.grading_system_name || 'No Grading Scheme'}</span>
-                        </div>
-                      </div>
-                      <div className="actions">
-                        <PremiumButton 
-                          variant="secondary" 
-                          size="sm" 
-                          onClick={() => {
-                            setImportSession(sess);
-                            setImportResults(null);
-                            setSelectedSubject('all');
-                            setSelectedForm(sess.target_form);
-                            setActiveSubTab(readOnly ? 'manage' : 'upload');
-                          }}
-                          icon={<Eye size={14} />}
-                        >
-                          Details
-                        </PremiumButton>
-                        {!readOnly && (
-                          <>
-                            <button className="btn-icon" onClick={() => setFormData({...sess, target_form_ids: [sess.target_form]})}><Edit2 size={16} /></button>
-                            <button className="btn-icon delete" onClick={() => examApi.deleteMockExam(sess.id).then(loadData)}><Trash2 size={16} /></button>
-                          </>
-                        )}
-                      </div>
+      {/* Premium Upsell Modal */}
+      <PremiumModal
+        isOpen={premiumUpsellModalOpen}
+        onClose={() => setPremiumUpsellModalOpen(false)}
+        title="Upgrade to Convenience Plan"
+        size="medium"
+        closeOnOverlayClick={true}
+        footer={(
+          <div className="u-flex u-justify-end u-gap-2">
+            <button
+              className="btn-premium"
+              onClick={() => setPremiumUpsellModalOpen(false)}
+              type="button"
+            >
+              Close
+            </button>
+          </div>
+        )}
+      >
+        <div className="u-flex u-flex-col u-gap-2">
+          <p>
+            The <strong>Excel Mock Upload</strong> feature is not included in your current subscription plan.
+          </p>
+          <div style={{ padding: '12px', backgroundColor: 'var(--surface-2)', borderRadius: '8px', borderLeft: '3px solid #3b82f6', margin: '8px 0' }}>
+            <p style={{ margin: 0, fontSize: '0.9rem', color: 'var(--text-secondary)' }}>
+              <em>💡 Sneak Peek: With Excel Mock Upload, you can rapidly import hundreds of mock exam scores at once via a pre-formatted Excel template instead of typing them one by one.</em>
+            </p>
+          </div>
+          <p>
+            Please contact your school administrator to upgrade to the <strong>Convenience</strong> or <strong>Super Intelligence</strong> package.
+          </p>
+        </div>
+      </PremiumModal>
+
+      {/* Create / Edit Session Modal */}
+      <PremiumModal
+        isOpen={isCreateModalOpen}
+        onClose={() => {
+          setIsCreateModalOpen(false);
+          setFormData({ id: null, name: '', grading_system: '', target_form_ids: [], date_conducted: new Date().toISOString().split('T')[0], description: '' });
+        }}
+        title={formData.id ? "Edit Mock Session" : "Create New Mock Session"}
+        size="medium"
+      >
+        <form onSubmit={handleSave} className="modal-form-content">
+          {!formData.id && (
+            <div className="form-group">
+              <label>Target Classes</label>
+              <div className="dept-groups-container">
+                {Object.entries(groupedForms).map(([deptName, deptForms]) => (
+                  <details key={deptName} className="dept-details" open>
+                    <summary className="dept-summary">{deptName}</summary>
+                    <div className="class-pills-grid">
+                      {deptForms.map(f => {
+                        const strId = f.id.toString();
+                        const isSelected = formData.target_form_ids?.includes(strId);
+                        return (
+                          <button
+                            key={f.id}
+                            type="button"
+                            className={`class-pill ${isSelected ? 'active' : ''}`}
+                            onClick={() => {
+                              const ids = formData.target_form_ids || [];
+                              const newIds = isSelected 
+                                ? ids.filter(id => id !== strId)
+                                : [...ids, strId];
+                              setFormData({...formData, target_form_ids: newIds});
+                            }}
+                          >
+                            {f.name}
+                          </button>
+                        );
+                      })}
                     </div>
-                  ))}
-                </div>
+                  </details>
+                ))}
               </div>
-            ))
+            </div>
+          )}
+
+          <div className="form-group">
+            <label>Mock Exam Title</label>
+            <input 
+              value={formData.name} 
+              onChange={e => setFormData({...formData, name: e.target.value})} 
+              required 
+              placeholder="e.g. 1st Mock 2026/2027" 
+            />
+          </div>
+
+          <div className="form-group">
+            <label>Grading Scheme</label>
+            <select 
+              className="premium-select"
+              value={formData.grading_system} 
+              onChange={e => setFormData({...formData, grading_system: e.target.value})}
+              required
+            >
+              <option value="">Select a grading scheme...</option>
+              {systems.map(sys => (
+                <option key={sys.id} value={sys.id}>{sys.name}</option>
+              ))}
+            </select>
+          </div>
+
+          <div className="form-group">
+            <label>Conduct Date</label>
+            <input 
+              type="date" 
+              value={formData.date_conducted} 
+              onChange={e => setFormData({...formData, date_conducted: e.target.value})} 
+            />
+          </div>
+
+          <div className="u-flex u-justify-end u-gap-2 mgt-lg">
+            <button 
+              type="button" 
+              className="btn-secondary"
+              onClick={() => setIsCreateModalOpen(false)}
+            >
+              Cancel
+            </button>
+            <PremiumButton 
+              variant="primary" 
+              type="submit" 
+              loading={saving} 
+              disabled={!formData.id && (!formData.target_form_ids || formData.target_form_ids.length === 0)}
+            >
+              {formData.id 
+                ? 'Update Session' 
+                : (formData.target_form_ids?.length > 0 ? `Create ${formData.target_form_ids.length} Session(s)` : 'Select classes')}
+            </PremiumButton>
+          </div>
+        </form>
+      </PremiumModal>
+
+      {/* =========================================================================
+          VIEW A: SESSIONS DIRECTORY (FULL WIDTH)
+          ========================================================================= */}
+      {!importSession ? (
+        <div className="sessions-directory-container">
+          {/* Top Control Bar */}
+          <div className="directory-header-bar premium-glass mgb-xl">
+            <div className="header-text-group">
+              <h2>Mock Examination Sessions</h2>
+              <p>
+                {readOnly 
+                  ? `View active mock examinations for the ${temporalDetails?.year_label || 'current'} academic year.` 
+                  : `Manage independent mock examinations for the ${temporalDetails?.year_label || 'current'} academic year.`
+                }
+              </p>
+            </div>
+
+            {!readOnly && (
+              <div className="header-actions">
+                <PremiumButton
+                  variant="primary"
+                  onClick={() => {
+                    setFormData({ id: null, name: '', grading_system: '', target_form_ids: [], date_conducted: new Date().toISOString().split('T')[0], description: '' });
+                    setIsCreateModalOpen(true);
+                  }}
+                  icon={<Plus size={18} />}
+                >
+                  Create Session
+                </PremiumButton>
+              </div>
+            )}
+          </div>
+
+          {/* Filter & Search Bar */}
+          <div className="directory-filter-row mgb-xl">
+            <div className="directory-search-box">
+              <Search size={16} className="search-icon text-dim" />
+              <input 
+                type="text"
+                placeholder="Search sessions by title or class..."
+                value={searchQuery}
+                onChange={e => setSearchQuery(e.target.value)}
+              />
+              {searchQuery && (
+                <button className="clear-search-btn" onClick={() => setSearchQuery('')}>
+                  <X size={14} />
+                </button>
+              )}
+            </div>
+
+            <div className="class-filter-chips">
+              <button 
+                className={`filter-chip ${classFilter === 'ALL' ? 'active' : ''}`}
+                onClick={() => setClassFilter('ALL')}
+              >
+                All Classes <span className="chip-count">{sessions.length}</span>
+              </button>
+              {uniqueClassNames.map(clsName => {
+                const count = sessions.filter(s => (s.target_form_name || 'Unassigned Class') === clsName).length;
+                return (
+                  <button 
+                    key={clsName}
+                    className={`filter-chip ${classFilter === clsName ? 'active' : ''}`}
+                    onClick={() => setClassFilter(clsName)}
+                  >
+                    {clsName} <span className="chip-count">{count}</span>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
+          {/* Sessions Card Grid */}
+          {filteredSessions.length > 0 ? (
+            <div className="mock-sessions-grid">
+              {filteredSessions.map(sess => (
+                <div key={sess.id} className="session-card-modern premium-glass">
+                  <div className="session-card-top">
+                    <span className="class-pill-badge">
+                      {sess.target_form_name || 'General Form'}
+                    </span>
+                    <span className="date-pill-badge">
+                      <Calendar size={12} />
+                      {formatDate(sess.date_conducted)}
+                    </span>
+                  </div>
+
+                  <div className="session-card-body">
+                    <h3 className="session-title">{sess.name}</h3>
+                    <div className="session-scheme-chip">
+                      <FileSpreadsheet size={14} className="text-purple" />
+                      <span>{sess.grading_system_name || 'Standard Scale'}</span>
+                    </div>
+                  </div>
+
+                  <div className="session-card-footer">
+                    <button 
+                      className="btn-open-session"
+                      onClick={() => {
+                        setImportSession(sess);
+                        setImportResults(null);
+                        setSelectedSubject('all');
+                        setSelectedForm(sess.target_form);
+                        setActiveSubTab(readOnly ? 'manage' : 'upload');
+                      }}
+                    >
+                      {readOnly ? <BookOpen size={14} /> : <Upload size={14} />} {readOnly ? 'View Results' : 'Manage / Enter Scores'}
+                    </button>
+
+                    {!readOnly && (
+                      <div className="card-action-icons">
+                        <button 
+                          className="btn-icon-soft"
+                          title="Edit Session"
+                          onClick={() => {
+                            setFormData({
+                              ...sess,
+                              target_form_ids: [sess.target_form ? sess.target_form.toString() : '']
+                            });
+                            setIsCreateModalOpen(true);
+                          }}
+                        >
+                          <Edit2 size={15} />
+                        </button>
+                        <button 
+                          className="btn-icon-soft danger"
+                          title="Delete Session"
+                          onClick={() => {
+                            if (window.confirm(`Are you sure you want to delete "${sess.name}"? All associated scores will be permanently deleted.`)) {
+                              examApi.deleteMockExam(sess.id).then(loadData);
+                            }
+                          }}
+                        >
+                          <Trash2 size={15} />
+                        </button>
+                      </div>
+                    )}
+                  </div>
+                </div>
+              ))}
+            </div>
           ) : (
-            <div className="empty-state">
-              <Calendar size={64} />
-              <h3>No Mock Sessions</h3>
-              <p>{readOnly ? 'No active mock sessions found.' : 'Create a session on the right to start tracking performance.'}</p>
+            <div className="directory-empty-state premium-glass">
+              <Calendar size={56} className="empty-icon text-dim" />
+              <h3>No Mock Sessions Found</h3>
+              <p>
+                {searchQuery || classFilter !== 'ALL' 
+                  ? 'No sessions match your search criteria. Try clearing the filter.' 
+                  : (readOnly ? 'No active mock sessions found.' : 'Create your first mock session to start tracking student performance.')}
+              </p>
+              {!readOnly && (
+                <PremiumButton 
+                  variant="primary"
+                  onClick={() => setIsCreateModalOpen(true)}
+                  icon={<Plus size={16} />}
+                >
+                  Create Mock Session
+                </PremiumButton>
+              )}
             </div>
           )}
         </div>
-      </div>
-
-      {(!readOnly || importSession) && (
-        <div className="scale-form-panel">
-          {!importSession ? (
-            <>
-              <h3><Plus size={20} /> {formData.id ? 'Edit Session' : 'New Session'}</h3>
-            <form onSubmit={handleSave}>
-              {!formData.id && (
-                <div className="form-group">
-                  <label>Target classes</label>
-                  <div className="dept-groups-container">
-                    {Object.entries(groupedForms).map(([deptName, deptForms]) => (
-                      <details key={deptName} className="dept-details" open>
-                        <summary className="dept-summary">{deptName}</summary>
-                        <div className="class-pills-grid">
-                          {deptForms.map(f => {
-                            const strId = f.id.toString();
-                            const isSelected = formData.target_form_ids?.includes(strId);
-                            return (
-                              <button
-                                key={f.id}
-                                type="button"
-                                className={`class-pill ${isSelected ? 'active' : ''}`}
-                                onClick={() => {
-                                  const ids = formData.target_form_ids || [];
-                                  const newIds = isSelected 
-                                    ? ids.filter(id => id !== strId)
-                                    : [...ids, strId];
-                                  setFormData({...formData, target_form_ids: newIds});
-                                }}
-                              >
-                                {f.name}
-                              </button>
-                            );
-                          })}
-                        </div>
-                      </details>
-                    ))}
-                  </div>
-                </div>
-              )}
-              <div className="form-group">
-                <label>Mock Title</label>
-                <input 
-                  value={formData.name} 
-                  onChange={e => setFormData({...formData, name: e.target.value})} 
-                  required 
-                  placeholder="e.g. 1st Mock 2024" 
-                />
-              </div>
-              <div className="form-group">
-                <label>Grading Scheme</label>
-                <select 
-                  className="premium-select"
-                  value={formData.grading_system} 
-                  onChange={e => setFormData({...formData, grading_system: e.target.value})}
-                  required
-                >
-                  <option value="">Select a system...</option>
-                  {systems.map(sys => (
-                    <option key={sys.id} value={sys.id}>{sys.name}</option>
-                  ))}
-                </select>
-              </div>
-              <div className="form-group">
-                <label>Conduct Date</label>
-                <input 
-                  type="date" 
-                  value={formData.date_conducted} 
-                  onChange={e => setFormData({...formData, date_conducted: e.target.value})} 
-                />
-              </div>
-              <PremiumButton variant="primary" type="submit" loading={saving} fullWidth disabled={!formData.id && (!formData.target_form_ids || formData.target_form_ids.length === 0)}>
-                {formData.id 
-                  ? 'Update Session' 
-                  : (formData.target_form_ids?.length > 0 ? `Create ${formData.target_form_ids.length} Session(s)` : 'Select classes above')
-                }
-              </PremiumButton>
-            </form>
-          </>
-        ) : (
-          <div className="upload-workflow">
-            <button className="btn-cancel mgb-md" onClick={() => {setImportSession(null); setImportResults(null); setActiveSubTab(readOnly ? 'manage' : 'upload');}}>
-              &larr; Back to Sessions
+      ) : (
+        /* =========================================================================
+           VIEW B: FULL-WIDTH DEDICATED SESSION STUDIO WORKSPACE
+           ========================================================================= */
+        <div className="session-studio-workspace">
+          {/* Studio Top Navigation & Breadcrumbs */}
+          <div className="studio-top-nav mgb-lg">
+            <button 
+              className="btn-back-breadcrumb" 
+              onClick={() => {
+                setImportSession(null); 
+                setImportResults(null); 
+                setActiveSubTab(readOnly ? 'manage' : 'upload');
+              }}
+            >
+              <ArrowLeft size={16} /> Back to Sessions Directory
             </button>
 
-            <div className="session-title-area mgb-lg">
-              {isEditingName ? (
-                <div className="rename-field">
-                  <input 
-                    value={newName} 
-                    onChange={e => setNewName(e.target.value)}
-                    autoFocus
-                    onBlur={() => handleRenameSession()}
-                    onKeyDown={e => e.key === 'Enter' && handleRenameSession()}
-                  />
-                  <PremiumButton size="small" onClick={handleRenameSession}>Save</PremiumButton>
-                </div>
-              ) : (
-                <div className="title-display">
-                  <div className="title-info">
-                    <h3>{importSession.name}</h3>
-                    <div className="u-flex u-items-center u-gap-2 mgt-xs">
-                       <span className="system-tag premium-tag">{importSession.grading_system_name || 'No System Linked'}</span>
-                       {!readOnly && (
-                         <button 
-                           className="btn-rename text-xs" 
-                           onClick={handleRecalculateGrades}
-                           title="Recalculate all grades for this session"
-                           disabled={recalculating}
-                         >
-                           {recalculating ? <Loader2 size={12} className="spinner" /> : <RefreshCcw size={12} />} 
-                           {recalculating ? 'Processing...' : 'Recalculate Grades'}
-                         </button>
-                       )}
-                    </div>
-                  </div>
-                  {!readOnly && (
-                    <button className="btn-rename" onClick={() => {setIsEditingName(true); setNewName(importSession.name);}}>
-                      <Edit2 size={16} /> Rename
-                    </button>
-                  )}
-                </div>
-              )}
-            </div>
-            
             {!readOnly && (
-              <div className="session-sub-tabs mgb-lg">
+              <div className="studio-quick-actions">
                 <button 
-                  className={`sub-tab ${activeSubTab === 'upload' ? 'active' : ''}`}
-                  onClick={() => setActiveSubTab('upload')}
+                  className="btn-studio-action" 
+                  onClick={handleRecalculateGrades}
+                  disabled={recalculating}
+                  title="Recalculate all grades for this session"
                 >
-                  <Upload size={16} /> Upload Results
+                  {recalculating ? <Loader2 size={14} className="spinner" /> : <RefreshCcw size={14} />}
+                  {recalculating ? 'Recalculating...' : 'Recalculate Grades'}
                 </button>
                 <button 
-                  className={`sub-tab ${activeSubTab === 'manage' ? 'active' : ''}`}
-                  onClick={() => setActiveSubTab('manage')}
+                  className="btn-studio-action" 
+                  onClick={() => {
+                    setIsEditingName(true); 
+                    setNewName(importSession.name);
+                  }}
                 >
-                  <Settings2 size={16} /> Manage Data ({importedSubjects.length})
+                  <Edit2 size={14} /> Rename
+                </button>
+                <button 
+                  className="btn-studio-action danger" 
+                  onClick={() => {
+                    if (window.confirm(`Delete "${importSession.name}"? This cannot be undone.`)) {
+                      examApi.deleteMockExam(importSession.id).then(() => {
+                        setImportSession(null);
+                        loadData();
+                      });
+                    }
+                  }}
+                >
+                  <Trash2 size={14} /> Delete
                 </button>
               </div>
             )}
+          </div>
 
-            {activeSubTab === 'upload' && !readOnly ? (
-              <>
-                <div style={{
-                  background: 'rgba(99, 102, 241, 0.1)',
-                  border: '1px solid rgba(99, 102, 241, 0.2)',
-                  borderRadius: '16px',
-                  padding: '1rem 1.5rem',
-                  marginBottom: '1.5rem',
-                  fontSize: '0.9rem',
-                  color: 'rgba(255, 255, 255, 0.7)'
-                }}>
-                  <p style={{margin: '0 0 0.5rem 0'}}>💡 <strong>File Size Recommendation:</strong></p>
-                  <p style={{margin: '0'}}>Maximum file size is 50MB. If uploading many students (1000+), consider splitting into multiple files for faster processing.</p>
-                </div>
-                
-                <div className="template-download-card mgb-lg">
-                  <div className="card-header">
-                    <Download size={20} />
-                    <span>1. Generate Template</span>
+          {/* Session Hero Banner */}
+          <div className="studio-hero-banner premium-glass mgb-xl">
+            <div className="banner-left">
+              <div className="banner-icon-box">
+                <FileSpreadsheet size={32} />
+              </div>
+              <div className="banner-titles">
+                {isEditingName ? (
+                  <div className="inline-rename-box">
+                    <input 
+                      value={newName} 
+                      onChange={e => setNewName(e.target.value)}
+                      autoFocus
+                      onKeyDown={e => e.key === 'Enter' && handleRenameSession()}
+                    />
+                    <PremiumButton size="small" onClick={handleRenameSession}>Save</PremiumButton>
+                    <button className="btn-cancel-mini" onClick={() => setIsEditingName(false)}>Cancel</button>
                   </div>
-                  <div className="card-body">
-                    <div className="form-group">
-                      <label>Active Context</label>
-                      <div className="active-context-pill">
-                        <Users size={14} /> {importSession.target_form_name}
-                      </div>
-                    </div>
-                    <div className="form-group">
-                      <label>Subject</label>
-                      <select 
-                        className="premium-select"
-                        value={selectedSubject} 
-                        onChange={e => setSelectedSubject(e.target.value)}
+                ) : (
+                  <div className="banner-title-row">
+                    <h2>{importSession.name}</h2>
+                    {!readOnly && (
+                      <button 
+                        className="btn-inline-edit"
+                        onClick={() => { setIsEditingName(true); setNewName(importSession.name); }}
+                        title="Rename Session"
                       >
-                        <option value="all">Multiple Subjects</option>
-                        {subjects
-                          .filter(sub => {
-                            // 1. Filter by Department
-                            const targetForm = forms.find(f => f.id === importSession.target_form);
-                            const matchesDept = !targetForm || !sub.department || sub.department === targetForm.department;
-                            
-                            // 2. Hide already uploaded subjects
-                            const alreadyUploaded = importedSubjects.some(is => is.id === sub.id);
-                            
-                            return matchesDept && !alreadyUploaded;
-                          })
-                          .map(sub => (
-                            <option key={sub.id} value={sub.id}>{sub.name}</option>
-                          ))
-                        }
-                      </select>
-                    </div>
-                    <button 
-                      className="btn-template-download" 
-                      onClick={handleDownloadTemplate}
-                      disabled={downloadingTemplate}
-                    >
-                      {downloadingTemplate ? (
-                        <><Loader2 className="spinner" size={16} /> Generating...</>
-                      ) : (
-                        <><Download size={16} /> Download Pre-populated Excel</>
-                      )}
-                    </button>
+                        <Edit2 size={14} />
+                      </button>
+                    )}
+                  </div>
+                )}
+                <div className="banner-meta-strip">
+                  <span className="meta-pill class-pill">
+                    <Users size={12} /> {importSession.target_form_name || 'General Form'}
+                  </span>
+                  <span className="meta-pill date-pill">
+                    <Calendar size={12} /> {formatDate(importSession.date_conducted)}
+                  </span>
+                  <span className="meta-pill scheme-pill">
+                    <Award size={12} /> {importSession.grading_system_name || 'Standard Scale'}
+                  </span>
+                </div>
+              </div>
+            </div>
+
+            <div className="banner-kpis">
+              <div className="studio-kpi-card">
+                <span className="kpi-label">Recorded Subjects</span>
+                <span className="kpi-num purple">{importedSubjects.length}</span>
+              </div>
+              <div className="studio-kpi-card">
+                <span className="kpi-label">Total Graded Records</span>
+                <span className="kpi-num blue">{importedSubjects.reduce((acc, curr) => acc + curr.count, 0)}</span>
+              </div>
+            </div>
+          </div>
+
+          {/* Segmented Sub-Tabs */}
+          <div className="studio-segmented-bar mgb-xl">
+            {!readOnly && (
+              <button 
+                className={`segmented-tab ${activeSubTab === 'upload' ? 'active' : ''}`}
+                onClick={() => {
+                  if (!hasSubscriptionFeature('mock_exam_excel')) {
+                    setUpsellFeature('mock_exam_excel');
+                    setPremiumUpsellModalOpen(true);
+                    return;
+                  }
+                  setActiveSubTab('upload');
+                }}
+              >
+                <Upload size={16} /> Ingest Results {!hasSubscriptionFeature('mock_exam_excel') && '🔒'}
+              </button>
+            )}
+            <button 
+              className={`segmented-tab ${activeSubTab === 'manage' ? 'active' : ''}`}
+              onClick={() => setActiveSubTab('manage')}
+            >
+              <Settings2 size={16} /> Managed Subjects ({importedSubjects.length})
+            </button>
+          </div>
+
+          {/* Sub-Tab 1: Upload Results */}
+          {activeSubTab === 'upload' && !readOnly && (
+            <div className="studio-upload-grid">
+              {/* Left Column: 1. Generate & Download Template */}
+              <div className="studio-card premium-glass">
+                <div className="card-header-clean">
+                  <div className="step-num">1</div>
+                  <div>
+                    <h4>Generate Template</h4>
+                    <p>Download a pre-populated Excel template configured with student admission numbers and subjects.</p>
                   </div>
                 </div>
 
-                <div className="upload-step">
-                  <div className="card-header">
-                    <Upload size={20} />
-                    <span>2. Upload Filled File</span>
+                <div className="card-body-clean">
+                  <div className="form-group">
+                    <label>Target Class</label>
+                    <div className="active-context-pill">
+                      <Users size={14} /> {importSession.target_form_name}
+                    </div>
                   </div>
+
+                  <div className="form-group">
+                    <label>Subject Ingestion Scope</label>
+                    <select 
+                      className="premium-select"
+                      value={selectedSubject} 
+                      onChange={e => setSelectedSubject(e.target.value)}
+                    >
+                      <option value="all">Multiple Subjects (Universal Grid)</option>
+                      {subjects
+                        .filter(sub => {
+                          const targetForm = forms.find(f => f.id === importSession.target_form);
+                          const matchesDept = !targetForm || !sub.department || sub.department === targetForm.department;
+                          const alreadyUploaded = importedSubjects.some(is => is.id === sub.id);
+                          return matchesDept && !alreadyUploaded;
+                        })
+                        .map(sub => (
+                          <option key={sub.id} value={sub.id}>{sub.name}</option>
+                        ))
+                      }
+                    </select>
+                  </div>
+
+                  <button 
+                    className="btn-generate-template" 
+                    onClick={handleDownloadTemplate}
+                    disabled={downloadingTemplate}
+                  >
+                    {downloadingTemplate ? (
+                      <><Loader2 className="spinner" size={16} /> Generating Template...</>
+                    ) : (
+                      <><Download size={16} /> Download Pre-Populated Excel</>
+                    )}
+                  </button>
+                </div>
+              </div>
+
+              {/* Right Column: 2. Upload & Ingest Results */}
+              <div className="studio-card premium-glass">
+                <div className="card-header-clean">
+                  <div className="step-num">2</div>
+                  <div>
+                    <h4>Ingest Results File</h4>
+                    <p>Upload your completed Excel or CSV file. The system will automatically detect format and run instant dry-run verification.</p>
+                  </div>
+                </div>
+
+                <div className="card-body-clean">
+                  <div className="file-size-callout">
+                    <p>💡 <strong>File Recommendations:</strong> Maximum file size is 50MB. Supports <code>.xlsx</code>, <code>.xls</code>, and <code>.csv</code> files.</p>
+                  </div>
+
                   <form onSubmit={handleImport}>
-                    <div className={`dropzone ${selectedFile ? 'has-file' : ''} mgt-sm`}>
+                    <div className={`studio-dropzone ${selectedFile ? 'has-file' : ''}`}>
                       <input 
                         type="file" 
-                        accept=".xlsx" 
+                        accept=".xlsx, .xls, .csv" 
                         onChange={e => {
                           const file = e.target.files[0];
                           if (!file) return;
                           
-                          // File size validation (max 50MB to prevent memory overload on Render)
-                          const maxSize = 50 * 1024 * 1024; // 50MB
+                          const maxSize = 50 * 1024 * 1024;
                           if (file.size > maxSize) {
-                            setError(`File too large! Maximum size is 50MB. Your file is ${(file.size / 1024 / 1024).toFixed(2)}MB. Please split into multiple files.`);
+                            setError(`File too large! Maximum size is 50MB.`);
                             setSelectedFile(null);
                             return;
                           }
                           
                           setError(null);
                           setSelectedFile(file);
-                          setPreviewData(null);
                           setImportResults(null);
+                          runPreviewVerification(file);
                         }}
                         id="mock-file-input"
                       />
                       <label htmlFor="mock-file-input">
-                        <Upload size={32} />
-                        <span>{selectedFile ? selectedFile.name : 'Select Excel Results File'}</span>
+                        <Upload size={38} className="drop-icon" />
+                        <div className="drop-text-group">
+                          <strong>{selectedFile ? selectedFile.name : 'Drag & Drop Results File or Click to Browse'}</strong>
+                          <span>Accepts .xlsx, .xls, or .csv with Single or Multiple Subjects</span>
+                        </div>
                       </label>
                     </div>
 
                     {importResults && (
-                      <div className="import-summary mgt-md">
-                        <div className="summary-item">
-                          <span className="label">Successfully Created:</span>
-                          <span className="val success">{importResults.created}</span>
-                        </div>
-                        <div className="summary-item">
-                          <span className="label">Updated Records:</span>
-                          <span className="val warning">{importResults.updated}</span>
-                        </div>
+                      <div className="import-summary-pill mgt-md">
+                        <CheckCircle2 size={16} className="text-emerald" />
+                        <span>Successfully ingested <strong>{importResults.created}</strong> new records and updated <strong>{importResults.updated}</strong> records!</span>
                       </div>
                     )}
 
                     <div className="upload-actions mgt-lg">
                       <PremiumButton 
-                        variant="secondary" 
+                        variant="primary" 
                         type="button"
                         onClick={handlePreview}
                         loading={previewing} 
@@ -672,73 +1134,74 @@ export default function MockSessions({ readOnly = false }) {
                         disabled={!selectedFile}
                         icon={<Eye size={16} />}
                       >
-                        Preview Data
+                        {previewing ? 'Verifying File...' : 'Verify & Preview Records'}
                       </PremiumButton>
                     </div>
                   </form>
                 </div>
+              </div>
+            </div>
+          )}
 
-              </>
-            ) : (
-              <div className="manage-data-view">
-                <div className="view-header mgb-lg">
-                  <div className="header-text">
-                    <h4 className="view-subtitle">Session Overview & Results</h4>
-                    <p className="text-dim text-xs">Review uploaded subjects and manage academic records for this session.</p>
-                  </div>
+          {/* Sub-Tab 2: Managed Subjects */}
+          {activeSubTab === 'manage' && (
+            <div className="studio-manage-view">
+              <div className="manage-header-row mgb-lg">
+                <div>
+                  <h4>Recorded Subjects Catalog</h4>
+                  <p className="text-dim text-sm">Review all academic subjects uploaded for this mock session and wipe records if necessary.</p>
                 </div>
+              </div>
 
-                <div className="stats-grid-mini mgb-lg">
-                  <div className="mini-stat-card premium-glass">
-                    <span className="s-label">Total Subjects</span>
-                    <span className="s-value">{importedSubjects.length}</span>
-                  </div>
-                  <div className="mini-stat-card premium-glass">
-                    <span className="s-label">Students Recorded</span>
-                    <span className="s-value">{importedSubjects.reduce((acc, curr) => acc + curr.count, 0)}</span>
-                  </div>
-                </div>
-                
-                <div className="imported-list">
+              {importedSubjects.length > 0 ? (
+                <div className="imported-subjects-grid">
                   {importedSubjects.map(item => (
-                    <div key={item.subject_id} className="imported-item premium-glass">
-                      <div className="item-info">
-                        <div className="subject-icon-box">
+                    <div key={item.subject_id} className="subject-record-card premium-glass">
+                      <div className="subject-card-left">
+                        <div className="subject-icon-pill">
                           <Book size={20} />
                         </div>
                         <div>
-                          <p className="subject-name">{item.subject__name}</p>
-                          <p className="record-count">{item.count} Student Records</p>
+                          <h5>{item.subject__name}</h5>
+                          <span className="record-count-badge">
+                            <Users size={12} /> {item.count} Student Records
+                          </span>
                         </div>
                       </div>
+
                       {!readOnly && (
                         <button 
-                          className="btn-wipe" 
+                          className="btn-wipe-subject" 
                           onClick={() => handleDeleteSubjectResults(item.subject_id)}
-                          title="Delete all results for this subject"
+                          title="Wipe all results for this subject"
                         >
-                          <Trash2 size={16} />
+                          <Trash2 size={15} />
                         </button>
                       )}
                     </div>
                   ))}
-
-                  {importedSubjects.length === 0 && (
-                    <div className="empty-state mini">
-                      <Settings2 size={48} className="text-dim" />
-                      <h3>No Results Yet</h3>
-                      <p>{readOnly ? 'No subject records exist for this session.' : 'Start by downloading a template and uploading results.'}</p>
-                    </div>
+                </div>
+              ) : (
+                <div className="directory-empty-state mini premium-glass">
+                  <Settings2 size={48} className="empty-icon text-dim" />
+                  <h3>No Results Ingested Yet</h3>
+                  <p>{readOnly ? 'No subject records exist for this session.' : 'Switch to the "Ingest Results" tab to upload your first results file.'}</p>
+                  {!readOnly && (
+                    <PremiumButton 
+                      variant="primary"
+                      size="sm"
+                      onClick={() => setActiveSubTab('upload')}
+                      icon={<Upload size={14} />}
+                    >
+                      Go to Ingest Results
+                    </PremiumButton>
                   )}
                 </div>
-              </div>
-            )}
-          </div>
-        )}
-      </div>
+              )}
+            </div>
+          )}
+        </div>
       )}
-    </div>
-  </>
+    </>
   );
 }
-

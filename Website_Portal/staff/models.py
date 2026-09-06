@@ -157,6 +157,7 @@ class StaffProfile(TenantAwareModel):
             )
         ]
         permissions = [
+            ("view_staff_records", "Can view staff profiles"),
             ("manage_staff_records", "Can manage staff profiles"),
             ("manage_staff_assignments", "Can manage staff form and subject assignments"),
         ]

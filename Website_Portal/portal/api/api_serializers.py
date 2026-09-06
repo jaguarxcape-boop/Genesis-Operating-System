@@ -99,6 +99,9 @@ class MeSerializer(serializers.ModelSerializer):
     admin_profile = AdminProfileSummarySerializer(read_only=True)
     permissions = serializers.SerializerMethodField()
     custom_roles = serializers.SerializerMethodField()
+    subscription_features = serializers.SerializerMethodField()
+    subscription_plan_name = serializers.SerializerMethodField()
+    subscription_features_detailed = serializers.SerializerMethodField()
 
     class Meta:
         model = User
@@ -118,6 +121,9 @@ class MeSerializer(serializers.ModelSerializer):
             'is_superuser',
             'permissions',
             'custom_roles',
+            'subscription_features',
+            'subscription_plan_name',
+            'subscription_features_detailed',
             'student_profile',
             'staff_profile',
             'admin_profile',
@@ -136,6 +142,23 @@ class MeSerializer(serializers.ModelSerializer):
         # Returns a list of custom role names assigned to the user
         return list(obj.roles.values_list('name', flat=True))
 
+    def get_subscription_features(self, obj):
+        school = getattr(obj, 'school', None)
+        if school and hasattr(school, 'subscription') and school.subscription.plan:
+            return list(school.subscription.plan.features.values_list('code', flat=True))
+        return []
+
+    def get_subscription_plan_name(self, obj):
+        school = getattr(obj, 'school', None)
+        if school and hasattr(school, 'subscription') and school.subscription.plan:
+            return school.subscription.plan.name
+        return "No Plan"
+
+    def get_subscription_features_detailed(self, obj):
+        school = getattr(obj, 'school', None)
+        if school and hasattr(school, 'subscription') and school.subscription.plan:
+            return list(school.subscription.plan.features.values('code', 'name', 'description'))
+        return []
 
 class PasswordChangeSerializer(serializers.Serializer):
     """

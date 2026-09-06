@@ -17,7 +17,7 @@ const SetupGuideSidebar = ({ isOpen, onClose, roadmap, readiness }) => {
     {
       id: 'foundation',
       title: 'Institutional Foundation',
-      icon: <Building2 className="u-w-5 u-h-5 u-text-primary-accent" />,
+      icon: <Building2 size={20} className="guide-group-icon guide-group-icon--foundation" />,
       items: [
         { id: 'logo', label: 'Institutional Logo', ready: roadmap?.logo_ready, path: PATHS.ADMIN.SETUP_WIZARD },
         { id: 'identity', label: 'Identity & Motto', ready: roadmap?.id_ready, path: PATHS.ADMIN.SETUP_WIZARD },
@@ -27,7 +27,7 @@ const SetupGuideSidebar = ({ isOpen, onClose, roadmap, readiness }) => {
     {
       id: 'temporal',
       title: 'Temporal Infrastructure',
-      icon: <Calendar className="u-w-5 u-h-5 u-text-accent-gold" />,
+      icon: <Calendar size={20} className="guide-group-icon guide-group-icon--temporal" />,
       items: [
         { id: 'year', label: 'Initialize Academic Year', ready: roadmap?.year_ready, path: PATHS.ADMIN.ACADEMICS_BASE + '?tab=years' },
         { id: 'term', label: 'Select Active Term', ready: roadmap?.term_ready, path: PATHS.ADMIN.ACADEMICS_BASE + '?tab=years' }
@@ -36,7 +36,7 @@ const SetupGuideSidebar = ({ isOpen, onClose, roadmap, readiness }) => {
     {
       id: 'academic',
       title: 'Academic Structure',
-      icon: <Library className="u-w-5 u-h-5 u-text-accent-emerald" />,
+      icon: <Library size={20} className="guide-group-icon guide-group-icon--academic" />,
       items: [
         { id: 'depts', label: 'Define Departments', ready: roadmap?.depts_ready, path: PATHS.ADMIN.ACADEMICS_BASE + '?tab=depts' },
         { id: 'forms', label: 'Register Classes', ready: roadmap?.forms_ready, path: PATHS.ADMIN.ACADEMICS_BASE + '?tab=forms' },
@@ -46,7 +46,7 @@ const SetupGuideSidebar = ({ isOpen, onClose, roadmap, readiness }) => {
     {
       id: 'governance',
       title: 'Governance & Staff',
-      icon: <Users className="u-w-5 u-h-5 u-text-accent-purple" />,
+      icon: <Users size={20} className="guide-group-icon guide-group-icon--governance" />,
       items: [
         { id: 'staff', label: 'Onboard Teachers', ready: roadmap?.staff_ready, path: PATHS.ADMIN.PEOPLE_BASE + '?tab=staff' },
         { id: 'hods', label: 'Appoint HODs', ready: roadmap?.hods_ready, path: PATHS.ADMIN.ACADEMICS_BASE + '?tab=depts' },
@@ -56,7 +56,7 @@ const SetupGuideSidebar = ({ isOpen, onClose, roadmap, readiness }) => {
     {
       id: 'operations',
       title: 'Operational Protocols',
-      icon: <Network className="u-w-5 u-h-5 u-text-accent-gold" />,
+      icon: <Network size={20} className="guide-group-icon guide-group-icon--operations" />,
       items: [
         { id: 'grading', label: 'Grading Weighting', ready: roadmap?.grading_ready, path: PATHS.ADMIN.GRADING_SETTINGS },
         { id: 'mapping', label: 'Course Assignments', ready: roadmap?.assignments_ready, path: PATHS.ADMIN.ASSIGNMENTS }
@@ -66,7 +66,7 @@ const SetupGuideSidebar = ({ isOpen, onClose, roadmap, readiness }) => {
     {
       id: 'population',
       title: 'Institutional Population',
-      icon: <GraduationCap className="u-w-5 u-h-5 u-text-primary-accent" />,
+      icon: <GraduationCap size={20} className="guide-group-icon guide-group-icon--population" />,
       items: [
         { id: 'students', label: 'Register Students', ready: roadmap?.students_ready, path: PATHS.ADMIN.PEOPLE_BASE + '?tab=students' },
         { id: 'enrollment', label: 'Class Placement', ready: roadmap?.enrollment_ready, path: PATHS.ADMIN.ENROLLMENTS }
@@ -111,7 +111,7 @@ const SetupGuideSidebar = ({ isOpen, onClose, roadmap, readiness }) => {
                 </div>
               </div>
               <button onClick={onClose} className="guide-close-btn">
-                <X className="u-w-5 u-h-5" />
+                <X size={20} />
               </button>
             </div>
 
@@ -125,7 +125,7 @@ const SetupGuideSidebar = ({ isOpen, onClose, roadmap, readiness }) => {
                       <div className="group-step-num">{gIdx + 1}</div>
                       <div className="group-icon-frame">{group.icon}</div>
                       <h4 className="group-title">{group.title}</h4>
-                      {group.items.every(i => i.ready) && <CheckCircle2 className="u-w-4 u-h-4 u-text-accent-emerald u-ml-auto" />}
+                      {group.items.every(i => i.ready) && <CheckCircle2 size={16} className="guide-complete-check" />}
                     </div>
                     <div className="group-items">
                       {group.items.map(item => (
@@ -142,7 +142,7 @@ const SetupGuideSidebar = ({ isOpen, onClose, roadmap, readiness }) => {
                             )}
                           </div>
                           <span className="item-label">{item.label}</span>
-                          <ArrowRight className="u-w-3 u-h-3 u-ml-auto u-opacity-0 u-group-hover-opacity-100 u-transition-opacity" />
+                          <ArrowRight size={12} className="item-arrow" />
                         </div>
                       ))}
                     </div>
@@ -152,7 +152,7 @@ const SetupGuideSidebar = ({ isOpen, onClose, roadmap, readiness }) => {
             </div>
 
             <div className="guide-footer">
-               <PremiumButton variant="glass" className="u-w-full" onClick={onClose}>
+               <PremiumButton variant="glass" fullWidth onClick={onClose}>
                  Pause Genesis Sequence
                </PremiumButton>
             </div>

@@ -9,6 +9,7 @@ from django.shortcuts import get_object_or_404
 from portal.mixins import TenantAwareManager
 from finance.billing_models import FeeCategory, FeeStructure, FeeItem, StudentCharge
 from finance.billing_engine import ChargeGenerationService
+from portal.api.permissions import HasRequiredPermission
 
 # --- Serializers ---
 
@@ -100,7 +101,15 @@ class StudentChargeSerializer(serializers.ModelSerializer):
 
 class FeeCategoryViewSet(viewsets.ModelViewSet):
     serializer_class = FeeCategorySerializer
-    permission_classes = [IsAuthenticated]
+    permission_classes = [IsAuthenticated, HasRequiredPermission]
+    required_permissions = {
+        'list': 'finance.manage_billing',
+        'retrieve': 'finance.manage_billing',
+        'create': 'finance.manage_billing',
+        'update': 'finance.manage_billing',
+        'partial_update': 'finance.manage_billing',
+        'destroy': 'finance.manage_billing',
+    }
 
     def get_queryset(self):
         school = get_school_from_request(self.request)
@@ -114,16 +123,19 @@ class FeeCategoryViewSet(viewsets.ModelViewSet):
 
     def check_permissions(self, request):
         super().check_permissions(request)
-        if request.method in ['POST', 'PUT', 'PATCH', 'DELETE']:
-            if not request.user.has_perm('finance.manage_fee_categories'):
-                self.permission_denied(request, message="You do not have permission to manage fee categories.")
-        else:
-            if not request.user.has_perm('finance.view_fee_categories'):
-                self.permission_denied(request, message="You do not have permission to view fee categories.")
+        return
 
 
 class FeeStructureViewSet(viewsets.ModelViewSet):
-    permission_classes = [IsAuthenticated]
+    permission_classes = [IsAuthenticated, HasRequiredPermission]
+    required_permissions = {
+        'list': 'finance.manage_billing',
+        'retrieve': 'finance.manage_billing',
+        'create': 'finance.manage_billing',
+        'update': 'finance.manage_billing',
+        'partial_update': 'finance.manage_billing',
+        'destroy': 'finance.manage_billing',
+    }
 
     def get_queryset(self):
         school = get_school_from_request(self.request)
@@ -142,23 +154,19 @@ class FeeStructureViewSet(viewsets.ModelViewSet):
 
     def check_permissions(self, request):
         super().check_permissions(request)
-        if request.method in ['POST', 'PUT', 'PATCH', 'DELETE']:
-            if not request.user.has_perm('finance.manage_fee_structures'):
-                self.permission_denied(request, message="You do not have permission to manage fee structures.")
-        else:
-            if not request.user.has_perm('finance.view_fee_structures'):
-                self.permission_denied(request, message="You do not have permission to view fee structures.")
+        return
 
 
 class StudentChargeViewSet(viewsets.ReadOnlyModelViewSet):
     serializer_class = StudentChargeSerializer
-    permission_classes = [IsAuthenticated]
+    permission_classes = [IsAuthenticated, HasRequiredPermission]
+    required_permissions = {
+        'list': 'finance.manage_billing',
+        'retrieve': 'finance.manage_billing',
+    }
 
     def check_permissions(self, request):
         super().check_permissions(request)
-        if getattr(request.user, 'role', None) != 'STUDENT':
-            if not request.user.has_perm('finance.view_student_charges'):
-                self.permission_denied(request, message="You do not have permission to view student charges.")
 
     def get_queryset(self):
         school = get_school_from_request(self.request)
@@ -197,12 +205,10 @@ class GenerateChargesAPIView(APIView):
     POST /api/finance/fee-structures/<id>/generate-charges/
     Body: {"action": "preview" | "execute"}
     """
-    permission_classes = [IsAuthenticated]
+    permission_classes = [IsAuthenticated, HasRequiredPermission]
+    required_permissions = {'POST': 'finance.manage_billing'}
 
     def post(self, request, pk):
-        if not request.user.has_perm('finance.generate_student_charges'):
-            return Response({"error": "Permission denied."}, status=status.HTTP_403_FORBIDDEN)
-
         school = get_school_from_request(request)
         if not school:
             return Response({"error": "School context missing."}, status=status.HTTP_400_BAD_REQUEST)

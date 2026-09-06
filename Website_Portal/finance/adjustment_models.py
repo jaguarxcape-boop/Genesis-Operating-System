@@ -14,7 +14,10 @@ class FinancialAdjustment(FinanceTenantAwareModel):
         FIXED_AMOUNT = 'FIXED_AMOUNT', 'Fixed Amount Discount'
         PERCENTAGE = 'PERCENTAGE', 'Percentage Discount'
         SCHOLARSHIP = 'SCHOLARSHIP', 'Scholarship'
+        STAFF_WARD = 'STAFF_WARD', 'Staff Ward Concession'
+        COMPASSION = 'COMPASSION', 'Compassion / Hardship'
         WAIVER = 'WAIVER', 'Fee Waiver'
+        PROMOTIONAL = 'PROMOTIONAL', 'Promotional Discount'
         CREDIT = 'CREDIT', 'Financial Credit'
         ADMIN = 'ADMIN', 'Administrative Adjustment'
 
@@ -54,10 +57,10 @@ class FinancialAdjustment(FinanceTenantAwareModel):
     def clean(self):
         from django.core.exceptions import ValidationError
         super().clean()
-        if self.adjustment_type == self.AdjustmentType.PERCENTAGE:
+        if self.adjustment_type == self.AdjustmentType.PERCENTAGE or (self.percentage and not self.amount):
             if not self.percentage or self.percentage <= 0 or self.percentage > 100:
                 raise ValidationError({"percentage": "Percentage must be between 0 and 100 for percentage adjustments."})
-        elif self.adjustment_type != self.AdjustmentType.PERCENTAGE:
+        else:
             if not self.amount or self.amount <= 0:
                 raise ValidationError({"amount": "Amount must be strictly positive for fixed amount adjustments."})
 

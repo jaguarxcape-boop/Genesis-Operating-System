@@ -9,6 +9,7 @@ from rest_framework.permissions import IsAuthenticated
 from django.utils import timezone
 
 from portal.tenant_context import get_current_school_id
+from portal.api.permissions import HasRequiredPermission
 
 
 class AdminReportCardTemplatesView(APIView):
@@ -18,7 +19,8 @@ class AdminReportCardTemplatesView(APIView):
     template registry is introduced.
     """
 
-    permission_classes = [IsAuthenticated]
+    permission_classes = [IsAuthenticated, HasRequiredPermission]
+    required_permissions = {'GET': 'academics.manage_grading'}
 
     def get(self, request):
         school_id = get_current_school_id()
@@ -99,7 +101,8 @@ class AdminReportCardTemplatePreviewView(APIView):
       - term_id (optional)
     """
 
-    permission_classes = [IsAuthenticated]
+    permission_classes = [IsAuthenticated, HasRequiredPermission]
+    required_permissions = {'GET': 'academics.manage_grading'}
 
     def get(self, request):
         school_id = get_current_school_id()
@@ -208,14 +211,12 @@ class AdminSetReportCardTemplateView(APIView):
     """Admin API: Persists the chosen template id to the school record.
     Body: { "template_id": "student-modern" }
     """
-    permission_classes = [IsAuthenticated]
+    permission_classes = [IsAuthenticated, HasRequiredPermission]
+    required_permissions = {'PATCH': 'academics.manage_grading'}
 
     VALID_TEMPLATES = {'standard-classic', 'student-modern'}
 
     def patch(self, request):
-        if request.user.role != 'ADMIN':
-            return Response({'detail': 'Forbidden.'}, status=403)
-            
         template_id = request.data.get('template_id')
         if template_id not in self.VALID_TEMPLATES:
             return Response({'detail': f'Unknown template_id: {template_id}'}, status=400)

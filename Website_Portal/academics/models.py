@@ -485,6 +485,20 @@ class Department(TenantAwareModel):
     def __str__(self):
         return f"{self.name} [{self.get_category_display()}]"
 
+    def delete(self, using=None, keep_parents=False):
+        """Soft delete the department and cascade soft-delete to its child forms and subjects."""
+        from django.utils import timezone
+        now = timezone.now()
+        self.is_deleted = True
+        self.deleted_at = now
+        self.save(update_fields=['is_deleted', 'deleted_at'])
+
+        for form in self.forms.filter(is_deleted=False):
+            form.delete(using=using, keep_parents=keep_parents)
+
+        for subject in self.subjects.filter(is_deleted=False):
+            subject.delete(using=using, keep_parents=keep_parents)
+
     class Meta:
         db_table = 'portal_department'
         permissions = [
@@ -505,6 +519,8 @@ class SchoolForm(TenantAwareModel):
     capacity = models.IntegerField(default=40, help_text="Maximum number of students for this class.")
 
     def __str__(self):
+        if not self.department_id:
+            return f"[NO DEPT] {self.name}"
         dept_code = self.department.name if self.department else "NO DEPT"
         return f"[{dept_code}] {self.name}"
 
@@ -526,6 +542,21 @@ class SchoolForm(TenantAwareModel):
             except SchoolForm.DoesNotExist:
                 pass
         super().clean()
+
+    def delete(self, using=None, keep_parents=False):
+        """Soft delete the class and deactivate associated active teacher assignments."""
+        from django.utils import timezone
+        now = timezone.now()
+        self.is_deleted = True
+        self.deleted_at = now
+        self.save(update_fields=['is_deleted', 'deleted_at'])
+
+        try:
+            from staff.models import FormAssignment, SubjectAssignment
+            FormAssignment.objects.filter(form=self, is_active=True).update(is_active=False)
+            SubjectAssignment.objects.filter(form=self).delete()
+        except Exception:
+            pass
 
     class Meta:
         db_table = 'portal_schoolform'
@@ -579,6 +610,20 @@ class Subject(TenantAwareModel):
             self.is_elective = True
         super().save(*args, **kwargs)
 
+    def delete(self, using=None, keep_parents=False):
+        """Soft delete the subject and clean up active teacher assignments."""
+        from django.utils import timezone
+        now = timezone.now()
+        self.is_deleted = True
+        self.deleted_at = now
+        self.save(update_fields=['is_deleted', 'deleted_at'])
+
+        try:
+            from staff.models import SubjectAssignment
+            SubjectAssignment.objects.filter(subject=self).delete()
+        except Exception:
+            pass
+
     class Meta:
         db_table = 'portal_subject'
         constraints = [
@@ -620,7 +665,7 @@ class Timetable(TenantAwareModel):
 
         if self.teacher_id and self.day_of_week and self.start_time and self.end_time:
             # Prevent teacher double-booking globally across ANY class at that time
-            overlapping_teacher = Timetable.objects.filter(
+            overlapping_teacher = Timetable.unfiltered_objects.filter(
                 term=self.term,
                 teacher=self.teacher,
                 day_of_week=self.day_of_week,
@@ -634,7 +679,7 @@ class Timetable(TenantAwareModel):
 
         if self.form_id and self.day_of_week and self.start_time and self.end_time:
             # Prevent a class from having two overlapping subjects
-            overlapping_form = Timetable.objects.filter(
+            overlapping_form = Timetable.unfiltered_objects.filter(
                 term=self.term,
                 form=self.form,
                 day_of_week=self.day_of_week,

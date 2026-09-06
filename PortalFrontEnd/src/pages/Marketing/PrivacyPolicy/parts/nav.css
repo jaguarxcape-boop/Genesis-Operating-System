@@ -1,0 +1,223 @@
+/*
+  GENESIS OS — PRIVACY POLICY PAGE STYLES
+  Inherits design tokens from LandingPage.css
+  Dark glassmorphism — industrial premium aesthetic
+  Fully responsive: 320px → 1440px+
+*/
+
+/* ══════════════════════════════════════════
+   ROOT & LAYOUT
+══════════════════════════════════════════ */
+.pp-root {
+  min-height: 100vh;
+  background-color: hsl(var(--bg-dark));
+  color: hsl(var(--text-primary));
+  font-family: var(--font-main);
+  position: relative;
+  overflow-x: hidden;
+}
+
+/* Atmospheric glows — reduced on small screens for perf */
+.pp-glow {
+  position: fixed;
+  border-radius: 50%;
+  pointer-events: none;
+  z-index: 0;
+  filter: blur(120px);
+}
+.pp-glow-1 {
+  width: 600px;
+  height: 600px;
+  top: -200px;
+  right: -100px;
+  background: hsla(189, 94%, 43%, 0.06);
+}
+.pp-glow-2 {
+  width: 500px;
+  height: 500px;
+  bottom: 10%;
+  left: -150px;
+  background: hsla(239, 84%, 67%, 0.05);
+}
+
+/* ══════════════════════════════════════════
+   TOP NAVIGATION BAR
+══════════════════════════════════════════ */
+.pp-topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 5%;
+  height: 64px;
+  position: sticky;
+  top: 0;
+  z-index: 200;
+  backdrop-filter: blur(24px);
+  -webkit-backdrop-filter: blur(24px);
+  background: hsla(222, 47%, 2%, 0.9);
+  border-bottom: 1px solid var(--glass-border);
+  gap: 1rem;
+}
+
+.pp-back-btn {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  background: hsla(0, 0%, 100%, 0.05);
+  border: 1px solid var(--glass-border);
+  color: hsl(var(--text-secondary));
+  border-radius: 10px;
+  padding: 0.5rem 1rem;
+  font-size: 0.875rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  font-family: var(--font-main);
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+.pp-back-btn:hover {
+  background: hsla(189, 94%, 53%, 0.1);
+  border-color: hsla(var(--cyan-400), 0.35);
+  color: hsl(var(--cyan-400));
+}
+
+.pp-topbar-brand {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-family: var(--font-heading);
+  font-size: 1.2rem;
+  font-weight: 800;
+  /* Sits in the middle — takes remaining space */
+  flex: 1;
+  justify-content: center;
+}
+.pp-brand-icon { color: hsl(var(--cyan-400)); flex-shrink: 0; }
+
+/* Mobile TOC toggle — hidden on desktop */
+.pp-toc-toggle {
+  display: none;
+  align-items: center;
+  gap: 0.4rem;
+  background: hsla(189, 94%, 43%, 0.1);
+  border: 1px solid hsla(189, 94%, 43%, 0.2);
+  color: hsl(var(--cyan-400));
+  border-radius: 10px;
+  padding: 0.5rem 0.875rem;
+  font-size: 0.8rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  font-family: var(--font-main);
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+.pp-toc-toggle:hover {
+  background: hsla(189, 94%, 43%, 0.18);
+}
+
+/* ══════════════════════════════════════════
+   MOBILE TOC DRAWER
+══════════════════════════════════════════ */
+.pp-toc-overlay {
+  position: fixed;
+  inset: 0;
+  background: hsla(222, 47%, 2%, 0.7);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  z-index: 500;
+  display: flex;
+  align-items: flex-end;   /* bottom sheet on mobile */
+  justify-content: stretch;
+  animation: overlayFadeIn 0.2s ease;
+}
+@keyframes overlayFadeIn {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+
+.pp-toc-drawer {
+  width: 100%;
+  max-height: 80vh;
+  background: linear-gradient(160deg, hsl(222, 47%, 5%), hsl(222, 47%, 3%));
+  border: 1px solid var(--glass-border);
+  border-bottom: none;
+  border-radius: 24px 24px 0 0;
+  padding: 1.5rem 1.25rem 2rem;
+  overflow-y: auto;
+  animation: drawerSlideUp 0.28s cubic-bezier(0.4, 0, 0.2, 1);
+}
+@keyframes drawerSlideUp {
+  from { transform: translateY(100%); opacity: 0; }
+  to   { transform: translateY(0);    opacity: 1; }
+}
+
+.pp-toc-drawer-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 1.25rem;
+  padding-bottom: 1rem;
+  border-bottom: 1px solid var(--glass-border);
+}
+.pp-toc-drawer-header span {
+  font-family: var(--font-heading);
+  font-size: 1rem;
+  font-weight: 700;
+  color: hsl(var(--text-primary));
+}
+.pp-toc-drawer-close {
+  background: hsla(0, 0%, 100%, 0.06);
+  border: 1px solid var(--glass-border);
+  color: hsl(var(--text-secondary));
+  border-radius: 50%;
+  width: 36px;
+  height: 36px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+.pp-toc-drawer-close:hover {
+  background: hsla(189, 94%, 43%, 0.12);
+  color: hsl(var(--cyan-400));
+}
+
+.pp-toc-drawer-nav {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  margin-bottom: 1.5rem;
+}
+.pp-toc-drawer-item {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  background: transparent;
+  border: none;
+  color: hsl(var(--text-secondary));
+  font-size: 0.9rem;
+  font-weight: 500;
+  padding: 0.75rem 0.875rem;
+  border-radius: 12px;
+  cursor: pointer;
+  text-align: left;
+  transition: all 0.2s ease;
+  font-family: var(--font-main);
+  width: 100%;
+}
+.pp-toc-drawer-item:hover {
+  background: hsla(189, 94%, 53%, 0.08);
+  color: hsl(var(--cyan-400));
+}
+.pp-toc-drawer-item .pp-toc-arrow {
+  margin-left: auto;
+  opacity: 0.4;
+}
+
+.pp-toc-drawer-badge {
+  margin-top: 0.5rem;
+}
+

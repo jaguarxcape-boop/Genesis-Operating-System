@@ -73,3 +73,10 @@ export async function studentGetRemarks() {
 export function studentGetReportCardPrintUrl(yearId, termId) {
   return `${window.API_BASE_URL || ''}/student/report-card/print/?year_id=${yearId}&term_id=${termId}`
 }
+
+/**
+ * Get student performance analytics, optionally including the AI coach.
+ */
+export async function studentGetAnalytics(includeAi = false) {
+  return apiGet(`/student/analytics/?include_ai=${includeAi ? '1' : '0'}`)
+}

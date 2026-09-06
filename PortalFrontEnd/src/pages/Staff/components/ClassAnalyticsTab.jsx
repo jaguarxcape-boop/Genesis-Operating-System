@@ -1,22 +1,32 @@
 import React, { useState, useEffect } from 'react'
-import { 
-  BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, 
+import {
+  BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer,
   LineChart, Line, Cell
 } from 'recharts'
-import { 
-  TrendingUp, 
-  AlertTriangle, 
-  Users, 
-  CheckCircle2, 
+import {
+  TrendingUp,
+  AlertTriangle,
+  CheckCircle2,
   Award,
   TrendingDown,
   Activity,
   AlertCircle,
-  ArrowDown,
   BookOpen,
-  BarChart3
+  BarChart3,
+  Sparkles,
+  ChevronDown,
+  ChevronUp,
+  Bot,
+  Lightbulb,
+  Target,
+  ShieldCheck,
+  Info,
+  Users
 } from 'lucide-react'
-import { teacherGetClassAnalytics } from '../../../api/staff/teacher'
+import { teacherGetClassAnalytics, teacherGetClassAnalyticsAI } from '../../../api/staff/teacher'
+import { usePremiumNotification } from '../../../context/PremiumNotificationProvider'
+import AIRotatingPulseLoader from '../../../components/Common/AIRotatingPulseLoader'
+import './ClassAnalyticsTab.css'
 
 const FLAG_CONFIG = {
   FAILING:   { icon: AlertCircle,   color: '#ef4444', bg: '#fee2e2', label: 'Failing' },
@@ -24,10 +34,24 @@ const FLAG_CONFIG = {
   EXAM_RISK: { icon: AlertTriangle, color: '#f97316', bg: '#ffedd5', label: 'Exam Risk' },
 }
 
+const STATUS_CLASS = {
+  FAILING:   'status-failing',
+  SLIPPING:  'status-slipping',
+  EXAM_RISK: 'status-exam-risk',
+}
+
+const CHART_COLORS = ['#06b6d4', '#0891b2', '#0e7490', '#155e75', '#164e63']
+const PCT_COLORS = { fail: '#ef4444', warn: '#f59e0b', good: '#10b981', none: '#94a3b8' }
+
 export default function ClassAnalyticsTab({ assignmentId, type }) {
+  const { notify } = usePremiumNotification()
   const [data, setData] = useState(null)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState(null)
+  const [aiAnalysis, setAiAnalysis] = useState(null)
+  const [aiLoading, setAiLoading] = useState(false)
+  const [aiError, setAiError] = useState(null)
+  const [trendsOpen, setTrendsOpen] = useState(false)
 
   useEffect(() => {
     const fetchAnalytics = async () => {
@@ -46,390 +70,445 @@ export default function ClassAnalyticsTab({ assignmentId, type }) {
   }, [assignmentId, type])
 
   if (loading) return (
-    <div className="analytics-loading" style={{ padding: '40px', textAlign: 'center' }}>
-      <div className="modern-spinner"></div>
-      <p style={{ marginTop: '16px', color: '#64748b' }}>Analyzing class performance...</p>
+    <div className="analytics-loading">
+      <div className="modern-spinner" />
+      <p>Analyzing class performance...</p>
     </div>
   )
 
   if (error || !data) return (
-    <div className="analytics-error" style={{ padding: '40px', textAlign: 'center' }}>
-      <AlertTriangle size={48} color="#ef4444" style={{ margin: '0 auto 16px' }} />
+    <div className="analytics-error">
+      <AlertTriangle size={48} />
       <h3>Analytics Unavailable</h3>
-      <p style={{ color: '#64748b' }}>{error || 'No performance data recorded yet for this class.'}</p>
+      <p>{error || 'No performance data recorded yet for this class.'}</p>
     </div>
   )
 
   const { overview, entry_progress, component_performance, distribution, flagged_students, top_performers, trajectory, comparison, current_form } = data
 
-  const BAR_COLORS = ['#06b6d4', '#0891b2', '#0e7490', '#155e75', '#164e63']
-
-  // Color based on percentage
-  const getPctColor = (pct) => {
-    if (pct === null || pct === undefined) return '#94a3b8'
-    if (pct >= 70) return '#10b981'
-    if (pct >= 50) return '#f59e0b'
-    return '#ef4444'
+  const generateAIAnalysis = async () => {
+    try {
+      setAiLoading(true)
+      setAiError(null)
+      const response = await teacherGetClassAnalyticsAI(assignmentId, type)
+      setAiAnalysis(response.analysis)
+      if (response.cached) {
+        notify(response.message || 'No data has changed. Showing the latest saved AI analysis.', 'info')
+      } else {
+        notify('AI analysis generated and saved for the current grade data.', 'success')
+      }
+    } catch (err) {
+      setAiError(err?.message || 'Unable to generate qualitative analysis.')
+    } finally {
+      setAiLoading(false)
+    }
   }
 
-  return (
-    <div className="class-analytics-tab" style={{ padding: '0' }}>
-      
-      {/* ============================================= */}
-      {/* SECTION 1: Entry Progress */}
-      {/* ============================================= */}
-      <div className="glass-panel" style={{ padding: '20px', marginBottom: '20px' }}>
-        <h3 style={{ margin: '0 0 16px', fontSize: '0.9rem', fontWeight: 700, display: 'flex', alignItems: 'center', gap: '8px' }}>
-          <CheckCircle2 size={18} style={{ color: '#0891b2' }} />
-          Entry Progress
-        </h3>
-        <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
-          {entry_progress.map(ep => {
-            const pct = ep.total > 0 ? Math.round((ep.entered / ep.total) * 100) : 0
-            const isComplete = ep.entered === ep.total && ep.total > 0
-            return (
-              <div key={ep.field} style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
-                <span style={{ fontSize: '0.8rem', fontWeight: 600, color: '#64748b', minWidth: '90px', textAlign: 'right' }}>
-                  {ep.label}
-                </span>
-                <div style={{ flex: 1, height: '8px', borderRadius: '4px', background: 'rgba(148, 163, 184, 0.15)', overflow: 'hidden' }}>
-                  <div style={{ 
-                    width: `${pct}%`, height: '100%', borderRadius: '4px', 
-                    background: isComplete ? '#10b981' : pct > 0 ? '#0891b2' : 'transparent',
-                    transition: 'width 0.5s ease'
-                  }} />
-                </div>
-                <span style={{ fontSize: '0.75rem', fontWeight: 700, color: isComplete ? '#10b981' : '#64748b', minWidth: '55px' }}>
-                  {ep.entered}/{ep.total}
-                </span>
-              </div>
-            )
-          })}
-        </div>
-      </div>
+        const getPctColor = (pct) => {
+    if (pct === null || pct === undefined) return PCT_COLORS.none
+    if (pct >= 70) return PCT_COLORS.good
+    if (pct >= 50) return PCT_COLORS.warn
+    return PCT_COLORS.fail
+  }
 
-      {/* ============================================= */}
-      {/* SECTION 2: Overview KPIs */}
-      {/* ============================================= */}
-      <div style={{ 
-        display: 'grid', 
-        gridTemplateColumns: 'repeat(auto-fit, minmax(140px, 1fr))', 
-        gap: '12px', 
-        marginBottom: '20px' 
-      }}>
-        <div className="stat-card glass-panel" style={{ padding: '16px' }}>
-          <p style={{ margin: 0, fontSize: '0.65rem', color: '#64748b', fontWeight: 600, letterSpacing: '0.05em' }}>COMPLETION</p>
-          <h2 style={{ margin: '4px 0 0', fontSize: '1.5rem', fontWeight: 800 }}>
-            {overview.completed}<span style={{ fontSize: '0.9rem', fontWeight: 500, color: '#94a3b8' }}>/{overview.total_roster}</span>
-          </h2>
-        </div>
-        <div className="stat-card glass-panel" style={{ padding: '16px' }}>
-          <p style={{ margin: 0, fontSize: '0.65rem', color: '#64748b', fontWeight: 600, letterSpacing: '0.05em' }}>CLASS AVG</p>
-          <h2 style={{ margin: '4px 0 0', fontSize: '1.5rem', fontWeight: 800, color: overview.average !== null ? getPctColor(overview.average) : '#94a3b8' }}>
-            {overview.average !== null ? `${overview.average}%` : '—'}
-          </h2>
-        </div>
-        <div className="stat-card glass-panel" style={{ padding: '16px' }}>
-          <p style={{ margin: 0, fontSize: '0.65rem', color: '#64748b', fontWeight: 600, letterSpacing: '0.05em' }}>PASS RATE</p>
-          <h2 style={{ margin: '4px 0 0', fontSize: '1.5rem', fontWeight: 800, color: overview.pass_rate !== null ? getPctColor(overview.pass_rate) : '#94a3b8' }}>
-            {overview.pass_rate !== null ? `${overview.pass_rate}%` : '—'}
-          </h2>
-        </div>
-        <div className="stat-card glass-panel" style={{ padding: '16px' }}>
-          <p style={{ margin: 0, fontSize: '0.65rem', color: '#64748b', fontWeight: 600, letterSpacing: '0.05em' }}>NEEDS ATTENTION</p>
-          <h2 style={{ margin: '4px 0 0', fontSize: '1.5rem', fontWeight: 800, color: overview.needs_attention > 0 ? '#ef4444' : '#10b981' }}>
-            {overview.needs_attention}
-          </h2>
-        </div>
+  const renderFlaggedStudents = () => (
+    <section className="analytics-section flagged-students">
+      <div className="section-header">
+        <h2><AlertCircle size={20} /> Students to Watch</h2>
       </div>
+      {flagged_students.length === 0 ? (
+        <p className="empty-state">No students need immediate attention. Well done.</p>
+      ) : (
+        <ul className="student-flag-list">
+          {flagged_students.map(s => (
+            <li key={s.id} className="flag-row">
+              {s.flags && s.flags.length > 0 ? s.flags.map((f, i) => {
+                const cfg = FLAG_CONFIG[f.type] || FLAG_CONFIG.FAILING
+                const Icon = cfg.icon
+                return (
+                  <span key={i} className="flag-badge" style={{ background: cfg.bg, color: cfg.color }}>
+                    <Icon size={12} /> {cfg.label}
+                  </span>
+                )
+              }) : (
+                <span className="status-dot status-exam-risk" />
+              )}
+              <span className="student-name">{s.name}</span>
+              <span className="student-score">{s.score !== null ? `${s.score}%` : '\u2014'}</span>
+            </li>
+          ))}
+        </ul>
+      )}
+    </section>
+  )
 
-      {/* ============================================= */}
-      {/* SECTION 3: Component Performance + Trajectory */}
-      {/* ============================================= */}
-      <div style={{ 
-        display: 'grid', 
-        gridTemplateColumns: window.innerWidth < 768 ? '1fr' : '1fr 1fr', 
-        gap: '20px', 
-        marginBottom: '20px' 
-      }}>
-        {/* Component Performance Bar Chart */}
-        <div className="glass-panel" style={{ padding: '20px', overflow: 'hidden' }}>
-          <h3 style={{ margin: '0 0 16px', fontSize: '0.9rem', fontWeight: 700, display: 'flex', alignItems: 'center', gap: '8px' }}>
-            <BarChart3 size={18} style={{ color: '#0891b2' }} />
-            Component Breakdown
-          </h3>
-          <div style={{ height: '220px', width: '100%' }}>
-            <ResponsiveContainer width="99%" height="100%">
-              <BarChart 
-                data={component_performance.filter(c => c.percentage !== null)} 
-                margin={{ top: 5, right: 10, left: -15, bottom: 0 }}
-              >
-                <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="rgba(255,255,255,0.05)" />
-                <XAxis 
-                  dataKey="label" 
-                  axisLine={false} 
-                  tickLine={false} 
-                  tick={{ fontSize: 10, fontWeight: 600, fill: '#64748b' }} 
-                />
-                <YAxis 
-                  domain={[0, 100]}
-                  axisLine={false} 
-                  tickLine={false} 
-                  tick={{ fontSize: 10, fill: '#64748b' }}
-                  tickFormatter={(v) => `${v}%`}
-                />
-                <Tooltip 
-                  cursor={{ fill: 'rgba(255,255,255,0.05)' }}
-                  contentStyle={{ borderRadius: '12px', background: '#1e293b', border: '1px solid rgba(255,255,255,0.1)', boxShadow: '0 10px 25px -5px rgba(0,0,0,0.5)' }}
-                  labelStyle={{ color: '#fff', fontWeight: 800, marginBottom: '4px' }}
-                  formatter={(value, name, props) => {
-                    const item = props.payload
-                    return [`${item.class_avg}/${item.max_score} (${value}%)`, 'Class Avg']
+  const renderTopPerformers = () => (
+    <section className="analytics-section top-performers">
+      <div className="section-header">
+        <h2><Award size={20} /> Top Performers</h2>
+      </div>
+      {top_performers.length === 0 ? (
+        <p className="empty-state">No completed grades yet.</p>
+      ) : (
+        <ul className="top-performer-list">
+          {top_performers.map((s, idx) => (
+            <li key={s.id} className="top-performer-row">
+              <span className="rank-badge" style={{ background: idx === 0 ? '#fef3c7' : '#ecfeff', color: idx === 0 ? '#d97706' : '#0891b2' }}>
+                {idx + 1}
+              </span>
+              <span className="student-name">{s.name}</span>
+              <span className="student-score" style={{ color: '#10b981' }}>Score: {s.score}%</span>
+            </li>
+          ))}
+        </ul>
+      )}
+    </section>
+  )
+  const renderStatCards = () => (
+    <div className="stat-cards-grid">
+      <div className="stat-card">
+        <span className="stat-label">Class Average</span>
+        <span className="stat-value">{overview?.average !== null ? `${overview?.average}%` : '\u2014'}</span>
+      </div>
+      <div className="stat-card">
+        <span className="stat-label">Students to Watch</span>
+        <span className="stat-value">{flagged_students.length}</span>
+      </div>
+      <div className="stat-card">
+        <span className="stat-label">Top Performer</span>
+        <span className="stat-value">{top_performers.length > 0 ? top_performers[0].name : '\u2014'}</span>
+      </div>
+    </div>
+  )
+
+  const renderEntryProgress = () => (
+    <section className="analytics-section entry-progress">
+      <div className="section-header">
+        <h2><CheckCircle2 size={20} /> Marks Entered</h2>
+      </div>
+      <div className="progress-list">
+        {entry_progress.map(ep => {
+          const pct = ep.total > 0 ? Math.round((ep.entered / ep.total) * 100) : 0
+          const isComplete = ep.entered === ep.total && ep.total > 0
+          return (
+            <div key={ep.field} className="progress-item">
+              <span className="progress-label">{ep.label}</span>
+              <div className="progress-track">
+                <div
+                  className="progress-fill"
+                  style={{
+                    width: `${pct}%`,
+                    background: isComplete ? PCT_COLORS.good : '#0891b2',
                   }}
                 />
-                <Bar dataKey="percentage" radius={[6, 6, 0, 0]}>
-                  {component_performance.filter(c => c.percentage !== null).map((entry, index) => (
-                    <Cell key={`cell-${index}`} fill={getPctColor(entry.percentage)} />
-                  ))}
-                </Bar>
-              </BarChart>
-            </ResponsiveContainer>
-          </div>
-        </div>
-
-        {/* Within-Term Trajectory */}
-        <div className="glass-panel" style={{ padding: '20px', overflow: 'hidden' }}>
-          <h3 style={{ margin: '0 0 16px', fontSize: '0.9rem', fontWeight: 700, display: 'flex', alignItems: 'center', gap: '8px' }}>
-            <TrendingUp size={18} style={{ color: '#0891b2' }} />
-            Within-Term Trajectory
-          </h3>
-          <div style={{ height: '220px', width: '100%' }}>
-            {trajectory.length > 1 ? (
-              <ResponsiveContainer width="99%" height="100%">
-                <LineChart data={trajectory} margin={{ top: 5, right: 10, left: -15, bottom: 0 }}>
-                  <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="rgba(255,255,255,0.05)" />
-                  <XAxis dataKey="label" axisLine={false} tickLine={false} tick={{ fontSize: 10, fill: '#64748b' }} />
-                  <YAxis 
-                    domain={[0, 100]} 
-                    axisLine={false} 
-                    tickLine={false} 
-                    tick={{ fontSize: 10, fill: '#64748b' }}
-                    tickFormatter={(v) => `${v}%`}
-                  />
-                  <Tooltip 
-                    contentStyle={{ borderRadius: '12px', background: '#1e293b', border: '1px solid rgba(255,255,255,0.1)' }}
-                    labelStyle={{ color: '#fff', fontWeight: 800 }}
-                    formatter={(value) => [`${value}%`, 'Class Avg']}
-                  />
-                  <Line 
-                    type="monotone" 
-                    dataKey="value" 
-                    stroke="#0891b2" 
-                    strokeWidth={3} 
-                    dot={{ r: 5, fill: '#0891b2', strokeWidth: 2, stroke: '#fff' }}
-                    activeDot={{ r: 7 }}
-                  />
-                </LineChart>
-              </ResponsiveContainer>
-            ) : (
-              <div style={{ height: '100%', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#94a3b8', fontSize: '0.85rem' }}>
-                Enter at least 2 components to see the trajectory.
               </div>
-            )}
-          </div>
-        </div>
+              <span className="progress-count">{ep.entered}/{ep.total}</span>
+            </div>
+          )
+        })}
       </div>
-
-      {/* ============================================= */}
-      {/* SECTION 4: Flagged Students + Top Performers */}
-      {/* ============================================= */}
-      <div style={{ 
-        display: 'grid', 
-        gridTemplateColumns: window.innerWidth < 1024 ? '1fr' : '1fr 1fr', 
-        gap: '20px',
-        marginBottom: '20px'
-      }}>
-        {/* Flagged Students (Smart "Who Needs Help") */}
-        <div className="glass-panel" style={{ padding: '20px' }}>
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px' }}>
-            <h3 style={{ margin: 0, fontSize: '0.9rem', fontWeight: 700, display: 'flex', alignItems: 'center', gap: '8px' }}>
-              <AlertTriangle size={18} color="#ef4444" />
-              Needs Attention
-            </h3>
-            {flagged_students.length > 0 && (
-              <span style={{ fontSize: '0.7rem', fontWeight: 700, color: '#ef4444', background: 'rgba(239, 68, 68, 0.1)', padding: '2px 8px', borderRadius: '12px' }}>
-                {flagged_students.length} FLAGGED
-              </span>
-            )}
-          </div>
-          <div style={{ maxHeight: '320px', overflowY: 'auto' }}>
-            {flagged_students.length > 0 ? flagged_students.map(s => (
-              <div key={s.id} style={{ 
-                padding: '12px', marginBottom: '8px', borderRadius: '10px',
-                background: 'rgba(255,255,255,0.02)', border: '1px solid rgba(255,255,255,0.05)'
-              }}>
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '8px' }}>
-                  <span style={{ fontSize: '0.875rem', fontWeight: 700 }}>{s.name}</span>
-                  <div style={{ display: 'flex', gap: '4px' }}>
-                    {s.flags.map((f, i) => {
-                      const cfg = FLAG_CONFIG[f.type] || FLAG_CONFIG.FAILING
-                      const Icon = cfg.icon
-                      return (
-                        <span key={i} style={{ 
-                          fontSize: '0.65rem', fontWeight: 700, color: cfg.color, 
-                          background: cfg.bg, padding: '2px 8px', borderRadius: '8px',
-                          display: 'flex', alignItems: 'center', gap: '3px'
-                        }}>
-                          <Icon size={10} />
-                          {cfg.label}
-                        </span>
-                      )
-                    })}
-                  </div>
-                </div>
-                {/* Show flag details */}
-                {s.flags.map((f, i) => (
-                  <p key={i} style={{ margin: '2px 0', fontSize: '0.75rem', color: '#94a3b8' }}>
-                    {f.detail}
-                  </p>
-                ))}
+    </section>
+  )
+  const renderTrends = () => (
+    <section className="analytics-section trends">
+      <button
+        type="button"
+        className="trends-toggle"
+        onClick={() => setTrendsOpen(!trendsOpen)}
+        aria-expanded={trendsOpen}
+      >
+        <span><BarChart3 size={20} /> Trends &amp; Patterns</span>
+        {trendsOpen ? <ChevronUp size={18} /> : <ChevronDown size={18} />}
+      </button>
+      {trendsOpen && (
+        <div className="trends-content">
+          {component_performance.length > 0 && (
+            <div className="chart-panel">
+              <h3><Activity size={18} /> Component Scores</h3>
+              <div className="chart-wrap">
+                <ResponsiveContainer width="100%" height={260}>
+                  <BarChart data={component_performance} layout="vertical" margin={{ top: 0, right: 20, left: 0, bottom: 0 }}>
+                    <CartesianGrid strokeDasharray="3 3" horizontal={false} stroke="rgba(148,163,184,0.12)" />
+                    <XAxis type="number" axisLine={false} tickLine={false} tick={{ fill: '#94a3b8', fontSize: 11 }} />
+                    <YAxis type="category" dataKey="label" axisLine={false} tickLine={false} tick={{ fill: '#64748b', fontSize: 12 }} />
+                    <Tooltip cursor={{ fill: 'rgba(148,163,184,0.05)' }} contentStyle={{ borderRadius: '10px', border: 'none', boxShadow: '0 8px 16px rgba(0,0,0,0.08)' }} />
+                    <Bar dataKey="percentage" radius={[0, 6, 6, 0]}>
+                      {component_performance.map((entry, index) => (
+                        <Cell key={`cell-${index}`} fill={getPctColor(entry.percentage)} />
+                      ))}
+                    </Bar>
+                  </BarChart>
+                </ResponsiveContainer>
               </div>
-            )) : (
-              <div style={{ padding: '30px', textAlign: 'center', color: '#10b981', fontSize: '0.85rem' }}>
-                <CheckCircle2 size={32} style={{ margin: '0 auto 8px', display: 'block' }} />
-                No students flagged. Great work!
+            </div>
+          )}
+          {trajectory && trajectory.length > 0 && (
+            <div className="chart-panel">
+              <h3><TrendingUp size={18} /> Within-Term Trend</h3>
+              <div className="chart-wrap">
+                <ResponsiveContainer width="100%" height={260}>
+                  <LineChart data={trajectory} margin={{ top: 0, right: 20, left: 0, bottom: 0 }}>
+                    <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="rgba(148,163,184,0.12)" />
+                    <XAxis dataKey="label" axisLine={false} tickLine={false} tick={{ fill: '#94a3b8', fontSize: 11, fontWeight: 600 }} />
+                    <YAxis axisLine={false} tickLine={false} tick={{ fill: '#94a3b8', fontSize: 11 }} />
+                    <Tooltip cursor={{ stroke: '#cbd5e1' }} contentStyle={{ borderRadius: '10px', border: 'none', boxShadow: '0 8px 16px rgba(0,0,0,0.08)' }} />
+                    <Line type="monotone" dataKey="value" stroke="#0891b2" strokeWidth={2.5} dot={{ r: 4, fill: '#0891b2' }} activeDot={{ r: 6 }} />
+                  </LineChart>
+                </ResponsiveContainer>
               </div>
-            )}
-          </div>
-        </div>
-
-        {/* Top Performers */}
-        <div className="glass-panel" style={{ padding: '20px' }}>
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px' }}>
-            <h3 style={{ margin: 0, fontSize: '0.9rem', fontWeight: 700, display: 'flex', alignItems: 'center', gap: '8px' }}>
-              <Award size={18} color="#0891b2" />
-              Top Performers
-            </h3>
-            {top_performers.length > 0 && (
-              <span style={{ fontSize: '0.7rem', fontWeight: 700, color: '#0891b2', background: 'rgba(8, 145, 178, 0.1)', padding: '2px 8px', borderRadius: '12px' }}>
-                TOP {top_performers.length}
-              </span>
-            )}
-          </div>
-          <div>
-            {top_performers.length > 0 ? top_performers.map((s, idx) => (
-              <div key={s.id} style={{ 
-                display: 'flex', justifyContent: 'space-between', alignItems: 'center', 
-                padding: '12px 0', borderBottom: '1px solid rgba(255,255,255,0.05)'
-              }}>
-                <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
-                  <div style={{ 
-                    width: '32px', height: '32px', borderRadius: '50%', 
-                    background: idx === 0 ? '#fef3c7' : '#ecfeff', 
-                    color: idx === 0 ? '#d97706' : '#0891b2', 
-                    display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: 700, fontSize: '0.8rem' 
-                  }}>
-                    {idx + 1}
-                  </div>
-                  <div>
-                    <p style={{ margin: 0, fontSize: '0.875rem', fontWeight: 600 }}>{s.name}</p>
-                    <p style={{ margin: 0, fontSize: '0.75rem', color: '#10b981' }}>Score: {s.score}%</p>
-                  </div>
-                </div>
-                <TrendingUp size={16} color="#0891b2" />
+            </div>
+          )}
+          {distribution.length > 0 && (
+            <div className="chart-panel">
+              <h3><Activity size={18} /> Grade Distribution (Completed Only)</h3>
+              <div className="chart-wrap">
+                <ResponsiveContainer width="100%" height={240}>
+                  <BarChart data={distribution} margin={{ top: 0, right: 0, left: 0, bottom: 0 }}>
+                    <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="rgba(148,163,184,0.12)" />
+                    <XAxis dataKey="grade" axisLine={false} tickLine={false} tick={{ fontSize: 11, fontWeight: 600, fill: '#64748b' }} />
+                    <YAxis axisLine={false} tickLine={false} tick={{ fontSize: 10, fill: '#94a3b8' }} allowDecimals={false} />
+                    <Tooltip cursor={{ fill: 'rgba(148,163,184,0.05)' }} contentStyle={{ borderRadius: '10px', background: '#1e293b', border: '1px solid rgba(255,255,255,0.1)' }} />
+                    <Bar dataKey="count" radius={[6, 6, 0, 0]}>
+                      {distribution.map((entry, index) => (
+                        <Cell key={`cell-${index}`} fill={CHART_COLORS[index % CHART_COLORS.length]} />
+                      ))}
+                    </Bar>
+                  </BarChart>
+                </ResponsiveContainer>
               </div>
-            )) : (
-              <p style={{ textAlign: 'center', padding: '20px', color: '#94a3b8', fontSize: '0.85rem' }}>No completed grades yet.</p>
-            )}
-          </div>
-        </div>
-      </div>
-
-      {/* ============================================= */}
-      {/* SECTION 5: Grade Distribution */}
-      {/* ============================================= */}
-      {distribution.length > 0 && (
-        <div className="glass-panel" style={{ padding: '20px', marginBottom: '20px', overflow: 'hidden' }}>
-          <h3 style={{ margin: '0 0 16px', fontSize: '0.9rem', fontWeight: 700, display: 'flex', alignItems: 'center', gap: '8px' }}>
-            <Activity size={18} style={{ color: '#0891b2' }} />
-            Grade Distribution (Completed Only)
-          </h3>
-          <div style={{ height: '200px', width: '100%' }}>
-            <ResponsiveContainer width="99%" height="100%">
-              <BarChart data={distribution} margin={{ top: 0, right: 0, left: -20, bottom: 0 }}>
-                <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="rgba(255,255,255,0.05)" />
-                <XAxis dataKey="grade" axisLine={false} tickLine={false} tick={{ fontSize: 11, fontWeight: 600, fill: '#64748b' }} />
-                <YAxis axisLine={false} tickLine={false} tick={{ fontSize: 10, fill: '#64748b' }} allowDecimals={false} />
-                <Tooltip 
-                  cursor={{ fill: 'rgba(255,255,255,0.05)' }}
-                  contentStyle={{ borderRadius: '12px', background: '#1e293b', border: '1px solid rgba(255,255,255,0.1)' }}
-                  labelStyle={{ color: '#fff', fontWeight: 800 }}
-                />
-                <Bar dataKey="count" radius={[6, 6, 0, 0]}>
-                  {distribution.map((entry, index) => (
-                    <Cell key={`cell-${index}`} fill={BAR_COLORS[index % BAR_COLORS.length]} />
-                  ))}
-                </Bar>
-              </BarChart>
-            </ResponsiveContainer>
-          </div>
-        </div>
-      )}
-
-      {/* ============================================= */}
-      {/* SECTION 6: Class Comparison */}
-      {/* ============================================= */}
-      {comparison.length > 0 && (
-        <div className="glass-panel" style={{ padding: '20px' }}>
-          <h3 style={{ margin: '0 0 16px', fontSize: '0.9rem', fontWeight: 700, display: 'flex', alignItems: 'center', gap: '8px' }}>
-            <BookOpen size={18} style={{ color: '#0891b2' }} />
-            Class Comparison
-          </h3>
-          <div style={{ overflowX: 'auto' }}>
-            <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '0.8rem' }}>
-              <thead>
-                <tr style={{ borderBottom: '2px solid rgba(255,255,255,0.1)' }}>
-                  <th style={{ textAlign: 'left', padding: '8px 12px', fontWeight: 700, color: '#64748b' }}>Component</th>
-                  <th style={{ textAlign: 'center', padding: '8px 12px', fontWeight: 700, color: '#0891b2' }}>{current_form}</th>
-                  {comparison.map((c, i) => (
-                    <th key={i} style={{ textAlign: 'center', padding: '8px 12px', fontWeight: 700, color: '#64748b' }}>{c.form_name}</th>
-                  ))}
-                </tr>
-              </thead>
-              <tbody>
-                {component_performance.filter(cp => cp.percentage !== null).map(cp => (
-                  <tr key={cp.field} style={{ borderBottom: '1px solid rgba(255,255,255,0.05)' }}>
-                    <td style={{ padding: '8px 12px', fontWeight: 600 }}>{cp.label}</td>
-                    <td style={{ textAlign: 'center', padding: '8px 12px', fontWeight: 700, color: getPctColor(cp.percentage) }}>
-                      {cp.percentage}%
-                    </td>
-                    {comparison.map((c, i) => {
-                      const otherPct = c.components[cp.field]
-                      return (
-                        <td key={i} style={{ textAlign: 'center', padding: '8px 12px', fontWeight: 700, color: getPctColor(otherPct) }}>
-                          {otherPct !== null ? `${otherPct}%` : '—'}
+            </div>
+          )}
+          {comparison.length > 0 && (
+            <div className="chart-panel">
+              <h3><BookOpen size={18} /> Class Comparison</h3>
+              <div className="table-wrap">
+                <table className="comparison-table">
+                  <thead>
+                    <tr>
+                      <th>Component</th>
+                      <th className="current-form">{current_form}</th>
+                      {comparison.map((c, i) => <th key={i}>{c.form_name}</th>)}
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {component_performance.filter(cp => cp.percentage !== null).map(cp => (
+                      <tr key={cp.field}>
+                        <td className="label">{cp.label}</td>
+                        <td className="current" style={{ color: getPctColor(cp.percentage) }}>{cp.percentage}%</td>
+                        {comparison.map((c, i) => {
+                          const otherPct = c.components[cp.field]
+                          return (
+                            <td key={i} className="compare" style={{ color: getPctColor(otherPct) }}>
+                              {otherPct !== null ? `${otherPct}%` : '\u2014'}
+                            </td>
+                          )
+                        })}
+                      </tr>
+                    ))}
+                    <tr className="overall-row">
+                      <td className="label">Overall</td>
+                      <td className="current" style={{ color: getPctColor(overview.average) }}>
+                        {overview.average !== null ? `${overview.average}%` : '\u2014'}
+                      </td>
+                      {comparison.map((c, i) => (
+                        <td key={i} className="compare" style={{ color: getPctColor(c.overall_avg) }}>
+                          {c.overall_avg !== null ? `${c.overall_avg}%` : '\u2014'}
                         </td>
-                      )
-                    })}
-                  </tr>
-                ))}
-                {/* Overall row */}
-                <tr style={{ borderTop: '2px solid rgba(255,255,255,0.1)' }}>
-                  <td style={{ padding: '8px 12px', fontWeight: 800 }}>Overall</td>
-                  <td style={{ textAlign: 'center', padding: '8px 12px', fontWeight: 800, color: getPctColor(overview.average) }}>
-                    {overview.average !== null ? `${overview.average}%` : '—'}
-                  </td>
-                  {comparison.map((c, i) => (
-                    <td key={i} style={{ textAlign: 'center', padding: '8px 12px', fontWeight: 800, color: getPctColor(c.overall_avg) }}>
-                      {c.overall_avg !== null ? `${c.overall_avg}%` : '—'}
-                    </td>
-                  ))}
-                </tr>
-              </tbody>
-            </table>
-          </div>
+                      ))}
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          )}
         </div>
       )}
+    </section>
+  )
+  const renderAIAnalysis = () => (
+    <section className="analytics-section ai-analysis">
+      <div className="ai-prompt">
+        <div className="ai-prompt-text">
+          <h3>Qualitative Analysis</h3>
+          <p>Ask AI to explain the verified class patterns and suggest practical teaching actions.</p>
+        </div>
+        <button type="button" onClick={generateAIAnalysis} disabled={aiLoading} className={`btn-ai ${aiLoading ? 'loading' : ''}`}>
+          <Sparkles size={15} />
+          {aiLoading ? 'Preparing analysis...' : 'Generate AI analysis'}
+        </button>
+      </div>
+      {aiError && <div className="ai-error">{aiError}</div>}
+      {aiLoading && (
+        <AIRotatingPulseLoader
+          title="Qualitative Class Analysis"
+          subtitle="Interpreting grade distributions, identifying at-risk patterns, and synthesizing practical teaching actions"
+          modelName="Gemini 3.7 Flash"
+          steps={[
+            "Parsing class component scores & grade distribution baseline...",
+            "Evaluating performance anomalies & students to watch...",
+            "Formulating qualitative pedagogical guidance via Gemini 3.7 Flash..."
+          ]}
+        />
+      )}
+      {aiAnalysis && (
+        <div className="ai-result">
+          <div className="ai-result-header-row">
+            <h3>AI Analysis</h3>
+            <span className="ai-model-pill-sm">
+              <Bot size={12} />
+              <span>Model: Gemini 3.7 Flash</span>
+            </span>
+          </div>
+          <p className="summary">{aiAnalysis.summary}</p>
+
+          {aiAnalysis.key_findings?.length > 0 && (
+            <div className="ai-card ai-card--findings">
+              <div className="ai-card__header">
+                <Lightbulb size={16} />
+                <h4>Key Findings & Patterns</h4>
+              </div>
+              <div className="ai-findings-list">
+                {aiAnalysis.key_findings.map((finding, index) => (
+                  <div key={index} className="ai-finding-item">
+                    <div className="ai-finding-top">
+                      <strong className="ai-finding-title">{finding.title}</strong>
+                      {finding.confidence && (
+                        <span className={`ai-confidence-pill ai-confidence-pill--${finding.confidence.toLowerCase()}`}>
+                          {finding.confidence} Confidence
+                        </span>
+                      )}
+                    </div>
+                    {finding.insight && <p className="ai-finding-insight">{finding.insight}</p>}
+                    {finding.evidence && (
+                      <p className="ai-finding-sub">
+                        <span className="ai-sub-label">Evidence:</span> {finding.evidence}
+                      </p>
+                    )}
+                    {finding.instructional_implication && (
+                      <p className="ai-finding-sub ai-finding-implication">
+                        <span className="ai-sub-label">Instructional Implication:</span> {finding.instructional_implication}
+                      </p>
+                    )}
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {aiAnalysis.student_insights?.length > 0 && (
+            <div className="ai-card ai-card--students">
+              <div className="ai-card__header">
+                <Activity size={16} />
+                <h4>Per-Student Diagnostics</h4>
+              </div>
+              <div className="ai-student-grid">
+                {aiAnalysis.student_insights.map((insight, index) => (
+                  <div key={index} className={`ai-student-item ai-student-item--${(insight.priority || 'LOW').toLowerCase()}`}>
+                    <div className="ai-student-item__name">
+                      <span>{insight.name}</span>
+                      <span className={`ai-priority-badge ai-priority-badge--${(insight.priority || 'LOW').toLowerCase()}`}>
+                        {insight.priority || 'LOW'} Priority
+                      </span>
+                    </div>
+                    <p className="ai-student-item__diagnosis">{insight.diagnosis}</p>
+                    {insight.evidence && (
+                      <p className="ai-student-item__evidence">
+                        <strong>Evidence:</strong> {insight.evidence}
+                      </p>
+                    )}
+                    {insight.instructional_implication && (
+                      <p className="ai-student-item__action">
+                        <strong>Action:</strong> {insight.instructional_implication}
+                      </p>
+                    )}
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {aiAnalysis.support_groups?.length > 0 && (
+            <div className="ai-card ai-card--groups">
+              <div className="ai-card__header">
+                <Users size={16} />
+                <h4>Targeted Support & Intervention Groups</h4>
+              </div>
+              <div className="ai-groups-grid">
+                {aiAnalysis.support_groups.map((group, index) => (
+                  <div key={index} className="ai-group-item">
+                    <div className="ai-group-title">
+                      <h5>{group.label}</h5>
+                      <span className="ai-group-count">{group.count || group.students?.length || 0} Learners</span>
+                    </div>
+                    {group.students?.length > 0 && (
+                      <div className="ai-group-students">
+                        {group.students.map((st, i) => (
+                          <span key={i} className="ai-group-student-tag">{st}</span>
+                        ))}
+                      </div>
+                    )}
+                    {group.reason && (
+                      <p className="ai-group-reason"><strong>Why:</strong> {group.reason}</p>
+                    )}
+                    {group.recommended_action && (
+                      <p className="ai-group-action"><strong>Intervention:</strong> {group.recommended_action}</p>
+                    )}
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {aiAnalysis.strengths?.length > 0 && (
+            <div className="ai-card ai-card--strengths">
+              <div className="ai-card__header">
+                <ShieldCheck size={16} />
+                <h4>Strengths</h4>
+              </div>
+              <ul className="ai-card__list">
+                {aiAnalysis.strengths.map((strength, index) => (
+                  <li key={index}>{strength}</li>
+                ))}
+              </ul>
+            </div>
+          )}
+
+          {aiAnalysis.recommended_actions?.length > 0 && (
+            <div className="ai-card ai-card--actions">
+              <div className="ai-card__header">
+                <Target size={16} />
+                <h4>Recommended Actions</h4>
+              </div>
+              <ol className="ai-card__list ai-card__list--numbered">
+                {aiAnalysis.recommended_actions.map((action, index) => (
+                  <li key={index}>{action}</li>
+                ))}
+              </ol>
+            </div>
+          )}
+
+          {aiAnalysis.limitations?.length > 0 && (
+            <div className="ai-card ai-card--limitations">
+              <div className="ai-card__header">
+                <Info size={16} />
+                <h4>Data Limitations</h4>
+              </div>
+              <p className="ai-card__text">{aiAnalysis.limitations.join(' ')}</p>
+            </div>
+          )}
+        </div>
+      )}
+    </section>
+  )
+
+  return (
+    <div className="class-analytics-tab">
+      {renderFlaggedStudents()}
+      {renderTopPerformers()}
+      {renderStatCards()}
+      {renderEntryProgress()}
+      {renderTrends()}
+      {renderAIAnalysis()}
     </div>
   )
 }

@@ -20,16 +20,27 @@ class StaffProfileViewSet(TenantAwareViewSetMixin, viewsets.ModelViewSet):
     serializer_class = StaffProfileAdminSerializer
     permission_classes = [HasRequiredPermission]
     required_permissions = {
-        'list': ['staff.manage_staff_records'],
-        'retrieve': ['staff.manage_staff_records'],
-        'create': ['staff.manage_staff_records'],
-        'update': ['staff.manage_staff_records'],
-        'partial_update': ['staff.manage_staff_records'],
-        'destroy': ['staff.manage_staff_records'],
-        'bulk_import': ['staff.manage_staff_records'],
+        'list': ['staff.view_staff_records', 'staff.manage_staff_records', 'staff.manage_staff'],
+        'retrieve': ['staff.view_staff_records', 'staff.manage_staff_records', 'staff.manage_staff'],
+        'create': ['staff.manage_staff_records', 'staff.manage_staff'],
+        'update': ['staff.manage_staff_records', 'staff.manage_staff'],
+        'partial_update': ['staff.manage_staff_records', 'staff.manage_staff'],
+        'destroy': ['staff.manage_staff_records', 'staff.manage_staff'],
+        'bulk_import': ['staff.manage_staff_records', 'staff.manage_staff'],
     }
     lookup_field = 'uuid'
     pagination_class = None
+
+    def check_permissions(self, request):
+        if request.method in ('GET', 'HEAD', 'OPTIONS'):
+            if (
+                not request.user.has_perm('staff.view_staff_records')
+                and not request.user.has_perm('staff.manage_staff_records')
+                and not request.user.has_perm('staff.manage_staff')
+            ):
+                self.permission_denied(request)
+            return
+        super().check_permissions(request)
 
     def create(self, request, *args, **kwargs):
         serializer = self.get_serializer(data=request.data)

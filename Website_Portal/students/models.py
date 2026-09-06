@@ -104,6 +104,11 @@ class StudentProfile(TenantAwareModel):
     residential_address = models.TextField(blank=True, null=True)
     gps_address = models.CharField(max_length=100, blank=True, null=True, help_text="Ghana Post GPS Address")
     guardian_email = models.EmailField(blank=True, null=True)
+    is_guardian_email_verified = models.BooleanField(default=False, db_index=True)
+    guardian_email_verified_at = models.DateTimeField(blank=True, null=True)
+    guardian_email_otp = models.CharField(max_length=6, blank=True, null=True)
+    guardian_email_otp_expires_at = models.DateTimeField(blank=True, null=True)
+    guardian_email_token = models.CharField(max_length=64, blank=True, null=True, db_index=True)
     guardian_title = models.CharField(max_length=10, choices=TitleChoices.choices, blank=True, null=True)
     guardian_name = models.CharField(max_length=200, blank=True, null=True) 
     guardian_phone = models.CharField(help_text ='More than one phone number is accepted', max_length=15, blank=True, null=True)
@@ -203,6 +208,21 @@ class StudentProfile(TenantAwareModel):
             'form',
             'department',
         ).filter(is_current=True).first()
+
+    def generate_guardian_verification(self):
+        import random
+        import secrets
+        from datetime import timedelta
+
+        otp = f"{random.randint(100000, 999999)}"
+        token = secrets.token_urlsafe(32)
+        expires_at = timezone.now() + timedelta(minutes=30)
+
+        self.guardian_email_otp = otp
+        self.guardian_email_token = token
+        self.guardian_email_otp_expires_at = expires_at
+        self.save(update_fields=['guardian_email_otp', 'guardian_email_token', 'guardian_email_otp_expires_at', 'updated_at'])
+        return otp, token
 
     @staticmethod
     def automate_enrollment(profile, school):

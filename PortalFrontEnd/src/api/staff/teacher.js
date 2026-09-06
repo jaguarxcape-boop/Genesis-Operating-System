@@ -299,6 +299,15 @@ export async function teacherGetClassStudents(assignmentId, type) {
 }
       
 /**
+ * Generate AI remarks for students
+ * @param {string} assignmentId - Form Assignment ID
+ * @param {array} students - Array of student context objects
+ */
+export async function teacherGenerateAIRemarks(assignmentId, students) {
+  return apiPost('/staff/generate-remarks-ai/', { assignment_id: assignmentId, students }, { timeoutMs: 120000 })
+}
+
+/**
  * Submit grades (individual or bulk)
  * @param {array} grades - [{ grade_id, scores: { test_1, ... } }]
  */
@@ -473,4 +482,15 @@ export async function teacherChangePassword(oldPassword, newPassword) {
  */
 export async function teacherGetClassAnalytics(assignmentId, type) {
   return apiGet(`/staff/class-analytics/?assignment_id=${assignmentId}&type=${type}`)
+}
+
+/**
+ * Generate qualitative AI interpretation of verified class analytics.
+ */
+export async function teacherGetClassAnalyticsAI(assignmentId, type, tone = 'PROFESSIONAL') {
+  return apiPost('/staff/class-analytics-ai/', {
+    assignment_id: assignmentId,
+    type,
+    tone,
+  }, { timeoutMs: 120000 })
 }

@@ -71,6 +71,12 @@ export default function AdmissionsManagement() {
   const [currentPage, setCurrentPage] = useState(1)
   const itemsPerPage = 10
 
+  const toList = (res) => {
+    if (Array.isArray(res)) return res
+    if (Array.isArray(res?.results)) return res.results
+    return []
+  }
+
   const loadData = useCallback(async (isRefresh = false) => {
     if (isRefresh) setRefreshing(true)
     else setLoading(true)
@@ -80,18 +86,18 @@ export default function AdmissionsManagement() {
         getDepartments().catch(() => []),
         getForms().catch(() => [])
       ])
-      setDepartments(deptData || [])
-      setForms(formData || [])
+      setDepartments(toList(deptData))
+      setForms(toList(formData))
 
       if (activeTab === 'approvals') {
         const pending = await getPendingUsers().catch(() => [])
-        setPendingUsers(pending || [])
+        setPendingUsers(toList(pending))
       } else if (activeTab === 'students') {
         const studRes = await getStudents().catch(() => [])
-        setStudents(studRes.results || studRes || [])
+        setStudents(toList(studRes))
       } else if (activeTab === 'staff') {
         const staffRes = await getStaff().catch(() => [])
-        setStaff(staffRes.results || staffRes || [])
+        setStaff(toList(staffRes))
       }
     } catch (err) {
       notify(err.message || 'Failed to load admissions data', 'error')
@@ -127,6 +133,8 @@ export default function AdmissionsManagement() {
     if (activeTab === 'approvals') list = pendingUsers
     else if (activeTab === 'students') list = students
     else if (activeTab === 'staff') list = staff
+
+    if (!Array.isArray(list)) return []
 
     return list.filter(item => {
       const q = searchQuery.toLowerCase().trim()
@@ -187,7 +195,7 @@ export default function AdmissionsManagement() {
             onClick={() => setActiveTab(tab.id)}
           >
             {tab.label}
-            {tab.id === 'approvals' && pendingUsers.length > 0 && (
+            {tab.id === 'approvals' && (Array.isArray(pendingUsers) ? pendingUsers.length : 0) > 0 && (
               <span className="count-badge">{pendingUsers.length}</span>
             )}
           </button>
@@ -218,14 +226,14 @@ export default function AdmissionsManagement() {
           {activeTab === 'students' && (
             <select value={formFilter} onChange={(e) => setFormFilter(e.target.value)}>
               <option value="ALL">All Forms/Classes</option>
-              {forms.map(f => <option key={f.id} value={f.name}>{f.name}</option>)}
+              {Array.isArray(forms) && forms.map(f => <option key={f.id} value={f.name}>{f.name}</option>)}
             </select>
           )}
 
           {activeTab === 'staff' && (
             <select value={deptFilter} onChange={(e) => setDeptFilter(e.target.value)}>
               <option value="ALL">All Departments</option>
-              {departments.map(d => <option key={d.id} value={d.name}>{d.name}</option>)}
+              {Array.isArray(departments) && departments.map(d => <option key={d.id} value={d.name}>{d.name}</option>)}
             </select>
           )}
         </div>

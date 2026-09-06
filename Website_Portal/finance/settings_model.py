@@ -290,6 +290,7 @@ class FinanceSettings(FinanceAuditableModel):
         verbose_name = "Finance Settings"
         verbose_name_plural = "Finance Settings"
         permissions = [
+            ("access", "Access Finance Platform"),
             ("view_dashboard", "View Finance Dashboard"),
             ("manage_billing", "Manage Billing (Fee Categories, Structures, Charges)"),
             ("manage_collections", "Manage Collections (Collect Fees, Reversals, Cashier Sessions)"),
@@ -300,6 +301,8 @@ class FinanceSettings(FinanceAuditableModel):
             ("view_cashier_sessions", "View Cashier Sessions"),
             ("view_student_accounts", "View Student Financial Records"),
             ("manage_student_accounts", "Manage Student Financial Records"),
+            ("view_student_financial_profile", "View Student Financial Profiles"),
+            ("view_student_statements", "View Student Statements"),
             ("view_expenses", "View Expenses"),
             ("manage_expenses", "Manage Expenses"),
             ("approve_expenses", "Approve Expenses"),

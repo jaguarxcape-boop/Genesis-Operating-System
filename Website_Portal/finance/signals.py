@@ -1,13 +1,56 @@
+from decimal import Decimal
 import logging
-from django.db.models.signals import post_save
+from django.db import models
+from django.db.models.signals import post_save, post_delete
 from django.dispatch import receiver
 from django.db import transaction
 
 from students.models import StudentProfile
 from finance.profile_models import StudentFinancialProfile, FinancialAuditLog
+from finance.billing_models import StudentCharge
+from finance.payment_models import StudentPayment
 from finance.numbering import FinanceNumberingService, DocumentType
 
 logger = logging.getLogger("finance")
+
+
+def recalculate_student_balance(student_financial_profile):
+    """
+    Recalculates and persists the denormalized outstanding balance for a student
+    across all academic years and terms (incorporating all cross-term arrears).
+    """
+    if not student_financial_profile:
+        return
+    try:
+        total = StudentCharge.objects.filter(
+            student_profile=student_financial_profile,
+            status__in=[
+                StudentCharge.ChargeStatus.PENDING,
+                StudentCharge.ChargeStatus.PARTIALLY_PAID,
+            ]
+        ).aggregate(
+            total=models.Sum('amount') - models.Sum('paid_amount') - models.Sum('adjusted_amount')
+        )['total'] or Decimal('0.00')
+        new_balance = max(Decimal('0.00'), Decimal(str(total)).quantize(Decimal('0.01')))
+        if student_financial_profile.outstanding_balance != new_balance:
+            student_financial_profile.outstanding_balance = new_balance
+            student_financial_profile.save(update_fields=['outstanding_balance'])
+    except Exception as e:
+        logger.error(f"[Finance Signals] Balance sync failed for profile {student_financial_profile.id}: {e}")
+
+
+@receiver(post_save, sender=StudentCharge)
+@receiver(post_delete, sender=StudentCharge)
+def on_student_charge_change(sender, instance, **kwargs):
+    if instance.student_profile_id:
+        recalculate_student_balance(instance.student_profile)
+
+
+@receiver(post_save, sender=StudentPayment)
+@receiver(post_delete, sender=StudentPayment)
+def on_student_payment_change(sender, instance, **kwargs):
+    if instance.student_profile_id:
+        recalculate_student_balance(instance.student_profile)
 
 
 @receiver(post_save, sender=StudentProfile)

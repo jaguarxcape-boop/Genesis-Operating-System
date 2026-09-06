@@ -1,0 +1,14 @@
+{
+  "original": "src/pages/Admin/AcademicsManager.css",
+  "parts": [
+    { "file": "core.css", "from": 1, "to": 183 },
+    { "file": "list-toggle.css", "from": 184, "to": 554 },
+    { "file": "term-header.css", "from": 555, "to": 810 },
+    { "file": "responsive-core.css", "from": 811, "to": 975 },
+    { "file": "focus-bar-forms.css", "from": 976, "to": 1352 },
+    { "file": "command-center.css", "from": 1353, "to": 2086 },
+    { "file": "enrollments-table.css", "from": 2087, "to": 2992 },
+    { "file": "elective-modal.css", "from": 2993, "to": 3064 },
+    { "file": "term-detail.css", "from": 3065 }
+  ]
+}

@@ -1,0 +1,140 @@
+﻿/* ==========================================================================
+   AdminDashboard Light Theme Overrides (data-theme='light')
+   ========================================================================== */
+
+/* Dashboard Background */
+[data-theme='light'] .genesis-dashboard {
+  background: var(--color-background);
+  background-image: radial-gradient(circle at 50% -20%, var(--color-primary-glass) 0%, transparent 60%);
+}
+
+/* Glass Card - Light Theme */
+[data-theme='light'] .glass-card {
+  background: var(--glass-bg);
+  border-color: var(--glass-border);
+  box-shadow: var(--glass-shadow);
+}
+
+/* Task Banner */
+[data-theme='light'] .readiness-task-banner {
+  background: rgba(16, 185, 129, 0.08);
+  border-color: rgba(16, 185, 129, 0.2);
+}
+
+[data-theme='light'] .task-icon-orb {
+  background: rgba(16, 185, 129, 0.1);
+  color: #10b981;
+}
+
+/* Pivot Controls */
+[data-theme='light'] .pivot-controls {
+  background: #f1f5f9;
+  border-color: #e2e8f0;
+}
+
+[data-theme='light'] .pivot-btn.active {
+  box-shadow: 0 4px 15px rgba(56, 189, 248, 0.2);
+}
+
+/* Search Input */
+[data-theme='light'] .search-input-premium {
+  background: #ffffff;
+  border-color: #e2e8f0;
+  color: #0f172a;
+}
+
+[data-theme='light'] .search-input-premium:focus {
+  background: #ffffff;
+  border-color: #1a5490;
+}
+
+/* Action Center Button */
+[data-theme='light'] .action-center-btn {
+  box-shadow: 0 8px 30px rgba(56, 189, 248, 0.15);
+  border-color: rgba(255, 255, 255, 0.2);
+}
+
+[data-theme='light'] .action-center-btn::after {
+  background: linear-gradient(45deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+}
+
+/* Financial Search */
+[data-theme='light'] .financial-search-box-premium .search-input-premium {
+  background: #ffffff;
+  border-color: #e2e8f0;
+  color: #0f172a;
+}
+
+[data-theme='light'] .financial-search-box-premium .search-input-premium:focus {
+  background: #ffffff;
+  border-color: #1a5490;
+  box-shadow: 0 0 20px rgba(56, 189, 248, 0.1);
+}
+
+[data-theme='light'] .financial-search-box-premium .search-input-premium::placeholder {
+  color: #94a3b8;
+}
+
+/* Header */
+[data-theme='light'] .header-primary-title {
+  color: #0f172a;
+}
+
+[data-theme='light'] .dashboard-header-container {
+  border-bottom-color: #e2e8f0;
+}
+
+/* Icon Box Premium */
+[data-theme='light'] .icon-box-premium {
+  background: #f1f5f9;
+}
+
+[data-theme='light'] .action-button-premium:hover .icon-box-premium {
+  box-shadow: 0 0 15px rgba(56, 189, 248, 0.2);
+}
+
+/* Audit Trail */
+[data-theme='light'] .audit-trail-section {
+  border-top-color: #e2e8f0;
+}
+
+/* Glass Noise Overlay */
+[data-theme='light'] .glass-noise-overlay {
+  opacity: 0.01;
+}
+/* Role Tags */
+[data-theme='light'] .role-tag-genesis {
+  background: #fffbeb;
+  border-color: #fde68a;
+  color: #92400e;
+  box-shadow: 0 1px 4px rgba(146, 64, 14, 0.08);
+}
+
+/* Search placeholder */
+[data-theme='light'] .search-input-premium::placeholder {
+  color: #94a3b8;
+}
+
+/* Pivot Controls */
+[data-theme='light'] .pivot-btn:hover {
+  color: #0f172a;
+  background: #e2e8f0;
+}
+
+/* Task Action Chips */
+[data-theme='light'] .task-action-chip {
+  color: #0f172a;
+}
+
+[data-theme='light'] .task-action-chip:hover {
+  background: #10b981;
+  color: #ffffff;
+  border-color: #10b981;
+}
+
+/* Chart Toggles */
+[data-theme='light'] .chart-toggle-btn:hover {
+  background: #f1f5f9;
+  border-color: #e2e8f0;
+  color: #1e293b;
+}

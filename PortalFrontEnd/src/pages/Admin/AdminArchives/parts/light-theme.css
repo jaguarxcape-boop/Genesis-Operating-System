@@ -1,0 +1,89 @@
+﻿/* ==========================================================================
+   AdminArchives Light Theme Overrides (data-theme='light')
+   ========================================================================== */
+
+/* Archive Design Tokens - Light Theme */
+[data-theme='light'] {
+  --archive-ink: #f8fafc;
+  --archive-sepia-1: rgba(196, 155, 74, 0.12);
+  --archive-sepia-2: rgba(120, 90, 40, 0.15);
+  --archive-hairline: rgba(212, 175, 55, 0.3);
+  --archive-hairline-soft: rgba(212, 175, 55, 0.18);
+  --archive-shadow: rgba(0, 0, 0, 0.1);
+}
+
+/* Archive Header */
+[data-theme='light'] .archive-header {
+  background: rgba(212, 175, 55, 0.08);
+}
+
+[data-theme='light'] .archive-title {
+  filter: drop-shadow(0 0 6px rgba(212, 175, 55, 0.15));
+}
+
+/* Archive Search */
+[data-theme='light'] .archive-search-btn {
+  background: linear-gradient(150deg, rgba(255, 255, 255, 0.8), rgba(241, 245, 249, 0.5));
+}
+
+/* Archive Tabs */
+[data-theme='light'] .archive-tab {
+  background: #f8fafc;
+}
+
+[data-theme='light'] .archive-tab.active {
+  background: #ffffff;
+  box-shadow: 0 4px 14px rgba(212, 175, 55, 0.15);
+}
+
+/* Archive Content */
+[data-theme='light'] .archive-content {
+  background: #ffffff;
+}
+
+/* Archive Filters */
+[data-theme='light'] .archive-filter {
+  background: #f8fafc;
+}
+
+[data-theme='light'] .archive-filter:focus {
+  box-shadow: 0 0 0 3px rgba(212, 175, 55, 0.1);
+}
+
+/* Archive Table */
+[data-theme='light'] .archive-table-row {
+  background: #ffffff;
+}
+
+[data-theme='light'] .archive-table-row:hover {
+  background: #f8fafc;
+}
+
+/* Archive Modal */
+[data-theme='light'] .archive-modal {
+  background: #ffffff;
+  box-shadow: 0 1px 0 var(--archive-hairline), 0 8px 10px -8px rgba(0, 0, 0, 0.15);
+}
+
+[data-theme='light'] .archive-modal-header {
+  border-bottom-color: #f1f5f9;
+}
+
+[data-theme='light'] .archive-modal-close {
+  background: #f8fafc;
+}
+
+[data-theme='light'] .archive-modal-close:hover {
+  background: rgba(212, 175, 55, 0.06) !important;
+}
+
+/* Archive Empty State */
+[data-theme='light'] .archive-empty {
+  background: linear-gradient(90deg,
+    rgba(212, 175, 55, 0.04) 0%,
+    rgba(212, 175, 55, 0.08) 25%,
+    rgba(212, 175, 55, 0.12) 50%,
+    rgba(212, 175, 55, 0.08) 75%,
+    rgba(212, 175, 55, 0.04) 100%
+  );
+}

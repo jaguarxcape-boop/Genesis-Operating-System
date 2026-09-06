@@ -1,0 +1,128 @@
+﻿/* ==========================================================================
+   IncompleteGradesMonitor Light Theme Overrides (data-theme='light')
+   ========================================================================== */
+
+/* Main Container */
+[data-theme='light'] .monitor-container {
+  color: #0f172a;
+}
+
+/* Header */
+[data-theme='light'] .monitor-header {
+  background: #ffffff;
+  border-color: #e2e8f0;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.05);
+}
+
+[data-theme='light'] .monitor-header h2 {
+  color: #0f172a;
+}
+
+/* Stats Grid */
+[data-theme='light'] .monitor-stat-card {
+  background: #ffffff;
+  border-color: #e2e8f0;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.05);
+}
+
+[data-theme='light'] .monitor-stat-card:hover {
+  border-color: rgba(251, 191, 36, 0.4);
+  background: #f8fafc;
+}
+
+[data-theme='light'] .stat-value {
+  color: #0f172a;
+}
+
+[data-theme='light'] .stat-label {
+  color: #64748b;
+}
+
+/* Filter Bar */
+[data-theme='light'] .monitor-filter-bar {
+  background: #f8fafc;
+  border-color: #e2e8f0;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.05);
+}
+
+[data-theme='light'] .monitor-filter-label {
+  color: #475569;
+}
+
+/* Table */
+[data-theme='light'] .monitor-table-container {
+  background: #ffffff;
+  border-color: #e2e8f0;
+}
+
+[data-theme='light'] .monitor-table th {
+  background: #f8fafc;
+  color: #475569;
+  border-bottom-color: #e2e8f0;
+}
+
+[data-theme='light'] .monitor-table td {
+  color: #0f172a;
+  border-bottom-color: #f1f5f9;
+}
+
+[data-theme='light'] .monitor-table tbody tr:hover {
+  background: #f8fafc;
+}
+
+/* Status Badges */
+[data-theme='light'] .monitor-status-badge--pending {
+  background: rgba(251, 191, 36, 0.1);
+  color: #d97706;
+  border-color: rgba(251, 191, 36, 0.2);
+}
+
+[data-theme='light'] .monitor-status-badge--resolved {
+  background: rgba(56, 189, 248, 0.1);
+  color: #1a5490;
+  border-color: rgba(56, 189, 248, 0.2);
+}
+
+[data-theme='light'] .monitor-status-badge--overdue {
+  background: rgba(248, 113, 113, 0.1);
+  color: #dc2626;
+  border-color: rgba(248, 113, 113, 0.2);
+}
+
+/* Action Buttons */
+[data-theme='light'] .monitor-action-btn {
+  background: rgba(30, 41, 59, 0.4);
+  border-color: rgba(255, 255, 255, 0.05);
+}
+
+[data-theme='light'] .monitor-action-btn:hover {
+  background: #f8fafc;
+  border-color: rgba(251, 191, 36, 0.4);
+}
+
+[data-theme='light'] .monitor-action-btn--resolve {
+  background: rgba(6, 182, 212, 0.8);
+  color: #ffffff;
+  box-shadow: 0 2px 8px rgba(6, 182, 212, 0.2);
+}
+
+/* Modal */
+[data-theme='light'] .monitor-modal {
+  background: #ffffff;
+  border-color: rgba(255, 255, 255, 0.1);
+}
+
+[data-theme='light'] .monitor-modal-header {
+  border-bottom-color: rgba(255, 255, 255, 0.05);
+  background: #f8fafc;
+}
+
+[data-theme='light'] .monitor-modal-close {
+  color: #94a3b8;
+}
+
+/* Spinner */
+[data-theme='light'] .monitor-spinner {
+  border-color: rgba(15, 23, 42, 0.1);
+  border-top-color: #1a5490;
+}

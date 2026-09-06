@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>{{ school_name }} - Daily Attendance Update</title>
+  <style>
+    body { font-family: 'Segoe UI', Arial, sans-serif; background-color: #f4f6f9; margin: 0; padding: 20px; color: #334155; }
+    .container { max-width: 580px; margin: 0 auto; background: #ffffff; border-radius: 12px; overflow: hidden; box-shadow: 0 4px 15px rgba(0,0,0,0.05); }
+    .header { background: {{ primary_color|default:"#4f46e5" }}; padding: 24px; text-align: center; color: #ffffff; }
+    .header h1 { margin: 0; font-size: 20px; font-weight: 700; }
+    .header p { margin: 4px 0 0 0; font-size: 13px; opacity: 0.9; }
+    .content { padding: 30px 24px; }
+    .status-card { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 18px; margin: 20px 0; text-align: center; }
+    .status-badge { display: inline-block; padding: 6px 16px; border-radius: 20px; font-weight: 700; font-size: 14px; text-transform: uppercase; letter-spacing: 0.05em; }
+    .status-ABSENT { background: #fee2e2; color: #991b1b; }
+    .status-LATE { background: #fef3c7; color: #92400e; }
+    .status-PRESENT { background: #d1fae5; color: #065f46; }
+    .details { width: 100%; border-collapse: collapse; margin-top: 16px; font-size: 14px; }
+    .details td { padding: 8px 0; border-bottom: 1px solid #f1f5f9; }
+    .details td.label { color: #64748b; font-weight: 600; width: 40%; }
+    .footer { background: #f8fafc; padding: 16px 24px; text-align: center; font-size: 12px; color: #94a3b8; border-top: 1px solid #f1f5f9; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <h1>{{ school_name }}</h1>
+      <p>Daily Attendance Notification</p>
+    </div>
+    <div class="content">
+      <p>Dear Parent / Guardian,</p>
+      <p>This is an automated attendance update regarding your ward <strong>{{ student_name }}</strong> for today, <strong>{{ date }}</strong>.</p>
+      
+      <div class="status-card">
+        <div class="status-badge status-{{ status }}">{{ status_display }}</div>
+        <p style="margin: 12px 0 0 0; font-size: 14px; color: #475569;">{{ message_text }}</p>
+      </div>
+
+      <table class="details">
+        <tr>
+          <td class="label">Student Name:</td>
+          <td><strong>{{ student_name }}</strong></td>
+        </tr>
+        <tr>
+          <td class="label">Admission Number:</td>
+          <td>{{ admission_number }}</td>
+        </tr>
+        <tr>
+          <td class="label">Class / Form:</td>
+          <td>{{ form_name }}</td>
+        </tr>
+        <tr>
+          <td class="label">Date:</td>
+          <td>{{ date }}</td>
+        </tr>
+      </table>
+
+      <p style="margin-top: 24px; font-size: 13px; color: #64748b;">
+        If you have any questions regarding this attendance record, please contact the school administration.
+      </p>
+    </div>
+    <div class="footer">
+      <p style="margin: 0;">Sent via Genesis OS — {{ school_name }}</p>
+    </div>
+  </div>
+</body>
+</html>

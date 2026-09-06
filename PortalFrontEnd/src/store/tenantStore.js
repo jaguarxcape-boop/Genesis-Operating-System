@@ -208,4 +208,5 @@ const useTenantStore = create((set, get) => ({
         }
     }
 }));
+export { useTenantStore };
 export default useTenantStore;

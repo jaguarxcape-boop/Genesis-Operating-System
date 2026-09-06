@@ -21,6 +21,7 @@ export const PATHS = {
   },
   AUTH: {
     LOGIN: '/login',
+    VERIFY_GUARDIAN_EMAIL: '/verify-guardian-email',
   },
 
   // Common Authorized Paths
@@ -49,11 +50,13 @@ export const PATHS = {
   STUDENT: {
     DASHBOARD: '/student/dashboard',
     SUBJECTS: '/student/subjects',
+    GRADES: '/student/results',
     RESULTS: '/student/results',
     ATTENDANCE: '/student/attendance',
     REMARKS: '/student/remarks',
     PROFILE: '/student/profile',
     FINANCE: '/student/finance',
+    ANALYTICS: '/student/analytics',
     REPORT_CARD_ACTIVE: '/student/report-card/active',
     REPORT_CARD: (termId = ':termId') => `/student/report-card/${termId}`,
   },
@@ -67,6 +70,8 @@ export const PATHS = {
     ASSIGNMENT_DEFICITS: '/staff/assignment-deficits',
     VP_DASHBOARD: '/staff/oversight-dashboard',
     VP_ADMISSIONS: '/staff/admissions-hub',
+    VP_GRADING: '/staff/grading-monitor',
+    VP_ASSIGNMENT_DEFICITS: '/staff/assignment-deficits',
     ASSIGNMENTS: '/staff/assignments',
     GRADES: (assignmentId = ':assignmentId') => `/staff/grades/${assignmentId}`,
     GRADES_FORM: (formId = ':formId') => `/staff/grades/form/${formId}`,
@@ -112,6 +117,7 @@ export const PATHS = {
     FINANCE_CASH_STATEMENTS: '/admin/finance/cash/statements',
     FINANCE_CASH_RECONCILIATION: '/admin/finance/cash/reconciliation',
     FINANCE_CASH_POSITION: '/admin/finance/cash/position',
+    INVENTORY_DASHBOARD: '/admin/inventory/stock',
     
     // Online Payments (Phase 12)
     FINANCE_GATEWAYS: '/admin/finance/online/gateways',
@@ -140,6 +146,7 @@ export const PATHS = {
     ACADEMICS: '/admin/academics/*',
     ACADEMICS_BASE: '/admin/academics',
     PROFILE: '/admin/profile',
+    SCHOOL_PROFILE: '/admin/institutional-profile',
     DISPUTES: '/admin/finance/disputes',
     RESULTS_CLEARANCE: '/admin/clearance',
     DISCIPLINARY: '/admin/disciplinary',
@@ -147,6 +154,7 @@ export const PATHS = {
     ACADEMIC_CRUD: '/admin/academic-records',
     REPORT_CARD_TEMPLATES: '/admin/report-card-templates',
     ATTENDANCE_REVIEW: '/admin/attendance-review',
+    ATTENDANCE_CONFIG: '/admin/attendance-messages',
     ARCHIVES_BASE: '/admin/archives',
     ARCHIVES_YEAR: (yearId = ':yearId') => `/admin/archives/${yearId}`,
     BILLING: '/admin/billing',

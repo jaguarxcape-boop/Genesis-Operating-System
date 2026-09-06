@@ -22,10 +22,19 @@ class AdjustmentService:
         """
         Creates a new draft or pending approval adjustment.
         """
+        if adjustment_type == 'FEE_WAIVER':
+            adjustment_type = FinancialAdjustment.AdjustmentType.WAIVER
+
         try:
             profile = StudentFinancialProfile.unfiltered_objects.get(school=school, account_number=student_profile_id)
         except StudentFinancialProfile.DoesNotExist:
-            return None, "Student financial profile not found."
+            profile = StudentFinancialProfile.unfiltered_objects.filter(
+                models.Q(account_number=student_profile_id) |
+                models.Q(student__admission_number=student_profile_id),
+                school=school
+            ).first()
+            if not profile:
+                return None, f"Student financial profile '{student_profile_id}' not found."
 
         adj_number = FinanceNumberingService.generate_number(school, DocumentType.ADJUSTMENT)
 
@@ -89,8 +98,11 @@ class AdjustmentService:
             # If no charges to apply to, we could still approve it for future, but MVP we'll just mark it APPLIED with 0 impact.
             pass
 
-        remaining_fixed_amount = Decimal(str(adjustment.amount))
-        is_percentage = (adjustment.adjustment_type == FinancialAdjustment.AdjustmentType.PERCENTAGE)
+        remaining_fixed_amount = Decimal(str(adjustment.amount)) if adjustment.amount else Decimal('0.00')
+        is_percentage = bool(
+            adjustment.adjustment_type == FinancialAdjustment.AdjustmentType.PERCENTAGE or
+            (adjustment.percentage and adjustment.percentage > 0 and (not adjustment.amount or adjustment.amount == 0))
+        )
 
         applications = []
         for charge in charges:

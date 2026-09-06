@@ -2,6 +2,7 @@ import { studentGetResults } from '../../api/student/student'
 import { Link, useNavigate } from 'react-router-dom'
 import { PATHS } from '../../routes/paths'
 import { BookOpen, Calendar, FileText, ChevronRight, Lock, ShieldCheck, Wallet, ArrowRight } from 'lucide-react'
+import AccessRestrictedCard from '../../components/Common/AccessRestrictedCard'
 import './StudentResults.css'
 import { useState, useEffect } from 'react'
 
@@ -44,39 +45,13 @@ export default function StudentResults() {
     return (
       <div className="results-error-container">
         {withheldData ? (
-          <div className="access-restricted-mobile-view">
-            <div className="restricted-glow-header">
-              <div className="restricted-icon-shield">
-                <Lock className="lock-icon-minimal" />
-              </div>
-            </div>
-            
-            <h1 className="restricted-title-main">Access Restricted</h1>
-            
-            <div className="restricted-message-box">
-              <p className="restricted-body-text">
-                {withheldData.message || "Your results are withheld due to outstanding fee arrears. Please settle your account to view your report card."}
-              </p>
-              
-              {withheldData.balance && (
-                <div className="restricted-arrears-stack">
-                  <span className="arrears-label-text">Current Arrears:</span>
-                  <span className="arrears-amount-text">GH₵{Math.abs(withheldData.balance).toFixed(2)}</span>
-                </div>
-              )}
-
-              <div className="restricted-actions">
-                <Link to={PATHS.STUDENT.FINANCE} className="btn-restricted-primary">
-                  <Wallet size={18} />
-                  <span>Go to Fees &amp; Clear Arrears</span>
-                  <ArrowRight size={18} />
-                </Link>
-                <p className="restricted-contact-hint">
-                  Payments made online are verified instantly — your archive unlocks automatically once your account is settled.
-                </p>
-              </div>
-            </div>
-          </div>
+          <AccessRestrictedCard
+            title="Access Restricted"
+            message={withheldData.message || "Your results are withheld due to outstanding fee arrears. Please settle your account to view your report card."}
+            balance={withheldData.balance}
+            financePath={PATHS.STUDENT.FINANCE}
+            onBack={() => navigate(-1)}
+          />
         ) : (
           <div className="error-card">
             <h2>Archive Access</h2>

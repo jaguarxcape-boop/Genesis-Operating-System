@@ -12,6 +12,7 @@ from academics.models import AcademicTerm, GradingCriteria, Subject, ClassTeache
 from students.models import StudentEnrollment, PromotionDecision
 from academics.models import SchoolForm
 from portal.tenant_context import get_current_school_id
+from portal.api.permissions import HasRequiredPermission
 
 
 class AdminGradingCriteriaView(APIView):
@@ -19,12 +20,14 @@ class AdminGradingCriteriaView(APIView):
     Administrative API for managing grading schemes.
     Allows creating, listing, and activating criteria.
     """
-    permission_classes = [IsAuthenticated]
+    permission_classes = [IsAuthenticated, HasRequiredPermission]
+    required_permissions = {
+        'GET': 'academics.manage_grading',
+        'POST': 'academics.manage_grading',
+        'PATCH': 'academics.manage_grading',
+    }
     
     def get(self, request):
-        if request.user.role != 'ADMIN':
-            return Response({'detail': 'Only admins can manage grading criteria.'}, status=403)
-            
         criteria = GradingCriteria.objects.all()
         data = [
             {
@@ -37,6 +40,8 @@ class AdminGradingCriteriaView(APIView):
                 'exam_max': float(c.exam_max),
                 'ca_weightage': float(c.ca_weightage),
                 'exam_weightage': float(c.exam_weightage),
+                'pass_mark': float(c.pass_mark) if getattr(c, 'pass_mark', None) is not None else 50.0,
+                'field_aliases': getattr(c, 'field_aliases', {}),
                 'is_active': c.is_active,
                 'created_at': c.created_at
             }
@@ -45,12 +50,10 @@ class AdminGradingCriteriaView(APIView):
         return Response({'criteria': data})
 
     def post(self, request):
-        if request.user.role != 'ADMIN':
-            return Response({'detail': 'Only admins can manage grading criteria.'}, status=403)
-            
         data = request.data
         try:
             criteria = GradingCriteria.objects.create(
+                school_id=get_current_school_id(),
                 name=data.get('name'),
                 test_1_max=data.get('test_1_max', 15.0),
                 test_2_max=data.get('test_2_max', 15.0),
@@ -59,6 +62,8 @@ class AdminGradingCriteriaView(APIView):
                 exam_max=data.get('exam_max', 100.0),
                 ca_weightage=data.get('ca_weightage', 50.0),
                 exam_weightage=data.get('exam_weightage', 50.0),
+                pass_mark=data.get('pass_mark', 50.0),
+                field_aliases=data.get('field_aliases', {}),
                 is_active=data.get('is_active', False)
             )
             return Response({'success': True, 'id': criteria.id})
@@ -67,9 +72,6 @@ class AdminGradingCriteriaView(APIView):
 
     def patch(self, request):
         """Used to activate or link criteria."""
-        if request.user.role != 'ADMIN':
-            return Response({'detail': 'Only admins can manage grading criteria.'}, status=403)
-            
         criteria_id = request.data.get('criteria_id')
         action = request.data.get('action')  # 'activate' or 'link_term'
         
@@ -77,6 +79,22 @@ class AdminGradingCriteriaView(APIView):
             criteria = get_object_or_404(GradingCriteria, pk=criteria_id)
             criteria.is_active = True
             criteria.save()  # Trigger single-active logic
+            return Response({'success': True})
+        
+        if action == 'update':
+            criteria = get_object_or_404(GradingCriteria, pk=criteria_id)
+            criteria.name = request.data.get('name', criteria.name)
+            criteria.test_1_max = request.data.get('test_1_max', criteria.test_1_max)
+            criteria.test_2_max = request.data.get('test_2_max', criteria.test_2_max)
+            criteria.group_work_max = request.data.get('group_work_max', criteria.group_work_max)
+            criteria.project_work_max = request.data.get('project_work_max', criteria.project_work_max)
+            criteria.exam_max = request.data.get('exam_max', criteria.exam_max)
+            criteria.ca_weightage = request.data.get('ca_weightage', criteria.ca_weightage)
+            criteria.exam_weightage = request.data.get('exam_weightage', criteria.exam_weightage)
+            criteria.pass_mark = request.data.get('pass_mark', getattr(criteria, 'pass_mark', 50.0))
+            criteria.field_aliases = request.data.get('field_aliases', getattr(criteria, 'field_aliases', {}))
+            criteria.is_active = request.data.get('is_active', criteria.is_active)
+            criteria.save()
             return Response({'success': True})
         
         if action == 'link_term':
@@ -95,7 +113,8 @@ class AdminIncompleteGradesMonitorView(APIView):
     GET /api/admin/academics/monitor/
     Returns a structured report of incomplete grading records for the active academic term.
     """
-    permission_classes = [IsAuthenticated]
+    permission_classes = [IsAuthenticated, HasRequiredPermission]
+    required_permissions = {'GET': 'academics.manage_grading'}
 
     def get(self, request):
         school_id = get_current_school_id()

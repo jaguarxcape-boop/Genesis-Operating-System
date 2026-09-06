@@ -220,6 +220,7 @@ class OnboardingViewSet(viewsets.ViewSet):
         if not school:
             return Response({'success': False, 'detail': 'School context missing.'}, status=400)
 
+        school.name = request.data.get('name', school.name)
         school.motto = request.data.get('motto', school.motto)
         school.tagline = request.data.get('tagline', school.tagline)
         school.primary_color = request.data.get('primary_color', school.primary_color)
@@ -240,7 +241,22 @@ class OnboardingViewSet(viewsets.ViewSet):
             request.user.school = school
             request.user.save()
 
-        return Response({'success': True})
+        return Response({
+            'success': True,
+            'school_details': {
+                'name': school.name,
+                'motto': school.motto,
+                'tagline': school.tagline,
+                'phone_number': school.phone_number,
+                'contact_email': school.contact_email,
+                'address': school.address,
+                'logo': school.logo.url if school.logo else None,
+                'is_advanced_finance_enabled': school.is_advanced_finance_enabled,
+                'primary_color': school.primary_color,
+                'secondary_color': school.secondary_color,
+                'results_withholding_threshold': float(school.results_withholding_threshold)
+            }
+        })
 
     @action(detail=False, methods=['post'])
     def apply_template(self, request):

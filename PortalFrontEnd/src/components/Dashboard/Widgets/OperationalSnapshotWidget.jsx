@@ -1,12 +1,14 @@
 import React from 'react'
 import {
   BookOpen, Users, PenTool, Clock, GraduationCap, Building2,
-  Activity, Briefcase, CheckCircle2, Shield
+  Activity, Briefcase, CheckCircle2, Shield, DollarSign,
+  TrendingUp, PieChart, Landmark, Coins, Wallet, CreditCard, Receipt
 } from 'lucide-react'
 
 const ICON_MAP = {
   BookOpen, Users, PenTool, Clock, GraduationCap, Building2,
-  Activity, Briefcase, CheckCircle2, Shield
+  Activity, Briefcase, CheckCircle2, Shield, DollarSign,
+  TrendingUp, PieChart, Landmark, Coins, Wallet, CreditCard, Receipt
 }
 
 export default function OperationalSnapshotWidget({ data = [] }) {

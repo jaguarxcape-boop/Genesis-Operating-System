@@ -1,4 +1,4 @@
-/* SubscriptionDashboard.css — Genesis OS Billing UI */
+﻿/* SubscriptionDashboard.css Ã¢Â€Â” Genesis OS Billing UI */
 
 .sub-dashboard {
   padding: 1.5rem 2rem;
@@ -425,4 +425,241 @@
   .sub-cards-grid {
     grid-template-columns: 1fr;
   }
+}
+
+/* Subscription Features */
+.sub-features-section {
+  margin-top: 2.5rem;
+  margin-bottom: 2.5rem;
+}
+
+.sub-features-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 1rem;
+  margin-top: 1.5rem;
+}
+
+.sub-feature-card {
+  display: flex;
+  align-items: flex-start;
+  gap: 1rem;
+  background: var(--surface-2, rgba(30, 41, 59, 0.4));
+  border: 1px solid var(--border-glass, rgba(255, 255, 255, 0.05));
+  padding: 1.25rem;
+  border-radius: 12px;
+  backdrop-filter: blur(8px);
+}
+
+.sub-feature-card h4 {
+  margin: 0 0 0.25rem 0;
+  font-size: 0.95rem;
+  color: var(--text-primary, #e2e8f0);
+}
+
+.sub-feature-card p {
+  margin: 0;
+  font-size: 0.85rem;
+  color: var(--text-secondary, #94a3b8);
+  line-height: 1.4;
+}
+
+.feature-check {
+  color: #10b981;
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+
+
+/* ==========================================================================
+   Light Theme Overrides (data-theme='light')
+   ========================================================================== */
+
+/* Header */
+[data-theme='light'] .sub-title {
+  color: #0f172a;
+}
+
+[data-theme='light'] .sub-subtitle {
+  color: #64748b;
+}
+
+/* Cards */
+[data-theme='light'] .sub-card {
+  background: #ffffff;
+  border-color: #e2e8f0;
+}
+
+[data-theme='light'] .sub-card:hover {
+  border-color: rgba(99, 102, 241, 0.3);
+}
+
+[data-theme='light'] .sub-plan-card {
+  background: linear-gradient(135deg, rgba(99, 102, 241, 0.05), rgba(139, 92, 246, 0.05));
+  border-color: rgba(99, 102, 241, 0.15);
+}
+
+[data-theme='light'] .sub-card-header {
+  color: #64748b;
+}
+
+/* Status Badges */
+[data-theme='light'] .badge-active {
+  background: rgba(16, 185, 129, 0.1);
+  color: #16a34a;
+  border-color: rgba(16, 185, 129, 0.2);
+}
+
+[data-theme='light'] .badge-free {
+  background: rgba(99, 102, 241, 0.1);
+  color: #4f46e5;
+  border-color: rgba(99, 102, 241, 0.2);
+}
+
+[data-theme='light'] .badge-past-due {
+  background: rgba(239, 68, 68, 0.1);
+  color: #dc2626;
+  border-color: rgba(239, 68, 68, 0.2);
+}
+
+[data-theme='light'] .badge-canceled {
+  background: rgba(107, 114, 128, 0.1);
+  color: #6b7280;
+  border-color: rgba(107, 114, 128, 0.2);
+}
+
+[data-theme='light'] .badge-trial {
+  background: rgba(245, 158, 11, 0.1);
+  color: #d97706;
+  border-color: rgba(245, 158, 11, 0.2);
+}
+
+/* Plan Pricing */
+[data-theme='light'] .sub-price-amount {
+  color: #0f172a;
+}
+
+[data-theme='light'] .sub-price-label {
+  color: #64748b;
+}
+
+/* Metrics */
+[data-theme='light'] .sub-metric {
+  color: #0f172a;
+}
+
+[data-theme='light'] .sub-metric-label {
+  color: #64748b;
+}
+
+/* Payment Banner */
+[data-theme='light'] .sub-payment-banner {
+  background: linear-gradient(135deg, rgba(239, 68, 68, 0.05), rgba(245, 158, 11, 0.05));
+  border-color: rgba(239, 68, 68, 0.15);
+}
+
+[data-theme='light'] .sub-payment-text {
+  color: #0f172a;
+}
+
+[data-theme='light'] .sub-payment-amount {
+  color: #d97706;
+}
+
+/* Usage Card */
+[data-theme='light'] .sub-usage-card {
+  background: #ffffff;
+  border-color: #e2e8f0;
+  color: #0f172a;
+}
+
+[data-theme='light'] .sub-usage-card:hover {
+  border-color: rgba(99, 102, 241, 0.3);
+  background: rgba(99, 102, 241, 0.03);
+}
+
+/* Plan Features */
+[data-theme='light'] .sub-plan-features {
+  background: #ffffff;
+  color: #0f172a;
+  border-color: #e2e8f0;
+}
+
+[data-theme='light'] .sub-plan-features:hover {
+  border-color: rgba(99, 102, 241, 0.3);
+}
+
+/* Table */
+[data-theme='light'] .sub-table {
+  background: #ffffff;
+  color: #0f172a;
+  border-color: #e2e8f0;
+}
+
+[data-theme='light'] .sub-table th {
+  color: #475569;
+  border-bottom-color: #e2e8f0;
+}
+
+[data-theme='light'] .sub-table td {
+  color: #0f172a;
+  border-bottom-color: #f1f5f9;
+}
+
+[data-theme='light'] .sub-table tbody tr:hover {
+  background: #f8fafc;
+}
+
+[data-theme='light'] .sub-table code {
+  background: rgba(99, 102, 241, 0.05);
+  color: #4f46e5;
+}
+
+/* Invoice Status */
+[data-theme='light'] .sub-inv-paid {
+  background: rgba(16, 185, 129, 0.1);
+  color: #16a34a;
+}
+
+[data-theme='light'] .sub-inv-pending {
+  background: rgba(245, 158, 11, 0.1);
+  color: #d97706;
+}
+
+[data-theme='light'] .sub-inv-failed {
+  background: rgba(239, 68, 68, 0.1);
+  color: #dc2626;
+}
+
+/* Empty State */
+[data-theme='light'] .sub-empty-state {
+  color: #64748b;
+}
+
+/* Loading & Error */
+[data-theme='light'] .sub-loading {
+  color: #64748b;
+}
+
+[data-theme='light'] .sub-retry-btn {
+  color: #0f172a;
+  border-color: #e2e8f0;
+}
+
+[data-theme='light'] .sub-retry-btn:hover {
+  border-color: rgba(99, 102, 241, 0.4);
+}
+
+/* Subscription Features */
+[data-theme='light'] .sub-feature-card {
+  background: #f8fafc;
+  border-color: #e2e8f0;
+}
+
+[data-theme='light'] .sub-feature-card h4 {
+  color: #0f172a;
+}
+
+[data-theme='light'] .sub-feature-card p {
+  color: #64748b;
 }

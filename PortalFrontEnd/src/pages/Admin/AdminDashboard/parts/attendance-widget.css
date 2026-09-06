@@ -1,0 +1,380 @@
+/* ── Sleek Neomorphic Attendance Widget ── */
+/* Today's Attendance Widget - Executive Dashboard Design */
+.attendance-executive-card {
+  position: relative;
+  border-radius: 16px;
+  padding: 1.25rem 1.75rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1.15rem;
+  transition: all 0.2s ease;
+  overflow: hidden;
+}
+
+/* Light Theme Executive Card */
+[data-theme='light'] .attendance-executive-card,
+:root:not([data-theme='dark']) .attendance-executive-card {
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  box-shadow: 0 4px 16px -2px rgba(15, 23, 42, 0.05), 0 2px 6px -1px rgba(15, 23, 42, 0.03);
+}
+
+/* Dark Theme Executive Card */
+[data-theme='dark'] .attendance-executive-card {
+  background: #0f172a;
+  border: 1px solid rgba(255, 255, 255, 0.07);
+  box-shadow: 0 8px 24px -4px rgba(0, 0, 0, 0.4);
+}
+
+.att-header-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 1rem;
+  width: 100%;
+}
+
+.att-title-group {
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+  flex-wrap: wrap;
+}
+
+.att-title-main {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+}
+
+.att-title-icon-wrapper {
+  width: 32px;
+  height: 32px;
+  border-radius: 9px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(2, 132, 199, 0.12);
+  color: #0284c7;
+}
+
+.att-title-text {
+  font-size: 1.15rem;
+  font-weight: 700;
+  color: var(--text-primary, #0f172a);
+}
+
+[data-theme='dark'] .att-title-text {
+  color: #f8fafc;
+}
+
+.att-date-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.35rem 0.85rem;
+  border-radius: 9999px;
+  font-size: 0.82rem;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+}
+
+[data-theme='light'] .att-date-badge,
+:root:not([data-theme='dark']) .att-date-badge {
+  background: rgba(2, 132, 199, 0.08);
+  color: #0369a1;
+  border: 1px solid rgba(2, 132, 199, 0.2);
+}
+
+[data-theme='dark'] .att-date-badge {
+  background: rgba(56, 189, 248, 0.1);
+  color: #7dd3fc;
+  border: 1px solid rgba(56, 189, 248, 0.25);
+}
+
+.att-date-icon {
+  color: inherit;
+  opacity: 0.85;
+}
+
+/* Header Meta: Status Pill & Health Badge */
+.att-header-meta {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+}
+
+.att-status-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  padding: 5px 13px;
+  border-radius: 9999px;
+  font-size: 0.82rem;
+  font-weight: 600;
+}
+
+.att-status-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+/* Status: Neutral (No attendance recorded) */
+.att-status-neutral {
+  background: rgba(148, 163, 184, 0.12);
+  border: 1px solid rgba(148, 163, 184, 0.25);
+  color: #94a3b8;
+}
+
+/* Status: Clean (No absences today) */
+.att-status-clean {
+  background: rgba(16, 185, 129, 0.1);
+  border: 1px solid rgba(16, 185, 129, 0.25);
+  color: #10b981;
+}
+
+/* Status: Warning (Absentees pending alert) */
+.att-status-warning {
+  background: rgba(245, 158, 11, 0.12);
+  border: 1px solid rgba(245, 158, 11, 0.35);
+  color: #f59e0b;
+}
+
+.att-status-warning .att-status-dot {
+  animation: attPulse 2s infinite cubic-bezier(0.4, 0, 0.6, 1);
+}
+
+@keyframes attPulse {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.4; transform: scale(1.25); }
+}
+
+/* Status: Success (Guardian alerts dispatched) */
+.att-status-success {
+  background: rgba(16, 185, 129, 0.1);
+  border: 1px solid rgba(16, 185, 129, 0.25);
+  color: #10b981;
+}
+
+/* Health Badge */
+.att-health-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 5px 12px;
+  border-radius: 10px;
+  font-size: 0.85rem;
+  font-weight: 700;
+}
+
+.att-health-num {
+  font-size: 0.95rem;
+  font-weight: 800;
+  line-height: 1;
+}
+
+.att-health-label {
+  font-size: 0.62rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  opacity: 0.8;
+  text-transform: uppercase;
+}
+
+/* Health Tiers */
+.att-health-unrecorded {
+  background: rgba(148, 163, 184, 0.1);
+  border: 1px solid rgba(148, 163, 184, 0.2);
+  color: #94a3b8;
+}
+
+.att-health-healthy {
+  background: rgba(16, 185, 129, 0.1);
+  border: 1px solid rgba(16, 185, 129, 0.3);
+  color: #10b981;
+}
+
+.att-health-warning {
+  background: rgba(245, 158, 11, 0.1);
+  border: 1px solid rgba(245, 158, 11, 0.3);
+  color: #f59e0b;
+}
+
+.att-health-critical {
+  background: rgba(244, 63, 94, 0.1);
+  border: 1px solid rgba(244, 63, 94, 0.3);
+  color: #f43f5e;
+}
+
+/* Body Row */
+.att-body-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 1.25rem;
+  width: 100%;
+  padding-top: 0.85rem;
+  border-top: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+[data-theme='light'] .att-body-row,
+:root:not([data-theme='dark']) .att-body-row {
+  border-top-color: #f1f5f9;
+}
+
+/* Executive Segmented Bar */
+.att-segmented-bar {
+  display: inline-flex;
+  align-items: center;
+  gap: 1rem;
+  padding: 6px 18px;
+  border-radius: 12px;
+  flex-wrap: wrap;
+}
+
+[data-theme='light'] .att-segmented-bar,
+:root:not([data-theme='dark']) .att-segmented-bar {
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+}
+
+[data-theme='dark'] .att-segmented-bar {
+  background: rgba(15, 23, 42, 0.7);
+  border: 1px solid rgba(51, 65, 85, 0.5);
+}
+
+.att-segment {
+  display: flex;
+  align-items: baseline;
+  gap: 0.45rem;
+}
+
+.att-segment-label {
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  color: #64748b;
+  text-transform: uppercase;
+}
+
+[data-theme='dark'] .att-segment-label {
+  color: #94a3b8;
+}
+
+.att-segment-value {
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: #64748b;
+}
+
+[data-theme='dark'] .att-segment-value {
+  color: #64748b;
+}
+
+.att-segment-sub {
+  font-size: 0.8rem;
+  font-weight: 500;
+  opacity: 0.65;
+}
+
+.att-segment-divider {
+  width: 1px;
+  height: 16px;
+  background: #e2e8f0;
+}
+
+[data-theme='dark'] .att-segment-divider {
+  background: rgba(255, 255, 255, 0.08);
+}
+
+/* Action Controls */
+.att-actions-strip {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+}
+
+.att-btn-review {
+  padding: 7px 16px;
+  border-radius: 9px;
+  font-size: 0.84rem;
+  font-weight: 600;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  transition: all 0.15s ease;
+}
+
+[data-theme='light'] .att-btn-review,
+:root:not([data-theme='dark']) .att-btn-review {
+  background: #ffffff;
+  color: #334155;
+  border: 1px solid #cbd5e1;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
+}
+
+[data-theme='light'] .att-btn-review:hover,
+:root:not([data-theme='dark']) .att-btn-review:hover {
+  background: #f8fafc;
+  border-color: #94a3b8;
+}
+
+[data-theme='dark'] .att-btn-review {
+  background: rgba(255, 255, 255, 0.04);
+  color: #f1f5f9;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+[data-theme='dark'] .att-btn-review:hover {
+  background: rgba(255, 255, 255, 0.08);
+  border-color: rgba(255, 255, 255, 0.2);
+}
+
+.att-btn-notify {
+  padding: 7px 18px;
+  border-radius: 9px;
+  font-size: 0.84rem;
+  font-weight: 600;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  transition: all 0.15s ease;
+  border: none;
+  background: #0284c7;
+  color: #ffffff;
+  box-shadow: 0 1px 3px rgba(2, 132, 199, 0.25);
+}
+
+.att-btn-notify:hover:not(:disabled) {
+  background: #0369a1;
+}
+
+.att-btn-notify:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+  background: #64748b;
+  box-shadow: none;
+}
+
+@media (max-width: 900px) {
+  .att-header-row,
+  .att-body-row {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .att-header-meta,
+  .att-actions-strip,
+  .att-segmented-bar {
+    width: 100%;
+    justify-content: flex-start;
+  }
+}
+

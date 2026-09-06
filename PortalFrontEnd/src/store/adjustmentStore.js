@@ -1,8 +1,7 @@
 import { create } from 'zustand';
 import { useAuthStore } from './authStore';
 import useTenantStore from './tenantStore';
-
-const BASE_URL = import.meta.env.VITE_API_URL || 'http://localhost:8000';
+import { API_BASE_URL } from '../api/config';
 
 export const useAdjustmentStore = create((set, get) => ({
     adjustments: [],
@@ -14,7 +13,7 @@ export const useAdjustmentStore = create((set, get) => ({
         try {
             const token = useAuthStore.getState().accessToken;
             const schoolId = useTenantStore.getState().schoolId || '';
-            let url = `${BASE_URL}/api/finance/adjustments/`;
+            let url = `${API_BASE_URL}/finance/adjustments/`;
             if (status) {
                 url += `?status=${status}`;
             }
@@ -40,7 +39,7 @@ export const useAdjustmentStore = create((set, get) => ({
         try {
             const token = useAuthStore.getState().accessToken;
             const schoolId = useTenantStore.getState().schoolId || '';
-            const response = await fetch(`${BASE_URL}/api/finance/adjustments/`, {
+            const response = await fetch(`${API_BASE_URL}/finance/adjustments/`, {
                 method: 'POST',
                 headers: {
                     'Authorization': `Bearer ${token}`,
@@ -51,8 +50,22 @@ export const useAdjustmentStore = create((set, get) => ({
             });
 
             if (!response.ok) {
-                const errData = await response.json();
-                throw new Error(errData.detail || 'Failed to request adjustment');
+                let errorMsg = 'Failed to request adjustment';
+                try {
+                    const errData = await response.json();
+                    if (errData.error) {
+                        errorMsg = errData.error;
+                    } else if (errData.detail) {
+                        errorMsg = errData.detail;
+                    } else if (typeof errData === 'object') {
+                        const messages = Object.entries(errData).map(([k, v]) => {
+                            const val = Array.isArray(v) ? v.join(' ') : v;
+                            return `${k}: ${val}`;
+                        });
+                        if (messages.length > 0) errorMsg = messages.join(' | ');
+                    }
+                } catch (_) {}
+                throw new Error(errorMsg);
             }
             const newAdjustment = await response.json();
 
@@ -73,7 +86,7 @@ export const useAdjustmentStore = create((set, get) => ({
         try {
             const token = useAuthStore.getState().accessToken;
             const schoolId = useTenantStore.getState().schoolId || '';
-            const response = await fetch(`${BASE_URL}/api/finance/adjustments/${id}/approve/`, {
+            const response = await fetch(`${API_BASE_URL}/finance/adjustments/${id}/approve/`, {
                 method: 'POST',
                 headers: {
                     'Authorization': `Bearer ${token}`,
@@ -100,7 +113,7 @@ export const useAdjustmentStore = create((set, get) => ({
         try {
             const token = useAuthStore.getState().accessToken;
             const schoolId = useTenantStore.getState().schoolId || '';
-            const response = await fetch(`${BASE_URL}/api/finance/adjustments/${id}/reject/`, {
+            const response = await fetch(`${API_BASE_URL}/finance/adjustments/${id}/reject/`, {
                 method: 'POST',
                 headers: {
                     'Authorization': `Bearer ${token}`,

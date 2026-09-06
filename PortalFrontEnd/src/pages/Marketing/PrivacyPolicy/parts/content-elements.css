@@ -1,0 +1,247 @@
+/* ══════════════════════════════════════════
+   LISTS
+══════════════════════════════════════════ */
+.pp-list {
+  list-style: none;
+  padding: 0;
+  margin: 0.5rem 0 1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+}
+.pp-list li {
+  padding-left: 1.5rem;
+  position: relative;
+  color: hsl(var(--text-secondary));
+  font-size: 0.9rem;
+  line-height: 1.65;
+}
+.pp-list li::before {
+  content: '›';
+  position: absolute;
+  left: 0;
+  color: hsl(var(--cyan-400));
+  font-weight: 700;
+  font-size: 1.1rem;
+  line-height: 1.4;
+}
+
+.pp-ordered-list {
+  padding-left: 1.5rem;
+  margin: 0.5rem 0 1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+}
+.pp-ordered-list li {
+  color: hsl(var(--text-secondary));
+  font-size: 0.9rem;
+  line-height: 1.65;
+  padding-left: 0.25rem;
+}
+
+/* ══════════════════════════════════════════
+   TABLES — fully scrollable on mobile
+══════════════════════════════════════════ */
+.pp-table-wrap {
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  margin: 1.25rem 0 1.5rem;
+  border-radius: 14px;
+  border: 1px solid var(--glass-border);
+  /* Subtle scroll hint on mobile */
+  scrollbar-width: thin;
+  scrollbar-color: hsla(189, 94%, 43%, 0.3) transparent;
+}
+.pp-table-wrap::-webkit-scrollbar {
+  height: 4px;
+}
+.pp-table-wrap::-webkit-scrollbar-track {
+  background: transparent;
+}
+.pp-table-wrap::-webkit-scrollbar-thumb {
+  background: hsla(189, 94%, 43%, 0.3);
+  border-radius: 4px;
+}
+
+.pp-table {
+  width: 100%;
+  min-width: 420px; /* ensures horizontal scroll kicks in before text wraps badly */
+  border-collapse: collapse;
+  font-size: 0.875rem;
+}
+.pp-table thead tr {
+  background: hsla(189, 94%, 43%, 0.07);
+  border-bottom: 1px solid var(--glass-border);
+}
+.pp-table th {
+  padding: 0.75rem 1rem;
+  text-align: left;
+  font-weight: 600;
+  color: hsl(var(--cyan-400));
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  white-space: nowrap;
+}
+.pp-table td {
+  padding: 0.75rem 1rem;
+  color: hsl(var(--text-secondary));
+  border-bottom: 1px solid hsla(0, 0%, 100%, 0.04);
+  vertical-align: top;
+  line-height: 1.6;
+  font-size: 0.875rem;
+}
+.pp-table tbody tr:last-child td { border-bottom: none; }
+.pp-table tbody tr:hover { background: hsla(189, 94%, 43%, 0.04); }
+.pp-table td:first-child {
+  font-weight: 600;
+  color: hsl(var(--text-primary));
+  white-space: nowrap;
+}
+
+/* ══════════════════════════════════════════
+   INFO CARD GRID
+══════════════════════════════════════════ */
+.pp-card-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 1rem;
+  margin: 1.25rem 0 1.5rem;
+}
+.pp-info-card {
+  background: linear-gradient(135deg, hsla(0, 0%, 100%, 0.03), hsla(0, 0%, 100%, 0.01));
+  border: 1px solid var(--glass-border);
+  border-radius: 16px;
+  padding: 1.25rem;
+  transition: all 0.3s ease;
+}
+.pp-info-card:hover {
+  border-color: hsla(var(--cyan-400), 0.25);
+  background: hsla(0, 0%, 100%, 0.04);
+}
+.pp-info-card h4 {
+  font-family: var(--font-heading);
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: hsl(var(--cyan-400));
+  margin-bottom: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+.pp-info-card ul {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+.pp-info-card ul li {
+  color: hsl(var(--text-secondary));
+  font-size: 0.825rem;
+  line-height: 1.55;
+  padding-left: 1rem;
+  position: relative;
+}
+.pp-info-card ul li::before {
+  content: '·';
+  position: absolute;
+  left: 0;
+  color: hsl(var(--cyan-400));
+  font-size: 1.2rem;
+  line-height: 1.2;
+}
+
+/* ══════════════════════════════════════════
+   RIGHTS GRID
+══════════════════════════════════════════ */
+.pp-rights-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 0.875rem;
+  margin: 1.25rem 0;
+}
+.pp-right-card {
+  background: linear-gradient(135deg, hsla(189, 94%, 43%, 0.05), hsla(239, 84%, 67%, 0.03));
+  border: 1px solid var(--glass-border);
+  border-radius: 14px;
+  padding: 1.125rem 1.25rem;
+  transition: all 0.3s ease;
+}
+.pp-right-card:hover {
+  border-color: hsla(var(--cyan-400), 0.3);
+  transform: translateY(-3px);
+}
+.pp-right-card h4 {
+  font-family: var(--font-heading);
+  font-size: 0.875rem;
+  font-weight: 700;
+  color: hsl(var(--text-primary));
+  margin-bottom: 0.4rem;
+}
+.pp-right-card p {
+  font-size: 0.8rem;
+  color: hsl(var(--text-muted));
+  line-height: 1.6;
+  margin: 0;
+}
+
+/* ══════════════════════════════════════════
+   CONTACT CARD
+══════════════════════════════════════════ */
+.pp-contact-card {
+  display: flex;
+  gap: 1.75rem;
+  align-items: flex-start;
+  background: linear-gradient(135deg, hsla(189, 94%, 43%, 0.07), hsla(239, 84%, 67%, 0.04));
+  border: 1px solid hsla(189, 94%, 43%, 0.2);
+  border-radius: 22px;
+  padding: 2rem;
+  margin-top: 1rem;
+}
+.pp-contact-icon-wrap {
+  background: hsla(189, 94%, 43%, 0.12);
+  border: 1px solid hsla(189, 94%, 43%, 0.25);
+  border-radius: 12px;
+  padding: 0.875rem;
+  flex-shrink: 0;
+  align-self: flex-start;
+}
+.pp-contact-icon { color: hsl(var(--cyan-400)); }
+.pp-contact-card h3 {
+  font-family: var(--font-heading);
+  font-size: clamp(0.95rem, 2vw, 1.1rem);
+  font-weight: 700;
+  margin-bottom: 0.4rem;
+}
+.pp-contact-card > div > p {
+  font-size: 0.875rem;
+  color: hsl(var(--text-secondary));
+  margin-bottom: 1rem;
+}
+.pp-contact-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.875rem;
+  margin-bottom: 1.125rem;
+}
+.pp-contact-link {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  color: hsl(var(--cyan-400));
+  text-decoration: none;
+  font-size: 0.875rem;
+  font-weight: 600;
+  transition: opacity 0.2s;
+  word-break: break-all;
+}
+.pp-contact-link:hover { opacity: 0.75; text-decoration: underline; }
+.pp-contact-note {
+  font-size: 0.8rem !important;
+  color: hsl(var(--text-muted)) !important;
+  line-height: 1.7 !important;
+  margin: 0 !important;
+}
+

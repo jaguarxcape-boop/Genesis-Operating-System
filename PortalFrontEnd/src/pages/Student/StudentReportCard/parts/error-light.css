@@ -1,0 +1,149 @@
+/* -------------------------------------------------------------------------- */
+/* ERROR & LOCK SCREEN STYLES */
+/* -------------------------------------------------------------------------- */
+.report-error-container {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 80vh;
+  padding: 2rem;
+}
+
+.report-error-card {
+  padding: 2rem;
+  max-width: 28rem;
+  width: 100%;
+  text-align: center;
+  border-radius: 1rem;
+  transition: all 0.3s ease;
+}
+
+.report-error-card.locked {
+  background: rgba(245, 158, 11, 0.05);
+  border-color: rgba(245, 158, 11, 0.2);
+}
+
+.report-error-icon-wrapper {
+  display: flex;
+  justify-content: center;
+  margin-bottom: 1.5rem;
+}
+
+.report-error-icon-circle {
+  width: 5rem;
+  height: 5rem;
+  border-radius: 50%;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.report-error-icon-circle.bg-amber {
+  background-color: rgba(245, 158, 11, 0.1);
+}
+
+.report-error-icon-circle.bg-slate {
+  background-color: #1e293b;
+}
+
+.icon-red {
+  width: 2.5rem;
+  height: 2.5rem;
+  color: #f87171;
+}
+
+.icon-amber {
+  width: 2.5rem;
+  height: 2.5rem;
+  color: #fbbf24;
+}
+
+.icon-slate {
+  width: 2.5rem;
+  height: 2.5rem;
+  color: var(--color-text-muted);
+}
+
+.report-error-title {
+  font-size: 1.5rem;
+  font-weight: 700;
+  margin-bottom: 0.5rem;
+  color: var(--color-text-primary);
+}
+
+.report-error-desc {
+  color: var(--color-text-muted);
+  margin-bottom: 2rem;
+}
+
+.desc-message {
+  display: block;
+  font-size: 1.125rem;
+  color: var(--color-text-secondary);
+  margin-bottom: 0.5rem;
+}
+
+.desc-balance {
+  display: block;
+  color: #dc2626;
+  font-weight: 700;
+}
+
+[data-theme='dark'] .desc-balance {
+  color: #f87171;
+}
+
+.btn-full-width {
+  width: 100%;
+  display: flex;
+  justify-content: center;
+}
+
+/* ============================================================
+   LIGHT THEME OVERRIDES ([data-theme='light'])
+   Ensures WCAG AA contrast and crisp neumorphic tactile surfaces
+   ============================================================ */
+
+[data-theme='light'] .report-actions {
+  background: #ffffff !important;
+  border: 1px solid rgba(226, 232, 240, 0.9) !important;
+  box-shadow: 6px 6px 18px rgba(163, 177, 198, 0.25), -6px -6px 18px rgba(255, 255, 255, 0.9) !important;
+}
+
+[data-theme='light'] .btn-back {
+  background: #f1f5f9 !important;
+  color: #0f172a !important;
+  border: 1px solid #e2e8f0 !important;
+}
+
+[data-theme='light'] .term-switcher {
+  background: #f1f5f9 !important;
+  border: 1px solid #e2e8f0 !important;
+}
+
+[data-theme='light'] .term-switcher label {
+  color: #475569 !important;
+}
+
+[data-theme='light'] .term-select-dropdown {
+  background: #ffffff !important;
+  color: #0f172a !important;
+  border: 1px solid #cbd5e1 !important;
+}
+
+[data-theme='light'] .term-select-dropdown option {
+  background: #ffffff !important;
+  color: #0f172a !important;
+}
+
+[data-theme='light'] .report-error-icon-circle.bg-slate {
+  background-color: #f1f5f9 !important;
+}
+
+[data-theme='light'] .icon-slate {
+  color: #475569 !important;
+}
+
+[data-theme='light'] .desc-message {
+  color: #334155 !important;
+}

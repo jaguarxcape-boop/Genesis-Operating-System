@@ -57,9 +57,18 @@ class School(models.Model):
     )
     hubtel_sender_id = models.CharField(
         max_length=11, 
-        default="GenesisOS",
-        help_text="Registered Hubtel Sender ID (max 11 characters). Must be approved by Telecoms."
+        default="GenesisOs",
+        help_text="Legacy Hubtel Sender ID (max 11 characters). Kept for backward compatibility."
     )
+    sms_sender_id = models.CharField(
+        max_length=11,
+        default="GenesisOs",
+        help_text="Registered SMS Sender ID (max 11 characters). Approved by Telecoms."
+    )
+
+    @property
+    def active_sender_id(self):
+        return self.sms_sender_id or self.hubtel_sender_id or getattr(settings, 'VYNFY_SENDER_ID', 'GenesisOs')
     sms_template_present = models.CharField(
         max_length=160,
         default="Notice from {school}: {student} is present in school today ({date}).",
@@ -73,7 +82,28 @@ class School(models.Model):
     sms_template_late = models.CharField(
         max_length=160,
         default="Notice from {school}: {student} arrived LATE today ({date}).",
-        help_text="Available tags: {school}, {student}, {date}"
+        help_text="Available tags: {school}, {student}, {date}, {class}"
+    )
+    sms_template_excused = models.CharField(
+        max_length=160,
+        default="Notice from {school}: {student} has an EXCUSED absence for today ({date}).",
+        help_text="Available tags: {school}, {student}, {date}, {class}"
+    )
+    email_template_present = models.TextField(
+        default="Notice from {school}: Your ward {student} ({class}) arrived safely and is present in school today ({date}).",
+        help_text="Available tags: {school}, {student}, {date}, {class}"
+    )
+    email_template_absent = models.TextField(
+        default="Notice from {school}: Your ward {student} ({class}) was marked ABSENT today ({date}). If you are unaware of this absence, please contact school administration immediately.",
+        help_text="Available tags: {school}, {student}, {date}, {class}"
+    )
+    email_template_late = models.TextField(
+        default="Notice from {school}: Your ward {student} ({class}) arrived LATE today ({date}). Please ensure timely arrival for upcoming class sessions.",
+        help_text="Available tags: {school}, {student}, {date}, {class}"
+    )
+    email_template_excused = models.TextField(
+        default="Notice from {school}: Your ward {student} ({class}) has been marked with an EXCUSED absence for today ({date}).",
+        help_text="Available tags: {school}, {student}, {date}, {class}"
     )
 
     created_at = models.DateTimeField(auto_now_add=True)
@@ -91,11 +121,22 @@ class School(models.Model):
         is_new = self.pk is None
         old_subdomain = None
         
-        # 1. Capture the existing subdomain before saving
+        # 1. Synchronize sms_sender_id and legacy hubtel_sender_id
         if not is_new:
-            old_subdomain = School.objects.filter(pk=self.pk).values_list('subdomain', flat=True).first()
+            old_inst = School.objects.filter(pk=self.pk).values('sms_sender_id', 'hubtel_sender_id', 'subdomain').first()
+            if old_inst:
+                old_subdomain = old_inst['subdomain']
+                if self.sms_sender_id != old_inst['sms_sender_id']:
+                    self.hubtel_sender_id = self.sms_sender_id
+                elif self.hubtel_sender_id != old_inst['hubtel_sender_id']:
+                    self.sms_sender_id = self.hubtel_sender_id
+        else:
+            if self.sms_sender_id:
+                self.hubtel_sender_id = self.sms_sender_id
+            elif self.hubtel_sender_id:
+                self.sms_sender_id = self.hubtel_sender_id
             
-        # 2. Save the School record
+        # 3. Save the School record
         super().save(*args, **kwargs)
         
         # 3. If the subdomain changed, cascade the update to all Users efficiently
@@ -435,6 +476,41 @@ class SecurityAuditLog(models.Model):
         subject = self.user.username if self.user_id else self.identifier or 'anonymous'
         return f'{self.get_event_type_display()} {self.outcome} for {subject}'
 
+class SubscriptionFeature(models.Model):
+    """
+    Individual SaaS features that can be assigned to subscription plans.
+    """
+    name = models.CharField(max_length=100, help_text="e.g. 'Grade Entry (Excel)'")
+    code = models.CharField(max_length=100, unique=True, help_text="Internal code for backend checks, e.g. 'grade_entry_excel'")
+    capability_code = models.CharField(
+        max_length=100, 
+        unique=True, 
+        null=True, 
+        blank=True, 
+        help_text="Delegated capability code in CAPABILITY_REGISTRY guarded by this feature, e.g. 'exams.manage_mock_exams'"
+    )
+    description = models.TextField(blank=True, null=True)
+
+    class Meta:
+        db_table = 'portal_subscriptionfeature'
+
+    def __str__(self):
+        return f"{self.name} ({self.code})"
+
+class SubscriptionPlan(models.Model):
+    """
+    Subscription tiers grouping multiple features together.
+    """
+    name = models.CharField(max_length=100, unique=True, help_text="e.g. 'Core', 'Convenience', 'Super Intelligence'")
+    features = models.ManyToManyField(SubscriptionFeature, blank=True, related_name='plans')
+    base_price_per_student = models.DecimalField(max_digits=10, decimal_places=2, default=8.00, help_text="Default base price per student for this tier.")
+    
+    class Meta:
+        db_table = 'portal_subscriptionplan'
+
+    def __str__(self):
+        return self.name
+
 class SchoolSubscription(models.Model):
     """
     SaaS subscription details for a Genesis OS tenant (School).
@@ -446,18 +522,13 @@ class SchoolSubscription(models.Model):
         TRIALING = 'TRIALING', 'Trialing'
         FREE_LAUNCH = 'FREE_LAUNCH', 'Free Launch'
 
-    class Package(models.TextChoices):
-        CORE = 'CORE', 'Core'
-        CONVENIENCE = 'CONVENIENCE', 'Convenience'
-        SUPER_INTELLIGENCE = 'SUPER_INTELLIGENCE', 'Super Intelligence'
-
     school = models.OneToOneField(
         School, 
         on_delete=models.CASCADE, 
         related_name='subscription'
     )
     status = models.CharField(max_length=20, choices=Status.choices, default=Status.FREE_LAUNCH)
-    package = models.CharField(max_length=50, choices=Package.choices, default=Package.CORE)
+    plan = models.ForeignKey(SubscriptionPlan, on_delete=models.SET_NULL, null=True, blank=True, related_name='subscriptions')
     price_per_student = models.DecimalField(max_digits=10, decimal_places=2, default=8.00, help_text="Configurable price per student per term/year.")
     paystack_customer_code = models.CharField(max_length=100, blank=True, null=True)
     paystack_subscription_code = models.CharField(max_length=100, blank=True, null=True)
@@ -470,11 +541,24 @@ class SchoolSubscription(models.Model):
         db_table = 'portal_schoolsubscription'
 
     @property
+    def is_in_good_standing(self):
+        return self.status in [
+            self.Status.ACTIVE,
+            self.Status.TRIALING,
+            self.Status.FREE_LAUNCH,
+        ]
+
+    @property
     def can_send_sms(self):
-        return True
+        return self.is_in_good_standing and self.plan is not None and self.plan.features.filter(code='comm_sms').exists()
+
+    @property
+    def can_send_email(self):
+        return self.is_in_good_standing and self.plan is not None and self.plan.features.filter(code='comm_email').exists()
 
     def __str__(self):
-        return f"{self.school.name} - {self.status} ({self.get_package_display()})"
+        plan_name = self.plan.name if self.plan else "No Plan"
+        return f"{self.school.name} - {self.status} ({plan_name})"
 
 
 class SubscriptionInvoice(models.Model):

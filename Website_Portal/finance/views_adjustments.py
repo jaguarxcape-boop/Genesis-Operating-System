@@ -13,8 +13,10 @@ from rest_framework import serializers
 
 class FinancialAdjustmentSerializer(serializers.ModelSerializer):
     student_name = serializers.CharField(source='student_profile.student.user.get_full_name', read_only=True)
+    student_account_number = serializers.CharField(source='student_profile.account_number', read_only=True)
     requested_by_name = serializers.CharField(source='requested_by.get_full_name', read_only=True)
     approved_by_name = serializers.CharField(source='approved_by.get_full_name', read_only=True)
+    adjustment_type_display = serializers.CharField(source='get_adjustment_type_display', read_only=True)
     
     class Meta:
         model = FinancialAdjustment
@@ -47,16 +49,19 @@ class FinancialAdjustmentViewSet(viewsets.ModelViewSet):
         fee_categories = data.get('fee_categories', [])
 
         school = _get_request_school(request)
-        adjustment, error = AdjustmentService.request_adjustment(
-            school=school,
-            student_profile_id=student_id,
-            user=request.user,
-            adjustment_type=adjustment_type,
-            reason=reason,
-            amount=amount,
-            percentage=percentage,
-            eligible_categories=fee_categories
-        )
+        try:
+            adjustment, error = AdjustmentService.request_adjustment(
+                school=school,
+                student_profile_id=student_id,
+                user=request.user,
+                adjustment_type=adjustment_type,
+                reason=reason,
+                amount=amount,
+                percentage=percentage,
+                eligible_categories=fee_categories
+            )
+        except Exception as e:
+            return Response({"error": str(e)}, status=status.HTTP_400_BAD_REQUEST)
 
         if error:
             return Response({"error": error}, status=status.HTTP_400_BAD_REQUEST)

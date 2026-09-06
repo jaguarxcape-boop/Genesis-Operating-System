@@ -1,0 +1,67 @@
+/* ==========================================================================
+   ReadinessCommandCenter Light Theme Overrides (data-theme='light')
+   ========================================================================== */
+
+/* Roadmap mini-badges — light surfaces replace white-alpha backgrounds */
+[data-theme='light'] .roadmap-mini-badge {
+  background: #f8fafc;
+  border-color: #e2e8f0;
+}
+
+[data-theme='light'] .roadmap-mini-badge.ready {
+  background: rgba(16, 185, 129, 0.08);
+  border-color: rgba(16, 185, 129, 0.25);
+}
+
+[data-theme='light'] .roadmap-mini-badge .badge-icon-wrap,
+[data-theme='light'] .roadmap-mini-badge .badge-label {
+  color: #64748b;
+}
+
+[data-theme='light'] .roadmap-mini-badge.ready .badge-icon-wrap {
+  color: #16a34a;
+}
+
+[data-theme='light'] .roadmap-mini-badge.ready .badge-label {
+  color: #0f172a;
+}
+
+/* Status badges — darker tints for white backgrounds */
+[data-theme='light'] .status-badge.frozen {
+  background: rgba(234, 179, 8, 0.12);
+  border-color: rgba(217, 119, 6, 0.3);
+  color: #b45309;
+}
+
+[data-theme='light'] .status-badge.live {
+  background: rgba(16, 185, 129, 0.1);
+  border-color: rgba(16, 185, 129, 0.3);
+  color: #15803d;
+}
+
+/* Rollover stat cards — solid white surfaces */
+[data-theme='light'] .rollover-stat-card {
+  background: #ffffff !important;
+  border-color: #e2e8f0 !important;
+  box-shadow: 0 6px 20px -6px rgba(15, 23, 42, 0.12) !important;
+}
+
+[data-theme='light'] .rollover-stat-card:hover {
+  background: #f8fafc !important;
+  border-color: rgba(56, 189, 248, 0.3) !important;
+}
+
+/* Loading skeleton — visible slate fill on white */
+[data-theme='light'] .command-skeleton-ring {
+  border-color: #e2e8f0;
+  background: #ffffff;
+}
+
+[data-theme='light'] .command-skeleton-bar {
+  background: #e2e8f0;
+}
+
+/* Decorative glow — soften so it doesn't wash out light cards */
+[data-theme='light'] .command-accent-glow {
+  opacity: 0.035;
+}

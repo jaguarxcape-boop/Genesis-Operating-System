@@ -1,0 +1,332 @@
+/* ══════════════════════════════════════════
+   SECURITY VIEW
+   ══════════════════════════════════════════ */
+
+.pdd-security-view {
+  padding-top: 0.5rem;
+}
+
+/* Identity Banner */
+.pdd-security-identity {
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+  padding: 1rem 1.1rem;
+  background: linear-gradient(135deg, rgba(212, 160, 23, 0.06), rgba(212, 160, 23, 0.02));
+  border: 1px solid rgba(212, 160, 23, 0.12);
+  border-radius: 12px;
+  margin-bottom: 0.5rem;
+}
+
+.pdd-security-identity-icon {
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
+  background: linear-gradient(135deg, var(--genesis-gold-imperial), var(--genesis-gold-sunset));
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: white;
+  flex-shrink: 0;
+  box-shadow: 0 4px 12px rgba(212, 160, 23, 0.25);
+}
+
+.pdd-security-identity-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.pdd-security-identity-name {
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: white;
+  margin: 0;
+  line-height: 1.2;
+}
+
+.pdd-security-identity-handle {
+  font-size: 0.75rem;
+  color: var(--text-muted);
+  margin: 0.15rem 0 0;
+}
+
+.pdd-security-badge {
+  font-size: 0.62rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  padding: 0.25rem 0.6rem;
+  border-radius: 999px;
+  flex-shrink: 0;
+}
+
+.pdd-security-badge--active {
+  background: rgba(16, 185, 129, 0.12);
+  color: #34d399;
+  border: 1px solid rgba(16, 185, 129, 0.2);
+}
+
+.pdd-security-badge--inactive {
+  background: rgba(239, 68, 68, 0.12);
+  color: #f87171;
+  border: 1px solid rgba(239, 68, 68, 0.2);
+}
+
+/* Security Control Card */
+.pdd-security-control-card {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  padding: 1rem;
+  background: rgba(0, 0, 0, 0.2);
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  border-radius: 10px;
+  transition: all 0.2s ease;
+}
+
+.pdd-security-control-card:hover {
+  border-color: rgba(255, 255, 255, 0.1);
+}
+
+.pdd-security-control-info {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.75rem;
+  flex: 1;
+  min-width: 0;
+}
+
+.pdd-security-control-icon {
+  flex-shrink: 0;
+  color: var(--genesis-gold-imperial);
+  opacity: 0.7;
+  margin-top: 0.1rem;
+}
+
+.pdd-security-control-title {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: white;
+  margin: 0;
+  line-height: 1.3;
+}
+
+.pdd-security-control-desc {
+  font-size: 0.75rem;
+  color: var(--text-muted);
+  margin: 0.2rem 0 0;
+  line-height: 1.4;
+}
+
+.pdd-toggle-access-btn {
+  font-size: 0.7rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  padding: 0.45rem 0.85rem;
+  border-radius: 6px;
+  border: 1px solid transparent;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.pdd-toggle-access-btn--deactivate {
+  background: rgba(239, 68, 68, 0.1);
+  border-color: rgba(239, 68, 68, 0.2);
+  color: #f87171;
+}
+
+.pdd-toggle-access-btn--deactivate:hover {
+  background: rgba(239, 68, 68, 0.18);
+  border-color: rgba(239, 68, 68, 0.35);
+}
+
+.pdd-toggle-access-btn--activate {
+  background: rgba(16, 185, 129, 0.1);
+  border-color: rgba(16, 185, 129, 0.2);
+  color: #34d399;
+}
+
+.pdd-toggle-access-btn--activate:hover {
+  background: rgba(16, 185, 129, 0.18);
+  border-color: rgba(16, 185, 129, 0.35);
+}
+
+/* Security Separator */
+.pdd-security-separator {
+  height: 1px;
+  background: linear-gradient(to right, transparent, rgba(212, 160, 23, 0.2), transparent);
+  margin: 0.25rem 0 1rem;
+}
+
+/* Auth Form */
+.pdd-auth-form {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.pdd-password-input-wrapper {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.pdd-password-input-wrapper .pdd-input {
+  width: 100%;
+}
+
+.pdd-password-toggle {
+  position: absolute;
+  right: 0.65rem;
+  background: none;
+  border: none;
+  color: var(--text-muted);
+  cursor: pointer;
+  padding: 0.3rem;
+  border-radius: 4px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.15s ease;
+}
+
+.pdd-password-toggle:hover {
+  color: white;
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.pdd-password-match-hint {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-size: 0.72rem;
+  font-weight: 600;
+}
+
+.pdd-password-match-hint:has(> svg:first-child + :not(*)) {
+  color: #34d399;
+}
+
+.pdd-auth-feedback {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.78rem;
+  font-weight: 600;
+  padding: 0.65rem 0.85rem;
+  border-radius: 8px;
+}
+
+.pdd-auth-feedback svg {
+  flex-shrink: 0;
+}
+
+.pdd-auth-feedback--success {
+  background: rgba(16, 185, 129, 0.1);
+  color: #34d399;
+  border-left: 3px solid #10b981;
+}
+
+.pdd-auth-feedback--error {
+  background: rgba(239, 68, 68, 0.1);
+  color: #fca5a5;
+  border-left: 3px solid #ef4444;
+}
+
+/* ══════════════════════════════════════════
+   FINANCE VIEW
+   ══════════════════════════════════════════ */
+
+.pdd-finance-view {
+  padding-top: 0.5rem;
+}
+
+.pdd-ledger-card {
+  background: rgba(0, 0, 0, 0.2);
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  border-radius: 12px;
+  padding: 1.25rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+}
+
+.pdd-ledger-stat {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0.6rem 0;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+}
+
+.pdd-ledger-stat:last-of-type {
+  border-bottom: none;
+}
+
+.pdd-ledger-stat-label {
+  font-size: 0.78rem;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+}
+
+.pdd-ledger-stat-value {
+  font-size: 1rem;
+  font-weight: 700;
+  color: white;
+  font-variant-numeric: tabular-nums;
+}
+
+.pdd-ledger-stat-value--paid {
+  color: #34d399;
+}
+
+.pdd-ledger-stat-value--owed {
+  color: #f87171;
+}
+
+.pdd-ledger-stat-value--clear {
+  color: #34d399;
+}
+
+.pdd-ledger-notice {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.65rem 0.85rem;
+  background: rgba(245, 158, 11, 0.08);
+  border: 1px solid rgba(245, 158, 11, 0.18);
+  border-radius: 8px;
+  font-size: 0.75rem;
+  color: #fbbf24;
+  font-weight: 500;
+  line-height: 1.4;
+  margin-top: 0.25rem;
+}
+
+.pdd-loading-state {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.65rem;
+  padding: 2.5rem 1rem;
+  color: var(--text-muted);
+  font-size: 0.82rem;
+}
+
+.pdd-empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 2.5rem 1rem;
+  text-align: center;
+  color: var(--text-muted);
+  font-size: 0.82rem;
+}
+

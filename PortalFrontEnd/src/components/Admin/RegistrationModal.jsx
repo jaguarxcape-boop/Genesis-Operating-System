@@ -77,8 +77,8 @@ export default function RegistrationModal({ isOpen, onClose, onSuccess, isVP = f
   const isSuperOrAdmin = user?.role === 'ADMIN' || user?.is_superuser;
   const hasPerm = (key) => isSuperOrAdmin || permissions.includes(key);
 
-  const canRegisterStudent = hasPerm('students.manage_student_records') || hasPerm('accounts.manage_admissions');
-  const canRegisterStaff = hasPerm('staff.manage_staff_records');
+  const canRegisterStudent = hasPerm('students.manage_admissions_records') || hasPerm('students.manage_student_records') || hasPerm('accounts.manage_admissions');
+  const canRegisterStaff = hasPerm('staff.manage_staff') || hasPerm('staff.manage_staff_records');
   const hasAnyRegistrationPerm = canRegisterStudent || canRegisterStaff;
 
   const isStaffSummary = generatedCreds?.role === 'STAFF';

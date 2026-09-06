@@ -1,0 +1,272 @@
+/* ═══════════════════════════════════════════════════════════════════════════
+   Disciplinary Manager — Premium Redesign
+   HSL-based token system with glassmorphism, micro-animations, and
+   purpose-built UX for quick incident logging.
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+.disciplinary-container {
+  padding: 2rem;
+  max-width: 1400px;
+  margin: 0 auto;
+  min-height: 100vh;
+  background: radial-gradient(circle at top left, hsla(240, 15%, 9%, 0.4), transparent),
+              radial-gradient(circle at bottom right, hsla(260, 25%, 11%, 0.3), transparent);
+}
+
+/* ─── Header ─────────────────────────────────────────────────────────────── */
+.disciplinary-header-bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 2rem;
+  padding-bottom: 1.5rem;
+  border-bottom: 1px solid hsla(0, 0%, 100%, 0.08);
+}
+
+.disciplinary-header-bar .title-section {
+  display: flex;
+  align-items: center;
+  gap: 1.2rem;
+}
+
+.disciplinary-header-bar .header-icon {
+  width: 48px;
+  height: 48px;
+  color: hsl(260, 95%, 68%);
+  padding: 10px;
+  background: hsla(260, 95%, 68%, 0.1);
+  border-radius: 12px;
+  border: 1px solid hsla(260, 95%, 68%, 0.2);
+}
+
+.disciplinary-header-bar h1 {
+  font-size: 1.85rem;
+  font-weight: 700;
+  color: hsl(0, 0%, 98%);
+  margin: 0 0 0.25rem 0;
+  letter-spacing: -0.5px;
+}
+
+.disciplinary-header-bar .subtitle {
+  color: hsl(240, 5%, 65%);
+  margin: 0;
+  font-size: 0.95rem;
+}
+
+.header-actions {
+  display: flex;
+  gap: 0.75rem;
+}
+
+/* ─── Summary Stats Strip ────────────────────────────────────────────────── */
+.stats-strip {
+  display: flex;
+  gap: 0.75rem;
+  margin-bottom: 1.5rem;
+  flex-wrap: wrap;
+}
+
+.stat-pill {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.6rem 1.1rem;
+  background: hsla(240, 10%, 12%, 0.5);
+  border: 1px solid hsla(0, 0%, 100%, 0.06);
+  border-radius: 10px;
+  font-size: 0.85rem;
+  color: hsl(240, 5%, 70%);
+  backdrop-filter: blur(8px);
+}
+
+.stat-pill .stat-value {
+  font-weight: 700;
+  font-size: 1.05rem;
+  color: hsl(0, 0%, 92%);
+}
+
+.stat-pill .stat-label {
+  font-size: 0.78rem;
+  color: hsl(240, 5%, 55%);
+}
+
+.stat-reported .stat-value { color: #fbbf24; }
+.stat-investigating .stat-value { color: #60a5fa; }
+.stat-resolved .stat-value { color: #34d399; }
+.stat-severe .stat-value { color: #f87171; }
+.stat-severe { border-color: hsla(0, 80%, 60%, 0.2); }
+
+/* ─── Filter and Search Panel ────────────────────────────────────────────── */
+.filter-panel-card {
+  display: flex;
+  gap: 1.5rem;
+  align-items: center;
+  background: hsla(240, 10%, 10%, 0.4);
+  backdrop-filter: blur(16px);
+  border: 1px solid hsla(0, 0%, 100%, 0.06);
+  padding: 1.2rem 1.8rem;
+  border-radius: 14px;
+  margin-bottom: 2rem;
+  box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.3);
+}
+
+.search-box {
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+  background: hsla(0, 0%, 0%, 0.25);
+  border: 1px solid hsla(0, 0%, 100%, 0.08);
+  padding: 0.7rem 1.2rem;
+  border-radius: 10px;
+  flex: 1;
+  transition: all 0.2s ease;
+}
+
+.search-box:focus-within {
+  border-color: hsla(260, 95%, 68%, 0.5);
+  box-shadow: 0 0 0 2px hsla(260, 95%, 68%, 0.15);
+}
+
+.search-box input {
+  background: transparent;
+  border: none;
+  color: hsl(0, 0%, 96%);
+  width: 100%;
+  font-size: 0.95rem;
+  outline: none;
+}
+
+.filters-row {
+  display: flex;
+  gap: 1rem;
+}
+
+.filter-group {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  background: hsla(0, 0%, 0%, 0.2);
+  border: 1px solid hsla(0, 0%, 100%, 0.06);
+  padding: 0.6rem 1rem;
+  border-radius: 8px;
+}
+
+.filter-group select {
+  background: transparent;
+  border: none;
+  color: hsl(0, 0%, 88%);
+  font-size: 0.9rem;
+  outline: none;
+  cursor: pointer;
+}
+
+/* ─── Incidents Grid ─────────────────────────────────────────────────────── */
+.incident-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(360px, 1fr));
+  gap: 1.5rem;
+}
+
+.incident-card {
+  background: hsla(240, 10%, 12%, 0.45);
+  backdrop-filter: blur(12px);
+  border: 1px solid hsla(0, 0%, 100%, 0.05);
+  border-radius: 14px;
+  padding: 1.5rem;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  box-shadow: 0 4px 20px 0 rgba(0, 0, 0, 0.15);
+  transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+}
+
+.incident-card:hover {
+  transform: translateY(-4px);
+  border-color: hsla(260, 95%, 68%, 0.3);
+  box-shadow: 0 12px 30px 0 rgba(0, 0, 0, 0.35);
+}
+
+.incident-card-header {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 1rem;
+}
+
+.badge {
+  padding: 0.3rem 0.75rem;
+  border-radius: 20px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.severity-minor { background: rgba(59, 130, 246, 0.15); color: #60a5fa; border: 1px solid rgba(59, 130, 246, 0.3); }
+.severity-moderate { background: rgba(245, 158, 11, 0.15); color: #fbbf24; border: 1px solid rgba(245, 158, 11, 0.3); }
+.severity-major { background: rgba(239, 68, 68, 0.15); color: #f87171; border: 1px solid rgba(239, 68, 68, 0.3); }
+.severity-severe { background: rgba(167, 139, 250, 0.15); color: #c084fc; border: 1px solid rgba(167, 139, 250, 0.3); }
+
+.status-reported { background: rgba(156, 163, 175, 0.15); color: #9ca3af; }
+.status-under_investigation { background: rgba(251, 191, 36, 0.15); color: #fbbf24; }
+.status-resolved { background: rgba(52, 211, 153, 0.15); color: #34d399; }
+
+.incident-card h3 {
+  font-size: 1.25rem;
+  font-weight: 600;
+  color: hsl(0, 0%, 95%);
+  margin: 0 0 0.6rem 0;
+}
+
+.incident-card .description {
+  font-size: 0.92rem;
+  color: hsl(240, 5%, 75%);
+  line-height: 1.5;
+  margin: 0 0 1.2rem 0;
+}
+
+.student-badge-info {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.88rem;
+  color: hsl(260, 95%, 85%);
+  background: hsla(260, 95%, 68%, 0.08);
+  padding: 0.5rem 0.8rem;
+  border-radius: 8px;
+  margin-bottom: 1rem;
+}
+
+.meta-info {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  font-size: 0.85rem;
+  color: hsl(240, 5%, 60%);
+  margin-bottom: 1rem;
+}
+
+.surcharge-info {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 0.88rem;
+  color: #fbbf24;
+  background: rgba(245, 158, 11, 0.08);
+  padding: 0.4rem 0.8rem;
+  border-radius: 8px;
+}
+
+.incident-card-footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 1.2rem;
+  padding-top: 1rem;
+  border-top: 1px solid hsla(0, 0%, 100%, 0.05);
+}
+
+.incident-card-footer .reporter {
+  font-size: 0.8rem;
+  color: hsl(240, 5%, 55%);
+}
+

@@ -59,6 +59,9 @@ with connection.schema_editor() as schema_editor:
 # echo "Seeding Platform Administrator..."
 python ../scripts/seeds/seed_admin.py
 
+echo "Seeding Subscription Catalog (Plans & Features)..."
+python manage.py seed_subscription_catalog
+
 # echo "Seeding Students (Lite)..."
 # python seed_students_lite.py
 

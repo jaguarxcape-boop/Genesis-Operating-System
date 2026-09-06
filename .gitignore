@@ -71,3 +71,9 @@ Thumbs.db
 # Management Artifacts
 management/tests/data/extracted_urls.json
 management/scripts/maintenance/orphaned_students_report.csv
+
+*.pre-split.bak
+
+# CSS split parts — negate the Python-packaging 'parts/' rule for frontend sources
+!PortalFrontEnd/src/**/parts/
+!PortalFrontEnd/src/**/parts/**

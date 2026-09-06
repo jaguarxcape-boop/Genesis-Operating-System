@@ -1,3 +1,4 @@
+from decimal import Decimal
 from rest_framework.views import APIView
 from rest_framework.response import Response
 from rest_framework.permissions import IsAuthenticated
@@ -70,12 +71,46 @@ class InitializePaymentView(APIView):
         response = SaaS_BillingEngine.initialize_payment(pending_invoice, request.user.email)
         
         if response.get("status"):
+            data = response.get("data", {})
+            amount_in_pesewas = int((pending_invoice.amount_due * Decimal('100')).quantize(Decimal('1')))
             return Response({
-                "checkout_url": response["data"]["authorization_url"],
-                "reference": response["data"]["reference"]
+                "checkout_url": data.get("authorization_url"),
+                "reference": data.get("reference") or pending_invoice.paystack_reference,
+                "access_code": data.get("access_code"),
+                "public_key": SaaS_BillingEngine.PAYSTACK_PUBLIC_KEY,
+                "amount": amount_in_pesewas,
+                "currency": "GHS",
+                "email": request.user.email,
             })
         else:
             return Response({"error": "Failed to initialize payment", "details": response.get("message")}, status=400)
+
+
+class VerifyPaymentView(APIView):
+    permission_classes = [IsAuthenticated]
+    
+    def post(self, request):
+        reference = request.data.get("reference")
+        if not reference:
+            return Response({"error": "Payment reference is required"}, status=400)
+            
+        school_id = getattr(request.user, 'school_id', None) or get_current_school_id()
+        if not school_id:
+            return Response({"error": "No school context found"}, status=400)
+            
+        try:
+            invoice = SubscriptionInvoice.objects.get(
+                paystack_reference=reference,
+                subscription__school_id=school_id
+            )
+        except SubscriptionInvoice.DoesNotExist:
+            return Response({"error": "Invoice not found for this school"}, status=404)
+            
+        res = SaaS_BillingEngine.verify_transaction(reference)
+        if res.get("status"):
+            return Response({"success": True, "message": res.get("message")})
+        else:
+            return Response({"error": res.get("message", "Payment verification failed")}, status=400)
 
 
 class InvoiceListView(APIView):

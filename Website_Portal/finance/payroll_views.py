@@ -5,14 +5,7 @@ from django.shortcuts import get_object_or_404
 from rest_framework import serializers
 
 from portal.api_mixins import TenantAwareViewSetMixin
-class HasPayrollPermission(permissions.BasePermission):
-    def has_permission(self, request, view):
-        user = request.user
-        if not user or not user.is_authenticated:
-            return False
-        if getattr(user, 'role', '') == 'ADMIN':
-            return True
-        return True # For now, allow authenticated users since roles are complex
+from portal.api.permissions import HasRequiredPermission
 from finance.payroll_models import (
     SalaryComponent, SalaryStructure, StaffSalaryAssignment, StatutoryDeductionRule,
     PayrollPeriod, PayrollRun, PayrollItem,
@@ -94,44 +87,50 @@ class PayrollItemSerializer(serializers.ModelSerializer):
 class PayGradeViewSet(TenantAwareViewSetMixin, viewsets.ModelViewSet):
     queryset = PayGrade.objects.all()
     serializer_class = PayGradeSerializer
-    permission_classes = [permissions.IsAuthenticated, HasPayrollPermission]
-    required_permissions = ['finance.manage_salary_structures']
+    permission_classes = [permissions.IsAuthenticated, HasRequiredPermission]
+    required_permissions = {action: 'finance.manage_payroll' for action in ('list', 'retrieve', 'create', 'update', 'partial_update', 'destroy')}
 
 class SalaryScaleViewSet(TenantAwareViewSetMixin, viewsets.ModelViewSet):
     queryset = SalaryScale.objects.all()
     serializer_class = SalaryScaleSerializer
-    permission_classes = [permissions.IsAuthenticated, HasPayrollPermission]
-    required_permissions = ['finance.manage_salary_structures']
+    permission_classes = [permissions.IsAuthenticated, HasRequiredPermission]
+    required_permissions = {action: 'finance.manage_payroll' for action in ('list', 'retrieve', 'create', 'update', 'partial_update', 'destroy')}
 
 class PayrollPolicyViewSet(TenantAwareViewSetMixin, viewsets.ModelViewSet):
     queryset = PayrollPolicy.objects.all()
     serializer_class = PayrollPolicySerializer
-    permission_classes = [permissions.IsAuthenticated, HasPayrollPermission]
-    required_permissions = ['finance.manage_payroll']
+    permission_classes = [permissions.IsAuthenticated, HasRequiredPermission]
+    required_permissions = {action: 'finance.manage_payroll' for action in ('list', 'retrieve', 'create', 'update', 'partial_update', 'destroy')}
 
 class SalaryComponentViewSet(TenantAwareViewSetMixin, viewsets.ModelViewSet):
     queryset = SalaryComponent.objects.all()
     serializer_class = SalaryComponentSerializer
-    permission_classes = [permissions.IsAuthenticated, HasPayrollPermission]
-    required_permissions = ['finance.manage_salary_structures']
+    permission_classes = [permissions.IsAuthenticated, HasRequiredPermission]
+    required_permissions = {action: 'finance.manage_payroll' for action in ('list', 'retrieve', 'create', 'update', 'partial_update', 'destroy')}
 
 class SalaryStructureViewSet(TenantAwareViewSetMixin, viewsets.ModelViewSet):
     queryset = SalaryStructure.objects.all()
     serializer_class = SalaryStructureSerializer
-    permission_classes = [permissions.IsAuthenticated, HasPayrollPermission]
-    required_permissions = ['finance.manage_salary_structures']
+    permission_classes = [permissions.IsAuthenticated, HasRequiredPermission]
+    required_permissions = {action: 'finance.manage_payroll' for action in ('list', 'retrieve', 'create', 'update', 'partial_update', 'destroy')}
 
 class StaffSalaryAssignmentViewSet(TenantAwareViewSetMixin, viewsets.ModelViewSet):
     queryset = StaffSalaryAssignment.objects.all()
     serializer_class = StaffSalaryAssignmentSerializer
-    permission_classes = [permissions.IsAuthenticated, HasPayrollPermission]
-    required_permissions = ['finance.manage_salary_structures']
+    permission_classes = [permissions.IsAuthenticated, HasRequiredPermission]
+    required_permissions = {action: 'finance.manage_payroll' for action in ('list', 'retrieve', 'create', 'update', 'partial_update', 'destroy')}
 
 class PayrollPeriodViewSet(TenantAwareViewSetMixin, viewsets.ModelViewSet):
     queryset = PayrollPeriod.objects.all()
     serializer_class = PayrollPeriodSerializer
-    permission_classes = [permissions.IsAuthenticated, HasPayrollPermission]
-    required_permissions = ['finance.manage_payroll', 'finance.process_payroll', 'finance.approve_payroll']
+    permission_classes = [permissions.IsAuthenticated, HasRequiredPermission]
+    required_permissions = {
+        action: 'finance.manage_payroll'
+        for action in (
+            'list', 'retrieve', 'create', 'update', 'partial_update', 'destroy',
+            'generate', 'request_approval', 'approve', 'reject',
+        )
+    }
 
     @action(detail=True, methods=['post'], required_permissions=['finance.process_payroll'])
     def generate(self, request, pk=None):

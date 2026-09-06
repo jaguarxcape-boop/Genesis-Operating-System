@@ -3,6 +3,7 @@ from .models import (
     AcademicYear, AcademicTerm, Department, SchoolForm, Subject, GradingCriteria,
     GradingWindow, Timetable, ClassTeacherRemark, GradeResult, GradeAuditLog
 )
+from staff.models import StaffProfile
 from portal.api_mixins import TenantAwareSerializerMixin
 
 class AcademicYearSerializer(TenantAwareSerializerMixin, serializers.ModelSerializer):
@@ -98,6 +99,10 @@ class SubjectSerializer(TenantAwareSerializerMixin, serializers.ModelSerializer)
         read_only_fields = ['school']
 
 class TimetableSerializer(TenantAwareSerializerMixin, serializers.ModelSerializer):
+    term = serializers.PrimaryKeyRelatedField(queryset=AcademicTerm.unfiltered_objects.all())
+    form = serializers.PrimaryKeyRelatedField(queryset=SchoolForm.unfiltered_objects.all())
+    subject = serializers.PrimaryKeyRelatedField(queryset=Subject.unfiltered_objects.all())
+    teacher = serializers.PrimaryKeyRelatedField(queryset=StaffProfile.unfiltered_objects.all())
     form_detail = SchoolFormSerializer(source='form', read_only=True)
     subject_detail = SubjectSerializer(source='subject', read_only=True)
     class_teacher_name = serializers.CharField(source='teacher.user.get_full_name', read_only=True)
@@ -106,6 +111,25 @@ class TimetableSerializer(TenantAwareSerializerMixin, serializers.ModelSerialize
         model = Timetable
         fields = '__all__'
         read_only_fields = ['school']
+
+    def validate(self, attrs):
+        attrs = super().validate(attrs)
+        instance = self.instance or Timetable()
+        for field, value in attrs.items():
+            setattr(instance, field, value)
+
+        request = self.context.get('request')
+        school = getattr(getattr(request, 'user', None), 'school', None)
+        if school:
+            instance.school = school
+
+        try:
+            instance.full_clean()
+        except Exception as exc:
+            if hasattr(exc, 'message_dict'):
+                raise serializers.ValidationError(exc.message_dict)
+            raise serializers.ValidationError({'non_field_errors': [str(exc)]})
+        return attrs
 
 class ClassTeacherRemarkSerializer(TenantAwareSerializerMixin, serializers.ModelSerializer):
     student_name = serializers.CharField(source='student.user.get_full_name', read_only=True)
