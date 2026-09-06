@@ -811,6 +811,7 @@ def build_class_attendance_context(form_assignment, today=None):
         for record in StudentAttendanceRecord.objects.filter(
             session__form_assignment=form_assignment,
             session__calendar_day__in=calendar_days,
+            session__is_deleted=False,
             student_id__in=student_ids,
             is_current=True,
         ).select_related('session__calendar_day')

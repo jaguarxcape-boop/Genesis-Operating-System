@@ -11,8 +11,8 @@ def safe_register(model, admin_class):
 
 
 class SchoolAdmin(admin.ModelAdmin):
-    list_display = ['name', 'subdomain', 'contact_email', 'enable_attendance_sms', 'hubtel_sender_id']
-    search_fields = ['name', 'subdomain', 'contact_email', 'hubtel_sender_id']
+    list_display = ['name', 'subdomain', 'contact_email', 'enable_attendance_sms', 'sms_sender_id', 'hubtel_sender_id']
+    search_fields = ['name', 'subdomain', 'contact_email', 'sms_sender_id', 'hubtel_sender_id']
     readonly_fields = ['uuid', 'created_at']
     ordering = ['name']
     
@@ -24,10 +24,10 @@ class SchoolAdmin(admin.ModelAdmin):
             'fields': ('contact_email', 'phone_number', 'address')
         }),
         ('SMS & Communication (Superuser Only)', {
-            'fields': ('enable_attendance_sms', 'hubtel_sender_id', 'sms_template_present', 'sms_template_absent', 'sms_template_late'),
-            'description': 'Configure the Hubtel Sender ID and SMS text templates for this school.'
+            'fields': ('enable_attendance_sms', 'sms_sender_id', 'hubtel_sender_id', 'sms_template_present', 'sms_template_absent', 'sms_template_late'),
+            'description': 'Configure the SMS Sender ID (Vynfy / Telecoms approved) and SMS text templates for this school.'
         }),
-        )
+    )
 
 
 safe_register(School, SchoolAdmin)

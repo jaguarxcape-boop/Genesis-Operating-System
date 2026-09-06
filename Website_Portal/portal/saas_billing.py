@@ -132,6 +132,75 @@ class SaaS_BillingEngine:
 
     @classmethod
     @transaction.atomic
+    def fulfill_paid_invoice(cls, invoice, amount_paid):
+        """
+        Marks an invoice as paid and extends the school subscription by 1 year.
+        """
+        if invoice.status == SubscriptionInvoice.Status.PAID:
+            return {"status": "ignored", "reason": "Already paid"}
+            
+        # Strict Amount Validation
+        if amount_paid >= invoice.amount_due:
+            invoice.status = SubscriptionInvoice.Status.PAID
+            invoice.paid_at = timezone.now()
+            invoice.save()
+            
+            # Update subscription
+            sub = invoice.subscription
+            sub.status = SchoolSubscription.Status.ACTIVE
+            
+            from dateutil.relativedelta import relativedelta
+            # Extend by exactly 1 calendar year from current end, or 1 year from now if expired
+            if sub.current_period_end and sub.current_period_end > timezone.now():
+                sub.current_period_end = sub.current_period_end + relativedelta(years=1)
+            else:
+                sub.current_period_end = timezone.now() + relativedelta(years=1)
+            sub.save()
+            
+            # Void any older pending invoices for this school to prevent duplicate accidental payments
+            SubscriptionInvoice.objects.filter(
+                subscription=sub,
+                status=SubscriptionInvoice.Status.PENDING
+            ).exclude(id=invoice.id).update(status=SubscriptionInvoice.Status.VOID)
+            
+            return {"status": "success"}
+        else:
+            return {"status": "ignored", "reason": "Partial payment not accepted"}
+
+    @classmethod
+    def verify_transaction(cls, reference):
+        """
+        Queries Paystack to verify a transaction reference and fulfills the invoice if successful.
+        """
+        try:
+            invoice = SubscriptionInvoice.objects.get(paystack_reference=reference)
+        except SubscriptionInvoice.DoesNotExist:
+            return {"status": False, "message": "Invoice not found"}
+            
+        if invoice.status == SubscriptionInvoice.Status.PAID:
+            return {"status": True, "message": "Subscription already active"}
+            
+        url = f"{cls.PAYSTACK_BASE_URL}/transaction/verify/{reference}"
+        try:
+            response = requests.get(url, headers=cls.get_headers(), timeout=15)
+            if response.status_code == 200:
+                data = response.json()
+                if data.get("status") and data.get("data", {}).get("status") == "success":
+                    amount_paid = Decimal(data["data"]["amount"]) / Decimal(100)
+                    fulfillment = cls.fulfill_paid_invoice(invoice, amount_paid)
+                    if fulfillment.get("status") == "success" or fulfillment.get("reason") == "Already paid":
+                        return {"status": True, "message": "Payment verified and subscription activated"}
+                    return {"status": False, "message": fulfillment.get("reason", "Payment fulfillment failed")}
+                else:
+                    gateway_msg = data.get("data", {}).get("gateway_response") or data.get("message") or "Payment not successful"
+                    return {"status": False, "message": gateway_msg}
+            else:
+                return {"status": False, "message": "Could not verify transaction with Paystack"}
+        except Exception as e:
+            return {"status": False, "message": str(e)}
+
+    @classmethod
+    @transaction.atomic
     def process_webhook(cls, payload, signature):
         """
         Verifies and processes a Paystack webhook.
@@ -161,35 +230,6 @@ class SaaS_BillingEngine:
             except SubscriptionInvoice.DoesNotExist:
                 return {"status": "ignored", "reason": "Invoice not found"}
                 
-            if invoice.status == SubscriptionInvoice.Status.PAID:
-                return {"status": "ignored", "reason": "Already paid"}
-                
-            # 3. Strict Amount Validation
-            if amount_paid >= invoice.amount_due:
-                invoice.status = SubscriptionInvoice.Status.PAID
-                invoice.paid_at = timezone.now()
-                invoice.save()
-                
-                # Update subscription
-                sub = invoice.subscription
-                sub.status = SchoolSubscription.Status.ACTIVE
-                
-                from dateutil.relativedelta import relativedelta
-                # Extend by exactly 1 calendar year from current end, or 1 year from now if expired
-                if sub.current_period_end and sub.current_period_end > timezone.now():
-                    sub.current_period_end = sub.current_period_end + relativedelta(years=1)
-                else:
-                    sub.current_period_end = timezone.now() + relativedelta(years=1)
-                sub.save()
-                
-                # Void any older pending invoices for this school to prevent duplicate accidental payments
-                SubscriptionInvoice.objects.filter(
-                    subscription=sub,
-                    status=SubscriptionInvoice.Status.PENDING
-                ).exclude(id=invoice.id).update(status=SubscriptionInvoice.Status.VOID)
-                
-                return {"status": "success"}
-            else:
-                return {"status": "ignored", "reason": "Partial payment not accepted"}
+            return cls.fulfill_paid_invoice(invoice, amount_paid)
                 
         return {"status": "ignored", "reason": "Unhandled event type"}

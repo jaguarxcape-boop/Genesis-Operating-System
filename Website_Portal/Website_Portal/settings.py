@@ -534,6 +534,16 @@ else:
     EMAIL_BACKEND = "django.core.mail.backends.smtp.EmailBackend"
 
 # ---------------------------------------------------------------------------
+# Global Admin Lead & System Notifications
+# ---------------------------------------------------------------------------
+GLOBAL_ADMIN_EMAIL = os.environ.get("GLOBAL_ADMIN_EMAIL", DEFAULT_FROM_EMAIL)
+GLOBAL_ADMIN_PHONE = os.environ.get("GLOBAL_ADMIN_PHONE", "")
+NOTIFY_ADMIN_ON_NEW_LEAD_EMAIL = env_bool("NOTIFY_ADMIN_ON_NEW_LEAD_EMAIL", default=True)
+NOTIFY_ADMIN_ON_NEW_LEAD_SMS = env_bool("NOTIFY_ADMIN_ON_NEW_LEAD_SMS", default=True)
+SEND_APPLICANT_LEAD_CONFIRMATION = env_bool("SEND_APPLICANT_LEAD_CONFIRMATION", default=True)
+SEND_APPLICANT_LEAD_SMS = env_bool("SEND_APPLICANT_LEAD_SMS", default=True)
+
+# ---------------------------------------------------------------------------
 # Portal URL Configuration
 # ---------------------------------------------------------------------------
 PARENT_HOST = os.environ.get("PARENT_HOST", "genesisengine.org")
@@ -548,8 +558,14 @@ PAYSTACK_SECRET_KEY = os.environ.get("PAYSTACK_SECRET_KEY", "")
 PAYSTACK_PUBLIC_KEY = os.environ.get("PAYSTACK_PUBLIC_KEY", "")
 
 # ---------------------------------------------------------------------------
-# SMS Gateway - Hubtel
+# SMS Gateway - Vynfy (Primary) & Hubtel (Legacy Fallback)
 # ---------------------------------------------------------------------------
+VYNFY_API_KEY = os.environ.get("VYNFY_API_KEY", "")
+VYNFY_WEBHOOK_SECRET = os.environ.get("VYNFY_WEBHOOK_SECRET", "")
+VYNFY_SENDER_ID = os.environ.get("VYNFY_SENDER_ID", "GenesisOs")
+VYNFY_SANDBOX = env_bool("VYNFY_SANDBOX", default=False)
+SMS_GATEWAY = os.environ.get("SMS_GATEWAY", "vynfy").lower()
+
 import base64
 HUBTEL_CLIENT_ID = os.environ.get("HUBTEL_CLIENT_ID", "")
 HUBTEL_CLIENT_SECRET = os.environ.get("HUBTEL_CLIENT_SECRET", "")

@@ -1,319 +1,528 @@
-.vp-page-wrap {
-  min-height: 60vh;
-  padding: 18px 0;
-}
+/* AdmissionsManagement.css — Executive Student & Staff Admissions Hub Styling */
 
-.vp-page-header {
+.vp-admissions-container {
+  padding: 32px 40px;
+  max-width: 1440px;
+  margin: 0 auto;
+  min-height: calc(100vh - 80px);
+  color: var(--text-primary, #f8fafc);
   display: flex;
-  justify-content: space-between;
+  flex-direction: column;
+  gap: 24px;
+  box-sizing: border-box;
+}
+
+/* Header */
+.vp-admissions-header {
+  display: flex;
   align-items: flex-start;
-  gap: 12px;
-  margin-bottom: 14px;
+  justify-content: space-between;
+  gap: 20px;
+  flex-wrap: wrap;
+  padding-bottom: 20px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
 }
 
-.vp-page-title {
-  font-size: 20px;
-  font-weight: 700;
+.header-left h1 {
+  font-size: 1.75rem;
+  font-weight: 800;
+  color: #ffffff;
   margin: 0 0 6px 0;
+  letter-spacing: -0.02em;
 }
 
-.vp-page-subtitle {
+.header-left .subtitle {
+  font-size: 0.9375rem;
+  color: var(--text-secondary, #94a3b8);
   margin: 0;
-  opacity: 0.9;
-  font-size: 13px;
 }
 
-.vp-page-actions {
+.header-actions {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 12px;
+  flex-wrap: wrap;
 }
 
-.vp-cta-link {
+.refresh-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 18px;
+  border-radius: 12px;
+  background: rgba(15, 23, 42, 0.6);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  color: #cbd5e1;
+  font-size: 0.875rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+}
+
+.refresh-btn:hover {
+  background: rgba(30, 41, 59, 0.8);
+  border-color: rgba(56, 189, 248, 0.4);
+  color: #f8fafc;
+  transform: translateY(-1px);
+  box-shadow: 0 4px 16px rgba(56, 189, 248, 0.15);
+}
+
+.refresh-btn.spinning svg {
+  animation: vp-spin 0.8s linear infinite;
+}
+
+@keyframes vp-spin {
+  to { transform: rotate(360deg); }
+}
+
+/* Tabs */
+.admissions-tabs {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px;
+  background: rgba(15, 23, 42, 0.6);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 14px;
+  width: fit-content;
+  flex-wrap: wrap;
+}
+
+.tab-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 18px;
+  border-radius: 10px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: #94a3b8;
+  font-size: 0.875rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.tab-btn:hover {
+  color: #f8fafc;
+  background: rgba(255, 255, 255, 0.04);
+}
+
+.tab-btn.active {
+  background: rgba(56, 189, 248, 0.12);
+  border-color: rgba(56, 189, 248, 0.35);
+  color: #38bdf8;
+  font-weight: 700;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+}
+
+.count-badge {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  padding: 8px 12px;
-  border-radius: 10px;
-  background: rgba(56, 189, 248, 0.12);
-  border: 1px solid rgba(56, 189, 248, 0.35);
-  color: rgba(255, 255, 255, 0.95);
-  font-weight: 600;
-  text-decoration: none;
-  white-space: nowrap;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 6px;
+  border-radius: 9999px;
+  background: rgba(245, 158, 11, 0.2);
+  border: 1px solid rgba(245, 158, 11, 0.4);
+  color: #fbbf24;
+  font-size: 0.6875rem;
+  font-weight: 800;
 }
 
-.vp-cta-link:hover {
-  background: rgba(56, 189, 248, 0.18);
-}
-
-.vp-tabs-row {
+/* Toolbar & Filters */
+.admissions-toolbar {
   display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.search-field {
+  position: relative;
+  flex: 1;
+  min-width: 260px;
+  max-width: 440px;
+}
+
+.search-field .icon {
+  position: absolute;
+  left: 14px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: #64748b;
+  pointer-events: none;
+}
+
+.search-field input {
+  width: 100%;
+  padding: 10px 14px 10px 42px;
+  border-radius: 12px;
+  background: rgba(15, 23, 42, 0.6);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  color: #f8fafc;
+  font-size: 0.875rem;
+  outline: none;
+  transition: all 0.2s ease;
+  box-sizing: border-box;
+}
+
+.search-field input:focus {
+  border-color: #38bdf8;
+  box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.15);
+  background: rgba(15, 23, 42, 0.85);
+}
+
+.search-field input::placeholder {
+  color: #64748b;
+}
+
+.filters-group {
+  display: flex;
+  align-items: center;
   gap: 10px;
   flex-wrap: wrap;
-  margin-bottom: 12px;
 }
 
-.vp-tab-btn {
+.filters-group select {
+  padding: 10px 36px 10px 14px;
+  border-radius: 12px;
+  background: rgba(15, 23, 42, 0.6);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  color: #f8fafc;
+  font-size: 0.875rem;
+  outline: none;
   cursor: pointer;
-  border-radius: 12px;
-  padding: 10px 12px;
-  border: 1px solid rgba(148, 163, 184, 0.22);
-  background: rgba(2, 6, 23, 0.2);
-  color: rgba(255, 255, 255, 0.88);
-  font-weight: 700;
-  display: inline-flex;
-  gap: 8px;
-  align-items: center;
+  transition: all 0.2s ease;
 }
 
-.vp-tab-btn.active {
-  border-color: rgba(56, 189, 248, 0.6);
-  background: rgba(56, 189, 248, 0.12);
-  color: rgba(255, 255, 255, 0.98);
+.filters-group select:focus {
+  border-color: #38bdf8;
+  box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.15);
 }
 
-.vp-tab-count {
-  font-size: 12px;
-  opacity: 0.9;
-  padding: 2px 8px;
-  border-radius: 999px;
-  border: 1px solid rgba(148, 163, 184, 0.22);
+.filters-group select option {
+  background: #0f172a;
+  color: #f8fafc;
 }
 
-.vp-filter-grid {
-  display: grid;
-  grid-template-columns: 1fr 220px 220px;
-  gap: 12px;
-  margin-bottom: 12px;
-}
-
-@media (max-width: 900px) {
-  .vp-filter-grid {
-    grid-template-columns: 1fr;
-  }
-}
-
-.vp-filter-item {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  background: rgba(2, 6, 23, 0.15);
-  border: 1px solid rgba(148, 163, 184, 0.18);
-  border-radius: 12px;
-  padding: 10px 12px;
-}
-
-.vp-filter-input {
-  width: 100%;
-  outline: none;
-  border: none;
-  background: transparent;
-  color: rgba(255, 255, 255, 0.92);
-  font-size: 14px;
-}
-
-.vp-filter-select {
-  width: 100%;
-  outline: none;
-  border: none;
-  background: transparent;
-  color: rgba(255, 255, 255, 0.92);
-  font-size: 14px;
-}
-
-.vp-loader-wrap {
-  padding: 18px 0;
-  display: flex;
-  justify-content: center;
-}
-
-.vp-error-state {
-  min-height: 220px;
+/* Empty State */
+.empty-card {
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 0.85rem;
-  padding: 2rem;
-  color: var(--text-muted);
+  padding: 60px 20px;
   text-align: center;
+  gap: 12px;
+  background: rgba(15, 23, 42, 0.65);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 16px;
 }
 
-.vp-error-state svg {
-  color: #f87171;
+.empty-card .icon {
+  color: #64748b;
+  margin-bottom: 4px;
 }
 
-.vp-error-state p {
-  max-width: 420px;
+.empty-card h3 {
+  font-size: 1.125rem;
+  font-weight: 700;
+  color: #f8fafc;
   margin: 0;
-  color: rgba(255, 255, 255, 0.74);
-  font-size: 0.92rem;
-  line-height: 1.5;
 }
 
-/* --- Admin-like table styles (reuse same classnames as PeopleManager.css) --- */
-.table-scroll-container {
-  width: 100%;
+.empty-card p {
+  font-size: 0.875rem;
+  color: #94a3b8;
+  margin: 0;
+}
+
+/* Table Card */
+.admissions-table-card {
+  background: rgba(15, 23, 42, 0.65);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 16px;
   overflow-x: auto;
+  box-shadow: 0 4px 24px rgba(0, 0, 0, 0.25);
 }
 
-.vp-table-scroll {
-  overflow-x: auto;
-}
-
-/* VP page currently renders with .directory-table in the JSX, so style it here */
-.directory-table {
+.admissions-table {
   width: 100%;
   border-collapse: collapse;
   text-align: left;
+  font-size: 0.875rem;
 }
 
-.directory-table th {
-  padding-bottom: 0.75rem;
-  padding-right: 1rem;
+.admissions-table thead tr {
+  background: rgba(255, 255, 255, 0.02);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.admissions-table th {
+  padding: 14px 20px;
   font-size: 0.75rem;
-  font-weight: 600;
+  font-weight: 700;
+  color: #94a3b8;
   text-transform: uppercase;
   letter-spacing: 0.05em;
-  color: var(--text-muted);
-  border-bottom: 1px solid var(--border-glass);
+  white-space: nowrap;
 }
 
-.directory-table td {
-  padding: 1rem 1rem 1rem 0;
-  font-size: 0.875rem;
-  border-bottom: 1px solid var(--border-glass);
+.admissions-table tbody tr {
+  border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+  transition: background-color 0.15s ease;
 }
 
-.directory-table tr:hover {
-  background: rgba(255, 255, 255, 0.05);
+.admissions-table tbody tr:hover {
+  background: rgba(255, 255, 255, 0.03);
 }
 
-.id-cell {
-  color: var(--primary-accent);
-  font-weight: 500;
+.admissions-table tbody tr:last-child {
+  border-bottom: none;
 }
 
-.name-cell p {
-  margin: 0;
+.admissions-table td {
+  padding: 16px 20px;
+  vertical-align: middle;
+  color: #cbd5e1;
 }
 
-.name-cell .subtext {
-  font-size: 0.75rem;
-  color: var(--text-muted);
+.admissions-table td.font-bold {
+  font-weight: 600;
+  color: #f8fafc;
 }
 
-/* --- Admin-like tab styles --- */
-.directory-tabs {
-  display: flex;
-  border-bottom: 1px solid var(--border-glass);
-  overflow-x: auto;
+.admissions-table code {
+  font-family: var(--font-family-mono, monospace);
+  font-size: 0.8125rem;
+  padding: 2px 8px;
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.06);
+  color: #38bdf8;
+  border: 1px solid rgba(56, 189, 248, 0.15);
 }
 
-.tab-trigger {
-  padding: 0.75rem 1.5rem;
-  font-size: 0.875rem;
-  font-weight: 500;
-  color: var(--text-muted);
-  background: transparent;
-  border: none;
-  border-bottom: 2px solid transparent;
-  cursor: pointer;
-  transition: var(--transition-smooth);
-  white-space: nowarp;
-}
-
-.tab-trigger:hover {
-  color: var(--text-primary);
-}
-
-.tab-trigger.active {
-  color: var(--primary-accent);
-  border-bottom-color: var(--primary-accent);
-}
-
-.status-indicator {
+/* Badges & Actions */
+.role-tag {
   display: inline-flex;
   align-items: center;
-  justify-content: center;
-  padding: 4px 10px;
-  border-radius: 999px;
+  padding: 3px 10px;
+  border-radius: 9999px;
+  font-size: 0.6875rem;
   font-weight: 700;
-  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  background: rgba(139, 92, 246, 0.12);
+  color: #a78bfa;
+  border: 1px solid rgba(139, 92, 246, 0.25);
 }
 
-.status-indicator.active {
-  background: rgba(34, 197, 94, 0.16);
-  color: rgba(134, 239, 172, 0.95);
-  border: 1px solid rgba(34, 197, 94, 0.35);
-}
-
-.status-indicator.on_leave {
-  background: rgba(245, 158, 11, 0.16);
-  color: rgba(251, 191, 36, 0.95);
-  border: 1px solid rgba(245, 158, 11, 0.35);
-}
-
-.status-indicator.sabbatical {
-  background: rgba(99, 102, 241, 0.16);
-  color: rgba(165, 180, 252, 0.95);
-  border: 1px solid rgba(99, 102, 241, 0.35);
-}
-
-.status-indicator.resigned {
-  background: rgba(239, 68, 68, 0.16);
-  color: rgba(248, 113, 113, 0.95);
-  border: 1px solid rgba(239, 68, 68, 0.35);
-}
-
-.status-indicator.inactive {
-  background: rgba(249, 115, 22, 0.16);
-  color: rgba(253, 186, 116, 0.95);
-  border: 1px solid rgba(249, 115, 22, 0.35);
-}
-
-/* Approvals List */
-.approvals-list {
-  display: flex;
-  flex-direction: column;
-  gap: 1rem;
-}
-
-.approval-card {
-  display: flex;
-  justify-content: space-between;
+.status-pill {
+  display: inline-flex;
   align-items: center;
-  padding: 1rem;
-  background: rgba(30, 41, 59, 0.2);
-  border: 1px solid var(--border-glass);
-  border-radius: 12px;
-  transition: var(--transition-smooth);
+  gap: 6px;
+  padding: 3px 10px;
+  border-radius: 9999px;
+  font-size: 0.75rem;
+  font-weight: 600;
 }
 
-.approval-card:hover {
-  background: rgba(30, 41, 59, 0.4);
+.status-pill.active {
+  background: rgba(16, 185, 129, 0.12);
+  color: #34d399;
+  border: 1px solid rgba(16, 185, 129, 0.25);
 }
 
-.approval-user-info {
-  display: flex;
-  align-items: center;
-  gap: 1rem;
-}
-
-.user-avatar-placeholder {
-  width: 40px;
-  height: 40px;
+.status-pill.active::before {
+  content: '';
+  width: 6px;
+  height: 6px;
   border-radius: 50%;
-  background: rgba(56, 189, 248, 0.1);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-weight: 700;
-  color: var(--primary-accent);
+  background: #34d399;
 }
 
-.role-badge {
-  font-weight: 700;
-  color: var(--accent-gold);
+.status-pill.pending {
+  background: rgba(245, 158, 11, 0.12);
+  color: #fbbf24;
+  border: 1px solid rgba(245, 158, 11, 0.25);
+}
+
+.status-pill.pending::before {
+  content: '';
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #fbbf24;
+}
+
+.btn-approve {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 14px;
+  border-radius: 8px;
+  border: 1px solid rgba(16, 185, 129, 0.35);
+  background: rgba(16, 185, 129, 0.15);
+  color: #34d399;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.btn-approve:hover {
+  background: rgba(16, 185, 129, 0.28);
+  border-color: #10b981;
+  color: #ffffff;
+}
+
+.btn-view {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 14px;
+  border-radius: 8px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: rgba(255, 255, 255, 0.05);
+  color: #cbd5e1;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.btn-view:hover {
+  background: rgba(255, 255, 255, 0.1);
+  color: #ffffff;
+  border-color: rgba(255, 255, 255, 0.2);
+}
+
+/* Light Theme Overrides */
+[data-theme='light'] .vp-admissions-container {
+  color: var(--text-primary, #020617);
+}
+
+[data-theme='light'] .header-left h1 {
+  color: #0f172a;
+}
+
+[data-theme='light'] .vp-admissions-header {
+  border-bottom-color: rgba(148, 163, 184, 0.2);
+}
+
+[data-theme='light'] .refresh-btn {
+  background: rgba(255, 255, 255, 0.9);
+  border-color: rgba(148, 163, 184, 0.25);
+  color: #334155;
+}
+
+[data-theme='light'] .refresh-btn:hover {
+  background: #ffffff;
+  color: #0f172a;
+  border-color: #38bdf8;
+}
+
+[data-theme='light'] .admissions-tabs {
+  background: rgba(255, 255, 255, 0.7);
+  border-color: rgba(148, 163, 184, 0.2);
+}
+
+[data-theme='light'] .tab-btn {
+  color: #64748b;
+}
+
+[data-theme='light'] .tab-btn:hover {
+  color: #0f172a;
+  background: rgba(0, 0, 0, 0.04);
+}
+
+[data-theme='light'] .search-field input,
+[data-theme='light'] .filters-group select {
+  background: #ffffff;
+  border-color: rgba(148, 163, 184, 0.3);
+  color: #0f172a;
+}
+
+[data-theme='light'] .filters-group select option {
+  background: #ffffff;
+  color: #0f172a;
+}
+
+[data-theme='light'] .admissions-table-card {
+  background: rgba(255, 255, 255, 0.9);
+  border-color: rgba(148, 163, 184, 0.2);
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.05);
+}
+
+[data-theme='light'] .admissions-table thead tr {
+  background: rgba(241, 245, 249, 0.6);
+  border-bottom-color: rgba(148, 163, 184, 0.2);
+}
+
+[data-theme='light'] .admissions-table tbody tr {
+  border-bottom-color: rgba(148, 163, 184, 0.12);
+}
+
+[data-theme='light'] .admissions-table tbody tr:hover {
+  background: rgba(241, 245, 249, 0.5);
+}
+
+[data-theme='light'] .admissions-table td {
+  color: #334155;
+}
+
+[data-theme='light'] .admissions-table td.font-bold {
+  color: #0f172a;
+}
+
+[data-theme='light'] .btn-view {
+  background: #f1f5f9;
+  border-color: rgba(148, 163, 184, 0.3);
+  color: #334155;
+}
+
+[data-theme='light'] .btn-view:hover {
+  background: #e2e8f0;
+  color: #0f172a;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+  .vp-admissions-container {
+    padding: 20px 16px;
+  }
+
+  .vp-admissions-header {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 16px;
+  }
+
+  .header-actions {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .admissions-toolbar {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .search-field {
+    max-width: 100%;
+  }
+
+  .filters-group {
+    width: 100%;
+  }
+
+  .filters-group select {
+    width: 100%;
+  }
 }

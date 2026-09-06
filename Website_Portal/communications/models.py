@@ -3,6 +3,7 @@ Announcement & Notification models for GenesisOS.
 Dual-channel (email + SMS) broadcasting to guardians
 with per-recipient delivery tracking and SMS credit management.
 """
+import uuid
 from django.db import models
 from django.conf import settings
 from finance.base_models import FinanceTenantAwareModel, FinanceAuditableModel
@@ -155,3 +156,91 @@ class AnnouncementDispatch(models.Model):
 
     def __str__(self):
         return f"{self.recipient_name} — {self.channel} — {self.get_status_display()}"
+
+
+def sender_id_document_path(instance, filename):
+    school_sub = instance.school.subdomain if instance.school else "common"
+    ext = filename.split(".")[-1]
+    return f"schools/{school_sub}/sender_ids/{uuid.uuid4().hex[:8]}.{ext}"
+
+
+class SenderIdRequest(models.Model):
+    """
+    Tracks school applications for custom alphanumeric SMS Sender IDs.
+    Genesis OS reviews each request and submits it to Ghanaian telecom aggregators
+    (Vynfy / MTN, Telecel, AT Ghana) on the school's behalf.
+    """
+    class Status(models.TextChoices):
+        PENDING = "PENDING", "Received by Genesis OS"
+        SUBMITTED_TO_TELCO = "SUBMITTED_TO_TELCO", "Submitted to Telecoms"
+        APPROVED = "APPROVED", "Approved & Active"
+        REJECTED = "REJECTED", "Requires Attention"
+
+    school = models.ForeignKey(
+        "accounts.School",
+        on_delete=models.CASCADE,
+        related_name="sender_id_requests",
+    )
+    requested_sender_id = models.CharField(
+        max_length=11,
+        help_text="Requested alphanumeric Sender ID (max 11 characters, letters/digits/hyphens/dots).",
+    )
+    organization_name = models.CharField(
+        max_length=256,
+        blank=True,
+        default="",
+        help_text="Official legal registered name of the institution.",
+    )
+    purpose = models.CharField(
+        max_length=256,
+        blank=True,
+        default="",
+        help_text="Primary notification use cases (e.g. Student attendance, terminal report cards, fee alerts).",
+    )
+    supporting_document = models.FileField(
+        upload_to=sender_id_document_path,
+        blank=True,
+        null=True,
+        help_text="Official authorization letter on school letterhead or GES registration certificate (PDF/PNG/JPG, max 5MB).",
+    )
+    status = models.CharField(
+        max_length=25,
+        choices=Status.choices,
+        default=Status.PENDING,
+    )
+    rejection_reason = models.TextField(
+        blank=True,
+        default="",
+        help_text="Feedback provided to the school if changes or new documents are required.",
+    )
+    admin_notes = models.TextField(
+        blank=True,
+        default="",
+        help_text="Internal notes for the Genesis OS operations team.",
+    )
+    requested_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="submitted_sender_id_requests",
+    )
+    reviewed_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="reviewed_sender_id_requests",
+    )
+    reviewed_at = models.DateTimeField(null=True, blank=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        db_table = "comm_sender_id_request"
+        ordering = ["-created_at"]
+        verbose_name = "Sender ID Request"
+        verbose_name_plural = "Sender ID Requests"
+
+    def __str__(self):
+        return f"{self.school.name} — {self.requested_sender_id} ({self.get_status_display()})"

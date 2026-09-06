@@ -74,7 +74,8 @@ class AdminCommunicationSettingsView(APIView):
 
         return Response({
             'enable_attendance_sms': school.enable_attendance_sms,
-            'hubtel_sender_id': school.hubtel_sender_id,
+            'sms_sender_id': getattr(school, 'sms_sender_id', None) or getattr(school, 'hubtel_sender_id', 'GenesisOs'),
+            'hubtel_sender_id': getattr(school, 'sms_sender_id', None) or getattr(school, 'hubtel_sender_id', 'GenesisOs'),
             'school_name': school.name,
             'primary_color': school.primary_color or "#4f46e5",
             'has_sms_feature': sub_info['has_sms_feature'],
@@ -99,8 +100,15 @@ class AdminCommunicationSettingsView(APIView):
         sub_info = self._get_subscription_features(school)
         
         # Superuser lock: only GenesisOS superusers can change sender ID
-        if request.user.is_superuser and 'hubtel_sender_id' in request.data:
-            school.hubtel_sender_id = request.data.get('hubtel_sender_id', school.hubtel_sender_id)[:11]
+        if request.user.is_superuser:
+            if 'sms_sender_id' in request.data:
+                new_sender = request.data.get('sms_sender_id', '')[:11]
+                school.sms_sender_id = new_sender
+                school.hubtel_sender_id = new_sender
+            elif 'hubtel_sender_id' in request.data:
+                new_sender = request.data.get('hubtel_sender_id', '')[:11]
+                school.sms_sender_id = new_sender
+                school.hubtel_sender_id = new_sender
 
         if 'enable_attendance_sms' in request.data:
             if request.data.get('enable_attendance_sms') and not sub_info['has_sms_feature']:
@@ -253,9 +261,14 @@ class AdminDispatchAttendanceSMSView(APIView):
         if limit > 0:
             pending_records = pending_records[:limit]
 
-        from accounts.otp_dispatchers import HubtelSMSDispatcher
-        dispatcher = HubtelSMSDispatcher()
-        sender_id = getattr(school, 'hubtel_sender_id', 'GenesisOS') or 'GenesisOS'
+        from accounts.otp_dispatchers import get_sms_dispatcher
+        dispatcher = get_sms_dispatcher()
+        sender_id = (
+            getattr(school, 'sms_sender_id', None)
+            or getattr(school, 'hubtel_sender_id', None)
+            or getattr(settings, 'VYNFY_SENDER_ID', 'GenesisOs')
+            or 'GenesisOs'
+        )
 
         dispatched_count = 0
         skipped_no_phone_count = 0
@@ -296,7 +309,12 @@ class AdminDispatchAttendanceSMSView(APIView):
                     skipped_no_phone_count += 1
                 else:
                     try:
-                        dispatcher.send_message(phone, sms_text, sender_id=sender_id)
+                        metadata = {
+                            "school_id": str(school.id),
+                            "student_id": str(student.id),
+                            "category": "attendance"
+                        }
+                        dispatcher.send_message(phone, sms_text, sender_id=sender_id, metadata=metadata)
                         StudentSMSLog.objects.create(
                             student=student,
                             term=record.session.calendar_day.term,
@@ -305,7 +323,7 @@ class AdminDispatchAttendanceSMSView(APIView):
                         )
                         dispatched_count += 1
                     except Exception as e:
-                        logger.error(f"Hubtel SMS API Failed for {student_full_name} ({phone}): {str(e)}")
+                        logger.error(f"SMS Gateway API Failed for {student_full_name} ({phone}): {str(e)}")
                         failed_api_count += 1
 
             # Handle EMAIL channel

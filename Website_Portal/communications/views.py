@@ -373,3 +373,81 @@ class HubtelDeliveryWebhookAPIView(APIView):
             logger.error(f"Webhook processing error: {e}")
             return Response({"error": "Internal Error"}, 
             status=status.HTTP_500_INTERNAL_SERVER_ERROR)
+
+
+class VynfyDeliveryWebhookAPIView(APIView):
+    """
+    Public endpoint for Vynfy SMS Delivery Receipts (DLRs).
+    Validates HMAC-SHA256 signature against X-Webhook-Signature.
+    """
+    permission_classes = [permissions.AllowAny]
+
+    def post(self, request):
+        import hmac
+        import hashlib
+        from django.conf import settings
+        from django.utils import timezone
+
+        secret = getattr(settings, 'VYNFY_WEBHOOK_SECRET', '')
+        signature = request.headers.get("X-Webhook-Signature", "")
+
+        if secret:
+            if not signature:
+                return Response({"error": "Missing signature header"}, status=status.HTTP_401_UNAUTHORIZED)
+            payload_bytes = request.body
+            expected_sig = hmac.new(secret.encode('utf-8'), payload_bytes, hashlib.sha256).hexdigest()
+            if not hmac.compare_digest(signature, expected_sig):
+                logger.warning("[VYNFY WEBHOOK] Invalid signature attempt.")
+                return Response({"error": "Invalid signature"}, status=status.HTTP_401_UNAUTHORIZED)
+
+        data = request.data
+        task_id = (
+            data.get("task_id") 
+            or data.get("id") 
+            or (data.get("data") if isinstance(data.get("data"), dict) else {}).get("task_id")
+            or (data.get("metadata") if isinstance(data.get("metadata"), dict) else {}).get("dispatch_id")
+        )
+        status_str = (
+            data.get("event") 
+            or data.get("status") 
+            or (data.get("data") if isinstance(data.get("data"), dict) else {}).get("status")
+        )
+
+        if not task_id:
+            return Response({"error": "task_id missing"}, status=status.HTTP_400_BAD_REQUEST)
+
+        try:
+            dispatch = None
+            if AnnouncementDispatch.objects.filter(provider_message_id=str(task_id)).exists():
+                dispatch = AnnouncementDispatch.objects.filter(provider_message_id=str(task_id)).first()
+            elif str(task_id).isdigit() and AnnouncementDispatch.objects.filter(id=int(task_id)).exists():
+                dispatch = AnnouncementDispatch.objects.filter(id=int(task_id)).first()
+            else:
+                return Response({"error": "Dispatch not found"}, status=status.HTTP_404_NOT_FOUND)
+
+            status_map = {
+                "delivered": AnnouncementDispatch.Status.DELIVERED,
+                "success": AnnouncementDispatch.Status.DELIVERED,
+                "failed": AnnouncementDispatch.Status.FAILED,
+                "rejected": AnnouncementDispatch.Status.FAILED,
+                "expired": AnnouncementDispatch.Status.BOUNCED,
+                "undelivered": AnnouncementDispatch.Status.BOUNCED,
+                "sent": AnnouncementDispatch.Status.SENT,
+            }
+
+            mapped_status = status_map.get(str(status_str).lower())
+            if mapped_status:
+                dispatch.status = mapped_status
+                if mapped_status in [AnnouncementDispatch.Status.FAILED, AnnouncementDispatch.Status.BOUNCED]:
+                    dispatch.error_message = data.get("reason") or data.get("message") or "Carrier reported delivery failure."
+                    dispatch.save(update_fields=["status", "error_message"])
+                else:
+                    dispatch.save(update_fields=["status"])
+
+                dispatch.announcement.refresh_from_db()
+                NotificationService._update_stats(dispatch.announcement)
+
+            return Response({"status": "ok"})
+        except Exception as e:
+            logger.error(f"[VYNFY WEBHOOK] Error processing webhook: {e}")
+            return Response({"error": "Internal Error"}, status=status.HTTP_500_INTERNAL_SERVER_ERROR)

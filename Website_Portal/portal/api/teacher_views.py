@@ -1760,13 +1760,29 @@ class TeacherAttendanceSubmitView(APIView):
             return Response({"detail": f"Cannot mark attendance on a {day_obj.get_day_status_display()}."}, status=400)
 
         # 3. Resolve Session
-        session, _ = ClassAttendanceSession.objects.get_or_create(
+        session = ClassAttendanceSession.unfiltered_objects.filter(
             school=school,
             form_assignment=form_assign,
             calendar_day=day_obj,
-            term=active_term,
-            defaults={"marked_by": teacher},
-        )
+        ).first()
+
+        if session:
+            if session.is_deleted:
+                session.is_deleted = False
+                session.deleted_at = None
+                session.marked_by = teacher
+                session.save(update_fields=['is_deleted', 'deleted_at', 'marked_by', 'updated_at'])
+            elif session.marked_by != teacher:
+                session.marked_by = teacher
+                session.save(update_fields=['marked_by', 'updated_at'])
+        else:
+            session = ClassAttendanceSession.objects.create(
+                school=school,
+                form_assignment=form_assign,
+                calendar_day=day_obj,
+                term=active_term,
+                marked_by=teacher,
+            )
 
         # 4. Save Records
         valid_statuses = StudentAttendanceRecord.AttendanceStatus.values
@@ -1813,7 +1829,7 @@ class TeacherAttendanceSubmitView(APIView):
                             new_status=None,
                             changed_by=request.user,
                             ip_address=request.META.get('REMOTE_ADDR'),
-                            user_agent=request.META.get('HTTP_USER_AGENT')
+                            user_agent=request.META.get('HTTP_USER_AGENT') or ""
                         )
                         updated += 1
                     continue
@@ -1843,7 +1859,7 @@ class TeacherAttendanceSubmitView(APIView):
                         new_status=status_val,
                         changed_by=request.user,
                         ip_address=request.META.get('REMOTE_ADDR'),
-                        user_agent=request.META.get('HTTP_USER_AGENT')
+                        user_agent=request.META.get('HTTP_USER_AGENT') or ""
                     )
                     updated += 1
 

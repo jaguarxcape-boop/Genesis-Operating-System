@@ -6,6 +6,7 @@ import {
 } from 'lucide-react';
 import { useAuthStore } from '../../../store/authStore';
 import PremiumModal from '../../../components/Common/PremiumModal';
+import SenderIdModal from '../../../components/Admin/SenderId/SenderIdModal';
 import { API_BASE_URL } from '../../../api/config';
 import { useTitle } from '../../../hooks/useTitle';
 import './CommunicationsHub.css';
@@ -87,6 +88,15 @@ export default function CommunicationsHub() {
   // ---- SMS credit ----------------------------------------------------
   const [credit, setCredit] = useState({ balance: '0.00', cost_per_sms: '0.0500' });
   const [creditLoading, setCreditLoading] = useState(true);
+
+  // ---- Sender ID ----------------------------------------------------
+  const [senderIdInfo, setSenderIdInfo] = useState({
+    current_sender_id: 'GenesisOs',
+    is_default: true,
+    can_request: true,
+    latest_request: null,
+  });
+  const [senderIdModalOpen, setSenderIdModalOpen] = useState(false);
 
   // ---- Filter & Search -----------------------------------------------
   const [searchTerm, setSearchTerm] = useState('');
@@ -186,9 +196,20 @@ export default function CommunicationsHub() {
     } catch { /* ignore */ } finally { setAnnLoading(false); }
   }, [authHeaders]);
 
+  const loadSenderIdStatus = useCallback(async () => {
+    try {
+      const res = await fetch(`${API_BASE_URL}/communications/sender-id/status/`, { headers: authHeaders() });
+      if (res.ok) {
+        const data = await res.json();
+        setSenderIdInfo(data);
+      }
+    } catch { /* ignore */ }
+  }, [authHeaders]);
+
   useEffect(() => {
     loadCredit();
     loadAnnouncements();
+    loadSenderIdStatus();
     const h = authHeaders();
     Promise.all([
       fetch(`${API_BASE_URL}/academics/forms/`, { headers: h }).then(r => r.ok ? r.json() : []),
@@ -520,7 +541,7 @@ export default function CommunicationsHub() {
         headers: authHeaders(),
       });
       const data = await res.json().catch(() => ({}));
-      if (!res.ok) throw new Error(extractErrorMessage(data, 'Failed to sync status with Hubtel.'));
+      if (!res.ok) throw new Error(extractErrorMessage(data, 'Failed to sync status with SMS Gateway.'));
       if (data.announcement) {
         setDeliverOpen(data.announcement);
         setAnnouncements(prev => prev.map(a => a.id === data.announcement.id ? data.announcement : a));
@@ -646,6 +667,31 @@ export default function CommunicationsHub() {
         </div>
 
         <div className="comm-header-right">
+          {/* Sender ID Status Chip */}
+          <div
+            className="comm-senderid-chip"
+            onClick={() => setSenderIdModalOpen(true)}
+            title="Click to manage or request custom SMS Sender ID"
+          >
+            <span style={{ fontWeight: 600 }}>Sender ID:</span>
+            <strong>{senderIdInfo.current_sender_id}</strong>
+            {senderIdInfo.is_default && !senderIdInfo.latest_request && (
+              <span className="badge-default">Default</span>
+            )}
+            {senderIdInfo.latest_request?.status === 'PENDING' && (
+              <span className="badge-pending">In Review</span>
+            )}
+            {senderIdInfo.latest_request?.status === 'SUBMITTED_TO_TELCO' && (
+              <span className="badge-telco">At Telco</span>
+            )}
+            {senderIdInfo.latest_request?.status === 'APPROVED' && (
+              <span className="badge-approved">Verified</span>
+            )}
+            {senderIdInfo.latest_request?.status === 'REJECTED' && (
+              <span className="badge-rejected">Action Needed</span>
+            )}
+          </div>
+
           <div className="comm-balance-info">
             <span className="comm-balance-label">SMS Balance:</span>
             <strong className="comm-balance-amount">GH₵ {balance.toFixed(2)}</strong>
@@ -1402,10 +1448,10 @@ export default function CommunicationsHub() {
                   className="comm-btn-sync"
                   onClick={handleSyncStatus}
                   disabled={syncingStatus}
-                  title="Query Hubtel SMS gateway for carrier delivery receipts"
+                  title="Query SMS gateway for carrier delivery receipts"
                 >
                   <RefreshCw size={12} className={syncingStatus ? "spin" : ""} />
-                  <span>{syncingStatus ? "Checking Hubtel..." : "Sync Delivery Status"}</span>
+                  <span>{syncingStatus ? "Checking Gateway..." : "Sync Delivery Status"}</span>
                 </button>
                 <button className="comm-modal-x" onClick={() => setDeliverOpen(null)}><X size={18} /></button>
               </div>
@@ -1539,6 +1585,15 @@ export default function CommunicationsHub() {
           )}
         </div>
       </PremiumModal>
+
+      {/* 8. Custom SMS Sender ID Request Modal */}
+      <SenderIdModal
+        isOpen={senderIdModalOpen}
+        onClose={() => setSenderIdModalOpen(false)}
+        currentSenderId={senderIdInfo.current_sender_id}
+        latestRequest={senderIdInfo.latest_request}
+        onStatusUpdated={loadSenderIdStatus}
+      />
     </div>
   );
 }

@@ -57,9 +57,18 @@ class School(models.Model):
     )
     hubtel_sender_id = models.CharField(
         max_length=11, 
-        default="GenesisOS",
-        help_text="Registered Hubtel Sender ID (max 11 characters). Must be approved by Telecoms."
+        default="GenesisOs",
+        help_text="Legacy Hubtel Sender ID (max 11 characters). Kept for backward compatibility."
     )
+    sms_sender_id = models.CharField(
+        max_length=11,
+        default="GenesisOs",
+        help_text="Registered SMS Sender ID (max 11 characters). Approved by Telecoms."
+    )
+
+    @property
+    def active_sender_id(self):
+        return self.sms_sender_id or self.hubtel_sender_id or getattr(settings, 'VYNFY_SENDER_ID', 'GenesisOs')
     sms_template_present = models.CharField(
         max_length=160,
         default="Notice from {school}: {student} is present in school today ({date}).",
@@ -112,11 +121,22 @@ class School(models.Model):
         is_new = self.pk is None
         old_subdomain = None
         
-        # 1. Capture the existing subdomain before saving
+        # 1. Synchronize sms_sender_id and legacy hubtel_sender_id
         if not is_new:
-            old_subdomain = School.objects.filter(pk=self.pk).values_list('subdomain', flat=True).first()
+            old_inst = School.objects.filter(pk=self.pk).values('sms_sender_id', 'hubtel_sender_id', 'subdomain').first()
+            if old_inst:
+                old_subdomain = old_inst['subdomain']
+                if self.sms_sender_id != old_inst['sms_sender_id']:
+                    self.hubtel_sender_id = self.sms_sender_id
+                elif self.hubtel_sender_id != old_inst['hubtel_sender_id']:
+                    self.sms_sender_id = self.hubtel_sender_id
+        else:
+            if self.sms_sender_id:
+                self.hubtel_sender_id = self.sms_sender_id
+            elif self.hubtel_sender_id:
+                self.sms_sender_id = self.hubtel_sender_id
             
-        # 2. Save the School record
+        # 3. Save the School record
         super().save(*args, **kwargs)
         
         # 3. If the subdomain changed, cascade the update to all Users efficiently
@@ -462,6 +482,13 @@ class SubscriptionFeature(models.Model):
     """
     name = models.CharField(max_length=100, help_text="e.g. 'Grade Entry (Excel)'")
     code = models.CharField(max_length=100, unique=True, help_text="Internal code for backend checks, e.g. 'grade_entry_excel'")
+    capability_code = models.CharField(
+        max_length=100, 
+        unique=True, 
+        null=True, 
+        blank=True, 
+        help_text="Delegated capability code in CAPABILITY_REGISTRY guarded by this feature, e.g. 'exams.manage_mock_exams'"
+    )
     description = models.TextField(blank=True, null=True)
 
     class Meta:

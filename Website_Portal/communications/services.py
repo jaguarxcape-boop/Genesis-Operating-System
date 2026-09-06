@@ -22,7 +22,7 @@ from django.db.models import Count, Q
 from django.core.mail import send_mail
 from django.utils import timezone
 
-from accounts.otp_dispatchers import HubtelSMSDispatcher
+from accounts.otp_dispatchers import get_sms_dispatcher, HubtelSMSDispatcher, VynfySMSDispatcher
 from students.models import StudentProfile
 
 from .models import Announcement, AnnouncementDispatch, SmsCredit
@@ -329,17 +329,29 @@ class NotificationService:
 
     @staticmethod
     def _send_sms_dispatch(dispatch, credit):
-        """Send one SMS dispatch via Hubtel using personalized rendered body. Deducts credit ONLY on success."""
+        """Send one SMS dispatch via active SMS gateway (Vynfy / Hubtel) using personalized rendered body. Deducts credit ONLY on success."""
         school = dispatch.announcement.school
         sender_id = (
-            getattr(school, "hubtel_sender_id", None)
-            or getattr(settings, "HUBTEL_SENDER_ID", "GenesisOS")
+            getattr(school, "sms_sender_id", None)
+            or getattr(school, "hubtel_sender_id", None)
+            or getattr(settings, "VYNFY_SENDER_ID", None)
+            or getattr(settings, "HUBTEL_SENDER_ID", "GenesisOs")
         )
-        dispatcher = HubtelSMSDispatcher()
+        dispatcher = get_sms_dispatcher()
         title_prefix = f" - {dispatch.announcement.title}" if dispatch.announcement.title else ""
         body_to_send = dispatch.rendered_body or dispatch.announcement.body
         message = f"{school.name}{title_prefix}:\n{body_to_send}"
-        message_id = dispatcher.send_message(dispatch.recipient_phone, message, sender_id=sender_id)
+        metadata = {
+            "school_id": str(school.id),
+            "announcement_id": str(dispatch.announcement.id),
+            "dispatch_id": str(dispatch.id),
+        }
+        message_id = dispatcher.send_message(
+            dispatch.recipient_phone, 
+            message, 
+            sender_id=sender_id,
+            metadata=metadata
+        )
         # Success path — deduct pre-paid credit
         segments = sms_segments(body_to_send)
         credit.deduct(segments)
@@ -518,10 +530,11 @@ class NotificationService:
     @classmethod
     def sync_delivery_status(cls, announcement):
         """
-        On-demand delivery status check: queries Hubtel for every SMS dispatch that has a
+        On-demand delivery status check: queries SMS gateway for every SMS dispatch that has a
         provider_message_id and is not yet marked DELIVERED or FAILED.
         """
-        dispatcher = HubtelSMSDispatcher()
+        dispatcher = get_sms_dispatcher()
+        legacy_dispatcher = HubtelSMSDispatcher()
         pending_dispatches = AnnouncementDispatch.objects.filter(
             announcement=announcement,
             channel=AnnouncementDispatch.Channel.SMS,
@@ -533,10 +546,13 @@ class NotificationService:
 
         for d in pending_dispatches:
             new_status = dispatcher.check_delivery_status(d.provider_message_id)
+            # If primary dispatcher returned nothing and primary is not Hubtel, try legacy Hubtel
+            if not new_status and not isinstance(dispatcher, HubtelSMSDispatcher):
+                new_status = legacy_dispatcher.check_delivery_status(d.provider_message_id)
+
             if new_status == "DELIVERED":
                 d.status = AnnouncementDispatch.Status.DELIVERED
-                d.delivered_at = timezone.now()
-                d.save(update_fields=["status", "delivered_at"])
+                d.save(update_fields=["status"])
                 updated_delivered += 1
             elif new_status == "FAILED":
                 d.status = AnnouncementDispatch.Status.FAILED

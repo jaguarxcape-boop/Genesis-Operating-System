@@ -21,6 +21,7 @@ import {
 import { useAuthStore } from '../../store/authStore';
 import { PATHS } from '../../routes/paths';
 import { usePremiumNotification } from '../../context/PremiumNotificationProvider';
+import SenderIdModal from '../../components/Admin/SenderId/SenderIdModal';
 import './AdminAttendanceConfig.css';
 
 const STATUS_CONFIGS = [
@@ -53,6 +54,7 @@ export default function AdminAttendanceConfig() {
     primaryColor: '#4f46e5',
     senderId: 'GenesisOS'
   });
+  const [senderIdModalOpen, setSenderIdModalOpen] = useState(false);
 
   const [subscriptionInfo, setSubscriptionInfo] = useState({
     has_sms: false,
@@ -99,7 +101,7 @@ export default function AdminAttendanceConfig() {
         setSchoolInfo({
           name: res.school_name || 'Genesis School',
           primaryColor: res.primary_color || '#4f46e5',
-          senderId: res.hubtel_sender_id || 'GenesisOS'
+          senderId: res.sms_sender_id || res.hubtel_sender_id || 'GenesisOS'
         });
 
         const hasSms = Boolean(res.has_sms_feature);
@@ -414,15 +416,38 @@ export default function AdminAttendanceConfig() {
             /* Info Banner when active */
             <div className="config-info-banner">
               <Info size={18} style={{ flexShrink: 0, marginTop: '2px' }} />
-              <div>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', width: '100%', gap: '12px', flexWrap: 'wrap' }}>
                 {activeChannel === 'EMAIL' ? (
                   <span>
                     <strong>Email Branding Policy:</strong> The email header banner and institutional footer are locked to maintain school branding. You are configuring the central notification body copy below.
                   </span>
                 ) : (
-                  <span>
-                    <strong>SMS Gateway Dispatch:</strong> Messages will be dispatched with registered sender ID <strong>{schoolInfo.senderId}</strong>. Keep under 160 characters to optimize single-segment billing.
-                  </span>
+                  <>
+                    <span>
+                      <strong>SMS Gateway Dispatch:</strong> Messages will be dispatched with registered sender ID <strong>{schoolInfo.senderId}</strong>. Keep under 160 characters to optimize single-segment billing.
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => setSenderIdModalOpen(true)}
+                      style={{
+                        display: 'inline-flex',
+                        alignItems: 'center',
+                        gap: '5px',
+                        padding: '4px 10px',
+                        borderRadius: '6px',
+                        background: 'rgba(79, 70, 229, 0.12)',
+                        border: '1px solid rgba(79, 70, 229, 0.3)',
+                        color: '#4f46e5',
+                        fontWeight: 600,
+                        fontSize: '0.75rem',
+                        cursor: 'pointer',
+                        whiteSpace: 'nowrap'
+                      }}
+                    >
+                      <Sparkles size={12} />
+                      <span>Custom Sender ID</span>
+                    </button>
+                  </>
                 )}
               </div>
             </div>
@@ -580,9 +605,14 @@ export default function AdminAttendanceConfig() {
             /* SMS SMARTPHONE MOCKUP */
             <div className="sms-phone-frame">
               <div className="phone-speaker-bar" />
-              <div className="sms-convo-header">
+              <div 
+                className="sms-convo-header" 
+                style={{ cursor: 'pointer' }}
+                onClick={() => setSenderIdModalOpen(true)}
+                title="Click to request custom SMS Sender ID for your school"
+              >
                 <div className="sms-sender-title">{schoolInfo.senderId}</div>
-                <div className="sms-sender-sub">Direct SMS Gateway</div>
+                <div className="sms-sender-sub">Direct SMS Gateway &bull; <span style={{ textDecoration: 'underline' }}>Change</span></div>
               </div>
 
               <div className="sms-chat-area">
@@ -598,6 +628,14 @@ export default function AdminAttendanceConfig() {
         </div>
 
       </div>
+
+      {/* Custom SMS Sender ID Request Modal */}
+      <SenderIdModal
+        isOpen={senderIdModalOpen}
+        onClose={() => setSenderIdModalOpen(false)}
+        currentSenderId={schoolInfo.senderId}
+        onStatusUpdated={loadSettings}
+      />
     </div>
   );
 }
