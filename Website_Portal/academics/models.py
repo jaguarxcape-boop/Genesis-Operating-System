@@ -88,20 +88,20 @@ class AcademicYear(TenantAwareModel):
             if not self.starts_at or not self.ended_at:
                 errors['ended_at'] = "Both start date and end date are required when creating a new academic year."
         
-        # 5. Singleton Active Year Enforcement
-        if self.is_active:
-            existing_active = AcademicYear.unfiltered_objects.filter(
-                school_id=self.school_id,
-                is_active=True
-            ).exclude(pk=self.pk)
-            
-            if existing_active.exists():
-                old_year = existing_active.first()
-                if not old_year.ended_at:
-                    errors['is_active'] = (
-                        f"Institutional Lock: Cannot activate {self.year} while {old_year.year} is still ACTIVE. "
-                        f"Please Archive {old_year.year} first to release the operational lock."
-                    )
+        # 5. Singleton Active Year Enforcement (TEMPORARILY COMMENTED OUT TO ALLOW SWITCHING)
+        # if self.is_active:
+        #     existing_active = AcademicYear.unfiltered_objects.filter(
+        #         school_id=self.school_id,
+        #         is_active=True
+        #     ).exclude(pk=self.pk)
+        #     
+        #     if existing_active.exists():
+        #         old_year = existing_active.first()
+        #         if not old_year.ended_at:
+        #             errors['is_active'] = (
+        #                 f"Institutional Lock: Cannot activate {self.year} while {old_year.year} is still ACTIVE. "
+        #                 f"Please Archive {old_year.year} first to release the operational lock."
+        #             )
 
         # if self.starts_at and self.ended_at:
         #     # Standard overlap check: only between years with defined boundaries
@@ -116,23 +116,23 @@ class AcademicYear(TenantAwareModel):
         #     if overlapping.exists():
         #         errors['starts_at'] = f"The date range overlaps with another academic year ({overlapping.first().year})."
 
-        if self.is_active:
-            # 4. Singleton Constraint (Conditional for rollover)
-            existing_active = AcademicYear.unfiltered_objects.filter(
-                school_id=self.school_id, 
-                is_active=True
-            ).exclude(pk=self.pk)
-            
-            if existing_active.exists():
-                old_year = existing_active.first()
-                # Check if the third term is fulfilled (locked/ended)
-                has_third_term_fulfilled = old_year.terms.filter(term='THIRD_TERM', is_locked=True).exists()
-                
-                if not has_third_term_fulfilled:
-                    errors['is_active'] = (
-                        f"Academic Year {old_year.year} is still active and its Third Term is not yet fulfilled. "
-                        "You cannot activate a new year until the current session is ready to be closed."
-                    )
+        # if self.is_active:
+        #     # 4. Singleton Constraint (Conditional for rollover)
+        #     existing_active = AcademicYear.unfiltered_objects.filter(
+        #         school_id=self.school_id, 
+        #         is_active=True
+        #     ).exclude(pk=self.pk)
+        #     
+        #     if existing_active.exists():
+        #         old_year = existing_active.first()
+        #         # Check if the third term is fulfilled (locked/ended)
+        #         has_third_term_fulfilled = old_year.terms.filter(term='THIRD_TERM', is_locked=True).exists()
+        #         
+        #         if not has_third_term_fulfilled:
+        #             errors['is_active'] = (
+        #                 f"Academic Year {old_year.year} is still active and its Third Term is not yet fulfilled. "
+        #                 "You cannot activate a new year until the current session is ready to be closed."
+        #             )
 
             # 5. Archive Immortality
             if self.year_status == self.AcademicYearStatus.ARCHIVED:
@@ -386,17 +386,17 @@ class AcademicTerm(TenantAwareModel):
                 errors['starts_on'] = f"The date range overlaps with another academic term ({overlapping.first().get_term_display()})."
 
         if self.is_active:
-            # 6. Singleton Constraint
-            existing_active = AcademicTerm.unfiltered_objects.filter(
-                school_id=self.school_id,
-                is_active=True
-            ).exclude(pk=self.pk)
-
-            if existing_active.exists():
-                errors['is_active'] = (
-                    f"{existing_active.first().get_term_display()} is already marked as ACTIVE. "
-                    "A school can only have one active academic term. Please deactivate the current one first."
-                )
+            # 6. Singleton Constraint (TEMPORARILY COMMENTED OUT TO ALLOW SWITCHING)
+            # existing_active = AcademicTerm.unfiltered_objects.filter(
+            #     school_id=self.school_id,
+            #     is_active=True
+            # ).exclude(pk=self.pk)
+            #
+            # if existing_active.exists():
+            #     errors['is_active'] = (
+            #         f"{existing_active.first().get_term_display()} is already marked as ACTIVE. "
+            #         "A school can only have one active academic term. Please deactivate the current one first."
+            #     )
 # THIS CODE BLOCK HAS BEEN UNDONE FOR TESTING PURPOSES
             # 7. Closure Integrity
             # if self.is_locked or self.ended_at:
@@ -415,6 +415,16 @@ class AcademicTerm(TenantAwareModel):
         if not self.school_id:
             from portal.tenant_context import get_current_school_id
             self.school_id = get_current_school_id()
+
+        # Automatic Deactivation of other active terms for the school
+        if self.is_active and self.school_id:
+            other_active = AcademicTerm.unfiltered_objects.filter(
+                school_id=self.school_id,
+                is_active=True
+            ).exclude(pk=self.pk)
+            for other in other_active:
+                other.is_active = False
+                other.save()
 
         # Safegaurd: Report cards cannot be released if underlying results are withheld
         if not self.results_released:

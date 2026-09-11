@@ -126,12 +126,10 @@ class AcademicLifecycleViewSet(viewsets.ViewSet):
         if term.is_locked:
             return Response({'detail': 'This term has already been locked and cannot be reactivated.'}, status=400)
 
-        # Check no other term is currently active
+        # Automatically deactivate any other currently active term for seamless switching
         existing_active = AcademicTerm.objects.filter(school=school, is_active=True).exclude(pk=term.pk)
         if existing_active.exists():
-            return Response({
-                'detail': f'{existing_active.first().get_term_display()} is still active. Seal it first.'
-            }, status=400)
+            existing_active.update(is_active=False)
 
         term.is_active = True
         term.starts_on = starts_on

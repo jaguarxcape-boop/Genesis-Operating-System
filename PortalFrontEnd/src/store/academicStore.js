@@ -57,9 +57,17 @@ const useAcademicStore = create((set, get) => ({
     },
 
     setFocusYear: (yearId) => {
-        const year = get().availableYears.find(y => y.id === yearId);
+        const { availableYears, availableTerms } = get();
+        const year = availableYears.find(y => y.id === yearId);
         if (year) {
-            set({ focusYearId: yearId, focusYearLabel: year.year });
+            const yearTerms = availableTerms.filter(t => t.year === yearId || t.year_id === yearId || (typeof t.year === 'object' && t.year?.id === yearId));
+            const activeOrFirstTerm = yearTerms.find(t => t.is_active) || yearTerms[0];
+            set({ 
+                focusYearId: yearId, 
+                focusYearLabel: year.year,
+                focusTermId: activeOrFirstTerm ? activeOrFirstTerm.id : null,
+                focusTermLabel: activeOrFirstTerm ? (activeOrFirstTerm.term_display || activeOrFirstTerm.term) : 'N/A'
+            });
         }
     },
 

@@ -58,6 +58,17 @@ export default function TermDashboardView({
               {yearData.is_active ? 'ACTIVE' : (yearData.year_status || 'INACTIVE')}
             </span>
           </div>
+          {handleEdit && (
+            <div className="stat-item u-ml-auto">
+              <PremiumButton
+                variant="glass"
+                size="sm"
+                onClick={() => handleEdit(yearData, 'year')}
+              >
+                <Settings className="icon-xs u-mr-1" /> Modify Year
+              </PremiumButton>
+            </div>
+          )}
         </div>
 
         <h3 className="admin-subtitle u-mb-4">Terms within {yearData.year}</h3>
@@ -95,7 +106,7 @@ export default function TermDashboardView({
                     )}
                   </div>
                 </div>
-                {!isArchived && !isTermClosed(t) && (
+                {handleEdit && (
                   <div className="u-flex-row u-gap-2 u-mt-4">
                     <PremiumButton
                       variant="glass"
@@ -178,27 +189,24 @@ export default function TermDashboardView({
       </div>
 
       {/* Quick Actions */}
-      {!isArchived && !isTermClosed(termData) && (
-        <div className="premium-actions-toolbar">
-          <button className="premium-btn premium-btn-primary" onClick={() => openCalendarModal(termData.id)}>
-            <Calendar className="premium-icon" /> Manage Calendar
-          </button>
-          <button
-            className="premium-btn premium-btn-secondary"
-            onClick={() => handleGenerateCalendar(termData.id)}
-            disabled={!termData.starts_on || !termData.ends_on || submitting}
-          >
-            <RefreshCcw className={`premium-icon ${submitting ? 'fa-spin' : ''}`} /> Generate Calendar Days
-          </button>
-          <button
-            className="premium-btn premium-btn-secondary"
-            onClick={() => handleEdit(termData, 'term')}
-            disabled={termData.is_active}
-          >
-            <Settings className="premium-icon" /> Modify Settings
-          </button>
-        </div>
-      )}
+      <div className="premium-actions-toolbar">
+        <button className="premium-btn premium-btn-primary" onClick={() => openCalendarModal(termData.id)}>
+          <Calendar className="premium-icon" /> Manage Calendar
+        </button>
+        <button
+          className="premium-btn premium-btn-secondary"
+          onClick={() => handleGenerateCalendar(termData.id)}
+          disabled={!termData.starts_on || !termData.ends_on || submitting}
+        >
+          <RefreshCcw className={`premium-icon ${submitting ? 'fa-spin' : ''}`} /> Generate Calendar Days
+        </button>
+        <button
+          className="premium-btn premium-btn-secondary"
+          onClick={() => handleEdit(termData, 'term')}
+        >
+          <Settings className="premium-icon" /> Modify Settings
+        </button>
+      </div>
 
       {/* KPIs */}
       <div className="premium-kpi-grid">

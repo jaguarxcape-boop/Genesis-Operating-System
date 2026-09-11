@@ -6,6 +6,7 @@ import {
   getSubjectMatrix, bulkAssignSubjects, cloneFormCurriculum,
   ensureNextAcademicYearForThirdTerm,
   getGradingWindows, createGradingWindow, updateGradingWindow, deleteGradingWindow,
+  createYear, updateYear,
   createTerm, updateTerm,
   createDepartment, updateDepartment, deleteDepartment,
   createForm, updateForm, deleteForm,
@@ -36,6 +37,7 @@ import AcademicsSidebar from './Academics/components/AcademicsSidebar';
 import AcademicsHeader from './Academics/components/AcademicsHeader';
 
 // Modal components
+import YearModal from './Academics/components/YearModal';
 import TermModal from './Academics/components/TermModal';
 import DepartmentModal from './Academics/components/DepartmentModal';
 import ClassModal from './Academics/components/ClassModal';
@@ -195,7 +197,6 @@ export default function AcademicsManager() {
 
   // ── Handlers ─────────────────────────────────────────────────────────────
   const handleEdit = (item, type) => {
-    if (type === 'year') { setError('Academic year editing is disabled from this page.'); return; }
     setError(null);
     setEditingItem(item);
     setModalOpen(type);
@@ -204,7 +205,6 @@ export default function AcademicsManager() {
   const handleSubmit = async (e, type) => {
     if (submitting) return;
     e.preventDefault();
-    if (type === 'year') { setError('Academic year creation and editing is disabled from this page.'); return; }
 
     setSubmitting(true);
     setError(null);
@@ -266,6 +266,7 @@ export default function AcademicsManager() {
 
     try {
       if (editingItem) {
+        if (type === 'year') await updateYear(editingItem.id, payload);
         if (type === 'term') await updateTerm(editingItem.id, payload);
         if (type === 'dept') await updateDepartment(editingItem.id, payload);
         if (type === 'form') await updateForm(editingItem.id, payload);
@@ -274,6 +275,7 @@ export default function AcademicsManager() {
           await updateSubject(editingItem.id, payload);
         }
       } else {
+        if (type === 'year') await createYear(payload);
         if (type === 'term') await createTerm(payload);
         if (type === 'dept') await createDepartment(payload);
         if (type === 'form') await createForm(payload);
@@ -385,7 +387,6 @@ export default function AcademicsManager() {
   };
 
   const openAddModal = (type) => {
-    if (type === 'year') { setError('Academic year creation is disabled from this page.'); return; }
     setError(null);
     setEditingItem(null);
     setModalOpen(type);
@@ -756,6 +757,8 @@ export default function AcademicsManager() {
                     setSelectedTermId={setSelectedTermId}
                     handleEnsureNextAcademicYear={handleEnsureNextAcademicYear}
                     ensuringNextYear={ensuringNextYear}
+                    handleEdit={handleEdit}
+                    openAddModal={openAddModal}
                   />
                 )
               )}
@@ -767,6 +770,14 @@ export default function AcademicsManager() {
       </GlassCard>
 
       {/* ── Modals ─────────────────────────────────────────────────────────── */}
+      <YearModal
+        isOpen={modalOpen === 'year'}
+        onClose={() => { setModalOpen(null); setError(null); }}
+        editingItem={editingItem}
+        submitting={submitting}
+        error={error}
+        onSubmit={handleSubmit}
+      />
       <TermModal
         isOpen={modalOpen === 'term'}
         onClose={() => { setModalOpen(null); setError(null); }}

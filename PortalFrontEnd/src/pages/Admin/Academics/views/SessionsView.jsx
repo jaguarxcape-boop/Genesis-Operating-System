@@ -1,5 +1,5 @@
 import React from 'react';
-import { Calendar, Map, Zap, BookOpen, Check } from 'lucide-react';
+import { Calendar, Map, Zap, BookOpen, Check, Edit2, Plus, Settings } from 'lucide-react';
 import PremiumButton from '../../../../components/Common/PremiumButton';
 import { formatDate, getTermStatusLabel } from '../utils/academicsUtils';
 
@@ -10,7 +10,9 @@ export default function SessionsView({
   setSelectedYearId,
   setSelectedTermId,
   handleEnsureNextAcademicYear,
-  ensuringNextYear
+  ensuringNextYear,
+  handleEdit,
+  openAddModal
 }) {
   if (selectedYearId) return null; // TermDashboardView handles the drill-down
 
@@ -18,6 +20,16 @@ export default function SessionsView({
     return (
       <div className="empty-state-academics">
         <p>No academic sessions identified in the governance ledger.</p>
+        {openAddModal && (
+          <PremiumButton
+            variant="primary"
+            size="sm"
+            onClick={() => openAddModal('year')}
+            className="u-mt-4"
+          >
+            <Plus size={14} className="u-mr-1" /> Add Academic Year
+          </PremiumButton>
+        )}
       </div>
     );
   }
@@ -43,18 +55,29 @@ export default function SessionsView({
     <>
       <div className="u-flex-center-between u-mb-4">
         <div className="u-text-muted">Sessions</div>
-        {isThirdTerm && (
-          <PremiumButton
-            variant="primary"
-            size="sm"
-            onClick={handleEnsureNextAcademicYear}
-            loading={ensuringNextYear}
-            disabled={!!ensuringNextYear}
-            title="Create/verify the next (inactive) Academic Year for promotions destination persistence"
-          >
-            <Zap size={14} className="u-mr-2" /> Create/Verify Next Year
-          </PremiumButton>
-        )}
+        <div className="u-flex-row u-gap-2">
+          {openAddModal && (
+            <PremiumButton
+              variant="secondary"
+              size="sm"
+              onClick={() => openAddModal('year')}
+            >
+              <Plus size={14} className="u-mr-1" /> Add Year
+            </PremiumButton>
+          )}
+          {isThirdTerm && (
+            <PremiumButton
+              variant="primary"
+              size="sm"
+              onClick={handleEnsureNextAcademicYear}
+              loading={ensuringNextYear}
+              disabled={!!ensuringNextYear}
+              title="Create/verify the next (inactive) Academic Year for promotions destination persistence"
+            >
+              <Zap size={14} className="u-mr-2" /> Create/Verify Next Year
+            </PremiumButton>
+          )}
+        </div>
       </div>
 
       <div className="academics-years-container">
@@ -98,7 +121,18 @@ export default function SessionsView({
               </div>
               <div className="hero-footer">
                 <span className="hero-footer-text">Commences: {formatDate(y.starts_at) || y.starts_at}</span>
-                <button className="hero-action-btn">Manage Terms &rarr;</button>
+                <div className="u-flex-row u-gap-2">
+                  {handleEdit && (
+                    <button
+                      className="hero-action-btn"
+                      onClick={(e) => { e.stopPropagation(); handleEdit(y, 'year'); }}
+                      style={{ background: 'rgba(255,255,255,0.08)' }}
+                    >
+                      <Settings size={13} className="u-mr-1" /> Modify
+                    </button>
+                  )}
+                  <button className="hero-action-btn">Manage Terms &rarr;</button>
+                </div>
               </div>
             </div>
           );
@@ -123,9 +157,20 @@ export default function SessionsView({
                         <span>Commenced: {formatDate(y.starts_at) || y.starts_at}</span>
                       </div>
                     </div>
-                    <span className="academic-status-badge historical">
-                      {y.year_status || 'ARCHIVED'}
-                    </span>
+                    <div className="u-flex-row u-gap-2">
+                      {handleEdit && (
+                        <button
+                          className="hero-action-btn"
+                          onClick={(e) => { e.stopPropagation(); handleEdit(y, 'year'); }}
+                          style={{ padding: '0.25rem 0.5rem', fontSize: '0.75rem' }}
+                        >
+                          <Settings size={12} className="u-mr-1" /> Edit
+                        </button>
+                      )}
+                      <span className="academic-status-badge historical">
+                        {y.year_status || 'ARCHIVED'}
+                      </span>
+                    </div>
                   </div>
                   <div className="u-flex-center-between u-mt-auto u-pt-4 u-border-t-glass">
                     <span className="u-text-tiny u-uppercase u-text-text-muted u-font-bold u-tracking-widest">

@@ -78,11 +78,24 @@ export default function TermModal({
             type="date"
             className="academics-input-premium"
             defaultValue={editingItem?.ended_at || ''}
-            readOnly
-            style={{ opacity: 0.7, cursor: 'not-allowed' }}
           />
           <p className="u-text-tiny u-text-muted u-mt-1 u-italic">
-            This value is managed via institutional Lifecycle transitions (End Cycle).
+            Leave blank if the term is ongoing or upcoming.
+          </p>
+        </div>
+
+        <div className="academics-input-group u-mt-2">
+          <label className="u-flex-center u-gap-2 u-cursor-pointer">
+            <input
+              type="checkbox"
+              name="is_active"
+              value="true"
+              defaultChecked={editingItem ? editingItem.is_active : false}
+            />
+            <span className="academics-label" style={{ marginBottom: 0 }}>Set as Active Term</span>
+          </label>
+          <p className="u-text-tiny u-text-muted u-mt-1">
+            Setting this term as active will switch the school's operating term to it.
           </p>
         </div>
       </form>
