@@ -624,7 +624,8 @@ class GradeResultViewSet(viewsets.ModelViewSet):
         qs = GradeResult.objects.filter(
             term=term,
             subject_id=subject_id,
-            student__form_id=form_id,
+            enrollment__form_id=form_id,
+            enrollment__academic_year=term.year,
             entry_status='COMPLETE'
         )
         
@@ -670,7 +671,8 @@ class GradeResultViewSet(viewsets.ModelViewSet):
         qs = GradeResult.objects.filter(
             term=term,
             subject_id=subject_id,
-            student__form_id=form_id
+            enrollment__form_id=form_id,
+            enrollment__academic_year=term.year
         ).select_related('student__user')
 
         grades_to_update = []

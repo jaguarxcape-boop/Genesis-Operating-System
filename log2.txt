@@ -1,0 +1,8 @@
+aa29d2b Allow changing and switching of academic years and terms
+9a792ef Merge branch 'staging' into master
+e82c9ce Bug fixes
+4d3fa6a Fixed N+1 queries when trying to load the studentprofile page
+a164822 Fixed some bugs
+78c18b5 Fixed some bugs
+5957a6a Fixed some minor bugs
+b107ac2 Major upgrade

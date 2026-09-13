@@ -1,102 +1,75 @@
+"""Public lead capture + backward-compatible re-exports.
+
+The internal Sales API now lives in :mod:`marketing.api_views`. The symbols
+below are re-exported so any older imports keep resolving for one release.
+"""
+
 from rest_framework import generics
 from rest_framework.permissions import AllowAny
 from rest_framework.throttling import AnonRateThrottle
+
 from .models import InstitutionalLead
 from .serializers import InstitutionalLeadSerializer
+
 
 class LeadCaptureView(generics.CreateAPIView):
     """
     Public endpoint for capturing school registration leads from the landing page.
     Includes rate limiting to prevent spam.
     """
+
     queryset = InstitutionalLead.objects.all()
     serializer_class = InstitutionalLeadSerializer
     permission_classes = [AllowAny]
     throttle_classes = [AnonRateThrottle]
 
     def perform_create(self, serializer):
-        referral_code = serializer.validated_data.pop('referral_code', None)
-        lead = serializer.save()
+        """Persist the lead with its referral attribution applied *up front*.
 
+        Resolving the referral code before the INSERT (rather than patching the
+        row afterwards) matters because the create-time team notification reads
+        the lead as saved — a second write would leave the alert claiming
+        "Direct Inbound" for referred leads, and would also append a spurious
+        lifecycle-audit entry.
+        """
+
+        referral_code = serializer.validated_data.pop("referral_code", None)
+
+        extra = {}
         if referral_code:
             from ambassadors.models import ReferralLink
+
             try:
                 link = ReferralLink.objects.get(code=referral_code)
-                lead.referred_by = link.ambassador
-                lead.lead_source = InstitutionalLead.LeadSourceChoices.REFERRAL
-                lead.save(update_fields=['referred_by', 'lead_source'])
             except ReferralLink.DoesNotExist:
-                pass # Gracefully handle invalid referral codes
+                pass  # Gracefully handle invalid referral codes
+            else:
+                extra = {
+                    "referred_by": link.ambassador,
+                    "lead_source": InstitutionalLead.LeadSourceChoices.REFERRAL,
+                }
 
-from rest_framework import viewsets
-from rest_framework.permissions import IsAuthenticated
-from accounts.models import User
-from .serializers import SalesLeadSerializer, LeadActivitySerializer
-from .models import LeadActivity
+        # This endpoint is public — there is no acting user to exclude from the
+        # team broadcast. Clear any value left on this thread's context.
+        from .context import current_lead_actor
 
-class IsSalesOrAdmin(IsAuthenticated):
-    def has_permission(self, request, view):
-        is_authenticated = super().has_permission(request, view)
-        if not is_authenticated:
-            return False
-        return getattr(request.user, 'role', '') in [User.Role.SALES, User.Role.ADMIN] or request.user.is_superuser
+        current_lead_actor.set(None)
 
-class SalesLeadViewSet(viewsets.ModelViewSet):
-    """
-    Internal API for Sales and Admins to manage leads.
-    """
-    queryset = InstitutionalLead.objects.all().prefetch_related('activities')
-    serializer_class = SalesLeadSerializer
-    permission_classes = [IsSalesOrAdmin]
-    lookup_field = 'uuid'
-    http_method_names = ['get', 'post', 'patch', 'head', 'options'] # Explicitly block DELETE
+        serializer.save(**extra)
 
-class LeadActivityViewSet(viewsets.ModelViewSet):
-    queryset = LeadActivity.objects.all()
-    serializer_class = LeadActivitySerializer
-    permission_classes = [IsSalesOrAdmin]
-    http_method_names = ['get', 'post', 'patch', 'head', 'options'] # Explicitly block DELETE
 
-    def perform_create(self, serializer):
-        serializer.save(created_by=self.request.user)
+# --- Backward-compatible re-exports (relocated to api_views / permissions) ---
+from .api_views import (  # noqa: E402,F401  isort:skip
+    LeadActivityViewSet,
+    SalesLeadViewSet,
+    SalesProfileUpdateView,
+)
+from .permissions import IsSalesOrAdmin  # noqa: E402,F401  isort:skip
 
-from rest_framework.views import APIView
-from rest_framework.response import Response
-from rest_framework import status
-from django.contrib.auth.password_validation import validate_password
-
-class SalesProfileUpdateView(APIView):
-    """
-    Dedicated endpoint for Sales/Admin users to update their own profile.
-    Bypasses the tenant-aware UserViewSet which requires a school_id.
-    """
-    permission_classes = [IsSalesOrAdmin]
-
-    def patch(self, request):
-        user = request.user
-        
-        # Self-Mutation Only
-        first_name = request.data.get('first_name')
-        last_name = request.data.get('last_name')
-        email = request.data.get('email')
-        password = request.data.get('password')
-
-        if first_name is not None:
-            user.first_name = first_name
-        if last_name is not None:
-            user.last_name = last_name
-        if email is not None:
-            user.email = email
-            
-        if password:
-            try:
-                validate_password(password, user)
-                user.set_password(password)
-            except Exception as e:
-                from django.core.exceptions import ValidationError
-                if isinstance(e, ValidationError):
-                    return Response({"detail": " ".join(e.messages)}, status=status.HTTP_400_BAD_REQUEST)
-                return Response({"detail": str(e)}, status=status.HTTP_400_BAD_REQUEST)
-
-        user.save()
-        return Response({"detail": "Profile updated successfully."})
+__all__ = [
+    "LeadCaptureView",
+    "SalesLeadViewSet",
+    "LeadActivityViewSet",
+    "SalesProfileUpdateView",
+    "IsSalesOrAdmin",
+]

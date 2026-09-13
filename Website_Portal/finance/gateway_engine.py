@@ -6,6 +6,7 @@ from django.utils import timezone
 from django.db import transaction, models
 from django.core.exceptions import ValidationError
 from django.conf import settings
+from rest_framework.exceptions import PermissionDenied
 
 from finance.gateway_models import PaymentGateway, PaymentTransaction, WebhookLog
 from finance.payment_models import StudentPayment, PaymentAllocation
@@ -218,45 +219,55 @@ class PaymentPlatformService:
         gateway = GatewayRouter.get_active_gateway(school)
         provider = GatewayRouter.get_provider(gateway)
 
-        # --- SECURITY: Ownership check ---
-        # Resolve the financial profile for the calling user.
-        # Students have a student_profile; parents/guardians may not — we degrade
-        # gracefully for non-student roles while still enforcing school scoping.
-        student_financial_profile = None
-        if hasattr(user, 'student_profile'):
-            try:
-                student_financial_profile = user.student_profile.financial_profile
-            except Exception:
-                pass
+        # --- SECURITY: Ownership & Authorization check ---
+        # 1. Fetch charges strictly within the user's school and payable statuses
+        charges = StudentCharge.objects.filter(
+            school=school,
+            id__in=charge_ids,
+            status__in=[
+                StudentCharge.ChargeStatus.PENDING,
+                StudentCharge.ChargeStatus.PARTIALLY_PAID,
+            ],
+        ).select_related('student_profile__student', 'student_profile__student__user').select_for_update()
 
-        if student_financial_profile is not None:
-            # Strict ownership: charges must belong to THIS student's financial profile
-            charges = StudentCharge.objects.filter(
-                school=school,
-                id__in=charge_ids,
-                student_profile=student_financial_profile,
-                status__in=[
-                    StudentCharge.ChargeStatus.PENDING,
-                    StudentCharge.ChargeStatus.PARTIALLY_PAID,
-                ],
-            ).select_for_update()
-            if not charges.exists():
-                raise ValidationError(
-                    "No valid unpaid charges found for your account. "
-                    "The charges may not belong to you or may already be paid."
-                )
-            if charges.count() != len(set(charge_ids)):
-                raise ValidationError(
-                    "One or more requested charges do not belong to your account."
-                )
+        if not charges.exists():
+            raise ValidationError(
+                "No valid unpaid charges found for the specified IDs. "
+                "The charges may not exist, belong to another school, or may already be paid."
+            )
+
+        if charges.count() != len(set(charge_ids)):
+            raise ValidationError(
+                "One or more requested charges are invalid, not found, or already paid."
+            )
+
+        # 2. Strict caller authorization & ownership enforcement
+        user_role = getattr(user, 'role', None)
+        is_staff_admin = (user_role == 'ADMIN' or user.has_perm('finance.manage_collections'))
+
+        if is_staff_admin:
+            # Authorized to initialize payment on behalf of students in this school
+            pass
+        elif user_role == 'STUDENT' or hasattr(user, 'student_profile'):
+            student_profile = getattr(user, 'student_profile', None)
+            if not student_profile:
+                raise PermissionDenied("No student profile linked to your account.")
+            
+            for charge in charges:
+                if not charge.student_profile or charge.student_profile.student_id != student_profile.id:
+                    raise PermissionDenied("You are only authorized to initialize payments for your own charges.")
+        elif user_role == 'PARENT':
+            parent_email = (getattr(user, 'email', '') or '').strip().lower()
+            if not parent_email:
+                raise PermissionDenied("Parent account does not have a valid email configured.")
+
+            for charge in charges:
+                ward = getattr(charge.student_profile, 'student', None) if charge.student_profile else None
+                ward_guardian_email = (getattr(ward, 'guardian_email', '') or '').strip().lower() if ward else ''
+                if not ward_guardian_email or ward_guardian_email != parent_email:
+                    raise PermissionDenied("You can only initialize payments for charges belonging to your linked ward(s).")
         else:
-            # Non-student caller (e.g. admin acting on behalf): school scope only
-            charges = StudentCharge.objects.filter(
-                school=school,
-                id__in=charge_ids,
-            ).select_for_update()
-            if not charges.exists():
-                raise ValidationError("No valid charges provided.")
+            raise PermissionDenied("You do not have permission to initialize online payments for student charges.")
 
         # --- SECURITY: Server-side amount computation ---
         total_due = sum(c.outstanding_balance for c in charges)

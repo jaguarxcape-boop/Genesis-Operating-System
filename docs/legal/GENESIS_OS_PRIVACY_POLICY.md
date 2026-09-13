@@ -1,7 +1,7 @@
 # Privacy Policy
 
 **GenesisOs**
-**Operator:** Blue Orbit Solutions Limited
+**Operator:** GenesisOs, a subsidiary of Red Orbit Solutions Limited
 **Effective Date:** August 7, 2026
 **Last Updated:** August 7, 2026
 
@@ -11,7 +11,7 @@
 
 This Privacy Policy explains how GenesisOs ("GenesisOs," "we," "our," or "us") collects, uses, stores, shares, and protects personal data through the GenesisOs web application and related services.
 
-GenesisOs is operated by Blue Orbit Solutions Limited as a school-management platform for educational institutions. Schools use GenesisOs to manage student records, staff records, academic operations, finance, attendance, communications, reports, parent or guardian access, and student portal access.
+GenesisOs, a subsidiary of Red Orbit Solutions Limited, provides a school-management platform for educational institutions. Schools use GenesisOs to manage student records, staff records, academic operations, finance, attendance, communications, reports, parent or guardian access, and student portal access.
 
 In practice, the subscribing school is usually the entity that determines the purposes and means of processing school-related data, while GenesisOs provides the platform and technical services on the school's behalf.
 
@@ -21,11 +21,11 @@ By using the Platform, you acknowledge that you have read and understood this Pr
 
 ## 2. Who We Are and Our Role
 
-GenesisOs is operated by Blue Orbit Solutions Limited. GenesisOs is generally a service provider and processor for the educational institutions that use the Platform. The school or institution that subscribes to GenesisOs is generally the data controller for the personal data it collects and instructs us to process.
+GenesisOs is a subsidiary of Red Orbit Solutions Limited. GenesisOs is generally a service provider and processor for the educational institutions that use the Platform. The school or institution that subscribes to GenesisOs is generally the data controller for the personal data it collects and instructs us to process.
 
 GenesisOs processes personal data to provide the service, maintain security, operate reporting and finance features, support student and parent access, and support the school's administrative workflows.
 
-Blue Orbit Solutions Limited's registration number, registered office, data protection supervisor details, and formal complaint route should be added to the final public version before customer launch.
+GenesisOs's registration number, registered office, data protection supervisor details, and formal complaint route should be added to the final public version before customer launch.
 
 ---
 
@@ -240,11 +240,11 @@ We may update this Privacy Policy from time to time to reflect changes to the Pl
 If you have questions about this Privacy Policy or the way GenesisOs handles personal data, please contact the Platform support team or the relevant school administrator.
 
 **GenesisOs**  
-Operated by Blue Orbit Solutions Limited  
+A subsidiary of Red Orbit Solutions Limited  
 Email: privacy@genesisengine.org  
 Website: genesisengine.org
 
-The final customer-facing version should add Blue Orbit Solutions Limited's registered office, company registration number, and data protection supervisor/contact details.
+The final customer-facing version should add GenesisOs's registered office, company registration number, and data protection supervisor/contact details.
 
 ---
 

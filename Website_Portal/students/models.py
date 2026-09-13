@@ -209,6 +209,32 @@ class StudentProfile(TenantAwareModel):
             'department',
         ).filter(is_current=True).first()
 
+    @property
+    def current_form(self):
+        """
+        Canonical current academic placement. Resolves from the authoritative
+        StudentEnrollment (is_current=True) and falls back to the legacy
+        StudentProfile.form cache only when no current enrollment exists.
+        """
+        enrollment = self.current_enrollment
+        if enrollment is not None and enrollment.form_id:
+            return enrollment.form
+        return self.form
+
+    @property
+    def current_department(self):
+        """
+        Canonical current department, derived from the current enrollment and
+        falling back to the legacy StudentProfile.department cache.
+        """
+        enrollment = self.current_enrollment
+        if enrollment is not None:
+            if enrollment.department_id:
+                return enrollment.department
+            if enrollment.form_id and enrollment.form.department_id:
+                return enrollment.form.department
+        return self.department
+
     def generate_guardian_verification(self):
         import random
         import secrets

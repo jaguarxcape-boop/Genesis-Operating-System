@@ -164,7 +164,7 @@ const SalesProfile = () => {
                     </div>
 
                     <div className="sales-profile-actions">
-                        <button type="submit" className="btn-sales-primary" disabled={isSaving}>
+                        <button type="submit" className="sales-btn-primary sales-btn-inline" disabled={isSaving}>
                             <Save size={18} />
                             {isSaving ? 'Saving Changes...' : 'Save Changes'}
                         </button>

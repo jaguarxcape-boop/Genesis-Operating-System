@@ -11,7 +11,7 @@ const documentCatalog = {
   '/legal/privacy-policy': {
     title: 'Privacy Policy',
     eyebrow: 'Privacy notice',
-    summary: 'How GenesisOs, operated by Red Orbit Solutions Limited, handles school, staff, student, parent, guardian, finance, upload, and technical data.',
+    summary: 'How GenesisOs, a subsidiary of Red Orbit Solutions Limited, handles school, staff, student, parent, guardian, finance, upload, and technical data.',
     updated: 'August 7, 2026',
     icon: ShieldCheck,
   },
@@ -25,7 +25,7 @@ const documentCatalog = {
   '/legal/school-service-agreement': {
     title: 'School Service Agreement',
     eyebrow: 'School contract',
-    summary: 'The school-facing agreement for Red Orbit Solutions Limited and subscribing schools, including free launch terms, per-student monthly pricing, Paystack integration, and service responsibilities.',
+    summary: 'The school-facing agreement between GenesisOs, a subsidiary of Red Orbit Solutions Limited, and subscribing schools, including free launch terms, per-student per-term pricing, Paystack integration, and service responsibilities.',
     updated: 'August 7, 2026',
     icon: School,
   },
@@ -39,7 +39,7 @@ const documentCatalog = {
   '/legal/order-form-template': {
     title: 'Order Form Template',
     eyebrow: 'Signing workflow',
-    summary: 'The school-specific template used to capture launch type, modules, free-launch dates, per-student monthly pricing, Paystack payment-link terms, contacts, and document precedence.',
+    summary: 'The school-specific template used to capture launch type, modules, free-launch dates, per-student per-term pricing, Paystack payment-link terms, contacts, and document precedence.',
     updated: 'August 7, 2026',
     icon: FileText,
   },

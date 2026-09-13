@@ -47,6 +47,9 @@ export default function Dashboard() {
         case 'AMBASSADOR':
           targetPath = PATHS.AMBASSADOR.DASHBOARD;
           break;
+        case 'SALES':
+          targetPath = PATHS.SALES.DASHBOARD;
+          break;
         default:
           console.error('Unknown user role detected at Dashboard Dispatcher:', user.role);
           navigate(PATHS.AUTH.LOGIN, { replace: true });

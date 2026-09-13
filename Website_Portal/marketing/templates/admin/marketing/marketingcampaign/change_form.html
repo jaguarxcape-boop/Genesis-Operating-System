@@ -1,0 +1,98 @@
+{% extends "admin/change_form.html" %}
+{% load i18n admin_urls static %}
+
+{% block extrastyle %}
+  {{ block.super }}
+  <link rel="stylesheet" href="{% static 'marketing/css/admin_campaign.css' %}">
+{% endblock %}
+
+{% block after_field_sets %}
+  {{ block.super }}
+
+  {% if change %}
+  <fieldset class="module aligned genesis-campaign-panel"
+            id="genesis-campaign-panel"
+            data-preview-url="{{ campaign_preview_url }}"
+            data-launch-url="{{ campaign_launch_url }}"
+            data-test-send-url="{{ campaign_test_send_url }}">
+    <h2>Audience &amp; Cost Preview</h2>
+    <div class="genesis-campaign-panel-body">
+
+      <div class="genesis-campaign-actions">
+        <button type="button" class="button default" id="genesis-preview-btn">
+          Recalculate audience
+        </button>
+        <button type="button" class="button" id="genesis-test-send-btn">
+          Send test SMS
+        </button>
+        <button type="button" class="button" id="genesis-launch-btn">
+          🚀 Launch campaign
+        </button>
+        <input type="tel" id="genesis-test-phone" placeholder="Test number (e.g. 0241234567)">
+        <span class="genesis-campaign-hint">
+          The panel uses your unsaved edits — save is not required before previewing.
+        </span>
+      </div>
+
+      <div class="genesis-campaign-metrics" id="genesis-campaign-metrics">
+        <div class="genesis-metric">
+          <span class="genesis-metric-label">Unique recipients</span>
+          <span class="genesis-metric-value" id="genesis-metric-recipients">—</span>
+        </div>
+        <div class="genesis-metric">
+          <span class="genesis-metric-label">Skipped (invalid)</span>
+          <span class="genesis-metric-value" id="genesis-metric-invalid">—</span>
+        </div>
+        <div class="genesis-metric">
+          <span class="genesis-metric-label">Skipped (duplicate)</span>
+          <span class="genesis-metric-value" id="genesis-metric-duplicate">—</span>
+        </div>
+        <div class="genesis-metric">
+          <span class="genesis-metric-label">Encoding</span>
+          <span class="genesis-metric-value" id="genesis-metric-encoding">—</span>
+        </div>
+        <div class="genesis-metric">
+          <span class="genesis-metric-label">Segments / recipient</span>
+          <span class="genesis-metric-value" id="genesis-metric-segments">—</span>
+        </div>
+        <div class="genesis-metric">
+          <span class="genesis-metric-label">Est. billable SMS</span>
+          <span class="genesis-metric-value" id="genesis-metric-cost">—</span>
+        </div>
+      </div>
+
+      <p class="genesis-campaign-status" id="genesis-campaign-status"></p>
+
+      <table class="genesis-campaign-samples" id="genesis-campaign-samples" hidden>
+        <thead>
+          <tr>
+            <th>School</th>
+            <th>Number</th>
+            <th>Rendered message</th>
+            <th>Segments</th>
+          </tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+
+      <details class="genesis-campaign-tags">
+        <summary>Available merge tags</summary>
+        <ul>
+          {% for tag in merge_tags %}
+            <li><code>{% templatetag openbrace %}{{ tag }}{% templatetag closebrace %}</code></li>
+          {% endfor %}
+        </ul>
+        <p class="genesis-campaign-hint">
+          Unknown tags are left untouched and can push the message into UCS-2
+          (70 characters per segment instead of 160).
+        </p>
+      </details>
+
+    </div>
+  </fieldset>
+  {% else %}
+  <p class="genesis-campaign-hint">
+    Save this campaign once to unlock the audience &amp; cost preview panel.
+  </p>
+  {% endif %}
+{% endblock %}

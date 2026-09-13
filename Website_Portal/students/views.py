@@ -410,12 +410,22 @@ class DisciplinaryIncidentViewSet(viewsets.ModelViewSet):
         'export_report': 'students.manage_discipline',
     }
 
+    def get_permissions(self):
+        if getattr(self, 'action', None) == 'appeal_incident':
+            return [IsAuthenticated()]
+        return super().get_permissions()
+
     def get_queryset(self):
         user = self.request.user
         qs = DisciplinaryIncident.objects.all().select_related(
             'student__user', 'term', 'form', 'reported_by', 'assigned_investigator'
         )
         
+        # When appealing an incident, return full tenant qs so appeal_incident can inspect
+        # the incident and return appropriate error codes (400 for non-resolved/appealed, 403 for unauthorized)
+        if getattr(self, 'action', None) == 'appeal_incident':
+            return qs
+
         # Non-admins only see resolved incidents, or those they reported or investigate
         # EXCEPT for Disciplinary Masters who can see all incidents.
         if user.role not in ('ADMIN', 'ACCOUNTANT'):
@@ -596,22 +606,43 @@ class DisciplinaryIncidentViewSet(viewsets.ModelViewSet):
         user = request.user
         is_authorized = False
         
-        if user.role == 'STUDENT':
-            if incident.student.user == user:
+        if getattr(user, 'role', None) == 'ADMIN' or user.has_perm('students.manage_discipline'):
+            is_authorized = True
+        elif getattr(user, 'role', None) == 'STUDENT':
+            if hasattr(user, 'student_profile') and incident.student_id == user.student_profile.id:
                 is_authorized = True
-        elif user.role == 'PARENT':
-            if incident.student.guardian_email == user.email:
+            elif incident.student.user_id == user.id:
+                is_authorized = True
+        elif getattr(user, 'role', None) == 'PARENT':
+            parent_email = (getattr(user, 'email', '') or '').strip().lower()
+            ward_guardian_email = (getattr(incident.student, 'guardian_email', '') or '').strip().lower()
+            if parent_email and ward_guardian_email and parent_email == ward_guardian_email:
                 is_authorized = True
                 
         if not is_authorized:
-            return Response({'detail': 'Permission denied. You can only appeal your own or your child\'s incidents.'}, status=status.HTTP_403_FORBIDDEN)
+            return Response(
+                {'detail': 'Permission denied. You can only appeal your own or your child\'s incidents.'},
+                status=status.HTTP_403_FORBIDDEN
+            )
             
         appeal_reason = request.data.get('appeal_reason', '').strip()
         if not appeal_reason:
-            return Response({'detail': 'Please provide a reason for the appeal.'}, status=status.HTTP_400_BAD_REQUEST)
+            return Response(
+                {'detail': 'Please provide a reason for the appeal.'},
+                status=status.HTTP_400_BAD_REQUEST
+            )
             
-        if hasattr(incident, 'appeal_task'):
-            return Response({'detail': 'An appeal has already been submitted for this incident.'}, status=status.HTTP_400_BAD_REQUEST)
+        if incident.status == DisciplinaryIncident.Status.APPEALED or hasattr(incident, 'appeal_task'):
+            return Response(
+                {'detail': 'An appeal has already been submitted for this incident.'},
+                status=status.HTTP_400_BAD_REQUEST
+            )
+            
+        if incident.status != DisciplinaryIncident.Status.RESOLVED:
+            return Response(
+                {'detail': 'Only resolved incidents can be appealed.'},
+                status=status.HTTP_400_BAD_REQUEST
+            )
             
         with transaction.atomic():
             incident.status = DisciplinaryIncident.Status.APPEALED

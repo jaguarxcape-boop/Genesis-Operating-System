@@ -1,4 +1,5 @@
 from .common import *
+from attendance.models import get_student_attendance_counts, compute_attendance_percentage
 from portal.services.workspace_resolver import WorkspaceResolver
 from portal.services.dashboard_engine import DashboardEngine
 
@@ -56,7 +57,15 @@ class DashboardView(APIView):
             response = self._get_student_dashboard(request.user)
         elif user_role == "PARENT":
             from students.models import StudentProfile
-            student = StudentProfile.objects.filter(guardian_email=request.user.email).first()
+            # Security: resolve the linked ward by the parent's own email (tenant
+            # manager already scopes to the parent's school). Guard against a
+            # missing email so an unset address can never match unrelated rows.
+            parent_email = (getattr(request.user, "email", "") or "").strip()
+            student = (
+                StudentProfile.objects.filter(guardian_email__iexact=parent_email).first()
+                if parent_email
+                else None
+            )
             if not student:
                 return Response(
                     {"detail": "No student profile associated with this parent email."},
@@ -144,7 +153,7 @@ class DashboardView(APIView):
             avg_grade_agg = GradeResult.objects.filter(
                 student=student,
                 term=active_term,
-                entry_status=GradeResult.EntryStatus.COMPLETE,
+                entry_status__in=GradeResult.RELEASED_STATUSES,
             ).aggregate(avg=Avg("total_score"))
             avg_grade = avg_grade_agg["avg"]  # Distinguish 0.0 from None
 
@@ -183,7 +192,7 @@ class DashboardView(APIView):
                 prev_avg_grade = GradeResult.objects.filter(
                     student=student,
                     term=lookup_term,
-                    entry_status=GradeResult.EntryStatus.COMPLETE,
+                    entry_status__in=GradeResult.RELEASED_STATUSES,
                 ).aggregate(avg=Avg("total_score"))["avg"]
 
         # Calculate delta
@@ -191,20 +200,10 @@ class DashboardView(APIView):
         if avg_grade is not None and prev_avg_grade is not None and prev_avg_grade > 0:
             trend_value = float(((avg_grade - prev_avg_grade) / prev_avg_grade) * 100)
 
-        # Attendance Percentage
-        attendance_records = StudentAttendanceRecord.objects.filter(
-            student=student, session__term=active_term, is_current=True
-        )
-        total_sessions = attendance_records.count()
-        attended_count = attendance_records.filter(
-            attendance_status__in=[
-                StudentAttendanceRecord.AttendanceStatus.PRESENT,
-                StudentAttendanceRecord.AttendanceStatus.LATE,
-                StudentAttendanceRecord.AttendanceStatus.MEDICAL,
-            ]
-        ).count()
-        attendance_percentage = (
-            (attended_count / total_sessions * 100) if total_sessions > 0 else 0
+        # Attendance Percentage (canonical rule: attended / open school days)
+        attendance_counts = get_student_attendance_counts(student, active_term)
+        attendance_percentage = compute_attendance_percentage(
+            attendance_counts["attended_days"], attendance_counts["open_days"]
         )
 
         # Subjects count and status
@@ -217,7 +216,7 @@ class DashboardView(APIView):
             )
             subjects_recorded = grade_results.count()
             subjects_completed = grade_results.filter(
-                entry_status=GradeResult.EntryStatus.COMPLETE
+                entry_status__in=GradeResult.RELEASED_STATUSES
             ).count()
             wip_count = subjects_recorded - subjects_completed
 
@@ -318,7 +317,7 @@ class DashboardView(APIView):
         recent_grades_qs = (
             GradeResult.objects.filter(
                 student=student,
-                entry_status=GradeResult.EntryStatus.COMPLETE,
+                entry_status__in=GradeResult.RELEASED_STATUSES,
                 term__results_released=True,
             )
             .select_related("term", "subject")
@@ -372,8 +371,8 @@ class DashboardView(APIView):
                 "recent_grades": recent_grades,
                 "term_remark": term_remark,
                 "attendance_summary": {
-                    "present": attended_count,
-                    "absent": total_sessions - attended_count,
+                    "present": attendance_counts["present"],
+                    "absent": attendance_counts["absent"],
                 },
                 "conduct": {
                     "score": term_conduct_score,

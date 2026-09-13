@@ -1,0 +1,1233 @@
+﻿
+python : Creating test database for alias 
+'default' ('file:memorydb_default?mode=memo
+ry&cache=shared')...
+At C:\Users\user\Documents\GitHub\Genesis-O
+perating-System-master\run_tests.ps1:4 
+char:1
++ python manage.py test 
+academics.tests.test_finalized_visibility 
+acade ...
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified 
+   : (Creating test d...che=shared')...:S  
+  tring) [], RemoteException
+    + FullyQualifiedErrorId : NativeComman 
+   dError
+ 
+
+
+[DATABASE CONFIG] STATUS: ACTIVE
+[DATABASE CONFIG] ENGINE: Local SQLite
+[DATABASE CONFIG] NOTE: Data is ephemeral and will be lost on redeploy.
+
+DEBUG: Static files found at C:\Users\user\Documents\GitHub\Genesis-Operating-System-master\PortalFrontEnd\dist
+Found 42 test(s).
+Skipping setup of unused database(s): audit_logs.
+Operations to perform:
+  Synchronize unmigrated apps: anymail, cloudinary, cloudinary_storage, corsheaders, django_filters, messages, rest_framework, staticfiles
+  Apply all migrations: academics, accounts, admin, ambassadors, attendance, auth, communications, contenttypes, exams, finance, finance_enterprise, marketing, portal, sessions, staff, students, token_blacklist
+Synchronizing apps without migrations:
+  Creating tables...
+    Running deferred SQL...
+Running migrations:
+  Applying contenttypes.0001_initial... OK
+  Applying contenttypes.0002_remove_content_type_name... OK
+  Applying auth.0001_initial... OK
+  Applying auth.0002_alter_permission_name_max_length... OK
+  Applying auth.0003_alter_user_email_max_length... OK
+  Applying auth.0004_alter_user_username_opts... OK
+  Applying auth.0005_alter_user_last_login_null... OK
+  Applying auth.0006_require_contenttypes_0002... OK
+  Applying auth.0007_alter_validators_add_error_messages... OK
+  Applying auth.0008_alter_user_username_max_length... OK
+  Applying auth.0009_alter_user_last_name_max_length... OK
+  Applying auth.0010_alter_group_name_max_length... OK
+  Applying auth.0011_update_proxy_permissions... OK
+  Applying auth.0012_alter_user_first_name_max_length... OK
+  Applying accounts.0001_initial... OK
+  Applying academics.0001_initial... OK
+  Applying students.0001_initial... OK
+  Applying staff.0001_initial... OK
+  Applying academics.0002_initial... OK
+  Applying academics.0003_add_pass_mark_to_gradingcriteria... OK
+  Applying academics.0004_heal_orphaned_classes_and_subjects... OK
+  Applying accounts.0002_school_enable_attendance_sms_school_hubtel_sender_id_and_more... OK
+  Applying students.0002_studentsmslog... OK
+  Applying students.0003_studentprofile_guardian_email_otp_and_more... OK
+  Applying staff.0002_remove_formassignment_unique_active_form_tutor_per_term_staff_and_more... OK
+  Applying finance.0001_initial... OK
+  Applying finance.0002_alter_financesettings_options... OK
+  Applying finance.0003_alter_cashiersession_session_number_and_more... OK
+  Applying finance.0004_cashier_momo_bank_reconciliation... OK
+  Applying finance.0005_cashier_variance_tolerance_settings... OK
+  Applying finance.0006_add_reconciled_modes_jsonfield... OK
+  Applying finance.0007_add_finance_security_event... OK
+  Applying exams.0001_initial... OK
+  Applying communications.0001_initial... OK
+  Applying communications.0002_add_announcement_permissions... OK
+  Applying communications.0003_announcementdispatch_rendered_body... OK
+  Applying communications.0004_announcement_debtor_form_and_more... OK
+  Applying attendance.0001_initial... OK
+  Applying attendance.0002_alter_classattendancesession_calendar_day_and_more... OK
+  Applying accounts.0003_alter_school_sms_template_absent_and_more... OK
+  Applying accounts.0004_schoolsubscription_package_and_more... OK
+  Applying accounts.0005_alter_schoolsubscription_price_per_student... OK
+  Applying accounts.0006_subscriptionfeature_and_more... OK
+  Applying accounts.0007_subscriptionplan_base_price_per_student... OK
+  Applying accounts.0008_school_email_template_absent_and_more... OK
+  Applying accounts.0009_normalize_subscription_catalogue... OK
+  Applying accounts.0010_seed_consolidated_permissions... OK
+  Applying accounts.0011_subscriptionfeature_capability_code... OK
+  Applying accounts.0012_school_sms_sender_id_alter_school_hubtel_sender_id... OK
+  Applying accounts.0013_alter_schoolsubscription_price_per_student_help... OK
+  Applying accounts.0014_schoolsubscription_billing_cycle_and_more... OK
+  Applying admin.0001_initial... OK
+  Applying admin.0002_logentry_remove_auto_add... OK
+  Applying admin.0003_logentry_add_action_flag_choices... OK
+  Applying marketing.0001_initial... OK
+  Applying ambassadors.0001_initial... OK
+  Applying communications.0005_senderidrequest... OK
+  Applying communications.0006_alter_senderidrequest_organization_name_and_more... OK
+  Applying finance.0008_alter_financesettings_options... OK
+  Applying finance.0009_alter_financialadjustment_adjustment_type... OK
+  Applying finance_enterprise.0001_initial... OK
+  Applying marketing.0002_alter_leadactivity_activity_type_marketingcampaign_and_more... OK
+  Applying portal.0001_initial... OK
+  Applying portal.0002_studentanalyticsaicache... OK
+  Applying portal.0003_rename_portal_stud_school__student_idx_portal_stud_school__e415e5_idx... OK
+  Applying sessions.0001_initial... OK
+  Applying staff.0003_staffprofile_view_staff_records... OK
+  Applying token_blacklist.0001_initial... OK
+  Applying token_blacklist.0002_outstandingtoken_jti_hex... OK
+  Applying token_blacklist.0003_auto_20171017_2007... OK
+  Applying token_blacklist.0004_auto_20171017_2013... OK
+  Applying token_blacklist.0005_remove_outstandingtoken_jti... OK
+  Applying token_blacklist.0006_auto_20171017_2113... OK
+  Applying token_blacklist.0007_auto_20171017_2214... OK
+  Applying token_blacklist.0008_migrate_to_bigautofield... OK
+  Applying token_blacklist.0010_fix_migrate_to_bigautofield... OK
+  Applying token_blacklist.0011_linearizes_history... OK
+  Applying token_blacklist.0012_alter_outstandingtoken_user... OK
+test_academic_term_allows_release_with_fina
+lized_grades (academics.tests.test_finalize
+d_visibility.FinalizedGradesVisibilityTests
+.test_academic_term_allows_release_with_fin
+alized_grades)
+AcademicTerm allows results_released=True 
+when only FINALIZED grades exist. ... 
+[GENESIS_OS_AUDIT] INFO 2026-09-12 
+17:38:04,503 | [FinanceNumberingService] 
+Generated ACCOUNT | School: aa | Number: 
+FIN-2026-000001
+[GENESIS_OS_AUDIT] INFO 2026-09-12 
+17:38:04,508 | [Finance Signals] Created 
+StudentFinancialProfile FIN-2026-000001 
+for student 1
+[GENESIS_OS_AUDIT] INFO 2026-09-12 
+17:38:07,752 | [FinanceNumberingService] 
+Generated ACCOUNT | School: aa | Number: 
+FIN-2026-000002
+[GENESIS_OS_AUDIT] INFO 2026-09-12 
+17:38:07,756 | [Finance Signals] Created 
+StudentFinancialProfile FIN-2026-000002 
+for student 2
+ok
+test_overall_ranking_includes_finalized_gra
+des (academics.tests.test_finalized_visibil
+ity.FinalizedGradesVisibilityTests.test_ove
+rall_ranking_includes_finalized_grades)
+Overall form ranking must calculate 
+averages from both COMPLETE and FINALIZED 
+grades. ... [GENESIS_OS_AUDIT] INFO 
+2026-09-12 17:38:10,337 | 
+[FinanceNumberingService] Generated 
+ACCOUNT | School: aa | Number: 
+FIN-2026-000001
+[GENESIS_OS_AUDIT] INFO 2026-09-12 
+17:38:10,342 | [Finance Signals] Created 
+StudentFinancialProfile FIN-2026-000001 
+for student 1
+[GENESIS_OS_AUDIT] INFO 2026-09-12 
+17:38:13,213 | [FinanceNumberingService] 
+Generated ACCOUNT | School: aa | Number: 
+FIN-2026-000002
+[GENESIS_OS_AUDIT] INFO 2026-09-12 
+17:38:13,219 | [Finance Signals] Created 
+StudentFinancialProfile FIN-2026-000002 
+for student 2
+ok
+test_ranking_manager_includes_finalized_gra
+des (academics.tests.test_finalized_visibil
+ity.FinalizedGradesVisibilityTests.test_ran
+king_manager_includes_finalized_grades)
+RankingManager must include both COMPLETE 
+and FINALIZED grades in subject positions. 
+... [GENESIS_OS_AUDIT] INFO 2026-09-12 
+17:38:16,015 | [FinanceNumberingService] 
+Generated ACCOUNT | School: aa | Number: 
+FIN-2026-000001
+[GENESIS_OS_AUDIT] INFO 2026-09-12 
+17:38:16,020 | [Finance Signals] Created 
+StudentFinancialProfile FIN-2026-000001 
+for student 1
+[GENESIS_OS_AUDIT] INFO 2026-09-12 
+17:38:18,987 | [FinanceNumberingService] 
+Generated ACCOUNT | School: aa | Number: 
+FIN-2026-000002
+[GENESIS_OS_AUDIT] INFO 2026-09-12 
+17:38:18,993 | [Finance Signals] Created 
+StudentFinancialProfile FIN-2026-000002 
+for student 2
+ok
+test_released_statuses_constant (academics.
+tests.test_finalized_visibility.FinalizedGr
+adesVisibilityTests.test_released_statuses_
+constant)
+Verify RELEASED_STATUSES contains COMPLETE 
+and FINALIZED only. ... [GENESIS_OS_AUDIT] 
+INFO 2026-09-12 17:38:22,650 | 
+[FinanceNumberingService] Generated 
+ACCOUNT | School: aa | Number: 
+FIN-2026-000001
+[GENESIS_OS_AUDIT] INFO 2026-09-12 
+17:38:22,657 | [Finance Signals] Created 
+StudentFinancialProfile FIN-2026-000001 
+for student 1
+[GENESIS_OS_AUDIT] INFO 2026-09-12 
+17:38:25,790 | [FinanceNumberingService] 
+Generated ACCOUNT | School: aa | Number: 
+FIN-2026-000002
+[GENESIS_OS_AUDIT] INFO 2026-09-12 
+17:38:25,796 | [Finance Signals] Created 
+StudentFinancialProfile FIN-2026-000002 
+for student 2
+ok
+test_result_aggregator_includes_finalized (
+academics.tests.test_finalized_visibility.F
+inalizedGradesVisibilityTests.test_result_a
+ggregator_includes_finalized)
+ResultAggregator report card data must 
+include FINALIZED grades. ... 
+[GENESIS_OS_AUDIT] INFO 2026-09-12 
+17:38:30,147 | [FinanceNumberingService] 
+Generated ACCOUNT | School: aa | Number: 
+FIN-2026-000001
+[GENESIS_OS_AUDIT] INFO 2026-09-12 
+17:38:30,154 | [Finance Signals] Created 
+StudentFinancialProfile FIN-2026-000001 
+for student 1
+[GENESIS_OS_AUDIT] INFO 2026-09-12 
+17:38:33,797 | [FinanceNumberingService] 
+Generated ACCOUNT | School: aa | Number: 
+FIN-2026-000002
+[GENESIS_OS_AUDIT] INFO 2026-09-12 
+17:38:33,801 | [Finance Signals] Created 
+StudentFinancialProfile FIN-2026-000002 
+for student 2
+
+ENGINE get_report_card_data - school_id 
+context: 1
+ENGINE student_id: 1, year_id: 1
+ENGINE ENROLLMENTS COUNT (Tenant 
+Filtered): 1
+ENGINE ENROLLMENTS COUNT (Unfiltered): 1
+ok
+test_student_results_api_returns_finalized_
+grades (academics.tests.test_finalized_visi
+bility.FinalizedGradesVisibilityTests.test_
+student_results_api_returns_finalized_grade
+s)
+Student results API view includes 
+FINALIZED grades in its response. ... 
+[GENESIS_OS_AUDIT] INFO 2026-09-12 
+17:38:38,037 | [FinanceNumberingService] 
+Generated ACCOUNT | School: aa | Number: 
+FIN-2026-000001
+[GENESIS_OS_AUDIT] INFO 2026-09-12 
+17:38:38,048 | [Finance Signals] Created 
+StudentFinancialProfile FIN-2026-000001 
+for student 1
+[GENESIS_OS_AUDIT] INFO 2026-09-12 
+17:38:42,697 | [FinanceNumberingService] 
+Generated ACCOUNT | School: aa | Number: 
+FIN-2026-000002
+[GENESIS_OS_AUDIT] INFO 2026-09-12 
+17:38:42,702 | [Finance Signals] Created 
+StudentFinancialProfile FIN-2026-000002 
+for student 2
+ok
+test_bulk_finalize_query_targets_enrollment
+ (academics.tests.test_current_placement.St
+udentCurrentPlacementTests.test_bulk_finali
+ze_query_targets_enrollment)
+The enrollment-based cohort filter targets 
+the correct form even when profile 
+diverges. ... [GENESIS_OS_AUDIT] INFO 
+2026-09-12 17:38:49,987 | 
+[FinanceNumberingService] Generated 
+ACCOUNT | School: ba | Number: 
+FIN-2026-000001
+[GENESIS_OS_AUDIT] INFO 2026-09-12 
+17:38:49,993 | [Finance Signals] Created 
+StudentFinancialProfile FIN-2026-000001 
+for student 1
+[GENESIS_OS_AUDIT] INFO 2026-09-12 
+17:38:54,061 | [FinanceNumberingService] 
+Generated ACCOUNT | School: ba | Number: 
+FIN-2026-000002
+[GENESIS_OS_AUDIT] INFO 2026-09-12 
+17:38:54,127 | [Finance Signals] Created 
+StudentFinancialProfile FIN-2026-000002 
+for student 2
+ok
+test_current_form_falls_back_to_profile_wit
+hout_enrollment (academics.tests.test_curre
+nt_placement.StudentCurrentPlacementTests.t
+est_current_form_falls_back_to_profile_with
+out_enrollment)
+No current enrollment -> fall back to the 
+legacy profile cache. ... 
+[GENESIS_OS_AUDIT] INFO 2026-09-12 
+17:38:57,298 | [FinanceNumberingService] 
+Generated ACCOUNT | School: ba | Number: 
+FIN-2026-000001
+[GENESIS_OS_AUDIT] INFO 2026-09-12 
+17:38:57,304 | [Finance Signals] Created 
+StudentFinancialProfile FIN-2026-000001 
+for student 1
+ok
+test_current_form_prefers_current_over_hist
+orical (academics.tests.test_current_placem
+ent.StudentCurrentPlacementTests.test_curre
+nt_form_prefers_current_over_historical)
+Historical (non-current) enrollment must 
+not win over the current one. ... 
+[GENESIS_OS_AUDIT] INFO 2026-09-12 
+17:39:00,831 | [FinanceNumberingService] 
+Generated ACCOUNT | School: ba | Number: 
+FIN-2026-000001
+[GENESIS_OS_AUDIT] INFO 2026-09-12 
+17:39:00,836 | [Finance Signals] Created 
+StudentFinancialProfile FIN-2026-000001 
+for student 1
+ok
+test_current_form_resolves_from_enrollment 
+(academics.tests.test_current_placement.Stu
+dentCurrentPlacementTests.test_current_form
+_resolves_from_enrollment)
+Enrollment (is_current) is authoritative 
+even if the profile cache diverges. ... 
+[GENESIS_OS_AUDIT] INFO 2026-09-12 
+17:39:03,780 | [FinanceNumberingService] 
+Generated ACCOUNT | School: ba | Number: 
+FIN-2026-000001
+[GENESIS_OS_AUDIT] INFO 2026-09-12 
+17:39:03,785 | [Finance Signals] Created 
+StudentFinancialProfile FIN-2026-000001 
+for student 1
+ok
+test_summary_serializer_uses_current_enroll
+ment_form (academics.tests.test_current_pla
+cement.StudentCurrentPlacementTests.test_su
+mmary_serializer_uses_current_enrollment_fo
+rm)
+The /auth/me/ summary reports the 
+enrollment form, not the stale profile 
+cache. ... [GENESIS_OS_AUDIT] INFO 
+2026-09-12 17:39:06,644 | 
+[FinanceNumberingService] Generated 
+ACCOUNT | School: ba | Number: 
+FIN-2026-000001
+[GENESIS_OS_AUDIT] INFO 2026-09-12 
+17:39:06,648 | [Finance Signals] Created 
+StudentFinancialProfile FIN-2026-000001 
+for student 1
+ok
+test_v10_admin_can_init_any_student_charges
+_in_school (students.test_step3_security.St
+ep3SecurityRemediationTests.test_v10_admin_
+can_init_any_student_charges_in_school)
+An admin can initialize payments for 
+students in their school (HTTP 201). ... 
+[GENESIS_OS_AUDIT] INFO 2026-09-12 
+17:39:17,430 | [FinanceNumberingService] 
+Generated ACCOUNT | School: alpha | 
+Number: FIN-2026-000001
+[GENESIS_OS_AUDIT] INFO 2026-09-12 
+17:39:17,436 | [Finance Signals] Created 
+StudentFinancialProfile FIN-2026-000001 
+for student 1
+[GENESIS_OS_AUDIT] INFO 2026-09-12 
+17:39:19,808 | [FinanceNumberingService] 
+Generated ACCOUNT | School: alpha | 
+Number: FIN-2026-000002
+[GENESIS_OS_AUDIT] INFO 2026-09-12 
+17:39:19,811 | [Finance Signals] Created 
+StudentFinancialProfile FIN-2026-000002 
+for student 2
+[GENESIS_OS_AUDIT] INFO 2026-09-12 
+17:39:27,477 | [FinanceNumberingService] 
+Generated ACCOUNT | School: beta | Number: 
+FIN-2026-000001
+[GENESIS_OS_AUDIT] INFO 2026-09-12 
+17:39:27,485 | [Finance Signals] Created 
+StudentFinancialProfile FIN-2026-000001 
+for student 3
+ok
+test_v10_cross_tenant_charge_id_denied (stu
+dents.test_step3_security.Step3SecurityReme
+diationTests.test_v10_cross_tenant_charge_i
+d_denied)
+Supplying a charge from a different tenant 
+school returns HTTP 400. ... 
+[GENESIS_OS_AUDIT] INFO 2026-09-12 
+17:39:37,786 | [FinanceNumberingService] 
+Generated ACCOUNT | School: alpha | 
+Number: FIN-2026-000001
+[GENESIS_OS_AUDIT] INFO 2026-09-12 
+17:39:37,793 | [Finance Signals] Created 
+StudentFinancialProfile FIN-2026-000001 
+for student 1
+[GENESIS_OS_AUDIT] INFO 2026-09-12 
+17:39:41,401 | [FinanceNumberingService] 
+Generated ACCOUNT | School: alpha | 
+Number: FIN-2026-000002
+[GENESIS_OS_AUDIT] INFO 2026-09-12 
+17:39:41,406 | [Finance Signals] Created 
+StudentFinancialProfile FIN-2026-000002 
+for student 2
+[GENESIS_OS_AUDIT] INFO 2026-09-12 
+17:39:49,148 | [FinanceNumberingService] 
+Generated ACCOUNT | School: beta | Number: 
+FIN-2026-000001
+[GENESIS_OS_AUDIT] INFO 2026-09-12 
+17:39:49,154 | [Finance Signals] Created 
+StudentFinancialProfile FIN-2026-000001 
+for student 3
+WARNING 2026-09-12 17:39:49,329 Bad 
+Request: /api/finance/online-payments/init/
+ok
+test_v10_parent_can_init_linked_ward_charge
+s (students.test_step3_security.Step3Securi
+tyRemediationTests.test_v10_parent_can_init
+_linked_ward_charges)
+A parent can initialize payment for their 
+linked child's charges (HTTP 201). ... 
+[GENESIS_OS_AUDIT] INFO 2026-09-12 
+17:39:59,304 | [FinanceNumberingService] 
+Generated ACCOUNT | School: alpha | 
+Number: FIN-2026-000001
+[GENESIS_OS_AUDIT] INFO 2026-09-12 
+17:39:59,311 | [Finance Signals] Created 
+StudentFinancialProfile FIN-2026-000001 
+for student 1
+[GENESIS_OS_AUDIT] INFO 2026-09-12 
+17:40:02,043 | [FinanceNumberingService] 
+Generated ACCOUNT | School: alpha | 
+Number: FIN-2026-000002
+[GENESIS_OS_AUDIT] INFO 2026-09-12 
+17:40:02,048 | [Finance Signals] Created 
+StudentFinancialProfile FIN-2026-000002 
+for student 2
+[GENESIS_OS_AUDIT] INFO 2026-09-12 
+17:40:11,128 | [FinanceNumberingService] 
+Generated ACCOUNT | School: beta | Number: 
+FIN-2026-000001
+[GENESIS_OS_AUDIT] INFO 2026-09-12 
+17:40:11,132 | [Finance Signals] Created 
+StudentFinancialProfile FIN-2026-000001 
+for student 3
+ok
+test_v10_parent_cannot_init_unlinked_studen
+t_charges (students.test_step3_security.Ste
+p3SecurityRemediationTests.test_v10_parent_
+cannot_init_unlinked_student_charges)
+A parent cannot initialize payment for an 
+unlinked student's charges (HTTP 403). ... 
+[GENESIS_OS_AUDIT] INFO 2026-09-12 
+17:40:21,650 | [FinanceNumberingService] 
+Generated ACCOUNT | School: alpha | 
+Number: FIN-2026-000001
+[GENESIS_OS_AUDIT] INFO 2026-09-12 
+17:40:21,656 | [Finance Signals] Created 
+StudentFinancialProfile FIN-2026-000001 
+for student 1
+[GENESIS_OS_AUDIT] INFO 2026-09-12 
+17:40:24,404 | [FinanceNumberingService] 
+Generated ACCOUNT | School: alpha | 
+Number: FIN-2026-000002
+[GENESIS_OS_AUDIT] INFO 2026-09-12 
+17:40:24,410 | [Finance Signals] Created 
+StudentFinancialProfile FIN-2026-000002 
+for student 2
+[GENESIS_OS_AUDIT] INFO 2026-09-12 
+17:40:33,396 | [FinanceNumberingService] 
+Generated ACCOUNT | School: beta | Number: 
+FIN-2026-000001
+[GENESIS_OS_AUDIT] INFO 2026-09-12 
+17:40:33,405 | [Finance Signals] Created 
+StudentFinancialProfile FIN-2026-000001 
+for student 3
+WARNING 2026-09-12 17:40:33,617 Forbidden: 
+/api/finance/online-payments/init/
+ok
+test_v10_student_can_init_own_charges (stud
+ents.test_step3_security.Step3SecurityRemed
+iationTests.test_v10_student_can_init_own_c
+harges)
+A student can initialize payment for their 
+own charge (HTTP 201). ... 
+[GENESIS_OS_AUDIT] INFO 2026-09-12 
+17:40:49,924 | [FinanceNumberingService] 
+Generated ACCOUNT | School: alpha | 
+Number: FIN-2026-000001
+[GENESIS_OS_AUDIT] INFO 2026-09-12 
+17:40:49,937 | [Finance Signals] Created 
+StudentFinancialProfile FIN-2026-000001 
+for student 1
+[GENESIS_OS_AUDIT] INFO 2026-09-12 
+17:40:53,325 | [FinanceNumberingService] 
+Generated ACCOUNT | School: alpha | 
+Number: FIN-2026-000002
+[GENESIS_OS_AUDIT] INFO 2026-09-12 
+17:40:53,328 | [Finance Signals] Created 
+StudentFinancialProfile FIN-2026-000002 
+for student 2
+[GENESIS_OS_AUDIT] INFO 2026-09-12 
+17:41:01,922 | [FinanceNumberingService] 
+Generated ACCOUNT | School: beta | Number: 
+FIN-2026-000001
+[GENESIS_OS_AUDIT] INFO 2026-09-12 
+17:41:01,928 | [Finance Signals] Created 
+StudentFinancialProfile FIN-2026-000001 
+for student 3
+ok
+test_v10_student_cannot_init_other_student_
+charges (students.test_step3_security.Step3
+SecurityRemediationTests.test_v10_student_c
+annot_init_other_student_charges)
+A student cannot initialize payment for 
+another student's charge (HTTP 403). ... 
+[GENESIS_OS_AUDIT] INFO 2026-09-12 
+17:41:18,752 | [FinanceNumberingService] 
+Generated ACCOUNT | School: alpha | 
+Number: FIN-2026-000001
+[GENESIS_OS_AUDIT] INFO 2026-09-12 
+17:41:18,761 | [Finance Signals] Created 
+StudentFinancialProfile FIN-2026-000001 
+for student 1
+[GENESIS_OS_AUDIT] INFO 2026-09-12 
+17:41:22,962 | [FinanceNumberingService] 
+Generated ACCOUNT | School: alpha | 
+Number: FIN-2026-000002
+[GENESIS_OS_AUDIT] INFO 2026-09-12 
+17:41:22,970 | [Finance Signals] Created 
+StudentFinancialProfile FIN-2026-000002 
+for student 2
+[GENESIS_OS_AUDIT] INFO 2026-09-12 
+17:41:50,014 | [FinanceNumberingService] 
+Generated ACCOUNT | School: beta | Number: 
+FIN-2026-000001
+[GENESIS_OS_AUDIT] INFO 2026-09-12 
+17:41:50,030 | [Finance Signals] Created 
+StudentFinancialProfile FIN-2026-000001 
+for student 3
+WARNING 2026-09-12 17:41:50,731 Forbidden: 
+/api/finance/online-payments/init/
+ok
+test_v10_unprivileged_teacher_cannot_init_c
+harges (students.test_step3_security.Step3S
+ecurityRemediationTests.test_v10_unprivileg
+ed_teacher_cannot_init_charges)
+A teacher without manage_collections 
+cannot initialize charges (HTTP 403). ... 
+[GENESIS_OS_AUDIT] INFO 2026-09-12 
+17:42:13,437 | [FinanceNumberingService] 
+Generated ACCOUNT | School: alpha | 
+Number: FIN-2026-000001
+[GENESIS_OS_AUDIT] INFO 2026-09-12 
+17:42:13,443 | [Finance Signals] Created 
+StudentFinancialProfile FIN-2026-000001 
+for student 1
+[GENESIS_OS_AUDIT] INFO 2026-09-12 
+17:42:19,090 | [FinanceNumberingService] 
+Generated ACCOUNT | School: alpha | 
+Number: FIN-2026-000002
+[GENESIS_OS_AUDIT] INFO 2026-09-12 
+17:42:19,095 | [Finance Signals] Created 
+StudentFinancialProfile FIN-2026-000002 
+for student 2
+[GENESIS_OS_AUDIT] INFO 2026-09-12 
+17:42:40,700 | [FinanceNumberingService] 
+Generated ACCOUNT | School: beta | Number: 
+FIN-2026-000001
+[GENESIS_OS_AUDIT] INFO 2026-09-12 
+17:42:40,707 | [Finance Signals] Created 
+StudentFinancialProfile FIN-2026-000001 
+for student 3
+WARNING 2026-09-12 17:42:40,957 Forbidden: 
+/api/finance/online-payments/init/
+ok
+test_v4_admin_can_appeal_incident (students
+.test_step3_security.Step3SecurityRemediati
+onTests.test_v4_admin_can_appeal_incident)
+An administrator can appeal an incident 
+(HTTP 201). ... [GENESIS_OS_AUDIT] INFO 
+2026-09-12 17:43:02,919 | 
+[FinanceNumberingService] Generated 
+ACCOUNT | School: alpha | Number: 
+FIN-2026-000001
+[GENESIS_OS_AUDIT] INFO 2026-09-12 
+17:43:02,928 | [Finance Signals] Created 
+StudentFinancialProfile FIN-2026-000001 
+for student 1
+[GENESIS_OS_AUDIT] INFO 2026-09-12 
+17:43:07,941 | [FinanceNumberingService] 
+Generated ACCOUNT | School: alpha | 
+Number: FIN-2026-000002
+[GENESIS_OS_AUDIT] INFO 2026-09-12 
+17:43:07,946 | [Finance Signals] Created 
+StudentFinancialProfile FIN-2026-000002 
+for student 2
+[GENESIS_OS_AUDIT] INFO 2026-09-12 
+17:43:21,166 | [FinanceNumberingService] 
+Generated ACCOUNT | School: beta | Number: 
+FIN-2026-000001
+[GENESIS_OS_AUDIT] INFO 2026-09-12 
+17:43:21,176 | [Finance Signals] Created 
+StudentFinancialProfile FIN-2026-000001 
+for student 3
+ok
+test_v4_appeal_requires_non_empty_reason (s
+tudents.test_step3_security.Step3SecurityRe
+mediationTests.test_v4_appeal_requires_non_
+empty_reason)
+Submitting an appeal with empty or 
+whitespace reason must be rejected with 
+HTTP 400. ... [GENESIS_OS_AUDIT] INFO 
+2026-09-12 17:43:38,613 | 
+[FinanceNumberingService] Generated 
+ACCOUNT | School: alpha | Number: 
+FIN-2026-000001
+[GENESIS_OS_AUDIT] INFO 2026-09-12 
+17:43:38,622 | [Finance Signals] Created 
+StudentFinancialProfile FIN-2026-000001 
+for student 1
+[GENESIS_OS_AUDIT] INFO 2026-09-12 
+17:43:43,771 | [FinanceNumberingService] 
+Generated ACCOUNT | School: alpha | 
+Number: FIN-2026-000002
+[GENESIS_OS_AUDIT] INFO 2026-09-12 
+17:43:43,777 | [Finance Signals] Created 
+StudentFinancialProfile FIN-2026-000002 
+for student 2
+[GENESIS_OS_AUDIT] INFO 2026-09-12 
+17:43:58,602 | [FinanceNumberingService] 
+Generated ACCOUNT | School: beta | Number: 
+FIN-2026-000001
+[GENESIS_OS_AUDIT] INFO 2026-09-12 
+17:43:58,608 | [Finance Signals] Created 
+StudentFinancialProfile FIN-2026-000001 
+for student 3
+WARNING 2026-09-12 17:43:58,979 Bad 
+Request: 
+/api/admin/students/disciplinary/1/appeal/
+ok
+test_v4_cross_tenant_incident_lookup_denied
+ (students.test_step3_security.Step3Securit
+yRemediationTests.test_v4_cross_tenant_inci
+dent_lookup_denied)
+Looking up or appealing an incident from 
+another tenant school returns 404. ... 
+[GENESIS_OS_AUDIT] INFO 2026-09-12 
+17:44:13,143 | [FinanceNumberingService] 
+Generated ACCOUNT | School: alpha | 
+Number: FIN-2026-000001
+[GENESIS_OS_AUDIT] INFO 2026-09-12 
+17:44:13,162 | [Finance Signals] Created 
+StudentFinancialProfile FIN-2026-000001 
+for student 1
+[GENESIS_OS_AUDIT] INFO 2026-09-12 
+17:44:18,354 | [FinanceNumberingService] 
+Generated ACCOUNT | School: alpha | 
+Number: FIN-2026-000002
+[GENESIS_OS_AUDIT] INFO 2026-09-12 
+17:44:18,368 | [Finance Signals] Created 
+StudentFinancialProfile FIN-2026-000002 
+for student 2
+[GENESIS_OS_AUDIT] INFO 2026-09-12 
+17:44:31,312 | [FinanceNumberingService] 
+Generated ACCOUNT | School: beta | Number: 
+FIN-2026-000001
+[GENESIS_OS_AUDIT] INFO 2026-09-12 
+17:44:31,318 | [Finance Signals] Created 
+StudentFinancialProfile FIN-2026-000001 
+for student 3
+WARNING 2026-09-12 17:44:31,608 Not Found: 
+/api/admin/students/disciplinary/4/appeal/
+ok
+test_v4_parent_can_appeal_linked_ward_incid
+ent (students.test_step3_security.Step3Secu
+rityRemediationTests.test_v4_parent_can_app
+eal_linked_ward_incident)
+A parent whose email matches the student's 
+guardian_email can appeal the ward's 
+incident. ... [GENESIS_OS_AUDIT] INFO 
+2026-09-12 17:44:50,194 | 
+[FinanceNumberingService] Generated 
+ACCOUNT | School: alpha | Number: 
+FIN-2026-000001
+[GENESIS_OS_AUDIT] INFO 2026-09-12 
+17:44:50,203 | [Finance Signals] Created 
+StudentFinancialProfile FIN-2026-000001 
+for student 1
+[GENESIS_OS_AUDIT] INFO 2026-09-12 
+17:44:54,796 | [FinanceNumberingService] 
+Generated ACCOUNT | School: alpha | 
+Number: FIN-2026-000002
+[GENESIS_OS_AUDIT] INFO 2026-09-12 
+17:44:54,807 | [Finance Signals] Created 
+StudentFinancialProfile FIN-2026-000002 
+for student 2
+[GENESIS_OS_AUDIT] INFO 2026-09-12 
+17:45:11,033 | [FinanceNumberingService] 
+Generated ACCOUNT | School: beta | Number: 
+FIN-2026-000001
+[GENESIS_OS_AUDIT] INFO 2026-09-12 
+17:45:11,036 | [Finance Signals] Created 
+StudentFinancialProfile FIN-2026-000001 
+for student 3
+ok
+test_v4_parent_cannot_appeal_unlinked_stude
+nt_incident (students.test_step3_security.S
+tep3SecurityRemediationTests.test_v4_parent
+_cannot_appeal_unlinked_student_incident)
+A parent cannot appeal an incident for a 
+student that is not their child (HTTP 
+403). ... [GENESIS_OS_AUDIT] INFO 
+2026-09-12 17:45:34,920 | 
+[FinanceNumberingService] Generated 
+ACCOUNT | School: alpha | Number: 
+FIN-2026-000001
+[GENESIS_OS_AUDIT] INFO 2026-09-12 
+17:45:34,936 | [Finance Signals] Created 
+StudentFinancialProfile FIN-2026-000001 
+for student 1
+[GENESIS_OS_AUDIT] INFO 2026-09-12 
+17:45:46,368 | [FinanceNumberingService] 
+Generated ACCOUNT | School: alpha | 
+Number: FIN-2026-000002
+[GENESIS_OS_AUDIT] INFO 2026-09-12 
+17:45:46,395 | [Finance Signals] Created 
+StudentFinancialProfile FIN-2026-000002 
+for student 2
+[GENESIS_OS_AUDIT] INFO 2026-09-12 
+17:46:06,697 | [FinanceNumberingService] 
+Generated ACCOUNT | School: beta | Number: 
+FIN-2026-000001
+[GENESIS_OS_AUDIT] INFO 2026-09-12 
+17:46:06,726 | [Finance Signals] Created 
+StudentFinancialProfile FIN-2026-000001 
+for student 3
+WARNING 2026-09-12 17:46:07,071 Forbidden: 
+/api/admin/students/disciplinary/3/appeal/
+ok
+test_v4_student_can_appeal_own_resolved_inc
+ident (students.test_step3_security.Step3Se
+curityRemediationTests.test_v4_student_can_
+appeal_own_resolved_incident)
+A student should successfully submit an 
+appeal for their own resolved incident. 
+... [GENESIS_OS_AUDIT] INFO 2026-09-12 
+17:46:23,178 | [FinanceNumberingService] 
+Generated ACCOUNT | School: alpha | 
+Number: FIN-2026-000001
+[GENESIS_OS_AUDIT] INFO 2026-09-12 
+17:46:23,189 | [Finance Signals] Created 
+StudentFinancialProfile FIN-2026-000001 
+for student 1
+[GENESIS_OS_AUDIT] INFO 2026-09-12 
+17:46:28,336 | [FinanceNumberingService] 
+Generated ACCOUNT | School: alpha | 
+Number: FIN-2026-000002
+[GENESIS_OS_AUDIT] INFO 2026-09-12 
+17:46:28,341 | [Finance Signals] Created 
+StudentFinancialProfile FIN-2026-000002 
+for student 2
+[GENESIS_OS_AUDIT] INFO 2026-09-12 
+17:46:45,753 | [FinanceNumberingService] 
+Generated ACCOUNT | School: beta | Number: 
+FIN-2026-000001
+[GENESIS_OS_AUDIT] INFO 2026-09-12 
+17:46:45,767 | [Finance Signals] Created 
+StudentFinancialProfile FIN-2026-000001 
+for student 3
+ok
+test_v4_student_cannot_appeal_already_appea
+led_incident (students.test_step3_security.
+Step3SecurityRemediationTests.test_v4_stude
+nt_cannot_appeal_already_appealed_incident)
+An incident that is already in APPEALED 
+status cannot be appealed again (HTTP 
+400). ... [GENESIS_OS_AUDIT] INFO 
+2026-09-12 17:47:07,637 | 
+[FinanceNumberingService] Generated 
+ACCOUNT | School: alpha | Number: 
+FIN-2026-000001
+[GENESIS_OS_AUDIT] INFO 2026-09-12 
+17:47:07,647 | [Finance Signals] Created 
+StudentFinancialProfile FIN-2026-000001 
+for student 1
+[GENESIS_OS_AUDIT] INFO 2026-09-12 
+17:47:12,597 | [FinanceNumberingService] 
+Generated ACCOUNT | School: alpha | 
+Number: FIN-2026-000002
+[GENESIS_OS_AUDIT] INFO 2026-09-12 
+17:47:12,602 | [Finance Signals] Created 
+StudentFinancialProfile FIN-2026-000002 
+for student 2
+[GENESIS_OS_AUDIT] INFO 2026-09-12 
+17:47:32,592 | [FinanceNumberingService] 
+Generated ACCOUNT | School: beta | Number: 
+FIN-2026-000001
+[GENESIS_OS_AUDIT] INFO 2026-09-12 
+17:47:32,598 | [Finance Signals] Created 
+StudentFinancialProfile FIN-2026-000001 
+for student 3
+WARNING 2026-09-12 17:47:33,159 Bad 
+Request: 
+/api/admin/students/disciplinary/1/appeal/
+ok
+test_v4_student_cannot_appeal_non_resolved_
+incident (students.test_step3_security.Step
+3SecurityRemediationTests.test_v4_student_c
+annot_appeal_non_resolved_incident)
+An incident that is still 
+UNDER_INVESTIGATION cannot be appealed 
+(HTTP 400). ... [GENESIS_OS_AUDIT] INFO 
+2026-09-12 17:47:59,690 | 
+[FinanceNumberingService] Generated 
+ACCOUNT | School: alpha | Number: 
+FIN-2026-000001
+[GENESIS_OS_AUDIT] INFO 2026-09-12 
+17:47:59,708 | [Finance Signals] Created 
+StudentFinancialProfile FIN-2026-000001 
+for student 1
+[GENESIS_OS_AUDIT] INFO 2026-09-12 
+17:48:03,988 | [FinanceNumberingService] 
+Generated ACCOUNT | School: alpha | 
+Number: FIN-2026-000002
+[GENESIS_OS_AUDIT] INFO 2026-09-12 
+17:48:03,997 | [Finance Signals] Created 
+StudentFinancialProfile FIN-2026-000002 
+for student 2
+[GENESIS_OS_AUDIT] INFO 2026-09-12 
+17:48:18,818 | [FinanceNumberingService] 
+Generated ACCOUNT | School: beta | Number: 
+FIN-2026-000001
+[GENESIS_OS_AUDIT] INFO 2026-09-12 
+17:48:18,824 | [Finance Signals] Created 
+StudentFinancialProfile FIN-2026-000001 
+for student 3
+WARNING 2026-09-12 17:48:19,037 Bad 
+Request: 
+/api/admin/students/disciplinary/2/appeal/
+ok
+test_v4_student_cannot_appeal_other_student
+_incident (students.test_step3_security.Ste
+p3SecurityRemediationTests.test_v4_student_
+cannot_appeal_other_student_incident)
+A student attempting to appeal another 
+student's incident must receive 403 
+Forbidden. ... [GENESIS_OS_AUDIT] INFO 
+2026-09-12 17:48:33,569 | 
+[FinanceNumberingService] Generated 
+ACCOUNT | School: alpha | Number: 
+FIN-2026-000001
+[GENESIS_OS_AUDIT] INFO 2026-09-12 
+17:48:33,577 | [Finance Signals] Created 
+StudentFinancialProfile FIN-2026-000001 
+for student 1
+[GENESIS_OS_AUDIT] INFO 2026-09-12 
+17:48:37,748 | [FinanceNumberingService] 
+Generated ACCOUNT | School: alpha | 
+Number: FIN-2026-000002
+[GENESIS_OS_AUDIT] INFO 2026-09-12 
+17:48:37,756 | [Finance Signals] Created 
+StudentFinancialProfile FIN-2026-000002 
+for student 2
+[GENESIS_OS_AUDIT] INFO 2026-09-12 
+17:48:52,632 | [FinanceNumberingService] 
+Generated ACCOUNT | School: beta | Number: 
+FIN-2026-000001
+[GENESIS_OS_AUDIT] INFO 2026-09-12 
+17:48:52,639 | [Finance Signals] Created 
+StudentFinancialProfile FIN-2026-000001 
+for student 3
+WARNING 2026-09-12 17:48:52,841 Forbidden: 
+/api/admin/students/disciplinary/3/appeal/
+ok
+test_v4_unauthenticated_request_denied (stu
+dents.test_step3_security.Step3SecurityReme
+diationTests.test_v4_unauthenticated_reques
+t_denied)
+Unauthenticated requests to the appeal 
+endpoint return 401. ... 
+[GENESIS_OS_AUDIT] INFO 2026-09-12 
+17:49:09,705 | [FinanceNumberingService] 
+Generated ACCOUNT | School: alpha | 
+Number: FIN-2026-000001
+[GENESIS_OS_AUDIT] INFO 2026-09-12 
+17:49:09,710 | [Finance Signals] Created 
+StudentFinancialProfile FIN-2026-000001 
+for student 1
+[GENESIS_OS_AUDIT] INFO 2026-09-12 
+17:49:14,742 | [FinanceNumberingService] 
+Generated ACCOUNT | School: alpha | 
+Number: FIN-2026-000002
+[GENESIS_OS_AUDIT] INFO 2026-09-12 
+17:49:14,750 | [Finance Signals] Created 
+StudentFinancialProfile FIN-2026-000002 
+for student 2
+[GENESIS_OS_AUDIT] INFO 2026-09-12 
+17:49:25,737 | [FinanceNumberingService] 
+Generated ACCOUNT | School: beta | Number: 
+FIN-2026-000001
+[GENESIS_OS_AUDIT] INFO 2026-09-12 
+17:49:25,747 | [Finance Signals] Created 
+StudentFinancialProfile FIN-2026-000001 
+for student 3
+WARNING 2026-09-12 17:49:25,962 
+Unauthorized: 
+/api/admin/students/disciplinary/1/appeal/
+ok
+test_v4_unprivileged_teacher_cannot_appeal 
+(students.test_step3_security.Step3Security
+RemediationTests.test_v4_unprivileged_teach
+er_cannot_appeal)
+A teacher without manage_discipline 
+permission cannot appeal an incident (HTTP 
+403). ... [GENESIS_OS_AUDIT] INFO 
+2026-09-12 17:49:39,804 | 
+[FinanceNumberingService] Generated 
+ACCOUNT | School: alpha | Number: 
+FIN-2026-000001
+[GENESIS_OS_AUDIT] INFO 2026-09-12 
+17:49:39,813 | [Finance Signals] Created 
+StudentFinancialProfile FIN-2026-000001 
+for student 1
+[GENESIS_OS_AUDIT] INFO 2026-09-12 
+17:49:45,239 | [FinanceNumberingService] 
+Generated ACCOUNT | School: alpha | 
+Number: FIN-2026-000002
+[GENESIS_OS_AUDIT] INFO 2026-09-12 
+17:49:45,249 | [Finance Signals] Created 
+StudentFinancialProfile FIN-2026-000002 
+for student 2
+[GENESIS_OS_AUDIT] INFO 2026-09-12 
+17:50:02,052 | [FinanceNumberingService] 
+Generated ACCOUNT | School: beta | Number: 
+FIN-2026-000001
+[GENESIS_OS_AUDIT] INFO 2026-09-12 
+17:50:02,061 | [Finance Signals] Created 
+StudentFinancialProfile FIN-2026-000001 
+for student 3
+WARNING 2026-09-12 17:50:02,333 Forbidden: 
+/api/admin/students/disciplinary/1/appeal/
+ok
+test_v5_parent_can_request_and_verify_linke
+d_ward (students.test_step3_security.Step3S
+ecurityRemediationTests.test_v5_parent_can_
+request_and_verify_linked_ward)
+A parent can specify their own ward's 
+student_id to request and verify. ... 
+[GENESIS_OS_AUDIT] INFO 2026-09-12 
+17:50:20,107 | [FinanceNumberingService] 
+Generated ACCOUNT | School: alpha | 
+Number: FIN-2026-000001
+[GENESIS_OS_AUDIT] INFO 2026-09-12 
+17:50:20,126 | [Finance Signals] Created 
+StudentFinancialProfile FIN-2026-000001 
+for student 1
+[GENESIS_OS_AUDIT] INFO 2026-09-12 
+17:50:25,353 | [FinanceNumberingService] 
+Generated ACCOUNT | School: alpha | 
+Number: FIN-2026-000002
+[GENESIS_OS_AUDIT] INFO 2026-09-12 
+17:50:25,359 | [Finance Signals] Created 
+StudentFinancialProfile FIN-2026-000002 
+for student 2
+[GENESIS_OS_AUDIT] INFO 2026-09-12 
+17:50:38,591 | [FinanceNumberingService] 
+Generated ACCOUNT | School: beta | Number: 
+FIN-2026-000001
+[GENESIS_OS_AUDIT] INFO 2026-09-12 
+17:50:38,598 | [Finance Signals] Created 
+StudentFinancialProfile FIN-2026-000001 
+for student 3
+INFO 2026-09-12 17:50:39,868 Verification 
+email dispatched to 
+kofi.mensah@example.com for student 1
+ok
+test_v5_parent_cannot_target_unlinked_stude
+nt_in_same_school (students.test_step3_secu
+rity.Step3SecurityRemediationTests.test_v5_
+parent_cannot_target_unlinked_student_in_sa
+me_school)
+A parent specifying an unlinked student's 
+ID must be denied with HTTP 403. ... 
+[GENESIS_OS_AUDIT] INFO 2026-09-12 
+17:50:55,166 | [FinanceNumberingService] 
+Generated ACCOUNT | School: alpha | 
+Number: FIN-2026-000001
+[GENESIS_OS_AUDIT] INFO 2026-09-12 
+17:50:55,170 | [Finance Signals] Created 
+StudentFinancialProfile FIN-2026-000001 
+for student 1
+[GENESIS_OS_AUDIT] INFO 2026-09-12 
+17:50:59,121 | [FinanceNumberingService] 
+Generated ACCOUNT | School: alpha | 
+Number: FIN-2026-000002
+[GENESIS_OS_AUDIT] INFO 2026-09-12 
+17:50:59,131 | [Finance Signals] Created 
+StudentFinancialProfile FIN-2026-000002 
+for student 2
+[GENESIS_OS_AUDIT] INFO 2026-09-12 
+17:51:10,999 | [FinanceNumberingService] 
+Generated ACCOUNT | School: beta | Number: 
+FIN-2026-000001
+[GENESIS_OS_AUDIT] INFO 2026-09-12 
+17:51:11,004 | [Finance Signals] Created 
+StudentFinancialProfile FIN-2026-000001 
+for student 3
+WARNING 2026-09-12 17:51:11,201 Forbidden: 
+/api/student/guardian-email/request-verific
+ation/
+WARNING 2026-09-12 17:51:11,212 Forbidden: 
+/api/student/guardian-email/verify-otp/
+ok
+test_v5_parent_targeting_cross_tenant_stude
+nt_returns_404 (students.test_step3_securit
+y.Step3SecurityRemediationTests.test_v5_par
+ent_targeting_cross_tenant_student_returns_
+404)
+A parent specifying a student ID from 
+another school receives HTTP 404 (tenant 
+isolation). ... [GENESIS_OS_AUDIT] INFO 
+2026-09-12 17:51:24,482 | 
+[FinanceNumberingService] Generated 
+ACCOUNT | School: alpha | Number: 
+FIN-2026-000001
+[GENESIS_OS_AUDIT] INFO 2026-09-12 
+17:51:24,490 | [Finance Signals] Created 
+StudentFinancialProfile FIN-2026-000001 
+for student 1
+[GENESIS_OS_AUDIT] INFO 2026-09-12 
+17:51:27,731 | [FinanceNumberingService] 
+Generated ACCOUNT | School: alpha | 
+Number: FIN-2026-000002
+[GENESIS_OS_AUDIT] INFO 2026-09-12 
+17:51:27,738 | [Finance Signals] Created 
+StudentFinancialProfile FIN-2026-000002 
+for student 2
+[GENESIS_OS_AUDIT] INFO 2026-09-12 
+17:51:38,848 | [FinanceNumberingService] 
+Generated ACCOUNT | School: beta | Number: 
+FIN-2026-000001
+[GENESIS_OS_AUDIT] INFO 2026-09-12 
+17:51:38,855 | [Finance Signals] Created 
+StudentFinancialProfile FIN-2026-000001 
+for student 3
+WARNING 2026-09-12 17:51:38,981 Not Found: 
+/api/student/guardian-email/request-verific
+ation/
+ok
+test_v5_parent_targeting_nonexistent_studen
+t_returns_404 (students.test_step3_security
+.Step3SecurityRemediationTests.test_v5_pare
+nt_targeting_nonexistent_student_returns_40
+4)
+A parent specifying a non-existent student 
+ID receives HTTP 404. ... 
+[GENESIS_OS_AUDIT] INFO 2026-09-12 
+17:51:54,537 | [FinanceNumberingService] 
+Generated ACCOUNT | School: alpha | 
+Number: FIN-2026-000001
+[GENESIS_OS_AUDIT] INFO 2026-09-12 
+17:51:54,542 | [Finance Signals] Created 
+StudentFinancialProfile FIN-2026-000001 
+for student 1
+[GENESIS_OS_AUDIT] INFO 2026-09-12 
+17:51:57,954 | [FinanceNumberingService] 
+Generated ACCOUNT | School: alpha | 
+Number: FIN-2026-000002
+[GENESIS_OS_AUDIT] INFO 2026-09-12 
+17:51:57,959 | [Finance Signals] Created 
+StudentFinancialProfile FIN-2026-000002 
+for student 2
+[GENESIS_OS_AUDIT] INFO 2026-09-12 
+17:52:09,393 | [FinanceNumberingService] 
+Generated ACCOUNT | School: beta | Number: 
+FIN-2026-000001
+[GENESIS_OS_AUDIT] INFO 2026-09-12 
+17:52:09,406 | [Finance Signals] Created 
+StudentFinancialProfile FIN-2026-000001 
+for student 3
+WARNING 2026-09-12 17:52:09,670 Not Found: 
+/api/student/guardian-email/request-verific
+ation/
+ok
+test_v5_student_can_request_and_verify_own_
+guardian_email (students.test_step3_securit
+y.Step3SecurityRemediationTests.test_v5_stu
+dent_can_request_and_verify_own_guardian_em
+ail)
+A student can initiate guardian 
+verification and verify OTP for their own 
+profile. ... [GENESIS_OS_AUDIT] INFO 
+2026-09-12 17:52:22,532 | 
+[FinanceNumberingService] Generated 
+ACCOUNT | School: alpha | Number: 
+FIN-2026-000001
+[GENESIS_OS_AUDIT] INFO 2026-09-12 
+17:52:22,536 | [Finance Signals] Created 
+StudentFinancialProfile FIN-2026-000001 
+for student 1
+[GENESIS_OS_AUDIT] INFO 2026-09-12 
+17:52:26,510 | [FinanceNumberingService] 
+Generated ACCOUNT | School: alpha | 
+Number: FIN-2026-000002
+[GENESIS_OS_AUDIT] INFO 2026-09-12 
+17:52:26,517 | [Finance Signals] Created 
+StudentFinancialProfile FIN-2026-000002 
+for student 2
+[GENESIS_OS_AUDIT] INFO 2026-09-12 
+17:52:37,374 | [FinanceNumberingService] 
+Generated ACCOUNT | School: beta | Number: 
+FIN-2026-000001
+[GENESIS_OS_AUDIT] INFO 2026-09-12 
+17:52:37,378 | [Finance Signals] Created 
+StudentFinancialProfile FIN-2026-000001 
+for student 3
+INFO 2026-09-12 17:52:37,516 Verification 
+email dispatched to 
+kofi.mensah@example.com for student 1
+ok
+test_v5_student_payload_cannot_override_ide
+ntity (students.test_step3_security.Step3Se
+curityRemediationTests.test_v5_student_payl
+oad_cannot_override_identity)
+If a student includes student_id for 
+another student, it is ignored and uses 
+own profile. ... [GENESIS_OS_AUDIT] INFO 
+2026-09-12 17:52:52,461 | 
+[FinanceNumberingService] Generated 
+ACCOUNT | School: alpha | Number: 
+FIN-2026-000001
+[GENESIS_OS_AUDIT] INFO 2026-09-12 
+17:52:52,467 | [Finance Signals] Created 
+StudentFinancialProfile FIN-2026-000001 
+for student 1
+[GENESIS_OS_AUDIT] INFO 2026-09-12 
+17:52:56,147 | [FinanceNumberingService] 
+Generated ACCOUNT | School: alpha | 
+Number: FIN-2026-000002
+[GENESIS_OS_AUDIT] INFO 2026-09-12 
+17:52:56,153 | [Finance Signals] Created 
+StudentFinancialProfile FIN-2026-000002 
+for student 2
+[GENESIS_OS_AUDIT] INFO 2026-09-12 
+17:53:07,036 | [FinanceNumberingService] 
+Generated ACCOUNT | School: beta | Number: 
+FIN-2026-000001
+[GENESIS_OS_AUDIT] INFO 2026-09-12 
+17:53:07,041 | [Finance Signals] Created 
+StudentFinancialProfile FIN-2026-000001 
+for student 3
+INFO 2026-09-12 17:53:07,238 Verification 
+email dispatched to 
+kofi.mensah@example.com for student 1
+ok
+test_duplicate_day_does_not_double_count_pe
+rcentage (attendance.tests.AttendanceHarden
+ingTests.test_duplicate_day_does_not_double
+_count_percentage)
+A corrected event contributes exactly once 
+to the percentage. ... [GENESIS_OS_AUDIT] 
+INFO 2026-09-12 17:53:07,301 | 
+[FinanceNumberingService] Generated 
+ACCOUNT | School:  | Number: 
+FIN-2026-000001
+[GENESIS_OS_AUDIT] INFO 2026-09-12 
+17:53:07,308 | [Finance Signals] Created 
+StudentFinancialProfile FIN-2026-000001 
+for student 1
+ok
+test_get_student_attendance_counts_excludes
+_superseded (attendance.tests.AttendanceHar
+deningTests.test_get_student_attendance_cou
+nts_excludes_superseded)
+A corrected mark must appear once, as its 
+current (PRESENT) value. ... 
+[GENESIS_OS_AUDIT] INFO 2026-09-12 
+17:53:07,457 | [FinanceNumberingService] 
+Generated ACCOUNT | School:  | Number: 
+FIN-2026-000001
+[GENESIS_OS_AUDIT] INFO 2026-09-12 
+17:53:07,463 | [Finance Signals] Created 
+StudentFinancialProfile FIN-2026-000001 
+for student 1
+ok
+test_safe_save_versioning (attendance.tests
+.AttendanceHardeningTests.test_safe_save_ve
+rsioning)
+Verify that using .save() safely 
+deprecates the old record ... 
+[GENESIS_OS_AUDIT] INFO 2026-09-12 
+17:53:07,594 | [FinanceNumberingService] 
+Generated ACCOUNT | School:  | Number: 
+FIN-2026-000001
+[GENESIS_OS_AUDIT] INFO 2026-09-12 
+17:53:07,600 | [Finance Signals] Created 
+StudentFinancialProfile FIN-2026-000001 
+for student 1
+ok
+test_unique_current_attendance_constraint (
+attendance.tests.AttendanceHardeningTests.t
+est_unique_current_attendance_constraint)
+Verify the DB prevents two is_current=True 
+records for the same student/session ... 
+[GENESIS_OS_AUDIT] INFO 2026-09-12 
+17:53:07,692 | [FinanceNumberingService] 
+Generated ACCOUNT | School:  | Number: 
+FIN-2026-000001
+[GENESIS_OS_AUDIT] INFO 2026-09-12 
+17:53:07,696 | [Finance Signals] Created 
+StudentFinancialProfile FIN-2026-000001 
+for student 1
+ok
+test_canonical_status_sets (attendance.test
+s.AttendanceClassificationTests.test_canoni
+cal_status_sets) ... ok
+test_compute_attendance_percentage (attenda
+nce.tests.AttendanceClassificationTests.tes
+t_compute_attendance_percentage) ... ok
+test_counts_as_attended_matches_canonical_s
+et (attendance.tests.AttendanceClassificati
+onTests.test_counts_as_attended_matches_can
+onical_set) ... ok
+
+-------------------------------------------
+---------------------------
+Ran 42 tests in 905.908s
+
+OK
+Destroying test database for alias 
+'default' ('file:memorydb_default?mode=memo
+ry&cache=shared')...
+
+  Applying token_blacklist.0013_alter_blacklistedtoken_options_and_more... OK
+System check identified no issues (0 silenced).
+EXITCODE=0

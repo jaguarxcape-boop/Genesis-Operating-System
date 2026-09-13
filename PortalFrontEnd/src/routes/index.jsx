@@ -37,6 +37,8 @@ const LegalDocumentPage = lazy(() => import('../pages/Marketing/LegalDocumentPag
 // Sales Pages
 const SalesDashboard = lazy(() => import('../pages/Sales/SalesDashboard'));
 const SalesProfile = lazy(() => import('../pages/Sales/SalesProfile'));
+const SalesCampaignList = lazy(() => import('../pages/Sales/Campaigns/CampaignList'));
+const SalesCampaignDetail = lazy(() => import('../pages/Sales/Campaigns/CampaignDetail'));
 
 // Ambassador Pages
 const AmbassadorDashboard = lazy(() => import('../pages/Ambassador/AmbassadorDashboard'));
@@ -253,10 +255,12 @@ export const router = createBrowserRouter([
 
             // Sales Routing Domain
             {
-                element: <ProtectedRoute requiredRole="SALES"><Outlet /></ProtectedRoute>,
+                element: <ProtectedRoute requiredRole={["SALES", "ADMIN"]}><Outlet /></ProtectedRoute>,
                 children: [
                     { path: PATHS.SALES.DASHBOARD, element: <SuspenseWrapper><SalesDashboard /></SuspenseWrapper> },
                     { path: PATHS.SALES.PROFILE, element: <SuspenseWrapper><SalesProfile /></SuspenseWrapper> },
+                    { path: PATHS.SALES.CAMPAIGNS, element: <SuspenseWrapper><SalesCampaignList /></SuspenseWrapper> },
+                    { path: PATHS.SALES.CAMPAIGN(), element: <SuspenseWrapper><SalesCampaignDetail /></SuspenseWrapper> },
                 ]
             },
 

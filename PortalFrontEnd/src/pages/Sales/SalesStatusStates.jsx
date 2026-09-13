@@ -30,6 +30,26 @@ export const SalesEmptyState = () => {
     );
 };
 
+/**
+ * Shown when the pipeline has leads but the active filters exclude every one.
+ * Kept separate from `SalesEmptyState` so we never claim the pipeline is empty
+ * when it is merely filtered.
+ */
+export const SalesNoResultsState = ({ onClearFilters }) => {
+    return (
+        <div className="sales-empty-state glass-panel">
+            <div className="empty-state-icon">
+                <FileQuestion size={64} strokeWidth={1} />
+            </div>
+            <h2>No leads match these filters</h2>
+            <p>Try widening your search, or clear the active filters to see the whole pipeline.</p>
+            <button type="button" className="btn-sales-retry" onClick={onClearFilters}>
+                <RefreshCw size={18} /> Clear filters
+            </button>
+        </div>
+    );
+};
+
 export const SalesErrorState = ({ error, onRetry }) => {
     return (
         <div className="sales-error-state glass-panel">

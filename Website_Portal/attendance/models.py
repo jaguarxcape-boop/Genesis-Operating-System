@@ -276,3 +276,97 @@ class AttendanceAuditLog(TenantAwareModel):
     class Meta:
         db_table = 'portal_attendanceauditlog'
         ordering = ['-changed_at']
+
+
+# ---------------------------------------------------------------------------
+# Canonical attendance classification & summary
+# ---------------------------------------------------------------------------
+# Single source of truth for "what counts as attended" for a student. These
+# mirror StudentAttendanceRecord.counts_as_attended so consumers don't each
+# re-define the status sets inline (and drift from one another).
+ATTENDED_STATUSES = {
+    StudentAttendanceRecord.AttendanceStatus.PRESENT,
+    StudentAttendanceRecord.AttendanceStatus.LATE,
+    StudentAttendanceRecord.AttendanceStatus.MEDICAL,
+}
+
+ABSENT_STATUSES = {
+    StudentAttendanceRecord.AttendanceStatus.ABSENT,
+    StudentAttendanceRecord.AttendanceStatus.UNAUTHORIZED_ABSENT,
+}
+
+EXCUSED_STATUSES = {
+    StudentAttendanceRecord.AttendanceStatus.EXCUSED,
+}
+
+
+def compute_attendance_percentage(attended_days, open_days):
+    """Return the unrounded attendance percentage (0.0 when no open days)."""
+    if not open_days:
+        return 0.0
+    return (attended_days / open_days) * 100.0
+
+
+def get_student_attendance_counts(student, term, enrollment=None):
+    """
+    Canonical current-term attendance summary for a single student.
+
+    Only considers the authoritative ``is_current=True`` record for each
+    attendance event, so superseded (corrected) records are never
+    double-counted.
+
+    Returns a dict with keys:
+        present, late, medical, absent, excused,
+        attended_days, marked_days, open_days
+    """
+    from django.db.models import Count, Q
+
+    records = StudentAttendanceRecord.objects.filter(
+        student=student,
+        session__term=term,
+        is_current=True,
+    )
+    if enrollment is not None:
+        records = records.filter(enrollment=enrollment)
+
+    counts = records.aggregate(
+        present=Count(
+            "id",
+            filter=Q(attendance_status=StudentAttendanceRecord.AttendanceStatus.PRESENT),
+        ),
+        late=Count(
+            "id",
+            filter=Q(attendance_status=StudentAttendanceRecord.AttendanceStatus.LATE),
+        ),
+        medical=Count(
+            "id",
+            filter=Q(attendance_status=StudentAttendanceRecord.AttendanceStatus.MEDICAL),
+        ),
+        absent=Count(
+            "id",
+            filter=Q(attendance_status__in=ABSENT_STATUSES),
+        ),
+        excused=Count(
+            "id",
+            filter=Q(attendance_status=StudentAttendanceRecord.AttendanceStatus.EXCUSED),
+        ),
+        marked_days=Count("id"),
+    )
+
+    open_days = SchoolCalendarDay.objects.filter(
+        term=term,
+        day_status=SchoolCalendarDay.DayStatus.OPEN,
+    ).count()
+
+    attended_days = counts["present"] + counts["late"] + counts["medical"]
+
+    return {
+        "present": counts["present"],
+        "late": counts["late"],
+        "medical": counts["medical"],
+        "absent": counts["absent"],
+        "excused": counts["excused"],
+        "attended_days": attended_days,
+        "marked_days": counts["marked_days"],
+        "open_days": open_days,
+    }

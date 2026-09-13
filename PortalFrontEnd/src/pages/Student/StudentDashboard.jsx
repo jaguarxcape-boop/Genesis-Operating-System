@@ -37,7 +37,7 @@ export default function StudentDashboard() {
     if (!appealReason.trim()) return;
     try {
       setAppealing(true);
-      await apiPost(`/api/admin/students/disciplinary/${appealIncidentId}/appeal/`, {
+      await apiPost(`/admin/students/disciplinary/${appealIncidentId}/appeal/`, {
         appeal_reason: appealReason
       });
       // Refresh dashboard data

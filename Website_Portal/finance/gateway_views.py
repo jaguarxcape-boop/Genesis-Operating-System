@@ -3,7 +3,8 @@ from rest_framework.response import Response
 from rest_framework.decorators import action, api_view, permission_classes, throttle_classes
 from rest_framework.views import APIView
 from rest_framework.throttling import UserRateThrottle
-from django.core.exceptions import ValidationError
+from django.core.exceptions import ValidationError, PermissionDenied as DjangoPermissionDenied
+from rest_framework.exceptions import PermissionDenied
 from accounts.models import School
 
 from finance.gateway_models import PaymentGateway, PaymentTransaction, Settlement, WebhookLog
@@ -279,11 +280,20 @@ class OnlinePaymentInitializationAPIView(APIView):
     throttle_classes = [OnlinePaymentThrottle]
 
     def post(self, request):
+        if not getattr(request.user, 'school', None):
+            return Response(
+                {"detail": "No school context associated with this user account."},
+                status=status.HTTP_403_FORBIDDEN
+            )
+
         charge_ids = request.data.get('charge_ids', [])
         amount = request.data.get('amount')  # Optional: validated server-side
 
         if not charge_ids:
             return Response({"error": "charge_ids is required."}, status=status.HTTP_400_BAD_REQUEST)
+
+        if not isinstance(charge_ids, list):
+            return Response({"error": "charge_ids must be a list."}, status=status.HTTP_400_BAD_REQUEST)
 
         try:
             init_res = PaymentPlatformService.initialize_online_payment(
@@ -293,6 +303,8 @@ class OnlinePaymentInitializationAPIView(APIView):
                 amount=amount  # May be None; engine handles both cases
             )
             return Response(init_res, status=status.HTTP_201_CREATED)
+        except (PermissionDenied, DjangoPermissionDenied) as e:
+            return Response({"detail": str(e)}, status=status.HTTP_403_FORBIDDEN)
         except ValidationError as e:
             return Response({"error": str(e)}, status=status.HTTP_400_BAD_REQUEST)
 

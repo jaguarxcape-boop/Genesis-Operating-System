@@ -45,10 +45,11 @@ export default defineConfig({
         }
 
         const files = [
-          { src: path.join(repoRoot, 'PRIVACY_POLICY.md'), dest: path.join(publicLegalDir, 'privacy-policy.md') },
+          { src: path.join(repoRoot, 'docs', 'legal', 'GENESIS_OS_PRIVACY_POLICY.md'), dest: path.join(publicLegalDir, 'privacy-policy.md') },
           { src: path.join(repoRoot, 'docs', 'legal', 'GENESIS_OS_TERMS_OF_SERVICE.md'), dest: path.join(publicLegalDir, 'terms-of-service.md') },
           { src: path.join(repoRoot, 'docs', 'legal', 'GENESIS_OS_SCHOOL_SERVICE_AGREEMENT.md'), dest: path.join(publicLegalDir, 'school-service-agreement.md') },
-          { src: path.join(repoRoot, 'docs', 'legal', 'GENESIS_OS_DATA_PROCESSING_AGREEMENT.md'), dest: path.join(publicLegalDir, 'data-processing-agreement.md') }
+          { src: path.join(repoRoot, 'docs', 'legal', 'GENESIS_OS_DATA_PROCESSING_AGREEMENT.md'), dest: path.join(publicLegalDir, 'data-processing-agreement.md') },
+          { src: path.join(repoRoot, 'docs', 'legal', 'GENESIS_OS_ORDER_FORM_TEMPLATE.md'), dest: path.join(publicLegalDir, 'order-form-template.md') }
         ]
 
         for (const file of files) {
@@ -56,6 +57,25 @@ export default defineConfig({
             fs.copyFileSync(file.src, file.dest)
           }
         }
+      }
+    },
+    {
+      name: 'copy-subscription-catalog',
+      // Keeps the landing page pricing section in sync with the same catalog
+      // that seeds SubscriptionPlan / SubscriptionFeature on the backend
+      // (`manage.py seed_subscription_catalog`). Served at
+      // `${base}data/subscription_details.json`.
+      buildStart() {
+        const projectRoot = path.resolve(fileURLToPath(import.meta.url), '..')
+        const repoRoot = path.resolve(projectRoot, '..')
+        const src = path.join(repoRoot, 'docs', 'subscription', 'subscription_details.json')
+        const destDir = path.join(projectRoot, 'public', 'data')
+
+        if (!fs.existsSync(src)) return
+        if (!fs.existsSync(destDir)) {
+          fs.mkdirSync(destDir, { recursive: true })
+        }
+        fs.copyFileSync(src, path.join(destDir, 'subscription_details.json'))
       }
     }
   ],

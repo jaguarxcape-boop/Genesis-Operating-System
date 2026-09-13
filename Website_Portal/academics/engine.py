@@ -1,8 +1,8 @@
 from decimal import Decimal
-from django.db.models import Count, Q, Avg, Sum
+from django.db.models import Count, F, Q, Avg, Sum
 from .models import GradeResult, AcademicTerm, SchoolForm
 from students.models import StudentEnrollment, StudentProfile
-from attendance.models import StudentAttendanceRecord
+from attendance.models import StudentAttendanceRecord, get_student_attendance_counts
 from staff.models import FormAssignment
 
 class RankingManager:
@@ -17,12 +17,12 @@ class RankingManager:
         Calculates positions for all subjects for a student within a form.
         Returns a nested dict: { student_id: { subject_id: rank_int } }
         """
-        # Fetch all complete results for this form/term
+        # Fetch all released (complete / finalized) results for this form/term
         results = GradeResult.objects.filter(
             term=term,
             enrollment__form=form,
-            entry_status=GradeResult.EntryStatus.COMPLETE
-        ).select_related('student', 'subject').order_by('subject_id', '-total_score')
+            entry_status__in=GradeResult.RELEASED_STATUSES
+        ).select_related('student', 'subject').order_by('subject_id', F('total_score').desc(nulls_last=True))
 
         positions = {}
         current_subject_id = None
@@ -60,12 +60,12 @@ class RankingManager:
         aggregates = GradeResult.objects.filter(
             term=term,
             enrollment__form=form,
-            entry_status=GradeResult.EntryStatus.COMPLETE
+            entry_status__in=GradeResult.RELEASED_STATUSES
         ).values('student_id').annotate(
             avg_score=Avg('total_score'),
             sum_score=Sum('total_score'),
             count=Count('id')
-        ).order_by('-avg_score')
+        ).order_by(F('avg_score').desc(nulls_last=True))
 
         ranking = {}
         rank = 0
@@ -120,7 +120,7 @@ class ResultAggregator:
         grades = GradeResult.objects.filter(
             student=student,
             term=term,
-            entry_status=GradeResult.EntryStatus.COMPLETE
+            entry_status__in=GradeResult.RELEASED_STATUSES
         ).select_related('subject', 'assignment__teacher__user').order_by('subject__name')
 
         form_positions = RankingManager.get_form_positions(term, enrollment.form)
@@ -144,14 +144,8 @@ class ResultAggregator:
                 'teacher_name': g.assignment.teacher.user.get_full_name() if g.assignment and g.assignment.teacher else "N/A"
             })
 
-        # 4. Attendance Summary
-        attendance_stats = StudentAttendanceRecord.objects.filter(
-            student=student,
-            session__term=term
-        ).aggregate(
-            present=Count('id', filter=Q(attendance_status='PRESENT')),
-            total=Count('id')
-        )
+        # 4. Attendance Summary (canonical: current records only)
+        attendance_counts = get_student_attendance_counts(student, term, enrollment)
 
         # 5. Form Context
         form_teacher = FormAssignment.objects.filter(
@@ -213,8 +207,8 @@ class ResultAggregator:
                 'subject_count': student_overall.get('subject_count', 0),
             },
             'attendance': {
-                'days_present': attendance_stats['present'],
-                'total_days_marked': attendance_stats['total']
+                'days_present': attendance_counts['attended_days'],
+                'total_days_marked': attendance_counts['marked_days']
             },
             'form_teacher': form_teacher.teacher.user.get_full_name() if form_teacher else "Not Assigned",
             'disciplinary': {

@@ -204,14 +204,14 @@ class TenantTokenObtainPairView(TokenObtainPairView):
     """
 
     serializer_class = TenantTokenObtainPairSerializer
-    throttle_classes = [LoginRateThrottle]
+    # throttle_classes = [LoginRateThrottle]
 
 
 class VerifyOTPView(APIView):
     """
     Verifies the SMS OTP and issues JWT tokens if valid.
     """
-    throttle_classes = [LoginRateThrottle]
+    # throttle_classes = [LoginRateThrottle]
     authentication_classes = []
     permission_classes = []
 

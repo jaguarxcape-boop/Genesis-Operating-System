@@ -1,12 +1,17 @@
 .sales-dashboard {
     display: flex;
     width: 100%;
+    max-width: 100%;
+    min-width: 0;
     background: transparent;
     color: var(--text-primary);
+    overflow: visible;
 }
 
 .sales-main-content {
     flex: 1;
+    min-width: 0;
+    max-width: 100%;
     display: flex;
     flex-direction: column;
 }
@@ -14,6 +19,8 @@
 .sales-header {
     margin: 1rem;
     padding: 1.5rem;
+    min-width: 0;
+    overflow: visible;
 }
 
 .sales-header-top {
@@ -29,6 +36,7 @@
     font-size: 1.5rem;
     font-weight: 700;
     margin-bottom: 0.25rem;
+    overflow-wrap: anywhere;
 }
 
 .sales-header-title p {
@@ -53,24 +61,26 @@
 }
 
 .sales-view-toggle button.active {
-    background: rgba(8, 145, 178, 0.5); /* cyan-600/50 */
-    color: #fff;
+    background: var(--primary-accent);
+    color: var(--text-on-header);
     box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
 }
 
 .sales-view-toggle button:not(.active):hover {
-    color: #fff;
-    background: rgba(255, 255, 255, 0.05);
+    color: var(--color-text-primary);
+    background: var(--color-surface-hover);
 }
 
 .sales-analytics {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 180px), 1fr));
     gap: 1rem;
+    min-width: 0;
 }
 
 .sales-stat-card {
     padding: 1rem;
+    min-width: 0;
 }
 
 .sales-stat-card .stat-label {
@@ -83,7 +93,7 @@
     font-size: 1.5rem;
     font-weight: 700;
 }
-.stat-value.new { color: #fff; }
+.stat-value.new { color: var(--color-text-primary); }
 .stat-value.pending { color: var(--accent-gold); }
 .stat-value.contacted { color: var(--accent-emerald); }
 .stat-value.rate { color: var(--primary-accent); }
@@ -92,6 +102,9 @@
     position: relative;
     display: flex;
     flex-direction: column;
+    min-width: 0;
+    max-width: 100%;
+    overflow: visible;
 }
 
 .sales-loading {
@@ -106,37 +119,53 @@
     align-items: center;
     justify-content: center;
     height: 100%;
-    color: #ef4444; /* red-500 */
+    color: var(--color-danger);
 }
 
 /* Kanban */
 .sales-kanban-container {
     width: 100%;
+    max-width: 100%;
+    min-width: 0;
     overflow-x: auto;
+    overflow-y: hidden;
     padding-bottom: 2rem;
     padding-top: 1rem;
+    overscroll-behavior-x: contain;
+    scrollbar-width: thin;
 }
 
 .sales-kanban-board {
     display: flex;
-    flex-wrap: wrap;
+    /* `nowrap` (not `wrap`) is what makes the container's `overflow-x: auto`
+       meaningful: columns scroll horizontally as a board instead of collapsing
+       into stacked rows. */
+    flex-wrap: nowrap;
     gap: 1.5rem;
-    width: 100%;
+    width: max-content;
+    min-width: 100%;
+    padding-inline: 1rem;
+    box-sizing: border-box;
 }
 
 .sales-kanban-col {
     display: flex;
     flex-direction: column;
-    flex: 1;
+    /* grow to fill a wide screen, never shrink below the column basis — this is
+       what guarantees the board overflows (and therefore scrolls) on narrow
+       screens instead of letting columns compress. */
+    flex: 1 0 280px;
     min-width: 280px;
-    background: rgba(15, 23, 42, 0.3); /* slate-900/30 */
+    background: var(--color-surface-soft);
     border-radius: 8px;
     overflow: hidden;
 }
 
 @media (max-width: 600px) {
     .sales-kanban-col {
-        min-width: 100%;
+        /* One column per screen; swipe between stages. */
+        flex-basis: calc(100vw - 3rem);
+        min-width: calc(100vw - 3rem);
     }
 }
 
@@ -154,7 +183,7 @@
 }
 
 .sales-kanban-col-count {
-    background: rgba(30, 41, 59, 1);
+    background: var(--color-surface-hover);
     color: var(--text-secondary);
     font-size: 0.75rem;
     padding: 0.25rem 0.5rem;
@@ -166,11 +195,16 @@
     display: flex;
     flex-direction: column;
     gap: 0.75rem;
+    /* Bound the body so one busy stage cannot stretch the page and push the
+       header, filters and pagination off-screen. */
+    max-height: min(65vh, 640px);
+    overflow-y: auto;
+    overscroll-behavior: contain;
 }
 
 .sales-kanban-empty {
     height: 6rem;
-    border: 2px dashed rgba(51, 65, 85, 0.5);
+    border: 2px dashed var(--glass-border);
     border-radius: 0.5rem;
     display: flex;
     align-items: center;
@@ -188,14 +222,14 @@
 
 /* Lead Card */
 .sales-lead-card {
-    background: rgba(30, 41, 59, 0.6);
+    background: var(--color-surface-soft);
     padding: 1rem;
     cursor: pointer;
     transition: var(--transition-smooth);
 }
 .sales-lead-card:hover {
-    border-color: rgba(6, 182, 212, 0.5);
-    box-shadow: 0 0 15px rgba(6, 182, 212, 0.15);
+    border-color: var(--primary-accent);
+    box-shadow: 0 0 15px rgba(var(--primary-accent-rgb), 0.15);
 }
 
 .sales-lead-card-header {
@@ -206,12 +240,12 @@
 }
 
 .sales-lead-card-title {
-    color: #fff;
+    color: var(--color-text-primary);
     font-weight: 600;
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
-    max-width: 200px;
+    max-width: 100%;
     font-size: 1rem;
 }
 
@@ -226,9 +260,9 @@
     padding: 0.25rem 0.5rem;
     border-radius: 9999px;
 }
-.sales-lead-card-priority.high { background: rgba(244, 63, 94, 0.2); color: #fb7185; border: 1px solid rgba(244, 63, 94, 0.3); }
-.sales-lead-card-priority.medium { background: rgba(59, 130, 246, 0.2); color: #60a5fa; border: 1px solid rgba(59, 130, 246, 0.3); }
-.sales-lead-card-priority.low { background: rgba(51, 65, 85, 1); color: #cbd5e1; }
+.sales-lead-card-priority.high { background: var(--card-bg-danger); color: var(--color-danger); border: 1px solid var(--card-bg-danger); }
+.sales-lead-card-priority.medium { background: var(--card-bg-primary); color: var(--primary-accent); border: 1px solid var(--card-bg-primary); }
+.sales-lead-card-priority.low { background: var(--color-surface-hover); color: var(--color-text-secondary); }
 
 .sales-lead-card-details {
     display: flex;
@@ -240,7 +274,10 @@
 .sales-lead-card-detail-item {
     display: flex;
     align-items: center;
-    color: #cbd5e1;
+    color: var(--color-text-secondary);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
 }
 
 .sales-lead-card-detail-item svg {
@@ -253,7 +290,7 @@
 .sales-lead-card-footer {
     margin-top: 0.5rem;
     padding-top: 0.5rem;
-    border-top: 1px solid rgba(51, 65, 85, 0.5);
+    border-top: 1px solid var(--glass-border);
     display: flex;
     justify-content: space-between;
     align-items: center;
@@ -261,9 +298,10 @@
 
 /* Table */
 .sales-table-container {
-    height: 100%;
     width: 100%;
-    overflow: hidden;
+    max-width: 100%;
+    min-width: 0;
+    overflow: visible;
     display: flex;
     flex-direction: column;
     padding: 0.5rem;
@@ -271,20 +309,135 @@
 
 .sales-table-wrapper {
     flex: 1;
-    overflow-y: auto;
+    overflow-y: visible;
+    /* Horizontal scrolling is what keeps every column reachable on narrow
+       viewports. Previously the wrapper only scrolled vertically while the
+       container clipped the overflow, so the trailing columns (Assignee,
+       Follow up) could not be reached at all. */
+    overflow-x: auto;
     padding: 1.5rem;
+    max-width: 100%;
+    min-width: 0;
 }
 
 .sales-table {
     width: 100%;
+    /* Columns must not crush below this; the wrapper scrolls instead. */
+    min-width: 860px;
     text-align: left;
     border-collapse: collapse;
+}
+
+@media (max-width: 600px) {
+    .sales-table-wrapper {
+        padding: 0.75rem;
+    }
+}
+
+@media (max-width: 900px) {
+    .sales-header {
+        margin: 0.75rem 0;
+        padding: 1rem;
+    }
+
+    .sales-header-top {
+        align-items: flex-start;
+    }
+
+    .sales-header-actions {
+        width: 100%;
+        justify-content: flex-start;
+    }
+}
+
+@media (max-width: 640px) {
+    .sales-dashboard {
+        overflow: visible;
+    }
+
+    .sales-main-content {
+        gap: 0.75rem;
+    }
+
+    .sales-header {
+        margin: 0;
+        padding: 0.9rem;
+        border-radius: 8px;
+    }
+
+    .sales-header-top {
+        margin-bottom: 1rem;
+    }
+
+    .sales-header-title h1 {
+        font-size: 1.25rem;
+    }
+
+    .sales-header-title p {
+        font-size: 0.8125rem;
+    }
+
+    .sales-header-actions > .sales-btn-primary,
+    .sales-header-actions > .sales-btn-secondary {
+        flex: 1 1 9rem;
+        justify-content: center;
+    }
+
+    .sales-view-toggle {
+        width: 100%;
+    }
+
+    .sales-view-toggle button {
+        flex: 1;
+        padding-inline: 0.5rem;
+    }
+
+    .sales-analytics {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 0.6rem;
+    }
+
+    .sales-stat-card {
+        padding: 0.75rem;
+    }
+
+    .sales-stat-card .stat-label {
+        font-size: 0.75rem;
+    }
+
+    .sales-stat-card .stat-value {
+        font-size: 1.25rem;
+    }
+
+    .sales-kanban-container {
+        margin-inline: -0.5rem;
+        width: calc(100% + 1rem);
+        max-width: calc(100% + 1rem);
+    }
+
+    .sales-kanban-board {
+        gap: 0.75rem;
+        padding-inline: 0.5rem;
+    }
+
+    .sales-kanban-col-body {
+        max-height: min(58vh, 560px);
+    }
+
+    .sales-table-container {
+        padding: 0;
+    }
+
+    .sales-table-wrapper {
+        max-height: none;
+        border-radius: 8px;
+    }
 }
 
 .sales-table th {
     padding: 0.75rem 1rem;
     font-weight: 500;
-    border-bottom: 1px solid rgba(51, 65, 85, 1);
+    border-bottom: 1px solid var(--glass-border);
     color: var(--text-muted);
     font-size: 0.75rem;
     text-transform: uppercase;
@@ -297,14 +450,14 @@
 }
 
 .sales-table tr.lead-row {
-    border-bottom: 1px solid rgba(51, 65, 85, 0.5);
+    border-bottom: 1px solid var(--glass-border);
     cursor: pointer;
     transition: background-color 0.2s;
 }
 
 .sales-table tr.lead-row:hover,
 .sales-table tr.lead-row.selected {
-    background-color: rgba(30, 41, 59, 0.5);
+    background-color: var(--color-surface-hover);
 }
 
 .sales-table-status {
@@ -321,14 +474,15 @@
     display: flex;
     flex-direction: column;
     height: 100%;
-    background: rgba(15, 23, 42, 0.95); /* darker for overlay */
+    overflow-y: auto;
+    background: var(--glass-bg);
     backdrop-filter: blur(10px);
     border-radius: 0;
     border-top: 0;
     border-bottom: 0;
     border-right: 0;
     flex-shrink: 0;
-    border-left: 1px solid rgba(51, 65, 85, 0.5);
+    border-left: 1px solid var(--glass-border);
     z-index: 1000;
 }
 
@@ -361,7 +515,7 @@
 
 .sales-detail-header {
     padding: 1.25rem;
-    border-bottom: 1px solid rgba(51, 65, 85, 0.5);
+    border-bottom: 1px solid var(--glass-border);
     display: flex;
     justify-content: space-between;
     align-items: flex-start;
@@ -375,7 +529,7 @@
 .sales-detail-title {
     font-size: 1.25rem;
     font-weight: 700;
-    color: #fff;
+    color: var(--color-text-primary);
     margin-bottom: 0.25rem;
 }
 
@@ -392,12 +546,12 @@
     padding: 0.25rem;
 }
 .sales-detail-close:hover {
-    color: #fff;
+    color: var(--color-text-primary);
 }
 
 .sales-detail-section {
     padding: 1.25rem;
-    border-bottom: 1px solid rgba(51, 65, 85, 0.5);
+    border-bottom: 1px solid var(--glass-border);
     font-size: 0.875rem;
 }
 
@@ -427,14 +581,45 @@
     color: var(--text-muted);
 }
 
-/* Activity Feed */
+/* Activity Feed ---------------------------------------------------------- */
+.sales-detail-activity {
+    border-top: 1px solid var(--glass-border);
+    padding: 1rem 1.25rem 1.25rem;
+}
+
+.sales-activity-count {
+    font-size: 0.6875rem;
+    font-weight: 400;
+    letter-spacing: 0;
+    text-transform: none;
+    color: var(--color-text-light);
+}
+
 .sales-activity-feed {
-    flex: 1;
-    overflow-y: auto;
-    padding: 1.25rem;
     display: flex;
     flex-direction: column;
-    gap: 1rem;
+    gap: 1.25rem;
+}
+
+/* Day sections give the feed its rhythm: the eye lands on the heading and then
+   reads down, instead of scanning one undifferentiated wall of cards. */
+.sales-activity-day {
+    display: flex;
+    flex-direction: column;
+}
+
+.sales-activity-day-label {
+    align-self: flex-start;
+    margin: 0 0 0.75rem;
+    padding: 0.1875rem 0.5rem;
+    font-size: 0.625rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--color-text-muted);
+    background: var(--glass-bg);
+    border: 1px solid var(--glass-border);
+    border-radius: 9999px;
 }
 
 .sales-activity-item {
@@ -442,63 +627,176 @@
     gap: 0.75rem;
 }
 
+/* The freshest entry is the fact you opened the pane for, so it outranks its
+   peers by surface and elevation rather than by shouting in text. */
+.sales-activity-item--latest .sales-activity-card {
+    background: var(--color-surface-hover);
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.22);
+}
+
 .sales-activity-timeline {
     display: flex;
     flex-direction: column;
     align-items: center;
+    flex-shrink: 0;
+    width: 0.875rem;
 }
 
 .sales-activity-dot {
-    width: 0.5rem;
-    height: 0.5rem;
+    width: 0.625rem;
+    height: 0.625rem;
+    margin-top: 0.4375rem;
     border-radius: 50%;
-    background: rgba(6, 182, 212, 0.8);
-    box-shadow: 0 0 8px rgba(6, 182, 212, 0.6);
-    margin-top: 0.375rem;
+    flex-shrink: 0;
+    background: var(--color-text-light);
+    border: 2px solid var(--color-surface);
 }
 
+.sales-activity-dot.tone-demo { background: var(--accent-emerald); }
+.sales-activity-dot.tone-meeting { background: var(--primary-accent); }
+.sales-activity-dot.tone-contact { background: var(--accent-gold); }
+.sales-activity-dot.tone-note { background: var(--color-text-light); }
+
+/* `flex: 1` on the connector — rather than the previous `height: 100%` — is
+   what keeps the rail from dangling past the last entry of a day. */
 .sales-activity-line {
+    flex: 1;
     width: 1px;
-    height: 100%;
-    background: rgba(51, 65, 85, 0.5);
+    min-height: 0.75rem;
     margin: 0.25rem 0;
+    background: var(--glass-border);
 }
 
-.sales-activity-card {
+/* Descendant selectors so the card surface and rail outrank `.glass-card`
+   regardless of which stylesheet happens to load first. */
+.sales-activity-item .sales-activity-card {
     flex: 1;
-    background: rgba(15, 23, 42, 0.4);
-    padding: 0.75rem;
+    min-width: 0;
+    padding: 0.75rem 0.875rem;
+    background: var(--color-surface-soft);
+    border-left: 3px solid var(--color-text-light);
 }
+
+.sales-activity-item .sales-activity-card.tone-demo { border-left-color: var(--accent-emerald); }
+.sales-activity-item .sales-activity-card.tone-meeting { border-left-color: var(--primary-accent); }
+.sales-activity-item .sales-activity-card.tone-contact { border-left-color: var(--accent-gold); }
+.sales-activity-item .sales-activity-card.tone-note { border-left-color: var(--color-text-light); }
 
 .sales-activity-card-header {
     display: flex;
     justify-content: space-between;
-    align-items: flex-start;
-    margin-bottom: 0.25rem;
+    align-items: center;
+    gap: 0.5rem;
+    margin-bottom: 0.5rem;
 }
 
 .sales-activity-type {
-    font-weight: 600;
-    color: var(--primary-accent);
-    font-size: 0.75rem;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3125rem;
+    padding: 0.125rem 0.5rem;
+    border-radius: 9999px;
+    font-size: 0.6875rem;
+    font-weight: 700;
+    white-space: nowrap;
+    color: var(--color-text-muted);
+    background: var(--color-surface-hover);
 }
 
+.sales-activity-type.tone-demo { background: var(--card-bg-success); color: var(--accent-emerald); }
+.sales-activity-type.tone-meeting { background: var(--card-bg-primary); color: var(--primary-accent); }
+.sales-activity-type.tone-contact { background: var(--card-bg-warning); color: var(--accent-gold); }
+.sales-activity-type.tone-note { background: var(--color-surface-hover); color: var(--color-text-muted); }
+
 .sales-activity-date {
+    flex-shrink: 0;
     font-size: 0.625rem;
+    white-space: nowrap;
     color: var(--text-muted);
 }
 
+.sales-activity-item--latest .sales-activity-date {
+    font-weight: 600;
+    color: var(--primary-accent);
+}
+
 .sales-activity-desc {
-    font-size: 0.875rem;
-    color: #cbd5e1;
+    margin: 0;
+    font-size: 0.8125rem;
+    line-height: 1.55;
+    color: var(--color-text-secondary);
+    /* Preserves the rep's own line breaks without letting a pasted URL blow the
+       pane's width open. */
     white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+.sales-activity-meta {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-top: 0.625rem;
+    padding-top: 0.5rem;
+    border-top: 1px solid var(--glass-border);
+    font-size: 0.6875rem;
+    color: var(--color-text-light);
+}
+
+/* A promise you cannot see is a promise you will break: the per-activity
+   follow-up was already being stored, so here it becomes a visible state. */
+.sales-activity-promise {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+    padding: 0.125rem 0.4375rem;
+    border-radius: 9999px;
+    font-size: 0.6875rem;
+    font-weight: 600;
+    border: 1px solid transparent;
+}
+
+.sales-activity-promise.tone-overdue {
+    background: var(--card-bg-danger);
+    color: var(--color-danger);
+    border-color: var(--card-bg-danger);
+}
+
+.sales-activity-promise.tone-today {
+    background: var(--card-bg-warning);
+    color: var(--accent-gold);
+    border-color: var(--card-bg-warning);
+}
+
+.sales-activity-promise.tone-upcoming {
+    background: var(--color-surface-hover);
+    color: var(--color-text-muted);
+    border-color: var(--glass-border);
+}
+
+.sales-activity-empty {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 2rem 1rem;
+    text-align: center;
+    color: var(--color-text-light);
+}
+
+.sales-activity-empty p {
+    margin: 0;
+    max-width: 20rem;
+    font-size: 0.8125rem;
+    line-height: 1.5;
 }
 
 /* Form */
 .sales-activity-form-container {
     padding: 1.25rem;
-    border-top: 1px solid rgba(51, 65, 85, 0.5);
-    background: rgba(15, 23, 42, 0.6);
+    border-top: 1px solid var(--glass-border);
+    background: var(--color-surface);
     margin: 0.5rem;
     margin-bottom: 1rem;
 }
@@ -514,36 +812,13 @@
     gap: 0.5rem;
 }
 
-/* Neumorphic Form Controls */
-.neumorphic-input {
-    background: rgba(15, 23, 42, 0.5);
-    box-shadow: inset 0 2px 4px rgba(0,0,0,0.3);
-    border: 1px solid rgba(51, 65, 85, 0.5);
-    border-radius: 4px;
-    padding: 0.375rem 0.5rem;
-    color: #fff;
-    font-size: 0.75rem;
-    transition: all 0.2s;
-}
-
-.neumorphic-input:focus {
-    outline: none;
-    border-color: rgba(6, 182, 212, 0.5);
-    box-shadow: inset 0 2px 4px rgba(0,0,0,0.3), 0 0 8px rgba(6, 182, 212, 0.2);
-}
-
-.neumorphic-textarea {
-    width: 100%;
-    padding: 0.75rem;
-    font-size: 0.875rem;
-    resize: none;
-}
-
 .sales-btn-primary {
     width: 100%;
-    background: rgba(8, 145, 178, 0.8);
-    box-shadow: 0 4px 10px rgba(6, 182, 212, 0.3);
-    color: #fff;
+    /* Matches the app-wide primary CTA token pair used by styles/variables.css
+       `.btn-primary`, so Sales buttons are consistent with the rest of the app. */
+    background: var(--gradient-primary);
+    box-shadow: 0 4px 10px rgba(var(--primary-accent-rgb), 0.3);
+    color: var(--text-on-header);
     font-weight: 500;
     font-size: 0.875rem;
     padding: 0.625rem;
@@ -553,7 +828,7 @@
 }
 
 .sales-btn-primary:hover:not(:disabled) {
-    background: rgba(6, 182, 212, 1);
+    filter: brightness(1.08);
 }
 
 .sales-btn-primary:disabled {

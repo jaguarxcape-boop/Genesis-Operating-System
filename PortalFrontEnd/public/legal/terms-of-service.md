@@ -4,7 +4,7 @@ Pre-lawyer review draft based on current founder instructions. These Terms shoul
 
 ## 1. Acceptance of Terms
 
-GenesisOs is operated by Blue Orbit Solutions Limited. By accessing or using GenesisOs, the user or organisation agrees to be bound by these Terms of Service.
+GenesisOs is a subsidiary of Red Orbit Solutions Limited. By accessing or using GenesisOs, the user or organisation agrees to be bound by these Terms of Service.
 
 If a School has signed a School Service Agreement, order form, or data processing agreement with GenesisOs, those signed school-specific documents control over these Terms for customer-level commercial and data-processing matters.
 
@@ -69,7 +69,7 @@ The platform may be temporarily unavailable due to maintenance, technical issues
 
 The first launch may be free where GenesisOs expressly confirms free launch terms in writing or in an applicable order form.
 
-After the free launch or where paid terms apply, Schools are expected to pay per student per month unless a different pricing model is stated in the applicable order form, invoice, or subscription arrangement.
+After the free launch or where paid terms apply, Schools are expected to pay per student per term unless a different pricing model is stated in the applicable order form, invoice, or subscription arrangement.
 
 GenesisOs may provide school fee payment links or payment integrations through Paystack. Unless expressly agreed otherwise, GenesisOs does not hold, pool, control, or settle school fee funds on behalf of the School.
 

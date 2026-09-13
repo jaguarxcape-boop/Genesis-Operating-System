@@ -103,7 +103,7 @@ class StudentResultsView(APIView):
         all_grades = (
             GradeResult.objects.filter(
                 student=student,
-                entry_status=GradeResult.EntryStatus.COMPLETE,
+                entry_status__in=GradeResult.RELEASED_STATUSES,
                 term__results_released=True,
             )
             .select_related("term__year", "subject", "assignment__teacher__user")
@@ -291,7 +291,7 @@ class StudentReportCardView(APIView):
                 term_id = active_term.id
 
         term = get_object_or_404(
-            AcademicTerm.objects.select_related("year"), pk=term_id
+            AcademicTerm.objects.select_related("year"), pk=term_id, school=school
         )
 
         # --- Clearance Check ---

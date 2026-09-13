@@ -66,9 +66,32 @@ class FeeStructureCreateUpdateSerializer(serializers.ModelSerializer):
         instance.save()
 
         if items_data is not None:
-            instance.items.all().delete()
+            incoming_category_ids = [item['fee_category'].id for item in items_data]
+            
+            # Soft delete items not in the incoming payload
+            instance.items.exclude(fee_category_id__in=incoming_category_ids).delete()
+            
             for item_data in items_data:
-                FeeItem.objects.create(fee_structure=instance, school=instance.school, **item_data)
+                fee_category = item_data.get('fee_category')
+                
+                # Fetch existing item (including soft-deleted ones)
+                item = FeeItem.unfiltered_objects.filter(
+                    fee_structure=instance,
+                    fee_category=fee_category
+                ).first()
+                
+                if item:
+                    # Update fields and restore if it was deleted
+                    item.amount = item_data.get('amount', item.amount)
+                    item.is_mandatory = item_data.get('is_mandatory', item.is_mandatory)
+                    if 'effective_date' in item_data: item.effective_date = item_data['effective_date']
+                    if 'expiry_date' in item_data: item.expiry_date = item_data['expiry_date']
+                    item.notes = item_data.get('notes', item.notes)
+                    item.is_deleted = False
+                    item.deleted_at = None
+                    item.save()
+                else:
+                    FeeItem.objects.create(fee_structure=instance, school=instance.school, **item_data)
         return instance
 
 

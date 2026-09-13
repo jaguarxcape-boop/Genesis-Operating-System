@@ -36,26 +36,24 @@ class GenesisSeedingService:
         return ''.join(secrets.choice(alphabet) for i in range(length))
 
     @classmethod
-    def provision_new_tenant(cls, lead):
+    def provision_new_tenant(cls, lead, reset_password=False):
         """
-        Atomsically provisions or retrieves a complete institutional structure.
-        This method is idempotent: it can be safely re-run multiple times.
+        Atomically provisions or retrieves a complete institutional structure.
+
+        Idempotent by design: re-running for a lead whose school already exists
+        returns the existing tenant instead of raising, and the administrator
+        password is only (re)issued when ``reset_password`` is True or when the
+        admin account is created for the first time.
         """
         with transaction.atomic():
-            # 1. Get or Create the School (The Tenant)
-            # Prioritize the designated subdomain from the lead
+            # 1. Resolve the tenant subdomain
             subdomain = lead.subdomain or cls.generate_subdomain(lead.school_name)
-            
-            # If we generated it now, save it back to the lead for transparency
             if not lead.subdomain:
                 lead.subdomain = subdomain
-                lead.save()
-            
-            # Strict uniqueness check to prevent tenant takeover
-            if School.objects.filter(subdomain=subdomain).exists():
-                from django.core.exceptions import ValidationError
-                raise ValidationError(f"A school with the subdomain '{subdomain}' already exists.")
+                lead.save(update_fields=['subdomain'])
 
+            # 2. Get or create the School (the tenant). Existing tenants are
+            #    reused so a retry never fails or duplicates the institution.
             school, created_school = School.objects.get_or_create(
                 subdomain=subdomain,
                 defaults={
@@ -65,13 +63,16 @@ class GenesisSeedingService:
                     'address': lead.location
                 }
             )
-            
-            # 2. Get or Create the School Administrator
-            # Note: password is only generated/updated if we create the user from scratch
-            # or if we explicitly decide to reset it. 
+
+            # 3. Get or create the School Administrator
             password = cls.generate_temp_password()
-            admin_user = User.unfiltered_objects.using('default').filter(username='admin', school=school).first()
-            
+            issued_password = None
+            admin_user = (
+                User.unfiltered_objects.using('default')
+                .filter(username='admin', school=school)
+                .first()
+            )
+
             if not admin_user:
                 handle = f"admin@{subdomain}"
                 admin_user = User.objects.create_user(
@@ -86,34 +87,40 @@ class GenesisSeedingService:
                     first_name="Institutional",
                     last_name="Administrator"
                 )
+                issued_password = password
             else:
-                # If they already exist, we ensure they are approved/staff and RESET the password 
-                # so it can be sent in the welcome email for this provisioning run.
                 admin_user.is_staff = True
                 admin_user.is_approved = True
-                admin_user.set_password(password)
+                if reset_password:
+                    admin_user.set_password(password)
+                    issued_password = password
                 admin_user.save()
-            
+
             # 4. Finalize lead status
             now = timezone.now()
             lead.status = 'APPROVED'
-            deploy_msg = f"[Genesis Engine] Verified/Deployed on {now.strftime('%Y-%m-%d')}. Subdomain: {subdomain}."
+            deploy_msg = (
+                f"[Genesis Engine] Verified/Deployed on {now.strftime('%Y-%m-%d')}. "
+                f"Subdomain: {subdomain}."
+            )
             if deploy_msg not in (lead.notes or ""):
                 lead.notes = (lead.notes or "") + f"\n{deploy_msg}"
             lead.save()
-            # 5. Notify the Administrator via Brevo
-            transaction.on_commit(lambda: BrevoMessagingService.send_institutional_welcome(
-                recipient_email=lead.admin_email,
-                school_name=lead.school_name,
-                admin_handle=admin_user.username_handle,
-                password=password,
-                subdomain=subdomain
-            ))
-            
+
+            # 5. Notify the Administrator via Brevo (only when a password was issued)
+            if issued_password:
+                transaction.on_commit(lambda: BrevoMessagingService.send_institutional_welcome(
+                    recipient_email=lead.admin_email,
+                    school_name=lead.school_name,
+                    admin_handle=admin_user.username_handle,
+                    password=issued_password,
+                    subdomain=subdomain
+                ))
+
             return {
                 'school': school,
                 'admin_user': admin_user,
-                'temp_password': password,
+                'temp_password': issued_password,
                 'subdomain': subdomain,
                 'is_new': created_school
             }

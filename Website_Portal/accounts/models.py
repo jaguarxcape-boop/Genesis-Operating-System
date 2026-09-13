@@ -514,6 +514,9 @@ class SubscriptionPlan(models.Model):
 class SchoolSubscription(models.Model):
     """
     SaaS subscription details for a Genesis OS tenant (School).
+
+    Pricing is derived from the assigned `plan` (see `effective_price_per_student`).
+    `price_per_student` is an optional per-school override for negotiated deals.
     """
     class Status(models.TextChoices):
         ACTIVE = 'ACTIVE', 'Active'
@@ -522,6 +525,11 @@ class SchoolSubscription(models.Model):
         TRIALING = 'TRIALING', 'Trialing'
         FREE_LAUNCH = 'FREE_LAUNCH', 'Free Launch'
 
+    class BillingCycle(models.TextChoices):
+        TERM = 'TERM', 'Per Term'
+        MONTH = 'MONTH', 'Monthly'
+        YEAR = 'YEAR', 'Annual'
+
     school = models.OneToOneField(
         School, 
         on_delete=models.CASCADE, 
@@ -529,7 +537,23 @@ class SchoolSubscription(models.Model):
     )
     status = models.CharField(max_length=20, choices=Status.choices, default=Status.FREE_LAUNCH)
     plan = models.ForeignKey(SubscriptionPlan, on_delete=models.SET_NULL, null=True, blank=True, related_name='subscriptions')
-    price_per_student = models.DecimalField(max_digits=10, decimal_places=2, default=8.00, help_text="Configurable price per student per term/year.")
+    price_per_student = models.DecimalField(
+        max_digits=10,
+        decimal_places=2,
+        null=True,
+        blank=True,
+        default=None,
+        help_text=(
+            "Optional per-school override of the per-student price. Leave empty "
+            "to derive the price from the assigned plan's base_price_per_student."
+        ),
+    )
+    billing_cycle = models.CharField(
+        max_length=10,
+        choices=BillingCycle.choices,
+        default=BillingCycle.TERM,
+        help_text="Cadence each invoice covers; mirrors the catalog's pricing.billing_cycle.",
+    )
     paystack_customer_code = models.CharField(max_length=100, blank=True, null=True)
     paystack_subscription_code = models.CharField(max_length=100, blank=True, null=True)
     current_period_end = models.DateTimeField(blank=True, null=True, help_text="When the current subscription cycle ends.")
@@ -549,6 +573,31 @@ class SchoolSubscription(models.Model):
         ]
 
     @property
+    def effective_price_per_student(self):
+        """
+        The per-student price actually billed each cycle.
+
+        Derived from the assigned plan's `base_price_per_student`. An explicit
+        per-school override in `price_per_student` takes precedence when set.
+        Returns None when neither is configured, so callers can surface a
+        configuration error instead of silently billing a stale default.
+        """
+        if self.price_per_student is not None:
+            return self.price_per_student
+        if self.plan_id is not None:
+            return self.plan.base_price_per_student
+        return None
+
+    @property
+    def price_source(self):
+        """Where `effective_price_per_student` came from: 'override', 'plan' or None."""
+        if self.price_per_student is not None:
+            return 'override'
+        if self.plan_id is not None:
+            return 'plan'
+        return None
+
+    @property
     def can_send_sms(self):
         return self.is_in_good_standing and self.plan is not None and self.plan.features.filter(code='comm_sms').exists()
 
@@ -563,7 +612,11 @@ class SchoolSubscription(models.Model):
 
 class SubscriptionInvoice(models.Model):
     """
-    Immutable ledger of invoices generated for the SaaS subscription.
+    Append-only ledger of invoices generated for the SaaS subscription.
+
+    Each invoice snapshots the plan, per-student price and billing period it was
+    raised under, so historical amounts stay reconcilable even after the plan
+    catalogue or a per-school override changes.
     """
     class Status(models.TextChoices):
         PENDING = 'PENDING', 'Pending'
@@ -580,6 +633,31 @@ class SubscriptionInvoice(models.Model):
     student_count_at_billing = models.IntegerField(default=0)
     status = models.CharField(max_length=20, choices=Status.choices, default=Status.PENDING)
     paystack_reference = models.CharField(max_length=150, unique=True, db_index=True)
+
+    # --- Billing snapshot (immutable once issued) ---
+    plan = models.ForeignKey(
+        SubscriptionPlan,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name='invoices',
+        help_text="Plan the invoice was priced against, captured at issue time.",
+    )
+    price_per_student = models.DecimalField(
+        max_digits=10,
+        decimal_places=2,
+        null=True,
+        blank=True,
+        help_text="Per-student price applied when this invoice was raised.",
+    )
+    billing_cycle = models.CharField(
+        max_length=10,
+        choices=SchoolSubscription.BillingCycle.choices,
+        default=SchoolSubscription.BillingCycle.TERM,
+        help_text="Cadence this invoice covers, captured at issue time.",
+    )
+    period_start = models.DateTimeField(blank=True, null=True)
+    period_end = models.DateTimeField(blank=True, null=True)
     
     issued_at = models.DateTimeField(auto_now_add=True)
     paid_at = models.DateTimeField(blank=True, null=True)

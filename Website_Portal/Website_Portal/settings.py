@@ -540,8 +540,37 @@ GLOBAL_ADMIN_EMAIL = os.environ.get("GLOBAL_ADMIN_EMAIL", DEFAULT_FROM_EMAIL)
 GLOBAL_ADMIN_PHONE = os.environ.get("GLOBAL_ADMIN_PHONE", "")
 NOTIFY_ADMIN_ON_NEW_LEAD_EMAIL = env_bool("NOTIFY_ADMIN_ON_NEW_LEAD_EMAIL", default=True)
 NOTIFY_ADMIN_ON_NEW_LEAD_SMS = env_bool("NOTIFY_ADMIN_ON_NEW_LEAD_SMS", default=True)
-SEND_APPLICANT_LEAD_CONFIRMATION = env_bool("SEND_APPLICANT_LEAD_CONFIRMATION", default=True)
-SEND_APPLICANT_LEAD_SMS = env_bool("SEND_APPLICANT_LEAD_SMS", default=True)
+# Opt-in: these two were dormant until the lead-notification pipeline was wired.
+# They default to OFF so that enabling the pipeline can never fire applicant
+# e-mails/SMS as a side effect of a test run, a fresh deploy, or a developer
+# machine that has BREVO_API_KEY / VYNFY_API_KEY in its .env.
+SEND_APPLICANT_LEAD_CONFIRMATION = env_bool("SEND_APPLICANT_LEAD_CONFIRMATION", default=False)
+SEND_APPLICANT_LEAD_SMS = env_bool("SEND_APPLICANT_LEAD_SMS", default=False)
+# Master switch for ALL outbound SMS on lead capture. Must be explicitly enabled
+# because VynfySMSDispatcher performs a real HTTP POST whenever VYNFY_API_KEY is
+# configured, and SMS costs money.
+LEAD_ALERT_SMS_ENABLED = env_bool("LEAD_ALERT_SMS_ENABLED", default=False)
+NOTIFY_ASSIGNEE_ON_LEAD_ASSIGNED = env_bool("NOTIFY_ASSIGNEE_ON_LEAD_ASSIGNED", default=True)
+
+# --- Team broadcast on lead submission (Sales reps + superusers) ---
+# Emails every active Sales representative and platform superuser when a new
+# InstitutionalLead is captured (landing page, ambassador, in-portal, or admin).
+NOTIFY_TEAM_ON_NEW_LEAD_EMAIL = env_bool("NOTIFY_TEAM_ON_NEW_LEAD_EMAIL", default=True)
+LEAD_ALERT_INCLUDE_SUPERUSERS = env_bool("LEAD_ALERT_INCLUDE_SUPERUSERS", default=True)
+# Comma-separated role names, e.g. LEAD_ALERT_ROLES="SALES,ADMIN".
+# Plain tenant ADMINs are deliberately NOT included by default.
+LEAD_ALERT_ROLES = tuple(
+    role.strip().upper()
+    for role in os.environ.get("LEAD_ALERT_ROLES", "SALES").split(",")
+    if role.strip()
+)
+# "brevo" (direct Brevo transactional API) or "django" (EMAIL_BACKEND / Anymail).
+# Tests must use "django" so sends land in mail.outbox instead of the live API.
+LEAD_ALERT_EMAIL_TRANSPORT = (
+    os.environ.get("LEAD_ALERT_EMAIL_TRANSPORT", "brevo").strip().lower()
+)
+# True -> dispatch the broadcast off the request thread; False -> send inline.
+LEAD_NOTIFICATIONS_ASYNC = env_bool("LEAD_NOTIFICATIONS_ASYNC", default=True)
 
 # ---------------------------------------------------------------------------
 # Portal URL Configuration
@@ -565,6 +594,9 @@ VYNFY_WEBHOOK_SECRET = os.environ.get("VYNFY_WEBHOOK_SECRET", "")
 VYNFY_SENDER_ID = os.environ.get("VYNFY_SENDER_ID", "GenesisOs")
 VYNFY_SANDBOX = env_bool("VYNFY_SANDBOX", default=False)
 SMS_GATEWAY = os.environ.get("SMS_GATEWAY", "vynfy").lower()
+MARKETING_SALES_CAMPAIGN_RECIPIENT_LIMIT = max(
+    1, env_int("MARKETING_SALES_CAMPAIGN_RECIPIENT_LIMIT", 50)
+)
 
 import base64
 HUBTEL_CLIENT_ID = os.environ.get("HUBTEL_CLIENT_ID", "")

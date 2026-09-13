@@ -1,0 +1,133 @@
+/* Genesis OS — SMS campaign composer panel (Django Admin). */
+
+.genesis-campaign-panel h2 {
+    margin-bottom: 0.75rem;
+}
+
+.genesis-campaign-panel-body {
+    padding: 0.75rem 1rem 1.25rem;
+}
+
+.genesis-campaign-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    align-items: center;
+    margin-bottom: 1rem;
+}
+
+.genesis-campaign-actions #genesis-test-phone {
+    min-width: 220px;
+    padding: 0.4rem 0.6rem;
+    border: 1px solid #cbd5e1;
+    border-radius: 4px;
+}
+
+.genesis-campaign-hint {
+    color: #64748b;
+    font-size: 0.85rem;
+}
+
+.genesis-campaign-metrics {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+    gap: 0.5rem;
+    margin-bottom: 1rem;
+}
+
+.genesis-metric {
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 6px;
+    padding: 0.5rem 0.75rem;
+}
+
+.genesis-metric-label {
+    display: block;
+    color: #64748b;
+    font-size: 0.7rem;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+}
+
+.genesis-metric-value {
+    display: block;
+    color: #0f172a;
+    font-size: 1.1rem;
+    font-weight: 700;
+}
+
+.genesis-campaign-status {
+    margin: 0 0 0.75rem;
+    padding: 0.5rem 0.75rem;
+    border-left: 4px solid #cbd5e1;
+    background: #f8fafc;
+    border-radius: 0 4px 4px 0;
+    color: #334155;
+}
+
+.genesis-campaign-status.is-ok { border-left-color: #10b981; }
+.genesis-campaign-status.is-warning { border-left-color: #f59e0b; }
+.genesis-campaign-status.is-error { border-left-color: #ef4444; }
+.genesis-campaign-status.is-pending { border-left-color: #0ea5e9; }
+
+.genesis-campaign-samples {
+    width: 100%;
+    border-collapse: collapse;
+    margin-bottom: 1rem;
+}
+
+.genesis-campaign-samples th,
+.genesis-campaign-samples td {
+    border: 1px solid #e2e8f0;
+    padding: 0.45rem 0.6rem;
+    text-align: left;
+    vertical-align: top;
+    font-size: 0.85rem;
+}
+
+.genesis-campaign-samples th {
+    background: #f1f5f9;
+    color: #334155;
+}
+
+.genesis-campaign-tags ul {
+    margin: 0.35rem 0 0.5rem 1.1rem;
+}
+
+.genesis-campaign-tags code {
+    background: #f1f5f9;
+    padding: 1px 4px;
+    border-radius: 3px;
+}
+
+/* Segment checkbox pills (MarketingCampaignAdminForm widgets). */
+.genesis-segment-pill {
+    display: inline-flex;
+    flex-wrap: wrap;
+    gap: 0.35rem;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+}
+
+.genesis-segment-pill li {
+    margin: 0;
+}
+
+.genesis-segment-pill label {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    background: #f8fafc;
+    border: 1px solid #cbd5e1;
+    border-radius: 999px;
+    padding: 0.25rem 0.7rem;
+    font-size: 0.85rem;
+    cursor: pointer;
+}
+
+.genesis-segment-pill input:checked + span,
+.genesis-segment-pill input:checked ~ label {
+    font-weight: 700;
+}

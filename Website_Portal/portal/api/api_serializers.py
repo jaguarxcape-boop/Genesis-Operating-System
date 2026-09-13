@@ -39,8 +39,8 @@ class UserSerializer(serializers.ModelSerializer):
 
 class StudentProfileSummarySerializer(serializers.ModelSerializer):
     """Lightweight student profile — included inside /api/auth/me/ for student users."""
-    form_name = serializers.CharField(source='form.name', read_only=True)
-    department_name = serializers.CharField(source='department.name', read_only=True)
+    form_name = serializers.SerializerMethodField()
+    department_name = serializers.SerializerMethodField()
 
     class Meta:
         model = StudentProfile
@@ -51,6 +51,14 @@ class StudentProfileSummarySerializer(serializers.ModelSerializer):
             'gender',
             'is_active',
         ]
+
+    def get_form_name(self, obj):
+        form = obj.current_form
+        return form.name if form else None
+
+    def get_department_name(self, obj):
+        department = obj.current_department
+        return department.name if department else None
 
 
 class StaffProfileSummarySerializer(serializers.ModelSerializer):

@@ -6,10 +6,10 @@ Pre-lawyer review draft based on current founder instructions. This document sho
 
 This School Service Agreement (the "Agreement") is entered into between:
 
-- Blue Orbit Solutions Limited, a registered company operating the GenesisOs school-management platform ("GenesisOs"); and
+- GenesisOs, a subsidiary of Red Orbit Solutions Limited, operating the GenesisOs school-management platform ("GenesisOs"); and
 - the school identified in the applicable order form, onboarding form, or subscription record (the "School").
 
-GenesisOs is operated as a product, brand, or business line of Blue Orbit Solutions Limited. The final customer-signing version should include Blue Orbit Solutions Limited's registration number, registered office, tax identification details, notice address, and authorised signatory details.
+GenesisOs is a subsidiary of Red Orbit Solutions Limited. The final customer-signing version should include GenesisOs's registration number, registered office, tax identification details, notice address, and authorised signatory details.
 
 ## 2. Agreement Structure and Order of Precedence
 
@@ -95,11 +95,11 @@ GenesisOs retains ownership of its software, platform, source code, documentatio
 
 The first launch may be provided free of charge where GenesisOs expressly confirms this in writing or in the applicable order form. During a free launch, the School will not owe subscription fees unless a paid feature, paid service, implementation fee, or other charge is separately agreed in writing.
 
-After the free launch or where a paid subscription applies, the expected commercial model is a per-student, per-month fee, unless a different model is stated in the order form or invoice.
+After the free launch or where a paid subscription applies, the expected commercial model is a per-student, per-term fee, unless a different model is stated in the order form or invoice.
 
 The order form or invoice should specify:
 
-- price per student per month
+- price per student per term
 - billing start date
 - billing cycle
 - taxes, levies, or VAT treatment where applicable
@@ -174,7 +174,7 @@ The final customer-signing version should specify the chosen court, venue, media
 
 ## 16. Notices
 
-Formal notices should be sent to the notice details stated in the order form or onboarding record. GenesisOs's final notice details should include Blue Orbit Solutions Limited's registered office, email address, and authorised contact.
+Formal notices should be sent to the notice details stated in the order form or onboarding record. GenesisOs's final notice details should include its registered office, email address, and authorised contact.
 
 Operational notices may be sent through the platform, email, or other reasonable channels used for account administration.
 

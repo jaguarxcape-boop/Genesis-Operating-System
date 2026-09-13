@@ -58,6 +58,11 @@ class InstitutionalLead(models.Model):
         verbose_name = "Institutional Lead"
         verbose_name_plural = "Institutional Leads"
         ordering = ['-created_at']
+        indexes = [
+            models.Index(fields=['status', '-created_at'], name='lead_status_created_idx'),
+            models.Index(fields=['assigned_to', 'status'], name='lead_assignee_status_idx'),
+            models.Index(fields=['next_follow_up_date'], name='lead_followup_idx'),
+        ]
 
     def __str__(self):
         return f"{self.school_name} ({self.status})"
@@ -77,6 +82,7 @@ class LeadActivity(models.Model):
         WHATSAPP = 'WHATSAPP', 'WhatsApp'
         EMAIL = 'EMAIL', 'Email'
         MEETING = 'MEETING', 'Meeting'
+        DEMO = 'DEMO', 'Demo / Walkthrough'
         NOTE = 'NOTE', 'Note'
 
     lead = models.ForeignKey(InstitutionalLead, on_delete=models.CASCADE, related_name='activities')
@@ -94,3 +100,173 @@ class LeadActivity(models.Model):
 
     def __str__(self):
         return f"{self.get_activity_type_display()} on {self.lead.school_name}"
+
+
+class MarketingCampaign(models.Model):
+    """
+    A targeted SMS marketing campaign built from dynamically resolved segments of
+    ``InstitutionalLead`` records.
+
+    This model intentionally NEVER alters the ``InstitutionalLead`` schema: audience
+    selection is resolved at runtime (including demo activity, via an ``Exists``
+    subquery against ``LeadActivity``) so the CRM model remains untouched.
+    """
+
+    class StatusChoices(models.TextChoices):
+        DRAFT = 'DRAFT', 'Draft'
+        QUEUED = 'QUEUED', 'Queued for Dispatch'
+        PROCESSING = 'PROCESSING', 'Processing'
+        COMPLETED = 'COMPLETED', 'Completed'
+        PAUSED_FAILED = 'PAUSED_FAILED', 'Paused on Failure'
+
+    title = models.CharField(max_length=255)
+    sender_id = models.CharField(
+        max_length=11,
+        default="GenesisOs",
+        help_text="Approved Vynfy Sender ID (max 11 characters).",
+    )
+
+    # --- Audience Segmentation (no schema changes on InstitutionalLead) ---
+    target_statuses = models.JSONField(
+        default=list,
+        blank=True,
+        help_text="List of status choices e.g. ['PENDING', 'APPROVED']",
+    )
+    target_lead_sources = models.JSONField(
+        default=list,
+        blank=True,
+        help_text="List of lead sources e.g. ['WEBSITE', 'REFERRAL']",
+    )
+    target_institution_levels = models.JSONField(
+        default=list,
+        blank=True,
+        help_text="List of institution level keys e.g. ['basic', 'jhs']",
+    )
+    target_lead_ids = models.JSONField(
+        default=list,
+        blank=True,
+        help_text=(
+            "Explicit InstitutionalLead IDs captured from the "
+            "'Create Targeted SMS Campaign from Selected' admin action. "
+            "When populated, these leads are targeted directly and the other "
+            "segment filters are ignored."
+        ),
+    )
+    only_with_demo_activity = models.BooleanField(
+        default=False,
+        help_text="Only include leads with a logged demo/meeting activity",
+    )
+
+    message_template = models.TextField(
+        help_text="SMS text with merge tags: {school_name}, {subdomain}, {location}, {contact_email}",
+    )
+
+    status = models.CharField(
+        max_length=20,
+        choices=StatusChoices.choices,
+        default=StatusChoices.DRAFT,
+    )
+
+    total_matched = models.PositiveIntegerField(default=0)
+    total_sent = models.PositiveIntegerField(default=0)
+    total_failed = models.PositiveIntegerField(default=0)
+
+    created_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        null=True,
+        blank=True,
+        on_delete=models.SET_NULL,
+        related_name='marketing_campaigns',
+    )
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        verbose_name = "Marketing Campaign"
+        verbose_name_plural = "Marketing Campaigns"
+        ordering = ['-created_at']
+
+    def __str__(self):
+        return f"{self.title} ({self.status})"
+
+    @property
+    def progress_percent(self):
+        """Returns an integer percentage of processed recipients (0-100)."""
+        if not self.total_matched:
+            return 0
+        processed = min(self.total_sent + self.total_failed, self.total_matched)
+        return int(round((processed / self.total_matched) * 100))
+
+    @property
+    def target_summary(self):
+        """Human readable summary of the configured audience segment."""
+        parts = []
+
+        if self.target_lead_ids:
+            parts.append(f"{len(self.target_lead_ids)} hand-picked lead(s)")
+
+        if self.target_statuses:
+            labels = dict(InstitutionalLead.StatusChoices.choices)
+            parts.append("Status: " + ", ".join(labels.get(s, s) for s in self.target_statuses))
+
+        if self.target_lead_sources:
+            labels = dict(InstitutionalLead.LeadSourceChoices.choices)
+            parts.append("Source: " + ", ".join(labels.get(s, s) for s in self.target_lead_sources))
+
+        if self.target_institution_levels:
+            labels = dict(InstitutionalLead.InstitutionLevelChoices.choices)
+            parts.append("Level: " + ", ".join(labels.get(s, s) for s in self.target_institution_levels))
+
+        if self.only_with_demo_activity:
+            parts.append("Demo activity only")
+
+        return " • ".join(parts) if parts else "All leads"
+
+
+class CampaignRecipientLog(models.Model):
+    """
+    Per-recipient audit trail for a :class:`MarketingCampaign` dispatch.
+
+    Records the exact rendered message, provider task id and delivery outcome so
+    telco spend can be reconciled and the CRM timeline can be reconstructed.
+    """
+
+    class StatusChoices(models.TextChoices):
+        QUEUED = 'QUEUED', 'Queued'
+        SENT = 'SENT', 'Sent'
+        FAILED = 'FAILED', 'Failed'
+
+    campaign = models.ForeignKey(
+        MarketingCampaign,
+        on_delete=models.CASCADE,
+        related_name='recipients',
+    )
+    lead = models.ForeignKey(
+        InstitutionalLead,
+        on_delete=models.CASCADE,
+        related_name='campaign_dispatches',
+    )
+    phone_number = models.CharField(max_length=20)
+    rendered_message = models.TextField()
+    status = models.CharField(
+        max_length=20,
+        choices=StatusChoices.choices,
+        default=StatusChoices.QUEUED,
+    )
+    task_id = models.CharField(
+        max_length=100,
+        blank=True,
+        null=True,
+        help_text="Vynfy task ID",
+    )
+    error_message = models.TextField(blank=True, null=True)
+    sent_at = models.DateTimeField(null=True, blank=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        verbose_name = "Campaign Recipient"
+        verbose_name_plural = "Campaign Recipients"
+        ordering = ['-created_at']
+
+    def __str__(self):
+        return f"{self.lead.school_name} → {self.phone_number} [{self.status}]"

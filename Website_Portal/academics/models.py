@@ -439,10 +439,13 @@ class AcademicTerm(TenantAwareModel):
         attempting_report_release = bool(self.report_cards_released)
 
         if attempting_results_release or attempting_report_release:
-            completed_exists = GradeResult.objects.filter(
-                term=self,
-                entry_status=GradeResult.EntryStatus.COMPLETE,
-            ).exists()
+            completed_exists = (
+                self.pk is not None
+                and GradeResult.objects.filter(
+                    term=self,
+                    entry_status__in=GradeResult.RELEASED_STATUSES,
+                ).exists()
+            )
 
             if not completed_exists:
                 raise ValidationError({
@@ -838,6 +841,13 @@ class GradeResult(TenantAwareModel):
         IN_PROGRESS = 'IN_PROGRESS', 'In Progress'
         COMPLETE = 'COMPLETE', 'Complete (Draft)'
         FINALIZED = 'FINALIZED', 'Finalized (Approved)'
+
+    # Canonical sequence of statuses that represent released/student-visible results.
+    # Use this in all student-facing queries instead of hard-coding individual statuses.
+    RELEASED_STATUSES = (
+        EntryStatus.COMPLETE,
+        EntryStatus.FINALIZED,
+    )
 
     RAW_SCORE_FIELDS = ('test_1', 'group_work', 'test_2', 'project_work', 'exam_score')
 

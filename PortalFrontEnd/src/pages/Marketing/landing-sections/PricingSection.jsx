@@ -1,5 +1,7 @@
-import React, { useState } from 'react';
-import { Check, X, Info } from 'lucide-react';
+import React, { useEffect, useState } from 'react';
+import { Check, X, Info, AlertCircle } from 'lucide-react';
+import GenesisLoader from '../../../components/Common/GenesisLoader';
+import { fetchSubscriptionCatalog, buildPlanCards } from './subscriptionCatalog';
 
 function FeatureItem({ feature, accentColor }) {
   const [isOpen, setIsOpen] = useState(false);
@@ -63,98 +65,34 @@ function FeatureItem({ feature, accentColor }) {
 }
 
 export default function PricingSection({ onBookDemo }) {
-  const tiers = [
-    {
-      name: 'Core',
-      price: 'GH₵ 10',
-      period: '/ student / term',
-      example: 'e.g., GH₵ 3,000 / term for 300 students',
-      description: 'Digitise your school\'s essentials.',
-      promise: 'You manage it digitally.',
-      features: [
-        { text: 'Student Information System', included: true },
-        { text: 'Staff Management', included: true },
-        { text: 'Grades & Report Cards', included: true },
-        { text: 'AI-Assisted Grade Entry', subtext: 'Extract grades from photos or upload Excel sheets', included: true },
-        { text: 'Digital Attendance', included: true },
-        { text: 'Basic Fee Management', included: true },
-        { text: 'Attendance SMS', included: true },
-        { text: 'Mass Email', included: true },
-        { text: 'Free Setup & Training', included: true },
-        { text: 'Standard Support', included: true },
-      ],
-      saves: 'Paperwork • Manual records • Repeated data entry • Time',
-      convenience: [
-        { role: 'Teachers', desc: 'Access and manage records digitally' },
-        { role: 'Parents', desc: 'Stay informed through attendance alerts' },
-        { role: 'Students', desc: 'Digitally organised school records' },
-        { role: 'Administrators', desc: 'Find information instantly' },
-        { role: 'School', desc: 'One connected digital system' },
-      ],
-      popular: false,
-      buttonText: 'Start Free Trial',
-      accentColor: '#334155'
-    },
-    {
-      name: 'Convenience',
-      price: 'GH₵ 15',
-      period: '/ student / term',
-      example: 'e.g., GH₵ 4,500 / term for 300 students',
-      description: 'Automate routine work and keep your school connected.',
-      promise: 'GenesisOS does more of it for you.',
-      features: [
-        { text: 'Everything in Core', subtext: 'All features from the Core tier are included', included: true },
-        { text: 'Online Fee Payments', subtext: 'Accept school-fee payments online through Paystack', included: true },
-        { text: 'Automatic Payment Recording', subtext: 'Payments are automatically reconciled against student accounts', included: true },
-        { text: 'Parent & Student Portals', subtext: 'Dedicated interactive dashboards for students and parents', included: true },
-        { text: 'Automated Parent Communications', subtext: 'Automatically notify parents about school announcements and activities', included: true },
-        { text: 'Digital Clearances', subtext: 'Digitise the end-of-term student clearance process without paper sign-offs', included: true },
-        { text: 'Advanced Academic Management', subtext: 'Student rankings, mock examinations, and academic performance analysis', included: true },
-        { text: 'Priority Support', subtext: 'Get fast-tracked help from our support team via dedicated WhatsApp and email channels', included: true },
-      ],
-      saves: 'Manual grade entry • Payment queues • Payment chasing • Repetitive communication • Administrative work',
-      convenience: [
-        { role: 'Teachers', desc: 'Upload grades instead of typing them one by one' },
-        { role: 'Parents', desc: 'Pay fees and access information from anywhere' },
-        { role: 'Students', desc: 'Access school services digitally' },
-        { role: 'Administrators', desc: 'Payments and routine processes happen automatically' },
-        { role: 'School', desc: 'Collect fees and communicate without constant human intervention' },
-      ],
-      popular: true,
-      buttonText: 'Start Free Trial',
-      accentColor: '#06b6d4'
-    },
-    {
-      name: 'Intelligence',
-      price: 'GH₵ 25',
-      period: '/ student / term',
-      example: 'e.g., GH₵ 7,500 / term for 300 students',
-      description: 'Know what is happening across your school.',
-      promise: 'GenesisOS helps you know what to do next.',
-      features: [
-        { text: 'Everything in Convenience', subtext: 'All features from the Convenience tier are included', included: true },
-        { text: 'Advanced School Analytics', subtext: 'Deep insights into school performance, finance, and attendance trends', included: true },
-        { text: 'Student Performance Alerts', subtext: 'Automatically identify students who are falling behind academically', included: true },
-        { text: 'Academic Performance Insights', subtext: 'Identify performance trends across students, classes and subjects', included: true },
-        { text: 'Financial Insights & Reporting', subtext: 'Advanced financial intelligence & reporting', included: true },
-        { text: 'Staff Payroll Management*', subtext: 'Automate monthly staff salary calculations, deductions, and generate digital payslips', comingSoon: true, included: true },
-        { text: 'Custom School Domain', subtext: "Use your school's own domain for the GenesisOS portal", included: true },
-        { text: 'Dedicated Account Manager', subtext: "A named GenesisOS representative who helps your school with onboarding, adoption and ongoing support", included: true },
-        { text: 'Inter-School Debt Check*', subtext: "Identify outstanding school obligations reported by participating schools when processing a new admission", comingSoon: true, included: true },
-      ],
-      saves: 'Manual analysis • Report compilation • Data hunting • Financial reconciliation • Management time',
-      convenience: [
-        { role: 'Teachers', desc: 'Know which students need attention' },
-        { role: 'Parents', desc: 'Gain greater visibility into their child\'s progress' },
-        { role: 'Students', desc: 'Get earlier academic intervention' },
-        { role: 'Administrators', desc: 'See trends without manually compiling reports' },
-        { role: 'School Leadership', desc: 'Know what needs attention and act earlier' },
-      ],
-      popular: false,
-      buttonText: 'Book a Demo',
-      accentColor: '#6366f1'
-    }
-  ];
+  const [catalogState, setCatalogState] = useState({ status: 'loading', tiers: [] });
+
+  // Packages (name, seat price, included features) are fetched from the same
+  // subscription catalog that seeds the backend, so the landing page can never
+  // advertise a tier the platform does not actually grant.
+  useEffect(() => {
+    const controller = new AbortController();
+    let cancelled = false;
+
+    (async () => {
+      try {
+        const catalog = await fetchSubscriptionCatalog(controller.signal);
+        if (cancelled) return;
+        setCatalogState({ status: 'ready', tiers: buildPlanCards(catalog) });
+      } catch (err) {
+        if (cancelled || err?.name === 'AbortError') return;
+        console.error('[PricingSection] Failed to load subscription catalog:', err);
+        setCatalogState({ status: 'error', tiers: [] });
+      }
+    })();
+
+    return () => {
+      cancelled = true;
+      controller.abort();
+    };
+  }, []);
+
+  const tiers = catalogState.tiers;
 
   return (
     <section id="pricing" style={{
@@ -193,6 +131,45 @@ export default function PricingSection({ onBookDemo }) {
           justifyContent: 'center',
           alignItems: 'stretch'
         }}>
+          {catalogState.status === 'loading' && (
+            <div style={{ minHeight: '320px', position: 'relative', width: '100%' }}>
+              <GenesisLoader loading={true} message="Loading packages..." />
+            </div>
+          )}
+
+          {catalogState.status === 'error' && (
+            <div style={{
+              width: '100%',
+              maxWidth: '560px',
+              margin: '0 auto',
+              textAlign: 'center',
+              padding: '3rem 1.5rem',
+              background: 'rgba(255,255,255,0.03)',
+              border: '1px solid rgba(255,255,255,0.08)',
+              borderRadius: '16px'
+            }}>
+              <AlertCircle size={28} color="#f59e0b" />
+              <p style={{ color: '#cbd5e1', fontSize: '1rem', lineHeight: 1.6, margin: '1rem 0 1.5rem' }}>
+                We couldn't load the latest packages right now. Please refresh the page, or book a demo and we'll walk you through pricing.
+              </p>
+              <button
+                onClick={onBookDemo}
+                style={{
+                  padding: '0.85rem 1.75rem',
+                  borderRadius: '8px',
+                  border: 'none',
+                  background: 'linear-gradient(135deg, #06b6d4, #3b82f6)',
+                  color: 'white',
+                  fontSize: '1rem',
+                  fontWeight: '600',
+                  cursor: 'pointer'
+                }}
+              >
+                Book a Demo
+              </button>
+            </div>
+          )}
+
           {tiers.map((tier, index) => (
             <div key={index} style={{
               flex: '1 1 340px',

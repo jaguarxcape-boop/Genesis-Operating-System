@@ -14,7 +14,12 @@ from academics.models import (
     ClassTeacherRemark, GradeResult
 )
 from staff.models import SubjectAssignment, FormAssignment
-from attendance.models import StudentAttendanceRecord, SchoolCalendarDay
+from attendance.models import (
+    StudentAttendanceRecord,
+    SchoolCalendarDay,
+    get_student_attendance_counts,
+    compute_attendance_percentage,
+)
 # from finance.models import StudentLedgerAccount (Finance module disabled)
 from portal.utils.clearance import get_student_clearance
 from portal.api.api_serializers import StudentProfileSummarySerializer
@@ -77,23 +82,17 @@ class StudentProfileView(APIView):
                 'status': 'Current' if enr.is_current else 'Previous'
             })
 
-        # 6. Attendance Calculation
+        # 6. Attendance Calculation (canonical: current records only, attended / open days)
         attendance_summary = None
         if active_term and current_enrollment:
-            records = StudentAttendanceRecord.objects.filter(
-                session__term=active_term,
-                student=student,
-                is_current=True,
-            )
-            present = records.filter(attendance_status='PRESENT').count()
-            late = records.filter(attendance_status='LATE').count()
-            absent = records.filter(attendance_status='ABSENT').count()
-            total_possible = SchoolCalendarDay.objects.filter(term=active_term, day_status='OPEN').count()
-            rate = ((present + late) / total_possible * 100) if total_possible > 0 else 0
-            
+            counts = get_student_attendance_counts(student, active_term)
+            rate = compute_attendance_percentage(counts['attended_days'], counts['open_days'])
             attendance_summary = {
-                'present': present, 'absent': absent, 'late': late,
-                'rate': round(rate, 1), 'total_possible': total_possible
+                'present': counts['present'],
+                'absent': counts['absent'],
+                'late': counts['late'],
+                'rate': round(rate, 1),
+                'total_possible': counts['open_days'],
             }
 
         return Response({
@@ -175,8 +174,10 @@ class StudentProfileView(APIView):
 class StudentAttendanceView(APIView):
     permission_classes = [IsAuthenticated, IsAcademicSessionActive]
     def get(self, request):
+        if not hasattr(request.user, 'student_profile'):
+            return Response({'detail': 'No student profile found.'}, status=status.HTTP_404_NOT_FOUND)
         student = request.user.student_profile
-        records = StudentAttendanceRecord.objects.filter(student=student).select_related('session__calendar_day', 'session__term').order_by('-session__calendar_day__date')
+        records = StudentAttendanceRecord.objects.filter(student=student, is_current=True).select_related('session__calendar_day', 'session__term').order_by('-session__calendar_day__date')
         
         attendance = [
             {
@@ -191,6 +192,8 @@ class StudentAttendanceView(APIView):
 class StudentSubjectsView(APIView):
     permission_classes = [IsAuthenticated, IsAcademicSessionActive]
     def get(self, request):
+        if not hasattr(request.user, 'student_profile'):
+            return Response({'detail': 'No student profile found.'}, status=status.HTTP_404_NOT_FOUND)
         student = request.user.student_profile
         enrollment = student.enrollments.filter(is_current=True).first()
         if not enrollment:
@@ -217,6 +220,8 @@ class StudentResultsView(APIView):
     permission_classes = [IsAuthenticated, IsAcademicSessionActive]
     def get(self, request):
         from django.db.models import Count, Q
+        if not hasattr(request.user, 'student_profile'):
+            return Response({'detail': 'No student profile found.'}, status=status.HTTP_404_NOT_FOUND)
         student = request.user.student_profile
         
         # --- Clearance Check ---
@@ -237,8 +242,7 @@ class StudentResultsView(APIView):
         ).select_related('term__year', 'subject').order_by('-term__year__year', '-term__id', 'subject__name')
         
         # Industry Standard: Only show terms with at least one COMPLETE grade result
-        # This prevents empty/placeholder terms while allowing in-progress data to be viewed
-        complete_grades = all_grades.filter(entry_status='COMPLETE')
+        complete_grades = all_grades.filter(entry_status__in=GradeResult.RELEASED_STATUSES)
         
         if not complete_grades.exists():
             # Fallback: If no complete grades exist, show terms with any grades (data entry in progress)
@@ -296,6 +300,8 @@ class StudentResultsView(APIView):
 class StudentRemarksView(APIView):
     permission_classes = [IsAuthenticated, IsAcademicSessionActive]
     def get(self, request):
+        if not hasattr(request.user, 'student_profile'):
+            return Response({'detail': 'No student profile found.'}, status=status.HTTP_404_NOT_FOUND)
         student = request.user.student_profile
         remarks = ClassTeacherRemark.objects.filter(student=student).select_related('term__year', 'form_assignment__teacher__user').order_by('-term__year__year', '-term__id')
         return Response({'remarks': [
@@ -376,14 +382,27 @@ class StudentAnalyticsView(APIView):
             student = user.student_profile
         elif getattr(user, 'role', '') == 'PARENT':
             from ..models import StudentProfile
-            student = StudentProfile.objects.filter(guardian_email=user.email).first()
+            parent_email = (getattr(user, 'email', '') or '').strip()
+            student = (
+                StudentProfile.objects.filter(guardian_email__iexact=parent_email).first()
+                if parent_email
+                else None
+            )
             if not student:
                 return Response({'detail': 'No student profile linked to this guardian account.'}, status=404)
         elif getattr(user, 'role', '') in ('ADMIN', 'STAFF'):
             student_id = request.query_params.get('student_id')
             if not student_id:
                 return Response({'detail': 'student_id parameter required for administrative access.'}, status=400)
-            student = get_object_or_404(StudentProfile, id=student_id)
+            try:
+                student_id = int(student_id)
+            except (TypeError, ValueError):
+                return Response({'detail': 'Invalid student_id parameter.'}, status=400)
+            # Security: administrative lookups must stay within the caller's tenant.
+            student_qs = StudentProfile.objects.all()
+            if getattr(user, 'school_id', None):
+                student_qs = student_qs.filter(school_id=user.school_id)
+            student = get_object_or_404(student_qs, id=student_id)
         else:
             return Response({'detail': 'Unauthorized role for analytics access.'}, status=403)
 

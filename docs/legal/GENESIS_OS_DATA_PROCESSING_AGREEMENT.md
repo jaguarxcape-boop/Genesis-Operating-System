@@ -4,7 +4,7 @@ Pre-lawyer review draft based on current founder instructions. This document sho
 
 ## 1. Parties and Roles
 
-This Data Processing Agreement (the "DPA") is entered into between Blue Orbit Solutions Limited, operating the GenesisOs platform ("GenesisOs"), and the School.
+This Data Processing Agreement (the "DPA") is entered into between GenesisOs, a subsidiary of Red Orbit Solutions Limited ("GenesisOs"), and the School.
 
 For School Data, the School is the controller or equivalent decision-making party because it determines the purposes and means of processing school-related personal data. GenesisOs acts as processor or service provider by processing School Data on the School's behalf and according to the School's documented instructions.
 

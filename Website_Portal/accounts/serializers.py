@@ -147,6 +147,7 @@ class TenantTokenObtainPairSerializer(TokenObtainPairSerializer):
             
             # Generate a random 4-digit code
             code = f"{random.randint(0, 9999):04d}"
+            print(f"\n[DEV TESTING] OTP CODE GENERATED: {code}\n")
             hashed_code = make_password(code)
             
             ph = self.user.admin_profile.phone_number

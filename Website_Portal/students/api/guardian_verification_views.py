@@ -28,11 +28,35 @@ class RequestGuardianEmailVerificationView(APIView):
         if hasattr(user, 'student_profile'):
             student = user.student_profile
         elif user.role == 'PARENT':
+            parent_email = (getattr(user, 'email', '') or '').strip().lower()
+            if not parent_email:
+                return Response(
+                    {"detail": "Parent account does not have a valid email address configured."},
+                    status=status.HTTP_400_BAD_REQUEST
+                )
             student_id = request.data.get('student_id')
             if student_id:
-                student = StudentProfile.objects.filter(id=student_id).first()
-            if not student:
-                student = StudentProfile.objects.filter(guardian_email=user.email).first()
+                if not StudentProfile.objects.filter(id=student_id).exists():
+                    return Response(
+                        {"detail": "Student profile not found."},
+                        status=status.HTTP_404_NOT_FOUND
+                    )
+                student = StudentProfile.objects.filter(
+                    id=student_id,
+                    guardian_email__iexact=parent_email
+                ).first()
+                if not student:
+                    return Response(
+                        {"detail": "You are not authorized to access this student's guardian verification."},
+                        status=status.HTTP_403_FORBIDDEN
+                    )
+            else:
+                student = StudentProfile.objects.filter(guardian_email__iexact=parent_email).first()
+                if not student:
+                    return Response(
+                        {"detail": "No associated student profile found."},
+                        status=status.HTTP_404_NOT_FOUND
+                    )
 
         if not student:
             return Response({"detail": "No associated student profile found."}, status=status.HTTP_404_NOT_FOUND)
@@ -181,11 +205,35 @@ class VerifyGuardianEmailOTPView(APIView):
         if hasattr(user, 'student_profile'):
             student = user.student_profile
         elif user.role == 'PARENT':
+            parent_email = (getattr(user, 'email', '') or '').strip().lower()
+            if not parent_email:
+                return Response(
+                    {"detail": "Parent account does not have a valid email address configured."},
+                    status=status.HTTP_400_BAD_REQUEST
+                )
             student_id = request.data.get('student_id')
             if student_id:
-                student = StudentProfile.objects.filter(id=student_id).first()
-            if not student:
-                student = StudentProfile.objects.filter(guardian_email=user.email).first()
+                if not StudentProfile.objects.filter(id=student_id).exists():
+                    return Response(
+                        {"detail": "Student profile not found."},
+                        status=status.HTTP_404_NOT_FOUND
+                    )
+                student = StudentProfile.objects.filter(
+                    id=student_id,
+                    guardian_email__iexact=parent_email
+                ).first()
+                if not student:
+                    return Response(
+                        {"detail": "You are not authorized to access this student's guardian verification."},
+                        status=status.HTTP_403_FORBIDDEN
+                    )
+            else:
+                student = StudentProfile.objects.filter(guardian_email__iexact=parent_email).first()
+                if not student:
+                    return Response(
+                        {"detail": "No associated student profile found."},
+                        status=status.HTTP_404_NOT_FOUND
+                    )
 
         if not student:
             return Response({"detail": "No associated student profile found."}, status=status.HTTP_404_NOT_FOUND)

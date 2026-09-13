@@ -31,6 +31,67 @@ Genesis OS is a **multi-tenant SaaS school management platform** for Ghanaian JH
 | `portal` | Infrastructure: mixins, middleware, decorators, **monolith api_views.py (4099 lines)** |
 | `exams` | Mock exam management |
 
+### Sales CRM (`marketing`)
+
+Platform-level CRM for the Genesis OS sales team. `InstitutionalLead` deliberately
+does **not** extend `TenantAwareModel` (it has no `school` FK) — leads are the
+prospects, not tenant data.
+
+| Piece | Location |
+|---|---|
+| Lead / activity models | `marketing/models.py` — `InstitutionalLead`, `LeadActivity` |
+| SMS campaign models | `marketing/models.py` — `MarketingCampaign`, `CampaignRecipientLog` |
+| Lifecycle state machine | `marketing/workflow.py` — `LEAD_TRANSITIONS`, `assert_transition` |
+| Portal API | `marketing/api_views.py`, `marketing/api_urls.py` |
+| Queryset scoping | `marketing/api_views.py` — `scope_leads_for()` |
+| Funnel analytics | `marketing/api_views.py` — `build_analytics()` |
+| Filtering | `marketing/filters.py` — `InstitutionalLeadFilter` |
+| SMS engine | `marketing/campaign_engine.py` — resolver / tokenizer / dispatch worker |
+| Tenant onboarding | `marketing/services.py` — `GenesisSeedingService.provision_new_tenant()` (idempotent) |
+| Lifecycle audit + assignment email | `marketing/signals.py` (wired via `MarketingConfig.ready()`) |
+| Frontend | `PortalFrontEnd/src/pages/Sales/**`, store `src/store/salesStore.js` |
+
+**Endpoints** (all under `/api/marketing/internal/`, guarded by `IsSalesOrAdmin`;
+`assign`, `provision` and campaign `launch` additionally require `IsAdminOrSuperuser`):
+`sales-leads/` (+ `assignees`, `assign`, `provision`), `lead-activities/`,
+`analytics/`, `profile/`, `campaigns/` (+ `preview`, `launch`, `recipients`).
+
+**Rules to preserve:**
+- Never add campaign-audience columns to `InstitutionalLead`; the engine resolves
+  audiences at dispatch time.
+- `marketing/workflow.py` and `PortalFrontEnd/src/pages/Sales/salesConstants.js`
+  mirror each other — change both together.
+- Sales accounts are platform-level (usually `school=None`), so use
+  `User.unfiltered_objects` when resolving assignable reps; the tenant-aware
+  `User.objects` manager hides them.
+
+### Lead notifications (`marketing`)
+
+`marketing/signals.py::notify_lead_created` fires on **create** and calls
+`LeadNotificationService.dispatch_all(lead, actor=...)`, which (1) e-mails every
+active Sales rep + platform superuser — the "team broadcast" — (2) writes the
+inbound audit `LeadActivity`, and (3) optionally e-mails the global admin /
+applicant and sends SMS (flag-gated).
+
+The signal is attached to the model rather than the views, so *every* entry point
+is covered: the public landing page (`LeadCaptureView`), ambassador referrals
+(`AmbassadorLeadViewSet`), the in-portal form (`SalesLeadViewSet`) and Django
+admin. `marketing/views.py` resolves the referral code **before** the INSERT so
+the alert states the correct source.
+
+| Setting | Default | Notes |
+|---|---|---|
+| `NOTIFY_TEAM_ON_NEW_LEAD_EMAIL` | `True` | Master switch for the team broadcast. |
+| `LEAD_ALERT_ROLES` | `SALES` | CSV of roles. Tenant `ADMIN`s are deliberately excluded. |
+| `LEAD_ALERT_INCLUDE_SUPERUSERS` | `True` | Superusers are matched separately because `User.save()` forces their `role` to `ADMIN`, so a role-only filter would drop them. |
+| `LEAD_ALERT_EMAIL_TRANSPORT` | `brevo` | `brevo` = direct Brevo API; `django` = `EMAIL_BACKEND`/Anymail. **Tests must use `django`**, otherwise sends bypass `mail.outbox` and hit the live API. |
+| `LEAD_NOTIFICATIONS_ASYNC` | `True` | Dispatches on a daemon thread; set `False` for deterministic tests. |
+| `LEAD_ALERT_SMS_ENABLED` | `False` | Master switch for **all** lead SMS. Keep `False`: `VynfySMSDispatcher` performs a real HTTP POST whenever `VYNFY_API_KEY` is configured. |
+| `SEND_APPLICANT_LEAD_CONFIRMATION`, `SEND_APPLICANT_LEAD_SMS` | `False` | Opt-in applicant messaging. |
+
+Tests live in `marketing/test_lead_notifications.py` (uses `SalesApiTestBase` and
+`mail.outbox`).
+
 ### Frontend Structure
 - State: Zustand stores (`authStore`, `tenantStore`, `academicStore`, `themeStore`, `archiveStore`)
 - API calls: Raw `fetch` (no Axios/React Query)

@@ -5,10 +5,11 @@
   background: rgba(2, 6, 23, 0.7);
   backdrop-filter: blur(4px);
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   justify-content: center;
   z-index: 1200;
-  padding: 20px;
+  padding: 20px 20px 100px 20px;
+  overflow-y: auto;
 }
 
 .comm-modal {
@@ -19,6 +20,7 @@
   border-radius: 14px;
   padding: 22px;
   box-shadow: 0 24px 60px rgba(0, 0, 0, 0.5);
+  margin: auto;
 }
 
 [data-theme='light'] .comm-modal,
@@ -32,6 +34,7 @@
   max-width: 760px;
   max-height: 82vh;
   overflow-y: auto;
+  padding-bottom: 80px;
 }
 
 .comm-modal-head {

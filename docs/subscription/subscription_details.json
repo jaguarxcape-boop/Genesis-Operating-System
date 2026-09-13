@@ -2,7 +2,7 @@
   "meta": {
     "schema_version": "1.0",
     "source": "local database",
-    "last_synchronized": "2026-09-04",
+    "last_synchronized": "2026-09-12",
     "note": "Feature codes are internal permission keys. The names and descriptions below are the customer-facing meanings. Attendance uses one canonical alert feature per channel; legacy attendance_sms and attendance_email aliases are not present in the database."
   },        
   "features": [
@@ -38,8 +38,8 @@
     {"value": "FAILED", "label": "Failed"},
     {"value": "VOID", "label": "Void"}
   ],
-  "pricing": {"currency": "GHS", "default_price_per_student": 10.00, "billing_cycle": "annual", "billing_model": "per student per year"},
-  "billing_engine": {"paystack": true, "invoice_reference_prefix": "GEN-SUB-", "callback_url": "https://genesisengine.org/admin/billing/callback", "annual_bill_formula": "active_student_count * price_per_student"},
+  "pricing": {"currency": "GHS", "default_price_per_student": 10.00, "billing_cycle": "term", "billing_model": "per student per term"},
+  "billing_engine": {"paystack": true, "invoice_reference_prefix": "GEN-SUB-", "callback_url": "https://genesisengine.org/admin/billing/callback", "term_bill_formula": "active_student_count * price_per_student"},
   "model_reference": [
     {"class": "SubscriptionFeature", "db_table": "portal_subscriptionfeature"},
     {"class": "SubscriptionPlan", "db_table": "portal_subscriptionplan"},

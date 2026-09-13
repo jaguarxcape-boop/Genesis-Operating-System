@@ -2,7 +2,7 @@
 
 Pre-lawyer review draft based on current founder instructions. This schedule should be reviewed and kept current before it is shared with schools as a final customer-facing document.
 
-GenesisOs is operated by Blue Orbit Solutions Limited. GenesisOs uses third-party services to host, store, email, monitor, and support the platform. These providers may process personal data only as needed to provide their services to GenesisOs.
+GenesisOs is a subsidiary of Red Orbit Solutions Limited. GenesisOs uses third-party services to host, store, email, monitor, and support the platform. These providers may process personal data only as needed to provide their services to GenesisOs.
 
 ## Launch Subprocessors
 

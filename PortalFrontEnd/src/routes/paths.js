@@ -34,6 +34,8 @@ export const PATHS = {
   SALES: {
     DASHBOARD: '/sales/dashboard',
     PROFILE: '/sales/profile',
+    CAMPAIGNS: '/sales/campaigns',
+    CAMPAIGN: (id = ':id') => `/sales/campaigns/${id}`,
   },
 
   // Ambassador Paths (e.g. user.role === 'AMBASSADOR')

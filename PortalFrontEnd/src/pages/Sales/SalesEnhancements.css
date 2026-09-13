@@ -1,0 +1,874 @@
+/* ==========================================================================
+   Sales module — Phase 2 additions.
+   All colours come from the global theme tokens in `styles/variables.css`,
+   so the module follows `[data-theme='dark'|'light']` automatically.
+   ========================================================================== */
+
+/* --- Header actions ------------------------------------------------------ */
+.sales-header-actions {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    flex-wrap: wrap;
+    min-width: 0;
+}
+
+.sales-btn-inline {
+    width: auto;
+    padding: 0.5rem 1rem;
+    white-space: nowrap;
+}
+
+.sales-btn-secondary {
+    background: var(--color-surface-hover);
+    color: var(--color-text-primary);
+    border: 1px solid var(--glass-border);
+    border-radius: 6px;
+    padding: 0.4rem 0.9rem;
+    font-size: 0.8125rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: var(--transition-fast);
+}
+
+.sales-btn-secondary:hover:not(:disabled) {
+    border-color: var(--primary-accent);
+    color: var(--primary-accent);
+}
+
+.sales-btn-secondary:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+/* --- Filters ------------------------------------------------------------- */
+.sales-filters {
+    /* Sticky so search + filters stay reachable while the board scrolls.
+       `top: 0` is correct even though the app navbar is also sticky at 0: the
+       scroll container is `.layout-content` (Layout.css:35-45), which already
+       begins below the navbar. Do NOT offset this by the navbar height. */
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    margin: 0 1rem 1rem;
+    padding: 0.75rem 1rem;
+    min-width: 0;
+    max-width: calc(100% - 2rem);
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    background: var(--glass-bg);
+    border: 1px solid var(--glass-border);
+    border-radius: 12px;
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+}
+
+.sales-filters.is-expanded {
+    position: relative;
+    top: auto;
+    z-index: 2;
+    background: var(--color-surface);
+    box-shadow: 0 18px 40px rgba(2, 6, 23, 0.22);
+}
+
+.sales-filters-row {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+    min-width: 0;
+}
+
+.sales-filters-search {
+    flex: 1 1 260px;
+    min-width: 200px;
+}
+
+.sales-filters-label {
+    font-size: 0.6875rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--color-text-muted);
+    margin-right: 0.25rem;
+}
+
+.sales-filters-toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    font-size: 0.8125rem;
+    color: var(--color-text-secondary);
+    cursor: pointer;
+    white-space: nowrap;
+}
+
+.sales-chip {
+    background: var(--color-surface-hover);
+    color: var(--color-text-secondary);
+    border: 1px solid var(--glass-border);
+    border-radius: 999px;
+    padding: 0.25rem 0.7rem;
+    font-size: 0.75rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: var(--transition-fast);
+}
+
+.sales-chip:hover {
+    border-color: var(--primary-accent);
+    color: var(--color-text-primary);
+}
+
+.sales-chip.active {
+    background: var(--card-bg-primary);
+    border-color: var(--primary-accent);
+    color: var(--primary-accent);
+}
+
+/* --- Shared inputs ------------------------------------------------------- */
+.sales-input {
+    background: var(--color-surface);
+    color: var(--color-text-primary);
+    border: 1px solid var(--glass-border);
+    border-radius: 6px;
+    padding: 0.4rem 0.55rem;
+    font-size: 0.8125rem;
+    font-family: inherit;
+    transition: var(--transition-fast);
+}
+
+.sales-input:focus {
+    outline: none;
+    border-color: var(--primary-accent);
+    box-shadow: 0 0 0 2px var(--card-bg-primary);
+}
+
+.sales-input::placeholder {
+    color: var(--color-text-light);
+}
+
+select.sales-input {
+    cursor: pointer;
+}
+
+.sales-textarea {
+    resize: vertical;
+    width: 100%;
+    min-height: 70px;
+}
+
+.sales-field-error {
+    display: block;
+    margin-top: 0.25rem;
+    font-size: 0.6875rem;
+    color: var(--color-danger);
+}
+
+.sales-visually-hidden {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+}
+
+/* --- Bulk actions bar ---------------------------------------------------- */
+.sales-bulk-bar {
+    margin: 0 1rem 0.75rem;
+    padding: 0.6rem 1rem;
+    max-width: calc(100% - 2rem);
+    box-sizing: border-box;
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    flex-wrap: wrap;
+}
+
+.sales-bulk-count {
+    font-size: 0.8125rem;
+    font-weight: 700;
+    color: var(--primary-accent);
+}
+
+.sales-bulk-field {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    font-size: 0.75rem;
+    color: var(--color-text-muted);
+}
+
+.sales-bulk-hint {
+    font-size: 0.75rem;
+    color: var(--color-text-light);
+}
+
+/* --- Pagination ---------------------------------------------------------- */
+.sales-pagination {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    flex-wrap: wrap;
+    padding: 0.75rem 1rem 1.5rem;
+    font-size: 0.8125rem;
+    color: var(--color-text-muted);
+}
+
+.sales-pagination-controls {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.sales-pagination-size {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    font-size: 0.75rem;
+}
+
+.sales-pagination-page {
+    min-width: 92px;
+    text-align: center;
+}
+
+/* --- Modal (Add lead) ---------------------------------------------------- */
+.sales-modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(2, 6, 23, 0.65);
+    backdrop-filter: blur(2px);
+    display: flex;
+    align-items: flex-start;
+    justify-content: center;
+    padding: 3rem 1rem;
+    z-index: 1200;
+    overflow-y: auto;
+}
+
+.sales-modal {
+    width: min(760px, 100%);
+    padding: 1.5rem;
+    border-radius: 12px;
+}
+
+.sales-modal-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-bottom: 1.25rem;
+}
+
+.sales-modal-title {
+    font-size: 1.25rem;
+    font-weight: 700;
+    color: var(--color-text-primary);
+}
+
+.sales-modal-subtitle {
+    font-size: 0.8125rem;
+    color: var(--color-text-muted);
+    margin-top: 0.15rem;
+}
+
+.sales-modal-footer {
+    display: flex;
+    justify-content: flex-end;
+    gap: 0.75rem;
+    margin-top: 1.25rem;
+}
+
+.sales-form-group {
+    display: flex;
+    flex-direction: column;
+    gap: 0.3rem;
+    min-width: 0;
+}
+
+.sales-form-group > span {
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: var(--color-text-muted);
+}
+
+.sales-form-group-wide {
+    grid-column: 1 / -1;
+}
+
+/* --- Table --------------------------------------------------------------- */
+.sales-th-sort {
+    background: none;
+    border: none;
+    color: inherit;
+    font: inherit;
+    font-weight: 600;
+    cursor: pointer;
+    padding: 0;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.2rem;
+}
+
+.sales-th-sort.active {
+    color: var(--primary-accent);
+}
+
+.sales-table-check {
+    width: 34px;
+    text-align: center;
+}
+
+.sales-table-link {
+    background: none;
+    border: none;
+    padding: 0;
+    color: var(--color-text-primary);
+    font-weight: 600;
+    font-size: inherit;
+    cursor: pointer;
+    text-align: left;
+}
+
+.sales-table-link:hover {
+    color: var(--primary-accent);
+    text-decoration: underline;
+}
+
+.sales-table-sub {
+    font-size: 0.6875rem;
+    color: var(--color-text-muted);
+}
+
+.sales-table-empty {
+    text-align: center;
+    padding: 3rem 0;
+    color: var(--color-text-muted);
+}
+
+.sales-overdue-flag {
+    margin-left: 0.4rem;
+    font-size: 0.625rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    color: var(--color-danger);
+}
+
+/* Status tone chips */
+.sales-table-status.tone-pending { background: var(--card-bg-warning); color: var(--accent-gold); }
+.sales-table-status.tone-contacted { background: var(--card-bg-primary); color: var(--primary-accent); }
+.sales-table-status.tone-ready { background: var(--card-bg-success); color: var(--accent-emerald); }
+.sales-table-status.tone-approved { background: var(--card-bg-success); color: var(--accent-emerald); }
+.sales-table-status.tone-rejected { background: var(--card-bg-danger); color: var(--color-danger); }
+
+/* --- Kanban card additions ---------------------------------------------- */
+.sales-lead-card-header {
+    align-items: flex-start;
+    gap: 0.5rem;
+}
+
+.sales-lead-card-select {
+    display: flex;
+    padding-top: 0.2rem;
+}
+
+.sales-lead-card-main {
+    background: none;
+    border: none;
+    padding: 0;
+    text-align: left;
+    cursor: pointer;
+    flex: 1;
+    min-width: 0;
+    color: inherit;
+}
+
+.sales-lead-card-meta {
+    display: flex;
+    justify-content: space-between;
+    gap: 0.5rem;
+    font-size: 0.6875rem;
+    color: var(--color-text-muted);
+    margin-top: 0.4rem;
+}
+
+.followup-danger { color: var(--color-danger); font-weight: 600; }
+.followup-warning { color: var(--accent-gold); font-weight: 700; }
+.followup-ok { color: var(--accent-emerald); }
+.followup-muted { color: var(--color-text-muted); }
+
+.sales-lead-card-assignee {
+    font-size: 0.6875rem;
+    color: var(--color-text-light);
+    margin-top: 0.35rem;
+}
+
+.sales-lead-card-move {
+    display: block;
+    margin-top: 0.5rem;
+}
+
+.sales-lead-card-move .sales-input {
+    width: 100%;
+    font-size: 0.75rem;
+}
+
+.sales-lead-card.selected {
+    outline: 2px solid var(--primary-accent);
+    outline-offset: 1px;
+}
+
+.sales-kanban-approved-note {
+    margin: 0.75rem 1rem 0;
+    font-size: 0.75rem;
+    color: var(--color-text-muted);
+}
+
+/* --- Detail pane additions ---------------------------------------------- */
+.sales-detail-assignee {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    flex-wrap: wrap;
+}
+
+.sales-detail-inline-actions {
+    display: flex;
+    gap: 0.75rem;
+}
+
+.sales-detail-pre {
+    white-space: pre-wrap;
+    font-size: 0.8125rem;
+    color: var(--color-text-secondary);
+}
+
+.sales-detail-activity {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    padding: 1.25rem 1.25rem 0;
+    gap: 0.75rem;
+}
+
+.sales-activity-empty,
+.sales-activity-meta {
+    font-size: 0.75rem;
+    color: var(--color-text-muted);
+}
+
+.sales-activity-meta {
+    margin-top: 0.5rem;
+    font-size: 0.625rem;
+}
+
+/* --- Layout grids -------------------------------------------------------- */
+/*
+ * The base `.sales-form-grid` definition lives here rather than in
+ * `SalesProfile.css`: this sheet is imported by `SalesDashboard.jsx`, which is
+ * the entry point for the Add-lead modal and the campaign composer, whereas
+ * `SalesProfile.css` only ships with the lazily-loaded /sales/profile route.
+ * Declaring the grid there left the modal unstyled on a cold dashboard visit.
+ */
+.sales-form-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1.5rem;
+}
+
+@media (max-width: 720px) {
+    .sales-form-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+/* ==========================================================================
+   Filter bar — Pinterest-style layout: one command row, one scrolling facet
+   rail, an applied-filter token rail, and the facet options behind a
+   disclosure (desktop) or sheet (mobile). All colours are theme tokens.
+   ========================================================================== */
+
+/* --- Command bar --------------------------------------------------------- */
+.sales-command-bar {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+    min-width: 0;
+}
+
+.sales-search {
+    position: relative;
+    display: flex;
+    align-items: center;
+    /* Shrinks instead of wrapping, so the bar stays one row on desktop. */
+    flex: 1 1 220px;
+    min-width: 0;
+}
+
+.sales-sort,
+.sales-assignee {
+    flex: 0 1 10rem;
+    min-width: 0;
+    max-width: 100%;
+}
+
+.sales-search-icon {
+    position: absolute;
+    left: 0.6rem;
+    color: var(--color-text-muted);
+    pointer-events: none;
+}
+
+.sales-search-input {
+    width: 100%;
+    padding-left: 2rem;
+    padding-right: 2rem;
+}
+
+.sales-search-clear,
+.sales-search-hint {
+    position: absolute;
+    right: 0.5rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--color-text-muted);
+}
+
+.sales-search-clear {
+    background: transparent;
+    border: none;
+    cursor: pointer;
+    padding: 0.2rem;
+    border-radius: 4px;
+}
+
+.sales-search-clear:hover {
+    color: var(--color-text-primary);
+    background: var(--color-surface-hover);
+}
+
+.sales-search-hint {
+    font-size: 0.6875rem;
+    font-weight: 700;
+    border: 1px solid var(--glass-border);
+    border-radius: 4px;
+    padding: 0 0.35rem;
+    pointer-events: none;
+}
+
+.sales-filters-toggle-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    white-space: nowrap;
+}
+
+.sales-filters-badge {
+    background: var(--primary-accent);
+    color: var(--text-on-header);
+    font-size: 0.6875rem;
+    font-weight: 700;
+    line-height: 1;
+    padding: 0.2rem 0.4rem;
+    border-radius: 999px;
+}
+
+/* --- Rails (facet + applied tokens) -------------------------------------- */
+.sales-facet-rail,
+.sales-token-rail {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    min-width: 0;
+    max-width: 100%;
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+}
+
+.sales-facet-rail::-webkit-scrollbar,
+.sales-token-rail::-webkit-scrollbar {
+    display: none;
+}
+
+.sales-facet-rail-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    white-space: nowrap;
+    min-height: 2rem;
+}
+
+/* "open" = this facet group is the one showing in the disclosure. */
+.sales-facet-rail-chip.open {
+    box-shadow: 0 0 0 2px var(--card-bg-primary);
+}
+
+.sales-facet-count {
+    font-size: 0.6875rem;
+    font-weight: 700;
+    color: var(--color-text-muted);
+    background: var(--color-surface-soft);
+    border-radius: 999px;
+    padding: 0 0.35rem;
+    min-width: 1.15rem;
+    text-align: center;
+}
+
+.sales-chip.active .sales-facet-count {
+    color: var(--primary-accent);
+    background: transparent;
+}
+
+.sales-token {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+    background: var(--card-bg-primary);
+    border: 1px solid var(--primary-accent);
+    color: var(--primary-accent);
+    border-radius: 999px;
+    padding: 0.2rem 0.3rem 0.2rem 0.7rem;
+    font-size: 0.75rem;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.sales-token-label {
+    max-width: 14rem;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.sales-token-remove {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: transparent;
+    border: none;
+    border-radius: 50%;
+    color: inherit;
+    cursor: pointer;
+    padding: 0.15rem;
+}
+
+.sales-token-remove:hover {
+    background: var(--color-surface-hover);
+}
+
+.sales-token-clear {
+    white-space: nowrap;
+}
+
+/* --- Facet panel --------------------------------------------------------- */
+.sales-filter-disclosure {
+    border-top: 1px solid var(--glass-border);
+    padding-top: 0.75rem;
+    animation: sales-filter-reveal 0.16s ease-out;
+}
+
+@keyframes sales-filter-reveal {
+    from {
+        opacity: 0;
+        transform: translateY(-4px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.sales-filter-panel {
+    display: flex;
+    flex-direction: column;
+    gap: 0.85rem;
+}
+
+.sales-facet-section-head {
+    display: flex;
+    align-items: baseline;
+    gap: 0.5rem;
+    margin-bottom: 0.45rem;
+}
+
+.sales-facet-section-head h3 {
+    font-size: 0.75rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--color-text-secondary);
+    margin: 0;
+}
+
+.sales-facet-hint {
+    font-size: 0.6875rem;
+    color: var(--color-text-muted);
+}
+
+.sales-facet-group + .sales-facet-group {
+    margin-top: 0.6rem;
+}
+
+.sales-facet-caption {
+    display: block;
+    font-size: 0.6875rem;
+    color: var(--color-text-muted);
+    margin-bottom: 0.3rem;
+}
+
+.sales-facet-options {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+}
+
+.sales-facet-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    min-height: 2rem;
+    font-size: 0.8125rem;
+}
+
+/* --- Mobile sheet footer ------------------------------------------------- */
+.sales-sheet-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    width: 100%;
+}
+
+@media (max-width: 768px) {
+    .sales-filters,
+    .sales-bulk-bar {
+        margin-inline: 0;
+        max-width: 100%;
+    }
+
+    .sales-filters {
+        gap: 0.45rem;
+    }
+
+    .sales-command-bar {
+        gap: 0.4rem;
+    }
+
+    /* Search owns its own line so the controls never go ragged. */
+    .sales-search {
+        flex-basis: 100%;
+    }
+
+    .sales-sort,
+    .sales-assignee,
+    .sales-filters-toggle-btn {
+        flex: 1 1 calc(50% - 0.4rem);
+    }
+
+    /* 44px touch targets. */
+    .sales-facet-chip,
+    .sales-token {
+        min-height: 2.75rem;
+        font-size: 0.8125rem;
+    }
+
+    .sales-facet-rail-chip {
+        min-height: 2.35rem;
+        padding-inline: 0.75rem;
+        font-size: 0.78rem;
+    }
+
+    .sales-facet-rail,
+    .sales-token-rail {
+        gap: 0.4rem;
+        margin-inline: -0.15rem;
+        padding-inline: 0.15rem;
+    }
+}
+
+@media (max-width: 480px) {
+    .sales-filters {
+        padding: 0.6rem;
+        border-radius: 8px;
+        margin-bottom: 0.75rem;
+    }
+
+    .sales-command-bar {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+        gap: 0.4rem;
+    }
+
+    .sales-search,
+    .sales-filters-toggle-btn {
+        grid-column: 1 / -1;
+    }
+
+    .sales-search,
+    .sales-sort,
+    .sales-assignee,
+    .sales-filters-toggle-btn {
+        width: 100%;
+        min-width: 0;
+    }
+
+    .sales-sort,
+    .sales-assignee {
+        min-height: 2.3rem;
+        padding-block: 0.35rem;
+        font-size: 0.78rem;
+    }
+
+    .sales-filters-toggle-btn {
+        flex-basis: 100%;
+        min-height: 2.35rem;
+        justify-content: center;
+        padding-block: 0.4rem;
+    }
+
+    .sales-facet-rail {
+        padding-bottom: 0.05rem;
+    }
+
+    .sales-facet-rail-chip {
+        min-height: 2.25rem;
+    }
+
+    .sales-token {
+        min-height: 2.25rem;
+    }
+
+    .sales-token-label {
+        max-width: 11rem;
+    }
+
+    .sales-bulk-bar,
+    .sales-bulk-field,
+    .sales-bulk-field .sales-input {
+        width: 100%;
+    }
+}
+
+@media (max-width: 340px) {
+    .sales-command-bar {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .sales-filter-disclosure {
+        animation: none;
+    }
+}

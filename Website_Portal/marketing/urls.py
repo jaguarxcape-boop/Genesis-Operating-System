@@ -1,13 +1,8 @@
-from django.urls import path, include
-from rest_framework.routers import DefaultRouter
-from .views import LeadCaptureView, SalesLeadViewSet, LeadActivityViewSet, SalesProfileUpdateView
+from django.urls import include, path
 
-router = DefaultRouter()
-router.register(r'sales-leads', SalesLeadViewSet, basename='sales-lead')
-router.register(r'lead-activities', LeadActivityViewSet, basename='lead-activity')
+from .views import LeadCaptureView
 
 urlpatterns = [
     path('leads/', LeadCaptureView.as_view(), name='lead-capture'),
-    path('internal/profile/', SalesProfileUpdateView.as_view(), name='sales-profile-update'),
-    path('internal/', include(router.urls)),
+    path('internal/', include('marketing.api_urls')),
 ]

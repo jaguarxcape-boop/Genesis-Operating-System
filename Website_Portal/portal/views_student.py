@@ -4,7 +4,7 @@ from decimal import Decimal
 from django.contrib import messages
 from django.contrib.auth import update_session_auth_hash
 from django.contrib.auth.decorators import login_required
-from django.db.models import Count, Q, Sum
+from django.db.models import Count, F, Q, Sum
 from django.shortcuts import get_object_or_404, render, redirect
 from django.views.decorators.http import require_http_methods
 
@@ -64,7 +64,7 @@ def _active_term(active_year, school):
 
 
 def _entry_status_tone(entry_status):
-    if entry_status == GradeResult.EntryStatus.COMPLETE:
+    if entry_status in GradeResult.RELEASED_STATUSES:
         return "success"
     if entry_status == GradeResult.EntryStatus.IN_PROGRESS:
         return "warning"
@@ -289,7 +289,7 @@ def _grade_overview(grade_rows):
     complete_count = sum(
         1
         for row in grade_rows
-        if row["grade"].entry_status == GradeResult.EntryStatus.COMPLETE
+        if row["grade"].entry_status in GradeResult.RELEASED_STATUSES
     )
     in_progress_count = sum(
         1
@@ -335,7 +335,7 @@ def _result_groups(student_profile):
             "assignment__teacher__user",
         ).filter(
             student=student_profile,
-            entry_status=GradeResult.EntryStatus.COMPLETE,
+            entry_status__in=GradeResult.RELEASED_STATUSES,
         )
     )
 
@@ -600,13 +600,14 @@ def _compute_positions(student_profile, enrollment, term):
             term=term,
             entry_status__in=[
                 GradeResult.EntryStatus.COMPLETE,
+                GradeResult.EntryStatus.FINALIZED,
                 GradeResult.EntryStatus.IN_PROGRESS,
             ],
             enrollment__form=form,
             enrollment__academic_year=term.year,
         )
         .select_related("student")
-        .order_by("subject_id", "-total_score")
+        .order_by("subject_id", F("total_score").desc(nulls_last=True))
     )
 
     # Build ranking per subject
@@ -684,6 +685,7 @@ def get_report_card_context(student, term, enrollment):
             term=term,
             entry_status__in=[
                 GradeResult.EntryStatus.COMPLETE,
+                GradeResult.EntryStatus.FINALIZED,
                 GradeResult.EntryStatus.IN_PROGRESS,
             ],
         )

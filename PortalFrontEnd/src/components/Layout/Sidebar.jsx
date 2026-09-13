@@ -205,6 +205,9 @@ const SalesNav = () => {
       <Link to={PATHS.SALES.DASHBOARD} className={`nav-link-premium ${isActive(PATHS.SALES.DASHBOARD) ? 'active' : ''}`}>
         <LayoutDashboard size={20} /> <span>Pipeline</span>
       </Link>
+      <Link to={PATHS.SALES.CAMPAIGNS} className={`nav-link-premium ${isActive(PATHS.SALES.CAMPAIGNS) ? 'active' : ''}`}>
+        <Megaphone size={20} /> <span>Campaigns</span>
+      </Link>
       <Link to={PATHS.SALES.PROFILE} className={`nav-link-premium ${isActive(PATHS.SALES.PROFILE) ? 'active' : ''}`}>
         <UserCircle size={20} /> <span>My Profile</span>
       </Link>

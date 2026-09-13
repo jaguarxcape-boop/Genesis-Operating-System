@@ -17,16 +17,49 @@ class SaaS_BillingEngine:
     Handles calculation, invoicing, and Paystack integration.
     """
     
-    PAYSTACK_SECRET_KEY = getattr(settings, 'PAYSTACK_SECRET_KEY', '')
-    PAYSTACK_PUBLIC_KEY = getattr(settings, 'PAYSTACK_PUBLIC_KEY', '')
     PAYSTACK_BASE_URL = "https://api.paystack.co"
+
+    @classmethod
+    def get_secret_key(cls):
+        """
+        Read the Paystack secret key at call time (never at import time).
+
+        Reading it at class-definition time froze whatever value existed when the
+        module was first imported, which silently produced an empty signing key
+        when settings were finalised later (e.g. after test overrides).
+        """
+        return getattr(settings, 'PAYSTACK_SECRET_KEY', '') or ''
 
     @classmethod
     def get_headers(cls):
         return {
-            "Authorization": f"Bearer {cls.PAYSTACK_SECRET_KEY}",
+            "Authorization": f"Bearer {cls.get_secret_key()}",
             "Content-Type": "application/json"
         }
+
+    @classmethod
+    def get_currency(cls):
+        """
+        Billing currency for the platform subscription.
+
+        Mirrors the school-fee gateway, which is the platform-wide convention:
+        `PAYSTACK_CURRENCY` in settings, defaulting to GHS.
+        """
+        return getattr(settings, 'PAYSTACK_CURRENCY', 'GHS') or 'GHS'
+
+    @classmethod
+    def get_cycle_delta(cls, billing_cycle):
+        """Maps a `SchoolSubscription.BillingCycle` to its relativedelta length."""
+        from dateutil.relativedelta import relativedelta
+
+        cycle = (billing_cycle or SchoolSubscription.BillingCycle.TERM).upper()
+        if cycle == SchoolSubscription.BillingCycle.MONTH:
+            return relativedelta(months=1)
+        if cycle == SchoolSubscription.BillingCycle.YEAR:
+            return relativedelta(years=1)
+        # Terms are the product's default cadence: a Ghanaian academic year has
+        # three of them (Trimester 1 / 2 / 3), i.e. four months each.
+        return relativedelta(months=4)
 
     @classmethod
     def calculate_active_students(cls, school):
@@ -206,14 +239,21 @@ class SaaS_BillingEngine:
         Verifies and processes a Paystack webhook.
         """
         # 1. Verify Signature
+        secret_key = cls.get_secret_key()
+        if not secret_key:
+            # A missing key would make an empty HMAC key, which anyone could
+            # forge. Refuse to process rather than fail open. (Mirrors
+            # finance.gateway_engine, the platform-wide convention.)
+            raise ValueError("Paystack secret key is not configured")
+
         payload_bytes = payload if isinstance(payload, bytes) else payload.encode('utf-8')
         expected_signature = hmac.new(
-            cls.PAYSTACK_SECRET_KEY.encode('utf-8'),
+            secret_key.encode('utf-8'),
             payload_bytes,
             hashlib.sha512
         ).hexdigest()
 
-        if expected_signature != signature:
+        if not hmac.compare_digest(expected_signature, signature or ''):
             raise ValueError("Invalid Signature")
 
         # 2. Process Event

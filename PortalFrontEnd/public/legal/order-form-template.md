@@ -4,7 +4,7 @@ Pre-lawyer review template. Complete this form for each School before signature 
 
 ## 1. Parties
 
-**Provider:** Red Orbit Solutions Limited, operating GenesisOs
+**Provider:** GenesisOs, a subsidiary of Red Orbit Solutions Limited
 
 **School:** [Full legal name of school]
 
@@ -48,9 +48,9 @@ GenesisOs will provide the following modules unless changed by written agreement
 
 If yes, the free launch applies from [date] to [date] unless extended in writing.
 
-**Paid pricing after free launch:** [Amount] per active student per month
+**Paid pricing after free launch:** [Amount] per active student per term
 
-**Billing cycle:** [monthly / termly / annually / other]
+**Billing cycle:** [termly / monthly / annually / other]
 
 **Payment due date:** [e.g. 14 days from invoice]
 
@@ -102,7 +102,7 @@ This Order Form is governed by the following documents:
 
 ## 10. Signatures
 
-**For Red Orbit Solutions Limited**
+**For GenesisOs (a subsidiary of Red Orbit Solutions Limited)**
 
 Name:
 

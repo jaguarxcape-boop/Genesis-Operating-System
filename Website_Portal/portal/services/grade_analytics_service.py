@@ -21,10 +21,8 @@ ATTENDED_STATUSES = {
     StudentAttendanceRecord.AttendanceStatus.LATE,
     StudentAttendanceRecord.AttendanceStatus.MEDICAL,
 }
-COMPLETE_GRADE_STATUSES = {
-    GradeResult.EntryStatus.COMPLETE,
-    GradeResult.EntryStatus.FINALIZED,
-}
+# Use canonical constant from GradeResult model. Local alias preserved for backward compatibility.
+COMPLETE_GRADE_STATUSES = GradeResult.RELEASED_STATUSES
 SCORE_FIELDS = ('test_1', 'test_2', 'group_work', 'project_work', 'exam_score')
 COMPARISON_THRESHOLD = Decimal('5')
 

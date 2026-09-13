@@ -18,17 +18,17 @@
 }
 
 .sales-profile-header p {
-    color: #94a3b8;
+    color: var(--color-text-muted);
     font-size: 1rem;
 }
 
 .sales-profile-card {
-    background: rgba(30, 41, 59, 0.6);
-    border: 1px solid rgba(51, 65, 85, 0.5);
+    background: var(--glass-bg);
+    border: 1px solid var(--glass-border);
     border-radius: 16px;
     padding: 2rem;
     backdrop-filter: blur(12px);
-    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+    box-shadow: var(--glass-shadow);
 }
 
 .sales-profile-section {
@@ -38,20 +38,19 @@
 .sales-profile-section h2 {
     font-size: 1.25rem;
     font-weight: 600;
-    color: #e2e8f0;
+    color: var(--color-text-primary);
     margin-bottom: 1.5rem;
     display: flex;
     align-items: center;
     gap: 0.5rem;
-    border-bottom: 1px solid rgba(51, 65, 85, 0.5);
+    border-bottom: 1px solid var(--glass-border);
     padding-bottom: 0.75rem;
 }
 
-.sales-form-grid {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 1.5rem;
-}
+/* NOTE: `.sales-form-grid` lives in `SalesEnhancements.css`, not here. This
+   stylesheet is only loaded with the lazily-imported profile route, so a rule
+   declared here is missing for the Add-lead modal and the campaign composer
+   until the user happens to visit /sales/profile. Do not re-declare it. */
 
 .sales-form-group {
     display: flex;
@@ -59,36 +58,37 @@
     gap: 0.5rem;
 }
 
-.sales-form-group.full-width {
-    grid-column: 1 / -1;
-}
-
-.sales-form-group label {
+/* Scoped to the profile container: these rules style bare `<input>` elements,
+   because the profile (unlike the rest of the module) does not use the shared
+   `.sales-input` class. Scoping stops them leaking into `.sales-form-group`
+   usages elsewhere — e.g. the Add-lead modal, whose inputs carry `.sales-input`
+   but would otherwise be restyled whenever /sales/profile has been visited. */
+.sales-profile-container .sales-form-group label {
     font-size: 0.875rem;
     font-weight: 500;
-    color: #cbd5e1;
+    color: var(--color-text-secondary);
 }
 
-.sales-form-group input {
-    background: rgba(15, 23, 42, 0.5);
-    border: 1px solid rgba(71, 85, 105, 0.5);
+.sales-profile-container .sales-form-group input {
+    background: var(--color-surface);
+    border: 1px solid var(--glass-border);
     padding: 0.75rem 1rem;
     border-radius: 8px;
-    color: #f8fafc;
+    color: var(--color-text-primary);
     font-size: 1rem;
     transition: all 0.2s ease;
 }
 
-.sales-form-group input:focus {
+.sales-profile-container .sales-form-group input:focus {
     outline: none;
-    border-color: #06b6d4;
-    box-shadow: 0 0 0 2px rgba(6, 182, 212, 0.2);
+    border-color: var(--primary-accent);
+    box-shadow: 0 0 0 2px rgba(var(--primary-accent-rgb), 0.2);
 }
 
-.sales-form-group input:disabled {
+.sales-profile-container .sales-form-group input:disabled {
     opacity: 0.6;
     cursor: not-allowed;
-    background: rgba(15, 23, 42, 0.8);
+    background: var(--color-surface-hover);
 }
 
 .sales-profile-actions {
@@ -96,36 +96,11 @@
     justify-content: flex-end;
     margin-top: 2rem;
     padding-top: 1.5rem;
-    border-top: 1px solid rgba(51, 65, 85, 0.5);
+    border-top: 1px solid var(--glass-border);
 }
 
-.btn-sales-primary {
-    background: linear-gradient(135deg, #06b6d4 0%, #3b82f6 100%);
-    color: white;
-    border: none;
-    padding: 0.75rem 1.5rem;
-    border-radius: 8px;
-    font-weight: 600;
-    font-size: 1rem;
-    cursor: pointer;
-    transition: opacity 0.2s ease, transform 0.1s ease;
-    display: flex;
-    align-items: center;
-    gap: 0.5rem;
-}
-
-.btn-sales-primary:hover:not(:disabled) {
-    opacity: 0.9;
-}
-
-.btn-sales-primary:active:not(:disabled) {
-    transform: scale(0.98);
-}
-
-.btn-sales-primary:disabled {
-    opacity: 0.5;
-    cursor: not-allowed;
-}
+/* The submit button uses the shared `.sales-btn-primary` (+ `.sales-btn-inline`)
+   defined in Sales.css / SalesEnhancements.css — no module-local button style. */
 
 .sales-profile-message {
     padding: 1rem;
@@ -138,22 +113,20 @@
 }
 
 .sales-profile-message.success {
-    background: rgba(16, 185, 129, 0.1);
-    border: 1px solid rgba(16, 185, 129, 0.2);
-    color: #34d399;
+    background: var(--card-bg-success);
+    border: 1px solid var(--card-bg-success);
+    color: var(--color-success);
 }
 
 .sales-profile-message.error {
-    background: rgba(239, 68, 68, 0.1);
-    border: 1px solid rgba(239, 68, 68, 0.2);
-    color: #f87171;
+    background: var(--card-bg-danger);
+    border: 1px solid var(--card-bg-danger);
+    color: var(--color-danger);
 }
 
+/* The single-column `.sales-form-grid` collapse lives in SalesEnhancements.css
+   (max-width: 720px) so every Sales form shares one breakpoint. */
 @media (max-width: 640px) {
-    .sales-form-grid {
-        grid-template-columns: 1fr;
-    }
-    
     .sales-profile-container {
         padding: 1rem;
     }
