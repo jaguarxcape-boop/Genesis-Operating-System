@@ -1,0 +1,90 @@
+/**
+ * Lesson Planning API Service
+ * Handles fetching curriculum trees, generating AI lesson plans, and retrieving saved plans.
+ */
+
+import { apiGet, apiPatch, apiPost } from '../auth/client';
+
+/**
+ * Fetch every seeded (subject, level) pair with indicator counts.
+ * Drives the subject/level dropdowns so no pair is hardcoded.
+ * @returns {Promise<{pairs: Array, subjects: Array, levels: Array}>}
+ */
+export async function fetchCurriculumCatalog() {
+  return await apiGet('/lessons/catalog/');
+}
+
+/**
+ * Fetch the cascading curriculum tree for any (subject, level) pair.
+ * Defaults to Basic 5 Science when called with no args, preserving the
+ * behaviour of the old B5-only endpoint.
+ * @param {object} [options] - { subject, level } e.g. { subject: 'Mathematics', level: 'Basic 5' }
+ * @returns {Promise<object>} - Nested curriculum tree (Strands -> Sub-strands -> Content Standards -> Indicators)
+ */
+export async function fetchCurriculumTree({ subject = 'Science', level = 'Basic 5' } = {}) {
+  const params = new URLSearchParams({ subject, level });
+  return await apiGet(`/lessons/tree/?${params.toString()}`);
+}
+
+/**
+ * Fetch the complete cascading tree for Basic 5 Science.
+ * Backwards-compatible alias kept for older callers; served by the same
+ * generic tree endpoint.
+ * @returns {Promise<object>} - Nested curriculum tree (Strands -> Sub-strands -> Content Standards -> Indicators)
+ */
+export async function fetchB5ScienceTree() {
+  return await fetchCurriculumTree({ subject: 'Science', level: 'Basic 5' });
+}
+
+/**
+ * Generate a new structured NaCCA document via AI
+ * @param {object} payload - { indicator_code, mode, week_number, duration_minutes, class_size, teacher_notes }
+ *   `mode` is 'lesson_plan' (default, formal GES 3-phase plan) or 'learner_notes'
+ *   (learner-facing study notes with no teaching steps).
+ * @returns {Promise<object>} - Structured document (includes `doc_type`) with plan_id
+ */
+export async function generateLessonPlan(payload) {
+  return await apiPost('/lessons/generate-plan/', payload);
+}
+
+/**
+ * Retrieve a saved lesson note by ID
+ * @param {number|string} planId
+ * @returns {Promise<object>} - Persisted lesson note with plan_data
+ */
+export async function fetchSavedLessonPlan(planId) {
+  return await apiGet(`/lessons/plans/${planId}/`);
+}
+
+/**
+ * Store a teacher's edits to a saved lesson note.
+ *
+ * @param {number|string} planId
+ * @param {object} payload - { edits: { [fieldPath]: string | string[] }, replace?: boolean }
+ *   `edits` may be the editor's whole draft: fields whose text still matches the
+ *   engine's own are dropped server-side, so only real changes are stored.
+ *   `replace: true` (the default here) submits the draft as the complete set.
+ * @returns {Promise<object>} - Updated envelope, including `edits`, `edited_by`,
+ *   `edited_at` and `rejected_fields` for any path the server will not accept.
+ */
+export async function updateSavedLessonPlan(planId, payload) {
+  return await apiPatch(`/lessons/plans/${planId}/`, { replace: true, ...payload });
+}
+
+/**
+ * List recent generated lesson plans
+ * @returns {Promise<Array>} - List of saved lesson note summaries
+ */
+export async function fetchSavedLessonPlans() {
+  return await apiGet('/lessons/plans/');
+}
+
+/**
+ * Run an AI Pedagogical Copilot targeted assistant action
+ * @param {object} payload - { action, indicator_code, plan_id, current_plan_data }
+ * @returns {Promise<object>} - { success, action, copilot_result, updated_plan_data }
+ */
+export async function runCopilotAction(payload) {
+  return await apiPost('/lessons/copilot/', payload);
+}
+

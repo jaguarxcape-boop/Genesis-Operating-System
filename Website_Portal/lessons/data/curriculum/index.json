@@ -1,0 +1,14 @@
+{
+  "version": 1,
+  "note": "Canonical home for every (level, subject) curriculum + learner-content pair. Taxonomy files live in auto/ (the single home for every taxonomy file) and are never hand-edited; 'content' holds the learner notes for that level+subject, keyed by indicator code. Adding a subject or level means adding a file and one entry here - no code change.",
+  "sets": [
+    {
+      "level": "Basic 5",
+      "subject": "Science",
+      "notes_mode": "written",
+      "period_minutes": 40,
+      "taxonomy": "auto/B5_science.curriculum.json",
+      "content": "B5_science.content.json"
+    }
+  ]
+}

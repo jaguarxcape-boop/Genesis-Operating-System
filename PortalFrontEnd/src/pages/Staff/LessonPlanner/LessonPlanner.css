@@ -1,0 +1,2792 @@
+/* ==========================================================================
+   Genesis OS — Lesson Planner & GES Lesson Note Stylesheet
+   Aligned to the Genesis UI Design System (UI_SYSTEM.md §2 Layer A, §4, §5).
+   Reference implementation: DailyAssessmentManager.css (teacher workspace).
+   ========================================================================== */
+
+/* Main Container Layout
+   The app shell (.layout-content) owns the horizontal gutter and the width of
+   every routed page (`> * { width: 100% }`). Adding a second gutter + max-width
+   here made the planner the only Staff page with a 48px inset on desktop and a
+   wider inset than the shell on phones. */
+.lesson-planner-page {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-lg, 24px);
+  width: 100%;
+  animation: lessonPlannerFadeIn 0.3s ease-out;
+
+  /* ── Module-local tints ────────────────────────────────────────────────
+     CSS rgba() cannot accept a hex custom property, so the 15% tint fills
+     (UI_SYSTEM.md §1 "Stripe tinted pills") are declared once here instead
+     of being repeated as magic literals across the module. */
+  --planner-gold: var(--platform-gold, #d4a017);
+  --planner-gold-tint: rgba(212, 160, 23, 0.15);
+  --planner-gold-border: rgba(212, 160, 23, 0.32);
+  --planner-accent-tint: rgba(var(--primary-accent-rgb, 56, 189, 248), 0.12);
+  --planner-accent-border: rgba(var(--primary-accent-rgb, 56, 189, 248), 0.32);
+  --planner-emerald-tint: rgba(16, 185, 129, 0.14);
+  --planner-emerald-border: rgba(16, 185, 129, 0.3);
+  --planner-danger-tint: rgba(var(--color-danger-rgb, 211, 47, 47), 0.12);
+  --planner-danger-border: rgba(var(--color-danger-rgb, 211, 47, 47), 0.32);
+}
+
+.lesson-planner-page .text-emerald { color: var(--accent-emerald, #10b981); }
+.lesson-planner-page .text-gold { color: var(--planner-gold); }
+.lesson-planner-page .text-accent { color: var(--primary-accent, #38bdf8); }
+
+/* Namespaced so it can never be shadowed by the global `fadeIn` keyframes
+   declared in components/Layout/Layout.css. */
+@keyframes lessonPlannerFadeIn {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* Page Header (Layer A glass surface — separated by a 1px stroke, not a shadow) */
+.planner-top-banner {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--spacing-md, 16px);
+  padding: var(--spacing-md, 16px) var(--spacing-lg, 24px);
+  background: var(--color-surface, #0f172a);
+  border: 1px solid var(--glass-border, rgba(255, 255, 255, 0.08));
+  border-radius: var(--radius-md, 12px);
+  box-shadow: 0 4px 20px -2px rgba(0, 0, 0, 0.05);
+}
+
+.banner-left,
+.banner-right { min-width: 0; }
+
+.planner-brand-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--spacing-xs, 4px);
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  padding: var(--spacing-xs, 4px) var(--spacing-sm, 8px);
+  border-radius: var(--radius-sm, 6px);
+  background: var(--planner-gold-tint);
+  color: var(--planner-gold);
+  border: 1px solid var(--planner-gold-border);
+}
+
+.planner-title {
+  font-size: 1.5rem;
+  font-weight: 700;
+  line-height: 1.2;
+  color: var(--color-text-primary, #f8fafc);
+  margin-top: var(--spacing-xs, 4px);
+}
+
+.planner-subtitle {
+  color: var(--color-text-muted, #94a3b8);
+  font-size: 0.875rem;
+  margin-top: var(--spacing-xs, 4px);
+}
+
+.planner-stats-strip {
+  display: flex;
+  gap: var(--spacing-sm, 8px);
+  flex-wrap: wrap;
+}
+
+.stat-pill {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-width: 72px;
+  padding: var(--spacing-sm, 8px) var(--spacing-md, 16px);
+  background: var(--glass-bg, rgba(255, 255, 255, 0.03));
+  border: 1px solid var(--glass-border, rgba(255, 255, 255, 0.08));
+  border-radius: var(--radius-sm, 6px);
+}
+
+.stat-num {
+  font-size: 1.25rem;
+  font-weight: 700;
+  line-height: 1.2;
+  color: var(--primary-accent, #38bdf8);
+}
+
+.stat-lbl {
+  font-size: 0.68rem;
+  text-transform: uppercase;
+  color: var(--color-text-muted, #94a3b8);
+  letter-spacing: 0.05em;
+  white-space: nowrap;
+}
+
+/* ==========================================================================
+   View Switcher (Linear-style segmented tabs — 44px touch targets)
+   ========================================================================== */
+.planner-view-switcher {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--spacing-sm, 8px);
+  flex-wrap: wrap;
+  border-bottom: 1px solid var(--glass-border, rgba(255, 255, 255, 0.08));
+  padding-bottom: var(--spacing-sm, 8px);
+}
+
+.view-tabs {
+  display: flex;
+  gap: var(--spacing-sm, 8px);
+  flex-wrap: wrap;
+}
+
+.view-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--spacing-xs, 4px);
+  min-height: 44px;
+  padding: 0 var(--spacing-md, 16px);
+  font-family: var(--font-main);
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--color-text-muted, #94a3b8);
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm, 6px);
+  cursor: pointer;
+  transition: var(--transition-fast, 0.15s ease);
+}
+
+.view-tab:hover {
+  color: var(--color-text-primary, #f8fafc);
+  background: var(--glass-bg, rgba(255, 255, 255, 0.03));
+}
+
+.view-tab.is-active {
+  color: var(--primary-accent, #38bdf8);
+  background: var(--planner-accent-tint);
+  border-color: var(--planner-accent-border);
+}
+
+/* The generated document is the brand-verified artefact, so its tab is
+   gold-keyed; "Saved" is emerald-keyed, matching every other persisted /
+   complete signal in the product. */
+.view-tab--viewer.is-active {
+  color: var(--planner-gold);
+  background: var(--planner-gold-tint);
+  border-color: var(--planner-gold-border);
+}
+
+.view-tab--saved.is-active {
+  color: var(--accent-emerald, #10b981);
+  background: var(--planner-emerald-tint);
+  border-color: var(--planner-emerald-border);
+}
+
+.view-tab:focus-visible {
+  outline: 2px solid var(--primary-accent, #38bdf8);
+  outline-offset: 2px;
+}
+
+/* ==========================================================================
+   Inline Alert (generation failure)
+   ========================================================================== */
+.planner-alert {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-sm, 8px);
+  padding: var(--spacing-md, 16px);
+  border-radius: var(--radius-sm, 6px);
+  background: var(--planner-danger-tint);
+  border: 1px solid var(--planner-danger-border);
+  font-size: 0.875rem;
+  color: #f87171;
+}
+
+.planner-alert svg { flex-shrink: 0; }
+
+[data-theme='light'] .planner-alert { color: #b91c1c; }
+
+/* ==========================================================================
+   Curriculum Selector Card
+   ========================================================================== */
+.curriculum-selector-container {
+  background: var(--color-surface, #0f172a);
+  border: 1px solid var(--glass-border, rgba(255, 255, 255, 0.08));
+  border-radius: var(--radius-md, 12px);
+  padding: var(--spacing-lg, 24px);
+  box-shadow: 0 4px 20px -2px rgba(0, 0, 0, 0.05);
+}
+
+/* Shared surface for the selector's loading / error states. */
+.curriculum-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--spacing-sm, 8px);
+  padding: var(--spacing-3xl, 48px) var(--spacing-lg, 24px);
+  background: var(--color-surface, #0f172a);
+  border: 1px solid var(--glass-border, rgba(255, 255, 255, 0.08));
+  border-radius: var(--radius-md, 12px);
+  text-align: center;
+  color: var(--color-text-muted, #94a3b8);
+  box-shadow: 0 4px 20px -2px rgba(0, 0, 0, 0.05);
+}
+
+.curriculum-card h3 {
+  color: var(--color-text-primary, #f8fafc);
+  font-size: 1rem;
+  font-weight: 700;
+}
+
+.curriculum-card p {
+  font-size: 0.875rem;
+  max-width: 48ch;
+}
+
+/* Tokenised retry action — replaces the bare global `.btn-secondary`,
+   which rendered `--color-primary` (#1a5490) text on the dark surface. */
+.btn-retry {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--spacing-xs, 4px);
+  min-height: 44px;
+  margin-top: var(--spacing-sm, 8px);
+  padding: 0 var(--spacing-md, 16px);
+  font-family: var(--font-main);
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--color-text-primary, #f8fafc);
+  background: var(--glass-bg, rgba(255, 255, 255, 0.03));
+  border: 1px solid var(--glass-border, rgba(255, 255, 255, 0.08));
+  border-radius: var(--radius-sm, 6px);
+  cursor: pointer;
+  transition: var(--transition-fast, 0.15s ease);
+}
+
+.btn-retry:hover {
+  background: var(--color-surface-hover, #1e293b);
+  border-color: var(--planner-accent-border);
+}
+
+.btn-retry:focus-visible {
+  outline: 2px solid var(--primary-accent, #38bdf8);
+  outline-offset: 2px;
+}
+
+.selector-header {
+  margin-bottom: 1.5rem;
+}
+
+.header-badges {
+  display: flex;
+  gap: var(--spacing-sm, 8px);
+  margin-bottom: var(--spacing-sm, 8px);
+  flex-wrap: wrap;
+}
+
+/* Namespaced: the module previously shipped a bare `.badge` rule that leaked
+   into every other page in the bundle (7 other modules also define `.badge`). */
+.selector-badge {
+  font-size: 0.72rem;
+  font-weight: 600;
+  padding: var(--spacing-xs, 4px) 10px;
+  border-radius: var(--radius-xs, 4px);
+  border: 1px solid transparent;
+  white-space: nowrap;
+}
+
+.selector-badge--gold {
+  background: var(--planner-gold-tint);
+  color: var(--planner-gold);
+  border-color: var(--planner-gold-border);
+}
+
+.selector-badge--primary {
+  background: var(--planner-accent-tint);
+  color: var(--primary-accent, #38bdf8);
+  border-color: var(--planner-accent-border);
+}
+
+.selector-badge--outline {
+  background: var(--glass-bg, rgba(255, 255, 255, 0.03));
+  color: var(--color-text-muted, #94a3b8);
+  border-color: var(--glass-border, rgba(255, 255, 255, 0.08));
+}
+
+.selector-title {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-sm, 8px);
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: var(--color-text-primary, #f8fafc);
+}
+
+.title-icon {
+  color: var(--primary-accent, #38bdf8);
+  flex-shrink: 0;
+}
+
+/* Persisted / complete signal — matches the Saved Notes tab key. */
+.title-icon--emerald { color: var(--accent-emerald, #10b981); }
+
+.selector-subtitle {
+  color: var(--color-text-muted, #94a3b8);
+  font-size: 0.875rem;
+  margin-top: var(--spacing-xs, 4px);
+}
+
+/* Selector Grid — collapses to one column on narrow screens. */
+.selector-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: var(--spacing-md, 16px);
+}
+
+/* Namespaced: `.form-group` is defined by 8+ other modules in the bundle. */
+.selector-field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-xs, 4px);
+  min-width: 0;
+}
+
+.selector-field--full {
+  grid-column: 1 / -1;
+}
+
+.selector-label {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-xs, 4px);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--color-text-muted, #94a3b8);
+}
+
+.highlighted-label {
+  color: var(--planner-gold);
+}
+
+.select-wrapper {
+  position: relative;
+  width: 100%;
+}
+
+.custom-select {
+  width: 100%;
+  min-height: 44px;
+  appearance: none;
+  background: var(--neu-surface-inset, #0a101c);
+  border: 1px solid var(--glass-border, rgba(255, 255, 255, 0.08));
+  border-radius: var(--radius-sm, 6px);
+  color: var(--color-text-primary, #f8fafc);
+  padding: var(--spacing-sm, 8px) var(--spacing-2xl, 40px) var(--spacing-sm, 8px) var(--spacing-md, 16px);
+  font-family: var(--font-main);
+  font-size: 0.875rem;
+  transition: var(--transition-fast, 0.15s ease);
+  cursor: pointer;
+}
+
+/* Native dropdown list must match the surface, otherwise the options render
+   as light-on-light (or dark-on-dark) in the opposite theme. */
+.custom-select option {
+  background: var(--color-surface, #0f172a);
+  color: var(--color-text-primary, #f8fafc);
+}
+
+.custom-select:focus-visible {
+  outline: none;
+  border-color: var(--primary-accent, #38bdf8);
+  box-shadow: 0 0 0 3px var(--planner-accent-tint);
+}
+
+.custom-select:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+  background: var(--neu-surface, #0b1220);
+}
+
+.select-indicator {
+  border-color: var(--planner-gold-border);
+}
+
+.select-indicator:focus-visible {
+  border-color: var(--planner-gold);
+  box-shadow: 0 0 0 3px var(--planner-gold-tint);
+}
+
+.select-arrow {
+  position: absolute;
+  right: var(--spacing-md, 16px);
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--color-text-muted, #94a3b8);
+  pointer-events: none;
+}
+
+/* Indicator Preview Box */
+.indicator-preview-box {
+  margin-top: var(--spacing-lg, 24px);
+  padding: var(--spacing-md, 16px);
+  background: var(--planner-accent-tint);
+  border: 1px solid var(--planner-accent-border);
+  border-radius: var(--radius-md, 12px);
+  animation: lessonPlannerFadeIn 0.25s ease-out;
+}
+
+.indicator-preview-header {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--spacing-sm, 8px);
+  margin-bottom: var(--spacing-md, 16px);
+  flex-wrap: wrap;
+}
+
+.code-pill {
+  display: inline-block;
+  font-family: var(--font-family-mono, monospace);
+  font-size: 0.78rem;
+  font-weight: 700;
+  background: var(--primary-accent, #38bdf8);
+  color: #020617;
+  padding: var(--spacing-xs, 4px) var(--spacing-sm, 8px);
+  border-radius: var(--radius-xs, 4px);
+  white-space: nowrap;
+}
+
+.preview-desc {
+  flex: 1;
+  min-width: 0;
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: var(--color-text-primary, #f8fafc);
+  line-height: 1.4;
+}
+
+.preview-details-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: var(--spacing-md, 16px);
+}
+
+.preview-section--full {
+  grid-column: 1 / -1;
+}
+
+/* Renamed from the bare `.section-title`, which is defined by 6 other modules. */
+.preview-section-title {
+  display: block;
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--color-text-muted, #94a3b8);
+  margin-bottom: var(--spacing-xs, 4px);
+}
+
+.pill-cloud {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--spacing-xs, 4px);
+}
+
+.competency-pill,
+.practice-pill {
+  font-size: 0.72rem;
+  padding: var(--spacing-xs, 4px) var(--spacing-sm, 8px);
+  border-radius: var(--radius-xs, 4px);
+  border: 1px solid transparent;
+}
+
+.competency-pill {
+  background: rgba(168, 85, 247, 0.15);
+  color: #c084fc;
+  border-color: rgba(168, 85, 247, 0.3);
+}
+
+.practice-pill {
+  background: var(--planner-emerald-tint);
+  color: var(--accent-emerald, #10b981);
+  border-color: var(--planner-emerald-border);
+}
+
+[data-theme='light'] .competency-pill { color: #6d28d9; }
+
+.exemplar-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-xs, 4px);
+}
+
+.exemplar-list li {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--spacing-xs, 4px);
+  font-size: 0.8125rem;
+  color: var(--color-text-secondary, #e2e8f0);
+  line-height: 1.4;
+}
+
+.more-exemplars {
+  font-size: 0.75rem !important;
+  color: var(--color-text-muted, #94a3b8) !important;
+  font-style: italic;
+  padding-left: var(--spacing-lg, 24px);
+}
+
+/* Logistics Bar — inset Soft-UI recess holding the lesson parameters. */
+.lesson-logistics-bar {
+  display: flex;
+  gap: var(--spacing-md, 16px);
+  margin-top: var(--spacing-lg, 24px);
+  flex-wrap: wrap;
+  background: var(--neu-surface, #0b1220);
+  padding: var(--spacing-md, 16px);
+  border-radius: var(--radius-sm, 6px);
+  border: 1px solid var(--glass-border, rgba(255, 255, 255, 0.08));
+}
+
+.logistics-item {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-xs, 4px);
+  min-width: 120px;
+}
+
+.logistics-item.flex-grow { flex: 1 1 260px; }
+
+.logistics-label {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-xs, 4px);
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--color-text-muted, #94a3b8);
+}
+
+.logistics-input {
+  min-height: 44px;
+  background: var(--color-surface, #0f172a);
+  border: 1px solid var(--glass-border, rgba(255, 255, 255, 0.08));
+  border-radius: var(--radius-sm, 6px);
+  color: var(--color-text-primary, #f8fafc);
+  padding: var(--spacing-sm, 8px);
+  font-family: var(--font-main);
+  font-size: 0.875rem;
+  transition: var(--transition-fast, 0.15s ease);
+}
+
+.logistics-input::placeholder { color: var(--color-text-light, #64748b); }
+
+.logistics-input:focus-visible {
+  outline: none;
+  border-color: var(--primary-accent, #38bdf8);
+  box-shadow: 0 0 0 3px var(--planner-accent-tint);
+}
+
+/* Action Row — a single primary action colour for the module. Previously the
+   generate CTA was a gold gradient while "Print / Save as PDF" was cyan, so the
+   module presented two different "primary" buttons. This mirrors the documented
+   premium action recipe (`.btn-premium-cyan` in styles/variables.css). */
+.action-row {
+  margin-top: var(--spacing-lg, 24px);
+  display: flex;
+  justify-content: flex-end;
+}
+
+.btn-generate {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--spacing-sm, 8px);
+  min-height: 44px;
+  padding: 0 var(--spacing-lg, 24px);
+  font-family: var(--font-main);
+  font-size: 0.95rem;
+  font-weight: 700;
+  border-radius: var(--radius-sm, 6px);
+  border: none;
+  cursor: pointer;
+  background: linear-gradient(135deg, #38bdf8 0%, #0ea5e9 100%);
+  color: #020617;
+  box-shadow: 0 4px 15px rgba(var(--primary-accent-rgb, 56, 189, 248), 0.2);
+  transition: var(--transition-fast, 0.15s ease);
+}
+
+.btn-generate:hover:not(:disabled) {
+  transform: translateY(-1px);
+  box-shadow: 0 6px 20px rgba(var(--primary-accent-rgb, 56, 189, 248), 0.3);
+}
+
+.btn-generate:focus-visible {
+  outline: 2px solid var(--primary-accent, #38bdf8);
+  outline-offset: 2px;
+}
+
+.btn-generate:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+  box-shadow: none;
+  transform: none;
+}
+
+/* Loading & Error States (the surface comes from `.curriculum-card`) */
+.curriculum-card.loading-state,
+.curriculum-card.error-state {
+  padding: var(--spacing-3xl, 48px) var(--spacing-lg, 24px);
+}
+
+.spinner-orbit {
+  margin-bottom: var(--spacing-sm, 8px);
+  color: var(--primary-accent, #38bdf8);
+}
+
+/* Local spin helper — `.animate-spin` is only declared inside the unrelated
+   ReportCardTemplateGallery module, so this module must not depend on it. */
+.spin-icon { animation: lessonPlannerSpin 1s linear infinite; }
+
+@keyframes lessonPlannerSpin {
+  to { transform: rotate(360deg); }
+}
+
+/* Generating state — AI synthesis wait screen. */
+.generating-skeleton-container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: var(--spacing-3xl, 48px) var(--spacing-lg, 24px);
+  background: var(--color-surface, #0f172a);
+  border: 1px solid var(--glass-border, rgba(255, 255, 255, 0.08));
+  border-radius: var(--radius-md, 12px);
+  text-align: center;
+  gap: var(--spacing-lg, 24px);
+  box-shadow: 0 4px 20px -2px rgba(0, 0, 0, 0.05);
+}
+
+.skeleton-copy h3 {
+  font-size: 1.15rem;
+  font-weight: 700;
+  color: var(--color-text-primary, #f8fafc);
+}
+
+.skeleton-copy p {
+  font-size: 0.875rem;
+  color: var(--color-text-muted, #94a3b8);
+  margin-top: var(--spacing-xs, 4px);
+  max-width: 56ch;
+}
+
+.ai-pulse-icon {
+  width: 64px;
+  height: 64px;
+  border-radius: var(--radius-full, 9999px);
+  background: var(--planner-gold-tint);
+  border: 2px solid var(--planner-gold);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--planner-gold);
+  animation: plannerPulseGlow 1.5s infinite alternate;
+}
+
+/* Namespaced so it cannot collide with another module's `pulseGlow`. */
+@keyframes plannerPulseGlow {
+  from { box-shadow: 0 0 10px rgba(212, 160, 23, 0.2); transform: scale(0.96); }
+  to { box-shadow: 0 0 25px rgba(212, 160, 23, 0.4); transform: scale(1.04); }
+}
+
+.skeleton-steps {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-sm, 8px);
+  text-align: left;
+  max-width: 480px;
+  width: 100%;
+}
+
+.sk-step {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-sm, 8px);
+  font-size: 0.8125rem;
+  color: var(--color-text-muted, #94a3b8);
+  padding: var(--spacing-sm, 8px);
+  background: var(--glass-bg, rgba(255, 255, 255, 0.03));
+  border: 1px solid var(--glass-border, rgba(255, 255, 255, 0.08));
+  border-radius: var(--radius-sm, 6px);
+}
+
+.sk-step svg { flex-shrink: 0; }
+
+.sk-step--done svg { color: var(--accent-emerald, #10b981); }
+.sk-step--active svg { color: var(--planner-gold); }
+.sk-step--pending { opacity: 0.65; }
+.sk-step--pending svg { color: var(--color-text-light, #64748b); }
+
+.sk-step--spin svg { animation: lessonPlannerSpin 1s linear infinite; }
+
+/* Motion preference: honour reduced-motion for the whole module. */
+@media (prefers-reduced-motion: reduce) {
+  .lesson-planner-page,
+  .indicator-preview-box,
+  .ai-pulse-icon,
+  .spin-icon,
+  .sk-step--spin svg {
+    animation: none;
+  }
+
+  .btn-generate:hover:not(:disabled) { transform: none; }
+}
+
+/* ==========================================================================
+   Screen Lesson Plan Viewer
+   ========================================================================== */
+.lesson-note-wrapper {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-md, 16px);
+}
+
+.lesson-toolbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--spacing-sm, 8px);
+  padding: var(--spacing-sm, 8px) var(--spacing-md, 16px);
+  background: var(--color-surface, #0f172a);
+  border: 1px solid var(--glass-border, rgba(255, 255, 255, 0.08));
+  border-radius: var(--radius-md, 12px);
+  box-shadow: 0 4px 20px -2px rgba(0, 0, 0, 0.05);
+}
+
+.toolbar-info {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-sm, 8px);
+  flex-wrap: wrap;
+}
+
+.plan-id-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--spacing-xs, 4px);
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--accent-emerald, #10b981);
+  background: var(--planner-emerald-tint);
+  border: 1px solid var(--planner-emerald-border);
+  padding: var(--spacing-xs, 4px) var(--spacing-sm, 8px);
+  border-radius: var(--radius-xs, 4px);
+}
+
+.ai-status-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--spacing-xs, 4px);
+  font-size: 0.72rem;
+  font-weight: 600;
+  padding: var(--spacing-xs, 4px) var(--spacing-sm, 8px);
+  border-radius: var(--radius-xs, 4px);
+  border: 1px solid transparent;
+}
+
+.ai-status-badge.live {
+  background: var(--planner-accent-tint);
+  color: var(--primary-accent, #38bdf8);
+  border-color: var(--planner-accent-border);
+}
+
+.ai-status-badge.fallback {
+  background: var(--planner-gold-tint);
+  color: var(--planner-gold);
+  border-color: var(--planner-gold-border);
+}
+
+.toolbar-actions {
+  display: flex;
+  gap: var(--spacing-sm, 8px);
+  flex-wrap: wrap;
+}
+
+/* Toolbar buttons — deliberately NOT named `.btn-primary` / `.btn-secondary`.
+   Those are global rules in styles/variables.css (transparent background +
+   `--color-primary` text) that this module previously had to out-specify. */
+.btn-toolbar {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--spacing-xs, 4px);
+  min-height: 44px;
+  padding: 0 var(--spacing-md, 16px);
+  font-family: var(--font-main);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  border-radius: var(--radius-sm, 6px);
+  border: 1px solid transparent;
+  cursor: pointer;
+  transition: var(--transition-fast, 0.15s ease);
+}
+
+.btn-toolbar:focus-visible {
+  outline: 2px solid var(--primary-accent, #38bdf8);
+  outline-offset: 2px;
+}
+
+.btn-toolbar--ghost {
+  background: transparent;
+  border-color: var(--glass-border, rgba(255, 255, 255, 0.08));
+  color: var(--color-text-primary, #f8fafc);
+}
+
+.btn-toolbar--ghost:hover {
+  background: var(--glass-bg, rgba(255, 255, 255, 0.03));
+}
+
+.btn-toolbar--neutral {
+  background: var(--glass-bg, rgba(255, 255, 255, 0.03));
+  border-color: var(--glass-border, rgba(255, 255, 255, 0.08));
+  color: var(--color-text-primary, #f8fafc);
+}
+
+.btn-toolbar--neutral:hover {
+  background: var(--color-surface-hover, #1e293b);
+}
+
+.btn-toolbar--primary {
+  background: linear-gradient(135deg, #38bdf8 0%, #0ea5e9 100%);
+  color: #020617;
+}
+
+.btn-toolbar--primary:hover {
+  filter: brightness(1.06);
+}
+
+/* ==========================================================================
+   Saved Notes History
+   Previously rendered with Tailwind utility classes (`grid grid-cols-1
+   md:grid-cols-2`, `bg-slate-900/60`, `line-clamp-1`, `opacity-0
+   group-hover:opacity-100`) in a vanilla-CSS-only codebase, so the cards had
+   no surface, the action hint was always visible, and the grid never
+   responded to the viewport.
+   ========================================================================== */
+.planner-loading-note {
+  padding: var(--spacing-lg, 24px);
+  text-align: center;
+  color: var(--color-text-muted, #94a3b8);
+  font-size: 0.875rem;
+}
+
+.planner-empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--spacing-sm, 8px);
+  padding: var(--spacing-3xl, 48px) var(--spacing-lg, 24px);
+  text-align: center;
+  color: var(--color-text-muted, #94a3b8);
+  font-size: 0.875rem;
+  border: 1px dashed var(--glass-border, rgba(255, 255, 255, 0.08));
+  border-radius: var(--radius-md, 12px);
+}
+
+.planner-empty-state svg { color: var(--color-text-light, #64748b); }
+
+.planner-empty-state .btn-generate { margin-top: var(--spacing-sm, 8px); }
+
+.saved-notes-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+  gap: var(--spacing-md, 16px);
+}
+
+/* A real <button> so the row is keyboard reachable — it was a plain
+   <div onClick>, which no keyboard or screen-reader user could activate. */
+.saved-note-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--spacing-md, 16px);
+  padding: var(--spacing-md, 16px);
+  text-align: left;
+  font-family: var(--font-main);
+  background: var(--neu-surface-raised, #131c2e);
+  border: 1px solid var(--glass-border, rgba(255, 255, 255, 0.08));
+  border-radius: var(--radius-md, 12px);
+  color: var(--color-text-primary, #f8fafc);
+  cursor: pointer;
+  transition: var(--transition-fast, 0.15s ease);
+}
+
+.saved-note-card:hover {
+  border-color: var(--planner-accent-border);
+  background: var(--color-surface-hover, #1e293b);
+}
+
+.saved-note-card:focus-visible {
+  outline: 2px solid var(--primary-accent, #38bdf8);
+  outline-offset: 2px;
+}
+
+.saved-note-body {
+  min-width: 0;
+  flex: 1;
+}
+
+.saved-note-topline {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-sm, 8px);
+  margin-bottom: var(--spacing-xs, 4px);
+  flex-wrap: wrap;
+}
+
+.saved-note-indicator {
+  font-family: var(--font-family-mono, monospace);
+  font-size: 0.72rem;
+  font-weight: 700;
+  background: var(--planner-accent-tint);
+  color: var(--primary-accent, #38bdf8);
+  border: 1px solid var(--planner-accent-border);
+  padding: 2px var(--spacing-sm, 8px);
+  border-radius: var(--radius-xs, 4px);
+}
+
+.saved-note-id {
+  font-size: 0.72rem;
+  color: var(--color-text-light, #64748b);
+}
+
+.saved-note-topic {
+  display: block;
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--color-text-primary, #f8fafc);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.saved-note-card:hover .saved-note-topic { color: var(--primary-accent, #38bdf8); }
+
+.saved-note-facts {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-md, 16px);
+  flex-wrap: wrap;
+  font-size: 0.75rem;
+  color: var(--color-text-muted, #94a3b8);
+  margin-top: var(--spacing-sm, 8px);
+}
+
+.saved-note-facts span {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--spacing-xs, 4px);
+}
+
+.saved-note-cta {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--spacing-xs, 4px);
+  flex-shrink: 0;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--primary-accent, #38bdf8);
+  opacity: 0;
+  transition: var(--transition-fast, 0.15s ease);
+}
+
+.saved-note-card:hover .saved-note-cta,
+.saved-note-card:focus-visible .saved-note-cta {
+  opacity: 1;
+}
+
+/* ==========================================================================
+   Official GES Document Sheet (Screen Presentation)
+   This is a deliberate "paper" surface — fixed dark ink on white paper so the
+   on-screen preview matches the printed A4 sheet exactly. It therefore uses
+   literal paper colours by design (see the @media print block) and opts into
+   the base UI font rather than the Outfit display face.
+   ========================================================================== */
+.ges-document-sheet {
+  background: #ffffff;
+  color: #0f172a;
+  padding: 32px 40px;
+  border-radius: var(--radius-sm, 6px);
+  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.35);
+  font-family: var(--font-family-base, 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif);
+  line-height: 1.5;
+  max-width: 100%;
+  overflow-x: auto;
+}
+
+.doc-header {
+  border-bottom: 2px solid #0f172a;
+  padding-bottom: var(--spacing-md, 16px);
+  margin-bottom: var(--spacing-md, 16px);
+  text-align: center;
+}
+
+.doc-ministry-title {
+  font-size: 1.4rem;
+  font-weight: 900;
+  letter-spacing: 0.08em;
+  color: #0f172a;
+  margin: 0;
+}
+
+.doc-sub-title {
+  font-size: 1rem;
+  font-weight: 700;
+  color: #334155;
+  margin: 0.25rem 0 0.5rem 0;
+}
+
+.doc-meta-strip {
+  display: flex;
+  justify-content: space-around;
+  flex-wrap: wrap;
+  gap: var(--spacing-xs, 4px) var(--spacing-md, 16px);
+  font-size: 0.8rem;
+  font-weight: 600;
+  background: #f1f5f9;
+  padding: var(--spacing-sm, 8px);
+  border-radius: var(--radius-xs, 4px);
+}
+
+/* Tables */
+.ges-table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-bottom: var(--spacing-lg, 24px);
+  font-size: 0.88rem;
+}
+
+.ges-table th,
+.ges-table td {
+  border: 1px solid #94a3b8;
+  padding: var(--spacing-sm, 8px) 12px;
+  vertical-align: top;
+}
+
+.ges-table th {
+  background-color: #f8fafc;
+  color: #0f172a;
+  font-weight: 700;
+  text-align: left;
+  font-size: 0.82rem;
+}
+
+.ges-meta-table th {
+  background: #f1f5f9;
+}
+
+.highlight-row {
+  background: #eff6ff;
+}
+
+.indicator-code-badge {
+  display: inline-block;
+  font-weight: 800;
+  color: #1e3a8a;
+  background: #dbeafe;
+  padding: 0.15rem 0.4rem;
+  border-radius: 3px;
+  margin-right: 0.5rem;
+}
+
+.indicator-text {
+  font-weight: 600;
+  color: #0f172a;
+}
+
+.clean-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.clean-list li {
+  margin-bottom: 0.2rem;
+}
+
+/* Opt-in top spacing — the meta-table instance must stay flush. */
+.clean-list--spaced { margin-top: var(--spacing-xs, 4px); }
+
+.print-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+}
+
+.doc-pill {
+  font-size: 0.75rem;
+  font-weight: 600;
+  padding: 0.15rem 0.45rem;
+  border-radius: 3px;
+  display: inline-block;
+}
+
+.doc-pill.competency {
+  background: #ede9fe;
+  color: #5b21b6;
+  border: 1px solid #ddd6fe;
+}
+
+.doc-section-heading {
+  font-size: 1rem;
+  font-weight: 800;
+  text-align: center;
+  background: #0f172a;
+  color: #ffffff;
+  padding: var(--spacing-sm, 8px);
+  margin: var(--spacing-lg, 24px) 0 var(--spacing-sm, 8px) 0;
+  letter-spacing: 0.05em;
+  /* Never orphan the heading from the table it introduces. */
+  page-break-after: avoid;
+  break-after: avoid;
+}
+
+.ges-differentiation-table {
+  margin-top: var(--spacing-md, 16px);
+}
+
+.ges-activities-table thead th {
+  background: #e2e8f0;
+  text-align: center;
+  font-size: 0.85rem;
+}
+
+.phase-title {
+  font-weight: 800;
+  font-size: 0.85rem;
+  color: #0f172a;
+}
+
+.phase-duration {
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: #2563eb;
+  margin-top: 0.15rem;
+}
+
+.step-subtitle {
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: #475569;
+  margin-top: 0.2rem;
+}
+
+.step-competency-tag {
+  font-size: 0.7rem;
+  color: #6d28d9;
+  font-style: italic;
+  margin-top: 0.3rem;
+}
+
+.activity-text {
+  font-size: 0.86rem;
+  line-height: 1.45;
+  color: #1e293b;
+}
+
+.hw-block {
+  background: #f8fafc;
+  border-left: 3px solid #2563eb;
+  padding: var(--spacing-sm, 8px) 10px;
+  border-radius: 0 var(--radius-xs, 4px) var(--radius-xs, 4px) 0;
+  margin-top: var(--spacing-sm, 8px);
+}
+
+.hw-block p { margin: 0; }
+
+/* Detailed Learner Notes & Class Exercises (teacher-to-learner delivery) */
+.learner-delivery-section {
+  margin-top: var(--spacing-md, 16px);
+}
+
+.learner-notes-sheet {
+  border: 1px solid #cbd5e1;
+  border-radius: var(--radius-xs, 4px);
+  padding: var(--spacing-md, 16px);
+  background: #ffffff;
+}
+
+.learner-note-line {
+  font-size: 0.86rem;
+  line-height: 1.5;
+  color: #1e293b;
+  margin: 0 0 0.35rem 0;
+}
+
+.learner-note-line:last-child {
+  margin-bottom: 0;
+}
+
+/* Shown when the engine has no reviewed learner content for an indicator.
+   Deliberately not styled like `.learner-notes-sheet`: activity instructions
+   must not look like notes that are ready to copy into exercise books. */
+.notes-unavailable-notice {
+  border: 1px dashed #d97706;
+  border-left: 3px solid #d97706;
+  border-radius: var(--radius-xs, 4px);
+  background: #fffbeb;
+  padding: var(--spacing-md, 16px);
+  font-size: 0.86rem;
+  line-height: 1.5;
+  color: #78350f;
+}
+
+/* Printed disclosure for documents the AI service did not write, so the sheet
+   never passes a generator template off as an AI-synthesised plan. */
+.doc-footer-disclosure {
+  font-weight: 700;
+  color: #92400e;
+}
+
+.exercises-sheet {
+  margin-top: var(--spacing-md, 16px);
+  background: #f8fafc;
+  border-left: 3px solid #16a34a;
+  padding: var(--spacing-sm, 8px) 10px;
+  border-radius: 0 var(--radius-xs, 4px) var(--radius-xs, 4px) 0;
+  /* Keep the exercises with their heading instead of orphaning the title. */
+  page-break-inside: avoid;
+}
+
+.exercises-title {
+  font-size: 0.78rem;
+  font-weight: 800;
+  color: #0f172a;
+  margin: 0 0 0.4rem 0;
+}
+
+.exercises-list {
+  margin: 0;
+  padding-left: 1.25rem;
+  font-size: 0.86rem;
+  line-height: 1.45;
+  color: #1e293b;
+}
+
+.exercises-list li {
+  margin-bottom: 0.2rem;
+}
+
+.exercises-list li:last-child {
+  margin-bottom: 0;
+}
+
+/* Sign-off Section */
+.doc-signoff-section {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: var(--spacing-lg, 24px);
+  margin-top: var(--spacing-xl, 32px);
+  page-break-inside: avoid;
+}
+
+.signoff-box {
+  border: 1px solid #94a3b8;
+  padding: 0.75rem;
+  border-radius: 4px;
+}
+
+.signoff-title {
+  font-size: 0.78rem;
+  font-weight: 800;
+  margin: 0 0 0.5rem 0;
+  color: #0f172a;
+}
+
+.blank-lines {
+  height: 40px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-around;
+  margin-bottom: var(--spacing-sm, 8px);
+}
+
+.blank-lines .line {
+  border-bottom: 1px dotted #94a3b8;
+}
+
+.signature-row {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.75rem;
+  color: #334155;
+}
+
+.doc-footer {
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--spacing-xs, 4px) var(--spacing-md, 16px);
+  font-size: 0.7rem;
+  color: #64748b;
+  border-top: 1px solid #cbd5e1;
+  margin-top: var(--spacing-lg, 24px);
+  padding-top: var(--spacing-sm, 8px);
+}
+
+/* ==========================================================================
+   RESPONSIVE — the module previously had no breakpoints at all, so the fixed
+   2-column selector / preview / sign-off grids and the 40px document padding
+   overflowed every phone viewport.
+   ========================================================================== */
+@media (max-width: 900px) {
+  .preview-details-grid,
+  .doc-signoff-section {
+    grid-template-columns: 1fr;
+  }
+
+  .toolbar-actions {
+    width: 100%;
+  }
+
+  .toolbar-actions .btn-toolbar {
+    flex: 1 1 auto;
+  }
+}
+
+@media (max-width: 768px) {
+  .planner-top-banner {
+    padding: var(--spacing-md, 16px);
+  }
+
+  .planner-title { font-size: 1.25rem; }
+
+  /* Stack the stats strip under the title instead of letting it overflow. */
+  .banner-left,
+  .banner-right,
+  .planner-stats-strip { width: 100%; }
+
+  .stat-pill {
+    flex: 1 1 0;
+    padding: var(--spacing-sm, 8px);
+  }
+
+  .selector-grid,
+  .saved-notes-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .curriculum-selector-container,
+  .generating-skeleton-container,
+  .planner-empty-state,
+  .curriculum-card {
+    padding: var(--spacing-md, 16px);
+  }
+
+  .lesson-logistics-bar { gap: var(--spacing-sm, 8px); }
+
+  .logistics-item { min-width: 100%; }
+
+  .logistics-item.flex-grow { flex: 1 1 100%; }
+
+  .action-row { justify-content: stretch; }
+
+  .btn-generate { width: 100%; }
+
+  .lesson-toolbar {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .toolbar-info { justify-content: flex-start; }
+
+  /* The GES sheet keeps its paper colour but tightens its margins so the
+     table columns stay legible instead of overflowing the viewport. */
+  .ges-document-sheet {
+    padding: 16px;
+    border-radius: var(--radius-xs, 4px);
+  }
+
+  .doc-ministry-title { font-size: 1.05rem; }
+  .doc-sub-title { font-size: 0.85rem; }
+  .ges-table { font-size: 0.78rem; }
+  .ges-table th,
+  .ges-table td { padding: var(--spacing-xs, 4px) 6px; }
+}
+
+@media (max-width: 480px) {
+  .view-tabs { width: 100%; }
+
+  .view-tab {
+    flex: 1 1 auto;
+    padding: 0 var(--spacing-sm, 8px);
+    font-size: 0.78rem;
+  }
+
+  .saved-note-cta { display: none; }
+}
+
+/* ==========================================================================
+   LIGHT THEME
+   The brand gold (#d4a017) only reaches ~2.5:1 contrast on a white surface, so
+   the gold-keyed text/border treatments darken while the tints stay intact.
+   Everything else is driven by tokens and needs no override.
+   ========================================================================== */
+[data-theme='light'] .lesson-planner-page {
+  --planner-gold: #8a6410;
+  --planner-gold-tint: rgba(212, 160, 23, 0.18);
+  --planner-gold-border: rgba(138, 100, 16, 0.35);
+}
+
+[data-theme='light'] .code-pill { color: #ffffff; }
+
+/* ==========================================================================
+   PRINT / PDF EXPORT RULES
+   The app-shell teardown (hiding `nav` / `aside`, unlocking `position: fixed`)
+   is owned centrally by components/Layout/Layout.css. This block therefore
+   only hides the planner's own screen chrome — the previous `nav, header,
+   aside` blanket also stripped <header> semantics from any other surface
+   rendered inside the same print root.
+   ========================================================================== */
+@media print {
+  /* Page margins and size */
+  @page {
+    size: A4 portrait;
+    margin: 10mm 12mm;
+  }
+
+  body, html {
+    background: #ffffff !important;
+    color: #000000 !important;
+    font-size: 10pt !important;
+  }
+
+  /* Planner screen chrome only */
+  .no-print,
+  .planner-top-banner,
+  .planner-view-switcher,
+  .planner-alert,
+  .lesson-toolbar,
+  .curriculum-selector-container,
+  .curriculum-card,
+  .generating-skeleton-container {
+    display: none !important;
+  }
+
+  .lesson-planner-page {
+    padding: 0 !important;
+    margin: 0 !important;
+    gap: 0 !important;
+    max-width: 100% !important;
+  }
+
+  .ges-document-sheet {
+    box-shadow: none !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    width: 100% !important;
+    background: transparent !important;
+  }
+
+  .ges-table {
+    border-collapse: collapse !important;
+  }
+
+  .ges-table th,
+  .ges-table td {
+    border: 1px solid #111111 !important;
+    color: #000000 !important;
+    padding: 4px 6px !important;
+  }
+
+  .ges-table th {
+    background: #f0f0f0 !important;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+
+  .doc-section-heading {
+    background: #111111 !important;
+    color: #ffffff !important;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+    margin: 8px 0 4px 0 !important;
+    font-size: 9pt !important;
+  }
+
+  .highlight-row {
+    background: #fafafa !important;
+  }
+
+  .indicator-code-badge {
+    background: #e2e8f0 !important;
+    color: #000000 !important;
+    border: 1px solid #000000 !important;
+  }
+
+  .doc-pill {
+    border: 1px solid #666666 !important;
+    background: transparent !important;
+    color: #000000 !important;
+  }
+
+  .doc-signoff-section,
+  .ges-table tr {
+    page-break-inside: avoid !important;
+    break-inside: avoid !important;
+  }
+
+  .doc-footer {
+    display: flex !important;
+    color: #444444 !important;
+  }
+}
+
+/* ==========================================================================
+   DOCUMENT TYPE SWITCH (GES Lesson Plan vs Learner Notes)
+   Added because the generator always produced the formal GES lesson plan, so a
+   teacher asking for "notes for the learners" received the teaching steps.
+   ========================================================================== */
+.doc-type-switch {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--spacing-sm, 8px);
+  margin-bottom: var(--spacing-md, 16px);
+}
+
+.doc-type-option {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  padding: var(--spacing-sm, 8px) 12px;
+  background: #ffffff;
+  border: 1px solid #cbd5e1;
+  border-radius: var(--radius-sm, 8px);
+  cursor: pointer;
+  text-align: left;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease, background 0.15s ease;
+  color: #334155;
+}
+
+.doc-type-option:hover {
+  border-color: var(--planner-gold, #d4a017);
+}
+
+.doc-type-option.is-active {
+  border-color: var(--planner-gold, #d4a017);
+  background: rgba(212, 160, 23, 0.08);
+  box-shadow: inset 0 0 0 1px var(--planner-gold, #d4a017);
+  color: #0f172a;
+}
+
+.doc-type-option-label {
+  font-size: 0.86rem;
+  font-weight: 700;
+}
+
+.doc-type-option-hint {
+  font-size: 0.72rem;
+  color: #64748b;
+}
+
+/* Saved-notes history badge distinguishing the two artifact types. */
+.saved-note-doctype {
+  display: inline-block;
+  align-self: flex-start;
+  font-size: 0.66rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  color: #8a6410;
+  background: rgba(212, 160, 23, 0.12);
+  border: 1px solid rgba(212, 160, 23, 0.35);
+  border-radius: 999px;
+  padding: 1px 8px;
+  margin-top: 2px;
+}
+
+.saved-note-doctype.is-notes {
+  color: #15803d;
+  background: rgba(22, 163, 74, 0.1);
+  border-color: rgba(22, 163, 74, 0.3);
+}
+
+/* ==========================================================================
+   LEARNER NOTES DOCUMENT (learner-facing study notes, no teaching steps)
+   ========================================================================== */
+.learner-note-heading {
+  font-size: 0.92rem;
+  font-weight: 800;
+  color: #0f172a;
+  margin: var(--spacing-md, 16px) 0 var(--spacing-xs, 4px) 0;
+}
+
+.learner-note-section {
+  margin-bottom: var(--spacing-md, 16px);
+  page-break-inside: avoid;
+}
+
+.learner-note-intro,
+.learner-note-summary {
+  font-size: 0.86rem;
+  line-height: 1.55;
+  color: #1e293b;
+  margin: 0 0 var(--spacing-sm, 8px) 0;
+}
+
+.learner-note-points,
+.learner-keyword-list {
+  margin: 0;
+  padding-left: 1.25rem;
+  font-size: 0.86rem;
+  line-height: 1.55;
+  color: #1e293b;
+}
+
+.learner-note-points li,
+.learner-keyword-list li {
+  margin-bottom: 0.25rem;
+}
+
+@media (max-width: 600px) {
+  .doc-type-switch { grid-template-columns: 1fr; }
+}
+
+@media print {
+  .doc-type-switch { display: none !important; }
+}
+
+/* ==========================================================================
+   IN-APP EDITING (Word-like editing of a generated document)
+   The sheet is paper (white surface, dark ink) while the app around it is dark,
+   so the editor surface follows the paper, not the app theme. Everything the
+   editor adds beyond the document text is screen-only chrome and is stripped
+   from both the print stylesheet and the Word export (`data-editor-chrome`).
+   ========================================================================== */
+.btn-toolbar:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.ai-status-badge.edited {
+  background: var(--planner-emerald-tint);
+  color: var(--accent-emerald, #10b981);
+  border-color: var(--planner-emerald-border);
+}
+
+.editor-dirty-tag {
+  font-size: 0.72rem;
+  font-weight: 700;
+  padding: var(--spacing-xs, 4px) var(--spacing-sm, 8px);
+  border-radius: var(--radius-xs, 4px);
+  color: var(--color-danger, #d32f2f);
+  background: var(--planner-danger-tint);
+  border: 1px solid var(--planner-danger-border);
+}
+
+.editor-notice {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-sm, 8px);
+  margin-bottom: var(--spacing-md, 16px);
+  padding: var(--spacing-sm, 8px) var(--spacing-md, 16px);
+  font-size: 0.8125rem;
+  border-radius: var(--radius-sm, 6px);
+  border: 1px solid transparent;
+}
+
+.editor-notice--success {
+  color: var(--accent-emerald, #10b981);
+  background: var(--planner-emerald-tint);
+  border-color: var(--planner-emerald-border);
+}
+
+.editor-notice--warning {
+  color: var(--planner-gold);
+  background: var(--planner-gold-tint);
+  border-color: var(--planner-gold-border);
+}
+
+.editor-notice--error {
+  color: var(--color-danger, #d32f2f);
+  background: var(--planner-danger-tint);
+  border-color: var(--planner-danger-border);
+}
+
+.editor-notice-dismiss {
+  margin-left: auto;
+  border: none;
+  background: transparent;
+  color: inherit;
+  font-size: 1.1rem;
+  line-height: 1;
+  cursor: pointer;
+  padding: 2px 6px;
+}
+
+.rt-editor-wrap {
+  width: 100%;
+}
+
+.rt-toolbar {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  margin-bottom: var(--spacing-xs, 4px);
+  padding: 2px;
+  background: var(--color-surface, #0f172a);
+  border: 1px solid var(--glass-border, rgba(255, 255, 255, 0.08));
+  border-radius: var(--radius-xs, 4px);
+}
+
+.rt-tool {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border: none;
+  border-radius: var(--radius-xs, 4px);
+  background: transparent;
+  color: var(--color-text-muted, #94a3b8);
+  cursor: pointer;
+}
+
+.rt-tool:hover {
+  background: var(--color-surface-hover, #1e293b);
+  color: var(--color-text-primary, #f8fafc);
+}
+
+/* Which marks the caret sits in — the affordance a word processor gives. */
+.rt-tool.is-active {
+  background: var(--planner-accent-tint);
+  color: var(--primary-accent, #38bdf8);
+}
+
+.rt-editor {
+  min-height: 38px;
+  padding: var(--spacing-sm, 8px) var(--spacing-sm, 8px);
+  background: #ffffff;
+  border: 1px solid #cbd5e1;
+  border-radius: var(--radius-xs, 4px);
+  color: #1e293b;
+  font-size: 0.86rem;
+  line-height: 1.55;
+  outline: none;
+}
+
+.rt-editor:focus-visible {
+  border-color: var(--primary-accent, #38bdf8);
+  box-shadow: 0 0 0 2px var(--planner-accent-tint);
+}
+
+.rt-editor:empty::before {
+  content: attr(data-placeholder);
+  color: #94a3b8;
+}
+
+/* One line, not a paragraph: fields that hold a label or a single sentence. */
+.rt-editor-wrap--inline .rt-editor {
+  min-height: 24px;
+  padding: 2px 4px;
+  border-color: transparent;
+  background: transparent;
+}
+
+.rt-editor-wrap--inline .rt-editor:focus-visible {
+  border-color: #cbd5e1;
+  background: #ffffff;
+}
+
+/* A heading stays a heading while it is being edited. */
+.rt-editor-wrap--heading .rt-editor {
+  font-size: 0.92rem;
+  font-weight: 800;
+  color: #0f172a;
+  border-color: transparent;
+  background: transparent;
+}
+
+/* Editable lists: add, reword and remove items like a word-processor list. */
+.rt-list-field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-xs, 4px);
+}
+
+.rt-list-row {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--spacing-xs, 4px);
+}
+
+.rt-list-row .rt-editor-wrap {
+  flex: 1 1 auto;
+}
+
+.rt-list-marker {
+  min-width: 1.4rem;
+  padding-top: 8px;
+  font-size: 0.86rem;
+  line-height: 1.55;
+  color: #1e293b;
+}
+
+.rt-list-remove,
+.rt-list-add {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--spacing-xs, 4px);
+  border-radius: var(--radius-xs, 4px);
+  cursor: pointer;
+  font-size: 0.78rem;
+  font-weight: 600;
+}
+
+.rt-list-remove {
+  border: none;
+  background: transparent;
+  color: var(--color-danger, #d32f2f);
+  padding: 8px 4px;
+}
+
+.rt-list-remove:hover {
+  background: var(--planner-danger-tint);
+}
+
+.rt-list-add {
+  align-self: flex-start;
+  min-height: 32px;
+  padding: 0 10px;
+  border: 1px dashed #cbd5e1;
+  background: #ffffff;
+  color: #334155;
+}
+
+.rt-list-add:hover {
+  border-color: var(--planner-gold, #d4a017);
+  color: #0f172a;
+}
+
+/* Key words read as one line — "term: meaning" — and stay that way while edited. */
+.learner-keyword-list .kw-term,
+.learner-keyword-list .kw-meaning {
+  display: inline;
+  margin: 0;
+}
+
+/* ==========================================================================
+   BOARD NOTE — structured title + sections, so a procedure prints as numbered
+   steps and facts as bullets. The heading and title are content and print; only
+   the style controls are editor chrome.
+   ========================================================================== */
+.learner-note-title {
+  font-size: 1rem;
+  font-weight: 800;
+  color: #0f172a;
+  margin: 0 0 var(--spacing-sm, 8px) 0;
+}
+
+.note-section-header {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-sm, 8px);
+  margin-bottom: var(--spacing-xs, 4px);
+}
+
+.note-section-header .rt-editor-wrap {
+  flex: 1 1 auto;
+}
+
+.note-kind-switch {
+  display: inline-flex;
+  gap: 2px;
+  padding: 2px;
+  background: var(--color-surface, #0f172a);
+  border: 1px solid var(--glass-border, rgba(255, 255, 255, 0.08));
+  border-radius: var(--radius-xs, 4px);
+}
+
+.note-kind-option {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border: none;
+  border-radius: var(--radius-xs, 4px);
+  background: transparent;
+  color: var(--color-text-muted, #94a3b8);
+  cursor: pointer;
+}
+
+.note-kind-option:hover {
+  background: var(--color-surface-hover, #1e293b);
+}
+
+.note-kind-option.is-active {
+  background: var(--planner-gold-tint);
+  color: var(--planner-gold);
+}
+
+.learner-keyword-list .kw-term {
+  font-weight: 700;
+  color: #0f172a;
+}
+
+.learner-keyword-list .kw-separator {
+  color: #1e293b;
+}
+
+/* ==========================================================================
+   PRINT — the editor is chrome, not content: none of it may reach the paper.
+   The document text a teacher typed must print exactly as it reads on screen.
+   ========================================================================== */
+@media print {
+  .rt-toolbar,
+  .rt-list-remove,
+  .rt-list-add,
+  .editor-notice,
+  .editor-dirty-tag {
+    display: none !important;
+  }
+
+  .rt-editor {
+    border: none !important;
+    background: transparent !important;
+    padding: 0 !important;
+    min-height: 0 !important;
+    color: #000000 !important;
+  }
+
+  .rt-list-marker {
+    display: none !important;
+  }
+
+  /* While editing, the list rows carry their own numbers in the marker span,
+     which print strips — so the sheet's list markers take over instead. */
+  .rt-list-field {
+    list-style: decimal;
+    padding-left: 1.25rem;
+  }
+}
+
+/* ==========================================================================
+   3-PANE MODULAR WORKSPACE LAYOUT (Teaching Module Architecture)
+   ========================================================================== */
+.module-workspace-layout {
+  display: grid;
+  grid-template-columns: 280px 1fr 320px;
+  gap: var(--spacing-md, 16px);
+  align-items: start;
+  width: 100%;
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.module-workspace-layout.left-collapsed {
+  grid-template-columns: 48px 1fr 320px;
+}
+
+.module-workspace-layout.right-collapsed {
+  grid-template-columns: 280px 1fr 48px;
+}
+
+.module-workspace-layout.left-collapsed.right-collapsed {
+  grid-template-columns: 48px 1fr 48px;
+}
+
+/* --- Left Rail: Module Tree & Unit Navigator --- */
+.left-module-rail {
+  background: var(--color-surface, #0f172a);
+  border: 1px solid var(--glass-border, rgba(255, 255, 255, 0.08));
+  border-radius: var(--radius-md, 12px);
+  padding: var(--spacing-md, 16px);
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-md, 16px);
+  position: sticky;
+  top: 16px;
+  max-height: calc(100vh - 32px);
+  overflow-y: auto;
+}
+
+.left-module-rail.is-collapsed {
+  padding: var(--spacing-sm, 8px);
+  align-items: center;
+}
+
+.rail-toggle-btn {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  padding: 6px 10px;
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid var(--glass-border, rgba(255, 255, 255, 0.08));
+  border-radius: var(--radius-sm, 6px);
+  color: var(--color-text-muted, #94a3b8);
+  font-size: 0.75rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.rail-toggle-btn:hover {
+  background: var(--color-surface-hover, #1e293b);
+  color: var(--color-text-primary, #f8fafc);
+}
+
+.rail-header {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.rail-title {
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: var(--color-text-primary, #f8fafc);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.rail-subtitle {
+  font-size: 0.75rem;
+  color: var(--color-text-muted, #94a3b8);
+}
+
+.unit-roadmap-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.unit-roadmap-card {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 10px 12px;
+  background: rgba(255, 255, 255, 0.02);
+  border: 1px solid var(--glass-border, rgba(255, 255, 255, 0.06));
+  border-radius: var(--radius-sm, 8px);
+  cursor: pointer;
+  text-align: left;
+  transition: all 0.2s ease;
+}
+
+.unit-roadmap-card:hover {
+  background: rgba(255, 255, 255, 0.05);
+  border-color: var(--planner-gold-border);
+}
+
+.unit-roadmap-card.is-active {
+  background: var(--planner-gold-tint);
+  border-color: var(--planner-gold);
+}
+
+.unit-code-badge {
+  font-size: 0.7rem;
+  font-weight: 700;
+  color: var(--planner-gold);
+  font-family: monospace;
+}
+
+.unit-topic-title {
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--color-text-primary, #f8fafc);
+  line-height: 1.3;
+}
+
+.unit-badges-row {
+  display: flex;
+  gap: 4px;
+  flex-wrap: wrap;
+}
+
+.unit-tag-pill {
+  font-size: 0.65rem;
+  padding: 2px 6px;
+  border-radius: 4px;
+  background: rgba(255, 255, 255, 0.06);
+  color: var(--color-text-muted, #94a3b8);
+}
+
+.unit-tag-pill.is-ready {
+  background: var(--planner-emerald-tint);
+  color: var(--accent-emerald, #10b981);
+}
+
+/* --- Center Stage Canvas --- */
+.center-canvas-stage {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-md, 16px);
+  min-width: 0;
+}
+
+.portal-publish-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 16px;
+  background: var(--color-surface, #0f172a);
+  border: 1px solid var(--glass-border, rgba(255, 255, 255, 0.08));
+  border-radius: var(--radius-md, 12px);
+  gap: 12px;
+}
+
+.publish-status-info {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.85rem;
+  color: var(--color-text-primary, #f8fafc);
+}
+
+.publish-status-info strong {
+  color: var(--accent-emerald, #10b981);
+}
+
+.btn-publish-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 14px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  border-radius: var(--radius-sm, 6px);
+  border: 1px solid var(--planner-emerald-border);
+  background: var(--planner-emerald-tint);
+  color: var(--accent-emerald, #10b981);
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.btn-publish-toggle:hover {
+  background: rgba(16, 185, 129, 0.25);
+}
+
+/* --- Right Drawer: AI Copilot & NaCCA Standards --- */
+.right-copilot-drawer {
+  background: var(--color-surface, #0f172a);
+  border: 1px solid var(--glass-border, rgba(255, 255, 255, 0.08));
+  border-radius: var(--radius-md, 12px);
+  padding: var(--spacing-md, 16px);
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-md, 16px);
+  position: sticky;
+  top: 16px;
+  max-height: calc(100vh - 32px);
+  overflow-y: auto;
+}
+
+.right-copilot-drawer.is-collapsed {
+  padding: var(--spacing-sm, 8px);
+  align-items: center;
+}
+
+.copilot-section-title {
+  font-size: 0.85rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--planner-gold);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.nacca-card {
+  background: rgba(255, 255, 255, 0.02);
+  border: 1px solid var(--glass-border, rgba(255, 255, 255, 0.06));
+  border-radius: var(--radius-sm, 8px);
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.nacca-code-lbl {
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: var(--primary-accent, #38bdf8);
+  font-family: monospace;
+}
+
+.nacca-desc-text {
+  font-size: 0.8rem;
+  color: var(--color-text-muted, #94a3b8);
+  line-height: 1.4;
+}
+
+.copilot-chip-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.copilot-action-chip {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px;
+  background: rgba(56, 189, 248, 0.08);
+  border: 1px solid rgba(56, 189, 248, 0.2);
+  border-radius: var(--radius-sm, 6px);
+  color: var(--primary-accent, #38bdf8);
+  font-size: 0.78rem;
+  font-weight: 600;
+  cursor: pointer;
+  text-align: left;
+  transition: all 0.2s ease;
+}
+
+.copilot-action-chip:hover:not(:disabled) {
+  background: rgba(56, 189, 248, 0.16);
+  border-color: var(--primary-accent, #38bdf8);
+  transform: translateX(2px);
+}
+
+.copilot-action-chip:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.spin-icon {
+  animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+.copilot-toast-msg {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 10px;
+  background: rgba(16, 185, 129, 0.15);
+  border: 1px solid rgba(16, 185, 129, 0.3);
+  border-radius: var(--radius-sm, 6px);
+  color: #10b981;
+  font-size: 0.75rem;
+  font-weight: 500;
+  margin-bottom: 8px;
+}
+
+
+/* ==========================================================================
+   SMARTBOARD PRESENTER STYLES (Interactive Smartboard Presentation Overlay)
+   ========================================================================== */
+.sb-presenter-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  z-index: 9999;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 24px 32px;
+  box-sizing: border-box;
+  animation: sbFadeIn 0.3s ease-out;
+  user-select: none;
+}
+
+@keyframes sbFadeIn {
+  from { opacity: 0; transform: scale(0.98); }
+  to { opacity: 1; transform: scale(1); }
+}
+
+/* Theme Variations */
+.sb-presenter-overlay.theme-dark {
+  background: #090d16;
+  color: #f8fafc;
+}
+
+.sb-presenter-overlay.theme-light {
+  background: #f1f5f9;
+  color: #0f172a;
+}
+
+.sb-top-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 20px;
+  background: rgba(15, 23, 42, 0.8);
+  backdrop-filter: blur(12px);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 12px;
+}
+
+.sb-presenter-overlay.theme-light .sb-top-bar {
+  background: rgba(255, 255, 255, 0.9);
+  border-color: rgba(0, 0, 0, 0.1);
+  color: #0f172a;
+}
+
+.sb-bar-left, .sb-bar-center, .sb-bar-right {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.sb-brand-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.8rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--planner-gold, #d4a017);
+}
+
+.sb-meta-tag {
+  font-size: 0.75rem;
+  padding: 4px 10px;
+  background: rgba(56, 189, 248, 0.15);
+  color: #38bdf8;
+  border-radius: 6px;
+  font-weight: 600;
+}
+
+/* Timer Widget */
+.sb-timer-widget {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 12px;
+  background: rgba(0, 0, 0, 0.3);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 8px;
+}
+
+.sb-presenter-overlay.theme-light .sb-timer-widget {
+  background: rgba(255, 255, 255, 0.8);
+  border-color: rgba(0, 0, 0, 0.1);
+}
+
+.sb-timer-display {
+  font-family: monospace;
+  font-size: 1.1rem;
+  font-weight: 700;
+  color: #10b981;
+}
+
+.sb-timer-display.is-expired {
+  color: #ef4444;
+  animation: pulse 1s infinite;
+}
+
+.sb-timer-btn {
+  background: transparent;
+  border: none;
+  color: inherit;
+  cursor: pointer;
+  padding: 4px;
+  border-radius: 4px;
+  display: inline-flex;
+  align-items: center;
+}
+
+.sb-timer-btn:hover {
+  background: rgba(255, 255, 255, 0.15);
+}
+
+.sb-quick-timer-presets {
+  display: flex;
+  gap: 4px;
+  margin-left: 6px;
+}
+
+.sb-quick-timer-presets button {
+  background: rgba(255, 255, 255, 0.08);
+  border: none;
+  border-radius: 4px;
+  color: inherit;
+  font-size: 0.7rem;
+  padding: 2px 6px;
+  cursor: pointer;
+}
+
+.sb-quick-timer-presets button:hover {
+  background: rgba(56, 189, 248, 0.3);
+}
+
+.sb-icon-btn {
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  color: inherit;
+  border-radius: 8px;
+  width: 36px;
+  height: 36px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.sb-icon-btn:hover {
+  background: rgba(255, 255, 255, 0.2);
+}
+
+.sb-icon-btn--danger:hover {
+  background: rgba(239, 68, 68, 0.25);
+  color: #ef4444;
+}
+
+/* Slide Stage */
+.sb-slide-stage {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px 0;
+  width: 100%;
+  max-width: 1200px;
+  margin: 0 auto;
+}
+
+.sb-slide-card {
+  width: 100%;
+  height: 100%;
+  max-height: 72vh;
+  display: flex;
+  flex-direction: column;
+  background: rgba(15, 23, 42, 0.6);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 20px;
+  padding: 36px 48px;
+  box-sizing: border-box;
+  overflow-y: auto;
+  box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+}
+
+.sb-presenter-overlay.theme-light .sb-slide-card {
+  background: #ffffff;
+  border-color: rgba(0, 0, 0, 0.08);
+  box-shadow: 0 20px 40px -15px rgba(0, 0, 0, 0.08);
+}
+
+.sb-slide-header {
+  margin-bottom: 24px;
+}
+
+.sb-slide-type-tag {
+  font-size: 0.8rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: #d4a017;
+}
+
+.sb-duration-badge {
+  display: inline-block;
+  margin-left: 12px;
+  font-size: 0.75rem;
+  padding: 2px 8px;
+  background: rgba(16, 185, 129, 0.15);
+  color: #10b981;
+  border-radius: 4px;
+  font-weight: 600;
+}
+
+.sb-slide-title {
+  font-size: 2.2rem;
+  font-weight: 800;
+  line-height: 1.25;
+  margin-top: 8px;
+}
+
+.sb-slide-subtitle {
+  font-size: 1.1rem;
+  opacity: 0.7;
+  margin-top: 6px;
+}
+
+/* Slide Content Layouts */
+.sb-overview-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 20px;
+  margin-top: 20px;
+}
+
+.sb-info-card {
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 12px;
+  padding: 20px;
+}
+
+.sb-presenter-overlay.theme-light .sb-info-card {
+  background: #f8fafc;
+  border-color: #e2e8f0;
+}
+
+.sb-card-label {
+  font-size: 0.8rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  opacity: 0.6;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.sb-card-val {
+  font-size: 1.15rem;
+  font-weight: 600;
+  margin-top: 8px;
+  line-height: 1.4;
+}
+
+.sb-badge-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 10px;
+}
+
+.sb-badge {
+  font-size: 0.8rem;
+  padding: 4px 10px;
+  background: rgba(56, 189, 248, 0.15);
+  color: #38bdf8;
+  border-radius: 6px;
+  font-weight: 600;
+}
+
+.sb-text-lg {
+  font-size: 1.4rem;
+  line-height: 1.6;
+}
+
+.sb-text-md {
+  font-size: 1.15rem;
+  line-height: 1.5;
+}
+
+.sb-hero-callout {
+  background: rgba(212, 160, 23, 0.1);
+  border-left: 4px solid #d4a017;
+  padding: 24px;
+  border-radius: 0 12px 12px 0;
+  margin-bottom: 20px;
+}
+
+.sb-question-card {
+  background: rgba(56, 189, 248, 0.1);
+  border: 1px solid rgba(56, 189, 248, 0.2);
+  padding: 20px;
+  border-radius: 12px;
+}
+
+.sb-q-label {
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: #38bdf8;
+}
+
+.sb-q-text {
+  font-size: 1.3rem;
+  font-style: italic;
+  margin-top: 8px;
+}
+
+.sb-vocab-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 20px;
+}
+
+.sb-vocab-card {
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 12px;
+  padding: 20px;
+}
+
+.sb-vocab-card--full {
+  grid-column: 1 / -1;
+}
+
+.sb-vocab-term {
+  font-size: 1.3rem;
+  font-weight: 700;
+  color: #38bdf8;
+}
+
+.sb-vocab-def {
+  font-size: 1.1rem;
+  margin-top: 8px;
+  line-height: 1.5;
+  opacity: 0.9;
+}
+
+.sb-teaching-container {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.sb-activity-step {
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  padding: 24px;
+  border-radius: 12px;
+}
+
+.sb-learner-step {
+  background: rgba(16, 185, 129, 0.08);
+  border-left: 4px solid #10b981;
+  padding: 20px;
+  border-radius: 0 12px 12px 0;
+}
+
+.sb-check-step {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 1.1rem;
+  font-weight: 600;
+  color: #10b981;
+  padding: 12px 16px;
+  background: rgba(16, 185, 129, 0.12);
+  border-radius: 8px;
+}
+
+.sb-interactive-q-card {
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 12px;
+  padding: 20px;
+  margin-bottom: 16px;
+}
+
+.sb-q-num {
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: #d4a017;
+  text-transform: uppercase;
+}
+
+.sb-q-prompt {
+  font-size: 1.25rem;
+  font-weight: 600;
+  margin-top: 4px;
+}
+
+.sb-reveal-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 12px;
+  padding: 6px 12px;
+  background: rgba(56, 189, 248, 0.15);
+  border: 1px solid rgba(56, 189, 248, 0.3);
+  color: #38bdf8;
+  border-radius: 6px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.sb-answer-box {
+  margin-top: 12px;
+  padding: 12px 16px;
+  background: rgba(16, 185, 129, 0.12);
+  border-left: 3px solid #10b981;
+  border-radius: 0 8px 8px 0;
+  font-size: 1.1rem;
+}
+
+/* Bottom Navigation Dock */
+.sb-bottom-dock {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 24px;
+  background: rgba(15, 23, 42, 0.8);
+  backdrop-filter: blur(12px);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 12px;
+}
+
+.sb-nav-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 20px;
+  border-radius: 8px;
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  background: rgba(255, 255, 255, 0.05);
+  color: inherit;
+  font-size: 0.9rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.sb-nav-btn:hover:not(:disabled) {
+  background: rgba(255, 255, 255, 0.15);
+}
+
+.sb-nav-btn:disabled {
+  opacity: 0.3;
+  cursor: not-allowed;
+}
+
+.sb-nav-btn--primary {
+  background: #d4a017;
+  color: #0f172a;
+  border: none;
+}
+
+.sb-nav-btn--primary:hover:not(:disabled) {
+  background: #e5b128;
+}
+
+.sb-slide-tracker {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.sb-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  border: none;
+  background: rgba(255, 255, 255, 0.2);
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.sb-dot.is-active {
+  width: 24px;
+  border-radius: 10px;
+  background: #d4a017;
+}
+
+.sb-counter-text {
+  font-size: 0.85rem;
+  opacity: 0.7;
+  margin-left: 8px;
+}
+
+

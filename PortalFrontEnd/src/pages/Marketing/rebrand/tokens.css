@@ -1,0 +1,109 @@
+/* ==========================================================================
+   Genesis OS — Landing page rebrand: TOKEN LAYER
+   ==========================================================================
+   STATUS: experiment / prototype scope — Hero, Nav and Footer only.
+   See ./README.md for how to flip palettes and what is NOT yet converted.
+
+   WHY THIS FILE EXISTS
+   --------------------
+   The shipping landing page hardcodes ~243 hex values across
+   `LandingPage/parts/*.css` and has almost no variables. Those part files are a
+   byte-frozen snapshot of a larger stylesheet (there is a
+   `LandingPage.css.pre-split.bak` next to every facade, and
+   `scripts/verify-css-split.mjs` asserts the parts still reproduce it
+   byte-for-byte). Editing them would invalidate that proof.
+
+   So the rebrand is layered ON TOP instead — delete these two files (and their
+   two imports in `LandingPage.jsx`) and the site returns to the old design.
+
+   HOW IT STAYS CHEAP
+   ------------------
+   `warm-minimal.css` already declares a de-facto token set on
+   `.marketing-container` (--warm-*, --kente-gold, --clay, --leaf) that dozens of
+   rules across the other parts consume through var(). Remapping those here is
+   what makes a two-colour white+blue rebrand land without touching a single
+   part file — including the one `!important` rule in that file, which reads
+   `var(--clay)` and therefore follows this palette with no arms race.
+   ========================================================================== */
+
+/* ── Palette A — "Crisp Institutional" (default) ──────────────────────────
+   White canvas, the EXISTING brand blue (#1a5490, already --color-primary in
+   styles/variables.css), cool blue-tinted greys. Chosen as the default so the
+   rebrand keeps brand continuity rather than inventing a new blue. */
+.marketing-container.is-brand-a {
+  --rb-canvas: #ffffff;
+  --rb-surface: #ffffff;
+  --rb-surface-soft: #f5f8fc;
+  --rb-surface-tint: #eef4fb;
+
+  --rb-ink: #0b1f33;
+  --rb-ink-body: #33475b;
+  --rb-ink-muted: #5b6b7c;
+
+  --rb-border: #dfe7f0;
+  --rb-border-strong: #c3d2e2;
+
+  --rb-blue: #1a5490;
+  --rb-blue-dark: #0f3a5f;
+  --rb-blue-light: #2d7bb3;
+  --rb-accent: #0b6bcb;
+  --rb-accent-bright: #2b8ae0;
+  --rb-accent-soft: #eaf3fd;
+  --rb-accent-glow: rgba(11, 107, 203, 0.26);
+
+  --rb-shadow-sm: 0 1px 2px rgba(11, 31, 51, 0.06);
+  --rb-shadow-md: 0 8px 24px rgba(11, 31, 51, 0.08);
+  --rb-shadow-lg: 0 36px 90px rgba(11, 31, 51, 0.12);
+}
+
+/* ── Palette B — "Electric" ───────────────────────────────────────────────
+   Same white canvas, a vivid blue ramp (tailwind blue-600/700/800 family) and
+   a blue-tinted grey scale. Reads younger / more product-led than A. */
+.marketing-container.is-brand-b {
+  --rb-canvas: #ffffff;
+  --rb-surface: #ffffff;
+  --rb-surface-soft: #f5f8ff;
+  --rb-surface-tint: #edf2ff;
+
+  --rb-ink: #0a1424;
+  --rb-ink-body: #2f3f57;
+  --rb-ink-muted: #57657c;
+
+  --rb-border: #dce4f5;
+  --rb-border-strong: #bccbee;
+
+  --rb-blue: #1d4ed8;
+  --rb-blue-dark: #1e3a8a;
+  --rb-blue-light: #3b82f6;
+  --rb-accent: #2563eb;
+  --rb-accent-bright: #3b82f6;
+  --rb-accent-soft: #eaf0ff;
+  --rb-accent-glow: rgba(37, 99, 235, 0.26);
+
+  --rb-shadow-sm: 0 1px 2px rgba(10, 20, 36, 0.06);
+  --rb-shadow-md: 0 8px 24px rgba(10, 20, 36, 0.08);
+  --rb-shadow-lg: 0 36px 90px rgba(10, 20, 36, 0.12);
+}
+
+/* ── Remap the shipping warm tokens onto whichever palette is active ──────
+   Custom properties resolve at use time, so every existing consumer of these
+   nine names picks up the new palette with no part-file edit.
+
+   Deliberately remapped, not deleted:
+     --kente-gold / --clay / --leaf  →  blue ramp positions
+   The kente gold/clay/leaf triad is the cultural accent. On a strict
+   two-colour white+blue brief it is the single biggest source of "not blue",
+   so it collapses into the blue ramp here. To keep it as a deliberate warm
+   accent instead, repoint these three back to #c78a1b / #b85c38 / #2f6f4e. */
+.marketing-container:is(.is-brand-a, .is-brand-b) {
+  --warm-bg: var(--rb-canvas);
+  --warm-panel: var(--rb-surface);
+  --warm-panel-soft: var(--rb-surface-soft);
+  --warm-ink: var(--rb-ink);
+  --warm-muted: var(--rb-ink-muted);
+  --warm-border: var(--rb-border);
+
+  --kente-gold: var(--rb-accent);
+  --clay: var(--rb-accent);
+  --leaf: var(--rb-accent-bright);
+}

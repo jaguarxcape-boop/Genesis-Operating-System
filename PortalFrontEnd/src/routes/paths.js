@@ -85,6 +85,7 @@ export const PATHS = {
     AUDIT_LOG: '/staff/audit-log',
     MOCK_EXAMS: '/staff/mock-exams',
     PAYSLIPS: '/staff/my-employment/payslips',
+    LESSON_PLANNER: '/staff/lesson-planner',
   },
 
   // Admin Paths (e.g. user.role === 'ADMIN')
@@ -139,6 +140,7 @@ export const PATHS = {
     COMMUNICATIONS: '/admin/communications',
     END_CYCLE: '/admin/end-cycle',
     ASSIGNMENTS: '/admin/assignments',
+    TIMETABLES: '/admin/timetables',
     ENROLLMENTS: '/admin/enrollments',
     PEOPLE: '/admin/people/*',
     PEOPLE_BASE: '/admin/people',

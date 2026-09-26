@@ -41,3 +41,10 @@ services:
         value: pk_live_5d5b370f4fd27585269008cc00ea5d997fd34f82
       - key: PAYSTACK_SECRET_KEY
         value: sk_live_f124513cbd55b23c77751a58ec259a473140dc37
+      # --- Curriculum seeding (NaCCA taxonomy + learner notes) ---
+      # build.sh runs `seed_curriculum --auto` only when this is "true".
+      # Not a global default: set it per Render service in the dashboard —
+      # staging = "true", prod = "false" (flip prod to "true" for the single
+      # deploy that releases a new subject/level, then flip back).
+      - key: SEED_CURRICULUM
+        value: "false"

@@ -1,0 +1,1323 @@
+"""
+Regression coverage for the "notes for the learners" bug.
+
+The engine is a GES *lesson plan* generator, so its structured output is the
+Phase 1/2/3 teaching sequence (i.e. the steps used to teach the lesson). When a
+teacher asked for notes for the learners, the lesson plan — teaching steps and
+all — came back as the "notes". These tests pin the two distinct artifacts:
+
+* default / ``lesson_plan`` → the formal GES 3-phase plan (unchanged behaviour)
+* ``learner_notes``         → learner-facing study notes, with no teaching steps
+"""
+
+import json
+from io import StringIO
+from unittest.mock import patch
+
+from django.contrib.auth import get_user_model
+from django.core.management import call_command
+from django.test import SimpleTestCase, TestCase
+from rest_framework.test import APIClient
+
+from accounts.models import School
+
+from .models import (
+    CurriculumContentStandard,
+    CurriculumIndicator,
+    CurriculumLevel,
+    CurriculumStrand,
+    CurriculumSubject,
+    CurriculumSubStrand,
+    GeneratedLessonPlan,
+)
+from .pedagogy import (
+    DOMAIN_GENERAL,
+    DOMAIN_HUMANITIES,
+    DOMAIN_LANGUAGES,
+    DOMAIN_MATHEMATICS,
+    DOMAIN_SCIENCES,
+    build_pedagogy_directive,
+    resolve_subject_domain,
+)
+from .views import AILessonPlanView, LEARNER_NOTES_UNAVAILABLE
+from .richtext import (
+    KIND_LIST,
+    KIND_NOTE,
+    KIND_SCALAR,
+    MAX_EDIT_LENGTH,
+    RichTextEditError,
+    editable_field_kind,
+    normalise_note_blocks,
+    sanitize_edits,
+    sanitize_rich_html,
+)
+
+User = get_user_model()
+
+# A plan belongs to a SCHOOL, and TenantMiddleware resolves the tenant from the
+# host subdomain for a JWT-authenticated request (JWT is authenticated inside the
+# DRF view, after the middleware has run). Test requests must therefore arrive on
+# the school's own subdomain, exactly as they do in production.
+TEST_SUBDOMAIN = 'lessons-test-basic'
+TEST_HOST = f'{TEST_SUBDOMAIN}.genesisengine.org'
+
+
+
+class AILessonPlanModeTests(TestCase):
+    """Covers mode selection, prompt/schema branching, and persistence."""
+
+    @classmethod
+    def setUpTestData(cls):
+        # Idempotent seeder: gives the generator real NaCCA ground truth.
+        call_command('seed_basic_5_science', stdout=StringIO())
+        cls.indicator = CurriculumIndicator.objects.order_by('code').first()
+
+        # Generation is school-owned, so it must run as an authenticated user of
+        # a real school.
+        cls.school = School.objects.create(
+            name='Lessons Test Basic School', subdomain=TEST_SUBDOMAIN,
+        )
+        cls.teacher = User.objects.create_user(
+            username=f'lessons.teacher@{TEST_SUBDOMAIN}',
+            password='lessons-test-pass',
+            school=cls.school,
+        )
+
+    def setUp(self):
+        self.client = APIClient(HTTP_HOST=TEST_HOST)
+        self.client.force_authenticate(user=self.teacher)
+        # Force the offline deterministic generator so assertions never depend on
+        # a live LLM, network access, or an NVIDIA_API_KEY being present.
+        patcher = patch(
+            'lessons.views.AIService.generate_chat_json',
+            return_value=(None, 'AI service disabled in tests', None),
+        )
+        patcher.start()
+        self.addCleanup(patcher.stop)
+
+    def _generate(self, **payload):
+        body = {'indicator_code': self.indicator.code}
+        body.update(payload)
+        return self.client.post('/api/lessons/generate-plan/', body, format='json')
+
+    # ------------------------------------------------------------------ mode
+
+    def test_mode_aliases_resolve_to_learner_notes(self):
+        for alias in ('learner_notes', 'learner-note', 'notes', 'notes_for_learners', 'Student Notes'):
+            self.assertEqual(
+                AILessonPlanView._resolve_doc_type(alias),
+                GeneratedLessonPlan.DOC_TYPE_LEARNER_NOTES,
+                msg=f'{alias!r} should map to learner_notes',
+            )
+
+    def test_unknown_or_blank_mode_defaults_to_lesson_plan(self):
+        for value in (None, '', 'lesson_plan', 'something-else', 'scheme_of_work'):
+            self.assertEqual(
+                AILessonPlanView._resolve_doc_type(value),
+                GeneratedLessonPlan.DOC_TYPE_LESSON_PLAN,
+                msg=f'{value!r} should fall back to lesson_plan',
+            )
+
+    # ------------------------------------------------------- lesson plan path
+
+    def test_default_mode_still_returns_the_ges_lesson_plan(self):
+        response = self._generate()
+        self.assertEqual(response.status_code, 200)
+
+        data = response.json()
+        self.assertEqual(data['doc_type'], 'lesson_plan')
+        self.assertIn('phases', data)
+        self.assertIn('phase_2_main_activities', data['phases'])
+        self.assertNotIn('study_notes', data)
+
+    # ------------------------------------------------------- learner notes path
+
+    def test_learner_notes_mode_returns_study_notes_not_teaching_steps(self):
+        response = self._generate(mode='learner_notes')
+        self.assertEqual(response.status_code, 200)
+
+        data = response.json()
+        self.assertEqual(data['doc_type'], 'learner_notes')
+        self.assertIn('study_notes', data)
+        # The whole point of the fix: the teaching sequence is absent.
+        self.assertNotIn('phases', data)
+
+        notes = data['study_notes']
+        self.assertTrue(notes['sections'])
+        self.assertTrue(notes['introduction'])
+        self.assertTrue(notes['review_questions'])
+
+    def test_learner_notes_payload_has_no_teaching_step_markers(self):
+        notes = self._generate(mode='learner_notes').json()['study_notes']
+        payload = json.dumps(notes)
+
+        for marker in (
+            'phase_2_main_activities',
+            'teacher_activities',
+            'learner_activities',
+            'core_competencies_applied',
+            'Step 1',
+        ):
+            self.assertNotIn(marker, payload)
+
+    def test_learner_notes_fallback_does_not_copy_classroom_exemplars(self):
+        """
+        The lesson-plan fallback reuses ``indicator.exemplars``. Those are
+        classroom teaching activities ("Learners go outside...", "Engage
+        learners to..."), so reusing them is exactly how teaching steps leaked
+        into the learner notes.
+        """
+        notes = self._generate(mode='learner_notes').json()['study_notes']
+        rendered = ' '.join(
+            [str(notes.get('introduction', ''))]
+            + [
+                str(point)
+                for section in notes.get('sections', [])
+                for point in section.get('points', [])
+            ]
+        )
+
+        curriculum_text = {
+            self.indicator.description,
+            self.indicator.content_standard.description,
+        }
+        for exemplar in self.indicator.exemplars:
+            if exemplar in curriculum_text:
+                continue
+            self.assertNotIn(exemplar, rendered)
+
+    # ------------------------------------------- lesson plan learner-notes block
+
+    def test_lesson_plan_delivers_no_exemplar_text_as_learner_notes(self):
+        """
+        The lesson plan carries its own "DETAILED LEARNER NOTES (FOR LEARNERS'
+        EXERCISE BOOKS)" block, which is what a teacher photocopies. Rendering
+        ``indicator.exemplars`` there sent a to-do list home as revision
+        material, so the offline plan must state the gap instead.
+        """
+        phases = self._generate().json()['phases']
+        notes = str(phases['detailed_student_notes'])
+
+        for exemplar in self.indicator.exemplars:
+            self.assertNotIn(exemplar, notes)
+
+        self.assertTrue(notes.strip())
+        self.assertEqual(notes, LEARNER_NOTES_UNAVAILABLE)
+        self.assertEqual(phases['notes_status'], 'unavailable')
+
+    def test_lesson_plan_with_an_empty_ai_notes_block_is_flagged(self):
+        """
+        The AI can return a structurally valid plan with a blank notes body. An
+        empty body still prints a notes heading, and therefore reads as a
+        finished document, so the gap must be stated.
+        """
+        ai_plan = {
+            'phases': {
+                'phase_1_starter': {'teacher_activities': 'Recap prior knowledge'},
+                'phase_2_main_activities': [{'step': 'Step 1', 'teacher_activities': 'Teach'}],
+                'detailed_student_notes': '   ',
+                'phase_3_reflection': {'summary_plenary': 'Summarise'},
+            }
+        }
+
+        with patch(
+            'lessons.views.AIService.generate_chat_json',
+            return_value=(ai_plan, None, 'nvidia'),
+        ):
+            phases = self._generate().json()['phases']
+
+        self.assertEqual(phases['detailed_student_notes'], LEARNER_NOTES_UNAVAILABLE)
+        self.assertEqual(phases['notes_status'], 'unavailable')
+
+    def test_lesson_plan_with_ai_exemplar_passthrough_is_replaced(self):
+        """
+        A model that answers by copying the NaCCA classroom exemplars into the
+        notes block reproduces the original defect, so it is repaired too.
+        """
+        ai_plan = {'phases': {'detailed_student_notes': self.indicator.exemplars[0]}}
+
+        with patch(
+            'lessons.views.AIService.generate_chat_json',
+            return_value=(ai_plan, None, 'nvidia'),
+        ):
+            phases = self._generate().json()['phases']
+
+        self.assertEqual(phases['detailed_student_notes'], LEARNER_NOTES_UNAVAILABLE)
+        self.assertEqual(phases['notes_status'], 'unavailable')
+
+    def test_lesson_plan_keeps_genuine_ai_learner_notes(self):
+        """
+        The guard must not clobber learner content the model actually wrote.
+
+        Structured notes are normalised to the board-note document shape so the
+        sheet never prints an object — content is preserved, not removed.
+        """
+        ai_notes = 'Living things grow, feed, breathe, respond and make young ones.'
+        ai_plan = {'phases': {'detailed_student_notes': ai_notes}}
+
+        with patch(
+            'lessons.views.AIService.generate_chat_json',
+            return_value=(ai_plan, None, 'nvidia'),
+        ):
+            phases = self._generate().json()['phases']
+
+        self.assertEqual(
+            phases['detailed_student_notes'],
+            {
+                'title': '',
+                'sections': [
+                    {'heading': '', 'kind': 'paragraph', 'points': [ai_notes]},
+                ],
+            },
+        )
+        self.assertNotIn('notes_status', phases)
+
+    def test_offline_lesson_plan_is_disclosed_as_not_ai_generated(self):
+        """
+        The printed sheet brands itself with the GES/NaCCA engine name, so it
+        must also be able to disclose that the AI did not write this document.
+        """
+        data = self._generate().json()
+        self.assertFalse(data['_ai_generated'])
+        self.assertTrue(data['_fallback_reason'])
+
+
+    # ------------------------------------------------------------ persistence
+
+    def test_learner_notes_are_persisted_with_the_right_doc_type(self):
+        plan_id = self._generate(mode='learner_notes').json()['plan_id']
+        # Read through the unfiltered manager: TenantMiddleware clears the tenant
+        # context when the response completes, so the fail-closed `objects`
+        # manager would return nothing outside a request.
+        record = GeneratedLessonPlan.unfiltered_objects.get(pk=plan_id)
+        self.assertEqual(record.doc_type, GeneratedLessonPlan.DOC_TYPE_LEARNER_NOTES)
+
+    def test_lesson_plan_is_persisted_with_the_default_doc_type(self):
+        plan_id = self._generate().json()['plan_id']
+        record = GeneratedLessonPlan.unfiltered_objects.get(pk=plan_id)
+        self.assertEqual(record.doc_type, GeneratedLessonPlan.DOC_TYPE_LESSON_PLAN)
+
+    # --------------------------------------------------------- saved surfaces
+
+    def test_saved_plan_detail_exposes_doc_type(self):
+        plan_id = self._generate(mode='learner_notes').json()['plan_id']
+
+        response = self.client.get(f'/api/lessons/plans/{plan_id}/')
+        self.assertEqual(response.status_code, 200)
+
+        body = response.json()
+        self.assertEqual(body['doc_type'], 'learner_notes')
+        self.assertEqual(body['plan_data']['doc_type'], 'learner_notes')
+
+    def test_saved_plan_list_exposes_doc_type_and_topic(self):
+        self._generate(mode='learner_notes')
+
+        response = self.client.get('/api/lessons/plans/')
+        self.assertEqual(response.status_code, 200)
+
+        listing = response.json()
+        self.assertTrue(listing)
+        self.assertEqual(listing[0]['doc_type'], 'learner_notes')
+        # Learner notes nest their topic under `study_notes`, not `lesson_overview`.
+        self.assertTrue(listing[0]['topic'])
+
+
+    def test_learner_notes_mode_recovers_when_the_ai_ignores_the_schema(self):
+        """
+        If the model answers with the lesson-plan schema it was told to avoid,
+        the endpoint must rebuild learner notes rather than return teaching steps.
+        """
+        lesson_plan_shaped = {
+            'phases': {
+                'phase_1_starter': {'teacher_activities': 'Recap prior knowledge'},
+                'phase_2_main_activities': [{'step': 'Step 1', 'teacher_activities': 'Teach'}],
+                'phase_3_reflection': {'summary_plenary': 'Summarise'},
+            }
+        }
+
+        with patch(
+            'lessons.views.AIService.generate_chat_json',
+            return_value=(lesson_plan_shaped, None, 'nvidia'),
+        ):
+            data = self._generate(mode='learner_notes').json()
+
+        self.assertEqual(data['doc_type'], 'learner_notes')
+        self.assertIn('study_notes', data)
+        self.assertNotIn('phases', data)
+        self.assertFalse(data['_ai_generated'])
+
+
+class SubjectPedagogyRoutingTests(TestCase):
+    """
+    One engine serves every subject, so it must change its pedagogy with the
+    subject rather than emitting one generic document for all of them.
+    """
+
+    def test_mathematics_subjects_route_to_the_mathematics_domain(self):
+        for subject_name in (
+            'Mathematics', 'Core Mathematics', 'Additional Mathematics', 'Numeracy',
+        ):
+            self.assertEqual(
+                resolve_subject_domain(subject_name), DOMAIN_MATHEMATICS,
+                msg=subject_name,
+            )
+
+    def test_language_subjects_route_to_the_languages_domain(self):
+        for subject_name in (
+            'English Language', 'English', 'Ghanaian Language (Twi)', 'Fante',
+            'French', 'Ewe', 'Ga', 'Ga-Dangme', 'Dagbani',
+        ):
+            self.assertEqual(
+                resolve_subject_domain(subject_name), DOMAIN_LANGUAGES,
+                msg=subject_name,
+            )
+
+    def test_science_and_technical_subjects_route_to_the_sciences_domain(self):
+        for subject_name in (
+            'Science', 'Integrated Science', 'Computing', 'ICT',
+            'Information and Communication Technology', 'Career Technology',
+            'Agricultural Science', 'Home Economics',
+        ):
+            self.assertEqual(
+                resolve_subject_domain(subject_name), DOMAIN_SCIENCES,
+                msg=subject_name,
+            )
+
+    def test_humanities_subjects_route_to_the_humanities_domain(self):
+        for subject_name in (
+            'Social Studies', 'Religious and Moral Education', 'RME',
+            'History of Ghana', 'Geography', 'Creative Arts', 'Music',
+            'Physical Education', 'Our World Our People',
+        ):
+            self.assertEqual(
+                resolve_subject_domain(subject_name), DOMAIN_HUMANITIES,
+                msg=subject_name,
+            )
+
+    def test_blank_and_unclassified_subjects_route_to_general(self):
+        """
+        'Kente Weaving' is the regression case for the short language codes: a
+        plain substring test routed it to Languages because "weaving" contains
+        "ewe".
+        """
+        for subject_name in (None, '', '   ', 'Basket Making', 'Kente Weaving'):
+            self.assertEqual(
+                resolve_subject_domain(subject_name), DOMAIN_GENERAL,
+                msg=repr(subject_name),
+            )
+
+    def test_each_domain_directive_states_its_signature_requirement(self):
+        expectations = (
+            ('Mathematics', 'Concrete-Pictorial-Abstract'),
+            ('Mathematics', 'worked example'),
+            ('English Language', 'VOCABULARY REGISTER'),
+            ('English Language', 'Listening, Speaking'),
+            ('Integrated Science', 'safety precautions'),
+            ('Integrated Science', 'apparatus'),
+            ('Social Studies', 'civic responsibility'),
+            ('Social Studies', 'case scenarios'),
+        )
+
+        for subject_name, marker in expectations:
+            directive = build_pedagogy_directive(subject_name)
+            self.assertIn(
+                marker.lower(), directive.lower(),
+                msg=f'{subject_name} directive should mention {marker!r}',
+            )
+
+    def test_directive_names_the_subject_it_was_built_for(self):
+        self.assertIn("'Mathematics'", build_pedagogy_directive('Mathematics'))
+
+    def test_every_domain_forbids_copying_exemplars_verbatim(self):
+        for subject_name in (
+            'Mathematics', 'English', 'Science', 'Social Studies', 'Basket Making',
+        ):
+            self.assertIn(
+                'Do NOT copy exemplar bullet points verbatim',
+                build_pedagogy_directive(subject_name),
+                msg=subject_name,
+            )
+
+
+
+class SubjectPedagogyPromptWiringTests(TestCase):
+    """
+    Routing is only worth anything if the directive actually reaches the model,
+    so both prompt builders are checked end to end with the AI call captured.
+    """
+
+    @classmethod
+    def setUpTestData(cls):
+        call_command('seed_basic_5_science', stdout=StringIO())
+        cls.indicator = CurriculumIndicator.objects.order_by('code').first()
+
+        # Generation is school-owned, so it needs an authenticated school user.
+        cls.school = School.objects.create(
+            name='Lessons Test Basic School', subdomain=TEST_SUBDOMAIN,
+        )
+        cls.teacher = User.objects.create_user(
+            username=f'lessons.teacher@{TEST_SUBDOMAIN}',
+            password='lessons-test-pass',
+            school=cls.school,
+        )
+
+    def _capture_system_prompt(self, **payload):
+        """Runs one generation and returns the system prompt that was sent."""
+        captured = {}
+
+        def fake_generate(prompt, system_message, temperature=0.2):
+            captured['system'] = system_message
+            return (None, 'AI disabled in tests', None)
+
+        body = {'indicator_code': self.indicator.code}
+        body.update(payload)
+
+        client = APIClient(HTTP_HOST=TEST_HOST)
+        client.force_authenticate(user=self.teacher)
+
+        with patch('lessons.views.AIService.generate_chat_json', side_effect=fake_generate):
+            client.post('/api/lessons/generate-plan/', body, format='json')
+
+        return captured.get('system')
+
+    def test_lesson_plan_prompt_carries_the_routed_subject_directive(self):
+        system_prompt = self._capture_system_prompt()
+
+        self.assertIn('SUBJECT PEDAGOGY DIRECTIVE', system_prompt)
+        # The only seeded set is Basic 5 Science, which is the sciences domain.
+        self.assertIn('Sciences, Computing & Technical Studies', system_prompt)
+        self.assertIn('safety precautions', system_prompt.lower())
+        self.assertIn('apparatus', system_prompt.lower())
+
+    def test_learner_notes_prompt_carries_the_routed_subject_directive(self):
+        system_prompt = self._capture_system_prompt(mode='learner_notes')
+
+        self.assertIn('Sciences, Computing & Technical Studies', system_prompt)
+        self.assertIn('apparatus', system_prompt.lower())
+
+    def test_learner_notes_guardrails_outrank_the_pedagogy_directive(self):
+        """
+        The directive shapes subject content only. It must sit after the
+        learner-facing rules so it can never re-open the door to teaching steps
+        in a document that goes home in a learner's exercise book.
+        """
+        system_prompt = self._capture_system_prompt(mode='learner_notes')
+
+        guardrail_at = system_prompt.index('This document is FOR LEARNERS')
+        directive_at = system_prompt.index('SUBJECT PEDAGOGY DIRECTIVE')
+
+        self.assertLess(guardrail_at, directive_at)
+        self.assertIn('never a lesson plan', system_prompt)
+
+
+class GeneratedLessonPlanTenantScopeTests(TestCase):
+    """
+    A lesson note belongs to the SCHOOL: the author is authorship, not ownership.
+    Two schools must never see each other's plans, and a plan must outlive its
+    author rather than becoming an unattributable orphan.
+    """
+
+    @classmethod
+    def setUpTestData(cls):
+        call_command('seed_basic_5_science', stdout=StringIO())
+        cls.indicator = CurriculumIndicator.objects.order_by('code').first()
+
+        cls.school_a = School.objects.create(name='Tenant A Basic', subdomain='lessons-tenant-a')
+        cls.school_b = School.objects.create(name='Tenant B Basic', subdomain='lessons-tenant-b')
+        cls.teacher_a = User.objects.create_user(
+            username='teacher@lessons-tenant-a', password='lessons-test-pass', school=cls.school_a,
+        )
+        cls.teacher_b = User.objects.create_user(
+            username='teacher@lessons-tenant-b', password='lessons-test-pass', school=cls.school_b,
+        )
+
+    def setUp(self):
+        patcher = patch(
+            'lessons.views.AIService.generate_chat_json',
+            return_value=(None, 'AI service disabled in tests', None),
+        )
+        patcher.start()
+        self.addCleanup(patcher.stop)
+
+    def _client_for(self, user, subdomain):
+        client = APIClient(HTTP_HOST=f'{subdomain}.genesisengine.org')
+        client.force_authenticate(user=user)
+        return client
+
+    def _generate_as_school_a(self):
+        client = self._client_for(self.teacher_a, 'lessons-tenant-a')
+        return client.post(
+            '/api/lessons/generate-plan/',
+            {'indicator_code': self.indicator.code},
+            format='json',
+        ).json()['plan_id']
+
+    def test_generated_plan_is_attributed_to_the_authors_school(self):
+        plan_id = self._generate_as_school_a()
+
+        record = GeneratedLessonPlan.unfiltered_objects.get(pk=plan_id)
+        self.assertEqual(record.school_id, self.school_a.id)
+        self.assertEqual(record.teacher_id, self.teacher_a.id)
+
+    def test_another_school_cannot_open_the_plan(self):
+        plan_id = self._generate_as_school_a()
+
+        other = self._client_for(self.teacher_b, 'lessons-tenant-b')
+        response = other.get(f'/api/lessons/plans/{plan_id}/')
+
+        # TenantAwareManager turns a cross-school primary key into a plain miss.
+        self.assertEqual(response.status_code, 404)
+
+    def test_another_school_does_not_see_the_plan_in_its_list(self):
+        self._generate_as_school_a()
+
+        other = self._client_for(self.teacher_b, 'lessons-tenant-b')
+        listing = other.get('/api/lessons/plans/').json()
+
+        self.assertEqual(listing, [])
+
+    def test_plan_survives_its_author_being_deleted(self):
+        """
+        ``teacher`` is SET_NULL while ``school`` is a separate required FK, so
+        deleting the author hard must not orphan the record out of its school.
+        """
+        plan_id = self._generate_as_school_a()
+        self.teacher_a.hard_delete()
+
+        record = GeneratedLessonPlan.unfiltered_objects.get(pk=plan_id)
+        self.assertIsNone(record.teacher_id)
+        self.assertEqual(record.school_id, self.school_a.id)
+
+
+class RichTextEditSanitizerTests(SimpleTestCase):
+    """
+    The sanitiser is the only thing standing between a browser's
+    ``contentEditable`` and a school's permanent teaching record, so it is tested
+    both against the payloads an editor really produces (Word pastes included) and
+    against the ones an attacker would.
+    """
+
+    # ------------------------------------------------------------- sanitising
+
+    def test_toolbar_formatting_survives_unchanged(self):
+        for markup in (
+            '<b>Bold</b>',
+            '<strong>Bold</strong>',
+            '<i>Italic</i>',
+            '<em>Italic</em>',
+            '<u>Underlined</u>',
+            '<ul><li>first</li><li>second</li></ul>',
+            '<ol><li>first</li></ol>',
+            'line one<br />line two',
+        ):
+            self.assertEqual(sanitize_rich_html(markup), markup, msg=markup)
+
+    def test_event_handler_attributes_are_stripped(self):
+        self.assertEqual(
+            sanitize_rich_html('<b onclick="steal()">Hello</b>'),
+            '<b>Hello</b>',
+        )
+
+    def test_script_payload_is_dropped_with_its_content(self):
+        cleaned = sanitize_rich_html('<script>alert(1)</script>Water boils at 100°C.')
+        self.assertEqual(cleaned, 'Water boils at 100°C.')
+        self.assertNotIn('alert', cleaned)
+
+    def test_disallowed_word_paste_wrappers_are_unwrapped(self):
+        """The formatting goes; the teacher's words stay."""
+        self.assertEqual(
+            sanitize_rich_html('<p><span style="font-size:11pt">Water cycle</span></p>'),
+            '<p>Water cycle</p>',
+        )
+
+    def test_entities_and_non_breaking_spaces_are_normalised(self):
+        # Word pastes arrive entity-heavy; an invisible U+00A0 breaks the printed line.
+        self.assertEqual(
+            sanitize_rich_html('Water&nbsp;&amp;&nbsp;air'),
+            'Water &amp; air',
+        )
+
+    def test_already_escaped_markup_is_not_resurrected(self):
+        self.assertEqual(sanitize_rich_html('&lt;script&gt;'), '&lt;script&gt;')
+
+    def test_output_never_ends_on_a_half_written_tag(self):
+        cleaned = sanitize_rich_html('<b>' + ('x' * MAX_EDIT_LENGTH) + '</b>')
+        self.assertLessEqual(len(cleaned), MAX_EDIT_LENGTH)
+        self.assertEqual(cleaned.count('<'), cleaned.count('>'))
+
+    def test_empty_values_are_empty(self):
+        self.assertEqual(sanitize_rich_html(None), '')
+        self.assertEqual(sanitize_rich_html(''), '')
+
+    # ------------------------------------------------------- editable surface
+
+    def test_curriculum_authority_claims_are_not_editable(self):
+        """
+        These fields are what the sheet asserts about NaCCA and about the engine.
+        An edit must not be able to restate them, or the printed document would
+        misreport the curriculum and the provenance.
+        """
+        for path in (
+            'curriculum_metadata.indicator_code',
+            'curriculum_metadata.indicator_description',
+            'curriculum_metadata.core_competencies',
+            'curriculum_metadata.exemplars',
+            'doc_type',
+            'plan_id',
+            '_ai_generated',
+            '_fallback_reason',
+            'phases.notes_status',
+        ):
+            self.assertIsNone(editable_field_kind(path), msg=path)
+
+    def test_wildcards_cover_every_repeated_block(self):
+        self.assertEqual(
+            editable_field_kind('phases.phase_2_main_activities[0].teacher_activities'),
+            KIND_SCALAR,
+        )
+        self.assertEqual(
+            editable_field_kind('phases.phase_2_main_activities[11].learner_activities'),
+            KIND_SCALAR,
+        )
+        self.assertEqual(
+            editable_field_kind('study_notes.sections[3].points'),
+            KIND_LIST,
+        )
+        self.assertEqual(
+            editable_field_kind('study_notes.key_words[0].meaning'),
+            KIND_SCALAR,
+        )
+
+    def test_a_repeated_block_still_needs_its_index(self):
+        self.assertIsNone(
+            editable_field_kind('phases.phase_2_main_activities.teacher_activities')
+        )
+
+    # ------------------------------------------------------- applying an edit
+
+    def test_unknown_paths_are_rejected_rather_than_stored(self):
+        edits, rejected = sanitize_edits(
+            {'phases.evil': 'anything'}, plan_data={}, replace=True
+        )
+        self.assertEqual(edits, {})
+        self.assertEqual(rejected, ['phases.evil'])
+
+    def test_unchanged_text_is_not_recorded_as_an_edit(self):
+        """
+        The editor submits its whole draft, so an untouched field must not come
+        back as an edit — the printed provenance line would then claim a change
+        the teacher never made.
+        """
+        plan_data = {'phases': {'phase_1_starter': {'teacher_activities': 'Recap yesterday'}}}
+        edits, rejected = sanitize_edits(
+            {'phases.phase_1_starter.teacher_activities': 'Recap yesterday'},
+            plan_data=plan_data, replace=True,
+        )
+        self.assertEqual(edits, {})
+        self.assertEqual(rejected, [])
+
+    def test_a_real_change_is_stored_sanitised(self):
+        plan_data = {'phases': {'phase_1_starter': {'teacher_activities': 'Recap'}}}
+        edits, _ = sanitize_edits(
+            {
+                'phases.phase_1_starter.teacher_activities':
+                    '<b>Recap</b> <script>x()</script>the water cycle'
+            },
+            plan_data=plan_data, replace=True,
+        )
+        self.assertEqual(
+            edits['phases.phase_1_starter.teacher_activities'],
+            '<b>Recap</b> the water cycle',
+        )
+
+    def test_list_fields_accept_additions_and_removals(self):
+        plan_data = {'phases': {'class_exercises': ['one', 'two']}}
+        edits, rejected = sanitize_edits(
+            {'phases.class_exercises': ['one', 'two', '<i>three</i>']},
+            plan_data=plan_data, replace=True,
+        )
+        self.assertEqual(edits['phases.class_exercises'], ['one', 'two', '<i>three</i>'])
+        self.assertEqual(rejected, [])
+
+    def test_line_breaks_alone_are_not_an_edit(self):
+        """
+        Older payloads stored `detailed_student_notes` as one newline-joined string
+        while the editor works in the structured note. The client submits back what
+        it read, so the wording — not the shape — is what decides an edit.
+        """
+        legacy = 'One line\nAnother line'
+        plan_data = {'phases': {'detailed_student_notes': legacy}}
+        edits, _ = sanitize_edits(
+            {'phases.detailed_student_notes': normalise_note_blocks(legacy)},
+            plan_data=plan_data, replace=True,
+        )
+        self.assertEqual(edits, {})
+
+    def test_malformed_shapes_are_reported(self):
+        plan_data = {'phases': {'phase_1_starter': {'teacher_activities': 'Recap'}}}
+        edits, rejected = sanitize_edits(
+            {'phases.phase_1_starter.teacher_activities': ['not', 'text']},
+            plan_data=plan_data, replace=True,
+        )
+        self.assertEqual(edits, {})
+        self.assertIn('phases.phase_1_starter.teacher_activities', rejected)
+
+    def test_a_non_object_payload_is_a_hard_error(self):
+        with self.assertRaises(RichTextEditError):
+            sanitize_edits(['not', 'a', 'map'], plan_data={}, replace=True)
+
+    def test_merge_keeps_fields_the_client_did_not_send(self):
+        plan_data = {
+            'lesson_overview': {'topic': 'Water'},
+            'differentiation': {'remedial_support': 'Pair work'},
+        }
+        edits, _ = sanitize_edits(
+            {'differentiation.remedial_support': '<b>Pair work</b> at the back'},
+            plan_data=plan_data,
+            replace=False,
+            existing={'lesson_overview.topic': 'The Water Cycle'},
+        )
+        self.assertEqual(edits['lesson_overview.topic'], 'The Water Cycle')
+        self.assertEqual(
+            edits['differentiation.remedial_support'], '<b>Pair work</b> at the back'
+        )
+
+    def test_a_merge_cannot_launder_a_path_the_whitelist_no_longer_allows(self):
+        plan_data = {'lesson_overview': {'topic': 'Water'}}
+        edits, _ = sanitize_edits(
+            {},
+            plan_data=plan_data,
+            replace=False,
+            existing={
+                'lesson_overview.topic': 'Water Cycle',
+                'curriculum_metadata.indicator_code': 'B5.1.1.1',
+            },
+        )
+        self.assertEqual(edits, {'lesson_overview.topic': 'Water Cycle'})
+
+    # ------------------------------------------------------------- board note
+
+    def test_board_note_is_editable_as_one_object(self):
+        self.assertEqual(editable_field_kind('phases.detailed_student_notes'), KIND_NOTE)
+
+    def test_legacy_markdown_note_parses_into_title_sections_and_kinds(self):
+        note = normalise_note_blocks(
+            '### The Water Cycle\n\n'
+            'Water has two parts:\n\n'
+            '- Hydrogen\n- Oxygen\n\n'
+            '1. Heat the beaker\n2. Record the temperature\n'
+        )
+
+        self.assertEqual(note['title'], 'The Water Cycle')
+        self.assertEqual(
+            [section['kind'] for section in note['sections']],
+            ['paragraph', 'bullets', 'steps'],
+        )
+        self.assertEqual(note['sections'][1]['points'], ['Hydrogen', 'Oxygen'])
+        self.assertEqual(note['sections'][2]['points'], ['Heat the beaker', 'Record the temperature'])
+
+    def test_structured_note_is_kept_and_malformed_parts_repaired(self):
+        note = normalise_note_blocks({
+            'title': 'Boiling',
+            'sections': [
+                {'heading': 'Method', 'kind': 'steps', 'points': ['Heat it', 'Watch it']},
+                {'heading': 'Facts', 'points': ['a', 'b']},   # kind omitted
+                {'heading': '', 'points': []},                # empty section
+                'a bare string where an object was expected',
+            ],
+        })
+
+        self.assertEqual(note['title'], 'Boiling')
+        # The omitted kind falls back to bullets — numbering facts wrongly is worse
+        # than bulleting a procedure — and unusable sections are dropped, not fatal.
+        self.assertEqual([section['kind'] for section in note['sections']], ['steps', 'bullets', 'paragraph'])
+        self.assertEqual(note['sections'][1]['points'], ['a', 'b'])
+
+    def test_malformed_note_shape_is_coerced_not_fatal(self):
+        self.assertEqual(normalise_note_blocks({'sections': 'not-a-list', 'title': 42}),
+                         {'title': '', 'sections': []})
+
+        note = normalise_note_blocks('Just a sentence.')
+        self.assertEqual(note['sections'][0]['points'], ['Just a sentence.'])
+
+    def test_note_edit_is_sanitised_and_only_real_changes_stored(self):
+        plan_data = {
+            'phases': {'detailed_student_notes': {
+                'title': 'Topic',
+                'sections': [{'heading': 'Method', 'kind': 'steps', 'points': ['Heat it']}],
+            }}
+        }
+        identical = {'title': 'Topic', 'sections': [
+            {'heading': 'Method', 'kind': 'steps', 'points': ['Heat it']},
+        ]}
+
+        edits, rejected = sanitize_edits(
+            {'phases.detailed_student_notes': identical},
+            plan_data=plan_data, replace=True,
+        )
+        self.assertEqual(edits, {})
+        self.assertEqual(rejected, [])
+
+        edits, rejected = sanitize_edits(
+            {'phases.detailed_student_notes': {
+                'title': 'Topic',
+                'sections': [{'heading': 'Method', 'kind': 'steps',
+                              'points': ['Heat it <script>alert(1)</script> gently']}],
+            }},
+            plan_data=plan_data, replace=True,
+        )
+        self.assertEqual(rejected, [])
+        self.assertEqual(
+            edits['phases.detailed_student_notes']['sections'][0]['points'],
+            ['Heat it gently'],
+        )
+
+    def test_a_list_path_refuses_the_note_object(self):
+        """The note document must never be written into a plain list field."""
+        edits, rejected = sanitize_edits(
+            {'phases.class_exercises': {'title': 'x', 'sections': []}},
+            plan_data={'phases': {'class_exercises': ['a']}},
+            replace=True,
+        )
+        self.assertEqual(edits, {})
+        self.assertEqual(rejected, ['phases.class_exercises'])
+
+
+class GeneratedLessonPlanEditEndpointTests(TestCase):
+    """
+    Editing in the app: a teacher reworks a generated document without leaving the
+    portal, the school's record keeps the engine's text beside their change, and
+    nobody else can rewrite it.
+    """
+
+    @classmethod
+    def setUpTestData(cls):
+        # The editing contract is what is under test, so the taxonomy is built
+        # here directly instead of being seeded: the curriculum corpus is data
+        # (kept out of the repo), and these assertions do not depend on which
+        # indicators it happens to contain.
+        subject = CurriculumSubject.objects.create(name='Science', code='SCI')
+        level = CurriculumLevel.objects.create(name='Basic 5', code='B5')
+        strand = CurriculumStrand.objects.create(
+            subject=subject, level=level, code='B5.1', name='Diversity of Matter',
+        )
+        sub_strand = CurriculumSubStrand.objects.create(
+            strand=strand, code='B5.1.1', name='Living and Non-Living Things',
+        )
+        content_standard = CurriculumContentStandard.objects.create(
+            sub_strand=sub_strand,
+            code='B5.1.1.1',
+            description='Demonstrate understanding of the diversity of matter.',
+        )
+        cls.indicator = CurriculumIndicator.objects.create(
+            content_standard=content_standard,
+            code='B5.1.1.1.1',
+            description='Describe living and non-living things in the environment.',
+            core_competencies=['Communication and Collaboration'],
+            subject_specific_practices=['Observation'],
+            exemplars=['Learners go outside to collect and sort samples.'],
+        )
+
+        cls.school = School.objects.create(name='Lessons Edit Basic', subdomain='lessons-edit')
+        cls.rival = School.objects.create(name='Lessons Edit Rival', subdomain='lessons-edit-rival')
+        cls.teacher = User.objects.create_user(
+            username='author@lessons-edit', password='lessons-test-pass', school=cls.school,
+        )
+        cls.colleague = User.objects.create_user(
+            username='colleague@lessons-edit', password='lessons-test-pass', school=cls.school,
+        )
+        cls.outsider = User.objects.create_user(
+            username='teacher@lessons-edit-rival', password='lessons-test-pass', school=cls.rival,
+        )
+
+    def setUp(self):
+        patcher = patch(
+            'lessons.views.AIService.generate_chat_json',
+            return_value=(None, 'AI service disabled in tests', None),
+        )
+        patcher.start()
+        self.addCleanup(patcher.stop)
+        self.client = APIClient(HTTP_HOST='lessons-edit.genesisengine.org')
+        self.client.force_authenticate(user=self.teacher)
+
+    def _client_for(self, user, subdomain):
+        client = APIClient(HTTP_HOST=f'{subdomain}.genesisengine.org')
+        client.force_authenticate(user=user)
+        return client
+
+    def _generate(self, **payload):
+        body = {'indicator_code': self.indicator.code}
+        body.update(payload)
+        return self.client.post('/api/lessons/generate-plan/', body, format='json').json()
+
+    def _patch(self, plan_id, edits, client=None, **extra):
+        body = {'edits': edits, 'replace': True}
+        body.update(extra)
+        return (client or self.client).patch(
+            f'/api/lessons/plans/{plan_id}/', body, format='json',
+        )
+
+    def _record(self, plan_id):
+        # Read through the unfiltered manager: the tenant context is cleared once
+        # the response completes, so the fail-closed manager would return nothing.
+        return GeneratedLessonPlan.unfiltered_objects.get(pk=plan_id)
+
+    # ------------------------------------------------------------- the surface
+
+    def test_detail_response_offers_the_editable_surface(self):
+        plan_id = self._generate()['plan_id']
+
+        body = self.client.get(f'/api/lessons/plans/{plan_id}/').json()
+
+        self.assertIn('edits', body)
+        self.assertIn('edited_at', body)
+        self.assertIn('phases.phase_1_starter.teacher_activities', body['editable_paths'])
+        self.assertIsNone(body['edited_at'])
+
+    # ---------------------------------------------------------------- saving
+
+    def test_author_edits_are_persisted_and_attributed(self):
+        plan_id = self._generate()['plan_id']
+
+        response = self._patch(plan_id, {'lesson_overview.topic': 'The Water Cycle'})
+        self.assertEqual(response.status_code, 200)
+
+        body = response.json()
+        self.assertEqual(body['edits']['lesson_overview.topic'], 'The Water Cycle')
+        self.assertEqual(body['edited_by'], self.teacher.username)
+        self.assertTrue(body['edited_at'])
+
+        record = self._record(plan_id)
+        self.assertEqual(
+            record.plan_data['edits']['lesson_overview.topic'], 'The Water Cycle'
+        )
+        self.assertEqual(record.edited_by_id, self.teacher.id)
+        self.assertIsNotNone(record.edited_at)
+        # The engine's own output stays on the record, so the school keeps both
+        # what was generated and what the teacher chose to print.
+        self.assertTrue(record.plan_data['curriculum_metadata'])
+
+    def test_saved_edits_are_sanitised(self):
+        plan_id = self._generate()['plan_id']
+
+        self._patch(plan_id, {
+            'lesson_overview.topic': '<b>Water</b><script>alert(1)</script> cycle',
+        })
+
+        stored = self._record(plan_id).plan_data['edits']['lesson_overview.topic']
+        self.assertEqual(stored, '<b>Water</b> cycle')
+
+    def test_curriculum_metadata_cannot_be_edited(self):
+        plan_id = self._generate()['plan_id']
+        before = self._record(plan_id).plan_data['curriculum_metadata']['indicator_code']
+
+        response = self._patch(plan_id, {'curriculum_metadata.indicator_code': 'B5.9.9.9'})
+
+        self.assertEqual(response.status_code, 200)
+        self.assertIn(
+            'curriculum_metadata.indicator_code', response.json()['rejected_fields']
+        )
+        record = self._record(plan_id)
+        self.assertEqual(record.plan_data['curriculum_metadata']['indicator_code'], before)
+        self.assertNotIn('edits', record.plan_data)
+
+    def test_reverting_a_field_to_the_engine_text_clears_the_edit(self):
+        generated = self._generate()
+        plan_id = generated['plan_id']
+        engine_topic = (generated.get('lesson_overview') or {}).get('topic') or ''
+
+        self._patch(plan_id, {'lesson_overview.topic': 'Water Cycle (edited)'})
+        self.assertIn('edits', self._record(plan_id).plan_data)
+
+        self._patch(plan_id, {'lesson_overview.topic': engine_topic})
+        self.assertNotIn('edits', self._record(plan_id).plan_data)
+
+    def test_saving_an_untouched_draft_does_not_claim_an_edit(self):
+        generated = self._generate()
+        plan_id = generated['plan_id']
+        engine_topic = (generated.get('lesson_overview') or {}).get('topic') or ''
+
+        response = self._patch(plan_id, {'lesson_overview.topic': engine_topic})
+
+        self.assertEqual(response.status_code, 200)
+        record = self._record(plan_id)
+        self.assertIsNone(record.edited_at)
+        self.assertIsNone(record.edited_by_id)
+
+    def test_edits_can_be_cleared_wholesale(self):
+        plan_id = self._generate()['plan_id']
+
+        self._patch(plan_id, {'lesson_overview.topic': 'Something else'})
+        self._patch(plan_id, {})
+
+        self.assertNotIn('edits', self._record(plan_id).plan_data)
+
+    def test_a_non_object_edits_payload_is_a_bad_request(self):
+        plan_id = self._generate()['plan_id']
+
+        response = self._patch(plan_id, ['not', 'a', 'map'])
+
+        self.assertEqual(response.status_code, 400)
+
+    def test_learner_notes_are_edited_in_their_own_schema(self):
+        plan_id = self._generate(mode='learner_notes')['plan_id']
+
+        response = self._patch(
+            plan_id, {'study_notes.introduction': '<i>Water</i> is all around you.'}
+        )
+
+        self.assertEqual(response.status_code, 200)
+        record = self._record(plan_id)
+        self.assertEqual(record.doc_type, GeneratedLessonPlan.DOC_TYPE_LEARNER_NOTES)
+        self.assertEqual(
+            record.plan_data['edits']['study_notes.introduction'],
+            '<i>Water</i> is all around you.',
+        )
+
+    # ------------------------------------------------------------ permissions
+
+    def test_a_colleague_cannot_edit_the_note(self):
+        plan_id = self._generate()['plan_id']
+
+        response = self._patch(
+            plan_id,
+            {'lesson_overview.topic': 'Rewritten'},
+            client=self._client_for(self.colleague, 'lessons-edit'),
+        )
+
+        self.assertEqual(response.status_code, 403)
+        self.assertIsNone(self._record(plan_id).edited_at)
+
+    def test_another_school_cannot_edit_the_note(self):
+        plan_id = self._generate()['plan_id']
+
+        response = self._patch(
+            plan_id,
+            {'lesson_overview.topic': 'Rewritten'},
+            client=self._client_for(self.outsider, 'lessons-edit-rival'),
+        )
+
+        # TenantAwareManager turns a cross-school primary key into a plain miss.
+        self.assertEqual(response.status_code, 404)
+
+    # --------------------------------------------------------- structured note
+
+    def _ai_plan(self, detailed_student_notes):
+        """A complete lesson-plan payload, as the model returns it."""
+        return {
+            'lesson_overview': {
+                'week': 1,
+                'duration': '40 mins',
+                'topic': 'Living and non-living things',
+                'performance_indicators': ['Learners will identify living things.'],
+                'teaching_learning_materials': ['Charts and realia'],
+                'key_words': ['Habitat'],
+            },
+            'phases': {
+                'phase_1_starter': {
+                    'duration': '10 mins',
+                    'teacher_activities': 'Recap prior knowledge.',
+                    'learner_activities': 'Respond to questions.',
+                },
+                'phase_2_main_activities': [{
+                    'step': 'Step 1',
+                    'title': 'Sort the samples',
+                    'duration': '20 mins',
+                    'teacher_activities': 'Guide the sorting activity.',
+                    'learner_activities': 'Sort the collected samples.',
+                    'core_competencies_applied': ['Communication'],
+                }],
+                'phase_3_reflection': {
+                    'duration': '10 mins',
+                    'summary_plenary': 'Review what was learnt.',
+                    'formative_assessment_questions': [
+                        'What is a habitat?', 'Name two living things.',
+                    ],
+                    'homework_or_project': ['List three living things at home.'],
+                },
+                'detailed_student_notes': detailed_student_notes,
+                'class_exercises': ['Classify the samples.', 'State two properties.'],
+            },
+            'differentiation': {
+                'remedial_support': 'Pair learners.',
+                'extension_activities': 'Ask for a third example.',
+            },
+        }
+
+    def test_prompt_teaches_the_note_content_shape(self):
+        """The contract only counts if it reaches the model — both halves of it."""
+        with patch(
+            'lessons.views.AIService.generate_chat_json',
+            return_value=(None, 'AI service disabled in tests', None),
+        ) as ai:
+            self._generate()
+
+        system_prompt = ai.call_args.kwargs['system_message']
+        user_prompt = ai.call_args.kwargs['prompt']
+
+        self.assertIn('CONTENT SHAPE', system_prompt)
+        self.assertIn('"detailed_student_notes" is a document, not a paragraph', system_prompt)
+        self.assertIn('"kind": "steps"', user_prompt)
+        self.assertIn('"kind": "bullets"', user_prompt)
+        self.assertIn('verify all four', user_prompt)
+
+    def test_generated_note_is_structured_not_a_prose_string(self):
+        structured = {
+            'title': 'Living and Non-Living Things',
+            'sections': [
+                {'heading': 'Sorting living things', 'kind': 'steps',
+                 'points': ['Place each sample in a tray.', 'Classify it as living or non-living.']},
+                {'heading': 'Properties', 'kind': 'bullets',
+                 'points': ['Living things grow.', 'Living things feed.']},
+            ],
+        }
+
+        with patch(
+            'lessons.views.AIService.generate_chat_json',
+            return_value=(self._ai_plan(structured), None, 'nvidia'),
+        ):
+            data = self._generate()
+
+        note = data['phases']['detailed_student_notes']
+        self.assertIsInstance(note, dict)
+        self.assertEqual(note['title'], 'Living and Non-Living Things')
+        self.assertEqual([section['kind'] for section in note['sections']], ['steps', 'bullets'])
+        # Genuine learner content passes the honesty guard untouched.
+        self.assertNotIn('notes_status', data['phases'])
+
+    def test_a_markdown_note_string_from_the_model_is_normalised(self):
+        """A model that ignores the shape still lands structured, not broken."""
+        markdown_note = (
+            '### Living and Non-Living Things\n\n'
+            'Look at these properties:\n\n'
+            '- Living things grow\n- Living things feed\n\n'
+            '1. Sort each sample\n2. Record the result\n'
+        )
+
+        with patch(
+            'lessons.views.AIService.generate_chat_json',
+            return_value=(self._ai_plan(markdown_note), None, 'nvidia'),
+        ):
+            data = self._generate()
+
+        note = data['phases']['detailed_student_notes']
+        self.assertIsInstance(note, dict)
+        self.assertEqual(note['title'], 'Living and Non-Living Things')
+        kinds = [section['kind'] for section in note['sections']]
+        self.assertIn('bullets', kinds)
+        self.assertIn('steps', kinds)
+
+    def test_structured_note_still_gets_flagged_when_it_copies_an_exemplar(self):
+        """The honesty guard must judge content, not the new container."""
+        copied = {
+            'title': 'Practice',
+            'sections': [{'heading': 'Activity', 'kind': 'paragraph',
+                          'points': [self.indicator.exemplars[0]]}],
+        }
+
+        with patch(
+            'lessons.views.AIService.generate_chat_json',
+            return_value=(self._ai_plan(copied), None, 'nvidia'),
+        ):
+            phases = self._generate()['phases']
+
+        self.assertEqual(phases['detailed_student_notes'], LEARNER_NOTES_UNAVAILABLE)
+        self.assertEqual(phases['notes_status'], 'unavailable')
+
+    def test_teacher_can_edit_the_board_note_as_one_document(self):
+        plan_id = self._generate()['plan_id']
+        edited = {
+            'title': 'The Water Cycle',
+            'sections': [
+                {'heading': 'Method', 'kind': 'steps',
+                 'points': ['Heat the water', 'Observe the steam']},
+                {'heading': 'Facts', 'kind': 'bullets', 'points': ['Water is a liquid']},
+            ],
+        }
+
+        response = self._patch(plan_id, {'phases.detailed_student_notes': edited})
+
+        self.assertEqual(response.status_code, 200)
+        stored = self._record(plan_id).plan_data['edits']['phases.detailed_student_notes']
+        self.assertEqual(stored['title'], 'The Water Cycle')
+        self.assertEqual(stored['sections'][0]['kind'], 'steps')
+        self.assertEqual(stored['sections'][0]['points'], ['Heat the water', 'Observe the steam'])
+        self.assertEqual(self._record(plan_id).edited_by_id, self.teacher.id)
+
+
+class AILessonCopilotViewTests(TestCase):
+    def setUp(self):
+        self.school = School.objects.create(name='Copilot Test School', subdomain='copilot-test')
+        self.teacher = get_user_model().objects.create_user(
+            username='copilot.teacher@copilot-test',
+            password='test-password',
+            school=self.school,
+        )
+        self.client = APIClient(HTTP_HOST='copilot-test.genesisengine.org')
+        self.client.force_authenticate(user=self.teacher)
+
+        self.subject = CurriculumSubject.objects.create(name='Science')
+        self.level = CurriculumLevel.objects.create(name='Basic 5')
+        self.strand = CurriculumStrand.objects.create(
+            subject=self.subject, level=self.level, code='B5.1', name='Matter'
+        )
+        self.sub_strand = CurriculumSubStrand.objects.create(
+            strand=self.strand, code='B5.1.1', name='Living Things'
+        )
+        self.content_standard = CurriculumContentStandard.objects.create(
+            sub_strand=self.sub_strand, code='B5.1.1.1', description='Understand living things'
+        )
+        self.indicator = CurriculumIndicator.objects.create(
+            content_standard=self.content_standard,
+            code='B5.1.1.1.1',
+            description='Identify living things',
+            exemplars=['Observe animals in the school yard'],
+        )
+
+    def test_unauthenticated_copilot_request_is_rejected(self):
+        anon_client = APIClient(HTTP_HOST='copilot-test.genesisengine.org')
+        res = anon_client.post('/api/lessons/copilot/', {'action': 'differentiate', 'indicator_code': 'B5.1.1.1.1'}, format='json')
+        self.assertEqual(res.status_code, 401)
+
+    def test_copilot_differentiate_action(self):
+        res = self.client.post('/api/lessons/copilot/', {
+            'action': 'differentiate',
+            'indicator_code': 'B5.1.1.1.1'
+        }, format='json')
+        self.assertEqual(res.status_code, 200)
+        data = res.json()
+        self.assertTrue(data['success'])
+        self.assertIn('remedial_support', data['updated_plan_data']['differentiation'])
+
+    def test_copilot_warmup_game_action(self):
+        res = self.client.post('/api/lessons/copilot/', {
+            'action': 'warmup_game',
+            'indicator_code': 'B5.1.1.1.1'
+        }, format='json')
+        self.assertEqual(res.status_code, 200)
+        data = res.json()
+        self.assertTrue(data['success'])
+        sections = data['updated_plan_data']['phases']['detailed_student_notes']['sections']
+        self.assertGreater(len(sections), 0)
+
+    def test_copilot_ghana_context_action(self):
+        res = self.client.post('/api/lessons/copilot/', {
+            'action': 'ghana_context',
+            'indicator_code': 'B5.1.1.1.1'
+        }, format='json')
+        self.assertEqual(res.status_code, 200)
+        data = res.json()
+        self.assertTrue(data['success'])
+
+    def test_copilot_exit_tickets_action(self):
+        res = self.client.post('/api/lessons/copilot/', {
+            'action': 'exit_tickets',
+            'indicator_code': 'B5.1.1.1.1'
+        }, format='json')
+        self.assertEqual(res.status_code, 200)
+        data = res.json()
+        self.assertTrue(data['success'])
+        questions = data['updated_plan_data']['phases']['phase_3_reflection']['formative_assessment_questions']
+        self.assertEqual(len(questions), 3)
+
+

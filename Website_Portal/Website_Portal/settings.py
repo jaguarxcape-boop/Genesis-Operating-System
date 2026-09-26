@@ -159,6 +159,7 @@ INSTALLED_APPS = [
     "finance",
     "communications",
     "finance_enterprise",
+    "lessons",
 ]
 
 MIDDLEWARE = [

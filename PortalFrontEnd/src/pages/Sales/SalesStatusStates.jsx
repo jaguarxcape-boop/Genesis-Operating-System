@@ -44,7 +44,7 @@ export const SalesNoResultsState = ({ onClearFilters }) => {
             <h2>No leads match these filters</h2>
             <p>Try widening your search, or clear the active filters to see the whole pipeline.</p>
             <button type="button" className="btn-sales-retry" onClick={onClearFilters}>
-                <RefreshCw size={18} /> Clear filters
+                <RefreshCw size={18} /> Clear all
             </button>
         </div>
     );

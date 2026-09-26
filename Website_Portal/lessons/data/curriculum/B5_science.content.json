@@ -1,0 +1,108 @@
+{
+  "level": "Basic 5",
+  "subject": "Science",
+  "notes_mode": "written",
+  "language_policy": "english_with_l1_gloss",
+  "note": "Learner-facing content keyed by NaCCA indicator code. These are NOTES, not classroom activities: the exemplars in the taxonomy file are activities and must never appear here as notes. status=draft until a named teacher has read and corrected the block; editing a reviewed block requires re-stamping reviewed_at.",
+  "indicators": [
+    {
+      "code": "B5.1.1.1.1",
+      "status": "draft",
+      "topic": "Living and Non-Living Things",
+      "introduction": "There are three groups of things around you. Some are alive now. Some were alive before but are not alive now. Some have never been alive at all. This note shows you how to tell which group any thing belongs to.",
+      "you_will_know": [
+        "what all living things do",
+        "how to put any thing into the group alive, once alive or never alive",
+        "how to give a reason for your answer"
+      ],
+      "definitions": [
+        {
+          "term": "living thing",
+          "meaning": "a thing that feeds, takes in air, grows, responds to what is around it, gets rid of waste and makes young ones"
+        },
+        {
+          "term": "once alive",
+          "meaning": "it was living before, but all of its life processes have stopped now"
+        },
+        {
+          "term": "never alive",
+          "meaning": "it has never fed, grown, breathed or made young ones - it never had life at all"
+        }
+      ],
+      "decision_rule": "A thing is alive only if it does ALL of the life processes now. If it does only one or two of them, it is not alive.",
+      "table": {
+        "caption": "The three groups",
+        "columns": ["Group", "How you can tell", "Examples"],
+        "rows": [
+          ["Alive", "you can see it feed, grow, or respond to touch or light", "mango tree, goat, you, grass, housefly"],
+          ["Once alive", "you can still see the parts it had when it was living", "firewood (it was a tree), dry leaves, paper, leather, bones, dried fish"],
+          ["Never alive", "it has never fed, grown or made young ones", "rock, soil, water, air, sand, glass, plastic"]
+        ]
+      },
+      "worked_example": {
+        "question": "A car moves from Accra to Kumasi. Is the car a living thing?",
+        "steps": [
+          "It moves, and moving looks like something a living thing does.",
+          "Ask the test: does it feed? No.",
+          "Does it breathe, grow, or make young ones? No."
+        ],
+        "answer": "The car does not do all of the life processes, so it is not alive. A car has never been alive."
+      },
+      "examples": [
+        "Your own body is alive: you eat, breathe, grow and get rid of waste every day.",
+        "A wooden spoon in the kitchen was once part of a tree, so it was once alive.",
+        "Rain water runs and moves, but it never feeds or grows, so it has never been alive."
+      ],
+      "misconceptions": [
+        {
+          "wrong": "A car is alive because it moves.",
+          "right": "Moving alone is not life. A car never feeds, breathes or makes young ones."
+        },
+        {
+          "wrong": "Firewood is non-living like a stone.",
+          "right": "Firewood was a tree. It was once alive, so it is not the same as a stone."
+        },
+        {
+          "wrong": "Water is non-living, so it is the same as firewood.",
+          "right": "Water has never been alive. Firewood was alive before. They are in different groups."
+        },
+        {
+          "wrong": "A dry bean seed is dead because it is hard and dry.",
+          "right": "A dry seed is alive but sleeping. Plant it and it will grow."
+        }
+      ],
+      "key_words": [
+        {"term": "life processes", "meaning": "the things all living things do: feeding, breathing, growing, responding, getting rid of waste and making young ones", "l1": ""},
+        {"term": "respire", "meaning": "to breathe, or to take in air", "l1": ""},
+        {"term": "grow", "meaning": "to get bigger and change as time passes", "l1": ""},
+        {"term": "reproduce", "meaning": "to make young ones", "l1": ""},
+        {"term": "excrete", "meaning": "to get rid of waste from the body", "l1": ""},
+        {"term": "respond", "meaning": "to react when something happens around you", "l1": ""}
+      ],
+      "self_test": [
+        {
+          "question": "Put each thing into the correct group: a stone, a butterfly, a wooden spoon, rain water, a dry bean seed, a fresh fish, dried fish, a bicycle.",
+          "answer": "Alive: butterfly, dry bean seed, fresh fish. Once alive: wooden spoon, dried fish. Never alive: stone, rain water, bicycle."
+        },
+        {
+          "question": "Water moves. Why is it still not a living thing?",
+          "answer": "Moving is not a life process on its own. Water never feeds, breathes, grows or makes young ones, so it has never been alive."
+        },
+        {
+          "question": "A wooden stool cannot grow and it does not breathe. Why is it not in the 'never alive' group?",
+          "answer": "Because it was made from a tree. The tree was alive, so the stool is in the 'once alive' group."
+        },
+        {
+          "question": "Name three life processes you can see happening in yourself today.",
+          "answer": "Any three of: you eat (feed), you breathe (respire), you grow, you get rid of waste (excrete), you respond when you touch something hot."
+        }
+      ],
+      "summary": [
+        "Only living things do all of the life processes.",
+        "Things that were once alive are still made of parts of living things.",
+        "Things that have never been alive never had life at all.",
+        "Use the test 'does it do ALL of them?' before you answer."
+      ]
+    }
+  ]
+}

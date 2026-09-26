@@ -1,0 +1,887 @@
+  {
+    "subject": "Career Technology",
+    "level": "Basic 7",
+    "strands": [
+      {
+        "code": "B7.1",
+        "name": "Health and Safety",
+        "sub_strands": [
+          {
+            "code": "B7.1.1",
+            "name": "Personal Hygiene and Food Hygiene",
+            "content_standards": [
+              {
+                "code": "B7.1.1.1",
+                "description": "Demonstrate knowledge of basic concept of staying healthy",
+                "indicators": [
+                  {
+                    "code": "B7.1.1.1.1",
+                    "description": "Discuss the need to stay healthy",
+                    "core_competencies": [
+                      "Communication and Collaboration",
+                      "Personal Development",
+                      "Creativity and Innovation"
+                    ],
+                    "exemplars": [
+                      "Explain what is meant by staying healthy.",
+                      "Discuss and present in groups the consequences of not taking good care of one's body.",
+                      "Research and write on materials and strategies (ways) used for improving personal hygiene and discuss, in groups."
+                    ]
+                  },
+                  {
+                    "code": "B7.1.1.1.2",
+                    "description": "Describe ways of maintaining personal hygiene",
+                    "core_competencies": [
+                      "Communication and Collaboration",
+                      "Personal Development and Leadership"
+                    ],
+                    "exemplars": [
+                      "In groups, discuss ways of maintaining personal hygiene.",
+                      "Demonstrate care of finger nails, hair, nose, ear, mouth and teeth in groups."
+                    ]
+                  },
+                  {
+                    "code": "B7.1.1.1.3",
+                    "description": "Discuss food hygiene",
+                    "core_competencies": [
+                      "Communication and Collaboration",
+                      "Personal Development and Leadership"
+                    ],
+                    "exemplars": [
+                      "Explain what is meant by food hygiene.",
+                      "Research into food hygiene practices, in groups and report in class for discussion."
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "code": "B7.1.2",
+            "name": "Personal, Workshop and Food Laboratory Safety",
+            "content_standards": [
+              {
+                "code": "B7.1.2.1",
+                "description": "Demonstrate knowledge of preventing accidents in the workshop/site and laboratory",
+                "indicators": [
+                  {
+                    "code": "B7.1.2.1.1",
+                    "description": "Describe accidents in the workshop/site/laboratory",
+                    "core_competencies": [
+                      "Communication and Collaboration",
+                      "Critical Thinking and Problem Solving"
+                    ],
+                    "exemplars": [
+                      "Explain what is meant by accidents.",
+                      "Discuss the types of accidents that occur in the workshop.",
+                      "Predict the causes of accidents that can occur in the workshop/food laboratory."
+                    ]
+                  },
+                  {
+                    "code": "B7.1.2.1.2",
+                    "description": "Explain the need for keeping the workshop/site and the laboratory safe",
+                    "core_competencies": [
+                      "Communication and Collaboration",
+                      "Critical Thinking and Problem Solving"
+                    ],
+                    "exemplars": [
+                      "Identify personal safety measures in the workshop/site/food laboratory.",
+                      "Discuss how to keep tools and equipment safe to prevent accidents in the workshop/site/food/sewing laboratory.",
+                      "Demonstrate ways of preventing accidents in the workshop/site/food laboratory."
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "code": "B7.1.3",
+            "name": "Environmental Health",
+            "content_standards": [
+              {
+                "code": "B7.1.3.1",
+                "description": "Demonstrate knowledge of basic concept of Environmental Health",
+                "indicators": [
+                  {
+                    "code": "B7.1.3.1.1",
+                    "description": "Discuss the factors of environmental health",
+                    "core_competencies": [
+                      "Communication and Collaboration",
+                      "Critical Thinking and Problem Solving",
+                      "Creativity and Innovation"
+                    ],
+                    "exemplars": [
+                      "Explain what is meant by Environmental Health.",
+                      "Identify the factors (constituents/pillars) of environmental health, in groups.",
+                      "Identify and discuss the causes of poor environmental health, in groups and report in class.",
+                      "Research the consequences of poor environmental health and present for class discussions."
+                    ]
+                  },
+                  {
+                    "code": "B7.1.3.1.2",
+                    "description": "Demonstrate the preventive measures of environmental health",
+                    "core_competencies": [
+                      "Critical Thinking and Problem Solving",
+                      "Communication and Collaboration",
+                      "Creativity and Innovation"
+                    ],
+                    "exemplars": [
+                      "Identify preventive measures of poor environmental health.",
+                      "Present findings in groups.",
+                      "Undertake a project in tree planting around the school/community.",
+                      "Document the growth stages of the tree and report in class for appraisal using charts, pictures and videos."
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "code": "B7.2",
+        "name": "Materials for Production",
+        "sub_strands": [
+          {
+            "code": "B7.2.1",
+            "name": "Compliant Materials",
+            "content_standards": [
+              {
+                "code": "B7.2.1.1",
+                "description": "Demonstrate knowledge of basic concept of compliant materials",
+                "indicators": [
+                  {
+                    "code": "B7.2.1.1.1",
+                    "description": "Describe compliant materials",
+                    "core_competencies": [
+                      "Communication and Collaboration",
+                      "Critical Thinking and Problem Solving"
+                    ],
+                    "exemplars": [
+                      "Explain what is meant by compliant materials.",
+                      "Sort out compliant materials from the variety of available materials.",
+                      "Write a summary of the explanation and sorting."
+                    ]
+                  },
+                  {
+                    "code": "B7.2.1.1.2",
+                    "description": "Distinguish between types of compliant materials",
+                    "core_competencies": [
+                      "Critical Thinking and Problem Solving",
+                      "Communication and Collaboration"
+                    ],
+                    "exemplars": [
+                      "Classify the various compliant materials under their types (Paper, Card, Fabric/Textile).",
+                      "Give examples of each class of compliant materials.",
+                      "Read out the summary of the lesson.",
+                      "Create a photo album and display for appraisal."
+                    ]
+                  },
+                  {
+                    "code": "B7.2.1.1.3",
+                    "description": "Explain how compliant materials are manufactured/produced",
+                    "core_competencies": [
+                      "Critical Thinking and Problem Solving"
+                    ],
+                    "exemplars": [
+                      "Search for information on how paper/card is obtained, in groups.",
+                      "Find information from books and other sources on how fabric/textile is obtained, in groups.",
+                      "Write out findings and present in class."
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "code": "B7.2.2",
+            "name": "Resistant Materials",
+            "content_standards": [
+              {
+                "code": "B7.2.2.1",
+                "description": "Demonstrate knowledge of basic concept of resistant materials",
+                "indicators": [
+                  {
+                    "code": "B7.2.2.1.1",
+                    "description": "Describe resistant materials",
+                    "core_competencies": [
+                      "Communication and Collaboration",
+                      "Critical Thinking and Problem Solving"
+                    ],
+                    "exemplars": [
+                      "Explain what is meant by resistant materials.",
+                      "Sort out resistant materials from the variety of available materials.",
+                      "Write down the summary of the explanation and sorting."
+                    ]
+                  },
+                  {
+                    "code": "B7.2.2.1.2",
+                    "description": "Distinguish between the types of resistant materials",
+                    "core_competencies": [
+                      "Critical Thinking and Problem Solving"
+                    ],
+                    "exemplars": [
+                      "Sort out different resistant materials into various categories (Plastics, Wood, Metals).",
+                      "Identify and write the names of the various types of resistant materials under their categories and present in class for discussion."
+                    ]
+                  },
+                  {
+                    "code": "B7.2.2.1.3",
+                    "description": "Explain how each of the resistant materials is manufactured/produced",
+                    "core_competencies": [
+                      "Communication and Collaboration",
+                      "Critical Thinking and Problem Solving"
+                    ],
+                    "exemplars": [
+                      "Discuss the two main sources (natural and synthetic) from which plastics are obtained.",
+                      "Find out information from different sources including online, on the two types of plastics and give examples.",
+                      "Make a table and match products to the types of plastics they are made from.",
+                      "Explain briefly how wood is obtained.",
+                      "Distinguish between solid timber and man-made boards and give examples.",
+                      "Compare the weight of products made from solid timber and man-made boards.",
+                      "Explain briefly how metals are obtained.",
+                      "Identify products made from each category of metals.",
+                      "Identify and classify materials used for building.",
+                      "Discuss the sources of the natural building materials."
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "code": "B7.2.3",
+            "name": "Smart and Modern Materials",
+            "content_standards": [
+              {
+                "code": "B7.2.3.1",
+                "description": "Demonstrate understanding of the properties of smart and modern materials",
+                "indicators": [
+                  {
+                    "code": "B7.2.3.1.1",
+                    "description": "Explore the general properties of smart and modern materials",
+                    "core_competencies": [
+                      "Communication and Collaboration",
+                      "Critical Thinking and Problem Solving"
+                    ],
+                    "exemplars": [
+                      "Describe smart and modern materials.",
+                      "Identify the main factors that affect the properties of smart and modern materials.",
+                      "Describe the effects of light on smart and modern materials and products.",
+                      "Explain the effects of temperature on smart and modern materials and products.",
+                      "Discuss how moisture affects products made from smart and modern materials and products.",
+                      "Present finding in class for discussion."
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "code": "B7.2.4",
+            "name": "Food Commodities (Animal and Plant Sources)",
+            "content_standards": [
+              {
+                "code": "B7.2.4.1",
+                "description": "Demonstrate knowledge of basic food commodities",
+                "indicators": [
+                  {
+                    "code": "B7.2.4.1.1",
+                    "description": "Discuss food commodities",
+                    "core_competencies": [
+                      "Communication and Collaboration",
+                      "Critical Thinking and Problem Solving"
+                    ],
+                    "exemplars": [
+                      "Explain what is meant by food.",
+                      "Explain what is meant by food commodities.",
+                      "Give examples of common food commodities in the community.",
+                      "Enumerate the two (2) main sources of food commodities.",
+                      "Classify food commodities under the two main sources, i.e., plant source and animal source.",
+                      "Discuss reasons for eating food.",
+                      "Make a chart on the two (2) main sources of food commodities and their examples."
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "code": "B7.3",
+        "name": "Tools, Equipment and Processes",
+        "sub_strands": [
+          {
+            "code": "B7.3.1",
+            "name": "Measuring and Marking Out",
+            "content_standards": [
+              {
+                "code": "B7.3.1.1",
+                "description": "Demonstrate understanding of measuring and marking out tools and equipment for production",
+                "indicators": [
+                  {
+                    "code": "B7.3.1.1.1",
+                    "description": "Classify and use measuring and marking out tools and equipment for production",
+                    "core_competencies": [
+                      "Communication and Collaboration",
+                      "Critical Thinking and Problem Solving",
+                      "Creativity and Innovation"
+                    ],
+                    "exemplars": [
+                      "Identify and classify the types of measuring and marking out tools and equipment.",
+                      "Think-write-pair and share at plenary session, the uses of each tool and equipment found in various workshops/sites/laboratories.",
+                      "Discuss the importance of measuring and marking out tools.",
+                      "Identify from displayed realia or pictures, tools and equipment used for measuring and marking out.",
+                      "Sketch and label parts of measuring and marking out tools and display sketches for appraisal.",
+                      "Demonstrate how to use the measuring and marking out tools and equipment."
+                    ]
+                  },
+                  {
+                    "code": "B7.3.1.1.2",
+                    "description": "Demonstrate how to care for and maintain measuring and marking out tools and equipment used for production",
+                    "core_competencies": [
+                      "Communication and Collaboration",
+                      "Critical Thinking and Problem Solving"
+                    ],
+                    "exemplars": [
+                      "Share experiences from home on how to care for tools and equipment used for production.",
+                      "Discuss cleaning agents/materials used to clean and maintain tools and equipment based on the respective material used in making the tool.",
+                      "Demonstrate how to care for measuring and marking out tools and equipment according to the material used in making them."
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "code": "B7.3.2",
+            "name": "Cutting/Shaping",
+            "content_standards": [
+              {
+                "code": "B7.3.2.1",
+                "description": "Demonstrate understanding of cutting/shaping tools and equipment for production",
+                "indicators": [
+                  {
+                    "code": "B7.3.2.1.1",
+                    "description": "Identify cutting and shaping tools and equipment used for production",
+                    "core_competencies": [
+                      "Communication and Collaboration",
+                      "Critical Thinking and Problem Solving"
+                    ],
+                    "exemplars": [
+                      "Identify the displayed cutting and shaping tools across food laboratory, sewing workshop, woodwork, building, and metal/plastics."
+                    ]
+                  },
+                  {
+                    "code": "B7.3.2.1.2",
+                    "description": "Use appropriate skills in cutting, chopping, slicing, dicing and shaping products",
+                    "core_competencies": [
+                      "Critical Thinking and Problem Solving"
+                    ],
+                    "exemplars": [
+                      "Demonstrate the appropriate techniques in cutting, chopping, slicing and dicing in food production.",
+                      "Demonstrate the appropriate techniques in cutting, paring, moulding in wood, metal and building."
+                    ]
+                  },
+                  {
+                    "code": "B7.3.2.1.3",
+                    "description": "Demonstrate how to care for and maintain cutting and shaping tools used for production",
+                    "core_competencies": [
+                      "Communication and Collaboration",
+                      "Critical Thinking and Problem Solving"
+                    ],
+                    "exemplars": [
+                      "Share experiences on how to care for, and maintain cutting and shaping tools and equipment for production.",
+                      "Identify cleaning agents used to clean tools and equipment according to the material used in cleaning cutting and shaping tools.",
+                      "Demonstrate how to care for and maintain cutting and shaping tools and equipment according to the material used in making them and discuss in class."
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "code": "B7.3.3",
+            "name": "Joining and Assembling",
+            "content_standards": [
+              {
+                "code": "B7.3.3.1",
+                "description": "Demonstrate understanding of joining and assembling materials, tools and equipment used for production",
+                "indicators": [
+                  {
+                    "code": "B7.3.3.1.1",
+                    "description": "Describe joining and assembling materials, tools and equipment used for making artefacts/products",
+                    "core_competencies": [
+                      "Communication and Collaboration",
+                      "Critical Thinking and Problem Solving",
+                      "Creativity and Innovation"
+                    ],
+                    "exemplars": [
+                      "Identify joining and assembling materials, tools and equipment used across trade areas.",
+                      "Research for more joining and assembling materials, tools and equipment using ICT tools and other sources and discuss in groups.",
+                      "Sketch/make an album of joining and assembling materials, tools and equipment.",
+                      "Display the sketches/album for appraisal."
+                    ]
+                  },
+                  {
+                    "code": "B7.3.3.1.2",
+                    "description": "Use appropriate skills for joining and assembling artefacts using the materials, tools and equipment",
+                    "core_competencies": [
+                      "Critical Thinking and Problem Solving"
+                    ],
+                    "exemplars": [
+                      "Demonstrate the appropriate techniques in using joining and assembling materials and tools across sewing, food production, wood, metal, building, and paper work."
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "code": "B7.3.4",
+            "name": "Kitchen Essentials",
+            "content_standards": [
+              {
+                "code": "B7.3.4.1",
+                "description": "Demonstrate knowledge and understanding of the Kitchen Essentials",
+                "indicators": [
+                  {
+                    "code": "B7.3.4.1.1",
+                    "description": "Describe kitchen essentials",
+                    "core_competencies": [
+                      "Communication and Collaboration",
+                      "Critical Thinking and Problem Solving"
+                    ],
+                    "exemplars": [
+                      "Explain what is meant by basic kitchen essentials."
+                    ]
+                  },
+                  {
+                    "code": "B7.3.4.1.2",
+                    "description": "Demonstrate skills in the classification of kitchen essentials",
+                    "core_competencies": [
+                      "Critical Thinking and Problem Solving"
+                    ],
+                    "exemplars": [
+                      "Identify and classify kitchen essentials according to sizes.",
+                      "Present responses on the classified kitchen essentials for appraisal."
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "code": "B7.3.5",
+            "name": "Finishes and Finishing",
+            "content_standards": [
+              {
+                "code": "B7.3.5.1",
+                "description": "Demonstrate knowledge of finishes and finishing",
+                "indicators": [
+                  {
+                    "code": "B7.3.5.1.1",
+                    "description": "Identify finishes and finishing applied to products/artefacts",
+                    "core_competencies": [
+                      "Communication and Collaboration",
+                      "Critical Thinking and Problem Solving"
+                    ],
+                    "exemplars": [
+                      "Explain what is meant by finishes and finishing.",
+                      "Identify types of finishes.",
+                      "Identify solvents used to thin finishes.",
+                      "Explain what is meant by garnishes.",
+                      "Discuss ways of applying finishing to food products.",
+                      "Choose garnishes of colour and flavours that complement the food to be garnished.",
+                      "Identify the types of garnishes.",
+                      "Explain what is meant by edge finishes.",
+                      "Identify edges of articles that are finished."
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "code": "B7.4",
+        "name": "Technology",
+        "sub_strands": [
+          {
+            "code": "B7.4.1",
+            "name": "Simple Structures and Mechanisms, Electric and Electronic Systems",
+            "content_standards": [
+              {
+                "code": "B7.4.1.1",
+                "description": "Demonstrate understanding of structures in construction",
+                "indicators": [
+                  {
+                    "code": "B7.4.1.1.1",
+                    "description": "Outline the uses of structures in construction",
+                    "core_competencies": [
+                      "Communication and Collaboration",
+                      "Critical Thinking and Problem Solving",
+                      "Creativity and Innovation"
+                    ],
+                    "exemplars": [
+                      "Explain what is meant by structures in construction.",
+                      "Identify and classify structures under natural and man-made.",
+                      "Classify structures under frame and shell.",
+                      "Discuss the uses of structures in construction.",
+                      "Make sketches of both frame and shell structures and prepare a sketch album to use as materials for learning structures.",
+                      "Display the sketch album for appraisal."
+                    ]
+                  },
+                  {
+                    "code": "B7.4.1.1.2",
+                    "description": "Discuss the causes of structural failures in construction",
+                    "core_competencies": [
+                      "Critical Thinking and Problem Solving",
+                      "Communication and Collaboration",
+                      "Creativity and Innovation"
+                    ],
+                    "exemplars": [
+                      "Explain what is meant by structural failure in construction.",
+                      "Identify types of structural failure.",
+                      "Observe where structural failures occur in structures in the environment.",
+                      "Discuss causes of structural failures.",
+                      "Discuss how static and dynamic forces can cause structures to fail.",
+                      "Make sketches and notes on structural failures, in groups.",
+                      "Display sketches for appraisal."
+                    ]
+                  },
+                  {
+                    "code": "B7.4.1.1.3",
+                    "description": "Design and make simple structures",
+                    "core_competencies": [
+                      "Critical Thinking and Problem Solving",
+                      "Creativity and Innovation"
+                    ],
+                    "exemplars": [
+                      "Identify compliant and resistant materials, tools and equipment for making structures.",
+                      "Plan and design the artefact.",
+                      "Make mock-ups of simple structures.",
+                      "Test and evaluate the mock-ups by indicating the strengths and weaknesses of the structures and make modifications.",
+                      "Display the mock-ups for appraisal."
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "code": "B7.5",
+        "name": "Designing and Making of Artefacts/Products",
+        "sub_strands": [
+          {
+            "code": "B7.5.1",
+            "name": "Communicating Designs",
+            "content_standards": [
+              {
+                "code": "B7.5.1.1",
+                "description": "Demonstrate knowledge and skills of drawing materials, instruments/equipment, lines and their applications, and freehand sketching",
+                "indicators": [
+                  {
+                    "code": "B7.5.1.1.1",
+                    "description": "Identify drawing materials, instruments and equipment used for Graphic Communication",
+                    "core_competencies": [
+                      "Communication and Collaboration",
+                      "Critical Thinking and Problem Solving",
+                      "Creativity and Innovation"
+                    ],
+                    "exemplars": [
+                      "Identify drawing materials, instruments and equipment.",
+                      "Discuss the uses of drawing materials, tools and equipment.",
+                      "Demonstrate appropriate usage and manipulation of drawing materials, instruments and equipment.",
+                      "Demonstrate how to care for and maintain the drawing materials and instruments/equipment.",
+                      "Use a clean tissue to wipe the surface of the instruments/equipment."
+                    ]
+                  },
+                  {
+                    "code": "B7.5.1.1.2",
+                    "description": "Discuss the types of lines used in graphic communication",
+                    "core_competencies": [
+                      "Critical Thinking and Problem Solving",
+                      "Creativity and Innovation"
+                    ],
+                    "exemplars": [
+                      "Identify lines used in communicating ideas.",
+                      "Describe the features and uses of the lines.",
+                      "Illustrate the applications of lines in drawn objects.",
+                      "Make a chart on how the lines are applied in drawing.",
+                      "Present the chart for appraisal."
+                    ]
+                  },
+                  {
+                    "code": "B7.5.1.1.3",
+                    "description": "Make sketches of lines, curves, objects, and write the letterings",
+                    "core_competencies": [
+                      "Critical Thinking and Problem Solving",
+                      "Communication and Collaboration",
+                      "Creativity and Innovation"
+                    ],
+                    "exemplars": [
+                      "Identify lower- and upper-case letters.",
+                      "Discuss the principles of lettering.",
+                      "Set out drawing paper and prepare title block indicating name, school, class, date and drawing number."
+                    ]
+                  },
+                  {
+                    "code": "B7.5.1.1.4",
+                    "description": "Make sketches of objects",
+                    "core_competencies": [
+                      "Communication and Collaboration",
+                      "Creativity and Innovation"
+                    ],
+                    "exemplars": [
+                      "Discuss what is meant by sketching.",
+                      "Illustrate the techniques of sketching objects in two-dimensional (2-D) plane figures.",
+                      "Illustrate the techniques of sketching objects in three dimensional (3-D).",
+                      "Practise sketching of plane objects and pictorial objects to build an album and display for appraisal."
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "code": "B7.5.2",
+            "name": "Designing",
+            "content_standards": [
+              {
+                "code": "B7.5.2.1",
+                "description": "Demonstrate understanding of Designing",
+                "indicators": [
+                  {
+                    "code": "B7.5.2.1.1",
+                    "description": "Work with a given design brief",
+                    "core_competencies": [
+                      "Communication and Collaboration",
+                      "Critical Thinking and Problem Solving",
+                      "Creativity and Innovation"
+                    ],
+                    "exemplars": [
+                      "Study a given design brief to identify the problem.",
+                      "Analyse the problem and list the possible ideas for the solution.",
+                      "Discuss ideas in groups."
+                    ]
+                  },
+                  {
+                    "code": "B7.5.2.1.2",
+                    "description": "Generate ideas",
+                    "core_competencies": [
+                      "Creativity and Innovation"
+                    ],
+                    "exemplars": [
+                      "Use freehand sketching to generate three possible ideas for solving the identified problem and write descriptive notes.",
+                      "Verify if the generated ideas satisfy the solution for the problem identified.",
+                      "Select the best design and draw it in a pictorial form.",
+                      "Provide suitable dimensions to the selected design.",
+                      "Prepare a simple working drawing of the selected design for the working drawing prepared in communication design such as front elevation, plan and end view."
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "code": "B7.5.3",
+            "name": "Planning for Making Artefacts/Products",
+            "content_standards": [
+              {
+                "code": "B7.5.3.1",
+                "description": "Demonstrate understanding of planning for making artefacts/products",
+                "indicators": [
+                  {
+                    "code": "B7.5.3.1.1",
+                    "description": "Discuss the factors to consider when planning a meal",
+                    "core_competencies": [
+                      "Communication and Collaboration",
+                      "Critical Thinking and Problem Solving",
+                      "Creativity and Innovation"
+                    ],
+                    "exemplars": [
+                      "Identify and explain the different types of meals served in a day.",
+                      "Explain the factors to consider when planning meals."
+                    ]
+                  },
+                  {
+                    "code": "B7.5.3.1.2",
+                    "description": "Demonstrate skills in planning for preparing food using moist methods of cooking",
+                    "core_competencies": [
+                      "Communication and Collaboration",
+                      "Critical Thinking and Problem Solving",
+                      "Creativity and Innovation"
+                    ],
+                    "exemplars": [
+                      "Discuss reasons for cooking food, in groups.",
+                      "Identify the different moist methods of cooking.",
+                      "Discuss the three types of boiling.",
+                      "Discuss the advantages and disadvantages of boiling food.",
+                      "Explain what is meant by stewing.",
+                      "Identify foods that can be stewed.",
+                      "Discuss the principles of/guidelines for stewing.",
+                      "Discuss the advantages and disadvantages of stewing foods."
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "code": "B7.5.4",
+            "name": "Making Artefacts from Compliant, Resistant Materials and Food Ingredients",
+            "content_standards": [
+              {
+                "code": "B7.5.4.1",
+                "description": "Demonstrate skills of making artefacts/products",
+                "indicators": [
+                  {
+                    "code": "B7.5.4.1.1",
+                    "description": "Demonstrate skills in preparing food using moist methods of cooking",
+                    "core_competencies": [
+                      "Communication and Collaboration",
+                      "Critical Thinking and Problem Solving",
+                      "Creativity and Innovation"
+                    ],
+                    "exemplars": [
+                      "Prepare a meal by choosing from any one of the three (3) types of boiling methods of cooking with an accompaniment stew, in groups.",
+                      "Present/display meals for appraisal."
+                    ]
+                  },
+                  {
+                    "code": "B7.5.4.1.2",
+                    "description": "Demonstrate skills of making artefacts/products in sewing and crocheting",
+                    "core_competencies": [
+                      "Creativity and Innovation"
+                    ],
+                    "exemplars": [
+                      "Make specimens or samples of basic sewing stitches individually.",
+                      "Display specimens for appraisal.",
+                      "Make specimens of basic crocheting stitches.",
+                      "Display specimens for appraisal."
+                    ]
+                  },
+                  {
+                    "code": "B7.5.4.1.3",
+                    "description": "Make mock-ups using compliant materials",
+                    "core_competencies": [
+                      "Creativity and Innovation"
+                    ],
+                    "exemplars": [
+                      "Organise the card board or paper as the main materials in place for the work.",
+                      "Use the cutting list together with the working drawings to undertake the measuring, marking out and cutting of the various parts of the design using appropriate tools and equipment.",
+                      "Check the various parts and dimensions to ensure an accurate surface development of the artefact.",
+                      "Fold the parts of the surface developed to obtain the required artefact.",
+                      "Use appropriate joining materials, tools/equipment to complete the required artefact.",
+                      "Apply a suitable finish on the artefact.",
+                      "Test and evaluate artefact for modifications."
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "code": "B7.6",
+        "name": "Entrepreneurial Skills",
+        "sub_strands": [
+          {
+            "code": "B7.6.1",
+            "name": "Career Pathways and Career Opportunities",
+            "content_standards": [
+              {
+                "code": "B7.6.1.1",
+                "description": "Demonstrate awareness of own learning styles, interests, biases, beliefs and reasons for pursuing Career Technology",
+                "indicators": [
+                  {
+                    "code": "B7.6.1.1.1",
+                    "description": "Evaluate own learning styles, interests and reasons for pursuing Career Technology",
+                    "core_competencies": [
+                      "Communication and Collaboration",
+                      "Critical Thinking and Problem Solving",
+                      "Creativity and Innovation",
+                      "Personal Development and Leadership"
+                    ],
+                    "exemplars": [
+                      "Think-pair-share with whole class' own learning styles, interests and reasons for pursuing Career Technology.",
+                      "Examine own biases and beliefs, as a male or female, about some vocations."
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "code": "B7.6.2",
+            "name": "Establishing and Managing a Small Business Enterprise",
+            "content_standards": [
+              {
+                "code": "B7.6.2.1",
+                "description": "Demonstrate understanding of Establishing and managing a Small business Enterprise",
+                "indicators": [
+                  {
+                    "code": "B7.6.2.1.1",
+                    "description": "Explain what is meant by 'entrepreneurship' and 'entrepreneur'",
+                    "core_competencies": [
+                      "Communication and Collaboration",
+                      "Critical Thinking and Problem Solving",
+                      "Creativity and Innovation",
+                      "Personal Development and Leadership"
+                    ],
+                    "exemplars": [
+                      "Explain definition of entrepreneurship.",
+                      "Explain definition of an entrepreneur."
+                    ]
+                  },
+                  {
+                    "code": "B7.6.2.1.2",
+                    "description": "Describe the characteristics of a successful entrepreneur",
+                    "core_competencies": [
+                      "Communication and Collaboration",
+                      "Critical Thinking and Problem Solving"
+                    ],
+                    "exemplars": [
+                      "Explain the characteristics of an entrepreneur.",
+                      "Discuss the characteristics that lead to successful entrepreneurship."
+                    ]
+                  },
+                  {
+                    "code": "B7.6.2.1.3",
+                    "description": "Explain the advantages and disadvantages of being an entrepreneur",
+                    "core_competencies": [
+                      "Communication and Collaboration"
+                    ],
+                    "exemplars": [
+                      "Discuss in groups, the advantages and disadvantages of being an entrepreneur."
+                    ]
+                  },
+                  {
+                    "code": "B7.6.2.1.4",
+                    "description": "Identify entrepreneurial opportunities in the locality",
+                    "core_competencies": [
+                      "Critical Thinking and Problem Solving",
+                      "Communication and Collaboration"
+                    ],
+                    "exemplars": [
+                      "Explore your locality, observe, and interact with entrepreneurs, taking into consideration the safety and welfare of learners.",
+                      "Research for entrepreneurial opportunities in the locality.",
+                      "Write down the names of some popular enterprises seen in your locality.",
+                      "Visit a few enterprises in your potential trade area and find out how the business was started, challenges faced, and solutions.",
+                      "Write down the findings for presentation in class."
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }

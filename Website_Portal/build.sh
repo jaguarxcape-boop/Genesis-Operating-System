@@ -62,6 +62,11 @@ python ../scripts/seeds/seed_admin.py
 echo "Seeding Subscription Catalog (Plans & Features)..."
 python manage.py seed_subscription_catalog
 
+# --- Curriculum seeding (NaCCA taxonomy + learner notes) ---
+echo "Seeding NaCCA Curriculum Framework & Learner Notes..."
+python manage.py seed_curriculum --auto
+
+
 # echo "Seeding Students (Lite)..."
 # python seed_students_lite.py
 

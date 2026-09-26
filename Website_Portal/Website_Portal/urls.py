@@ -44,6 +44,7 @@ urlpatterns = [
     path('api/attendance/', include('attendance.urls')),
     path('api/marketing/', include('marketing.urls')),
     path('api/ambassadors/', include('ambassadors.urls')),
+    path('api/lessons/', include('lessons.urls')),
     
     # -------------------------------------------------------------------------
     # Core Finance Module API Routes

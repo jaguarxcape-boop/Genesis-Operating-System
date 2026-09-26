@@ -81,9 +81,18 @@ export default function StaffAssignments() {
                       <h3>{s.subject_name}</h3>
                       <p>{s.form_name} | {s.student_count} Student{s.student_count !== 1 ? 's' : ''}</p>
                     </div>
-                    <button className="btn-premium-cyan" onClick={() => navigate(PATHS.STAFF.GRADES(s.id))}>
-                      Manage Grades
-                    </button>
+                    <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
+                      <button className="btn-premium-cyan" onClick={() => navigate(PATHS.STAFF.GRADES(s.id))}>
+                        Manage Grades
+                      </button>
+                      <button
+                        className="btn-premium-cyan"
+                        style={{ background: 'linear-gradient(135deg, rgba(99, 102, 241, 0.15), rgba(168, 85, 247, 0.15))', border: '1px solid rgba(99, 102, 241, 0.3)', color: 'var(--color-text-primary)' }}
+                        onClick={() => navigate(`${PATHS.STAFF.GRADES(s.id)}?tab=daily`)}
+                      >
+                        ⚡ Daily Tests
+                      </button>
+                    </div>
                   </div>
                 ))}
               </div>

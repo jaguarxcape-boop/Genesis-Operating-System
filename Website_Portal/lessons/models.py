@@ -1,0 +1,280 @@
+from django.conf import settings
+from django.db import models
+
+from portal.mixins import TenantAwareModel
+
+from .curriculum import (
+    CONTENT_STATUSES,
+    CONTENT_STATUS_MISSING,
+    DEFAULT_NOTES_MODE,
+    NOTES_MODES,
+)
+
+
+class CurriculumSubject(models.Model):
+    """
+    National curriculum subject taxonomy (e.g., Science, Mathematics, English).
+    Platform-level standard aligned with GES/NaCCA.
+    """
+    name = models.CharField(max_length=100, unique=True)
+    code = models.CharField(max_length=50, blank=True, null=True)
+    country = models.CharField(max_length=100, default='Ghana')
+    framework = models.CharField(max_length=100, default='NaCCA 2019')
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        verbose_name = 'Curriculum Subject'
+        verbose_name_plural = 'Curriculum Subjects'
+        ordering = ['name']
+
+    def __str__(self):
+        return self.name
+
+
+class CurriculumLevel(models.Model):
+    """
+    National curriculum grade/level taxonomy (e.g., Basic 1, Basic 5, JHS 1).
+    Platform-level standard aligned with GES/NaCCA.
+    """
+    name = models.CharField(max_length=100, unique=True)
+    code = models.CharField(max_length=50, blank=True, null=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        verbose_name = 'Curriculum Level'
+        verbose_name_plural = 'Curriculum Levels'
+        ordering = ['name']
+
+    def __str__(self):
+        return self.name
+
+
+class CurriculumStrand(models.Model):
+    """
+    High-level topic area or theme under a subject and level (e.g., 'Diversity of Matter', B5.1).
+    """
+    subject = models.ForeignKey(
+        CurriculumSubject,
+        on_delete=models.CASCADE,
+        related_name='strands'
+    )
+    level = models.ForeignKey(
+        CurriculumLevel,
+        on_delete=models.CASCADE,
+        related_name='strands'
+    )
+    code = models.CharField(max_length=50, db_index=True)
+    name = models.CharField(max_length=255)
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        verbose_name = 'Curriculum Strand'
+        verbose_name_plural = 'Curriculum Strands'
+        unique_together = ('subject', 'level', 'code')
+        ordering = ['code']
+
+    def __str__(self):
+        return f"{self.code} - {self.name}"
+
+
+class CurriculumSubStrand(models.Model):
+    """
+    Sub-theme under a specific Strand (e.g., 'Living and Non-Living Things', B5.1.1).
+    """
+    strand = models.ForeignKey(
+        CurriculumStrand,
+        on_delete=models.CASCADE,
+        related_name='sub_strands'
+    )
+    code = models.CharField(max_length=50, db_index=True)
+    name = models.CharField(max_length=255)
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        verbose_name = 'Curriculum Sub-Strand'
+        verbose_name_plural = 'Curriculum Sub-Strands'
+        unique_together = ('strand', 'code')
+        ordering = ['code']
+
+    def __str__(self):
+        return f"{self.code} - {self.name}"
+
+
+class CurriculumContentStandard(models.Model):
+    """
+    Statement of what learners should know, understand, and be able to do (e.g., B5.1.1.1).
+    """
+    sub_strand = models.ForeignKey(
+        CurriculumSubStrand,
+        on_delete=models.CASCADE,
+        related_name='content_standards'
+    )
+    code = models.CharField(max_length=50, db_index=True)
+    description = models.TextField()
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        verbose_name = 'Curriculum Content Standard'
+        verbose_name_plural = 'Curriculum Content Standards'
+        unique_together = ('sub_strand', 'code')
+        ordering = ['code']
+
+    def __str__(self):
+        return f"{self.code}: {self.description[:60]}"
+
+
+class CurriculumIndicator(models.Model):
+    """
+    Authoritative NaCCA learning indicator (e.g., B5.1.1.1.1).
+
+    ``exemplars`` and the competency arrays are a faithful extract of the
+    curriculum: they describe what happens *in class*. Learner notes therefore
+    cannot be derived from them - the note content lives in ``learner_content``
+    below, which is authored (AI-drafted, teacher-reviewed) per indicator. See
+    ``lessons/curriculum.py`` for the content contract and its validation rules.
+    """
+    content_standard = models.ForeignKey(
+        CurriculumContentStandard,
+        on_delete=models.CASCADE,
+        related_name='indicators'
+    )
+    code = models.CharField(max_length=50, unique=True, db_index=True)
+    description = models.TextField()
+    core_competencies = models.JSONField(default=list, blank=True)
+    subject_specific_practices = models.JSONField(default=list, blank=True)
+    exemplars = models.JSONField(default=list, blank=True)
+
+    # ---- Learner-facing content (subject- and level-agnostic) ----------------
+    learner_content = models.JSONField(
+        default=dict,
+        blank=True,
+        help_text="Reviewed learner notes: definitions, rule, table, worked example, "
+                  "misconceptions, key words, self-test with answers, summary.",
+    )
+    content_status = models.CharField(
+        max_length=20,
+        choices=CONTENT_STATUSES,
+        default=CONTENT_STATUS_MISSING,
+        db_index=True,
+        help_text="'missing' until learner content exists and a teacher has reviewed it.",
+    )
+    notes_mode = models.CharField(
+        max_length=20,
+        choices=[(mode, mode.title()) for mode in NOTES_MODES],
+        default=DEFAULT_NOTES_MODE,
+        help_text="oral for KG/lower primary, written for upper primary, exam for JHS.",
+    )
+    content_revision = models.CharField(
+        max_length=64,
+        blank=True,
+        default='',
+        help_text="Fingerprint of learner_content; a change sends the block back for review.",
+    )
+    content_reviewed_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name='reviewed_learner_content',
+        help_text="Teacher of record who reviewed this content for its subject and level.",
+    )
+    content_reviewed_at = models.DateTimeField(null=True, blank=True)
+
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        verbose_name = 'Curriculum Indicator'
+        verbose_name_plural = 'Curriculum Indicators'
+        ordering = ['code']
+
+    def __str__(self):
+        return f"{self.code}: {self.description[:60]}"
+
+
+class GeneratedLessonPlan(TenantAwareModel):
+    """
+    Persisted GES/NaCCA document generated for a teacher.
+
+    The document belongs to the SCHOOL, not the individual author: a lesson note
+    is a school's teaching record and must survive the teacher leaving, and must
+    never be readable by another school. It is therefore tenant-scoped like every
+    other school-owned record (school FK, soft delete, TenantAwareManager).
+
+    ``teacher`` is retained as authorship only. It is SET_NULL so deleting an
+    account cannot take the record with it, and because ``school`` is a separate
+    required FK, a plan whose author is gone stays attributed to its school
+    instead of becoming an unattributable orphan.
+
+    Stores the full structured output payload from AILessonPlanView.
+
+    Two distinct artifacts share this table because they share the same
+    curriculum grounding, persistence and listing surface:
+
+    * ``lesson_plan`` — the formal GES 3-phase weekly lesson plan (teacher-facing).
+    * ``learner_notes`` — learner-facing study notes for exercise books, with no
+      teaching steps. This exists because asking the lesson-plan engine for
+      "notes for the learners" otherwise returns the teaching phases.
+    """
+    DOC_TYPE_LESSON_PLAN = 'lesson_plan'
+    DOC_TYPE_LEARNER_NOTES = 'learner_notes'
+    DOC_TYPE_CHOICES = [
+        (DOC_TYPE_LESSON_PLAN, 'GES Lesson Plan'),
+        (DOC_TYPE_LEARNER_NOTES, 'Learner Notes'),
+    ]
+
+    teacher = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name='generated_lesson_plans'
+    )
+    indicator = models.ForeignKey(
+        CurriculumIndicator,
+        on_delete=models.CASCADE,
+        related_name='generated_plans'
+    )
+    doc_type = models.CharField(
+        max_length=20,
+        choices=DOC_TYPE_CHOICES,
+        default=DOC_TYPE_LESSON_PLAN,
+        db_index=True,
+        help_text="Artifact type: full GES lesson plan or learner-facing study notes."
+    )
+    class_duration = models.IntegerField(default=60, help_text="Duration in minutes")
+    class_size = models.IntegerField(default=35, null=True, blank=True)
+    plan_data = models.JSONField(default=dict, help_text="Complete structured GES lesson plan payload")
+
+    # --- Teacher edits --------------------------------------------------
+    # The engine's output lives in ``plan_data``; a teacher's rewording lives in
+    # ``plan_data['edits']``, keyed by field path and sanitized by
+    # ``lessons.richtext``. Keeping the two apart is what lets the sheet disclose
+    # that it was edited, makes "revert to the AI version" exact, and means the
+    # record always shows what the engine produced alongside what the school
+    # chose to print.
+    edited_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name='edited_lesson_plans',
+        help_text="Teacher who last edited this document, for the printed provenance line."
+    )
+    edited_at = models.DateTimeField(null=True, blank=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        verbose_name = 'Generated Lesson Plan'
+        verbose_name_plural = 'Generated Lesson Plans'
+        ordering = ['-created_at']
+
+    def __str__(self):
+        teacher_display = self.teacher.username if self.teacher else 'Anonymous'
+        return f"Plan #{self.id} ({self.indicator.code}) by {teacher_display} on {self.created_at.strftime('%Y-%m-%d')}"

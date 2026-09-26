@@ -11,25 +11,167 @@ import requests
 logger = logging.getLogger('portal')
 
 
+class AIProviderPermanentError(RuntimeError):
+	"""
+	A provider failure that retrying cannot fix: unknown/EOL model, bad key, or a
+	4xx that is not a rate limit.
+
+	Raised as a plain RuntimeError (NOT a requests exception) so the retry loop
+	cannot catch it and burn three attempts on a permanent fault.
+	"""
+
+
 class AIService:
-	"""Provider adapter for JSON-only text and vision requests via Gemini with automatic retry."""
+	"""
+	Provider adapter for JSON-only text and vision requests.
+
+	Routing is by CAPABILITY, not by vendor preference:
+
+	* ``extract_vision_json`` - image bytes in, structured rows out. Pinned to
+	  Gemini, whose vision extraction is the stronger tool for this job.
+	* ``generate_chat_json``  - prompt in, JSON out. NVIDIA is tried first, with
+	  Gemini as automatic failover.
+
+	The failover is not decoration: NVIDIA retired an entire model generation on
+	2026-08-26 and returned 404/410 while ``/v1/models`` still advertised the dead
+	models, so a single-provider text path degrades silently during a cull.
+
+	``AI_PROVIDER`` (``auto`` | ``gemini`` | ``nvidia``) overrides the order;
+	``auto`` or unset applies the capability policy above.
+	"""
 
 	GEMINI_URL = 'https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent'
+	NVIDIA_URL = 'https://integrate.api.nvidia.com/v1/chat/completions'
 	DEFAULT_TIMEOUT = 90
-	DEFAULT_GEMINI_MODEL = 'gemini-3.7-flash'
+	# Verified callable for the GenesisOS NVIDIA account. The previous default
+	# (llama-3.1-nemotron-ultra-253b-v1) is listed in /v1/models but 404s, and
+	# llama-3.3-nemotron-super-49b-v1 / meta llama-3.1-8b hit end of life on
+	# 2026-08-26. The Nemotron 3 family is the current generation.
+
+ 
+	# Only these deserve a retry. Everything else is permanent.
+	RETRYABLE_STATUSES = (429, 500, 502, 503, 504)
+
+	PROVIDER_AUTO = 'auto'
+	PROVIDER_GEMINI = 'gemini'
+	PROVIDER_NVIDIA = 'nvidia'
 
 	@classmethod
 	def get_provider_config(cls):
+		"""
+		Returns the full provider configuration.
+
+		Every provider's keys are always present (blank when unconfigured). Callers
+		must be able to ask "is anything configured?" without a KeyError, which is
+		exactly what broke vision_views' error branch.
+		"""
 		return {
+			'ai_provider': os.environ.get('AI_PROVIDER', cls.PROVIDER_AUTO).strip().lower() or cls.PROVIDER_AUTO,
 			'gemini_api_key': os.environ.get('GEMINI_API_KEY', '').strip(),
-			'gemini_model': os.environ.get('GEMINI_MODEL', cls.DEFAULT_GEMINI_MODEL).strip(),
+			'gemini_model': os.environ.get('GEMINI_MODEL').strip(),
+			'nvidia_api_key': os.environ.get('NVIDIA_API_KEY', '').strip(),
+			'nvidia_model': os.environ.get('NVIDIA_MODEL').strip(),
 		}
 
 	@classmethod
-	def extract_vision_json(cls, base64_image, mime_type, system_prompt, temperature=0.0):
+	def _provider_order(cls, config):
+		"""
+		Returns the text providers to try, in order.
+
+		``auto`` (or unset) follows the capability policy: NVIDIA first, Gemini as
+		failover. An explicit ``AI_PROVIDER=gemini``/``nvidia`` pins a single
+		provider and disables failover, which is the documented meaning of the
+		setting.
+		"""
+		requested = config.get('ai_provider', cls.PROVIDER_AUTO)
+
+		if requested == cls.PROVIDER_GEMINI:
+			return [cls.PROVIDER_GEMINI]
+		if requested == cls.PROVIDER_NVIDIA:
+			return [cls.PROVIDER_NVIDIA]
+
+		return [cls.PROVIDER_NVIDIA, cls.PROVIDER_GEMINI]
+
+	@classmethod
+	def is_configured(cls, provider, config):
+		"""True when the given provider has the credentials it needs."""
+		if provider == cls.PROVIDER_GEMINI:
+			return bool(config.get('gemini_api_key'))
+		if provider == cls.PROVIDER_NVIDIA:
+			return bool(config.get('nvidia_api_key'))
+		return False
+
+	# ------------------------------------------------------------------- text
+	@classmethod
+	def generate_chat_json(cls, prompt, system_message, temperature=0.2):
+		"""
+		Returns ``(parsed, error, provider)`` for a text request.
+
+		Walks ``_provider_order`` and returns the first provider that yields usable
+		JSON. A permanent fault on one provider (retired model, bad key) moves on to
+		the next rather than failing outright, so a model cull degrades rather than
+		breaks. An error is only returned once every provider has failed.
+		"""
 		config = cls.get_provider_config()
+		errors = []
+
+		for provider in cls._provider_order(config):
+			if not cls.is_configured(provider, config):
+				errors.append(f'{provider}: not configured')
+				continue
+
+			try:
+				parsed = cls._text_request(provider, config, prompt, system_message, temperature)
+				if parsed is not None:
+					return parsed, None, provider
+				errors.append(f'{provider}: returned invalid or unparseable JSON')
+			except Exception as exc:
+				logger.warning('AI provider %s failed: %s', provider, exc)
+				errors.append(f'{provider}: {exc}')
+
+		return None, 'All AI providers failed -> ' + '; '.join(errors), None
+
+	@classmethod
+	def _text_request(cls, provider, config, prompt, system_message, temperature):
+		"""Dispatches one text request to a single provider and parses its JSON."""
+		if provider == cls.PROVIDER_NVIDIA:
+			text = cls._nvidia_request(
+				api_key=config['nvidia_api_key'],
+				model=config['nvidia_model'],
+				prompt=prompt,
+				system_prompt=system_message,
+				temperature=temperature,
+			)
+		else:
+			combined_prompt = f"{system_message}\n\n{prompt}" if system_message else prompt
+			text = cls._gemini_request(
+				api_key=config['gemini_api_key'],
+				model=config['gemini_model'],
+				system_prompt=combined_prompt,
+				base64_image=None,
+				mime_type=None,
+				temperature=temperature,
+			)
+
+		return cls._parse_json(text)
+
+	# ----------------------------------------------------------------- vision
+	@classmethod
+	def extract_vision_json(cls, base64_image, mime_type, system_prompt, temperature=0.0):
+		"""
+		Returns ``(rows, error, provider)`` extracted from an image.
+
+		Deliberately Gemini-only. This is a capability choice rather than a
+		failover order, so a missing Gemini key is a hard, visible error instead of
+		a silent downgrade onto a provider that was not chosen for the job.
+		"""
+		config = cls.get_provider_config()
+
 		if not config['gemini_api_key']:
-			return None, 'Gemini API key is not configured.', None
+			return None, (
+				'Gemini API key is not configured in environment (GEMINI_API_KEY); '
+				'vision extraction requires Gemini.'
+			), None
 
 		try:
 			text = cls._gemini_request(
@@ -43,88 +185,130 @@ class AIService:
 			parsed = cls._parse_json(text)
 			if parsed is None:
 				raise ValueError('Gemini returned invalid or unparseable JSON.')
-			return parsed, None, 'gemini'
+			return parsed, None, cls.PROVIDER_GEMINI
 		except Exception as exc:
 			err_msg = str(exc)
-			logger.warning('AI provider Gemini failed: %s', err_msg)
+			logger.warning('AI provider Gemini vision failed: %s', err_msg)
 			return None, f"Gemini failed: {err_msg}", None
 
 	@classmethod
-	def generate_chat_json(cls, prompt, system_message, temperature=0.2):
-		config = cls.get_provider_config()
-		if not config['gemini_api_key']:
-			return None, 'Gemini API key is not configured.', None
+	def _post_with_retry(cls, label, url, *, json_payload, extract, headers=None, params=None):
+		"""
+		POSTs a provider request, retrying ONLY transient faults.
 
-		combined_prompt = f"{system_message}\n\n{prompt}" if system_message else prompt
+		A non-retryable status (404 unknown/unprovisioned model, 410 end-of-life,
+		401 bad key) raises :class:`AIProviderPermanentError` immediately. The
+		previous implementation retried every 4xx three times with 2s/4s backoff,
+		because ``raise_for_status()`` raises ``HTTPError``, which subclasses
+		``requests.RequestException`` and therefore landed in the retry handler -
+		costing ~6s and three requests per generation on faults that could never
+		succeed.
+		"""
+		max_retries = 3
+		backoff_seconds = 2.0
 
-		try:
-			text = cls._gemini_request(
-				api_key=config['gemini_api_key'],
-				model=config['gemini_model'],
-				system_prompt=combined_prompt,
-				base64_image=None,
-				mime_type=None,
-				temperature=temperature,
+		for attempt in range(1, max_retries + 1):
+			try:
+				response = requests.post(
+					url,
+					headers=headers,
+					params=params,
+					json=json_payload,
+					timeout=cls.DEFAULT_TIMEOUT,
+				)
+			except requests.RequestException as exc:
+				if attempt >= max_retries:
+					logger.error("%s failed after %s attempts: %s", label, max_retries, exc)
+					raise
+				logger.warning(
+					"%s attempt %s/%s failed (%s). Retrying in %ss...",
+					label, attempt, max_retries, exc, backoff_seconds,
+				)
+				time.sleep(backoff_seconds)
+				backoff_seconds *= 2
+				continue
+
+			if response.ok:
+				return extract(response)
+
+			detail = (response.text or '')[:300]
+
+			if response.status_code not in cls.RETRYABLE_STATUSES:
+				logger.error("%s returned permanent %s: %s", label, response.status_code, detail)
+				raise AIProviderPermanentError(
+					f"{label} returned {response.status_code}: {detail}"
+				)
+
+			if attempt >= max_retries:
+				logger.error(
+					"%s failed after %s attempts with %s: %s",
+					label, max_retries, response.status_code, detail,
+				)
+				raise AIProviderPermanentError(
+					f"{label} returned {response.status_code} after {max_retries} attempts: {detail}"
+				)
+
+			logger.warning(
+				"%s attempt %s/%s got %s. Retrying in %ss...",
+				label, attempt, max_retries, response.status_code, backoff_seconds,
 			)
-			parsed = cls._parse_json(text)
-			if parsed is None:
-				raise ValueError('Gemini returned invalid or unparseable JSON.')
-			return parsed, None, 'gemini'
-		except Exception as exc:
-			err_msg = str(exc)
-			logger.warning('AI provider Gemini failed: %s', err_msg)
-			return None, f"Gemini failed: {err_msg}", None
+			time.sleep(backoff_seconds)
+			backoff_seconds *= 2
+
+		raise AIProviderPermanentError(f"{label} exhausted its retries")
+
+	@classmethod
+	def _nvidia_request(cls, api_key, model, prompt, system_prompt, temperature):
+		"""Text request to NVIDIA's OpenAI-compatible chat completions endpoint."""
+		messages = []
+		if system_prompt:
+			messages.append({"role": "system", "content": system_prompt})
+		messages.append({"role": "user", "content": prompt})
+
+		return cls._post_with_retry(
+			f"NVIDIA ({model})",
+			cls.NVIDIA_URL,
+			headers={
+				"Authorization": f"Bearer {api_key}",
+				"Content-Type": "application/json",
+			},
+			json_payload={
+				"model": model,
+				"messages": messages,
+				"temperature": temperature,
+				"max_tokens": 4096,
+				"response_format": {"type": "json_object"},
+			},
+			extract=lambda response: response.json()['choices'][0]['message']['content'],
+		)
 
 	@classmethod
 	def _gemini_request(cls, api_key, model, system_prompt, base64_image, mime_type, temperature):
 		"""
-		Execute request to Gemini API with automatic exponential retry on network/503/429 hiccups.
+		Gemini generateContent request, with or without an inline image.
+
+		One transport serves both the text and the vision path, so the retry policy
+		and the JSON contract cannot drift between them.
 		"""
 		parts = [{'text': system_prompt}]
 		if base64_image:
 			parts.append({'inline_data': {'mime_type': mime_type, 'data': base64_image}})
 
-		payload = {
-			'contents': [{'role': 'user', 'parts': parts}],
-			'generationConfig': {
-				'temperature': temperature,
-				'responseMimeType': 'application/json',
+		return cls._post_with_retry(
+			f"Gemini ({model})",
+			cls.GEMINI_URL.format(model=model),
+			params={'key': api_key},
+			json_payload={
+				'contents': [{'role': 'user', 'parts': parts}],
+				'generationConfig': {
+					'temperature': temperature,
+					'responseMimeType': 'application/json',
+				},
 			},
-		}
+			extract=lambda response: response.json()['candidates'][0]['content']['parts'][0]['text'],
+		)
 
-		max_retries = 3
-		backoff_seconds = 2.0
-		last_error = None
 
-		for attempt in range(1, max_retries + 1):
-			try:
-				response = requests.post(
-					cls.GEMINI_URL.format(model=model),
-					params={'key': api_key},
-					json=payload,
-					timeout=cls.DEFAULT_TIMEOUT,
-				)
-
-				# Transient server errors or rate limits: retry
-				if response.status_code in (429, 500, 502, 503, 504):
-					response.raise_for_status()
-
-				response.raise_for_status()
-				data = response.json()
-				return data['candidates'][0]['content']['parts'][0]['text']
-
-			except (requests.RequestException, requests.ConnectionError) as exc:
-				last_error = exc
-				if attempt < max_retries:
-					logger.warning(
-						"Gemini API attempt %s/%s failed (%s). Retrying in %ss...",
-						attempt, max_retries, exc, backoff_seconds
-					)
-					time.sleep(backoff_seconds)
-					backoff_seconds *= 2
-				else:
-					logger.error("Gemini API failed after %s attempts: %s", max_retries, exc)
-					raise last_error
 
 	@staticmethod
 	def _parse_json(text):

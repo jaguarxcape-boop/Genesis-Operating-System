@@ -1,0 +1,1079 @@
+{
+  "subject": "Science",
+  "level": "Basic 5",
+  "country": "Ghana",
+  "curriculum_framework": "NaCCA 2019",
+  "strands": [
+    {
+      "code": "B5.1",
+      "name": "Diversity of Matter",
+      "sub_strands": [
+        {
+          "code": "B5.1.1",
+          "name": "Living and Non-Living Things",
+          "content_standards": [
+            {
+              "code": "B5.1.1.1",
+              "description": "Understand the physical features and life processes of living things and use this understanding to classify them",
+              "indicators": [
+                {
+                  "code": "B5.1.1.1.1",
+                  "description": "Know the life processes of living things (growth, sensitivity to the environment, respiration and excretion)",
+                  "core_competencies": [
+                    "Digital Literacy",
+                    "Creativity and Innovation",
+                    "Personal Development and Leadership",
+                    "Communication and Collaboration",
+                    "Critical Thinking and Problem-Solving"
+                  ],
+                  "subject_specific_practices": [
+                    "Observing",
+                    "Analysing",
+                    "Generalising",
+                    "Evaluating"
+                  ],
+                  "exemplars": [
+                    "Learners go outside the classroom to observe and identify various living and non-living things and discuss their observation.",
+                    "Engage learners to watch pictures or animated videos of different living things (e.g. birds, insects, trees, reptiles, mammals, etc.) and comment on them.",
+                    "Ask learners to identify the names of the living things from the video.",
+                    "Use relevant examples and illustrations to demonstrate or explain sensitivity, respiration and excretion as life processes.",
+                    "Learners go on a nature walk to observe sensitivity in the mimosa plant when touched.",
+                    "Assist learners to understand growth by observing a seedling and a mature plant of the same kind.",
+                    "Let learners breathe air in and out to demonstrate respiration."
+                  ],
+                  "nb_alerts": [
+                    "Plants show movement within their parts and animals move from place to place."
+                  ],
+                  "projects": [
+                    "Learners plant a seed and observe its growth pattern."
+                  ]
+                }
+              ]
+            },
+            {
+              "code": "B5.1.1.2",
+              "description": "Demonstrate understanding of the differences between living things, non-living things, and things which have never been alive",
+              "indicators": [
+                {
+                  "code": "B5.1.1.2.1",
+                  "description": "Compare the differences among things that are living, dead and things that have never been alive",
+                  "core_competencies": [
+                    "Digital Literacy",
+                    "Creativity and Innovation",
+                    "Personal Development and Leadership",
+                    "Communication and Collaboration",
+                    "Critical Thinking and Problem-Solving"
+                  ],
+                  "subject_specific_practices": [
+                    "Observing",
+                    "Analysing",
+                    "Generalising",
+                    "Evaluating"
+                  ],
+                  "exemplars": [
+                    "Assemble living things (e.g. plants, insects, etc.), non-living things (e.g. firewood, pencils, paper, etc.) and things that have never lived (rocks, soil, water, etc.) for class activities.",
+                    "Learners observe and comment on the samples.",
+                    "Learners, in an activity, classify the provided specimen as (1) Things that are alive (2) Once alive or (3) Never been alive.",
+                    "Learners are guided to compare the differences among things that are alive, once alive or never been alive.",
+                    "Learners explain why they (learners) are classified as living things."
+                  ],
+                  "nb_alerts": [
+                    "Wear protectives when gathering specimen."
+                  ],
+                  "projects": []
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "code": "B5.1.2",
+          "name": "Materials",
+          "content_standards": [
+            {
+              "code": "B5.1.2.1",
+              "description": "Recognise materials as important resources for providing human needs",
+              "indicators": [
+                {
+                  "code": "B5.1.2.1.1",
+                  "description": "Classify everyday materials based on their properties (soft, hard, rough, smooth, opaque, transparent and bendable)",
+                  "core_competencies": [
+                    "Communication and Collaboration",
+                    "Creativity and Innovation",
+                    "Personal Development and Leadership",
+                    "Critical Thinking and Problem-Solving"
+                  ],
+                  "subject_specific_practices": [
+                    "Observing",
+                    "Manipulating",
+                    "Analysing",
+                    "Evaluating",
+                    "Generalising",
+                    "Classifying"
+                  ],
+                  "exemplars": [
+                    "Learners are asked to collect and bring a variety of everyday materials from the home, school and community. Examples should include cotton wool, pieces of cloth, pieces of paper, cardboard, wood, plastics, polythene bags (coloured and transparent), soil samples, marbles (rough and smooth) chalk, crayon, pen and straw.",
+                    "Learners are assisted to sort and group the materials based on texture (hard or soft), and size (big or small).",
+                    "Demonstrate by assisting learners to group materials into those that we can see through (transparent) and those that we cannot see through (opaque).",
+                    "Learners sort the materials into those that can bend and those that cannot bend.",
+                    "Learners feel and draw materials that are hard, soft, smooth, etc.",
+                    "Learners are tasked to display their drawings in class for discussion.",
+                    "Learners are assisted to know that the properties of a given material enable it to be used for making certain products, e.g. clay is used for making pots because it can be moulded without breaking. raffia palm is used in basketry because it can bend easily.",
+                    "Learners work in groups to classify different materials based on various similarities and differences."
+                  ],
+                  "nb_alerts": [],
+                  "projects": [
+                    "Learners use different materials to create new items such as paper fans, toy cars, toy planes, cooking pans, hats and earthenware pots and bowls and exhibit their work."
+                  ]
+                }
+              ]
+            },
+            {
+              "code": "B5.1.2.2",
+              "description": "Know that substances can exist in different physical states (solid, liquid, gas). Many substances can be changed from one state to another by heating or cooling",
+              "indicators": [
+                {
+                  "code": "B5.1.2.2.1",
+                  "description": "Know that some changes are reversible, while others cannot be reversed",
+                  "core_competencies": [
+                    "Personal Development and Leadership",
+                    "Communication and Collaboration"
+                  ],
+                  "subject_specific_practices": [
+                    "Observing",
+                    "Manipulating",
+                    "Analysing",
+                    "Generalising",
+                    "Classifying"
+                  ],
+                  "exemplars": [
+                    "Provide substances such as candle wax, shea butter, water, paper and a source of heat.",
+                    "In groups learners undertake the following activities (e.g. melting of candle wax, melting of ice, melting of shea butter, heating of water, crumpling of paper, melting of plastics, burning of paper, burning of wood, etc.).",
+                    "Learners, in their groups, talk about their observations.",
+                    "Assist learners to classify the activities as (1) lead to the formation of a new thing, (2) no new thing formed.",
+                    "Assist learners to understand that changes where no new thing is formed are reversible, while changes where new things are formed are usually not reversible."
+                  ],
+                  "nb_alerts": [
+                    "Hazardous chemicals and solutions should not be used."
+                  ],
+                  "projects": []
+                }
+              ]
+            },
+            {
+              "code": "B5.1.2.3",
+              "description": "Understand mixtures, the types, formation, uses and ways of separating them into their components",
+              "indicators": [
+                {
+                  "code": "B5.1.2.3.1",
+                  "description": "Demonstrate formation and separation of mixtures (solid-liquid and liquid-liquid mixtures)",
+                  "core_competencies": [
+                    "Personal Development and Leadership",
+                    "Communication and Collaboration",
+                    "Critical Thinking and Problem-Solving"
+                  ],
+                  "subject_specific_practices": [
+                    "Observing",
+                    "Manipulating",
+                    "Analysing",
+                    "Generating",
+                    "Reporting"
+                  ],
+                  "exemplars": [
+                    "Display some solid and liquid substances for learners to observe, e.g. water, common salt, vinegar, sugar, sand, cooking oil and soft drinks.",
+                    "Put learners in groups and ask them to add each of the substances to a separate quantity of water whilst stirring and observe what happens.",
+                    "Learners describe the material combinations they have produced, i.e. as solid-liquid mixture, liquid-liquid mixture or a solution.",
+                    "Learners find out the difference between a mixture of sand and water and a mixture of salt and water.",
+                    "Learners also differentiate between the mixture of water and soft drink and the mixture of water and cooking oil.",
+                    "Put learners into groups to demonstrate how to recover the salt from the salt solution.",
+                    "Assist learners to separate different solid-liquid mixtures and liquid-liquid mixtures using separation methods such as filtration, evaporation, sieving and use of separating funnel."
+                  ],
+                  "nb_alerts": [
+                    "Improvised separation equipment can be used to effectively separate various mixtures."
+                  ],
+                  "projects": [
+                    "Learners separate a mixture of sand and water using appropriate materials."
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "code": "B5.2",
+      "name": "Cycles",
+      "sub_strands": [
+        {
+          "code": "B5.2.1",
+          "name": "Earth Science",
+          "content_standards": [
+            {
+              "code": "B5.2.1.1",
+              "description": "Recognise that some events in our environment occur recurrently",
+              "indicators": [
+                {
+                  "code": "B5.2.1.1.1",
+                  "description": "Know how day and night are formed",
+                  "core_competencies": [
+                    "Creativity and Innovation",
+                    "Cultural Identity and Global Citizenship",
+                    "Personal Development and Leadership",
+                    "Communication and Collaboration"
+                  ],
+                  "subject_specific_practices": [
+                    "Observing",
+                    "Designing Experiment",
+                    "Manipulating",
+                    "Analysing",
+                    "Representing"
+                  ],
+                  "exemplars": [
+                    "Assemble materials such as polystyrene (plastic) balls, football, ice-cream stick, torch, pen and globe.",
+                    "Learners are assisted to understand the terms, rotation and axis using a ball.",
+                    "Explain how the motion of the earth causes day and night, with the aid of a globe.",
+                    "Learners observe a demonstration of day and night, using appropriate materials, e.g. globe of the earth, blu tac, and lamp without shade and a dark room.",
+                    "Learners, in their groups, demonstrate the formation of day and night using polystyrene balls, ice-cream stick, torch, pen and globe.",
+                    "Learners explain how day and night come about and draw diagrams to represent their work."
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                }
+              ]
+            },
+            {
+              "code": "B5.2.1.2",
+              "description": "Recognise the relationship between the earth and the sun",
+              "indicators": [
+                {
+                  "code": "B5.2.1.2.1",
+                  "description": "Describe the benefits of the sun to the earth",
+                  "core_competencies": [
+                    "Personal Development and Leadership",
+                    "Communication and Collaboration",
+                    "Critical Thinking and Problem-Solving"
+                  ],
+                  "subject_specific_practices": [
+                    "Analysing",
+                    "Evaluating",
+                    "Communicating",
+                    "Designing Experiment"
+                  ],
+                  "exemplars": [
+                    "Put learners into groups to discuss the benefits the earth derives from the sun.",
+                    "Learners, in their groups, present their findings. These may include the following; the sun provides warmth to the earth, light for plants to grow well, provides day and night cycles and energy.",
+                    "Learners brainstorm on what will happen if there was no sun."
+                  ],
+                  "nb_alerts": [],
+                  "projects": [
+                    "Learners demonstrate the importance of sunlight to the growth of plants."
+                  ]
+                }
+              ]
+            },
+            {
+              "code": "B5.2.1.3",
+              "description": "Show understanding of the roles of condensation, evaporation, transpiration and precipitation in the hydrological (water) cycle",
+              "indicators": [
+                {
+                  "code": "B5.2.1.3.1",
+                  "description": "Demonstrate evaporation and condensation as important processes of the hydrological (water) cycle",
+                  "core_competencies": [
+                    "Critical Thinking and Problem-Solving",
+                    "Creativity and Innovation",
+                    "Personal Development and Leadership",
+                    "Communication and Collaboration"
+                  ],
+                  "subject_specific_practices": [
+                    "Observing",
+                    "Experimenting",
+                    "Recording",
+                    "Generalising"
+                  ],
+                  "exemplars": [
+                    "Learners recite poems and rhymes involving the environment and water.",
+                    "In groups, learners demonstrate evaporation and condensation, e.g. learners observe water drying off their wet hands (evaporation), covering water with a lid and observing water droplets on the lid after some time (evaporation & condensation).",
+                    "Demonstrate evaporation by heating water until it boils (to be done by the teacher), then covering the boiling water with a sheet of transparent glass. Water vapour condenses on transparent glass (condensation).",
+                    "Learners are assisted to understand how evaporation and condensation lead to the formation of rain.",
+                    "Display pictures or simple diagrams of the water cycle showing evaporation and condensation."
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                },
+                {
+                  "code": "B5.2.1.3.2",
+                  "description": "Know how clouds are formed",
+                  "core_competencies": [
+                    "Creativity and Innovation",
+                    "Personal Development and Leadership",
+                    "Communication and Collaboration",
+                    "Critical Thinking and Problem-Solving"
+                  ],
+                  "subject_specific_practices": [
+                    "Manipulating",
+                    "Analysing",
+                    "Evaluating",
+                    "Communicating"
+                  ],
+                  "exemplars": [
+                    "Review composition of air with learners. This should include water vapour.",
+                    "Ask learners the question: what are clouds? And assists learners to come out with this explanation: clouds consist of many tiny water droplets resulting from the condensation of water vapour into liquid water or ice.",
+                    "Explain that upward vertical motion of air through the atmosphere cools water vapour to form clouds.",
+                    "Learners demonstrate formation of clouds in a bottle.",
+                    "Learners explain why clouds are not formed close to the surface of the ground."
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                }
+              ]
+            },
+            {
+              "code": "B5.2.1.4",
+              "description": "Demonstrate understanding of how carbon and nitrogen are cycled in nature",
+              "indicators": [
+                {
+                  "code": "B5.2.1.4.1",
+                  "description": "Describe the uses of carbon dioxide and its effects on humans and life on earth",
+                  "core_competencies": [
+                    "Personal Development and Leadership",
+                    "Communication and Collaboration",
+                    "Critical Thinking and Problem-Solving"
+                  ],
+                  "subject_specific_practices": [
+                    "Analysing",
+                    "Evaluating",
+                    "Communicating"
+                  ],
+                  "exemplars": [
+                    "Learners mention the components of air (this should include carbon dioxide).",
+                    "Learners are assisted in groups to answer the following questions: What is carbon dioxide? What is carbon dioxide used for? How does carbon dioxide get into the environment? Does carbon dioxide have adverse health effects? Does carbon dioxide have adverse effects on the environment?",
+                    "Learners are assisted to identify some common uses of carbon dioxide such as for making fire extinguishers, fizzy drinks and for the process of food preparation in plants."
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                }
+              ]
+            },
+            {
+              "code": "B5.2.1.5",
+              "description": "Recognise water and air as important natural resources",
+              "indicators": [
+                {
+                  "code": "B5.2.1.5.1",
+                  "description": "Identify human activities that make water unsuitable for human use",
+                  "core_competencies": [
+                    "Critical Thinking and Problem-Solving",
+                    "Cultural Identity and Global Citizenship",
+                    "Personal Development and Leadership",
+                    "Communication and Collaboration",
+                    "Creativity and Innovation"
+                  ],
+                  "subject_specific_practices": [
+                    "Analysing",
+                    "Predicting",
+                    "Evaluating",
+                    "Communicating"
+                  ],
+                  "exemplars": [
+                    "Begin by discussing the qualities of good drinking water and dangers of using unsafe water.",
+                    "Learners, in groups, identify human activities that make water unsuitable for use, e.g. toxic waste disposal, sewage disposal, deforestation, mining, littering, pesticides, herbicides and fertilizer application and agricultural practices.",
+                    "Learners brainstorm to come out with ways of preventing, minimizing and controlling water pollution."
+                  ],
+                  "nb_alerts": [],
+                  "projects": [
+                    "Task learners to work in groups to create concept maps on the causes, control and prevention of water pollution."
+                  ]
+                },
+                {
+                  "code": "B5.2.1.5.2",
+                  "description": "Know how to make and keep air clean in our environment",
+                  "core_competencies": [
+                    "Critical Thinking and Problem-Solving",
+                    "Cultural Identity and Global Citizenship",
+                    "Personal Development and Leadership",
+                    "Communication and Collaboration",
+                    "Creativity and Innovation"
+                  ],
+                  "subject_specific_practices": [
+                    "Analysing",
+                    "Predicting",
+                    "Evaluating",
+                    "Communicating"
+                  ],
+                  "exemplars": [
+                    "Find out from learners what they understand by clean air and review things that pollute air (make air unclean) such as smoke from factories, car exhausts, bush burning and dust from construction sites and untarred roads.",
+                    "Lead discussions to come out with the do's and don'ts that will make or keep air clean in our homes and surrounding environment (planting of trees and grass and avoiding frequent and uncontrolled burning).",
+                    "Learners are assigned to design a concept map on the causes, prevention and control of air pollution.",
+                    "Learners draw and use a Future's Wheel to trace the effects of water pollution on the environment."
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "code": "B5.2.2",
+          "name": "Life Cycles of Organisms",
+          "content_standards": [
+            {
+              "code": "B5.2.2.1",
+              "description": "Demonstrate understanding of life cycle of a plant",
+              "indicators": [
+                {
+                  "code": "B5.2.2.1.1",
+                  "description": "Relate structure of the parts of a plant (leaves, stem, root, flower) to the functions they perform",
+                  "core_competencies": [
+                    "Personal Development and Leadership",
+                    "Communication and Collaboration",
+                    "Critical Thinking and Problem-Solving"
+                  ],
+                  "subject_specific_practices": [
+                    "Observing",
+                    "Manipulating",
+                    "Analysing",
+                    "Evaluating",
+                    "Generalising"
+                  ],
+                  "exemplars": [
+                    "Discuss functions of parts of plants with learners.",
+                    "Learners go on a nature walk to uproot young plants from school surroundings and bring them to class.",
+                    "Learners, in groups, observe parts of the plants and relate them to the functions they perform, e.g. the thin and large surface area of leaves and the presence of green colouring matter enhance their work. The roots are for anchorage and absorption of nutrients from the soil. The stem supports the upper part of the plant; conduct water and minerals from the roots to the leaves; carry food from leaves to other parts of the plant.",
+                    "Learners draw and colour a plant and label the parts."
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                },
+                {
+                  "code": "B5.2.2.1.2",
+                  "description": "Compare the differences in germination of bean and maize seeds",
+                  "core_competencies": [
+                    "Personal Development and Leadership",
+                    "Communication and Collaboration",
+                    "Critical Thinking and Problem-Solving"
+                  ],
+                  "subject_specific_practices": [
+                    "Observing",
+                    "Manipulating",
+                    "Analysing",
+                    "Classifying",
+                    "Generalising"
+                  ],
+                  "exemplars": [
+                    "Learners are assisted to review the previous knowledge on seed germination.",
+                    "Put learners in groups and provide them with dry beans and maize seeds.",
+                    "Learners are assisted to plant the bean and maize seeds using transparent containers and soil.",
+                    "Learners are guided to observe (1) the dry seed (2) when it absorbs water and swells (3) rupturing of the seed coat (4) sprouting of the root (5) sprouting of the stem and seed leaves (6) the elongation of the root and stem.",
+                    "Learners find out where the seed leaves (cotyledons) remain, inside the soil or above the soil."
+                  ],
+                  "nb_alerts": [
+                    "This activity will take some days."
+                  ],
+                  "projects": []
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "code": "B5.3",
+      "name": "Systems",
+      "sub_strands": [
+        {
+          "code": "B5.3.1",
+          "name": "The Human Body Systems",
+          "content_standards": [
+            {
+              "code": "B5.3.1.1",
+              "description": "Recognise that different parts of the human body work interdependently to perform a specific function",
+              "indicators": [
+                {
+                  "code": "B5.3.1.1.1",
+                  "description": "Know the parts of the respiratory system in humans",
+                  "core_competencies": [
+                    "Digital Literacy",
+                    "Personal Development and Leadership",
+                    "Communication and Collaboration",
+                    "Critical Thinking and Problem-Solving",
+                    "Creativity and Innovation"
+                  ],
+                  "subject_specific_practices": [
+                    "Observing",
+                    "Analysing",
+                    "Classifying",
+                    "Communicating",
+                    "Designing",
+                    "Interpreting"
+                  ],
+                  "exemplars": [
+                    "Introduce the lesson with songs on the parts of the body, e.g. head, shoulders, knees and toes.",
+                    "Ask learners to breathe in and out for some time.",
+                    "Relate the act of breathing to the respiratory system and guide learners to identify the organs of the system using charts or models.",
+                    "Use role-play to guide learners to identify the functions of each part (different learners assume and role-play the functions of parts of the respiratory system, e.g. Ama is the lungs and Amina is the diaphragm).",
+                    "Engage learners in an activity to design a breathing model using plastic bags, balloons, rubber bands and polythene bags.",
+                    "Learners draw and label the respiratory system and state its function.",
+                    "Learners are tasked to find out the diseases and lifestyles that affect the respiratory system adversely."
+                  ],
+                  "nb_alerts": [],
+                  "projects": [
+                    "Assist learners to design an improvised breathing apparatus using plastics."
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "code": "B5.3.2",
+          "name": "The Solar System",
+          "content_standards": [
+            {
+              "code": "B5.3.2.1",
+              "description": "Show understanding of the orderliness of the sun, planets and satellites in the solar system, as well as the important role of the sun in the existence of the solar system",
+              "indicators": [
+                {
+                  "code": "B5.3.2.1.1",
+                  "description": "Identify the components of the solar system (sun, earth, moon, other planets, satellite)",
+                  "core_competencies": [
+                    "Digital Literacy",
+                    "Personal Development and Leadership",
+                    "Communication and Collaboration"
+                  ],
+                  "subject_specific_practices": [
+                    "Observing",
+                    "Designing",
+                    "Interpreting"
+                  ],
+                  "exemplars": [
+                    "Present learners with a chart, model or video depicting the solar system or draw the solar system on the board, using different colours to illustrate the different bodies.",
+                    "Learners recite the poem, 'I see the moon, and the moon sees me'.",
+                    "Initiate a discussion on the importance of the sun to life on earth.",
+                    "Explain to the learners that the earth orbits (moves around) the sun, leading to changes in seasons (it takes a year for the earth to move around the sun).",
+                    "Learners are made to understand that heavenly bodies that move around the sun are called planets.",
+                    "Learners observe the planet Venus, the brightest object in the sky before sunset or several hours after sunrise.",
+                    "Learners are guided to role-play the sun and the planets in the solar system.",
+                    "Share folktales about the sun and moon with learners.",
+                    "Learners should understand that all the planets move around the sun."
+                  ],
+                  "nb_alerts": [],
+                  "projects": [
+                    "Learners build a model of the solar system using suitable materials such as blu tack, clay, cardboard and wood. etc."
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "code": "B5.3.3",
+          "name": "Ecosystem",
+          "content_standards": [
+            {
+              "code": "B5.3.3.1",
+              "description": "Show understanding of ecosystem, interdependency of organisms in an ecosystem and appreciate the interactions",
+              "indicators": [
+                {
+                  "code": "B5.3.3.1.1",
+                  "description": "Know how various organisms are adapted to survive in their habitat",
+                  "core_competencies": [
+                    "Critical Thinking and Problem-Solving",
+                    "Personal Development and Leadership",
+                    "Communication and Collaboration"
+                  ],
+                  "subject_specific_practices": [
+                    "Analysing",
+                    "Evaluating",
+                    "Generalising",
+                    "Designing",
+                    "Interpreting"
+                  ],
+                  "exemplars": [
+                    "Begin the lesson with a matching activity using flashcards (write the names of different organisms on flashcards and a list of habitats on another set of flashcards for learners to match with).",
+                    "Learners explain why a bird cannot live in water.",
+                    "Learners discuss various habitats of animals and plants.",
+                    "Brainstorm with learners to come out with the meaning of the term habitat.",
+                    "Learners are asked to give examples of animals that live in water, land and trees.",
+                    "Learners are assisted to discuss how various organisms adapt to their habitat, e.g. what enables fish to live in rivers, birds to live on trees?"
+                  ],
+                  "nb_alerts": [],
+                  "projects": [
+                    "Learners plan, design and make a model of a habitat using card board, paper, blu tack and clay to show the homes of some animals."
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "code": "B5.4",
+      "name": "Forces and Energy",
+      "sub_strands": [
+        {
+          "code": "B5.4.1",
+          "name": "Sources and Forms of Energy",
+          "content_standards": [
+            {
+              "code": "B5.4.1.1",
+              "description": "Demonstrate understanding of the concept of energy, its various forms and sources and the ways in which it can be transformed and conserved",
+              "indicators": [
+                {
+                  "code": "B5.4.1.1.1",
+                  "description": "Explain how energy is transformed from one form to another",
+                  "core_competencies": [
+                    "Personal Development and Leadership",
+                    "Communication and Collaboration",
+                    "Critical Thinking and Problem-Solving"
+                  ],
+                  "subject_specific_practices": [
+                    "Observing",
+                    "Manipulating",
+                    "Analysing",
+                    "Evaluating",
+                    "Classifying",
+                    "Designing",
+                    "Interpreting"
+                  ],
+                  "exemplars": [
+                    "Explore learners' previous knowledge on the forms of energy (e.g. Electrical, heat, light, sound).",
+                    "Use some common devices (e.g. torch, radio, television, etc.) to demonstrate transformation of energy.",
+                    "Learners discuss energy transformations that take place in the school, e.g. ringing of bell, beating of gong-gong, drumming, etc.",
+                    "In groups, learners identify other forms of energy transformations in the school community and present their findings for discussion in the class.",
+                    "Learners design a flow chart to explain how energy from the sun is transformed into energy for walking."
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                },
+                {
+                  "code": "B5.4.1.1.2",
+                  "description": "Know how to use electricity efficiently in the home",
+                  "core_competencies": [
+                    "Critical Thinking and Problem-Solving",
+                    "Cultural Identity and Global Citizenship",
+                    "Personal Development and Leadership",
+                    "Communication and Collaboration"
+                  ],
+                  "subject_specific_practices": [
+                    "Analysing",
+                    "Evaluating",
+                    "Manipulating"
+                  ],
+                  "exemplars": [
+                    "Learners mention names of things that use electricity in the home.",
+                    "Brainstorm with learners to come out with how they use the electrical gadgets.",
+                    "Learners talk about what will happen if electrical gadgets are not switched off when not in use.",
+                    "Elaborate on and link learners' ideas with the issue of power outages and crisis which come as a result of the inefficient use of electricity in our homes and industries.",
+                    "Learners, in a think-pair-share activity, identify how they can use electricity efficiently in the home, community and school. e.g. ironing in bulk, putting off television sets and freezers when ironing, using energy-efficient bulbs and other electrical gadgets with higher energy efficient ratings: (more stars imply higher energy efficiency)."
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                }
+              ]
+            },
+            {
+              "code": "B5.4.1.2",
+              "description": "Show understanding of the concept of heat energy in terms of its importance, effects, sources and transfer from one medium to another",
+              "indicators": [
+                {
+                  "code": "B5.4.1.2.1",
+                  "description": "Show the relationship between heat and temperature",
+                  "core_competencies": [
+                    "Personal Development and Leadership",
+                    "Communication and Collaboration"
+                  ],
+                  "subject_specific_practices": [
+                    "Observing",
+                    "Manipulating",
+                    "Analysing",
+                    "Generalising"
+                  ],
+                  "exemplars": [
+                    "Review previous lesson on temperature with learners.",
+                    "In a group discussion, learners find out what will happen when heat is applied to a substance or lost from a substance, e.g. when a substance is placed in the sun for a while or when a substance is put in a fridge.",
+                    "Learners undertake an activity of placing objects such as metal plates, pieces of stone in the sun.",
+                    "Learners initially touch the objects to feel their degree of warmness before they are put in the sun.",
+                    "After 20 minutes, learners touch the objects again and feel the difference in temperature.",
+                    "Learners should then place the stones or metals in a bowl of water and afterwards, touch again to determine whether they become hotter or colder.",
+                    "Elaborate on learners' ideas, emphasising heat as the factor that changes temperature.",
+                    "Summarise lesson by explaining to learners that when heat is lost, temperature reduces, when heat is gained, temperature increases."
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                },
+                {
+                  "code": "B5.4.1.2.2",
+                  "description": "Measure and record temperature using thermometer",
+                  "core_competencies": [
+                    "Critical Thinking and Problem-Solving",
+                    "Personal Development and Leadership",
+                    "Communication and Collaboration"
+                  ],
+                  "subject_specific_practices": [
+                    "Analysing",
+                    "Evaluating",
+                    "Classifying",
+                    "Observing",
+                    "Recording",
+                    "Manipulating"
+                  ],
+                  "exemplars": [
+                    "Guide learners, in groups, to produce their own improvised thermometers using plastic bottles, plastic straws, dyes and water.",
+                    "If available, bring clinical and laboratory thermometers to class.",
+                    "Learners recall their previous knowledge on the concept, 'temperature'.",
+                    "Learners discuss the relationship between hotness and coldness in terms of heat transfer, (when an object loses heat, it cools and when it gains heat, it becomes warm or hot).",
+                    "Learners identify the instrument used for measuring the amount of heat in a body and give examples of places where the thermometer is used.",
+                    "Learners are assisted to use the clinical thermometer to measure and record their body temperatures and the laboratory thermometer to measure the temperature of warm water."
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "code": "B5.4.2",
+          "name": "Electricity and Electronics",
+          "content_standards": [
+            {
+              "code": "B5.4.2.1",
+              "description": "Demonstrate knowledge of generation of electricity, its transmission and transformation into other forms",
+              "indicators": [
+                {
+                  "code": "B5.4.2.1.1",
+                  "description": "Identify the components of an electric circuit and their functions",
+                  "core_competencies": [
+                    "Creativity and Innovation",
+                    "Personal Development and Leadership",
+                    "Communication and Collaboration"
+                  ],
+                  "subject_specific_practices": [
+                    "Observing",
+                    "Manipulating",
+                    "Analysing",
+                    "Evaluating",
+                    "Communicating"
+                  ],
+                  "exemplars": [
+                    "Begin by asking learners what comes into their minds when they hear the term, 'electric circuit'.",
+                    "Learners watch pictures and videos of simple electrical circuits and how they work.",
+                    "Learners, in groups, construct simple electric circuits using connecting wire, dry cells and a bulb/LED to light up the bulb.",
+                    "Assist learners to identify the components and their uses.",
+                    "Learners find out other materials that can be used in place of dry cells, connecting wires and bulb."
+                  ],
+                  "nb_alerts": [],
+                  "projects": [
+                    "Learners build an LED lantern using the above circuit and plastic bottle."
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "code": "B5.4.3",
+          "name": "Forces and Movement",
+          "content_standards": [
+            {
+              "code": "B5.4.3.1",
+              "description": "Know that movement is caused by applied forces due to the release of stored energy",
+              "indicators": [
+                {
+                  "code": "B5.4.3.1.1",
+                  "description": "Explain the term, 'friction', its effects and applications",
+                  "core_competencies": [
+                    "Creativity and Innovation",
+                    "Personal Development and Leadership",
+                    "Communication and Collaboration",
+                    "Critical Thinking and Problem-Solving"
+                  ],
+                  "subject_specific_practices": [
+                    "Observing",
+                    "Manipulating",
+                    "Predicting",
+                    "Analysing",
+                    "Evaluating",
+                    "Generalising",
+                    "Communicating",
+                    "Designing"
+                  ],
+                  "exemplars": [
+                    "Review the previous lesson on forces with learners.",
+                    "Learners recall some examples of forces and their effects/applications.",
+                    "Learners explain why cars usually drive slowly on wet roads.",
+                    "Task them to explain what happens when one accidentally steps into an oil spill on the floor.",
+                    "Ask learners these questions: What is friction? What does it do? How does it work? Then discuss their prior knowledge of the topic.",
+                    "Learners rub their palms together for several seconds and talk about what they notice.",
+                    "Explain to learners that the warmth they feel is caused by a force called friction and that friction is the force that opposes the movement of two surfaces against each other.",
+                    "Some learners remove their shoes to show the shrunken heels/soles as an example of the effect of friction between the sole of the shoe and the ground which one walks on.",
+                    "Emphasise the fact that it is because of the friction between the shoes and the ground that we do not fall whilst walking or running.",
+                    "Explain to learners again that on a rainy day or on a smooth/polished surface, friction is reduced, which means the shoes of the one walking or the tyres of the car are not firmly gripped to the ground or the road because friction has reduced. Thus, this is what causes people to fall or slip on oily or wet surfaces."
+                  ],
+                  "nb_alerts": [],
+                  "projects": [
+                    "Learners demonstrate the effect of friction by using a toy car on rough and smooth surfaces."
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "code": "B5.5",
+      "name": "Humans and the Environment",
+      "sub_strands": [
+        {
+          "code": "B5.5.1",
+          "name": "Personal Hygiene and Sanitation",
+          "content_standards": [
+            {
+              "code": "B5.5.1.1",
+              "description": "Recognise the importance of personal hygiene",
+              "indicators": [
+                {
+                  "code": "B5.5.1.1.1",
+                  "description": "Know why it is important to wash clothes regularly",
+                  "core_competencies": [
+                    "Critical Thinking and Problem-Solving",
+                    "Collaboration and Communication",
+                    "Personal Development and Leadership",
+                    "Digital Literacy",
+                    "Creativity and Innovation"
+                  ],
+                  "subject_specific_practices": [
+                    "Observing",
+                    "Manipulating",
+                    "Analysing",
+                    "Evaluating",
+                    "Designing",
+                    "Creating"
+                  ],
+                  "exemplars": [
+                    "Engage learners in groups to discuss among themselves what items are needed to wash their clothes and underwear.",
+                    "Groups present their ideas to the whole class.",
+                    "Present to learners, real items (soap, water, dirty clothes, etc.) needed to wash clothes and underwear and demonstrate how washing is done.",
+                    "Learners demonstrate how washing is done (a learner from each group).",
+                    "Engage learners to watch a video or pictures showing other methods of washing clothes and underwear, apart from the hands.",
+                    "In pairs, learners share ideas on what will happen if they don't wash their clothes and underwear regularly.",
+                    "Guide learners to design personal roster for washing their clothes, indicating the days and times which they will use to wash their dirty clothes."
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                }
+              ]
+            },
+            {
+              "code": "B5.5.1.2",
+              "description": "Identify, discuss and appreciate the natural and human features of the environment and the need to keep the environment clean",
+              "indicators": [
+                {
+                  "code": "B5.5.1.2.1",
+                  "description": "Know how to keep washrooms clean",
+                  "core_competencies": [
+                    "Critical Thinking and Problem-Solving",
+                    "Collaboration and Communication",
+                    "Personal Development and Leadership",
+                    "Digital Literacy"
+                  ],
+                  "subject_specific_practices": [
+                    "Observing",
+                    "Analysing",
+                    "Evaluating"
+                  ],
+                  "exemplars": [
+                    "Learners watch pictures and videos on how to keep washrooms clean.",
+                    "Engage them in a discussion on how to keep the lavatory clean.",
+                    "Emphasise such key points as: flushing immediately after use, urinating directly in the toilet bowl, keeping used tissues in waste containers rather than throwing them on the floor, regularly removing used tissues and burning them.",
+                    "Learners investigate the risks associated with the use of dirty washrooms.",
+                    "Evaluate learners by asking them to design a poster to be pasted in their school's washroom."
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                },
+                {
+                  "code": "B5.5.1.2.2",
+                  "description": "Demonstrate how to clean the environment regularly",
+                  "core_competencies": [
+                    "Critical Thinking and Problem-Solving",
+                    "Cultural Identity and Global Citizenship",
+                    "Collaboration and Communication",
+                    "Personal Development and Leadership",
+                    "Creativity and Innovation"
+                  ],
+                  "subject_specific_practices": [
+                    "Observing",
+                    "Manipulating",
+                    "Analysing",
+                    "Evaluating",
+                    "Designing",
+                    "Interpreting",
+                    "Communicating"
+                  ],
+                  "exemplars": [
+                    "Assemble various items for cleaning the environment.",
+                    "Begin the lesson with a song on cleanliness.",
+                    "Take the learners on a trip to observe tidy and untidy parts of the nearby community or show different pictures depicting clean and unclean environments.",
+                    "Engage learners to discuss how to make the unclean environments as clean as those that are clean.",
+                    "Learners discuss some materials that are used for cleaning the home, the school and the community.",
+                    "Demonstrate to learners the correct way of using the cleaning tools, e.g. brooms, rags, ceiling brush, dustpans and dustbins.",
+                    "Learners are assisted to know the need to keep the environment clean.",
+                    "Engage learners to use local cleaning tools to clean the classroom and the school environment."
+                  ],
+                  "nb_alerts": [
+                    "Teachers are encouraged to form an environmental awareness club in the class after this lesson."
+                  ],
+                  "projects": [
+                    "Learners design posters to create awareness on the need to keep the school, home and community clean and exhibit their work in the school."
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "code": "B5.5.2",
+          "name": "Diseases",
+          "content_standards": [
+            {
+              "code": "B5.5.2.1",
+              "description": "Know common diseases of humans; causes, symptoms, effects and prevention",
+              "indicators": [
+                {
+                  "code": "B5.5.2.1.1",
+                  "description": "Explain the causes, symptoms and control of chicken pox",
+                  "core_competencies": [
+                    "Critical Thinking and Problem-Solving",
+                    "Collaboration and Communication",
+                    "Personal Development and Leadership",
+                    "Digital Literacy"
+                  ],
+                  "subject_specific_practices": [
+                    "Analysing",
+                    "Evaluating",
+                    "Designing",
+                    "Interpreting"
+                  ],
+                  "exemplars": [
+                    "Learners watch pictures, videos or charts on causes, symptoms and control of chicken pox or invite a health personnel or School Health Education Programme (SHEP) coordinator to give a talk on chicken pox.",
+                    "In pairs, learners answer the following questions based on the pictures and video: (1) What causes chicken pox? (2) What are the symptoms of chicken pox? (3) What should be done if someone has chicken pox? (4) What are the ways of preventing the spread of chicken pox?"
+                  ],
+                  "nb_alerts": [],
+                  "projects": [
+                    "Learners develop a concept map to trace the causes, symptoms and prevention of chicken pox."
+                  ]
+                },
+                {
+                  "code": "B5.5.2.1.2",
+                  "description": "Identify causes, symptoms and prevention of cholera",
+                  "core_competencies": [
+                    "Critical Thinking and Problem-Solving",
+                    "Collaboration and Communication",
+                    "Personal Development and Leadership",
+                    "Digital Literacy"
+                  ],
+                  "subject_specific_practices": [
+                    "Analysing",
+                    "Generating"
+                  ],
+                  "exemplars": [
+                    "Learners watch pictures and videos or images showing the causes, symptoms and prevention of cholera.",
+                    "Invite a local health officer or SHEP coordinator to give a presentation on cholera to the learners.",
+                    "Engage learners, in groups, to discuss the causes of cholera, using everyday scenarios, e.g. eating contaminated food and living in a dirty environment.",
+                    "Learners are provided one large cardboard for all the groups to write different ideas on the causes, prevention and symptoms of cholera.",
+                    "Learners display the cardboard in the classroom."
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "code": "B5.5.3",
+          "name": "Science and Industry",
+          "content_standards": [
+            {
+              "code": "B5.5.3.1",
+              "description": "Recognise the impact of science and technology in society",
+              "indicators": [
+                {
+                  "code": "B5.5.3.1.1",
+                  "description": "Identify the raw materials used in some local industries (kenkey production, gari production, ceramic and pottery production)",
+                  "core_competencies": [
+                    "Critical Thinking and Problem-Solving",
+                    "Collaboration and Communication",
+                    "Personal Development and Leadership",
+                    "Digital Literacy"
+                  ],
+                  "subject_specific_practices": [
+                    "Observing",
+                    "Analysing",
+                    "Evaluating",
+                    "Planning",
+                    "Designing",
+                    "Interpreting"
+                  ],
+                  "exemplars": [
+                    "Take learners to a local gari, kenkey, shea butter, cooking oil, blacksmith, basketry, carpentry or pottery production site or show videos of such ventures.",
+                    "Learners observe critically and identify the raw materials used in the various industries.",
+                    "Engage the learners in a matching activity to match some local products with their raw materials."
+                  ],
+                  "nb_alerts": [],
+                  "projects": [
+                    "Learners plan and design a factory in their locality, showing the raw materials they use and the finished products."
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "code": "B5.5.4",
+          "name": "Climate Change",
+          "content_standards": [
+            {
+              "code": "B5.5.4.1",
+              "description": "Know that climate change is one of the most important environmental issues facing the world today",
+              "indicators": [
+                {
+                  "code": "B5.5.4.1.1",
+                  "description": "Identify the impact of deforestation on climate change",
+                  "core_competencies": [
+                    "Critical Thinking and Problem-Solving",
+                    "Collaboration and Communication",
+                    "Personal Development and Leadership",
+                    "Digital Literacy"
+                  ],
+                  "subject_specific_practices": [
+                    "Observing",
+                    "Analysing",
+                    "Evaluating"
+                  ],
+                  "exemplars": [
+                    "Put learners into groups and let them discuss the importance of trees in the environment.",
+                    "Take them on a trip around the school environs and help them to appreciate the importance of trees such as provision of shade, food, fresh air, production of rain, etc.",
+                    "Learners brainstorm on what will happen if people continuously cut down trees.",
+                    "Engage each group to present their ideas to the whole class and re-shape their ideas by writing all key points on tree-felling and its impact to the environment as well as its long-term effect on the climate.",
+                    "Learners brainstorm on what measures to take to stop people from tree-cutting.",
+                    "Learners are assisted to plant trees in their school environment and at strategic locations within the community.",
+                    "Learners are supervised to take good care of the trees they plant."
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

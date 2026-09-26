@@ -11,6 +11,7 @@ const routeLabels = {
   'people': 'People',
   'profile': 'My Profile',
   'assignments': 'Assignments',
+  'timetables': 'Timetable Grid',
   'attendance': 'Attendance',
   'remarks': 'Remarks',
   'grades': 'Grade Entry',
@@ -45,6 +46,7 @@ const navigableBreadcrumbPaths = new Set([
   PATHS.ADMIN.PEOPLE_BASE,
   PATHS.ADMIN.ENROLLMENTS,
   PATHS.ADMIN.ASSIGNMENTS,
+  PATHS.ADMIN.TIMETABLES,
   PATHS.ADMIN.PROFILE,
   PATHS.ADMIN.ARCHIVES_BASE,
 ])

@@ -494,3 +494,88 @@ export async function teacherGetClassAnalyticsAI(assignmentId, type, tone = 'PRO
     tone,
   }, { timeoutMs: 120000 })
 }
+
+/**
+ * =========================================================================
+ * DAILY CLASSROOM ASSESSMENTS (FORMATIVE QUICK TESTS & SBA ROLL-UP)
+ * =========================================================================
+ */
+
+/**
+ * Get all daily assessments for a specific subject assignment
+ * @param {number|string} assignmentId 
+ * @param {number|string} termId (optional)
+ */
+export async function teacherGetDailyAssessments(assignmentId, termId = null) {
+  let url = `/academics/daily-assessments/?assignment_id=${assignmentId}`
+  if (termId) url += `&term_id=${termId}`
+  return apiGet(url)
+}
+
+/**
+ * Create a new daily assessment
+ * @param {object} payload - { subject_assignment, term, title, assessment_type, topic, max_score, target_sba_component, date_administered }
+ */
+export async function teacherCreateDailyAssessment(payload) {
+  return apiPost('/academics/daily-assessments/', payload)
+}
+
+/**
+ * Delete a daily assessment
+ * @param {number|string} assessmentId 
+ */
+export async function teacherDeleteDailyAssessment(assessmentId) {
+  const { apiDelete } = await import('../auth/client')
+  return apiDelete(`/academics/daily-assessments/${assessmentId}/`)
+}
+
+/**
+ * Get student roster paired with recorded scores for an assessment
+ * @param {number|string} assessmentId 
+ */
+export async function teacherGetDailyScores(assessmentId) {
+  return apiGet(`/academics/daily-assessments/${assessmentId}/scores/`)
+}
+
+/**
+ * Bulk save scores for an assessment
+ * @param {number|string} assessmentId 
+ * @param {Array} scores - [{ student_id, score, is_absent, quick_note }]
+ */
+export async function teacherSaveDailyScores(assessmentId, scores) {
+  return apiPost(`/academics/daily-assessments/${assessmentId}/scores/`, { scores })
+}
+
+/**
+ * Get diagnostic analytics for an assessment (mastery health, distribution, struggling students)
+ * @param {number|string} assessmentId 
+ */
+export async function teacherGetDailyAnalytics(assessmentId) {
+  return apiGet(`/academics/daily-assessments/${assessmentId}/analytics/`)
+}
+
+/**
+ * One-click roll up daily tests into official terminal SBA (test_1, test_2, etc.)
+ * @param {object} payload - { assessment_ids: [], target_component: 'test_1', method: 'AVERAGE'|'BEST_N', best_n_count: 3, target_max_weight: 20 }
+ */
+export async function teacherRollupDailyScoresToSBA(payload) {
+  return apiPost('/academics/daily-assessments/rollup-sba/', payload)
+}
+
+/**
+ * Get chronological performance trajectory for a student in this subject assignment
+ * @param {number|string} assignmentId 
+ * @param {number|string} studentId 
+ */
+export async function teacherGetStudentTrajectory(assignmentId, studentId) {
+  return apiGet(`/academics/daily-assessments/student-trajectory/?assignment_id=${assignmentId}&student_id=${studentId}`)
+}
+
+/**
+ * Get longitudinal term timeline across all daily assessments for this subject assignment
+ * @param {number|string} assignmentId 
+ */
+export async function teacherGetDailyTermSummary(assignmentId) {
+  return apiGet(`/academics/daily-assessments/term-summary/?assignment_id=${assignmentId}`)
+}
+

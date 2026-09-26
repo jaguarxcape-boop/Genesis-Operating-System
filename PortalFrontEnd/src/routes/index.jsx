@@ -74,8 +74,10 @@ const AcademicOversightDashboard = lazy(() => import('../pages/Staff/AcademicOve
 const AdmissionsManagement = lazy(() => import('../pages/Staff/AdmissionsManagement'));
 const AcademicGradingOverview = lazy(() => import('../pages/Staff/AcademicGradingOverview'));
 const AssignmentDeficitMonitor = lazy(() => import('../pages/Staff/AssignmentDeficitMonitor'));
+const LessonPlanner = lazy(() => import('../pages/Staff/LessonPlanner/LessonPlanner'));
 
 // Admin Pages
+const TimetableAdminContainer = lazy(() => import('../pages/Admin/Timetable/TimetableAdminContainer'));
 const AdminDashboard = lazy(() => import('../pages/Admin/AdminDashboard'));
 const SetupWizardPage = lazy(() => import('../pages/Admin/SetupWizardPage'));
 const AdminGradingSettings = lazy(() => import('../pages/Admin/AdminGradingSettings'));
@@ -248,6 +250,7 @@ export const router = createBrowserRouter([
                     { path: PATHS.STAFF.VP_GRADING, element: <SuspenseWrapper><AcademicGradingOverview /></SuspenseWrapper> },
                     { path: PATHS.STAFF.VP_ASSIGNMENT_DEFICITS, element: <SuspenseWrapper><AssignmentDeficitMonitor /></SuspenseWrapper> },
                     { path: PATHS.STAFF.MOCK_EXAMS, element: <SuspenseWrapper><StaffMockExamManager /></SuspenseWrapper> },
+                    { path: PATHS.STAFF.LESSON_PLANNER, element: <SuspenseWrapper><LessonPlanner /></SuspenseWrapper> },
                     { path: '/staff/my-employment', element: <Navigate to={PATHS.STAFF.PAYSLIPS} replace /> },
                     { path: PATHS.STAFF.PAYSLIPS, element: <SuspenseWrapper><MyPayslips /></SuspenseWrapper> },
                 ]
@@ -363,6 +366,7 @@ export const router = createBrowserRouter([
                     { path: PATHS.ADMIN.DEPARTMENTS, element: <ProtectedRoute requiredPermission="academics.manage_academics"><SuspenseWrapper><DepartmentManager /></SuspenseWrapper></ProtectedRoute> },
                     { path: PATHS.ADMIN.ACADEMICS, element: <ProtectedRoute requiredPermission="academics.manage_academics"><SuspenseWrapper><AcademicsManager /></SuspenseWrapper></ProtectedRoute> },
                     { path: PATHS.ADMIN.ASSIGNMENTS, element: <ProtectedRoute requiredPermission="academics.manage_timetables"><SuspenseWrapper><AssignmentManager /></SuspenseWrapper></ProtectedRoute> },
+                    { path: PATHS.ADMIN.TIMETABLES, element: <ProtectedRoute requiredPermission="academics.manage_timetables"><SuspenseWrapper><TimetableAdminContainer /></SuspenseWrapper></ProtectedRoute> },
                     { path: PATHS.ADMIN.ENROLLMENTS, element: <ProtectedRoute requiredPermission="students.manage_admissions_records"><SuspenseWrapper><AdminEnrollments /></SuspenseWrapper></ProtectedRoute> },
                     { path: PATHS.ADMIN.PROFILE, element: <ProtectedRoute requiredPermission="accounts.manage_school_settings"><SuspenseWrapper><AdminProfile /></SuspenseWrapper></ProtectedRoute> },
                     { path: PATHS.ADMIN.SCHOOL_PROFILE, element: <ProtectedRoute requiredPermission="accounts.manage_school_settings"><SuspenseWrapper><InstitutionalProfile /></SuspenseWrapper></ProtectedRoute> },

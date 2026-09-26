@@ -1,0 +1,178 @@
+{
+  "subject": "Creative Arts",
+  "level": "Basic 5",
+  "strands": [
+    {
+      "code": "B5.1",
+      "name": "Visual Arts",
+      "sub_strands": [
+        {
+          "code": "B5.1.1",
+          "name": "Thinking and Making Processes",
+          "content_standards": [
+            {
+              "code": "B5.1.1.1",
+              "description": "Demonstrate understanding of generating and developing creative ideas for visual artworks based on environmental and cultural themes.",
+              "indicators": [
+                {
+                  "code": "B5.1.1.1.1",
+                  "description": "Explore and select local tools, materials, and equipment safely for creating visual artworks."
+                },
+                {
+                  "code": "B5.1.1.1.2",
+                  "description": "Experiment with techniques of drawing, painting, printmaking, and modeling to convey specific themes."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "code": "B5.1.2",
+          "name": "Planning, Making and Composing",
+          "content_standards": [
+            {
+              "code": "B5.1.2.2",
+              "description": "Demonstrate ability to design and create visual artworks that communicate cultural values and personal observations.",
+              "indicators": [
+                {
+                  "code": "B5.1.2.2.1",
+                  "description": "Design and produce 2-D and 3-D artworks using mixed media to reflect local traditions and topical issues."
+                },
+                {
+                  "code": "B5.1.2.2.2",
+                  "description": "Apply principles of design (e.g., balance, pattern, contrast) in constructing visual art items."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "code": "B5.1.3",
+          "name": "Displaying and Presenting",
+          "content_standards": [
+            {
+              "code": "B5.1.3.3",
+              "description": "Demonstrate capability to plan and execute exhibitions of visual artworks.",
+              "indicators": [
+                {
+                  "code": "B5.1.3.3.1",
+                  "description": "Select, label, and mount artworks appropriately for display in the classroom or school."
+                },
+                {
+                  "code": "B5.1.3.3.2",
+                  "description": "Present visual artworks to peers and visitors, explaining the creative concept and materials used."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "code": "B5.1.4",
+          "name": "Appreciating and Appraising",
+          "content_standards": [
+            {
+              "code": "B5.1.4.4",
+              "description": "Demonstrate the ability to critique visual artworks using appropriate terminology.",
+              "indicators": [
+                {
+                  "code": "B5.1.4.4.1",
+                  "description": "Analyze artistic elements and techniques used in personal, peer, and community artworks."
+                },
+                {
+                  "code": "B5.1.4.4.2",
+                  "description": "Evaluate the cultural and functional significance of traditional and contemporary visual arts."
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "code": "B5.2",
+      "name": "Performing Arts",
+      "sub_strands": [
+        {
+          "code": "B5.2.1",
+          "name": "Thinking and Making Processes",
+          "content_standards": [
+            {
+              "code": "B5.2.1.1",
+              "description": "Demonstrate understanding of exploring sound, movement, and dramatic elements to generate performance concepts.",
+              "indicators": [
+                {
+                  "code": "B5.2.1.1.1",
+                  "description": "Explore diverse musical instruments, dance gestures, and dramatic characters from local Ghanaian traditions."
+                },
+                {
+                  "code": "B5.2.1.1.2",
+                  "description": "Improvise short musical pieces, dance routines, and dramatic role-plays based on socio-cultural themes."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "code": "B5.2.2",
+          "name": "Planning, Making and Composing",
+          "content_standards": [
+            {
+              "code": "B5.2.2.2",
+              "description": "Demonstrate skills in structuring and composing integrated performing arts works.",
+              "indicators": [
+                {
+                  "code": "B5.2.2.2.1",
+                  "description": "Compose and refine short performances that combine song, dance, and drama to convey social messages."
+                },
+                {
+                  "code": "B5.2.2.2.2",
+                  "description": "Perform compositions showcasing expressive rhythm, pitch, movement, and stage presence."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "code": "B5.2.3",
+          "name": "Displaying and Presenting",
+          "content_standards": [
+            {
+              "code": "B5.2.3.3",
+              "description": "Demonstrate capability to stage performing arts productions effectively.",
+              "indicators": [
+                {
+                  "code": "B5.2.3.3.1",
+                  "description": "Prepare stage layouts, simple lighting/sound effects, props, and costumes for presentations."
+                },
+                {
+                  "code": "B5.2.3.3.2",
+                  "description": "Execute live performances before an audience with confidence, teamwork, and artistic alignment."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "code": "B5.2.4",
+          "name": "Appreciating and Appraising",
+          "content_standards": [
+            {
+              "code": "B5.2.4.4",
+              "description": "Demonstrate understanding of evaluating performing arts presentations critically.",
+              "indicators": [
+                {
+                  "code": "B5.2.4.4.1",
+                  "description": "Critique musical, dance, and dramatic performances using established artistic criteria."
+                },
+                {
+                  "code": "B5.2.4.4.2",
+                  "description": "Provide constructive feedback and propose actionable improvements for future artistic productions."
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

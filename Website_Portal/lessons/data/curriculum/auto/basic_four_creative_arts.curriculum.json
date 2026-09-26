@@ -1,0 +1,178 @@
+{
+  "subject": "Creative Arts",
+  "level": "Basic 4",
+  "strands": [
+    {
+      "code": "B4.1",
+      "name": "Visual Arts",
+      "sub_strands": [
+        {
+          "code": "B4.1.1",
+          "name": "Thinking and Making Processes",
+          "content_standards": [
+            {
+              "code": "B4.1.1.1",
+              "description": "Demonstrate understanding of how to generate ideas for artistic expression through visual arts media and techniques.",
+              "indicators": [
+                {
+                  "code": "B4.1.1.1.1",
+                  "description": "Explore available visual arts materials, tools and equipment in the local environment safely to create artworks."
+                },
+                {
+                  "code": "B4.1.1.1.2",
+                  "description": "Experiment with basic techniques of drawing, painting, modelling, and weaving using local materials."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "code": "B4.1.2",
+          "name": "Planning, Making and Composing",
+          "content_standards": [
+            {
+              "code": "B4.1.2.2",
+              "description": "Demonstrate skill in applying visual arts media, tools, and techniques to express personal or community ideas.",
+              "indicators": [
+                {
+                  "code": "B4.1.2.2.1",
+                  "description": "Create 2-D and 3-D visual artworks that reflect local culture and environment."
+                },
+                {
+                  "code": "B4.1.2.2.2",
+                  "description": "Combine different visual art techniques (e.g. printmaking and collage) to produce functional or decorative items."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "code": "B4.1.3",
+          "name": "Displaying and Presenting",
+          "content_standards": [
+            {
+              "code": "B4.1.3.3",
+              "description": "Demonstrate capability to organize visual artworks for display and sharing within the school or community.",
+              "indicators": [
+                {
+                  "code": "B4.1.3.3.1",
+                  "description": "Plan and arrange personal and class artworks for exhibition."
+                },
+                {
+                  "code": "B4.1.3.3.2",
+                  "description": "Explain the choices made in selecting and displaying specific artworks."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "code": "B4.1.4",
+          "name": "Appreciating and Appraising",
+          "content_standards": [
+            {
+              "code": "B4.1.4.4",
+              "description": "Demonstrate the ability to analyze and express opinion about visual artworks.",
+              "indicators": [
+                {
+                  "code": "B4.1.4.4.1",
+                  "description": "Describe the physical characteristics, themes, and usefulness of selected visual artworks."
+                },
+                {
+                  "code": "B4.1.4.4.2",
+                  "description": "Appreciate own and others' artworks using appropriate aesthetic vocabulary."
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "code": "B4.2",
+      "name": "Performing Arts",
+      "sub_strands": [
+        {
+          "code": "B4.2.1",
+          "name": "Thinking and Making Processes",
+          "content_standards": [
+            {
+              "code": "B4.2.1.1",
+              "description": "Demonstrate understanding of how to explore elements of performing arts (music, dance, and drama) to express ideas.",
+              "indicators": [
+                {
+                  "code": "B4.2.1.1.1",
+                  "description": "Explore basic vocal, body, and instrumental sounds and movements in local performing arts forms."
+                },
+                {
+                  "code": "B4.2.1.1.2",
+                  "description": "Improvise short rhythmic patterns, dance moves, and dramatic sketches based on everyday experiences."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "code": "B4.2.2",
+          "name": "Planning, Making and Composing",
+          "content_standards": [
+            {
+              "code": "B4.2.2.2",
+              "description": "Demonstrate ability to compose and perform musical, dance, or dramatic pieces.",
+              "indicators": [
+                {
+                  "code": "B4.2.2.2.1",
+                  "description": "Create simple songs, movement sequences, or short plays that communicate specific messages or stories."
+                },
+                {
+                  "code": "B4.2.2.2.2",
+                  "description": "Perform compositions individually and in group settings demonstrating coordination and expression."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "code": "B4.2.3",
+          "name": "Displaying and Presenting",
+          "content_standards": [
+            {
+              "code": "B4.2.3.3",
+              "description": "Demonstrate ability to stage and present performances to an audience.",
+              "indicators": [
+                {
+                  "code": "B4.2.3.3.1",
+                  "description": "Organize performance space, simple props, and costumes for live presentation."
+                },
+                {
+                  "code": "B4.2.3.3.2",
+                  "description": "Present performing arts works to school or community audiences with confidence."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "code": "B4.2.4",
+          "name": "Appreciating and Appraising",
+          "content_standards": [
+            {
+              "code": "B4.2.4.4",
+              "description": "Demonstrate understanding of how to critique performing arts presentations.",
+              "indicators": [
+                {
+                  "code": "B4.2.4.4.1",
+                  "description": "Identify and discuss key elements of music, dance, and drama observed in local performances."
+                },
+                {
+                  "code": "B4.2.4.4.2",
+                  "description": "Reflect on performance outcomes and suggest ways to improve future presentations."
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
