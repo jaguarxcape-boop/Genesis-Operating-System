@@ -143,7 +143,7 @@ class CurriculumIndicator(models.Model):
         on_delete=models.CASCADE,
         related_name='indicators'
     )
-    code = models.CharField(max_length=50, unique=True, db_index=True)
+    code = models.CharField(max_length=50, db_index=True)
     description = models.TextField()
     core_competencies = models.JSONField(default=list, blank=True)
     subject_specific_practices = models.JSONField(default=list, blank=True)
@@ -191,6 +191,7 @@ class CurriculumIndicator(models.Model):
     class Meta:
         verbose_name = 'Curriculum Indicator'
         verbose_name_plural = 'Curriculum Indicators'
+        unique_together = ('content_standard', 'code')
         ordering = ['code']
 
     def __str__(self):

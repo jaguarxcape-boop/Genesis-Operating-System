@@ -44,7 +44,7 @@ export async function fetchB5ScienceTree() {
  * @returns {Promise<object>} - Structured document (includes `doc_type`) with plan_id
  */
 export async function generateLessonPlan(payload) {
-  return await apiPost('/lessons/generate-plan/', payload);
+  return await apiPost('/lessons/generate-plan/', payload, { timeoutMs: 150000 });
 }
 
 /**

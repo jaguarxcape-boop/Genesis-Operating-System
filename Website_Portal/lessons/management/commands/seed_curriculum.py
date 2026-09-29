@@ -315,9 +315,9 @@ class Command(BaseCommand):
                             raise CommandError(f'An indicator in {cs_code} has no code.')
 
                         CurriculumIndicator.objects.update_or_create(
+                            content_standard=content_standard,
                             code=ind_code,
                             defaults={
-                                'content_standard': content_standard,
                                 'description': str(ind_dict.get('description') or '').strip(),
                                 'core_competencies': self._clean_strings(ind_dict.get('core_competencies')),
                                 'subject_specific_practices': self._clean_strings(
@@ -377,7 +377,11 @@ class Command(BaseCommand):
                     self.stderr.write(self.style.ERROR(f'  refused: {problem}'))
                 continue
 
-            indicator = CurriculumIndicator.objects.filter(code=code).first()
+            indicator = CurriculumIndicator.objects.filter(
+                code=code,
+                content_standard__sub_strand__strand__subject__name__iexact=subject_name,
+                content_standard__sub_strand__strand__level__name__iexact=level_name,
+            ).first()
             if indicator is None:
                 tally['unmatched'] += 1
                 self.stderr.write(self.style.WARNING(

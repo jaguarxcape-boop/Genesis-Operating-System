@@ -272,6 +272,45 @@ class AILessonPlanModeTests(TestCase):
         )
         self.assertNotIn('notes_status', phases)
 
+    def test_lesson_plan_with_lesson_sequence_and_target_performance_indicator(self):
+        """
+        Multi-lesson indicators partition lessons: generating Lesson 2 of 2 with a
+        target performance indicator populates lesson_overview correctly and
+        focuses the lesson on that objective.
+        """
+        target_pi = 'Learners will be able to explain respiration and excretion as life processes.'
+        plan = self._generate(
+            lesson_number=2,
+            total_lessons=2,
+            target_performance_indicator=target_pi,
+        ).json()
+
+        overview = plan['lesson_overview']
+        self.assertEqual(overview['lesson_number'], 2)
+        self.assertEqual(overview['total_lessons'], 2)
+        self.assertEqual(overview['lesson_label'], 'Lesson 2 of 2')
+        self.assertIn(target_pi, overview['performance_indicators'])
+
+    def test_lesson_plan_keeps_notes_mentioning_exemplar_in_context(self):
+        """
+        Genuine detailed notes that mention an exemplar phrase as part of a
+        richer explanation must not be wiped out by the honesty guard.
+        """
+        ai_notes = (
+            'Organisms demonstrate sensitivity to their environment. '
+            'Learners go outside to collect and sort samples to examine how leaves react.'
+        )
+        ai_plan = {'phases': {'detailed_student_notes': ai_notes}}
+
+        with patch(
+            'lessons.views.AIService.generate_chat_json',
+            return_value=(ai_plan, None, 'nvidia'),
+        ):
+            phases = self._generate().json()['phases']
+
+        self.assertNotEqual(phases['detailed_student_notes'], LEARNER_NOTES_UNAVAILABLE)
+        self.assertNotIn('notes_status', phases)
+
     def test_offline_lesson_plan_is_disclosed_as_not_ai_generated(self):
         """
         The printed sheet brands itself with the GES/NaCCA engine name, so it
@@ -1319,5 +1358,18 @@ class AILessonCopilotViewTests(TestCase):
         self.assertTrue(data['success'])
         questions = data['updated_plan_data']['phases']['phase_3_reflection']['formative_assessment_questions']
         self.assertEqual(len(questions), 3)
+
+    def test_copilot_quick_help_enrich_action(self):
+        res = self.client.post('/api/lessons/copilot/', {
+            'action': 'enrich_field',
+            'current_text': 'Write a short explanation.',
+            'section_label': 'Take-Home Assignment 1'
+        }, format='json')
+        self.assertEqual(res.status_code, 200)
+        data = res.json()
+        self.assertTrue(data['success'])
+        self.assertIn('result_text', data)
+        self.assertTrue(len(data['result_text']) > 0)
+
 
 

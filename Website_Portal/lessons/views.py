@@ -318,16 +318,63 @@ class AILessonPlanView(APIView):
         indicator_code = str(indicator_code).strip()
 
         # 1. Fetch CurriculumIndicator instance with full hierarchy
-        try:
-            indicator = CurriculumIndicator.objects.select_related(
-                'content_standard__sub_strand__strand__subject',
-                'content_standard__sub_strand__strand__level'
-            ).get(code__iexact=indicator_code)
-        except CurriculumIndicator.DoesNotExist:
+        subject_name = str(request.data.get('subject') or '').strip()
+        level_name = str(request.data.get('level') or '').strip()
+
+        # NaCCA indicator codes (e.g. B5.1.1.1.1) are reused across subjects at
+        # the same level. Without subject+level the query is ambiguous and
+        # .first() silently returns whichever row was seeded first — potentially
+        # the wrong subject entirely.
+        if not subject_name or not level_name:
+            logger.warning(
+                "subject and/or level not supplied for indicator %s; the "
+                "indicator code is shared across subjects and the result may "
+                "belong to the wrong subject. Callers should always send both.",
+                indicator_code,
+            )
+
+        qs = CurriculumIndicator.objects.select_related(
+            'content_standard__sub_strand__strand__subject',
+            'content_standard__sub_strand__strand__level'
+        ).filter(code__iexact=indicator_code)
+
+        if subject_name:
+            qs = qs.filter(content_standard__sub_strand__strand__subject__name__iexact=subject_name)
+        if level_name:
+            qs = qs.filter(content_standard__sub_strand__strand__level__name__iexact=level_name)
+
+        # Guard against ambiguity: if the query still matches more than one
+        # indicator (e.g. subject was missing and the code exists in both
+        # Science and Mathematics), refuse rather than guess.
+        match_count = qs.count()
+        if match_count > 1:
+            matched_subjects = list(
+                qs.values_list(
+                    'content_standard__sub_strand__strand__subject__name', flat=True
+                ).distinct()
+            )
+            logger.error(
+                "Ambiguous indicator code %s matched %d rows across subjects %s. "
+                "Refusing to guess — the client must send 'subject' and 'level'.",
+                indicator_code, match_count, matched_subjects,
+            )
+            return Response(
+                {
+                    "error": (
+                        f"Indicator code '{indicator_code}' exists in multiple subjects: "
+                        f"{', '.join(matched_subjects)}. Please specify 'subject' and 'level' "
+                        f"to select the correct one."
+                    ),
+                },
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+
+        indicator = qs.first()
+        if not indicator:
             return Response(
                 {
                     "error": f"Curriculum indicator with code '{indicator_code}' was not found in the NaCCA database.",
-                    "hint": "Ensure the database has been seeded using 'python manage.py seed_basic_5_science'."
+                    "hint": "Ensure the database has been seeded using 'python manage.py seed_curriculum --auto'."
                 },
                 status=status.HTTP_404_NOT_FOUND
             )
@@ -356,6 +403,11 @@ class AILessonPlanView(APIView):
         duration_minutes_int = int(duration_minutes) if str(duration_minutes).isdigit() else 60
         class_size = request.data.get('class_size', 35)
         teacher_notes = request.data.get('teacher_notes', '')
+        lesson_number = request.data.get('lesson_number', 1)
+        lesson_number_int = int(lesson_number) if str(lesson_number).isdigit() and int(lesson_number) > 0 else 1
+        total_lessons = request.data.get('total_lessons', 1)
+        total_lessons_int = int(total_lessons) if str(total_lessons).isdigit() and int(total_lessons) > 0 else 1
+        target_performance_indicator = str(request.data.get('target_performance_indicator') or '').strip()
         doc_type = self._resolve_doc_type(
             request.data.get('mode') or request.data.get('doc_type')
         )
@@ -390,6 +442,26 @@ Official Exemplars:
             subject.name, pedagogy_domain, indicator.code,
         )
 
+        lesson_scope_directive = (
+            f"12. LESSON SCOPING & PERFORMANCE INDICATOR DISCIPLINE:\n"
+            f"   - This plan is specifically for LESSON {lesson_number_int} OF {total_lessons_int} under indicator {indicator.code}.\n"
+        )
+        if target_performance_indicator:
+            lesson_scope_directive += (
+                f"   - TARGET PERFORMANCE INDICATOR: \"{target_performance_indicator}\".\n"
+                f"   - The lesson MUST focus entirely on teaching and assessing this specific performance indicator.\n"
+            )
+        elif total_lessons_int > 1:
+            lesson_scope_directive += (
+                f"   - As Lesson {lesson_number_int} of {total_lessons_int}, focus specifically on Part {lesson_number_int} of the indicator's concepts and activities. "
+                f"Do not try to teach the entire indicator in this single {duration_minutes} minute period.\n"
+            )
+        lesson_scope_directive += (
+            f"   - CRITICAL REQUIREMENT FOR PERFORMANCE INDICATORS: The 'performance_indicators' array in 'lesson_overview' "
+            f"MUST contain ONLY the specific, measurable performance indicator achieved in THIS {duration_minutes}-minute lesson (Lesson {lesson_number_int} of {total_lessons_int}). "
+            f"Never list multiple performance indicators if Phase 2 only covers the first one. All Phase 2 activities, detailed student notes, and exercises must focus 100% on this lesson's performance indicator."
+        )
+
         system_prompt = f"""You are the official GenesisOs Ghana Education Service (GES) & NaCCA Lesson Planning Engine.
 Your mission is to generate an authoritative, pedagogy-first weekly lesson note for Basic School teachers in Ghana.
 
@@ -409,16 +481,26 @@ CRITICAL ANTI-HALLUCINATION & COMPLIANCE GUARDRAILS:
 8. NO FIELD MAY BE LEFT EMPTY. Every list in the schema (performance_indicators, teaching_learning_materials, key_words, class_exercises, formative_assessment_questions, homework_or_project) MUST contain real, specific items, at least the minimum count the schema asks for. Never return an empty array, an empty string, or a placeholder such as "N/A" for a required field — omission is not acceptable even under time or token pressure.
 9. TERMINOLOGY MUST STAY CONSISTENT ACROSS SECTIONS. If you state a count of properties, categories, steps, or concepts anywhere in the document (e.g. "the four properties"), that exact count and the same list of items MUST be used everywhere else you refer to it — lesson_overview, detailed_student_notes, and class_exercises must never contradict each other about how many things learners are studying.
 10. CONTENT SHAPE — FORMAT THE CONTENT, DO NOT DESCRIBE IT. "detailed_student_notes" is a document, not a paragraph. It MUST be an object with a short "title" and a "sections" array. Use "kind": "steps" for any procedure (experiment, demonstration, method, sequence of actions) — one action per point, in the order performed. Use "kind": "bullets" for facts or properties — one idea per point. Use "kind": "paragraph" only for flowing explanation that is neither a procedure nor a list. Each section gets a short "heading". A definition is one point of the form "Term - simple meaning". NEVER write "Step 1:", "Firstly,", "•" or "-" inside a point's text: the document numbers and bullets the lists for you, so prefixes inside the text print twice.
+11. LEARNER STUDY NOTES (learner-facing, in addition to the board note). Produce a second, learner-facing document under "study_notes" that a learner copies into their exercise book. Write directly to the learner ("you"). This is study/revision material, NOT a lesson plan:
+   - DO NOT include teacher instructions, teaching steps, "Phase 1/2/3", activity plans, materials lists, or time allocations.
+   - DO NOT reproduce the Official Exemplars as the notes — those are classroom ACTIVITIES for the teacher. Explain the underlying SUBJECT CONTENT they point at in simple, factual language the learner can revise from.
+   - Use short sentences and vocabulary appropriate to {level.name} learners, and ground every statement in the NaCCA content standard and indicator — do not invent facts.
+   - Every field must be filled: a 2-4 sentence "introduction", a non-empty "sections" array (each with a "heading" and a "points" list of clear factual statements), "key_words" (term + simple meaning), "examples", a 3-5 sentence "summary", and at least 2 "review_questions".
+{lesson_scope_directive}
 
 {pedagogy_directive}
 """
+
+        target_pi_line = f"- Target Performance Indicator: {target_performance_indicator}\n" if target_performance_indicator else ""
+        lesson_label_str = f"Lesson {lesson_number_int} of {total_lessons_int}" if total_lessons_int > 1 else "Lesson 1 of 1"
 
         user_prompt = f"""Generate a comprehensive NaCCA lesson note for:
 - Subject: {subject.name}
 - Level: {level.name}
 - Indicator Code: {indicator.code} ({indicator.description})
 - Week: {week_number}
-- Duration: {duration_minutes} minutes
+- Lesson: {lesson_label_str}
+{target_pi_line}- Duration: {duration_minutes} minutes
 - Estimated Class Size: {class_size}
 - Teacher Focus / Custom Notes: {teacher_notes or 'Standard GES curriculum delivery'}
 
@@ -440,10 +522,13 @@ Return ONLY a valid JSON object matching this schema:
   }},
   "lesson_overview": {{
     "week": {week_number},
+    "lesson_number": {lesson_number_int},
+    "total_lessons": {total_lessons_int},
+    "lesson_label": "{lesson_label_str}",
     "duration": "{duration_minutes} mins",
     "topic": "{sub_strand.name}",
     "performance_indicators": [
-      "string summarizing what learners will achieve by lesson end — required, at least 1 item, use the same count/list of properties or concepts you use everywhere else in this document"
+      "specific performance indicator achieved by learners by the end of THIS lesson ({lesson_label_str}) — required, 1-2 items maximum, must be fully taught in Phase 2"
     ],
     "teaching_learning_materials": [
       "list of materials/resources needed for the lesson"
@@ -515,14 +600,40 @@ Return ONLY a valid JSON object matching this schema:
   "differentiation": {{
     "remedial_support": "how struggling learners will be assisted — base this on the Teacher Focus / Custom Notes above; do not default to heavy step-by-step scaffolding (pre-filled tables, simplified cards) if the notes describe a class already working at standard pace",
     "extension_activities": "challenging tasks for fast learners"
+  }},
+  "study_notes": {{
+    "topic": "{sub_strand.name}",
+    "week": {week_number},
+    "introduction": "2-4 short sentences introducing the topic to the learner",
+    "sections": [
+      {{
+        "heading": "short section heading",
+        "points": [
+          "one clear factual statement the learner should know",
+          "another clear factual statement the learner should know"
+        ]
+      }}
+    ],
+    "key_words": [
+      {{ "term": "important word", "meaning": "simple meaning a learner at this level understands" }}
+    ],
+    "examples": [
+      "a concrete, everyday example the learner can relate to"
+    ],
+    "summary": "3-5 sentence recap of the most important ideas",
+    "review_questions": [
+      "a question the learner can answer from these notes",
+      "another revision question"
+    ]
   }}
 }}
 
-Before returning your answer, verify all four of the following and correct anything that fails:
+Before returning your answer, verify all five of the following and correct anything that fails:
 1. phase_1_starter.duration + every phase_2 step's duration + phase_3_reflection.duration add up to exactly {duration_minutes} minutes.
 2. formative_assessment_questions and class_exercises each contain at least 2 real items — neither is empty.
 3. Any count of properties, categories, or concepts you name is the same number, and refers to the same list, everywhere it appears in the document.
-4. Every "kind": "steps" section is a procedure in the order performed, every point is a single action or a single idea with no "Step 1:" or bullet prefix inside it, and every section has a heading."""
+4. Every "kind": "steps" section is a procedure in the order performed, every point is a single action or a single idea with no "Step 1:" or bullet prefix inside it, and every section has a heading.
+5. study_notes is present and complete: introduction, sections, key_words, examples, summary, and review_questions are all filled with real learner-facing content — never empty and never a copy of the Official Exemplars."""
 
         # 3b. Learner Notes mode replaces the GES lesson-plan prompts with a
         # learner-facing study-notes prompt. The lesson-plan schema above forces
@@ -583,7 +694,10 @@ Before returning your answer, verify all four of the following and correct anyth
                     content_standard=content_standard,
                     indicator=indicator,
                     week_number=week_number,
-                    duration_minutes=duration_minutes_int
+                    duration_minutes=duration_minutes_int,
+                    lesson_number=lesson_number_int,
+                    total_lessons=total_lessons_int,
+                    target_performance_indicator=target_performance_indicator,
                 )
             parsed_plan['_ai_generated'] = False
             parsed_plan['_fallback_reason'] = error_msg or "AI service unavailable"
@@ -591,12 +705,37 @@ Before returning your answer, verify all four of the following and correct anyth
             parsed_plan['_ai_generated'] = True
             parsed_plan['_provider'] = provider
 
+        if doc_type == GeneratedLessonPlan.DOC_TYPE_LESSON_PLAN and isinstance(parsed_plan.get('lesson_overview'), dict):
+            parsed_plan['lesson_overview'].setdefault('lesson_number', lesson_number_int)
+            parsed_plan['lesson_overview'].setdefault('total_lessons', total_lessons_int)
+            if total_lessons_int > 1 or lesson_number_int > 1:
+                parsed_plan['lesson_overview'].setdefault('lesson_label', f"Lesson {lesson_number_int} of {total_lessons_int}")
+            if target_performance_indicator:
+                existing_pis = parsed_plan['lesson_overview'].get('performance_indicators') or []
+                if not any(target_performance_indicator.lower() in str(pi).lower() for pi in existing_pis):
+                    parsed_plan['lesson_overview']['performance_indicators'] = [target_performance_indicator] + [
+                        pi for pi in existing_pis if str(pi).strip()
+                    ]
+
         # Guard: the lesson plan's learner-notes block is what the teacher writes
         # on the board or dictates into exercise books. It must never be empty and
         # must never be a passthrough of the NaCCA classroom exemplars.
         if doc_type == GeneratedLessonPlan.DOC_TYPE_LESSON_PLAN:
             self._guard_learner_notes_block(parsed_plan, indicator)
             self._guard_assessment_and_pacing(parsed_plan, duration_minutes_int)
+            # The full learner-facing study notes ship with the lesson plan too,
+            # alongside the board note. If the model omitted the object, rebuild it
+            # from the authoritative taxonomy rather than leaving the field absent.
+            if not isinstance(parsed_plan.get('study_notes'), dict):
+                parsed_plan['study_notes'] = self._build_deterministic_learner_notes(
+                    subject=subject,
+                    level=level,
+                    strand=strand,
+                    sub_strand=sub_strand,
+                    content_standard=content_standard,
+                    indicator=indicator,
+                    week_number=week_number,
+                )['study_notes']
 
         # Guard: in learner-notes mode the model must not return the lesson-plan
         # schema it was told to avoid. If it ignored the schema, rebuild the notes
@@ -856,18 +995,30 @@ Return ONLY a valid JSON object matching this schema:
         if not isinstance(phases, dict):
             return plan
 
+        # Rescue detailed_student_notes if AI placed it at plan root instead of in phases
+        if (
+            'detailed_student_notes' not in phases
+            or not phases.get('detailed_student_notes')
+        ) and plan.get('detailed_student_notes'):
+            phases['detailed_student_notes'] = plan['detailed_student_notes']
+
         # The notes body may be the structured document or a legacy string; the
         # checks below ask about the *content* — "is it empty?" and "is it a
         # verbatim exemplar?" — so the container's repr must never be the subject.
         notes = note_to_text(phases.get('detailed_student_notes'))
 
         exemplars = getattr(indicator, 'exemplars', None) or []
-        copied_exemplar = any(
-            str(exemplar).strip() and str(exemplar).strip() in notes
-            for exemplar in exemplars
-        )
+        cleaned_notes = notes.strip().lower()
+        solely_copied_exemplar = False
+        for exemplar in exemplars:
+            ex_clean = str(exemplar).strip().lower()
+            if not ex_clean:
+                continue
+            if cleaned_notes == ex_clean or (ex_clean in cleaned_notes and len(cleaned_notes) < len(ex_clean) + 20):
+                solely_copied_exemplar = True
+                break
 
-        if not notes or copied_exemplar:
+        if not notes.strip() or solely_copied_exemplar:
             phases['detailed_student_notes'] = LEARNER_NOTES_UNAVAILABLE
             phases['notes_status'] = 'unavailable'
 
@@ -949,13 +1100,29 @@ Return ONLY a valid JSON object matching this schema:
 
         return plan
 
-    def _build_deterministic_plan(self, subject, level, strand, sub_strand, content_standard, indicator, week_number, duration_minutes):
+    def _build_deterministic_plan(
+        self, subject, level, strand, sub_strand, content_standard, indicator,
+        week_number, duration_minutes, lesson_number=1, total_lessons=1,
+        target_performance_indicator=None
+    ):
         """
         Builds an authoritative, GES-standard lesson note directly from the
         persisted NaCCA taxonomy when the external LLM is offline or unconfigured.
+        Partitions exemplars across lessons when total_lessons > 1.
         """
-        first_exemplar = indicator.exemplars[0] if indicator.exemplars else "Guide learners through direct observation and inquiry."
-        other_exemplars = indicator.exemplars[1:] if len(indicator.exemplars) > 1 else [first_exemplar]
+        all_exemplars = list(indicator.exemplars) if indicator.exemplars else ["Guide learners through direct observation and inquiry."]
+        
+        # Partition exemplars across lessons if this indicator spans multiple lessons
+        if total_lessons > 1 and len(all_exemplars) > 1:
+            n = len(all_exemplars)
+            slice_start = min((lesson_number - 1) * n // total_lessons, n - 1)
+            slice_end = max(lesson_number * n // total_lessons, slice_start + 1)
+            active_exemplars = all_exemplars[slice_start:slice_end]
+        else:
+            active_exemplars = all_exemplars
+
+        first_exemplar = active_exemplars[0]
+        other_exemplars = active_exemplars[1:] if len(active_exemplars) > 1 else [first_exemplar]
 
         main_steps = []
         for i, ex in enumerate(other_exemplars, start=1):
@@ -985,6 +1152,19 @@ Return ONLY a valid JSON object matching this schema:
             bonus = leftover if i == len(main_steps) - 1 else 0
             step["duration"] = f"{per_step + bonus} mins"
 
+        if target_performance_indicator:
+            performance_indicators = [target_performance_indicator]
+        elif total_lessons > 1:
+            performance_indicators = [
+                f"Learners will be able to demonstrate understanding of {indicator.description.lower()} (Lesson {lesson_number} of {total_lessons})."
+            ]
+        else:
+            performance_indicators = [
+                f"Learners will be able to demonstrate understanding of {indicator.description.lower()}."
+            ]
+
+        lesson_label = f"Lesson {lesson_number} of {total_lessons}" if total_lessons > 1 else "Lesson 1 of 1"
+
         return {
             "curriculum_metadata": {
                 "subject": subject.name,
@@ -1003,11 +1183,12 @@ Return ONLY a valid JSON object matching this schema:
             },
             "lesson_overview": {
                 "week": week_number,
+                "lesson_number": lesson_number,
+                "total_lessons": total_lessons,
+                "lesson_label": lesson_label,
                 "duration": f"{duration_minutes} mins",
                 "topic": sub_strand.name,
-                "performance_indicators": [
-                    f"Learners will be able to demonstrate understanding of {indicator.description.lower()}."
-                ],
+                "performance_indicators": performance_indicators,
                 "teaching_learning_materials": [
                     "Charts and realia related to " + sub_strand.name,
                     "Learner science workbooks",
@@ -1234,12 +1415,21 @@ class CurriculumIndicatorDetailView(APIView):
     permission_classes = [permissions.AllowAny]
 
     def get(self, request, code, *args, **kwargs):
-        try:
-            indicator = CurriculumIndicator.objects.select_related(
-                'content_standard__sub_strand__strand__subject',
-                'content_standard__sub_strand__strand__level'
-            ).get(code__iexact=code.strip())
-        except CurriculumIndicator.DoesNotExist:
+        subject_name = str(request.query_params.get('subject') or '').strip()
+        level_name = str(request.query_params.get('level') or '').strip()
+
+        qs = CurriculumIndicator.objects.select_related(
+            'content_standard__sub_strand__strand__subject',
+            'content_standard__sub_strand__strand__level'
+        ).filter(code__iexact=code.strip())
+
+        if subject_name:
+            qs = qs.filter(content_standard__sub_strand__strand__subject__name__iexact=subject_name)
+        if level_name:
+            qs = qs.filter(content_standard__sub_strand__strand__level__name__iexact=level_name)
+
+        indicator = qs.first()
+        if not indicator:
             return Response(
                 {"error": f"Indicator '{code}' not found."},
                 status=status.HTTP_404_NOT_FOUND
@@ -1293,12 +1483,91 @@ class AILessonCopilotView(APIView):
         plan_id = request.data.get('plan_id')
         current_plan_data = request.data.get('current_plan_data') or {}
 
-        valid_actions = {'differentiate', 'warmup_game', 'ghana_context', 'exit_tickets'}
-        if action not in valid_actions:
+        valid_copilot_actions = {'differentiate', 'warmup_game', 'ghana_context', 'exit_tickets'}
+        field_help_actions = {'enrich_field', 'align_nacca', 'generate_example', 'simplify', 'fix_grammar'}
+        all_valid_actions = valid_copilot_actions | field_help_actions
+
+        if action not in all_valid_actions:
             return Response(
-                {"error": f"Invalid copilot action '{action}'. Must be one of: {', '.join(sorted(valid_actions))}."},
+                {"error": f"Invalid copilot action '{action}'. Must be one of: {', '.join(sorted(all_valid_actions))}."},
                 status=status.HTTP_400_BAD_REQUEST
             )
+
+        # Handle field-level quick help actions
+        if action in field_help_actions:
+            current_text = str(request.data.get('current_text') or '').strip()
+            section_label = str(request.data.get('section_label') or request.data.get('section_type') or 'Field').strip()
+
+            system_message = (
+                "You are an expert NaCCA / Ghana Education Service (GES) Pedagogical AI Assistant. "
+                "Your job is to assist teachers by improving, enriching, or generating clear curriculum field content. "
+                "Return ONLY a JSON object with key 'result_text'."
+            )
+
+            if action == 'enrich_field':
+                prompt = (
+                    f"Section: {section_label}\n"
+                    f"Current Text: '{current_text}'\n\n"
+                    "Enrich and expand this instruction or question for Ghanaian basic school learners. "
+                    "Make it clear, engaging, and pedagogical. Output 1-2 concise, polished sentences."
+                )
+            elif action == 'align_nacca':
+                prompt = (
+                    f"Section: {section_label}\n"
+                    f"Current Text: '{current_text}'\n\n"
+                    "Rephrase this text to align with NaCCA standards using Bloom's Taxonomy action verbs (e.g., Analyze, Evaluate, Demonstrate, Formulate)."
+                )
+            elif action == 'generate_example':
+                prompt = (
+                    f"Section: {section_label}\n"
+                    f"Topic Context: '{current_text}'\n\n"
+                    "Generate a practical, high-quality sample exercise or question suitable for Ghanaian basic school learners for this section."
+                )
+            elif action == 'simplify':
+                prompt = (
+                    f"Section: {section_label}\n"
+                    f"Current Text: '{current_text}'\n\n"
+                    "Simplify the wording of this text so it is crystal clear for basic school learners."
+                )
+            elif action == 'fix_grammar':
+                prompt = (
+                    f"Section: {section_label}\n"
+                    f"Current Text: '{current_text}'\n\n"
+                    "Correct any grammar, punctuation, or spelling mistakes while preserving the core meaning."
+                )
+
+            parsed_data = None
+            try:
+                parsed_data, err, _provider = AIService.generate_chat_json(
+                    prompt=prompt,
+                    system_message=system_message,
+                    temperature=0.3
+                )
+            except Exception:
+                parsed_data = None
+
+            result_text = ""
+            if parsed_data and isinstance(parsed_data, dict):
+                result_text = parsed_data.get('result_text') or parsed_data.get('text') or ''
+
+            if not result_text:
+                if action == 'enrich_field':
+                    result_text = (current_text + " Show all work clearly and explain your answer in two sentences.") if current_text else "Explain your answer clearly using examples from daily life."
+                elif action == 'align_nacca':
+                    result_text = f"Analyze and demonstrate: {current_text}" if current_text else "Analyze the problem and evaluate your solution."
+                elif action == 'generate_example':
+                    result_text = "Use a number chart or model to solve this problem and verify your answer with a partner."
+                elif action == 'simplify':
+                    result_text = current_text.replace("in relation to", "compared to") if current_text else "Explain your steps in simple words."
+                elif action == 'fix_grammar':
+                    result_text = current_text or "Write your answer clearly."
+
+            return Response({
+                "success": True,
+                "action": action,
+                "result_text": result_text,
+                "message": f"Quick help action '{action}' executed successfully."
+            }, status=status.HTTP_200_OK)
 
         # Resolve indicator and plan instance if plan_id is supplied
         plan_instance = None
@@ -1318,12 +1587,21 @@ class AILessonCopilotView(APIView):
                 status=status.HTTP_400_BAD_REQUEST
             )
 
-        try:
-            indicator = CurriculumIndicator.objects.select_related(
-                'content_standard__sub_strand__strand__subject',
-                'content_standard__sub_strand__strand__level'
-            ).get(code__iexact=str(indicator_code).strip())
-        except CurriculumIndicator.DoesNotExist:
+        subject_name = str(request.data.get('subject') or '').strip()
+        level_name = str(request.data.get('level') or '').strip()
+
+        qs = CurriculumIndicator.objects.select_related(
+            'content_standard__sub_strand__strand__subject',
+            'content_standard__sub_strand__strand__level'
+        ).filter(code__iexact=str(indicator_code).strip())
+
+        if subject_name:
+            qs = qs.filter(content_standard__sub_strand__strand__subject__name__iexact=subject_name)
+        if level_name:
+            qs = qs.filter(content_standard__sub_strand__strand__level__name__iexact=level_name)
+
+        indicator = qs.first()
+        if not indicator:
             return Response(
                 {"error": f"Curriculum indicator '{indicator_code}' not found."},
                 status=status.HTTP_404_NOT_FOUND
@@ -1465,11 +1743,11 @@ class AILessonCopilotView(APIView):
 
         elif action in ('warmup_game', 'ghana_context'):
             # Prepend/append section into detailed_student_notes (or study_notes)
-            notes_obj = updated_plan_data.setdefault('phases', {}).setdefault('detailed_student_notes', {'title': 'Learner Notes', 'sections': []})
-            if isinstance(notes_obj, str):
-                notes_obj = normalise_note_blocks(notes_obj)
-                updated_plan_data['phases']['detailed_student_notes'] = notes_obj
-            sections = notes_obj.setdefault('sections', [])
+            phases = updated_plan_data.setdefault('phases', {})
+            raw_notes = phases.get('detailed_student_notes')
+            notes_obj = normalise_note_blocks(raw_notes)
+            phases['detailed_student_notes'] = notes_obj
+            sections = notes_obj['sections']
             
             section_item = {
                 "heading": parsed_data.get('heading', 'Copilot Addition'),

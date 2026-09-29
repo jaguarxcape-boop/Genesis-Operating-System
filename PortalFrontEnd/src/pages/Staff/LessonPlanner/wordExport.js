@@ -1,50 +1,515 @@
 /**
- * Word-compatible export of the rendered sheet.
+ * Word (.docx) export and clipboard support for GES Lesson Plans and Learner Study Notes.
  *
- * Built from the sheet that is on screen rather than from a second copy of the
- * markup. A teacher's edited document, the printed sheet and the downloaded .doc
- * therefore cannot disagree about content — which is the whole reason these
- * helpers read the DOM instead of re-serialising the payload.
+ * Generates native Office Open XML (.docx) files using the `docx` library for 100%
+ * fidelity across Microsoft Word (all versions), WPS Office, and Google Docs.
+ * Also provides high-fidelity HTML clipboard copy for direct in-document pasting.
  */
+
+import {
+  Document,
+  Packer,
+  Paragraph,
+  TextRun,
+  Table,
+  TableRow,
+  TableCell,
+  WidthType,
+  BorderStyle,
+  AlignmentType,
+  ShadingType,
+} from 'docx';
 
 const SHEET_ID = 'printable-lesson-note';
 
-/**
- * The subset Word honours reliably, matching what `@media print` produces so the
- * .doc looks like the sheet the teacher just approved rather than a raw dump.
- */
-const WORD_STYLES = `
-  @page { size: A4 portrait; margin: 12mm 12mm; }
-  body { font-family: "Times New Roman", serif; font-size: 10pt; color: #000; }
-  table { border-collapse: collapse; width: 100%; margin-bottom: 8pt; }
-  th, td { border: 1px solid #111; padding: 4pt 6pt; vertical-align: top; font-size: 9.5pt; }
-  th { background: #f0f0f0; text-align: left; }
-  p { margin: 0 0 4pt 0; }
-  ul, ol { margin: 0 0 4pt 0; padding-left: 16pt; }
-  li { margin-bottom: 2pt; }
-  .doc-ministry-title { font-size: 14pt; text-align: center; margin: 0; }
-  .doc-sub-title { font-size: 11pt; text-align: center; margin: 0 0 4pt 0; }
-  .doc-header { text-align: center; margin-bottom: 6pt; }
-  .doc-meta-strip { font-size: 9pt; }
-  .doc-section-heading { background: #111; color: #fff; font-size: 9.5pt; padding: 3pt 6pt; margin: 8pt 0 4pt 0; }
-  .indicator-code-badge { font-weight: bold; margin-right: 6pt; }
-  .doc-pill { border: 1px solid #666; padding: 0 4pt; margin-right: 4pt; font-size: 8.5pt; }
-  .notes-unavailable-notice { border: 1px dashed #d97706; padding: 6pt; font-size: 9pt; }
-  .hw-block { border-left: 3px solid #2563eb; padding: 4pt 8pt; }
-  .doc-footer { font-size: 8pt; color: #444; border-top: 1px solid #999; padding-top: 4pt; }
-  .doc-footer-disclosure { display: block; font-style: italic; }
-  .blank-lines .line { border-bottom: 1px solid #999; height: 14pt; }
-`;
+// Professional styling palette for Word documents
+const FONT_FAMILY = 'Calibri';
+const BORDER_COLOR = '94A3B8'; // Slate 400
+const HEADER_BG = 'F1F5F9'; // Slate 100
+const SECTION_BG = '1E293B'; // Slate 800
+const HIGHLIGHT_BG = 'EFF6FF'; // Blue 50
 
-/** The sheet's own markup, with screen-only chrome removed. */
-function cleanSheetHtml(sheet) {
-  const clone = sheet.cloneNode(true);
-  clone.querySelectorAll('.no-print, [data-editor-chrome]').forEach((node) => node.remove());
-  return clone.innerHTML;
+const CELL_BORDER = {
+  style: BorderStyle.SINGLE,
+  size: 4,
+  color: BORDER_COLOR,
+};
+
+const TABLE_BORDERS = {
+  top: CELL_BORDER,
+  bottom: CELL_BORDER,
+  left: CELL_BORDER,
+  right: CELL_BORDER,
+  insideHorizontal: CELL_BORDER,
+  insideVertical: CELL_BORDER,
+};
+
+const CELL_MARGINS = {
+  top: 100, // dxa (approx 5pt)
+  bottom: 100,
+  left: 140, // approx 7pt
+  right: 140,
+};
+
+/**
+ * Normalises text and collapses invisible spaces.
+ */
+function cleanText(text) {
+  return String(text || '').replace(/[\u00a0\u200b]/g, ' ').replace(/\s+/g, ' ');
 }
 
-/** A complete, self-contained HTML document Word can open and keep editing. */
+/**
+ * Converts inline DOM nodes into an array of docx TextRun objects.
+ */
+function extractTextRuns(element, inheritedStyle = {}) {
+  const runs = [];
+
+  function walk(node, style) {
+    if (node.nodeType === Node.TEXT_NODE) {
+      const text = cleanText(node.nodeValue);
+      if (text) {
+        runs.push(
+          new TextRun({
+            text,
+            bold: style.bold || false,
+            italics: style.italic || false,
+            underline: style.underline ? {} : undefined,
+            font: FONT_FAMILY,
+            size: style.size || 20, // 10pt
+            color: style.color || '0F172A',
+          }),
+        );
+      }
+      return;
+    }
+
+    if (node.nodeType !== Node.ELEMENT_NODE) return;
+
+    const tag = node.tagName.toLowerCase();
+    const nextStyle = { ...style };
+
+    if (tag === 'b' || tag === 'strong' || node.classList.contains('font-bold')) {
+      nextStyle.bold = true;
+    }
+    if (tag === 'i' || tag === 'em') {
+      nextStyle.italic = true;
+    }
+    if (tag === 'u') {
+      nextStyle.underline = true;
+    }
+    if (tag === 'br') {
+      runs.push(new TextRun({ break: 1 }));
+      return;
+    }
+
+    // Skip hidden / chrome elements
+    if (node.classList.contains('no-print') || node.hasAttribute('data-editor-chrome')) {
+      return;
+    }
+
+    Array.from(node.childNodes).forEach((child) => walk(child, nextStyle));
+  }
+
+  walk(element, inheritedStyle);
+  return runs.length > 0 ? runs : [new TextRun({ text: '', font: FONT_FAMILY, size: 20 })];
+}
+
+/**
+ * Converts a table cell DOM element into a docx TableCell.
+ */
+function convertTableCell(cellEl, isHeader = false) {
+  const colSpan = Number(cellEl.getAttribute('colspan') || 1);
+  const rowSpan = Number(cellEl.getAttribute('rowspan') || 1);
+  const isHighlight = cellEl.parentElement?.classList.contains('highlight-row');
+
+  // Find all paragraphs or list items inside cell
+  const children = [];
+  const blockNodes = cellEl.querySelectorAll('p, ul, ol, div.activity-text, div.learner-note-line');
+
+  if (blockNodes.length > 0) {
+    cellEl.childNodes.forEach((child) => {
+      if (child.nodeType === Node.TEXT_NODE) {
+        const text = cleanText(child.nodeValue).trim();
+        if (text) {
+          children.push(
+            new Paragraph({
+              children: [new TextRun({ text, font: FONT_FAMILY, size: 19, bold: isHeader })],
+              spacing: { after: 40, line: 240 },
+            }),
+          );
+        }
+      } else if (child.nodeType === Node.ELEMENT_NODE) {
+        const tag = child.tagName.toLowerCase();
+        if (tag === 'ul' || tag === 'ol') {
+          const isOrdered = tag === 'ol';
+          Array.from(child.querySelectorAll('li')).forEach((li, idx) => {
+            const prefix = isOrdered ? `${idx + 1}. ` : '• ';
+            children.push(
+              new Paragraph({
+                children: [
+                  new TextRun({ text: prefix, bold: true, font: FONT_FAMILY, size: 19 }),
+                  ...extractTextRuns(li, { size: 19, bold: isHeader }),
+                ],
+                indent: { left: 240 },
+                spacing: { after: 30, line: 240 },
+              }),
+            );
+          });
+        } else {
+          children.push(
+            new Paragraph({
+              children: extractTextRuns(child, { size: 19, bold: isHeader }),
+              spacing: { after: 40, line: 240 },
+            }),
+          );
+        }
+      }
+    });
+  } else {
+    // Single inline line
+    children.push(
+      new Paragraph({
+        children: extractTextRuns(cellEl, { size: 19, bold: isHeader }),
+        spacing: { after: 40, line: 240 },
+      }),
+    );
+  }
+
+  // Ensure at least one paragraph exists
+  if (children.length === 0) {
+    children.push(new Paragraph({ children: [new TextRun({ text: '', font: FONT_FAMILY, size: 19 })] }));
+  }
+
+  let fill = undefined;
+  if (isHeader) {
+    fill = HEADER_BG;
+  } else if (isHighlight) {
+    fill = HIGHLIGHT_BG;
+  }
+
+  return new TableCell({
+    columnSpan: colSpan > 1 ? colSpan : undefined,
+    rowSpan: rowSpan > 1 ? rowSpan : undefined,
+    margins: CELL_MARGINS,
+    borders: TABLE_BORDERS,
+    shading: fill ? { fill, type: ShadingType.CLEAR } : undefined,
+    children,
+  });
+}
+
+/**
+ * Converts an HTML Table into a native docx Table.
+ */
+function convertTable(tableEl) {
+  const rows = [];
+  const trElements = Array.from(tableEl.querySelectorAll('tr'));
+
+  trElements.forEach((tr) => {
+    const cells = [];
+    Array.from(tr.children).forEach((cell) => {
+      const tag = cell.tagName.toLowerCase();
+      if (tag === 'th' || tag === 'td') {
+        cells.push(convertTableCell(cell, tag === 'th'));
+      }
+    });
+    if (cells.length > 0) {
+      rows.push(new TableRow({ children: cells }));
+    }
+  });
+
+  return new Table({
+    width: { size: 100, type: WidthType.PERCENTAGE },
+    borders: TABLE_BORDERS,
+    rows,
+  });
+}
+
+/**
+ * Converts the on-screen lesson sheet DOM into docx section children.
+ */
+function convertSheetToDocxChildren(sheet) {
+  const children = [];
+  const clone = sheet.cloneNode(true);
+  clone.querySelectorAll('.no-print, [data-editor-chrome], script, style').forEach((n) => n.remove());
+
+  // 1. Institutional Header
+  const ministryTitle = clone.querySelector('.doc-ministry-title');
+  if (ministryTitle) {
+    children.push(
+      new Paragraph({
+        alignment: AlignmentType.CENTER,
+        spacing: { after: 60, before: 0 },
+        children: [
+          new TextRun({
+            text: cleanText(ministryTitle.innerText),
+            bold: true,
+            size: 26, // 13pt
+            font: FONT_FAMILY,
+            color: '0F172A',
+          }),
+        ],
+      }),
+    );
+  }
+
+  const subTitle = clone.querySelector('.doc-sub-title');
+  if (subTitle) {
+    children.push(
+      new Paragraph({
+        alignment: AlignmentType.CENTER,
+        spacing: { after: 120 },
+        children: [
+          new TextRun({
+            text: cleanText(subTitle.innerText),
+            bold: true,
+            size: 20, // 10pt
+            font: FONT_FAMILY,
+            color: '334155',
+          }),
+        ],
+      }),
+    );
+  }
+
+  // 2. Metadata strip (Academic Term, Curriculum, Subject, Class, Week)
+  const metaStrip = clone.querySelector('.doc-meta-strip');
+  if (metaStrip) {
+    const metaSpans = Array.from(metaStrip.querySelectorAll('span'));
+    const metaRuns = [];
+    metaSpans.forEach((span, i) => {
+      const text = cleanText(span.innerText);
+      if (text) {
+        metaRuns.push(
+          new TextRun({
+            text: text + (i < metaSpans.length - 1 ? '   |   ' : ''),
+            size: 18,
+            font: FONT_FAMILY,
+            bold: span.querySelector('strong') !== null,
+            color: '475569',
+          }),
+        );
+      }
+    });
+    if (metaRuns.length > 0) {
+      children.push(
+        new Paragraph({
+          alignment: AlignmentType.CENTER,
+          spacing: { after: 160 },
+          children: metaRuns,
+        }),
+      );
+    }
+  }
+
+  // 3. Process all top-level sections in DOM order
+  // Walk through the document sheet direct sections
+  const walkNodes = Array.from(clone.children);
+
+  walkNodes.forEach((node) => {
+    const tag = node.tagName.toLowerCase();
+
+    // Already handled header
+    if (node.classList.contains('doc-header')) return;
+
+    // Tables
+    if (tag === 'table' || node.classList.contains('ges-table')) {
+      children.push(convertTable(tag === 'table' ? node : node.querySelector('table') || node));
+      children.push(new Paragraph({ spacing: { after: 120 }, children: [] }));
+      return;
+    }
+
+    // Section headings (e.g. DETAILED LEARNER NOTES, STUDY NOTES)
+    if (node.classList.contains('doc-section-heading') || tag === 'h3') {
+      children.push(
+        new Paragraph({
+          spacing: { before: 180, after: 80 },
+          children: [
+            new TextRun({
+              text: cleanText(node.innerText),
+              bold: true,
+              size: 20,
+              font: FONT_FAMILY,
+              color: '0F172A',
+            }),
+          ],
+        }),
+      );
+      return;
+    }
+
+    // Learner delivery section or Study Notes sheet
+    if (node.classList.contains('learner-delivery-section') || node.classList.contains('learner-notes-sheet')) {
+      const subHeading = node.querySelector('.doc-section-heading');
+      if (subHeading) {
+        children.push(
+          new Paragraph({
+            spacing: { before: 180, after: 80 },
+            children: [
+              new TextRun({
+                text: cleanText(subHeading.innerText),
+                bold: true,
+                size: 20,
+                font: FONT_FAMILY,
+                color: '0F172A',
+              }),
+            ],
+          }),
+        );
+      }
+
+      // Board Note / Sections
+      const boardNote = node.querySelector('.board-note') || node;
+      const noteTitle = boardNote.querySelector('.learner-note-title');
+      if (noteTitle) {
+        children.push(
+          new Paragraph({
+            spacing: { before: 80, after: 60 },
+            children: [
+              new TextRun({
+                text: cleanText(noteTitle.innerText),
+                bold: true,
+                size: 22,
+                font: FONT_FAMILY,
+                color: '0F172A',
+              }),
+            ],
+          }),
+        );
+      }
+
+      const sections = Array.from(boardNote.querySelectorAll('.learner-note-section'));
+      sections.forEach((sec) => {
+        const secHeading = sec.querySelector('.learner-note-heading, h4');
+        if (secHeading) {
+          children.push(
+            new Paragraph({
+              spacing: { before: 120, after: 40 },
+              children: [
+                new TextRun({
+                  text: cleanText(secHeading.innerText),
+                  bold: true,
+                  size: 20,
+                  font: FONT_FAMILY,
+                  color: '1E293B',
+                }),
+              ],
+            }),
+          );
+        }
+
+        // List items in section
+        const lists = Array.from(sec.querySelectorAll('ol, ul'));
+        lists.forEach((list) => {
+          const isOrdered = list.tagName.toLowerCase() === 'ol';
+          Array.from(list.querySelectorAll('li')).forEach((li, idx) => {
+            const prefix = isOrdered ? `${idx + 1}. ` : '• ';
+            children.push(
+              new Paragraph({
+                spacing: { after: 30, line: 240 },
+                indent: { left: 360 },
+                children: [
+                  new TextRun({ text: prefix, bold: true, font: FONT_FAMILY, size: 20 }),
+                  ...extractTextRuns(li, { size: 20 }),
+                ],
+              }),
+            );
+          });
+        });
+
+        // Direct lines / paragraphs
+        const directLines = Array.from(sec.querySelectorAll('p.learner-note-line, p.learner-note-intro, p.learner-note-summary'));
+        directLines.forEach((p) => {
+          children.push(
+            new Paragraph({
+              spacing: { after: 60, line: 240 },
+              children: extractTextRuns(p, { size: 20 }),
+            }),
+          );
+        });
+      });
+
+      // Exercises
+      const exercises = node.querySelector('.exercises-sheet');
+      if (exercises) {
+        const exTitle = exercises.querySelector('.exercises-title');
+        if (exTitle) {
+          children.push(
+            new Paragraph({
+              spacing: { before: 140, after: 60 },
+              children: [
+                new TextRun({
+                  text: cleanText(exTitle.innerText),
+                  bold: true,
+                  size: 20,
+                  font: FONT_FAMILY,
+                  color: '15803D', // Emerald 700
+                }),
+              ],
+            }),
+          );
+        }
+        Array.from(exercises.querySelectorAll('li')).forEach((li, idx) => {
+          children.push(
+            new Paragraph({
+              spacing: { after: 40, line: 240 },
+              indent: { left: 360 },
+              children: [
+                new TextRun({ text: `${idx + 1}. `, bold: true, font: FONT_FAMILY, size: 20 }),
+                ...extractTextRuns(li, { size: 20 }),
+              ],
+            }),
+          );
+        });
+      }
+
+      return;
+    }
+
+    // Signoff / Footer
+    if (node.classList.contains('doc-signoff-section') || node.classList.contains('doc-footer')) {
+      children.push(
+        new Paragraph({
+          spacing: { before: 200, after: 60 },
+          children: extractTextRuns(node, { size: 18, color: '64748B' }),
+        }),
+      );
+    }
+  });
+
+  return children;
+}
+
+/**
+ * Builds a clean HTML document for clipboard copy (pasting directly into Word).
+ */
+const WORD_CLIPBOARD_STYLES = `
+  @page { size: A4 portrait; margin: 12mm 12mm; }
+  body { font-family: "Calibri", "Arial", sans-serif; font-size: 10pt; color: #0f172a; line-height: 1.25; }
+  table { border-collapse: collapse; width: 100%; margin-bottom: 10pt; }
+  th, td { border: 1px solid #94a3b8; padding: 5pt 7pt; vertical-align: top; font-size: 9.5pt; }
+  th { background-color: #f1f5f9; color: #0f172a; font-weight: bold; text-align: left; }
+  p { margin: 0 0 4pt 0; }
+  ul, ol { margin: 0 0 4pt 0; padding-left: 18pt; }
+  li { margin-bottom: 2.5pt; }
+  .doc-ministry-title { font-size: 13pt; font-weight: bold; text-align: center; margin: 0; color: #0f172a; }
+  .doc-sub-title { font-size: 10.5pt; font-weight: bold; text-align: center; margin: 2pt 0 4pt 0; color: #334155; }
+  .doc-header { text-align: center; margin-bottom: 8pt; }
+  .doc-meta-strip { font-size: 9pt; color: #475569; text-align: center; margin-bottom: 8pt; }
+  .doc-section-heading { background: #1e293b; color: #ffffff; font-size: 9.5pt; font-weight: bold; padding: 4pt 6pt; margin: 10pt 0 4pt 0; }
+  .learner-note-title { font-size: 11pt; font-weight: bold; color: #0f172a; margin: 6pt 0 4pt 0; }
+  .learner-note-heading { font-size: 10pt; font-weight: bold; color: #1e293b; margin: 6pt 0 2pt 0; }
+  .learner-note-points { margin: 0 0 4pt 0; padding-left: 18pt; }
+  .learner-note-line { margin: 0 0 3pt 0; font-size: 9.5pt; color: #1e293b; }
+  .exercises-title { font-size: 10pt; font-weight: bold; color: #15803d; margin: 8pt 0 3pt 0; }
+  .indicator-code-badge { font-weight: bold; margin-right: 4pt; }
+  .highlight-row { background-color: #eff6ff; }
+  .doc-footer { font-size: 8.5pt; color: #64748b; border-top: 1px solid #cbd5e1; padding-top: 4pt; margin-top: 12pt; }
+`;
+
 export function buildWordDocument(sheet, title) {
+  const clone = sheet.cloneNode(true);
+  clone.querySelectorAll('.no-print, [data-editor-chrome], script, style').forEach((node) => node.remove());
+
   return `<html xmlns:o="urn:schemas-microsoft-com:office:office"
      xmlns:w="urn:schemas-microsoft-com:office:word"
      xmlns="http://www.w3.org/TR/REC-html40">
@@ -52,9 +517,9 @@ export function buildWordDocument(sheet, title) {
     <meta charset="utf-8" />
     <title>${title || 'Lesson Note'}</title>
     <!--[if gte mso 9]><xml><w:WordDocument><w:View>Print</w:View></w:WordDocument></xml><![endif]-->
-    <style>${WORD_STYLES}</style>
+    <style>${WORD_CLIPBOARD_STYLES}</style>
   </head>
-  <body>${cleanSheetHtml(sheet)}</body>
+  <body>${clone.innerHTML}</body>
 </html>`;
 }
 
@@ -65,10 +530,7 @@ function currentSheet() {
 }
 
 /**
- * Copies the sheet so a paste into Word keeps its tables, headings and emphasis.
- *
- * Both flavours go on the clipboard: Word takes the HTML, and anything that
- * cannot (or a plain-text field) still gets readable text instead of nothing.
+ * Copies the sheet to clipboard with high-fidelity Word styles.
  */
 export async function copySheetToWordClipboard(title) {
   const sheet = currentSheet();
@@ -93,21 +555,55 @@ export async function copySheetToWordClipboard(title) {
 }
 
 /**
- * Downloads the sheet as a .doc Word opens, so a teacher can finish the document
- * in the tool they already use — edits and all, because the sheet is read after
- * the draft has been written into it.
+ * Generates and downloads a native OpenXML (.docx) file.
  */
-export function downloadSheetAsWord(title, filename) {
+export async function downloadSheetAsWord(title, filename) {
   const sheet = currentSheet();
-  const html = buildWordDocument(sheet, title);
-  // The BOM tells Word the file is UTF-8, otherwise the ° and é in the science
-  // content arrive as mojibake.
-  const blob = new Blob(['\ufeff', html], { type: 'application/msword' });
+  const children = convertSheetToDocxChildren(sheet);
+
+  const doc = new Document({
+    styles: {
+      default: {
+        document: {
+          run: {
+            font: FONT_FAMILY,
+            size: 20, // 10pt
+            color: '0F172A',
+          },
+        },
+      },
+    },
+    sections: [
+      {
+        properties: {
+          page: {
+            margin: {
+              top: 680, // ~12mm
+              bottom: 680,
+              left: 680,
+              right: 680,
+            },
+          },
+        },
+        children,
+      },
+    ],
+  });
+
+  const blob = await Packer.toBlob(doc);
+
+  // Ensure filename has .docx extension
+  let safeFilename = filename || 'lesson-note.docx';
+  if (safeFilename.endsWith('.doc')) {
+    safeFilename = safeFilename.replace(/\.doc$/, '.docx');
+  } else if (!safeFilename.endsWith('.docx')) {
+    safeFilename = `${safeFilename}.docx`;
+  }
 
   const url = URL.createObjectURL(blob);
   const link = document.createElement('a');
   link.href = url;
-  link.download = filename || 'lesson-note.doc';
+  link.download = safeFilename;
   document.body.appendChild(link);
   link.click();
   link.remove();

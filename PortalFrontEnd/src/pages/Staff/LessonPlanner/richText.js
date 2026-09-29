@@ -42,9 +42,9 @@ const INLINE_ROLES = {
 const TEXT_NODE = 3;
 const ELEMENT_NODE = 1;
 
-// The light markdown the engine writes into its free-text fields.
+// The light markdown and structure markers the engine writes into free-text fields.
 const BULLET_LINE = /^\s*[-*•‣]\s+/;
-const NUMBERED_LINE = /^\s*\d+[.)]\s+/;
+const NUMBERED_LINE = /^\s*(?:\d+[.)]|(?:Step|Phase|Task|Activity)\s+\d+[:.]?)\s+/i;
 const HEADING_LINE = /^\s*#{1,6}\s+/;
 
 /** Collapses the invisibles a Word paste leaves behind. */
@@ -61,7 +61,10 @@ const escapeText = (value) =>
  */
 export function sanitizeRichHtml(value) {
   if (!value || typeof value !== 'string') return '';
-  const parsed = new DOMParser().parseFromString(value, 'text/html');
+  // Pre-escape any `<` that does not start an allowed tag (b, strong, i, em, u, br, p, div, ul, ol, li).
+  // Without this, DOMParser treats mathematical operators like "< 100,000" or "a > b" as HTML tags and drops the entire text after < !
+  const prepared = value.replace(/<(?!\/?(?:b|strong|i|em|u|br|p|div|ul|ol|li)\b)/gi, '&lt;');
+  const parsed = new DOMParser().parseFromString(prepared, 'text/html');
   const out = parsed.createElement('div');
   appendSanitised(parsed.body, out, parsed);
   return out.innerHTML.replace(/\s+/g, ' ').trim();
@@ -96,6 +99,10 @@ function appendSanitised(source, target, doc) {
 
 /** Flattens an inline subtree into styled runs. */
 function runsFrom(node, style = {}) {
+  if (node.nodeType === TEXT_NODE) {
+    const text = normaliseSpaces(node.nodeValue || '');
+    return text ? [{ ...style, text }] : [];
+  }
   const runs = [];
   Array.from(node.childNodes).forEach((child) => {
     if (child.nodeType === TEXT_NODE) {
@@ -290,11 +297,19 @@ function normaliseLines(value) {
 /** Applies the inline marks the engine uses, on top of escaped text. */
 function inlineMarkup(value) {
   if (!value) return '';
-  return escapeText(value)
+  let text = escapeText(value)
     .replace(/\*\*([^*]+)\*\*/g, '<b>$1</b>')
     .replace(/__([^_]+)__/g, '<b>$1</b>')
     .replace(/(^|[\s(])\*([^*\n]+)\*/g, '$1<i>$2</i>')
     .replace(/(^|[\s(])_([^_\n]+)_/g, '$1<i>$2</i>');
+
+  // Format key structural prefixes into bold labels if not already inside a <b> tag
+  text = text.replace(
+    /^(Step\s+\d+|Phase\s+\d+|Task\s+\d+|Activity\s+\d+|Key Concept|Note|Example|Answer|Remedial Support|Extension Challenge|Exit Ticket\s+\d+|Objective)[:.-]\s*/i,
+    (match) => `<b>${match.trim()}</b> `
+  );
+
+  return text;
 }
 
 /* ==========================================================================
@@ -431,11 +446,14 @@ const BOLD_ONLY_LINE = /^\s*\*\*[^*]+\*\*:?\s*$/;
 
 const inlineRichHtml = (text) => {
   if (text === null || text === undefined) return '';
-  return sanitizeRichHtml(
-    String(text)
-      .replace(/\*\*([^*]+)\*\*/g, '<b>$1</b>')
-      .replace(/(^|[\s(])\*([^*\n]+)\*/g, '$1<i>$2</i>'),
-  );
+  let str = String(text);
+  // Strip leading list numbers/bullets like "1. ", "Step 1: ", "- " if present inside a point text
+  // so prefixes inside points never print twice on the document (e.g. "1. 1.").
+  str = str.replace(NUMBERED_LINE, '').replace(BULLET_LINE, '');
+  const formatted = str
+    .replace(/\*\*([^*]+)\*\*/g, '<b>$1</b>')
+    .replace(/(^|[\s(])\*([^*\n]+)\*/g, '$1<i>$2</i>');
+  return sanitizeRichHtml(formatted);
 };
 
 const noteHeadingText = (value) => {

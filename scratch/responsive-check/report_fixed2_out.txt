@@ -1,0 +1,144 @@
+﻿############ VIEWPORT 425px ############
+DOC_SCROLL_W=425
+
+== 1. ROSTER TABLE (teacher must see Score box + Abs tick) ==
+  wrapper: box=359  content=359  hidden=0  right=392/vw425
+  table  : box=359  content=359  hidden=0  right=392/vw425
+  -&gt; table is 359px wide but only 359px is visible: 0% hidden behind a horizontal swipe
+  -&gt; score input left=208 right=288
+
+== 2. SEARCH BAR (type-in area vs student counter) ==
+  input right=392   badge left=318   overlap=74px
+
+== 3. QUICK-TAP KEYPAD RAIL ==
+  rail  : box=359  content=357  hidden=0  right=392/vw425
+  keypad strip: visible=291 content=644 hidden=353
+  rail overflowX=visible position=sticky top=auto bottom=0px flexDir=row
+  last keypad btn "Clr" right=728  rail right=392  *** CLIPPED ***
+
+== 4. FOOTER ACTIONS (Delete Test / Save All Scores) ==
+  footer: box=359  content=359  hidden=0  right=392/vw425
+  justify=space-between wrap=wrap
+   [0] "Delete Test" w=98 right=131
+   [1] "Save All Scores (3 Unsaved)" w=240 right=392
+
+== 5. TOOLBAR (Set All / Clear / Save Marks) ==
+  toolbar: box=359  content=359  hidden=0  right=392/vw425
+   [0] "Set All 7" w=67 h=44 right=100
+   [1] "Set All 10" w=74 h=44 right=182
+   [2] "Clear" w=49 h=44 right=239
+   [3] "Save Marks (3)" w=151 h=44 right=184
+
+== 6. TOUCH TARGETS under 44x44 (UI_SYSTEM.md Ã‚Â§7) ==
+   INPUT "" 13x13
+   INPUT "" 13x13
+   INPUT "" 13x13
+   INPUT "" 13x13
+   INPUT "" 13x13
+   INPUT "" 13x13
+   INPUT "" 13x13
+   INPUT "" 13x13
+   INPUT "" 13x13
+   INPUT "" 13x13
+   btn-target-nav "" 32x32
+   btn-target-nav "" 32x32
+   sidebar-tab active "Next-Day Actions" 173x34
+   sidebar-tab "Mastery &amp; Distri" 173x34
+
+========
+
+############ VIEWPORT 375px ############
+DOC_SCROLL_W=375
+
+== 1. ROSTER TABLE (teacher must see Score box + Abs tick) ==
+  wrapper: box=325  content=336  hidden=11  right=350/vw375
+  table  : box=336  content=336  hidden=0  right=361/vw375
+  -&gt; table is 336px wide but only 325px is visible: 3% hidden behind a horizontal swipe
+  -&gt; score input left=187 right=267
+
+== 2. SEARCH BAR (type-in area vs student counter) ==
+  input right=350   badge left=276   overlap=74px
+
+== 3. QUICK-TAP KEYPAD RAIL ==
+  rail  : box=325  content=323  hidden=0  right=350/vw375
+  keypad strip: visible=257 content=644 hidden=387
+  rail overflowX=visible position=sticky top=auto bottom=0px flexDir=row
+  last keypad btn "Clr" right=720  rail right=350  *** CLIPPED ***
+
+== 4. FOOTER ACTIONS (Delete Test / Save All Scores) ==
+  footer: box=325  content=325  hidden=0  right=350/vw375
+  justify=space-between wrap=wrap
+   [0] "Delete Test" w=98 right=123
+   [1] "Save All Scores (3 Unsaved)" w=240 right=265
+
+== 5. TOOLBAR (Set All / Clear / Save Marks) ==
+  toolbar: box=325  content=325  hidden=0  right=350/vw375
+   [0] "Set All 7" w=67 h=44 right=92
+   [1] "Set All 10" w=74 h=44 right=174
+   [2] "Clear" w=49 h=44 right=231
+   [3] "Save Marks (3)" w=151 h=44 right=176
+
+== 6. TOUCH TARGETS under 44x44 (UI_SYSTEM.md Ã‚Â§7) ==
+   INPUT "" 13x13
+   INPUT "" 13x13
+   INPUT "" 13x13
+   INPUT "" 13x13
+   INPUT "" 13x13
+   INPUT "" 13x13
+   INPUT "" 13x13
+   INPUT "" 13x13
+   INPUT "" 13x13
+   INPUT "" 13x13
+   btn-target-nav "" 32x32
+   btn-target-nav "" 32x32
+   sidebar-tab active "Next-Day Actions" 149x34
+   sidebar-tab "Mastery &amp; Distri" 162x34
+
+========
+
+############ VIEWPORT 320px ############
+DOC_SCROLL_W=320
+
+== 1. ROSTER TABLE (teacher must see Score box + Abs tick) ==
+  wrapper: box=308  content=336  hidden=28  right=333/vw320
+  table  : box=336  content=336  hidden=0  right=361/vw320
+  -&gt; table is 336px wide but only 308px is visible: 8% hidden behind a horizontal swipe
+  -&gt; score input left=187 right=267
+
+== 2. SEARCH BAR (type-in area vs student counter) ==
+  input right=333   badge left=259   overlap=74px
+
+== 3. QUICK-TAP KEYPAD RAIL ==
+  rail  : box=308  content=306  hidden=0  right=333/vw320
+  keypad strip: visible=240 content=644 hidden=404
+  rail overflowX=visible position=sticky top=auto bottom=0px flexDir=row
+  last keypad btn "Clr" right=720  rail right=333  *** CLIPPED ***
+
+== 4. FOOTER ACTIONS (Delete Test / Save All Scores) ==
+  footer: box=308  content=308  hidden=0  right=333/vw320
+  justify=space-between wrap=wrap
+   [0] "Delete Test" w=98 right=123
+   [1] "Save All Scores (3 Unsaved)" w=240 right=265
+
+== 5. TOOLBAR (Set All / Clear / Save Marks) ==
+  toolbar: box=308  content=308  hidden=0  right=333/vw320
+   [0] "Set All 7" w=67 h=44 right=92
+   [1] "Set All 10" w=74 h=44 right=174
+   [2] "Clear" w=49 h=44 right=231
+   [3] "Save Marks (3)" w=151 h=44 right=176
+
+== 6. TOUCH TARGETS under 44x44 (UI_SYSTEM.md Ã‚Â§7) ==
+   INPUT "" 13x13
+   INPUT "" 13x13
+   INPUT "" 13x13
+   INPUT "" 13x13
+   INPUT "" 13x13
+   INPUT "" 13x13
+   INPUT "" 13x13
+   INPUT "" 13x13
+   INPUT "" 13x13
+   INPUT "" 13x13
+   btn-target-nav "" 32x32
+   btn-target-nav "" 32x32
+   sidebar-tab active "Next-Day Actions" 132x34
+   sidebar-tab "Mastery &amp; Distri" 162x34

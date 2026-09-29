@@ -21,7 +21,8 @@ import {
   Eye,
   EyeOff
 } from 'lucide-react';
-import { richHtmlToPlainText } from './richText';
+import RichText from './RichText.jsx';
+import { richHtmlToPlainText, normaliseNoteShape } from './richText';
 import './LessonPlanner.css';
 
 /**
@@ -29,13 +30,14 @@ import './LessonPlanner.css';
  * Designed for smartboards, projectors, and interactive flat panels during live lessons.
  * 
  * Auto-converts GES Lesson Plans & Learner Study Notes into a slide deck with:
- * - Large projector typography
+ * - Live connection to editor draft edits (via `editor` prop)
+ * - Rich typography preserving bolding, bullet points & numbered lists
  * - Interactive countdown timer for classroom activities
  * - Reveal-answer question cards for formative checks
  * - Dark, Light, and High-Contrast presentation themes
  * - Fullscreen & keyboard navigation (Arrow Keys, Space, Esc)
  */
-export default function SmartboardPresenter({ planData, onClose }) {
+export default function SmartboardPresenter({ planData, editor, onClose }) {
   const [isFullscreen, setIsFullscreen] = useState(false);
   const [currentSlide, setCurrentSlide] = useState(0);
   const [theme, setTheme] = useState('dark'); // 'dark' | 'light' | 'contrast'
@@ -101,7 +103,14 @@ export default function SmartboardPresenter({ planData, onClose }) {
     return () => document.removeEventListener('fullscreenchange', handleFSChange);
   }, []);
 
-  // --- Helper to extract text safely ---
+  // --- Helper to read fields dynamically with draft fallback ---
+  const getVal = (path, fallback = '') => {
+    if (editor && typeof editor.value === 'function') {
+      return editor.value(path, fallback);
+    }
+    return fallback;
+  };
+
   const safeText = (val, fallback = '') => {
     if (!val) return fallback;
     if (typeof val === 'string') return richHtmlToPlainText(val) || fallback;
@@ -109,7 +118,7 @@ export default function SmartboardPresenter({ planData, onClose }) {
     return String(val);
   };
 
-  // --- Extract data safely from planData ---
+  // --- Extract data safely from planData & editor ---
   const meta = planData?.curriculum_metadata || {};
   const overview = planData?.lesson_overview || {};
   const phases = planData?.phases || {};
@@ -120,18 +129,27 @@ export default function SmartboardPresenter({ planData, onClose }) {
   const reflection = phases.phase_3_reflection || {};
   const studyNotes = planData?.study_notes || {};
 
+  // Resolve Live Values (Draft Edits > Stored > Original)
+  const starterTeacherAct = getVal('phases.phase_1_starter.teacher_activities', starter.teacher_activities || starter.activity || starter.starter_activity || '');
+  const starterLearnerAct = getVal('phases.phase_1_starter.learner_activities', starter.learner_activities || starter.key_question || '');
+
   // Build Slides Array
   const slides = [];
+
+  const lessonTag = overview.lesson_label || (overview.total_lessons > 1 ? `Lesson ${overview.lesson_number} of ${overview.total_lessons}` : '');
+  const performanceIndicatorsVal = Array.isArray(overview.performance_indicators) && overview.performance_indicators.length
+    ? overview.performance_indicators.map((pi) => `• ${safeText(pi)}`).join('\n')
+    : (overview.lesson_objective || overview.key_learnings_or_objectives || 'Master key indicators for this sub-strand.');
 
   // Slide 1: Title & Overview
   slides.push({
     id: 'overview',
     type: 'title',
-    tag: 'LESSON OVERVIEW',
+    tag: lessonTag ? `LESSON OVERVIEW • ${lessonTag.toUpperCase()}` : 'LESSON OVERVIEW',
     title: meta.indicator_code
-      ? `${meta.indicator_code}: ${meta.indicator_description || overview.topic || 'Classroom Lesson'}`
-      : overview.topic || 'Classroom Lesson Presentation',
-    subtitle: `${meta.subject || overview.subject || 'Subject'} • ${meta.level || overview.level || 'Basic School'} • ${meta.strand_name || 'Strand'}`,
+      ? `${meta.indicator_code}: ${meta.indicator_description || getVal('lesson_overview.topic', overview.topic || 'Classroom Lesson')}`
+      : getVal('lesson_overview.topic', overview.topic || 'Classroom Lesson Presentation'),
+    subtitle: `${meta.subject || overview.subject || 'Subject'} • ${meta.level || overview.level || 'Basic School'} • ${meta.strand_name || 'Strand'}${lessonTag ? ` • ${lessonTag}` : ''}`,
     content: (
       <div className="sb-overview-grid">
         <div className="sb-info-card">
@@ -147,31 +165,39 @@ export default function SmartboardPresenter({ planData, onClose }) {
           </div>
         </div>
         <div className="sb-info-card">
-          <span className="sb-card-label"><Clock size={16} /> Key Objectives</span>
-          <p className="sb-card-val">{safeText(overview.key_learnings_or_objectives || overview.lesson_objective, 'Master key indicators for this sub-strand.')}</p>
+          <span className="sb-card-label"><Clock size={16} /> Performance Indicator</span>
+          <div className="sb-card-val">
+            <RichText
+              value={performanceIndicatorsVal}
+              paragraphClass="sb-text-md"
+              listClass="sb-list-points"
+            />
+          </div>
         </div>
       </div>
     )
   });
 
   // Slide 2: Phase 1 Starter / Warmup
-  if (starter.activity || starter.starter_activity) {
+  if (starterTeacherAct || starterLearnerAct) {
     slides.push({
       id: 'starter',
       type: 'activity',
       tag: 'PHASE 1: WARMUP & STARTER',
-      badge: `${starter.duration || 10} Mins`,
+      badge: `${getVal('phases.phase_1_starter.duration', starter.duration || 10)} Mins`,
       title: 'Warmup & Prior Knowledge Check',
       content: (
         <div className="sb-activity-box">
-          <div className="sb-hero-callout">
-            <h3>Warmup Activity</h3>
-            <p className="sb-text-lg">{safeText(starter.activity || starter.starter_activity)}</p>
-          </div>
-          {starter.key_question && (
+          {starterTeacherAct && (
+            <div className="sb-hero-callout">
+              <h3>Warmup Activity</h3>
+              <RichText value={starterTeacherAct} paragraphClass="sb-text-lg" listClass="sb-list-points" />
+            </div>
+          )}
+          {starterLearnerAct && (
             <div className="sb-question-card">
-              <span className="sb-q-label">Starter Reflection Question:</span>
-              <p className="sb-q-text">"{safeText(starter.key_question)}"</p>
+              <span className="sb-q-label">Learner Task / Starter Check:</span>
+              <RichText value={starterLearnerAct} paragraphClass="sb-q-text" listClass="sb-list-points" />
             </div>
           )}
         </div>
@@ -179,8 +205,39 @@ export default function SmartboardPresenter({ planData, onClose }) {
     });
   }
 
-  // Slide 3: Key Definitions & Study Notes
-  if (studyNotes.key_words || studyNotes.definitions || phases.detailed_student_notes) {
+  // Slide 3+: Structured Learner Notes (Board Notes)
+  const noteData = editor && typeof editor.note === 'function'
+    ? editor.note('phases.detailed_student_notes')
+    : normaliseNoteShape(phases.detailed_student_notes || studyNotes);
+
+  if (noteData && noteData.sections && noteData.sections.length > 0) {
+    noteData.sections.forEach((sec, idx) => {
+      slides.push({
+        id: `board_note_${idx}`,
+        type: 'vocabulary',
+        tag: `LEARNER STUDY NOTES (${idx + 1} of ${noteData.sections.length})`,
+        title: safeText(sec.heading || `Section ${idx + 1}: Key Notes`),
+        content: (
+          <div className="sb-vocab-grid">
+            <div className="sb-vocab-card sb-vocab-card--full">
+              <h4 className="sb-vocab-term">{safeText(sec.heading || 'Board Notes')}</h4>
+              <div className="sb-vocab-def">
+                {sec.points && sec.points.length > 0 ? (
+                  sec.points.map((pt, pIdx) => (
+                    <div key={pIdx} className="mb-2">
+                      <RichText value={pt} paragraphClass="sb-text-lg" listClass="sb-list-points" />
+                    </div>
+                  ))
+                ) : (
+                  <RichText value={sec.heading} paragraphClass="sb-text-lg" listClass="sb-list-points" />
+                )}
+              </div>
+            </div>
+          </div>
+        )
+      });
+    });
+  } else if (studyNotes.key_words || studyNotes.definitions) {
     const keyWords = studyNotes.key_words || [];
     slides.push({
       id: 'vocabulary',
@@ -189,19 +246,17 @@ export default function SmartboardPresenter({ planData, onClose }) {
       title: 'Key Terms & Definitions',
       content: (
         <div className="sb-vocab-grid">
-          {keyWords.length > 0 ? (
-            keyWords.map((kw, i) => (
-              <div key={i} className="sb-vocab-card">
-                <h4 className="sb-vocab-term">{typeof kw === 'object' ? kw.term : kw}</h4>
-                <p className="sb-vocab-def">{typeof kw === 'object' ? safeText(kw.definition) : 'Essential vocabulary for this lesson.'}</p>
+          {keyWords.map((kw, i) => (
+            <div key={i} className="sb-vocab-card">
+              <h4 className="sb-vocab-term">{typeof kw === 'object' ? kw.term : kw}</h4>
+              <div className="sb-vocab-def">
+                <RichText
+                  value={typeof kw === 'object' ? kw.definition : 'Essential vocabulary for this lesson.'}
+                  paragraphClass="sb-text-md"
+                />
               </div>
-            ))
-          ) : (
-            <div className="sb-vocab-card sb-vocab-card--full">
-              <h4 className="sb-vocab-term">Learner Study Notes</h4>
-              <p className="sb-vocab-def">{safeText(studyNotes.rule_or_concept || phases.detailed_student_notes, 'Review core principles with the class.')}</p>
             </div>
-          )}
+          ))}
         </div>
       )
     });
@@ -210,22 +265,29 @@ export default function SmartboardPresenter({ planData, onClose }) {
   // Slide 4+: Main Teaching Activities (Phase 2)
   if (mainActs.length > 0) {
     mainActs.forEach((act, idx) => {
+      const actTitle = getVal(`phases.phase_2_main_activities[${idx}].title`, act.title || act.step_name || `Main Activity ${idx + 1}`);
+      const teacherAct = getVal(`phases.phase_2_main_activities[${idx}].teacher_activities`, act.teacher_activities || act.teacher_activity || act.description || '');
+      const learnerAct = getVal(`phases.phase_2_main_activities[${idx}].learner_activities`, act.learner_activities || act.learner_activity || '');
+      const duration = getVal(`phases.phase_2_main_activities[${idx}].duration`, act.duration || 15);
+
       slides.push({
         id: `main_act_${idx}`,
         type: 'teaching',
         tag: `PHASE 2: MAIN ACTIVITY (${idx + 1} of ${mainActs.length})`,
-        badge: `${act.duration || 15} Mins`,
-        title: act.title || act.step_name || `Main Concept ${idx + 1}`,
+        badge: `${duration} Mins`,
+        title: safeText(actTitle),
         content: (
           <div className="sb-teaching-container">
-            <div className="sb-activity-step">
-              <h4>Teacher Guidance & Classroom Activity</h4>
-              <p className="sb-text-lg">{safeText(act.teacher_activity || act.description || act)}</p>
-            </div>
-            {act.learner_activity && (
+            {teacherAct && (
+              <div className="sb-activity-step">
+                <h4>Teacher Guidance & Demonstration</h4>
+                <RichText value={teacherAct} paragraphClass="sb-text-lg" listClass="sb-list-points" />
+              </div>
+            )}
+            {learnerAct && (
               <div className="sb-learner-step">
                 <h4>Learner Task</h4>
-                <p className="sb-text-md">{safeText(act.learner_activity)}</p>
+                <RichText value={learnerAct} paragraphClass="sb-text-md" listClass="sb-list-points" />
               </div>
             )}
             {act.assessment_check && (
@@ -240,8 +302,12 @@ export default function SmartboardPresenter({ planData, onClose }) {
     });
   }
 
-  // Slide: Formative Assessment / Exit Ticket Questions
-  const questions = overview.formative_assessment_questions || studyNotes.self_test_questions || reflection.questions || [];
+  // Slide 5: Formative Assessment / Exit Ticket Questions
+  const rawQuestions = reflection.formative_assessment_questions || overview.formative_assessment_questions || studyNotes.self_test_questions || reflection.questions || [];
+  const questions = editor && typeof editor.list === 'function'
+    ? editor.list('phases.phase_3_reflection.formative_assessment_questions', rawQuestions)
+    : rawQuestions;
+
   if (Array.isArray(questions) && questions.length > 0) {
     slides.push({
       id: 'assessment',
@@ -252,7 +318,7 @@ export default function SmartboardPresenter({ planData, onClose }) {
         <div className="sb-questions-list">
           {questions.map((q, qIdx) => {
             const isObj = typeof q === 'object' && q !== null;
-            const qText = isObj ? q.question : safeText(q);
+            const qText = isObj ? q.question : q;
             const aText = isObj ? q.answer : null;
             const isRevealed = !!revealedAnswers[qIdx];
 
@@ -260,7 +326,9 @@ export default function SmartboardPresenter({ planData, onClose }) {
               <div key={qIdx} className="sb-interactive-q-card">
                 <div className="sb-q-header">
                   <span className="sb-q-num">Question {qIdx + 1}</span>
-                  <p className="sb-q-prompt">{safeText(qText)}</p>
+                  <div className="sb-q-prompt">
+                    <RichText value={qText} paragraphClass="sb-text-lg" listClass="sb-list-points" />
+                  </div>
                 </div>
                 {aText && (
                   <div className="sb-q-answer-area">
@@ -274,7 +342,8 @@ export default function SmartboardPresenter({ planData, onClose }) {
                     </button>
                     {isRevealed && (
                       <div className="sb-answer-box">
-                        <strong>Model Answer:</strong> {safeText(aText)}
+                        <strong>Model Answer:</strong>
+                        <RichText value={aText} paragraphClass="sb-text-md" />
                       </div>
                     )}
                   </div>
@@ -287,7 +356,10 @@ export default function SmartboardPresenter({ planData, onClose }) {
     });
   }
 
-  // Slide Final: Summary & Conclusion
+  // Slide Final: Summary & Homework
+  const summaryVal = getVal('phases.phase_3_reflection.reflection_or_summary', reflection.reflection_or_summary || studyNotes.summary || 'Ensure all learners copy key concepts into their exercise books before end of session.');
+  const homeworkVal = getVal('homework_or_project', overview.homework_or_project || '');
+
   slides.push({
     id: 'summary',
     type: 'summary',
@@ -297,12 +369,12 @@ export default function SmartboardPresenter({ planData, onClose }) {
       <div className="sb-summary-container">
         <div className="sb-summary-card">
           <h3>Key Lesson Takeaways</h3>
-          <p className="sb-text-lg">{safeText(reflection.reflection_or_summary || studyNotes.summary, 'Ensure all learners copy key concepts into their exercise books before end of session.')}</p>
+          <RichText value={summaryVal} paragraphClass="sb-text-lg" listClass="sb-list-points" />
         </div>
-        {overview.homework_or_project && (
+        {homeworkVal && (
           <div className="sb-homework-card">
             <h3>Homework / Independent Task</h3>
-            <p className="sb-text-md">{safeText(overview.homework_or_project)}</p>
+            <RichText value={homeworkVal} paragraphClass="sb-text-md" listClass="sb-list-points" />
           </div>
         )}
       </div>

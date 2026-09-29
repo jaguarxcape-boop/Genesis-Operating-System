@@ -1,0 +1,162 @@
+﻿############ VIEWPORT 425px ############
+DOC_SCROLL_W=425
+
+== 1. ROSTER TABLE (teacher must see Score box + Abs tick) ==
+  wrapper: box=712  content=712  hidden=0  right=753/vw425
+  table  : box=712  content=712  hidden=0  right=753/vw425
+  -&gt; table is 712px wide but only 712px is visible: 0% hidden behind a horizontal swipe
+  -&gt; score input left=569 right=649  *** OFF-SCREEN (must swipe to reach it) ***
+
+== 2. SEARCH BAR (type-in area vs student counter) ==
+  input right=372   badge left=298   overlap=74px
+
+== 3. QUICK-TAP KEYPAD RAIL ==
+  rail  : box=712  content=710  hidden=0  right=753/vw425
+  keypad strip: visible=256 content=644 hidden=388
+  rail overflowX=visible position=sticky top=auto bottom=0px flexDir=row
+  last keypad btn "Clr" right=1124  rail right=753  *** CLIPPED ***
+
+== 4. FOOTER ACTIONS (Delete Test / Save All Scores) ==
+  footer: box=712  content=712  hidden=0  right=753/vw425
+  justify=space-between wrap=nowrap
+   [0] "Delete Test" w=98 right=139
+   [1] "Save All Scores (3 Unsaved)" w=240 right=753  *** OFF-SCREEN ***
+
+== 5. TOOLBAR (Set All / Clear / Save Marks) ==
+  toolbar: box=365  content=365  hidden=0  right=753/vw425
+   [0] "Set All 7" w=67 h=38 right=455  *** OFF-SCREEN ***
+   [1] "Set All 10" w=74 h=38 right=537  *** OFF-SCREEN ***
+   [2] "Clear" w=49 h=38 right=594  *** OFF-SCREEN ***
+   [3] "Save Marks (3)" w=151 h=40 right=753  *** OFF-SCREEN ***
+
+== 6. TOUCH TARGETS under 44x44 (UI_SYSTEM.md Ã‚Â§7) ==
+   btn-daily btn-daily-capture "Smart CaptureðŸ”’" 173x40
+   btn-daily btn-daily-accent "Push to Official" 190x40
+   btn-daily btn-daily-primary "New Daily Test" 153x40
+   btn-mini-quick "Set All 7" 67x38
+   btn-mini-quick "Set All 10" 74x38
+   btn-mini-quick "Clear" 49x38
+   btn-daily btn-daily-primary btn-has-unsaved "Save Marks (3)" 151x40
+   INPUT "" 13x13
+   INPUT "" 13x13
+   INPUT "" 13x13
+   INPUT "" 13x13
+   INPUT "" 13x13
+   INPUT "" 13x13
+   INPUT "" 13x13
+   INPUT "" 13x13
+   INPUT "" 13x13
+   INPUT "" 13x13
+   btn-target-nav "" 32x32
+   btn-target-nav "" 32x32
+   btn-mini-quick btn-delete-test "Delete Test" 98x38
+
+========
+
+############ VIEWPORT 375px ############
+DOC_SCROLL_W=375
+
+== 1. ROSTER TABLE (teacher must see Score box + Abs tick) ==
+  wrapper: box=712  content=712  hidden=0  right=745/vw375
+  table  : box=712  content=712  hidden=0  right=745/vw375
+  -&gt; table is 712px wide but only 712px is visible: 0% hidden behind a horizontal swipe
+  -&gt; score input left=561 right=641  *** OFF-SCREEN (must swipe to reach it) ***
+
+== 2. SEARCH BAR (type-in area vs student counter) ==
+  input right=364   badge left=290   overlap=74px
+
+== 3. QUICK-TAP KEYPAD RAIL ==
+  rail  : box=712  content=710  hidden=0  right=745/vw375
+  keypad strip: visible=256 content=644 hidden=388
+  rail overflowX=visible position=sticky top=auto bottom=0px flexDir=row
+  last keypad btn "Clr" right=1116  rail right=745  *** CLIPPED ***
+
+== 4. FOOTER ACTIONS (Delete Test / Save All Scores) ==
+  footer: box=712  content=712  hidden=0  right=745/vw375
+  justify=space-between wrap=nowrap
+   [0] "Delete Test" w=98 right=131
+   [1] "Save All Scores (3 Unsaved)" w=240 right=745  *** OFF-SCREEN ***
+
+== 5. TOOLBAR (Set All / Clear / Save Marks) ==
+  toolbar: box=365  content=365  hidden=0  right=745/vw375
+   [0] "Set All 7" w=67 h=38 right=447  *** OFF-SCREEN ***
+   [1] "Set All 10" w=74 h=38 right=529  *** OFF-SCREEN ***
+   [2] "Clear" w=49 h=38 right=586  *** OFF-SCREEN ***
+   [3] "Save Marks (3)" w=151 h=40 right=745  *** OFF-SCREEN ***
+
+== 6. TOUCH TARGETS under 44x44 (UI_SYSTEM.md Ã‚Â§7) ==
+   btn-daily btn-daily-capture "Smart CaptureðŸ”’" 173x40
+   btn-daily btn-daily-accent "Push to Official" 190x40
+   btn-daily btn-daily-primary "New Daily Test" 153x40
+   btn-mini-quick "Set All 7" 67x38
+   btn-mini-quick "Set All 10" 74x38
+   btn-mini-quick "Clear" 49x38
+   btn-daily btn-daily-primary btn-has-unsaved "Save Marks (3)" 151x40
+   INPUT "" 13x13
+   INPUT "" 13x13
+   INPUT "" 13x13
+   INPUT "" 13x13
+   INPUT "" 13x13
+   INPUT "" 13x13
+   INPUT "" 13x13
+   INPUT "" 13x13
+   INPUT "" 13x13
+   INPUT "" 13x13
+   btn-target-nav "" 32x32
+   btn-target-nav "" 32x32
+   btn-mini-quick btn-delete-test "Delete Test" 98x38
+
+========
+
+############ VIEWPORT 320px ############
+DOC_SCROLL_W=320
+
+== 1. ROSTER TABLE (teacher must see Score box + Abs tick) ==
+  wrapper: box=712  content=712  hidden=0  right=745/vw320
+  table  : box=712  content=712  hidden=0  right=745/vw320
+  -&gt; table is 712px wide but only 712px is visible: 0% hidden behind a horizontal swipe
+  -&gt; score input left=561 right=641  *** OFF-SCREEN (must swipe to reach it) ***
+
+== 2. SEARCH BAR (type-in area vs student counter) ==
+  input right=364   badge left=290   overlap=74px
+
+== 3. QUICK-TAP KEYPAD RAIL ==
+  rail  : box=712  content=710  hidden=0  right=745/vw320
+  keypad strip: visible=256 content=644 hidden=388
+  rail overflowX=visible position=sticky top=auto bottom=0px flexDir=row
+  last keypad btn "Clr" right=1116  rail right=745  *** CLIPPED ***
+
+== 4. FOOTER ACTIONS (Delete Test / Save All Scores) ==
+  footer: box=712  content=712  hidden=0  right=745/vw320
+  justify=space-between wrap=nowrap
+   [0] "Delete Test" w=98 right=131
+   [1] "Save All Scores (3 Unsaved)" w=240 right=745  *** OFF-SCREEN ***
+
+== 5. TOOLBAR (Set All / Clear / Save Marks) ==
+  toolbar: box=365  content=365  hidden=0  right=745/vw320
+   [0] "Set All 7" w=67 h=38 right=447  *** OFF-SCREEN ***
+   [1] "Set All 10" w=74 h=38 right=529  *** OFF-SCREEN ***
+   [2] "Clear" w=49 h=38 right=586  *** OFF-SCREEN ***
+   [3] "Save Marks (3)" w=151 h=40 right=745  *** OFF-SCREEN ***
+
+== 6. TOUCH TARGETS under 44x44 (UI_SYSTEM.md Ã‚Â§7) ==
+   btn-daily btn-daily-capture "Smart CaptureðŸ”’" 173x40
+   btn-daily btn-daily-accent "Push to Official" 190x40
+   btn-daily btn-daily-primary "New Daily Test" 153x40
+   btn-mini-quick "Set All 7" 67x38
+   btn-mini-quick "Set All 10" 74x38
+   btn-mini-quick "Clear" 49x38
+   btn-daily btn-daily-primary btn-has-unsaved "Save Marks (3)" 151x40
+   INPUT "" 13x13
+   INPUT "" 13x13
+   INPUT "" 13x13
+   INPUT "" 13x13
+   INPUT "" 13x13
+   INPUT "" 13x13
+   INPUT "" 13x13
+   INPUT "" 13x13
+   INPUT "" 13x13
+   INPUT "" 13x13
+   btn-target-nav "" 32x32
+   btn-target-nav "" 32x32
+   btn-mini-quick btn-delete-test "Delete Test" 98x38

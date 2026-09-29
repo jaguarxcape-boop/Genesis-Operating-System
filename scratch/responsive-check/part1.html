@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Daily Assessment responsive probe</title>
+<!-- REAL stylesheets from the app (not copies) -->
+<link rel="stylesheet" href="../../PortalFrontEnd/src/styles/variables.css" />
+<link rel="stylesheet" href="../../PortalFrontEnd/src/pages/Staff/DailyAssessments/DailyAssessmentManager.css" />
+<style>
+  html, body { margin: 0; padding: 0; }
+  body { background: #020617; color: #f8fafc; font-family: 'Segoe UI', Tahoma, sans-serif; }
+  .shell { display: flex; flex-direction: column; min-height: 100dvh; }
+  /* replicates .layout-content (Layout.css) */
+  .layout-content {
+    flex: 1; padding: 1.5rem; overflow-y: auto; overflow-x: hidden;
+    display: flex; flex-direction: column; gap: 1rem;
+  }
+  .layout-content > * { min-width: 0; width: 100%; }
+  @media (max-width: 1024px) { .layout-content { padding: 1rem; } }
+  @media (max-width: 768px)  { .layout-content { padding: 1rem; } }
+  @media (max-width: 400px)  { .layout-content { padding: 0.5rem; } }
+  #probe {
+    position: fixed; left: 0; top: 0; z-index: 99999;
+    background: #000; color: #0f0; font: 11px/1.35 monospace;
+    white-space: pre; padding: 6px 8px; border-bottom: 2px solid #0f0;
+  }
+</style>
+</head>
+<body>
+<pre id="probe">measuring...</pre>
+<div class="shell">
+<div class="layout-content">
+<!-- ===== BEGIN replica of DailyAssessmentManager render ===== -->
+<div class="daily-assessment-container">
+
+  <div class="daily-header-card">
+    <div class="daily-header-left">
+      <div class="daily-header-icon"><svg width="22" height="22"></svg></div>
+      <div class="daily-header-titles">
+        <h2>Daily Classroom Assessments</h2>
+        <p>Administer rapid quizzes, track immediate topic mastery, and push aggregates directly into official SBA.</p>
+      </div>
+    </div>
+    <div class="daily-header-actions">
+      <button class="btn-daily btn-daily-capture"><svg width="16" height="16"></svg>Smart Capture<span class="capture-lock">&#128274;</span></button>
+      <button class="btn-daily btn-daily-accent"><svg width="16" height="16"></svg>Push to Official SBA</button>
+      <button class="btn-daily btn-daily-primary"><svg width="16" height="16"></svg>New Daily Test</button>
+    </div>
+  </div>
+
+  <div class="daily-stat-strip">
+    <div class="stat-tile"><span class="st-value">12</span><span class="st-label">Tests Recorded</span><span class="st-sub">3 in the last 7 days</span></div>
+    <div class="stat-tile"><span class="st-value">318</span><span class="st-label">Marks Captured</span><span class="st-sub">of 384 possible</span></div>
+    <div class="stat-tile"><span class="st-value">64%<span class="st-trend up"><svg width="13" height="13"></svg>6%</span></span><span class="st-label">Class Average</span><span class="st-sub">weighted across 9 scored tests</span></div>
+    <button type="button" class="stat-tile st-alert"><span class="st-value">3</span><span class="st-label">Awaiting Marks</span><span class="st-sub">Tap to open the oldest</span></button>
+    <div class="stat-tile"><span class="st-value st-strong">88%</span><span class="st-label">Strongest Test</span><span class="st-sub">Indices Drill 1</span></div>
+    <div class="stat-tile"><span class="st-value st-weak">31%</span><span class="st-label">Needs Attention</span><span class="st-sub">Surds Pop Quiz</span></div>
+  </div>
+
+  <div class="daily-stat-footnote">
+    <span>Last test: 2 days ago</span>
+    <span class="stf-divider"></span>
+    <span>7 of 12 mapped to official SBA</span>
+    <span class="stf-divider"></span>
+    <span class="stf-chip">class test &middot; 6</span>
+    <span class="stf-chip">homework &middot; 3</span>
+    <span class="stf-chip">pop quiz &middot; 3</span>
+  </div>

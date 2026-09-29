@@ -26,6 +26,7 @@ export default function LessonPlanner() {
   const [currentPlanId, setCurrentPlanId] = useState(null);
   const [isGenerating, setIsGenerating] = useState(false);
   const [generateError, setGenerateError] = useState(null);
+  const [lastPayload, setLastPayload] = useState(null);
 
   // Copilot Assistant State
   const [copilotLoadingAction, setCopilotLoadingAction] = useState(null);
@@ -63,6 +64,7 @@ export default function LessonPlanner() {
 
   const handleGeneratePlan = async (payload) => {
     setIsGenerating(true);
+    setLastPayload(payload);
     setActiveView('generating');
     setGenerateError(null);
 
@@ -81,7 +83,7 @@ export default function LessonPlanner() {
       loadSavedHistory(); // refresh history list in background
     } catch (err) {
       console.error('Lesson plan generation failed:', err);
-      setGenerateError(err.message || 'Failed to generate lesson note. Please try again.');
+      setGenerateError(err.message || 'Generation timed out or the AI server took too long. Please try again.');
       setActiveView('selector');
     } finally {
       setIsGenerating(false);
@@ -277,17 +279,33 @@ export default function LessonPlanner() {
               <span>Structuring reflection, plenary & printable layout</span>
             </div>
           </div>
+
+          <div className="generating-cancel-wrap mt-4">
+            <button
+              type="button"
+              className="btn-cancel-generating"
+              onClick={() => {
+                setIsGenerating(false);
+                setActiveView('selector');
+              }}
+            >
+              Cancel and return to editor
+            </button>
+          </div>
         </div>
       )}
 
-      {/* View 2: Curriculum Selector */}
-      {activeView === 'selector' && (
+      {/* View 2: Curriculum Selector (kept mounted to preserve all teacher configuration across timeouts/retries) */}
+      <div style={{ display: activeView === 'selector' ? 'block' : 'none' }}>
         <CurriculumSelector
           onGenerate={handleGeneratePlan}
           onTreeLoaded={setCurriculumMeta}
           isGenerating={isGenerating}
+          generateError={generateError}
+          onClearError={() => setGenerateError(null)}
+          onRetry={() => lastPayload && handleGeneratePlan(lastPayload)}
         />
-      )}
+      </div>
 
       {/* View 3: 3-Pane Modular Teaching Workspace View */}
       {activeView === 'viewer' && (

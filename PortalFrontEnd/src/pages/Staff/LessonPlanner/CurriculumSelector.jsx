@@ -1,95 +1,131 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import {
-  BookOpen, 
-  Layers, 
-  Target, 
-  Award, 
-  Sparkles, 
-  Clock, 
-  Users, 
-  FileText, 
-  CheckCircle2, 
+  BookOpen,
+  Layers,
+  Target,
+  Award,
+  Sparkles,
+  Clock,
+  Users,
+  FileText,
+  CheckCircle2,
   AlertCircle,
   HelpCircle,
   ChevronDown,
-  RefreshCw
+  RefreshCw,
+  Bot,
+  Check,
+  Edit3,
+  ClipboardList,
+  ArrowRight,
+  ArrowLeft,
+  GraduationCap
 } from 'lucide-react';
 import { fetchCurriculumCatalog, fetchCurriculumTree } from '../../../api/staff/lessons';
+import './CurriculumSelector.css';
 
-export default function CurriculumSelector({ onGenerate, onTreeLoaded, isGenerating }) {
+const DRAFT_STORAGE_KEY = 'genesis_learner_plan_draft';
+
+const loadSavedDraft = () => {
+  try {
+    const raw = sessionStorage.getItem(DRAFT_STORAGE_KEY);
+    return raw ? JSON.parse(raw) : null;
+  } catch (err) {
+    console.warn('Failed to parse learner plan draft:', err);
+    return null;
+  }
+};
+
+export default function CurriculumSelector({
+  onGenerate,
+  onTreeLoaded,
+  isGenerating,
+  generateError,
+  onClearError,
+  onRetry
+}) {
+  const initialDraft = useMemo(() => loadSavedDraft(), []);
+
+  // Wizard Step: 1 (Goal) -> 2 (Experience) -> 3 (Preferences) -> 4 (Review)
+  const [activeStep, setActiveStep] = useState(initialDraft?.activeStep || 1);
+
   const [catalog, setCatalog] = useState(null);
-  // No defaults: the teacher picks a class first, then a subject seeded for it.
-  const [selectedSubject, setSelectedSubject] = useState('');
-  const [selectedLevel, setSelectedLevel] = useState('');
+  const [selectedSubject, setSelectedSubject] = useState(initialDraft?.selectedSubject || '');
+  const [selectedLevel, setSelectedLevel] = useState(initialDraft?.selectedLevel || '');
   const [treeData, setTreeData] = useState(null);
   const [loadingTree, setLoadingTree] = useState(false);
   const [loadingCatalog, setLoadingCatalog] = useState(true);
   const [treeError, setTreeError] = useState(null);
 
   // Cascading Selection State
-  const [selectedStrandCode, setSelectedStrandCode] = useState('');
-  const [selectedSubStrandCode, setSelectedSubStrandCode] = useState('');
-  const [selectedContentStandardCode, setSelectedContentStandardCode] = useState('');
-  const [selectedIndicatorCode, setSelectedIndicatorCode] = useState('');
+  const [selectedStrandCode, setSelectedStrandCode] = useState(initialDraft?.selectedStrandCode || '');
+  const [selectedSubStrandCode, setSelectedSubStrandCode] = useState(initialDraft?.selectedSubStrandCode || '');
+  const [selectedContentStandardCode, setSelectedContentStandardCode] = useState(initialDraft?.selectedContentStandardCode || '');
+  const [selectedIndicatorCode, setSelectedIndicatorCode] = useState(initialDraft?.selectedIndicatorCode || '');
 
   // Lesson Configuration State
-  const [weekNumber, setWeekNumber] = useState(1);
-  const [durationMinutes, setDurationMinutes] = useState(60);
-  const [classSize, setClassSize] = useState(35);
-  const [teacherNotes, setTeacherNotes] = useState('');
-  // 'lesson_plan' → the formal GES 3-phase plan (teacher-facing).
-  // 'learner_notes' → study notes for the learners' exercise books.
-  // Without an explicit choice the engine always returns the lesson plan, whose
-  // teaching steps are what a teacher asking for "notes for the learners" sees.
-  const [docType, setDocType] = useState('lesson_plan');
+  const [weekNumber, setWeekNumber] = useState(initialDraft?.weekNumber || 1);
+  const [lessonNumber, setLessonNumber] = useState(initialDraft?.lessonNumber || 1);
+  const [totalLessons, setTotalLessons] = useState(initialDraft?.totalLessons || 1);
+  const [targetPerformanceIndicator, setTargetPerformanceIndicator] = useState(initialDraft?.targetPerformanceIndicator || '');
+  const [durationMinutes, setDurationMinutes] = useState(initialDraft?.durationMinutes || 60);
+  const [classSize, setClassSize] = useState(initialDraft?.classSize || 35);
+  const [teacherNotes, setTeacherNotes] = useState(initialDraft?.teacherNotes || '');
+  const [docType, setDocType] = useState(initialDraft?.docType || 'lesson_plan');
 
-  // 1. Fetch catalog (available pairs) once, then the tree for the selection.
-  // Reset the cascade whenever subject/level changes so strands from the
-  // previous pair can never linger.
-  const loadTree = async (subject, level) => {
-    setLoadingTree(true);
-    setTreeError(null);
-    try {
-      const data = await fetchCurriculumTree({ subject, level });
-      setTreeData(data);
-      // Lift the authoritative curriculum counts so the page header and this
-      // selector cannot disagree about what the syllabus contains.
-      if (onTreeLoaded) onTreeLoaded(data?.meta || null);
-    } catch (err) {
-      console.error('Failed to load curriculum tree:', err);
-      setTreeError(err.message || 'Failed to load NaCCA curriculum data. Please check connection.');
-    } finally {
-      setLoadingTree(false);
+  const [isEditingObjective, setIsEditingObjective] = useState(false);
+  const [objectiveApplied, setObjectiveApplied] = useState(Boolean(initialDraft?.targetPerformanceIndicator));
+
+  // If parent reports a generation error / timeout, ensure user is on Step 4 to review and retry
+  useEffect(() => {
+    if (generateError) {
+      setActiveStep(4);
     }
-  };
+  }, [generateError]);
 
-  const resetCascade = () => {
-    setSelectedStrandCode('');
-    setSelectedSubStrandCode('');
-    setSelectedContentStandardCode('');
-    setSelectedIndicatorCode('');
-  };
+  // Persist draft to sessionStorage so no data is ever lost on timeout, reload, or crash
+  useEffect(() => {
+    try {
+      const draft = {
+        activeStep,
+        selectedLevel,
+        selectedSubject,
+        selectedStrandCode,
+        selectedSubStrandCode,
+        selectedContentStandardCode,
+        selectedIndicatorCode,
+        weekNumber,
+        lessonNumber,
+        totalLessons,
+        targetPerformanceIndicator,
+        durationMinutes,
+        classSize,
+        teacherNotes,
+        docType,
+      };
+      sessionStorage.setItem(DRAFT_STORAGE_KEY, JSON.stringify(draft));
+    } catch (e) {
+      // storage quota or private mode fail-safe
+    }
+  }, [
+    activeStep,
+    selectedLevel,
+    selectedSubject,
+    selectedStrandCode,
+    selectedSubStrandCode,
+    selectedContentStandardCode,
+    selectedIndicatorCode,
+    weekNumber,
+    lessonNumber,
+    totalLessons,
+    targetPerformanceIndicator,
+    durationMinutes,
+    classSize,
+    teacherNotes,
+    docType,
+  ]);
 
-  // Subjects seeded for the chosen class (level-first ordering).
-  const levelOptions = useMemo(
-    () => (catalog?.levels?.length ? catalog.levels : []),
-    [catalog]
-  );
-  const subjectOptions = useMemo(() => {
-    if (!selectedLevel || !Array.isArray(catalog?.pairs)) return [];
-    const subjectsForLevel = catalog.pairs
-      .filter((p) => p.level === selectedLevel)
-      .map((p) => p.subject);
-    return Array.from(new Set(subjectsForLevel));
-  }, [catalog, selectedLevel]);
-
-  const handleLevelChange = (e) => {
-    setSelectedLevel(e.target.value);
-    // The subject list belongs to the class: a subject from another class
-    // must never survive the switch.
-    setSelectedSubject('');
-  };
-
+  // Fetch catalog on mount
   useEffect(() => {
     let cancelled = false;
     (async () => {
@@ -108,76 +144,244 @@ export default function CurriculumSelector({ onGenerate, onTreeLoaded, isGenerat
     return () => { cancelled = true; };
   }, []);
 
+  // Load Tree when subject/level changes
+  const loadTree = async (subject, level) => {
+    setLoadingTree(true);
+    setTreeError(null);
+    try {
+      const data = await fetchCurriculumTree({ subject, level });
+      setTreeData(data);
+      if (onTreeLoaded) onTreeLoaded(data?.meta || null);
+    } catch (err) {
+      console.error('Failed to load curriculum tree:', err);
+      setTreeError(err.message || 'Failed to load NaCCA curriculum data. Please check connection.');
+    } finally {
+      setLoadingTree(false);
+    }
+  };
+
   useEffect(() => {
-    resetCascade();
-    setTreeData(null);
-    if (onTreeLoaded) onTreeLoaded(null);
     if (selectedSubject && selectedLevel) {
       loadTree(selectedSubject, selectedLevel);
     } else {
+      setTreeData(null);
       setLoadingTree(false);
       setTreeError(null);
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [selectedSubject, selectedLevel]);
 
-  // 2. Cascading Lookups
+  const levelOptions = useMemo(
+    () => (catalog?.levels?.length ? catalog.levels : []),
+    [catalog]
+  );
+
+  const subjectOptions = useMemo(() => {
+    if (!selectedLevel || !Array.isArray(catalog?.pairs)) return [];
+    const subjectsForLevel = catalog.pairs
+      .filter((p) => p.level === selectedLevel)
+      .map((p) => p.subject);
+    return Array.from(new Set(subjectsForLevel));
+  }, [catalog, selectedLevel]);
+
+  const handleLevelChange = (e) => {
+    setSelectedLevel(e.target.value);
+    setSelectedSubject('');
+    setSelectedStrandCode('');
+    setSelectedSubStrandCode('');
+    setSelectedContentStandardCode('');
+    setSelectedIndicatorCode('');
+    setTargetPerformanceIndicator('');
+    setObjectiveApplied(false);
+    if (onClearError) onClearError();
+  };
+
+  const handleSubjectChange = (e) => {
+    setSelectedSubject(e.target.value);
+    setSelectedStrandCode('');
+    setSelectedSubStrandCode('');
+    setSelectedContentStandardCode('');
+    setSelectedIndicatorCode('');
+    setTargetPerformanceIndicator('');
+    setObjectiveApplied(false);
+    if (onClearError) onClearError();
+  };
+
+  // Cascading Lookups
   const currentStrand = useMemo(() => {
     if (!treeData || !selectedStrandCode) return null;
-    return treeData.strands.find(s => s.code === selectedStrandCode) || null;
+    return treeData.strands?.find(s => s.code === selectedStrandCode) || null;
   }, [treeData, selectedStrandCode]);
 
   const currentSubStrand = useMemo(() => {
     if (!currentStrand || !selectedSubStrandCode) return null;
-    return currentStrand.sub_strands.find(ss => ss.code === selectedSubStrandCode) || null;
+    return currentStrand.sub_strands?.find(ss => ss.code === selectedSubStrandCode) || null;
   }, [currentStrand, selectedSubStrandCode]);
 
+  // The indicator dropdown lists every indicator grouped by content standard
+  // (via <optgroup>), so the user selects an indicator directly. There is no
+  // separate content-standard picker in the UI, so derive the parent content
+  // standard from the selected indicator rather than requiring a
+  // selectedContentStandardCode that is never set.
   const currentContentStandard = useMemo(() => {
-    if (!currentSubStrand || !selectedContentStandardCode) return null;
-    return currentSubStrand.content_standards.find(cs => cs.code === selectedContentStandardCode) || null;
-  }, [currentSubStrand, selectedContentStandardCode]);
+    if (!currentSubStrand || !selectedIndicatorCode) return null;
+    return (
+      currentSubStrand.content_standards?.find((cs) =>
+        cs.indicators?.some((ind) => ind.code === selectedIndicatorCode)
+      ) || null
+    );
+  }, [currentSubStrand, selectedIndicatorCode]);
 
   const currentIndicator = useMemo(() => {
     if (!currentContentStandard || !selectedIndicatorCode) return null;
-    return currentContentStandard.indicators.find(ind => ind.code === selectedIndicatorCode) || null;
+    return currentContentStandard.indicators?.find(ind => ind.code === selectedIndicatorCode) || null;
   }, [currentContentStandard, selectedIndicatorCode]);
 
-  // Handlers for cascading resets
+  // Formulate AI suggested objective
+  const aiSuggestedObjective = useMemo(() => {
+    if (!currentIndicator) return '';
+    if (currentIndicator.exemplars && currentIndicator.exemplars.length > 0) {
+      const topEx = currentIndicator.exemplars[0].replace(/^[-•*]\s*/, '');
+      return `By the end of this lesson, the learner will be able to ${topEx.charAt(0).toLowerCase() + topEx.slice(1)}`;
+    }
+    return `By the end of this lesson, the learner will be able to demonstrate mastery of: ${currentIndicator.description}`;
+  }, [currentIndicator]);
+
+  // When an indicator is chosen, set default objective suggestion
+  useEffect(() => {
+    if (currentIndicator && !targetPerformanceIndicator) {
+      setTargetPerformanceIndicator(aiSuggestedObjective);
+      setObjectiveApplied(true);
+    }
+  }, [currentIndicator, aiSuggestedObjective, targetPerformanceIndicator]);
+
+  // Dynamic lesson options based on indicator exemplars
+  const dynamicLessonOptions = useMemo(() => {
+    if (!currentIndicator) return [];
+    const exemplars = currentIndicator.exemplars || [];
+    const count = exemplars.length;
+
+    if (count === 0) {
+      return [{
+        value: '1/1',
+        lessonNumber: 1,
+        totalLessons: 1,
+        label: 'Lesson 1 of 1 (Single Standalone Lesson)',
+        performanceIndicator: '',
+      }];
+    }
+
+    if (count === 1) {
+      return [{
+        value: '1/1',
+        lessonNumber: 1,
+        totalLessons: 1,
+        label: `Lesson 1 of 1: ${exemplars[0]}`,
+        performanceIndicator: exemplars[0],
+      }];
+    }
+
+    const options = [
+      {
+        value: '1/1',
+        lessonNumber: 1,
+        totalLessons: 1,
+        label: `Single Lesson (Covering all ${count} exemplars)`,
+        performanceIndicator: '',
+      },
+    ];
+
+    exemplars.forEach((ex, idx) => {
+      const lNum = idx + 1;
+      const truncatedEx = ex.length > 55 ? ex.slice(0, 55) + '…' : ex;
+      options.push({
+        value: `${lNum}/${count}`,
+        lessonNumber: lNum,
+        totalLessons: count,
+        label: `Lesson ${lNum} of ${count}: ${truncatedEx}`,
+        performanceIndicator: ex,
+      });
+    });
+
+    if (count > 3) {
+      const half = Math.ceil(count / 2);
+      options.push(
+        {
+          value: '1/2',
+          lessonNumber: 1,
+          totalLessons: 2,
+          label: `Lesson 1 of 2 (Part 1 - First ${half} exemplars)`,
+          performanceIndicator: exemplars[0] || '',
+        },
+        {
+          value: '2/2',
+          lessonNumber: 2,
+          totalLessons: 2,
+          label: `Lesson 2 of 2 (Part 2 - Remaining ${count - half} exemplars)`,
+          performanceIndicator: exemplars[half] || '',
+        },
+      );
+    }
+
+    return options;
+  }, [currentIndicator]);
+
   const handleStrandChange = (e) => {
     setSelectedStrandCode(e.target.value);
     setSelectedSubStrandCode('');
     setSelectedContentStandardCode('');
     setSelectedIndicatorCode('');
+    if (onClearError) onClearError();
   };
 
   const handleSubStrandChange = (e) => {
     setSelectedSubStrandCode(e.target.value);
     setSelectedContentStandardCode('');
     setSelectedIndicatorCode('');
+    if (onClearError) onClearError();
   };
 
   const handleContentStandardChange = (e) => {
     setSelectedContentStandardCode(e.target.value);
     setSelectedIndicatorCode('');
+    if (onClearError) onClearError();
   };
 
   const handleIndicatorChange = (e) => {
-    setSelectedIndicatorCode(e.target.value);
+    const code = e.target.value;
+    setSelectedIndicatorCode(code);
+    setLessonNumber(1);
+    setTotalLessons(1);
+    setTargetPerformanceIndicator('');
+    setObjectiveApplied(false);
+    if (onClearError) onClearError();
   };
 
+  // Submit Handler
   const handleSubmit = (e) => {
-    e.preventDefault();
-    if (!selectedIndicatorCode) return;
+    if (e) e.preventDefault();
+    if (!selectedIndicatorCode || isGenerating) return;
+
+    if (onClearError) onClearError();
 
     onGenerate({
       indicator_code: selectedIndicatorCode,
+      subject: selectedSubject,
+      level: selectedLevel,
       mode: docType,
       week_number: Number(weekNumber) || 1,
+      lesson_number: Number(lessonNumber) || 1,
+      total_lessons: Number(totalLessons) || 1,
+      target_performance_indicator: targetPerformanceIndicator.trim(),
       duration_minutes: Number(durationMinutes) || 60,
       class_size: Number(classSize) || 35,
       teacher_notes: teacherNotes.trim(),
     });
   };
+
+  const isStep1Valid = Boolean(selectedLevel && selectedSubject && selectedIndicatorCode);
+  const isStep2Valid = Boolean(docType && durationMinutes > 0);
+  const isStep3Valid = Boolean(classSize > 0);
 
   if (loadingCatalog) {
     return (
@@ -186,425 +390,783 @@ export default function CurriculumSelector({ onGenerate, onTreeLoaded, isGenerat
           <RefreshCw className="spin-icon" size={32} />
         </div>
         <h3>Loading Official NaCCA Curriculum...</h3>
-        <p>Fetching the available classes and subjects</p>
-        {selectedLevel && selectedSubject ? (
-          <p className="text-muted mt-3">
-            Holds: <strong>{selectedLevel}</strong> / <strong>{selectedSubject}</strong>
-          </p>
-        ) : null}
+        <p>Fetching classes and subjects catalogue from Genesis repository</p>
       </div>
     );
   }
-
-  if (loadingTree) {
-    return (
-      <div className="curriculum-card loading-state" role="status" aria-live="polite">
-        <div className="spinner-orbit">
-          <RefreshCw className="spin-icon" size={32} />
-        </div>
-        <h3>Loading Official NaCCA Curriculum...</h3>
-        <p>Fetching Ghana Education Service {selectedLevel} {selectedSubject} taxonomy</p>
-      </div>
-    );
-  }
-
-  // Tree failed with class+subject selected: fall through to the final render so
-  // the dropdowns (lines 283-327) and inline error panel (lines 329-343) both
-  // stay visible — the user's class/subject choices are never cleared on failure.
-  if (treeError && selectedLevel && selectedSubject) {
-    /* fall through — render dropdowns + inline error panel together */
-  }
-
-  if (treeError && !selectedLevel) {
-    return (
-      <div className="curriculum-card error-state" role="alert">
-        <AlertCircle className="text-danger" size={40} />
-        <h3>Failed to Load Subject Catalogue</h3>
-        <p>{treeError}</p>
-        <button type="button" onClick={() => window.location.reload()} className="btn-retry">
-          <RefreshCw size={16} />
-          <span>Retry</span>
-        </button>
-      </div>
-    );
-  }
-
-  // Badge falls back to the explicit selection (tree echoes the same pair).
-  const badgeLabel = treeData?.level && treeData?.subject
-    ? `${treeData.level} ${treeData.subject}`
-    : (selectedLevel && selectedSubject ? `${selectedLevel} ${selectedSubject}` : 'No class selected');
-
-  // The strand cascade only renders once a full pair is chosen.
-  const hasPair = Boolean(selectedLevel && selectedSubject);
 
   return (
-    <div className="curriculum-selector-container">
-      {/* Top Header Banner */}
-      <div className="selector-header">
-        <div className="header-badges">
-          <span className="selector-badge selector-badge--gold">
-            {treeData?.curriculum_framework || 'NaCCA 2019 Framework'}
-          </span>
-          <span className="selector-badge selector-badge--primary">
-            {badgeLabel}
-          </span>
-          <span className="selector-badge selector-badge--outline">
-            {treeData?.meta?.indicators_count ?? '—'} Total Indicators
-          </span>
-        </div>
-        <h2 className="selector-title">
-          <BookOpen className="title-icon" size={24} />
-          Select Official Learning Indicator
-        </h2>
-        <p className="selector-subtitle">
-          First choose the class, then the subject, then a specific strand, standard, and indicator from the official GES syllabus.
-        </p>
-      </div>
-
-      {/* Class first, then subject — subject options are seeded pairs for the class.
-          Reuses .selector-grid so the pair collapses to one column on mobile
-          exactly like the strand cascade below. */}
-      <div className="selector-grid">
-        <div className="selector-field">
-          <label className="selector-label" htmlFor="curriculum-level">
-            <Layers size={16} /> 1. Class
-          </label>
-          <div className="select-wrapper">
-            <select
-              id="curriculum-level"
-              className="custom-select"
-              value={selectedLevel}
-              onChange={handleLevelChange}
-              required
-            >
-              <option value="">-- Choose Class --</option>
-              {levelOptions.map((name) => (
-                <option key={name} value={name}>{name}</option>
-              ))}
-            </select>
-            <ChevronDown className="select-arrow" size={16} />
-          </div>
-        </div>
-        <div className="selector-field">
-          <label className="selector-label" htmlFor="curriculum-subject">
-            <BookOpen size={16} /> 2. Subject
-          </label>
-          <div className="select-wrapper">
-            <select
-              id="curriculum-subject"
-              className="custom-select"
-              value={selectedSubject}
-              onChange={(e) => setSelectedSubject(e.target.value)}
-              disabled={!selectedLevel}
-              required
-            >
-              <option value="">
-                {selectedLevel ? '-- Choose Subject --' : 'Select a class first'}
-              </option>
-              {subjectOptions.map((name) => (
-                <option key={name} value={name}>{name}</option>
-              ))}
-            </select>
-            <ChevronDown className="select-arrow" size={16} />
-          </div>
-        </div>
-      </div>
-
-      {/* Status message: shows above the form when tree failed to load; dropdowns below remain on screen so user choices persist */}
-      {treeError && selectedLevel && selectedSubject && (
-        <div className="curriculum-card error-state mb-4" role="alert" aria-live="polite">
-          <AlertCircle className="text-danger" size={40} />
-          <h3>Failed to Load Curriculum Tree</h3>
-          <p className="text-muted mb-2">
-            Showing error for: <strong>{selectedLevel}</strong> / <strong>{selectedSubject}</strong>
-          </p>
-          <p>{treeError}</p>
-          <button type="button" onClick={() => loadTree(selectedSubject, selectedLevel)} className="btn-retry">
-            <RefreshCw size={16} />
-            <span>Try Again</span>
-          </button>
-        </div>
-      )}
-
-      {!hasPair ? (
-        <div className="curriculum-card loading-state" role="status" aria-live="polite">
-          <p>Choose a class and subject above to browse the syllabus strands.</p>
-        </div>
-      ) : (
-      <form onSubmit={handleSubmit} className="selector-form">
-        {/* Document Type
-            The generator defaults to the formal GES 3-phase lesson plan. That
-            artifact is teacher-facing and its Phases 1-3 are the steps used to
-            teach the lesson — which is exactly what comes back if a teacher asks
-            for "notes for the learners" without switching this. Selecting
-            Learner Notes asks the engine for learner-facing study notes instead. */}
-        <div className="doc-type-switch" role="radiogroup" aria-label="Document type">
+    <div className="learner-plan-wizard">
+      {/* ────────────────────────────────────────────────────────────────────────
+          LEFT COLUMN: COMPACT VIEWPORT-FRIENDLY WIZARD FLOW
+          ──────────────────────────────────────────────────────────────────────── */}
+      <div className="wizard-main">
+        {/* Stepper Progress Bar */}
+        <div className="wizard-stepper" role="navigation" aria-label="Wizard Steps">
+          {/* Step 1: Goal */}
           <button
             type="button"
-            role="radio"
-            aria-checked={docType === 'lesson_plan'}
-            className={`doc-type-option${docType === 'lesson_plan' ? ' is-active' : ''}`}
-            onClick={() => setDocType('lesson_plan')}
+            className={`stepper-step ${activeStep === 1 ? 'is-active' : ''} ${isStep1Valid ? 'is-completed' : ''}`}
+            onClick={() => setActiveStep(1)}
           >
-            <FileText size={16} />
-            <span className="doc-type-option-label">GES Lesson Plan</span>
-            <span className="doc-type-option-hint">Full 3-phase lesson plan for the teacher</span>
+            <div className="step-circle">
+              {isStep1Valid && activeStep !== 1 ? <Check size={15} /> : 1}
+            </div>
+            <span className="step-label">Goal</span>
           </button>
 
+          <div className={`stepper-connector ${isStep1Valid ? 'is-completed' : ''}`} />
+
+          {/* Step 2: Experience */}
           <button
             type="button"
-            role="radio"
-            aria-checked={docType === 'learner_notes'}
-            className={`doc-type-option${docType === 'learner_notes' ? ' is-active' : ''}`}
-            onClick={() => setDocType('learner_notes')}
+            className={`stepper-step ${activeStep === 2 ? 'is-active' : ''} ${isStep2Valid && activeStep > 2 ? 'is-completed' : ''}`}
+            onClick={() => isStep1Valid && setActiveStep(2)}
+            disabled={!isStep1Valid}
           >
-            <BookOpen size={16} />
-            <span className="doc-type-option-label">Learner Notes</span>
-            <span className="doc-type-option-hint">Study notes for learners' exercise books</span>
+            <div className="step-circle">
+              {isStep2Valid && activeStep > 2 ? <Check size={15} /> : 2}
+            </div>
+            <span className="step-label">Experience</span>
+          </button>
+
+          <div className={`stepper-connector ${isStep2Valid && activeStep > 2 ? 'is-completed' : ''}`} />
+
+          {/* Step 3: Preferences */}
+          <button
+            type="button"
+            className={`stepper-step ${activeStep === 3 ? 'is-active' : ''} ${activeStep > 3 ? 'is-completed' : ''}`}
+            onClick={() => isStep1Valid && isStep2Valid && setActiveStep(3)}
+            disabled={!isStep1Valid || !isStep2Valid}
+          >
+            <div className="step-circle">
+              {activeStep > 3 ? <Check size={15} /> : 3}
+            </div>
+            <span className="step-label">Preferences</span>
+          </button>
+
+          <div className={`stepper-connector ${activeStep > 3 ? 'is-completed' : ''}`} />
+
+          {/* Step 4: Review */}
+          <button
+            type="button"
+            className={`stepper-step ${activeStep === 4 ? 'is-active' : ''}`}
+            onClick={() => isStep1Valid && isStep2Valid && setActiveStep(4)}
+            disabled={!isStep1Valid || !isStep2Valid}
+          >
+            <div className="step-circle">4</div>
+            <span className="step-label">Review</span>
           </button>
         </div>
 
-        <div className="selector-grid">
-          {/* 3. Strand Dropdown */}
-          <div className="selector-field">
-            <label className="selector-label" htmlFor="planner-strand">
-              <Layers size={16} className="text-accent" />
-              1. Curriculum Strand
-            </label>
-            <div className="select-wrapper">
-              <select 
-                id="planner-strand"
-                value={selectedStrandCode}
-                onChange={handleStrandChange}
-                className="custom-select"
-                required
-              >
-                <option value="">-- Choose Strand --</option>
-                {treeData?.strands?.map(strand => (
-                  <option key={strand.code} value={strand.code}>
-                    {strand.code} - {strand.name}
-                  </option>
-                ))}
-              </select>
-              <ChevronDown className="select-arrow" size={16} />
-            </div>
-          </div>
-
-          {/* 4. Sub-Strand Dropdown */}
-          <div className="selector-field">
-            <label className="selector-label" htmlFor="planner-sub-strand">
-              <Target size={16} className="text-accent" />
-              4. Sub-Strand
-            </label>
-            <div className="select-wrapper">
-              <select 
-                id="planner-sub-strand"
-                value={selectedSubStrandCode}
-                onChange={handleSubStrandChange}
-                disabled={!selectedStrandCode}
-                className="custom-select"
-                required
-              >
-                <option value="">
-                  {selectedStrandCode ? '-- Choose Sub-Strand --' : 'Select a Strand first'}
-                </option>
-                {currentStrand?.sub_strands?.map(sub => (
-                  <option key={sub.code} value={sub.code}>
-                    {sub.code} - {sub.name}
-                  </option>
-                ))}
-              </select>
-              <ChevronDown className="select-arrow" size={16} />
-            </div>
-          </div>
-
-          {/* 3. Content Standard Dropdown */}
-          <div className="selector-field selector-field--full">
-            <label className="selector-label" htmlFor="planner-content-standard">
-              <Award size={16} className="text-accent" />
-              5. Content Standard
-            </label>
-            <div className="select-wrapper">
-              <select 
-                id="planner-content-standard"
-                value={selectedContentStandardCode}
-                onChange={handleContentStandardChange}
-                disabled={!selectedSubStrandCode}
-                className="custom-select"
-                required
-              >
-                <option value="">
-                  {selectedSubStrandCode ? '-- Choose Content Standard --' : 'Select a Sub-strand first'}
-                </option>
-                {currentSubStrand?.content_standards?.map(cs => (
-                  <option key={cs.code} value={cs.code}>
-                    {cs.code} - {cs.description}
-                  </option>
-                ))}
-              </select>
-              <ChevronDown className="select-arrow" size={16} />
-            </div>
-          </div>
-
-          {/* 4. Indicator Dropdown */}
-          <div className="selector-field selector-field--full">
-            <label className="selector-label highlighted-label" htmlFor="planner-indicator">
-              <Sparkles size={16} className="text-gold" />
-              6. Authoritative Learning Indicator
-            </label>
-            <div className="select-wrapper">
-              <select 
-                id="planner-indicator"
-                value={selectedIndicatorCode}
-                onChange={handleIndicatorChange}
-                disabled={!selectedContentStandardCode}
-                className="custom-select select-indicator"
-                required
-              >
-                <option value="">
-                  {selectedContentStandardCode ? '-- Select Specific Indicator --' : 'Select a Content Standard first'}
-                </option>
-                {currentContentStandard?.indicators?.map(ind => (
-                  <option key={ind.code} value={ind.code}>
-                    {ind.code} - {ind.description}
-                  </option>
-                ))}
-              </select>
-              <ChevronDown className="select-arrow" size={16} />
-            </div>
-          </div>
-        </div>
-
-        {/* Selected Indicator Inspection Preview */}
-        {currentIndicator && (
-          <div className="indicator-preview-box">
-            <div className="indicator-preview-header">
-              <span className="code-pill">{currentIndicator.code}</span>
-              <h4 className="preview-desc">{currentIndicator.description}</h4>
+        {/* ── STEP 1: GOAL (NO-SCROLL STRUCTURED LAYOUT) ────────────────────── */}
+        {activeStep === 1 && (
+          <div className="wizard-step-container">
+            <div className="step-section-heading">
+              <h2 className="step-section-title">What would you like the learner to achieve?</h2>
+              <p className="step-section-desc">Select your target curriculum strand and official learning indicator.</p>
             </div>
 
-            <div className="preview-details-grid">
-              {/* Core Competencies */}
-              <div className="preview-section">
-                <span className="preview-section-title">Core Competencies:</span>
-                <div className="pill-cloud">
-                  {currentIndicator.core_competencies?.map((comp, idx) => (
-                    <span key={idx} className="competency-pill">{comp}</span>
-                  ))}
-                </div>
-              </div>
-
-              {/* Subject Specific Practices */}
-              <div className="preview-section">
-                <span className="preview-section-title">Subject Practices:</span>
-                <div className="pill-cloud">
-                  {currentIndicator.subject_specific_practices?.map((prac, idx) => (
-                    <span key={idx} className="practice-pill">{prac}</span>
-                  ))}
-                </div>
-              </div>
-
-              {/* Official Exemplars */}
-              <div className="preview-section preview-section--full">
-                <span className="preview-section-title">Official Exemplars ({currentIndicator.exemplars?.length || 0}):</span>
-                <ul className="exemplar-list">
-                  {currentIndicator.exemplars?.slice(0, 3).map((ex, idx) => (
-                    <li key={idx}><CheckCircle2 size={14} className="text-emerald" /> {ex}</li>
-                  ))}
-                  {currentIndicator.exemplars?.length > 3 && (
-                    <li className="more-exemplars">+ {currentIndicator.exemplars.length - 3} more official classroom activities included in AI prompt</li>
+            <div className="compact-form-stack">
+              {/* Row 1: Subject & Class */}
+              <div className="compact-field-card">
+                <div className="field-card-label-row">
+                  <div className="field-card-icon field-card-icon--blue">
+                    <BookOpen size={18} />
+                  </div>
+                  <span className="field-card-title">Subject & Class Level</span>
+                  {selectedLevel && selectedSubject && (
+                    <span className="field-card-pill">{selectedLevel} • {selectedSubject}</span>
                   )}
-                </ul>
+                </div>
+
+                <div className="selector-grid">
+                  <div className="selector-field">
+                    <label className="selector-label" htmlFor="curriculum-level">
+                      Class Level
+                    </label>
+                    <div className="select-wrapper">
+                      <select
+                        id="curriculum-level"
+                        className="custom-select"
+                        value={selectedLevel}
+                        onChange={handleLevelChange}
+                        required
+                      >
+                        <option value="">-- Choose Class --</option>
+                        {levelOptions.map((name) => (
+                          <option key={name} value={name}>{name}</option>
+                        ))}
+                      </select>
+                      <ChevronDown className="select-arrow" size={15} />
+                    </div>
+                  </div>
+
+                  <div className="selector-field">
+                    <label className="selector-label" htmlFor="curriculum-subject">
+                      Subject
+                    </label>
+                    <div className="select-wrapper">
+                      <select
+                        id="curriculum-subject"
+                        className="custom-select"
+                        value={selectedSubject}
+                        onChange={handleSubjectChange}
+                        disabled={!selectedLevel}
+                        required
+                      >
+                        <option value="">
+                          {selectedLevel ? '-- Choose Subject --' : 'Select a class first'}
+                        </option>
+                        {subjectOptions.map((name) => (
+                          <option key={name} value={name}>{name}</option>
+                        ))}
+                      </select>
+                      <ChevronDown className="select-arrow" size={15} />
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              {/* Row 2: Strand & Sub-strand */}
+              <div className="compact-field-card">
+                <div className="field-card-label-row">
+                  <div className="field-card-icon field-card-icon--teal">
+                    <Layers size={18} />
+                  </div>
+                  <span className="field-card-title">Topic or Skill (Strand & Sub-strand)</span>
+                  {currentSubStrand && (
+                    <span className="field-card-pill">{currentSubStrand.code}</span>
+                  )}
+                </div>
+
+                <div className="selector-grid">
+                  <div className="selector-field">
+                    <label className="selector-label" htmlFor="planner-strand">
+                      Curriculum Strand
+                    </label>
+                    <div className="select-wrapper">
+                      <select
+                        id="planner-strand"
+                        value={selectedStrandCode}
+                        onChange={handleStrandChange}
+                        disabled={!treeData}
+                        className="custom-select"
+                        required
+                      >
+                        <option value="">
+                          {loadingTree
+                            ? 'Loading syllabus tree...'
+                            : treeData
+                              ? '-- Choose Strand --'
+                              : 'Select class & subject first'}
+                        </option>
+                        {treeData?.strands?.map((strand) => (
+                          <option key={strand.code} value={strand.code}>
+                            {strand.code} - {strand.name}
+                          </option>
+                        ))}
+                      </select>
+                      <ChevronDown className="select-arrow" size={15} />
+                    </div>
+                  </div>
+
+                  <div className="selector-field">
+                    <label className="selector-label" htmlFor="planner-sub-strand">
+                      Sub-Strand
+                    </label>
+                    <div className="select-wrapper">
+                      <select
+                        id="planner-sub-strand"
+                        value={selectedSubStrandCode}
+                        onChange={handleSubStrandChange}
+                        disabled={!selectedStrandCode}
+                        className="custom-select"
+                        required
+                      >
+                        <option value="">
+                          {selectedStrandCode ? '-- Choose Sub-Strand --' : 'Select strand first'}
+                        </option>
+                        {currentStrand?.sub_strands?.map((sub) => (
+                          <option key={sub.code} value={sub.code}>
+                            {sub.code} - {sub.name}
+                          </option>
+                        ))}
+                      </select>
+                      <ChevronDown className="select-arrow" size={15} />
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              {/* Row 3: Content Standard & Official Indicator */}
+              <div className="compact-field-card">
+                <div className="field-card-label-row">
+                  <div className="field-card-icon field-card-icon--purple">
+                    <Target size={18} />
+                  </div>
+                  <span className="field-card-title">Learning Objective & Official Indicator</span>
+                  {currentIndicator && (
+                    <span className="field-card-pill field-card-pill--gold">{currentIndicator.code}</span>
+                  )}
+                </div>
+
+                <div className="selector-grid">
+                  <div className="selector-field selector-field--full">
+                    <div className="select-wrapper">
+                      <select
+                        id="planner-indicator"
+                        value={selectedIndicatorCode}
+                        onChange={handleIndicatorChange}
+                        disabled={!selectedSubStrandCode}
+                        className="custom-select select-indicator"
+                        required
+                      >
+                        <option value="">
+                          {selectedSubStrandCode ? '-- Select Authoritative GES/NaCCA Indicator --' : 'Select sub-strand first'}
+                        </option>
+                        {currentSubStrand?.content_standards?.map((cs) => (
+                          <optgroup key={cs.code} label={`${cs.code}: ${cs.description}`}>
+                            {cs.indicators?.map((ind) => (
+                              <option key={ind.code} value={ind.code}>
+                                {ind.code} — {ind.description}
+                              </option>
+                            ))}
+                          </optgroup>
+                        ))}
+                      </select>
+                      <ChevronDown className="select-arrow" size={15} />
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              {/* Canva AI Suggestion Card */}
+              {currentIndicator && (
+                <div className="ai-suggestion-box compact-ai-box">
+                  <div className="ai-suggestion-header">
+                    <div className="ai-suggestion-badge">
+                      <Sparkles size={15} />
+                      <span>AI suggestion</span>
+                    </div>
+                    <span className="recommended-pill">Recommended</span>
+                  </div>
+
+                  <div className="ai-suggestion-content">
+                    <div className="bot-avatar-wrap">
+                      <Bot size={26} />
+                    </div>
+
+                    <div className="ai-suggestion-text-box">
+                      {!isEditingObjective ? (
+                        <p className="ai-suggestion-text">
+                          "{targetPerformanceIndicator || aiSuggestedObjective}"
+                        </p>
+                      ) : (
+                        <div className="inline-objective-editor">
+                          <textarea
+                            className="inline-objective-input"
+                            value={targetPerformanceIndicator}
+                            onChange={(e) => setTargetPerformanceIndicator(e.target.value)}
+                            placeholder="Type tailored objective for this lesson..."
+                            rows={2}
+                          />
+                        </div>
+                      )}
+
+                      <div className="ai-suggestion-actions">
+                        <button
+                          type="button"
+                          className={`btn-use-objective ${objectiveApplied ? 'is-used' : ''}`}
+                          onClick={() => {
+                            if (!targetPerformanceIndicator) {
+                              setTargetPerformanceIndicator(aiSuggestedObjective);
+                            }
+                            setObjectiveApplied(true);
+                            setIsEditingObjective(false);
+                          }}
+                        >
+                          <Sparkles size={13} />
+                          <span>{objectiveApplied ? 'Using this objective ✓' : 'Use this objective'}</span>
+                        </button>
+
+                        <button
+                          type="button"
+                          className="btn-edit-objective"
+                          onClick={() => setIsEditingObjective(!isEditingObjective)}
+                        >
+                          <Edit3 size={13} />
+                          <span>{isEditingObjective ? 'Done editing' : 'Edit'}</span>
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              )}
+            </div>
+          </div>
+        )}
+
+        {/* ── STEP 2: EXPERIENCE (COMPACT FORMAT & TIMING) ──────────────────── */}
+        {activeStep === 2 && (
+          <div className="wizard-step-container">
+            <div className="step-section-heading">
+              <h2 className="step-section-title">How should this learning experience be structured?</h2>
+              <p className="step-section-desc">Choose your lesson format and delivery parameters.</p>
+            </div>
+
+            {/* Document Type Cards */}
+            <div className="experience-types-grid">
+              <div
+                className={`experience-type-card ${docType === 'lesson_plan' ? 'is-active' : ''}`}
+                onClick={() => setDocType('lesson_plan')}
+              >
+                <div className="experience-type-icon">
+                  <FileText size={22} />
+                </div>
+                <h3 className="experience-type-title">GES 3-Phase Lesson Plan</h3>
+                <p className="experience-type-desc">
+                  Official teacher-facing pedagogical plan with Starter (Phase 1), Main Teaching & Group Scaffolding (Phase 2), and Plenary/Assessment (Phase 3).
+                </p>
+              </div>
+
+              <div
+                className={`experience-type-card ${docType === 'learner_notes' ? 'is-active' : ''}`}
+                onClick={() => setDocType('learner_notes')}
+              >
+                <div className="experience-type-icon">
+                  <GraduationCap size={22} />
+                </div>
+                <h3 className="experience-type-title">Learner Notes & Exercises</h3>
+                <p className="experience-type-desc">
+                  Revision notes for students' exercise books, including core definitions, worked examples, and comprehension questions.
+                </p>
+              </div>
+            </div>
+
+            {/* Timing & Pacing Card */}
+            <div className="compact-field-card mt-3">
+              <div className="field-card-label-row">
+                <div className="field-card-icon field-card-icon--amber">
+                  <Clock size={18} />
+                </div>
+                <span className="field-card-title">Lesson Pacing & Series</span>
+              </div>
+
+              <div className="selector-grid">
+                <div className="selector-field">
+                  <label className="selector-label" htmlFor="planner-lesson-scheme">
+                    Lesson in Series
+                  </label>
+                  <div className="select-wrapper">
+                    <select
+                      id="planner-lesson-scheme"
+                      value={`${lessonNumber}/${totalLessons}`}
+                      onChange={(e) => {
+                        const val = e.target.value;
+                        const matched = dynamicLessonOptions.find((opt) => opt.value === val);
+                        if (matched) {
+                          setLessonNumber(matched.lessonNumber);
+                          setTotalLessons(matched.totalLessons);
+                        } else {
+                          const [lNum, tNum] = val.split('/').map(Number);
+                          setLessonNumber(lNum || 1);
+                          setTotalLessons(tNum || 1);
+                        }
+                      }}
+                      className="custom-select"
+                    >
+                      {dynamicLessonOptions.map((opt, idx) => (
+                        <option key={idx} value={opt.value}>
+                          {opt.label}
+                        </option>
+                      ))}
+                    </select>
+                    <ChevronDown className="select-arrow" size={15} />
+                  </div>
+                </div>
+
+                <div className="selector-field">
+                  <label className="selector-label" htmlFor="planner-duration">
+                    Duration (Minutes)
+                  </label>
+                  <input
+                    id="planner-duration"
+                    type="number"
+                    step="5"
+                    min="30"
+                    max="120"
+                    value={durationMinutes}
+                    onChange={(e) => setDurationMinutes(e.target.value)}
+                    className="logistics-input"
+                  />
+                </div>
+
+                <div className="selector-field">
+                  <label className="selector-label" htmlFor="planner-week">
+                    Academic Week #
+                  </label>
+                  <input
+                    id="planner-week"
+                    type="number"
+                    min="1"
+                    max="16"
+                    value={weekNumber}
+                    onChange={(e) => setWeekNumber(e.target.value)}
+                    className="logistics-input"
+                  />
+                </div>
               </div>
             </div>
           </div>
         )}
 
-        {/* Class Logistics & Settings */}
-        <div className="lesson-logistics-bar">
-          <div className="logistics-item">
-            <label className="logistics-label" htmlFor="planner-week">
-              <FileText size={14} /> Week #
-            </label>
-            <input
-              id="planner-week"
-              type="number"
-              min="1"
-              max="16"
-              value={weekNumber}
-              onChange={(e) => setWeekNumber(e.target.value)}
-              className="logistics-input"
-            />
+        {/* ── STEP 3: PREFERENCES (CLASS DYNAMICS & GUIDANCE) ──────────────── */}
+        {activeStep === 3 && (
+          <div className="wizard-step-container">
+            <div className="step-section-heading">
+              <h2 className="step-section-title">Class dynamics & teaching preferences</h2>
+              <p className="step-section-desc">Tailor the plan to your specific classroom context.</p>
+            </div>
+
+            <div className="compact-field-card">
+              <div className="field-card-label-row">
+                <div className="field-card-icon field-card-icon--blue">
+                  <Users size={18} />
+                </div>
+                <span className="field-card-title">Classroom Size</span>
+              </div>
+
+              <div className="selector-grid">
+                <div className="selector-field">
+                  <label className="selector-label" htmlFor="planner-class-size">
+                    Number of Learners
+                  </label>
+                  <input
+                    id="planner-class-size"
+                    type="number"
+                    min="5"
+                    max="100"
+                    value={classSize}
+                    onChange={(e) => setClassSize(e.target.value)}
+                    className="logistics-input"
+                  />
+                </div>
+              </div>
+            </div>
+
+            <div className="compact-field-card mt-3">
+              <div className="field-card-label-row">
+                <div className="field-card-icon field-card-icon--teal">
+                  <HelpCircle size={18} />
+                </div>
+                <span className="field-card-title">Teacher Focus & Differentiated Support (Optional)</span>
+              </div>
+
+              <textarea
+                id="planner-teacher-notes"
+                rows={3}
+                placeholder="e.g. Focus on hands-on practical activities, extra scaffolding for slow learners, use improvised local materials..."
+                value={teacherNotes}
+                onChange={(e) => setTeacherNotes(e.target.value)}
+                className="logistics-input"
+                style={{ width: '100%', resize: 'vertical' }}
+              />
+
+              <div className="exemplar-chips-row mt-2">
+                <span className="chips-label">Quick guidance chips:</span>
+                <div className="chips-list">
+                  {[
+                    'Focus on slow learners',
+                    'Hands-on group activities',
+                    'Outdoor discovery & real specimens',
+                    'Use improvised local materials',
+                    'STEM inquiry method'
+                  ].map((chip, idx) => (
+                    <button
+                      key={idx}
+                      type="button"
+                      className="exemplar-chip"
+                      onClick={() => {
+                        if (!teacherNotes.includes(chip)) {
+                          setTeacherNotes(prev => prev ? `${prev}, ${chip}` : chip);
+                        }
+                      }}
+                    >
+                      <Sparkles size={11} />
+                      <span>{chip}</span>
+                    </button>
+                  ))}
+                </div>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* ── STEP 4: REVIEW & RETRY MECHANISM ──────────────────────────────── */}
+        {activeStep === 4 && (
+          <div className="wizard-step-container">
+            <div className="step-section-heading">
+              <h2 className="step-section-title">Review your learner plan</h2>
+              <p className="step-section-desc">Review your syllabus indicators and configurations before generating.</p>
+            </div>
+
+            {/* Error / Timeout Banner with Instant Retry Button */}
+            {generateError && (
+              <div className="wizard-retry-banner" role="alert">
+                <AlertCircle className="retry-banner-icon" size={24} />
+                <div className="retry-banner-text">
+                  <h4 className="retry-banner-title">Generation Timed Out</h4>
+                  <p className="retry-banner-desc">
+                    {generateError}. All your configuration, indicator selections, and custom notes below are <strong>100% saved</strong>. Click below to retry immediately.
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  className="btn-retry-now"
+                  onClick={handleSubmit}
+                  disabled={isGenerating}
+                >
+                  <RefreshCw className={isGenerating ? 'spin-icon' : ''} size={16} />
+                  <span>{isGenerating ? 'Retrying...' : 'Retry Generation'}</span>
+                </button>
+              </div>
+            )}
+
+            <div className="compact-field-card">
+              <div className="review-summary-table">
+                <div className="review-row">
+                  <span className="review-key">Class & Subject:</span>
+                  <span className="review-val">{selectedLevel} • {selectedSubject}</span>
+                </div>
+                <div className="review-row">
+                  <span className="review-key">Strand & Sub-strand:</span>
+                  <span className="review-val">{currentStrand?.name} / {currentSubStrand?.name}</span>
+                </div>
+                <div className="review-row">
+                  <span className="review-key">Official NaCCA Indicator:</span>
+                  <span className="review-val">{currentIndicator?.code} — {currentIndicator?.description}</span>
+                </div>
+                <div className="review-row">
+                  <span className="review-key">Target Performance Objective:</span>
+                  <span className="review-val" style={{ color: '#0d9488' }}>
+                    {targetPerformanceIndicator || aiSuggestedObjective}
+                  </span>
+                </div>
+                <div className="review-row">
+                  <span className="review-key">Document Format:</span>
+                  <span className="review-val">
+                    {docType === 'lesson_plan' ? 'Official GES 3-Phase Plan' : 'Learner Study Notes'}
+                  </span>
+                </div>
+                <div className="review-row">
+                  <span className="review-key">Pacing & Dynamics:</span>
+                  <span className="review-val">
+                    Week {weekNumber} • Lesson {lessonNumber} of {totalLessons} • {durationMinutes} mins • {classSize} learners
+                  </span>
+                </div>
+                {teacherNotes && (
+                  <div className="review-row">
+                    <span className="review-key">Teacher Guidance:</span>
+                    <span className="review-val">{teacherNotes}</span>
+                  </div>
+                )}
+              </div>
+            </div>
+          </div>
+        )}
+      </div>
+
+      {/* ────────────────────────────────────────────────────────────────────────
+          RIGHT RAIL: "YOUR LEARNER PLAN" SUMMARY (Canva style)
+          ──────────────────────────────────────────────────────────────────────── */}
+      <aside className="wizard-summary-rail">
+        <div className="summary-card">
+          <div className="summary-header">
+            <div className="summary-header-icon">
+              <ClipboardList size={20} />
+            </div>
+            <h3 className="summary-title">Your learner plan</h3>
           </div>
 
-          <div className="logistics-item">
-            <label className="logistics-label" htmlFor="planner-duration">
-              <Clock size={14} /> Duration (Mins)
-            </label>
-            <input
-              id="planner-duration"
-              type="number"
-              step="5"
-              min="30"
-              max="120"
-              value={durationMinutes}
-              onChange={(e) => setDurationMinutes(e.target.value)}
-              className="logistics-input"
-            />
+          <div className="summary-items-list">
+            {/* Goal Item */}
+            <div className={`summary-item ${isStep1Valid ? 'is-completed' : 'is-active'}`}>
+              <div className="summary-item-icon">
+                <Target size={18} />
+              </div>
+              <div className="summary-item-content">
+                <span className="summary-item-label">Goal</span>
+                <span className="summary-item-value">
+                  {selectedLevel && selectedSubject
+                    ? `${selectedLevel} ${selectedSubject} • ${currentIndicator ? currentIndicator.code : 'Selecting indicator'}`
+                    : 'In progress'}
+                </span>
+              </div>
+            </div>
+
+            {/* Learning Approach Item */}
+            <div className={`summary-item ${docType ? 'is-completed' : ''}`}>
+              <div className="summary-item-icon">
+                <Users size={18} />
+              </div>
+              <div className="summary-item-content">
+                <span className="summary-item-label">Learning approach</span>
+                <span className="summary-item-value">
+                  {activeStep >= 2
+                    ? (docType === 'lesson_plan' ? 'GES 3-Phase Plan' : 'Learner Study Notes')
+                    : 'Not selected yet'}
+                </span>
+              </div>
+            </div>
+
+            {/* Plan Structure Item */}
+            <div className={`summary-item ${activeStep >= 2 ? 'is-completed' : ''}`}>
+              <div className="summary-item-icon">
+                <Layers size={18} />
+              </div>
+              <div className="summary-item-content">
+                <span className="summary-item-label">Plan structure</span>
+                <span className="summary-item-value">
+                  {activeStep >= 2
+                    ? `Week ${weekNumber} • ${durationMinutes} mins • ${classSize} learners`
+                    : 'Not selected yet'}
+                </span>
+              </div>
+            </div>
           </div>
 
-          <div className="logistics-item">
-            <label className="logistics-label" htmlFor="planner-class-size">
-              <Users size={14} /> Class Size
-            </label>
-            <input
-              id="planner-class-size"
-              type="number"
-              min="5"
-              max="100"
-              value={classSize}
-              onChange={(e) => setClassSize(e.target.value)}
-              className="logistics-input"
-            />
+          {/* AI Will Include Checklist */}
+          <div className="summary-features-box">
+            <h4 className="summary-features-title">AI will include</h4>
+            <ul className="features-checklist">
+              <li className="feature-check-item">
+                <CheckCircle2 className="feature-check-icon" size={15} />
+                <span>NaCCA learning objectives</span>
+              </li>
+              <li className="feature-check-item">
+                <CheckCircle2 className="feature-check-icon" size={15} />
+                <span>Step-by-step 3-phase activities</span>
+              </li>
+              <li className="feature-check-item">
+                <CheckCircle2 className="feature-check-icon" size={15} />
+                <span>Differentiated support</span>
+              </li>
+              <li className="feature-check-item">
+                <CheckCircle2 className="feature-check-icon" size={15} />
+                <span>Formative assessment</span>
+              </li>
+              <li className="feature-check-item">
+                <CheckCircle2 className="feature-check-icon" size={15} />
+                <span>Reflection & core competencies</span>
+              </li>
+            </ul>
           </div>
 
-          <div className="logistics-item flex-grow">
-            <label className="logistics-label" htmlFor="planner-teacher-notes">
-              <HelpCircle size={14} /> Teacher Custom Focus (Optional)
-            </label>
-            <input
-              id="planner-teacher-notes"
-              type="text"
-              placeholder="e.g. Group work on outdoor observation, focus on slow learners"
-              value={teacherNotes}
-              onChange={(e) => setTeacherNotes(e.target.value)}
-              className="logistics-input"
-            />
-          </div>
-        </div>
+          {/* Wizard Action Buttons */}
+          <div className="summary-actions">
+            {activeStep === 1 && (
+              <button
+                type="button"
+                className="btn-wizard-next"
+                disabled={!isStep1Valid}
+                onClick={() => setActiveStep(2)}
+              >
+                <span>Continue to experience</span>
+                <ArrowRight size={17} />
+              </button>
+            )}
 
-        {/* Action Button */}
-        <div className="action-row">
-          <button
-            type="submit"
-            disabled={!selectedIndicatorCode || isGenerating}
-            className="btn-generate"
-          >
-            {isGenerating ? (
+            {activeStep === 2 && (
               <>
-                <RefreshCw className="spin-icon" size={20} />
-                <span>Synthesizing {docType === 'learner_notes' ? 'Learner Notes' : 'GES Lesson Note'}...</span>
-              </>
-            ) : (
-              <>
-                <Sparkles size={20} />
-                <span>{docType === 'learner_notes' ? 'Generate Learner Notes' : 'Generate Official GES Lesson Note'}</span>
+                <button
+                  type="button"
+                  className="btn-wizard-next"
+                  disabled={!isStep2Valid}
+                  onClick={() => setActiveStep(3)}
+                >
+                  <span>Continue to preferences</span>
+                  <ArrowRight size={17} />
+                </button>
+                <button
+                  type="button"
+                  className="btn-wizard-back"
+                  onClick={() => setActiveStep(1)}
+                >
+                  <ArrowLeft size={15} />
+                  <span>Back to goal</span>
+                </button>
               </>
             )}
-          </button>
+
+            {activeStep === 3 && (
+              <>
+                <button
+                  type="button"
+                  className="btn-wizard-next"
+                  disabled={!isStep3Valid}
+                  onClick={() => setActiveStep(4)}
+                >
+                  <span>Review learner plan</span>
+                  <ArrowRight size={17} />
+                </button>
+                <button
+                  type="button"
+                  className="btn-wizard-back"
+                  onClick={() => setActiveStep(2)}
+                >
+                  <ArrowLeft size={15} />
+                  <span>Back to experience</span>
+                </button>
+              </>
+            )}
+
+            {activeStep === 4 && (
+              <>
+                {generateError ? (
+                  <button
+                    type="button"
+                    className="btn-wizard-next btn-wizard-retry"
+                    disabled={!isStep1Valid || isGenerating}
+                    onClick={handleSubmit}
+                  >
+                    <RefreshCw className={isGenerating ? 'spin-icon' : ''} size={17} />
+                    <span>{isGenerating ? 'Retrying generation...' : 'Retry Generation'}</span>
+                  </button>
+                ) : (
+                  <button
+                    type="button"
+                    className="btn-wizard-next"
+                    disabled={!isStep1Valid || isGenerating}
+                    onClick={handleSubmit}
+                    style={{ background: 'linear-gradient(135deg, #0d9488 0%, #059669 100%)' }}
+                  >
+                    {isGenerating ? (
+                      <>
+                        <RefreshCw className="spin-icon" size={17} />
+                        <span>Synthesizing plan...</span>
+                      </>
+                    ) : (
+                      <>
+                        <Sparkles size={17} />
+                        <span>Generate Learner Plan</span>
+                      </>
+                    )}
+                  </button>
+                )}
+                <button
+                  type="button"
+                  className="btn-wizard-back"
+                  onClick={() => setActiveStep(3)}
+                >
+                  <ArrowLeft size={15} />
+                  <span>Back to preferences</span>
+                </button>
+              </>
+            )}
+          </div>
         </div>
-      </form>
-      )}
+      </aside>
     </div>
   );
 }

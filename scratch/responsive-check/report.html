@@ -1,0 +1,28 @@
+ <!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>Daily Assessment - width report</title>
+<style>
+  body { margin: 0; font: 12px/1.4 monospace; background: #111; color: #0f0; }
+  #p { white-space: pre; padding: 8px; margin: 0; }
+  iframe { border: 2px solid #333; display: block; }
+  h4 { color: #fff; font: 12px monospace; margin: 6px 0 2px; padding-left: 4px; }
+</style>
+</head>
+<body>
+<script>
+  window.__reports = [];
+  window.addEventListener('message', function (e) {
+    window.__reports.push(e.data);
+    document.getElementById('p').textContent = window.__reports.join('\n\n========\n\n');
+  });
+</script>
+<pre id="p">collecting...</pre>
+
+    <h4>425</h4><iframe src="index.html" width="425" height="2600"></iframe>
+    <h4>375</h4><iframe src="index.html" width="375" height="2600"></iframe>
+    <h4>320</h4><iframe src="index.html" width="320" height="2600"></iframe>
+</body>
+</html>
+

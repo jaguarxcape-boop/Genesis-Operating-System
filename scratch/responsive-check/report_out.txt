@@ -1,0 +1,162 @@
+﻿############ VIEWPORT 375px ############
+DOC_SCROLL_W=375
+
+== 1. ROSTER TABLE (teacher must see Score box + Abs tick) ==
+  wrapper: box=109  content=336  hidden=227  right=142/vw375
+  table  : box=336  content=336  hidden=0  right=369/vw375
+  -&gt; table is 336px wide but only 109px is visible: 68% hidden behind a horizontal swipe
+  -&gt; score input left=195 right=275
+
+== 2. SEARCH BAR (type-in area vs student counter) ==
+  input right=342   badge left=268   overlap=74px
+
+== 3. QUICK-TAP KEYPAD RAIL ==
+  rail  : box=176  content=229  hidden=55  right=342/vw375
+  keypad strip: visible=197 content=197 hidden=0
+  rail overflowX=hidden position=sticky top=8px bottom=0px flexDir=column
+  last keypad btn "Clr" right=228  rail right=342
+
+== 4. FOOTER ACTIONS (Delete Test / Save All Scores) ==
+  footer: box=109  content=189  hidden=80  right=142/vw375
+  justify=space-between wrap=nowrap
+   [0] "Delete Test" w=69 right=102
+   [1] "Save All Scores (3 Unsaved)" w=119 right=222
+
+== 5. TOOLBAR (Set All / Clear / Save Marks) ==
+  toolbar: box=309  content=309  hidden=0  right=342/vw375
+   [0] "Set All 7" w=54 h=38 right=87
+   [1] "Set All 10" w=60 h=38 right=155
+   [2] "Clear" w=49 h=38 right=212
+   [3] "Save Marks (3)" w=122 h=40 right=342
+
+== 6. TOUCH TARGETS under 44x44 (UI_SYSTEM.md Ã‚Â§7) ==
+   btn-daily btn-daily-capture "Smart CaptureðŸ”’" 173x40
+   btn-daily btn-daily-accent "Push to Official" 190x40
+   btn-daily btn-daily-primary "New Daily Test" 153x40
+   btn-mini-quick "Set All 7" 54x38
+   btn-mini-quick "Set All 10" 60x38
+   btn-mini-quick "Clear" 49x38
+   btn-daily btn-daily-primary btn-has-unsaved "Save Marks (3)" 122x40
+   INPUT "" 13x13
+   INPUT "" 13x13
+   INPUT "" 13x13
+   INPUT "" 13x13
+   INPUT "" 13x13
+   INPUT "" 13x13
+   INPUT "" 13x13
+   INPUT "" 13x13
+   INPUT "" 13x13
+   INPUT "" 13x13
+   btn-target-nav "" 96x32
+   btn-target-nav "" 96x32
+   btn-mini-quick btn-delete-test "Delete Test" 69x38
+
+========
+
+############ VIEWPORT 320px ############
+DOC_SCROLL_W=320
+
+== 1. ROSTER TABLE (teacher must see Score box + Abs tick) ==
+  wrapper: box=108  content=336  hidden=228  right=141/vw320
+  table  : box=336  content=336  hidden=0  right=369/vw320
+  -&gt; table is 336px wide but only 108px is visible: 68% hidden behind a horizontal swipe
+  -&gt; score input left=195 right=275
+
+== 2. SEARCH BAR (type-in area vs student counter) ==
+  input right=341   badge left=267   overlap=74px
+
+== 3. QUICK-TAP KEYPAD RAIL ==
+  rail  : box=176  content=229  hidden=55  right=341/vw320
+  keypad strip: visible=197 content=197 hidden=0
+  rail overflowX=hidden position=sticky top=8px bottom=0px flexDir=column
+  last keypad btn "Clr" right=227  rail right=341
+
+== 4. FOOTER ACTIONS (Delete Test / Save All Scores) ==
+  footer: box=108  content=189  hidden=81  right=141/vw320
+  justify=space-between wrap=nowrap
+   [0] "Delete Test" w=69 right=102
+   [1] "Save All Scores (3 Unsaved)" w=119 right=222
+
+== 5. TOOLBAR (Set All / Clear / Save Marks) ==
+  toolbar: box=308  content=308  hidden=0  right=341/vw320
+   [0] "Set All 7" w=54 h=38 right=87
+   [1] "Set All 10" w=59 h=38 right=155
+   [2] "Clear" w=49 h=38 right=212
+   [3] "Save Marks (3)" w=121 h=40 right=341  *** OFF-SCREEN ***
+
+== 6. TOUCH TARGETS under 44x44 (UI_SYSTEM.md Ã‚Â§7) ==
+   btn-daily btn-daily-capture "Smart CaptureðŸ”’" 173x40
+   btn-daily btn-daily-accent "Push to Official" 190x40
+   btn-daily btn-daily-primary "New Daily Test" 153x40
+   btn-mini-quick "Set All 7" 54x38
+   btn-mini-quick "Set All 10" 59x38
+   btn-mini-quick "Clear" 49x38
+   btn-daily btn-daily-primary btn-has-unsaved "Save Marks (3)" 121x40
+   INPUT "" 13x13
+   INPUT "" 13x13
+   INPUT "" 13x13
+   INPUT "" 13x13
+   INPUT "" 13x13
+   INPUT "" 13x13
+   INPUT "" 13x13
+   INPUT "" 13x13
+   INPUT "" 13x13
+   INPUT "" 13x13
+   btn-target-nav "" 96x32
+   btn-target-nav "" 96x32
+   btn-mini-quick btn-delete-test "Delete Test" 69x38
+
+========
+
+############ VIEWPORT 425px ############
+DOC_SCROLL_W=425
+
+== 1. ROSTER TABLE (teacher must see Score box + Abs tick) ==
+  wrapper: box=143  content=336  hidden=193  right=184/vw425
+  table  : box=336  content=336  hidden=0  right=377/vw425
+  -&gt; table is 336px wide but only 143px is visible: 57% hidden behind a horizontal swipe
+  -&gt; score input left=203 right=283
+
+== 2. SEARCH BAR (type-in area vs student counter) ==
+  input right=384   badge left=310   overlap=74px
+
+== 3. QUICK-TAP KEYPAD RAIL ==
+  rail  : box=176  content=229  hidden=55  right=384/vw425
+  keypad strip: visible=197 content=197 hidden=0
+  rail overflowX=hidden position=sticky top=8px bottom=0px flexDir=column
+  last keypad btn "Clr" right=270  rail right=384
+
+== 4. FOOTER ACTIONS (Delete Test / Save All Scores) ==
+  footer: box=143  content=189  hidden=46  right=184/vw425
+  justify=space-between wrap=nowrap
+   [0] "Delete Test" w=69 right=110
+   [1] "Save All Scores (3 Unsaved)" w=119 right=230
+
+== 5. TOOLBAR (Set All / Clear / Save Marks) ==
+  toolbar: box=343  content=343  hidden=0  right=384/vw425
+   [0] "Set All 7" w=62 h=38 right=103
+   [1] "Set All 10" w=68 h=38 right=179
+   [2] "Clear" w=49 h=38 right=236
+   [3] "Save Marks (3)" w=140 h=40 right=384
+
+== 6. TOUCH TARGETS under 44x44 (UI_SYSTEM.md Ã‚Â§7) ==
+   btn-daily btn-daily-capture "Smart CaptureðŸ”’" 173x40
+   btn-daily btn-daily-accent "Push to Official" 190x40
+   btn-daily btn-daily-primary "New Daily Test" 153x40
+   btn-mini-quick "Set All 7" 62x38
+   btn-mini-quick "Set All 10" 68x38
+   btn-mini-quick "Clear" 49x38
+   btn-daily btn-daily-primary btn-has-unsaved "Save Marks (3)" 140x40
+   INPUT "" 13x13
+   INPUT "" 13x13
+   INPUT "" 13x13
+   INPUT "" 13x13
+   INPUT "" 13x13
+   INPUT "" 13x13
+   INPUT "" 13x13
+   INPUT "" 13x13
+   INPUT "" 13x13
+   INPUT "" 13x13
+   btn-target-nav "" 96x32
+   btn-target-nav "" 96x32
+   btn-mini-quick btn-delete-test "Delete Test" 69x38

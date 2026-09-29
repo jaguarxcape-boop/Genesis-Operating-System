@@ -10,6 +10,7 @@ import {
   X,
 } from 'lucide-react';
 import { sanitizeRichHtml, isRichHtmlEmpty } from './richText';
+import QuickHelpPopover from './QuickHelpPopover';
 
 /**
  * The toolbar a teacher expects from a word processor, and nothing else.
@@ -43,22 +44,56 @@ export default function RichTextEditor({
   multiline = true,
   placeholder = '',
   className = '',
+  enableQuickHelp = true,
+  sectionLabel,
 }) {
   const editorRef = useRef(null);
   const [active, setActive] = useState({});
   const fieldId = useId();
 
+  // --- Cursor-safe uncontrolled sync ----------------------------------------
+  // The DOM owns the caret. React may only write innerHTML when the value
+  // changed from *outside* (initial load, revert, QuickHelp apply). When the
+  // change originated from the user typing in *this* field, the DOM already
+  // has the content and an innerHTML write would destroy the browser's
+  // Selection, sending the caret to position 0.
+  const internalChange = useRef(false);
+  const emitTimer = useRef(null);
+
   useEffect(() => {
     const node = editorRef.current;
     if (!node) return;
+    // The value prop is just echoing back what we sent — the DOM already has it.
+    if (internalChange.current) {
+      internalChange.current = false;
+      return;
+    }
     const next = sanitizeRichHtml(value || '');
     if (node.innerHTML !== next) node.innerHTML = next;
   }, [value]);
 
+  // Clean up the debounce timer on unmount.
+  useEffect(() => () => clearTimeout(emitTimer.current), []);
+
+  /** Sanitise the DOM content and push it to the parent immediately. */
   const emit = useCallback(() => {
+    clearTimeout(emitTimer.current);
     const node = editorRef.current;
-    if (node) onChange(sanitizeRichHtml(node.innerHTML));
+    if (!node) return;
+    internalChange.current = true;
+    onChange(sanitizeRichHtml(node.innerHTML));
   }, [onChange]);
+
+  /**
+   * Debounced emit: waits for a pause in typing before running the DOMParser
+   * sanitise pass and pushing the value into React state. The DOM holds the
+   * live text so no keystrokes are lost — this avoids running the full
+   * sanitise → setState → reconcile pipeline on every single character.
+   */
+  const scheduleEmit = useCallback(() => {
+    clearTimeout(emitTimer.current);
+    emitTimer.current = setTimeout(emit, 300);
+  }, [emit]);
 
   const refreshActive = useCallback(() => {
     if (typeof document.queryCommandState !== 'function') return;
@@ -107,27 +142,45 @@ export default function RichTextEditor({
   return (
     <div className={`rt-editor-wrap${className ? ` ${className}` : ''}`}>
       <div
-        className="rt-toolbar no-print"
+        className="rt-toolbar no-print flex items-center justify-between"
         role="toolbar"
         aria-label={`${label} formatting`}
         data-editor-chrome="true"
       >
-        {COMMANDS.map(({ command, label: title, Icon }) => (
-          <button
-            key={command}
-            type="button"
-            className={`rt-tool${active[command] ? ' is-active' : ''}`}
-            title={title}
-            aria-label={title}
-            aria-pressed={command === 'removeFormat' ? undefined : Boolean(active[command])}
-            // Keep the selection: a plain click moves focus out of the field and
-            // the command would then apply to nothing.
-            onMouseDown={(event) => event.preventDefault()}
-            onClick={() => run(command)}
-          >
-            <Icon size={14} />
-          </button>
-        ))}
+        <div className="flex items-center gap-1">
+          {COMMANDS.map(({ command, label: title, Icon }) => (
+            <button
+              key={command}
+              type="button"
+              className={`rt-tool${active[command] ? ' is-active' : ''}`}
+              title={title}
+              aria-label={title}
+              aria-pressed={command === 'removeFormat' ? undefined : Boolean(active[command])}
+              // Keep the selection: a plain click moves focus out of the field and
+              // the command would then apply to nothing.
+              onMouseDown={(event) => event.preventDefault()}
+              onClick={() => run(command)}
+            >
+              <Icon size={14} />
+            </button>
+          ))}
+        </div>
+
+        {enableQuickHelp && (
+          <QuickHelpPopover
+            currentValue={value}
+            onApply={(enhancedText) => {
+              const node = editorRef.current;
+              if (node) {
+                node.innerHTML = sanitizeRichHtml(enhancedText);
+                emit();
+              } else {
+                onChange(sanitizeRichHtml(enhancedText));
+              }
+            }}
+            sectionLabel={sectionLabel || label || 'Field'}
+          />
+        )}
       </div>
 
       <div
@@ -141,7 +194,7 @@ export default function RichTextEditor({
         aria-label={label}
         spellCheck
         data-placeholder={placeholder}
-        onInput={emit}
+        onInput={scheduleEmit}
         onBlur={emit}
         onKeyUp={refreshActive}
         onMouseUp={refreshActive}
@@ -162,15 +215,22 @@ export default function RichTextEditor({
  * gives them.
  */
 export function RichListField({ items, onChange, label, addLabel = 'Add item', ordered = true }) {
-  const update = (index, next) => {
-    const copy = items.slice();
-    copy[index] = next;
-    onChange(copy);
-  };
+  // Stable refs so the per-item closures do not force every sibling editor to
+  // re-render when one item changes.
+  const itemsRef = useRef(items);
+  const onChangeRef = useRef(onChange);
+  itemsRef.current = items;
+  onChangeRef.current = onChange;
 
-  const remove = (index) => {
-    onChange(items.filter((_item, itemIndex) => itemIndex !== index));
-  };
+  const update = useCallback((index, next) => {
+    const copy = itemsRef.current.slice();
+    copy[index] = next;
+    onChangeRef.current(copy);
+  }, []);
+
+  const remove = useCallback((index) => {
+    onChangeRef.current(itemsRef.current.filter((_item, i) => i !== index));
+  }, []);
 
   return (
     <div className="rt-list-field">
@@ -183,6 +243,7 @@ export function RichListField({ items, onChange, label, addLabel = 'Add item', o
             value={item}
             onChange={(next) => update(index, next)}
             label={`${label} item ${index + 1}`}
+            sectionLabel={`${label} ${index + 1}`}
             multiline={false}
             className="rt-editor-wrap--inline"
           />

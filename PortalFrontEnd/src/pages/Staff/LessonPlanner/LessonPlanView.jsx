@@ -570,7 +570,7 @@ export default function LessonPlanView({ planData, planId, onBack, onSaved }) {
   // learner-facing study notes with no teaching steps. Render the dedicated
   // sheet so a teacher who asked for "notes for the learners" never sees the
   // Phase 1/2/3 teaching sequence again.
-  if (planData.doc_type === 'learner_notes' || planData.study_notes) {
+  if (planData.doc_type === 'learner_notes') {
     return (
       <LearnerNotesDocument
         planData={planData}
@@ -599,6 +599,20 @@ export default function LessonPlanView({ planData, planId, onBack, onSaved }) {
   // a procedure prints as numbered steps instead of as prose in a string.
   const boardNote = editor.note(notesPath);
   const hasBoardNote = Boolean(boardNote.title || boardNote.sections.length);
+
+  // Full learner-facing study notes (introduction / sections / key words /
+  // examples / summary / review questions) that ship alongside the board note.
+  const studyNotes = planData.study_notes || {};
+  const studySections = Array.isArray(studyNotes.sections) ? studyNotes.sections : [];
+  const studyKeyWords = normaliseKeyWords(studyNotes.key_words);
+  const hasStudyNotes = Boolean(
+    studyNotes.introduction ||
+    studySections.length ||
+    studyKeyWords.length ||
+    toTextList(studyNotes.summary).length ||
+    toTextList(studyNotes.examples).length ||
+    toTextList(studyNotes.review_questions).length
+  );
 
   /** The teacher's own wording where they changed it, the engine's otherwise. */
   const text = (path, fallback = '') => richHtmlToPlainText(editor.value(path, fallback));
@@ -633,14 +647,14 @@ export default function LessonPlanView({ planData, planId, onBack, onSaved }) {
     }
   };
 
-  const handleDownloadWord = () => {
+  const handleDownloadWord = async () => {
     try {
-      downloadSheetAsWord(
+      await downloadSheetAsWord(
         'GES Weekly Lesson Plan',
-        `ges-lesson-plan-${meta.indicator_code || 'note'}.doc`,
+        `ges-lesson-plan-${meta.indicator_code || 'note'}.docx`,
       );
     } catch (error) {
-      console.error('Failed to download the .doc:', error);
+      console.error('Failed to download the .docx:', error);
     }
   };
 
@@ -710,6 +724,7 @@ Extension: ${text('differentiation.extension_activities')}
       {showSmartboard && (
         <SmartboardPresenter
           planData={planData}
+          editor={editor}
           onClose={() => setShowSmartboard(false)}
         />
       )}
@@ -817,6 +832,11 @@ Extension: ${text('differentiation.extension_activities')}
               <th>INDICATOR:</th>
               <td colSpan="3">
                 <span className="indicator-code-badge">{meta.indicator_code}</span>
+                {(overview.lesson_label || (overview.total_lessons > 1 ? `Lesson ${overview.lesson_number} of ${overview.total_lessons}` : '')) && (
+                  <span className="indicator-lesson-badge">
+                    {overview.lesson_label || `Lesson ${overview.lesson_number} of ${overview.total_lessons}`}
+                  </span>
+                )}
                 <span className="indicator-text">{meta.indicator_description}</span>
               </td>
             </tr>
@@ -1040,6 +1060,127 @@ Extension: ${text('differentiation.extension_activities')}
           )}
         </div>
 
+        {/* Learner Study Notes (full learner-facing notes alongside the board note) */}
+        {hasStudyNotes && (
+          <div className="learner-delivery-section">
+            <h3 className="doc-section-heading">LEARNER STUDY NOTES (FOR THE LEARNER)</h3>
+
+            <div className="learner-notes-sheet">
+              {(text('study_notes.introduction', studyNotes.introduction || '') || editor.editing) && (
+                <EditableBlock
+                  editor={editor}
+                  path="study_notes.introduction"
+                  label="Introduction"
+                  paragraphClass="learner-note-intro"
+                />
+              )}
+
+              {studySections.map((section, idx) => (
+                <div key={idx} className="learner-note-section">
+                  {(text(`study_notes.sections[${idx}].heading`, section.heading || '') || editor.editing) && (
+                    <EditableBlock
+                      editor={editor}
+                      path={`study_notes.sections[${idx}].heading`}
+                      label={`Section ${idx + 1} heading`}
+                      fallback={section.heading || ''}
+                      multiline={false}
+                      paragraphClass="learner-note-heading"
+                      editorClassName="rt-editor-wrap--heading"
+                    />
+                  )}
+                  {(joinList(section.points, '\n') || editor.editing) && (
+                    <EditableList
+                      editor={editor}
+                      path={`study_notes.sections[${idx}].points`}
+                      fallback={toList(section.points)}
+                      label={`Section ${idx + 1} point`}
+                      ordered={false}
+                      listClass="learner-note-points"
+                      paragraphClass="learner-note-line"
+                    />
+                  )}
+                </div>
+              ))}
+
+              {studyKeyWords.length > 0 && (
+                <div className="learner-note-section">
+                  <h4 className="learner-note-heading">KEY WORDS</h4>
+                  <ul className="learner-keyword-list">
+                    {studyKeyWords.map((word, idx) => (
+                      <li key={idx}>
+                        <EditableBlock
+                          editor={editor}
+                          path={`study_notes.key_words[${idx}].term`}
+                          label={`Key word ${idx + 1}`}
+                          fallback={String(word.term ?? '')}
+                          multiline={false}
+                          paragraphClass="kw-term"
+                          editorClassName="rt-editor-wrap--inline"
+                        />
+                        {(word.meaning || editor.editing) && (
+                          <>
+                            <span className="kw-separator">: </span>
+                            <EditableBlock
+                              editor={editor}
+                              path={`study_notes.key_words[${idx}].meaning`}
+                              label={`Explanation of key word ${idx + 1}`}
+                              fallback={String(word.meaning ?? '')}
+                              paragraphClass="kw-meaning"
+                              editorClassName="rt-editor-wrap--inline"
+                            />
+                          </>
+                        )}
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              )}
+
+              {(joinList(studyNotes.examples, '\n') || editor.editing) && (
+                <div className="learner-note-section">
+                  <h4 className="learner-note-heading">EXAMPLES</h4>
+                  <EditableList
+                    editor={editor}
+                    path="study_notes.examples"
+                    fallback={toList(studyNotes.examples)}
+                    label="Example"
+                    ordered
+                    listClass="exercises-list"
+                    paragraphClass="learner-note-line"
+                  />
+                </div>
+              )}
+
+              {(text('study_notes.summary', studyNotes.summary || '') || editor.editing) && (
+                <div className="learner-note-section">
+                  <h4 className="learner-note-heading">SUMMARY</h4>
+                  <EditableBlock
+                    editor={editor}
+                    path="study_notes.summary"
+                    label="Summary"
+                    paragraphClass="learner-note-summary"
+                  />
+                </div>
+              )}
+            </div>
+
+            {(joinList(studyNotes.review_questions, '\n') || editor.editing) && (
+              <div className="exercises-sheet">
+                <h4 className="exercises-title">REVIEW QUESTIONS (TEST YOURSELF)</h4>
+                <EditableList
+                  editor={editor}
+                  path="study_notes.review_questions"
+                  fallback={toList(studyNotes.review_questions)}
+                  label="Review question"
+                  ordered
+                  listClass="exercises-list"
+                  paragraphClass="learner-note-line"
+                />
+              </div>
+            )}
+          </div>
+        )}
+
         {/* Differentiation & Pedagogical Adjustments */}
         {/* `.mt-3` was a Tailwind utility that does not exist in this
             vanilla-CSS codebase, so the table had no separation from the
@@ -1172,14 +1313,14 @@ function LearnerNotesDocument({ planData, planId, onBack, onSaved }) {
     }
   };
 
-  const handleDownloadWord = () => {
+  const handleDownloadWord = async () => {
     try {
-      downloadSheetAsWord(
+      await downloadSheetAsWord(
         'NaCCA Learner Study Notes',
-        `learner-notes-${meta.indicator_code || 'note'}.doc`,
+        `learner-notes-${meta.indicator_code || 'note'}.docx`,
       );
     } catch (error) {
-      console.error('Failed to download the .doc:', error);
+      console.error('Failed to download the .docx:', error);
     }
   };
 
@@ -1231,6 +1372,7 @@ ${items('study_notes.review_questions', toList(notes.review_questions)).map((que
       {showSmartboard && (
         <SmartboardPresenter
           planData={planData}
+          editor={editor}
           onClose={() => setShowSmartboard(false)}
         />
       )}

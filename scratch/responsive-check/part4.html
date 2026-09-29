@@ -1,0 +1,127 @@
+<script>
+/* Fill the roster exactly like the JSX does */
+(function () {
+  var names = ['Kwabena Mensah Boateng','Ama Serwaa Owusu','Kofi Antwi Danso','Nana Yaa Asantewaa Adjei','Yaw Boakye Ansah','Akosua Frimpong','Kwame Nkrumah Appiah','Efua Adjoa Sarpong','Kojo Owusu Ansah','Abena Pokuaa Mensah'];
+  var body = document.getElementById('tbody');
+  var html = '';
+  for (var i = 0; i < names.length; i++) {
+    html += '<tr class="' + (i === 0 ? 'keypad-focused' : '') + '">'
+      + '<td class="row-index">' + (i + 1) + '</td>'
+      + '<td><div class="student-name-text">' + names[i] + '</div><div class="student-id-text">ADM-01' + (10 + i) + '</div></td>'
+      + '<td><input type="number" class="daily-score-input" value="' + (i % 3 === 0 ? '' : (5 + (i % 5))) + '" /></td>'
+      + '<td><label class="absent-toggle"><input type="checkbox" />Abs</label></td>'
+      + '</tr>';
+  }
+  body.innerHTML = html;
+})();
+
+window.addEventListener('load', function () {
+  if (location.search.indexOf('noprobe') !== -1) {
+    document.getElementById('probe').style.display = 'none';
+  }
+  var vw = document.documentElement.clientWidth;
+  var out = [];
+  function rect(sel) {
+    var el = document.querySelector(sel);
+    return el ? el.getBoundingClientRect() : null;
+  }
+  function line(label, sel) {
+    var el = document.querySelector(sel);
+    if (!el) { out.push(label + ': (not found)'); return null; }
+    var r = el.getBoundingClientRect();
+    out.push(label + ': box=' + Math.round(r.width) + '  content=' + el.scrollWidth
+      + '  hidden=' + Math.max(0, el.scrollWidth - el.clientWidth)
+      + '  right=' + Math.round(r.right) + '/vw' + vw);
+    return el;
+  }
+  out.push('############ VIEWPORT ' + vw + 'px ############');
+  out.push('DOC_SCROLL_W=' + document.documentElement.scrollWidth);
+  out.push('');
+
+  out.push('== 1. ROSTER TABLE (teacher must see Score box + Abs tick) ==');
+  var w = line('  wrapper', '.daily-table-wrapper');
+  var t = line('  table  ', '.daily-marks-table');
+  if (w && t) {
+    var vis = Math.round(w.getBoundingClientRect().width);
+    out.push('  -> table is ' + t.scrollWidth + 'px wide but only ' + vis
+      + 'px is visible: ' + Math.round((1 - vis / t.scrollWidth) * 100) + '% hidden behind a horizontal swipe');
+  }
+  var sc = rect('.daily-score-input');
+  out.push('  -> score input left=' + (sc ? Math.round(sc.left) : '?') + ' right=' + (sc ? Math.round(sc.right) : '?')
+    + (sc && sc.right > vw ? '  *** OFF-SCREEN (must swipe to reach it) ***' : ''));
+  out.push('');
+
+  out.push('== 2. SEARCH BAR (type-in area vs student counter) ==');
+  var inp = rect('.search-filter-bar input');
+  var bdg = rect('.search-hint-badge');
+  if (inp && bdg) {
+    out.push('  input right=' + Math.round(inp.right) + '   badge left=' + Math.round(bdg.left)
+      + '   overlap=' + Math.max(0, Math.round(inp.right - bdg.left)) + 'px');
+  }
+  out.push('');
+
+  out.push('== 3. QUICK-TAP KEYPAD RAIL ==');
+  var rail = line('  rail  ', '.daily-quicktap-rail');
+  var kb = document.querySelector('.keypad-buttons-scroll');
+  if (kb && rail) {
+    var kr = kb.getBoundingClientRect();
+    out.push('  keypad strip: visible=' + Math.round(kr.width) + ' content=' + kb.scrollWidth
+      + ' hidden=' + Math.max(0, kb.scrollWidth - kb.clientWidth));
+    out.push('  rail overflowX=' + getComputedStyle(rail).overflowX
+      + ' position=' + getComputedStyle(rail).position
+      + ' top=' + getComputedStyle(rail).top + ' bottom=' + getComputedStyle(rail).bottom
+      + ' flexDir=' + getComputedStyle(document.querySelector('.quick-keypad-panel')).flexDirection);
+    var btns = document.querySelectorAll('.keypad-buttons-scroll .keypad-btn');
+    if (btns.length) {
+      var last = btns[btns.length - 1].getBoundingClientRect();
+      out.push('  last keypad btn "' + btns[btns.length - 1].textContent.trim() + '" right='
+        + Math.round(last.right) + '  rail right=' + Math.round(rail.getBoundingClientRect().right)
+        + (last.right > rail.getBoundingClientRect().right + 1 ? '  *** CLIPPED ***' : ''));
+    }
+  }
+  out.push('');
+
+  out.push('== 4. FOOTER ACTIONS (Delete Test / Save All Scores) ==');
+  var fa = line('  footer', '.table-footer-actions');
+  if (fa) {
+    out.push('  justify=' + getComputedStyle(fa).justifyContent + ' wrap=' + getComputedStyle(fa).flexWrap);
+    for (var i = 0; i < fa.children.length; i++) {
+      var r = fa.children[i].getBoundingClientRect();
+      out.push('   [' + i + '] "' + fa.children[i].textContent.trim() + '" w=' + Math.round(r.width)
+        + ' right=' + Math.round(r.right) + (r.right > vw + 1 ? '  *** OFF-SCREEN ***' : ''));
+    }
+  }
+  out.push('');
+
+  out.push('== 5. TOOLBAR (Set All / Clear / Save Marks) ==');
+  var tbc = line('  toolbar', '.toolbar-quick-buttons');
+  if (tbc) {
+    var kids = tbc.children;
+    for (var j = 0; j < kids.length; j++) {
+      var r2 = kids[j].getBoundingClientRect();
+      out.push('   [' + j + '] "' + kids[j].textContent.trim() + '" w=' + Math.round(r2.width)
+        + ' h=' + Math.round(r2.height) + ' right=' + Math.round(r2.right)
+        + (r2.right > vw + 1 ? '  *** OFF-SCREEN ***' : ''));
+    }
+  }
+  out.push('');
+
+  out.push('== 6. TOUCH TARGETS under 44x44 (UI_SYSTEM.md §7) ==');
+  var small = [];
+  var nodes = document.querySelectorAll('.layout-content button, .layout-content input[type=checkbox]');
+  for (var m = 0; m < nodes.length; m++) {
+    var b = nodes[m].getBoundingClientRect();
+    if (b.width > 0 && (b.height < 44 || b.width < 44)) {
+      small.push('   ' + (nodes[m].className || nodes[m].tagName) + ' "'
+        + nodes[m].textContent.trim().slice(0, 16) + '" ' + Math.round(b.width) + 'x' + Math.round(b.height));
+    }
+  }
+  out.push(small.length ? small.slice(0, 20).join('\n') : '   (all >= 44x44)');
+
+  var payload = out.join('\n');
+  document.getElementById('probe').innerHTML = payload;
+  try { parent.postMessage(payload, '*'); } catch (e) {}
+});
+</script>
+</body>
+</html>
