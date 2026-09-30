@@ -156,7 +156,11 @@ class SaaS_BillingEngine:
             }
         }
         
-        response = requests.post(url, json=payload, headers=cls.get_headers())
+        # Bounded like the verification call below. Without a timeout this runs on
+        # the request thread, so a stalled Paystack connection pins the gunicorn
+        # worker until the arbiter aborts it mid-request and boots a replacement
+        # beside it - which is what turns one slow third party into an outage.
+        response = requests.post(url, json=payload, headers=cls.get_headers(), timeout=15)
         if response.status_code == 200:
             return response.json()
         else:
