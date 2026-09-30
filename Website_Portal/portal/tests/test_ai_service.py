@@ -14,6 +14,7 @@ It also pins the retry contract: transient 5xx/429 are retried, permanent 4xx
 attempts and ~6s per generation.
 """
 
+import time
 from unittest.mock import patch
 
 from django.test import SimpleTestCase
@@ -242,3 +243,67 @@ class VisionRoutingTests(SimpleTestCase):
 		self.assertIsNone(provider)
 		self.assertIn('GEMINI_API_KEY', error)
 		post.assert_not_called()
+
+
+class GenerationBudgetTests(SimpleTestCase):
+	"""
+	The generation budget, not the retry policy, is what keeps a plan request
+	inside its worker's lifetime.
+
+	The AI call runs synchronously inside the gunicorn worker (Render starts it
+	with `--timeout 120`), so a walk that spends three 90s attempts on each of two
+	providers makes the request outlive the worker: gunicorn aborts and SIGKILLs
+	it mid-call ("Perhaps out of memory?"), boots a second copy of the app beside
+	the dying one, and a 512MB instance cannot carry both. The budget is what
+	makes the engine answer with the offline template instead of being killed.
+	"""
+
+	def test_a_spent_budget_skips_every_provider_instead_of_calling_out(self):
+		with patch.object(AIService, 'get_provider_config', return_value=_both_providers_configured()), \
+			patch.object(AIService, 'GENERATION_BUDGET', 0.0), \
+			patch('portal.services.ai_service.requests.post') as post:
+			parsed, error, provider = AIService.generate_chat_json('p', 's')
+
+		self.assertIsNone(parsed)
+		self.assertIsNone(provider)
+		self.assertIn('nvidia', error)
+		self.assertIn('gemini', error)
+		post.assert_not_called()
+
+	def test_an_attempt_is_not_started_once_the_deadline_has_passed(self):
+		with patch('portal.services.ai_service.requests.post') as post:
+			with self.assertRaises(AIProviderPermanentError):
+				AIService._post_with_retry(
+					'probe', 'https://example.invalid/', json_payload={},
+					extract=lambda r: '', deadline=time.monotonic() - 1,
+				)
+
+		post.assert_not_called()
+
+	def test_a_retry_wait_never_outlives_the_deadline(self):
+		self.assertEqual(AIService._backoff_for(2.0, None), 2.0)
+		self.assertEqual(AIService._backoff_for(2.0, time.monotonic() + 60), 2.0)
+		self.assertEqual(AIService._backoff_for(2.0, time.monotonic() - 1), 0.0)
+
+	def test_the_budget_reaches_the_transport_as_a_shorter_timeout(self):
+		"""
+		The chain that actually matters is
+		generate_chat_json -> _text_request -> _nvidia_request -> _post_with_retry
+		-> requests.post. If any link drops the deadline, the attempt quietly goes
+		back to the full 90s timeout and the worker can be killed again, while the
+		tests above still pass - so the transport timeout is asserted here.
+		"""
+		config = _both_providers_configured()
+		config['ai_provider'] = 'nvidia'
+
+		with patch.object(AIService, 'get_provider_config', return_value=config), \
+			patch.object(AIService, 'GENERATION_BUDGET', 30.0), \
+			patch('portal.services.ai_service.requests.post') as post:
+			post.return_value = _FakeResponse(200, payload=_nvidia_payload('{"ok": true}'))
+			parsed, error, provider = AIService.generate_chat_json('p', 's')
+
+		self.assertEqual(provider, 'nvidia')
+		self.assertEqual(parsed, {'ok': True})
+		timeout = post.call_args.kwargs['timeout']
+		self.assertLessEqual(timeout, 30.0)
+		self.assertGreater(timeout, 0)

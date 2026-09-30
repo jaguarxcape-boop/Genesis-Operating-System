@@ -11,6 +11,14 @@ import requests
 logger = logging.getLogger('portal')
 
 
+def _env_seconds(name, default):
+	"""Seconds from the environment, or ``default`` when unset/unusable."""
+	try:
+		return float(os.environ.get(name) or default)
+	except (TypeError, ValueError):
+		return float(default)
+
+
 class AIProviderPermanentError(RuntimeError):
 	"""
 	A provider failure that retrying cannot fix: unknown/EOL model, bad key, or a
@@ -43,6 +51,17 @@ class AIService:
 	GEMINI_URL = 'https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent'
 	NVIDIA_URL = 'https://integrate.api.nvidia.com/v1/chat/completions'
 	DEFAULT_TIMEOUT = 90
+
+	# A generation runs INSIDE the gunicorn worker, so it has to finish before
+	# that worker's own timeout. Three attempts per provider at 90s each across
+	# NVIDIA + Gemini is a ~9 minute worst case, while Render starts gunicorn with
+	# `--timeout 120`: the request then outlives its worker, gunicorn aborts it
+	# ("Worker (pid) was sent SIGKILL! Perhaps out of memory?"), boots a second
+	# copy of the app beside the dying one, and the 512MB instance is what pays
+	# for that. The whole provider walk is therefore capped by ONE wall-clock
+	# budget, after which the caller serves the offline template instead of being
+	# killed mid-call. Override with AI_GENERATION_BUDGET_SECONDS.
+	GENERATION_BUDGET = max(5.0, _env_seconds('AI_GENERATION_BUDGET_SECONDS', 75.0))
 	# Verified callable for the GenesisOS NVIDIA account. The previous default
 	# (llama-3.1-nemotron-ultra-253b-v1) is listed in /v1/models but 404s, and
 	# llama-3.3-nemotron-super-49b-v1 / meta llama-3.1-8b hit end of life on
@@ -68,9 +87,14 @@ class AIService:
 		return {
 			'ai_provider': os.environ.get('AI_PROVIDER', cls.PROVIDER_AUTO).strip().lower() or cls.PROVIDER_AUTO,
 			'gemini_api_key': os.environ.get('GEMINI_API_KEY', '').strip(),
-			'gemini_model': os.environ.get('GEMINI_MODEL').strip(),
+			# Defaults matter here: these two were read without one, so an
+			# environment that never set GEMINI_MODEL/NVIDIA_MODEL raised
+			# AttributeError ('NoneType' has no attribute 'strip') on EVERY
+			# generation - before a single byte was sent to a provider - and the
+			# request silently degraded to the offline template generator.
+			'gemini_model': os.environ.get('GEMINI_MODEL', '').strip(),
 			'nvidia_api_key': os.environ.get('NVIDIA_API_KEY', '').strip(),
-			'nvidia_model': os.environ.get('NVIDIA_MODEL').strip(),
+			'nvidia_model': os.environ.get('NVIDIA_MODEL', '').strip(),
 		}
 
 	@classmethod
@@ -115,13 +139,25 @@ class AIService:
 		config = cls.get_provider_config()
 		errors = []
 
+		# One deadline for the whole walk, so a slow provider (or its retries) can
+		# never run this request past the worker's own timeout (GENERATION_BUDGET).
+		deadline = time.monotonic() + cls.GENERATION_BUDGET
+
 		for provider in cls._provider_order(config):
 			if not cls.is_configured(provider, config):
 				errors.append(f'{provider}: not configured')
 				continue
+			if time.monotonic() >= deadline:
+				errors.append(
+					f'{provider}: skipped, the {cls.GENERATION_BUDGET:.0f}s generation '
+					'budget was already spent'
+				)
+				continue
 
 			try:
-				parsed = cls._text_request(provider, config, prompt, system_message, temperature)
+				parsed = cls._text_request(
+					provider, config, prompt, system_message, temperature, deadline=deadline
+				)
 				if parsed is not None:
 					return parsed, None, provider
 				errors.append(f'{provider}: returned invalid or unparseable JSON')
@@ -132,7 +168,7 @@ class AIService:
 		return None, 'All AI providers failed -> ' + '; '.join(errors), None
 
 	@classmethod
-	def _text_request(cls, provider, config, prompt, system_message, temperature):
+	def _text_request(cls, provider, config, prompt, system_message, temperature, deadline=None):
 		"""Dispatches one text request to a single provider and parses its JSON."""
 		if provider == cls.PROVIDER_NVIDIA:
 			text = cls._nvidia_request(
@@ -141,6 +177,7 @@ class AIService:
 				prompt=prompt,
 				system_prompt=system_message,
 				temperature=temperature,
+				deadline=deadline,
 			)
 		else:
 			combined_prompt = f"{system_message}\n\n{prompt}" if system_message else prompt
@@ -151,6 +188,7 @@ class AIService:
 				base64_image=None,
 				mime_type=None,
 				temperature=temperature,
+				deadline=deadline,
 			)
 
 		return cls._parse_json(text)
@@ -181,6 +219,9 @@ class AIService:
 				base64_image=base64_image,
 				mime_type=mime_type,
 				temperature=temperature,
+				# Same worker, same timeout: an extraction that cannot finish inside
+				# the budget is better reported than left to get the worker killed.
+				deadline=time.monotonic() + cls.GENERATION_BUDGET,
 			)
 			parsed = cls._parse_json(text)
 			if parsed is None:
@@ -192,7 +233,7 @@ class AIService:
 			return None, f"Gemini failed: {err_msg}", None
 
 	@classmethod
-	def _post_with_retry(cls, label, url, *, json_payload, extract, headers=None, params=None):
+	def _post_with_retry(cls, label, url, *, json_payload, extract, headers=None, params=None, deadline=None):
 		"""
 		POSTs a provider request, retrying ONLY transient faults.
 
@@ -208,13 +249,25 @@ class AIService:
 		backoff_seconds = 2.0
 
 		for attempt in range(1, max_retries + 1):
+			# Bounded by whatever is left of the caller's budget: an attempt that
+			# outlives the web worker's timeout gets the worker killed mid-call,
+			# which is worse for the caller than an early, honest failure.
+			attempt_timeout = cls.DEFAULT_TIMEOUT
+			if deadline is not None:
+				remaining = deadline - time.monotonic()
+				if remaining <= 0:
+					raise AIProviderPermanentError(
+						f'{label} skipped: the generation time budget was exhausted'
+					)
+				attempt_timeout = max(1.0, min(cls.DEFAULT_TIMEOUT, remaining))
+
 			try:
 				response = requests.post(
 					url,
 					headers=headers,
 					params=params,
 					json=json_payload,
-					timeout=cls.DEFAULT_TIMEOUT,
+					timeout=attempt_timeout,
 				)
 			except requests.RequestException as exc:
 				if attempt >= max_retries:
@@ -224,7 +277,7 @@ class AIService:
 					"%s attempt %s/%s failed (%s). Retrying in %ss...",
 					label, attempt, max_retries, exc, backoff_seconds,
 				)
-				time.sleep(backoff_seconds)
+				time.sleep(cls._backoff_for(backoff_seconds, deadline))
 				backoff_seconds *= 2
 				continue
 
@@ -252,13 +305,25 @@ class AIService:
 				"%s attempt %s/%s got %s. Retrying in %ss...",
 				label, attempt, max_retries, response.status_code, backoff_seconds,
 			)
-			time.sleep(backoff_seconds)
+			time.sleep(cls._backoff_for(backoff_seconds, deadline))
 			backoff_seconds *= 2
 
 		raise AIProviderPermanentError(f"{label} exhausted its retries")
 
+	@staticmethod
+	def _backoff_for(backoff_seconds, deadline):
+		"""
+		The wait before the next attempt, never longer than the caller's budget.
+
+		Sleeping past the deadline only guarantees that the caller gets no answer
+		at all; the honest outcome is to fail now and let the caller fall back.
+		"""
+		if deadline is None:
+			return backoff_seconds
+		return max(0.0, min(backoff_seconds, deadline - time.monotonic()))
+
 	@classmethod
-	def _nvidia_request(cls, api_key, model, prompt, system_prompt, temperature):
+	def _nvidia_request(cls, api_key, model, prompt, system_prompt, temperature, deadline=None):
 		"""Text request to NVIDIA's OpenAI-compatible chat completions endpoint."""
 		messages = []
 		if system_prompt:
@@ -280,10 +345,11 @@ class AIService:
 				"response_format": {"type": "json_object"},
 			},
 			extract=lambda response: response.json()['choices'][0]['message']['content'],
+			deadline=deadline,
 		)
 
 	@classmethod
-	def _gemini_request(cls, api_key, model, system_prompt, base64_image, mime_type, temperature):
+	def _gemini_request(cls, api_key, model, system_prompt, base64_image, mime_type, temperature, deadline=None):
 		"""
 		Gemini generateContent request, with or without an inline image.
 
@@ -306,6 +372,7 @@ class AIService:
 				},
 			},
 			extract=lambda response: response.json()['candidates'][0]['content']['parts'][0]['text'],
+			deadline=deadline,
 		)
 
 

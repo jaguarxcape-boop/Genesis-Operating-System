@@ -72,6 +72,7 @@ class StaffProfileSummarySerializer(serializers.ModelSerializer):
             'employee_id',
             'department_name',
             'designation',
+            'staff_category',
             'qualification',
             'specialization',
             'profile_picture',

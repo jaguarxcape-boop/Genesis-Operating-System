@@ -170,13 +170,8 @@ export default function LessonPlanner() {
       {/* Top Banner (No-Print) */}
       <div className="no-print planner-top-banner">
         <div className="banner-left">
-          <span className="planner-brand-badge">
-            <Sparkles size={14} /> GenesisOs Pedagogical Engine
-          </span>
-          <h1 className="planner-title">GES Lesson Note Generator</h1>
-          <p className="planner-subtitle">
-            Authoritative, syllabus-aligned lesson preparation across every seeded subject and level (NaCCA 2019 Framework)
-          </p>
+          
+          <h1 className="planner-title">GenesisOs AI Teaching Plan Guide</h1>
         </div>
 
         <div className="banner-right">
