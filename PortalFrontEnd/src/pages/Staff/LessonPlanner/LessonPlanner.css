@@ -1348,6 +1348,107 @@
 
 .hw-block p { margin: 0; }
 
+/* ──────────────────────────────────────────────────────────────────────────
+   COVERAGE DOCUMENT: ONE COMPLETE LESSON PER NaCCA EXEMPLAR
+   Each lesson is a self-contained sheet, so it starts on its own printed page
+   and can be detached and taken into class on its own.
+   ────────────────────────────────────────────────────────────────────────── */
+.coverage-lesson-sheet {
+  margin-top: var(--spacing-lg, 24px);
+  padding-top: var(--spacing-md, 16px);
+  border-top: 2px dashed #cbd5e1;
+}
+
+.coverage-lesson-heading {
+  background: #0f766e !important;
+  color: #ffffff !important;
+}
+
+.coverage-lesson-subtitle {
+  margin: 0 0 var(--spacing-sm, 8px);
+}
+
+.coverage-lesson-title {
+  font-size: 1.05rem;
+  font-weight: 800;
+  color: #0f172a;
+  margin: 0;
+}
+
+.coverage-schedule-table thead th {
+  background: #f1f5f9;
+  font-size: 0.72rem;
+  letter-spacing: 0.04em;
+}
+
+/* Per-day "Regenerate this day" control. It is a screen action, never part of
+   the printed plan, so every use site also carries `.no-print`. */
+.btn-regenerate-day {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 28px;
+  padding: 0 10px;
+  font-family: var(--font-main);
+  font-size: 0.74rem;
+  font-weight: 700;
+  border-radius: var(--radius-xs, 4px);
+  border: 1px solid #0ea5e9;
+  background: #e0f2fe;
+  color: #075985;
+  cursor: pointer;
+  transition: var(--transition-fast, 0.15s ease);
+}
+
+.btn-regenerate-day:hover:not(:disabled) {
+  background: #bae6fd;
+}
+
+.btn-regenerate-day:focus-visible {
+  outline: 2px solid var(--primary-accent, #38bdf8);
+  outline-offset: 2px;
+}
+
+.btn-regenerate-day:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* On the dark lesson heading the light skin would vanish, so invert it. */
+.btn-regenerate-day--on-dark {
+  border-color: rgba(255, 255, 255, 0.6);
+  background: rgba(255, 255, 255, 0.14);
+  color: #ffffff;
+}
+
+.btn-regenerate-day--on-dark:hover:not(:disabled) {
+  background: rgba(255, 255, 255, 0.26);
+}
+
+.coverage-regenerate-slot {
+  float: right;
+  display: inline-flex;
+}
+
+.coverage-ai-cell {
+  text-align: center;
+}
+
+.coverage-ai-done {
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: #475569;
+}
+
+/* One lesson per printed page, so a single lesson can be photocopied alone. */
+@media print {
+  .coverage-lesson-sheet {
+    page-break-before: always;
+    break-before: page;
+    border-top: none;
+  }
+}
+
 /* Detailed Learner Notes & Class Exercises (teacher-to-learner delivery) */
 .learner-delivery-section {
   margin-top: var(--spacing-md, 16px);
@@ -3330,5 +3431,408 @@ ol.sb-list-points { list-style-type: decimal; }
   background: rgba(255, 255, 255, 0.12);
   color: #ffffff;
 }
+
+/* ==========================================================================
+   MOBILE-FIRST REVAMP STYLES (Ergonomics, Touch Targets, Bottom Sheets, Toasts)
+   ========================================================================== */
+
+/* ── Touch Stepper Controls (Min 48x48px hit targets) ─────────────────────── */
+.touch-stepper-wrap {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+}
+
+.touch-stepper-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 48px;
+  min-height: 48px;
+  width: 48px;
+  height: 48px;
+  background: var(--color-surface-hover, rgba(255, 255, 255, 0.08));
+  border: 1px solid var(--glass-border, rgba(255, 255, 255, 0.15));
+  border-radius: var(--radius-md, 10px);
+  color: var(--color-text-primary, #f8fafc);
+  font-size: 1.35rem;
+  font-weight: 700;
+  cursor: pointer;
+  touch-action: manipulation;
+  user-select: none;
+  transition: all 0.15s ease;
+}
+
+.touch-stepper-btn:active {
+  transform: scale(0.95);
+  background: var(--planner-gold-tint, rgba(212, 160, 23, 0.2));
+  border-color: var(--planner-gold, #d4a017);
+}
+
+.touch-stepper-input {
+  flex: 1;
+  text-align: center;
+  font-size: 1.1rem;
+  font-weight: 700;
+  min-height: 48px;
+}
+
+/* ── Floating Mobile Toast Notification (Snackbar) ────────────────────────── */
+.mobile-toast {
+  position: fixed;
+  bottom: 76px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 9999;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  width: calc(100% - 32px);
+  max-width: 540px;
+  padding: 12px 16px;
+  background: #1e293b;
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  border-radius: 12px;
+  box-shadow: 0 10px 30px -5px rgba(0, 0, 0, 0.5), 0 0 15px rgba(56, 189, 248, 0.15);
+  color: #f8fafc;
+  animation: mobileToastSlideUp 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@keyframes mobileToastSlideUp {
+  from {
+    opacity: 0;
+    transform: translate(-50%, 20px);
+  }
+  to {
+    opacity: 1;
+    transform: translate(-50%, 0);
+  }
+}
+
+.mobile-toast--success {
+  border-color: rgba(16, 185, 129, 0.4);
+  background: #064e3b;
+}
+
+.mobile-toast--error {
+  border-color: rgba(239, 68, 68, 0.4);
+  background: #7f1d1d;
+}
+
+.mobile-toast--warning {
+  border-color: rgba(245, 158, 11, 0.4);
+  background: #78350f;
+}
+
+.mobile-toast-content {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.mobile-toast-text {
+  font-size: 0.875rem;
+  font-weight: 500;
+  line-height: 1.35;
+  color: #ffffff;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.mobile-toast-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.mobile-toast-btn {
+  padding: 6px 12px;
+  background: rgba(255, 255, 255, 0.15);
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  border-radius: 6px;
+  color: #ffffff;
+  font-size: 0.8rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.mobile-toast-dismiss {
+  background: transparent;
+  border: none;
+  color: #94a3b8;
+  cursor: pointer;
+  padding: 4px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* ── Sticky Mobile Bottom Navigation Bar ────────────────────────────────── */
+.mobile-bottom-nav {
+  display: none;
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  z-index: 9000;
+  background: rgba(15, 23, 42, 0.95);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
+  padding: 6px 12px calc(6px + env(safe-area-inset-bottom, 0px));
+}
+
+.mobile-nav-items {
+  display: flex;
+  align-items: center;
+  justify-content: space-around;
+  width: 100%;
+}
+
+.mobile-nav-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  min-width: 56px;
+  padding: 6px 8px;
+  background: transparent;
+  border: none;
+  color: #94a3b8;
+  font-size: 0.725rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: color 0.15s ease, transform 0.15s ease;
+}
+
+.mobile-nav-btn.is-active {
+  color: var(--planner-gold, #d4a017);
+}
+
+.mobile-nav-btn:active {
+  transform: scale(0.92);
+}
+
+/* ── Copilot & Roadmap Mobile Bottom Sheet Drawers ────────────────────────── */
+.copilot-bottom-sheet-overlay,
+.roadmap-drawer-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 9500;
+  background: rgba(0, 0, 0, 0.65);
+  backdrop-filter: blur(4px);
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  animation: backdropFadeIn 0.2s ease-out;
+}
+
+@keyframes backdropFadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+.copilot-bottom-sheet-content,
+.roadmap-drawer-content {
+  width: 100%;
+  max-width: 600px;
+  max-height: 85vh;
+  overflow-y: auto;
+  background: #0f172a;
+  border-top-left-radius: 20px;
+  border-top-right-radius: 20px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-bottom: none;
+  box-shadow: 0 -10px 40px rgba(0, 0, 0, 0.6);
+  padding: 12px 20px 32px;
+  animation: sheetSlideUp 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@keyframes sheetSlideUp {
+  from { transform: translateY(100%); }
+  to { transform: translateY(0); }
+}
+
+.bottom-sheet-handle-bar {
+  display: flex;
+  justify-content: center;
+  padding-bottom: 12px;
+}
+
+.bottom-sheet-handle {
+  width: 44px;
+  height: 5px;
+  background: rgba(255, 255, 255, 0.25);
+  border-radius: 10px;
+}
+
+.bottom-sheet-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-bottom: 14px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.bottom-sheet-title {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 1.1rem;
+  font-weight: 700;
+  color: #f8fafc;
+}
+
+.bottom-sheet-close {
+  background: transparent;
+  border: none;
+  color: #94a3b8;
+  cursor: pointer;
+  padding: 4px;
+}
+
+.bottom-sheet-body {
+  padding-top: 16px;
+}
+
+.bottom-sheet-nacca-card {
+  padding: 14px;
+  background: rgba(212, 160, 23, 0.08);
+  border: 1px solid rgba(212, 160, 23, 0.25);
+  border-radius: 10px;
+  margin-bottom: 16px;
+}
+
+.nacca-card-header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 700;
+  color: var(--planner-gold, #d4a017);
+  font-size: 0.9rem;
+}
+
+.nacca-desc {
+  font-size: 0.85rem;
+  color: #cbd5e1;
+  margin-top: 6px;
+  line-height: 1.4;
+}
+
+.copilot-action-group-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.875rem;
+  font-weight: 700;
+  color: #94a3b8;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  margin-bottom: 12px;
+}
+
+.copilot-sheet-chip-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.copilot-sheet-chip-grid .copilot-action-chip {
+  width: 100%;
+  min-height: 48px;
+  justify-content: flex-start;
+  padding: 12px 16px;
+  font-size: 0.95rem;
+  border-radius: 12px;
+}
+
+.btn-drawer-add-unit {
+  width: 100%;
+  min-height: 48px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  background: rgba(212, 160, 23, 0.15);
+  color: var(--planner-gold, #d4a017);
+  border: 1px solid rgba(212, 160, 23, 0.3);
+  border-radius: 12px;
+  font-weight: 700;
+  font-size: 0.95rem;
+  cursor: pointer;
+}
+
+/* ── Mobile Breakpoint Responsive Adjustments ──────────────────────────────── */
+@media (max-width: 768px) {
+  .lesson-planner-page {
+    padding-bottom: 70px; /* space for sticky mobile bottom nav */
+  }
+
+  .mobile-bottom-nav {
+    display: flex;
+  }
+
+  .planner-top-banner {
+    flex-direction: column;
+    align-items: flex-start;
+    padding: 14px 16px;
+  }
+
+  .banner-right {
+    width: 100%;
+  }
+
+  .planner-stats-strip {
+    width: 100%;
+    justify-content: space-between;
+  }
+
+  .stat-pill {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .planner-view-switcher {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .view-tabs {
+    flex-wrap: nowrap;
+    width: max-content;
+  }
+
+  .view-tab {
+    min-height: 44px;
+    padding: 10px 16px;
+    white-space: nowrap;
+  }
+
+  /* Hide desktop 3-pane rails on mobile (replaced by bottom sheets) */
+  .left-module-rail,
+  .right-copilot-drawer {
+    display: none !important;
+  }
+
+  .module-workspace-layout {
+    grid-template-columns: 1fr !important;
+  }
+
+  /* Inputs minimum 16px font to prevent iOS viewport auto-zoom */
+  input, select, textarea {
+    font-size: 16px !important;
+  }
+
+  .custom-select,
+  .logistics-input {
+    min-height: 48px;
+  }
+}
+
 
 

@@ -38,13 +38,22 @@ export async function fetchB5ScienceTree() {
 
 /**
  * Generate a new structured NaCCA document via AI
- * @param {object} payload - { indicator_code, mode, week_number, duration_minutes, class_size, teacher_notes }
+ * @param {object} payload - { indicator_code, mode, week_number, duration_minutes,
+ *   class_size, teacher_notes, exemplar_scope }
  *   `mode` is 'lesson_plan' (default, formal GES 3-phase plan) or 'learner_notes'
  *   (learner-facing study notes with no teaching steps).
+ *   `exemplar_scope` is 'all' (one complete lesson per official exemplar inside
+ *   one week-long document) or 'single' (this exemplar only, the default).
  * @returns {Promise<object>} - Structured document (includes `doc_type`) with plan_id
  */
 export async function generateLessonPlan(payload) {
-  return await apiPost('/lessons/generate-plan/', payload, { timeoutMs: 150000 });
+  // Coverage mode writes one full lesson per exemplar, so its output is several
+  // times larger than a single lesson: it needs a longer budget before the
+  // request is abandoned and the teacher is shown a timeout.
+  const isCoverage = payload?.exemplar_scope === 'all';
+  return await apiPost('/lessons/generate-plan/', payload, {
+    timeoutMs: isCoverage ? 300000 : 150000,
+  });
 }
 
 /**

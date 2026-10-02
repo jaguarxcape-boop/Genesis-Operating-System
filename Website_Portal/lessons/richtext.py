@@ -184,6 +184,24 @@ EDITABLE_SCALAR_PATHS = (
     'study_notes.sections[*].heading',
     'study_notes.key_words[*].term',
     'study_notes.key_words[*].meaning',
+    # Coverage mode: one entry of `exemplar_lessons` IS a lesson of its own, so it
+    # carries the same editable narrative surface as the document's own `phases`.
+    # `exemplar_index` and `exemplar` stay non-editable for the same reason
+    # `curriculum_metadata` does: they are the sheet's claim about what NaCCA says,
+    # re-stamped from the database by the coverage guard.
+    'exemplar_lessons[*].title',
+    'exemplar_lessons[*].duration',
+    'exemplar_lessons[*].phases.phase_1_starter.duration',
+    'exemplar_lessons[*].phases.phase_1_starter.teacher_activities',
+    'exemplar_lessons[*].phases.phase_1_starter.learner_activities',
+    'exemplar_lessons[*].phases.phase_2_main_activities[*].title',
+    'exemplar_lessons[*].phases.phase_2_main_activities[*].duration',
+    'exemplar_lessons[*].phases.phase_2_main_activities[*].teacher_activities',
+    'exemplar_lessons[*].phases.phase_2_main_activities[*].learner_activities',
+    'exemplar_lessons[*].phases.phase_3_reflection.duration',
+    'exemplar_lessons[*].phases.phase_3_reflection.summary_plenary',
+    'exemplar_lessons[*].differentiation.remedial_support',
+    'exemplar_lessons[*].differentiation.extension_activities',
 )
 
 EDITABLE_LIST_PATHS = (
@@ -193,6 +211,11 @@ EDITABLE_LIST_PATHS = (
     'study_notes.sections[*].points',
     'study_notes.examples',
     'study_notes.review_questions',
+    # Coverage mode: the per-lesson exercise/assessment/homework lists of each
+    # exemplar lesson, for the same reason the document's own lists are editable.
+    'exemplar_lessons[*].phases.class_exercises',
+    'exemplar_lessons[*].phases.phase_3_reflection.formative_assessment_questions',
+    'exemplar_lessons[*].phases.phase_3_reflection.homework_or_project',
 )
 
 # The board note is a small document of its own: a title and sections, each with a
@@ -201,6 +224,9 @@ EDITABLE_LIST_PATHS = (
 # overlay could then not represent the result.
 EDITABLE_NOTE_PATHS = (
     'phases.detailed_student_notes',
+    # Each exemplar lesson has its own board note; it is edited as one object for
+    # the same reason as the document's own note.
+    'exemplar_lessons[*].phases.detailed_student_notes',
 )
 
 # Deliberately NOT editable: `lesson_overview.performance_indicators`,

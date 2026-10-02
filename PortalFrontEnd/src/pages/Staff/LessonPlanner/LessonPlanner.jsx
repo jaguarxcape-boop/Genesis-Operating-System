@@ -18,6 +18,10 @@ import {
 import CurriculumSelector from './CurriculumSelector';
 import LessonPlanView from './LessonPlanView';
 import { generateLessonPlan, fetchSavedLessonPlans, fetchSavedLessonPlan, runCopilotAction } from '../../../api/staff/lessons';
+import MobileToast from './components/MobileToast';
+import CopilotBottomSheet from './components/CopilotBottomSheet';
+import UnitRoadmapDrawer from './components/UnitRoadmapDrawer';
+import MobileBottomNav from './components/MobileBottomNav';
 import './LessonPlanner.css';
 
 export default function LessonPlanner() {
@@ -25,6 +29,10 @@ export default function LessonPlanner() {
   const [currentPlanData, setCurrentPlanData] = useState(null);
   const [currentPlanId, setCurrentPlanId] = useState(null);
   const [isGenerating, setIsGenerating] = useState(false);
+  const [isRegenerating, setIsRegenerating] = useState(false);
+  // Which single day a per-day regeneration is working on, so only that day's
+  // button shows progress while every other day's button is merely disabled.
+  const [regeneratingIndex, setRegeneratingIndex] = useState(null);
   const [generateError, setGenerateError] = useState(null);
   const [lastPayload, setLastPayload] = useState(null);
 
@@ -36,6 +44,18 @@ export default function LessonPlanner() {
   // 3-Pane Workspace Collapsible Rail States
   const [leftRailCollapsed, setLeftRailCollapsed] = useState(false);
   const [rightDrawerCollapsed, setRightDrawerCollapsed] = useState(false);
+
+  // Mobile Bottom Sheet & Toast States
+  const [isCopilotOpen, setIsCopilotOpen] = useState(false);
+  const [isRoadmapOpen, setIsRoadmapOpen] = useState(false);
+  const [toast, setToast] = useState(null);
+
+  const showToast = (message, type = 'info', actionLabel = null, onAction = null) => {
+    setToast({ message, type, actionLabel, onAction });
+    if (type !== 'error') {
+      setTimeout(() => setToast(null), 5000);
+    }
+  };
 
   // Saved Notes History
   const [savedPlans, setSavedPlans] = useState([]);
@@ -81,12 +101,64 @@ export default function LessonPlanner() {
       setCurrentPlanId(response.plan_id || null);
       setActiveView('viewer');
       loadSavedHistory(); // refresh history list in background
+      showToast('GES Lesson Plan generated successfully!', 'success');
     } catch (err) {
       console.error('Lesson plan generation failed:', err);
-      setGenerateError(err.message || 'Generation timed out or the AI server took too long. Please try again.');
+      const errMsg = err.message || 'Generation timed out or the AI server took too long. Please try again.';
+      setGenerateError(errMsg);
       setActiveView('selector');
+      showToast(errMsg, 'error', 'Retry', () => lastPayload && handleGeneratePlan(lastPayload));
     } finally {
       setIsGenerating(false);
+    }
+  };
+
+  const handleRegenerateRemaining = async (pendingIndexes, activeIndex = null) => {
+    // Partial failure is normal when N AI calls share one wall-clock budget:
+    // retry ONLY the days that fell back, then merge them into the same saved
+    // document — the teacher edits nothing twice.
+    const indexes = (Array.isArray(pendingIndexes) ? pendingIndexes : [])
+      .map((n) => Number(n))
+      .filter((n) => Number.isFinite(n) && n >= 1);
+    const meta = currentPlanData?.curriculum_metadata || {};
+    if (!currentPlanId || indexes.length === 0 || !meta.indicator_code) return;
+
+    const payload = {
+      ...(lastPayload || {}),
+      indicator_code: meta.indicator_code,
+      exemplar_scope: 'all',
+      plan_id: currentPlanId,
+      regenerate_indexes: indexes,
+    };
+    setIsRegenerating(true);
+    setRegeneratingIndex(activeIndex);
+    try {
+      const response = await generateLessonPlan(payload);
+      setCurrentPlanData({
+        ...response,
+        class_size: Number(payload.class_size) || response.class_size,
+        created_on: currentPlanData?.created_on || new Date().toISOString(),
+      });
+      setCurrentPlanId(response.plan_id || currentPlanId);
+      loadSavedHistory();
+      const stillPending = Array.isArray(response.exemplars_pending)
+        ? response.exemplars_pending
+        : [];
+      showToast(
+        stillPending.length === 0
+          ? 'Pending days regenerated with AI — the document is now complete.'
+          : `Regenerated what the budget allowed; still pending: ${stillPending.map((n) => `E${n}`).join(', ')}.`,
+        stillPending.length === 0 ? 'success' : 'info',
+      );
+    } catch (err) {
+      console.error('Lesson day regeneration failed:', err);
+      showToast(
+        err.message || 'Regeneration timed out. Please try the pending days again.',
+        'error',
+      );
+    } finally {
+      setIsRegenerating(false);
+      setRegeneratingIndex(null);
     }
   };
 
@@ -267,11 +339,19 @@ export default function LessonPlanner() {
             </div>
             <div className="sk-step sk-step--active sk-step--spin">
               <Clock size={16} />
-              <span>Formulating Phase 1 Starter & Phase 2 Scaffolding...</span>
+              <span>
+                {lastPayload?.exemplar_scope === 'all'
+                  ? 'Writing one complete lesson per exemplar...'
+                  : 'Formulating Phase 1 Starter & Phase 2 Scaffolding...'}
+              </span>
             </div>
             <div className="sk-step sk-step--pending">
               <Clock size={16} />
-              <span>Structuring reflection, plenary & printable layout</span>
+              <span>
+                {lastPayload?.exemplar_scope === 'all'
+                  ? 'Pacing each lesson, then checking every exemplar is covered'
+                  : 'Structuring reflection, plenary & printable layout'}
+              </span>
             </div>
           </div>
 
@@ -371,10 +451,14 @@ export default function LessonPlanner() {
           {/* Center Stage Canvas */}
           <div className="center-canvas-stage">
             <LessonPlanView 
+              key={currentPlanId || 'unsaved-plan'}
               planData={currentPlanData}
               planId={currentPlanId}
               onBack={() => setActiveView('selector')}
               onSaved={handlePlanSaved}
+              onRegenerateRemaining={handleRegenerateRemaining}
+              isRegenerating={isRegenerating}
+              regeneratingIndex={regeneratingIndex}
             />
           </div>
 
@@ -544,6 +628,48 @@ export default function LessonPlanner() {
           )}
         </div>
       )}
+
+      {/* Floating Toast Notification */}
+      {toast && (
+        <MobileToast
+          message={toast.message}
+          type={toast.type}
+          actionLabel={toast.actionLabel}
+          onAction={toast.onAction}
+          onClose={() => setToast(null)}
+        />
+      )}
+
+      {/* Mobile Sticky Bottom Navigation Bar */}
+      <MobileBottomNav
+        activeView={activeView}
+        setActiveView={setActiveView}
+        hasActivePlan={Boolean(currentPlanData)}
+        savedCount={savedPlans.length}
+        onOpenCopilot={() => setIsCopilotOpen(true)}
+        onOpenRoadmap={() => setIsRoadmapOpen(true)}
+      />
+
+      {/* Copilot Mobile Bottom Sheet */}
+      <CopilotBottomSheet
+        isOpen={isCopilotOpen}
+        onClose={() => setIsCopilotOpen(false)}
+        currentPlanData={currentPlanData}
+        copilotLoadingAction={copilotLoadingAction}
+        handleCopilotAction={handleCopilotAction}
+        copilotMessage={copilotMessage}
+      />
+
+      {/* Unit Roadmap Mobile Bottom Sheet */}
+      <UnitRoadmapDrawer
+        isOpen={isRoadmapOpen}
+        onClose={() => setIsRoadmapOpen(false)}
+        currentPlanData={currentPlanData}
+        currentPlanId={currentPlanId}
+        savedPlans={savedPlans}
+        onOpenSavedPlan={handleOpenSavedPlan}
+        onOpenSelector={() => setActiveView('selector')}
+      />
     </div>
   );
 }

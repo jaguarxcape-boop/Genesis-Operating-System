@@ -21,8 +21,6 @@ import {
   Globe,
   Lock,
   Zap,
-  ChevronLeft,
-  ChevronRight,
 } from 'lucide-react';
 
 import RichText from './RichText.jsx';
@@ -547,7 +545,7 @@ function DocumentToolbar({
   );
 }
 
-export default function LessonPlanView({ planData, planId, onBack, onSaved }) {
+export default function LessonPlanView({ planData, planId, onBack, onSaved, onRegenerateRemaining, isRegenerating, regeneratingIndex }) {
   const [copied, setCopied] = useState(false);
   const [copiedForWord, setCopiedForWord] = useState(false);
   const [showSmartboard, setShowSmartboard] = useState(false);
@@ -577,6 +575,24 @@ export default function LessonPlanView({ planData, planId, onBack, onSaved }) {
         planId={planId}
         onBack={onBack}
         onSaved={onSaved}
+      />
+    );
+  }
+
+  // Coverage mode: the teacher asked for every NaCCA exemplar as its own lesson,
+  // so the document is a stack of lesson sheets rather than a single one. It gets
+  // its own renderer because the top-level `phases` block is a WEEK OVERVIEW here,
+  // not a lesson — printing it as "PHASE 1/2/3" would misreport what it is.
+  if (Array.isArray(planData.exemplar_lessons) && planData.exemplar_lessons.length > 1) {
+    return (
+      <ExemplarCoverageDocument
+        planData={planData}
+        planId={planId}
+        onBack={onBack}
+        onSaved={onSaved}
+        onRegenerateRemaining={onRegenerateRemaining}
+        isRegenerating={isRegenerating}
+        regeneratingIndex={regeneratingIndex}
       />
     );
   }
@@ -1266,6 +1282,312 @@ Extension: ${text('differentiation.extension_activities')}
 }
 
 /**
+ * One lesson inside a coverage document.
+ *
+ * Structurally the same sheet the single-lesson renderer prints, so it is built
+ * as a component rather than copied into the parent: the only difference is
+ * where its field paths live (`exemplar_lessons[i].phases...` instead of
+ * `phases...`), passed in through `basePath` so every editable field keeps the
+ * exact same shape and therefore the same server-side allowlist entry.
+ */
+function CoverageLessonSheet({ lesson, index, total, editor, text, isPending, canRegenerate, isBusy, isRegeneratingDay, onRegenerateDay }) {
+  const basePath = `exemplar_lessons[${index}].phases`;
+  const phases = lesson.phases || {};
+  const starter = phases.phase_1_starter || {};
+  const mainActivities = toList(phases.phase_2_main_activities);
+  const reflection = phases.phase_3_reflection || {};
+  const notesPath = `${basePath}.detailed_student_notes`;
+  const showNotesGapNotice = phases.notes_status === 'unavailable' && !editor.isEdited(notesPath);
+  const boardNote = editor.note(notesPath);
+  const hasBoardNote = Boolean(boardNote.title || boardNote.sections.length);
+
+  return (
+    <div className="coverage-lesson-sheet">
+      <div className="doc-section-heading coverage-lesson-heading">
+        {isPending && (
+          <span className="coverage-regenerate-slot no-print">
+            <button
+              type="button"
+              className="btn-regenerate-day btn-regenerate-day--on-dark"
+              disabled={isBusy || !canRegenerate}
+              onClick={() => onRegenerateDay && onRegenerateDay(lesson.exemplar_index || index + 1)}
+              title={
+                canRegenerate
+                  ? 'Ask the AI to plan only this day again and merge it into this document'
+                  : 'This document must be saved before this day can be regenerated'
+              }
+            >
+              {isRegeneratingDay ? (
+                <>
+                  <Loader2 size={13} className="spin-icon" /> Regenerating…
+                </>
+              ) : (
+                <>
+                  <Zap size={13} /> Regenerate this day
+                </>
+              )}
+            </button>
+          </span>
+        )}
+        LESSON {index + 1} OF {total} — EXEMPLAR {lesson.exemplar_index || index + 1}
+      </div>
+      <div className="coverage-lesson-subtitle">
+        <EditableBlock
+          editor={editor}
+          path={`exemplar_lessons[${index}].title`}
+          label={`Lesson ${index + 1} title`}
+          fallback={lesson.title || ''}
+          multiline={false}
+          paragraphClass="coverage-lesson-title"
+        />
+      </div>
+
+      <table className="ges-table ges-meta-table">
+        <tbody>
+          {/* The official activity this lesson teaches, quoted so the printed
+              document can be checked against the curriculum without the API. */}
+          <tr className="highlight-row">
+            <th style={{ width: '18%' }}>OFFICIAL NaCCA EXEMPLAR:</th>
+            <td colSpan="3">
+              <span className="indicator-text">{lesson.exemplar || ''}</span>
+            </td>
+          </tr>
+          <tr>
+            <th>DURATION:</th>
+            <td>
+              <EditableBlock
+                editor={editor}
+                path={`exemplar_lessons[${index}].duration`}
+                label={`Lesson ${index + 1} duration`}
+                fallback={lesson.duration || ''}
+                multiline={false}
+                paragraphClass="activity-text"
+              />
+            </td>
+            <th>TLMs:</th>
+            <td>{joinList(lesson.teaching_learning_materials, '; ')}</td>
+          </tr>
+          <tr>
+            <th>PERFORMANCE INDICATOR:</th>
+            <td colSpan="3">
+              <ul className="clean-list">
+                {toTextList(lesson.performance_indicators).map((pi, piIdx) => (
+                  <li key={piIdx}>• {pi}</li>
+                ))}
+              </ul>
+            </td>
+          </tr>
+          {joinList(lesson.key_words, ', ') && (
+            <tr>
+              <th>KEY WORDS:</th>
+              <td colSpan="3">{joinList(lesson.key_words, ', ')}</td>
+            </tr>
+          )}
+        </tbody>
+      </table>
+
+      <table className="ges-table ges-activities-table">
+        <thead>
+          <tr>
+            <th style={{ width: '22%' }}>PHASE / DURATION</th>
+            <th style={{ width: '39%' }}>TEACHER ACTIVITIES</th>
+            <th style={{ width: '39%' }}>LEARNER ACTIVITIES</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr className="phase-row phase-starter">
+            <td>
+              <div className="phase-title">PHASE 1: STARTER</div>
+              <EditableBlock
+                editor={editor}
+                path={`${basePath}.phase_1_starter.duration`}
+                label={`Lesson ${index + 1} Phase 1 duration`}
+                fallback={starter.duration || '10 Mins'}
+                multiline={false}
+                paragraphClass="phase-duration"
+              />
+            </td>
+            <td>
+              <EditableBlock
+                editor={editor}
+                path={`${basePath}.phase_1_starter.teacher_activities`}
+                label={`Lesson ${index + 1} Phase 1 teacher activities`}
+                paragraphClass="activity-text"
+              />
+            </td>
+            <td>
+              <EditableBlock
+                editor={editor}
+                path={`${basePath}.phase_1_starter.learner_activities`}
+                label={`Lesson ${index + 1} Phase 1 learner activities`}
+                paragraphClass="activity-text"
+              />
+            </td>
+          </tr>
+
+          {mainActivities.map((step, stepIdx) => (
+            <tr key={stepIdx} className="phase-row phase-main">
+              <td>
+                <div className="phase-title">{step.step || `STEP ${stepIdx + 1}`}</div>
+                <EditableBlock
+                  editor={editor}
+                  path={`${basePath}.phase_2_main_activities[${stepIdx}].duration`}
+                  label={`Lesson ${index + 1} step ${stepIdx + 1} duration`}
+                  fallback={step.duration || ''}
+                  multiline={false}
+                  paragraphClass="phase-duration"
+                />
+                <EditableBlock
+                  editor={editor}
+                  path={`${basePath}.phase_2_main_activities[${stepIdx}].title`}
+                  label={`Lesson ${index + 1} step ${stepIdx + 1} title`}
+                  fallback={step.title || ''}
+                  multiline={false}
+                  paragraphClass="step-subtitle"
+                />
+                {joinList(step.core_competencies_applied, ', ') && (
+                  <div className="step-competency-tag">
+                    {joinList(step.core_competencies_applied, ', ')}
+                  </div>
+                )}
+              </td>
+              <td>
+                <EditableBlock
+                  editor={editor}
+                  path={`${basePath}.phase_2_main_activities[${stepIdx}].teacher_activities`}
+                  label={`Lesson ${index + 1} step ${stepIdx + 1} teacher activities`}
+                  paragraphClass="activity-text"
+                />
+              </td>
+              <td>
+                <EditableBlock
+                  editor={editor}
+                  path={`${basePath}.phase_2_main_activities[${stepIdx}].learner_activities`}
+                  label={`Lesson ${index + 1} step ${stepIdx + 1} learner activities`}
+                  paragraphClass="activity-text"
+                />
+              </td>
+            </tr>
+          ))}
+
+      <tr className="phase-row phase-reflection">
+            <td>
+              <div className="phase-title">PHASE 3: REFLECTION</div>
+              <EditableBlock
+                editor={editor}
+                path={`${basePath}.phase_3_reflection.duration`}
+                label={`Lesson ${index + 1} Phase 3 duration`}
+                fallback={reflection.duration || '10 Mins'}
+                multiline={false}
+                paragraphClass="phase-duration"
+              />
+              <div className="step-subtitle">Plenary & Evaluation</div>
+            </td>
+            <td>
+              <p className="activity-text"><strong>Summary Review:</strong></p>
+              <EditableBlock
+                editor={editor}
+                path={`${basePath}.phase_3_reflection.summary_plenary`}
+                label={`Lesson ${index + 1} Phase 3 summary`}
+                paragraphClass="activity-text"
+              />
+              {joinList(reflection.homework_or_project, '\n') && (
+                <div className="hw-block">
+                  <strong>Take-Home Assignment / Project:</strong>
+                  <EditableList
+                    editor={editor}
+                    path={`${basePath}.phase_3_reflection.homework_or_project`}
+                    fallback={toList(reflection.homework_or_project)}
+                    label={`Lesson ${index + 1} take-home assignment`}
+                    ordered
+                    listClass="exercises-list"
+                    paragraphClass="activity-text"
+                  />
+                </div>
+              )}
+            </td>
+            <td>
+              <p className="activity-text"><strong>Formative Assessment Questions:</strong></p>
+              <EditableList
+                editor={editor}
+                path={`${basePath}.phase_3_reflection.formative_assessment_questions`}
+                fallback={toList(reflection.formative_assessment_questions)}
+                label={`Lesson ${index + 1} assessment question`}
+                ordered
+                listClass="clean-list clean-list--spaced"
+                paragraphClass="activity-text"
+              />
+            </td>
+          </tr>
+        </tbody>
+      </table>
+
+      <div className="learner-delivery-section">
+        <h4 className="doc-section-heading">DETAILED LEARNER NOTES — LESSON {index + 1}</h4>
+        {showNotesGapNotice ? (
+          <div className="notes-unavailable-notice">{text(notesPath)}</div>
+        ) : (
+          <div className="learner-notes-sheet">
+            {editor.editing || hasBoardNote ? (
+              <BoardNote editor={editor} path={notesPath} label={`Lesson ${index + 1} learner notes`} />
+            ) : (
+              <p className="activity-text">
+                The teacher should develop this lesson&apos;s note from the activities above and dictate
+                or write it for learners to copy into their exercise books.
+              </p>
+            )}
+          </div>
+        )}
+
+        {joinList(phases.class_exercises, '\n') && (
+          <div className="exercises-sheet">
+            <h4 className="exercises-title">CLASS EXERCISES — LESSON {index + 1}</h4>
+            <EditableList
+              editor={editor}
+              path={`${basePath}.class_exercises`}
+              fallback={toList(phases.class_exercises)}
+              label={`Lesson ${index + 1} class exercise`}
+              ordered
+              listClass="exercises-list"
+              paragraphClass="activity-text"
+            />
+          </div>
+        )}
+      </div>
+
+      <table className="ges-table ges-differentiation-table">
+        <tbody>
+          <tr>
+            <th style={{ width: '22%' }}>REMEDIAL SUPPORT:</th>
+            <td>
+              <EditableBlock
+                editor={editor}
+                path={`exemplar_lessons[${index}].differentiation.remedial_support`}
+                label={`Lesson ${index + 1} remedial support`}
+                fallback=""
+                paragraphClass="activity-text"
+              />
+            </td>
+          </tr>
+          <tr>
+            <th>EXTENSION ACTIVITIES:</th>
+            <td>
+              <EditableBlock
+                editor={editor}
+                path={`exemplar_lessons[${index}].differentiation.extension_activities`}
+                label={`Lesson ${index + 1} extension activities`}
+                fallback=""
+                paragraphClass="activity-text"
+              />
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  );
+}
+
+/**
  * Learner-facing study notes document.
  *
  * Rendered when the teacher selected "Learner Notes". The AI (or the offline
@@ -1587,4 +1909,664 @@ ${items('study_notes.review_questions', toList(notes.review_questions)).map((que
     </div>
   );
 }
+
+/**
+ * Week-long coverage document: one complete lesson per official exemplar.
+ *
+ * Rendered when the teacher chose "Single Lesson (all N exemplars)". The engine
+ * returns `exemplar_lessons` — one entry per NaCCA exemplar, each with its own
+ * Starter / Main Activities / Reflection — plus a top-level `phases` block that is
+ * a WEEK OVERVIEW rather than a lesson. Both print: the overview is the "week at a
+ * glance" sheet, and every lesson below it is a complete lesson a teacher can take
+ * into class on its own, which is the whole point of asking for full coverage.
+ */
+function ExemplarCoverageDocument({ planData, planId, onBack, onSaved, onRegenerateRemaining, isRegenerating, regeneratingIndex }) {
+  const [copied, setCopied] = useState(false);
+  const [copiedForWord, setCopiedForWord] = useState(false);
+  const [showSmartboard, setShowSmartboard] = useState(false);
+  const [isPublishedToPortal, setIsPublishedToPortal] = useState(planData?.is_published || false);
+  const editor = usePlanEditor({ planData, planId, onSaved });
+
+  const meta = planData.curriculum_metadata || {};
+  const overview = planData.lesson_overview || {};
+  const scheme = planData.scheme || {};
+  const lessons = Array.isArray(planData.exemplar_lessons) ? planData.exemplar_lessons : [];
+
+  // Day-level regeneration. `exemplars_pending` holds the 1-based exemplar
+  // numbers the AI could not plan inside the shared budget, so each such day is
+  // retried on its own and merged back into this same document.
+  const pendingIndexes = Array.isArray(planData.exemplars_pending)
+    ? planData.exemplars_pending
+        .map((n) => Number(n))
+        .filter((n) => Number.isFinite(n) && n >= 1)
+    : [];
+  const pendingSet = new Set(pendingIndexes);
+  const hasPendingDays = pendingIndexes.length > 0;
+  const canRegenerate = Boolean(planId) && typeof onRegenerateRemaining === 'function';
+  const dayExemplarIndex = (lesson, idx) => Number(lesson?.exemplar_index) || idx + 1;
+  const regenerateDay = (exemplarIndex) => {
+    if (!canRegenerate || isRegenerating) return;
+    onRegenerateRemaining([exemplarIndex], exemplarIndex);
+  };
+  const overviewPhases = planData.phases || {};
+  const overviewStarter = overviewPhases.phase_1_starter || {};
+  const overviewSteps = toList(overviewPhases.phase_2_main_activities);
+  const overviewReflection = overviewPhases.phase_3_reflection || {};
+  const studyNotes = planData.study_notes || {};
+  const studySections = Array.isArray(studyNotes.sections) ? studyNotes.sections : [];
+  const studyKeyWords = normaliseKeyWords(studyNotes.key_words);
+  const hasStudyNotes = Boolean(
+    studyNotes.introduction ||
+    studySections.length ||
+    studyKeyWords.length ||
+    toTextList(studyNotes.summary).length ||
+    toTextList(studyNotes.examples).length ||
+    toTextList(studyNotes.review_questions).length
+  );
+
+  /** The teacher's own wording where they changed it, the engine's otherwise. */
+  const text = (path, fallback = '') => richHtmlToPlainText(editor.value(path, fallback));
+  const items = (path, fallback) => editor.list(path, fallback).map(richHtmlToPlainText);
+
+  const flash = (setter) => {
+    setter(true);
+    setTimeout(() => setter(false), 2500);
+  };
+
+  const handleBack = () => {
+    if (
+      editor.editing &&
+      editor.dirty &&
+      !window.confirm('You have unsaved changes to this note. Leave without saving them?')
+    ) {
+      return;
+    }
+    onBack();
+  };
+
+  const handlePrint = () => {
+    window.print();
+  };
+
+  const handleCopyForWord = async () => {
+    try {
+      await copySheetToWordClipboard('GES Week-Long Coverage Plan');
+      flash(setCopiedForWord);
+    } catch (error) {
+      console.error('Failed to copy for Word:', error);
+    }
+  };
+
+  const handleDownloadWord = async () => {
+    try {
+      await downloadSheetAsWord(
+        'GES Week-Long Coverage Plan',
+        `ges-coverage-plan-${meta.indicator_code || 'note'}.docx`,
+      );
+    } catch (error) {
+      console.error('Failed to download the .docx:', error);
+    }
+  };
+
+  /** Plain-text export: one block per lesson, so a teacher can paste into a doc. */
+  const handleCopyText = () => {
+    try {
+      const header = [
+        'GHANA EDUCATION SERVICE (GES) - WEEK-LONG COVERAGE PLAN (ONE LESSON PER EXEMPLAR)',
+        `Subject: ${meta.subject || 'Science'}`,
+        `Class: ${meta.level || 'Basic 5'}`,
+        `Week: ${overview.week || 1} | ${lessons.length} lessons of ${scheme.period_minutes || ''} mins | Total ${scheme.total_minutes || ''} mins`,
+        `Topic / Sub-Strand: ${meta.sub_strand_name || overview.topic || ''}`,
+        `Strand: ${meta.strand_code} - ${meta.strand_name}`,
+        `Content Standard: ${meta.content_standard_code} - ${meta.content_standard_description}`,
+        `Indicator: ${meta.indicator_code} - ${meta.indicator_description}`,
+      ].join('\n');
+
+      const body = lessons.map((lesson, idx) => {
+        const base = `exemplar_lessons[${idx}].phases`;
+        const phases = lesson.phases || {};
+        const steps = toList(phases.phase_2_main_activities);
+        const reflection = phases.phase_3_reflection || {};
+        const starter = phases.phase_1_starter || {};
+        return [
+          `LESSON ${idx + 1} OF ${lessons.length} — ${lesson.title || ''}`,
+          `Official exemplar: ${lesson.exemplar || ''}`,
+          `Duration: ${text(`exemplar_lessons[${idx}].duration`, lesson.duration || '')}`,
+          `Performance indicator: ${toTextList(lesson.performance_indicators).join(' | ')}`,
+          `TLMs: ${joinList(lesson.teaching_learning_materials, ', ')}`,
+          '',
+          `PHASE 1: STARTER (${text(`${base}.phase_1_starter.duration`, starter.duration || '')})`,
+          `Teacher Activities: ${text(`${base}.phase_1_starter.teacher_activities`)}`,
+          `Learner Activities: ${text(`${base}.phase_1_starter.learner_activities`)}`,
+          '',
+          'PHASE 2: MAIN ACTIVITIES',
+          steps.map((s, sIdx) => [
+            `${s.step || `Step ${sIdx + 1}`}: ${text(`${base}.phase_2_main_activities[${sIdx}].title`, s.title || '')}`,
+            `Teacher: ${text(`${base}.phase_2_main_activities[${sIdx}].teacher_activities`)}`,
+            `Learner: ${text(`${base}.phase_2_main_activities[${sIdx}].learner_activities`)}`,
+          ].join('\n')).join('\n'),
+          '',
+          `DETAILED LEARNER NOTES (LESSON ${idx + 1}):`,
+          noteToPlainText(editor.note(`${base}.detailed_student_notes`)),
+          '',
+          `CLASS EXERCISES (LESSON ${idx + 1}):`,
+          items(`${base}.class_exercises`, toList(phases.class_exercises)).map((ex, exIdx) => `${exIdx + 1}. ${ex}`).join('\n'),
+          '',
+          `PHASE 3: REFLECTION (${text(`${base}.phase_3_reflection.duration`, reflection.duration || '')})`,
+          `Summary: ${text(`${base}.phase_3_reflection.summary_plenary`)}`,
+          'Assessment Questions:',
+          items(`${base}.phase_3_reflection.formative_assessment_questions`, toList(reflection.formative_assessment_questions)).map((q) => `- ${q}`).join('\n'),
+          'Homework:',
+          items(`${base}.phase_3_reflection.homework_or_project`, toList(reflection.homework_or_project)).map((h, hIdx) => `${hIdx + 1}. ${h}`).join('\n'),
+        ].join('\n');
+      }).join(`\n\n${'-'.repeat(60)}\n\n`);
+
+      navigator.clipboard.writeText(`${header}\n\n${body}`);
+      flash(setCopied);
+    } catch (err) {
+      console.error('Failed to copy text:', err);
+    }
+  };
+
+  return (
+    <div className="lesson-note-wrapper">
+      {showSmartboard && (
+        <SmartboardPresenter
+          planData={planData}
+          editor={editor}
+          onClose={() => setShowSmartboard(false)}
+        />
+      )}
+
+      <DocumentToolbar
+        onBack={handleBack}
+        planId={planId}
+        isAiGenerated={planData._ai_generated}
+        copied={copied}
+        copiedForWord={copiedForWord}
+        onCopy={handleCopyText}
+        onCopyForWord={handleCopyForWord}
+        onDownloadWord={handleDownloadWord}
+        onPrint={handlePrint}
+        onLaunchSmartboard={() => setShowSmartboard(true)}
+        isPublished={isPublishedToPortal}
+        onTogglePublish={() => setIsPublishedToPortal((prev) => !prev)}
+        backLabel="New Learner Plan"
+        editor={editor}
+      />
+      <EditorNotice notice={editor.notice} onDismiss={editor.clearNotice} />
+
+      <div className="ges-document-sheet" id="printable-lesson-note">
+        <div className="doc-header">
+          <div className="doc-emblem-text">
+            <h1 className="doc-ministry-title">GHANA EDUCATION SERVICE</h1>
+            <h2 className="doc-sub-title">
+              WEEK-LONG COVERAGE PLAN — ONE COMPLETE LESSON PER NaCCA EXEMPLAR (NaCCA 2019 ALIGNED)
+            </h2>
+            <div className="doc-meta-strip">
+              <span><strong>ACADEMIC TERM:</strong> ________</span>
+              <span><strong>CURRICULUM:</strong> NaCCA 2019</span>
+              <span><strong>SUBJECT:</strong> {meta.subject || 'Science'}</span>
+              <span><strong>CLASS:</strong> {meta.level || 'Basic 5'}</span>
+            </div>
+          </div>
+        </div>
+
+        <table className="ges-table ges-meta-table">
+          <tbody>
+            <tr>
+              <th style={{ width: '15%' }}>WEEK:</th>
+              <td style={{ width: '35%' }}>
+                <EditableBlock
+                  editor={editor}
+                  path="lesson_overview.week"
+                  label="Week number"
+                  fallback={String(overview.week || 1)}
+                  multiline={false}
+                  paragraphClass="activity-text"
+                />
+              </td>
+              <th style={{ width: '15%' }}>COVERAGE:</th>
+              <td style={{ width: '35%' }}>
+                {lessons.length} lesson{lessons.length === 1 ? '' : 's'} •{' '}
+                {scheme.period_minutes || overview.duration || '—'} each •{' '}
+                {scheme.total_minutes || '—'} mins total
+              </td>
+            </tr>
+            <tr>
+              <th>CLASS SIZE:</th>
+              <td>{planData.class_size || '—'} Learners</td>
+              <th>DATE:</th>
+              <td>{formatSheetDate(planData.created_on) || '________'}</td>
+            </tr>
+            <tr>
+              <th>STRAND:</th>
+              <td colSpan="3">
+                <strong>{meta.strand_code}:</strong> {meta.strand_name}
+              </td>
+            </tr>
+            <tr>
+              <th>SUB-STRAND:</th>
+              <td colSpan="3">
+                <strong>{meta.sub_strand_code}:</strong> {meta.sub_strand_name || overview.topic}
+              </td>
+            </tr>
+            <tr className="highlight-row">
+              <th>INDICATOR:</th>
+              <td colSpan="3">
+                <span className="indicator-code-badge">{meta.indicator_code}</span>
+                <span className="indicator-text">{meta.indicator_description}</span>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+
+        {/* Week overview. Its `phases` block is NOT a lesson: it holds the
+            orientation, one step per exemplar lesson, and the consolidation — so
+            it prints under its own heading rather than as "PHASE 1/2/3". */}
+        <h3 className="doc-section-heading">
+          WEEK OVERVIEW — {lessons.length} LESSONS, ONE PER OFFICIAL EXEMPLAR
+        </h3>
+        <table className="ges-table ges-meta-table coverage-schedule-table">
+          <thead>
+            <tr>
+              <th style={{ width: '12%' }}>PERIOD</th>
+              <th style={{ width: '18%' }}>LESSON</th>
+              <th>OFFICIAL NaCCA EXEMPLAR TAUGHT</th>
+              <th style={{ width: '14%' }}>DURATION</th>
+              {hasPendingDays && (
+                <th className="no-print" style={{ width: '16%' }}>AI PLANNING</th>
+              )}
+            </tr>
+          </thead>
+          <tbody>
+            {lessons.map((lesson, idx) => (
+              <tr key={idx}>
+                <td>{idx + 1}</td>
+                <td>{lesson.lesson_label || `Lesson ${idx + 1} of ${lessons.length}`}</td>
+                <td>{lesson.title || lesson.exemplar || ''}</td>
+                <td>{text(`exemplar_lessons[${idx}].duration`, lesson.duration || '')}</td>
+                {hasPendingDays && (
+                  <td className="no-print coverage-ai-cell">
+                    {pendingSet.has(dayExemplarIndex(lesson, idx)) ? (
+                      <button
+                        type="button"
+                        className="btn-regenerate-day"
+                        disabled={isRegenerating || !canRegenerate}
+                        onClick={() => regenerateDay(dayExemplarIndex(lesson, idx))}
+                        title={
+                          canRegenerate
+                            ? 'Ask the AI to plan only this day again and merge it into this document'
+                            : 'This document must be saved before this day can be regenerated'
+                        }
+                      >
+                        {regeneratingIndex === dayExemplarIndex(lesson, idx) ? (
+                          <>
+                            <Loader2 size={13} className="spin-icon" /> Regenerating…
+                          </>
+                        ) : (
+                          <>
+                            <Zap size={13} /> Regenerate day
+                          </>
+                        )}
+                      </button>
+                    ) : (
+                      <span className="coverage-ai-done">AI planned</span>
+                    )}
+                  </td>
+                )}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+
+        {/* Any coverage shortfall is stated on the document rather than left to be
+            inferred from a missing day. */}
+        {((planData.exemplar_coverage_status && planData.exemplar_coverage_status !== 'ok') ||
+          (planData.week_overview_status && planData.week_overview_status !== 'ok')) && (
+          <div className="notes-unavailable-notice">
+            {planData.exemplar_coverage_status && planData.exemplar_coverage_status !== 'ok'
+              ? `${planData.exemplar_coverage_status} `
+              : ''}
+            {planData.week_overview_status && planData.week_overview_status !== 'ok'
+              ? `Week overview: ${planData.week_overview_status}`
+              : ''}
+          </div>
+        )}
+
+        {/* Days the AI could not plan arrive as NaCCA fallback lessons so the
+            document is never incomplete; the teacher can try just those again. */}
+        {Array.isArray(planData.exemplars_pending) && planData.exemplars_pending.length > 0 && (
+          <div className="notes-unavailable-notice">
+            <strong>Days still planned by fallback:</strong>{' '}
+            {planData.exemplars_pending.map((n) => `E${n}`).join(', ')}.
+            You can retry just those AI day-plans — everything already written stays as it is.
+            <div style={{ marginTop: '8px' }}>
+              <button
+                type="button"
+                className="btn-generate no-print"
+                disabled={isRegenerating || !planId}
+                onClick={() => onRegenerateRemaining && onRegenerateRemaining(planData.exemplars_pending)}
+                title={
+                  planId
+                    ? 'Ask the AI to plan only these days again and merge them into this document'
+                    : 'This document must be saved before days can be regenerated'
+                }
+              >
+                {isRegenerating ? (
+                  <>
+                    <Loader2 size={16} className="spin-icon" /> Regenerating…
+                  </>
+                ) : (
+                  <>
+                    <Zap size={16} /> Regenerate pending days with AI
+                  </>
+                )}
+              </button>
+            </div>
+          </div>
+        )}
+
+        {overviewSteps.length > 0 && (
+          <table className="ges-table ges-activities-table">
+            <thead>
+              <tr>
+                <th style={{ width: '22%' }}>WEEK STAGE / DURATION</th>
+                <th style={{ width: '39%' }}>TEACHER ACTIVITIES</th>
+                <th style={{ width: '39%' }}>LEARNER ACTIVITIES</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr className="phase-row phase-starter">
+                <td>
+                  <div className="phase-title">WEEK OPENER</div>
+                  <EditableBlock
+                    editor={editor}
+                    path="phases.phase_1_starter.duration"
+                    label="Week opener duration"
+                    fallback={overviewStarter.duration || ''}
+                    multiline={false}
+                    paragraphClass="phase-duration"
+                  />
+                </td>
+                <td>
+                  <EditableBlock
+                    editor={editor}
+                    path="phases.phase_1_starter.teacher_activities"
+                    label="Week opener teacher activities"
+                    paragraphClass="activity-text"
+                  />
+                </td>
+                <td>
+                  <EditableBlock
+                    editor={editor}
+                    path="phases.phase_1_starter.learner_activities"
+                    label="Week opener learner activities"
+                    paragraphClass="activity-text"
+                  />
+                </td>
+              </tr>
+
+              {overviewSteps.map((step, stepIdx) => (
+                <tr key={stepIdx} className="phase-row phase-main">
+                  <td>
+                    <div className="phase-title">{step.step || `STEP ${stepIdx + 1}`}</div>
+                    <EditableBlock
+                      editor={editor}
+                      path={`phases.phase_2_main_activities[${stepIdx}].duration`}
+                      label={`Week step ${stepIdx + 1} duration`}
+                      fallback={step.duration || ''}
+                      multiline={false}
+                      paragraphClass="phase-duration"
+                    />
+                    <EditableBlock
+                      editor={editor}
+                      path={`phases.phase_2_main_activities[${stepIdx}].title`}
+                      label={`Week step ${stepIdx + 1} title`}
+                      fallback={step.title || ''}
+                      multiline={false}
+                      paragraphClass="step-subtitle"
+                    />
+                  </td>
+                  <td>
+                    <EditableBlock
+                      editor={editor}
+                      path={`phases.phase_2_main_activities[${stepIdx}].teacher_activities`}
+                      label={`Week step ${stepIdx + 1} teacher activities`}
+                      paragraphClass="activity-text"
+                    />
+                  </td>
+                  <td>
+                    <EditableBlock
+                      editor={editor}
+                      path={`phases.phase_2_main_activities[${stepIdx}].learner_activities`}
+                      label={`Week step ${stepIdx + 1} learner activities`}
+                      paragraphClass="activity-text"
+                    />
+                  </td>
+                </tr>
+              ))}
+
+              <tr className="phase-row phase-reflection">
+                <td>
+                  <div className="phase-title">WEEK CONSOLIDATION</div>
+                  <EditableBlock
+                    editor={editor}
+                    path="phases.phase_3_reflection.duration"
+                    label="Week consolidation duration"
+                    fallback={overviewReflection.duration || ''}
+                    multiline={false}
+                    paragraphClass="phase-duration"
+                  />
+                </td>
+                <td>
+                  <EditableBlock
+                    editor={editor}
+                    path="phases.phase_3_reflection.summary_plenary"
+                    label="Week consolidation summary"
+                    paragraphClass="activity-text"
+                  />
+                </td>
+                <td>
+                  <EditableList
+                    editor={editor}
+                    path="phases.phase_3_reflection.formative_assessment_questions"
+                    fallback={toList(overviewReflection.formative_assessment_questions)}
+                    label="Week assessment question"
+                    ordered
+                    listClass="clean-list clean-list--spaced"
+                    paragraphClass="activity-text"
+                  />
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        )}
+
+        {/* One complete lesson per exemplar. Each starts on its own printed page so
+            a single lesson can be detached and taken into class. */}
+        {lessons.map((lesson, idx) => (
+          <React.Fragment key={lesson.exemplar_index || idx}>
+            <CoverageLessonSheet
+              lesson={lesson}
+              index={idx}
+              total={lessons.length}
+              editor={editor}
+              text={text}
+              isPending={pendingSet.has(dayExemplarIndex(lesson, idx))}
+              canRegenerate={canRegenerate}
+              isBusy={isRegenerating}
+              isRegeneratingDay={regeneratingIndex === dayExemplarIndex(lesson, idx)}
+              onRegenerateDay={regenerateDay}
+            />
+          </React.Fragment>
+        ))}
+
+        {/* Learner-facing study notes for the whole indicator — one revision
+            document for the week, alongside the per-lesson board notes above. */}
+        {hasStudyNotes && (
+          <div className="learner-delivery-section">
+            <h3 className="doc-section-heading">LEARNER STUDY NOTES (FOR THE LEARNER)</h3>
+            <div className="learner-notes-sheet">
+              {(text('study_notes.introduction', studyNotes.introduction || '') || editor.editing) && (
+                <EditableBlock
+                  editor={editor}
+                  path="study_notes.introduction"
+                  label="Introduction"
+                  paragraphClass="learner-note-intro"
+                />
+              )}
+
+              {studySections.map((section, idx) => (
+                <div key={idx} className="learner-note-section">
+                  {(text(`study_notes.sections[${idx}].heading`, section.heading || '') || editor.editing) && (
+                    <EditableBlock
+                      editor={editor}
+                      path={`study_notes.sections[${idx}].heading`}
+                      label={`Section ${idx + 1} heading`}
+                      fallback={section.heading || ''}
+                      multiline={false}
+                      paragraphClass="learner-note-heading"
+                      editorClassName="rt-editor-wrap--heading"
+                    />
+                  )}
+                  {(joinList(section.points, '\n') || editor.editing) && (
+                    <EditableList
+                      editor={editor}
+                      path={`study_notes.sections[${idx}].points`}
+                      fallback={toList(section.points)}
+                      label={`Section ${idx + 1} point`}
+                      ordered={false}
+                      listClass="learner-note-points"
+                      paragraphClass="learner-note-line"
+                    />
+                  )}
+                </div>
+              ))}
+
+              {studyKeyWords.length > 0 && (
+                <div className="learner-note-section">
+                  <h4 className="learner-note-heading">KEY WORDS</h4>
+                  <ul className="learner-keyword-list">
+                    {studyKeyWords.map((word, idx) => (
+                      <li key={idx}>
+                        <EditableBlock
+                          editor={editor}
+                          path={`study_notes.key_words[${idx}].term`}
+                          label={`Key word ${idx + 1}`}
+                          fallback={String(word.term ?? '')}
+                          multiline={false}
+                          paragraphClass="kw-term"
+                          editorClassName="rt-editor-wrap--inline"
+                        />
+                        {(word.meaning || editor.editing) && (
+                          <>
+                            <span className="kw-separator">: </span>
+                            <EditableBlock
+                              editor={editor}
+                              path={`study_notes.key_words[${idx}].meaning`}
+                              label={`Explanation of key word ${idx + 1}`}
+                              fallback={String(word.meaning ?? '')}
+                              paragraphClass="kw-meaning"
+                              editorClassName="rt-editor-wrap--inline"
+                            />
+                          </>
+                        )}
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              )}
+
+              {(joinList(studyNotes.examples, '\n') || editor.editing) && (
+                <div className="learner-note-section">
+                  <h4 className="learner-note-heading">EXAMPLES</h4>
+                  <EditableList
+                    editor={editor}
+                    path="study_notes.examples"
+                    fallback={toList(studyNotes.examples)}
+                    label="Example"
+                    ordered
+                    listClass="exercises-list"
+                    paragraphClass="learner-note-line"
+                  />
+                </div>
+              )}
+
+              {(text('study_notes.summary', studyNotes.summary || '') || editor.editing) && (
+                <div className="learner-note-section">
+                  <h4 className="learner-note-heading">SUMMARY</h4>
+                  <EditableBlock
+                    editor={editor}
+                    path="study_notes.summary"
+                    label="Summary"
+                    paragraphClass="learner-note-summary"
+                  />
+                </div>
+              )}
+            </div>
+
+            {(joinList(studyNotes.review_questions, '\n') || editor.editing) && (
+              <div className="exercises-sheet">
+                <h4 className="exercises-title">REVIEW QUESTIONS (TEST YOURSELF)</h4>
+                <EditableList
+                  editor={editor}
+                  path="study_notes.review_questions"
+                  fallback={toList(studyNotes.review_questions)}
+                  label="Review question"
+                  ordered
+                  listClass="exercises-list"
+                  paragraphClass="learner-note-line"
+                />
+              </div>
+            )}
+          </div>
+        )}
+{/* Sign-off: one block for the week, as on the single-lesson sheet. */}
+        <div className="doc-signoff-section">
+          <div className="signoff-box">
+            <h4 className="signoff-title">TEACHER'S SELF-EVALUATION & REMARKS:</h4>
+            <div className="blank-lines">
+              <div className="line"></div>
+              <div className="line"></div>
+            </div>
+            <div className="signature-row">
+              <span className="sig-item">Teacher's Signature: ______________________</span>
+              <span className="sig-item">Date: ____________</span>
+            </div>
+          </div>
+
+          <div className="signoff-box">
+            <h4 className="signoff-title">HEADTEACHER / CURRICULUM LEAD VETTING:</h4>
+            <div className="blank-lines">
+              <div className="line"></div>
+              <div className="line"></div>
+            </div>
+            <div className="signature-row">
+              <span className="sig-item">Vetted By: ___________________________</span>
+              <span className="sig-item">Date: ____________</span>
+            </div>
+          </div>
+        </div>
+
+        <div className="doc-footer">
+          <span>Generated by Genesis OS • GES NaCCA Lesson Plan Engine</span>
+          <span>Indicator: {meta.indicator_code}</span>
+          <span>{meta.level || 'Basic 5'} {meta.subject || 'Science'}</span>
+          {planData._ai_generated === false && (
+            <span className="doc-footer-disclosure">{OFFLINE_TEMPLATE_NOTICE}</span>
+          )}
+          {editor.editedCount > 0 && (
+            <span className="doc-footer-disclosure">
+              Edited by {planData.edited_by || 'the class teacher'}
+              {planData.edited_at ? ` on ${formatEditedAt(planData.edited_at)}` : ''} — the generated
+              text is retained on the school&apos;s record.
+            </span>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}
+
 

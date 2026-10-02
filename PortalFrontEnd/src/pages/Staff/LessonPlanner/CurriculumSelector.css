@@ -378,6 +378,15 @@
   resize: vertical;
 }
 
+/* Hint under a selector field. Explains what a number MEANS in the current mode,
+   so a teacher never has to guess whether "Duration" is per lesson or per week. */
+.selector-hint {
+  margin: 6px 0 0;
+  font-size: 0.72rem;
+  line-height: 1.4;
+  color: var(--color-text-muted, #64748b);
+}
+
 /* ──────────────────────────────────────────────────────────────────────────
    EXPERIENCE / APPROACH OPTIONS (STEP 2)
    ────────────────────────────────────────────────────────────────────────── */

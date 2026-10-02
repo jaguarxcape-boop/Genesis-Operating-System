@@ -127,7 +127,7 @@ class AIService:
 
 	# ------------------------------------------------------------------- text
 	@classmethod
-	def generate_chat_json(cls, prompt, system_message, temperature=0.2):
+	def generate_chat_json(cls, prompt, system_message, temperature=0.2, max_tokens=None, budget_seconds=None):
 		"""
 		Returns ``(parsed, error, provider)`` for a text request.
 
@@ -141,7 +141,15 @@ class AIService:
 
 		# One deadline for the whole walk, so a slow provider (or its retries) can
 		# never run this request past the worker's own timeout (GENERATION_BUDGET).
-		deadline = time.monotonic() + cls.GENERATION_BUDGET
+		# A caller that issues several requests (exemplar coverage runs one per
+		# exemplar) passes the slice it can afford, so this call cannot eat the
+		# whole budget ahead of its siblings.
+		try:
+			budget = float(budget_seconds) if budget_seconds is not None else cls.GENERATION_BUDGET
+		except (TypeError, ValueError):
+			budget = cls.GENERATION_BUDGET
+		budget = max(1.0, min(budget, cls.GENERATION_BUDGET))
+		deadline = time.monotonic() + budget
 
 		for provider in cls._provider_order(config):
 			if not cls.is_configured(provider, config):
@@ -156,7 +164,8 @@ class AIService:
 
 			try:
 				parsed = cls._text_request(
-					provider, config, prompt, system_message, temperature, deadline=deadline
+					provider, config, prompt, system_message, temperature,
+					deadline=deadline, max_tokens=max_tokens,
 				)
 				if parsed is not None:
 					return parsed, None, provider
@@ -168,7 +177,7 @@ class AIService:
 		return None, 'All AI providers failed -> ' + '; '.join(errors), None
 
 	@classmethod
-	def _text_request(cls, provider, config, prompt, system_message, temperature, deadline=None):
+	def _text_request(cls, provider, config, prompt, system_message, temperature, deadline=None, max_tokens=None):
 		"""Dispatches one text request to a single provider and parses its JSON."""
 		if provider == cls.PROVIDER_NVIDIA:
 			text = cls._nvidia_request(
@@ -177,6 +186,7 @@ class AIService:
 				prompt=prompt,
 				system_prompt=system_message,
 				temperature=temperature,
+				max_tokens=max_tokens,
 				deadline=deadline,
 			)
 		else:
@@ -323,7 +333,7 @@ class AIService:
 		return max(0.0, min(backoff_seconds, deadline - time.monotonic()))
 
 	@classmethod
-	def _nvidia_request(cls, api_key, model, prompt, system_prompt, temperature, deadline=None):
+	def _nvidia_request(cls, api_key, model, prompt, system_prompt, temperature, deadline=None, max_tokens=None):
 		"""Text request to NVIDIA's OpenAI-compatible chat completions endpoint."""
 		messages = []
 		if system_prompt:
@@ -341,7 +351,7 @@ class AIService:
 				"model": model,
 				"messages": messages,
 				"temperature": temperature,
-				"max_tokens": 4096,
+				"max_tokens": max_tokens or 4096,
 				"response_format": {"type": "json_object"},
 			},
 			extract=lambda response: response.json()['choices'][0]['message']['content'],

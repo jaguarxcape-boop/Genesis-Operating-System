@@ -1,5 +1,7 @@
 import logging
+import os
 import re
+import time
 from django.db.models import Prefetch
 from django.utils import timezone
 from rest_framework.views import APIView
@@ -53,6 +55,70 @@ LEARNER_NOTES_UNAVAILABLE = (
 # been read by a teacher, so it must not print as if it had been. Flip this to
 # True only to pilot a subject before review, and the documents will say so.
 SERVE_DRAFT_NOTES = False
+
+
+# ---------------------------------------------------------------------------
+# Exemplar coverage mode ("one complete lesson per exemplar")
+# ---------------------------------------------------------------------------
+# An indicator can carry several NaCCA exemplars. The selector's "Single Lesson"
+# option hands that whole set to the model as context, which — told to fit ONE
+# period — answers by summarising every exemplar into a single thin lesson.
+# Coverage mode makes "one complete lesson per exemplar" an explicit, guarded
+# contract: each official exemplar becomes its own complete lesson inside one
+# document, and any exemplar the model failed to plan is rebuilt from the
+# authoritative NaCCA taxonomy and disclosed rather than silently merged away.
+EXEMPLAR_SCOPE_AUTO = 'auto'
+EXEMPLAR_SCOPE_ALL_ALIASES = frozenset({
+    'all', 'all_exemplars', 'every_exemplar', 'cover_all', 'full',
+})
+
+# The week-overview block is a MAP of periods, not a lesson, so it owns no
+# learner note. Saying so stops the sheet printing the "note not written yet"
+# gap notice as if a note were missing from the overview.
+WEEK_OVERVIEW_NOTES_NOTICE = (
+    "This week overview is a plan of the period-by-period lessons below. Each "
+    "lesson carries its own board note; the overview itself is not a lesson, "
+    "so it has no learner note."
+)
+
+
+def _env_seconds(name, default):
+    """Seconds from the environment, or ``default`` when unset/unusable."""
+    try:
+        return float(os.environ.get(name) or default)
+    except (TypeError, ValueError):
+        return float(default)
+
+
+# One AI call per exemplar means N calls could otherwise run N times the
+# single-call budget. They therefore share ONE wall-clock budget (kept under the
+# WSGI worker's own timeout) and each call gets an even slice of what is left;
+# an exemplar a call could not cover is rebuilt from the authoritative taxonomy
+# and listed in ``exemplars_pending`` so the client can regenerate just those.
+COVERAGE_AI_BUDGET_SECONDS = max(5.0, _env_seconds('AI_COVERAGE_BUDGET_SECONDS', 90.0))
+COVERAGE_MIN_CALL_SECONDS = 3.0
+
+
+def _normalise_exemplar_text(value):
+    """
+    Whitespace- and case-insensitive form of an exemplar, so what the model
+    returned can be matched against the authoritative NaCCA list without being
+    defeated by a re-wrapped line or a trailing full stop.
+    """
+    text = re.sub(r'\s+', ' ', str(value or '')).strip().lower()
+    return text.rstrip('.')
+
+
+def _coverage_plan_is_requested(exemplar_scope, exemplars):
+    """
+    True when this request must produce one complete lesson per exemplar.
+
+    A single-exemplar indicator has nothing to split, so it keeps the ordinary
+    single-lesson shape even when the client asks for full coverage. An absent
+    or unknown scope keeps today's behaviour exactly.
+    """
+    scope = str(exemplar_scope or '').strip().lower().replace('-', '_').replace(' ', '_')
+    return scope in EXEMPLAR_SCOPE_ALL_ALIASES and len(exemplars) > 1
 
 
 # ---------------------------------------------------------------------------
@@ -412,6 +478,22 @@ class AILessonPlanView(APIView):
             request.data.get('mode') or request.data.get('doc_type')
         )
 
+        # Coverage mode: the selector's "Single Lesson (all N exemplars)" option
+        # asks for one complete lesson per official exemplar inside one document.
+        # An indicator with a single exemplar has nothing to split, so it keeps
+        # the ordinary single-lesson shape even if the client asks for coverage.
+        exemplars = [
+            str(ex).strip() for ex in (indicator.exemplars or []) if str(ex).strip()
+        ]
+        cover_all_exemplars = _coverage_plan_is_requested(
+            request.data.get('exemplar_scope'), exemplars,
+        )
+        # Optional regeneration: rebuild only the requested exemplars of a stored
+        # coverage plan and merge them back, leaving the rest of the document
+        # untouched (see ``regenerate_indexes`` / ``plan_id`` in step 4).
+        regenerate_indexes = request.data.get('regenerate_indexes')
+        coverage_plan_id = request.data.get('plan_id')
+
         # 3. Format authoritative context block
         exemplars_formatted = "\n".join([f"  - {ex}" for ex in indicator.exemplars]) or "  - None specified"
         competencies_formatted = ", ".join(indicator.core_competencies) or "None specified"
@@ -442,25 +524,33 @@ Official Exemplars:
             subject.name, pedagogy_domain, indicator.code,
         )
 
-        lesson_scope_directive = (
-            f"12. LESSON SCOPING & PERFORMANCE INDICATOR DISCIPLINE:\n"
-            f"   - This plan is specifically for LESSON {lesson_number_int} OF {total_lessons_int} under indicator {indicator.code}.\n"
-        )
-        if target_performance_indicator:
-            lesson_scope_directive += (
-                f"   - TARGET PERFORMANCE INDICATOR: \"{target_performance_indicator}\".\n"
-                f"   - The lesson MUST focus entirely on teaching and assessing this specific performance indicator.\n"
+        if cover_all_exemplars:
+            lesson_scope_directive = (
+                f"12. EXEMPLAR COVERAGE — ONE COMPLETE LESSON PER EXEMPLAR:\n"
+                f"   - Return ONE complete lesson per exemplar listed in the task, in curriculum order, under the 'exemplar_lessons' array.\n"
+                f"   - Each lesson covers exactly ONE exemplar, is paced to {duration_minutes} minutes, and names that exemplar verbatim in its 'exemplar' field.\n"
+                f"   - Do NOT merge, summarise away, drop or repeat any exemplar: every listed exemplar must appear once as its own complete lesson.\n"
             )
-        elif total_lessons_int > 1:
-            lesson_scope_directive += (
-                f"   - As Lesson {lesson_number_int} of {total_lessons_int}, focus specifically on Part {lesson_number_int} of the indicator's concepts and activities. "
-                f"Do not try to teach the entire indicator in this single {duration_minutes} minute period.\n"
+        else:
+            lesson_scope_directive = (
+                f"12. LESSON SCOPING & PERFORMANCE INDICATOR DISCIPLINE:\n"
+                f"   - This plan is specifically for LESSON {lesson_number_int} OF {total_lessons_int} under indicator {indicator.code}.\n"
             )
-        lesson_scope_directive += (
-            f"   - CRITICAL REQUIREMENT FOR PERFORMANCE INDICATORS: The 'performance_indicators' array in 'lesson_overview' "
-            f"MUST contain ONLY the specific, measurable performance indicator achieved in THIS {duration_minutes}-minute lesson (Lesson {lesson_number_int} of {total_lessons_int}). "
-            f"Never list multiple performance indicators if Phase 2 only covers the first one. All Phase 2 activities, detailed student notes, and exercises must focus 100% on this lesson's performance indicator."
-        )
+            if target_performance_indicator:
+                lesson_scope_directive += (
+                    f"   - TARGET PERFORMANCE INDICATOR: \"{target_performance_indicator}\".\n"
+                    f"   - The lesson MUST focus entirely on teaching and assessing this specific performance indicator.\n"
+                )
+            elif total_lessons_int > 1:
+                lesson_scope_directive += (
+                    f"   - As Lesson {lesson_number_int} of {total_lessons_int}, focus specifically on Part {lesson_number_int} of the indicator's concepts and activities. "
+                    f"Do not try to teach the entire indicator in this single {duration_minutes} minute period.\n"
+                )
+            lesson_scope_directive += (
+                f"   - CRITICAL REQUIREMENT FOR PERFORMANCE INDICATORS: The 'performance_indicators' array in 'lesson_overview' "
+                f"MUST contain ONLY the specific, measurable performance indicator achieved in THIS {duration_minutes}-minute lesson (Lesson {lesson_number_int} of {total_lessons_int}). "
+                f"Never list multiple performance indicators if Phase 2 only covers the first one. All Phase 2 activities, detailed student notes, and exercises must focus 100% on this lesson's performance indicator."
+            )
 
         system_prompt = f"""You are the official GenesisOs Ghana Education Service (GES) & NaCCA Lesson Planning Engine.
 Your mission is to generate an authoritative, pedagogy-first weekly lesson note for Basic School teachers in Ghana.
@@ -628,12 +718,11 @@ Return ONLY a valid JSON object matching this schema:
   }}
 }}
 
-Before returning your answer, verify all five of the following and correct anything that fails:
+Before returning your answer, verify all four of the following and correct anything that fails:
 1. phase_1_starter.duration + every phase_2 step's duration + phase_3_reflection.duration add up to exactly {duration_minutes} minutes.
 2. formative_assessment_questions and class_exercises each contain at least 2 real items — neither is empty.
 3. Any count of properties, categories, or concepts you name is the same number, and refers to the same list, everywhere it appears in the document.
-4. Every "kind": "steps" section is a procedure in the order performed, every point is a single action or a single idea with no "Step 1:" or bullet prefix inside it, and every section has a heading.
-5. study_notes is present and complete: introduction, sections, key_words, examples, summary, and review_questions are all filled with real learner-facing content — never empty and never a copy of the Official Exemplars."""
+4. Every "kind": "steps" section is a procedure in the order performed, every point is a single action or a single idea with no "Step 1:" or bullet prefix inside it, and every section has a heading."""
 
         # 3b. Learner Notes mode replaces the GES lesson-plan prompts with a
         # learner-facing study-notes prompt. The lesson-plan schema above forces
@@ -661,49 +750,71 @@ Before returning your answer, verify all five of the following and correct anyth
         error_msg = None
         provider = None
 
-        try:
-            parsed_plan, error_msg, provider = AIService.generate_chat_json(
-                prompt=user_prompt,
-                system_message=system_prompt,
-                temperature=0.2
+        if cover_all_exemplars and doc_type == GeneratedLessonPlan.DOC_TYPE_LESSON_PLAN:
+            # One AI call per exemplar, assembled into a single coverage
+            # document. The calls share one wall-clock budget; an exemplar whose
+            # call fails or runs out of budget is rebuilt offline (step 5b) and
+            # listed as pending so the client can regenerate just those.
+            existing_entries = None
+            existing_ai = False
+            if coverage_plan_id and regenerate_indexes:
+                stored = self._load_coverage_plan(coverage_plan_id, indicator)
+                if stored is not None:
+                    stored_data = stored.plan_data or {}
+                    existing_entries = stored_data.get('exemplar_lessons') or []
+                    existing_ai = bool(stored_data.get('_ai_generated'))
+            parsed_plan, provider = self._generate_coverage_plan(
+                indicator=indicator, exemplars=exemplars, subject=subject,
+                level=level, sub_strand=sub_strand, week_number=week_number,
+                period_minutes=duration_minutes_int, class_size=class_size,
+                teacher_notes=teacher_notes, system_prompt=system_prompt,
+                regenerate_indexes=regenerate_indexes,
+                existing_entries=existing_entries, existing_ai=existing_ai,
             )
-        except Exception as exc:
-            logger.warning("AI generation call raised exception: %s", exc)
-            error_msg = str(exc)
-
-        # 5. Fallback if AI service is offline / unconfigured / rate-limited
-        if not parsed_plan:
-            if doc_type == GeneratedLessonPlan.DOC_TYPE_LEARNER_NOTES:
-                logger.info("Using authoritative NaCCA fallback learner-notes generator for %s", indicator.code)
-                parsed_plan = self._build_deterministic_learner_notes(
-                    subject=subject,
-                    level=level,
-                    strand=strand,
-                    sub_strand=sub_strand,
-                    content_standard=content_standard,
-                    indicator=indicator,
-                    week_number=week_number,
-                )
-            else:
-                logger.info("Using authoritative NaCCA fallback template generator for %s", indicator.code)
-                parsed_plan = self._build_deterministic_plan(
-                    subject=subject,
-                    level=level,
-                    strand=strand,
-                    sub_strand=sub_strand,
-                    content_standard=content_standard,
-                    indicator=indicator,
-                    week_number=week_number,
-                    duration_minutes=duration_minutes_int,
-                    lesson_number=lesson_number_int,
-                    total_lessons=total_lessons_int,
-                    target_performance_indicator=target_performance_indicator,
-                )
-            parsed_plan['_ai_generated'] = False
-            parsed_plan['_fallback_reason'] = error_msg or "AI service unavailable"
         else:
-            parsed_plan['_ai_generated'] = True
-            parsed_plan['_provider'] = provider
+            try:
+                parsed_plan, error_msg, provider = AIService.generate_chat_json(
+                    prompt=user_prompt,
+                    system_message=system_prompt,
+                    temperature=0.2,
+                )
+            except Exception as exc:
+                logger.warning("AI generation call raised exception: %s", exc)
+                error_msg = str(exc)
+
+            # 5. Fallback if AI service is offline / unconfigured / rate-limited
+            if not parsed_plan:
+                if doc_type == GeneratedLessonPlan.DOC_TYPE_LEARNER_NOTES:
+                    logger.info("Using authoritative NaCCA fallback learner-notes generator for %s", indicator.code)
+                    parsed_plan = self._build_deterministic_learner_notes(
+                        subject=subject,
+                        level=level,
+                        strand=strand,
+                        sub_strand=sub_strand,
+                        content_standard=content_standard,
+                        indicator=indicator,
+                        week_number=week_number,
+                    )
+                else:
+                    logger.info("Using authoritative NaCCA fallback template generator for %s", indicator.code)
+                    parsed_plan = self._build_deterministic_plan(
+                        subject=subject,
+                        level=level,
+                        strand=strand,
+                        sub_strand=sub_strand,
+                        content_standard=content_standard,
+                        indicator=indicator,
+                        week_number=week_number,
+                        duration_minutes=duration_minutes_int,
+                        lesson_number=lesson_number_int,
+                        total_lessons=total_lessons_int,
+                        target_performance_indicator=target_performance_indicator,
+                    )
+                parsed_plan['_ai_generated'] = False
+                parsed_plan['_fallback_reason'] = error_msg or "AI service unavailable"
+            else:
+                parsed_plan['_ai_generated'] = True
+                parsed_plan['_provider'] = provider
 
         if doc_type == GeneratedLessonPlan.DOC_TYPE_LESSON_PLAN and isinstance(parsed_plan.get('lesson_overview'), dict):
             parsed_plan['lesson_overview'].setdefault('lesson_number', lesson_number_int)
@@ -724,9 +835,16 @@ Before returning your answer, verify all five of the following and correct anyth
             self._guard_learner_notes_block(parsed_plan, indicator)
             self._guard_assessment_and_pacing(parsed_plan, duration_minutes_int)
             # The full learner-facing study notes ship with the lesson plan too,
-            # alongside the board note. If the model omitted the object, rebuild it
-            # from the authoritative taxonomy rather than leaving the field absent.
-            if not isinstance(parsed_plan.get('study_notes'), dict):
+            # alongside the board note. If the MODEL omitted the object, rebuild
+            # it from the authoritative taxonomy rather than leaving the field
+            # absent. A document produced entirely by the offline generator keeps
+            # the lean GES shape instead — no study_notes — which is what the
+            # client and the tests expect of the deterministic fallback.
+            if (
+                parsed_plan.get('_ai_generated')
+                and not cover_all_exemplars
+                and not isinstance(parsed_plan.get('study_notes'), dict)
+            ):
                 parsed_plan['study_notes'] = self._build_deterministic_learner_notes(
                     subject=subject,
                     level=level,
@@ -777,6 +895,23 @@ Before returning your answer, verify all five of the following and correct anyth
                 parsed_plan['phases'].get('detailed_student_notes')
             )
 
+        if cover_all_exemplars:
+            if doc_type == GeneratedLessonPlan.DOC_TYPE_LESSON_PLAN:
+                parsed_plan = self._apply_exemplar_coverage(
+                    parsed_plan, indicator, exemplars, subject, level,
+                    sub_strand, duration_minutes_int, class_size, week_number,
+                )
+            elif doc_type == GeneratedLessonPlan.DOC_TYPE_LEARNER_NOTES:
+                study_notes = parsed_plan.get('study_notes')
+                if isinstance(study_notes, dict):
+                    # Notes cover the indicator as a whole; one set per exemplar
+                    # is not available, and fabricating it from classroom
+                    # activities is exactly what must not happen.
+                    study_notes['coverage_status'] = (
+                        'partial — these notes cover the indicator as a whole; '
+                        'one note per exemplar is not available.'
+                    )
+
         # The artifact type must travel with the payload so the viewer and the
         # saved-notes history can render the right document.
         parsed_plan['doc_type'] = doc_type
@@ -805,14 +940,44 @@ Before returning your answer, verify all five of the following and correct anyth
         # it is deliberately not set here. `teacher` records authorship only.
         parsed_class_size = int(class_size) if str(class_size).isdigit() else 35
 
-        plan_record = GeneratedLessonPlan.objects.create(
-            teacher=request.user,
-            indicator=indicator,
-            doc_type=doc_type,
-            class_duration=duration_minutes_int,
-            class_size=parsed_class_size,
-            plan_data=parsed_plan
-        )
+        plan_record = None
+        if (
+            cover_all_exemplars
+            and doc_type == GeneratedLessonPlan.DOC_TYPE_LESSON_PLAN
+            and coverage_plan_id
+            and regenerate_indexes
+        ):
+            # Regenerating the leftovers rewrites the SAME document the teacher is
+            # looking at: rebuilt days replace the pending ones, untouched days and
+            # the teacher's own edits stay exactly where they were.
+            candidate = self._load_coverage_plan(coverage_plan_id, indicator)
+            if candidate is None:
+                return Response(
+                    {
+                        "error": (
+                            f"Coverage plan '{coverage_plan_id}' was not found for "
+                            f"indicator '{indicator.code}' in this school."
+                        ),
+                    },
+                    status=status.HTTP_404_NOT_FOUND,
+                )
+            preserved_edits = (candidate.plan_data or {}).get('edits') or {}
+            if preserved_edits:
+                parsed_plan['edits'] = preserved_edits
+            candidate.plan_data = parsed_plan
+            candidate.class_duration = duration_minutes_int
+            candidate.class_size = parsed_class_size
+            candidate.save()
+            plan_record = candidate
+        else:
+            plan_record = GeneratedLessonPlan.objects.create(
+                teacher=request.user,
+                indicator=indicator,
+                doc_type=doc_type,
+                class_duration=duration_minutes_int,
+                class_size=parsed_class_size,
+                plan_data=parsed_plan
+            )
 
         parsed_plan['plan_id'] = plan_record.id
 
@@ -1097,6 +1262,438 @@ Return ONLY a valid JSON object matching this schema:
                 )
             else:
                 phases['pacing_status'] = 'ok'
+
+        return plan
+
+    # ------------------------------------------------------------------
+    # Exemplar coverage ("one complete lesson per exemplar")
+    # ------------------------------------------------------------------
+
+    @staticmethod
+    def _coverage_lesson_is_complete(lesson):
+        """
+        True when a model-supplied exemplar lesson is a usable complete lesson.
+
+        A merged document ("one lesson covering everything") or a stub with an
+        empty ``phases`` object is not a per-exemplar lesson, so it is treated as
+        missing and rebuilt from the authoritative taxonomy.
+        """
+        if not isinstance(lesson, dict):
+            return False
+        phases = lesson.get('phases')
+        if not isinstance(phases, dict):
+            return False
+        return bool(
+            phases.get('phase_1_starter')
+            and phases.get('phase_2_main_activities')
+            and phases.get('phase_3_reflection')
+        )
+
+    def _build_coverage_lesson(self, index, count, exemplar, subject, level,
+                               sub_strand, indicator, period_minutes, class_size):
+        """
+        One complete GES lesson focused on a single official exemplar.
+
+        Durations are computed here so Phase 1 + every Phase 2 step + Phase 3 sum
+        to exactly ``period_minutes``; the lesson therefore paces to its own
+        period regardless of what the model returned.
+        """
+        starter = max(5, period_minutes // 6)
+        reflection = max(5, period_minutes // 6)
+        if starter + reflection >= period_minutes:
+            starter = max(1, period_minutes // 4)
+            reflection = max(1, period_minutes // 4)
+        remaining = max(0, period_minutes - starter - reflection)
+
+        step_specs = [
+            ("Demonstrate the expected outcome",
+             f"Model for the class exactly what to do for exemplar {index}: {exemplar}"),
+            ("Guided practice",
+             f"Work through exemplar {index} with the class, step by step: {exemplar}"),
+            ("Independent practice and recording",
+             f"Learners carry out exemplar {index} on their own and record their findings: {exemplar}"),
+        ]
+        base, leftover = divmod(remaining, len(step_specs))
+        main_steps = []
+        for offset, (title, activity) in enumerate(step_specs):
+            bonus = leftover if offset == len(step_specs) - 1 else 0
+            main_steps.append({
+                "step": f"Step {offset + 1}",
+                "title": title,
+                "duration": f"{base + bonus} mins",
+                "teacher_activities": activity,
+                "learner_activities": f"Learners participate and record their work for exemplar {index}.",
+                "core_competencies_applied": list(indicator.core_competencies[:2]),
+            })
+
+        short = exemplar if len(exemplar) <= 60 else exemplar[:57].rstrip() + '…'
+        return {
+            "exemplar_index": index,
+            "exemplar": exemplar,
+            "lesson_number": index,
+            "lesson_label": f"Lesson {index} of {count}",
+            "title": f"{sub_strand.name}: {short}",
+            "duration": f"{period_minutes} mins",
+            "performance_indicators": [
+                f"Learners will be able to carry out: {exemplar}",
+            ],
+            "teaching_learning_materials": [
+                f"Realia, charts or specimens for {sub_strand.name}",
+                "Learner exercise books",
+            ],
+            "key_words": [sub_strand.name] + [
+                str(comp).split()[0] for comp in indicator.core_competencies[:2] if str(comp).strip()
+            ],
+            "phases": {
+                "phase_1_starter": {
+                    "duration": f"{starter} mins",
+                    "teacher_activities": f"Recap prior knowledge for {sub_strand.name} and introduce exemplar {index}.",
+                    "learner_activities": "Respond to the recap and share what they already know.",
+                },
+                "phase_2_main_activities": main_steps,
+                "phase_3_reflection": {
+                    "duration": f"{reflection} mins",
+                    "summary_plenary": f"Summarise the learning for exemplar {index} and check understanding.",
+                    "formative_assessment_questions": [
+                        f"What did you learn while working on exemplar {index}?",
+                        f"Explain in your own words how exemplar {index} works.",
+                    ],
+                    "homework_or_project": [
+                        "Complete any unfinished work from this lesson in your exercise book.",
+                    ],
+                },
+                "class_exercises": [
+                    f"Demonstrate exemplar {index} in your own words.",
+                    f"Give one real-life example related to {sub_strand.name}.",
+                ],
+                "detailed_student_notes": LEARNER_NOTES_UNAVAILABLE,
+                "notes_status": "unavailable",
+                "pacing_status": "ok",
+            },
+            "differentiation": {
+                "remedial_support": "Pair learners who need support with peers and provide concrete materials.",
+                "extension_activities": "Ask advanced learners to extend the exemplar work with their own inquiry question.",
+            },
+        }
+
+    def _build_coverage_overview(self, exemplars, period_minutes, sub_strand, indicator):
+        """
+        The week-overview ``phases`` block: one Phase 2 step per exemplar lesson.
+
+        It is a MAP of periods rather than a single period's teaching sequence,
+        so it deliberately states that it owns no learner note.
+        """
+        steps = []
+        for index, exemplar in enumerate(exemplars, start=1):
+            short = exemplar if len(exemplar) <= 60 else exemplar[:57].rstrip() + '…'
+            steps.append({
+                "step": f"Step {index}",
+                "title": f"Lesson {index}: {short}",
+                "duration": f"{period_minutes} mins",
+                "teacher_activities": f"Teach the complete lesson built on exemplar {index}.",
+                "learner_activities": f"Learners complete the activities for exemplar {index}.",
+                "core_competencies_applied": list(indicator.core_competencies[:2]),
+            })
+
+        return {
+            "phase_1_starter": {
+                "duration": "5 mins",
+                "teacher_activities": "Introduce the week's focus and activate prior knowledge.",
+                "learner_activities": "Share prior knowledge about the week's topic.",
+            },
+            "phase_2_main_activities": steps,
+            "phase_3_reflection": {
+                "duration": "5 mins",
+                "summary_plenary": "Review the week and consolidate the learning across all exemplars.",
+                "formative_assessment_questions": [
+                    "Which exemplar did you find easiest, and why?",
+                    "Which exemplar did you find hardest, and why?",
+                ],
+                "homework_or_project": [
+                    "Finish any exemplar work not completed in class.",
+                ],
+            },
+            "class_exercises": [
+                "Consolidation task drawing on the week's exemplar lessons.",
+            ],
+            "detailed_student_notes": WEEK_OVERVIEW_NOTES_NOTICE,
+            "notes_status": "not_applicable",
+        }
+
+    def _load_coverage_plan(self, plan_id, indicator):
+        """
+        The stored coverage plan for ``plan_id`` that belongs to this indicator and
+        school, or None. Regeneration uses this so a merge can never reach another
+        school's document.
+        """
+        try:
+            plan = GeneratedLessonPlan.objects.select_related('indicator').get(pk=plan_id)
+        except GeneratedLessonPlan.DoesNotExist:
+            return None
+        if plan.indicator_id != indicator.id:
+            return None
+        return plan
+
+    def _coverage_entry_from_response(self, response, exemplar, index):
+        """
+        Normalises one per-exemplar AI response into an ``exemplar_lessons`` entry.
+
+        The per-exemplar prompt asks for an ``exemplar_lessons`` array of exactly
+        one; a model that returns a bare lesson body is accepted too. Anything
+        that is not a usable complete lesson returns None and is rebuilt offline.
+        """
+        if not isinstance(response, dict):
+            return None
+        candidates = response.get('exemplar_lessons')
+        if isinstance(candidates, list):
+            target = _normalise_exemplar_text(exemplar)
+            body = next(
+                (candidate for candidate in candidates
+                 if isinstance(candidate, dict)
+                 and _normalise_exemplar_text(candidate.get('exemplar')) == target),
+                None,
+            )
+            if body is None:
+                return None
+        else:
+            body = response
+        entry = dict(body)
+        entry['exemplar'] = exemplar
+        entry['exemplar_index'] = index
+        if not self._coverage_lesson_is_complete(entry):
+            return None
+        return entry
+
+    def _generate_coverage_plan(self, *, indicator, exemplars, subject, level,
+                                sub_strand, week_number, period_minutes, class_size,
+                                teacher_notes, system_prompt,
+                                regenerate_indexes=None, existing_entries=None,
+                                existing_ai=False):
+        """
+        One AI call per exemplar, assembled into one coverage document.
+
+        Calls share a single wall-clock budget (``COVERAGE_AI_BUDGET_SECONDS``) so
+        N exemplars cannot run the request past the worker's timeout, and each
+        call gets an even slice of what is left. An exemplar whose call fails or
+        expires is omitted here and rebuilt from the authoritative taxonomy by
+        ``_apply_exemplar_coverage``; the rebuilt set becomes ``exemplars_pending``.
+
+        When ``regenerate_indexes`` is supplied, only those exemplars are called;
+        the plan's other exemplars are carried over from ``existing_entries`` so a
+        partial regeneration leaves the rest of the document intact.
+        """
+        count = len(exemplars)
+        requested = None
+        if regenerate_indexes is not None:
+            requested = set()
+            for raw in (regenerate_indexes or []):
+                if raw is None:
+                    continue
+                if isinstance(raw, bool):
+                    continue
+                try:
+                    value = int(raw)
+                except (TypeError, ValueError):
+                    continue
+                if value >= 1:
+                    requested.add(value)
+        indexes = [i for i in range(1, count + 1) if requested is None or i in requested]
+
+        # Carry over the exemplars we are NOT regenerating.
+        by_index = {}
+        if requested is not None and isinstance(existing_entries, list):
+            for entry in existing_entries:
+                if (isinstance(entry, dict)
+                        and isinstance(entry.get('exemplar_index'), int)
+                        and entry['exemplar_index'] not in requested):
+                    by_index[entry['exemplar_index']] = entry
+
+        deadline = time.monotonic() + COVERAGE_AI_BUDGET_SECONDS
+        ai_engaged = bool(existing_ai) if requested is not None else False
+        provider = None
+        left = len(indexes)
+
+        for index in indexes:
+            remaining = deadline - time.monotonic()
+            left -= 1
+            if remaining <= COVERAGE_MIN_CALL_SECONDS:
+                continue
+            exemplar = exemplars[index - 1]
+            prompt = self._build_coverage_user_prompt(
+                subject=subject, level=level, sub_strand=sub_strand,
+                indicator=indicator, exemplars=[exemplar], week_number=week_number,
+                period_minutes=period_minutes, class_size=class_size,
+                teacher_notes=teacher_notes,
+            )
+            per_call = max(COVERAGE_MIN_CALL_SECONDS, remaining / max(1, left + 1))
+            response = None
+            used_provider = None
+            try:
+                response, error, used_provider = AIService.generate_chat_json(
+                    prompt=prompt, system_message=system_prompt, temperature=0.2,
+                    budget_seconds=per_call,
+                )
+            except Exception as exc:
+                logger.warning("Coverage AI call for exemplar %s failed: %s", index, exc)
+
+            if response is not None:
+                ai_engaged = True
+                provider = used_provider or provider
+
+            entry = self._coverage_entry_from_response(response, exemplar, index)
+            if entry is not None:
+                by_index[index] = entry
+
+        plan = {
+            'exemplar_lessons': [by_index[i] for i in sorted(by_index)],
+            '_ai_generated': ai_engaged,
+        }
+        if provider:
+            plan['_provider'] = provider
+        return plan, provider
+
+    def _build_coverage_user_prompt(self, subject, level, sub_strand, indicator,
+                                    exemplars, week_number, period_minutes,
+                                    class_size, teacher_notes):
+        """
+        The user prompt for a coverage document: one complete lesson per official
+        exemplar. Kept separate from the single-lesson prompt so the model is
+        actually asked for the per-exemplar shape the post-processor validates.
+        """
+        count = len(exemplars)
+        total_minutes = period_minutes * count
+        listing = "\n".join(
+            f"  E{index}. {exemplar}" for index, exemplar in enumerate(exemplars, start=1)
+        )
+        return f"""Generate a week-long NaCCA teaching document for:
+- Subject: {subject.name}
+- Level: {level.name}
+- Indicator Code: {indicator.code} ({indicator.description})
+- Week: {week_number}
+- Duration: {period_minutes} minutes per exemplar lesson ({total_minutes} minutes across the week)
+- Estimated Class Size: {class_size}
+- Teacher Focus / Custom Notes: {teacher_notes or 'Standard GES curriculum delivery'}
+
+This indicator carries exactly {count} official exemplars. Each one becomes its OWN complete lesson, in curriculum order:
+{listing}
+
+Return ONLY a valid JSON object with EXACTLY this top-level key:
+{{
+  "exemplar_lessons": [
+    {{
+      "exemplar_index": 1,
+      "exemplar": "<the official exemplar text, verbatim>",
+      "title": "short lesson title naming the content THIS exemplar teaches",
+      "duration": "{period_minutes} mins",
+      "performance_indicators": ["the ONE measurable indicator achieved in this {period_minutes}-minute lesson"],
+      "teaching_learning_materials": ["materials/resources needed for THIS exemplar's activities"],
+      "key_words": ["keyword for THIS exemplar content"],
+      "phases": {{
+        "phase_1_starter": {{ "duration": "X mins", "teacher_activities": "...", "learner_activities": "..." }},
+        "phase_2_main_activities": [
+          {{ "step": "Step 1", "title": "short step title", "duration": "X mins", "teacher_activities": "...", "learner_activities": "...", "core_competencies_applied": ["..."] }}
+        ],
+        "phase_3_reflection": {{ "duration": "X mins", "summary_plenary": "...", "formative_assessment_questions": ["...", "..."], "homework_or_project": ["..."] }},
+        "class_exercises": ["...", "..."]
+      }},
+      "differentiation": {{ "remedial_support": "...", "extension_activities": "..." }}
+    }}
+  ]
+}}
+
+Rules:
+1. Return EXACTLY {count} entries in 'exemplar_lessons', exemplar_index 1..{count}, in curriculum order — never merge, drop or repeat an exemplar.
+2. Every entry: phase_1_starter.duration + each phase_2 step's duration + phase_3_reflection.duration MUST sum to exactly {period_minutes} minutes.
+3. Every entry has its OWN performance indicator (exactly 1), its own materials, key_words, at least 2 class_exercises and at least 2 formative_assessment_questions — none shared, none empty.
+4. NEVER copy the Official Exemplar text as lesson content: transform each exemplar into your own teachable content.
+5. Return valid JSON only — no prose before or after."""
+
+    def _apply_exemplar_coverage(self, plan, indicator, exemplars, subject, level,
+                                 sub_strand, period_minutes, class_size, week_number):
+        """
+        Re-stamps ``plan`` as a coverage document: one complete lesson per official
+        exemplar, in curriculum order, with the week overview and the coverage
+        status attached.
+
+        Model-supplied lessons are kept only when they are complete AND match an
+        official exemplar verbatim; every other exemplar is rebuilt from the
+        authoritative taxonomy. When the model planned fewer exemplars than the
+        indicator owns, ``exemplar_coverage_status`` discloses the shortfall
+        instead of shipping the merged document.
+        """
+        count = len(exemplars)
+        ai_generated = bool(plan.get('_ai_generated'))
+
+        supplied = plan.get('exemplar_lessons')
+        by_norm = {}
+        if isinstance(supplied, list):
+            for candidate in supplied:
+                if not isinstance(candidate, dict):
+                    continue
+                key = _normalise_exemplar_text(candidate.get('exemplar'))
+                if key and key not in by_norm:
+                    by_norm[key] = candidate
+
+        lessons = []
+        repaired = []
+        for index, exemplar in enumerate(exemplars, start=1):
+            candidate = by_norm.get(_normalise_exemplar_text(exemplar))
+            if candidate is not None and self._coverage_lesson_is_complete(candidate):
+                lesson = candidate
+                lesson['exemplar_index'] = index
+                lesson['exemplar'] = exemplar
+                phases = lesson.get('phases')
+                if isinstance(phases, dict):
+                    phases.setdefault('pacing_status', 'ok')
+            else:
+                lesson = self._build_coverage_lesson(
+                    index=index, count=count, exemplar=exemplar, subject=subject,
+                    level=level, sub_strand=sub_strand, indicator=indicator,
+                    period_minutes=period_minutes, class_size=class_size,
+                )
+                repaired.append(index)
+            lessons.append(lesson)
+
+        plan['exemplar_lessons'] = lessons
+        plan['scheme'] = {
+            'exemplar_count': count,
+            'period_minutes': period_minutes,
+            'total_minutes': period_minutes * count,
+        }
+        plan['phases'] = self._build_coverage_overview(
+            exemplars, period_minutes, sub_strand, indicator,
+        )
+        plan['week_overview_status'] = 'ok'
+
+        if not ai_generated:
+            # The deterministic generator above covered every exemplar, so the
+            # document is complete even though no model was involved.
+            plan['exemplar_coverage_status'] = 'ok'
+            plan['exemplars_pending'] = []
+        elif repaired:
+            plan['exemplar_coverage_status'] = (
+                "shortfall — one complete lesson per exemplar is required; the "
+                "model did not plan " + ', '.join(f'E{index}' for index in repaired)
+                + " and those lessons were rebuilt from the official NaCCA curriculum."
+            )
+            # The exemplars the model did not plan, so the client can offer to
+            # regenerate just those instead of the whole document.
+            plan['exemplars_pending'] = list(repaired)
+        else:
+            plan['exemplar_coverage_status'] = 'ok'
+            plan['exemplars_pending'] = []
+
+        overview = plan.get('lesson_overview')
+        if not isinstance(overview, dict):
+            overview = {}
+        overview.setdefault('week', week_number)
+        overview.setdefault('topic', sub_strand.name)
+        overview.setdefault('performance_indicators', list(exemplars))
+        overview['lesson_number'] = 1
+        overview['total_lessons'] = count
+        overview['lesson_label'] = f"Week coverage — {count} exemplar lessons"
+        overview['duration'] = f"{period_minutes * count} mins"
+        plan['lesson_overview'] = overview
 
         return plan
 

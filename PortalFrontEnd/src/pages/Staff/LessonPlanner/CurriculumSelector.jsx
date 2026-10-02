@@ -67,6 +67,10 @@ export default function CurriculumSelector({
   const [weekNumber, setWeekNumber] = useState(initialDraft?.weekNumber || 1);
   const [lessonNumber, setLessonNumber] = useState(initialDraft?.lessonNumber || 1);
   const [totalLessons, setTotalLessons] = useState(initialDraft?.totalLessons || 1);
+  // Which slice of the exemplar set the chosen lesson option covers. Derived from
+  // the selected option (see dynamicLessonOptions) rather than typed, so the
+  // dropdown and the request can never disagree about what was asked for.
+  const [exemplarScope, setExemplarScope] = useState(initialDraft?.exemplarScope || 'single');
   const [targetPerformanceIndicator, setTargetPerformanceIndicator] = useState(initialDraft?.targetPerformanceIndicator || '');
   const [durationMinutes, setDurationMinutes] = useState(initialDraft?.durationMinutes || 60);
   const [classSize, setClassSize] = useState(initialDraft?.classSize || 35);
@@ -75,6 +79,19 @@ export default function CurriculumSelector({
 
   const [isEditingObjective, setIsEditingObjective] = useState(false);
   const [objectiveApplied, setObjectiveApplied] = useState(Boolean(initialDraft?.targetPerformanceIndicator));
+
+  // Focus refs for mobile auto-focus management
+  const levelSelectRef = React.useRef(null);
+  const classSizeInputRef = React.useRef(null);
+
+  useEffect(() => {
+    // Auto focus primary element when step changes
+    if (activeStep === 1 && levelSelectRef.current) {
+      levelSelectRef.current.focus();
+    } else if (activeStep === 3 && classSizeInputRef.current) {
+      classSizeInputRef.current.focus();
+    }
+  }, [activeStep]);
 
   // If parent reports a generation error / timeout, ensure user is on Step 4 to review and retry
   useEffect(() => {
@@ -97,6 +114,7 @@ export default function CurriculumSelector({
         weekNumber,
         lessonNumber,
         totalLessons,
+        exemplarScope,
         targetPerformanceIndicator,
         durationMinutes,
         classSize,
@@ -118,6 +136,7 @@ export default function CurriculumSelector({
     weekNumber,
     lessonNumber,
     totalLessons,
+    exemplarScope,
     targetPerformanceIndicator,
     durationMinutes,
     classSize,
@@ -255,6 +274,14 @@ export default function CurriculumSelector({
     }
   }, [currentIndicator, aiSuggestedObjective, targetPerformanceIndicator]);
 
+  // How much of the exemplar set an option covers, in the words the engine also
+  // understands: 'all' asks for one complete lesson PER EXEMPLAR inside a single
+  // document (a week-long plan), 'single' asks for this exemplar only.
+  const EXEMPLAR_SCOPE_LABELS = {
+    all: 'Every exemplar as its own lesson',
+    single: 'This exemplar only',
+  };
+
   // Dynamic lesson options based on indicator exemplars
   const dynamicLessonOptions = useMemo(() => {
     if (!currentIndicator) return [];
@@ -266,6 +293,7 @@ export default function CurriculumSelector({
         value: '1/1',
         lessonNumber: 1,
         totalLessons: 1,
+        exemplarScope: 'single',
         label: 'Lesson 1 of 1 (Single Standalone Lesson)',
         performanceIndicator: '',
       }];
@@ -276,6 +304,7 @@ export default function CurriculumSelector({
         value: '1/1',
         lessonNumber: 1,
         totalLessons: 1,
+        exemplarScope: 'single',
         label: `Lesson 1 of 1: ${exemplars[0]}`,
         performanceIndicator: exemplars[0],
       }];
@@ -286,7 +315,10 @@ export default function CurriculumSelector({
         value: '1/1',
         lessonNumber: 1,
         totalLessons: 1,
-        label: `Single Lesson (Covering all ${count} exemplars)`,
+        exemplarScope: 'all',
+        // The label says what the document now CONTAINS rather than how the engine
+        // handles it internally: one complete lesson per exemplar, one period each.
+        label: `Single Lesson (all ${count} exemplars → ${count} lesson sections)`,
         performanceIndicator: '',
       },
     ];
@@ -298,6 +330,7 @@ export default function CurriculumSelector({
         value: `${lNum}/${count}`,
         lessonNumber: lNum,
         totalLessons: count,
+        exemplarScope: 'single',
         label: `Lesson ${lNum} of ${count}: ${truncatedEx}`,
         performanceIndicator: ex,
       });
@@ -310,6 +343,7 @@ export default function CurriculumSelector({
           value: '1/2',
           lessonNumber: 1,
           totalLessons: 2,
+          exemplarScope: 'single',
           label: `Lesson 1 of 2 (Part 1 - First ${half} exemplars)`,
           performanceIndicator: exemplars[0] || '',
         },
@@ -317,6 +351,7 @@ export default function CurriculumSelector({
           value: '2/2',
           lessonNumber: 2,
           totalLessons: 2,
+          exemplarScope: 'single',
           label: `Lesson 2 of 2 (Part 2 - Remaining ${count - half} exemplars)`,
           performanceIndicator: exemplars[half] || '',
         },
@@ -372,6 +407,9 @@ export default function CurriculumSelector({
       week_number: Number(weekNumber) || 1,
       lesson_number: Number(lessonNumber) || 1,
       total_lessons: Number(totalLessons) || 1,
+      // 'all' means: plan every exemplar as its own lesson inside this one
+      // document. 'single' keeps the ordinary single-exemplar behaviour.
+      exemplar_scope: exemplarScope,
       target_performance_indicator: targetPerformanceIndicator.trim(),
       duration_minutes: Number(durationMinutes) || 60,
       class_size: Number(classSize) || 35,
@@ -487,6 +525,7 @@ export default function CurriculumSelector({
                     </label>
                     <div className="select-wrapper">
                       <select
+                        ref={levelSelectRef}
                         id="curriculum-level"
                         className="custom-select"
                         value={selectedLevel}
@@ -768,6 +807,10 @@ export default function CurriculumSelector({
                         if (matched) {
                           setLessonNumber(matched.lessonNumber);
                           setTotalLessons(matched.totalLessons);
+                          // The scope travels WITH the option, so switching between
+                          // "one lesson per exemplar" and "this exemplar only" can
+                          // never leave the engine planning the wrong thing.
+                          setExemplarScope(matched.exemplarScope || 'single');
                         } else {
                           const [lNum, tNum] = val.split('/').map(Number);
                           setLessonNumber(lNum || 1);
@@ -800,6 +843,14 @@ export default function CurriculumSelector({
                     onChange={(e) => setDurationMinutes(e.target.value)}
                     className="logistics-input"
                   />
+                  {/* In coverage mode this number means one exemplar's lesson, so
+                      say so rather than leaving the teacher to guess. */}
+                  {exemplarScope === 'all' && (
+                    <p className="selector-hint">
+                      Minutes for EACH exemplar lesson — the document will run to{' '}
+                      {(currentIndicator?.exemplars?.length || 0) * (Number(durationMinutes) || 60)} minutes in total.
+                    </p>
+                  )}
                 </div>
 
                 <div className="selector-field">
@@ -842,15 +893,34 @@ export default function CurriculumSelector({
                   <label className="selector-label" htmlFor="planner-class-size">
                     Number of Learners
                   </label>
-                  <input
-                    id="planner-class-size"
-                    type="number"
-                    min="5"
-                    max="100"
-                    value={classSize}
-                    onChange={(e) => setClassSize(e.target.value)}
-                    className="logistics-input"
-                  />
+                  <div className="touch-stepper-wrap">
+                    <button
+                      type="button"
+                      className="touch-stepper-btn"
+                      onClick={() => setClassSize((prev) => Math.max(5, Number(prev) - 1))}
+                      aria-label="Decrease class size"
+                    >
+                      −
+                    </button>
+                    <input
+                      ref={classSizeInputRef}
+                      id="planner-class-size"
+                      type="number"
+                      min="5"
+                      max="100"
+                      value={classSize}
+                      onChange={(e) => setClassSize(e.target.value)}
+                      className="logistics-input touch-stepper-input"
+                    />
+                    <button
+                      type="button"
+                      className="touch-stepper-btn"
+                      onClick={() => setClassSize((prev) => Math.min(100, Number(prev) + 1))}
+                      aria-label="Increase class size"
+                    >
+                      +
+                    </button>
+                  </div>
                 </div>
               </div>
             </div>
@@ -965,6 +1035,14 @@ export default function CurriculumSelector({
                     Week {weekNumber} • Lesson {lessonNumber} of {totalLessons} • {durationMinutes} mins • {classSize} learners
                   </span>
                 </div>
+                <div className="review-row">
+                  <span className="review-key">Exemplar Coverage:</span>
+                  <span className="review-val" style={{ color: exemplarScope === 'all' ? '#0d9488' : undefined }}>
+                    {exemplarScope === 'all'
+                      ? `All ${currentIndicator?.exemplars?.length || 0} exemplars — one complete lesson each (${(currentIndicator?.exemplars?.length || 0) * (Number(durationMinutes) || 60)} mins total)`
+                      : `${EXEMPLAR_SCOPE_LABELS.single}`}
+                  </span>
+                </div>
                 {teacherNotes && (
                   <div className="review-row">
                     <span className="review-key">Teacher Guidance:</span>
@@ -1029,7 +1107,9 @@ export default function CurriculumSelector({
                 <span className="summary-item-label">Plan structure</span>
                 <span className="summary-item-value">
                   {activeStep >= 2
-                    ? `Week ${weekNumber} • ${durationMinutes} mins • ${classSize} learners`
+                    ? exemplarScope === 'all'
+                      ? `Week ${weekNumber} • one lesson per exemplar • ${durationMinutes} mins each • ${classSize} learners`
+                      : `Week ${weekNumber} • ${durationMinutes} mins • ${classSize} learners`
                     : 'Not selected yet'}
                 </span>
               </div>

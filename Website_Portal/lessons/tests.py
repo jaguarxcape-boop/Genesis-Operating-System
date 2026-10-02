@@ -1,6 +1,5 @@
 """
 Regression coverage for the "notes for the learners" bug.
-
 The engine is a GES *lesson plan* generator, so its structured output is the
 Phase 1/2/3 teaching sequence (i.e. the steps used to teach the lesson). When a
 teacher asked for notes for the learners, the lesson plan — teaching steps and
@@ -11,6 +10,7 @@ all — came back as the "notes". These tests pin the two distinct artifacts:
 """
 
 import json
+import re
 from io import StringIO
 from unittest.mock import patch
 
@@ -39,7 +39,11 @@ from .pedagogy import (
     build_pedagogy_directive,
     resolve_subject_domain,
 )
-from .views import AILessonPlanView, LEARNER_NOTES_UNAVAILABLE
+from .views import (
+    AILessonPlanView,
+    LEARNER_NOTES_UNAVAILABLE,
+    WEEK_OVERVIEW_NOTES_NOTICE,
+)
 from .richtext import (
     KIND_LIST,
     KIND_NOTE,
@@ -384,6 +388,389 @@ class AILessonPlanModeTests(TestCase):
         self.assertIn('study_notes', data)
         self.assertNotIn('phases', data)
         self.assertFalse(data['_ai_generated'])
+
+
+def _as_text_list(value):
+    """
+    Small helper so a coverage assertion reads the same whether the engine stored a
+    list or a single string (older payloads stored some of these joined).
+    """
+    if isinstance(value, (list, tuple)):
+        return [item for item in value if str(item).strip()]
+    return [value] if str(value or '').strip() else []
+
+
+class ExemplarCoverageModeTests(TestCase):
+    """
+    Pins "Single Lesson (all exemplars)": one COMPLETE lesson per NaCCA
+    exemplar, inside one week-long document.
+
+    The defect these guard against: that option used to send no scope at all, so
+    the engine handed the whole exemplar set to the model as context and the
+    model — told to fit one 60-minute period and to keep 1-2 performance
+    indicators — answered by summarising every exemplar into one thin lesson.
+    Coverage mode makes "one lesson per exemplar" an explicit, guarded contract.
+    """
+
+    @classmethod
+    def setUpTestData(cls):
+        call_command('seed_basic_5_science', stdout=StringIO())
+        # The first indicator with more than one exemplar is what this mode is
+        # for; an indicator with one exemplar has nothing to split.
+        multi = [
+            indicator for indicator in CurriculumIndicator.objects.all()
+            if len(indicator.exemplars or []) > 1
+        ]
+        assert multi, 'seed data must include an indicator with several exemplars'
+        cls.indicator = multi[0]
+
+        cls.school = School.objects.create(
+            name='Lessons Coverage Test School', subdomain='lessons-coverage-test',
+        )
+        cls.teacher = User.objects.create_user(
+            username='lessons.coverage.teacher@lessons-coverage-test',
+            password='lessons-coverage-pass',
+            school=cls.school,
+        )
+
+    def setUp(self):
+        self.client = APIClient(HTTP_HOST='lessons-coverage-test.genesisengine.org')
+        self.client.force_authenticate(user=self.teacher)
+        patcher = patch(
+            'lessons.views.AIService.generate_chat_json',
+            return_value=(None, 'AI service disabled in tests', None),
+        )
+        patcher.start()
+        self.addCleanup(patcher.stop)
+        self.exemplars = list(self.indicator.exemplars)
+
+    def _generate(self, **payload):
+        body = {'indicator_code': self.indicator.code}
+        body.update(payload)
+        return self.client.post('/api/lessons/generate-plan/', body, format='json')
+
+    @staticmethod
+    def _minutes(value):
+        match = re.search(r'\d+', str(value or ''))
+        return int(match.group()) if match else None
+
+    # ------------------------------------------------------------- the shape
+
+    def test_coverage_produces_one_complete_lesson_per_exemplar(self):
+        response = self._generate(exemplar_scope='all', duration_minutes=60)
+        self.assertEqual(response.status_code, 200)
+
+        data = response.json()
+        lessons = data.get('exemplar_lessons') or []
+        self.assertEqual(len(lessons), len(self.exemplars))
+
+        for index, (lesson, exemplar) in enumerate(zip(lessons, self.exemplars), start=1):
+            self.assertEqual(lesson['exemplar_index'], index)
+            self.assertEqual(lesson['exemplar'], exemplar)
+
+            phases = lesson.get('phases') or {}
+            self.assertTrue(phases.get('phase_1_starter'), f'lesson {index} has no Starter')
+            self.assertTrue(
+                phases.get('phase_2_main_activities'), f'lesson {index} has no Main Activities'
+            )
+            self.assertTrue(
+                phases.get('phase_3_reflection'), f'lesson {index} has no Reflection'
+            )
+            self.assertTrue(_as_text_list(phases.get('class_exercises')))
+            self.assertTrue(_as_text_list(lesson.get('performance_indicators')))
+
+    def test_each_lesson_paces_to_its_own_period(self):
+        data = self._generate(exemplar_scope='all', duration_minutes=60).json()
+
+        for index, lesson in enumerate(data['exemplar_lessons'], start=1):
+            phases = lesson['phases']
+            total = self._minutes(phases['phase_1_starter']['duration'])
+            total += sum(
+                self._minutes(step.get('duration')) or 0
+                for step in phases['phase_2_main_activities']
+            )
+            total += self._minutes(phases['phase_3_reflection']['duration'])
+            self.assertEqual(
+                total, 60,
+                msg=f'exemplar lesson {index} does not pace to its own 60-minute period',
+            )
+
+    def test_the_scheme_reports_the_whole_week(self):
+        data = self._generate(exemplar_scope='all', duration_minutes=45).json()
+
+        self.assertEqual(
+            data['scheme'],
+            {
+                'exemplar_count': len(self.exemplars),
+                'period_minutes': 45,
+                'total_minutes': 45 * len(self.exemplars),
+            },
+        )
+
+    def test_the_week_overview_is_not_a_lesson(self):
+        """
+        The top-level ``phases`` block is the week's map, so it holds one step per
+        exemplar and paces to the whole week — it must not be presented as if it
+        were a single period's teaching sequence.
+        """
+        data = self._generate(exemplar_scope='all', duration_minutes=40).json()
+
+        overview = data['phases']
+        self.assertEqual(len(overview['phase_2_main_activities']), len(self.exemplars))
+        self.assertEqual(data['exemplar_coverage_status'], 'ok')
+        # The overview is a MAP of periods, not a lesson, so it is checked for
+        # completeness rather than paced against a total.
+        self.assertEqual(data['week_overview_status'], 'ok')
+        # Each lesson, by contrast, is paced to its own period.
+        for lesson in data['exemplar_lessons']:
+            self.assertEqual(lesson['phases']['pacing_status'], 'ok')
+
+    def test_offline_fallback_also_covers_every_exemplar(self):
+        """No AI must not mean "one summarised lesson"."""
+        data = self._generate(exemplar_scope='all').json()
+
+        self.assertFalse(data['_ai_generated'])
+        self.assertEqual(len(data['exemplar_lessons']), len(self.exemplars))
+        self.assertEqual(data['exemplar_coverage_status'], 'ok')
+
+    def test_coverage_lesson_notes_never_print_activity_text(self):
+        """The board note of an offline lesson states the gap instead of copying it."""
+        data = self._generate(exemplar_scope='all').json()
+
+        for lesson in data['exemplar_lessons']:
+            phases = lesson['phases']
+            self.assertEqual(phases['detailed_student_notes'], LEARNER_NOTES_UNAVAILABLE)
+            self.assertEqual(phases['notes_status'], 'unavailable')
+
+    def test_the_week_overview_does_not_claim_to_have_a_lesson_note(self):
+        """
+        The overview is a map of periods. It must not print a learner-note gap
+        notice as if a note were missing from it — nothing is missing; it simply
+        owns no note, and each lesson below carries its own.
+        """
+        overview = self._generate(exemplar_scope='all').json()['phases']
+
+        self.assertEqual(overview['notes_status'], 'not_applicable')
+        self.assertEqual(overview['detailed_student_notes'], WEEK_OVERVIEW_NOTES_NOTICE)
+
+    # ------------------------------------------------- coverage is guaranteed
+
+    def test_a_merged_document_is_split_back_into_one_lesson_per_exemplar(self):
+        """
+        A model that answers with a single lesson covering everything must not be
+        allowed to ship: the document is re-stamped from the authoritative
+        exemplars, and each exemplar gets its own lesson entry.
+        """
+        merged = {
+            'curriculum_metadata': {},
+            'lesson_overview': {'week': 1},
+            'exemplar_lessons': [{
+                'exemplar': 'Some paraphrased activity covering everything at once.',
+                'title': 'Everything at once',
+                'phases': {},
+            }],
+        }
+
+        with patch(
+            'lessons.views.AIService.generate_chat_json',
+            return_value=(merged, None, 'nvidia'),
+        ):
+            data = self._generate(exemplar_scope='all').json()
+
+        lessons = data['exemplar_lessons']
+        self.assertEqual(len(lessons), len(self.exemplars))
+        self.assertEqual(
+            [lesson['exemplar'] for lesson in lessons],
+            self.exemplars,
+            msg='every official exemplar must be present, verbatim and in order',
+        )
+        # The gap is disclosed rather than shipped quietly.
+        self.assertNotEqual(data['exemplar_coverage_status'], 'ok')
+
+    def test_an_exemplar_the_model_never_planned_is_repaired_and_disclosed(self):
+        partial = {
+            'curriculum_metadata': {},
+            'lesson_overview': {'week': 1},
+            'exemplar_lessons': [
+                {'exemplar': self.exemplars[0], 'title': 'Lesson one', 'phases': {}},
+            ],
+        }
+
+        with patch(
+            'lessons.views.AIService.generate_chat_json',
+            return_value=(partial, None, 'nvidia'),
+        ):
+            data = self._generate(exemplar_scope='all').json()
+
+        lessons = data['exemplar_lessons']
+        self.assertEqual(len(lessons), len(self.exemplars))
+        self.assertEqual([lesson['exemplar'] for lesson in lessons], self.exemplars)
+        self.assertIn('E2', data['exemplar_coverage_status'])
+
+    def test_learner_notes_coverage_reports_a_shortfall_instead_of_inventing_one(self):
+        data = self._generate(mode='learner_notes', exemplar_scope='all').json()
+
+        self.assertEqual(data['doc_type'], 'learner_notes')
+        # Notes may not be fabricated from classroom activities, so the shortfall
+        # has to be visible rather than implied.
+        self.assertTrue(data['study_notes'].get('coverage_status', '').startswith('partial'))
+
+    def test_editing_one_exemplar_lesson_is_accepted(self):
+        """
+        A coverage document must be editable per lesson: the teacher's own wording
+        for exemplar 2 is a real edit, while the authoritative exemplar text stays
+        read-only.
+        """
+        plan_id = self._generate(exemplar_scope='all').json()['plan_id']
+
+        response = self.client.patch(
+            f'/api/lessons/plans/{plan_id}/',
+            {
+                'edits': {
+                    'exemplar_lessons[1].phases.phase_2_main_activities[0].teacher_activities':
+                        '<b>Walk them through the sort first.</b>',
+                    'exemplar_lessons[1].exemplar': 'Teacher-rewritten activity',
+                },
+                'replace': True,
+            },
+            format='json',
+        )
+        self.assertEqual(response.status_code, 200)
+
+        body = response.json()
+        self.assertIn(
+            'exemplar_lessons[1].phases.phase_2_main_activities[0].teacher_activities',
+            body['edits'],
+        )
+        self.assertIn('exemplar_lessons[1].exemplar', body.get('rejected_fields', []))
+
+    # -------------------------------------------------------------- regression
+
+    def test_a_single_exemplar_request_is_unchanged(self):
+        """The per-exemplar option must keep returning one ordinary lesson."""
+        data = self._generate(exemplar_scope='single').json()
+
+        self.assertNotIn('exemplar_lessons', data)
+        self.assertIn('phase_2_main_activities', data['phases'])
+
+    def test_no_scope_at_all_is_unchanged(self):
+        """An older client that never sends a scope keeps today's document shape."""
+        data = self._generate().json()
+
+        self.assertNotIn('exemplar_lessons', data)
+        self.assertIn('phase_2_main_activities', data['phases'])
+
+    # ----------------------------------------- per-exemplar calls and assembly
+
+    def _complete_ai_lesson(self, index, exemplar):
+        """A well-formed single-exemplar AI response for ``exemplar``."""
+        return {
+            'exemplar_lessons': [{
+                'exemplar_index': index,
+                'exemplar': exemplar,
+                'title': f'AI lesson {index}',
+                'phases': {
+                    'phase_1_starter': {'duration': '10 mins'},
+                    'phase_2_main_activities': [
+                        {'title': f'Step for exemplar {index}', 'duration': '40 mins'}
+                    ],
+                    'phase_3_reflection': {'duration': '10 mins'},
+                    'class_exercises': ['Q1', 'Q2'],
+                },
+            }],
+        }
+
+    def test_coverage_makes_one_ai_call_per_exemplar_and_assembles_one_document(self):
+        """N exemplars → N AI calls → a single document with every day planned."""
+        prompts = []
+
+        def fake_generate(prompt, system_message, temperature=0.2, **kwargs):
+            prompts.append(prompt)
+            index = len(prompts)
+            return (
+                self._complete_ai_lesson(index, self.exemplars[index - 1]),
+                None,
+                'test-provider',
+            )
+
+        with patch(
+            'lessons.views.AIService.generate_chat_json', side_effect=fake_generate
+        ):
+            data = self._generate(exemplar_scope='all', duration_minutes=60).json()
+
+        self.assertEqual(len(prompts), len(self.exemplars))
+        self.assertIn(self.exemplars[1], prompts[1])
+        lessons = data['exemplar_lessons']
+        self.assertEqual(len(lessons), len(self.exemplars))
+        self.assertEqual(
+            [lesson['exemplar_index'] for lesson in lessons],
+            list(range(1, len(self.exemplars) + 1)),
+        )
+        self.assertTrue(data['_ai_generated'])
+        self.assertEqual(data['exemplar_coverage_status'], 'ok')
+        self.assertEqual(data.get('exemplars_pending'), [])
+        self.assertEqual(data['scheme']['exemplar_count'], len(self.exemplars))
+        self.assertIn('plan_id', data)
+
+    def test_regeneration_updates_the_same_plan_and_keeps_teacher_edits(self):
+        """'Regenerate the rest' rewrites the stored plan in place, edits intact."""
+        def flaky(prompt, system_message, temperature=0.2, **kwargs):
+            if self.exemplars[0] in prompt:
+                return (self._complete_ai_lesson(1, self.exemplars[0]), None, 'test-provider')
+            return (None, 'boom', None)
+
+        with patch(
+            'lessons.views.AIService.generate_chat_json', side_effect=flaky
+        ):
+            first = self._generate(exemplar_scope='all', duration_minutes=60).json()
+
+        plan_id = first['plan_id']
+        pending = first.get('exemplars_pending') or []
+        self.assertEqual(pending, list(range(2, len(self.exemplars) + 1)))
+        self.assertIn('E2', first['exemplar_coverage_status'])
+
+        edit_path = 'exemplar_lessons[0].phases.phase_2_main_activities[0].teacher_activities'
+        edit = self.client.patch(
+            f'/api/lessons/plans/{plan_id}/',
+            {'edits': {edit_path: '<b>Walk them through the sort first.</b>'}, 'replace': True},
+            format='json',
+        )
+        self.assertEqual(edit.status_code, 200)
+
+        def now_fixed(prompt, system_message, temperature=0.2, **kwargs):
+            for index in pending:
+                if self.exemplars[index - 1] in prompt:
+                    return (
+                        self._complete_ai_lesson(index, self.exemplars[index - 1]),
+                        None,
+                        'test-provider',
+                    )
+            return (None, 'boom', None)
+
+        with patch(
+            'lessons.views.AIService.generate_chat_json', side_effect=now_fixed
+        ):
+            second = self._generate(
+                exemplar_scope='all',
+                plan_id=plan_id,
+                regenerate_indexes=pending,
+            ).json()
+
+        self.assertEqual(second['plan_id'], plan_id)
+        self.assertEqual(len(second['exemplar_lessons']), len(self.exemplars))
+        self.assertEqual(second['exemplar_coverage_status'], 'ok')
+        self.assertEqual(second.get('exemplars_pending'), [])
+        self.assertEqual(second['exemplar_lessons'][1]['title'], 'AI lesson 2')
+        self.assertIn(edit_path, second.get('edits') or {})
+
+    def test_regeneration_with_an_unknown_plan_id_is_rejected(self):
+        """A plan_id from another school (or thin air) must 404, never merge."""
+        response = self._generate(
+            exemplar_scope='all',
+            plan_id=424242,
+            regenerate_indexes=[2],
+        )
+        self.assertEqual(response.status_code, 404)
 
 
 class SubjectPedagogyRoutingTests(TestCase):

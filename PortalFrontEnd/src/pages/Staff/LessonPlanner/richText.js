@@ -342,6 +342,23 @@ export const EDITABLE_SCALAR_PATHS = [
   'study_notes.sections[*].heading',
   'study_notes.key_words[*].term',
   'study_notes.key_words[*].meaning',
+  // Coverage mode: one entry of `exemplar_lessons` IS a lesson of its own, so it
+  // carries the same editable narrative surface as the document's own `phases`.
+  // `exemplar_index` and `exemplar` stay non-editable for the same reason
+  // `curriculum_metadata` does: they are the sheet's claim about what NaCCA says.
+  'exemplar_lessons[*].title',
+  'exemplar_lessons[*].duration',
+  'exemplar_lessons[*].phases.phase_1_starter.duration',
+  'exemplar_lessons[*].phases.phase_1_starter.teacher_activities',
+  'exemplar_lessons[*].phases.phase_1_starter.learner_activities',
+  'exemplar_lessons[*].phases.phase_2_main_activities[*].title',
+  'exemplar_lessons[*].phases.phase_2_main_activities[*].duration',
+  'exemplar_lessons[*].phases.phase_2_main_activities[*].teacher_activities',
+  'exemplar_lessons[*].phases.phase_2_main_activities[*].learner_activities',
+  'exemplar_lessons[*].phases.phase_3_reflection.duration',
+  'exemplar_lessons[*].phases.phase_3_reflection.summary_plenary',
+  'exemplar_lessons[*].differentiation.remedial_support',
+  'exemplar_lessons[*].differentiation.extension_activities',
 ];
 
 export const EDITABLE_LIST_PATHS = [
@@ -351,11 +368,20 @@ export const EDITABLE_LIST_PATHS = [
   'study_notes.sections[*].points',
   'study_notes.examples',
   'study_notes.review_questions',
+  // Coverage mode: the per-lesson exercise/assessment/homework lists of each
+  // exemplar lesson.
+  'exemplar_lessons[*].phases.class_exercises',
+  'exemplar_lessons[*].phases.phase_3_reflection.formative_assessment_questions',
+  'exemplar_lessons[*].phases.phase_3_reflection.homework_or_project',
 ];
 
 // The board note is one structured object, edited as a whole so a teacher can add
 // or remove a section — a per-leaf overlay could not represent that result.
-export const EDITABLE_NOTE_PATHS = ['phases.detailed_student_notes'];
+// In coverage mode each exemplar lesson has its own board note.
+export const EDITABLE_NOTE_PATHS = [
+  'phases.detailed_student_notes',
+  'exemplar_lessons[*].phases.detailed_student_notes',
+];
 
 export const NOTE_KINDS = ['steps', 'bullets', 'paragraph'];
 

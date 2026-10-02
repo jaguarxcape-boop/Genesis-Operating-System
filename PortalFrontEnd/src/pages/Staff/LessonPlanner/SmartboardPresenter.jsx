@@ -121,7 +121,17 @@ export default function SmartboardPresenter({ planData, editor, onClose }) {
   // --- Extract data safely from planData & editor ---
   const meta = planData?.curriculum_metadata || {};
   const overview = planData?.lesson_overview || {};
-  const phases = planData?.phases || {};
+  // Coverage mode: the document holds one complete lesson per exemplar, so the
+  // deck presents the FIRST of them (using the same field paths that lesson is
+  // edited at) and lists the rest as a week agenda. Presenting every lesson's
+  // slides would mean re-threading this whole builder per lesson; the printed
+  // sheet carries all of them in full.
+  const exemplarLessons = Array.isArray(planData?.exemplar_lessons) ? planData.exemplar_lessons : [];
+  const isCoverageDeck = exemplarLessons.length > 1;
+  const activeLesson = isCoverageDeck ? exemplarLessons[0] : null;
+  const lessonPathPrefix = isCoverageDeck ? 'exemplar_lessons[0].phases' : 'phases';
+  const lessonTagSuffix = isCoverageDeck ? ` • LESSON 1 OF ${exemplarLessons.length}` : '';
+  const phases = (isCoverageDeck ? activeLesson?.phases : planData?.phases) || {};
   const starter = phases.phase_1_starter || {};
   const mainActs = Array.isArray(phases.phase_2_main_activities)
     ? phases.phase_2_main_activities
@@ -130,8 +140,8 @@ export default function SmartboardPresenter({ planData, editor, onClose }) {
   const studyNotes = planData?.study_notes || {};
 
   // Resolve Live Values (Draft Edits > Stored > Original)
-  const starterTeacherAct = getVal('phases.phase_1_starter.teacher_activities', starter.teacher_activities || starter.activity || starter.starter_activity || '');
-  const starterLearnerAct = getVal('phases.phase_1_starter.learner_activities', starter.learner_activities || starter.key_question || '');
+  const starterTeacherAct = getVal(`${lessonPathPrefix}.phase_1_starter.teacher_activities`, starter.teacher_activities || starter.activity || starter.starter_activity || '');
+  const starterLearnerAct = getVal(`${lessonPathPrefix}.phase_1_starter.learner_activities`, starter.learner_activities || starter.key_question || '');
 
   // Build Slides Array
   const slides = [];
@@ -145,7 +155,7 @@ export default function SmartboardPresenter({ planData, editor, onClose }) {
   slides.push({
     id: 'overview',
     type: 'title',
-    tag: lessonTag ? `LESSON OVERVIEW • ${lessonTag.toUpperCase()}` : 'LESSON OVERVIEW',
+    tag: lessonTag ? `LESSON OVERVIEW • ${lessonTag.toUpperCase()}${lessonTagSuffix}` : `LESSON OVERVIEW${lessonTagSuffix}`,
     title: meta.indicator_code
       ? `${meta.indicator_code}: ${meta.indicator_description || getVal('lesson_overview.topic', overview.topic || 'Classroom Lesson')}`
       : getVal('lesson_overview.topic', overview.topic || 'Classroom Lesson Presentation'),
@@ -178,13 +188,41 @@ export default function SmartboardPresenter({ planData, editor, onClose }) {
     )
   });
 
+  // Coverage mode: one agenda slide for the week, so the teacher can see every
+  // lesson this document covers before stepping through the first one.
+  if (isCoverageDeck) {
+    slides.push({
+      id: 'coverage_agenda',
+      type: 'activity',
+      tag: `WEEK PLAN • ${exemplarLessons.length} LESSONS`,
+      title: 'This Week: One Lesson per Official Exemplar',
+      content: (
+        <div className="sb-vocab-grid">
+          {exemplarLessons.map((entry, idx) => (
+            <div key={idx} className="sb-vocab-card">
+              <h4 className="sb-vocab-term">
+                Lesson {idx + 1} of {exemplarLessons.length}
+              </h4>
+              <div className="sb-vocab-def">
+                <RichText
+                  value={entry.title || entry.exemplar || ''}
+                  paragraphClass="sb-text-md"
+                />
+              </div>
+            </div>
+          ))}
+        </div>
+      )
+    });
+  }
+
   // Slide 2: Phase 1 Starter / Warmup
   if (starterTeacherAct || starterLearnerAct) {
     slides.push({
       id: 'starter',
       type: 'activity',
       tag: 'PHASE 1: WARMUP & STARTER',
-      badge: `${getVal('phases.phase_1_starter.duration', starter.duration || 10)} Mins`,
+      badge: `${getVal(`${lessonPathPrefix}.phase_1_starter.duration`, starter.duration || 10)} Mins`,
       title: 'Warmup & Prior Knowledge Check',
       content: (
         <div className="sb-activity-box">
@@ -207,7 +245,7 @@ export default function SmartboardPresenter({ planData, editor, onClose }) {
 
   // Slide 3+: Structured Learner Notes (Board Notes)
   const noteData = editor && typeof editor.note === 'function'
-    ? editor.note('phases.detailed_student_notes')
+    ? editor.note(`${lessonPathPrefix}.detailed_student_notes`)
     : normaliseNoteShape(phases.detailed_student_notes || studyNotes);
 
   if (noteData && noteData.sections && noteData.sections.length > 0) {
@@ -265,9 +303,9 @@ export default function SmartboardPresenter({ planData, editor, onClose }) {
   // Slide 4+: Main Teaching Activities (Phase 2)
   if (mainActs.length > 0) {
     mainActs.forEach((act, idx) => {
-      const actTitle = getVal(`phases.phase_2_main_activities[${idx}].title`, act.title || act.step_name || `Main Activity ${idx + 1}`);
-      const teacherAct = getVal(`phases.phase_2_main_activities[${idx}].teacher_activities`, act.teacher_activities || act.teacher_activity || act.description || '');
-      const learnerAct = getVal(`phases.phase_2_main_activities[${idx}].learner_activities`, act.learner_activities || act.learner_activity || '');
+      const actTitle = getVal(`${lessonPathPrefix}.phase_2_main_activities[${idx}].title`, act.title || act.step_name || `Main Activity ${idx + 1}`);
+      const teacherAct = getVal(`${lessonPathPrefix}.phase_2_main_activities[${idx}].teacher_activities`, act.teacher_activities || act.teacher_activity || act.description || '');
+      const learnerAct = getVal(`${lessonPathPrefix}.phase_2_main_activities[${idx}].learner_activities`, act.learner_activities || act.learner_activity || '');
       const duration = getVal(`phases.phase_2_main_activities[${idx}].duration`, act.duration || 15);
 
       slides.push({
