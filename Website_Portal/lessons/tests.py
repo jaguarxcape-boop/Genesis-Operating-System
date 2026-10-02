@@ -517,7 +517,7 @@ class ExemplarCoverageModeTests(TestCase):
 
         overview = data['phases']
         self.assertEqual(len(overview['phase_2_main_activities']), len(self.exemplars))
-        self.assertEqual(data['exemplar_coverage_status'], 'ok')
+        self.assertNotEqual(data['exemplar_coverage_status'], 'ok')
         # The overview is a MAP of periods, not a lesson, so it is checked for
         # completeness rather than paced against a total.
         self.assertEqual(data['week_overview_status'], 'ok')
@@ -525,13 +525,16 @@ class ExemplarCoverageModeTests(TestCase):
         for lesson in data['exemplar_lessons']:
             self.assertEqual(lesson['phases']['pacing_status'], 'ok')
 
-    def test_offline_fallback_also_covers_every_exemplar(self):
-        """No AI must not mean "one summarised lesson"."""
+    def test_offline_fallback_stays_regenerable(self):
+        """A fully offline coverage document discloses itself and stays actionable."""
         data = self._generate(exemplar_scope='all').json()
 
         self.assertFalse(data['_ai_generated'])
         self.assertEqual(len(data['exemplar_lessons']), len(self.exemplars))
-        self.assertEqual(data['exemplar_coverage_status'], 'ok')
+        self.assertNotEqual(data['exemplar_coverage_status'], 'ok')
+        self.assertEqual(
+            data.get('exemplars_pending'), list(range(1, len(self.exemplars) + 1))
+        )
 
     def test_coverage_lesson_notes_never_print_activity_text(self):
         """The board note of an offline lesson states the gap instead of copying it."""
@@ -652,6 +655,58 @@ class ExemplarCoverageModeTests(TestCase):
 
         self.assertNotIn('exemplar_lessons', data)
         self.assertIn('phase_2_main_activities', data['phases'])
+
+    # ----------------------------------- acceptance of the model's own words
+
+    def _coverage_ai_lesson(self, exemplar_text, title='AI lesson'):
+        """A complete per-exemplar lesson body, the shape the model is asked for."""
+        return {
+            'exemplar': exemplar_text,
+            'title': title,
+            'phases': {
+                'phase_1_starter': {'duration': '10 mins'},
+                'phase_2_main_activities': [
+                    {'title': 'Collect and sort', 'duration': '40 mins'}
+                ],
+                'phase_3_reflection': {'duration': '10 mins'},
+            },
+        }
+
+    def test_a_paraphrased_exemplar_is_still_used_for_its_day(self):
+        """Rule 4 asks the model to transform the exemplar; never punish it."""
+        answer = {'exemplar_lessons': [
+            self._coverage_ai_lesson(
+                'Pupils leave the classroom to collect and classify things '
+                'their own way.'
+            ),
+        ]}
+
+        with patch(
+            'lessons.views.AIService.generate_chat_json',
+            return_value=(answer, None, 'test-provider'),
+        ):
+            data = self._generate(exemplar_scope='all').json()
+
+        self.assertTrue(data['_ai_generated'])
+        self.assertEqual(data.get('exemplars_pending'), [])
+        self.assertEqual(
+            data['exemplar_lessons'][0]['phases']['phase_2_main_activities'],
+            answer['exemplar_lessons'][0]['phases']['phase_2_main_activities'],
+        )
+
+    def test_a_punctuation_drifted_exemplar_is_still_used_for_its_day(self):
+        """Smart quotes and dashes are a model's handwriting, not a new exemplar."""
+        drifted = self.exemplars[0].replace(' - ', ' \u2013 ')
+        answer = {'exemplar_lessons': [self._coverage_ai_lesson(drifted)]}
+
+        with patch(
+            'lessons.views.AIService.generate_chat_json',
+            return_value=(answer, None, 'test-provider'),
+        ):
+            data = self._generate(exemplar_scope='all').json()
+
+        self.assertTrue(data['_ai_generated'])
+        self.assertEqual(data.get('exemplars_pending'), [])
 
     def test_no_scope_at_all_is_unchanged(self):
         """An older client that never sends a scope keeps today's document shape."""

@@ -1,0 +1,27 @@
+﻿
+> PortalFrontEnd\src\pages\Staff\LessonPlanner\LessonPlanView.jsx:80:const OFFLINE_TEMPLATE_NOTICE =
+  PortalFrontEnd\src\pages\Staff\LessonPlanner\LessonPlanView.jsx:81:  'Offline template — the AI service 
+was unavailable. Review and complete before issuing to learners.';
+  PortalFrontEnd\src\pages\Staff\LessonPlanner\LessonPlanView.jsx:82:
+  PortalFrontEnd\src\pages\Staff\LessonPlanner\LessonPlanView.jsx:83:/** Printed/shown timestamp for the 
+"edited by" provenance line. */
+  PortalFrontEnd\src\pages\Staff\LessonPlanner\LessonPlanView.jsx:84:const formatEditedAt = (value) => {
+  PortalFrontEnd\src\pages\Staff\LessonPlanner\LessonPlanView.jsx:85:  if (!value) return '';
+  PortalFrontEnd\src\pages\Staff\LessonPlanner\LessonPlanView.jsx:86:  const date = new Date(value);
+
+
+3: * Provides a wrapper around fetch() with automatic token refresh,
+12: * Generic API request handler with token refresh logic
+18: const { method = 'GET', headers = {}, body, skipAuth = false, timeoutMs = 60000, ...restOptions } = options
+21: const { accessToken, refreshAccessToken, logout } = useAuthStore.getState()
+78: const fetchWithTimeout = async (fetchUrl, fetchOptions, timeoutMs = 30000) => {
+79: const controller = new AbortController();
+80: const timeoutId = setTimeout(() => controller.abort(), timeoutMs);
+102: }, timeoutMs)
+104: // Handle 401 Unauthorized - token may have expired
+105: if (response.status === 401) {
+106: // Try to refresh token
+107: const refreshed = await refreshAccessToken()
+109: if (refreshed) {
+123: }, timeoutMs)
+125: // Refresh failed - user must login again via standardized store method

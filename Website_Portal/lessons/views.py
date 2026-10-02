@@ -2,6 +2,7 @@ import logging
 import os
 import re
 import time
+import unicodedata
 from django.db.models import Prefetch
 from django.utils import timezone
 from rest_framework.views import APIView
@@ -103,9 +104,20 @@ def _normalise_exemplar_text(value):
     """
     Whitespace- and case-insensitive form of an exemplar, so what the model
     returned can be matched against the authoritative NaCCA list without being
-    defeated by a re-wrapped line or a trailing full stop.
+    defeated by a re-wrapped line, a trailing full stop, smart quotes, or
+    dashes — all routine when a model echoes the text back.
+
+    This is a *matching* aid only; matching is a tiebreak, so its misses are
+    repaired and disclosed rather than shipped silently.
     """
-    text = re.sub(r'\s+', ' ', str(value or '')).strip().lower()
+    text = unicodedata.normalize('NFKC', str(value or ''))
+    # Smart punctuation folding (models emit these freely).
+    for src, dst in (
+        ('\u2018', "'"), ('\u2019', "'"), ('\u201c', '"'), ('\u201d', '"'),
+        ('\u2013', '-'), ('\u2014', '-'), ('\u2026', '...'),
+    ):
+        text = text.replace(src, dst)
+    text = re.sub(r'\s+', ' ', text).strip().lower()
     return text.rstrip('.')
 
 
@@ -1439,22 +1451,62 @@ Return ONLY a valid JSON object matching this schema:
         Normalises one per-exemplar AI response into an ``exemplar_lessons`` entry.
 
         The per-exemplar prompt asks for an ``exemplar_lessons`` array of exactly
-        one; a model that returns a bare lesson body is accepted too. Anything
-        that is not a usable complete lesson returns None and is rebuilt offline.
+        one — and that call carries exactly one official exemplar — so whatever
+        complete lesson the model returned belongs to the requested exemplar by
+        construction. Text matching is only a tiebreak for a legacy multi-entry
+        payload, and it never discards a complete lesson.
+
+        Anything with no usable complete lesson returns None and is rebuilt
+        offline.
         """
         if not isinstance(response, dict):
             return None
         candidates = response.get('exemplar_lessons')
         if isinstance(candidates, list):
-            target = _normalise_exemplar_text(exemplar)
-            body = next(
-                (candidate for candidate in candidates
-                 if isinstance(candidate, dict)
-                 and _normalise_exemplar_text(candidate.get('exemplar')) == target),
-                None,
-            )
-            if body is None:
-                return None
+            dict_candidates = [item for item in candidates if isinstance(item, dict)]
+            body = None
+            if dict_candidates:
+                # 1. Text match: the model named this exemplar's text (folded).
+                body = next(
+                    (
+                        candidate for candidate in dict_candidates
+                        if _normalise_exemplar_text(candidate.get('exemplar'))
+                        == _normalise_exemplar_text(exemplar)
+                    ),
+                    None,
+                )
+                # 2. Positional acceptance: one requested exemplar, one entry —
+                # it is this exemplar's lesson however the text was quoted. Any
+                # further entries would belong to other exemplars, which
+                # ``_apply_exemplar_coverage`` re-stamps from the taxonomy.
+                if body is None and len(dict_candidates) == 1:
+                    body = dict_candidates[0]
+                # 3. Index tiebreak for legacy payloads carrying several lessons.
+                if body is None:
+                    index_target = next(
+                        (
+                            int(candidate.get('exemplar_index'))
+                            for candidate in dict_candidates
+                            if candidate.get('exemplar_index') is not None
+                            and str(candidate.get('exemplar_index')).strip().lstrip('-').isdigit()
+                        ),
+                        None,
+                    )
+                    if index_target == index:
+                        body = next(
+                            (
+                                candidate for candidate in dict_candidates
+                                if str(candidate.get('exemplar_index')).strip() == str(index)
+                            ),
+                            None,
+                        )
+                if body is None:
+                    logger.info(
+                        'Coverage exemplar %s: model returned %s entr%s but none '
+                        'named this exemplar; rebuilding from the taxonomy.',
+                        index, len(dict_candidates), 'y' if len(dict_candidates) == 1 else 'ies',
+                    )
+                    return None
         else:
             body = response
         entry = dict(body)
@@ -1666,10 +1718,16 @@ Rules:
         plan['week_overview_status'] = 'ok'
 
         if not ai_generated:
-            # The deterministic generator above covered every exemplar, so the
-            # document is complete even though no model was involved.
-            plan['exemplar_coverage_status'] = 'ok'
-            plan['exemplars_pending'] = []
+            # No AI call succeeded, so every lesson is the offline template. The
+            # days still exist — nothing is missing — but the document must say
+            # so and every day stays pending for regeneration.
+            plan['exemplar_coverage_status'] = (
+                "shortfall — the AI service did not plan any day, so every lesson "
+                "(" + ', '.join(f'E{index}' for index in repaired)
+                + ") is written from the official NaCCA curriculum template. "
+                "Regenerate the days to replace them with AI-planned lessons."
+            )
+            plan['exemplars_pending'] = list(repaired)
         elif repaired:
             plan['exemplar_coverage_status'] = (
                 "shortfall — one complete lesson per exemplar is required; the "

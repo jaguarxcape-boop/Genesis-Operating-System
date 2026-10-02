@@ -1,0 +1,6 @@
+
+[DATABASE CONFIG] STATUS: ACTIVE
+[DATABASE CONFIG] ENGINE: Local SQLite
+[DATABASE CONFIG] NOTE: Data is ephemeral and will be lost on redeploy.
+
+DEBUG: Static files found at C:\Users\user\Documents\GitHub\Genesis-Operating-System-master\PortalFrontEnd\dist
