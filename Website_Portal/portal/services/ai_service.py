@@ -205,9 +205,12 @@ class AIService:
 
 	# ----------------------------------------------------------------- vision
 	@classmethod
-	def extract_vision_json(cls, base64_image, mime_type, system_prompt, temperature=0.0):
+	def extract_vision_json(cls, base64_image, mime_type, system_prompt, temperature=0.0, budget_seconds=None):
 		"""
 		Returns ``(rows, error, provider)`` extracted from an image.
+
+		``budget_seconds`` caps the whole extraction (attempts plus backoff);
+		when omitted the class ``GENERATION_BUDGET`` applies.
 
 		Deliberately Gemini-only. This is a capability choice rather than a
 		failover order, so a missing Gemini key is a hard, visible error instead of
@@ -222,6 +225,11 @@ class AIService:
 			), None
 
 		try:
+			try:
+				budget = float(budget_seconds) if budget_seconds is not None else cls.GENERATION_BUDGET
+			except (TypeError, ValueError):
+				budget = cls.GENERATION_BUDGET
+			budget = max(1.0, min(budget, cls.GENERATION_BUDGET))
 			text = cls._gemini_request(
 				api_key=config['gemini_api_key'],
 				model=config['gemini_model'],
@@ -231,7 +239,7 @@ class AIService:
 				temperature=temperature,
 				# Same worker, same timeout: an extraction that cannot finish inside
 				# the budget is better reported than left to get the worker killed.
-				deadline=time.monotonic() + cls.GENERATION_BUDGET,
+				deadline=time.monotonic() + budget,
 			)
 			parsed = cls._parse_json(text)
 			if parsed is None:

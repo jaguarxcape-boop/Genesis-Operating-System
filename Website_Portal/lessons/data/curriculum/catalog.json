@@ -1,0 +1,79 @@
+{
+  "version": 1,
+  "departments": {
+    "early-grade": {
+      "code": "EARLY_GRADE",
+      "label": "Early Grade",
+      "levels": ["Kindergarten 1", "Kindergarten 2"]
+    },
+    "lower-primary": {
+      "code": "LOWER_PRIMARY",
+      "label": "Lower Primary",
+      "levels": ["Basic 1", "Basic 2", "Basic 3"]
+    },
+    "upper-primary": {
+      "code": "UPPER_PRIMARY",
+      "label": "Upper Primary",
+      "levels": ["Basic 4", "Basic 5", "Basic 6"]
+    },
+    "jhs": {
+      "code": "JHS",
+      "label": "JHS",
+      "levels": ["JHS 1", "JHS 2", "JHS 3"]
+    }
+  },
+  "level_aliases": {
+    "Basic 7": "JHS 1",
+    "Basic 8": "JHS 2",
+    "Basic 9": "JHS 3",
+    "JHS1": "JHS 1",
+    "JHS2": "JHS 2",
+    "JHS3": "JHS 3",
+    "JHS1 (B7)": "JHS 1",
+    "JHS2 (B8)": "JHS 2",
+    "JHS3 (B9)": "JHS 3",
+    "Basic 7 / JHS 1": "JHS 1",
+    "Basic 8 / JHS 2": "JHS 2",
+    "Basic 9 / JHS 3": "JHS 3",
+    "BASIC YEAR 7": "JHS 1",
+    "BASIC YEAR 8": "JHS 2",
+    "BASIC YEAR 9": "JHS 3"
+  },
+  "subjects": {
+    "science": {
+      "name": "Science",
+      "code": "SCI",
+      "aliases": ["Integrated Science"]
+    },
+    "mathematics": {
+      "name": "Mathematics",
+      "code": "MATH",
+      "aliases": ["Maths"]
+    },
+    "english-language": {
+      "name": "English Language",
+      "code": "ENG",
+      "aliases": ["English"]
+    },
+    "career-technology": {
+      "name": "Career Technology",
+      "code": "CA-TECH",
+      "aliases": ["CT"]
+    },
+    "creative-arts": {
+      "name": "Creative Arts",
+      "code": "ARTS",
+      "aliases": ["Creative Arts and Design"]
+    },
+    "religious-and-moral-education": {
+      "name": "Religious and Moral Education",
+      "code": "RME",
+      "aliases": ["Religious & Moral Education", "RME"]
+    },
+    "social-studies": {
+      "name": "Social Studies",
+      "code": "SOC",
+      "aliases": ["SOCIAL STUDIES"]
+    }
+  }
+}

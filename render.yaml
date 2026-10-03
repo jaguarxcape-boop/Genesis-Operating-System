@@ -4,7 +4,11 @@ services:
     name: genesis-os
     runtime: python
     buildCommand: cd Website_Portal && bash build.sh
-    startCommand: cd Website_Portal && python manage.py migrate && gunicorn --workers 1 --threads 4 --timeout 120 --max-requests 500 --max-requests-jitter 50 Website_Portal.wsgi:application
+    # Migrations + seeds already run in build.sh, so keep them OUT of the start
+    # command: every Render restart / cold start / zero-downtime overlap must
+    # boot as fast as possible on the 512MB free instance.
+    startCommand: cd Website_Portal && gunicorn --workers 1 --threads 4 --timeout 120 --graceful-timeout 30 --max-requests 500 --max-requests-jitter 50 Website_Portal.wsgi:application
+    healthCheckPath: /api/ping/
 
     envVars:
       - key: PYTHON_VERSION

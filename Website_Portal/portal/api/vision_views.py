@@ -40,6 +40,21 @@ ATTENDANCE_STATUS_ALIASES = {
 GEMINI_DEFAULT_MODEL = 'gemini-3.7-flash'
 
 
+def _vision_budget_seconds():
+    """Endpoint-level vision budget, tunable without a code change."""
+    try:
+        return max(5.0, float(os.environ.get('AI_VISION_REQUEST_BUDGET_SECONDS', '75')))
+    except (TypeError, ValueError):
+        return 75.0
+
+
+# One wall-clock budget for image validation + the Gemini extraction walk, so
+# a stalled provider answers with an error instead of outliving the gunicorn
+# worker. Keep below --timeout with margin; override per deploy with
+# AI_VISION_REQUEST_BUDGET_SECONDS.
+VISION_REQUEST_BUDGET_SECONDS = _vision_budget_seconds()
+
+
 class VisionExtractionView(APIView):
     permission_classes = [VisionExtractionPermission]
     parser_classes = [MultiPartParser, FormParser]
@@ -123,6 +138,7 @@ class VisionExtractionView(APIView):
                 mime_type=mime_type,
                 system_prompt=system_prompt,
                 temperature=0.0,
+                budget_seconds=VISION_REQUEST_BUDGET_SECONDS,
             )
 
             if err:
@@ -132,6 +148,8 @@ class VisionExtractionView(APIView):
                 # be able to raise KeyError inside an error branch.
                 if not config.get("gemini_api_key") and not config.get("nvidia_api_key"):
                     return Response({"error": "AI service is not configured on the server (Missing GEMINI_API_KEY or NVIDIA_API_KEY)."}, status=503)
+                if "budget" in err.lower() and "exhaust" in err.lower():
+                    return Response({"error": "AI service timed out. Please retry with a clearer image."}, status=504)
                 return Response({"error": f"AI service error: {err}"}, status=502)
 
             if not isinstance(extracted_rows, list):

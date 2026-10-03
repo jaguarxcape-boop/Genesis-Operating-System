@@ -2,9 +2,9 @@
 Backwards-compatible alias for ``seed_curriculum``.
 The Basic 5 Science pipeline predates the generic corpus, but older tooling and
 the regression tests still call this command by name. It now seeds the canonical
-Basic 5 Science set from ``lessons/data/curriculum/auto/`` - the single home for
-every taxonomy file - so there is exactly one ingestion path to maintain -
-adding another subject or level never touches code.
+Basic 5 Science set from ``lessons/data/curriculum/upper-primary/science/`` -
+grouped by department and subject - so there is exactly one ingestion path to
+maintain - adding another subject or level never touches code.
 """
 
 from pathlib import Path
@@ -28,17 +28,17 @@ class Command(BaseCommand):
     def handle(self, *args, **options):
         taxonomy = (
             Path(options['file']) if options.get('file')
-            else CORPUS_DIR / 'auto' / 'B5_science.curriculum.json'
+            else CORPUS_DIR / 'upper-primary' / 'science' / 'basic-5.curriculum.json'
         )
         content = (
             Path(options['content_file']) if options.get('content_file')
-            else CORPUS_DIR / 'B5_science.content.json'
+            else CORPUS_DIR / 'upper-primary' / 'science' / 'basic-5.content.json'
         )
 
         if not taxonomy.exists():
             raise CommandError(
                 f'Basic 5 Science taxonomy not found at {taxonomy}. '
-                'Expected it under lessons/data/curriculum/auto/ (see index.json).'
+                'Expected it under lessons/data/curriculum/upper-primary/science/ (see index.json).'
             )
 
         call_command(

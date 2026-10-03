@@ -1,12 +1,22 @@
-# Drop-in folder for curriculum sets (auto-seeded, no manifest edit needed).
+# Legacy flat inbox (kept for backward compatibility).
 
-How to add Basic 5 Maths (or any new level/subject):
+New curriculum sets go in the grouped corpus, not here:
 
-1. Drop `<name>.curriculum.json` here — it MUST declare "subject" + "level"
-   at the top, e.g. {"subject": "Mathematics", "level": "Basic 5", ...}.
-2. Optionally drop the same-basename `<name>.content.json` with learner notes
-   keyed by indicator code. Missing = taxonomy-only seed (notes show as
-   "missing" until added; the engine refuses to fake them).
+```text
+lessons/data/curriculum/<department>/<subject>/<level>.curriculum.json
+```
+
+e.g. `upper-primary/science/basic-5.curriculum.json` with
+`upper-primary/science/basic-5.content.json` beside it. After the migration this
+folder holds only reference material (`*.pdf`); any `*.curriculum.json` still
+dropped here is discovered and seeded as before, with a warning-free legacy
+fallback.
+
+Each taxonomy file MUST declare "subject" + "level" at the top, e.g.
+{"subject": "Mathematics", "level": "Basic 5", ...}. Folder placement is
+validated and the level is canonicalized through `catalog.json`
+(`JHS1 (B7)` → `JHS 1`, `Basic 7` → `JHS 1`), so a JHS class never lands under
+`upper-primary/`.
 
 ## Local development (no build.sh — run the command directly)
 
@@ -24,6 +34,8 @@ cd Website_Portal
 While iterating on one file, filter so you don't re-seed everything:
 
 ```powershell
+..\env\Scripts\python.exe manage.py seed_curriculum --auto --department UPPER_PRIMARY
+..\env\Scripts\python.exe manage.py seed_curriculum --auto --department jhs --subject science
 ..\env\Scripts\python.exe manage.py seed_curriculum --auto --level "Basic 5" --subject Mathematics
 ..\env\Scripts\python.exe manage.py seed_curriculum --auto --level "Basic 5" --subject Mathematics --skip-content
 ```
@@ -39,6 +51,6 @@ Render service, `"false"` on prod (flip prod to `"true"` for the single
 deploy that releases a new subject/level, then flip back).
 
 Seeding is idempotent (update_or_create, never deletes). Empty folder = no-op.
-The canonical Science set lives in this same folder (`auto/`, which is the
-single home for every taxonomy file) and is index-driven; this folder is for
-new drops going forward.
+The canonical sets live grouped (`upper-primary/science/basic-5.*`) and the
+index carries the department per set; `catalog.json` maps folder slugs to
+department codes, levels, and subject aliases.

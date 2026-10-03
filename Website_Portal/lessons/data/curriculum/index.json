@@ -1,14 +1,167 @@
 {
-  "version": 1,
-  "note": "Canonical home for every (level, subject) curriculum + learner-content pair. Taxonomy files live in auto/ (the single home for every taxonomy file) and are never hand-edited; 'content' holds the learner notes for that level+subject, keyed by indicator code. Adding a subject or level means adding a file and one entry here - no code change.",
+  "version": 2,
+  "note": "Canonical home for every (department, subject, level) curriculum + learner-content pair. Taxonomy files live grouped as <department>/<subject>/<level>.curriculum.json and the NaCCA extract inside them is never hand-edited; 'content' holds learner notes keyed by indicator code and is omitted for taxonomy-only sets. 'level' is always the platform class name (JHS 1, not Basic 7) - catalog.json level_aliases maps file spellings onto it. Adding a subject or level means adding a file and one entry here, never a code change.",
   "sets": [
     {
+      "department": "UPPER_PRIMARY",
+      "level": "Basic 4",
+      "subject": "Creative Arts",
+      "notes_mode": "written",
+      "period_minutes": 40,
+      "taxonomy": "upper-primary/creative-arts/basic-4.curriculum.json"
+    },
+    {
+      "department": "UPPER_PRIMARY",
+      "level": "Basic 5",
+      "subject": "Creative Arts",
+      "notes_mode": "written",
+      "period_minutes": 40,
+      "taxonomy": "upper-primary/creative-arts/basic-5.curriculum.json"
+    },
+    {
+      "department": "UPPER_PRIMARY",
+      "level": "Basic 6",
+      "subject": "Creative Arts",
+      "notes_mode": "written",
+      "period_minutes": 40,
+      "taxonomy": "upper-primary/creative-arts/basic-6.curriculum.json"
+    },
+    {
+      "department": "UPPER_PRIMARY",
+      "level": "Basic 4",
+      "subject": "Mathematics",
+      "notes_mode": "written",
+      "period_minutes": 40,
+      "taxonomy": "upper-primary/mathematics/basic-4.curriculum.json"
+    },
+    {
+      "department": "UPPER_PRIMARY",
+      "level": "Basic 5",
+      "subject": "Mathematics",
+      "notes_mode": "written",
+      "period_minutes": 40,
+      "taxonomy": "upper-primary/mathematics/basic-5.curriculum.json"
+    },
+    {
+      "department": "UPPER_PRIMARY",
       "level": "Basic 5",
       "subject": "Science",
       "notes_mode": "written",
       "period_minutes": 40,
-      "taxonomy": "auto/B5_science.curriculum.json",
-      "content": "B5_science.content.json"
+      "taxonomy": "upper-primary/science/basic-5.curriculum.json",
+      "content": "upper-primary/science/basic-5.content.json"
+    },
+    {
+      "department": "JHS",
+      "level": "JHS 1",
+      "subject": "English Language",
+      "notes_mode": "exam",
+      "period_minutes": 40,
+      "taxonomy": "jhs/english-language/basic-7.curriculum.json"
+    },
+    {
+      "department": "JHS",
+      "level": "JHS 2",
+      "subject": "English Language",
+      "notes_mode": "exam",
+      "period_minutes": 40,
+      "taxonomy": "jhs/english-language/basic-8.curriculum.json"
+    },
+    {
+      "department": "JHS",
+      "level": "JHS 3",
+      "subject": "English Language",
+      "notes_mode": "exam",
+      "period_minutes": 40,
+      "taxonomy": "jhs/english-language/basic-9.curriculum.json"
+    },
+    {
+      "department": "JHS",
+      "level": "JHS 1",
+      "subject": "Career Technology",
+      "notes_mode": "exam",
+      "period_minutes": 40,
+      "taxonomy": "jhs/career-technology/basic-7.curriculum.json"
+    },
+    {
+      "department": "JHS",
+      "level": "JHS 2",
+      "subject": "Career Technology",
+      "notes_mode": "exam",
+      "period_minutes": 40,
+      "taxonomy": "jhs/career-technology/basic-8.curriculum.json"
+    },
+    {
+      "department": "JHS",
+      "level": "JHS 3",
+      "subject": "Career Technology",
+      "notes_mode": "exam",
+      "period_minutes": 40,
+      "taxonomy": "jhs/career-technology/basic-9.curriculum.json"
+    },
+    {
+      "department": "JHS",
+      "level": "JHS 1",
+      "subject": "Career Technology",
+      "notes_mode": "exam",
+      "period_minutes": 40,
+      "taxonomy": "jhs/career-technology/jhs-1.curriculum.json"
+    },
+    {
+      "department": "JHS",
+      "level": "JHS 2",
+      "subject": "Career Technology",
+      "notes_mode": "exam",
+      "period_minutes": 40,
+      "taxonomy": "jhs/career-technology/jhs-2.curriculum.json"
+    },
+    {
+      "department": "JHS",
+      "level": "JHS 3",
+      "subject": "Career Technology",
+      "notes_mode": "exam",
+      "period_minutes": 40,
+      "taxonomy": "jhs/career-technology/jhs-3.curriculum.json"
+    },
+    {
+      "department": "JHS",
+      "level": "JHS 1",
+      "subject": "Religious and Moral Education",
+      "notes_mode": "exam",
+      "period_minutes": 40,
+      "taxonomy": "jhs/religious-and-moral-education/jhs-1.curriculum.json"
+    },
+    {
+      "department": "JHS",
+      "level": "JHS 2",
+      "subject": "Religious and Moral Education",
+      "notes_mode": "exam",
+      "period_minutes": 40,
+      "taxonomy": "jhs/religious-and-moral-education/jhs-2.curriculum.json"
+    },
+    {
+      "department": "JHS",
+      "level": "JHS 3",
+      "subject": "Religious and Moral Education",
+      "notes_mode": "exam",
+      "period_minutes": 40,
+      "taxonomy": "jhs/religious-and-moral-education/jhs-3.curriculum.json"
+    },
+    {
+      "department": "JHS",
+      "level": "JHS 1",
+      "subject": "Social Studies",
+      "notes_mode": "exam",
+      "period_minutes": 40,
+      "taxonomy": "jhs/social-studies/jhs-1.curriculum.json"
+    },
+    {
+      "department": "JHS",
+      "level": "JHS 3",
+      "subject": "Social Studies",
+      "notes_mode": "exam",
+      "period_minutes": 40,
+      "taxonomy": "jhs/social-studies/jhs-3.curriculum.json"
     }
   ]
 }

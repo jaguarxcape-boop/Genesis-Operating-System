@@ -29,7 +29,9 @@ class BrevoMessagingService:
         }
 
         try:
-            response = requests.post(cls.API_URL, json=payload, headers=headers, timeout=30)
+            # One bounded call: on a short-timeout worker a 30s stall here can
+            # outlive the worker on its own. 15s matches the Paystack bound.
+            response = requests.post(cls.API_URL, json=payload, headers=headers, timeout=15)
             response.raise_for_status()
             logger.info("[Messaging] Email sent successfully via Brevo.")
             return {"sent": True, "error": None}

@@ -1,5 +1,7 @@
 import json
 import logging
+import os
+import time
 from rest_framework.views import APIView
 from rest_framework.response import Response
 from django.shortcuts import get_object_or_404
@@ -13,6 +15,35 @@ from .permissions import IsTeacherUser, HasSubscriptionFeature
 from portal.services.ai_service import AIService
 
 logger = logging.getLogger(__name__)
+
+
+def _env_float(name, default):
+    """Float from the environment, or ``default`` when unset/unusable."""
+    try:
+        return float(os.environ.get(name) or default)
+    except (TypeError, ValueError):
+        return float(default)
+
+
+# One wall-clock budget for the whole remarks walk. N batches x the provider
+# budget can otherwise outlive the gunicorn worker, which the arbiter then
+# aborts mid-request (WORKER TIMEOUT -> SIGABRT -> SIGKILL). Override with
+# AI_REMARKS_REQUEST_BUDGET_SECONDS; keep it below --timeout with margin.
+AI_REMARKS_REQUEST_BUDGET_SECONDS = max(15.0, _env_float("AI_REMARKS_REQUEST_BUDGET_SECONDS", 100.0))
+AI_REMARKS_MIN_BATCH_SECONDS = 5.0
+
+
+def compute_batch_budget(remaining_seconds, batches_left, per_call_cap_seconds, floor_seconds=AI_REMARKS_MIN_BATCH_SECONDS):
+    """Split the remaining request budget evenly across the batches left.
+
+    Each batch is capped at ``per_call_cap_seconds`` (the provider walk's own
+    cap) and floored at ``floor_seconds`` so a final batch is never starved
+    to zero by rounding.
+    """
+    if batches_left <= 0:
+        return float(floor_seconds)
+    share = float(remaining_seconds) / float(batches_left)
+    return max(float(floor_seconds), min(float(per_call_cap_seconds), share))
 
 
 class AIGenerateRemarksView(APIView):
@@ -91,9 +122,16 @@ class AIGenerateRemarksView(APIView):
             logger.warning('Could not fetch prior-term data for AI remarks: %s', e)
             prev_term_data = {}
 
-        # Batch students into chunks of 15 to avoid context/token overload
+        # Batch students into chunks of 15 to avoid context/token overload.
+        # Every batch draws from ONE endpoint-level deadline so the walk can
+        # never outlive the gunicorn worker: when the budget is spent the view
+        # answers with the remarks it has (partial 206) instead of being
+        # killed mid-call.
         batch_size = 15
         results = []
+        total_batches = (len(student_data_payload) + batch_size - 1) // batch_size
+        request_deadline = time.monotonic() + AI_REMARKS_REQUEST_BUDGET_SECONDS
+        last_provider = None
 
         system_msg = (
             "You are an experienced, empathetic, and encouraging teacher writing end-of-term remarks for your students. "
@@ -101,26 +139,71 @@ class AIGenerateRemarksView(APIView):
             "Return ONLY a valid JSON array of objects with keys 'student_id' (int) and 'remark' (string)."
         )
 
-        for i in range(0, len(student_data_payload), batch_size):
+        for batch_index, i in enumerate(range(0, len(student_data_payload), batch_size)):
+            batches_left = total_batches - batch_index
+            remaining = request_deadline - time.monotonic()
+            if remaining <= AI_REMARKS_MIN_BATCH_SECONDS:
+                logger.warning(
+                    'AI remarks budget exhausted after %s/%s batches',
+                    batch_index, total_batches,
+                )
+                return Response({
+                    "remarks": results,
+                    "partial": True,
+                    "completed_batches": batch_index,
+                    "total_batches": total_batches,
+                    "provider": last_provider,
+                    "detail": "AI remarks time budget exhausted; generated remarks for part of the class. Regenerate for the remaining students.",
+                }, status=206)
+
             batch = student_data_payload[i:i + batch_size]
             prompt = self._build_prompt(
                 batch, ranking_data, total_ranked,
                 subject_data, attendance_data, prev_term_data,
             )
 
+            batch_budget = compute_batch_budget(
+                remaining, batches_left, AIService.GENERATION_BUDGET,
+            )
             parsed_data, err, provider_used = AIService.generate_chat_json(
                 prompt=prompt,
                 system_message=system_msg,
                 temperature=0.4,
+                budget_seconds=batch_budget,
             )
             if err:
                 logger.error('AI remarks provider error: %s', err)
+                if results:
+                    return Response({
+                        "remarks": results,
+                        "partial": True,
+                        "completed_batches": batch_index,
+                        "total_batches": total_batches,
+                        "provider": last_provider,
+                        "detail": f"AI service failed partway: {err}",
+                    }, status=206)
                 return Response({'detail': 'AI service could not generate remarks.'}, status=502)
             if not isinstance(parsed_data, list):
+                if results:
+                    return Response({
+                        "remarks": results,
+                        "partial": True,
+                        "completed_batches": batch_index,
+                        "total_batches": total_batches,
+                        "provider": last_provider,
+                        "detail": "AI service returned an invalid remarks response partway.",
+                    }, status=206)
                 return Response({'detail': 'AI service returned an invalid remarks response.'}, status=502)
+            last_provider = provider_used
             results.extend(parsed_data)
 
-        return Response({"remarks": results})
+        return Response({
+            "remarks": results,
+            "partial": False,
+            "completed_batches": total_batches,
+            "total_batches": total_batches,
+            "provider": last_provider,
+        })
 
     # ------------------------------------------------------------------
     # Data-fetching helpers
