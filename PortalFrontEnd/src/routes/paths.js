@@ -7,6 +7,9 @@
 
 export const PATHS = {
   // Public Paths
+  PUBLIC: {
+    PLAN: '/plan',
+  },
   MARKETING: {
     HOME: '/',
     PRIVACY: '/privacy',
@@ -17,7 +20,7 @@ export const PATHS = {
     WHATSAPP_DEMO: 'https://wa.me/233558851197?text=Hello%20GenesisOs,%20I%20would%20like%20to%20book%20a%20demo.',
     WHATSAPP_DEMO_SUBMITTED: 'https://wa.me/233558851197?text=Hello%20Genesis%20OS,%20I%20just%20submitted%20a%20demo%20request.',
     WHATSAPP_MESSAGE_US: "https://wa.me/233558851197?text=Hello%20GenesisOs,%20I'm%20a%20school%20owner/admin%20and%20I%20would%20like%20to%20message%20you.",
-    SUPPORT_EMAIL: 'mailto:support@genesisos.com',
+    SUPPORT_EMAIL: 'mailto:support@genesisengine.org',
   },
   AUTH: {
     LOGIN: '/login',

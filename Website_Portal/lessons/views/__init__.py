@@ -1,0 +1,68 @@
+"""
+Lessons views package.
+
+Exposes all view classes, honesty guards, constants, and helper functions
+with complete backward compatibility with the previous monolith views.py.
+"""
+
+from portal.services.ai_service import AIService
+from .constants import (
+    ASSESSMENT_GAP_NOTICE,
+    COVERAGE_AI_BUDGET_SECONDS,
+    COVERAGE_MIN_CALL_SECONDS,
+    EXEMPLAR_SCOPE_ALL_ALIASES,
+    EXEMPLAR_SCOPE_AUTO,
+    LEARNER_NOTES_UNAVAILABLE,
+    SERVE_DRAFT_NOTES,
+    WEEK_OVERVIEW_NOTES_NOTICE,
+    _coverage_plan_is_requested,
+    _env_seconds,
+    _normalise_exemplar_text,
+    _served_content_status,
+)
+from .guards import PlanGuardsMixin
+from .fallbacks import DeterministicPlanMixin
+from .coverage import ExemplarCoverageMixin
+from .catalog import (
+    B5ScienceCurriculumTreeView,
+    CurriculumCatalogView,
+    CurriculumTreeView,
+)
+from .indicator import CurriculumIndicatorDetailView
+from .plan_detail import (
+    GeneratedLessonPlanDetailView,
+    GeneratedLessonPlanListView,
+)
+from .copilot import AILessonCopilotView
+from .ai_plan import AILessonPlanView, PublicAILessonPlanView
+
+__all__ = [
+    # Constants & honesty guards
+    'LEARNER_NOTES_UNAVAILABLE',
+    'SERVE_DRAFT_NOTES',
+    'EXEMPLAR_SCOPE_AUTO',
+    'EXEMPLAR_SCOPE_ALL_ALIASES',
+    'WEEK_OVERVIEW_NOTES_NOTICE',
+    'ASSESSMENT_GAP_NOTICE',
+    'COVERAGE_AI_BUDGET_SECONDS',
+    'COVERAGE_MIN_CALL_SECONDS',
+    '_env_seconds',
+    '_normalise_exemplar_text',
+    '_coverage_plan_is_requested',
+    '_served_content_status',
+    # Mixins
+    'PlanGuardsMixin',
+    'DeterministicPlanMixin',
+    'ExemplarCoverageMixin',
+    # Views
+    'CurriculumCatalogView',
+    'CurriculumTreeView',
+    'B5ScienceCurriculumTreeView',
+    'AILessonPlanView',
+    'PublicAILessonPlanView',
+    'GeneratedLessonPlanDetailView',
+    'GeneratedLessonPlanListView',
+    'CurriculumIndicatorDetailView',
+    'AILessonCopilotView',
+]
+

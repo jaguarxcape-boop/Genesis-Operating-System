@@ -14,17 +14,25 @@ import {
   Award,
   Zap,
   Loader2,
+  Trash2,
 } from 'lucide-react';
 import CurriculumSelector from './CurriculumSelector';
 import LessonPlanView from './LessonPlanView';
 import { generateLessonPlan, fetchSavedLessonPlans, fetchSavedLessonPlan, runCopilotAction } from '../../../api/staff/lessons';
+import { generateLessonPlanPublic } from '../../../api/public/lessons';
+import {
+  getPublicSavedPlans,
+  getPublicPlan,
+  savePublicPlan,
+  deletePublicPlan,
+} from '../../../utils/publicLessonStorage';
 import MobileToast from './components/MobileToast';
 import CopilotBottomSheet from './components/CopilotBottomSheet';
 import UnitRoadmapDrawer from './components/UnitRoadmapDrawer';
 import MobileBottomNav from './components/MobileBottomNav';
 import './LessonPlanner.css';
 
-export default function LessonPlanner() {
+export default function LessonPlanner({ isPublic = false }) {
   const [activeView, setActiveView] = useState('selector'); // 'selector' | 'generating' | 'viewer' | 'saved'
   const [currentPlanData, setCurrentPlanData] = useState(null);
   const [currentPlanId, setCurrentPlanId] = useState(null);
@@ -69,8 +77,13 @@ export default function LessonPlanner() {
   const loadSavedHistory = async () => {
     setLoadingSaved(true);
     try {
-      const list = await fetchSavedLessonPlans();
-      setSavedPlans(list || []);
+      if (isPublic) {
+        const list = getPublicSavedPlans();
+        setSavedPlans(list || []);
+      } else {
+        const list = await fetchSavedLessonPlans();
+        setSavedPlans(list || []);
+      }
     } catch (err) {
       console.error('Failed to load saved plans history:', err);
     } finally {
@@ -80,7 +93,7 @@ export default function LessonPlanner() {
 
   useEffect(() => {
     loadSavedHistory();
-  }, []);
+  }, [isPublic]);
 
   const handleGeneratePlan = async (payload) => {
     setIsGenerating(true);
@@ -89,19 +102,36 @@ export default function LessonPlanner() {
     setGenerateError(null);
 
     try {
-      const response = await generateLessonPlan(payload);
+      const response = isPublic
+        ? await generateLessonPlanPublic(payload)
+        : await generateLessonPlan(payload);
+
       // The generate endpoint returns the plan body without the persistence
       // envelope, so carry the teacher's own inputs onto the document instead
       // of letting the printed sheet fall back to a hardcoded default.
-      setCurrentPlanData({
+      const planWithInputs = {
         ...response,
         class_size: Number(payload.class_size) || response.class_size,
         created_on: response.created_on || new Date().toISOString(),
-      });
-      setCurrentPlanId(response.plan_id || null);
+      };
+
+      if (isPublic) {
+        const savedEnvelope = savePublicPlan(planWithInputs);
+        setCurrentPlanData(applyPlanEnvelope(savedEnvelope));
+        setCurrentPlanId(savedEnvelope.id);
+      } else {
+        setCurrentPlanData(planWithInputs);
+        setCurrentPlanId(response.plan_id || null);
+      }
+
       setActiveView('viewer');
       loadSavedHistory(); // refresh history list in background
-      showToast('GES Lesson Plan generated successfully!', 'success');
+      showToast(
+        isPublic
+          ? 'GES Lesson Plan generated and saved to your browser!'
+          : 'GES Lesson Plan generated successfully!',
+        'success'
+      );
     } catch (err) {
       console.error('Lesson plan generation failed:', err);
       const errMsg = err.message || 'Generation timed out or the AI server took too long. Please try again.';
@@ -133,13 +163,28 @@ export default function LessonPlanner() {
     setIsRegenerating(true);
     setRegeneratingIndex(activeIndex);
     try {
-      const response = await generateLessonPlan(payload);
-      setCurrentPlanData({
+      const response = isPublic
+        ? await generateLessonPlanPublic(payload)
+        : await generateLessonPlan(payload);
+
+      const planWithInputs = {
         ...response,
         class_size: Number(payload.class_size) || response.class_size,
         created_on: currentPlanData?.created_on || new Date().toISOString(),
-      });
-      setCurrentPlanId(response.plan_id || currentPlanId);
+      };
+
+      if (isPublic) {
+        const savedEnvelope = savePublicPlan({
+          ...planWithInputs,
+          plan_id: currentPlanId,
+        });
+        setCurrentPlanData(applyPlanEnvelope(savedEnvelope));
+        setCurrentPlanId(savedEnvelope.id);
+      } else {
+        setCurrentPlanData(planWithInputs);
+        setCurrentPlanId(response.plan_id || currentPlanId);
+      }
+
       loadSavedHistory();
       const stillPending = Array.isArray(response.exemplars_pending)
         ? response.exemplars_pending
@@ -163,6 +208,16 @@ export default function LessonPlanner() {
   };
 
   const handleCopilotAction = async (actionKey) => {
+    if (isPublic) {
+      showToast(
+        'AI Copilot pedagogical tools are available for schools on Genesis OS. Sign in to access full AI tools.',
+        'info',
+        'Sign In',
+        () => window.location.assign('/login')
+      );
+      return;
+    }
+
     if (copilotLoadingAction) return;
 
     const indicatorCode = currentPlanData?.curriculum_metadata?.indicator_code || 'B5.1.1.1.1';
@@ -218,15 +273,38 @@ export default function LessonPlanner() {
 
   const handleOpenSavedPlan = async (planId) => {
     try {
-      const fullPlan = await fetchSavedLessonPlan(planId);
-      // Keep the envelope (class size + creation date) alongside the plan body.
-      // Previously only `plan_data` was retained, so the printed sheet silently
-      // showed a default class size and today's date instead of the real ones.
-      setCurrentPlanData(applyPlanEnvelope(fullPlan));
-      setCurrentPlanId(fullPlan.id);
-      setActiveView('viewer');
+      if (isPublic) {
+        const localRecord = getPublicPlan(planId);
+        if (localRecord) {
+          setCurrentPlanData(applyPlanEnvelope(localRecord));
+          setCurrentPlanId(localRecord.id);
+          setActiveView('viewer');
+        }
+      } else {
+        const fullPlan = await fetchSavedLessonPlan(planId);
+        // Keep the envelope (class size + creation date) alongside the plan body.
+        // Previously only `plan_data` was retained, so the printed sheet silently
+        // showed a default class size and today's date instead of the real ones.
+        setCurrentPlanData(applyPlanEnvelope(fullPlan));
+        setCurrentPlanId(fullPlan.id);
+        setActiveView('viewer');
+      }
     } catch (err) {
       console.error('Failed to open saved plan:', err);
+    }
+  };
+
+  const handleDeleteSavedPlan = (e, planId) => {
+    e.stopPropagation();
+    if (isPublic) {
+      deletePublicPlan(planId);
+      loadSavedHistory();
+      if (currentPlanId === planId) {
+        setCurrentPlanData(null);
+        setCurrentPlanId(null);
+        setActiveView('selector');
+      }
+      showToast('Lesson plan removed from your browser.', 'info');
     }
   };
 
@@ -239,30 +317,31 @@ export default function LessonPlanner() {
 
   return (
     <div className="lesson-planner-page">
-      {/* Top Banner (No-Print) */}
-      <div className="no-print planner-top-banner">
-        <div className="banner-left">
-          
-          <h1 className="planner-title">GenesisOs AI Teaching Plan Guide</h1>
-        </div>
+      {/* Top Banner (No-Print) — Shown only for internal staff; public mode uses hero header */}
+      {!isPublic && (
+        <div className="no-print planner-top-banner">
+          <div className="banner-left">
+            <h1 className="planner-title">GenesisOs AI Teaching Plan Guide</h1>
+          </div>
 
-        <div className="banner-right">
-          <div className="planner-stats-strip">
-            <div className="stat-pill">
-              <span className="stat-num">{curriculumMeta?.strands_count ?? '—'}</span>
-              <span className="stat-lbl">Strands</span>
-            </div>
-            <div className="stat-pill">
-              <span className="stat-num">{curriculumMeta?.sub_strands_count ?? '—'}</span>
-              <span className="stat-lbl">Sub-Strands</span>
-            </div>
-            <div className="stat-pill">
-              <span className="stat-num">{curriculumMeta?.indicators_count ?? '—'}</span>
-              <span className="stat-lbl">Indicators</span>
+          <div className="banner-right">
+            <div className="planner-stats-strip">
+              <div className="stat-pill">
+                <span className="stat-num">{curriculumMeta?.strands_count ?? '—'}</span>
+                <span className="stat-lbl">Strands</span>
+              </div>
+              <div className="stat-pill">
+                <span className="stat-num">{curriculumMeta?.sub_strands_count ?? '—'}</span>
+                <span className="stat-lbl">Sub-Strands</span>
+              </div>
+              <div className="stat-pill">
+                <span className="stat-num">{curriculumMeta?.indicators_count ?? '—'}</span>
+                <span className="stat-lbl">Indicators</span>
+              </div>
             </div>
           </div>
         </div>
-      </div>
+      )}
 
       {/* Navigation Switcher Tabs (No-Print) */}
       <div className="no-print planner-view-switcher" role="tablist" aria-label="Lesson planner views">
@@ -576,7 +655,9 @@ export default function LessonPlanner() {
               Saved Lesson Notes
             </h2>
             <p className="selector-subtitle">
-              Browse previously generated and persisted lesson notes for every subject and level. Select any note to preview or print.
+              {isPublic
+                ? 'Browse your saved lesson notes stored in this browser. Select any note to preview, edit, or print.'
+                : 'Browse previously generated and persisted lesson notes for every subject and level. Select any note to preview or print.'}
             </p>
           </div>
 
@@ -596,34 +677,58 @@ export default function LessonPlanner() {
             </div>
           ) : (
             <div className="saved-notes-grid">
-              {savedPlans.map(plan => (
-                <button
-                  type="button"
-                  key={plan.id}
-                  onClick={() => handleOpenSavedPlan(plan.id)}
-                  className="saved-note-card"
-                >
-                  <span className="saved-note-body">
-                    <span className="saved-note-topline">
-                      <span className="saved-note-indicator">{plan.indicator_code}</span>
-                      <span className="saved-note-id">Plan #{plan.id}</span>
-                    </span>
-                    <span className="saved-note-topic">{plan.topic}</span>
-                    <span className={`saved-note-doctype${plan.doc_type === 'learner_notes' ? ' is-notes' : ''}`}>
-                      {plan.doc_type === 'learner_notes' ? 'Learner Notes' : 'GES Lesson Plan'}
-                    </span>
-                    <span className="saved-note-facts">
-                      <span><Clock size={12} /> {plan.class_duration} mins</span>
-                      <span>{new Date(plan.created_at).toLocaleDateString()}</span>
-                    </span>
-                  </span>
+              {savedPlans.map(plan => {
+                const indicatorCode = plan.indicator_code || plan.indicator?.code || plan.curriculum_metadata?.indicator_code;
+                const topic = plan.topic || plan.plan_data?.lesson_overview?.topic || plan.plan_data?.study_notes?.topic || plan.indicator?.description || 'Lesson Plan';
+                const isLocal = String(plan.id).startsWith('local_');
 
-                  <span className="saved-note-cta">
-                    View & Print
-                    <Printer size={14} />
-                  </span>
-                </button>
-              ))}
+                return (
+                  <button
+                    type="button"
+                    key={plan.id}
+                    onClick={() => handleOpenSavedPlan(plan.id)}
+                    className="saved-note-card"
+                  >
+                    <span className="saved-note-body">
+                      <span className="saved-note-topline">
+                        <span className="saved-note-indicator">{indicatorCode}</span>
+                        <span className="saved-note-id">{isLocal ? 'Saved in Browser' : `Plan #${plan.id}`}</span>
+                      </span>
+                      <span className="saved-note-topic">{topic}</span>
+                      <span className={`saved-note-doctype${plan.doc_type === 'learner_notes' ? ' is-notes' : ''}`}>
+                        {plan.doc_type === 'learner_notes' ? 'Learner Notes' : 'GES Lesson Plan'}
+                      </span>
+                      <span className="saved-note-facts">
+                        <span><Clock size={12} /> {plan.class_duration || 60} mins</span>
+                        <span>{new Date(plan.created_at).toLocaleDateString()}</span>
+                      </span>
+                    </span>
+
+                    <span className="saved-note-cta" style={{ display: 'flex', gap: '8px', alignItems: 'center' }}>
+                      <span>View & Print</span>
+                      <Printer size={14} />
+                      {isPublic && (
+                        <span
+                          role="button"
+                          tabIndex={0}
+                          onClick={(e) => handleDeleteSavedPlan(e, plan.id)}
+                          title="Delete from browser"
+                          style={{
+                            marginLeft: 'auto',
+                            padding: '4px',
+                            color: '#ef4444',
+                            cursor: 'pointer',
+                            display: 'inline-flex',
+                            alignItems: 'center',
+                          }}
+                        >
+                          <Trash2 size={14} />
+                        </span>
+                      )}
+                    </span>
+                  </button>
+                );
+              })}
             </div>
           )}
         </div>

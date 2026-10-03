@@ -1,0 +1,40 @@
+/**
+ * Public Lesson Planning API Service
+ * Unauthenticated calls for curriculum tree browsing and AI plan generation.
+ */
+
+import { apiGet, apiPost } from '../auth/client';
+
+/**
+ * Fetch every seeded (subject, level) pair with indicator counts without authentication.
+ * Drives the subject/level dropdowns so no pair is hardcoded.
+ * @returns {Promise<{pairs: Array, subjects: Array, levels: Array}>}
+ */
+export async function fetchCurriculumCatalog() {
+  return await apiGet('/lessons/catalog/', { skipAuth: true });
+}
+
+/**
+ * Fetch the cascading curriculum tree for any (subject, level) pair without authentication.
+ * Defaults to Basic 5 Science when called with no args.
+ * @param {object} [options] - { subject, level } e.g. { subject: 'Mathematics', level: 'Basic 5' }
+ * @returns {Promise<object>} - Nested curriculum tree (Strands -> Sub-strands -> Content Standards -> Indicators)
+ */
+export async function fetchCurriculumTree({ subject = 'Science', level = 'Basic 5' } = {}) {
+  const params = new URLSearchParams({ subject, level });
+  return await apiGet(`/lessons/tree/?${params.toString()}`, { skipAuth: true });
+}
+
+/**
+ * Generate a new structured NaCCA document via AI (unauthenticated & rate limited).
+ * @param {object} payload - { indicator_code, mode, week_number, duration_minutes,
+ *   class_size, teacher_notes, exemplar_scope }
+ * @returns {Promise<object>} - Structured document (includes doc_type)
+ */
+export async function generateLessonPlanPublic(payload) {
+  const isCoverage = payload?.exemplar_scope === 'all';
+  return await apiPost('/lessons/public/generate-plan/', payload, {
+    skipAuth: true,
+    timeoutMs: isCoverage ? 300000 : 150000,
+  });
+}

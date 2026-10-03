@@ -101,8 +101,8 @@ export async function apiRequest(endpoint, options = {}) {
     ...restOptions,
   }, timeoutMs)
 
-  // Handle 401 Unauthorized - token may have expired
-  if (response.status === 401) {
+  // Handle 401 Unauthorized - token may have expired (only for authenticated requests)
+  if (response.status === 401 && !skipAuth) {
     // Try to refresh token
     const refreshed = await refreshAccessToken()
 

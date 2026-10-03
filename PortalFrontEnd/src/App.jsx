@@ -9,6 +9,7 @@ const LandingPage = lazy(() => import('./pages/Marketing/LandingPage'))
 const PrivacyPolicy = lazy(() => import('./pages/Marketing/PrivacyPolicy'))
 const LegalDocumentPage = lazy(() => import('./pages/Marketing/LegalDocumentPage'))
 const AmbassadorApplication = lazy(() => import('./pages/Ambassador/AmbassadorApplication'))
+const PublicLessonPlanner = lazy(() => import('./pages/Public/LessonPlanner/PublicLessonPlanner'))
 import { router } from './routes' 
 import GenesisLogo from './components/GenesisLogo'
 import GenesisLoader from './components/Common/GenesisLoader'
@@ -94,6 +95,8 @@ function App() {
           }>
             <Routes>
               <Route path="/" element={<LandingPage />} />
+              <Route path="/plan" element={<PublicLessonPlanner />} />
+              <Route path="/lesson-planner" element={<PublicLessonPlanner />} />
               <Route path="/privacy" element={<PrivacyPolicy />} />
               <Route path="/legal/*" element={<LegalDocumentPage />} />
               <Route path="/ambassador/apply" element={<AmbassadorApplication />} />

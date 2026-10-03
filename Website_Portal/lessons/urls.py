@@ -4,6 +4,7 @@ from .views import (
     CurriculumCatalogView,
     CurriculumTreeView,
     AILessonPlanView,
+    PublicAILessonPlanView,
     GeneratedLessonPlanDetailView,
     GeneratedLessonPlanListView,
     CurriculumIndicatorDetailView,
@@ -23,7 +24,10 @@ urlpatterns = [
     # Backwards-compatible alias for older clients (Science / Basic 5).
     path('b5-science/tree/', B5ScienceCurriculumTreeView.as_view(), name='b5_science_tree'),
 
-    # AI Lesson Plan Generator & Persistence
+    # Public Unauthenticated AI Lesson Plan Generator (rate-limited, localStorage persisted)
+    path('public/generate-plan/', PublicAILessonPlanView.as_view(), name='public_generate_plan'),
+
+    # AI Lesson Plan Generator & Persistence (Authenticated staff)
     path('ai-plan/', AILessonPlanView.as_view(), name='ai_lesson_plan'),
     path('generate-plan/', AILessonPlanView.as_view(), name='generate_plan'),
     path('generate-ai-plan/', AILessonPlanView.as_view(), name='generate_ai_lesson_plan'),

@@ -11,7 +11,7 @@ import { apiGet, apiPatch, apiPost } from '../auth/client';
  * @returns {Promise<{pairs: Array, subjects: Array, levels: Array}>}
  */
 export async function fetchCurriculumCatalog() {
-  return await apiGet('/lessons/catalog/');
+  return await apiGet('/lessons/catalog/', { skipAuth: true });
 }
 
 /**
@@ -23,7 +23,7 @@ export async function fetchCurriculumCatalog() {
  */
 export async function fetchCurriculumTree({ subject = 'Science', level = 'Basic 5' } = {}) {
   const params = new URLSearchParams({ subject, level });
-  return await apiGet(`/lessons/tree/?${params.toString()}`);
+  return await apiGet(`/lessons/tree/?${params.toString()}`, { skipAuth: true });
 }
 
 /**

@@ -1,5 +1,6 @@
 import { useCallback, useMemo, useRef, useState } from 'react';
 import { updateSavedLessonPlan } from '../../../api/staff/lessons';
+import { updatePublicPlan } from '../../../utils/publicLessonStorage';
 import {
   EDITABLE_LIST_PATHS,
   EDITABLE_NOTE_PATHS,
@@ -209,16 +210,21 @@ export default function usePlanEditor({ planData, planId, onSaved }) {
           : entry;
       });
 
-      const envelope = await updateSavedLessonPlan(planId, { edits: editsBody, replace: true });
-      const rejected = envelope?.rejected_fields || [];
-
-      if (rejected.length) {
-        setNotice({
-          tone: 'warning',
-          message: `Saved, but ${rejected.length} field(s) are not editable and were left as generated.`,
-        });
+      let envelope;
+      if (String(planId).startsWith('local_')) {
+        envelope = updatePublicPlan(planId, { edits: editsBody, replace: true });
+        setNotice({ tone: 'success', message: 'Changes saved to local storage.' });
       } else {
-        setNotice({ tone: 'success', message: 'Changes saved to this note.' });
+        envelope = await updateSavedLessonPlan(planId, { edits: editsBody, replace: true });
+        const rejected = envelope?.rejected_fields || [];
+        if (rejected.length) {
+          setNotice({
+            tone: 'warning',
+            message: `Saved, but ${rejected.length} field(s) are not editable and were left as generated.`,
+          });
+        } else {
+          setNotice({ tone: 'success', message: 'Changes saved to this note.' });
+        }
       }
 
       setDraft({});
@@ -239,7 +245,12 @@ export default function usePlanEditor({ planData, planId, onSaved }) {
     if (!planId || !editedCount) return false;
     setSaving(true);
     try {
-      const envelope = await updateSavedLessonPlan(planId, { edits: {}, replace: true });
+      let envelope;
+      if (String(planId).startsWith('local_')) {
+        envelope = updatePublicPlan(planId, { edits: {}, replace: true });
+      } else {
+        envelope = await updateSavedLessonPlan(planId, { edits: {}, replace: true });
+      }
       setDraft({});
       baseline.current = '';
       setEditing(false);

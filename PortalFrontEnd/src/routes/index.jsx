@@ -33,6 +33,7 @@ const FAQPage = lazy(() => import('../pages/Common/FAQPage'));
 const NotFound = lazy(() => import('../pages/Common/NotFound')); // Ensure this exists
 const PrivacyPolicy = lazy(() => import('../pages/Marketing/PrivacyPolicy'));
 const LegalDocumentPage = lazy(() => import('../pages/Marketing/LegalDocumentPage'));
+const PublicLessonPlanner = lazy(() => import('../pages/Public/LessonPlanner/PublicLessonPlanner'));
 
 // Sales Pages
 const SalesDashboard = lazy(() => import('../pages/Sales/SalesDashboard'));
@@ -183,6 +184,8 @@ export const router = createBrowserRouter([
     { path: PATHS.AUTH.LOGIN, element: <SuspenseWrapper><Login /></SuspenseWrapper> },
     { path: PATHS.AUTH.VERIFY_GUARDIAN_EMAIL, element: <SuspenseWrapper><VerifyGuardianEmail /></SuspenseWrapper> },
     { path: PATHS.AMBASSADOR.APPLY, element: <SuspenseWrapper><AmbassadorApplication /></SuspenseWrapper> },
+    { path: PATHS.PUBLIC.PLAN, element: <SuspenseWrapper><PublicLessonPlanner /></SuspenseWrapper> },
+    { path: '/lesson-planner', element: <Navigate to={PATHS.PUBLIC.PLAN} replace /> },
     
     // Marketing Routing Domain
     { path: PATHS.MARKETING.PRIVACY, element: <SuspenseWrapper><PrivacyPolicy /></SuspenseWrapper> },
