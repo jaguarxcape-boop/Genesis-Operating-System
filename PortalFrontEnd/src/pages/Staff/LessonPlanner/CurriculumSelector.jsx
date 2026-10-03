@@ -78,7 +78,7 @@ export default function CurriculumSelector({
   const [docType, setDocType] = useState(initialDraft?.docType || 'lesson_plan');
 
   const [isEditingObjective, setIsEditingObjective] = useState(false);
-  const [objectiveApplied, setObjectiveApplied] = useState(Boolean(initialDraft?.targetPerformanceIndicator));
+  const [objectiveApplied, setObjectiveApplied] = useState(Boolean(initialDraft?.objectiveApplied));
 
   // Focus refs for mobile auto-focus management
   const levelSelectRef = React.useRef(null);
@@ -116,6 +116,7 @@ export default function CurriculumSelector({
         totalLessons,
         exemplarScope,
         targetPerformanceIndicator,
+        objectiveApplied,
         durationMinutes,
         classSize,
         teacherNotes,
@@ -138,6 +139,7 @@ export default function CurriculumSelector({
     totalLessons,
     exemplarScope,
     targetPerformanceIndicator,
+    objectiveApplied,
     durationMinutes,
     classSize,
     teacherNotes,
@@ -266,11 +268,11 @@ export default function CurriculumSelector({
     return `By the end of this lesson, the learner will be able to demonstrate mastery of: ${currentIndicator.description}`;
   }, [currentIndicator]);
 
-  // When an indicator is chosen, set default objective suggestion
+  // When an indicator is chosen, initialize suggested objective text (explicit acceptance required)
   useEffect(() => {
     if (currentIndicator && !targetPerformanceIndicator) {
       setTargetPerformanceIndicator(aiSuggestedObjective);
-      setObjectiveApplied(true);
+      setObjectiveApplied(false);
     }
   }, [currentIndicator, aiSuggestedObjective, targetPerformanceIndicator]);
 
@@ -366,6 +368,9 @@ export default function CurriculumSelector({
     setSelectedSubStrandCode('');
     setSelectedContentStandardCode('');
     setSelectedIndicatorCode('');
+    setTargetPerformanceIndicator('');
+    setObjectiveApplied(false);
+    setIsEditingObjective(false);
     if (onClearError) onClearError();
   };
 
@@ -373,12 +378,18 @@ export default function CurriculumSelector({
     setSelectedSubStrandCode(e.target.value);
     setSelectedContentStandardCode('');
     setSelectedIndicatorCode('');
+    setTargetPerformanceIndicator('');
+    setObjectiveApplied(false);
+    setIsEditingObjective(false);
     if (onClearError) onClearError();
   };
 
   const handleContentStandardChange = (e) => {
     setSelectedContentStandardCode(e.target.value);
     setSelectedIndicatorCode('');
+    setTargetPerformanceIndicator('');
+    setObjectiveApplied(false);
+    setIsEditingObjective(false);
     if (onClearError) onClearError();
   };
 
@@ -389,13 +400,23 @@ export default function CurriculumSelector({
     setTotalLessons(1);
     setTargetPerformanceIndicator('');
     setObjectiveApplied(false);
+    setIsEditingObjective(false);
     if (onClearError) onClearError();
+  };
+
+  // Explicitly accepts the suggested or user-edited objective
+  const handleAcceptObjective = () => {
+    const finalObjective = (targetPerformanceIndicator.trim() || aiSuggestedObjective.trim());
+    if (!finalObjective) return;
+    setTargetPerformanceIndicator(finalObjective);
+    setObjectiveApplied(true);
+    setIsEditingObjective(false);
   };
 
   // Submit Handler
   const handleSubmit = (e) => {
     if (e) e.preventDefault();
-    if (!selectedIndicatorCode || isGenerating) return;
+    if (!isStep1Valid || !selectedIndicatorCode || isGenerating) return;
 
     if (onClearError) onClearError();
 
@@ -410,14 +431,20 @@ export default function CurriculumSelector({
       // 'all' means: plan every exemplar as its own lesson inside this one
       // document. 'single' keeps the ordinary single-exemplar behaviour.
       exemplar_scope: exemplarScope,
-      target_performance_indicator: targetPerformanceIndicator.trim(),
+      target_performance_indicator: (targetPerformanceIndicator || aiSuggestedObjective).trim(),
       duration_minutes: Number(durationMinutes) || 60,
       class_size: Number(classSize) || 35,
       teacher_notes: teacherNotes.trim(),
     });
   };
 
-  const isStep1Valid = Boolean(selectedLevel && selectedSubject && selectedIndicatorCode);
+  const isStep1Valid = Boolean(
+    selectedLevel &&
+    selectedSubject &&
+    selectedIndicatorCode &&
+    objectiveApplied &&
+    (targetPerformanceIndicator.trim() || aiSuggestedObjective.trim())
+  );
   const isStep2Valid = Boolean(docType && durationMinutes > 0);
   const isStep3Valid = Boolean(classSize > 0);
 
@@ -682,13 +709,21 @@ export default function CurriculumSelector({
 
               {/* Canva AI Suggestion Card */}
               {currentIndicator && (
-                <div className="ai-suggestion-box compact-ai-box">
+                <div className={`ai-suggestion-box compact-ai-box ${objectiveApplied ? 'is-accepted' : 'is-pending-acceptance'}`}>
                   <div className="ai-suggestion-header">
                     <div className="ai-suggestion-badge">
                       <Sparkles size={15} />
-                      <span>AI suggestion</span>
+                      <span>Learning Objective Suggestion</span>
                     </div>
-                    <span className="recommended-pill">Recommended</span>
+                    {objectiveApplied ? (
+                      <span className="objective-status-badge accepted">
+                        <Check size={12} /> Accepted
+                      </span>
+                    ) : (
+                      <span className="objective-status-badge pending">
+                        <AlertCircle size={12} /> Compulsory: Review & Accept
+                      </span>
+                    )}
                   </div>
 
                   <div className="ai-suggestion-content">
@@ -706,38 +741,58 @@ export default function CurriculumSelector({
                           <textarea
                             className="inline-objective-input"
                             value={targetPerformanceIndicator}
-                            onChange={(e) => setTargetPerformanceIndicator(e.target.value)}
+                            onChange={(e) => {
+                              setTargetPerformanceIndicator(e.target.value);
+                              setObjectiveApplied(false);
+                            }}
                             placeholder="Type tailored objective for this lesson..."
                             rows={2}
                           />
+                          <span className="editor-subtext">Edits must be accepted before you can continue.</span>
                         </div>
                       )}
 
                       <div className="ai-suggestion-actions">
                         <button
                           type="button"
-                          className={`btn-use-objective ${objectiveApplied ? 'is-used' : ''}`}
-                          onClick={() => {
-                            if (!targetPerformanceIndicator) {
-                              setTargetPerformanceIndicator(aiSuggestedObjective);
-                            }
-                            setObjectiveApplied(true);
-                            setIsEditingObjective(false);
-                          }}
+                          className={`btn-use-objective ${objectiveApplied ? 'is-used' : 'is-pending'}`}
+                          onClick={handleAcceptObjective}
                         >
-                          <Sparkles size={13} />
-                          <span>{objectiveApplied ? 'Using this objective ✓' : 'Use this objective'}</span>
+                          {objectiveApplied ? <CheckCircle2 size={14} /> : <Check size={14} />}
+                          <span>
+                            {objectiveApplied
+                              ? 'Lesson Objective Accepted ✓'
+                              : (isEditingObjective ? 'Save & Accept Lesson Objective' : 'Accept Lesson Objective')}
+                          </span>
                         </button>
 
                         <button
                           type="button"
                           className="btn-edit-objective"
-                          onClick={() => setIsEditingObjective(!isEditingObjective)}
+                          onClick={() => {
+                            if (!isEditingObjective) {
+                              if (!targetPerformanceIndicator) {
+                                setTargetPerformanceIndicator(aiSuggestedObjective);
+                              }
+                              setIsEditingObjective(true);
+                            } else {
+                              setIsEditingObjective(false);
+                            }
+                          }}
                         >
                           <Edit3 size={13} />
-                          <span>{isEditingObjective ? 'Done editing' : 'Edit'}</span>
+                          <span>{isEditingObjective ? 'Close Editor' : 'Edit Objective'}</span>
                         </button>
                       </div>
+
+                      {!objectiveApplied && (
+                        <div className="objective-compulsory-notice">
+                          <AlertCircle size={14} />
+                          <span>
+                            Please review the learning objective above and click <strong>"Accept Lesson Objective"</strong> to unlock the next steps.
+                          </span>
+                        </div>
+                      )}
                     </div>
                   </div>
                 </div>
@@ -1077,7 +1132,13 @@ export default function CurriculumSelector({
                 <span className="summary-item-label">Goal</span>
                 <span className="summary-item-value">
                   {selectedLevel && selectedSubject
-                    ? `${selectedLevel} ${selectedSubject} • ${currentIndicator ? currentIndicator.code : 'Selecting indicator'}`
+                    ? `${selectedLevel} ${selectedSubject} • ${
+                        currentIndicator
+                          ? objectiveApplied
+                            ? currentIndicator.code
+                            : `${currentIndicator.code} (Objective Pending)`
+                          : 'Selecting indicator'
+                      }`
                     : 'In progress'}
                 </span>
               </div>
@@ -1146,15 +1207,23 @@ export default function CurriculumSelector({
           {/* Wizard Action Buttons */}
           <div className="summary-actions">
             {activeStep === 1 && (
-              <button
-                type="button"
-                className="btn-wizard-next"
-                disabled={!isStep1Valid}
-                onClick={() => setActiveStep(2)}
-              >
-                <span>Continue to experience</span>
-                <ArrowRight size={17} />
-              </button>
+              <div className="step-action-wrapper">
+                <button
+                  type="button"
+                  className="btn-wizard-next"
+                  disabled={!isStep1Valid}
+                  onClick={() => setActiveStep(2)}
+                >
+                  <span>Continue to experience</span>
+                  <ArrowRight size={17} />
+                </button>
+                {!isStep1Valid && selectedIndicatorCode && !objectiveApplied && (
+                  <p className="step-action-hint">
+                    <AlertCircle size={13} />
+                    <span>Click <strong>"Accept Lesson Objective"</strong> above to continue</span>
+                  </p>
+                )}
+              </div>
             )}
 
             {activeStep === 2 && (

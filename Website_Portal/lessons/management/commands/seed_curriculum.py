@@ -578,25 +578,25 @@ class Command(BaseCommand):
             return counts
 
         subject_defaults = {
-            'country': data.get('country', 'Ghana'),
-            'framework': data.get('curriculum_framework', 'NaCCA 2019'),
+            'country': str(data.get('country', 'Ghana') or 'Ghana').strip()[:100],
+            'framework': str(data.get('curriculum_framework', 'NaCCA 2019') or 'NaCCA 2019').strip()[:100],
         }
         if str(data.get('subject_code') or '').strip():
-            subject_defaults['code'] = str(data['subject_code']).strip()
+            subject_defaults['code'] = str(data['subject_code']).strip()[:50]
         subject, _ = CurriculumSubject.objects.update_or_create(
-            name=subject_name, defaults=subject_defaults
+            name=subject_name[:100], defaults=subject_defaults
         )
 
         level_defaults = {}
         if str(data.get('level_code') or '').strip():
-            level_defaults['code'] = str(data['level_code']).strip()
+            level_defaults['code'] = str(data['level_code']).strip()[:50]
         level, _ = CurriculumLevel.objects.update_or_create(
-            name=level_name, defaults=level_defaults
+            name=level_name[:100], defaults=level_defaults
         )
 
         for strand_dict in data.get('strands', []):
-            strand_code = str(strand_dict.get('code') or '').strip()
-            strand_name = str(strand_dict.get('name') or '').strip()
+            strand_code = str(strand_dict.get('code') or '').strip()[:50]
+            strand_name = str(strand_dict.get('name') or '').strip()[:255]
             if not strand_code:
                 raise CommandError(f'A strand in {subject_name}/{level_name} has no code.')
 
@@ -607,8 +607,8 @@ class Command(BaseCommand):
             counts['strands'] += 1
 
             for sub_strand_dict in strand_dict.get('sub_strands', []):
-                sub_strand_code = str(sub_strand_dict.get('code') or '').strip()
-                sub_strand_name = str(sub_strand_dict.get('name') or '').strip()
+                sub_strand_code = str(sub_strand_dict.get('code') or '').strip()[:50]
+                sub_strand_name = str(sub_strand_dict.get('name') or '').strip()[:255]
                 if not sub_strand_code:
                     raise CommandError(f'Sub-strand {strand_code} has no code.')
 
@@ -619,7 +619,7 @@ class Command(BaseCommand):
                 counts['sub_strands'] += 1
 
                 for cs_dict in sub_strand_dict.get('content_standards', []):
-                    cs_code = str(cs_dict.get('code') or '').strip()
+                    cs_code = str(cs_dict.get('code') or '').strip()[:50]
                     if not cs_code:
                         raise CommandError(f'Content standard in {sub_strand_code} has no code.')
 
@@ -630,7 +630,7 @@ class Command(BaseCommand):
                     counts['content_standards'] += 1
 
                     for ind_dict in cs_dict.get('indicators', []):
-                        ind_code = str(ind_dict.get('code') or '').strip()
+                        ind_code = str(ind_dict.get('code') or '').strip()[:50]
                         if not ind_code:
                             raise CommandError(f'An indicator in {cs_code} has no code.')
 
