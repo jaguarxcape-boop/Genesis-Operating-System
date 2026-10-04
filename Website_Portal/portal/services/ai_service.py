@@ -201,7 +201,11 @@ class AIService:
 				deadline=deadline,
 			)
 
-		return cls._parse_json(text)
+		parsed = cls._parse_json(text)
+		del text
+		import gc
+		gc.collect()
+		return parsed
 
 	# ----------------------------------------------------------------- vision
 	@classmethod
@@ -300,7 +304,9 @@ class AIService:
 				continue
 
 			if response.ok:
-				return extract(response)
+				extracted = extract(response)
+				response.close()
+				return extracted
 
 			detail = (response.text or '')[:300]
 

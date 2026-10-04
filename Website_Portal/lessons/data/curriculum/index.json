@@ -162,6 +162,14 @@
       "notes_mode": "exam",
       "period_minutes": 40,
       "taxonomy": "jhs/social-studies/jhs-3.curriculum.json"
+    },
+     {
+      "department": "JHS",
+      "level": "JHS 1",
+      "subject": "Integrated Science",
+      "notes_mode": "exam",
+      "period_minutes": 40,
+      "taxonomy": "jhs/integrated-science/basic-seven.curriculum.json"
     }
   ]
 }

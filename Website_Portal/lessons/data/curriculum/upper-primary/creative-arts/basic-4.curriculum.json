@@ -8,19 +8,47 @@
       "sub_strands": [
         {
           "code": "B4.1.1",
-          "name": "Thinking and Making Processes",
+          "name": "Thinking and Exploring Ideas",
           "content_standards": [
             {
               "code": "B4.1.1.1",
-              "description": "Demonstrate understanding of how to generate ideas for artistic expression through visual arts media and techniques.",
+              "description": "Study and generate ideas from visual artworks created by selected Ghanaian visual artists that reflect the history, culture, and environment of Ghana.",
               "indicators": [
                 {
                   "code": "B4.1.1.1.1",
-                  "description": "Explore available visual arts materials, tools and equipment in the local environment safely to create artworks."
+                  "description": "Study and talk about visual artworks created by selected Ghanaian visual artists that reflect the history and culture of the people of Ghana.",
+                  "exemplars": [
+                    "Display photos or physical samples of traditional Kente patterns (e.g., Adwinasa, Ohene Afro Ena), Adinkra symbols (Gye Nyame, Sankofa), or pottery (Apotoyewa / grinding pot).",
+                    "Guide learners in a class discussion to identify motifs, shapes, and cultural stories behind selected works by prominent Ghanaian artists (e.g., Ablade Glover's market scenes or Kofi Antubam's state seats).",
+                    "Lead pupils to answer questions about the materials used (e.g., clay, wood, woven thread) and how these artworks reflect historical practices."
+                  ]
                 },
                 {
                   "code": "B4.1.1.1.2",
-                  "description": "Experiment with basic techniques of drawing, painting, modelling, and weaving using local materials."
+                  "description": "Study and talk about visual artworks created by selected Ghanaian visual artists to generate ideas for designing and making own visual artworks.",
+                  "exemplars": [
+                    "Ask learners to sketch their favorite shapes or patterns seen in traditional Ghanaian artworks in their art workbooks.",
+                    "Guide learners to brainstorm how to adapt traditional Adinkra or Kente motifs into modern decorative items (e.g., greeting cards or wall hangings).",
+                    "Have pupils share ideas in pairs on how they can combine local geometric patterns to create an original border or tile pattern."
+                  ]
+                },
+                {
+                  "code": "B4.1.1.1.3",
+                  "description": "Generate ideas by studying visual artworks created by selected Ghanaian visual artists that reflect the natural and manmade environments of some communities in Ghana.",
+                  "exemplars": [
+                    "Take learners on a school-compound walk or show photographs of local architecture, flora, traditional canoes, or market stalls.",
+                    "Direct pupils to compare natural forms (leaves, flowers, sea waves) and manmade structures (forts, thatched huts, metal kiosks) depicted in local paintings.",
+                    "Assist learners in making quick preliminary thumb-sketches of objects found within their immediate community environment."
+                  ]
+                },
+                {
+                  "code": "B4.1.1.1.4",
+                  "description": "Make decisions for designing and creating own visual artworks that will reflect the natural and manmade environments of some communities in Ghana.",
+                  "exemplars": [
+                    "Guide pupils to select specific tools and local materials (e.g., charcoal, cassava starch, clay, recycled cardboard, natural leaf dyes) for their planned project.",
+                    "Assist learners in drafting a simple step-by-step layout or plan for their chosen artwork.",
+                    "Lead pupils to decide whether their project will be a 2-D drawing/painting or a 3-D model (e.g., a clay model of a local traditional cooking stove)."
+                  ]
                 }
               ]
             }
@@ -32,15 +60,40 @@
           "content_standards": [
             {
               "code": "B4.1.2.2",
-              "description": "Demonstrate skill in applying visual arts media, tools, and techniques to express personal or community ideas.",
+              "description": "Experiment with available visual arts media and methods to create artworks.",
               "indicators": [
                 {
                   "code": "B4.1.2.2.1",
-                  "description": "Create 2-D and 3-D visual artworks that reflect local culture and environment."
+                  "description": "Experiment with available visual arts media and methods to create artworks that express own views, knowledge and understanding of visual artworks that reflect the history and culture of the people in Ghana.",
+                  "exemplars": [
+                    "Practice basic stamping techniques using carved foam, potato, or calabash blocks dipped in poster color or local dyes to stamp Adinkra symbols.",
+                    "Experiment with simple paper-weaving or yarn-wrapping techniques to mimic basic strip-weaving (Kente style).",
+                    "Try basic coil or slab techniques using local clay or plasticine to model mini traditional pots or stools."
+                  ]
+                }
+              ]
+            },
+            {
+              "code": "B4.1.2.3",
+              "description": "Create own artworks using available visual arts media and methods.",
+              "indicators": [
+                {
+                  "code": "B4.1.2.3.1",
+                  "description": "Create own artworks using available visual arts media and methods to express own views, knowledge and understanding of the history and culture of the people of Ghana.",
+                  "exemplars": [
+                    "Produce a finished stamped textile design or greeting card incorporating at least two Adinkra symbols representing cultural values (e.g., unity, strength).",
+                    "Construct a decorated paper or fabric strip pattern reflecting historical Ghanaian colors (red, gold, green, black).",
+                    "Create a relief sculpture or clay model representing a traditional symbol or domestic object used in Ghanaian history."
+                  ]
                 },
                 {
-                  "code": "B4.1.2.2.2",
-                  "description": "Combine different visual art techniques (e.g. printmaking and collage) to produce functional or decorative items."
+                  "code": "B4.1.2.3.2",
+                  "description": "Create own artworks using available visual arts media and methods to express own views, knowledge and understanding of the natural and manmade environments of some Ghanaian communities.",
+                  "exemplars": [
+                    "Draw or paint a landscape/seascape showing a typical local Ghanaian community scene (e.g., fishing boats on the shore, a village compound, or market square).",
+                    "Build a 3-D collage or miniature model of a local building/structure using discarded cardboard, dry twigs, and paper.",
+                    "Produce a leaf/flower print composition capturing local Ghanaian flora using poster colors or natural pigments."
+                  ]
                 }
               ]
             }
@@ -48,19 +101,35 @@
         },
         {
           "code": "B4.1.3",
-          "name": "Displaying and Presenting",
+          "name": "Displaying and Sharing",
           "content_standards": [
             {
-              "code": "B4.1.3.3",
-              "description": "Demonstrate capability to organize visual artworks for display and sharing within the school or community.",
+              "code": "B4.1.3.4",
+              "description": "Plan exhibitions of own visual artworks.",
               "indicators": [
                 {
-                  "code": "B4.1.3.3.1",
-                  "description": "Plan and arrange personal and class artworks for exhibition."
-                },
+                  "code": "B4.1.3.4.1",
+                  "description": "Plan an exhibition of own artworks to share creative experiences based on own ideas, knowledge and understanding of the history and culture of the people of Ghana.",
+                  "exemplars": [
+                    "Form small committees in class to assign roles for exhibition setup (e.g., matting/mounting art, labeling, arranging tables).",
+                    "Guide learners to draft simple title tags (captions) for their artworks specifying the title, artist name, medium, and cultural significance.",
+                    "Select and clean an exhibition space in the classroom or along the corridor (e.g., bulletin boards or classroom walls)."
+                  ]
+                }
+              ]
+            },
+            {
+              "code": "B4.1.3.5",
+              "description": "Display own visual artworks.",
+              "indicators": [
                 {
-                  "code": "B4.1.3.3.2",
-                  "description": "Explain the choices made in selecting and displaying specific artworks."
+                  "code": "B4.1.3.5.1",
+                  "description": "Display own artworks to share creative experiences based on own ideas, knowledge and understanding of the history and culture of the people of Ghana.",
+                  "exemplars": [
+                    "Mount and arrange finished 2-D paintings, prints, and 3-D clay works neatly on tables or display boards.",
+                    "Invite fellow pupils, teachers, or parents to walk through the mini-exhibition.",
+                    "Present oral explanations to visitors, answering questions about how their artwork reflects Ghanaian culture or environment."
+                  ]
                 }
               ]
             }
@@ -68,19 +137,35 @@
         },
         {
           "code": "B4.1.4",
-          "name": "Appreciating and Appraising",
+          "name": "Appreciation and Appraisal",
           "content_standards": [
             {
-              "code": "B4.1.4.4",
-              "description": "Demonstrate the ability to analyze and express opinion about visual artworks.",
+              "code": "B4.1.4.6",
+              "description": "Develop guidelines for appreciating and appraising visual artworks.",
               "indicators": [
                 {
-                  "code": "B4.1.4.4.1",
-                  "description": "Describe the physical characteristics, themes, and usefulness of selected visual artworks."
-                },
+                  "code": "B4.1.4.6.1",
+                  "description": "Develop guidelines for appreciating and appraising own and others' visual artworks that reflect the history and culture of the people of Ghana.",
+                  "exemplars": [
+                    "Brainstorm simple criteria for evaluating art as a class (e.g., neatness, use of color, expression of Ghanaian culture, creativity, use of local materials).",
+                    "Create a checklist or rubric wall chart based on these student-generated evaluation criteria.",
+                    "Role-play giving constructive, encouraging feedback using respectful language."
+                  ]
+                }
+              ]
+            },
+            {
+              "code": "B4.1.4.7",
+              "description": "Analyse and appreciate visual artworks based on developed guidelines.",
+              "indicators": [
                 {
-                  "code": "B4.1.4.4.2",
-                  "description": "Appreciate own and others' artworks using appropriate aesthetic vocabulary."
+                  "code": "B4.1.4.7.1",
+                  "description": "Analyse and appreciate own and others' visual artworks based on the developed guidelines and present own reports as feedback on the artworks that reflect the history and culture of the people of Ghana.",
+                  "exemplars": [
+                    "Conduct a peer review gallery walk where pupils use the class checklist to critique a classmate's artwork.",
+                    "Write or orally deliver a brief 3-sentence appreciation statement about a selected work.",
+                    "Keep a simple learner reflection log recording feedback received on personal artworks and plans for improvement."
+                  ]
                 }
               ]
             }
@@ -94,19 +179,38 @@
       "sub_strands": [
         {
           "code": "B4.2.1",
-          "name": "Thinking and Making Processes",
+          "name": "Thinking and Exploring Ideas",
           "content_standards": [
             {
               "code": "B4.2.1.1",
-              "description": "Demonstrate understanding of how to explore elements of performing arts (music, dance, and drama) to express ideas.",
+              "description": "Study performing artworks created by Ghanaian performing artists to generate ideas for own compositions.",
               "indicators": [
                 {
                   "code": "B4.2.1.1.1",
-                  "description": "Explore basic vocal, body, and instrumental sounds and movements in local performing arts forms."
+                  "description": "Study the performing artworks created by some Ghanaian performing artists that reflect the history and culture of the people in Ghana.",
+                  "exemplars": [
+                    "Watch recorded clips or listen to audio tracks of traditional Ghanaian folk music, storytellers (Ananse stories), or dance forms (e.g., Kpanlogo, Adowa, Bamaya).",
+                    "Identify traditional musical instruments used by local artists (e.g., Dawuro / bell, Fontomfrom, Axatse / rattle, Attenteben / bamboo flute).",
+                    "Discuss the historical or social context behind specific songs or dances (e.g., victory songs, harvest dances, royal court performances)."
+                  ]
                 },
                 {
                   "code": "B4.2.1.1.2",
-                  "description": "Improvise short rhythmic patterns, dance moves, and dramatic sketches based on everyday experiences."
+                  "description": "Generate ideas from the performing artworks of some Ghanaian performing artists studied for planning own compositions and performances that will reflect the history and culture of the people of Ghana.",
+                  "exemplars": [
+                    "Clap or tap out simple rhythmic patterns heard in Ghanaian folk songs in call-and-response format.",
+                    "Improvise basic dance steps or hand gestures derived from traditional dances like Adowa or Kpanlogo.",
+                    "Brainstorm short dramatic scenes based on popular Ghanaian folktales or historic local figures (e.g., Yaa Asantewaa, Okomfo Anokye)."
+                  ]
+                },
+                {
+                  "code": "B4.2.1.1.3",
+                  "description": "Study the performing artworks created of some Ghanaian performing artists that reflect the natural and manmade environments of some communities.",
+                  "exemplars": [
+                    "Listen to and imitate vocal sounds or instrumental rhythms that mimic environmental sounds (e.g., rainfall, ocean waves, bird calls, train engines, busy market noises).",
+                    "Observe how dancers use body movements to imitate natural elements (e.g., trees swaying in wind, birds flying, farming activities like tilling or harvesting).",
+                    "Discuss how Ghanaian musicians compose songs about local landmarks, rivers, or community life."
+                  ]
                 }
               ]
             }
@@ -118,15 +222,49 @@
           "content_standards": [
             {
               "code": "B4.2.2.2",
-              "description": "Demonstrate ability to compose and perform musical, dance, or dramatic pieces.",
+              "description": "Experiment with available performing arts media and techniques.",
               "indicators": [
                 {
                   "code": "B4.2.2.2.1",
-                  "description": "Create simple songs, movement sequences, or short plays that communicate specific messages or stories."
+                  "description": "Experiment with available performing arts media and techniques to create artworks based on own views, knowledge and understanding of performing artworks that reflect the history and culture of the people of Ghana.",
+                  "exemplars": [
+                    "Experiment with improvised percussion instruments (e.g., tapping wooden desks, shaking tin cans filled with stones/seeds, striking metal spoons).",
+                    "Practice vocal warm-ups and chant simple Ghanaian traditional folk rhymes or call-and-response tunes in groups.",
+                    "Combine basic dance steps with rhythmic clapping or drumbeats in 2/4 or 4/4 time signatures."
+                  ]
                 },
                 {
                   "code": "B4.2.2.2.2",
-                  "description": "Perform compositions individually and in group settings demonstrating coordination and expression."
+                  "description": "Experiment with available performing arts media and techniques to create performing artworks based on own views, knowledge and understanding of the natural and manmade environments in some Ghanaian communities.",
+                  "exemplars": [
+                    "Create soundscapes using body percussion (snapping, stomping, chest-patting) to represent a busy Ghanaian lorry station or market scene.",
+                    "Choreograph a short 1-minute movement sequence mimicking animals or natural phenomena found in Ghana (e.g., the movement of an elephant, flowing river).",
+                    "Dramatize a brief non-verbal mime illustrating everyday community environmental activities (e.g., sweeping the compound, communal labor / Noboa)."
+                  ]
+                },
+                {
+                  "code": "B4.2.2.2.3",
+                  "description": "Experiment with available performing arts media and techniques to create performing artworks based on own views, knowledge and understanding of topical issues in Ghana.",
+                  "exemplars": [
+                    "Compose short awareness chants, rhymes, or songs addressing environmental hygiene, personal sanitation, or tree planting.",
+                    "Role-play short 2-minute skits highlighting positive social values (e.g., honesty, respect for elders, teamwork, keeping water bodies clean).",
+                    "Create simple dance-drama movements depicting solutions to a local problem like littering."
+                  ]
+                }
+              ]
+            },
+            {
+              "code": "B4.2.2.3",
+              "description": "Create own performing arts compositions.",
+              "indicators": [
+                {
+                  "code": "B4.2.2.3.1",
+                  "description": "Create own artworks using available performing arts media and techniques to express own views, knowledge and understanding of the history and culture of the people of Ghana.",
+                  "exemplars": [
+                    "Group-compose and rehearse a 3-minute performance combining song, drum rhythms, and traditional dance steps.",
+                    "Script and rehearse a short drama act depicting a historical Ghanaian legend or traditional festival scene.",
+                    "Perform an integrated piece featuring an Ananse story narrated with musical interludes (Mmoguo) using local instruments."
+                  ]
                 }
               ]
             }
@@ -134,19 +272,35 @@
         },
         {
           "code": "B4.2.3",
-          "name": "Displaying and Presenting",
+          "name": "Displaying and Sharing",
           "content_standards": [
             {
-              "code": "B4.2.3.3",
-              "description": "Demonstrate ability to stage and present performances to an audience.",
+              "code": "B4.2.3.4",
+              "description": "Plan performances to share creative experiences.",
               "indicators": [
                 {
-                  "code": "B4.2.3.3.1",
-                  "description": "Organize performance space, simple props, and costumes for live presentation."
-                },
+                  "code": "B4.2.3.4.1",
+                  "description": "Plan a performance of compositions to share creative experiences based on own ideas, knowledge and understanding of the history and culture of the people of Ghana.",
+                  "exemplars": [
+                    "Organize a performance rundown / program outline (ordering acts: opening chant, drama skit, musical piece, dance finale).",
+                    "Assign roles to group members (e.g., actors, drummers, singers, dancers, stage managers).",
+                    "Gather and prepare simple improvised costumes and props using local materials (e.g., sashes, woven hats, wooden sticks, clay pots)."
+                  ]
+                }
+              ]
+            },
+            {
+              "code": "B4.2.3.5",
+              "description": "Perform own compositions for an audience.",
+              "indicators": [
                 {
-                  "code": "B4.2.3.3.2",
-                  "description": "Present performing arts works to school or community audiences with confidence."
+                  "code": "B4.2.3.5.1",
+                  "description": "Perform own compositions to share creative experiences based on own ideas, knowledge and understanding of the history and culture of the people of Ghana.",
+                  "exemplars": [
+                    "Stage a live class or school assembly performance showcasing the composed drama, song, and dance pieces.",
+                    "Maintain stage discipline, entrance/exit awareness, and expression during the presentation.",
+                    "Engage the audience through interactive call-and-response singing or rhythmic hand-clapping."
+                  ]
                 }
               ]
             }
@@ -154,19 +308,35 @@
         },
         {
           "code": "B4.2.4",
-          "name": "Appreciating and Appraising",
+          "name": "Appreciation and Appraisal",
           "content_standards": [
             {
-              "code": "B4.2.4.4",
-              "description": "Demonstrate understanding of how to critique performing arts presentations.",
+              "code": "B4.2.4.6",
+              "description": "Develop guidelines for appraising performing artworks.",
               "indicators": [
                 {
-                  "code": "B4.2.4.4.1",
-                  "description": "Identify and discuss key elements of music, dance, and drama observed in local performances."
-                },
+                  "code": "B4.2.4.6.1",
+                  "description": "Develop guidelines for appraising and appreciating own and others' performing artworks that reflect the history and culture of the people of Ghana.",
+                  "exemplars": [
+                    "Establish class criteria for assessing performances (e.g., clarity of voice, rhythm synchronization, confidence, costume relevance, expression of Ghanaian cultural values).",
+                    "Draft a simple performance rating scale or emoji-based review sheet for peer review.",
+                    "Discuss etiquette for audience members (e.g., quiet attention during performance, clapping at the end, respectful responses)."
+                  ]
+                }
+              ]
+            },
+            {
+              "code": "B4.2.4.7",
+              "description": "Analyse and appraise performing compositions and performances.",
+              "indicators": [
                 {
-                  "code": "B4.2.4.4.2",
-                  "description": "Reflect on performance outcomes and suggest ways to improve future presentations."
+                  "code": "B4.2.4.7.1",
+                  "description": "Analyse and appraise own or others' compositions and performances and present reports / feedback on works that reflect the history and culture of the people of Ghana.",
+                  "exemplars": [
+                    "Participate in a post-performance reflection circle to discuss what went well and what could be improved.",
+                    "Provide oral feedback to peers highlighting strong elements.",
+                    "Write a short paragraph reflecting on personal performance growth and areas to refine in future presentations."
+                  ]
                 }
               ]
             }
