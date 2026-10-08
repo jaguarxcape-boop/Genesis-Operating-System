@@ -1,0 +1,751 @@
+{
+  "subject": "English Language",
+  "level": "Basic 5",
+  "strands": [
+    {
+      "code": "B5.1",
+      "name": "Oral Language",
+      "sub_strands": [
+        {
+          "code": "B5.1.1",
+          "name": "Songs",
+          "content_standards": [
+            {
+              "code": "B5.1.1.1",
+              "description": "Demonstrate understanding of a variety of songs",
+              "indicators": [
+                {
+                  "code": "B5.1.1.1.1",
+                  "description": "Explain the central messages in songs",
+                  "core_competencies": [
+                    "Communication and Collaboration",
+                    "Creativity and Innovation",
+                    "Cultural Identity and Global Citizenship"
+                  ],
+                  "exemplars": [
+                    "Have learners sing some familiar patriotic songs.",
+                    "Have learners listen to you sing a selected song.",
+                    "Guide learners to sing lines of the song with appropriate stress and rhythm.",
+                    "Let them sing individually and in groups.",
+                    "Using questions discuss the central message of the target song: Who composed this song? What is the song telling us?",
+                    "Invite individuals to explain the central message(s) of the song."
+                  ]
+                },
+                {
+                  "code": "B5.1.1.1.2",
+                  "description": "Relate values in songs to real life experiences",
+                  "core_competencies": [
+                    "Communication and Collaboration",
+                    "Creativity and Innovation",
+                    "Cultural Identity and Global Citizenship"
+                  ],
+                  "exemplars": [
+                    "Have learners sing familiar songs as in the previous lesson.",
+                    "Lead learners to discuss the song and have them bring out the meaning.",
+                    "In groups, learners discuss the values in the song, e.g. truthfulness, patience, etc. and relate the values to real life situations.",
+                    "Have groups share their ideas with the class in the form of presentations.",
+                    "Write salient responses on the chalkboard."
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "code": "B5.1.3",
+          "name": "Poems",
+          "content_standards": [
+            {
+              "code": "B5.1.3.1",
+              "description": "Appreciate poems and other pieces of literary materials",
+              "indicators": [
+                {
+                  "code": "B5.1.3.1.1",
+                  "description": "Respond to poems by discussing their central messages and expressing own opinion",
+                  "core_competencies": [
+                    "Communication and Collaboration",
+                    "Creativity and Innovation",
+                    "Cultural Identity and Global Citizenship"
+                  ],
+                  "exemplars": [
+                    "Ask learners to recite a poem of their choice with actions.",
+                    "Choose a poem appropriate for the grade level.",
+                    "Recite and act out the poem as learners listen attentively to you and observe.",
+                    "Allow some individual learners to recite as others listen.",
+                    "Lead learners to recite lines of the poem with correct stress, clapping and tapping out the rhythm."
+                  ]
+                },
+                {
+                  "code": "B5.1.3.1.2",
+                  "description": "Relate values in poems to day-to-day life",
+                  "core_competencies": [
+                    "Cultural Identity and Global Citizenship",
+                    "Communication and Collaboration"
+                  ],
+                  "exemplars": [
+                    "Ask learners to recite some poems already learnt. Write out a new poem on the board. Teach the meaning and pronunciation of the key words in context.",
+                    "Lead learners to read the poem line by line and discuss with them the meaning of the whole poem.",
+                    "Recite the poem with pupils line by line, clapping and tapping out the rhythm.",
+                    "Together with learners identify and discuss some values in the poem, e.g. patience, love, patriotism etc.",
+                    "Have learners relate the values to real life situations and experiences."
+                  ]
+                },
+                {
+                  "code": "B5.1.3.1.3",
+                  "description": "Compose six-line poems.",
+                  "core_competencies": [
+                    "Communication and Collaboration",
+                    "Creativity and Innovation",
+                    "Cultural Identity and Global Citizenship"
+                  ],
+                  "exemplars": [
+                    "Have learners recite a poem of their choice individually and in groups.",
+                    "Put learners into groups and ask them to write out some lines of the recited poems.",
+                    "Assign learners to create or write some meaningful lines similar to those in the poem of their choice.",
+                    "Guide learners to arrange their formulated lines together to compose a poem of six lines.",
+                    "Have each group recite their poem while others listen.",
+                    "Ask the class to identify the values in the poems as they listen to recitations."
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "code": "B5.1.4",
+          "name": "Story Telling",
+          "content_standards": [
+            {
+              "code": "B5.1.4.1",
+              "description": "Respond to stories",
+              "indicators": [
+                {
+                  "code": "B5.1.4.1.1",
+                  "description": "Demonstrate understanding of lessons in stories by making relevant comments",
+                  "core_competencies": [
+                    "Personal Development and Leadership",
+                    "Communication and Collaboration",
+                    "Critical Thinking and Problem Solving",
+                    "Creativity and Innovation"
+                  ],
+                  "exemplars": [
+                    "Tell a story using the appropriate procedure or stages. With examples, guide learners to identify the beginning, middle and ending.",
+                    "Invite learners to retell story sequentially.",
+                    "Guide learners using story element questions (Who is the main character? What is the setting? What happened at the beginning, middle, and end?).",
+                    "Have learners take turns to comment on the story."
+                  ]
+                },
+                {
+                  "code": "B5.1.4.1.2",
+                  "description": "Tell stories which are parallel to stories heard or read",
+                  "core_competencies": [
+                    "Communication and Collaboration",
+                    "Creativity and Innovation",
+                    "Critical Thinking and Problem Solving"
+                  ],
+                  "exemplars": [
+                    "Use an example to explain a parallel poem or story.",
+                    "Lead the class to write a story parallel to a familiar story.",
+                    "Present another short story on the board.",
+                    "Elicit and discuss areas that can be changed or replaced to create a parallel story.",
+                    "Assign groups to write and present stories parallel to that on the board."
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "code": "B5.1.5",
+          "name": "Dramatization and Role Play",
+          "content_standards": [
+            {
+              "code": "B5.1.5.1",
+              "description": "Appreciate pieces of literary materials through dramatisation",
+              "indicators": [
+                {
+                  "code": "B5.1.5.1.1",
+                  "description": "Use costume to dramatise or role-play parts/whole of stories",
+                  "core_competencies": [
+                    "Creativity and Innovation",
+                    "Personal Development and Leadership"
+                  ],
+                  "exemplars": [
+                    "Lead learners to select a familiar story for dramatisation.",
+                    "Ask questions to review the story.",
+                    "Assign groups to prepare (share roles, select costume and rehearse) and dramatise/role-play the story using improvised lines.",
+                    "Invite groups to perform for the class to critique their performances."
+                  ]
+                }
+              ]
+            },
+            {
+              "code": "B5.1.5.2",
+              "description": "Appreciate key issues in stories/sketches",
+              "indicators": [
+                {
+                  "code": "B5.1.5.2.1",
+                  "description": "Interpret moral values in plays/stories",
+                  "core_competencies": [
+                    "Creativity and Innovation",
+                    "Communication and Collaboration",
+                    "Critical Thinking and Problem Solving",
+                    "Personal Development and Leadership"
+                  ],
+                  "exemplars": [
+                    "Select stories or plays recently watched or read by learners.",
+                    "Use questions to guide learners to identify the moral values (e.g. truthfulness, perseverance, etc.) in the story/play.",
+                    "Put learners in groups to interpret the moral values identified and share their interpretation with the class.",
+                    "Have learners discuss how to apply those values to day-to-day living."
+                  ]
+                },
+                {
+                  "code": "B5.1.5.2.2",
+                  "description": "Develop sketches from stories read or heard",
+                  "core_competencies": [
+                    "Personal Development and Leadership",
+                    "Creativity and Innovation"
+                  ],
+                  "exemplars": [
+                    "Through discussion, guide learners to identify the parts in stories read.",
+                    "Invite some learners to retell parts of a story read or heard.",
+                    "Discuss the story with learners.",
+                    "Use the activity to guide learners in groups to develop a sketch from the story.",
+                    "Have learners read out their sketches to the class for comments."
+                  ]
+                },
+                {
+                  "code": "B5.1.5.2.3",
+                  "description": "Analyse the actions of characters in sketches",
+                  "core_competencies": [
+                    "Personal Development and Leadership",
+                    "Critical Thinking and Problem Solving"
+                  ],
+                  "exemplars": [
+                    "Sing songs that accompany story telling with learners.",
+                    "Choose familiar stories from learners' background.",
+                    "Put learners into groups. Revise the previous activity on writing short sketches. Learners sketch a story told.",
+                    "Through questions guide learners to identify and analyse characters and their actions in their sketches."
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "code": "B5.1.6",
+          "name": "Conversation - Talking about Oneself, Family, People, Customs, Social/Cultural Values and Manners",
+          "content_standards": [
+            {
+              "code": "B5.1.6.1",
+              "description": "Use culturally acceptable language for communication",
+              "indicators": [
+                {
+                  "code": "B5.1.6.1.1",
+                  "description": "Describe/talk about names of regions/places in the country as well as personalities in the community, expressing ideas and feelings clearly",
+                  "core_competencies": [
+                    "Communication and Collaboration",
+                    "Personal Development and Leadership"
+                  ],
+                  "exemplars": [
+                    "Discuss some important personalities in the community.",
+                    "Ask pupils to mention the regions in the country.",
+                    "In groups, have learners talk about important places in each region.",
+                    "Have groups read their findings to the class.",
+                    "Encourage the class to ask questions for clarification of ideas."
+                  ]
+                }
+              ]
+            },
+            {
+              "code": "B5.1.6.2",
+              "description": "Demonstrate positive listening and viewing attitudes and behaviour by showing attentiveness and understanding",
+              "indicators": [
+                {
+                  "code": "B5.1.6.2.1",
+                  "description": "Maintain appropriate posture and facial expression",
+                  "core_competencies": [
+                    "Creativity and Innovation",
+                    "Communication and Collaboration",
+                    "Personal Development and Leadership"
+                  ],
+                  "exemplars": [
+                    "Discuss with learners the importance of appropriate posture and facial expression in conversation.",
+                    "Learners in groups choose a theme and engage in conversation maintaining appropriate posture and facial expressions.",
+                    "Learners listen and observe the speaker's use of these skills and later critique to help them acquire or improve them."
+                  ]
+                },
+                {
+                  "code": "B5.1.6.2.2",
+                  "description": "Listen and view for the entire duration of a text, speech, presentation, video etc.",
+                  "core_competencies": [
+                    "Digital Literacy",
+                    "Communication and Collaboration"
+                  ],
+                  "exemplars": [
+                    "Play an audio video on your phone or laptop and let learners listen carefully. Set a task to guide them to focus on the activity.",
+                    "Discuss what they saw and heard. Learners in their groups describe what they saw and heard and do a presentation.",
+                    "Select a real life scenario e.g. head teacher addressing the school after winning the sports competition. Learners in groups organise their speech; elect a representative to read while others listen."
+                  ]
+                }
+              ]
+            },
+            {
+              "code": "B5.1.6.3",
+              "description": "Use knowledge of language and communicative skills to participate in conversation",
+              "indicators": [
+                {
+                  "code": "B5.1.6.3.1",
+                  "description": "Engage in collaborative conversation on topics such as social issues, values and manners with adults",
+                  "core_competencies": [
+                    "Digital Literacy",
+                    "Communication and Collaboration"
+                  ],
+                  "exemplars": [
+                    "Show the video of a talk show or introduce a talk show by drawing on learners background knowledge of such activities on TV.",
+                    "Identify an interesting topic e.g. \"Children should not WhatsApp\". Initiate a conversation using questions. Learners take turns to contribute to the conversation.",
+                    "Put learners in groups and let them choose a topic for conversation. Go round to ensure learners take turns, use facial expressions appropriately and maintain eye contact when in conversation.",
+                    "Put learners in groups to identify and discuss social values (e.g. honesty), what they are and behaviours that portray these values.",
+                    "They should identify people they know who have exhibited these values and how they showed these values.",
+                    "Have each group present their work to the class. Encourage the class to ask questions and contribute to the presentation."
+                  ]
+                },
+                {
+                  "code": "B5.1.6.3.2",
+                  "description": "Demonstrate turn taking in conversation in different topics and follow agreed-upon rules for conversation, e.g. listening to others, speaking one at a time.",
+                  "core_competencies": [
+                    "Communication and Collaboration",
+                    "Personal Development and Leadership"
+                  ],
+                  "exemplars": [
+                    "Through discussion, guide learners to identify some events that happened in the day or recently.",
+                    "Invite some individual learners to discuss with the class some experiences (e.g. The learner was late and had to help somebody on the way to school).",
+                    "Have a pair of learners converse on a given topic (e.g. a football match) as others watch.",
+                    "Learners in pairs then converse, talking about different topics after the example presented.",
+                    "Guide the use of appropriate vocabulary by showing vocabulary cards and indirectly dropping hints of a correct word.",
+                    "Encourage learners to take turns in the activity."
+                  ]
+                },
+                {
+                  "code": "B5.1.6.3.3",
+                  "description": "Respond to questions to give further clarification of an opinion",
+                  "core_competencies": [
+                    "Communication and Collaboration",
+                    "Personal Development and Leadership"
+                  ],
+                  "exemplars": [
+                    "Revise the activity on the talk show. Learners give examples of some vocabulary learnt.",
+                    "Together with learners, choose a topic and initiate a conversation. Encourage learners to ask questions for clarification, and use appropriate expressions.",
+                    "Put pupils into groups. Have each group choose a theme and initiate a conversation on their theme. Have the others listen and ask questions.",
+                    "Have the group respond to the questions to give further clarifications."
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "code": "B5.1.7",
+          "name": "Listening Comprehension",
+          "content_standards": [
+            {
+              "code": "B5.1.7.1",
+              "description": "Use appropriate skills and strategies to process meaning from texts",
+              "indicators": [
+                {
+                  "code": "B5.1.7.1.1",
+                  "description": "Employ the Think-Aloud strategy to convey meaning from level-appropriate texts.",
+                  "core_competencies": [
+                    "Cultural Identity and Global Citizenship",
+                    "Communication and Collaboration",
+                    "Personal Development and Leadership",
+                    "Critical Thinking and Problem Solving"
+                  ],
+                  "exemplars": [
+                    "Have learners listen to an audio text or a teacher-read text.",
+                    "Model Think-Aloud strategy to make meaning from the text.",
+                    "Have learners practise the Think-Aloud strategy to construct meaning."
+                  ]
+                },
+                {
+                  "code": "B5.1.7.1.2",
+                  "description": "Make connections with events in drama",
+                  "core_competencies": [
+                    "Communication and Collaboration",
+                    "Personal Development and Leadership",
+                    "Critical Thinking and Problem Solving"
+                  ],
+                  "exemplars": [
+                    "Have learners listen to an audio drama or watch a video.",
+                    "Guide learners to identify the sequence of events in the story, i.e. events at the beginning, middle and ending.",
+                    "Ask relevant questions to guide learners to relate the events in the drama to their lives."
+                  ]
+                },
+                {
+                  "code": "B5.1.7.1.3",
+                  "description": "Relate to lessons in stories",
+                  "core_competencies": [
+                    "Cultural Identity and Global Citizenship",
+                    "Personal Development and Leadership",
+                    "Critical Thinking and Problem Solving"
+                  ],
+                  "exemplars": [
+                    "Assist learners to revise the sequence of a story familiar to them.",
+                    "Have learners identify the characters in the story and the roles the characters played in the story or text.",
+                    "Learners again identify the setting of the story.",
+                    "Learners identify the moral lessons from the story.",
+                    "Help them discuss and relate the moral lessons to their lives using an example to illustrate that.",
+                    "Read a short story to learners and in groups, have them relate to the lessons in the story by repeating the above activities."
+                  ]
+                },
+                {
+                  "code": "B5.1.7.1.4",
+                  "description": "Use background knowledge to understand and build new knowledge while listening to drama",
+                  "core_competencies": [
+                    "Communication and Collaboration",
+                    "Personal Development and Leadership",
+                    "Critical Thinking and Problem Solving"
+                  ],
+                  "exemplars": [
+                    "Have learners listen to a drama.",
+                    "Learners in groups identify, discuss and relate the plot of the drama to a familiar text.",
+                    "Have learners listen to the drama a second time.",
+                    "In groups, learners share what they have learnt in the text."
+                  ]
+                },
+                {
+                  "code": "B5.1.7.1.5",
+                  "description": "Ask relevant questions to expand comprehension of details of texts",
+                  "core_competencies": [
+                    "Cultural Identity and Global Citizenship",
+                    "Communication and Collaboration"
+                  ],
+                  "exemplars": [
+                    "Through discussion, learners identify some interesting stories or texts they have heard or read.",
+                    "Assist learners to talk about the content of the stories/texts after re-telling the story.",
+                    "Encourage learners to ask relevant questions to expand their comprehension of the details of the text."
+                  ]
+                },
+                {
+                  "code": "B5.1.7.1.6",
+                  "description": "Distinguish between causes and effects of events in a story",
+                  "core_competencies": [
+                    "Communication and Collaboration",
+                    "Personal Development and Leadership",
+                    "Critical Thinking and Problem Solving"
+                  ],
+                  "exemplars": [
+                    "Select an appropriate story to be read in class.",
+                    "Have learners read the story and re-tell it to the class.",
+                    "Work together with learners to identify the events in the story and link them sequentially by identifying cause and effect.",
+                    "Learners in their groups choose stories and identify the causes and effects of events. Let learners present their work as the rest listen to them."
+                  ]
+                },
+                {
+                  "code": "B5.1.7.1.7",
+                  "description": "Draw conclusions from main ideas, key details and specific examples from texts",
+                  "core_competencies": [
+                    "Cultural Identity and Global Citizenship",
+                    "Communication and Collaboration",
+                    "Personal Development and Leadership",
+                    "Critical Thinking and Problem Solving"
+                  ],
+                  "exemplars": [
+                    "Revise the lessons on identification of cause and effect using Think-Pair-Share.",
+                    "Select an interesting story to guide the learners do this exercise.",
+                    "Build on this activity by working together with learners to identify specific examples to help bring out main ideas and the key details. With this example, guide learners to draw conclusions."
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "code": "B5.1.8",
+          "name": "Asking and Answering Questions/ Question Tags",
+          "content_standards": [
+            {
+              "code": "B5.1.8.1",
+              "description": "Demonstrate understanding in asking and answering questions correctly",
+              "indicators": [
+                {
+                  "code": "B5.1.8.1.1",
+                  "description": "Use the various forms of \"do\", \"be\", \"have\", appropriately in questions and responses",
+                  "core_competencies": [
+                    "Communication and Collaboration",
+                    "Personal Development and Leadership",
+                    "Critical Thinking and Problem Solving"
+                  ],
+                  "exemplars": [
+                    "Revise Wh and Yes/No questions by having learners respond to several of such questions.",
+                    "Use the various forms of \"do\" to construct sentences as learners listen to you. e.g. Do you like lots of pepper? Does he teach here? Did we sleep there?",
+                    "Answer each question yourself.",
+                    "Ask the questions again and have learners give the answer.",
+                    "In pairs, learners ask questions for their partners to answer.",
+                    "Repeat the procedure to introduce the various forms of \"be\" (is, am, are etc.) and \"have\" (has, have, had)."
+                  ]
+                }
+              ]
+            },
+            {
+              "code": "B5.1.8.2",
+              "description": "Identify and use question tags correctly in speech",
+              "indicators": [
+                {
+                  "code": "B5.1.8.2.1",
+                  "description": "Use positive tags, negative tags and auxiliaries in speech",
+                  "core_competencies": [
+                    "Communication and Collaboration",
+                    "Digital Literacy"
+                  ],
+                  "exemplars": [
+                    "Play a recorded dialogue containing positive tags or get two learners to engage in a dialogue prepared by the teacher containing positive tags.",
+                    "Learners listen and in pairs, use positive tags in dialogues. Do the same with negative tags.",
+                    "Together with learners, discuss the formation of tags by listening to and practising using them in speech. e.g. The bad boys aren't in school today, are they?",
+                    "In a Question and Answer Drill, pairs of learners ask and answer questions round the class."
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "code": "B5.1.9",
+          "name": "Giving and Following Commands/ Instructions/Directions and Making and Responding to Requests",
+          "content_standards": [
+            {
+              "code": "B5.1.9.1",
+              "description": "Use verbs in commands, instructions, requests and directions appropriately in speech",
+              "indicators": [
+                {
+                  "code": "B5.1.9.1.1",
+                  "description": "Give and respond to commands, instructions; give and follow directions with clear landmarks",
+                  "core_competencies": [
+                    "Communication and Collaboration",
+                    "Personal Development and Leadership"
+                  ],
+                  "exemplars": [
+                    "Revise the concept of giving commands and making requests.",
+                    "In pairs, have learners role-play giving and obeying or following commands/instructions.",
+                    "Model giving simple directions to places in the school and important places in the community or environment.",
+                    "Provide situations for learners to practise giving directions (e.g. \"A stranger meets you at the school gate. Direct him or her to the chief's palace, Central Mosque etc.\").",
+                    "Learners work in groups to give directions."
+                  ]
+                },
+                {
+                  "code": "B5.1.9.1.2",
+                  "description": "Make and respond to polite requests for help from familiar adults",
+                  "core_competencies": [
+                    "Communication and Collaboration",
+                    "Personal Development and Leadership",
+                    "Critical Thinking and Problem Solving",
+                    "Cultural Identity and Global Citizenship"
+                  ],
+                  "exemplars": [
+                    "Revise how to make requests by giving examples.",
+                    "In a discussion, help learners to identify the need to use \"please\" when making simple requests. Through demonstration, guide learners to make polite requests in the classroom.",
+                    "Invite learners to the front in pairs to dramatise/role-play situations/scenes where they make requests and respond to them.",
+                    "Provide and teach vocabulary and expressions to guide them make requests and respond to them."
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "code": "B5.1.10",
+          "name": "Presentation",
+          "content_standards": [
+            {
+              "code": "B5.1.10.1",
+              "description": "Demonstrate knowledge of spoken grammar and register",
+              "indicators": [
+                {
+                  "code": "B5.1.10.1.1",
+                  "description": "Demonstrate awareness of the features of spoken language, e.g. use of discourse markers - well, also, finally",
+                  "core_competencies": [
+                    "Communication and Collaboration",
+                    "Personal Development and Leadership"
+                  ],
+                  "exemplars": [
+                    "Revise important features of spoken language such as use of contractions and ellipsis.",
+                    "Help learners to use contractions and ellipsis in speech (e.g. Contraction: Kofi cannot come today -> Kofi can't come today; Ellipsis: A: When will you come? B: Tomorrow)."
+                  ]
+                },
+                {
+                  "code": "B5.1.10.1.2",
+                  "description": "Demonstrate awareness of the differences between spoken and written forms of language, e.g. formal and informal register",
+                  "core_competencies": [
+                    "Communication and Collaboration",
+                    "Personal Development and Leadership"
+                  ],
+                  "exemplars": [
+                    "Revise some differences between spoken and written forms of language, e.g. simplicity in spoken sentences and complexity of written sentences.",
+                    "Demonstrate simplicity of spoken language by giving short and simple speeches on a topic.",
+                    "Encourage learners to give short and simple speeches on chosen topics, e.g. My Favourite Meal."
+                  ]
+                },
+                {
+                  "code": "B5.1.10.1.3",
+                  "description": "Demonstrate awareness of how meaning is conveyed through appropriate pace, stress, tone - through reciting poems.",
+                  "core_competencies": [
+                    "Communication and Collaboration",
+                    "Creativity and Innovation",
+                    "Personal Development and Leadership"
+                  ],
+                  "exemplars": [
+                    "Perform a familiar poem as learners listen and observe.",
+                    "Have learners discuss the recital with focus on intonation, stress and rhythm.",
+                    "Perform it again and have the class or groups do same.",
+                    "Individuals, pairs and groups now choose and perform their favourite poems.",
+                    "Have the class critique each effort."
+                  ]
+                }
+              ]
+            },
+            {
+              "code": "B5.1.10.2",
+              "description": "Demonstrate the ability to communicate with accurate pronunciation and appropriate intonation",
+              "indicators": [
+                {
+                  "code": "B5.1.10.2.1",
+                  "description": "Speak audibly and coherently, using the appropriate voice qualities (pace, tone etc.)",
+                  "core_competencies": [
+                    "Critical Thinking and Problem Solving",
+                    "Communication and Collaboration",
+                    "Creativity and Innovation"
+                  ],
+                  "exemplars": [
+                    "Have learners listen to a conversation or speech in which the speaker speaks fluently and clearly and another audio where the speech is neither clear nor fluent.",
+                    "Discuss the differences and ask learners to tell the importance of clear speech.",
+                    "Create situations for learners to engage in dialogue (a pair at a time) or speech delivery.",
+                    "Encourage them to maintain a good pace and tone.",
+                    "Invite comments from the class after each delivery."
+                  ]
+                },
+                {
+                  "code": "B5.1.10.2.2",
+                  "description": "Read aloud clearly, at a good pace and with expression",
+                  "core_competencies": [
+                    "Communication and Collaboration",
+                    "Personal Development and Leadership",
+                    "Critical Thinking and Problem Solving"
+                  ],
+                  "exemplars": [
+                    "Have learners listen to audio recordings of speeches or listen to news read in English.",
+                    "Learners listen to the speech in meaningful bits to guide them identify appropriate expressions as well as identify what a good pace is.",
+                    "Use further samples to show that good speeches are presented with the appropriate expression and at a good pace.",
+                    "In groups learners pick topics for their speeches. They prepare and deliver in turns (about 5 minutes each).",
+                    "Have the class discuss the pace and use of appropriate expressions."
+                  ]
+                }
+              ]
+            },
+            {
+              "code": "B5.1.10.3",
+              "description": "Plan and present information and ideas for a variety of purposes",
+              "indicators": [
+                {
+                  "code": "B5.1.10.3.1",
+                  "description": "Present information about personal experiences",
+                  "core_competencies": [
+                    "Communication and Collaboration",
+                    "Creativity and Innovation",
+                    "Cultural Identity and Global Citizenship"
+                  ],
+                  "exemplars": [
+                    "Model presenting a speech on a topic or have them listen to a recording of someone's personal experience.",
+                    "Discuss the importance of purpose and audience in speech.",
+                    "Put learners in groups to plan a parallel speech and present to the class. Each group should select a purpose for and an audience for their speech."
+                  ]
+                },
+                {
+                  "code": "B5.1.10.3.2",
+                  "description": "Draw on prior knowledge to identify organisational structure of speech",
+                  "core_competencies": [
+                    "Communication and Collaboration",
+                    "Creativity and Innovation",
+                    "Personal Development and Leadership",
+                    "Critical Thinking and Problem Solving",
+                    "Digital Literacy"
+                  ],
+                  "exemplars": [
+                    "Have learners listen to a speech and give the written text to them to read taking note of the features.",
+                    "Discuss the structure of a model speech with learners: Heading, Vocative Address, Introduction, Body.",
+                    "In groups have pupils write and present a parallel speech. Have the class critique each group's work based on the discussed structures."
+                  ]
+                },
+                {
+                  "code": "B5.1.10.3.3",
+                  "description": "Gather and select facts and ideas from one or multiple print and non-print sources, appropriate to the purpose, audience, context and culture",
+                  "core_competencies": [
+                    "Communication and Collaboration",
+                    "Digital Literacy"
+                  ],
+                  "exemplars": [
+                    "Review the organizational structure of the speech with pupils by giving a short speech and asking them to identify the various structures.",
+                    "Provide sample speeches for discussion to help learners generate ideas for their speeches.",
+                    "Use the internet to guide the learners to download important speeches.",
+                    "Together with learners, discuss the organisational structure of the speeches.",
+                    "Have learners choose and write speeches."
+                  ]
+                },
+                {
+                  "code": "B5.1.10.3.4",
+                  "description": "Support ideas and points of view by integrating selected visual and audio resources, verbal and non-verbal cues (e.g. gestures, facial expressions)",
+                  "core_competencies": [
+                    "Cultural Identity and Global Citizenship",
+                    "Communication and Collaboration"
+                  ],
+                  "exemplars": [
+                    "Through discussion, guide learners to select facts and ideas from one or more sources such as print sources and non-print sources (e.g. resource person) appropriate to the purpose, audience, context and culture.",
+                    "Encourage learners to ask questions for clarity."
+                  ]
+                },
+                {
+                  "code": "B5.1.10.3.5",
+                  "description": "Use discourse markers to signpost stages in a presentation (e.g. \"For the next part\", \"For example\", \"In summary\")",
+                  "core_competencies": [
+                    "Communication and Collaboration",
+                    "Personal Development and Leadership",
+                    "Critical Thinking and Problem Solving"
+                  ],
+                  "exemplars": [
+                    "Select a sample written speech and through discussion help learners to identify discourse markers to signpost stages in a presentation (e.g. \"Let us look at,\" \"also,\" \"To sum up,\" \"Finally\").",
+                    "Learners write and use the appropriate words in both formal and informal situations."
+                  ]
+                },
+                {
+                  "code": "B5.1.10.3.6",
+                  "description": "Elaborate on points using concrete examples",
+                  "core_competencies": [
+                    "Communication and Collaboration",
+                    "Personal Development and Leadership"
+                  ],
+                  "exemplars": [
+                    "Through model discussion help learners to elaborate on their points and substantiate them through the use of details, concrete examples, experiences and feelings.",
+                    "Have learners present their works to the hearing of others.",
+                    "Encourage the class to make inputs in one another's work."
+                  ]
+                },
+                {
+                  "code": "B5.1.10.3.7",
+                  "description": "Speak with confidence before different audiences and maintain appropriate posture",
+                  "core_competencies": [
+                    "Communication and Collaboration",
+                    "Creativity and Innovation"
+                  ],
+                  "exemplars": [
+                    "Through role play and frequent practice in presentation, build confidence in learners to enable them stand before different audiences.",
+                    "Let them demonstrate various postures, maintain eye contact and use verbal and non-verbal signs to convey meaning.",
+                    "Let them practice these in pairs and groups."
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "code": "B5.

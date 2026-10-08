@@ -7,7 +7,7 @@
       "level": "Basic 4",
       "subject": "Creative Arts",
       "notes_mode": "written",
-      "period_minutes": 40,
+      "period_minutes": 60,
       "taxonomy": "upper-primary/creative-arts/basic-4.curriculum.json"
     },
     {
@@ -15,15 +15,23 @@
       "level": "Basic 5",
       "subject": "Creative Arts",
       "notes_mode": "written",
-      "period_minutes": 40,
-      "taxonomy": "upper-primary/creative-arts/basic-5.curriculum.json"
+      "period_minutes": 60,
+      "taxonomy": "upper-primary/english/basic-five.curriculum.json"
+    },
+    {
+      "department": "UPPER_PRIMARY",
+      "level": "Basic 5",
+      "subject": "English Language",
+      "notes_mode": "written",
+      "period_minutes": 60,
+      "taxonomy": "upper-primary/english/basic-five.curriculum.json"
     },
     {
       "department": "UPPER_PRIMARY",
       "level": "Basic 6",
       "subject": "Creative Arts",
       "notes_mode": "written",
-      "period_minutes": 40,
+      "period_minutes": 60,
       "taxonomy": "upper-primary/creative-arts/basic-6.curriculum.json"
     },
     {
@@ -31,7 +39,7 @@
       "level": "Basic 4",
       "subject": "Mathematics",
       "notes_mode": "written",
-      "period_minutes": 40,
+      "period_minutes": 60,
       "taxonomy": "upper-primary/mathematics/basic-4.curriculum.json"
     },
     {
@@ -39,7 +47,7 @@
       "level": "Basic 5",
       "subject": "Mathematics",
       "notes_mode": "written",
-      "period_minutes": 40,
+      "period_minutes": 60,
       "taxonomy": "upper-primary/mathematics/basic-5.curriculum.json"
     },
     {
@@ -47,7 +55,7 @@
       "level": "Basic 5",
       "subject": "Science",
       "notes_mode": "written",
-      "period_minutes": 40,
+      "period_minutes": 60,
       "taxonomy": "upper-primary/science/basic-5.curriculum.json",
       "content": "upper-primary/science/basic-5.content.json"
     },
@@ -56,7 +64,7 @@
       "level": "JHS 1",
       "subject": "English Language",
       "notes_mode": "exam",
-      "period_minutes": 40,
+      "period_minutes": 60,
       "taxonomy": "jhs/english-language/basic-7.curriculum.json"
     },
     {
@@ -64,7 +72,7 @@
       "level": "JHS 2",
       "subject": "English Language",
       "notes_mode": "exam",
-      "period_minutes": 40,
+      "period_minutes": 60,
       "taxonomy": "jhs/english-language/basic-8.curriculum.json"
     },
     {
@@ -72,7 +80,7 @@
       "level": "JHS 3",
       "subject": "English Language",
       "notes_mode": "exam",
-      "period_minutes": 40,
+      "period_minutes": 60,
       "taxonomy": "jhs/english-language/basic-9.curriculum.json"
     },
     {
@@ -80,7 +88,7 @@
       "level": "JHS 1",
       "subject": "Career Technology",
       "notes_mode": "exam",
-      "period_minutes": 40,
+      "period_minutes": 60,
       "taxonomy": "jhs/career-technology/basic-7.curriculum.json"
     },
     {
@@ -88,7 +96,7 @@
       "level": "JHS 2",
       "subject": "Career Technology",
       "notes_mode": "exam",
-      "period_minutes": 40,
+      "period_minutes": 60,
       "taxonomy": "jhs/career-technology/basic-8.curriculum.json"
     },
     {
@@ -96,7 +104,7 @@
       "level": "JHS 3",
       "subject": "Career Technology",
       "notes_mode": "exam",
-      "period_minutes": 40,
+      "period_minutes": 60,
       "taxonomy": "jhs/career-technology/basic-9.curriculum.json"
     },
     {
@@ -104,7 +112,7 @@
       "level": "JHS 1",
       "subject": "Career Technology",
       "notes_mode": "exam",
-      "period_minutes": 40,
+      "period_minutes": 60,
       "taxonomy": "jhs/career-technology/jhs-1.curriculum.json"
     },
     {
@@ -112,7 +120,7 @@
       "level": "JHS 2",
       "subject": "Career Technology",
       "notes_mode": "exam",
-      "period_minutes": 40,
+      "period_minutes": 60,
       "taxonomy": "jhs/career-technology/jhs-2.curriculum.json"
     },
     {
@@ -120,7 +128,7 @@
       "level": "JHS 3",
       "subject": "Career Technology",
       "notes_mode": "exam",
-      "period_minutes": 40,
+      "period_minutes": 60,
       "taxonomy": "jhs/career-technology/jhs-3.curriculum.json"
     },
     {
@@ -128,7 +136,7 @@
       "level": "JHS 1",
       "subject": "Religious and Moral Education",
       "notes_mode": "exam",
-      "period_minutes": 40,
+      "period_minutes": 60,
       "taxonomy": "jhs/religious-and-moral-education/jhs-1.curriculum.json"
     },
     {
@@ -136,7 +144,7 @@
       "level": "JHS 2",
       "subject": "Religious and Moral Education",
       "notes_mode": "exam",
-      "period_minutes": 40,
+      "period_minutes": 60,
       "taxonomy": "jhs/religious-and-moral-education/jhs-2.curriculum.json"
     },
     {
@@ -144,7 +152,7 @@
       "level": "JHS 3",
       "subject": "Religious and Moral Education",
       "notes_mode": "exam",
-      "period_minutes": 40,
+      "period_minutes": 60,
       "taxonomy": "jhs/religious-and-moral-education/jhs-3.curriculum.json"
     },
     {
@@ -152,7 +160,7 @@
       "level": "JHS 1",
       "subject": "Social Studies",
       "notes_mode": "exam",
-      "period_minutes": 40,
+      "period_minutes": 60,
       "taxonomy": "jhs/social-studies/jhs-1.curriculum.json"
     },
     {
@@ -160,7 +168,7 @@
       "level": "JHS 3",
       "subject": "Social Studies",
       "notes_mode": "exam",
-      "period_minutes": 40,
+      "period_minutes": 60,
       "taxonomy": "jhs/social-studies/jhs-3.curriculum.json"
     },
      {
@@ -168,7 +176,7 @@
       "level": "JHS 1",
       "subject": "Integrated Science",
       "notes_mode": "exam",
-      "period_minutes": 40,
+      "period_minutes": 60,
       "taxonomy": "jhs/integrated-science/basic-seven.curriculum.json"
     }
   ]
