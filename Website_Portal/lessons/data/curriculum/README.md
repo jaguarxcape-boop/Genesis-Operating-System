@@ -9,6 +9,7 @@ curriculum/
   index.json                   # every released set (department + file paths)
   upper-primary/
     creative-arts/basic-4.curriculum.json, basic-5.*, basic-6.*
+    english-language/basic-5.curriculum.json
     mathematics/basic-4.curriculum.json, basic-5.curriculum.json
     science/basic-5.curriculum.json + basic-5.content.json
   jhs/

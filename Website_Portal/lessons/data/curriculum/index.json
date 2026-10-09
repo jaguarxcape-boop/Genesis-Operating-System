@@ -16,7 +16,7 @@
       "subject": "Creative Arts",
       "notes_mode": "written",
       "period_minutes": 60,
-      "taxonomy": "upper-primary/english/basic-five.curriculum.json"
+      "taxonomy": "upper-primary/creative-arts/basic-5.curriculum.json"
     },
     {
       "department": "UPPER_PRIMARY",
@@ -24,7 +24,7 @@
       "subject": "English Language",
       "notes_mode": "written",
       "period_minutes": 60,
-      "taxonomy": "upper-primary/english/basic-five.curriculum.json"
+      "taxonomy": "upper-primary/english-language/basic-5.curriculum.json"
     },
     {
       "department": "UPPER_PRIMARY",

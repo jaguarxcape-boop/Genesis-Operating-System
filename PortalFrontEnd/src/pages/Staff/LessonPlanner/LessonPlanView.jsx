@@ -126,6 +126,7 @@ function EditableBlock({
   listClass = 'learner-note-points',
   multiline = true,
   editorClassName = '',
+  formatActionList = false,
 }) {
   const value = editor.value(path, fallback);
 
@@ -141,7 +142,15 @@ function EditableBlock({
     );
   }
 
-  return <RichText value={value} paragraphClass={paragraphClass} listClass={listClass} />;
+  const isActivity = formatActionList || paragraphClass === 'activity-text';
+  return (
+    <RichText
+      value={value}
+      paragraphClass={paragraphClass}
+      listClass={isActivity ? 'activity-action-list' : listClass}
+      formatActionList={isActivity}
+    />
+  );
 }
 
 /**

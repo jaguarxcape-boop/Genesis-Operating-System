@@ -201,10 +201,12 @@ EDITABLE_SCALAR_PATHS = (
     'exemplar_lessons[*].phases.phase_3_reflection.duration',
     'exemplar_lessons[*].phases.phase_3_reflection.summary_plenary',
     'exemplar_lessons[*].differentiation.remedial_support',
-    'exemplar_lessons[*].differentiation.extension_activities',
+    'lesson_overview.sub_strand',
 )
 
 EDITABLE_LIST_PATHS = (
+    'lesson_overview.performance_indicators',
+    'lesson_overview.core_competencies',
     'phases.class_exercises',
     'phases.phase_3_reflection.formative_assessment_questions',
     'phases.phase_3_reflection.homework_or_project',
