@@ -1,0 +1,496 @@
+{
+  "subject": "Mathematics",
+  "level": "Basic 1",
+  "strands": [
+    {
+      "code": "B1.1",
+      "name": "NUMBER",
+      "sub_strands": [
+        {
+          "code": "B1.1.1",
+          "name": "Number: Counting, Representation, Cardinality & Ordinality",
+          "content_standards": [
+            {
+              "code": "B1.1.1.1",
+              "description": "Describe numbers and the relationship between numbers 0 to 100",
+              "indicators": [
+                {
+                  "code": "B1.1.1.1.1",
+                  "description": "Use number names, counting sequences and how to count to find out “how many?”",
+                  "core_competencies": [
+                    "Problem Solving Skills",
+                    "Critical Thinking",
+                    "Justification of Ideas",
+                    "Collaborative Learning",
+                    "Personal Development and Leadership",
+                    "Attention to Precision",
+                    "Cultural Identity"
+                  ],
+                  "exemplars": [
+                    "Count by 1s (forwards and backwards) between two given numbers between 0 and 100; or by 2s and 10s; Identify and correct errors or omissions in counting or skip counting sequences",
+                    "Count to answer “how many?” questions about as many as 100 objects arranged in a line, a grid or a circle; Show that the count of a group of up to 100 objects does not change regardless of the order in which the objects are counted or the arrangement of the objects",
+                    "Estimate the number of objects in a small group (up to 100) and describe the estimation strategy used; Select an appropriate estimate among all those given for a group of up to 100 objects and justify the choice",
+                    "Represent the number of objects in a group with a written numeral 0 to 100. Use ordinal numbers to describe the position of objects up to 10th place"
+                  ]
+                },
+                {
+                  "code": "B1.1.1.1.2",
+                  "description": "Identify numbers in different positions around a given number (0 – 100)",
+                  "core_competencies": [
+                    "Problem Solving skills",
+                    "Critical Thinking",
+                    "Justification of Ideas",
+                    "Collaborative Learning",
+                    "Personal Development and Leadership Attention to Precision"
+                  ],
+                  "exemplars": [
+                    "Display a number chart with numbers multiples of say 4 between 0 and 100 and have learners identify numbers in different positions around a given number. Put learners in convenient groups and give each group a number grid and have them identify numbers in different positions around a chosen number. 4 8 1 16 18 11 28 44 69 67 76 96"
+                  ]
+                },
+                {
+                  "code": "B1.1.1.1.3",
+                  "description": "Use number names and non-standard units for measuring (lengths and volumes) to count to find out “how long or how much?”…up to 100",
+                  "core_competencies": [],
+                  "exemplars": [
+                    "Have learners use their feet, hand-span and referent materials to find how long a table, window and door frames are etc., by counting the number of times their feet, hand-span and referent materials are able to do this",
+                    "Have learners use empty containers such as bottles, cups etc. to determine the capacity of other bigger containers by counting to find how much (the number of times) the bottles, cups etc. are able to do this"
+                  ]
+                },
+                {
+                  "code": "B1.1.1.1.4",
+                  "description": "Use comparative language to describe the relationship between quantities/numbers up to 100 using place value and the number line",
+                  "core_competencies": [
+                    "Problem Solving skills",
+                    "Critical Thinking",
+                    "Justification of Ideas",
+                    "Collaborative Learning",
+                    "Personal Development and Leadership Attention to Precision"
+                  ],
+                  "exemplars": [
+                    "Use 1-to-1 correspondence or matching to solve problems that involve comparing 2 sets having between 1 to 100 objects and explain how he/she solved the problem (finding which set has more or less, which groups have the same as)",
+                    "Use the terms \"more than\", \"less than\" or \"the same as\" when comparing two groups having between1 to 100 objects",
+                    "Put groups between 1 to 50 objects in increasing or decreasing order and justify his/her answer or explain what he/she did to find the answer",
+                    "Identify numbers and groups of objects that are that are 1 more or less than a number (for numbers 1 to 100 E.g. 5 Use the number line to compare and order whole numbers from 0 to 100"
+                  ]
+                },
+                {
+                  "code": "B1.1.1.1.5",
+                  "description": "Represent the comparison of two number up to 100 using the symbols “>, < or =”",
+                  "core_competencies": [
+                    "Problem Solving skills",
+                    "Critical Thinking",
+                    "Justification of Ideas",
+                    "Collaborative Learning",
+                    "Personal Development and Leadership Attention to Precision"
+                  ],
+                  "exemplars": [
+                    "Use the terms \"more than\", \"less than\" or \"the same as\" when comparing two numbers between1 to 50.",
+                    "Use the symbols \">\", \"< \" or \"=\" when comparing two numbers between1 to 50"
+                  ]
+                },
+                {
+                  "code": "B1.1.1.1.6",
+                  "description": "Describe the relationship between quantities/numbers up to 100",
+                  "core_competencies": [
+                    "Problem Solving Skills",
+                    "Critical Thinking",
+                    "Justification of Ideas",
+                    "Collaborative Learning",
+                    "Personal Development and Leadership Attention to Precision"
+                  ],
+                  "exemplars": [
+                    "Use one-to-one correspondence, matching or counting to identify whether the number of objects in one group of up to 20 objects is greater than, less than or equal to the number of objects in another; describe the relationship between the two groups or numerals using the terms greater than, less than, or equal to",
+                    "Build a group that has more than, less than, or the same number as a given set",
+                    "Demonstrate an understanding of the relative size of numbers up to 100 by: - Order groups of 1 to 20 objects and then a small set of numerals between 1 and 20, and justifying the arrangement - Describe the relative size of numbers up to 100 (i.e., say whether one number is a lot or a little bigger or smaller than another, or 5 more than another number); - Place given numerals between 0 and 50 on a number line that has 0, 5 10 and 20 indicated as benchmarks - Act out and solving problems (pictures and words) that involve comparing quantities (i.e., Johnson has 3 mangoes, Adwoa has 7. what can you say?)"
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "code": "B1.1.2",
+          "name": "Number Operations (Addition, Subtraction, Multiplication and Division)",
+          "content_standards": [
+            {
+              "code": "B1.1.2.1",
+              "description": "Develop a conceptual understanding of addition and subtraction",
+              "indicators": [
+                {
+                  "code": "B1.1.2.1.1",
+                  "description": "Demonstrate understanding of addition as joining and finding how many altogether and subtraction as separating and finding how many left; numbers 0 to 20",
+                  "core_competencies": [
+                    "Problem Solving Skills",
+                    "Critical Thinking",
+                    "Justification of Ideas",
+                    "Collaborative learning",
+                    "Personal Development and Leadership Attention to Precision",
+                    "Cultural Identity"
+                  ],
+                  "exemplars": [
+                    "Acting out a given story problem presented orally. For instance, - Sena has 8 bottle caps. She takes 5 more bottle caps from Kofi. How many bottle caps does Sena now have? - Kojo has 15 pencils. He gave 7 to Ato. How many pencils are left?  Indicating if the scenario in a story problem represents an addition or a subtraction and justifying the answer",
+                    "Creating a story problem for subtraction or addition or for a given number sentence (+ and – within 20) - Daniel’s family have 6 electric bulbs in the house. Two of the bulbs are not working. How many bulbs can Daniel’s family use?"
+                  ]
+                }
+              ]
+            },
+            {
+              "code": "B1.1.2.2",
+              "description": "Demonstrate an understanding of the concept of equality",
+              "indicators": [
+                {
+                  "code": "B1.1.2.2.1",
+                  "description": "Use objects and pictorial models to solve word problems involving joining, separating and comparing sets within 20 and unknowns as any one of terms in problems such as 9 +7 = [], 13 +[] =19 and 14-[]=3.",
+                  "core_competencies": [
+                    "Problem Solving Skills",
+                    "Critical Thinking",
+                    "Justification of Ideas",
+                    "Collaborative learning",
+                    "Attention to Precision"
+                  ],
+                  "exemplars": [
+                    "Explaining that = means “the same as’ - Identifying if two quantities or groups of objects are equal or not and justifying answers - Using the symbol = to record equal relationships (e.g., 3 = or + = ) - Representing a pictorial or concrete equality in symbolic form (e.g., represent + = as 3 + 2 = 5)",
+                    "Use a symbol ( ____ ) to represent the unknown in an addition or subtraction statement."
+                  ]
+                },
+                {
+                  "code": "B1.1.2.2.2",
+                  "description": "Use relationship between addition and subtraction to demonstrate understanding of equality for numbers within 20",
+                  "core_competencies": [
+                    "Problem Solving Skills",
+                    "Critical Thinking",
+                    "Justification of Ideas",
+                    "Collaborative Learning",
+                    "Personal Development and Leadership Attention to Precision"
+                  ],
+                  "exemplars": [
+                    "Demonstrate an understanding of the relationship between addition and subtraction by: transforming a subtraction as an equivalent addition and vice versa (For example, subtracting eight from 10 (10 – 8) is the same as identifying the number that must be added to 8 to make 10) 10 − 8 = What? Means 8 + What? = 10"
+                  ]
+                },
+                {
+                  "code": "B1.1.2.2.3",
+                  "description": "Generate and solve word problem situations when given a number sentence involving addition and subtraction of numbers within 20 E.g. Write addition and subtraction problems, learners in their groups discuss and generate word problems to match the number sentences",
+                  "core_competencies": [
+                    "Problem Solving Skills",
+                    "Critical Thinking",
+                    "Justification of Ideas",
+                    "Collaborative Learning",
+                    "Personal Development and Leadership Attention to Precision"
+                  ],
+                  "exemplars": []
+                }
+              ]
+            },
+            {
+              "code": "B1.1.2.3",
+              "description": "Demonstrate fluency with addition and subtraction- relationships",
+              "indicators": [
+                {
+                  "code": "B1.1.2.3.1",
+                  "description": "Use strategies for solving basic addition facts (and Learners develop: related subtraction fact) to10. Problem Solving Skills; Critical Thinking; Justification of Ideas; Collaborative Learning; Personal Development and Leadership Attention to Precision (Note: The focus is on developing strategies to find answers, not memorising number facts. That comes in P2 and P3)",
+                  "core_competencies": [],
+                  "exemplars": [
+                    "Naming the number that is 1 more, 2 more, 1 less, or 2 less than a number given by the teacher or another pupil (for numbers up to 20 only)",
+                    "Naming the double of a number to 10",
+                    "Identifying 10 more or less than a number between 0 and 20, and eventually between 0 and 100",
+                    "Identifying combinations to 5 or 10 (i.e., given a number, quickly identify how many more must be added to get 5 or 10)"
+                  ]
+                }
+              ]
+            },
+            {
+              "code": "B1.1.2.4",
+              "description": "Apply strategies for adding and subtracting to 20",
+              "indicators": [
+                {
+                  "code": "B1.1.2.4.2",
+                  "description": "Solve one-step word problems involving addition and subtraction within 20 using a variety of strategies",
+                  "core_competencies": [
+                    "Problem Solving Skills",
+                    "Critical Thinking",
+                    "Justification of Ideas",
+                    "Collaborative Learning",
+                    "Personal Development and Leadership Attention to Precision"
+                  ],
+                  "exemplars": [
+                    "Use a variety of strategies (objects, drawings, mental strategies, counting on, doubles etc.) to solve addition word problems to 20 involving adding to, putting together – and with unknowns in all positions. - Ama has 10 mangoes and receives 3 more mangoes. How many mangoes does she have altogether?",
+                    "Use a variety of strategies (objects, drawings, mental strategies, counting down, etc.) to solve subtraction word problems to 20 involving taking from, taking apart and comparing – and with unknowns in all positions. - Kojo has 15 pencils. He gave 7 to Ato. How many pencils are left? - Kafui had 5 pencils. Kwame had 3 pencils. How many more pencils did Kafui have than Kwame?"
+                  ]
+                },
+                {
+                  "code": "B1.1.2.4.1",
+                  "description": "Use counting on, counting down and missing addend strategies for adding and subtracting within 20",
+                  "core_competencies": [
+                    "Problem Solving Skills",
+                    "Critical Thinking",
+                    "Justification of Ideas",
+                    "Collaborative Learning",
+                    "Personal Development and Leadership Attention to Precision"
+                  ],
+                  "exemplars": [
+                    "Relating counting to addition (i.e., recognizing that adding 2 is the same as counting on 2)",
+                    "Counting on (i.e., for 5 + 3, start at 5 and count on 3 places… 6, 7, 8. The answer is 8.)",
+                    "\"Making 10s\" (i.e., if 7 + 2 + 3, do 7 + 3 = 10 first then add 2. The answer is 12. Or if given 7 + 2 + 3, change the order of the addends to 7 + 3 + 2 to produce combinations that add to 10; Or if given 2 + 6 + 4, add the two last addends first to produce 2 + 6 + 4 = 2 + 10 = 12 Or if given 8 + 3, change question to 8 + 2 + 1 = 10 + 1 = 11)",
+                    "\"Making doubles\" (i.e., if 5 + 4, do 4 + 4 = 8 then add 1. The answer is 9. Or if given 6 + 7, change question to 6 + 6, which give 12 then add 1. The answer is 13).",
+                    "Relating subtraction to counting down (i.e., Recognizing that subtracting 3 is the same as counting down 3) (i.e., for 15 - 3, start at 15 and count on 3 places… 14, 13, 12. The answer is 12.)",
+                    "Relating subtraction to comparison or finding the difference (Recognizing that subtracting 5 from 8 is the same as ‘5 is how many less than 8; or ‘8 is how many more than 5;",
+                    "\"Using addition to subtract\" or re-writing as addition sentence and finding the missing addend (i.e., if given 7 - __ = 5, change the question to the addition 5 + ___ = 7. The answer is 2, so 7 - 2 = 5."
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "code": "B1.1.3",
+          "name": "Fractions",
+          "content_standards": [
+            {
+              "code": "B1.1.3.1",
+              "description": "Develop an understanding of halves using concrete and pictorial representations [Exclude notation here]",
+              "indicators": [
+                {
+                  "code": "B1.1.3.1.1",
+                  "description": "Understand the fraction one-half as the quantity obtained by taking 1 part when a whole is partitioned into two equal parts",
+                  "core_competencies": [
+                    "Problem Solving Skills",
+                    "Critical Thinking",
+                    "Justification of Ideas",
+                    "Collaborative Learning",
+                    "Personal Development and Leadership Attention to Precision"
+                  ],
+                  "exemplars": [
+                    "Use concrete objects to explain the fraction half as the quantity obtained by taking 1 part when a whole object is partitioned into two equal parts",
+                    "Use pictorial representations to explain the fraction half as the quantity obtained by taking 1 part when a whole object is partitioned into two equal parts",
+                    "Use pictorial representations to help learners sort One whole one half fractions into those that are halves and those that are not halves"
+                  ]
+                },
+                {
+                  "code": "B1.1.3.1.2",
+                  "description": "Count in halves using concrete and pictorial representations of halves",
+                  "core_competencies": [
+                    "Problem Solving Skills",
+                    "Critical Thinking",
+                    "Justification of Ideas",
+                    "Collaborative Learning",
+                    "Personal Development and Leadership Attention to Precision"
+                  ],
+                  "exemplars": [
+                    "Show several halves of concrete objects (like half oranges, half piece of stick, half piece of card, etc. and have them count them in halves (using the language one-half, two-halves, three-halves, etc.)",
+                    "Show learners several pictorial representations of halves and have them count (using the language one-half, two-halves, three-halves, etc.)"
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "code": "B1.1.4",
+          "name": "Money",
+          "content_standards": [
+            {
+              "code": "B1.1.4.1",
+              "description": "Identify coins, their values and the relationships among them in order to recognize the need for monetary transactions",
+              "indicators": [
+                {
+                  "code": "B1.1.4.1.1",
+                  "description": "Recognise Ghanaian coins by name, including one pesewa, five pesewas, ten pesewas, twenty pesewas, fifty pesewas and one cedi by value and describe the relationship among them",
+                  "core_competencies": [
+                    "Problem Solving Skills",
+                    "Critical Thinking",
+                    "Justification of Ideas",
+                    "Collaborative Learning",
+                    "Personal Development and Leadership Attention to Precision",
+                    "Cultural Identity and Global Citizenship"
+                  ],
+                  "exemplars": [
+                    "Display the various coins currently being used for transaction in Ghana and initiate discussion on the need for monetary transaction. Learners touch feel and say the features of each coin",
+                    "Introduce the one pesewa, five pesewas, ten pesewas, twenty pesewas, fifty pesewa and guide learners learn to identify and recognize the money by name and value",
+                    "State the relationship between 2p and 10p; 5p and 10p; 2p and 20p; 1p and ¢1, 10p and ¢1"
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "code": "B1.2",
+      "name": "Algebra",
+      "sub_strands": [
+        {
+          "code": "B1.2.1",
+          "name": "Patterns and Relationship",
+          "content_standards": [
+            {
+              "code": "B1.2.1.1",
+              "description": "Recognize, create, extend and describe non- numerical and simple numerical patterns.",
+              "indicators": [
+                {
+                  "code": "B1.2.1.1.1",
+                  "description": "Demonstrate an understanding of repeating patterns with 2 to 4 repeating elements",
+                  "core_competencies": [
+                    "Problem Solving Skills",
+                    "Critical Thinking",
+                    "Justification of Ideas",
+                    "Collaborative Learning",
+                    "Personal Development and Leadership Attention to Precision",
+                    "Cultural Identity and Global Citizenship"
+                  ],
+                  "exemplars": [
+                    "Identifying, duplicating, extending or creating a simple - number patterns (1, 2, 3, 4, 1, 2, 3, 4… ___) with 2 to 4 repeating elements, - shape patterns (e.g. ★ ★ ...) with 2 to 4 repeating elements, - sound (clap, clap, snap, snap, clap, clap, snap, snap…) with 2 to 4 repeating elements, or - action patterns (stand up, sit down, clap, stand up, sit down, clap…) with 2 to 4 repeating elements. -",
+                    "Identifying and describing errors or missing elements in number, shape, sound or action patterns with 2 to 4 repeating elements (e.g., - - 2 4 6 2 ___ 6)",
+                    "Representing a repeating sound or number pattern as shape pattern or vice versa (e.g., represent 1, 2, 1, 2 as clap, snap, clap, snap or as ★ ★ )",
+                    "Identifying and describing patterns in and outside the classroom (in a song, in a fabric, etc.) For instance, use patterns in Kente as examples of repeating patterns."
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "code": "B1.3",
+      "name": "GEOMETRY AND MEASUREMENT",
+      "sub_strands": [
+        {
+          "code": "B1.3.1",
+          "name": "2D and 3D Shapes",
+          "content_standards": [
+            {
+              "code": "B1.3.1.1",
+              "description": "Analyse attributes of two- dimensional shapes and three-dimensional objects to develop general concept about their properties.",
+              "indicators": [
+                {
+                  "code": "B1.3.1.1.1",
+                  "description": "Distinguish between attributes that define a two- dimensional figure or three-dimensional figure and attributes that do not define the shape Display 2D cut out shapes and 3D objects and have learners:",
+                  "core_competencies": [
+                    "Problem Solving Skills",
+                    "Critical Thinking",
+                    "Justification of Ideas",
+                    "Collaborative Learning",
+                    "Personal Development and Leadership Attention to Precision",
+                    "Cultural Identity and Global Citizenship"
+                  ],
+                  "exemplars": [
+                    "Identify 2D shapes (triangles, squares, rectangles, circles) on the surfaces of 3D objects (cubes, cylinders, spheres, rectangular prisms) in the classroom or beyond; Identify what features define a shape or an object (e.g. triangles are closed and have three sides) and other features (colour, orientation or size)",
+                    "Sort a given set of 2D shapes and 3D objects using a given single feature or criteria (size, shape, etc.) and explain the sorting rule, feature or criteria used to sort them; Describe the difference between two given pre-sorted sets of familiar 3D objects or 2D shapes and the feature or criteria used to sort them",
+                    "Identify 3D objects in the environment that have parts similar to a given 2D shape (e.g., find the parts of a can or bucket that are similar to a circle)",
+                    "Create a composite 2D shape from 2D shapes (i.e., build a new shape using triangle, circles, rectangles, or squares, or build a rectangle using squares or a square using triangles etc.) and describe it. (Make several of the logic block set below with card or plywood and paint them)"
+                  ]
+                },
+                {
+                  "code": "B1.3.1.1.2",
+                  "description": "Identify three-dimensional shapes, including spheres ones, cylinders, rectangular prisms (including cubes), and triangular prisms and describe their attributes using formal geometric language",
+                  "core_competencies": [
+                    "Problem Solving Skills",
+                    "Critical Thinking",
+                    "Justification of Ideas",
+                    "Collaborative Learning",
+                    "Personal Development and Leadership Attention to Precision"
+                  ],
+                  "exemplars": [
+                    "Sort a given set of 3D shapes using a given single feature or criteria (size, shape, etc.) and explain the sorting rule, feature or criteria used to sort them",
+                    "Describe the difference between two given pre-sorted sets of familiar 3D shapes and the feature"
+                  ]
+                },
+                {
+                  "code": "B1.3.1.1.3",
+                  "description": "Identify two-dimensional shapes, including circles, triangles, rectangles and squares as special rectangles, rhombuses and hexagons and describe their attributes using formal geometric language",
+                  "core_competencies": [
+                    "Problem Solving Skills",
+                    "Critical Thinking",
+                    "Justification of Ideas",
+                    "Collaborative Learning",
+                    "Personal Development and Leadership Attention to Precision"
+                  ],
+                  "exemplars": [
+                    "Sort a given set of 2D shapes using a given single feature or criteria (size, shape, etc.) and explain the sorting rule, feature or criteria used to sort them",
+                    "Describe the difference between two given pre-sorted sets of familiar 2D shapes and the feature"
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "code": "B1.3.3",
+          "name": "Measurement – Length, Mass and Capacity",
+          "content_standards": [
+            {
+              "code": "B1.3.3.1",
+              "description": "Demonstrate an understanding of Measurement",
+              "indicators": [
+                {
+                  "code": "B1.3.3.1.1",
+                  "description": "Develop an understanding of measuring as a process of comparing pairs of items using words such as smaller, longer, thinner, heavier, bigger etc.",
+                  "core_competencies": [
+                    "Problem Solving Skills",
+                    "Critical Thinking",
+                    "Justification of Ideas",
+                    "Collaborative Learning",
+                    "Personal Development and Leadership Attention to Precision",
+                    "Cultural Identity"
+                  ],
+                  "exemplars": [
+                    "Learners bring together pairs of objects on the same flat surface to compare to find out which is taller"
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "code": "B1.4",
+      "name": "Data",
+      "sub_strands": [
+        {
+          "code": "B1.4.1",
+          "name": "Data Collection, Organisation, Interpretation, Presentation and Analysis",
+          "content_standards": [
+            {
+              "code": "B1.4.1.1",
+              "description": "Organise, represent and interpret data",
+              "indicators": [
+                {
+                  "code": "B1.4.1.1.1",
+                  "description": "Organise and represent (using pictures/objects) data with up to three categories.",
+                  "core_competencies": [
+                    "Problem Solving Skills",
+                    "Critical Thinking",
+                    "Justification of Ideas",
+                    "Collaborative Learning",
+                    "Personal Development and Leadership Attention to Precision"
+                  ],
+                  "exemplars": [
+                    "Have a picture of learners in front of the class and ask the learners to use two different pictures/objects to represent the number of males and females. Repeat with pictures of animals",
+                    "Using a one-to-one correspondence to solve simple problems (i.e. how many altogether, how many more or less) problems requiring interpretation of the concrete representation of pictures as in E.g. 1 above"
+                  ]
+                },
+                {
+                  "code": "B1.4.1.1.2",
+                  "description": "Organise a given set of data into three categories, find the total number of data points and determine how many are in each category and compare the number in any two category",
+                  "core_competencies": [
+                    "Problem Solving Skills",
+                    "Critical Thinking",
+                    "Justification of Ideas",
+                    "Collaborative Learning",
+                    "Personal Development and Leadership Attention to Precision"
+                  ],
+                  "exemplars": [
+                    "Learners use tally charts with data relevant to their daily lives (e.g. favourite drinks, eye colour , pets etc) to analyze and compare data in a picture graph",
+                    "Learners construct pictures graphs in groups as well as individually based on data given them"
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

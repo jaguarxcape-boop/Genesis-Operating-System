@@ -12,15 +12,20 @@ export default function PublicLessonPlanner() {
 
   return (
     <div className={`public-planner-root ${theme}`}>
-      {/* Minimal Public Brand Header */}
+      {/* Unified Brand Header */}
       <header className="public-planner-header no-print">
         <div className="public-planner-header-left">
           <Link to="/" className="public-planner-logo-link" title="Genesis OS Home">
-            <GenesisLogo height="38px" width="auto" theme={theme} />
+            <GenesisLogo height="34px" width="auto" theme={theme} />
           </Link>
-          <div className="public-planner-badge-pill">
-            <Sparkles size={14} className="text-amber-400" />
-            <span>NaCCA Curriculum Engine</span>
+
+          <div className="public-planner-header-divider" aria-hidden="true" />
+
+          <div className="public-planner-title-block">
+            <h1 className="public-hero-title">NaCCA Lesson Plan Studio</h1>
+            <p className="public-hero-subtitle">
+              Authoritative, curriculum-grounded lesson notes and learner study materials for Ghanaian Basic Schools.
+            </p>
           </div>
         </div>
 
@@ -45,33 +50,6 @@ export default function PublicLessonPlanner() {
         </div>
       </header>
 
-      {/* Hero Strip */}
-      <div className="public-planner-hero no-print">
-        <div className="public-planner-hero-content">
-          <div className="hero-pills-row">
-            <span className="hero-feature-pill hero-feature-pill--gold">
-              <span className="dot dot-gold"></span>
-              GES & NaCCA 2019 Aligned
-            </span>
-            <span className="hero-feature-pill hero-feature-pill--blue">
-              <span className="dot dot-blue"></span>
-              3-Phase Weekly Lesson Notes
-            </span>
-            <span className="hero-feature-pill hero-feature-pill--emerald">
-              <span className="dot dot-emerald"></span>
-              Word & Print Export
-            </span>
-          </div>
-
-          <div className="hero-title-row">
-            <h1 className="public-hero-title">NaCCA Lesson Plan Studio</h1>
-            <p className="public-hero-subtitle">
-              Authoritative, curriculum-grounded lesson notes and learner study materials for Ghanaian Basic Schools.
-            </p>
-          </div>
-        </div>
-      </div>
-
       {/* Main Content Workspace */}
       <main className="public-planner-main">
         <div className="public-planner-shell">
@@ -82,10 +60,9 @@ export default function PublicLessonPlanner() {
       {/* Minimal Footer */}
       <footer className="public-planner-footer no-print">
         <p>
-          Authoritative Ghanaian Curriculum Planning grounded in NaCCA 2019 / GES standards • Built by{' '}
-          <a href="https://genesisos.com" target="_blank" rel="noopener noreferrer">
-            Genesis OS
-          </a>
+          Built with {`♥`} by
+          GenesisOs
+
         </p>
       </footer>
     </div>

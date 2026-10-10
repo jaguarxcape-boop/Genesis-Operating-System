@@ -1,0 +1,2186 @@
+{
+  "subject": "English Language",
+  "level": "Basic 4",
+  "strands": [
+    {
+      "code": "B4.1",
+      "name": "ORAL LANGUAGE",
+      "sub_strands": [
+        {
+          "code": "B4.1.1",
+          "name": "Songs",
+          "content_standards": [
+            {
+              "code": "B4.1.1.1",
+              "description": "Demonstrate understanding of variety of songs",
+              "indicators": [
+                {
+                  "code": "B4.1.1.1.1",
+                  "description": "Listen attentively to songs and sing them with appropriate stress, rhythm and actions",
+                  "core_competencies": [
+                    "Communication and Collaboration",
+                    "Cultural Identity and Global Citizenship"
+                  ],
+                  "exemplars": [
+                    "Identify a variety of familiar songs from learners' background[cite: 2].",
+                    "Lead learners to sing the songs with appropriate stress, rhythm and intonation[cite: 2]."
+                  ]
+                },
+                {
+                  "code": "B4.1.1.1.2",
+                  "description": "Identify and discuss values in songs",
+                  "core_competencies": [
+                    "Creativity and Innovation"
+                  ],
+                  "exemplars": [
+                    "Select suitable songs for listening, singing/recitation from learners' background, e.g. National Anthem, National Pledge[cite: 2].",
+                    "After they have listened to the songs and also sang them, lead them to identify and discuss the values in the songs[cite: 2]."
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "code": "B4.1.3",
+          "name": "Poems",
+          "content_standards": [
+            {
+              "code": "B4.1.3.1",
+              "description": "Appreciate poems and other pieces of literary materials",
+              "indicators": [
+                {
+                  "code": "B4.1.3.1.1",
+                  "description": "Recite poems with stress, rhythm and actions and interpret them in own their words",
+                  "core_competencies": [
+                    "Communication and Collaboration",
+                    "Personal Development and Leadership",
+                    "Creativity and Innovation"
+                  ],
+                  "exemplars": [
+                    "Perform a short poem as learners listen and observe[cite: 3].",
+                    "Teach the key words in the poem in context[cite: 3].",
+                    "Have them read it in small groups, pairs and individually[cite: 3].",
+                    "Emphasise correct stress and rhythm[cite: 3]."
+                  ]
+                },
+                {
+                  "code": "B4.1.3.1.2",
+                  "description": "Identify and discuss values in poems",
+                  "core_competencies": [
+                    "Communication and Collaboration",
+                    "Cultural Identity and Global Citizenship"
+                  ],
+                  "exemplars": [
+                    "Have learners recite the poem learnt[cite: 3].",
+                    "Put them in groups to discuss the values in the poem[cite: 3].",
+                    "Have groups share their views with the whole class[cite: 3].",
+                    "Engage learners in recitation for mastery[cite: 3]."
+                  ]
+                },
+                {
+                  "code": "B4.1.3.1.3",
+                  "description": "Compose four-line poems",
+                  "core_competencies": [
+                    "Creativity and Innovation"
+                  ],
+                  "exemplars": [
+                    "Explain the task[cite: 3].",
+                    "Guide learners with examples to choose a suitable topic and contribute suitable lines to it[cite: 3].",
+                    "Write learner's contributions to the topic on the board[cite: 3].",
+                    "Re-arrange sentences in a logical order to form a simple poem[cite: 3].",
+                    "In turns, learners read the poem for enjoyment[cite: 3]."
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "code": "B4.1.4",
+          "name": "Story Telling",
+          "content_standards": [
+            {
+              "code": "B4.1.4.1",
+              "description": "Respond to stories",
+              "indicators": [
+                {
+                  "code": "B4.1.4.1.1",
+                  "description": "Retell stories sequentially, including key details",
+                  "core_competencies": [
+                    "Communication and Collaboration",
+                    "Creativity and Innovation",
+                    "Cultural Identity and Global Citizenship",
+                    "Personal Development and Leadership"
+                  ],
+                  "exemplars": [
+                    "Tell/read a suitable story to the class e.g. 'The Hawk and the Hen'[cite: 4].",
+                    "Learners retell the story in detail[cite: 4].",
+                    "Have learners identify the parts of the story as beginning part, middle part and ending part[cite: 4].",
+                    "Through questioning, have learners discuss the various parts of the story i.e. beginning, middle and ending[cite: 4].",
+                    "Put learners into groups to discuss the central message of the story[cite: 4]."
+                  ]
+                },
+                {
+                  "code": "B4.1.4.1.2",
+                  "description": "Tell own stories",
+                  "core_competencies": [
+                    "Communication and Collaboration",
+                    "Creativity and Innovation"
+                  ],
+                  "exemplars": [
+                    "Invite learners to tell their own stories to the class[cite: 4].",
+                    "Have the class discuss the elements in the stories told[cite: 4]."
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "code": "B4.1.5",
+          "name": "Dramatisation and Role Play",
+          "content_standards": [
+            {
+              "code": "B4.1.5.1",
+              "description": "Perform stories",
+              "indicators": [
+                {
+                  "code": "B4.1.5.1.1",
+                  "description": "Role-play a story/play",
+                  "core_competencies": [
+                    "Communication and Collaboration",
+                    "Personal Development and Leadership",
+                    "Critical Thinking and Problem Solving",
+                    "Creativity and Innovation"
+                  ],
+                  "exemplars": [
+                    "Select a suitable story/play learners have heard or read e.g., Ananse and the Black Pot[cite: 5].",
+                    "Have learners identify and discuss the characters and events/key issues in the play/story[cite: 5].",
+                    "Guide learners to role-play the key characters in specific scenes[cite: 5]."
+                  ]
+                }
+              ]
+            },
+            {
+              "code": "B4.1.5.2",
+              "description": "Talk about key issues in stories/sketches",
+              "indicators": [
+                {
+                  "code": "B4.1.5.2.1",
+                  "description": "Identify moral values in sketches and relate them to real life situations",
+                  "core_competencies": [
+                    "Critical Thinking and Problem Solving",
+                    "Communication and Collaboration",
+                    "Personal Development and Leadership"
+                  ],
+                  "exemplars": [
+                    "Have learners discuss the characters and events/key issues in the play[cite: 5].",
+                    "Put learners into groups or pairs depending on the number of characters in the play/drama, giving scenarios and creating dialogues[cite: 5].",
+                    "Have groups take turns to perform their sketch in front of the class[cite: 5].",
+                    "Lead the class with questions to talk about each sketch, what went well, moral values, and how they relate to life[cite: 5]."
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "code": "B4.1.6",
+          "name": "Conversation - Talking about Oneself, Family, People, Customs, Social/Cultural Values and Manners",
+          "content_standards": [
+            {
+              "code": "B4.1.6.1",
+              "description": "Use culturally acceptable language for communication",
+              "indicators": [
+                {
+                  "code": "B4.1.6.1.1",
+                  "description": "Describe/talk about objects, events, dates and time",
+                  "core_competencies": [
+                    "Communication and Collaboration",
+                    "Personal Development and Leadership",
+                    "Cultural Identity and Global Citizenship"
+                  ],
+                  "exemplars": [
+                    "Demonstrate the activity by describing a classroom object, table, school bag, or chair[cite: 6].",
+                    "Learners name familiar festivals and talk about when, why, and how they are celebrated[cite: 6].",
+                    "Learners state their birthdays/dates and write them down using format[cite: 6].",
+                    "Assist learners to revise telling the time using expressions like half past 8, quarter past 8, etc.[cite: 6].",
+                    "Provide a map of Ghana and assist learners to identify important places and talk about them[cite: 6]."
+                  ]
+                }
+              ]
+            },
+            {
+              "code": "B4.1.6.2",
+              "description": "Demonstrate positive listening and viewing attitudes and behaviour by showing attentiveness and understanding",
+              "indicators": [
+                {
+                  "code": "B4.1.6.2.1",
+                  "description": "Listen and view attentively and for a sustained period (e.g., look at the person speaking) and maintain eye contact",
+                  "core_competencies": [
+                    "Communication and Collaboration",
+                    "Personal Development and Leadership"
+                  ],
+                  "exemplars": [
+                    "Engage in a conversation with a learner on a topic e.g. 'Important Places in the District'[cite: 7].",
+                    "Repeat procedure in talking about regions/places, festivals, date, time, familiar objects[cite: 7]."
+                  ]
+                },
+                {
+                  "code": "B4.1.6.2.2",
+                  "description": "Listen and view for the entire duration of a text, a speech, a presentation, a video etc.",
+                  "core_competencies": [
+                    "Communication and Collaboration",
+                    "Personal Development and Leadership"
+                  ],
+                  "exemplars": [
+                    "Play a recorded speech by an important personality (e.g. the President) on a relevant topic[cite: 7].",
+                    "Each learner prepares a speech in an imagined or assumed position and delivers it in groups[cite: 7]."
+                  ]
+                }
+              ]
+            },
+            {
+              "code": "B4.1.6.3",
+              "description": "Use knowledge of language and communicative skills to participate in conversation",
+              "indicators": [
+                {
+                  "code": "B4.1.6.3.1",
+                  "description": "Engage in collaborative conversation on topics such as myself, family, personalities etc. with peers",
+                  "core_competencies": [
+                    "Communication and Collaboration"
+                  ],
+                  "exemplars": [
+                    "Model describing yourself: name, physical features, character, likes and dislikes[cite: 8].",
+                    "Select and describe a family member using relevant vocabulary[cite: 8].",
+                    "Guide learners to mention the name of the Regional Minister and political personalities[cite: 8].",
+                    "Ask learners to talk about their favourite personalities in sports, music, and what they like about them[cite: 8]."
+                  ]
+                },
+                {
+                  "code": "B4.1.6.3.2",
+                  "description": "Demonstrate turn taking in conversation on different topics and speak audibly, and express thoughts and feelings clearly",
+                  "core_competencies": [
+                    "Communication and Collaboration",
+                    "Personal Development and Leadership"
+                  ],
+                  "exemplars": [
+                    "Demonstrate turn taking with a learner[cite: 9].",
+                    "Learners in pairs take turns to talk about given topics in groups observing turn taking[cite: 9]."
+                  ]
+                },
+                {
+                  "code": "B4.1.6.3.3",
+                  "description": "Ask relevant questions to find out the opinion of others about a given topic",
+                  "core_competencies": [
+                    "Communication and Collaboration",
+                    "Critical Thinking and Problem Solving"
+                  ],
+                  "exemplars": [
+                    "Demonstrate the activity using a familiar topic[cite: 9].",
+                    "Learners ask and answer questions for clarification about what other learners say on a given topic[cite: 9]."
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "code": "B4.1.7",
+          "name": "Listening Comprehension",
+          "content_standards": [
+            {
+              "code": "B4.1.7.1",
+              "description": "Use appropriate skills and strategies to process meaning from texts",
+              "indicators": [
+                {
+                  "code": "B4.1.7.1.1",
+                  "description": "Construct meaning from texts based on knowledge of stress, rhythm and intonation",
+                  "core_competencies": [
+                    "Communication and Collaboration",
+                    "Personal Development and Leadership"
+                  ],
+                  "exemplars": [
+                    "Use various types of sentences/utterances to model stress, intonation, and rhythm[cite: 9].",
+                    "Ask learners to sing familiar songs clapping and tapping to the rhythm[cite: 9].",
+                    "Have learners listen to stories and identify examples of effective use of stress, rhythm and intonation[cite: 9]."
+                  ]
+                },
+                {
+                  "code": "B4.1.7.1.2",
+                  "description": "Make connections with events in narrative texts",
+                  "core_competencies": [
+                    "Communication and Collaboration",
+                    "Personal Development and Leadership",
+                    "Critical Thinking and Problem Solving"
+                  ],
+                  "exemplars": [
+                    "Learners retell the story e.g., in a chain[cite: 10].",
+                    "Guide learners to identify the events in the story[cite: 10].",
+                    "Put learners in small groups to discuss the events of the story and relate them to one another[cite: 10]."
+                  ]
+                },
+                {
+                  "code": "B4.1.7.1.3",
+                  "description": "Recognise and discuss moral lessons in a story",
+                  "core_competencies": [
+                    "Critical Thinking and Problem Solving",
+                    "Personal Development and Leadership"
+                  ],
+                  "exemplars": [
+                    "Through brainstorming, learners identify, discuss and evaluate moral lessons in narrative texts heard/read[cite: 10].",
+                    "Have them connect to the characters by relating them to real life experiences[cite: 10]."
+                  ]
+                },
+                {
+                  "code": "B4.1.7.1.4",
+                  "description": "Use background knowledge to aid in understanding and building new knowledge while listening to narrative texts",
+                  "core_competencies": [
+                    "Critical Thinking and Problem Solving",
+                    "Communication and Collaboration"
+                  ],
+                  "exemplars": [
+                    "Have learners listen to a narrative text[cite: 10].",
+                    "Learners in groups identify, discuss and relate the plot of the text to a familiar text[cite: 10].",
+                    "In groups, learners share what they have learnt in the text[cite: 10]."
+                  ]
+                },
+                {
+                  "code": "B4.1.7.1.5",
+                  "description": "Identify the main idea/gist and details of texts",
+                  "core_competencies": [
+                    "Critical Thinking and Problem Solving",
+                    "Communication and Collaboration"
+                  ],
+                  "exemplars": [
+                    "Have learners read short stories, newspaper cuttings[cite: 10].",
+                    "Guide them with examples to give the gist and details of the texts[cite: 10].",
+                    "Assist learners to identify themes from the various texts read or discussed, e.g. love, greed, honesty[cite: 10]."
+                  ]
+                },
+                {
+                  "code": "B4.1.7.1.7",
+                  "description": "Compare and contrast information (two or more ideas) from texts",
+                  "core_competencies": [
+                    "Communication and Collaboration",
+                    "Personal Development and Leadership",
+                    "Critical Thinking and Problem Solving"
+                  ],
+                  "exemplars": [
+                    "Guide learners to compare and contrast the content of different texts read/discussed, paying attention to differences and similarities[cite: 11]."
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "code": "B4.1.8",
+          "name": "Asking and Answering Questions",
+          "content_standards": [
+            {
+              "code": "B4.1.8.1",
+              "description": "Demonstrate understanding in asking and answering questions correctly",
+              "indicators": [
+                {
+                  "code": "B4.1.8.1.1",
+                  "description": "Use appropriate pronunciation and intonation in asking and answering questions",
+                  "core_competencies": [
+                    "Communication and Collaboration",
+                    "Personal Development and Leadership"
+                  ],
+                  "exemplars": [
+                    "Through role-play, learners ask questions such as: What is your name? How are you? Where do you live?[cite: 11].",
+                    "Guide learners to use appropriate pronunciation and rising/falling intonation[cite: 11]."
+                  ]
+                }
+              ]
+            },
+            {
+              "code": "B4.1.8.2",
+              "description": "Identify and use question tags correctly in speech",
+              "indicators": [
+                {
+                  "code": "B4.1.8.2.1",
+                  "description": "Use positive tags, negative tags and auxiliaries in speech",
+                  "core_competencies": [
+                    "Communication and Collaboration",
+                    "Digital Literacy"
+                  ],
+                  "exemplars": [
+                    "Discuss and explain what question tags are and give examples[cite: 12].",
+                    "Guide learners in oral practice to use positive and negative tags, e.g. You have a pen, don't you?[cite: 12].",
+                    "Use the internet to identify appropriate intonation in asking and answering questions[cite: 12]."
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "code": "B4.1.9",
+          "name": "Giving and Following Commands/ Instructions/Directions and Making and Responding to Requests",
+          "content_standards": [
+            {
+              "code": "B4.1.9.1",
+              "description": "Use verbs appropriately in commands, requests and directions in speech",
+              "indicators": [
+                {
+                  "code": "B4.1.9.1.1",
+                  "description": "Give and respond to commands, instructions and directions",
+                  "core_competencies": [
+                    "Communication and Collaboration",
+                    "Personal Development and Leadership"
+                  ],
+                  "exemplars": [
+                    "Give general commands and guide learners to respond appropriately, e.g., Stand up! Sit down![cite: 13].",
+                    "Through role play, assist learners to give and obey simple commands/instructions and directions[cite: 13]."
+                  ]
+                },
+                {
+                  "code": "B4.1.9.1.2",
+                  "description": "Make and respond to polite requests for help from peers",
+                  "core_competencies": [
+                    "Communication and Collaboration",
+                    "Personal Development and Leadership"
+                  ],
+                  "exemplars": [
+                    "Model making a request to learners[cite: 13].",
+                    "Have learners work in groups to write three tasks they plan to do and need help with[cite: 13].",
+                    "Learners go around the class making requests to find classmates who are free to help them[cite: 13]."
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "code": "B4.1.10",
+          "name": "Presentation",
+          "content_standards": [
+            {
+              "code": "B4.1.10.1",
+              "description": "Show knowledge of spoken grammar and register",
+              "indicators": [
+                {
+                  "code": "B4.1.10.1.1",
+                  "description": "Demonstrate awareness of the features of spoken language (contractions, ellipsis)",
+                  "core_competencies": [
+                    "Communication and Collaboration",
+                    "Personal Development and Leadership"
+                  ],
+                  "exemplars": [
+                    "Through role play, demonstrate features of spoken language such as contractions and ellipses[cite: 14]."
+                  ]
+                },
+                {
+                  "code": "B4.1.10.1.2",
+                  "description": "Demonstrate awareness of the differences between spoken and written forms of language",
+                  "core_competencies": [
+                    "Communication and Collaboration"
+                  ],
+                  "exemplars": [
+                    "Compare simple and complex sentence structures in spoken and written language forms[cite: 14]."
+                  ]
+                },
+                {
+                  "code": "B4.1.10.1.3",
+                  "description": "Demonstrate awareness of how meaning is conveyed through appropriate pace, stress, tone",
+                  "core_competencies": [
+                    "Communication and Collaboration",
+                    "Critical Thinking and Problem Solving"
+                  ],
+                  "exemplars": [
+                    "Model reading aloud a level-appropriate story with good pace, stress or intonation versus poor pace[cite: 14].",
+                    "Put learners into groups to analyse types of reading and practise reading with good expression[cite: 14]."
+                  ]
+                }
+              ]
+            },
+            {
+              "code": "B4.1.10.2",
+              "description": "Demonstrate the ability to communicate with accurate pronunciation and appropriate intonation",
+              "indicators": [
+                {
+                  "code": "B4.1.10.2.1",
+                  "description": "Speak clearly and fluently, using the appropriate voice qualities (pace, tone etc.)",
+                  "core_competencies": [
+                    "Communication and Collaboration",
+                    "Personal Development and Leadership"
+                  ],
+                  "exemplars": [
+                    "Model a speech on a familiar topic and guide learners to discuss it[cite: 15].",
+                    "Have learners practise in groups to select topics and make speeches clearly[cite: 15]."
+                  ]
+                },
+                {
+                  "code": "B4.1.10.2.2",
+                  "description": "Read aloud clearly, at a good pace and fluently with short expression",
+                  "core_competencies": [
+                    "Communication and Collaboration",
+                    "Personal Development and Leadership"
+                  ],
+                  "exemplars": [
+                    "Provide varied texts and guide learners to read them clearly at a good pace and expression[cite: 15]."
+                  ]
+                }
+              ]
+            },
+            {
+              "code": "B4.1.10.3",
+              "description": "Plan and present information and ideas for a variety of purposes",
+              "indicators": [
+                {
+                  "code": "B4.1.10.3.1",
+                  "description": "Identify the purpose and audience of a speech and set goals",
+                  "core_competencies": [
+                    "Communication and Collaboration"
+                  ],
+                  "exemplars": [
+                    "Using a model speech, guide learners to identify its purpose, audience, and goals[cite: 15]."
+                  ]
+                },
+                {
+                  "code": "B4.1.10.3.2",
+                  "description": "Draw on prior knowledge to identify the subject matter of a speech",
+                  "core_competencies": [
+                    "Critical Thinking and Problem Solving"
+                  ],
+                  "exemplars": [
+                    "Engage prior knowledge to connect with speech subjects[cite: 15]."
+                  ]
+                },
+                {
+                  "code": "B4.1.10.3.3",
+                  "description": "Gather and select facts and ideas from one or multiple print and/ or non-print sources",
+                  "core_competencies": [
+                    "Communication and Collaboration",
+                    "Creativity and Innovation",
+                    "Digital Literacy",
+                    "Critical Thinking and Problem Solving"
+                  ],
+                  "exemplars": [
+                    "Guide learners to select interesting topics and gather ideas from readers and/or online resources[cite: 16]."
+                  ]
+                },
+                {
+                  "code": "B4.1.10.3.4",
+                  "description": "Support ideas and points with visual resources to convey meaning",
+                  "core_competencies": [
+                    "Creativity and Innovation",
+                    "Visual Arts Integration"
+                  ],
+                  "exemplars": [
+                    "Have groups of learners draw pictures to support their ideas or points of view on given topics[cite: 16]."
+                  ]
+                },
+                {
+                  "code": "B4.1.10.3.5",
+                  "description": "Use effective introductions and conclusions",
+                  "core_competencies": [
+                    "Communication and Collaboration"
+                  ],
+                  "exemplars": [
+                    "Put learners into groups, guide them to select topics, plan, and introduce/conclude speeches appropriately[cite: 16]."
+                  ]
+                },
+                {
+                  "code": "B4.1.10.3.6",
+                  "description": "Elaborate on ideas using explanations",
+                  "core_competencies": [
+                    "Critical Thinking and Problem Solving"
+                  ],
+                  "exemplars": [
+                    "Guide learners to use details and concrete examples to elaborate on their ideas/points of view[cite: 16]."
+                  ]
+                },
+                {
+                  "code": "B4.1.10.3.7",
+                  "description": "Speak with confidence before peers and maintain eye contact",
+                  "core_competencies": [
+                    "Communication and Collaboration",
+                    "Personal Development and Leadership"
+                  ],
+                  "exemplars": [
+                    "Encourage learners to speak before small and large groups maintaining eye contact[cite: 17]."
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "code": "B4.2",
+      "name": "READING",
+      "sub_strands": [
+        {
+          "code": "B4.2.2",
+          "name": "Phonics",
+          "content_standards": [
+            {
+              "code": "B4.2.2.1",
+              "description": "Connect sounds to letters; and blend letters/syllables in order to read and write",
+              "indicators": [
+                {
+                  "code": "B4.2.2.1.1",
+                  "description": "Match sounds to their corresponding letter/letter patterns",
+                  "core_competencies": [
+                    "Communication and Collaboration",
+                    "Personal Development and Leadership"
+                  ],
+                  "exemplars": [
+                    "Introduce sounds with alphabet songs or rhymes[cite: 17].",
+                    "Guide learners to identify and produce sounds of initial/final consonants, short vowels, and silent letters[cite: 17]."
+                  ]
+                },
+                {
+                  "code": "B4.2.2.1.2",
+                  "description": "Read single-syllable-words with taught consonant digraphs (sh-ship, ch-rich, ck-lock)",
+                  "core_competencies": [
+                    "Communication and Collaboration"
+                  ],
+                  "exemplars": [
+                    "Read single-syllable words and continuous texts containing consonant digraphs[cite: 18]."
+                  ]
+                },
+                {
+                  "code": "B4.2.2.1.3",
+                  "description": "Use words with consonant digraphs to make meaningful sentences",
+                  "core_competencies": [
+                    "Communication and Collaboration",
+                    "Creativity and Innovation"
+                  ],
+                  "exemplars": [
+                    "Have learners compose and share meaningful sentences using words containing digraphs[cite: 18]."
+                  ]
+                }
+              ]
+            },
+            {
+              "code": "B4.2.2.2",
+              "description": "Use reading readiness and word identification skills",
+              "indicators": [
+                {
+                  "code": "B4.2.2.2.1",
+                  "description": "Recognise and read words using a variety of cues (e.g. prefixes - word beginning)",
+                  "core_competencies": [
+                    "Communication and Collaboration",
+                    "Creativity and Innovation",
+                    "Personal Development and Leadership"
+                  ],
+                  "exemplars": [
+                    "Guide learners to understand that the core of a word is its root and form new words using prefixes (e.g. tell/retell, friendly/unfriendly)[cite: 18]."
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "code": "B4.2.3",
+          "name": "Word Families, Rhyming Endings and Common Digraphs",
+          "content_standards": [
+            {
+              "code": "B4.2.3.1",
+              "description": "Identify rhyming/endings words and common digraphs",
+              "indicators": [
+                {
+                  "code": "B4.2.3.1.1",
+                  "description": "Use common rhyming/ending words to decode words",
+                  "core_competencies": [
+                    "Critical Thinking and Problem Solving",
+                    "Communication and Collaboration",
+                    "Creativity and Innovation"
+                  ],
+                  "exemplars": [
+                    "Brainstorm words belonging to rhyming families (-at, -all, -it, -ot) and build a word portfolio[cite: 19]."
+                  ]
+                },
+                {
+                  "code": "B4.2.3.1.2",
+                  "description": "Read words with digraphs to make meaningful sentences",
+                  "core_competencies": [
+                    "Communication and Collaboration",
+                    "Personal Development and Leadership"
+                  ],
+                  "exemplars": [
+                    "Identify common digraphs (ch, ck, gh, gr, sc) in reading texts and form original sentences[cite: 19]."
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "code": "B4.2.4",
+          "name": "Diphthongs",
+          "content_standards": [
+            {
+              "code": "B4.2.4.1",
+              "description": "Identify and use diphthongs to decode words",
+              "indicators": [
+                {
+                  "code": "B4.2.4.1.1",
+                  "description": "Use closing diphthongs e.g. /ei/, /ai/, /oi/ to make meaningful sentences",
+                  "core_competencies": [
+                    "Communication and Collaboration",
+                    "Critical Thinking and Problem Solving",
+                    "Creativity and Innovation"
+                  ],
+                  "exemplars": [
+                    "Teach one diphthong at a time, write words on the board, and have learners form sentences[cite: 20]."
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "code": "B4.2.5",
+          "name": "Blends and Consonant Clusters",
+          "content_standards": [
+            {
+              "code": "B4.2.5.1",
+              "description": "Identify and use consonant blends and clusters in reading",
+              "indicators": [
+                {
+                  "code": "B4.2.5.1.1",
+                  "description": "Orally produce single-syllable words by blending sounds (phonemes), including consonant blends",
+                  "core_competencies": [
+                    "Communication and Collaboration",
+                    "Critical Thinking and Problem Solving"
+                  ],
+                  "exemplars": [
+                    "Guide learners to play games like 'Tapping Out' to bring out single-syllable words and blends (bl, br, cr, cl)[cite: 21]."
+                  ]
+                },
+                {
+                  "code": "B4.2.5.1.2",
+                  "description": "Use the spelling-sound correspondences for common consonant digraphs",
+                  "core_competencies": [
+                    "Communication and Collaboration",
+                    "Personal Development and Leadership"
+                  ],
+                  "exemplars": [
+                    "Play spelling-sound correspondence games with digraphs like sh, ch, th[cite: 22]."
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "code": "B4.2.6",
+          "name": "Vocabulary",
+          "content_standards": [
+            {
+              "code": "B4.2.6.1",
+              "description": "Understand word meanings and usages",
+              "indicators": [
+                {
+                  "code": "B4.2.6.1.1",
+                  "description": "Use level-appropriate content words (nouns, verbs, adjectives and adverbs) and function words",
+                  "core_competencies": [
+                    "Communication and Collaboration",
+                    "Critical Thinking and Problem Solving",
+                    "Creativity and Innovation"
+                  ],
+                  "exemplars": [
+                    "Provide a substitution table of content and function words for learners to construct sentences[cite: 23]."
+                  ]
+                },
+                {
+                  "code": "B4.2.6.1.2",
+                  "description": "Use terms: compound word, idiom, simile, synonym, antonym, prefix, suffix, phrasal verb",
+                  "core_competencies": [
+                    "Communication and Collaboration",
+                    "Personal Development and Leadership"
+                  ],
+                  "exemplars": [
+                    "Introduce vocabulary terms one at a time with examples from readers, storybooks, and Junior Graphic[cite: 23]."
+                  ]
+                }
+              ]
+            },
+            {
+              "code": "B4.2.6.2",
+              "description": "Build vocabulary",
+              "indicators": [
+                {
+                  "code": "B4.2.6.2.1",
+                  "description": "Develop a rich vocabulary stock through extensive reading of age-appropriate texts",
+                  "core_competencies": [
+                    "Personal Development and Leadership"
+                  ],
+                  "exemplars": [
+                    "Introduce a variety of story books and vocabulary portfolios and maintain word trees in class[cite: 24]."
+                  ]
+                }
+              ]
+            },
+            {
+              "code": "B4.2.6.3",
+              "description": "Demonstrate a rich vocabulary that supports the development of listening, reading, speaking, writing and presentation skills",
+              "indicators": [
+                {
+                  "code": "B4.2.6.3.1",
+                  "description": "Deduce meaning of words from how they are used in context (near synonyms, homonyms)",
+                  "core_competencies": [
+                    "Communication and Collaboration",
+                    "Critical Thinking and Problem Solving"
+                  ],
+                  "exemplars": [
+                    "Guide learners to make meaning from context using pairs and group work[cite: 24]."
+                  ]
+                },
+                {
+                  "code": "B4.2.6.3.2",
+                  "description": "Deduce meaning of words from how they relate to one another (synonyms, antonyms)",
+                  "core_competencies": [
+                    "Communication and Collaboration",
+                    "Critical Thinking and Problem Solving",
+                    "Personal Development and Leadership"
+                  ],
+                  "exemplars": [
+                    "Have learners play games like 'Synonym Tree Game' to reinforce knowledge of antonyms and synonyms[cite: 25]."
+                  ]
+                }
+              ]
+            },
+            {
+              "code": "B4.2.6.4",
+              "description": "Use words appropriately for purpose, audience, context and culture",
+              "indicators": [
+                {
+                  "code": "B4.2.6.4.1",
+                  "description": "Expand vocabulary stock through affixation",
+                  "core_competencies": [
+                    "Communication and Collaboration",
+                    "Creativity and Innovation"
+                  ],
+                  "exemplars": [
+                    "Play 'Affixes Game' where learners draw prefixes/suffixes and combine them with root words[cite: 25]."
+                  ]
+                },
+                {
+                  "code": "B4.2.6.4.2",
+                  "description": "Recognise the playful use of words in spoken and written language (jokes, riddles)",
+                  "core_competencies": [
+                    "Communication and Collaboration",
+                    "Personal Development and Leadership",
+                    "Critical Thinking and Problem Solving"
+                  ],
+                  "exemplars": [
+                    "In pairs/groups, have learners play on words in educative jokes, riddles and puns[cite: 26]."
+                  ]
+                },
+                {
+                  "code": "B4.2.6.4.3",
+                  "description": "Use words suitable for purpose, audience, context and culture in relation to text types",
+                  "core_competencies": [
+                    "Communication and Collaboration"
+                  ],
+                  "exemplars": [
+                    "Explain key elements in writing (purpose, audience) and have groups write short texts on familiar topics[cite: 26]."
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "code": "B4.2.7",
+          "name": "Comprehension",
+          "content_standards": [
+            {
+              "code": "B4.2.7.1",
+              "description": "Process and comprehend level-appropriate texts",
+              "indicators": [
+                {
+                  "code": "B4.2.7.1.1",
+                  "description": "Construct meaning from texts read",
+                  "core_competencies": [
+                    "Creativity and Innovation",
+                    "Communication and Collaboration"
+                  ],
+                  "exemplars": [
+                    "Take learners through Before Reading, While Reading, and After Reading activities[cite: 27]."
+                  ]
+                },
+                {
+                  "code": "B4.2.7.1.2",
+                  "description": "Note and recall main ideas in a sequence",
+                  "core_competencies": [
+                    "Critical Thinking and Problem Solving"
+                  ],
+                  "exemplars": [
+                    "Use the SQ3R strategy (Survey, Question, Read, Recite, Review) to recall main ideas[cite: 27]."
+                  ]
+                },
+                {
+                  "code": "B4.2.7.1.3",
+                  "description": "Skim for main ideas in texts",
+                  "core_competencies": [
+                    "Reading skills",
+                    "Creativity and Innovation"
+                  ],
+                  "exemplars": [
+                    "Guide learners to scan/skim the text for general or specific information[cite: 28]."
+                  ]
+                },
+                {
+                  "code": "B4.2.7.1.4",
+                  "description": "Read level-appropriate texts silently and closely for comprehension",
+                  "core_competencies": [
+                    "Communication and Collaboration"
+                  ],
+                  "exemplars": [
+                    "Briefly discuss the need for silent reading and assign text sections using pre-reading questions[cite: 28]."
+                  ]
+                }
+              ]
+            },
+            {
+              "code": "B4.2.7.2",
+              "description": "Apply critical reading, implied meaning, higher order thinking, judgment and evaluation",
+              "indicators": [
+                {
+                  "code": "B4.2.7.2.1",
+                  "description": "Respond to a text with reasons",
+                  "core_competencies": [
+                    "Creativity and Innovation",
+                    "Personal Development and Leadership"
+                  ],
+                  "exemplars": [
+                    "Identify and present points of view in a text and state reasons[cite: 28]."
+                  ]
+                },
+                {
+                  "code": "B4.2.7.2.2",
+                  "description": "Make connections between a text and personal/real life experiences",
+                  "core_competencies": [
+                    "Communication and Collaboration"
+                  ],
+                  "exemplars": [
+                    "Use applicative questions to connect reading texts with background knowledge and personal opinions[cite: 28]."
+                  ]
+                },
+                {
+                  "code": "B4.2.7.2.3",
+                  "description": "Demonstrate awareness of the structure of texts (introduction, body, conclusion)",
+                  "core_competencies": [
+                    "Critical Thinking"
+                  ],
+                  "exemplars": [
+                    "Guide learners to identify parts of a text, summarise each part, and create a full summary[cite: 29]."
+                  ]
+                }
+              ]
+            },
+            {
+              "code": "B4.2.7.3",
+              "description": "Demonstrate an understanding of the use of words and phrases as used in a text",
+              "indicators": [
+                {
+                  "code": "B4.2.7.3.1",
+                  "description": "Determine the contextual meaning of words and phrases",
+                  "core_competencies": [
+                    "Critical Thinking and Problem Solving"
+                  ],
+                  "exemplars": [
+                    "Guide learners to derive contextual meaning of phrases and words differing from literal definitions[cite: 29]."
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "code": "B4.2.8",
+          "name": "Silent Reading",
+          "content_standards": [
+            {
+              "code": "B4.2.8.1",
+              "description": "Construct meaning from texts read",
+              "indicators": [
+                {
+                  "code": "B4.2.8.1.1",
+                  "description": "Read silently and reasonably for meaning from level-appropriate texts",
+                  "core_competencies": [
+                    "Critical Thinking and Innovation",
+                    "Personal Development and Leadership",
+                    "Communication and Collaboration"
+                  ],
+                  "exemplars": [
+                    "Learners read silently making reference to pictures and illustrations for independent work[cite: 30]."
+                  ]
+                },
+                {
+                  "code": "B4.2.8.1.2",
+                  "description": "Find meaning of words as used in context",
+                  "core_competencies": [
+                    "Critical Thinking and Problem Solving"
+                  ],
+                  "exemplars": [
+                    "Use Think-Pair-Share strategy to find meanings and replace words in context[cite: 30]."
+                  ]
+                },
+                {
+                  "code": "B4.2.8.1.3",
+                  "description": "Answer questions based on the passage read",
+                  "core_competencies": [
+                    "Personal Development and Leadership"
+                  ],
+                  "exemplars": [
+                    "Pose varied questions following silent reading, giving reflection time, and reading out portions of text[cite: 31]."
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "code": "B4.2.9",
+          "name": "Fluency",
+          "content_standards": [
+            {
+              "code": "B4.2.9.1",
+              "description": "Read fluently to enhance comprehension",
+              "indicators": [
+                {
+                  "code": "B4.2.9.1.1",
+                  "description": "Read grade-level texts at good pace, with accuracy and expression",
+                  "core_competencies": [
+                    "Communication and Collaboration",
+                    "Personal Development and Leadership"
+                  ],
+                  "exemplars": [
+                    "Read a paragraph aloud as learners follow, then have individuals practise reading aloud[cite: 31]."
+                  ]
+                },
+                {
+                  "code": "B4.2.9.1.2",
+                  "description": "Use recognition strategies to confirm understanding of level-appropriate texts",
+                  "core_competencies": [
+                    "Critical Thinking and Innovation",
+                    "Personal Development and Leadership"
+                  ],
+                  "exemplars": [
+                    "Use re-reading, vocabulary checks, and correct intonation to self-correct during reading[cite: 32]."
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "code": "B4.2.10",
+          "name": "Summarising",
+          "content_standards": [
+            {
+              "code": "B4.2.10.1",
+              "description": "Read and summarise passages read",
+              "indicators": [
+                {
+                  "code": "B4.2.10.1.1",
+                  "description": "Summarise level-appropriate passages/texts orally",
+                  "core_competencies": [
+                    "Critical Thinking and Problem Solving"
+                  ],
+                  "exemplars": [
+                    "Learners read and re-read to identify main paragraph ideas and restate information in fewer words[cite: 32]."
+                  ]
+                },
+                {
+                  "code": "B4.2.10.1.2",
+                  "description": "Write short summary of a level-appropriate passage/text read",
+                  "core_competencies": [
+                    "Personal Development and Leadership"
+                  ],
+                  "exemplars": [
+                    "In pairs or groups, learners summarise specific paragraphs of a passage to present to the class[cite: 32]."
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "code": "B4.3",
+      "name": "GRAMMAR USAGE AT WORD AND PHRASE LEVELS",
+      "sub_strands": [
+        {
+          "code": "B4.3.1",
+          "name": "Nouns",
+          "content_standards": [
+            {
+              "code": "B4.3.1.1",
+              "description": "Apply knowledge of different types of nouns in communication",
+              "indicators": [
+                {
+                  "code": "B4.3.1.1.1",
+                  "description": "Identify and use nouns to identify people, animals, events and objects",
+                  "core_competencies": [
+                    "Communication and Collaboration",
+                    "Personal Development and Leadership",
+                    "Critical Thinking and Problem Solving"
+                  ],
+                  "exemplars": [
+                    "Read simple sentences and have groups identify nouns and note that common nouns start with small letters[cite: 33]."
+                  ]
+                },
+                {
+                  "code": "B4.3.1.1.2",
+                  "description": "Identify and use proper nouns (cities and countries) and common nouns",
+                  "core_competencies": [
+                    "Personal Development and Leadership",
+                    "Critical Thinking and Problem Solving"
+                  ],
+                  "exemplars": [
+                    "Locate cities and countries on a map/globe and form sentences with proper and common nouns[cite: 33, 34]."
+                  ]
+                },
+                {
+                  "code": "B4.3.1.1.3",
+                  "description": "Identify and use collective nouns to refer to a group of objects and people",
+                  "core_competencies": [
+                    "Critical Thinking and Problem Solving",
+                    "Communication and Collaboration"
+                  ],
+                  "exemplars": [
+                    "Read sentences containing collective nouns (team of players, swarm of bees) and note they take singular verbs[cite: 34]."
+                  ]
+                },
+                {
+                  "code": "B4.3.1.1.4",
+                  "description": "Identify and use abstract nouns to refer to concepts and ideas",
+                  "core_competencies": [
+                    "Personal Development and Leadership",
+                    "Critical Thinking and Problem Solving",
+                    "Communication and Collaboration"
+                  ],
+                  "exemplars": [
+                    "Explain abstract nouns as names of things that cannot be seen or touched (air, beauty, peace) and use in sentences[cite: 35]."
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "code": "B4.3.2",
+          "name": "Determiners",
+          "content_standards": [
+            {
+              "code": "B4.3.2.1",
+              "description": "Apply knowledge of different types of determiners in communication",
+              "indicators": [
+                {
+                  "code": "B4.3.2.1.1",
+                  "description": "Identify and use the definite and indefinite articles 'a', 'an', and 'the'",
+                  "core_competencies": [
+                    "Critical Thinking and Problem Solving",
+                    "Communication and Collaboration"
+                  ],
+                  "exemplars": [
+                    "Read sentences containing articles and explain nouns like music or soup that do not require determiners[cite: 36]."
+                  ]
+                },
+                {
+                  "code": "B4.3.2.1.2",
+                  "description": "Identify and use quantifiers to show quantities (numerals, some, few/little, all/every)",
+                  "core_competencies": [
+                    "Critical Thinking and Problem Solving",
+                    "Leadership and Personal Development"
+                  ],
+                  "exemplars": [
+                    "Use substitution and pictures to show quantifiers used with non-countable nouns (little water, few books)[cite: 36]."
+                  ]
+                },
+                {
+                  "code": "B4.3.2.1.3",
+                  "description": "Identify and use possessive pronouns to show possession (my, your, his)",
+                  "core_competencies": [
+                    "Critical Thinking and Problem Solving",
+                    "Communication and Collaboration"
+                  ],
+                  "exemplars": [
+                    "Write sentences with possessive pronouns on the board and have learners form oral sentences[cite: 37]."
+                  ]
+                },
+                {
+                  "code": "B4.3.2.1.4",
+                  "description": "Identify and use demonstratives: this/that, these/those",
+                  "core_competencies": [
+                    "Leadership and Personal Development"
+                  ],
+                  "exemplars": [
+                    "Explain that 'this' and 'that' are used before singular nouns and practise via sentences[cite: 37]."
+                  ]
+                },
+                {
+                  "code": "B4.3.2.1.5",
+                  "description": "Identify and use interrogative determiners 'which', 'whose'",
+                  "core_competencies": [
+                    "Communication and Collaboration"
+                  ],
+                  "exemplars": [
+                    "Present examples in context (e.g., Which house is bigger?) and have learners use them in sentences[cite: 37]."
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "code": "B4.3.3",
+          "name": "Pronouns",
+          "content_standards": [
+            {
+              "code": "B4.3.3.1",
+              "description": "Apply knowledge of different types of pronouns in communication",
+              "indicators": [
+                {
+                  "code": "B4.3.3.1.1",
+                  "description": "Identify and use different types of pronouns (Personal and Interrogative)",
+                  "core_competencies": [
+                    "Communication and Collaboration",
+                    "Critical Thinking and Problem Solving"
+                  ],
+                  "exemplars": [
+                    "Introduce personal (I, you, he) and interrogative pronouns (who, what) with practice activities and passages[cite: 38]."
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "code": "B4.3.4",
+          "name": "Adjectives",
+          "content_standards": [
+            {
+              "code": "B4.3.4.1",
+              "description": "Apply the knowledge of adjectives in communication",
+              "indicators": [
+                {
+                  "code": "B4.3.4.1.1",
+                  "description": "Use adjectives to make comparisons (fast/slower, small/smaller, tall/taller)",
+                  "core_competencies": [
+                    "Communication and Collaboration",
+                    "Critical Thinking and Problem Solving"
+                  ],
+                  "exemplars": [
+                    "Revise adjectives and introduce regular comparative forms by adding '-er'[cite: 39]."
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "code": "B4.3.5",
+          "name": "Verbs",
+          "content_standards": [
+            {
+              "code": "B4.3.5.1",
+              "description": "Apply the knowledge of verbs in communication",
+              "indicators": [
+                {
+                  "code": "B4.3.5.1.1",
+                  "description": "Use different types of verbs: Main verb and Helping verb (primary and modal auxiliary)",
+                  "core_competencies": [
+                    "Communication and Collaboration"
+                  ],
+                  "exemplars": [
+                    "Read sentences with auxiliary verbs (is, are, was, were) and have learners underline them[cite: 40]."
+                  ]
+                },
+                {
+                  "code": "B4.3.5.1.2",
+                  "description": "Use appropriate subject-verb agreement (singular/plural, collective nouns)",
+                  "core_competencies": [
+                    "Critical Thinking and Problem Solving"
+                  ],
+                  "exemplars": [
+                    "Establish that singular subjects take singular verbs, plural subjects take plural verbs, and collective nouns take singular verbs[cite: 40]."
+                  ]
+                },
+                {
+                  "code": "B4.3.5.1.3",
+                  "description": "Use the simple present form of verbs for habitual actions and universal statements",
+                  "core_competencies": [
+                    "Communication and Collaboration",
+                    "Critical Thinking and Problem Solving"
+                  ],
+                  "exemplars": [
+                    "Demonstrate simple present usage for habits (Esi reads every day) and facts (The sun rises in the east)[cite: 41]."
+                  ]
+                },
+                {
+                  "code": "B4.3.5.1.4",
+                  "description": "Use regular form of the simple past tense of verbs (adding 'd' or 'ed')",
+                  "core_competencies": [
+                    "Critical Thinking and Problem Solving",
+                    "Communication and Collaboration"
+                  ],
+                  "exemplars": [
+                    "Introduce regular past tense verbs (play-played, walk-walked) and contrast with irregular verbs using passages[cite: 41, 42]."
+                  ]
+                },
+                {
+                  "code": "B4.3.5.1.5",
+                  "description": "Use the simple past form of verbs for completed and regular past actions",
+                  "core_competencies": [
+                    "Communication and Collaboration"
+                  ],
+                  "exemplars": [
+                    "Listen to a story with completed actions, identify verbs, and write simple past sentences[cite: 42]."
+                  ]
+                },
+                {
+                  "code": "B4.3.5.1.6",
+                  "description": "Use the simple present form of verbs to relate past events to the present",
+                  "core_competencies": [
+                    "Communication and Collaboration"
+                  ],
+                  "exemplars": [
+                    "Conduct conversion drills linking past contexts to current presentation[cite: 42]."
+                  ]
+                },
+                {
+                  "code": "B4.3.5.1.7",
+                  "description": "Use the imperative form of the verb to give commands, orders, or suggestions",
+                  "core_competencies": [
+                    "Communication and Collaboration"
+                  ],
+                  "exemplars": [
+                    "Use classroom situations to demonstrate giving and responding to commands in parts or groups[cite: 42]."
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "code": "B4.3.6",
+          "name": "Adverbs",
+          "content_standards": [
+            {
+              "code": "B4.3.6.1",
+              "description": "Apply the knowledge of different types of adverbs in communication",
+              "indicators": [
+                {
+                  "code": "B4.3.6.1.1",
+                  "description": "Use adverbs of time and place appropriately (here, there, outside, yesterday, today)",
+                  "core_competencies": [
+                    "Communication and Collaboration",
+                    "Critical Thinking and Problem Solving"
+                  ],
+                  "exemplars": [
+                    "Use question-and-answer drills and illustrations (Where is Kojo? Kojo is outside) to practise adverbs[cite: 43]."
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "code": "B4.3.7",
+          "name": "Idiomatic Expressions",
+          "content_standards": [
+            {
+              "code": "B4.3.7.1",
+              "description": "Understand and use idiomatic expressions appropriately in speech and writing",
+              "indicators": [
+                {
+                  "code": "B4.3.7.1.1",
+                  "description": "Use idiomatic expressions appropriately in communication",
+                  "core_competencies": [
+                    "Communication and Collaboration",
+                    "Personal Development and Leadership"
+                  ],
+                  "exemplars": [
+                    "Present idiomatic expressions in context, discuss meanings in groups, and use them in sentences[cite: 44]."
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "code": "B4.3.8",
+          "name": "Conjunctions",
+          "content_standards": [
+            {
+              "code": "B4.3.8.1",
+              "description": "Apply the knowledge of conjunctions in speech and in writing",
+              "indicators": [
+                {
+                  "code": "B4.3.8.1.1",
+                  "description": "Identify and use simple conjunctions - and, but, or, nor to link similar/contrasting ideas and alternatives",
+                  "core_competencies": [
+                    "Communication and Collaboration",
+                    "Critical Thinking and Problem Solving"
+                  ],
+                  "exemplars": [
+                    "Introduce conjunctions in context and use Combination Drills (e.g., I will eat fufu or kenkey)[cite: 44]."
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "code": "B4.3.9",
+          "name": "Modals",
+          "content_standards": [
+            {
+              "code": "B4.3.9.1",
+              "description": "Apply the knowledge of modals in speech and in writing",
+              "indicators": [
+                {
+                  "code": "B4.3.9.1.1",
+                  "description": "Use modals to express ability, permission, obligation, prediction (can, may, must, shall, could, would)",
+                  "core_competencies": [
+                    "Communication and Collaboration"
+                  ],
+                  "exemplars": [
+                    "Introduce modals one at a time, have learners read sentences, fill gaps, and use language drills[cite: 45]."
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "code": "B4.3.10",
+          "name": "Prepositions",
+          "content_standards": [
+            {
+              "code": "B4.3.10.1",
+              "description": "Apply the knowledge of prepositions in oral and written communication",
+              "indicators": [
+                {
+                  "code": "B4.3.10.1.1",
+                  "description": "Use prepositions to convey direction, time, purpose, possession, and comparison",
+                  "core_competencies": [
+                    "Communication and Collaboration",
+                    "Critical Thinking and Problem Solving"
+                  ],
+                  "exemplars": [
+                    "Describe classroom object positions (clock on the wall, cupboard in the corner) using Q&A drills[cite: 46]."
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "code": "B4.4",
+      "name": "WRITING",
+      "sub_strands": [
+        {
+          "code": "B4.4.2",
+          "name": "Penmanship and Handwriting",
+          "content_standards": [
+            {
+              "code": "B4.4.2.1",
+              "description": "Copy and rewrite sentences correctly",
+              "indicators": [
+                {
+                  "code": "B4.4.2.1.1",
+                  "description": "Write clearly using joined letters of consistent size",
+                  "core_competencies": [
+                    "Personal Development",
+                    "Communication and Collaboration"
+                  ],
+                  "exemplars": [
+                    "Progress through stages: writing letters with flicks, joining letter pairs, words, and copying passages[cite: 47]."
+                  ]
+                },
+                {
+                  "code": "B4.4.2.1.2",
+                  "description": "Use simple sentences clearly and correctly with capitals and punctuation",
+                  "core_competencies": [
+                    "Communication and Collaboration",
+                    "Personal Development"
+                  ],
+                  "exemplars": [
+                    "Begin proper nouns with capital letters and teach functions of full stops, question marks, and commas[cite: 47, 48]."
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "code": "B4.4.6",
+          "name": "Paragraph Development",
+          "content_standards": [
+            {
+              "code": "B4.4.6.1",
+              "description": "Develop, organise and express ideas cohesively in writing for a variety of purposes",
+              "indicators": [
+                {
+                  "code": "B4.4.6.1.1",
+                  "description": "Choose appropriate writing modes (expository, narrative, descriptive, argument) and organise facts",
+                  "core_competencies": [
+                    "Communication and Collaboration",
+                    "Creativity and Innovation",
+                    "Personal Development and Leadership",
+                    "Critical Thinking and Problem Solving"
+                  ],
+                  "exemplars": [
+                    "Study sample texts in groups to identify main ideas, writing mode, purpose, and audience[cite: 48, 49]."
+                  ]
+                },
+                {
+                  "code": "B4.4.6.1.2",
+                  "description": "Identify the main idea and minor ideas/supporting details in a paragraph",
+                  "core_competencies": [
+                    "Creativity and Innovation",
+                    "Personal Development"
+                  ],
+                  "exemplars": [
+                    "Use sample paragraphs and guiding questions to isolate main ideas and supporting sentences[cite: 49]."
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "code": "B4.4.9",
+          "name": "Writing as a Process",
+          "content_standards": [
+            {
+              "code": "B4.4.9.1",
+              "description": "Apply skills and strategies for idea generation, selection, development, and organisation",
+              "indicators": [
+                {
+                  "code": "B4.4.9.1.1",
+                  "description": "Select a topic on immediate environmental issues, brainstorm and organise ideas before writing",
+                  "core_competencies": [
+                    "Communication and Collaboration",
+                    "Critical Thinking and Problem Solving",
+                    "Personal Development and Leadership",
+                    "Creativity and Innovation"
+                  ],
+                  "exemplars": [
+                    "Take learners through pre-writing stages, group topic selection, brainstorming, and graphic organisers[cite: 50]."
+                  ]
+                }
+              ]
+            },
+            {
+              "code": "B4.4.9.2",
+              "description": "Develop and express ideas coherently and cohesively in writing",
+              "indicators": [
+                {
+                  "code": "B4.4.9.2.1",
+                  "description": "Develop ideas into a one-paragraph draft using appropriate nouns or pronouns for cohesion",
+                  "core_competencies": [
+                    "Personal Development and Leadership",
+                    "Critical Thinking and Problem Solving",
+                    "Creativity and Innovation"
+                  ],
+                  "exemplars": [
+                    "Have learners work independently to write first drafts focusing on getting ideas down with a clear beginning, middle, and end[cite: 51]."
+                  ]
+                }
+              ]
+            },
+            {
+              "code": "B4.4.9.3",
+              "description": "Apply strategies for improving drafts for publishing",
+              "indicators": [
+                {
+                  "code": "B4.4.9.3.1",
+                  "description": "Review and revise the one-paragraph draft taking out irrelevant details",
+                  "core_competencies": [
+                    "Communication and Collaboration",
+                    "Personal Development and Leadership",
+                    "Critical Thinking and Problem Solving",
+                    "Creativity and Innovation"
+                  ],
+                  "exemplars": [
+                    "Have learners use revision checklist questions to critically evaluate and improve their first drafts[cite: 51]."
+                  ]
+                },
+                {
+                  "code": "B4.4.9.3.2",
+                  "description": "Proofread draft, checking capitalisation, usage, punctuation and spelling",
+                  "core_competencies": [
+                    "Communication and Collaboration",
+                    "Personal Development and Leadership",
+                    "Critical Thinking and Problem Solving",
+                    "Creativity and Innovation"
+                  ],
+                  "exemplars": [
+                    "Conduct peer editing where partners check writing for punctuation, capitalization, and spelling errors[cite: 52]."
+                  ]
+                },
+                {
+                  "code": "B4.4.9.3.3",
+                  "description": "Display writing piece for other peers to read",
+                  "core_competencies": [
+                    "Communication and Collaboration"
+                  ],
+                  "exemplars": [
+                    "Publish work by posting on notice boards, sharing with families, or compiling in class magazines[cite: 52]."
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "code": "B4.4.10",
+          "name": "Narrative Writing",
+          "content_standards": [
+            {
+              "code": "B4.4.10.1",
+              "description": "Narrate situations, express feelings and convey point of view about the world",
+              "indicators": [
+                {
+                  "code": "B4.4.10.1.1",
+                  "description": "Write about real or imagined experiences following story structure (beginning, middle, end)",
+                  "core_competencies": [
+                    "Personal Development and Leadership",
+                    "Communication and Collaboration",
+                    "Critical Thinking and Problem Solving"
+                  ],
+                  "exemplars": [
+                    "Guide learners to narrate events using mind maps, descriptive adjectives, and first/third person perspectives[cite: 53]."
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "code": "B4.4.11",
+          "name": "Creative/Free Writing",
+          "content_standards": [
+            {
+              "code": "B4.4.11.1",
+              "description": "Create texts",
+              "indicators": [
+                {
+                  "code": "B4.4.11.1.1",
+                  "description": "Write freely about topics of choice in their immediate environment",
+                  "core_competencies": [
+                    "Critical Thinking and Problem Solving",
+                    "Communication and Collaboration",
+                    "Creativity and Innovation"
+                  ],
+                  "exemplars": [
+                    "Use think-pair-share, brainstorming, peer editing, and final publishing for environmental topics[cite: 54]."
+                  ]
+                },
+                {
+                  "code": "B4.4.11.2",
+                  "description": "Write poems and imaginative, narrative stories and illustrate them",
+                  "indicators": [
+                    {
+                      "code": "B4.4.11.2.1",
+                      "description": "Write poems and imaginative stories and illustrate them",
+                      "core_competencies": [
+                        "Creativity and Innovation"
+                      ],
+                      "exemplars": [
+                        "Guide learners to write parallel poems, four-line illustrated poems, and imaginative narrative stories[cite: 54]."
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "code": "B4.4.12",
+          "name": "Descriptive Writing",
+          "content_standards": [
+            {
+              "code": "B4.4.12.1",
+              "description": "Demonstrate knowledge of descriptive words/expressions in writing",
+              "indicators": [
+                {
+                  "code": "B4.4.12.1.1",
+                  "description": "Use descriptive words/expressions to describe places, personal experiences and events",
+                  "core_competencies": [
+                    "Communication and Collaboration",
+                    "Personal Development",
+                    "Creativity and Innovation"
+                  ],
+                  "exemplars": [
+                    "Revise adjectives and have groups talk about interesting places, draft descriptions, and conduct peer editing[cite: 55]."
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "code": "B4.4.13",
+          "name": "Argumentative/Persuasive Writing",
+          "content_standards": [
+            {
+              "code": "B4.4.13.1",
+              "description": "Support an opinion in writing",
+              "indicators": [
+                {
+                  "code": "B4.4.13.1.1",
+                  "description": "Support opinions with simple sentences",
+                  "core_competencies": [
+                    "Communication and Collaboration",
+                    "Creativity and Innovation"
+                  ],
+                  "exemplars": [
+                    "Present a motion (e.g., A doctor is more important than a farmer), have learners take a stand, and read opinions[cite: 55]."
+                  ]
+                }
+              ]
+            },
+            {
+              "code": "B4.4.13.2",
+              "description": "Write arguments to support claims with clear reasons and relevant evidence",
+              "indicators": [
+                {
+                  "code": "B4.4.13.2.1",
+                  "description": "Introduce claim(s) and support them with clear reasons and relevant evidence",
+                  "core_competencies": [
+                    "Communication and Collaboration",
+                    "Personal Development",
+                    "Critical Thinking and Problem Solving"
+                  ],
+                  "exemplars": [
+                    "Work in groups to provide reasons and evidence for opinions on a topic and present work[cite: 56]."
+                  ]
+                },
+                {
+                  "code": "B4.4.13.2.2",
+                  "description": "Use words, phrases, and clauses to clarify relationships between claim(s) and reasons",
+                  "core_competencies": [
+                    "Communication and Collaboration"
+                  ],
+                  "exemplars": [
+                    "Discuss appropriate argumentative language and read model essays[cite: 56]."
+                  ]
+                },
+                {
+                  "code": "B4.4.13.2.3",
+                  "description": "Establish and maintain a formal style",
+                  "core_competencies": [
+                    "Critical Thinking"
+                  ],
+                  "exemplars": [
+                    "Discuss basic argumentative structure (Introduction, Reasons, Conclusion) using models[cite: 56]."
+                  ]
+                },
+                {
+                  "code": "B4.4.13.2.4",
+                  "description": "Provide a concluding statement that follows from argument presented",
+                  "core_competencies": [
+                    "Communication and Collaboration"
+                  ],
+                  "exemplars": [
+                    "Teach debate features, select debatable topics, and divide class to go through writing and debating process[cite: 56]."
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "code": "B4.4.14",
+          "name": "Expository/Informative Writing",
+          "content_standards": [
+            {
+              "code": "B4.4.14.1",
+              "description": "Write informative essays",
+              "indicators": [
+                {
+                  "code": "B4.4.14.1.1",
+                  "description": "Write words giving information about family and school history",
+                  "core_competencies": [
+                    "Creativity and Innovation"
+                  ],
+                  "exemplars": [
+                    "Guide learners with a model to talk and write about themselves, edit each other's work, and write a short school history[cite: 57]."
+                  ]
+                }
+              ]
+            },
+            {
+              "code": "B4.4.14.2",
+              "description": "Write an event of the day",
+              "indicators": [
+                {
+                  "code": "B4.4.14.2.1",
+                  "description": "Write picture events about personal experiences and make radio/TV presentations",
+                  "core_competencies": [
+                    "Creativity and Innovation",
+                    "Digital Literacy"
+                  ],
+                  "exemplars": [
+                    "Watch TV news at home, write news based on pictures, brainstorm activities, and organise a radio/TV talk show[cite: 57]."
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "code": "B4.4.15",
+          "name": "Letter Writing",
+          "content_standards": [
+            {
+              "code": "B4.4.15.1",
+              "description": "Write informal letters on given topics",
+              "indicators": [
+                {
+                  "code": "B4.4.15.1.1",
+                  "description": "Write to friends about personal experiences using appropriate letter formats",
+                  "core_competencies": [
+                    "Communication and Collaboration",
+                    "Critical Thinking and Problem Solving"
+                  ],
+                  "exemplars": [
+                    "Present sample friendly letters, identify important features in groups, and write letters about personal experiences[cite: 58]."
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "code": "B4.5",
+      "name": "USING WRITING CONVENTIONS/ GRAMMAR USAGE",
+      "sub_strands": [
+        {
+          "code": "B4.5.2",
+          "name": "Using Punctuation",
+          "content_standards": [
+            {
+              "code": "B4.5.2.1",
+              "description": "Show understanding of how punctuations are used appropriately in writing",
+              "indicators": [
+                {
+                  "code": "B4.5.2.1.1",
+                  "description": "Use the comma before and after 'Yes'/'No' and after addressing a person",
+                  "core_competencies": [
+                    "Critical Thinking and Problem Solving",
+                    "Communication and Collaboration"
+                  ],
+                  "exemplars": [
+                    "Provide sample texts for identifying commas, and give practice punctuating unpunctuated sentences[cite: 58]."
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "code": "B4.5.3",
+          "name": "Naming words/ Nouns",
+          "content_standards": [
+            {
+              "code": "B4.5.3.1",
+              "description": "Apply knowledge of different types of nouns in communication",
+              "indicators": [
+                {
+                  "code": "B4.5.3.1.1",
+                  "description": "Identify and use nouns in sentences to identify people, animals, events and objects",
+                  "core_competencies": [
+                    "Communication and Collaboration",
+                    "Personal Development and Leadership"
+                  ],
+                  "exemplars": [
+                    "Read sentences with nouns, form sentences, underline nouns, and note common noun capitalization rules[cite: 59]."
+                  ]
+                },
+                {
+                  "code": "B4.5.3.1.2",
+                  "description": "Identify and use proper nouns (cities and countries) and common nouns",
+                  "core_competencies": [
+                    "Communication and Collaboration",
+                    "Personal Development and Leadership"
+                  ],
+                  "exemplars": [
+                    "Read sentences with city/country names, identify proper and common nouns from passages, and write custom sentences[cite: 59, 60]."
+                  ]
+                },
+                {
+                  "code": "B4.5.3.1.3",
+                  "description": "Identify and use collective nouns referring to groups of objects and people",
+                  "core_competencies": [
+                    "Communication and Collaboration"
+                  ],
+                  "exemplars": [
+                    "Read sentences with collective nouns (team of players, school of fish), note singular verb agreement, and practise sentence building[cite: 60]."
+                  ]
+                },
+                {
+                  "code": "B4.5.3.1.4",
+                  "description": "Identify and use abstract nouns to refer to concepts and ideas",
+                  "core_competencies": [
+                    "Communication and Collaboration",
+                    "Personal Development and Leadership"
+                  ],
+                  "exemplars": [
+                    "Revise nouns, explain abstract nouns (air, beauty, peace), and identify them in passages[cite: 60, 61]."
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "code": "B4.5.4",
+          "name": "Using Action Words",
+          "content_standards": [
+            {
+              "code": "B4.5.4.1",
+              "description": "Demonstrate understanding of verbs in everyday language",
+              "indicators": [
+                {
+                  "code": "B4.5.4.1.1",
+                  "description": "Use singular and plural subjects and the verb forms that go with them",
+                  "core_competencies": [
+                    "Communication and Collaboration",
+                    "Critical Thinking and Problem Solving",
+                    "Personal Development"
+                  ],
+                  "exemplars": [
+                    "Write a letter to a friend about after-school activities, peer edit, and correct subject-verb agreement errors (we eats -> we eat)[cite: 62]."
+                  ]
+                },
+                {
+                  "code": "B4.5.4.1.2",
+                  "description": "Demonstrate use of simple past form in speech and writing to express past conditions",
+                  "core_competencies": [
+                    "Critical Thinking"
+                  ],
+                  "exemplars": [
+                    "Revise simple past tense (regular and irregular) and rewrite previous letters in the simple past tense[cite: 62]."
+                  ]
+                },
+                {
+                  "code": "B4.5.4.1.3",
+                  "description": "Use present perfect form of verbs to relate past events to the present",
+                  "core_competencies": [
+                    "Communication and Collaboration"
+                  ],
+                  "exemplars": [
+                    "Plan weekend activities in pairs using modal auxiliaries and present plans to the class[cite: 62]."
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "code": "B4.5.5",
+          "name": "Using Qualifying Words - Adjectives",
+          "content_standards": [
+            {
+              "code": "B4.5.5.1",
+              "description": "Demonstrate understanding of adjectives in speech and in writing",
+              "indicators": [
+                {
+                  "code": "B4.5.5.1.1",
+                  "description": "Use adjectives to make comparisons (fast/slow, good/bad, fast/faster)",
+                  "core_competencies": [
+                    "Critical Thinking and Problem Solving",
+                    "Communication and Collaboration",
+                    "Personal Development"
+                  ],
+                  "exemplars": [
+                    "Identify comparative adjective forms in sentences and write original sentences using comparative and superlative forms[cite: 63]."
+                  ]
+                },
+                {
+                  "code": "B4.5.5.1.2",
+                  "description": "Differentiate between how comparative and superlative adjective forms are used in sentences",
+                  "core_competencies": [
+                    "Critical Thinking"
+                  ],
+                  "exemplars": [
+                    "Describe siblings and classmates in pairs using the three adjective forms and compare work across groups[cite: 63]."
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "code": "B4.5.6",
+          "name": "Using Adverbs",
+          "content_standards": [
+            {
+              "code": "B4.5.6.1",
+              "description": "Understand and use adverbs correctly in speech and in writing",
+              "indicators": [
+                {
+                  "code": "B4.5.6.1.1",
+                  "description": "Use adverbs to talk about when and where the action of a verb took place",
+                  "core_competencies": [
+                    "Critical Thinking and Problem Solving",
+                    "Communication and Collaboration"
+                  ],
+                  "exemplars": [
+                    "Narrate events using adverbs of place and time, conduct oral drills, and write stories following field trips or excursions[cite: 64]."
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "code": "B4.5.7",
+          "name": "Using Simple Prepositions",
+          "content_standards": [
+            {
+              "code": "B4.5.7.1",
+              "description": "Apply knowledge of prepositions in oral and written communication",
+              "indicators": [
+                {
+                  "code": "B4.5.7.1.1",
+                  "description": "Use prepositions to convey direction, time, purpose, possession, and comparison",
+                  "core_competencies": [
+                    "Communication and Collaboration",
+                    "Critical Thinking and Problem Solving"
+                  ],
+                  "exemplars": [
+                    "Identify missing prepositions in ungrammatical board sentences, rewrite correctly using target prepositions, and practise in pairs[cite: 64, 65]."
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "code": "B4.5.8",
+          "name": "Conjunctions",
+          "content_standards": [
+            {
+              "code": "B4.5.8.1",
+              "description": "Apply the knowledge of conjunctions in speech and in writing",
+              "indicators": [
+                {
+                  "code": "B4.5.8.1.1",
+                  "description": "Identify and use conjunctions (and, but, or, nor) to link similar/contrasting ideas and alternatives",
+                  "core_competencies": [
+                    "Communication and Collaboration",
+                    "Critical Thinking"
+                  ],
+                  "exemplars": [
+                    "Consolidate conjunction knowledge through sentences, join sentences in groups about tourist site visits, and edit peer work[cite: 66]."
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "code": "B4.5.9",
+          "name": "Using Simple, Compound and Complex Sentences",
+          "content_standards": [
+            {
+              "code": "B4.5.9.1",
+              "description": "Apply knowledge of grammatical rules to form words, phrases and sentences",
+              "indicators": [
+                {
+                  "code": "B4.5.9.1.1",
+                  "description": "Identify subjects and verbs in simple sentences",
+                  "core_competencies": [
+                    "Communication and Collaboration",
+                    "Critical Thinking and Problem Solving"
+                  ],
+                  "exemplars": [
+                    "Extract simple sentences from comprehension texts, identify subjects and verbs, and edit personal narrative writing[cite: 67]."
+                  ]
+                },
+                {
+                  "code": "B4.5.9.1.2",
+                  "description": "Construct simple sentences correctly",
+                  "core_competencies": [
+                    "Communication and Collaboration"
+                  ],
+                  "exemplars": [
+                    "Build paragraphs from picture posters paying attention to subjects and predicates, dividing sentences with lines[cite: 67]."
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "code": "B4.5.10",
+          "name": "Spelling",
+          "content_standards": [
+            {
+              "code": "B4.5.10.1",
+              "description": "Spell words accurately",
+              "indicators": [
+                {
+                  "code": "B4.5.10.1.1",
+                  "description": "Use invented spelling to increase fluency and free writing",
+                  "core_competencies": [
+                    "Communication and Collaboration",
+                    "Critical Thinking and Problem Solving"
+                  ],
+                  "exemplars": [
+                    "Spell given words with invented spellings, compete in spelling challenges, and use subject registers (shopping, agriculture) in short descriptive paragraphs[cite: 68]."
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "code": "B4.6",
+      "name": "EXTENSIVE READING",
+      "sub_strands": [
+        {
+          "code": "B4.6.1",
+          "name": "Building the Love and Culture of Reading",
+          "content_standards": [
+            {
+              "code": "B4.6.1.1",
+              "description": "Read widely for pleasure, personal development, and demonstrate independent reading",
+              "indicators": [
+                {
+                  "code": "B4.6.1.1.1",
+                  "description": "Read a variety of age- and level-appropriate books and present a two-paragraph summary",
+                  "core_competencies": [
+                    "Reading skills",
+                    "Personal Development and Leadership",
+                    "Communication and Collaboration"
+                  ],
+                  "exemplars": [
+                    "Guide learners to choose and read books independently during library periods, think-pair-share stories, and write two-paragraph summaries[cite: 69]."
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,170 @@
+{
+  "subject": "Science",
+  "level": "Basic 1",
+  "strands": [
+    {
+      "code": "B1.1",
+      "name": "DIVERSITY OF MATTER",
+      "sub_strands": [
+        {
+          "code": "B1.1.1",
+          "name": "Living and Non-Living Things",
+          "content_standards": [
+            {
+              "code": "B1.1.1.1",
+              "description": "Show understanding of the physical features and life processes of living things and use this understanding to classify them",
+              "indicators": [
+                {
+                  "code": "B1.1.1.1.1",
+                  "description": "Observe and describe different kinds of things in the environment",
+                  "core_competencies": [
+                    "Personal Development and Leadership",
+                    "Digital Literacy",
+                    "Communication and Collaboration",
+                    "Critical Thinking and Problem Solving",
+                    "Creativity and Innovation"
+                  ],
+                  "exemplars": [
+                    "Go on nature walk to observe things in the environment (e.g. Plants, animals, plastics and stones. The things should come from the classroom and the school environment",
+                    "Work in groups to describe the different kinds of things",
+                    "Elaborate on the learners' ideas to find out why they need to know about the characteristics of different things in their environment",
+                    "Watch videos/pictures of different kinds of living and non-living things in the environment."
+                  ]
+                }
+              ]
+            },
+            {
+              "code": "B1.1.1.2",
+              "description": "Understand the differences between living things, non-living things and things which have never been alive",
+              "indicators": [
+                {
+                  "code": "B1.1.1.2.1",
+                  "description": "Identify and name animals and plants in their locality",
+                  "core_competencies": [
+                    "Digital Literacy",
+                    "Communication and Collaboration",
+                    "Creativity and Innovation"
+                  ],
+                  "exemplars": [
+                    "Watch pictures or videos on animals and plants",
+                    "With guidance, learners identify the local names of plants and animals seen in the videos and pictures",
+                    "Learners come out with the local names of other plants and animals not seen in the video/pictures using the 'think-pair-share'",
+                    "Draw and colour any local plant or animal",
+                    "Compare their drawings and identify the type of animal or plant drawn through a peer activity"
+                  ]
+                },
+                {
+                  "code": "B1.1.1.2.2",
+                  "description": "Know the basic needs of living things (food, water and air)",
+                  "core_competencies": [
+                    "Critical Thinking and Problem Solving",
+                    "Communication and Collaboration",
+                    "Personal Development and Leadership"
+                  ],
+                  "exemplars": [
+                    "Give some examples of living things (for example things that eat/drink, move, grow and produce young ones).",
+                    "Work in pairs to identify the basic needs of living things (e.g. food, water, air, shelter, appropriate warmth).",
+                    "Elaborate on learners' ideas to guide them to brainstorm on the importance of basic needs of living things."
+                  ]
+                },
+                {
+                  "code": "B1.1.1.2.3",
+                  "description": "Describe the differences between living and non-living things",
+                  "core_competencies": [
+                    "Digital Literacy"
+                  ],
+                  "exemplars": [
+                    "Watch a video or observe pictures of living and non-living things or go on an observational trip around the school community to observe living and non-living things.",
+                    "Learners mention the names of the specific living things and non-living things observed.",
+                    "Describe the differences between living and non-living things using think-pair share (focus on differences in movement, growth, feeding, reproduction).",
+                    "Give reasons for grouping things into living and non-living.",
+                    "Learners reflect on what they have learnt about living and non-living things and answer questions like: What are examples of living things? What are examples of non-living things? In what ways are living things different from non-living things? Come out with differences between non-living things and things that are dead."
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "code": "B1.1.2",
+          "name": "Materials",
+          "content_standards": [
+            {
+              "code": "B1.1.2.1",
+              "description": "Recognise materials as important resources for providing human needs",
+              "indicators": [
+                {
+                  "code": "B1.1.2.1.1",
+                  "description": "Identify and name a variety of everyday materials in their immediate environment",
+                  "core_competencies": [
+                    "Critical Thinking and Problem Solving",
+                    "Cultural Identity and Global Citizenship",
+                    "Personal Development and Leadership"
+                  ],
+                  "exemplars": [
+                    "Teacher engages learners with questions about metals, wood, plastics, soil, glass, textiles, water and stone they see around the playground and other places outside the school or engages learners to go on nature walk and observe and collect materials present in their environment.",
+                    "In groups, learners observe, sort, identify and name materials collected such as wood, plastic, soil, metals glass, textile, water and stone; and explain the basis of their classification.",
+                    "Reflect on what they have learnt and relate the lesson to everyday uses of the materials."
+                  ]
+                },
+                {
+                  "code": "B1.1.2.1.2",
+                  "description": "Describe and group materials by their appearance (shape, size, colour, texture, mass)",
+                  "core_competencies": [
+                    "Creativity and Innovation"
+                  ],
+                  "exemplars": [
+                    "Collect different materials from the school environment and bring them to class.",
+                    "Learners describe the appearance of the materials (in terms of colour, size, feel, length etc.).",
+                    "Group materials based on their observable properties such as shape, size (big/small) colour, texture ('rough', 'smooth', 'sticky' and 'grainy'), mass (heavy/light).",
+                    "Draw and colour several objects/ materials based on their appearance such as colour and shape."
+                  ]
+                }
+              ]
+            },
+            {
+              "code": "B1.1.2.2",
+              "description": "Know that substances can exist in different physical state (Solid, Liquid, Gas). Many substances can be changed from one state to another by heating or cooling",
+              "indicators": [
+                {
+                  "code": "B1.1.2.2.1",
+                  "description": "Identify and classify materials as solid, liquid or gas",
+                  "core_competencies": [
+                    "Creativity and Innovation",
+                    "Personal Development and Leadership"
+                  ],
+                  "exemplars": [
+                    "Learners explore and list materials they see in their environment.",
+                    "In groups, sort the materials into solid, liquid or gas. NB: to demonstrate the presence of gas, learners can use paper cards /sheets of paper and wave them across their faces.",
+                    "In groups learners sort different substances into the solid, liquid or gaseous states with reasons.",
+                    "Each group presents their work to the whole class for discussions."
+                  ]
+                }
+              ]
+            },
+            {
+              "code": "B1.1.2.3",
+              "description": "Understand mixtures, the types, their formation, uses and ways of separating them into their components",
+              "indicators": [
+                {
+                  "code": "B1.1.2.3.1",
+                  "description": "Demonstrate understanding that a mixture is two or more objects or materials put together",
+                  "core_competencies": [
+                    "Communication and Collaboration",
+                    "Personal Development and Leadership"
+                  ],
+                  "exemplars": [
+                    "Present several different materials to the groups such as gari, sand, water, saw dust, milo, salt, sugar, milk powder, etc.",
+                    "Learners work in groups to combine the materials in any proportion, two at a time, e.g. gari and sand; milo and milk powder; sugar and water etc. and describe what happens in each case.",
+                    "Learners find-out whether the products they have formed are the same as the individual materials.",
+                    "In groups, learners give names to the combinations they have formed."
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

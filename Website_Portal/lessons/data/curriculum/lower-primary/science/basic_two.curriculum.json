@@ -1,0 +1,142 @@
+{
+  "subject": "Science",
+  "level": "Basic 2",
+  "strands": [
+    {
+      "code": "1",
+      "name": "DIVERSITY OF MATTER",
+      "sub_strands": [
+        {
+          "code": "1.1",
+          "name": "Living and Non-Living Things",
+          "content_standards": [
+            {
+              "code": "B2.1.1.1",
+              "description": "Demonstrate understanding of the physical features and life processes of living things and use this understanding to classify them",
+              "indicators": [
+                {
+                  "code": "B2.1.1.1.1",
+                  "description": "Know the basic structure of plants (roots, stem, leaves, flowers)",
+                  "core_competencies": [
+                    "Digital Literacy",
+                    "Communication and Collaboration",
+                    "Personal development and Leadership",
+                    "Creativity and Innovation"
+                  ],
+                  "exemplars": [
+                    "Observe pictures or watch a video on different plants",
+                    "Working in groups, learners uproot young plants from school surroundings with the assistance of the teacher and bring them to class",
+                    "Learners examine the plants in groups to identify the basic parts (roots, stem, leaves and flowers)",
+                    "Learners describe the basic physical features of plants (roots, stem and leaves and flowers)"
+                  ]
+                }
+              ]
+            },
+            {
+              "code": "B2.1.1.2",
+              "description": "Understand the differences between living, non-living things and things which have never been alive",
+              "indicators": [
+                {
+                  "code": "B2.1.1.2.1",
+                  "description": "Describe the basic structure of animals (head, limbs and trunk)",
+                  "core_competencies": [
+                    "Digital Literacy",
+                    "Communication and Collaboration",
+                    "Personal Development and Leadership"
+                  ],
+                  "exemplars": [
+                    "Learners watch videos or observe pictures of different animals",
+                    "Learners name some animals from the pictures",
+                    "Learners identify the basic parts of animals (head, limbs and trunk)",
+                    "Engage learners to draw animals of their choice"
+                  ]
+                },
+                {
+                  "code": "B2.1.1.2.2",
+                  "description": "Group things collected from the environment into living and non-living things",
+                  "core_competencies": [
+                    "Communication and Collaboration",
+                    "Personal Development and Leadership"
+                  ],
+                  "exemplars": [
+                    "Learners bring pictures of various living and non-living things.",
+                    "Go on a nature walk, observe and collect things from the environment.",
+                    "In groups learners work to sort out things into living and non-living things (based on the pictures and items collected from the environment)."
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "code": "1.2",
+          "name": "Materials",
+          "content_standards": [
+            {
+              "code": "B2.1.2.1",
+              "description": "Recognise materials as important resources for providing human needs",
+              "indicators": [
+                {
+                  "code": "B2.1.2.1.1",
+                  "description": "Know the common properties of materials such as soft, hard, rough, smooth, opaque, transparent, bendable",
+                  "core_competencies": [
+                    "Communication and Collaboration",
+                    "Critical Thinking and Problem Solving",
+                    "Creativity and Innovation",
+                    "Personal Development and Leadership"
+                  ],
+                  "exemplars": [
+                    "Learners collect and bring a variety of everyday materials from the home, school and community.",
+                    "Learners sort and group the materials based on texture (hard or soft), and size (big or small).",
+                    "Group materials into those that they can see through (transparent) and those that we cannot see through (opaque) with the teacher's assistance."
+                  ]
+                }
+              ]
+            },
+            {
+              "code": "B2.1.2.2",
+              "description": "Know that substances can exist in different physical states (solid, liquid, gas): many substances can be changed from one state to another by heating or cooling",
+              "indicators": [
+                {
+                  "code": "B2.1.2.2.1",
+                  "description": "Describe the properties of solids, liquids, and gases",
+                  "core_competencies": [
+                    "Communication and Collaboration",
+                    "Personal Development and Leadership",
+                    "Critical Thinking and Problem Solving"
+                  ],
+                  "exemplars": [
+                    "Display different materials (real or pictures) in the solid, liquid or gaseous state, e.g. ice, water, vapour, fruit juice, oil and gravels.",
+                    "Learners observe the materials and describe their properties in terms of appearance, shape, flow, and how easily they can be squeezed, stretched and compressed.",
+                    "Demonstrate the formation of vapour (gaseous state) by boiling water."
+                  ]
+                }
+              ]
+            },
+            {
+              "code": "B2.1.2.3",
+              "description": "Understand mixtures, the types, their formation, uses and ways of separating them into their components",
+              "indicators": [
+                {
+                  "code": "B2.1.2.3.1",
+                  "description": "Describe a solid-solid mixture and explain how to separate the components",
+                  "core_competencies": [
+                    "Digital literacy",
+                    "Personal Development and Leadership",
+                    "Communication and Collaboration",
+                    "Critical Thinking and Problem Solving"
+                  ],
+                  "exemplars": [
+                    "Learners watch a video and pictures on solid-solid mixtures",
+                    "Provide learners with solid materials for them to observe, e.g. sand, gari, saw dust, chalk, charcoal and cowpea.",
+                    "Learners combine two materials at a time and observe what happens"
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

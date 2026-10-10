@@ -1,0 +1,123 @@
+{
+  "subject": "Science",
+  "level": "Basic 3",
+  "strands": [
+    {
+      "code": "1",
+      "name": "DIVERSITY OF MATTER",
+      "sub_strands": [
+        {
+          "code": "1.1",
+          "name": "Living and Non-Living Things",
+          "content_standards": [
+            {
+              "code": "B3.1.1.1",
+              "description": "Show understanding of the physical features and life processes of living things and use this understanding to classify them",
+              "indicators": [
+                {
+                  "code": "B3.1.1.1.1",
+                  "description": "Classify living things into plants and animals by their life processes",
+                  "core_competencies": [
+                    "Critical thinking and Problem Solving",
+                    "Digital Literacy",
+                    "Collaboration and Communication",
+                    "Personal Development and Leadership",
+                    "Creativity and Innovation"
+                  ],
+                  "exemplars": [
+                    "Learners watch pictures and videos on living things",
+                    "Learners collect and display cut-out pictures or flash cards of plants and animals",
+                    "Learners sort the living things into plants and animals through an activity.",
+                    "Draw two large circles and let learners place living things into different circles for plants and animals based on their life processes."
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "code": "1.2",
+          "name": "Materials",
+          "content_standards": [
+            {
+              "code": "B3.1.2.1",
+              "description": "Recognise materials as important resources for providing human needs",
+              "indicators": [
+                {
+                  "code": "B3.1.2.1.1",
+                  "description": "Identify the uses of everyday materials and link the uses to their properties",
+                  "core_competencies": [
+                    "Critical thinking and Problem Solving",
+                    "Digital Literacy",
+                    "Collaboration and communication",
+                    "Personal Development and Leadership"
+                  ],
+                  "exemplars": [
+                    "Show learners pictures and videos of common materials e.g. wood, plastics, paper, metals, leather, cotton, etc.",
+                    "Learners collect everyday materials in their environment and bring them to class.",
+                    "Learners use think-pair-share to discuss the uses of the materials collected."
+                  ]
+                },
+                {
+                  "code": "B3.1.2.1.2",
+                  "description": "Demonstrate understanding that an object is made of one or more materials",
+                  "core_competencies": [
+                    "Critical Thinking and Problem Solving",
+                    "Collaboration and communication",
+                    "Personal Development and Leadership"
+                  ],
+                  "exemplars": [
+                    "Display objects such as computer, football, clothes, mobile phone, pencils etc.",
+                    "Provide materials such as glass, plastics, wood, metals etc.",
+                    "Assist learners to identify that an object such as computer is made up of materials such as plastics, glass and metals."
+                  ]
+                }
+              ]
+            },
+            {
+              "code": "B3.1.2.2",
+              "description": "Understand mixtures, types, formation, uses and ways of separating them into their components",
+              "indicators": [
+                {
+                  "code": "B3.1.2.2.1",
+                  "description": "Describe a solid-liquid mixture and explain how to separate the components",
+                  "core_competencies": [
+                    "Critical thinking and Problem Solving",
+                    "Collaboration and Communication",
+                    "Personal Development and Leadership",
+                    "Creativity and Innovation"
+                  ],
+                  "exemplars": [
+                    "Provide solid and liquid substances e.g. water, sand, iron filings, powdered charcoal etc.",
+                    "Learners in their groups, add sand to water or any solid to a liquid.",
+                    "Learners observe and come out with their findings on the components of the mixture."
+                  ]
+                }
+              ]
+            },
+            {
+              "code": "B3.1.2.3",
+              "description": "Know that substances can exist in different physical state (solid, liquid, Gas). Many substances can be changed from one state to another by heating or cooling",
+              "indicators": [
+                {
+                  "code": "B3.1.2.3.1",
+                  "description": "Explain how substances change state between solid, liquid and gas",
+                  "core_competencies": [
+                    "Critical thinking and Problem Solving",
+                    "Digital Literacy",
+                    "Personal Development and Leadership"
+                  ],
+                  "exemplars": [
+                    "Learners watch pictures and videos of solid, liquid and gaseous substances.",
+                    "Provide learners with solid and liquid substances such as shea butter, water, candle wax, ice",
+                    "Engage learners to melt Shea butter and candle wax and let them observe how they change from solid to liquid and liquid to solid."
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
