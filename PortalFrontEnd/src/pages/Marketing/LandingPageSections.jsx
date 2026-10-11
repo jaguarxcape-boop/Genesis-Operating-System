@@ -11,7 +11,9 @@ import AiCapabilitiesStrip from './landing-sections/AiCapabilitiesStrip';
 import AgentWorkflowSection from './landing-sections/AgentWorkflowSection';
 import PricingSection from './landing-sections/PricingSection';
 import { Link } from 'react-router-dom';
-import { ArrowRight, Gift } from 'lucide-react';
+import { ArrowRight, BookOpen, Gift } from 'lucide-react';
+import { PATHS } from '../../routes/paths';
+import './LearnerPlanAnnouncement.css';
 
 export { default as MarketingNav } from './landing-sections/MarketingNav';
 
@@ -135,9 +137,70 @@ function AmbassadorAnnouncement() {
   );
 }
 
+function LearnerPlanAnnouncement() {
+  return (
+    <section
+      className="learner-plan-announcement"
+      aria-labelledby="learner-plan-announcement-title"
+      style={{
+        padding: '1.25rem 1.5rem',
+        background: 'linear-gradient(135deg, #eff6ff 0%, #f8fafc 100%)',
+        borderTop: '1px solid #dbeafe',
+        borderBottom: '1px solid #dbeafe',
+      }}
+    >
+      <div style={{
+        maxWidth: '1200px',
+        width: '100%',
+        margin: '0 auto',
+        display: 'flex',
+        flexWrap: 'wrap',
+        justifyContent: 'space-between',
+        alignItems: 'center',
+        gap: '1rem',
+      }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: '1rem' }}>
+          <BookOpen size={24} color="#1d4ed8" aria-hidden="true" />
+          <div>
+            <h2 id="learner-plan-announcement-title" style={{
+              margin: 0,
+              color: '#0f172a',
+              fontSize: '1.1rem',
+              fontWeight: 700,
+            }}>
+              Try the free NaCCA Learner Plan
+            </h2>
+            <p style={{ margin: '0.25rem 0 0', color: '#475569', lineHeight: 1.5 }}>
+              Create curriculum-grounded lesson plans and learner study materials, with no signup required.
+            </p>
+          </div>
+        </div>
+        <Link
+          to={PATHS.PUBLIC.PLAN}
+          style={{
+            display: 'inline-flex',
+            alignItems: 'center',
+            gap: '0.5rem',
+            padding: '0.7rem 1rem',
+            borderRadius: '8px',
+            background: '#1d4ed8',
+            color: '#ffffff',
+            fontWeight: 600,
+            textDecoration: 'none',
+            whiteSpace: 'nowrap',
+          }}
+        >
+          Create a learner plan <ArrowRight size={16} />
+        </Link>
+      </div>
+    </section>
+  );
+}
+
 export function LandingPageContent({ dashboardVideos, onBookDemo, onImageZoom, onVideoZoom, onOpenLegal }) {
   return (
     <>
+      <LearnerPlanAnnouncement />
       <HeroSection onBookDemo={onBookDemo} />
       {/* AI Capabilities strip immediately after the hero — makes the AI identity unmissable */}
       <AiCapabilitiesStrip />

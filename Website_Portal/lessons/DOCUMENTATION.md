@@ -62,7 +62,7 @@ construct the document from scratch.
 | **Inline Editing** | Teachers can reword AI output; edits are stored separately from the engine's text |
 | **Word Export** | `.docx` export and clipboard HTML copy via the `docx` npm library |
 | **Smartboard Mode** | Full-screen presentation mode for classroom display |
-| **Public Mode** | Unauthenticated generation (rate-limited, no DB persistence, browser `localStorage`) |
+| **Public Mode** | Unauthenticated generation (rate-limited; document content stays in browser `localStorage`, anonymous usage metadata and optional feedback are stored server-side) |
 
 ---
 
@@ -83,6 +83,8 @@ graph TD
         TREE["CurriculumTreeView\nGET /tree/"]
         AI["AILessonPlanView\nPOST /generate-plan/"]
         PAI["PublicAILessonPlanView\nPOST /public/generate-plan/"]
+        METRICS["PublicPlanGeneration\n(metadata only)"]
+        FEEDBACK["PublicPlanFeedback"]
         COP["AILessonCopilotView\nPOST /copilot/"]
         PL["GeneratedLessonPlanListView\nGET /plans/"]
         PD["GeneratedLessonPlanDetailView\nGET|PATCH /plans/{pk}/"]
@@ -109,6 +111,7 @@ graph TD
     CS -- "fetchCurriculumTree" --> TREE
     LP -- "generateLessonPlan" --> AI
     LP -- "generateLessonPlanPublic" --> PAI
+    LP -- "submitPublicPlanFeedback" --> FEEDBACK
     LP -- "runCopilotAction" --> COP
     LP -- "fetchSavedLessonPlans" --> PL
     LPV -- "updateSavedLessonPlan" --> PD
@@ -119,6 +122,8 @@ graph TD
     AI --> AIS
     AIS -- "fails/timeout" --> FALL
     AI --> PLAN
+    PAI --> METRICS
+    METRICS --> FEEDBACK
     CAT --> IND
     TREE --> IND
 ```
@@ -287,7 +292,8 @@ All routes under `/api/lessons/` (declared in [`lessons/urls.py`](file:///c:/Use
 | `GET` | `/lessons/b5-science/tree/` | Public | Backwards-compatible alias for Science / Basic 5 |
 | `POST` | `/lessons/generate-plan/` | 🔒 Auth | Generate + persist an AI lesson plan or learner notes |
 | `POST` | `/lessons/ai-plan/` | 🔒 Auth | Alias for `/generate-plan/` |
-| `POST` | `/lessons/public/generate-plan/` | Public (rate-limited) | Generate without auth; no DB persistence |
+| `POST` | `/lessons/public/generate-plan/` | Public (rate-limited) | Generate without auth; stores anonymous usage metadata, not plan content |
+| `POST` | `/lessons/public/feedback/` | Public (rate-limited) | Submit or update an anonymous rating and optional details |
 | `GET` | `/lessons/plans/` | 🔒 Auth | List this teacher's saved plans (most recent 50) |
 | `GET` | `/lessons/plans/<pk>/` | 🔒 Auth | Retrieve a saved plan by ID |
 | `PATCH` | `/lessons/plans/<pk>/` | 🔒 Auth | Save teacher edits to a plan |
@@ -437,6 +443,25 @@ collapses all exemplars into a single summarised lesson instead of returning the
 The client can send `plan_id + regenerate_indexes: [2, 4]` to rebuild only the specified
 exemplar lesson numbers, merging them back into the same saved document without touching the
 teacher's accepted days or edits.
+
+### 3.9.1 AI-Proposed Teaching Sessions
+
+Regular lesson-plan generation preserves its original top-level `phases` object and also
+returns `teaching_days`. Day 1 points to the same phase content; when the AI recommends a
+multi-session progression, each additional day has its own complete GES Phase 1/2/3,
+performance indicators, materials, focus, and duration. The offline fallback always supplies
+a usable single Day 1.
+
+`weekday` starts empty and is assigned by the teacher from a weekday dropdown after generation.
+Weekday choices are independent: sessions may be non-consecutive and more than one session may
+use the same weekday. The teacher can reduce the number of AI-proposed sessions in the plan
+viewer; the full AI proposal remains in the saved plan so the teacher can later restore a
+previously hidden session. The chosen schedule and weekday assignments are included in saved
+plans, print, Word, and plain-text exports.
+
+This is a teaching progression, not exemplar coverage. `exemplar_scope: "all"` continues to use
+the separate `exemplar_lessons` contract described above and is not transformed into teaching
+sessions.
 
 ---
 
@@ -717,12 +742,28 @@ for unauthenticated visitors.
 |---|---|---|
 | Plan generation endpoint | `/lessons/generate-plan/` | `/lessons/public/generate-plan/` |
 | Rate limiting | None | 5 requests / hour / IP |
-| Persistence | PostgreSQL `GeneratedLessonPlan` | `localStorage` (keyed `publicLessonPlan_*`) |
+| Plan persistence | PostgreSQL `GeneratedLessonPlan` | `localStorage` (keyed `publicLessonPlan_*`) |
+| Usage metrics | Not applicable | Server-side metadata; unique browser IDs are counted among plan generators |
+| Feedback | Not applicable | Optional one-tap rating with optional reason/comment |
 | Plan listing source | `GET /lessons/plans/` | `localStorage` keys |
 | Copilot access | ✅ Full | ❌ Blocked (toast prompt to sign in) |
 | Inline editing | ✅ Full | ❌ No PATCH |
 | Max saved plans | Unlimited | Browser storage limit |
 | Delete plans | Not available (only author can) | ✅ Available (trash icon) |
+
+Public usage records retain a random browser UUID, curriculum selection, request outcome,
+response time, and whether the deterministic fallback was used. Generated document content
+and teacher notes are not copied to these records. Public generation summaries and feedback
+are available in Django admin; the summary respects the active list filters. Optional feedback
+comments are limited to 1,000 characters and users are asked not to include personal information.
+Unique-browser counts distinguish all generation attempts from browsers with a successful plan.
+The admin summary separates first-time plan generations from regeneration requests so retries or
+partial coverage updates are not mistaken for newly created plans.
+The Django platform-admin dashboard displays a rolling 30-day summary and links directly to
+feedback records; school administrators and the React school-admin dashboard do not receive
+platform-wide anonymous metrics.
+Usage and associated feedback should be purged after 12 months by scheduling
+`python manage.py purge_public_plan_metrics` to run monthly in the deployment environment.
 
 ---
 
@@ -771,6 +812,7 @@ one AI call per exemplar in sequence within one HTTP request budget.
     "lesson_number": 1,
     "total_lessons": 2,
     "lesson_label": "Lesson 1 of 2",
+    "session_count": 2,
     "duration": "60 mins",
     "topic": "Counting, Representation and Cardinality",
     "performance_indicators": ["Learner can..."],
@@ -813,6 +855,36 @@ one AI call per exemplar in sequence within one HTTP request budget.
     "remedial_support": "...",
     "extension_activities": "..."
   },
+  "teaching_days": [
+    {
+      "day_number": 1,
+      "title": "Day 1",
+      "focus": "Introduce and explore the concept",
+      "weekday": "Monday",
+      "duration": "60 mins",
+      "performance_indicators": ["Learner can..."],
+      "teaching_learning_materials": ["Number line"],
+      "phases": {
+        "phase_1_starter": { "duration": "10 mins", "teacher_activities": "...", "learner_activities": "..." },
+        "phase_2_main_activities": [{ "step": "Step 1", "title": "...", "duration": "40 mins", "teacher_activities": "...", "learner_activities": "..." }],
+        "phase_3_reflection": { "duration": "10 mins", "summary_plenary": "...", "formative_assessment_questions": ["Q1", "Q2"] }
+      }
+    },
+    {
+      "day_number": 2,
+      "title": "Day 2: Apply the concept",
+      "focus": "Practise and apply the concept",
+      "weekday": "",
+      "duration": "60 mins",
+      "performance_indicators": ["Learner can apply the concept..."],
+      "teaching_learning_materials": ["Number line", "Counters"],
+      "phases": {
+        "phase_1_starter": { "duration": "10 mins", "teacher_activities": "...", "learner_activities": "..." },
+        "phase_2_main_activities": [{ "step": "Step 1", "title": "...", "duration": "40 mins", "teacher_activities": "...", "learner_activities": "..." }],
+        "phase_3_reflection": { "duration": "10 mins", "summary_plenary": "...", "formative_assessment_questions": ["Q1", "Q2"] }
+      }
+    }
+  ],
   "study_notes": { "...": "learner-facing notes — see schema below" },
   "edits": {},
   "class_size": 35,

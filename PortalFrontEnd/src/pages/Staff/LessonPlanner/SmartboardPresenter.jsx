@@ -103,7 +103,21 @@ export default function SmartboardPresenter({ planData, editor, onClose }) {
 
   // Multi-Lesson Coverage Support (Lesson 1, Lesson 2, Lesson 3 of the week)
   const exemplarLessons = Array.isArray(planData?.exemplar_lessons) ? planData.exemplar_lessons : [];
-  const hasMultipleLessons = exemplarLessons.length > 1;
+  const teachingDays = Array.isArray(planData?.teaching_days) ? planData.teaching_days : [];
+  const sessionCount = Number(
+    editor?.value?.(
+      'lesson_overview.session_count',
+      String(planData?.lesson_overview?.session_count || teachingDays.length),
+    ),
+  );
+  const visibleTeachingDays = teachingDays.slice(
+    0,
+    Number.isFinite(sessionCount) ? Math.max(1, Math.min(teachingDays.length, sessionCount)) : teachingDays.length,
+  );
+  const teachingDaysMode = teachingDays.length > 0;
+  const lessonCollection = teachingDaysMode ? 'teaching_days' : 'exemplar_lessons';
+  const activeLessons = teachingDaysMode ? visibleTeachingDays : exemplarLessons;
+  const hasMultipleLessons = activeLessons.length > 1 || exemplarLessons.length > 1;
   const [activeLessonIndex, setActiveLessonIndex] = useState(0);
 
   // Countdown Timer State
@@ -243,12 +257,22 @@ export default function SmartboardPresenter({ planData, editor, onClose }) {
   const meta = planData?.curriculum_metadata || {};
   const overview = planData?.lesson_overview || {};
 
-  const activeLesson = hasMultipleLessons ? exemplarLessons[activeLessonIndex] : null;
+  const activeLesson = teachingDaysMode
+    ? activeLessons[activeLessonIndex]
+    : hasMultipleLessons
+      ? activeLessons[activeLessonIndex]
+      : null;
   const lessonPathPrefix = hasMultipleLessons
-    ? `exemplar_lessons[${activeLessonIndex}].phases`
-    : 'phases';
+    ? `${lessonCollection}[${activeLessonIndex}].phases`
+    : teachingDaysMode
+      ? 'teaching_days[0].phases'
+      : 'phases';
 
-  const phases = (hasMultipleLessons ? activeLesson?.phases : planData?.phases) || {};
+  const phases = (
+    teachingDaysMode || hasMultipleLessons
+      ? activeLesson?.phases
+      : planData?.phases
+  ) || {};
   const starter = phases.phase_1_starter || {};
   const mainActs = Array.isArray(phases.phase_2_main_activities)
     ? phases.phase_2_main_activities
@@ -263,8 +287,15 @@ export default function SmartboardPresenter({ planData, editor, onClose }) {
   const starterLearnerAct = getVal(`${lessonPathPrefix}.phase_1_starter.learner_activities`, starter.learner_activities || starter.key_question || '');
 
   // Live Topic & Sub-strand (Ensure raw <p> tags never render literally!)
-  const topicPath = hasMultipleLessons ? `exemplar_lessons[${activeLessonIndex}].title` : 'lesson_overview.topic';
-  const rawTopicVal = getVal(topicPath, activeLesson?.title || overview.topic || meta.sub_strand_name || 'Classroom Lesson');
+  const topicPath = teachingDaysMode
+    ? `${lessonCollection}[${activeLessonIndex}].focus`
+    : hasMultipleLessons
+      ? `${lessonCollection}[${activeLessonIndex}].title`
+      : 'lesson_overview.topic';
+  const rawTopicVal = getVal(
+    topicPath,
+    activeLesson?.focus || activeLesson?.title || overview.topic || meta.sub_strand_name || 'Classroom Lesson',
+  );
   const displayTopic = safeText(rawTopicVal, 'Classroom Lesson');
 
   const subStrandPath = 'lesson_overview.sub_strand';
@@ -275,11 +306,16 @@ export default function SmartboardPresenter({ planData, editor, onClose }) {
   const competenciesList = rawCompetencies.map((c) => safeText(c)).filter(Boolean);
 
   // Live Expected Outcomes (Performance Indicators)
+  const outcomePath = teachingDaysMode
+    ? `teaching_days[${activeLessonIndex}].performance_indicators`
+    : 'lesson_overview.performance_indicators';
   const rawOutcomes = getList(
-    'lesson_overview.performance_indicators',
-    Array.isArray(overview.performance_indicators) && overview.performance_indicators.length
-      ? overview.performance_indicators
-      : [overview.lesson_objective || overview.key_learnings_or_objectives || 'Master key performance indicators for this sub-strand.']
+    outcomePath,
+    teachingDaysMode
+      ? activeLesson?.performance_indicators || []
+      : Array.isArray(overview.performance_indicators) && overview.performance_indicators.length
+        ? overview.performance_indicators
+        : [overview.lesson_objective || overview.key_learnings_or_objectives || 'Master key performance indicators for this sub-strand.']
   );
   const outcomesList = rawOutcomes.map((o) => safeText(o)).filter(Boolean);
 
@@ -299,31 +335,33 @@ export default function SmartboardPresenter({ planData, editor, onClose }) {
   const handleUpdateOutcome = (idx, newText) => {
     const updated = [...outcomesList];
     updated[idx] = newText;
-    setFieldList('lesson_overview.performance_indicators', updated);
+    setFieldList(outcomePath, updated);
   };
 
   const handleRemoveOutcome = (indexToRemove) => {
     const updated = outcomesList.filter((_, idx) => idx !== indexToRemove);
-    setFieldList('lesson_overview.performance_indicators', updated);
+    setFieldList(outcomePath, updated);
   };
 
   const handleAddOutcome = () => {
     const updated = [...outcomesList, 'By the end of this lesson, learners will be able to...'];
-    setFieldList('lesson_overview.performance_indicators', updated);
+    setFieldList(outcomePath, updated);
   };
 
   // --- Build Slides Array ---
   const slides = [];
 
-  const lessonLabel = hasMultipleLessons
-    ? `Lesson ${activeLessonIndex + 1} of ${exemplarLessons.length}`
+  const lessonLabel = teachingDaysMode
+    ? `Day ${activeLessonIndex + 1} of ${activeLessons.length}`
+    : hasMultipleLessons
+      ? `Lesson ${activeLessonIndex + 1} of ${activeLessons.length}`
     : overview.lesson_label || (overview.total_lessons > 1 ? `Lesson ${overview.lesson_number} of ${overview.total_lessons}` : '');
 
   // Slide 1: Overview & Learning Targets (Fully Editable)
   slides.push({
     id: 'overview',
     type: 'overview',
-    tag: lessonLabel ? `LESSON TARGETS • ${lessonLabel.toUpperCase()}` : 'LESSON OVERVIEW & TARGETS',
+    tag: lessonLabel ? `${teachingDaysMode ? 'SESSION' : 'LESSON'} TARGETS • ${lessonLabel.toUpperCase()}` : 'LESSON OVERVIEW & TARGETS',
     title: displayTopic,
     subtitle: `${meta.subject || overview.subject || 'Subject'} • ${meta.level || overview.level || 'Basic School'} • ${meta.strand_name || 'Strand'}`,
     editableTitle: isEditing ? (
@@ -468,12 +506,12 @@ export default function SmartboardPresenter({ planData, editor, onClose }) {
     slides.push({
       id: 'coverage_agenda',
       type: 'agenda',
-      tag: `WEEKLY SYLLABUS ROADMAP • ${exemplarLessons.length} LESSONS`,
-      title: 'Weekly Lesson Plan Overview',
-      subtitle: 'One lesson per official GES curriculum exemplar indicator',
+      tag: `${teachingDaysMode ? 'TEACHING SESSION PLAN' : 'WEEKLY SYLLABUS ROADMAP'} • ${activeLessons.length} ${teachingDaysMode ? 'DAYS' : 'LESSONS'}`,
+      title: teachingDaysMode ? 'Proposed Teaching Sessions' : 'Weekly Lesson Plan Overview',
+      subtitle: teachingDaysMode ? 'Select a session to present its teaching sequence' : 'One lesson per official GES curriculum exemplar indicator',
       content: (
         <div className="sb-overview-grid">
-          {exemplarLessons.map((entry, idx) => (
+          {activeLessons.map((entry, idx) => (
             <div
               key={idx}
               className={`sb-info-card ${idx === activeLessonIndex ? 'is-current-exemplar' : ''}`}
@@ -485,11 +523,11 @@ export default function SmartboardPresenter({ planData, editor, onClose }) {
               title="Click to switch to this lesson"
             >
               <span className="sb-card-label">
-                <Layers size={14} /> Lesson {idx + 1} of {exemplarLessons.length} {idx === activeLessonIndex ? '(Active)' : ''}
+                <Layers size={14} /> {teachingDaysMode ? 'Day' : 'Lesson'} {idx + 1} of {activeLessons.length} {idx === activeLessonIndex ? '(Active)' : ''}
               </span>
               <h4 style={{ margin: '6px 0 10px 0', fontSize: '1.15rem' }}>{entry.title || `Exemplar Lesson ${idx + 1}`}</h4>
               <p className="sb-card-val" style={{ fontSize: '0.95rem', opacity: 0.85 }}>
-                {safeText(entry.exemplar || entry.phases?.phase_1_starter?.starter_activity || 'Official exemplar focus')}
+                {safeText(teachingDaysMode ? entry.focus : entry.exemplar || entry.phases?.phase_1_starter?.starter_activity || 'Official exemplar focus')}
               </p>
             </div>
           ))}
@@ -1101,7 +1139,7 @@ export default function SmartboardPresenter({ planData, editor, onClose }) {
           {/* Lesson Switcher (Coverage Mode) */}
           {hasMultipleLessons && (
             <div className="sb-lesson-picker">
-              {exemplarLessons.map((_, idx) => (
+              {activeLessons.map((_, idx) => (
                 <button
                   key={idx}
                   type="button"
@@ -1110,9 +1148,9 @@ export default function SmartboardPresenter({ planData, editor, onClose }) {
                     setActiveLessonIndex(idx);
                     setCurrentSlide(0);
                   }}
-                  title={`Present Lesson ${idx + 1}`}
+                  title={`Present ${teachingDaysMode ? 'Day' : 'Lesson'} ${idx + 1}`}
                 >
-                  Lesson {idx + 1}
+                  {teachingDaysMode ? 'Day' : 'Lesson'} {idx + 1}
                 </button>
               ))}
             </div>

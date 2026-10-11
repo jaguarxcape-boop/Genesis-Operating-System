@@ -59,12 +59,13 @@ export function getPublicPlan(id) {
  */
 export function savePublicPlan(planData) {
   const items = readStorage();
-  const id = planData.plan_id && String(planData.plan_id).startsWith('local_')
-    ? String(planData.plan_id)
+  const { usage_id: usageId, ...documentData } = planData;
+  const id = documentData.plan_id && String(documentData.plan_id).startsWith('local_')
+    ? String(documentData.plan_id)
     : `local_${Date.now()}`;
 
   const planWithId = {
-    ...planData,
+    ...documentData,
     plan_id: id,
   };
 
@@ -72,6 +73,7 @@ export function savePublicPlan(planData) {
     id,
     plan_id: id,
     doc_type: planWithId.doc_type || 'lesson_plan',
+    usage_id: usageId || null,
     class_size: planWithId.class_size || 35,
     class_duration: planWithId.class_duration || 60,
     created_at: planWithId.created_on || new Date().toISOString(),
@@ -89,13 +91,31 @@ export function savePublicPlan(planData) {
   // If item already exists, replace it, otherwise prepend
   const existingIndex = items.findIndex((item) => String(item.id) === id);
   if (existingIndex >= 0) {
+    const existingUsageId = items[existingIndex].usage_id;
+    envelope.feedback_status = existingUsageId === envelope.usage_id
+      ? items[existingIndex].feedback_status || 'pending'
+      : 'pending';
+    envelope.feedback_helpful = existingUsageId === envelope.usage_id
+      ? items[existingIndex].feedback_helpful ?? null
+      : null;
     items[existingIndex] = envelope;
   } else {
+    envelope.feedback_status = 'pending';
+    envelope.feedback_helpful = null;
     items.unshift(envelope);
   }
 
   writeStorage(items);
   return envelope;
+}
+
+export function updatePublicPlanFeedbackStatus(id, feedbackStatus, helpful = null) {
+  const items = readStorage();
+  const item = items.find((entry) => String(entry.id) === String(id));
+  if (!item) return;
+  item.feedback_status = feedbackStatus;
+  if (typeof helpful === 'boolean') item.feedback_helpful = helpful;
+  writeStorage(items);
 }
 
 /**

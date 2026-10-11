@@ -156,8 +156,8 @@ def sanitize_rich_html(value, *, max_length=MAX_EDIT_LENGTH):
 # ---------------------------------------------------------------------------
 # Editable surface
 # ---------------------------------------------------------------------------
-# Every narrative field the AI wrote, addressed as a dotted path. `[*]` matches a
-# list index, so one entry covers a whole repeated block.
+# Every editable field, addressed as a dotted path. `[*]` matches a list index,
+# so one entry covers a whole repeated block.
 #
 # Deliberately ABSENT: `curriculum_metadata` (the strand/indicator codes and
 # descriptions the sheet attributes to NaCCA), `doc_type`, `plan_id`,
@@ -168,6 +168,7 @@ EDITABLE_SCALAR_PATHS = (
     'lesson_overview.topic',
     'lesson_overview.week',
     'lesson_overview.date',
+    'lesson_overview.session_count',
     'phases.phase_1_starter.duration',
     'phases.phase_1_starter.teacher_activities',
     'phases.phase_1_starter.learner_activities',
@@ -202,11 +203,28 @@ EDITABLE_SCALAR_PATHS = (
     'exemplar_lessons[*].phases.phase_3_reflection.duration',
     'exemplar_lessons[*].phases.phase_3_reflection.summary_plenary',
     'exemplar_lessons[*].differentiation.remedial_support',
+    'teaching_days[*].weekday',
+    'teaching_days[*].weekday',
+    'teaching_days[*].title',
+    'teaching_days[*].focus',
+    'teaching_days[*].duration',
+    'teaching_days[*].phases.phase_1_starter.duration',
+    'teaching_days[*].phases.phase_1_starter.teacher_activities',
+    'teaching_days[*].phases.phase_1_starter.learner_activities',
+    'teaching_days[*].phases.phase_2_main_activities[*].title',
+    'teaching_days[*].phases.phase_2_main_activities[*].duration',
+    'teaching_days[*].phases.phase_2_main_activities[*].teacher_activities',
+    'teaching_days[*].phases.phase_2_main_activities[*].learner_activities',
+    'teaching_days[*].phases.phase_3_reflection.duration',
+    'teaching_days[*].phases.phase_3_reflection.summary_plenary',
+    'teaching_days[*].differentiation.remedial_support',
+    'teaching_days[*].differentiation.extension_activities',
     'lesson_overview.sub_strand',
 )
 
 EDITABLE_LIST_PATHS = (
     'lesson_overview.performance_indicators',
+    'teaching_days[*].performance_indicators',
     'lesson_overview.core_competencies',
     'phases.class_exercises',
     'phases.phase_3_reflection.formative_assessment_questions',
@@ -219,6 +237,9 @@ EDITABLE_LIST_PATHS = (
     'exemplar_lessons[*].phases.class_exercises',
     'exemplar_lessons[*].phases.phase_3_reflection.formative_assessment_questions',
     'exemplar_lessons[*].phases.phase_3_reflection.homework_or_project',
+    'teaching_days[*].phases.class_exercises',
+    'teaching_days[*].phases.phase_3_reflection.formative_assessment_questions',
+    'teaching_days[*].phases.phase_3_reflection.homework_or_project',
 )
 
 # The board note is a small document of its own: a title and sections, each with a
@@ -230,6 +251,7 @@ EDITABLE_NOTE_PATHS = (
     # Each exemplar lesson has its own board note; it is edited as one object for
     # the same reason as the document's own note.
     'exemplar_lessons[*].phases.detailed_student_notes',
+    'teaching_days[*].phases.detailed_student_notes',
 )
 
 # Deliberately NOT editable: `lesson_overview.performance_indicators`,
@@ -244,6 +266,9 @@ KIND_NOTE = 'note'
 
 NOTE_KINDS = frozenset({'steps', 'bullets', 'paragraph'})
 MAX_NOTE_SECTIONS = 40
+TEACHING_WEEKDAYS = frozenset({
+    'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday',
+})
 
 
 class RichTextEditError(ValueError):
@@ -752,6 +777,20 @@ def sanitize_edits(raw_edits, *, plan_data=None, replace=True, existing=None):
             cleaned = _sanitize_submitted(path, value, kind, rejected)
         if cleaned is None:
             continue
+        if path == 'lesson_overview.session_count':
+            available_days = len((plan_data or {}).get('teaching_days') or [])
+            try:
+                session_count = int(cleaned)
+            except (TypeError, ValueError):
+                rejected.append(path)
+                continue
+            if not 1 <= session_count <= min(5, available_days):
+                rejected.append(path)
+                continue
+        elif re.fullmatch(r'teaching_days\[\d{1,3}\]\.weekday', path):
+            if cleaned not in TEACHING_WEEKDAYS and cleaned != '':
+                rejected.append(path)
+                continue
         if _comparable(kind, cleaned) == _comparable(
             kind, _original_value(plan_data, path, kind)
         ):

@@ -34,7 +34,11 @@ from .plan_detail import (
     GeneratedLessonPlanListView,
 )
 from .copilot import AILessonCopilotView
-from .ai_plan import AILessonPlanView, PublicAILessonPlanView
+from .ai_plan import (
+    AILessonPlanView,
+    PublicAILessonPlanView,
+    PublicPlanFeedbackView,
+)
 
 __all__ = [
     # Constants & honesty guards
@@ -60,9 +64,9 @@ __all__ = [
     'B5ScienceCurriculumTreeView',
     'AILessonPlanView',
     'PublicAILessonPlanView',
+    'PublicPlanFeedbackView',
     'GeneratedLessonPlanDetailView',
     'GeneratedLessonPlanListView',
     'CurriculumIndicatorDetailView',
     'AILessonCopilotView',
 ]
-

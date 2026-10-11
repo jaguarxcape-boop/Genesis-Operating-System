@@ -1,4 +1,5 @@
 from django.contrib import admin
+from django.db.models import Count, Q
 
 from portal.mixins import TenantAwareAdminMixin
 
@@ -10,6 +11,8 @@ from .models import (
     CurriculumContentStandard,
     CurriculumIndicator,
     GeneratedLessonPlan,
+    PublicPlanFeedback,
+    PublicPlanGeneration,
 )
 
 
@@ -81,3 +84,88 @@ class GeneratedLessonPlanAdmin(TenantAwareAdminMixin, admin.ModelAdmin):
     search_fields = ('indicator__code', 'teacher__username')
 
 safe_register(GeneratedLessonPlan, GeneratedLessonPlanAdmin)
+
+
+class SuperuserOnlyMetricsAdmin(admin.ModelAdmin):
+    def has_module_permission(self, request):
+        return request.user.is_superuser
+
+    def has_view_permission(self, request, obj=None):
+        return request.user.is_superuser
+
+    def has_change_permission(self, request, obj=None):
+        return request.user.is_superuser
+
+
+class PublicPlanGenerationAdmin(SuperuserOnlyMetricsAdmin):
+    list_display = (
+        'id', 'created_at', 'visitor_id', 'subject', 'level', 'doc_type',
+        'status', 'duration_ms', 'used_fallback', 'is_regeneration',
+    )
+    list_filter = ('status', 'subject', 'level', 'doc_type', 'is_regeneration', 'created_at')
+    search_fields = ('indicator_code', 'subject', 'level')
+    readonly_fields = (
+        'visitor_id', 'status', 'indicator_code', 'subject', 'level', 'doc_type',
+        'is_regeneration', 'duration_ms', 'http_status', 'used_fallback',
+        'created_at', 'completed_at',
+    )
+    change_list_template = 'admin/lessons/publicplangeneration/change_list.html'
+
+    def has_add_permission(self, request):
+        return False
+
+    def changelist_view(self, request, extra_context=None):
+        response = super().changelist_view(request, extra_context=extra_context)
+        if hasattr(response, 'context_data'):
+            filtered_rows = response.context_data['cl'].queryset
+            response.context_data['usage_metrics'] = filtered_rows.aggregate(
+                unique_browsers=Count('visitor_id', distinct=True),
+                successful_browsers=Count(
+                    'visitor_id',
+                    filter=Q(status=PublicPlanGeneration.STATUS_SUCCEEDED),
+                    distinct=True,
+                ),
+                successful_requests=Count(
+                    'id',
+                    filter=Q(status=PublicPlanGeneration.STATUS_SUCCEEDED),
+                ),
+                generated_plans=Count(
+                    'id',
+                    filter=Q(
+                        status=PublicPlanGeneration.STATUS_SUCCEEDED,
+                        is_regeneration=False,
+                    ),
+                ),
+                regeneration_requests=Count(
+                    'id',
+                    filter=Q(
+                        status=PublicPlanGeneration.STATUS_SUCCEEDED,
+                        is_regeneration=True,
+                    ),
+                ),
+                failed_generations=Count('id', filter=Q(status=PublicPlanGeneration.STATUS_FAILED)),
+                feedback_responses=Count('feedback', distinct=True),
+            )
+            metrics = response.context_data['usage_metrics']
+            metrics['feedback_rate'] = (
+                round(metrics['feedback_responses'] * 100 / metrics['successful_requests'], 1)
+                if metrics['successful_requests']
+                else 0
+            )
+        return response
+
+
+safe_register(PublicPlanGeneration, PublicPlanGenerationAdmin)
+
+
+class PublicPlanFeedbackAdmin(SuperuserOnlyMetricsAdmin):
+    list_display = ('id', 'created_at', 'generation', 'helpful', 'reason')
+    list_filter = ('helpful', 'reason', 'created_at')
+    search_fields = ('generation__indicator_code',)
+    readonly_fields = ('generation', 'helpful', 'reason', 'comment', 'created_at', 'updated_at')
+
+    def has_add_permission(self, request):
+        return False
+
+
+safe_register(PublicPlanFeedback, PublicPlanFeedbackAdmin)

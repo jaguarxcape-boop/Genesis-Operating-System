@@ -18,7 +18,7 @@ from portal.webhook_views import PaystackWebhookView
 
 urlpatterns = [
     # Genesis Command Center
-    path('genesis-admin/', admin.site.urls),
+    path('genesis-admin/', admin_site.urls),
 
     # --- REST API ---
     # Auth: obtain and refresh JWT tokens

@@ -20,11 +20,13 @@ import CurriculumSelector from './CurriculumSelector';
 import LessonPlanView from './LessonPlanView';
 import { generateLessonPlan, fetchSavedLessonPlans, fetchSavedLessonPlan, runCopilotAction } from '../../../api/staff/lessons';
 import { generateLessonPlanPublic } from '../../../api/public/lessons';
+import PublicPlanFeedback from './components/PublicPlanFeedback';
 import {
   getPublicSavedPlans,
   getPublicPlan,
   savePublicPlan,
   deletePublicPlan,
+  updatePublicPlanFeedbackStatus,
 } from '../../../utils/publicLessonStorage';
 import MobileToast from './components/MobileToast';
 import CopilotBottomSheet from './components/CopilotBottomSheet';
@@ -36,6 +38,9 @@ export default function LessonPlanner({ isPublic = false }) {
   const [activeView, setActiveView] = useState('selector'); // 'selector' | 'generating' | 'viewer' | 'saved'
   const [currentPlanData, setCurrentPlanData] = useState(null);
   const [currentPlanId, setCurrentPlanId] = useState(null);
+  const [currentUsageId, setCurrentUsageId] = useState(null);
+  const [feedbackStatus, setFeedbackStatus] = useState('pending');
+  const [feedbackHelpful, setFeedbackHelpful] = useState(null);
   const [isGenerating, setIsGenerating] = useState(false);
   const [isRegenerating, setIsRegenerating] = useState(false);
   // Which single day a per-day regeneration is working on, so only that day's
@@ -105,23 +110,28 @@ export default function LessonPlanner({ isPublic = false }) {
       const response = isPublic
         ? await generateLessonPlanPublic(payload)
         : await generateLessonPlan(payload);
+      const { usage_id: usageId, ...documentResponse } = response;
 
       // The generate endpoint returns the plan body without the persistence
       // envelope, so carry the teacher's own inputs onto the document instead
       // of letting the printed sheet fall back to a hardcoded default.
       const planWithInputs = {
-        ...response,
+        ...documentResponse,
         class_size: Number(payload.class_size) || response.class_size,
         created_on: response.created_on || new Date().toISOString(),
       };
 
       if (isPublic) {
-        const savedEnvelope = savePublicPlan(planWithInputs);
+        const savedEnvelope = savePublicPlan({ ...planWithInputs, usage_id: usageId });
         setCurrentPlanData(applyPlanEnvelope(savedEnvelope));
         setCurrentPlanId(savedEnvelope.id);
+        setCurrentUsageId(savedEnvelope.usage_id);
+        setFeedbackStatus(savedEnvelope.feedback_status || 'pending');
+        setFeedbackHelpful(savedEnvelope.feedback_helpful ?? null);
       } else {
         setCurrentPlanData(planWithInputs);
         setCurrentPlanId(response.plan_id || null);
+        setCurrentUsageId(null);
       }
 
       setActiveView('viewer');
@@ -166,9 +176,10 @@ export default function LessonPlanner({ isPublic = false }) {
       const response = isPublic
         ? await generateLessonPlanPublic(payload)
         : await generateLessonPlan(payload);
+      const { usage_id: usageId, ...documentResponse } = response;
 
       const planWithInputs = {
-        ...response,
+        ...documentResponse,
         class_size: Number(payload.class_size) || response.class_size,
         created_on: currentPlanData?.created_on || new Date().toISOString(),
       };
@@ -177,12 +188,17 @@ export default function LessonPlanner({ isPublic = false }) {
         const savedEnvelope = savePublicPlan({
           ...planWithInputs,
           plan_id: currentPlanId,
+          usage_id: usageId,
         });
         setCurrentPlanData(applyPlanEnvelope(savedEnvelope));
         setCurrentPlanId(savedEnvelope.id);
+        setCurrentUsageId(savedEnvelope.usage_id);
+        setFeedbackStatus(savedEnvelope.feedback_status || 'pending');
+        setFeedbackHelpful(savedEnvelope.feedback_helpful ?? null);
       } else {
         setCurrentPlanData(planWithInputs);
         setCurrentPlanId(response.plan_id || currentPlanId);
+        setCurrentUsageId(null);
       }
 
       loadSavedHistory();
@@ -278,6 +294,9 @@ export default function LessonPlanner({ isPublic = false }) {
         if (localRecord) {
           setCurrentPlanData(applyPlanEnvelope(localRecord));
           setCurrentPlanId(localRecord.id);
+          setCurrentUsageId(localRecord.usage_id || null);
+          setFeedbackStatus(localRecord.feedback_status || 'pending');
+          setFeedbackHelpful(localRecord.feedback_helpful ?? null);
           setActiveView('viewer');
         }
       } else {
@@ -287,6 +306,7 @@ export default function LessonPlanner({ isPublic = false }) {
         // showed a default class size and today's date instead of the real ones.
         setCurrentPlanData(applyPlanEnvelope(fullPlan));
         setCurrentPlanId(fullPlan.id);
+        setCurrentUsageId(null);
         setActiveView('viewer');
       }
     } catch (err) {
@@ -302,6 +322,7 @@ export default function LessonPlanner({ isPublic = false }) {
       if (currentPlanId === planId) {
         setCurrentPlanData(null);
         setCurrentPlanId(null);
+        setCurrentUsageId(null);
         setActiveView('selector');
       }
       showToast('Lesson plan removed from your browser.', 'info');
@@ -581,7 +602,7 @@ export default function LessonPlanner({ isPublic = false }) {
 
           {/* Center Stage Canvas */}
           <div className="center-canvas-stage">
-            <LessonPlanView 
+            <LessonPlanView
               key={currentPlanId || 'unsaved-plan'}
               planData={currentPlanData}
               planId={currentPlanId}
@@ -590,6 +611,19 @@ export default function LessonPlanner({ isPublic = false }) {
               onRegenerateRemaining={handleRegenerateRemaining}
               isRegenerating={isRegenerating}
               regeneratingIndex={regeneratingIndex}
+              actionDockContent={isPublic && (
+                <PublicPlanFeedback
+                  key={currentUsageId || 'no-public-usage'}
+                  usageId={currentUsageId}
+                  initialStatus={feedbackStatus}
+                  initialHelpful={feedbackHelpful}
+                  onStatusChange={(nextStatus, helpful) => {
+                    setFeedbackStatus(nextStatus);
+                    setFeedbackHelpful(helpful);
+                    updatePublicPlanFeedbackStatus(currentPlanId, nextStatus, helpful);
+                  }}
+                />
+              )}
             />
           </div>
 

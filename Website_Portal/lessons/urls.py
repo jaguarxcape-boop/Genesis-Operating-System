@@ -5,6 +5,7 @@ from .views import (
     CurriculumTreeView,
     AILessonPlanView,
     PublicAILessonPlanView,
+    PublicPlanFeedbackView,
     GeneratedLessonPlanDetailView,
     GeneratedLessonPlanListView,
     CurriculumIndicatorDetailView,
@@ -26,6 +27,7 @@ urlpatterns = [
 
     # Public Unauthenticated AI Lesson Plan Generator (rate-limited, localStorage persisted)
     path('public/generate-plan/', PublicAILessonPlanView.as_view(), name='public_generate_plan'),
+    path('public/feedback/', PublicPlanFeedbackView.as_view(), name='public_plan_feedback'),
 
     # AI Lesson Plan Generator & Persistence (Authenticated staff)
     path('ai-plan/', AILessonPlanView.as_view(), name='ai_lesson_plan'),
@@ -42,4 +44,3 @@ urlpatterns = [
     # AI Pedagogical Copilot Assistant
     path('copilot/', AILessonCopilotView.as_view(), name='ai_copilot'),
 ]
-

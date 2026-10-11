@@ -19,6 +19,17 @@ export default function MarketingNav({ scrolled, activeSection, onBookDemo }) {
       
 
       <div className="nav-actions">
+        <a
+          href={PATHS.PUBLIC.PLAN}
+          className="hide-on-mobile"
+          style={{
+            color: '#1e293b',
+            fontWeight: 600,
+            textDecoration: 'none',
+          }}
+        >
+          Learner Plan
+        </a>
         <a 
           href={PATHS.AMBASSADOR.APPLY} 
           className="hide-on-mobile nav-ambassador-link"
@@ -67,6 +78,7 @@ export default function MarketingNav({ scrolled, activeSection, onBookDemo }) {
             </div>
             
             <nav className="mobile-drawer-nav">
+              <a href={PATHS.PUBLIC.PLAN} onClick={() => setMenuOpen(false)}>Free Learner Plan</a>
               <a href={PATHS.AMBASSADOR.APPLY} onClick={() => setMenuOpen(false)}>Ambassador Program</a>
 
                <div className="mobile-drawer-footer">
@@ -88,4 +100,3 @@ export default function MarketingNav({ scrolled, activeSection, onBookDemo }) {
     </>
   );
 }
-

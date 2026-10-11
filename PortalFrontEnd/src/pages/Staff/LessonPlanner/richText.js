@@ -326,6 +326,7 @@ export const EDITABLE_SCALAR_PATHS = [
   'lesson_overview.topic',
   'lesson_overview.week',
   'lesson_overview.date',
+  'lesson_overview.session_count',
   'phases.phase_1_starter.duration',
   'phases.phase_1_starter.teacher_activities',
   'phases.phase_1_starter.learner_activities',
@@ -360,11 +361,27 @@ export const EDITABLE_SCALAR_PATHS = [
   'exemplar_lessons[*].phases.phase_3_reflection.summary_plenary',
   'exemplar_lessons[*].differentiation.remedial_support',
   'exemplar_lessons[*].differentiation.extension_activities',
+  'teaching_days[*].weekday',
+  'teaching_days[*].title',
+  'teaching_days[*].focus',
+  'teaching_days[*].duration',
+  'teaching_days[*].phases.phase_1_starter.duration',
+  'teaching_days[*].phases.phase_1_starter.teacher_activities',
+  'teaching_days[*].phases.phase_1_starter.learner_activities',
+  'teaching_days[*].phases.phase_2_main_activities[*].title',
+  'teaching_days[*].phases.phase_2_main_activities[*].duration',
+  'teaching_days[*].phases.phase_2_main_activities[*].teacher_activities',
+  'teaching_days[*].phases.phase_2_main_activities[*].learner_activities',
+  'teaching_days[*].phases.phase_3_reflection.duration',
+  'teaching_days[*].phases.phase_3_reflection.summary_plenary',
+  'teaching_days[*].differentiation.remedial_support',
+  'teaching_days[*].differentiation.extension_activities',
   'lesson_overview.sub_strand',
 ];
 
 export const EDITABLE_LIST_PATHS = [
   'lesson_overview.performance_indicators',
+  'teaching_days[*].performance_indicators',
   'lesson_overview.core_competencies',
   'phases.class_exercises',
   'phases.phase_3_reflection.formative_assessment_questions',
@@ -377,6 +394,9 @@ export const EDITABLE_LIST_PATHS = [
   'exemplar_lessons[*].phases.class_exercises',
   'exemplar_lessons[*].phases.phase_3_reflection.formative_assessment_questions',
   'exemplar_lessons[*].phases.phase_3_reflection.homework_or_project',
+  'teaching_days[*].phases.class_exercises',
+  'teaching_days[*].phases.phase_3_reflection.formative_assessment_questions',
+  'teaching_days[*].phases.phase_3_reflection.homework_or_project',
 ];
 
 // The board note is one structured object, edited as a whole so a teacher can add
@@ -385,6 +405,7 @@ export const EDITABLE_LIST_PATHS = [
 export const EDITABLE_NOTE_PATHS = [
   'phases.detailed_student_notes',
   'exemplar_lessons[*].phases.detailed_student_notes',
+  'teaching_days[*].phases.detailed_student_notes',
 ];
 
 export const NOTE_KINDS = ['steps', 'bullets', 'paragraph'];

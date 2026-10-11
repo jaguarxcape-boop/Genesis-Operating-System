@@ -212,6 +212,17 @@
   width: 100%;
 }
 
+.public-usage-notice {
+  margin: 0;
+  padding: 0.75rem 0;
+  color: var(--text-secondary, #94a3b8);
+  font-size: 0.78rem;
+}
+
+.public-usage-notice a {
+  color: var(--primary-accent, #38bdf8);
+}
+
 /* ──────────────────────────────────────────────────────────────────────────
    FOOTER — Subtle, minimal
    ────────────────────────────────────────────────────────────────────────── */

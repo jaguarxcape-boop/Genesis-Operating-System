@@ -133,6 +133,69 @@ class AILessonPlanModeTests(TestCase):
         self.assertIn('phases', data)
         self.assertIn('phase_2_main_activities', data['phases'])
         self.assertNotIn('study_notes', data)
+        self.assertEqual(len(data['teaching_days']), 1)
+        self.assertEqual(data['teaching_days'][0]['weekday'], '')
+        self.assertEqual(data['teaching_days'][0]['phases'], data['phases'])
+
+    def test_ai_proposed_sessions_are_normalised_as_complete_teaching_days(self):
+        def phases(prefix):
+            return {
+                'phase_1_starter': {
+                    'duration': '10 mins',
+                    'teacher_activities': f'{prefix} starter',
+                    'learner_activities': 'Respond to the starter.',
+                },
+                'phase_2_main_activities': [{
+                    'step': 'Step 1',
+                    'title': f'{prefix} activity',
+                    'duration': '40 mins',
+                    'teacher_activities': f'Teach {prefix}.',
+                    'learner_activities': f'Practise {prefix}.',
+                }],
+                'detailed_student_notes': 'Notes for this session.',
+                'class_exercises': ['Question one', 'Question two'],
+                'phase_3_reflection': {
+                    'duration': '10 mins',
+                    'summary_plenary': f'Review {prefix}.',
+                    'formative_assessment_questions': ['Question one?', 'Question two?'],
+                    'homework_or_project': [],
+                },
+            }
+
+        ai_plan = {
+            'lesson_overview': {
+                'topic': 'Fractions',
+                'duration': '60 mins',
+                'performance_indicators': ['Identify fractions'],
+                'teaching_learning_materials': ['Fraction cards'],
+            },
+            'phases': phases('Day one'),
+            'additional_teaching_days': [{
+                'title': 'Day 2: Compare fractions',
+                'focus': 'Compare fractions with like denominators',
+                'duration': '60 mins',
+                'performance_indicators': ['Compare fractions'],
+                'teaching_learning_materials': ['Fraction strips'],
+                'phases': phases('Day two'),
+            }],
+        }
+        with patch(
+            'lessons.views.AIService.generate_chat_json',
+            return_value=(ai_plan, None, 'test-provider'),
+        ) as generate:
+            response = self._generate()
+
+        self.assertEqual(response.status_code, 200)
+        data = response.json()
+        self.assertEqual(len(data['teaching_days']), 2)
+        self.assertEqual(data['teaching_days'][0]['day_number'], 1)
+        self.assertEqual(data['lesson_overview']['session_count'], 2)
+        self.assertEqual(data['teaching_days'][0]['phases'], data['phases'])
+        self.assertEqual(data['teaching_days'][1]['title'], 'Day 2: Compare fractions')
+        self.assertEqual(data['teaching_days'][1]['weekday'], '')
+        self.assertIn('phase_3_reflection', data['teaching_days'][1]['phases'])
+        self.assertNotIn('additional_teaching_days', data)
+        self.assertIn('"additional_teaching_days"', generate.call_args.kwargs['prompt'])
 
     # ------------------------------------------------------- learner notes path
 
@@ -1172,6 +1235,68 @@ class RichTextEditSanitizerTests(SimpleTestCase):
     def test_lesson_date_is_editable(self):
         self.assertEqual(editable_field_kind('lesson_overview.date'), KIND_SCALAR)
 
+    def test_teaching_day_weekday_is_editable(self):
+        self.assertEqual(
+            editable_field_kind('teaching_days[0].weekday'),
+            KIND_SCALAR,
+        )
+
+    def test_teaching_day_weekday_edit_round_trips(self):
+        plan_data = {
+            'teaching_days': [{'weekday': ''}],
+        }
+        edits, rejected = sanitize_edits(
+            {'teaching_days[0].weekday': 'Wednesday'},
+            plan_data=plan_data,
+            replace=True,
+        )
+        self.assertEqual(edits, {'teaching_days[0].weekday': 'Wednesday'})
+        self.assertEqual(rejected, [])
+
+    def test_multi_day_editor_fields_are_editable(self):
+        self.assertEqual(
+            editable_field_kind('teaching_days[1].phases.phase_1_starter.teacher_activities'),
+            KIND_SCALAR,
+        )
+        self.assertEqual(
+            editable_field_kind('teaching_days[1].phases.class_exercises'),
+            KIND_LIST,
+        )
+        self.assertEqual(
+            editable_field_kind('teaching_days[1].phases.detailed_student_notes'),
+            KIND_NOTE,
+        )
+
+    def test_session_count_can_be_reduced_but_not_exceed_available_proposals(self):
+        plan_data = {
+            'lesson_overview': {'session_count': 3},
+            'teaching_days': [{}, {}, {}],
+        }
+        edits, rejected = sanitize_edits(
+            {'lesson_overview.session_count': '2'},
+            plan_data=plan_data,
+            replace=True,
+        )
+        self.assertEqual(edits, {'lesson_overview.session_count': '2'})
+        self.assertEqual(rejected, [])
+
+        edits, rejected = sanitize_edits(
+            {'lesson_overview.session_count': '4'},
+            plan_data=plan_data,
+            replace=True,
+        )
+        self.assertEqual(edits, {})
+        self.assertEqual(rejected, ['lesson_overview.session_count'])
+
+    def test_weekday_edit_rejects_values_outside_dropdown_options(self):
+        edits, rejected = sanitize_edits(
+            {'teaching_days[0].weekday': 'Funday'},
+            plan_data={'teaching_days': [{'weekday': ''}]},
+            replace=True,
+        )
+        self.assertEqual(edits, {})
+        self.assertEqual(rejected, ['teaching_days[0].weekday'])
+
     def test_a_repeated_block_still_needs_its_index(self):
         self.assertIsNone(
             editable_field_kind('phases.phase_2_main_activities.teacher_activities')
@@ -1815,6 +1940,3 @@ class AILessonCopilotViewTests(TestCase):
         self.assertTrue(data['success'])
         self.assertIn('result_text', data)
         self.assertTrue(len(data['result_text']) > 0)
-
-
-

@@ -60,6 +60,16 @@ const formatDateInput = (value) => {
   return Number.isNaN(date.getTime()) ? '' : date.toISOString().slice(0, 10);
 };
 
+const TEACHING_WEEKDAYS = [
+  'Monday',
+  'Tuesday',
+  'Wednesday',
+  'Thursday',
+  'Friday',
+  'Saturday',
+  'Sunday',
+];
+
 const planExportFilename = (planData, editor, documentType, extension) => {
   const fallbackDate = planData?.lesson_overview?.date || planData?.created_on || '';
   const date = richHtmlToPlainText(editor.value('lesson_overview.date', fallbackDate));
@@ -563,7 +573,7 @@ function DocumentToolbar({
   );
 }
 
-function EditorActionDock({ editor, planId, onShare }) {
+function EditorActionDock({ editor, planId, onShare, content }) {
   const busy = editor.saving;
   const [sharing, setSharing] = useState(false);
   const [shareMessage, setShareMessage] = useState('');
@@ -586,68 +596,71 @@ function EditorActionDock({ editor, planId, onShare }) {
   };
 
   return (
-    <div className="editor-action-dock no-print" aria-label="Lesson plan editing actions">
-      {editor.editing ? (
-        <>
-          <span className="editor-dock-status">
-            {editor.dirty ? 'Unsaved changes' : 'Editing'}
-          </span>
-          <button
-            type="button"
-            onClick={editor.discard}
-            className="btn-toolbar btn-toolbar--ghost"
-            disabled={busy}
-          >
-            <Undo2 size={16} />
-            <span>Cancel</span>
-          </button>
-          <button
-            type="button"
-            onClick={editor.save}
-            className="btn-toolbar btn-toolbar--primary"
-            disabled={busy || !editor.dirty}
-          >
-            {busy ? <Loader2 size={16} className="spin-icon" /> : <Save size={16} />}
-            <span>{busy ? 'Saving...' : 'Save changes'}</span>
-          </button>
-        </>
-      ) : (
-        <>
-          <button
-            type="button"
-            onClick={handleShare}
-            className="btn-toolbar btn-toolbar--neutral"
-            disabled={sharing || !onShare}
-            title="Share the plan as a DOCX file, or download it to attach manually."
-          >
-            {sharing ? <Loader2 size={16} className="spin-icon" /> : <Share2 size={16} />}
-            <span>{sharing ? 'Preparing...' : 'Share document'}</span>
-          </button>
-          <button
-            type="button"
-            onClick={editor.begin}
-            className="btn-toolbar btn-toolbar--primary"
-            disabled={!planId}
-            title={planId ? 'Edit this note' : 'This note has no saved record to edit yet.'}
-          >
-            <Pencil size={16} />
-            <span>Edit</span>
-          </button>
-          {shareMessage && (
-            <div className="editor-share-status" role="status">
-              <span>{shareMessage}</span>
-              <button type="button" onClick={() => setShareMessage('')} aria-label="Dismiss message">
-                <X size={14} />
-              </button>
-            </div>
-          )}
-        </>
-      )}
+    <div className="editor-action-group no-print">
+      <div className="editor-action-dock" aria-label="Lesson plan editing actions">
+        {editor.editing ? (
+          <>
+            <span className="editor-dock-status">
+              {editor.dirty ? 'Unsaved changes' : 'Editing'}
+            </span>
+            <button
+              type="button"
+              onClick={editor.discard}
+              className="btn-toolbar btn-toolbar--ghost"
+              disabled={busy}
+            >
+              <Undo2 size={16} />
+              <span>Cancel</span>
+            </button>
+            <button
+              type="button"
+              onClick={editor.save}
+              className="btn-toolbar btn-toolbar--primary"
+              disabled={busy || !editor.dirty}
+            >
+              {busy ? <Loader2 size={16} className="spin-icon" /> : <Save size={16} />}
+              <span>{busy ? 'Saving...' : 'Save changes'}</span>
+            </button>
+          </>
+        ) : (
+          <>
+            <button
+              type="button"
+              onClick={handleShare}
+              className="btn-toolbar btn-toolbar--neutral"
+              disabled={sharing || !onShare}
+              title="Share the plan as a DOCX file, or download it to attach manually."
+            >
+              {sharing ? <Loader2 size={16} className="spin-icon" /> : <Share2 size={16} />}
+              <span>{sharing ? 'Preparing...' : 'Share document'}</span>
+            </button>
+            <button
+              type="button"
+              onClick={editor.begin}
+              className="btn-toolbar btn-toolbar--primary"
+              disabled={!planId}
+              title={planId ? 'Edit this note' : 'This note has no saved record to edit yet.'}
+            >
+              <Pencil size={16} />
+              <span>Edit</span>
+            </button>
+            {shareMessage && (
+              <div className="editor-share-status" role="status">
+                <span>{shareMessage}</span>
+                <button type="button" onClick={() => setShareMessage('')} aria-label="Dismiss message">
+                  <X size={14} />
+                </button>
+              </div>
+            )}
+          </>
+        )}
+      </div>
+      {content}
     </div>
   );
 }
 
-export default function LessonPlanView({ planData, planId, onBack, onSaved, onRegenerateRemaining, isRegenerating, regeneratingIndex }) {
+export default function LessonPlanView({ planData, planId, onBack, onSaved, onRegenerateRemaining, isRegenerating, regeneratingIndex, actionDockContent }) {
   const [copied, setCopied] = useState(false);
   const [copiedForWord, setCopiedForWord] = useState(false);
   const [showSmartboard, setShowSmartboard] = useState(false);
@@ -677,6 +690,20 @@ export default function LessonPlanView({ planData, planId, onBack, onSaved, onRe
         planId={planId}
         onBack={onBack}
         onSaved={onSaved}
+        actionDockContent={actionDockContent}
+      />
+    );
+  }
+
+  if (Array.isArray(planData.teaching_days) && planData.teaching_days.length > 1) {
+    return (
+      <ExemplarCoverageDocument
+        planData={planData}
+        planId={planId}
+        onBack={onBack}
+        onSaved={onSaved}
+        actionDockContent={actionDockContent}
+        teachingDaysMode
       />
     );
   }
@@ -695,6 +722,7 @@ export default function LessonPlanView({ planData, planId, onBack, onSaved, onRe
         onRegenerateRemaining={onRegenerateRemaining}
         isRegenerating={isRegenerating}
         regeneratingIndex={regeneratingIndex}
+        actionDockContent={actionDockContent}
       />
     );
   }
@@ -705,6 +733,9 @@ export default function LessonPlanView({ planData, planId, onBack, onSaved, onRe
   const starter = phases.phase_1_starter || {};
   const mainActivities = toList(phases.phase_2_main_activities);
   const reflection = phases.phase_3_reflection || {};
+  const primaryTeachingDay = Array.isArray(planData.teaching_days)
+    ? planData.teaching_days[0]
+    : null;
 
   // Set by the backend when no reviewed learner content exists for the
   // indicator, so the block is a statement of the gap rather than notes. The
@@ -789,6 +820,7 @@ GHANA EDUCATION SERVICE (GES) - WEEKLY LESSON PLAN
 Subject: ${meta.subject || 'Science'}
 Class: ${meta.level || 'Basic 5'}
 Week: ${text('lesson_overview.week', String(overview.week || 1))} | Duration: ${overview.duration || '60 mins'}
+${primaryTeachingDay ? `Teaching day: ${text('teaching_days[0].weekday', primaryTeachingDay.weekday || '') || 'Not assigned'}` : ''}
 Topic / Sub-Strand: ${meta.sub_strand_name || text('lesson_overview.topic', overview.topic || '')}
 Strand: ${meta.strand_code} - ${meta.strand_name}
 Content Standard: ${meta.content_standard_code} - ${meta.content_standard_description}
@@ -870,7 +902,7 @@ Extension: ${text('differentiation.extension_activities')}
         editor={editor}
       />
       <EditorNotice notice={editor.notice} onDismiss={editor.clearNotice} />
-      <EditorActionDock editor={editor} planId={planId} onShare={handleShareWord} />
+      <EditorActionDock editor={editor} planId={planId} onShare={handleShareWord} content={actionDockContent} />
 
       {/* Official GES Lesson Note Document (Print-ready A4) */}
       <div className="ges-document-sheet" id="printable-lesson-note">
@@ -1014,6 +1046,38 @@ Extension: ${text('differentiation.extension_activities')}
             )}
           </tbody>
         </table>
+
+        {primaryTeachingDay && (
+          <div className="teaching-day-assignment no-print">
+            <label htmlFor="teaching-day-1-weekday">
+              Assign this session to a weekday
+              <select
+                id="teaching-day-1-weekday"
+                className="teaching-day-weekday-select"
+                value={text('teaching_days[0].weekday', primaryTeachingDay.weekday || '')}
+                onChange={(event) => {
+                  if (!editor.editing) editor.begin();
+                  editor.setValue('teaching_days[0].weekday', event.target.value);
+                }}
+              >
+                <option value="">Choose a weekday</option>
+                {TEACHING_WEEKDAYS.map((weekday) => (
+                  <option key={weekday} value={weekday}>{weekday}</option>
+                ))}
+              </select>
+            </label>
+          </div>
+        )}
+        {primaryTeachingDay && (
+          <p className="teaching-day-single-print">
+            Teaching day: {text('teaching_days[0].weekday', primaryTeachingDay.weekday || '') || 'Not assigned'}
+          </p>
+        )}
+        {primaryTeachingDay && (
+          <h3 className="doc-section-heading teaching-day-single-heading">
+            DAY 1 — {text('teaching_days[0].focus', primaryTeachingDay.focus || primaryTeachingDay.title || overview.topic || 'Lesson focus')}
+          </h3>
+        )}
 
         {/* 3-Phase Teaching & Learning Delivery Table */}
         <h3 className="doc-section-heading">TEACHING AND LEARNING ACTIVITIES (3-PHASE SEQUENCE)</h3>
@@ -1411,8 +1475,9 @@ Extension: ${text('differentiation.extension_activities')}
  * `phases...`), passed in through `basePath` so every editable field keeps the
  * exact same shape and therefore the same server-side allowlist entry.
  */
-function CoverageLessonSheet({ lesson, index, total, editor, text, isPending, canRegenerate, isBusy, isRegeneratingDay, onRegenerateDay }) {
-  const basePath = `exemplar_lessons[${index}].phases`;
+function CoverageLessonSheet({ lesson, index, total, editor, text, isPending, canRegenerate, isBusy, isRegeneratingDay, onRegenerateDay, lessonCollection = 'exemplar_lessons', dayMode = false }) {
+  const lessonPath = `${lessonCollection}[${index}]`;
+  const basePath = `${lessonPath}.phases`;
   const phases = lesson.phases || {};
   const starter = phases.phase_1_starter || {};
   const mainActivities = toList(phases.phase_2_main_activities);
@@ -1450,13 +1515,15 @@ function CoverageLessonSheet({ lesson, index, total, editor, text, isPending, ca
             </button>
           </span>
         )}
-        LESSON {index + 1} OF {total} — EXEMPLAR {lesson.exemplar_index || index + 1}
+        {dayMode
+          ? `DAY ${lesson.day_number || index + 1} OF ${total} — ${text(`${lessonPath}.focus`, lesson.focus || lesson.title || 'Teaching session')}`
+          : `LESSON ${index + 1} OF ${total} — EXEMPLAR ${lesson.exemplar_index || index + 1}`}
       </div>
       <div className="coverage-lesson-subtitle">
         <EditableBlock
           editor={editor}
-          path={`exemplar_lessons[${index}].title`}
-          label={`Lesson ${index + 1} title`}
+          path={`${lessonPath}.title`}
+          label={`${dayMode ? 'Day' : 'Lesson'} ${index + 1} title`}
           fallback={lesson.title || ''}
           multiline={false}
           paragraphClass="coverage-lesson-title"
@@ -1465,21 +1532,21 @@ function CoverageLessonSheet({ lesson, index, total, editor, text, isPending, ca
 
       <table className="ges-table ges-meta-table">
         <tbody>
-          {/* The official activity this lesson teaches, quoted so the printed
-              document can be checked against the curriculum without the API. */}
-          <tr className="highlight-row">
-            <th style={{ width: '18%' }}>OFFICIAL NaCCA EXEMPLAR:</th>
-            <td colSpan="3">
-              <span className="indicator-text">{lesson.exemplar || ''}</span>
-            </td>
-          </tr>
+          {!dayMode && (
+            <tr className="highlight-row">
+              <th style={{ width: '18%' }}>OFFICIAL NaCCA EXEMPLAR:</th>
+              <td colSpan="3">
+                <span className="indicator-text">{lesson.exemplar || ''}</span>
+              </td>
+            </tr>
+          )}
           <tr>
             <th>DURATION:</th>
             <td>
               <EditableBlock
                 editor={editor}
-                path={`exemplar_lessons[${index}].duration`}
-                label={`Lesson ${index + 1} duration`}
+                path={`${lessonPath}.duration`}
+                label={`${dayMode ? 'Day' : 'Lesson'} ${index + 1} duration`}
                 fallback={lesson.duration || ''}
                 multiline={false}
                 paragraphClass="activity-text"
@@ -1683,7 +1750,7 @@ function CoverageLessonSheet({ lesson, index, total, editor, text, isPending, ca
             <td>
               <EditableBlock
                 editor={editor}
-                path={`exemplar_lessons[${index}].differentiation.remedial_support`}
+                path={`${lessonPath}.differentiation.remedial_support`}
                 label={`Lesson ${index + 1} remedial support`}
                 fallback=""
                 paragraphClass="activity-text"
@@ -1695,7 +1762,7 @@ function CoverageLessonSheet({ lesson, index, total, editor, text, isPending, ca
             <td>
               <EditableBlock
                 editor={editor}
-                path={`exemplar_lessons[${index}].differentiation.extension_activities`}
+                path={`${lessonPath}.differentiation.extension_activities`}
                 label={`Lesson ${index + 1} extension activities`}
                 fallback=""
                 paragraphClass="activity-text"
@@ -1715,7 +1782,7 @@ function CoverageLessonSheet({ lesson, index, total, editor, text, isPending, ca
  * NaCCA fallback) returns `study_notes` content written for the learner, with no
  * teaching steps, so this sheet deliberately contains no Phase 1/2/3 table.
  */
-function LearnerNotesDocument({ planData, planId, onBack, onSaved }) {
+function LearnerNotesDocument({ planData, planId, onBack, onSaved, actionDockContent }) {
   const [copied, setCopied] = useState(false);
   const [copiedForWord, setCopiedForWord] = useState(false);
   const [showSmartboard, setShowSmartboard] = useState(false);
@@ -1843,7 +1910,7 @@ ${items('study_notes.review_questions', toList(notes.review_questions)).map((que
         editor={editor}
       />
       <EditorNotice notice={editor.notice} onDismiss={editor.clearNotice} />
-      <EditorActionDock editor={editor} planId={planId} onShare={handleShareWord} />
+      <EditorActionDock editor={editor} planId={planId} onShare={handleShareWord} content={actionDockContent} />
 
       {/* Learner Study Notes Document (Print-ready A4) */}
       <div className="ges-document-sheet" id="printable-lesson-note">
@@ -2051,22 +2118,32 @@ ${items('study_notes.review_questions', toList(notes.review_questions)).map((que
  * glance" sheet, and every lesson below it is a complete lesson a teacher can take
  * into class on its own, which is the whole point of asking for full coverage.
  */
-function ExemplarCoverageDocument({ planData, planId, onBack, onSaved, onRegenerateRemaining, isRegenerating, regeneratingIndex }) {
+function ExemplarCoverageDocument({ planData, planId, onBack, onSaved, onRegenerateRemaining, isRegenerating, regeneratingIndex, actionDockContent, teachingDaysMode = false }) {
   const [copied, setCopied] = useState(false);
   const [copiedForWord, setCopiedForWord] = useState(false);
   const [showSmartboard, setShowSmartboard] = useState(false);
   const [isPublishedToPortal, setIsPublishedToPortal] = useState(planData?.is_published || false);
   const editor = usePlanEditor({ planData, planId, onSaved });
+  const documentTitle = teachingDaysMode ? 'GES Multi-Day Lesson Plan' : 'GES Week-Long Coverage Plan';
 
   const meta = planData.curriculum_metadata || {};
   const overview = planData.lesson_overview || {};
   const scheme = planData.scheme || {};
-  const lessons = Array.isArray(planData.exemplar_lessons) ? planData.exemplar_lessons : [];
+  const lessonCollection = teachingDaysMode ? 'teaching_days' : 'exemplar_lessons';
+  const availableLessons = Array.isArray(planData[lessonCollection]) ? planData[lessonCollection] : [];
+  const requestedLessonCount = Number(richHtmlToPlainText(editor.value(
+    'lesson_overview.session_count',
+    String(planData.lesson_overview?.session_count || availableLessons.length),
+  )));
+  const visibleLessonCount = Number.isFinite(requestedLessonCount)
+    ? Math.max(1, Math.min(availableLessons.length, requestedLessonCount))
+    : availableLessons.length;
+  const lessons = availableLessons.slice(0, visibleLessonCount);
 
   // Day-level regeneration. `exemplars_pending` holds the 1-based exemplar
   // numbers the AI could not plan inside the shared budget, so each such day is
   // retried on its own and merged back into this same document.
-  const pendingIndexes = Array.isArray(planData.exemplars_pending)
+  const pendingIndexes = !teachingDaysMode && Array.isArray(planData.exemplars_pending)
     ? planData.exemplars_pending
         .map((n) => Number(n))
         .filter((n) => Number.isFinite(n) && n >= 1)
@@ -2116,12 +2193,14 @@ function ExemplarCoverageDocument({ planData, planId, onBack, onSaved, onRegener
   };
 
   const handlePrint = () => {
-    printSheetAsPdf(planExportFilename(planData, editor, 'coverage-plan', 'pdf'));
+    printSheetAsPdf(planExportFilename(
+      planData, editor, teachingDaysMode ? 'teaching-sessions' : 'coverage-plan', 'pdf',
+    ));
   };
 
   const handleCopyForWord = async () => {
     try {
-      await copySheetToWordClipboard('GES Week-Long Coverage Plan');
+      await copySheetToWordClipboard(documentTitle);
       flash(setCopiedForWord);
     } catch (error) {
       console.error('Failed to copy for Word:', error);
@@ -2131,8 +2210,10 @@ function ExemplarCoverageDocument({ planData, planId, onBack, onSaved, onRegener
   const handleDownloadWord = async () => {
     try {
       await downloadSheetAsWord(
-        'GES Week-Long Coverage Plan',
-        planExportFilename(planData, editor, 'coverage-plan', 'docx'),
+        documentTitle,
+        planExportFilename(
+          planData, editor, teachingDaysMode ? 'teaching-sessions' : 'coverage-plan', 'docx',
+        ),
       );
     } catch (error) {
       console.error('Failed to download the .docx:', error);
@@ -2141,18 +2222,22 @@ function ExemplarCoverageDocument({ planData, planId, onBack, onSaved, onRegener
 
   const handleShareWord = () =>
     shareSheetAsWord(
-      'GES Week-Long Coverage Plan',
-      planExportFilename(planData, editor, 'coverage-plan', 'docx'),
+      documentTitle,
+      planExportFilename(
+        planData, editor, teachingDaysMode ? 'teaching-sessions' : 'coverage-plan', 'docx',
+      ),
     );
 
   /** Plain-text export: one block per lesson, so a teacher can paste into a doc. */
   const handleCopyText = () => {
     try {
       const header = [
-        'GHANA EDUCATION SERVICE (GES) - WEEK-LONG COVERAGE PLAN (ONE LESSON PER EXEMPLAR)',
+        teachingDaysMode
+          ? 'GHANA EDUCATION SERVICE (GES) - MULTI-DAY LESSON PLAN'
+          : 'GHANA EDUCATION SERVICE (GES) - WEEK-LONG COVERAGE PLAN (ONE LESSON PER EXEMPLAR)',
         `Subject: ${meta.subject || 'Science'}`,
         `Class: ${meta.level || 'Basic 5'}`,
-        `Week: ${overview.week || 1} | ${lessons.length} lessons of ${scheme.period_minutes || ''} mins | Total ${scheme.total_minutes || ''} mins`,
+        `Week: ${overview.week || 1} | ${lessons.length} teaching session${lessons.length === 1 ? '' : 's'}`,
         `Topic / Sub-Strand: ${meta.sub_strand_name || overview.topic || ''}`,
         `Strand: ${meta.strand_code} - ${meta.strand_name}`,
         `Content Standard: ${meta.content_standard_code} - ${meta.content_standard_description}`,
@@ -2160,15 +2245,21 @@ function ExemplarCoverageDocument({ planData, planId, onBack, onSaved, onRegener
       ].join('\n');
 
       const body = lessons.map((lesson, idx) => {
-        const base = `exemplar_lessons[${idx}].phases`;
+        const lessonPath = `${lessonCollection}[${idx}]`;
+        const base = `${lessonPath}.phases`;
         const phases = lesson.phases || {};
         const steps = toList(phases.phase_2_main_activities);
         const reflection = phases.phase_3_reflection || {};
         const starter = phases.phase_1_starter || {};
         return [
-          `LESSON ${idx + 1} OF ${lessons.length} — ${lesson.title || ''}`,
-          `Official exemplar: ${lesson.exemplar || ''}`,
-          `Duration: ${text(`exemplar_lessons[${idx}].duration`, lesson.duration || '')}`,
+          `${teachingDaysMode ? `DAY ${lesson.day_number || idx + 1}` : `LESSON ${idx + 1}`} OF ${lessons.length} — ${lesson.title || ''}`,
+          ...(teachingDaysMode
+            ? [
+                `Focus: ${text(`${lessonPath}.focus`, lesson.focus || '')}`,
+                `Weekday: ${text(`${lessonPath}.weekday`, lesson.weekday || '') || 'Not assigned'}`,
+              ]
+            : [`Official exemplar: ${lesson.exemplar || ''}`]),
+          `Duration: ${text(`${lessonPath}.duration`, lesson.duration || '')}`,
           `Performance indicator: ${toTextList(lesson.performance_indicators).join(' | ')}`,
           `TLMs: ${joinList(lesson.teaching_learning_materials, ', ')}`,
           '',
@@ -2232,14 +2323,16 @@ function ExemplarCoverageDocument({ planData, planId, onBack, onSaved, onRegener
         editor={editor}
       />
       <EditorNotice notice={editor.notice} onDismiss={editor.clearNotice} />
-      <EditorActionDock editor={editor} planId={planId} onShare={handleShareWord} />
+      <EditorActionDock editor={editor} planId={planId} onShare={handleShareWord} content={actionDockContent} />
 
       <div className="ges-document-sheet" id="printable-lesson-note">
         <div className="doc-header">
           <div className="doc-emblem-text">
             <h1 className="doc-ministry-title">GHANA EDUCATION SERVICE</h1>
             <h2 className="doc-sub-title">
-              WEEK-LONG COVERAGE PLAN — ONE COMPLETE LESSON PER NaCCA EXEMPLAR (NaCCA 2019 ALIGNED)
+              {teachingDaysMode
+                ? 'AI-PROPOSED TEACHING SESSIONS (NaCCA 2019 ALIGNED)'
+                : 'WEEK-LONG COVERAGE PLAN — ONE COMPLETE LESSON PER NaCCA EXEMPLAR (NaCCA 2019 ALIGNED)'}
             </h2>
             <div className="doc-meta-strip">
               <span><strong>ACADEMIC TERM:</strong> ________</span>
@@ -2264,11 +2357,11 @@ function ExemplarCoverageDocument({ planData, planId, onBack, onSaved, onRegener
                   paragraphClass="activity-text"
                 />
               </td>
-              <th style={{ width: '15%' }}>COVERAGE:</th>
+              <th style={{ width: '15%' }}>{teachingDaysMode ? 'SESSIONS:' : 'COVERAGE:'}</th>
               <td style={{ width: '35%' }}>
-                {lessons.length} lesson{lessons.length === 1 ? '' : 's'} •{' '}
-                {scheme.period_minutes || overview.duration || '—'} each •{' '}
-                {scheme.total_minutes || '—'} mins total
+                {teachingDaysMode
+                  ? `${lessons.length} session${lessons.length === 1 ? '' : 's'} • ${overview.duration || '—'} each`
+                  : `${lessons.length} lesson${lessons.length === 1 ? '' : 's'} • ${scheme.period_minutes || overview.duration || '—'} each • ${scheme.total_minutes || '—'} mins total`}
               </td>
             </tr>
             <tr>
@@ -2309,17 +2402,46 @@ function ExemplarCoverageDocument({ planData, planId, onBack, onSaved, onRegener
         {/* Week overview. Its `phases` block is NOT a lesson: it holds the
             orientation, one step per exemplar lesson, and the consolidation — so
             it prints under its own heading rather than as "PHASE 1/2/3". */}
-        <h3 className="doc-section-heading">
-          WEEK OVERVIEW — {lessons.length} LESSONS, ONE PER OFFICIAL EXEMPLAR
-        </h3>
+        {!teachingDaysMode && (
+          <h3 className="doc-section-heading">
+            WEEK OVERVIEW — {lessons.length} LESSONS, ONE PER OFFICIAL EXEMPLAR
+          </h3>
+        )}
+        {teachingDaysMode && (
+          <p className="teaching-day-schedule-hint">
+            Choose the weekday for each session. Sessions may be non-consecutive or scheduled on the same weekday.
+          </p>
+        )}
+        {teachingDaysMode && (
+          <div className="teaching-day-count-control no-print">
+            <label htmlFor="teaching-day-count">Sessions to include in this plan</label>
+            <select
+              id="teaching-day-count"
+              className="teaching-day-weekday-select"
+              value={visibleLessonCount}
+              onChange={(event) => {
+                if (!editor.editing) editor.begin();
+                editor.setValue('lesson_overview.session_count', event.target.value);
+              }}
+            >
+              {availableLessons.map((_lesson, idx) => (
+                <option key={idx + 1} value={idx + 1}>
+                  {idx + 1} session{idx === 0 ? '' : 's'}
+                </option>
+              ))}
+            </select>
+            <span>You can keep fewer sessions than the AI proposed; the original proposal stays available until you save.</span>
+          </div>
+        )}
         <table className="ges-table ges-meta-table coverage-schedule-table">
           <thead>
             <tr>
-              <th style={{ width: '12%' }}>PERIOD</th>
-              <th style={{ width: '18%' }}>LESSON</th>
-              <th>OFFICIAL NaCCA EXEMPLAR TAUGHT</th>
+              <th style={{ width: '12%' }}>{teachingDaysMode ? 'DAY' : 'PERIOD'}</th>
+              <th style={{ width: '18%' }}>{teachingDaysMode ? 'SESSION' : 'LESSON'}</th>
+              <th>{teachingDaysMode ? 'LEARNING FOCUS' : 'OFFICIAL NaCCA EXEMPLAR TAUGHT'}</th>
               <th style={{ width: '14%' }}>DURATION</th>
-              {hasPendingDays && (
+              {teachingDaysMode && <th style={{ width: '22%' }}>WEEKDAY</th>}
+              {!teachingDaysMode && hasPendingDays && (
                 <th className="no-print" style={{ width: '16%' }}>AI PLANNING</th>
               )}
             </tr>
@@ -2328,9 +2450,17 @@ function ExemplarCoverageDocument({ planData, planId, onBack, onSaved, onRegener
             {lessons.map((lesson, idx) => (
               <tr key={idx}>
                 <td>{idx + 1}</td>
-                <td>{lesson.lesson_label || `Lesson ${idx + 1} of ${lessons.length}`}</td>
-                <td>{lesson.title || lesson.exemplar || ''}</td>
-                <td>{text(`exemplar_lessons[${idx}].duration`, lesson.duration || '')}</td>
+                <td>
+                  {teachingDaysMode
+                    ? `Day ${lesson.day_number || idx + 1}`
+                    : lesson.lesson_label || `Lesson ${idx + 1} of ${lessons.length}`}
+                </td>
+                <td>
+                  {teachingDaysMode
+                    ? text(`${lessonCollection}[${idx}].focus`, lesson.focus || lesson.title || '')
+                    : lesson.title || lesson.exemplar || ''}
+                </td>
+                <td>{text(`${lessonCollection}[${idx}].duration`, lesson.duration || '')}</td>
                 {hasPendingDays && (
                   <td className="no-print coverage-ai-cell">
                     {pendingSet.has(dayExemplarIndex(lesson, idx)) ? (
@@ -2364,6 +2494,44 @@ function ExemplarCoverageDocument({ planData, planId, onBack, onSaved, onRegener
             ))}
           </tbody>
         </table>
+        {teachingDaysMode && (
+        <div className="teaching-day-assignments no-print" aria-label="Assign teaching days to weekdays">
+          {lessons.map((lesson, idx) => (
+            <label key={lesson.day_number || idx} className="teaching-day-assignment-control">
+              <span>Day {lesson.day_number || idx + 1}: {text(`${lessonCollection}[${idx}].focus`, lesson.focus || lesson.title || 'Teaching session')}</span>
+              <select
+                className="teaching-day-weekday-select"
+                value={text(`${lessonCollection}[${idx}].weekday`, lesson.weekday || '')}
+                onChange={(event) => {
+                  if (!editor.editing) editor.begin();
+                  editor.setValue(`${lessonCollection}[${idx}].weekday`, event.target.value);
+                }}
+              >
+                <option value="">Choose a weekday</option>
+                {TEACHING_WEEKDAYS.map((weekday) => (
+                  <option key={weekday} value={weekday}>{weekday}</option>
+                ))}
+              </select>
+            </label>
+          ))}
+        </div>
+        )}
+        {teachingDaysMode && (
+        <table className="ges-table ges-meta-table teaching-day-print-assignments">
+          <thead>
+            <tr><th>DAY</th><th>WEEKDAY</th><th>SESSION FOCUS</th></tr>
+          </thead>
+          <tbody>
+            {lessons.map((lesson, idx) => (
+              <tr key={lesson.day_number || idx}>
+                <td>Day {lesson.day_number || idx + 1}</td>
+                <td>{text(`${lessonCollection}[${idx}].weekday`, lesson.weekday || '') || 'Not assigned'}</td>
+                <td>{text(`${lessonCollection}[${idx}].focus`, lesson.focus || lesson.title || '')}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+        )}
 
         {/* Any coverage shortfall is stated on the document rather than left to be
             inferred from a missing day. */}
@@ -2412,7 +2580,7 @@ function ExemplarCoverageDocument({ planData, planId, onBack, onSaved, onRegener
           </div>
         )}
 
-        {overviewSteps.length > 0 && (
+        {!teachingDaysMode && overviewSteps.length > 0 && (
           <table className="ges-table ges-activities-table">
             <thead>
               <tr>
@@ -2531,18 +2699,20 @@ function ExemplarCoverageDocument({ planData, planId, onBack, onSaved, onRegener
         {/* One complete lesson per exemplar. Each starts on its own printed page so
             a single lesson can be detached and taken into class. */}
         {lessons.map((lesson, idx) => (
-          <React.Fragment key={lesson.exemplar_index || idx}>
+          <React.Fragment key={lesson.exemplar_index || lesson.day_number || idx}>
             <CoverageLessonSheet
               lesson={lesson}
               index={idx}
               total={lessons.length}
               editor={editor}
               text={text}
-              isPending={pendingSet.has(dayExemplarIndex(lesson, idx))}
+              isPending={!teachingDaysMode && pendingSet.has(dayExemplarIndex(lesson, idx))}
               canRegenerate={canRegenerate}
               isBusy={isRegenerating}
               isRegeneratingDay={regeneratingIndex === dayExemplarIndex(lesson, idx)}
               onRegenerateDay={regenerateDay}
+              lessonCollection={lessonCollection}
+              dayMode={teachingDaysMode}
             />
           </React.Fragment>
         ))}
@@ -2716,5 +2886,3 @@ function ExemplarCoverageDocument({ planData, planId, onBack, onSaved, onRegener
     </div>
   );
 }
-
-

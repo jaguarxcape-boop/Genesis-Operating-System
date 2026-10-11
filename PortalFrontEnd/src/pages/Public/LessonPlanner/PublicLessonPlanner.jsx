@@ -1,6 +1,6 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { Sun, Moon, LogIn, Sparkles } from 'lucide-react';
+import { Sun, Moon, LogIn } from 'lucide-react';
 import GenesisLogo from '../../../components/GenesisLogo';
 import { useThemeStore } from '../../../store/themeStore';
 import { PATHS } from '../../../routes/paths';
@@ -53,6 +53,10 @@ export default function PublicLessonPlanner() {
       {/* Main Content Workspace */}
       <main className="public-planner-main">
         <div className="public-planner-shell">
+          <p className="public-usage-notice">
+            The public planner stores a random ID in this browser to count plan generations.
+            Generated plan text is not stored for usage metrics. <Link to="/privacy">Privacy notice</Link>
+          </p>
           <LessonPlanner isPublic={true} />
         </div>
       </main>

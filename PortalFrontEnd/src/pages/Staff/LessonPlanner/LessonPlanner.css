@@ -44,6 +44,113 @@
 .lesson-planner-page .text-gold { color: var(--planner-gold); }
 .lesson-planner-page .text-accent { color: var(--primary-accent, #38bdf8); }
 
+.public-plan-feedback {
+  position: relative;
+  width: min(360px, 100%);
+  max-width: calc(100vw - 32px);
+  box-sizing: border-box;
+  padding: 16px;
+  color: var(--color-text-primary, #f8fafc);
+  background: var(--color-surface, #0f172a);
+  border: 1px solid var(--glass-border, rgba(255, 255, 255, 0.14));
+  border-radius: 12px;
+  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.28);
+}
+
+.public-plan-feedback-heading {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.public-plan-feedback-heading > div {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.public-plan-feedback-heading span,
+.public-plan-feedback-thanks {
+  color: var(--color-text-muted, #94a3b8);
+  font-size: 0.82rem;
+}
+
+.public-plan-feedback button,
+.public-plan-feedback select,
+.public-plan-feedback textarea {
+  font: inherit;
+}
+
+.public-plan-feedback-heading > button {
+  display: inline-flex;
+  padding: 4px;
+  color: var(--color-text-muted, #94a3b8);
+  background: transparent;
+  border: 0;
+  cursor: pointer;
+}
+
+.public-plan-feedback-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.public-plan-feedback-actions button,
+.public-plan-feedback-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 36px;
+  padding: 6px 12px;
+  color: var(--color-text-primary, #f8fafc);
+  background: var(--glass-bg, rgba(255, 255, 255, 0.05));
+  border: 1px solid var(--glass-border, rgba(255, 255, 255, 0.12));
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.public-plan-feedback-actions button:disabled {
+  cursor: wait;
+  opacity: 0.65;
+}
+
+.public-plan-feedback-link {
+  margin-top: 10px;
+  color: var(--primary-accent, #38bdf8);
+}
+
+.public-plan-feedback-details {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.public-plan-feedback-details label {
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+
+.public-plan-feedback-details select,
+.public-plan-feedback-details textarea {
+  width: 100%;
+  padding: 8px;
+  color: var(--color-text-primary, #f8fafc);
+  background: var(--glass-bg, rgba(255, 255, 255, 0.05));
+  border: 1px solid var(--glass-border, rgba(255, 255, 255, 0.12));
+  border-radius: 8px;
+}
+
+.public-plan-feedback-error {
+  margin: 8px 0 0;
+  color: var(--color-danger, #f87171);
+  font-size: 0.82rem;
+}
+
 /* Namespaced so it can never be shadowed by the global `fadeIn` keyframes
    declared in components/Layout/Layout.css.
    Opacity-only on purpose: a transform here would make this element a
@@ -620,6 +727,115 @@
   width: 100%;
 }
 
+.full-text-select {
+  position: relative;
+  width: 100%;
+}
+
+.select-wrapper:has(.full-text-select.is-open) {
+  z-index: 30;
+}
+
+.custom-select.full-text-select-trigger {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  height: auto;
+  min-height: 44px;
+  text-align: left;
+  white-space: normal;
+  line-height: 1.4;
+}
+
+.full-text-select-trigger > span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.full-text-select-arrow {
+  flex: 0 0 auto;
+  color: var(--color-text-muted, #94a3b8);
+}
+
+.full-text-select-options {
+  position: absolute;
+  top: calc(100% + 4px);
+  left: 0;
+  z-index: 100;
+  width: max(100%, min(680px, calc(100vw - 32px)));
+  max-height: min(55vh, 420px);
+  overflow-y: auto;
+  padding: 5px;
+  color: var(--color-text-primary, #f8fafc);
+  background: var(--color-surface, #0f172a);
+  border: 1px solid var(--glass-border, rgba(255, 255, 255, 0.14));
+  border-radius: var(--radius-sm, 6px);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.32);
+}
+
+.full-text-select-options.is-align-right {
+  right: 0;
+  left: auto;
+}
+
+.full-text-select-option {
+  padding: 9px 11px;
+  border-radius: 4px;
+  line-height: 1.45;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+}
+
+.full-text-select-option[aria-selected='true'] {
+  background: rgba(56, 189, 248, 0.14);
+}
+
+.full-text-select-option:focus,
+.full-text-select-option:hover {
+  outline: none;
+  background: var(--color-surface-hover, #1e293b);
+}
+
+.full-text-select-group {
+  padding: 9px 11px 5px;
+  color: var(--color-text-muted, #94a3b8);
+  font-size: 0.75rem;
+  font-weight: 700;
+  line-height: 1.4;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+[data-theme='light'] .full-text-select-options {
+  color: #0f172a;
+  background: #ffffff;
+  border-color: #cbd5e1;
+}
+
+[data-theme='light'] .full-text-select-option[aria-selected='true'] {
+  background: #dbeafe;
+}
+
+[data-theme='light'] .full-text-select-option:focus,
+[data-theme='light'] .full-text-select-option:hover {
+  background: #eff6ff;
+}
+
+.curriculum-selection-detail {
+  margin: 8px 0 0;
+  color: var(--color-text-secondary, #cbd5e1);
+  font-size: 0.8rem;
+  line-height: 1.5;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+.curriculum-selection-detail strong {
+  color: var(--color-text-primary, #f8fafc);
+}
+
 .custom-select {
   width: 100%;
   min-height: 44px;
@@ -1152,15 +1368,24 @@
   box-shadow: 0 4px 20px -2px rgba(0, 0, 0, 0.05);
 }
 
-.editor-action-dock {
+.editor-action-group {
   position: fixed;
   inset-inline-end: 24px;
   bottom: max(16px, env(safe-area-inset-bottom));
   z-index: 100;
   display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 8px;
+  max-width: calc(100vw - 32px);
+}
+
+.editor-action-dock {
+  position: relative;
+  display: flex;
   align-items: center;
   gap: var(--spacing-sm, 8px);
-  max-width: calc(100vw - 32px);
+  max-width: 100%;
   padding: var(--spacing-sm, 8px);
   background: var(--color-surface, #0f172a);
   border: 1px solid var(--glass-border, rgba(255, 255, 255, 0.12));
@@ -1747,6 +1972,81 @@ td:nth-child(3) .activity-action-item::before {
   letter-spacing: 0.04em;
 }
 
+.teaching-day-schedule-hint {
+  margin: 0 0 10px;
+  color: var(--color-text-muted, #94a3b8);
+  font-size: 0.88rem;
+}
+
+.teaching-day-count-control {
+  display: grid;
+  grid-template-columns: minmax(180px, 1fr) minmax(150px, 240px);
+  align-items: center;
+  gap: 6px 12px;
+  max-width: 560px;
+  margin: 0 0 12px;
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+.teaching-day-count-control > span {
+  grid-column: 1 / -1;
+  color: var(--color-text-muted, #94a3b8);
+  font-size: 0.8rem;
+  font-weight: 400;
+}
+
+.teaching-day-assignments {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 12px;
+  margin: 14px 0;
+}
+
+.teaching-day-assignment-control {
+  display: grid;
+  gap: 6px;
+  font-size: 0.86rem;
+  font-weight: 600;
+}
+
+.teaching-day-print-assignments {
+  display: none;
+}
+
+.teaching-day-weekday-select {
+  width: 100%;
+  min-width: 120px;
+  padding: 7px 9px;
+  color: #0f172a;
+  background: #ffffff;
+  border: 1px solid #94a3b8;
+  border-radius: 6px;
+  font: inherit;
+}
+
+.teaching-day-weekday-label {
+  display: block;
+  margin-bottom: 5px;
+  font-weight: 600;
+}
+
+.teaching-day-weekday-print {
+  display: none;
+}
+
+.teaching-day-assignment {
+  margin-bottom: 14px;
+}
+
+.teaching-day-single-print {
+  display: none;
+}
+
+.teaching-day-assignment th {
+  width: 24%;
+}
+
 /* Per-day "Regenerate this day" control. It is a screen action, never part of
    the printed plan, so every use site also carries `.no-print`. */
 .btn-regenerate-day {
@@ -2050,11 +2350,12 @@ td:nth-child(3) .activity-action-item::before {
 
   .saved-note-cta { display: none; }
 
-  .editor-action-dock {
+  .editor-action-group {
     inset-inline: 12px;
-    justify-content: flex-end;
     max-width: none;
   }
+
+  .editor-action-dock { justify-content: flex-end; }
 
   .editor-dock-status { display: none; }
 
@@ -2113,6 +2414,9 @@ td:nth-child(3) .activity-action-item::before {
 
   .lesson-note-wrapper { padding-bottom: 0 !important; }
   .date-print-value { display: inline; }
+  .teaching-day-weekday-print { display: inline; }
+  .teaching-day-print-assignments { display: table; }
+  .teaching-day-single-print { display: block; }
 
   .lesson-planner-page {
     padding: 0 !important;
@@ -3566,7 +3870,7 @@ td:nth-child(3) .activity-action-item::before {
     display: flex;
   }
 
-  .editor-action-dock {
+  .editor-action-group {
     bottom: calc(70px + env(safe-area-inset-bottom, 0px));
   }
 
@@ -3626,6 +3930,3 @@ td:nth-child(3) .activity-action-item::before {
     min-height: 48px;
   }
 }
-
-
-

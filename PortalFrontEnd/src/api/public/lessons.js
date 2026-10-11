@@ -4,6 +4,7 @@
  */
 
 import { apiGet, apiPost } from '../auth/client';
+import { getPublicLessonVisitorId } from '../../utils/publicLessonAnalytics';
 
 /**
  * Fetch every seeded (subject, level) pair with indicator counts without authentication.
@@ -33,8 +34,23 @@ export async function fetchCurriculumTree({ subject = 'Science', level = 'Basic 
  */
 export async function generateLessonPlanPublic(payload) {
   const isCoverage = payload?.exemplar_scope === 'all';
-  return await apiPost('/lessons/public/generate-plan/', payload, {
+  return await apiPost('/lessons/public/generate-plan/', {
+    ...payload,
+    visitor_id: getPublicLessonVisitorId(),
+  }, {
     skipAuth: true,
     timeoutMs: isCoverage ? 300000 : 150000,
+  });
+}
+
+/**
+ * Submit an anonymous plan rating and optional feedback without requiring signup.
+ */
+export async function submitPublicPlanFeedback(payload) {
+  return await apiPost('/lessons/public/feedback/', {
+    ...payload,
+    visitor_id: getPublicLessonVisitorId(),
+  }, {
+    skipAuth: true,
   });
 }

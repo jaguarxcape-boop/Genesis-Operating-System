@@ -1,3 +1,5 @@
+import uuid
+
 from django.conf import settings
 from django.db import models
 
@@ -279,3 +281,73 @@ class GeneratedLessonPlan(TenantAwareModel):
     def __str__(self):
         teacher_display = self.teacher.username if self.teacher else 'Anonymous'
         return f"Plan #{self.id} ({self.indicator.code}) by {teacher_display} on {self.created_at.strftime('%Y-%m-%d')}"
+
+
+class PublicPlanGeneration(models.Model):
+    """Usage metadata for one public plan-generation request; never stores plan text."""
+
+    STATUS_PENDING = 'pending'
+    STATUS_SUCCEEDED = 'succeeded'
+    STATUS_FAILED = 'failed'
+    STATUS_CHOICES = [
+        (STATUS_PENDING, 'Pending'),
+        (STATUS_SUCCEEDED, 'Succeeded'),
+        (STATUS_FAILED, 'Failed'),
+    ]
+
+    visitor_id = models.UUIDField(db_index=True)
+    status = models.CharField(max_length=12, choices=STATUS_CHOICES, default=STATUS_PENDING, db_index=True)
+    indicator_code = models.CharField(max_length=50, blank=True)
+    subject = models.CharField(max_length=100, blank=True)
+    level = models.CharField(max_length=100, blank=True)
+    doc_type = models.CharField(max_length=20, blank=True)
+    is_regeneration = models.BooleanField(default=False)
+    duration_ms = models.PositiveIntegerField(null=True, blank=True)
+    http_status = models.PositiveSmallIntegerField(null=True, blank=True)
+    used_fallback = models.BooleanField(null=True, blank=True)
+    created_at = models.DateTimeField(auto_now_add=True, db_index=True)
+    completed_at = models.DateTimeField(null=True, blank=True)
+
+    class Meta:
+        verbose_name = 'Public Plan Generation'
+        verbose_name_plural = 'Public Plan Generations'
+        ordering = ['-created_at']
+        indexes = [
+            models.Index(fields=['status', 'created_at']),
+            models.Index(fields=['visitor_id', 'created_at']),
+        ]
+
+    def __str__(self):
+        return f"Public generation #{self.pk} ({self.status})"
+
+
+class PublicPlanFeedback(models.Model):
+    """Optional anonymous feedback attached to a public generation."""
+
+    REASON_CHOICES = [
+        ('accurate', 'Accurate and useful'),
+        ('easy_to_use', 'Easy to use'),
+        ('missing_detail', 'Missing detail'),
+        ('incorrect', 'Inaccurate content'),
+        ('other', 'Other'),
+    ]
+
+    generation = models.OneToOneField(
+        PublicPlanGeneration,
+        on_delete=models.CASCADE,
+        related_name='feedback',
+    )
+    helpful = models.BooleanField()
+    reason = models.CharField(max_length=20, choices=REASON_CHOICES, blank=True)
+    comment = models.CharField(max_length=1000, blank=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        verbose_name = 'Public Plan Feedback'
+        verbose_name_plural = 'Public Plan Feedback'
+        ordering = ['-created_at']
+
+    def __str__(self):
+        response = 'helpful' if self.helpful else 'not helpful'
+        return f"Feedback for generation #{self.generation_id}: {response}"

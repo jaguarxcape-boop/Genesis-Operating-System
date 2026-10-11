@@ -9,7 +9,6 @@ import {
   FileText,
   CheckCircle2,
   AlertCircle,
-  ChevronDown,
   RefreshCw,
   Bot,
   Check,
@@ -19,6 +18,7 @@ import {
   GraduationCap,
 } from 'lucide-react';
 import { fetchCurriculumCatalog, fetchCurriculumTree } from '../../../api/staff/lessons';
+import FullTextSelect from './components/FullTextSelect';
 import './CurriculumSelector.css';
 
 const DRAFT_STORAGE_KEY = 'genesis_learner_plan_draft';
@@ -211,8 +211,8 @@ export default function CurriculumSelector({
     return Array.from(new Set(subjectsForLevel));
   }, [catalog, selectedLevel]);
 
-  const handleLevelChange = (e) => {
-    setSelectedLevel(e.target.value);
+  const handleLevelChange = (value) => {
+    setSelectedLevel(value);
     setSelectedSubject('');
     setSelectedStrandCode('');
     setSelectedSubStrandCode('');
@@ -223,8 +223,8 @@ export default function CurriculumSelector({
     if (onClearError) onClearError();
   };
 
-  const handleSubjectChange = (e) => {
-    setSelectedSubject(e.target.value);
+  const handleSubjectChange = (value) => {
+    setSelectedSubject(value);
     setSelectedStrandCode('');
     setSelectedSubStrandCode('');
     setSelectedContentStandardCode('');
@@ -318,13 +318,12 @@ export default function CurriculumSelector({
 
     exemplars.forEach((ex, idx) => {
       const lNum = idx + 1;
-      const truncatedEx = ex.length > 55 ? ex.slice(0, 55) + '\u2026' : ex;
       options.push({
         value: `${lNum}/${count}`,
         lessonNumber: lNum,
         totalLessons: count,
         exemplarScope: 'single',
-        label: `Lesson ${lNum} of ${count}: ${truncatedEx}`,
+        label: `Lesson ${lNum} of ${count}: ${ex}`,
         performanceIndicator: ex,
       });
     });
@@ -353,9 +352,12 @@ export default function CurriculumSelector({
 
     return options;
   }, [currentIndicator]);
+  const selectedLessonOption = dynamicLessonOptions.find(
+    (option) => option.value === `${lessonNumber}/${totalLessons}`,
+  );
 
-  const handleStrandChange = (e) => {
-    setSelectedStrandCode(e.target.value);
+  const handleStrandChange = (value) => {
+    setSelectedStrandCode(value);
     setSelectedSubStrandCode('');
     setSelectedContentStandardCode('');
     setSelectedIndicatorCode('');
@@ -365,8 +367,8 @@ export default function CurriculumSelector({
     if (onClearError) onClearError();
   };
 
-  const handleSubStrandChange = (e) => {
-    setSelectedSubStrandCode(e.target.value);
+  const handleSubStrandChange = (value) => {
+    setSelectedSubStrandCode(value);
     setSelectedContentStandardCode('');
     setSelectedIndicatorCode('');
     setTargetPerformanceIndicator('');
@@ -375,8 +377,7 @@ export default function CurriculumSelector({
     if (onClearError) onClearError();
   };
 
-  const handleIndicatorChange = (e) => {
-    const code = e.target.value;
+  const handleIndicatorChange = (code) => {
     setSelectedIndicatorCode(code);
     setLessonNumber(1);
     setTotalLessons(1);
@@ -514,21 +515,22 @@ export default function CurriculumSelector({
                       Class Level
                     </label>
                     <div className="select-wrapper">
-                      <select
+                      <FullTextSelect
                         ref={levelSelectRef}
                         id="curriculum-level"
-                        className="custom-select"
+                        className="curriculum-level-select"
                         value={selectedLevel}
+                        options={levelOptions.map((name) => ({ value: name, label: name }))}
                         onChange={handleLevelChange}
+                        placeholder="-- Choose Class --"
                         required
-                      >
-                        <option value="">-- Choose Class --</option>
-                        {levelOptions.map((name) => (
-                          <option key={name} value={name}>{name}</option>
-                        ))}
-                      </select>
-                      <ChevronDown className="select-arrow" size={15} />
+                      />
                     </div>
+                    {currentStrand && (
+                      <p className="curriculum-selection-detail">
+                        <strong>Selected strand:</strong> {currentStrand.code} — {currentStrand.name}
+                      </p>
+                    )}
                   </div>
 
                   <div className="selector-field">
@@ -536,23 +538,22 @@ export default function CurriculumSelector({
                       Subject
                     </label>
                     <div className="select-wrapper">
-                      <select
+                      <FullTextSelect
                         id="curriculum-subject"
-                        className="custom-select"
+                        className="curriculum-subject-select"
                         value={selectedSubject}
+                        options={subjectOptions.map((name) => ({ value: name, label: name }))}
                         onChange={handleSubjectChange}
                         disabled={!selectedLevel}
+                        placeholder={selectedLevel ? '-- Choose Subject --' : 'Select a class first'}
                         required
-                      >
-                        <option value="">
-                          {selectedLevel ? '-- Choose Subject --' : 'Select a class first'}
-                        </option>
-                        {subjectOptions.map((name) => (
-                          <option key={name} value={name}>{name}</option>
-                        ))}
-                      </select>
-                      <ChevronDown className="select-arrow" size={15} />
+                      />
                     </div>
+                    {currentSubStrand && (
+                      <p className="curriculum-selection-detail">
+                        <strong>Selected sub-strand:</strong> {currentSubStrand.code} — {currentSubStrand.name}
+                      </p>
+                    )}
                   </div>
                 </div>
               </div>
@@ -612,29 +613,29 @@ export default function CurriculumSelector({
                       Curriculum Strand
                     </label>
                     <div className="select-wrapper">
-                      <select
+                      <FullTextSelect
                         id="planner-strand"
                         value={selectedStrandCode}
                         onChange={handleStrandChange}
+                        options={(treeData?.strands || []).map((strand) => ({
+                          value: strand.code,
+                          label: `${strand.code} — ${strand.name}`,
+                        }))}
                         disabled={!treeData || loadingTree}
-                        className="custom-select"
+                        className="curriculum-strand-select"
+                        placeholder={loadingTree
+                          ? 'Loading syllabus tree...'
+                          : treeData
+                            ? '-- Choose Strand --'
+                            : 'Select class & subject first'}
                         required
-                      >
-                        <option value="">
-                          {loadingTree
-                            ? 'Loading syllabus tree...'
-                            : treeData
-                              ? '-- Choose Strand --'
-                              : 'Select class & subject first'}
-                        </option>
-                        {treeData?.strands?.map((strand) => (
-                          <option key={strand.code} value={strand.code}>
-                            {strand.code} - {strand.name}
-                          </option>
-                        ))}
-                      </select>
-                      <ChevronDown className="select-arrow" size={15} />
+                      />
                     </div>
+                    {currentStrand && (
+                      <p className="curriculum-selection-detail">
+                        <strong>Selected strand:</strong> {currentStrand.code} — {currentStrand.name}
+                      </p>
+                    )}
                   </div>
 
                   <div className="selector-field">
@@ -642,25 +643,25 @@ export default function CurriculumSelector({
                       Sub-Strand
                     </label>
                     <div className="select-wrapper">
-                      <select
+                      <FullTextSelect
                         id="planner-sub-strand"
                         value={selectedSubStrandCode}
                         onChange={handleSubStrandChange}
+                        options={(currentStrand?.sub_strands || []).map((sub) => ({
+                          value: sub.code,
+                          label: `${sub.code} — ${sub.name}`,
+                        }))}
                         disabled={!selectedStrandCode}
-                        className="custom-select"
+                        className="curriculum-sub-strand-select"
+                        placeholder={selectedStrandCode ? '-- Choose Sub-Strand --' : 'Select strand first'}
                         required
-                      >
-                        <option value="">
-                          {selectedStrandCode ? '-- Choose Sub-Strand --' : 'Select strand first'}
-                        </option>
-                        {currentStrand?.sub_strands?.map((sub) => (
-                          <option key={sub.code} value={sub.code}>
-                            {sub.code} - {sub.name}
-                          </option>
-                        ))}
-                      </select>
-                      <ChevronDown className="select-arrow" size={15} />
+                      />
                     </div>
+                    {currentSubStrand && (
+                      <p className="curriculum-selection-detail">
+                        <strong>Selected sub-strand:</strong> {currentSubStrand.code} — {currentSubStrand.name}
+                      </p>
+                    )}
                   </div>
                 </div>
               </div>
@@ -711,29 +712,30 @@ export default function CurriculumSelector({
                 <div className="selector-grid">
                   <div className="selector-field selector-field--full">
                     <div className="select-wrapper">
-                      <select
+                      <FullTextSelect
                         id="planner-indicator"
                         value={selectedIndicatorCode}
                         onChange={handleIndicatorChange}
-                        disabled={!selectedSubStrandCode}
-                        className="custom-select select-indicator"
-                        required
-                      >
-                        <option value="">
-                          {selectedSubStrandCode ? '-- Select Authoritative GES/NaCCA Indicator --' : 'Select sub-strand first'}
-                        </option>
-                        {currentSubStrand?.content_standards?.map((cs) => (
-                          <optgroup key={cs.code} label={`${cs.code}: ${cs.description}`}>
-                            {cs.indicators?.map((ind) => (
-                              <option key={ind.code} value={ind.code}>
-                                {ind.code} &mdash; {ind.description}
-                              </option>
-                            ))}
-                          </optgroup>
+                        options={(currentSubStrand?.content_standards || []).flatMap((standard) => (
+                          (standard.indicators || []).map((indicator) => ({
+                            value: indicator.code,
+                            label: `${indicator.code} — ${indicator.description}`,
+                            group: `${standard.code}: ${standard.description}`,
+                          }))
                         ))}
-                      </select>
-                      <ChevronDown className="select-arrow" size={15} />
+                        disabled={!selectedSubStrandCode}
+                        className="select-indicator"
+                        placeholder={selectedSubStrandCode
+                          ? '-- Select Authoritative GES/NaCCA Indicator --'
+                          : 'Select sub-strand first'}
+                        required
+                      />
                     </div>
+                    {currentIndicator && (
+                      <p className="curriculum-selection-detail" aria-live="polite">
+                        <strong>{currentIndicator.code}:</strong> {currentIndicator.description}
+                      </p>
+                    )}
                   </div>
                 </div>
               </div>
@@ -908,11 +910,14 @@ export default function CurriculumSelector({
                     Lesson in Series
                   </label>
                   <div className="select-wrapper">
-                    <select
+                    <FullTextSelect
                       id="planner-lesson-scheme"
                       value={`${lessonNumber}/${totalLessons}`}
-                      onChange={(e) => {
-                        const val = e.target.value;
+                      options={dynamicLessonOptions.map((option) => ({
+                        value: option.value,
+                        label: option.label,
+                      }))}
+                      onChange={(val) => {
                         const matched = dynamicLessonOptions.find((opt) => opt.value === val);
                         if (matched) {
                           setLessonNumber(matched.lessonNumber);
@@ -924,16 +929,14 @@ export default function CurriculumSelector({
                           setTotalLessons(tNum || 1);
                         }
                       }}
-                      className="custom-select"
-                    >
-                      {dynamicLessonOptions.map((opt, idx) => (
-                        <option key={idx} value={opt.value}>
-                          {opt.label}
-                        </option>
-                      ))}
-                    </select>
-                    <ChevronDown className="select-arrow" size={15} />
+                      className="curriculum-series-select"
+                    />
                   </div>
+                  {selectedLessonOption && (
+                    <p className="curriculum-selection-detail" aria-live="polite">
+                      {selectedLessonOption.label}
+                    </p>
+                  )}
                 </div>
 
                 <div className="selector-field">

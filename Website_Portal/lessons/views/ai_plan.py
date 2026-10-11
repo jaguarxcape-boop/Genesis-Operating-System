@@ -1,12 +1,20 @@
 import logging
+import time
+import uuid
 
 from rest_framework.views import APIView
 from rest_framework.response import Response
 from rest_framework import status, permissions
 from rest_framework.throttling import AnonRateThrottle
+from django.utils import timezone
 
 from portal.services.ai_service import AIService
-from ..models import CurriculumIndicator, GeneratedLessonPlan
+from ..models import (
+    CurriculumIndicator,
+    GeneratedLessonPlan,
+    PublicPlanFeedback,
+    PublicPlanGeneration,
+)
 from ..pedagogy import build_pedagogy_directive, resolve_subject_domain
 from ..richtext import normalise_note_blocks
 from .constants import _coverage_plan_is_requested
@@ -374,6 +382,47 @@ Return ONLY a valid JSON object matching this schema:
       ]
     }}
   }},
+  "additional_teaching_days": [
+    {{
+      "title": "Day 2: short, learner-friendly lesson title",
+      "focus": "the learning focus for this session, distinct from the other days",
+      "duration": "{duration_minutes} mins",
+      "performance_indicators": ["what learners will demonstrate by the end of this session"],
+      "teaching_learning_materials": ["materials needed for this session"],
+      "phases": {{
+        "phase_1_starter": {{
+          "duration": "whole-minute estimate as 'X mins'",
+          "teacher_activities": "teacher actions to connect to prior learning",
+          "learner_activities": "learner actions"
+        }},
+        "phase_2_main_activities": [
+          {{
+            "step": "Step 1",
+            "title": "short step title",
+            "duration": "whole-minute estimate as 'X mins'",
+            "teacher_activities": "detailed, practical teacher instructions",
+            "learner_activities": "hands-on learner actions",
+            "core_competencies_applied": ["competency 1"]
+          }}
+        ],
+        "detailed_student_notes": {{
+          "title": "short title",
+          "sections": [{{"heading": "short heading", "kind": "bullets", "points": ["one clear idea"]}}]
+        }},
+        "class_exercises": ["practice question 1", "practice question 2"],
+        "phase_3_reflection": {{
+          "duration": "whole-minute estimate as 'X mins'",
+          "summary_plenary": "how learning is reviewed",
+          "formative_assessment_questions": ["question 1", "question 2"],
+          "homework_or_project": ["optional follow-up task"]
+        }}
+      }},
+      "differentiation": {{
+        "remedial_support": "support for learners who need it",
+        "extension_activities": "challenge for learners ready to go further"
+      }}
+    }}
+  ],
   "differentiation": {{
     "remedial_support": "how struggling learners will be assisted — base this on the Teacher Focus / Custom Notes above; do not default to heavy step-by-step scaffolding (pre-filled tables, simplified cards) if the notes describe a class already working at standard pace",
     "extension_activities": "challenging tasks for fast learners"
@@ -409,7 +458,8 @@ Before returning your answer, verify all four of the following and correct anyth
 1. phase_1_starter.duration + every phase_2 step's duration + phase_3_reflection.duration add up to exactly {duration_minutes} minutes.
 2. formative_assessment_questions and class_exercises each contain at least 2 real items — neither is empty.
 3. Any count of properties, categories, or concepts you name is the same number, and refers to the same list, everywhere it appears in the document.
-4. Every "kind": "steps" section is a procedure in the order performed, every point is a single action or a single idea with no "Step 1:" or bullet prefix inside it, and every section has a heading."""
+4. Every "kind": "steps" section is a procedure in the order performed, every point is a single action or a single idea with no "Step 1:" or bullet prefix inside it, and every section has a heading.
+5. When this request is a single lesson ({lesson_label_str} is Lesson 1 of 1), decide whether the indicator can be taught well in one {duration_minutes}-minute session. If not, propose 1-4 additional sessions in "additional_teaching_days". Each additional session must have its own complete Phase 1, Phase 2, and Phase 3, teach a distinct progression of the indicator, and fit within one {duration_minutes}-minute period. Return an empty array when one session is sufficient. For a request that is already part of a lesson series, return an empty array; do not combine the existing series with these proposed sessions. Do not split solely to cover exemplars; every session must represent a meaningful learning progression."""
 
         # 3b. Learner Notes mode replaces the GES lesson-plan prompts with a
         # learner-facing study-notes prompt. The lesson-plan schema above forces
@@ -582,6 +632,82 @@ Before returning your answer, verify all four of the following and correct anyth
                 parsed_plan['phases'].get('detailed_student_notes')
             )
 
+        # The regular lesson-plan schema remains compatible through `phases`.
+        # When the AI identifies a genuine multi-session progression, expose its
+        # additional complete lessons through one consistent session array.
+        if (
+            doc_type == GeneratedLessonPlan.DOC_TYPE_LESSON_PLAN
+            and not cover_all_exemplars
+            and isinstance(parsed_plan.get('phases'), dict)
+        ):
+            proposed_days = parsed_plan.pop('additional_teaching_days', [])
+            teaching_days = [{
+                "day_number": 1,
+                "title": "Day 1",
+                "focus": str(
+                    (parsed_plan.get('lesson_overview') or {}).get('topic')
+                    or sub_strand.name
+                ),
+                "weekday": "",
+                "duration": (parsed_plan.get('lesson_overview') or {}).get(
+                    'duration', f"{duration_minutes_int} mins"
+                ),
+                "performance_indicators": (parsed_plan.get('lesson_overview') or {}).get(
+                    'performance_indicators', []
+                ),
+                "teaching_learning_materials": (parsed_plan.get('lesson_overview') or {}).get(
+                    'teaching_learning_materials', []
+                ),
+                "phases": parsed_plan['phases'],
+                "differentiation": parsed_plan.get('differentiation') or {},
+            }]
+            if isinstance(proposed_days, list):
+                for proposed in proposed_days[:4]:
+                    if not isinstance(proposed, dict):
+                        continue
+                    day_phases = proposed.get('phases')
+                    phase_two = (
+                        day_phases.get('phase_2_main_activities')
+                        if isinstance(day_phases, dict)
+                        else None
+                    )
+                    if (
+                        not isinstance(day_phases, dict)
+                        or not isinstance(day_phases.get('phase_1_starter'), dict)
+                        or not isinstance(phase_two, list)
+                        or not phase_two
+                        or not all(isinstance(step, dict) for step in phase_two)
+                        or not isinstance(day_phases.get('phase_3_reflection'), dict)
+                    ):
+                        logger.warning(
+                            "Ignoring incomplete additional teaching day for %s.",
+                            indicator.code,
+                        )
+                        continue
+                    self._guard_learner_notes_block({"phases": day_phases}, indicator)
+                    self._guard_assessment_and_pacing(
+                        {"phases": day_phases}, duration_minutes_int,
+                    )
+                    if day_phases.get('notes_status') != 'unavailable':
+                        day_phases['detailed_student_notes'] = normalise_note_blocks(
+                            day_phases.get('detailed_student_notes')
+                        )
+                    teaching_days.append({
+                        "day_number": len(teaching_days) + 1,
+                        "title": str(proposed.get('title') or f"Day {len(teaching_days) + 1}"),
+                        "focus": str(proposed.get('focus') or ""),
+                        "weekday": "",
+                        "duration": str(proposed.get('duration') or f"{duration_minutes_int} mins"),
+                        "performance_indicators": proposed.get('performance_indicators') or [],
+                        "teaching_learning_materials": proposed.get('teaching_learning_materials') or [],
+                        "phases": day_phases,
+                        "differentiation": proposed.get('differentiation') or {},
+                    })
+            parsed_plan['teaching_days'] = teaching_days
+            overview = parsed_plan.setdefault('lesson_overview', {})
+            if isinstance(overview, dict):
+                overview['session_count'] = len(teaching_days)
+
         if cover_all_exemplars:
             if doc_type == GeneratedLessonPlan.DOC_TYPE_LESSON_PLAN:
                 parsed_plan = self._apply_exemplar_coverage(
@@ -687,3 +813,155 @@ class PublicAILessonPlanView(AILessonPlanView):
     throttle_classes = [AnonRateThrottle]
     persist = False
 
+    def post(self, request, *args, **kwargs):
+        raw_visitor_id = request.data.get('visitor_id')
+        generation = None
+        started_at = time.monotonic()
+
+        if raw_visitor_id is not None:
+            try:
+                visitor_id = uuid.UUID(str(raw_visitor_id))
+            except (ValueError, TypeError, AttributeError):
+                return Response(
+                    {"error": "The 'visitor_id' must be a valid UUID."},
+                    status=status.HTTP_400_BAD_REQUEST,
+                )
+
+            generation = PublicPlanGeneration.objects.create(
+                visitor_id=visitor_id,
+                indicator_code=str(request.data.get('indicator_code') or '').strip()[:50],
+                subject=str(request.data.get('subject') or '').strip()[:100],
+                level=str(request.data.get('level') or '').strip()[:100],
+                doc_type=self._resolve_doc_type(
+                    request.data.get('mode') or request.data.get('doc_type')
+                ),
+                is_regeneration=bool(
+                    request.data.get('regenerate_indexes')
+                    or request.data.get('plan_id')
+                ),
+            )
+
+        response = None
+        try:
+            response = super().post(request, *args, **kwargs)
+            if generation and response.status_code == status.HTTP_200_OK:
+                response.data['usage_id'] = generation.pk
+            return response
+        finally:
+            if generation:
+                generation.duration_ms = max(
+                    0, int((time.monotonic() - started_at) * 1000)
+                )
+                generation.http_status = response.status_code if response else None
+                generation.status = (
+                    PublicPlanGeneration.STATUS_SUCCEEDED
+                    if response and response.status_code == status.HTTP_200_OK
+                    else PublicPlanGeneration.STATUS_FAILED
+                )
+                generation.completed_at = timezone.now()
+                if response and response.status_code == status.HTTP_200_OK:
+                    generation.used_fallback = response.data.get('_ai_generated') is False
+                generation.save(update_fields=[
+                    'duration_ms',
+                    'http_status',
+                    'status',
+                    'completed_at',
+                    'used_fallback',
+                ])
+
+
+class PublicPlanFeedbackThrottle(AnonRateThrottle):
+    scope = 'public_plan_feedback'
+
+
+class PublicPlanFeedbackView(APIView):
+    """Accepts one anonymous rating and optional detail for a generated plan."""
+
+    permission_classes = [permissions.AllowAny]
+    throttle_classes = [PublicPlanFeedbackThrottle]
+
+    def post(self, request, *args, **kwargs):
+        raw_generation_id = request.data.get('generation_id')
+        if (
+            isinstance(raw_generation_id, bool)
+            or not isinstance(raw_generation_id, (int, str))
+            or (isinstance(raw_generation_id, str) and not raw_generation_id.isdecimal())
+        ):
+            return Response(
+                {"error": "'generation_id' must be a positive integer."},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+        generation_id = int(raw_generation_id)
+        if generation_id < 1:
+            return Response(
+                {"error": "'generation_id' must be a positive integer."},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+
+        try:
+            visitor_id = uuid.UUID(str(request.data.get('visitor_id') or ''))
+        except (ValueError, TypeError, AttributeError):
+            return Response(
+                {"error": "The 'visitor_id' must be a valid UUID."},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+
+        helpful = request.data.get('helpful')
+        if not isinstance(helpful, bool):
+            return Response(
+                {"error": "'helpful' must be true or false."},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+
+        reason = request.data.get('reason')
+        if reason is None:
+            reason = ''
+        if not isinstance(reason, str):
+            return Response(
+                {"error": "'reason' must be text."},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+        if reason not in dict(PublicPlanFeedback.REASON_CHOICES) and reason != '':
+            return Response(
+                {"error": "Select a valid feedback reason."},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+
+        comment = request.data.get('comment')
+        if comment is None:
+            comment = ''
+        if not isinstance(comment, str):
+            return Response(
+                {"error": "'comment' must be text."},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+        comment = comment.strip()
+        if len(comment) > 1000:
+            return Response(
+                {"error": "'comment' must be 1000 characters or fewer."},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+
+        generation = PublicPlanGeneration.objects.filter(
+            pk=generation_id,
+            visitor_id=visitor_id,
+            status=PublicPlanGeneration.STATUS_SUCCEEDED,
+        ).first()
+        if generation is None:
+            return Response(
+                {"error": "Generated plan not found."},
+                status=status.HTTP_404_NOT_FOUND,
+            )
+
+        _, created = PublicPlanFeedback.objects.update_or_create(
+            generation=generation,
+            defaults={
+                'helpful': helpful,
+                'reason': reason,
+                'comment': comment,
+            },
+        )
+        return Response(
+            {"submitted": True},
+            status=status.HTTP_201_CREATED if created else status.HTTP_200_OK,
+        )
