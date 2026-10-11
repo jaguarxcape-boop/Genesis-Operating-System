@@ -12,9 +12,13 @@
 .lesson-planner-page {
   display: flex;
   flex-direction: column;
-  gap: 0;
+  gap: 16px;
   width: 100%;
   animation: lessonPlannerFadeIn 0.3s ease-out;
+
+  /* Offset for the sticky Workspace tabs = sticky banner height + page gap.
+     Falls back to just the gap when there is no banner (public mode). */
+  --planner-sticky-tabs-top: 16px;
 
   /* ── Module-local tints ────────────────────────────────────────────────
      CSS rgba() cannot accept a hex custom property, so the 15% tint fills
@@ -31,19 +35,33 @@
   --planner-danger-border: rgba(var(--color-danger-rgb, 211, 47, 47), 0.32);
 }
 
+.lesson-planner-page:has(> .planner-top-banner) {
+  /* ~76px banner + 16px page gap, with breathing room. */
+  --planner-sticky-tabs-top: 108px;
+}
+
 .lesson-planner-page .text-emerald { color: var(--accent-emerald, #10b981); }
 .lesson-planner-page .text-gold { color: var(--planner-gold); }
 .lesson-planner-page .text-accent { color: var(--primary-accent, #38bdf8); }
 
 /* Namespaced so it can never be shadowed by the global `fadeIn` keyframes
-   declared in components/Layout/Layout.css. */
+   declared in components/Layout/Layout.css.
+   Opacity-only on purpose: a transform here would make this element a
+   containing block and disable `position: sticky` on the banner + sidebar
+   inside it (the tabs would scroll away with the generator). */
 @keyframes lessonPlannerFadeIn {
-  from { opacity: 0; transform: translateY(6px); }
-  to { opacity: 1; transform: translateY(0); }
+  from { opacity: 0; }
+  to { opacity: 1; }
 }
 
-/* Page Header (Layer A glass surface — separated by a 1px stroke, not a shadow) */
+/* Page Header (Layer A glass surface — separated by a 1px stroke, not a shadow).
+   Sticky so the title + stats stay visible while long plans scroll inside
+   `.layout-content` (the app's scroll container). `top: 0` is correct here —
+   `.layout-content` already sits below the navbar, so no navbar offset. */
 .planner-top-banner {
+  position: sticky;
+  top: 0;
+  z-index: 40;
   display: flex;
   justify-content: space-between;
   align-items: center;
@@ -188,6 +206,225 @@
   background: var(--planner-emerald-tint);
   border-color: var(--planner-emerald-border);
   box-shadow: 0 2px 10px rgba(16, 185, 129, 0.15);
+}
+
+/* ==========================================================================
+   Workspace Shell: sidebar nav + main content
+   The old top `.planner-view-switcher` tab strip is now a left sidebar.
+   ========================================================================== */
+.planner-body-with-sidebar {
+  display: flex;
+  align-items: flex-start;
+  gap: 16px;
+  width: 100%;
+}
+
+.planner-sidebar-nav {
+  position: sticky;
+  top: var(--planner-sticky-tabs-top, 16px);
+  z-index: 30;
+  align-self: flex-start;
+  flex: 0 0 288px;
+  width: 288px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 14px;
+  background: var(--color-surface, #0f172a);
+  border: 1px solid var(--glass-border, rgba(255, 255, 255, 0.08));
+  border-radius: var(--radius-md, 12px);
+  box-shadow: 0 4px 20px -2px rgba(0, 0, 0, 0.05);
+  /* Fixed tabs must not grow past the viewport on long scrolls — the tab
+     list scrolls internally instead of pushing the page longer. */
+  max-height: calc(100dvh - var(--planner-sticky-tabs-top, 16px) - 16px);
+  overflow-y: auto;
+  scrollbar-width: thin;
+}
+
+.sidebar-nav-label {
+  margin: 0;
+  font-size: 0.68rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--color-text-muted, #94a3b8);
+}
+
+.sidebar-nav-footer {
+  margin: 0;
+  font-size: 0.76rem;
+  line-height: 1.5;
+  color: var(--color-text-muted, #94a3b8);
+  border-top: 1px dashed var(--glass-border, rgba(255, 255, 255, 0.08));
+  padding-top: 10px;
+}
+
+.planner-main-content {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+}
+
+/* Vertical nav variant — overrides the old horizontal segmented control */
+.view-tabs--sidebar.planner-view-switcher {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 8px;
+  width: 100%;
+  padding: 0;
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+}
+
+.view-tabs--sidebar .view-tab {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 0;
+  padding: 12px;
+  text-align: left;
+  border-radius: 10px;
+  border: 1px solid transparent;
+  position: relative;
+}
+
+.view-tabs--sidebar .view-tab::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 10px;
+  bottom: 10px;
+  width: 3px;
+  border-radius: 999px;
+  background: transparent;
+  transition: background 0.15s ease;
+}
+
+.view-tabs--sidebar .view-tab.is-active::before { background: currentColor; }
+
+.view-tabs--sidebar .view-tab-icon {
+  flex: 0 0 38px;
+  width: 38px;
+  height: 38px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid var(--glass-border, rgba(255, 255, 255, 0.08));
+}
+
+.view-tabs--sidebar .view-tab.is-active .view-tab-icon {
+  background: rgba(255, 255, 255, 0.06);
+  border-color: currentColor;
+}
+
+.view-tabs--sidebar .view-tab-text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.view-tabs--sidebar .view-tab-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.88rem;
+  font-weight: 700;
+  line-height: 1.25;
+  color: inherit;
+}
+
+.view-tabs--sidebar .view-tab-hint {
+  font-size: 0.75rem;
+  font-weight: 500;
+  line-height: 1.35;
+  color: var(--color-text-muted, #94a3b8);
+}
+
+.view-tabs--sidebar .view-tab.is-active .view-tab-hint { opacity: 0.9; }
+
+.view-tab-count {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 24px;
+  height: 20px;
+  padding: 0 7px;
+  font-size: 0.7rem;
+  font-weight: 800;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid var(--glass-border, rgba(255, 255, 255, 0.08));
+}
+
+.view-tabs--sidebar .view-tab.is-disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.view-tabs--sidebar .view-tab.is-disabled:hover {
+  color: var(--color-text-muted, #94a3b8);
+  background: transparent;
+}
+
+/* Collapse to a top horizontal scroller on tablet / phone.
+   Phones already have `.mobile-bottom-nav`, so this row is a compact
+   secondary switcher, not a duplicate bottom bar.
+   The tab strip stays sticky below the page banner so teachers never lose
+   their place in long plans. */
+@media (max-width: 1023px) {
+  .lesson-planner-page:has(> .planner-top-banner) {
+    /* Banner stacks (title over stats) on narrow screens, so the tab strip
+       needs a taller offset to clear it. */
+    --planner-sticky-tabs-top: 210px;
+  }
+
+  .planner-body-with-sidebar {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .planner-sidebar-nav {
+    position: sticky;
+    top: var(--planner-sticky-tabs-top, 16px);
+    z-index: 30;
+    align-self: auto;
+    width: 100%;
+    flex: 1 1 auto;
+    flex-direction: column;
+    max-height: none;
+    overflow-y: visible;
+  }
+
+  .view-tabs--sidebar.planner-view-switcher {
+    flex-direction: row;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    padding-bottom: 2px;
+  }
+
+  .view-tabs--sidebar .view-tab {
+    flex: 1 0 auto;
+    min-width: 210px;
+  }
+
+  .view-tabs--sidebar .view-tab::before {
+    left: 10px;
+    right: 10px;
+    top: auto;
+    bottom: 0;
+    width: auto;
+    height: 3px;
+  }
+
+  .sidebar-nav-footer { display: none; }
 }
 
 .view-tab:focus-visible {
@@ -899,6 +1136,7 @@
   display: flex;
   flex-direction: column;
   gap: var(--spacing-md, 16px);
+  padding-bottom: 76px;
 }
 
 .lesson-toolbar {
@@ -913,6 +1151,75 @@
   border-radius: var(--radius-md, 12px);
   box-shadow: 0 4px 20px -2px rgba(0, 0, 0, 0.05);
 }
+
+.editor-action-dock {
+  position: fixed;
+  inset-inline-end: 24px;
+  bottom: max(16px, env(safe-area-inset-bottom));
+  z-index: 100;
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-sm, 8px);
+  max-width: calc(100vw - 32px);
+  padding: var(--spacing-sm, 8px);
+  background: var(--color-surface, #0f172a);
+  border: 1px solid var(--glass-border, rgba(255, 255, 255, 0.12));
+  border-radius: var(--radius-md, 12px);
+  box-shadow: 0 8px 28px rgba(0, 0, 0, 0.24);
+}
+
+.editor-dock-status {
+  padding: 0 var(--spacing-xs, 4px);
+  color: var(--color-text-muted, #94a3b8);
+  font-size: 0.78rem;
+  white-space: nowrap;
+}
+
+.editor-share-status {
+  position: absolute;
+  inset-inline-end: 0;
+  bottom: calc(100% + 8px);
+  display: flex;
+  align-items: flex-start;
+  gap: var(--spacing-sm, 8px);
+  width: min(360px, calc(100vw - 32px));
+  padding: 10px 12px;
+  color: var(--color-text-primary, #f8fafc);
+  background: var(--color-surface, #0f172a);
+  border: 1px solid var(--glass-border, rgba(255, 255, 255, 0.12));
+  border-radius: var(--radius-sm, 6px);
+  box-shadow: 0 8px 28px rgba(0, 0, 0, 0.24);
+  font-size: 0.8rem;
+}
+
+.editor-share-status button {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  padding: 2px;
+  color: inherit;
+  background: transparent;
+  border: 0;
+  cursor: pointer;
+}
+
+.lesson-date-input {
+  min-height: 36px;
+  padding: 4px 8px;
+  color: #0f172a;
+  background: #ffffff;
+  border: 1px solid #94a3b8;
+  border-radius: 4px;
+  font: inherit;
+}
+
+.lesson-date-input:focus-visible {
+  outline: 2px solid var(--primary-accent, #38bdf8);
+  outline-offset: 2px;
+}
+
+.date-print-value { display: none; }
 
 .toolbar-info {
   display: flex;
@@ -1638,6 +1945,16 @@ td:nth-child(3) .activity-action-item::before {
   padding-top: var(--spacing-sm, 8px);
 }
 
+.doc-provenance-note {
+  margin-top: var(--spacing-md, 16px);
+  padding-top: var(--spacing-sm, 8px);
+  border-top: 1px solid #cbd5e1;
+  color: #64748b;
+  font-size: 0.75rem;
+}
+
+.doc-provenance-note p { margin: 0 0 4px; }
+
 /* ==========================================================================
    RESPONSIVE — the module previously had no breakpoints at all, so the fixed
    2-column selector / preview / sign-off grids and the 40px document padding
@@ -1719,15 +2036,31 @@ td:nth-child(3) .activity-action-item::before {
 }
 
 @media (max-width: 480px) {
-  .view-tabs { width: 100%; }
+  .view-tabs:not(.view-tabs--sidebar) { width: 100%; }
 
-  .view-tab {
+  .view-tabs:not(.view-tabs--sidebar) .view-tab {
     flex: 1 1 auto;
     padding: 0 var(--spacing-sm, 8px);
     font-size: 0.78rem;
   }
 
+  .view-tabs--sidebar .view-tab-hint { display: none; }
+
+  .view-tabs--sidebar .view-tab { min-width: 0; }
+
   .saved-note-cta { display: none; }
+
+  .editor-action-dock {
+    inset-inline: 12px;
+    justify-content: flex-end;
+    max-width: none;
+  }
+
+  .editor-dock-status { display: none; }
+
+  .editor-action-dock .btn-toolbar { padding: 0 10px; }
+
+  .editor-share-status { inset-inline: 0; width: auto; }
 }
 
 /* ==========================================================================
@@ -1756,7 +2089,7 @@ td:nth-child(3) .activity-action-item::before {
   /* Page margins and size */
   @page {
     size: A4 portrait;
-    margin: 10mm 12mm;
+    margin: 10mm 12mm 20mm;
   }
 
   body, html {
@@ -1769,6 +2102,7 @@ td:nth-child(3) .activity-action-item::before {
   .no-print,
   .planner-top-banner,
   .planner-view-switcher,
+  .planner-sidebar-nav,
   .planner-alert,
   .lesson-toolbar,
   .curriculum-selector-container,
@@ -1777,11 +2111,22 @@ td:nth-child(3) .activity-action-item::before {
     display: none !important;
   }
 
+  .lesson-note-wrapper { padding-bottom: 0 !important; }
+  .date-print-value { display: inline; }
+
   .lesson-planner-page {
     padding: 0 !important;
     margin: 0 !important;
     gap: 0 !important;
     max-width: 100% !important;
+  }
+
+  .planner-body-with-sidebar {
+    display: block !important;
+  }
+
+  .planner-main-content {
+    display: block !important;
   }
 
   .module-workspace-layout,
@@ -1850,7 +2195,23 @@ td:nth-child(3) .activity-action-item::before {
   }
 
   .doc-footer {
-    display: flex !important;
+    position: fixed !important;
+    left: 12mm !important;
+    right: 12mm !important;
+    bottom: -12mm !important;
+    display: block !important;
+    margin: 0 !important;
+    padding-top: 2mm !important;
+    border-top: 0.5pt solid #94a3b8 !important;
+    color: #444444 !important;
+    background: #ffffff !important;
+    font-size: 7pt !important;
+    text-align: center !important;
+  }
+
+  .doc-provenance-note {
+    break-inside: avoid !important;
+    page-break-inside: avoid !important;
     color: #444444 !important;
   }
 }
@@ -3205,6 +3566,10 @@ td:nth-child(3) .activity-action-item::before {
     display: flex;
   }
 
+  .editor-action-dock {
+    bottom: calc(70px + env(safe-area-inset-bottom, 0px));
+  }
+
   .planner-top-banner {
     flex-direction: column;
     align-items: flex-start;
@@ -3225,17 +3590,17 @@ td:nth-child(3) .activity-action-item::before {
     min-width: 0;
   }
 
-  .planner-view-switcher {
+  .planner-view-switcher:not(.view-tabs--sidebar) {
     overflow-x: auto;
     -webkit-overflow-scrolling: touch;
   }
 
-  .view-tabs {
+  .view-tabs:not(.view-tabs--sidebar) {
     flex-wrap: nowrap;
     width: max-content;
   }
 
-  .view-tab {
+  .view-tabs:not(.view-tabs--sidebar) .view-tab {
     min-height: 44px;
     padding: 10px 16px;
     white-space: nowrap;

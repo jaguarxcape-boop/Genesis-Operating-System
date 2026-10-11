@@ -20,13 +20,21 @@ import {
   Tv,
   Globe,
   Lock,
+  Share2,
+  X,
   Zap,
 } from 'lucide-react';
 
 import RichText from './RichText.jsx';
 import RichTextEditor, { RichListField } from './RichTextEditor';
 import usePlanEditor from './usePlanEditor';
-import { copySheetToWordClipboard, downloadSheetAsWord } from './wordExport';
+import {
+  buildPlanFilename,
+  copySheetToWordClipboard,
+  downloadSheetAsWord,
+  printSheetAsPdf,
+  shareSheetAsWord,
+} from './wordExport';
 import { richHtmlToPlainText, noteToPlainText } from './richText';
 import SmartboardPresenter from './SmartboardPresenter';
 
@@ -43,6 +51,19 @@ const formatSheetDate = (value) => {
   const date = value instanceof Date ? value : new Date(value);
   if (Number.isNaN(date.getTime())) return '';
   return date.toLocaleDateString('en-GB');
+};
+
+const formatDateInput = (value) => {
+  const text = String(value || '').trim();
+  if (/^\d{4}-\d{2}-\d{2}$/.test(text)) return text;
+  const date = new Date(text);
+  return Number.isNaN(date.getTime()) ? '' : date.toISOString().slice(0, 10);
+};
+
+const planExportFilename = (planData, editor, documentType, extension) => {
+  const fallbackDate = planData?.lesson_overview?.date || planData?.created_on || '';
+  const date = richHtmlToPlainText(editor.value('lesson_overview.date', fallbackDate));
+  return buildPlanFilename({ planData, documentType, date, extension });
 };
 
 /**
@@ -167,6 +188,8 @@ function EditableList({
   ordered = true,
   listClass = 'exercises-list',
   paragraphClass = 'learner-note-line',
+  emptyLabel = '',
+  itemClassName = '',
 }) {
   const items = editor.list(path, fallback);
   const ListTag = ordered ? 'ol' : 'ul';
@@ -183,17 +206,38 @@ function EditableList({
     );
   }
 
-  if (!items.length) return null;
+  if (!items.length) return emptyLabel ? <span>{emptyLabel}</span> : null;
 
   return (
     <ListTag className={listClass}>
       {items.map((item, index) => (
-        <li key={index}>
+        <li key={index} className={itemClassName}>
           <RichText value={item} paragraphClass={paragraphClass} listClass={listClass} />
         </li>
       ))}
     </ListTag>
   );
+}
+
+function EditableDate({ editor, path, fallback = '', label }) {
+  const value = richHtmlToPlainText(editor.value(path, fallback));
+
+  if (editor.editing && editor.canEdit(path)) {
+    return (
+      <>
+        <input
+          className="lesson-date-input no-print"
+          type="date"
+          value={formatDateInput(value)}
+          onChange={(event) => editor.setValue(path, event.target.value)}
+          aria-label={label}
+        />
+        <span className="date-print-value">{formatSheetDate(value) || '________'}</span>
+      </>
+    );
+  }
+
+  return formatSheetDate(value) || '________';
 }
 
 /** The three shapes a note section can take, as a segmented control. */
@@ -459,52 +503,17 @@ function DocumentToolbar({
           </button>
         )}
 
-        {editor.editing ? (
-          <>
-            <button
-              type="button"
-              onClick={editor.discard}
-              className="btn-toolbar btn-toolbar--ghost"
-              disabled={busy}
-            >
-              <Undo2 size={16} />
-              <span>Discard</span>
-            </button>
-            <button
-              type="button"
-              onClick={editor.save}
-              className="btn-toolbar btn-toolbar--primary"
-              disabled={busy || !editor.dirty}
-            >
-              {busy ? <Loader2 size={16} className="spin-icon" /> : <Save size={16} />}
-              <span>{busy ? 'Saving...' : 'Save changes'}</span>
-            </button>
-          </>
-        ) : (
-          <>
-            <button
-              type="button"
-              onClick={editor.begin}
-              className="btn-toolbar btn-toolbar--neutral"
-              disabled={!planId}
-              title={planId ? 'Edit this note' : 'This note has no saved record to edit yet.'}
-            >
-              <Pencil size={16} />
-              <span>Edit</span>
-            </button>
-            {editor.editedCount > 0 && (
-              <button
-                type="button"
-                onClick={editor.reset}
-                className="btn-toolbar btn-toolbar--ghost"
-                disabled={busy}
-                title="Remove every edit and print the generated text again."
-              >
-                <RotateCcw size={16} />
-                <span>Revert to AI text</span>
-              </button>
-            )}
-          </>
+        {!editor.editing && editor.editedCount > 0 && (
+          <button
+            type="button"
+            onClick={editor.reset}
+            className="btn-toolbar btn-toolbar--ghost"
+            disabled={busy}
+            title="Remove every edit and print the generated text again."
+          >
+            <RotateCcw size={16} />
+            <span>Revert to AI text</span>
+          </button>
         )}
 
         <button
@@ -533,10 +542,10 @@ function DocumentToolbar({
           onClick={onDownloadWord}
           className="btn-toolbar btn-toolbar--neutral"
           disabled={editor.editing}
-          title="Download this note as a .doc you can keep editing in Word."
+          title="Download this note as a .docx you can keep editing in Word."
         >
           <FileDown size={16} />
-          <span>Save as .doc</span>
+          <span>Download DOCX</span>
         </button>
 
         <button
@@ -550,6 +559,90 @@ function DocumentToolbar({
           <span>Print / Save as PDF</span>
         </button>
       </div>
+    </div>
+  );
+}
+
+function EditorActionDock({ editor, planId, onShare }) {
+  const busy = editor.saving;
+  const [sharing, setSharing] = useState(false);
+  const [shareMessage, setShareMessage] = useState('');
+
+  const handleShare = async () => {
+    setSharing(true);
+    setShareMessage('');
+    try {
+      const result = await onShare();
+      if (result === 'downloaded') {
+        setShareMessage('File sharing is unavailable. The DOCX was downloaded; attach it to your message.');
+      }
+    } catch (error) {
+      if (error?.name !== 'AbortError') {
+        setShareMessage(error?.message || 'Could not share this document.');
+      }
+    } finally {
+      setSharing(false);
+    }
+  };
+
+  return (
+    <div className="editor-action-dock no-print" aria-label="Lesson plan editing actions">
+      {editor.editing ? (
+        <>
+          <span className="editor-dock-status">
+            {editor.dirty ? 'Unsaved changes' : 'Editing'}
+          </span>
+          <button
+            type="button"
+            onClick={editor.discard}
+            className="btn-toolbar btn-toolbar--ghost"
+            disabled={busy}
+          >
+            <Undo2 size={16} />
+            <span>Cancel</span>
+          </button>
+          <button
+            type="button"
+            onClick={editor.save}
+            className="btn-toolbar btn-toolbar--primary"
+            disabled={busy || !editor.dirty}
+          >
+            {busy ? <Loader2 size={16} className="spin-icon" /> : <Save size={16} />}
+            <span>{busy ? 'Saving...' : 'Save changes'}</span>
+          </button>
+        </>
+      ) : (
+        <>
+          <button
+            type="button"
+            onClick={handleShare}
+            className="btn-toolbar btn-toolbar--neutral"
+            disabled={sharing || !onShare}
+            title="Share the plan as a DOCX file, or download it to attach manually."
+          >
+            {sharing ? <Loader2 size={16} className="spin-icon" /> : <Share2 size={16} />}
+            <span>{sharing ? 'Preparing...' : 'Share document'}</span>
+          </button>
+          <button
+            type="button"
+            onClick={editor.begin}
+            className="btn-toolbar btn-toolbar--primary"
+            disabled={!planId}
+            title={planId ? 'Edit this note' : 'This note has no saved record to edit yet.'}
+          >
+            <Pencil size={16} />
+            <span>Edit</span>
+          </button>
+          {shareMessage && (
+            <div className="editor-share-status" role="status">
+              <span>{shareMessage}</span>
+              <button type="button" onClick={() => setShareMessage('')} aria-label="Dismiss message">
+                <X size={14} />
+              </button>
+            </div>
+          )}
+        </>
+      )}
     </div>
   );
 }
@@ -649,7 +742,7 @@ export default function LessonPlanView({ planData, planId, onBack, onSaved, onRe
   };
 
   const handlePrint = () => {
-    window.print();
+    printSheetAsPdf(planExportFilename(planData, editor, 'lesson-plan', 'pdf'));
   };
 
   const handleBack = () => {
@@ -676,12 +769,18 @@ export default function LessonPlanView({ planData, planId, onBack, onSaved, onRe
     try {
       await downloadSheetAsWord(
         'GES Weekly Lesson Plan',
-        `ges-lesson-plan-${meta.indicator_code || 'note'}.docx`,
+        planExportFilename(planData, editor, 'lesson-plan', 'docx'),
       );
     } catch (error) {
       console.error('Failed to download the .docx:', error);
     }
   };
+
+  const handleShareWord = () =>
+    shareSheetAsWord(
+      'GES Weekly Lesson Plan',
+      planExportFilename(planData, editor, 'lesson-plan', 'docx'),
+    );
 
   const handleCopyText = () => {
     try {
@@ -771,6 +870,7 @@ Extension: ${text('differentiation.extension_activities')}
         editor={editor}
       />
       <EditorNotice notice={editor.notice} onDismiss={editor.clearNotice} />
+      <EditorActionDock editor={editor} planId={planId} onShare={handleShareWord} />
 
       {/* Official GES Lesson Note Document (Print-ready A4) */}
       <div className="ges-document-sheet" id="printable-lesson-note">
@@ -815,9 +915,14 @@ Extension: ${text('differentiation.extension_activities')}
               <th>DATE:</th>
               {/* The generation date, not "today": a note printed next term must
                   not silently claim to have been written that day. */}
-               <td>
-                 {formatSheetDate(planData.created_on) || '________'}
-               </td>
+              <td>
+                <EditableDate
+                  editor={editor}
+                  path="lesson_overview.date"
+                  fallback={overview.date || planData.created_on || ''}
+                  label="Lesson date"
+                />
+              </td>
             </tr>
             <tr>
               <th>STRAND:</th>
@@ -877,11 +982,19 @@ Extension: ${text('differentiation.extension_activities')}
             </tr>
             <tr>
               <th>CORE COMPETENCIES:</th>
-               <td colSpan="3">
+              <td colSpan="3">
                 <div className="print-pills">
-                  {toList(meta.core_competencies).map((comp, idx) => (
-                    <span key={idx} className="doc-pill competency">{comp}</span>
-                  ))}
+                  <EditableList
+                    editor={editor}
+                    path="lesson_overview.core_competencies"
+                    fallback={toList(overview.core_competencies || meta.core_competencies)}
+                    label="Core competency"
+                    ordered={false}
+                    listClass="print-pills"
+                    paragraphClass="activity-text"
+                    emptyLabel="Not provided"
+                    itemClassName="doc-pill competency"
+                  />
                 </div>
               </td>
             </tr>
@@ -1266,25 +1379,24 @@ Extension: ${text('differentiation.extension_activities')}
           </div>
         </div>
 
-        {/* Footer verification tag */}
-        <div className="doc-footer">
-          <span>Generated by Genesis OS • GES NaCCA Lesson Plan Engine</span>
-          <span>Indicator: {meta.indicator_code}</span>
-          <span>{meta.level || 'Basic 5'} {meta.subject || 'Science'}</span>
-          {planData._ai_generated === false && (
-            <span className="doc-footer-disclosure">{OFFLINE_TEMPLATE_NOTICE}</span>
-          )}
-          {/* Same disclosure principle as the offline-template notice above: a
-              printed sheet must not present a teacher's rewording as the engine's
-              own output, and the school's record keeps both. */}
-          {editor.editedCount > 0 && (
-            <span className="doc-footer-disclosure">
-              Edited by {planData.edited_by || 'the class teacher'}
-              {planData.edited_at ? ` on ${formatEditedAt(planData.edited_at)}` : ''} — the generated
-              text is retained on the school&apos;s record.
-            </span>
-          )}
-        </div>
+        {(planData._ai_generated === false || editor.editedCount > 0) && (
+          <div className="doc-provenance-note">
+            {planData._ai_generated === false && <p>{OFFLINE_TEMPLATE_NOTICE}</p>}
+            {editor.editedCount > 0 && (
+              <p>
+                Edited by {planData.edited_by || 'the class teacher'}
+                {planData.edited_at ? ` on ${formatEditedAt(planData.edited_at)}` : ''} — the generated
+                text is retained on the school&apos;s record.
+              </p>
+            )}
+          </div>
+        )}
+        <footer className="doc-footer" aria-label="Document attribution">
+          <span>
+            Generated by GenesisOs | GES NaCCA Lesson Plan | Indicator: {meta.indicator_code || '—'} |{' '}
+            {meta.level || 'Basic 5'} {meta.subject || 'Science'}
+          </span>
+        </footer>
       </div>
     </div>
   );
@@ -1648,15 +1760,21 @@ function LearnerNotesDocument({ planData, planId, onBack, onSaved }) {
     try {
       await downloadSheetAsWord(
         'NaCCA Learner Study Notes',
-        `learner-notes-${meta.indicator_code || 'note'}.docx`,
+        planExportFilename(planData, editor, 'learner-notes', 'docx'),
       );
     } catch (error) {
       console.error('Failed to download the .docx:', error);
     }
   };
 
+  const handleShareWord = () =>
+    shareSheetAsWord(
+      'NaCCA Learner Study Notes',
+      planExportFilename(planData, editor, 'learner-notes', 'docx'),
+    );
+
   const handlePrint = () => {
-    window.print();
+    printSheetAsPdf(planExportFilename(planData, editor, 'learner-notes', 'pdf'));
   };
 
   const handleCopyText = () => {
@@ -1725,6 +1843,7 @@ ${items('study_notes.review_questions', toList(notes.review_questions)).map((que
         editor={editor}
       />
       <EditorNotice notice={editor.notice} onDismiss={editor.clearNotice} />
+      <EditorActionDock editor={editor} planId={planId} onShare={handleShareWord} />
 
       {/* Learner Study Notes Document (Print-ready A4) */}
       <div className="ges-document-sheet" id="printable-lesson-note">
@@ -1899,21 +2018,24 @@ ${items('study_notes.review_questions', toList(notes.review_questions)).map((que
           )}
         </div>
 
-        <div className="doc-footer">
-          <span>Generated by Genesis OS - NaCCA Learner Notes Engine</span>
-          <span>Indicator: {meta.indicator_code}</span>
-          <span>{meta.level || 'Basic 5'} {meta.subject || 'Science'}</span>
-          {planData._ai_generated === false && (
-            <span className="doc-footer-disclosure">{OFFLINE_TEMPLATE_NOTICE}</span>
-          )}
-          {editor.editedCount > 0 && (
-            <span className="doc-footer-disclosure">
-              Edited by {planData.edited_by || 'the class teacher'}
-              {planData.edited_at ? ` on ${formatEditedAt(planData.edited_at)}` : ''} — the generated
-              text is retained on the school&apos;s record.
-            </span>
-          )}
-        </div>
+        {(planData._ai_generated === false || editor.editedCount > 0) && (
+          <div className="doc-provenance-note">
+            {planData._ai_generated === false && <p>{OFFLINE_TEMPLATE_NOTICE}</p>}
+            {editor.editedCount > 0 && (
+              <p>
+                Edited by {planData.edited_by || 'the class teacher'}
+                {planData.edited_at ? ` on ${formatEditedAt(planData.edited_at)}` : ''} — the generated
+                text is retained on the school&apos;s record.
+              </p>
+            )}
+          </div>
+        )}
+        <footer className="doc-footer" aria-label="Document attribution">
+          <span>
+            Generated by GenesisOs | NaCCA Learner Notes | Indicator: {meta.indicator_code || '—'} |{' '}
+            {meta.level || 'Basic 5'} {meta.subject || 'Science'}
+          </span>
+        </footer>
       </div>
     </div>
   );
@@ -1994,7 +2116,7 @@ function ExemplarCoverageDocument({ planData, planId, onBack, onSaved, onRegener
   };
 
   const handlePrint = () => {
-    window.print();
+    printSheetAsPdf(planExportFilename(planData, editor, 'coverage-plan', 'pdf'));
   };
 
   const handleCopyForWord = async () => {
@@ -2010,12 +2132,18 @@ function ExemplarCoverageDocument({ planData, planId, onBack, onSaved, onRegener
     try {
       await downloadSheetAsWord(
         'GES Week-Long Coverage Plan',
-        `ges-coverage-plan-${meta.indicator_code || 'note'}.docx`,
+        planExportFilename(planData, editor, 'coverage-plan', 'docx'),
       );
     } catch (error) {
       console.error('Failed to download the .docx:', error);
     }
   };
+
+  const handleShareWord = () =>
+    shareSheetAsWord(
+      'GES Week-Long Coverage Plan',
+      planExportFilename(planData, editor, 'coverage-plan', 'docx'),
+    );
 
   /** Plain-text export: one block per lesson, so a teacher can paste into a doc. */
   const handleCopyText = () => {
@@ -2104,6 +2232,7 @@ function ExemplarCoverageDocument({ planData, planId, onBack, onSaved, onRegener
         editor={editor}
       />
       <EditorNotice notice={editor.notice} onDismiss={editor.clearNotice} />
+      <EditorActionDock editor={editor} planId={planId} onShare={handleShareWord} />
 
       <div className="ges-document-sheet" id="printable-lesson-note">
         <div className="doc-header">
@@ -2146,7 +2275,14 @@ function ExemplarCoverageDocument({ planData, planId, onBack, onSaved, onRegener
               <th>CLASS SIZE:</th>
               <td>{planData.class_size || '—'} Learners</td>
               <th>DATE:</th>
-              <td>{formatSheetDate(planData.created_on) || '________'}</td>
+              <td>
+                <EditableDate
+                  editor={editor}
+                  path="lesson_overview.date"
+                  fallback={overview.date || planData.created_on || ''}
+                  label="Plan date"
+                />
+              </td>
             </tr>
             <tr>
               <th>STRAND:</th>
@@ -2558,21 +2694,24 @@ function ExemplarCoverageDocument({ planData, planId, onBack, onSaved, onRegener
           </div>
         </div>
 
-        <div className="doc-footer">
-          <span>Generated by Genesis OS • GES NaCCA Lesson Plan Engine</span>
-          <span>Indicator: {meta.indicator_code}</span>
-          <span>{meta.level || 'Basic 5'} {meta.subject || 'Science'}</span>
-          {planData._ai_generated === false && (
-            <span className="doc-footer-disclosure">{OFFLINE_TEMPLATE_NOTICE}</span>
-          )}
-          {editor.editedCount > 0 && (
-            <span className="doc-footer-disclosure">
-              Edited by {planData.edited_by || 'the class teacher'}
-              {planData.edited_at ? ` on ${formatEditedAt(planData.edited_at)}` : ''} — the generated
-              text is retained on the school&apos;s record.
-            </span>
-          )}
-        </div>
+        {(planData._ai_generated === false || editor.editedCount > 0) && (
+          <div className="doc-provenance-note">
+            {planData._ai_generated === false && <p>{OFFLINE_TEMPLATE_NOTICE}</p>}
+            {editor.editedCount > 0 && (
+              <p>
+                Edited by {planData.edited_by || 'the class teacher'}
+                {planData.edited_at ? ` on ${formatEditedAt(planData.edited_at)}` : ''} — the generated
+                text is retained on the school&apos;s record.
+              </p>
+            )}
+          </div>
+        )}
+        <footer className="doc-footer" aria-label="Document attribution">
+          <span>
+            Generated by GenesisOs | GES NaCCA Coverage Plan | Indicator: {meta.indicator_code || '—'} |{' '}
+            {meta.level || 'Basic 5'} {meta.subject || 'Science'}
+          </span>
+        </footer>
       </div>
     </div>
   );

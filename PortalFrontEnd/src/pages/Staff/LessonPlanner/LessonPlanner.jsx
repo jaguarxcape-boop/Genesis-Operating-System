@@ -343,48 +343,100 @@ export default function LessonPlanner({ isPublic = false }) {
         </div>
       )}
 
-      {/* Navigation Switcher Tabs (No-Print) */}
-      <div className="no-print planner-view-switcher" role="tablist" aria-label="Lesson planner views">
-        <div className="view-tabs">
-          <button
-            type="button"
-            role="tab"
-            aria-selected={activeView === 'selector'}
-            onClick={() => setActiveView('selector')}
-            className={`view-tab view-tab--selector${activeView === 'selector' ? ' is-active' : ''}`}
+      {/* Workspace shell: sidebar nav + main content */}
+      <div className="planner-body-with-sidebar">
+        <aside className="planner-sidebar-nav no-print" aria-label="Lesson planner workspace">
+          <p className="sidebar-nav-label">Workspace</p>
+          <div
+            className="view-tabs view-tabs--sidebar planner-view-switcher"
+            role="tablist"
+            aria-label="Lesson planner views"
+            aria-orientation="vertical"
           >
-            <BookOpen size={16} />
-            Curriculum Selector
-          </button>
-
-          {currentPlanData && (
             <button
               type="button"
               role="tab"
-              aria-selected={activeView === 'viewer'}
-              onClick={() => setActiveView('viewer')}
-              className={`view-tab view-tab--viewer${activeView === 'viewer' ? ' is-active' : ''}`}
+              aria-selected={activeView === 'selector'}
+              onClick={() => setActiveView('selector')}
+              className={`view-tab view-tab--selector${activeView === 'selector' ? ' is-active' : ''}`}
             >
-              <FileText size={16} />
-              Active Lesson Note {currentPlanId ? `(#${currentPlanId})` : ''}
+              <span className="view-tab-icon">
+                <BookOpen size={18} />
+              </span>
+              <span className="view-tab-text">
+                <span className="view-tab-title">Curriculum Selector</span>
+                <span className="view-tab-hint">Pick strand & indicators</span>
+              </span>
             </button>
-          )}
 
-          <button
-            type="button"
-            role="tab"
-            aria-selected={activeView === 'saved'}
-            onClick={() => {
-              setActiveView('saved');
-              loadSavedHistory();
-            }}
-            className={`view-tab view-tab--saved${activeView === 'saved' ? ' is-active' : ''}`}
-          >
-            <History size={16} />
-            Saved Notes ({savedPlans.length})
-          </button>
-        </div>
-      </div>
+            {currentPlanData ? (
+              <button
+                type="button"
+                role="tab"
+                aria-selected={activeView === 'viewer'}
+                onClick={() => setActiveView('viewer')}
+                className={`view-tab view-tab--viewer${activeView === 'viewer' ? ' is-active' : ''}`}
+              >
+                <span className="view-tab-icon">
+                  <FileText size={18} />
+                </span>
+                <span className="view-tab-text">
+                  <span className="view-tab-title">
+                    Active Lesson Note{currentPlanId ? ` (#${currentPlanId})` : ''}
+                  </span>
+                  <span className="view-tab-hint">Read, edit & print</span>
+                </span>
+              </button>
+            ) : (
+              <button
+                type="button"
+                role="tab"
+                aria-selected={false}
+                aria-disabled="true"
+                disabled
+                title="Generate a plan first to unlock the viewer"
+                className="view-tab view-tab--viewer is-disabled"
+              >
+                <span className="view-tab-icon">
+                  <FileText size={18} />
+                </span>
+                <span className="view-tab-text">
+                  <span className="view-tab-title">Active Lesson Note</span>
+                  <span className="view-tab-hint">Generate a plan to unlock</span>
+                </span>
+              </button>
+            )}
+
+            <button
+              type="button"
+              role="tab"
+              aria-selected={activeView === 'saved'}
+              onClick={() => {
+                setActiveView('saved');
+                loadSavedHistory();
+              }}
+              className={`view-tab view-tab--saved${activeView === 'saved' ? ' is-active' : ''}`}
+            >
+              <span className="view-tab-icon">
+                <History size={18} />
+              </span>
+              <span className="view-tab-text">
+                <span className="view-tab-title">
+                  Saved Notes
+                  <span className="view-tab-count">{savedPlans.length}</span>
+                </span>
+                <span className="view-tab-hint">Browse history & reprint</span>
+              </span>
+            </button>
+          </div>
+          <p className="sidebar-nav-footer">
+            {currentPlanData
+              ? 'Plan loaded — switch views without losing work.'
+              : 'Start in the selector, then review saved notes.'}
+          </p>
+        </aside>
+
+        <div className="planner-main-content">
 
       {/* Error alert */}
       {generateError && (
@@ -733,6 +785,10 @@ export default function LessonPlanner({ isPublic = false }) {
           )}
         </div>
       )}
+
+
+        </div>{/* /.planner-main-content */}
+      </div>{/* /.planner-body-with-sidebar */}
 
       {/* Floating Toast Notification */}
       {toast && (

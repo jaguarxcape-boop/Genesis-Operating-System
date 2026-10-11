@@ -1,0 +1,393 @@
+{
+  "subject": "Early Childhood Education",
+  "level": "Nursery 2",
+  "strands": [
+    {
+      "code": "N2.1",
+      "name": "SELF-AWARENESS, LETTERS AND ENVIRONMENT",
+      "sub_strands": [
+        {
+          "code": "N2.1.1",
+          "name": "School Environment, Lowercase Letters, and Grouping",
+          "content_standards": [
+            {
+              "code": "N2.1.1",
+              "description": "School Environment, Lowercase Letters, and Grouping Standard 1",
+              "indicators": [
+                {
+                  "code": "N2.1.1.1",
+                  "description": "Navigate school layout and apply classroom conduct rules.",
+                  "core_competencies": [
+                    "Personal Development and Leadership (PL)",
+                    "Communication and collaboration (CC)"
+                  ],
+                  "exemplars": [
+                    "Discuss daily classroom schedules and routines.",
+                    "Practice sorting play materials back into storage bins after activity time."
+                  ]
+                },
+                {
+                  "code": "N2.1.1.2",
+                  "description": "Practice pre-writing strokes and colour application.",
+                  "core_competencies": [
+                    "Personal Development and Leadership (PL)",
+                    "Communication and collaboration (CC)"
+                  ],
+                  "exemplars": [
+                    "Trace curves, vertical lines, and horizontal slashes on worksheets.",
+                    "Colour specific objects using assigned colours."
+                  ]
+                }
+              ]
+            },
+            {
+              "code": "N2.1.2",
+              "description": "School Environment, Lowercase Letters, and Grouping Standard 2",
+              "indicators": [
+                {
+                  "code": "N2.1.2.1",
+                  "description": "Identify and write lowercase letters a through h.",
+                  "core_competencies": [
+                    "Critical thinking and problem-solving",
+                    "Creativity and innovation (CI)"
+                  ],
+                  "exemplars": [
+                    "Introduce letter cards a–h with associated phonetic sounds.",
+                    "Guide learners to write letters on ruled practice sheets."
+                  ]
+                },
+                {
+                  "code": "N2.1.2.2",
+                  "description": "Group objects by size, colour, and shape attributes.",
+                  "core_competencies": [
+                    "Critical thinking and problem-solving",
+                    "Creativity and innovation (CI)"
+                  ],
+                  "exemplars": [
+                    "Provide mixed attribute blocks.",
+                    "Ask learners to group all big red circles together."
+                  ]
+                },
+                {
+                  "code": "N2.1.2.3",
+                  "description": "Draw cars and identify main parts of the human body.",
+                  "core_competencies": [
+                    "Critical thinking and problem-solving",
+                    "Creativity and innovation (CI)"
+                  ],
+                  "exemplars": [
+                    "Demonstrate step-by-step drawing of a car using rectangles and circles.",
+                    "Use a chart to identify and label major body structures."
+                  ]
+                }
+              ]
+            },
+            {
+              "code": "N2.1.3",
+              "description": "School Environment, Lowercase Letters, and Grouping Standard 3",
+              "indicators": [
+                {
+                  "code": "N2.1.3.1",
+                  "description": "Identify and write lowercase letters i through p.",
+                  "core_competencies": [
+                    "Critical thinking and problem-solving",
+                    "Personal Development and Leadership (PL)"
+                  ],
+                  "exemplars": [
+                    "Review letters i–p using flashcards and whiteboard writing.",
+                    "Pair letters with matching picture cards (e.g., i for iguana)."
+                  ]
+                },
+                {
+                  "code": "N2.1.3.2",
+                  "description": "Match object quantities with number cards and draw fruits.",
+                  "core_competencies": [
+                    "Critical thinking and problem-solving",
+                    "Personal Development and Leadership (PL)"
+                  ],
+                  "exemplars": [
+                    "Have learners count counters and place them beside number cards.",
+                    "Guide learners to draw and colour local fruits and vegetables."
+                  ]
+                },
+                {
+                  "code": "N2.1.3.3",
+                  "description": "Identify common local animals and plants.",
+                  "core_competencies": [
+                    "Critical thinking and problem-solving",
+                    "Personal Development and Leadership (PL)"
+                  ],
+                  "exemplars": [
+                    "Show picture posters of regional animals and plants.",
+                    "Discuss where they live and how they grow."
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "code": "N2.2",
+      "name": "NUMBERS, ADVANCED LETTERS AND COMMUNITY",
+      "sub_strands": [
+        {
+          "code": "N2.2.1",
+          "name": "Counting, Letter Formation (q–z), and Natural Resources",
+          "content_standards": [
+            {
+              "code": "N2.2.1",
+              "description": "Counting, Letter Formation (q–z), and Natural Resources Standard 1",
+              "indicators": [
+                {
+                  "code": "N2.2.1.1",
+                  "description": "Count physical objects up to 10 and match with numerals.",
+                  "core_competencies": [
+                    "Critical thinking and problem-solving",
+                    "Communication and collaboration (CC)"
+                  ],
+                  "exemplars": [
+                    "Set out counting trays with numbered slots.",
+                    "Have learners place correct object quantities into matching slots."
+                  ]
+                },
+                {
+                  "code": "N2.2.1.2",
+                  "description": "Trace and write lowercase letters q through t.",
+                  "core_competencies": [
+                    "Critical thinking and problem-solving",
+                    "Communication and collaboration (CC)"
+                  ],
+                  "exemplars": [
+                    "Practice letter formation on practice slates.",
+                    "Connect letter sounds to familiar spoken words."
+                  ]
+                },
+                {
+                  "code": "N2.2.1.3",
+                  "description": "Draw vehicles and explain plant benefits.",
+                  "core_competencies": [
+                    "Critical thinking and problem-solving",
+                    "Communication and collaboration (CC)"
+                  ],
+                  "exemplars": [
+                    "Guide step-by-step drawing of buses and trucks.",
+                    "Discuss how plants provide food, shade, and fresh air."
+                  ]
+                }
+              ]
+            },
+            {
+              "code": "N2.2.2",
+              "description": "Counting, Letter Formation (q–z), and Natural Resources Standard 2",
+              "indicators": [
+                {
+                  "code": "N2.2.2.1",
+                  "description": "Match written school object names to pictures.",
+                  "core_competencies": [
+                    "Critical thinking and problem-solving",
+                    "Personal Development and Leadership (PL)"
+                  ],
+                  "exemplars": [
+                    "Show word cards (e.g., book, pen, desk) with corresponding images.",
+                    "Guide learners to pair word cards with actual classroom items."
+                  ]
+                },
+                {
+                  "code": "N2.2.2.2",
+                  "description": "Trace and write lowercase letters u through x.",
+                  "core_competencies": [
+                    "Critical thinking and problem-solving",
+                    "Personal Development and Leadership (PL)"
+                  ],
+                  "exemplars": [
+                    "Model stroke order on board and guide student writing."
+                  ]
+                },
+                {
+                  "code": "N2.2.2.3",
+                  "description": "Identify body parts of animals and discuss water sources/uses.",
+                  "core_competencies": [
+                    "Critical thinking and problem-solving",
+                    "Personal Development and Leadership (PL)"
+                  ],
+                  "exemplars": [
+                    "Identify legs, wings, tails, and beaks on animal charts.",
+                    "Discuss rivers, wells, and pipe-borne water, emphasizing safe drinking."
+                  ]
+                }
+              ]
+            },
+            {
+              "code": "N2.2.3",
+              "description": "Counting, Letter Formation (q–z), and Natural Resources Standard 3",
+              "indicators": [
+                {
+                  "code": "N2.2.3.1",
+                  "description": "Write lowercase letters y and z.",
+                  "core_competencies": [
+                    "Communication and collaboration (CC)",
+                    "Personal Development and Leadership (PL)"
+                  ],
+                  "exemplars": [
+                    "Complete alphabet practice exercises from a to z."
+                  ]
+                },
+                {
+                  "code": "N2.2.3.2",
+                  "description": "Write numerals 1–10 independently and practice line tracing.",
+                  "core_competencies": [
+                    "Communication and collaboration (CC)",
+                    "Personal Development and Leadership (PL)"
+                  ],
+                  "exemplars": [
+                    "Ask learners to write numbers 1 to 10 without tracing templates.",
+                    "Complete fine-line tracing designs on art sheets."
+                  ]
+                },
+                {
+                  "code": "N2.2.3.3",
+                  "description": "Identify local community landmarks and wearable clothing.",
+                  "core_competencies": [
+                    "Communication and collaboration (CC)",
+                    "Personal Development and Leadership (PL)"
+                  ],
+                  "exemplars": [
+                    "Discuss police stations, palaces, markets, and schools.",
+                    "Classify clothing items by weather conditions (e.g., sweater for cold days)."
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "code": "N2.3",
+      "name": "PATTERNS, DISCRIMINATION AND ENVIRONMENT",
+      "sub_strands": [
+        {
+          "code": "N2.3.1",
+          "name": "Pattern Sequences, Visual Literacy, and Weather",
+          "content_standards": [
+            {
+              "code": "N2.3.1",
+              "description": "Pattern Sequences, Visual Literacy, and Weather Standard 1",
+              "indicators": [
+                {
+                  "code": "N2.3.1.1",
+                  "description": "Write numbers independently and read action picture cards.",
+                  "core_competencies": [
+                    "Personal Development and Leadership (PL)",
+                    "Creativity and innovation (CI)"
+                  ],
+                  "exemplars": [
+                    "Write assigned numbers from teacher dictation.",
+                    "Look at picture cards and state the action verb (e.g., running, cooking)."
+                  ]
+                },
+                {
+                  "code": "N2.3.1.2",
+                  "description": "Trace fine line patterns and identify garden flowers.",
+                  "core_competencies": [
+                    "Personal Development and Leadership (PL)",
+                    "Creativity and innovation (CI)"
+                  ],
+                  "exemplars": [
+                    "Practice precise line tracing along curved pathways.",
+                    "Observe and name flower types found around the schoolyard."
+                  ]
+                }
+              ]
+            },
+            {
+              "code": "N2.3.2",
+              "description": "Pattern Sequences, Visual Literacy, and Weather Standard 2",
+              "indicators": [
+                {
+                  "code": "N2.3.2.1",
+                  "description": "Complete repeating pattern sequences (e.g., ABAB patterns).",
+                  "core_competencies": [
+                    "Critical thinking and problem-solving",
+                    "Creativity and innovation (CI)"
+                  ],
+                  "exemplars": [
+                    "Lay out pattern cards (red-blue-red-blue) and ask learners to continue."
+                  ]
+                },
+                {
+                  "code": "N2.3.2.2",
+                  "description": "Expand animal vocabulary and create natural object art.",
+                  "core_competencies": [
+                    "Critical thinking and problem-solving",
+                    "Creativity and innovation (CI)"
+                  ],
+                  "exemplars": [
+                    "Learn names of wild and domestic animals using photo flashcards.",
+                    "Paste dry leaves and small seeds onto paper outlines to make collages."
+                  ]
+                },
+                {
+                  "code": "N2.3.2.3",
+                  "description": "Identify parts of birds and proper clothing care.",
+                  "core_competencies": [
+                    "Critical thinking and problem-solving",
+                    "Creativity and innovation (CI)"
+                  ],
+                  "exemplars": [
+                    "Point out feathers, wings, beak, and claws on bird diagrams.",
+                    "Demonstrate folding and storing clean clothing."
+                  ]
+                }
+              ]
+            },
+            {
+              "code": "N2.3.3",
+              "description": "Pattern Sequences, Visual Literacy, and Weather Standard 3",
+              "indicators": [
+                {
+                  "code": "N2.3.3.1",
+                  "description": "Identify visual differences between similar letter/picture cards.",
+                  "core_competencies": [
+                    "Critical thinking and problem-solving",
+                    "Personal Development and Leadership (PL)"
+                  ],
+                  "exemplars": [
+                    "Present worksheets with four pictures where one is slightly different.",
+                    "Guide learners to circle the odd item out."
+                  ]
+                },
+                {
+                  "code": "N2.3.3.2",
+                  "description": "Design repeating patterns and record daily weather observations.",
+                  "core_competencies": [
+                    "Critical thinking and problem-solving",
+                    "Personal Development and Leadership (PL)"
+                  ],
+                  "exemplars": [
+                    "Guide learners to draw repeating shape sequences.",
+                    "Update a daily weather chart using sunny, rainy, and cloudy symbols."
+                  ]
+                },
+                {
+                  "code": "N2.3.3.3",
+                  "description": "Identify national symbols and practice body cleanliness.",
+                  "core_competencies": [
+                    "Critical thinking and problem-solving",
+                    "Personal Development and Leadership (PL)"
+                  ],
+                  "exemplars": [
+                    "Review the Ghana flag and coat of arms.",
+                    "Discuss daily grooming, teeth brushing, and bath habits."
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

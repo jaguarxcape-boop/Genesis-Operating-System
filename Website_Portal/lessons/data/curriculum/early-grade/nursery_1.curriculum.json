@@ -1,0 +1,349 @@
+{
+  "subject": "Early Childhood Education",
+  "level": "Nursery 1",
+  "strands": [
+    {
+      "code": "N1.1",
+      "name": "MY IMMEDIATE ENVIRONMENT AND CREATIVE ARTS",
+      "sub_strands": [
+        {
+          "code": "N1.1.1",
+          "name": "School Environment and Pre-Writing Skills",
+          "content_standards": [
+            {
+              "code": "N1.1.1",
+              "description": "School Environment and Pre-Writing Skills Standard 1",
+              "indicators": [
+                {
+                  "code": "N1.1.1.1",
+                  "description": "Explore and describe the immediate school environment.",
+                  "core_competencies": [
+                    "Communication and collaboration (CC)",
+                    "Personal Development and Leadership (PL)"
+                  ],
+                  "exemplars": [
+                    "Take learners on a guided walk around the school premises.",
+                    "Help learners identify key locations (classroom, playground, washrooms).",
+                    "Discuss rules for staying safe at school."
+                  ]
+                },
+                {
+                  "code": "N1.1.1.2",
+                  "description": "Trace and scribble using thick crayons.",
+                  "core_competencies": [
+                    "Communication and collaboration (CC)",
+                    "Personal Development and Leadership (PL)"
+                  ],
+                  "exemplars": [
+                    "Provide plain paper and thick crayons for free scribbling.",
+                    "Guide learners to trace over thick dashed lines to build grip control."
+                  ]
+                },
+                {
+                  "code": "N1.1.1.3",
+                  "description": "Identify classroom objects and their uses.",
+                  "core_competencies": [
+                    "Communication and collaboration (CC)",
+                    "Personal Development and Leadership (PL)"
+                  ],
+                  "exemplars": [
+                    "Point to chairs, tables, books, and toy bins.",
+                    "Have learners name each object and demonstrate proper care."
+                  ]
+                }
+              ]
+            },
+            {
+              "code": "N1.1.2",
+              "description": "School Environment and Pre-Writing Skills Standard 2",
+              "indicators": [
+                {
+                  "code": "N1.1.2.1",
+                  "description": "Perform pre-handwriting pattern exercises.",
+                  "core_competencies": [
+                    "Personal Development and Leadership (PL)",
+                    "Creativity and innovation (CI)"
+                  ],
+                  "exemplars": [
+                    "Guide learners to trace patterns in sand trays and air-write loops.",
+                    "Provide pattern worksheets with zig-zags and waves for crayon tracing."
+                  ]
+                },
+                {
+                  "code": "N1.1.2.2",
+                  "description": "Identify major body parts and self-care practices.",
+                  "core_competencies": [
+                    "Personal Development and Leadership (PL)",
+                    "Creativity and innovation (CI)"
+                  ],
+                  "exemplars": [
+                    "Use a body poster to point to head, eyes, ears, hands, and feet.",
+                    "Sing body-part identification songs with action gestures."
+                  ]
+                },
+                {
+                  "code": "N1.1.2.3",
+                  "description": "Recite poems and nursery rhymes.",
+                  "core_competencies": [
+                    "Personal Development and Leadership (PL)",
+                    "Creativity and innovation (CI)"
+                  ],
+                  "exemplars": [
+                    "Lead daily rhyme sessions using audio clips and picture charts.",
+                    "Encourage individual learners to recite short lines aloud."
+                  ]
+                }
+              ]
+            },
+            {
+              "code": "N1.1.3",
+              "description": "School Environment and Pre-Writing Skills Standard 3",
+              "indicators": [
+                {
+                  "code": "N1.1.3.1",
+                  "description": "Trace and colour basic shapes (Circle, Square, Triangle).",
+                  "core_competencies": [
+                    "Critical thinking and problem-solving",
+                    "Communication and collaboration (CC)"
+                  ],
+                  "exemplars": [
+                    "Display shape flashcards and name each shape.",
+                    "Have learners trace shape outlines and colour them neatly."
+                  ]
+                },
+                {
+                  "code": "N1.1.3.2",
+                  "description": "Identify living plants, fruits, and vegetables.",
+                  "core_competencies": [
+                    "Critical thinking and problem-solving",
+                    "Communication and collaboration (CC)"
+                  ],
+                  "exemplars": [
+                    "Display real leaf samples, fruits, and vegetables.",
+                    "Guide learners to sort items by colour, shape, and texture."
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "code": "N1.2",
+      "name": "OUR NATURAL WORLD AND COMPARISONS",
+      "sub_strands": [
+        {
+          "code": "N1.2.1",
+          "name": "Plants, Animals, and Measurement",
+          "content_standards": [
+            {
+              "code": "N1.2.1",
+              "description": "Plants, Animals, and Measurement Standard 1",
+              "indicators": [
+                {
+                  "code": "N1.2.1.1",
+                  "description": "Discuss uses of plants and participate in simple gardening.",
+                  "core_competencies": [
+                    "Personal Development and Leadership (PL)",
+                    "Creativity and innovation (CI)"
+                  ],
+                  "exemplars": [
+                    "Show pictures of plants providing shade, food, and beauty.",
+                    "Guide learners in watering potted classroom plants."
+                  ]
+                },
+                {
+                  "code": "N1.2.1.2",
+                  "description": "Draw and colour sun and tree illustrations.",
+                  "core_competencies": [
+                    "Personal Development and Leadership (PL)",
+                    "Creativity and innovation (CI)"
+                  ],
+                  "exemplars": [
+                    "Guide learners to draw a circular sun with radiating lines.",
+                    "Provide tree outline sheets for green and brown colouring practice."
+                  ]
+                }
+              ]
+            },
+            {
+              "code": "N1.2.2",
+              "description": "Plants, Animals, and Measurement Standard 2",
+              "indicators": [
+                {
+                  "code": "N1.2.2.1",
+                  "description": "Identify domestic animals and their uses.",
+                  "core_competencies": [
+                    "Communication and collaboration (CC)",
+                    "Critical thinking and problem-solving"
+                  ],
+                  "exemplars": [
+                    "Show pictures of cows, dogs, cats, and chickens.",
+                    "Discuss how animals help us (guarding, food, companionship)."
+                  ]
+                },
+                {
+                  "code": "N1.2.2.2",
+                  "description": "Match beginning letter sounds with object pictures.",
+                  "core_competencies": [
+                    "Communication and collaboration (CC)",
+                    "Critical thinking and problem-solving"
+                  ],
+                  "exemplars": [
+                    "Show letter cards (a, b, c) alongside pictures (apple, ball, cat).",
+                    "Have learners place letter cards next to matching images."
+                  ]
+                },
+                {
+                  "code": "N1.2.2.3",
+                  "description": "Identify family members and roles at home.",
+                  "core_competencies": [
+                    "Communication and collaboration (CC)",
+                    "Critical thinking and problem-solving"
+                  ],
+                  "exemplars": [
+                    "Discuss family structures using family poster charts.",
+                    "Ask learners to name family members and home responsibilities."
+                  ]
+                }
+              ]
+            },
+            {
+              "code": "N1.2.3",
+              "description": "Plants, Animals, and Measurement Standard 3",
+              "indicators": [
+                {
+                  "code": "N1.2.3.1",
+                  "description": "Compare lengths of objects (Long vs. Short).",
+                  "core_competencies": [
+                    "Critical thinking and problem-solving",
+                    "Personal Development and Leadership (PL)"
+                  ],
+                  "exemplars": [
+                    "Hold up two sticks of different lengths and ask which is longer.",
+                    "Guide learners to arrange classroom pencils from shortest to longest."
+                  ]
+                },
+                {
+                  "code": "N1.2.3.2",
+                  "description": "Identify community locations and religious values.",
+                  "core_competencies": [
+                    "Critical thinking and problem-solving",
+                    "Personal Development and Leadership (PL)"
+                  ],
+                  "exemplars": [
+                    "Display pictures of churches, mosques, markets, and clinics.",
+                    "Discuss core community values such as respect, sharing, and honesty."
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "code": "N1.3",
+      "name": "NUMBERS, SOUNDS AND COMMUNITY",
+      "sub_strands": [
+        {
+          "code": "N1.3.1",
+          "name": "Counting, Weather, and National Identity",
+          "content_standards": [
+            {
+              "code": "N1.3.1",
+              "description": "Counting, Weather, and National Identity Standard 1",
+              "indicators": [
+                {
+                  "code": "N1.3.1.1",
+                  "description": "Say, trace, and write Numbers 1 through 8.",
+                  "core_competencies": [
+                    "Critical thinking and problem-solving",
+                    "Personal Development and Leadership (PL)"
+                  ],
+                  "exemplars": [
+                    "Count physical objects aloud together up to 8.",
+                    "Guide learners to trace number templates and practice writing independently."
+                  ]
+                },
+                {
+                  "code": "N1.3.1.2",
+                  "description": "Identify alphabet letters and plant flower seeds.",
+                  "core_competencies": [
+                    "Critical thinking and problem-solving",
+                    "Personal Development and Leadership (PL)"
+                  ],
+                  "exemplars": [
+                    "Review alphabet flashcards daily during circle time.",
+                    "Demonstrate planting flower seeds in small containers."
+                  ]
+                }
+              ]
+            },
+            {
+              "code": "N1.3.2",
+              "description": "Counting, Weather, and National Identity Standard 2",
+              "indicators": [
+                {
+                  "code": "N1.3.2.1",
+                  "description": "Identify 2D shapes in the environment and draw wearable clothes.",
+                  "core_competencies": [
+                    "Critical thinking and problem-solving",
+                    "Creativity and innovation (CI)"
+                  ],
+                  "exemplars": [
+                    "Have learners find circular or rectangular items around the classroom.",
+                    "Guide learners to draw and colour their favorite dress or outfit."
+                  ]
+                },
+                {
+                  "code": "N1.3.2.2",
+                  "description": "Identify sound sources and describe weather patterns.",
+                  "core_competencies": [
+                    "Critical thinking and problem-solving",
+                    "Creativity and innovation (CI)"
+                  ],
+                  "exemplars": [
+                    "Play recordings of animal sounds, rain, and instruments for identification.",
+                    "Look outside and discuss whether the day is sunny, rainy, or windy."
+                  ]
+                }
+              ]
+            },
+            {
+              "code": "N1.3.3",
+              "description": "Counting, Weather, and National Identity Standard 3",
+              "indicators": [
+                {
+                  "code": "N1.3.3.1",
+                  "description": "Match groups of objects with corresponding number digits (1–8).",
+                  "core_competencies": [
+                    "Personal Development and Leadership (PL)",
+                    "Communication and collaboration (CC)"
+                  ],
+                  "exemplars": [
+                    "Provide sets of objects and printed number cards.",
+                    "Guide learners to pair each count with the correct digit card."
+                  ]
+                },
+                {
+                  "code": "N1.3.3.2",
+                  "description": "Identify the Ghana national flag and practice handwashing.",
+                  "core_competencies": [
+                    "Personal Development and Leadership (PL)",
+                    "Communication and collaboration (CC)"
+                  ],
+                  "exemplars": [
+                    "Display the Ghana flag, pointing out Red, Gold, Green, and the Black Star.",
+                    "Demonstrate proper handwashing with soap and clean water."
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

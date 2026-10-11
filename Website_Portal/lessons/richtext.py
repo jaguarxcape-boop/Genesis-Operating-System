@@ -167,6 +167,7 @@ def sanitize_rich_html(value, *, max_length=MAX_EDIT_LENGTH):
 EDITABLE_SCALAR_PATHS = (
     'lesson_overview.topic',
     'lesson_overview.week',
+    'lesson_overview.date',
     'phases.phase_1_starter.duration',
     'phases.phase_1_starter.teacher_activities',
     'phases.phase_1_starter.learner_activities',

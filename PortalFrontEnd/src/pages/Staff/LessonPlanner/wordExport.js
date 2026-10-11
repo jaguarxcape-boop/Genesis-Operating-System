@@ -8,6 +8,7 @@
 
 import {
   Document,
+  Footer,
   Packer,
   Paragraph,
   TextRun,
@@ -21,6 +22,7 @@ import {
 } from 'docx';
 
 const SHEET_ID = 'printable-lesson-note';
+const DOCX_MIME_TYPE = 'application/vnd.openxmlformats-officedocument.wordprocessingml.document';
 
 // Professional styling palette for Word documents
 const FONT_FAMILY = 'Calibri';
@@ -50,6 +52,58 @@ const CELL_MARGINS = {
   left: 140, // approx 7pt
   right: 140,
 };
+
+const filenamePart = (value) =>
+  String(value || '')
+    .normalize('NFKD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .replace(/[^a-zA-Z0-9]+/g, '-')
+    .replace(/^-|-$/g, '')
+    .slice(0, 48);
+
+const filenameDate = (value) => {
+  const text = String(value || '').trim();
+  const isoDate = text.match(/^\d{4}-\d{2}-\d{2}/)?.[0];
+  if (isoDate) return isoDate;
+  const date = new Date(text);
+  return Number.isNaN(date.getTime()) ? '' : date.toISOString().slice(0, 10);
+};
+
+export function buildPlanFilename({ planData, documentType, date, extension }) {
+  const metadata = planData?.curriculum_metadata || {};
+  const overview = planData?.lesson_overview || {};
+  const datePart = filenameDate(date || overview.date || planData?.created_on) ||
+    new Date().toISOString().slice(0, 10);
+  const identity = metadata.indicator_code || overview.topic || metadata.sub_strand_name || 'plan';
+  const parts = [
+    'GenesisOs',
+    documentType,
+    metadata.level || 'Class',
+    metadata.subject || 'Subject',
+    identity,
+    datePart,
+  ].map(filenamePart).filter(Boolean);
+  const safeExtension = extension === 'pdf' ? 'pdf' : 'docx';
+  return `${parts.join('_')}.${safeExtension}`;
+}
+
+export function printSheetAsPdf(filename) {
+  const previousTitle = document.title;
+  const printTitle = String(filename || 'GenesisOs_LearnerPlan.pdf').replace(/\.pdf$/i, '');
+  const restoreTitle = () => {
+    document.title = previousTitle;
+    window.removeEventListener('afterprint', restoreTitle);
+  };
+
+  document.title = printTitle;
+  window.addEventListener('afterprint', restoreTitle, { once: true });
+  try {
+    window.print();
+  } catch (error) {
+    restoreTitle();
+    throw error;
+  }
+}
 
 /**
  * Normalises text and collapses invisible spaces.
@@ -308,6 +362,8 @@ function convertSheetToDocxChildren(sheet) {
   walkNodes.forEach((node) => {
     const tag = node.tagName.toLowerCase();
 
+    if (node.classList.contains('doc-footer')) return;
+
     // Already handled header
     if (node.classList.contains('doc-header')) return;
 
@@ -466,7 +522,7 @@ function convertSheetToDocxChildren(sheet) {
     }
 
     // Signoff / Footer
-    if (node.classList.contains('doc-signoff-section') || node.classList.contains('doc-footer')) {
+    if (node.classList.contains('doc-signoff-section') || node.classList.contains('doc-provenance-note')) {
       children.push(
         new Paragraph({
           spacing: { before: 200, after: 60 },
@@ -477,6 +533,23 @@ function convertSheetToDocxChildren(sheet) {
   });
 
   return children;
+}
+
+function convertSheetFooter(sheet) {
+  const footer = sheet.querySelector('.doc-footer');
+  if (!footer) return undefined;
+
+  return new Footer({
+    children: [
+      new Paragraph({
+        alignment: AlignmentType.CENTER,
+        border: {
+          top: { style: BorderStyle.SINGLE, size: 4, color: BORDER_COLOR, space: 4 },
+        },
+        children: extractTextRuns(footer, { size: 16, color: '64748B' }),
+      }),
+    ],
+  });
 }
 
 /**
@@ -554,12 +627,10 @@ export async function copySheetToWordClipboard(title) {
   return 'plain';
 }
 
-/**
- * Generates and downloads a native OpenXML (.docx) file.
- */
-export async function downloadSheetAsWord(title, filename) {
+async function createSheetWordFile(title, filename) {
   const sheet = currentSheet();
   const children = convertSheetToDocxChildren(sheet);
+  const footer = convertSheetFooter(sheet);
 
   const doc = new Document({
     styles: {
@@ -585,6 +656,7 @@ export async function downloadSheetAsWord(title, filename) {
             },
           },
         },
+        footers: footer ? { default: footer } : undefined,
         children,
       },
     ],
@@ -592,20 +664,56 @@ export async function downloadSheetAsWord(title, filename) {
 
   const blob = await Packer.toBlob(doc);
 
-  // Ensure filename has .docx extension
   let safeFilename = filename || 'lesson-note.docx';
+  safeFilename = safeFilename.replace(/[<>:"/\\|?*]/g, '-');
   if (safeFilename.endsWith('.doc')) {
     safeFilename = safeFilename.replace(/\.doc$/, '.docx');
   } else if (!safeFilename.endsWith('.docx')) {
     safeFilename = `${safeFilename}.docx`;
   }
 
-  const url = URL.createObjectURL(blob);
+  return new File([blob], safeFilename, { type: DOCX_MIME_TYPE });
+}
+
+function downloadFile(file) {
+  const url = URL.createObjectURL(file);
   const link = document.createElement('a');
   link.href = url;
-  link.download = safeFilename;
+  link.download = file.name;
   document.body.appendChild(link);
   link.click();
   link.remove();
-  URL.revokeObjectURL(url);
+  window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+/** Generates and downloads a native OpenXML (.docx) file. */
+export async function downloadSheetAsWord(title, filename) {
+  const file = await createSheetWordFile(title, filename);
+  downloadFile(file);
+}
+
+/** Shares the native document when supported, otherwise downloads it to attach manually. */
+export async function shareSheetAsWord(title, filename) {
+  const file = await createSheetWordFile(title, filename);
+  let fileSharingSupported = false;
+  if (typeof navigator.share === 'function' && typeof navigator.canShare === 'function') {
+    try {
+      fileSharingSupported = navigator.canShare({ files: [file] });
+    } catch {
+      fileSharingSupported = false;
+    }
+  }
+
+  if (fileSharingSupported) {
+    try {
+      await navigator.share({ files: [file], title });
+      return 'shared';
+    } catch (error) {
+      if (error?.name === 'AbortError') throw error;
+      if (error?.name !== 'NotAllowedError') throw error;
+    }
+  }
+
+  downloadFile(file);
+  return 'downloaded';
 }

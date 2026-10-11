@@ -70,6 +70,13 @@ export function expandEditablePaths(planData) {
     },
   );
 
+  if (planData && planData.doc_type !== 'learner_notes') {
+    paths.push('lesson_overview.date');
+    if (!Array.isArray(planData.exemplar_lessons) || planData.exemplar_lessons.length <= 1) {
+      paths.push('lesson_overview.core_competencies');
+    }
+  }
+
   return Array.from(new Set(paths));
 }
 
@@ -175,7 +182,16 @@ export default function usePlanEditor({ planData, planId, onSaved }) {
     expandEditablePaths(planData).forEach((path) => {
       const kind = editableKind(path);
       // A note is one object, a list is an array, everything else is markup.
-      seed[path] = kind === 'note' ? note(path) : kind === 'list' ? list(path) : value(path);
+      seed[path] = kind === 'note'
+        ? note(path)
+        : kind === 'list'
+          ? list(
+              path,
+              path === 'lesson_overview.core_competencies'
+                ? planData?.lesson_overview?.core_competencies || planData?.curriculum_metadata?.core_competencies || []
+                : [],
+            )
+          : value(path, path === 'lesson_overview.date' ? planData?.created_on || '' : '');
     });
     baseline.current = JSON.stringify(seed);
     setDraft(seed);

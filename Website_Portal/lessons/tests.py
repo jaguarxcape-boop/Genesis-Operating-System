@@ -1169,6 +1169,9 @@ class RichTextEditSanitizerTests(SimpleTestCase):
             KIND_SCALAR,
         )
 
+    def test_lesson_date_is_editable(self):
+        self.assertEqual(editable_field_kind('lesson_overview.date'), KIND_SCALAR)
+
     def test_a_repeated_block_still_needs_its_index(self):
         self.assertIsNone(
             editable_field_kind('phases.phase_2_main_activities.teacher_activities')
