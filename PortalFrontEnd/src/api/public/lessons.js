@@ -33,6 +33,15 @@ export async function fetchCurriculumTree({ subject = 'Science', level = 'Basic 
  * @returns {Promise<object>} - Structured document (includes doc_type)
  */
 export async function generateLessonPlanPublic(payload) {
+  if (payload?.weekly_plan_step) {
+    return await apiPost('/lessons/public/generate-plan/', {
+      ...payload,
+      visitor_id: getPublicLessonVisitorId(),
+    }, {
+      skipAuth: true,
+      timeoutMs: 30000,
+    });
+  }
   const isCoverage = payload?.exemplar_scope === 'all';
   return await apiPost('/lessons/public/generate-plan/', {
     ...payload,

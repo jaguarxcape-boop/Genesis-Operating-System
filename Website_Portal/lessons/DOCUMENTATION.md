@@ -303,7 +303,7 @@ All routes under `/api/lessons/` (declared in [`lessons/urls.py`](file:///c:/Use
 #### `/lessons/generate-plan/` — Request Body
 
 For a teacher-facing **weekly plan**, send the selected indicators from one subject,
-level, and sub-strand in a single bounded request:
+level, and sub-strand. The initial outline request uses this shape:
 
 ```json
 {
@@ -322,16 +322,34 @@ level, and sub-strand in a single bounded request:
 
 The first entry in `indicator_codes` must match `indicator_code`. The server verifies
 that every selected indicator belongs to the same subject, level, and sub-strand. Weekly
-generation accepts at most 8 indicators, returns at most 5 lessons, and makes one AI
-generation request. Weekly generation is serialized with a non-blocking per-process lock;
-while the Render web process is generating another weekly plan, a new request receives
-`503 Service Unavailable` with `Retry-After: 30` instead of competing for memory. The teacher
+generation accepts at most 8 indicators and returns at most 5 lessons. The staff UI
+generates an outline, then requests each complete lesson independently, and finally
+submits the results for coverage validation and persistence. Each AI request is capped
+at 22 seconds, and each HTTP request has a 30-second client timeout. The browser stores
+the outline and completed lesson responses in session storage, so retrying resumes at
+the unfinished step rather than repeating successful calls. Finalization performs no
+AI call and rejects a plan unless every selected indicator is covered. Each AI step is
+serialized with a non-blocking per-process lock; while the Render web process is
+generating another weekly step, a new request receives `503 Service Unavailable` with
+`Retry-After: 30` instead of competing for memory. The teacher
 assigns weekday names after generation; class/stream names
 and timetable slots are not part of this contract. Each returned `teaching_days` lesson
 includes its covered indicator codes, complete GES phases, estimated planned duration,
 available duration, and unallocated minutes. Phase/activity estimates must add up to the
 planned duration, which may be less than the available period; the generator must not add
 filler to consume unused time.
+
+The follow-up requests use `weekly_plan_step` with the same weekly request fields:
+
+```json
+{"weekly_plan": true, "weekly_plan_step": "lesson", "weekly_outline": {}, "lesson_index": 0}
+{"weekly_plan": true, "weekly_plan_step": "finalize", "weekly_outline": {}, "weekly_lessons": []}
+```
+
+The outline response contains validated indicator assignments. A lesson response
+contains one complete lesson and can be retried independently. Finalization revalidates
+each lesson, checks full indicator coverage, and saves one weekly document without
+calling the AI.
 
 The single-indicator request shape remains supported for existing clients and standalone
 learner-note generation:
@@ -381,13 +399,20 @@ sequenceDiagram
     CurriculumDB-->>AILessonPlanView: indicator + strand/sub_strand/content_standard
     AILessonPlanView->>pedagogy.py: resolve_subject_domain(subject.name)
     pedagogy.py-->>AILessonPlanView: domain + directive
-    AILessonPlanView->>AIService: generate_chat_json(system_prompt, user_prompt)
-    AIService-->>AILessonPlanView: parsed_plan OR error
     alt Weekly plan requested
-        AILessonPlanView->>AIService: one bounded multi-indicator request
-        AIService-->>AILessonPlanView: weekly lessons
-        AILessonPlanView->>AILessonPlanView: validate coverage, phases and time budgets
+        Client->>AILessonPlanView: outline step (bounded AI request)
+        AILessonPlanView->>AIService: generate concise indicator-to-lesson map
+        AIService-->>AILessonPlanView: validated weekly outline
+        loop One request per outlined lesson
+            Client->>AILessonPlanView: lesson step (bounded AI request)
+            AILessonPlanView->>AIService: generate one complete lesson
+            AIService-->>AILessonPlanView: validated lesson
+        end
+        Client->>AILessonPlanView: finalize outline + completed lessons
+        AILessonPlanView->>AILessonPlanView: validate full coverage and pacing
     else Single-indicator request
+        AILessonPlanView->>AIService: generate_chat_json(system_prompt, user_prompt)
+        AIService-->>AILessonPlanView: parsed_plan OR error
         alt AI Failed
             AILessonPlanView->>Fallback: _build_deterministic_plan()
             Fallback-->>AILessonPlanView: disclosed template-based plan
@@ -1009,7 +1034,7 @@ python manage.py seed_curriculum --auto
 | **Coverage mode: AI summarisation failure** | Even with explicit instructions, the AI sometimes collapses all exemplars into one summarised lesson instead of producing separate lessons per exemplar. The guard (`_coverage_lesson_is_complete`) detects and rejects these. The affected days are rebuilt from the NaCCA taxonomy and listed in `exemplars_pending`. Use the per-day Regenerate buttons to get a proper AI lesson for the failed days. |
 | **Coverage mode: scope is per-indicator, not per-content-standard** | Coverage mode covers the exemplars of **one selected indicator only**. It does not generate one lesson per indicator within a content standard. If a content standard has multiple indicators, each indicator requires a separate generation request. |
 | **Coverage mode timeout** | All exemplar calls share one 90-second wall-clock budget. Indicators with many exemplars (> 5) will almost always have some `exemplars_pending`. |
-| **Public rate limit** | `/lessons/public/generate-plan/` is throttled at 5 requests/hour/IP by `AnonRateThrottle`. |
+| **Public rate limit** | Public generation starts (including weekly outlines) are limited to 5/hour/IP. Follow-up weekly steps have a separate 40/hour/IP limit so a five-lesson plan can complete without treating each step as a new generation. |
 | **Pacing mismatch** | The AI sometimes emits durations that don't sum correctly. The guard surfaces this as `pacing_status: 'mismatch'` on the payload — visible in the printed document. |
 | **Learner notes for KG/Lower Primary** | Notes mode is `oral` for Basic 1–3; the board note and study notes sections are teacher-delivered, not copied into exercise books. |
 | **Edit auth scope** | Only the original author can edit. A school that wants head-teacher corrections must widen the `_may_edit` check to `plan.school_id == user.school_id`. |

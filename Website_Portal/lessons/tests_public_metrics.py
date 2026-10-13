@@ -65,6 +65,55 @@ class PublicPlanMetricsTests(TestCase):
             {field.name for field in PublicPlanGeneration._meta.get_fields()},
         )
 
+    def test_staged_weekly_steps_share_one_generation_metric(self):
+        visitor_id = uuid.uuid4()
+        code = self.indicator.code
+        outline = {
+            'title': 'Living Things',
+            'lessons': [{
+                'title': 'Lesson 1: Classify living things',
+                'focus': 'Use life processes to classify examples.',
+                'indicator_codes': [code],
+                'performance_indicators': ['Learners classify examples using evidence.'],
+            }],
+        }
+        with patch(
+            'lessons.views.AIService.generate_chat_json',
+            return_value=(outline, None, 'test-provider'),
+        ):
+            first = self._generate(
+                visitor_id,
+                weekly_plan=True,
+                weekly_plan_step='outline',
+                indicator_codes=[code],
+                duration_minutes=40,
+                class_size=35,
+            )
+        self.assertEqual(first.status_code, 200, first.content)
+        usage_id = first.json()['usage_id']
+        self.assertEqual(PublicPlanGeneration.objects.count(), 1)
+        self.assertEqual(
+            PublicPlanGeneration.objects.get(pk=usage_id).status,
+            PublicPlanGeneration.STATUS_PENDING,
+        )
+
+        failed_step = self._generate(
+            visitor_id,
+            weekly_plan=True,
+            weekly_plan_step='lesson',
+            weekly_outline=outline,
+            lesson_index=1,
+            indicator_codes=[code],
+            duration_minutes=40,
+            class_size=35,
+            usage_id=usage_id,
+        )
+        self.assertEqual(failed_step.status_code, 400)
+        self.assertEqual(PublicPlanGeneration.objects.count(), 1)
+        generation = PublicPlanGeneration.objects.get(pk=usage_id)
+        self.assertEqual(generation.status, PublicPlanGeneration.STATUS_FAILED)
+        self.assertIsNotNone(generation.duration_ms)
+
     def test_handled_generation_failure_is_counted(self):
         response = self._generate(uuid.uuid4(), indicator_code='')
 

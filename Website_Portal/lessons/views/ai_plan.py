@@ -834,21 +834,35 @@ Before returning your answer, verify all four of the following and correct anyth
         return Response(parsed_plan, status=status.HTTP_200_OK)
 
 
+class PublicWeeklyPlanStepThrottle(AnonRateThrottle):
+    scope = 'public_weekly_plan_steps'
+
+
 class PublicAILessonPlanView(AILessonPlanView):
     """
     Public, unauthenticated AI generation endpoint for NaCCA documents.
 
     Allows anonymous users to generate Ghana Education Service (GES)
     lesson plans and study notes grounded in the official NaCCA taxonomy.
-    Throttled at 5 requests per hour per IP. Does not persist to the database;
-    plans are returned directly to the client for local browser storage.
+    Generation starts are throttled at 5 requests per hour per IP. Weekly
+    continuation steps use a separate limit so one plan is not counted once per
+    API call. Plans are returned directly to the client for local browser storage.
     """
     permission_classes = [permissions.AllowAny]
     throttle_classes = [AnonRateThrottle]
     persist = False
 
+    def get_throttles(self):
+        if self.request.data.get('weekly_plan') is True:
+            step_throttles = [PublicWeeklyPlanStepThrottle()]
+            if self.request.data.get('weekly_plan_step') == 'outline':
+                step_throttles.append(AnonRateThrottle())
+            return step_throttles
+        return super().get_throttles()
+
     def post(self, request, *args, **kwargs):
         raw_visitor_id = request.data.get('visitor_id')
+        weekly_step = request.data.get('weekly_plan_step')
         generation = None
         started_at = time.monotonic()
 
@@ -861,19 +875,34 @@ class PublicAILessonPlanView(AILessonPlanView):
                     status=status.HTTP_400_BAD_REQUEST,
                 )
 
-            generation = PublicPlanGeneration.objects.create(
-                visitor_id=visitor_id,
-                indicator_code=str(request.data.get('indicator_code') or '').strip()[:50],
-                subject=str(request.data.get('subject') or '').strip()[:100],
-                level=str(request.data.get('level') or '').strip()[:100],
-                doc_type=self._resolve_doc_type(
-                    request.data.get('mode') or request.data.get('doc_type')
-                ),
-                is_regeneration=bool(
-                    request.data.get('regenerate_indexes')
-                    or request.data.get('plan_id')
-                ),
-            )
+            if weekly_step and weekly_step != 'outline':
+                try:
+                    generation = PublicPlanGeneration.objects.get(
+                        pk=request.data.get('usage_id'),
+                        visitor_id=visitor_id,
+                    )
+                except (PublicPlanGeneration.DoesNotExist, TypeError, ValueError):
+                    return Response(
+                        {'error': 'The public weekly-plan usage session was not found. Restart the outline step.'},
+                        status=status.HTTP_404_NOT_FOUND,
+                    )
+                generation.status = PublicPlanGeneration.STATUS_PENDING
+                generation.completed_at = None
+                generation.save(update_fields=['status', 'completed_at'])
+            else:
+                generation = PublicPlanGeneration.objects.create(
+                    visitor_id=visitor_id,
+                    indicator_code=str(request.data.get('indicator_code') or '').strip()[:50],
+                    subject=str(request.data.get('subject') or '').strip()[:100],
+                    level=str(request.data.get('level') or '').strip()[:100],
+                    doc_type=self._resolve_doc_type(
+                        request.data.get('mode') or request.data.get('doc_type')
+                    ),
+                    is_regeneration=bool(
+                        request.data.get('regenerate_indexes')
+                        or request.data.get('plan_id')
+                    ),
+                )
 
         response = None
         try:
@@ -883,17 +912,31 @@ class PublicAILessonPlanView(AILessonPlanView):
             return response
         finally:
             if generation:
-                generation.duration_ms = max(
+                generation.duration_ms = (generation.duration_ms or 0) + max(
                     0, int((time.monotonic() - started_at) * 1000)
                 )
                 generation.http_status = response.status_code if response else None
-                generation.status = (
-                    PublicPlanGeneration.STATUS_SUCCEEDED
-                    if response and response.status_code == status.HTTP_200_OK
-                    else PublicPlanGeneration.STATUS_FAILED
+                is_intermediate_weekly_step = (
+                    isinstance(weekly_step, str)
+                    and weekly_step in {'outline', 'lesson'}
+                    and response
+                    and response.status_code == status.HTTP_200_OK
                 )
-                generation.completed_at = timezone.now()
-                if response and response.status_code == status.HTTP_200_OK:
+                if is_intermediate_weekly_step:
+                    generation.status = PublicPlanGeneration.STATUS_PENDING
+                    generation.completed_at = None
+                else:
+                    generation.status = (
+                        PublicPlanGeneration.STATUS_SUCCEEDED
+                        if response and response.status_code == status.HTTP_200_OK
+                        else PublicPlanGeneration.STATUS_FAILED
+                    )
+                    generation.completed_at = timezone.now()
+                if (
+                    response
+                    and response.status_code == status.HTTP_200_OK
+                    and weekly_step != 'outline'
+                ):
                     generation.used_fallback = response.data.get('_ai_generated') is False
                 generation.save(update_fields=[
                     'duration_ms',

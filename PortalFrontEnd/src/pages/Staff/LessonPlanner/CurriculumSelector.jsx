@@ -47,6 +47,7 @@ export default function CurriculumSelector({
   onTreeLoaded,
   isGenerating,
   generateError,
+  generationProgress,
   onClearError,
   onRetry
 }) {
@@ -1016,14 +1017,14 @@ export default function CurriculumSelector({
               <p className="step-section-desc">Enter class size and any optional guidance notes for the AI before generating.</p>
             </div>
 
-            {/* Error / Timeout Banner */}
+            {/* Error / Retry Banner */}
             {generateError && (
               <div className="wizard-retry-banner" role="alert">
                 <AlertCircle className="retry-banner-icon" size={24} />
                 <div className="retry-banner-text">
-                  <h4 className="retry-banner-title">Generation Timed Out</h4>
+                  <h4 className="retry-banner-title">Generation Paused</h4>
                   <p className="retry-banner-desc">
-                    {generateError}. All your configuration and indicators are <strong>100% saved</strong>. Click below to retry.
+                    {generateError}. Your configuration and completed generation steps are saved. Retry to continue.
                   </p>
                 </div>
                 <button
@@ -1033,9 +1034,17 @@ export default function CurriculumSelector({
                   disabled={isGenerating}
                 >
                   <RefreshCw className={isGenerating ? 'spin-icon' : ''} size={16} />
-                  <span>{isGenerating ? 'Retrying...' : 'Retry Generation'}</span>
+                  <span>{isGenerating ? 'Continuing...' : 'Continue Generation'}</span>
                 </button>
               </div>
+            )}
+            {isGenerating && generationProgress && (
+              <p className="selector-pacing-note" role="status" aria-live="polite">
+                {generationProgress.label}
+                {generationProgress.total
+                  ? ` — ${generationProgress.completed} of ${generationProgress.total} lessons complete.`
+                  : '...'}
+              </p>
             )}
 
             {/* Class Dynamics & Guidance */}

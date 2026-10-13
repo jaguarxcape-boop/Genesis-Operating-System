@@ -34,6 +34,21 @@ import UnitRoadmapDrawer from './components/UnitRoadmapDrawer';
 import MobileBottomNav from './components/MobileBottomNav';
 import './LessonPlanner.css';
 
+const WEEKLY_PROGRESS_KEY = 'genesis_weekly_plan_progress';
+
+const readWeeklyProgress = () => {
+  try {
+    const saved = JSON.parse(sessionStorage.getItem(WEEKLY_PROGRESS_KEY) || 'null');
+    return saved && typeof saved.payloadKey === 'string' &&
+      saved.payload && Array.isArray(saved.lessons)
+      ? saved
+      : null;
+  } catch (err) {
+    console.warn('Failed to restore weekly lesson-plan progress:', err);
+    return null;
+  }
+};
+
 export default function LessonPlanner({ isPublic = false }) {
   const [activeView, setActiveView] = useState('selector'); // 'selector' | 'generating' | 'viewer' | 'saved'
   const [currentPlanData, setCurrentPlanData] = useState(null);
@@ -48,6 +63,8 @@ export default function LessonPlanner({ isPublic = false }) {
   const [regeneratingIndex, setRegeneratingIndex] = useState(null);
   const [generateError, setGenerateError] = useState(null);
   const [lastPayload, setLastPayload] = useState(null);
+  const [weeklyJob, setWeeklyJob] = useState(() => readWeeklyProgress());
+  const [generationProgress, setGenerationProgress] = useState(null);
 
   // Copilot Assistant State
   const [copilotLoadingAction, setCopilotLoadingAction] = useState(null);
@@ -107,9 +124,92 @@ export default function LessonPlanner({ isPublic = false }) {
     setGenerateError(null);
 
     try {
-      const response = isPublic
-        ? await generateLessonPlanPublic(payload)
-        : await generateLessonPlan(payload);
+      let response;
+      if (payload.weekly_plan) {
+        const payloadKey = JSON.stringify({ isPublic, payload });
+        const generateWeeklyStep = (stepPayload) => (
+          isPublic
+            ? generateLessonPlanPublic(stepPayload)
+            : generateLessonPlan(stepPayload)
+        );
+        let job = weeklyJob?.payloadKey === payloadKey
+          ? weeklyJob
+          : { payloadKey, payload, outline: null, lessons: [], usageId: null };
+        const persistJob = (nextJob) => {
+          job = nextJob;
+          setWeeklyJob(nextJob);
+          try {
+            sessionStorage.setItem(WEEKLY_PROGRESS_KEY, JSON.stringify(nextJob));
+          } catch (storageError) {
+            console.warn('Could not persist weekly lesson-plan progress:', storageError);
+          }
+        };
+
+        setGenerationProgress({
+          completed: job.lessons.filter(Boolean).length,
+          total: job.outline?.lessons?.length || null,
+          label: job.outline ? 'Resuming weekly lessons' : 'Planning the weekly lesson sequence',
+        });
+        if (!job.outline) {
+          const outlineResponse = await generateWeeklyStep({
+            ...payload,
+            weekly_plan_step: 'outline',
+          });
+          persistJob({
+            ...job,
+            outline: outlineResponse.weekly_outline,
+            lessons: [],
+            usageId: outlineResponse.usage_id || null,
+          });
+        }
+
+        const lessons = [...(job.lessons || [])];
+        setGenerationProgress({
+          completed: lessons.filter(Boolean).length,
+          total: job.outline.lessons.length,
+          label: 'Generating complete lesson plans',
+        });
+        for (let index = 0; index < job.outline.lessons.length; index += 1) {
+          if (lessons[index]) continue;
+          setGenerationProgress({
+            completed: lessons.filter(Boolean).length,
+            total: job.outline.lessons.length,
+            label: `Generating lesson ${index + 1} of ${job.outline.lessons.length}`,
+          });
+          const lessonResponse = await generateWeeklyStep({
+            ...payload,
+            weekly_plan_step: 'lesson',
+            weekly_outline: job.outline,
+            lesson_index: index,
+            ...(job.usageId ? { usage_id: job.usageId } : {}),
+          });
+          lessons[index] = lessonResponse.lesson;
+          persistJob({ ...job, lessons });
+        }
+
+        setGenerationProgress({
+          completed: lessons.length,
+          total: lessons.length,
+          label: 'Checking coverage and saving the complete plan',
+        });
+        response = await generateWeeklyStep({
+          ...payload,
+          weekly_plan_step: 'finalize',
+          weekly_outline: job.outline,
+          weekly_lessons: lessons,
+          ...(job.usageId ? { usage_id: job.usageId } : {}),
+        });
+        try {
+          sessionStorage.removeItem(WEEKLY_PROGRESS_KEY);
+        } catch (storageError) {
+          console.warn('Could not clear completed weekly lesson-plan progress:', storageError);
+        }
+        setWeeklyJob(null);
+      } else {
+        response = isPublic
+          ? await generateLessonPlanPublic(payload)
+          : await generateLessonPlan(payload);
+      }
       const { usage_id: usageId, ...documentResponse } = response;
 
       // The generate endpoint returns the plan body without the persistence
@@ -144,12 +244,13 @@ export default function LessonPlanner({ isPublic = false }) {
       );
     } catch (err) {
       console.error('Lesson plan generation failed:', err);
-      const errMsg = err.message || 'Generation timed out or the AI server took too long. Please try again.';
+      const errMsg = err.message || 'This step could not be completed. Your completed weekly-plan steps are saved; retry to continue.';
       setGenerateError(errMsg);
       setActiveView('selector');
       showToast(errMsg, 'error', 'Retry', () => lastPayload && handleGeneratePlan(lastPayload));
     } finally {
       setIsGenerating(false);
+      setGenerationProgress(null);
     }
   };
 
@@ -474,13 +575,32 @@ export default function LessonPlanner({ isPublic = false }) {
             <Sparkles size={36} />
           </div>
           <div className="skeleton-copy">
-            <h3>Synthesizing NaCCA Lesson Note...</h3>
+            <h3>{lastPayload?.weekly_plan ? 'Building Your Weekly Lesson Plan...' : 'Synthesizing NaCCA Lesson Note...'}</h3>
             <p>
-              Extracting syllabus exemplars, mapping core competencies, and assembling GES 3-phase lesson phases.
+              {lastPayload?.weekly_plan
+                ? 'Each outline and lesson is generated and validated in a separate short request. Completed lessons are saved so a retry can continue where it stopped.'
+                : 'Extracting syllabus exemplars, mapping core competencies, and assembling GES 3-phase lesson phases.'}
             </p>
           </div>
 
           <div className="skeleton-steps">
+            {lastPayload?.weekly_plan ? (
+              <>
+                <div className="sk-step sk-step--active sk-step--spin">
+                  <Clock size={16} />
+                  <span>{generationProgress?.label || 'Preparing the next bounded generation step...'}</span>
+                </div>
+                {generationProgress?.total && (
+                  <div className="sk-step sk-step--pending">
+                    <Clock size={16} />
+                    <span>
+                      {generationProgress.completed} of {generationProgress.total} lessons completed
+                    </span>
+                  </div>
+                )}
+              </>
+            ) : (
+              <>
             <div className="sk-step sk-step--done">
               <CheckCircle2 size={16} />
               <span>Verifying authoritative NaCCA indicator hierarchy</span>
@@ -505,6 +625,8 @@ export default function LessonPlanner({ isPublic = false }) {
                   : 'Structuring reflection, plenary & printable layout'}
               </span>
             </div>
+              </>
+            )}
           </div>
 
           <div className="generating-cancel-wrap mt-4">
@@ -529,6 +651,7 @@ export default function LessonPlanner({ isPublic = false }) {
           onTreeLoaded={setCurriculumMeta}
           isGenerating={isGenerating}
           generateError={generateError}
+          generationProgress={generationProgress}
           onClearError={() => setGenerateError(null)}
           onRetry={() => lastPayload && handleGeneratePlan(lastPayload)}
         />

@@ -275,6 +275,97 @@ class AILessonPlanModeTests(TestCase):
         self.assertTrue(data['_week_number_defaulted'])
         self.assertIsNotNone(data['plan_id'])
 
+    def test_weekly_plan_runs_as_bounded_resumable_steps(self):
+        code = self.indicator.code
+        outline = {
+            'title': 'Living Things',
+            'lessons': [{
+                'title': 'Lesson 1: Classify living things',
+                'focus': 'Use life processes to classify examples.',
+                'indicator_codes': [code],
+                'performance_indicators': [
+                    'Learners classify examples using observable life processes.',
+                ],
+            }],
+        }
+        lesson = {
+            'title': outline['lessons'][0]['title'],
+            'focus': outline['lessons'][0]['focus'],
+            'indicator_codes': [code],
+            'planned_duration_minutes': 30,
+            'performance_indicators': outline['lessons'][0]['performance_indicators'],
+            'teaching_learning_materials': ['Picture cards'],
+            'phases': {
+                'phase_1_starter': {
+                    'duration_minutes': 5,
+                    'teacher_activities': 'Show learners examples to classify.',
+                    'learner_activities': 'Share what they know about the examples.',
+                },
+                'phase_2_main_activities': [{
+                    'title': 'Classify examples',
+                    'duration_minutes': 20,
+                    'teacher_activities': 'Guide learners to use observable life processes.',
+                    'learner_activities': 'Classify examples and explain their evidence.',
+                    'core_competencies_applied': [],
+                }],
+                'detailed_student_notes': 'Living things carry out life processes.',
+                'class_exercises': ['Classify a plant.', 'Explain your classification.'],
+                'phase_3_reflection': {
+                    'duration_minutes': 5,
+                    'summary_plenary': 'Review the evidence used to classify examples.',
+                    'formative_assessment_questions': [
+                        'What evidence shows that a plant is living?',
+                        'Name one life process.',
+                    ],
+                    'homework_or_project': [],
+                },
+            },
+        }
+        payload = {
+            'weekly_plan': True,
+            'indicator_code': code,
+            'indicator_codes': [code],
+            'subject': self.indicator.content_standard.sub_strand.strand.subject.name,
+            'level': self.indicator.content_standard.sub_strand.strand.level.name,
+            'duration_minutes': 40,
+            'class_size': 35,
+        }
+
+        with patch(
+            'lessons.views.AIService.generate_chat_json',
+            return_value=(outline, None, 'test-provider'),
+        ) as generate:
+            response = self._generate(**payload, weekly_plan_step='outline')
+        self.assertEqual(response.status_code, 200, response.content)
+        self.assertEqual(response.json()['weekly_outline'], outline)
+        self.assertEqual(generate.call_args.kwargs['budget_seconds'], 22)
+
+        with patch(
+            'lessons.views.AIService.generate_chat_json',
+            return_value=({'lesson': lesson}, None, 'test-provider'),
+        ) as generate:
+            response = self._generate(
+                **payload,
+                weekly_plan_step='lesson',
+                weekly_outline=outline,
+                lesson_index=0,
+            )
+        self.assertEqual(response.status_code, 200, response.content)
+        self.assertEqual(response.json()['lesson'], lesson)
+        self.assertEqual(generate.call_args.kwargs['budget_seconds'], 22)
+
+        with patch('lessons.views.AIService.generate_chat_json') as generate:
+            response = self._generate(
+                **payload,
+                weekly_plan_step='finalize',
+                weekly_outline=outline,
+                weekly_lessons=[lesson],
+            )
+        self.assertEqual(response.status_code, 200, response.content)
+        self.assertEqual(response.json()['teaching_days'][0]['indicator_codes'], [code])
+        self.assertIsNotNone(response.json()['plan_id'])
+        generate.assert_not_called()
+
     def test_weekly_plan_rejects_incomplete_indicator_coverage(self):
         indicators = list(
             CurriculumIndicator.objects.filter(

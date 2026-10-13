@@ -47,6 +47,9 @@ export async function fetchB5ScienceTree() {
  * @returns {Promise<object>} - Structured document (includes `doc_type`) with plan_id
  */
 export async function generateLessonPlan(payload) {
+  if (payload?.weekly_plan_step) {
+    return await apiPost('/lessons/generate-plan/', payload, { timeoutMs: 30000 });
+  }
   // Coverage mode writes one full lesson per exemplar, so its output is several
   // times larger than a single lesson: it needs a longer budget before the
   // request is abandoned and the teacher is shown a timeout.
@@ -96,4 +99,3 @@ export async function fetchSavedLessonPlans() {
 export async function runCopilotAction(payload) {
   return await apiPost('/lessons/copilot/', payload);
 }
-

@@ -16,11 +16,107 @@ MAX_WEEKLY_INDICATORS = 8
 MAX_WEEKLY_LESSONS = 5
 MAX_WEEKLY_CONTEXT_CHARS = 24000
 MAX_WEEKLY_TEACHER_NOTES = 1000
+WEEKLY_STEP_BUDGET_SECONDS = 22
 WEEKLY_GENERATION_LOCK = threading.Lock()
 
 
 class WeeklyPlanMixin:
     """Generate one bounded weekly sequence across selected sub-strand indicators."""
+
+    @staticmethod
+    def _validate_weekly_outline(outline, codes):
+        if not isinstance(outline, dict):
+            raise ValueError('The weekly outline must be an object.')
+        title = outline.get('title')
+        if not isinstance(title, str) or not title.strip() or len(title.strip()) > 160:
+            raise ValueError('The weekly outline must include a short title.')
+        lessons = outline.get('lessons')
+        if not isinstance(lessons, list) or not 1 <= len(lessons) <= MAX_WEEKLY_LESSONS:
+            raise ValueError(
+                f'The weekly outline must contain between 1 and {MAX_WEEKLY_LESSONS} lessons.'
+            )
+        selected = set(codes)
+        normalized_lessons = []
+        covered = set()
+        for index, lesson in enumerate(lessons):
+            if not isinstance(lesson, dict):
+                raise ValueError(f'Outline lesson {index + 1} must be an object.')
+            lesson_title = lesson.get('title')
+            focus = lesson.get('focus')
+            lesson_codes = lesson.get('indicator_codes')
+            if not isinstance(lesson_title, str) or not lesson_title.strip() or len(lesson_title) > 160:
+                raise ValueError(f'Outline lesson {index + 1} must include a short title.')
+            if not isinstance(focus, str) or not focus.strip() or len(focus) > 500:
+                raise ValueError(f'Outline lesson {index + 1} must include a learning focus.')
+            if (
+                not isinstance(lesson_codes, list)
+                or not lesson_codes
+                or any(not isinstance(code, str) or code not in selected for code in lesson_codes)
+            ):
+                raise ValueError(
+                    f'Outline lesson {index + 1} must assign selected indicator codes.'
+                )
+            lesson_codes = list(dict.fromkeys(lesson_codes))
+            outcomes = lesson.get('performance_indicators', [])
+            if (
+                not isinstance(outcomes, list)
+                or not 1 <= len(outcomes) <= 5
+                or any(not isinstance(item, str) or not item.strip() for item in outcomes)
+            ):
+                raise ValueError(
+                    f'Outline lesson {index + 1} must include measurable learning outcomes.'
+                )
+            covered.update(lesson_codes)
+            normalized_lessons.append({
+                'title': lesson_title.strip(),
+                'focus': focus.strip(),
+                'indicator_codes': lesson_codes,
+                'performance_indicators': [item.strip() for item in outcomes],
+            })
+        missing = [code for code in codes if code not in covered]
+        if missing:
+            raise ValueError(
+                f'The outline did not assign every selected indicator ({", ".join(missing)}).'
+            )
+        return {'title': title.strip(), 'lessons': normalized_lessons}
+
+    def _weekly_ai_step(self, *, prompt, system_message, max_tokens, indicator_code):
+        if not WEEKLY_GENERATION_LOCK.acquire(blocking=False):
+            response = Response(
+                {'error': 'A weekly lesson-plan generation step is already running. Please retry shortly.'},
+                status=status.HTTP_503_SERVICE_UNAVAILABLE,
+            )
+            response['Retry-After'] = '30'
+            return None, response
+        try:
+            generated, error_msg, provider = self._weekly_ai_generate(
+                prompt=prompt,
+                system_message=system_message,
+                temperature=0.2,
+                max_tokens=max_tokens,
+                budget_seconds=WEEKLY_STEP_BUDGET_SECONDS,
+            )
+        except Exception:
+            logger.exception(
+                'Weekly lesson-plan generation step raised an exception for %s.',
+                indicator_code,
+            )
+            return None, Response(
+                {'error': 'This weekly-plan step failed. Your completed steps are saved; retry this step.'},
+                status=status.HTTP_502_BAD_GATEWAY,
+            )
+        finally:
+            WEEKLY_GENERATION_LOCK.release()
+        if not isinstance(generated, dict):
+            logger.warning(
+                'Weekly lesson-plan generation step failed for %s: %s',
+                indicator_code, error_msg,
+            )
+            return None, Response(
+                {'error': 'The AI service could not complete this weekly-plan step. Retry this step.'},
+                status=status.HTTP_503_SERVICE_UNAVAILABLE,
+            )
+        return (generated, provider), None
 
     @staticmethod
     def _weekly_minutes(value):
@@ -301,6 +397,179 @@ class WeeklyPlanMixin:
                 status=status.HTTP_400_BAD_REQUEST,
             )
 
+        step = request.data.get('weekly_plan_step')
+        if isinstance(step, str) and step in {'outline', 'lesson'}:
+            outline = None
+            if step == 'lesson':
+                try:
+                    outline = self._validate_weekly_outline(
+                        request.data.get('weekly_outline'), codes,
+                    )
+                    lesson_index = int(request.data.get('lesson_index'))
+                except (TypeError, ValueError) as exc:
+                    return Response(
+                        {'error': f'Invalid weekly lesson request: {exc}'},
+                        status=status.HTTP_400_BAD_REQUEST,
+                    )
+                if not 0 <= lesson_index < len(outline['lessons']):
+                    return Response(
+                        {'error': 'The requested lesson is not in the weekly outline.'},
+                        status=status.HTTP_400_BAD_REQUEST,
+                    )
+
+            if step == 'outline':
+                step_system = f"""You are planning a coherent weekly sequence for
+{subject.name}, {level.name}, sub-strand "{sub_strand.name}". Use only this official
+curriculum context:
+{context_json}
+Assign every selected indicator to one or more lessons. Group related light indicators
+when pedagogically sensible; do not split an indicator merely to create more lessons.
+Return a concise outline of 1 to {MAX_WEEKLY_LESSONS} lessons. Each outline item needs
+a short title, focused learning focus, covered indicator_codes, and 1-3 measurable
+performance_indicators. This is an outline only: do not write teaching phases yet.
+Return JSON only with title and lessons. Do not use codes outside the selected set.
+{build_pedagogy_directive(subject.name)}"""
+                step_prompt = f"""Plan Week {week_number}. Available duration is
+{duration_minutes} minutes per lesson; class size is {class_size}. Teacher guidance:
+{teacher_notes or 'None provided.'}
+Return {{"title":"weekly title","lessons":[{{"title":"Lesson 1: ...",
+"focus":"learning focus","indicator_codes":["..."],
+"performance_indicators":["measurable outcome"]}}]}}."""
+                result, error_response = self._weekly_ai_step(
+                    prompt=step_prompt,
+                    system_message=step_system,
+                    max_tokens=1800,
+                    indicator_code=primary_indicator.code,
+                )
+                if error_response:
+                    return error_response
+                generated, provider = result
+                try:
+                    clean_outline = self._validate_weekly_outline(generated, codes)
+                except ValueError as exc:
+                    return Response(
+                        {'error': f'The generated weekly outline was incomplete: {exc} Retry the outline step.'},
+                        status=status.HTTP_502_BAD_GATEWAY,
+                    )
+                return Response({
+                    'weekly_plan': True,
+                    'weekly_plan_step': 'outline',
+                    'weekly_outline': clean_outline,
+                    '_provider': provider,
+                })
+
+            selected_lesson = outline['lessons'][lesson_index]
+            lesson_contexts = [
+                context for context in contexts
+                if context['indicator_code'] in selected_lesson['indicator_codes']
+            ]
+            step_system = f"""You are writing ONE complete GES lesson from this
+approved weekly outline for {subject.name}, {level.name}, sub-strand "{sub_strand.name}".
+Official curriculum context for this lesson:
+{json.dumps(lesson_contexts, ensure_ascii=False)}
+Approved outline item:
+{json.dumps(selected_lesson, ensure_ascii=False)}
+Write only this lesson, teaching every indicator assigned to it. Follow the subject
+pedagogy guidance. Estimate realistic whole-number minutes for Phase 1, every Phase 2
+activity, and Phase 3. Their sum is the planned duration and must not exceed
+{duration_minutes} minutes. Do not pad. Include 1-5 main activities, teacher and learner
+actions, concise learner-facing board notes, at least two class exercises and two
+formative questions, and specific materials. Return JSON only as
+{{"lesson": {{...}}}} using the requested lesson title, focus, and exact indicator codes.
+{build_pedagogy_directive(subject.name)}"""
+            step_prompt = f"""Create lesson {lesson_index + 1} of {len(outline['lessons'])}
+for Week {week_number}. Class size: {class_size}. Teacher guidance:
+{teacher_notes or 'None provided.'}
+Use this lesson JSON shape:
+{{"title":"...","focus":"...","indicator_codes":["..."],
+"planned_duration_minutes":32,"performance_indicators":["..."],
+"teaching_learning_materials":["..."],"phases":{{
+"phase_1_starter":{{"duration_minutes":5,"teacher_activities":"...","learner_activities":"..."}},
+"phase_2_main_activities":[{{"title":"...","duration_minutes":20,
+"teacher_activities":"...","learner_activities":"...","core_competencies_applied":[]}}],
+"detailed_student_notes":{{"title":"...","sections":[{{"heading":"...","kind":"bullets","points":["..."]}}]}},
+"class_exercises":["...","..."],
+"phase_3_reflection":{{"duration_minutes":7,"summary_plenary":"...",
+"formative_assessment_questions":["...","..."],"homework_or_project":[]}}}}}}.
+The lesson must cover exactly these selected codes: {json.dumps(selected_lesson['indicator_codes'])}.
+Its title, focus, and outcomes must follow the approved outline."""
+            result, error_response = self._weekly_ai_step(
+                prompt=step_prompt,
+                system_message=step_system,
+                max_tokens=4200,
+                indicator_code=primary_indicator.code,
+            )
+            if error_response:
+                return error_response
+            generated, provider = result
+            lesson = generated.get('lesson')
+            if not isinstance(lesson, dict):
+                return Response(
+                    {'error': f'Lesson {lesson_index + 1} was not returned. Retry this lesson.'},
+                    status=status.HTTP_502_BAD_GATEWAY,
+                )
+            try:
+                normalised = self._normalise_weekly_lesson(
+                    lesson, lesson_index, by_code, int(duration_minutes),
+                )
+            except ValueError as exc:
+                return Response(
+                    {'error': f'Lesson {lesson_index + 1} was incomplete: {exc} Retry this lesson.'},
+                    status=status.HTTP_502_BAD_GATEWAY,
+                )
+            if set(normalised['indicator_codes']) != set(selected_lesson['indicator_codes']):
+                return Response(
+                    {'error': f'Lesson {lesson_index + 1} did not match the approved indicator assignment. Retry this lesson.'},
+                    status=status.HTTP_502_BAD_GATEWAY,
+                )
+            lesson['title'] = selected_lesson['title']
+            lesson['focus'] = selected_lesson['focus']
+            lesson['performance_indicators'] = selected_lesson['performance_indicators']
+            return Response({
+                'weekly_plan': True,
+                'weekly_plan_step': 'lesson',
+                'lesson_index': lesson_index,
+                'lesson': lesson,
+                '_provider': provider,
+            })
+
+        if step == 'finalize':
+            try:
+                outline = self._validate_weekly_outline(
+                    request.data.get('weekly_outline'), codes,
+                )
+                raw_lessons = request.data.get('weekly_lessons')
+                if not isinstance(raw_lessons, list) or len(raw_lessons) != len(outline['lessons']):
+                    raise ValueError('Every outlined lesson must be completed before finalizing.')
+                teaching_days = [
+                    self._normalise_weekly_lesson(
+                        lesson, index, by_code, int(duration_minutes),
+                    )
+                    for index, lesson in enumerate(raw_lessons)
+                ]
+                for index, lesson in enumerate(teaching_days):
+                    if set(lesson['indicator_codes']) != set(outline['lessons'][index]['indicator_codes']):
+                        raise ValueError(f'Lesson {index + 1} does not match its approved indicator assignment.')
+                    if (
+                        raw_lessons[index].get('title') != outline['lessons'][index]['title']
+                        or raw_lessons[index].get('focus') != outline['lessons'][index]['focus']
+                        or raw_lessons[index].get('performance_indicators')
+                        != outline['lessons'][index]['performance_indicators']
+                    ):
+                        raise ValueError(f'Lesson {index + 1} does not match the approved outline.')
+                generated = {'title': outline['title'], 'lessons': raw_lessons}
+                provider = 'multi-step'
+            except (TypeError, ValueError) as exc:
+                return Response(
+                    {'error': f'The weekly plan cannot be finalized: {exc}'},
+                    status=status.HTTP_400_BAD_REQUEST,
+                )
+        elif step not in (None, '', 'complete'):
+            return Response(
+                {'error': "weekly_plan_step must be 'outline', 'lesson', or 'finalize'."},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+
         system_prompt = f"""You are the GenesisOS Ghana NaCCA weekly lesson-planning engine.
 Create ONE weekly lesson-plan document for {subject.name}, {level.name}, sub-strand
 "{sub_strand.name}". The official curriculum JSON below is authoritative.
@@ -380,40 +649,42 @@ optional homework when none is appropriate. Include all selected indicator codes
 across the lessons, without adding any other code.
 """
 
-        if not WEEKLY_GENERATION_LOCK.acquire(blocking=False):
-            response = Response(
-                {'error': 'A weekly lesson plan is already being generated. Please retry shortly.'},
-                status=status.HTTP_503_SERVICE_UNAVAILABLE,
-            )
-            response['Retry-After'] = '30'
-            return response
-        try:
-            generated, error_msg, provider = self._weekly_ai_generate(
-                prompt=user_prompt,
-                system_message=system_prompt,
-                temperature=0.2,
-                max_tokens=6000,
-            )
-        except Exception:
-            logger.exception(
-                'Weekly lesson-plan generation raised an exception for %s.',
-                primary_indicator.code,
-            )
-            return Response(
-                {'error': 'Weekly lesson-plan generation failed. Please try again.'},
-                status=status.HTTP_502_BAD_GATEWAY,
-            )
-        finally:
-            WEEKLY_GENERATION_LOCK.release()
-        if not isinstance(generated, dict):
-            logger.warning(
-                'Weekly lesson-plan generation failed for %s: %s',
-                primary_indicator.code, error_msg,
-            )
-            return Response(
-                {'error': 'The AI service could not generate this weekly plan. Please try again.'},
-                status=status.HTTP_503_SERVICE_UNAVAILABLE,
-            )
+        if step != 'finalize':
+            if not WEEKLY_GENERATION_LOCK.acquire(blocking=False):
+                response = Response(
+                    {'error': 'A weekly lesson plan is already being generated. Please retry shortly.'},
+                    status=status.HTTP_503_SERVICE_UNAVAILABLE,
+                )
+                response['Retry-After'] = '30'
+                return response
+            try:
+                generated, error_msg, provider = self._weekly_ai_generate(
+                    prompt=user_prompt,
+                    system_message=system_prompt,
+                    temperature=0.2,
+                    max_tokens=6000,
+                    budget_seconds=WEEKLY_STEP_BUDGET_SECONDS,
+                )
+            except Exception:
+                logger.exception(
+                    'Weekly lesson-plan generation raised an exception for %s.',
+                    primary_indicator.code,
+                )
+                return Response(
+                    {'error': 'Weekly lesson-plan generation failed. Please try again.'},
+                    status=status.HTTP_502_BAD_GATEWAY,
+                )
+            finally:
+                WEEKLY_GENERATION_LOCK.release()
+            if not isinstance(generated, dict):
+                logger.warning(
+                    'Weekly lesson-plan generation failed for %s: %s',
+                    primary_indicator.code, error_msg,
+                )
+                return Response(
+                    {'error': 'The AI service could not generate this weekly plan. Please try again.'},
+                    status=status.HTTP_503_SERVICE_UNAVAILABLE,
+                )
 
         raw_lessons = generated.get('lessons')
         if not isinstance(raw_lessons, list) or not 1 <= len(raw_lessons) <= MAX_WEEKLY_LESSONS:
