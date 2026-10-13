@@ -55,6 +55,7 @@ from .richtext import (
     sanitize_edits,
     sanitize_rich_html,
 )
+from .views.weekly import WEEKLY_GENERATION_LOCK
 
 User = get_user_model()
 
@@ -196,6 +197,166 @@ class AILessonPlanModeTests(TestCase):
         self.assertIn('phase_3_reflection', data['teaching_days'][1]['phases'])
         self.assertNotIn('additional_teaching_days', data)
         self.assertIn('"additional_teaching_days"', generate.call_args.kwargs['prompt'])
+
+    def test_weekly_plan_covers_selected_indicators_in_one_bounded_ai_call(self):
+        indicators = list(
+            CurriculumIndicator.objects.filter(
+                content_standard__sub_strand=self.indicator.content_standard.sub_strand,
+            ).order_by('code')[:2]
+        )
+        self.assertEqual(len(indicators), 2)
+        codes = [item.code for item in indicators]
+        phases = {
+            'phase_1_starter': {
+                'duration_minutes': 5,
+                'teacher_activities': 'Ask learners to recall examples of living things.',
+                'learner_activities': 'Name examples and explain their choices.',
+            },
+            'phase_2_main_activities': [{
+                'title': 'Observe and classify',
+                'duration_minutes': 22,
+                'teacher_activities': 'Guide learners to compare and classify the specimens.',
+                'learner_activities': 'Observe the specimens and explain the classification.',
+                'core_competencies_applied': ['Critical Thinking and Problem-Solving'],
+            }],
+            'detailed_student_notes': {
+                'title': 'Living Things',
+                'sections': [{
+                    'heading': 'Life processes',
+                    'kind': 'bullets',
+                    'points': ['Living things carry out life processes.'],
+                }],
+            },
+            'class_exercises': ['Classify a goat.', 'Explain your choice.'],
+            'phase_3_reflection': {
+                'duration_minutes': 5,
+                'summary_plenary': 'Review how the examples were classified.',
+                'formative_assessment_questions': [
+                    'What evidence shows that a plant is living?',
+                    'How can you distinguish a living thing from a rock?',
+                ],
+                'homework_or_project': [],
+            },
+        }
+        generated = {
+            'title': 'Living and Non-Living Things',
+            'lessons': [{
+                'title': 'Lesson 1: Observe and classify',
+                'focus': 'Use life processes to classify examples.',
+                'indicator_codes': codes,
+                'planned_duration_minutes': 32,
+                'performance_indicators': ['Learners classify examples and explain their reasoning.'],
+                'teaching_learning_materials': ['Pictures of plants and animals'],
+                'phases': phases,
+            }],
+        }
+        with patch(
+            'lessons.views.AIService.generate_chat_json',
+            return_value=(generated, None, 'test-provider'),
+        ) as generate:
+            response = self._generate(
+                weekly_plan=True,
+                indicator_code=codes[0],
+                indicator_codes=codes,
+                duration_minutes=40,
+                class_size=35,
+            )
+
+        self.assertEqual(response.status_code, 200, response.content)
+        self.assertEqual(generate.call_count, 1)
+        self.assertEqual(generate.call_args.kwargs['max_tokens'], 6000)
+        data = response.json()
+        self.assertTrue(data['weekly_plan'])
+        self.assertEqual(data['curriculum_metadata']['indicator_codes'], codes)
+        self.assertEqual(data['teaching_days'][0]['indicator_codes'], codes)
+        self.assertEqual(data['teaching_days'][0]['weekday'], '')
+        self.assertEqual(data['teaching_days'][0]['duration'], '32 mins')
+        self.assertEqual(data['teaching_days'][0]['unallocated_minutes'], 8)
+        self.assertTrue(data['_week_number_defaulted'])
+        self.assertIsNotNone(data['plan_id'])
+
+    def test_weekly_plan_rejects_incomplete_indicator_coverage(self):
+        indicators = list(
+            CurriculumIndicator.objects.filter(
+                content_standard__sub_strand=self.indicator.content_standard.sub_strand,
+            ).order_by('code')[:2]
+        )
+        codes = [item.code for item in indicators]
+        generated = {
+            'lessons': [{
+                'title': 'One indicator only',
+                'focus': 'Teach one selected indicator.',
+                'indicator_codes': [codes[0]],
+                'planned_duration_minutes': 30,
+                'performance_indicators': ['Learners explain the first indicator.'],
+                'teaching_learning_materials': ['Curriculum picture cards'],
+                'phases': {
+                    'phase_1_starter': {
+                        'duration_minutes': 5,
+                        'teacher_activities': 'Introduce the idea.',
+                        'learner_activities': 'Share prior knowledge.',
+                    },
+                    'phase_2_main_activities': [{
+                        'title': 'Discuss',
+                        'duration_minutes': 20,
+                        'teacher_activities': 'Explain and demonstrate.',
+                        'learner_activities': 'Observe and discuss.',
+                        'core_competencies_applied': [],
+                    }],
+                    'detailed_student_notes': 'Key facts.',
+                    'class_exercises': ['Question one.', 'Question two.'],
+                    'phase_3_reflection': {
+                        'duration_minutes': 5,
+                        'summary_plenary': 'Review the idea.',
+                        'formative_assessment_questions': ['What did you learn?', 'Give an example.'],
+                        'homework_or_project': [],
+                    },
+                },
+            }],
+        }
+        with patch(
+            'lessons.views.AIService.generate_chat_json',
+            return_value=(generated, None, 'test-provider'),
+        ):
+            response = self._generate(
+                weekly_plan=True,
+                indicator_code=codes[0],
+                indicator_codes=codes,
+                duration_minutes=40,
+                class_size=35,
+            )
+
+        self.assertEqual(response.status_code, 502)
+        self.assertIn(codes[1], response.json()['error'])
+
+    def test_weekly_plan_rejects_oversized_scope_before_ai_call(self):
+        codes = [self.indicator.code] * 9
+        with patch('lessons.views.AIService.generate_chat_json') as generate:
+            response = self._generate(
+                weekly_plan=True,
+                indicator_codes=codes,
+                duration_minutes=40,
+                class_size=35,
+            )
+        self.assertEqual(response.status_code, 400)
+        generate.assert_not_called()
+
+    def test_weekly_plan_rejects_concurrent_generation_without_waiting(self):
+        self.assertTrue(WEEKLY_GENERATION_LOCK.acquire(blocking=False))
+        try:
+            with patch('lessons.views.AIService.generate_chat_json') as generate:
+                response = self._generate(
+                    weekly_plan=True,
+                    indicator_codes=[self.indicator.code],
+                    duration_minutes=40,
+                    class_size=35,
+                )
+        finally:
+            WEEKLY_GENERATION_LOCK.release()
+
+        self.assertEqual(response.status_code, 503)
+        self.assertEqual(response['Retry-After'], '30')
+        generate.assert_not_called()
 
     # ------------------------------------------------------- learner notes path
 

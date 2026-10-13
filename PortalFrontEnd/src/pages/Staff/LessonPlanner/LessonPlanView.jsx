@@ -102,6 +102,12 @@ const toTextList = (value) => {
 
 const joinList = (items, separator) => toTextList(items).join(separator);
 
+const durationMinutes = (value) => {
+  const plainText = richHtmlToPlainText(String(value || '')).trim();
+  const match = plainText.match(/^(\d+)(?:\s*(?:mins?|minutes?))?$/i);
+  return match ? Number(match[1]) : null;
+};
+
 /**
  * Printed disclosure for documents the AI service did not write. Shared by both
  * sheets so the lesson plan and the learner notes cannot drift apart.
@@ -695,7 +701,10 @@ export default function LessonPlanView({ planData, planId, onBack, onSaved, onRe
     );
   }
 
-  if (Array.isArray(planData.teaching_days) && planData.teaching_days.length > 1) {
+  if (
+    planData.weekly_plan === true ||
+    (Array.isArray(planData.teaching_days) && planData.teaching_days.length > 1)
+  ) {
     return (
       <ExemplarCoverageDocument
         planData={planData}
@@ -704,6 +713,7 @@ export default function LessonPlanView({ planData, planId, onBack, onSaved, onRe
         onSaved={onSaved}
         actionDockContent={actionDockContent}
         teachingDaysMode
+        weeklyPlanMode={planData.weekly_plan === true}
       />
     );
   }
@@ -1475,7 +1485,7 @@ Extension: ${text('differentiation.extension_activities')}
  * `phases...`), passed in through `basePath` so every editable field keeps the
  * exact same shape and therefore the same server-side allowlist entry.
  */
-function CoverageLessonSheet({ lesson, index, total, editor, text, isPending, canRegenerate, isBusy, isRegeneratingDay, onRegenerateDay, lessonCollection = 'exemplar_lessons', dayMode = false }) {
+function CoverageLessonSheet({ lesson, index, total, editor, text, isPending, canRegenerate, isBusy, isRegeneratingDay, onRegenerateDay, lessonCollection = 'exemplar_lessons', dayMode = false, weeklyPlanMode = false, weeklyPacing = null, indicatorMetadata = [] }) {
   const lessonPath = `${lessonCollection}[${index}]`;
   const basePath = `${lessonPath}.phases`;
   const phases = lesson.phases || {};
@@ -1516,14 +1526,14 @@ function CoverageLessonSheet({ lesson, index, total, editor, text, isPending, ca
           </span>
         )}
         {dayMode
-          ? `DAY ${lesson.day_number || index + 1} OF ${total} — ${text(`${lessonPath}.focus`, lesson.focus || lesson.title || 'Teaching session')}`
+          ? `${weeklyPlanMode ? 'LESSON' : 'DAY'} ${lesson.day_number || index + 1} OF ${total} — ${text(`${lessonPath}.focus`, lesson.focus || lesson.title || 'Teaching session')}`
           : `LESSON ${index + 1} OF ${total} — EXEMPLAR ${lesson.exemplar_index || index + 1}`}
       </div>
       <div className="coverage-lesson-subtitle">
         <EditableBlock
           editor={editor}
           path={`${lessonPath}.title`}
-          label={`${dayMode ? 'Day' : 'Lesson'} ${index + 1} title`}
+          label={`${weeklyPlanMode ? 'Lesson' : dayMode ? 'Day' : 'Lesson'} ${index + 1} title`}
           fallback={lesson.title || ''}
           multiline={false}
           paragraphClass="coverage-lesson-title"
@@ -1540,17 +1550,45 @@ function CoverageLessonSheet({ lesson, index, total, editor, text, isPending, ca
               </td>
             </tr>
           )}
+          {weeklyPlanMode && (
+            <tr className="highlight-row">
+              <th>INDICATORS TAUGHT:</th>
+              <td colSpan="3">
+                {(lesson.indicator_codes || []).map((code) => {
+                  const item = indicatorMetadata.find((indicator) => indicator.code === code);
+                  return (
+                    <div key={code}>
+                      <strong className="indicator-code-badge">{code}</strong>{' '}
+                      <span className="indicator-text">{item?.description || ''}</span>
+                    </div>
+                  );
+                })}
+              </td>
+            </tr>
+          )}
           <tr>
             <th>DURATION:</th>
             <td>
-              <EditableBlock
-                editor={editor}
-                path={`${lessonPath}.duration`}
-                label={`${dayMode ? 'Day' : 'Lesson'} ${index + 1} duration`}
-                fallback={lesson.duration || ''}
-                multiline={false}
-                paragraphClass="activity-text"
-              />
+              {weeklyPlanMode ? (
+                <p className="phase-duration">
+                  {weeklyPacing?.valid
+                    ? `${weeklyPacing.planned} minutes planned; ${weeklyPacing.available} available; ${
+                        weeklyPacing.unallocated >= 0
+                          ? `${weeklyPacing.unallocated} minutes unallocated`
+                          : `${Math.abs(weeklyPacing.unallocated)} minutes over the available time`
+                      }`
+                    : 'Review phase durations to confirm the lesson total.'}
+                </p>
+              ) : (
+                <EditableBlock
+                  editor={editor}
+                  path={`${lessonPath}.duration`}
+                  label={`${dayMode ? 'Day' : 'Lesson'} ${index + 1} duration`}
+                  fallback={lesson.duration || ''}
+                  multiline={false}
+                  paragraphClass="activity-text"
+                />
+              )}
             </td>
             <th>TLMs:</th>
             <td>{joinList(lesson.teaching_learning_materials, '; ')}</td>
@@ -2118,13 +2156,15 @@ ${items('study_notes.review_questions', toList(notes.review_questions)).map((que
  * glance" sheet, and every lesson below it is a complete lesson a teacher can take
  * into class on its own, which is the whole point of asking for full coverage.
  */
-function ExemplarCoverageDocument({ planData, planId, onBack, onSaved, onRegenerateRemaining, isRegenerating, regeneratingIndex, actionDockContent, teachingDaysMode = false }) {
+function ExemplarCoverageDocument({ planData, planId, onBack, onSaved, onRegenerateRemaining, isRegenerating, regeneratingIndex, actionDockContent, teachingDaysMode = false, weeklyPlanMode = false }) {
   const [copied, setCopied] = useState(false);
   const [copiedForWord, setCopiedForWord] = useState(false);
   const [showSmartboard, setShowSmartboard] = useState(false);
   const [isPublishedToPortal, setIsPublishedToPortal] = useState(planData?.is_published || false);
   const editor = usePlanEditor({ planData, planId, onSaved });
-  const documentTitle = teachingDaysMode ? 'GES Multi-Day Lesson Plan' : 'GES Week-Long Coverage Plan';
+  const documentTitle = weeklyPlanMode
+    ? 'GES Weekly Lesson Plan'
+    : teachingDaysMode ? 'GES Multi-Day Lesson Plan' : 'GES Week-Long Coverage Plan';
 
   const meta = planData.curriculum_metadata || {};
   const overview = planData.lesson_overview || {};
@@ -2138,7 +2178,9 @@ function ExemplarCoverageDocument({ planData, planId, onBack, onSaved, onRegener
   const visibleLessonCount = Number.isFinite(requestedLessonCount)
     ? Math.max(1, Math.min(availableLessons.length, requestedLessonCount))
     : availableLessons.length;
-  const lessons = availableLessons.slice(0, visibleLessonCount);
+  const lessons = weeklyPlanMode
+    ? availableLessons
+    : availableLessons.slice(0, visibleLessonCount);
 
   // Day-level regeneration. `exemplars_pending` holds the 1-based exemplar
   // numbers the AI could not plan inside the shared budget, so each such day is
@@ -2175,6 +2217,28 @@ function ExemplarCoverageDocument({ planData, planId, onBack, onSaved, onRegener
   /** The teacher's own wording where they changed it, the engine's otherwise. */
   const text = (path, fallback = '') => richHtmlToPlainText(editor.value(path, fallback));
   const items = (path, fallback) => editor.list(path, fallback).map(richHtmlToPlainText);
+  const getWeeklyPacing = (lesson, index) => {
+    const base = `teaching_days[${index}].phases`;
+    const phases = lesson.phases || {};
+    const starter = phases.phase_1_starter || {};
+    const main = toList(phases.phase_2_main_activities);
+    const reflection = phases.phase_3_reflection || {};
+    const phaseDurations = [
+      editor.value(`${base}.phase_1_starter.duration`, starter.duration || ''),
+      ...main.map((step, stepIndex) => editor.value(
+        `${base}.phase_2_main_activities[${stepIndex}].duration`,
+        step?.duration || '',
+      )),
+      editor.value(`${base}.phase_3_reflection.duration`, reflection.duration || ''),
+    ].map(durationMinutes);
+    const available = Number(lesson.available_duration_minutes)
+      || durationMinutes(lesson.available_duration);
+    if (!available || phaseDurations.some((minutes) => minutes === null)) {
+      return { valid: false, planned: null, available, unallocated: null };
+    }
+    const planned = phaseDurations.reduce((total, minutes) => total + minutes, 0);
+    return { valid: true, planned, available, unallocated: available - planned };
+  };
 
   const flash = (setter) => {
     setter(true);
@@ -2194,7 +2258,7 @@ function ExemplarCoverageDocument({ planData, planId, onBack, onSaved, onRegener
 
   const handlePrint = () => {
     printSheetAsPdf(planExportFilename(
-      planData, editor, teachingDaysMode ? 'teaching-sessions' : 'coverage-plan', 'pdf',
+      planData, editor, weeklyPlanMode ? 'weekly-plan' : teachingDaysMode ? 'teaching-sessions' : 'coverage-plan', 'pdf',
     ));
   };
 
@@ -2212,7 +2276,7 @@ function ExemplarCoverageDocument({ planData, planId, onBack, onSaved, onRegener
       await downloadSheetAsWord(
         documentTitle,
         planExportFilename(
-          planData, editor, teachingDaysMode ? 'teaching-sessions' : 'coverage-plan', 'docx',
+          planData, editor, weeklyPlanMode ? 'weekly-plan' : teachingDaysMode ? 'teaching-sessions' : 'coverage-plan', 'docx',
         ),
       );
     } catch (error) {
@@ -2224,7 +2288,7 @@ function ExemplarCoverageDocument({ planData, planId, onBack, onSaved, onRegener
     shareSheetAsWord(
       documentTitle,
       planExportFilename(
-        planData, editor, teachingDaysMode ? 'teaching-sessions' : 'coverage-plan', 'docx',
+        planData, editor, weeklyPlanMode ? 'weekly-plan' : teachingDaysMode ? 'teaching-sessions' : 'coverage-plan', 'docx',
       ),
     );
 
@@ -2233,15 +2297,19 @@ function ExemplarCoverageDocument({ planData, planId, onBack, onSaved, onRegener
     try {
       const header = [
         teachingDaysMode
-          ? 'GHANA EDUCATION SERVICE (GES) - MULTI-DAY LESSON PLAN'
+          ? weeklyPlanMode
+            ? 'GHANA EDUCATION SERVICE (GES) - WEEKLY LESSON PLAN'
+            : 'GHANA EDUCATION SERVICE (GES) - MULTI-DAY LESSON PLAN'
           : 'GHANA EDUCATION SERVICE (GES) - WEEK-LONG COVERAGE PLAN (ONE LESSON PER EXEMPLAR)',
         `Subject: ${meta.subject || 'Science'}`,
         `Class: ${meta.level || 'Basic 5'}`,
-        `Week: ${overview.week || 1} | ${lessons.length} teaching session${lessons.length === 1 ? '' : 's'}`,
+        `Week: ${overview.week || 1} | ${lessons.length} lesson${lessons.length === 1 ? '' : 's'}`,
         `Topic / Sub-Strand: ${meta.sub_strand_name || overview.topic || ''}`,
         `Strand: ${meta.strand_code} - ${meta.strand_name}`,
         `Content Standard: ${meta.content_standard_code} - ${meta.content_standard_description}`,
-        `Indicator: ${meta.indicator_code} - ${meta.indicator_description}`,
+        ...(weeklyPlanMode
+          ? (meta.indicators || []).map((indicator) => `Indicator: ${indicator.code} - ${indicator.description}`)
+          : [`Indicator: ${meta.indicator_code} - ${meta.indicator_description}`]),
       ].join('\n');
 
       const body = lessons.map((lesson, idx) => {
@@ -2251,15 +2319,28 @@ function ExemplarCoverageDocument({ planData, planId, onBack, onSaved, onRegener
         const steps = toList(phases.phase_2_main_activities);
         const reflection = phases.phase_3_reflection || {};
         const starter = phases.phase_1_starter || {};
+        const pacing = weeklyPlanMode ? getWeeklyPacing(lesson, idx) : null;
         return [
-          `${teachingDaysMode ? `DAY ${lesson.day_number || idx + 1}` : `LESSON ${idx + 1}`} OF ${lessons.length} — ${lesson.title || ''}`,
+          `${teachingDaysMode ? `${weeklyPlanMode ? 'LESSON' : 'DAY'} ${lesson.day_number || idx + 1}` : `LESSON ${idx + 1}`} OF ${lessons.length} — ${lesson.title || ''}`,
           ...(teachingDaysMode
             ? [
                 `Focus: ${text(`${lessonPath}.focus`, lesson.focus || '')}`,
                 `Weekday: ${text(`${lessonPath}.weekday`, lesson.weekday || '') || 'Not assigned'}`,
+                ...(weeklyPlanMode ? [
+                  `Indicators: ${(lesson.indicator_codes || []).join(', ')}`,
+                  `Time: ${lesson.duration} planned / ${lesson.available_duration} available; ${lesson.unallocated_minutes} minutes unallocated`,
+                ] : []),
               ]
             : [`Official exemplar: ${lesson.exemplar || ''}`]),
-          `Duration: ${text(`${lessonPath}.duration`, lesson.duration || '')}`,
+          `Duration: ${weeklyPlanMode
+            ? (pacing?.valid
+              ? `${pacing.planned} mins planned / ${pacing.available} mins available; ${
+                  pacing.unallocated >= 0
+                    ? `${pacing.unallocated} mins unallocated`
+                    : `${Math.abs(pacing.unallocated)} mins over`
+                }`
+              : 'Review phase durations')
+            : text(`${lessonPath}.duration`, lesson.duration || '')}`,
           `Performance indicator: ${toTextList(lesson.performance_indicators).join(' | ')}`,
           `TLMs: ${joinList(lesson.teaching_learning_materials, ', ')}`,
           '',
@@ -2330,7 +2411,9 @@ function ExemplarCoverageDocument({ planData, planId, onBack, onSaved, onRegener
           <div className="doc-emblem-text">
             <h1 className="doc-ministry-title">GHANA EDUCATION SERVICE</h1>
             <h2 className="doc-sub-title">
-              {teachingDaysMode
+              {weeklyPlanMode
+                ? 'WEEKLY LESSON PLAN — SELECTED NaCCA INDICATORS (NaCCA 2019 ALIGNED)'
+                : teachingDaysMode
                 ? 'AI-PROPOSED TEACHING SESSIONS (NaCCA 2019 ALIGNED)'
                 : 'WEEK-LONG COVERAGE PLAN — ONE COMPLETE LESSON PER NaCCA EXEMPLAR (NaCCA 2019 ALIGNED)'}
             </h2>
@@ -2357,10 +2440,10 @@ function ExemplarCoverageDocument({ planData, planId, onBack, onSaved, onRegener
                   paragraphClass="activity-text"
                 />
               </td>
-              <th style={{ width: '15%' }}>{teachingDaysMode ? 'SESSIONS:' : 'COVERAGE:'}</th>
+              <th style={{ width: '15%' }}>{teachingDaysMode ? 'LESSONS:' : 'COVERAGE:'}</th>
               <td style={{ width: '35%' }}>
                 {teachingDaysMode
-                  ? `${lessons.length} session${lessons.length === 1 ? '' : 's'} • ${overview.duration || '—'} each`
+                  ? `${lessons.length} lesson${lessons.length === 1 ? '' : 's'} • ${overview.duration || '—'}`
                   : `${lessons.length} lesson${lessons.length === 1 ? '' : 's'} • ${scheme.period_minutes || overview.duration || '—'} each • ${scheme.total_minutes || '—'} mins total`}
               </td>
             </tr>
@@ -2389,6 +2472,19 @@ function ExemplarCoverageDocument({ planData, planId, onBack, onSaved, onRegener
                 <strong>{meta.sub_strand_code}:</strong> {meta.sub_strand_name || overview.topic}
               </td>
             </tr>
+            {Array.isArray(meta.indicators) && meta.indicators.length > 1 ? (
+              <tr className="highlight-row">
+                <th>INDICATORS:</th>
+                <td colSpan="3">
+                  {meta.indicators.map((indicator) => (
+                    <div key={indicator.code}>
+                      <span className="indicator-code-badge">{indicator.code}</span>
+                      <span className="indicator-text">{indicator.description}</span>
+                    </div>
+                  ))}
+                </td>
+              </tr>
+            ) : (
             <tr className="highlight-row">
               <th>INDICATOR:</th>
               <td colSpan="3">
@@ -2396,6 +2492,7 @@ function ExemplarCoverageDocument({ planData, planId, onBack, onSaved, onRegener
                 <span className="indicator-text">{meta.indicator_description}</span>
               </td>
             </tr>
+            )}
           </tbody>
         </table>
 
@@ -2409,10 +2506,12 @@ function ExemplarCoverageDocument({ planData, planId, onBack, onSaved, onRegener
         )}
         {teachingDaysMode && (
           <p className="teaching-day-schedule-hint">
-            Choose the weekday for each session. Sessions may be non-consecutive or scheduled on the same weekday.
+            {weeklyPlanMode
+              ? 'Assign a weekday to each lesson. Lessons may be scheduled on the same weekday if that fits your teaching week.'
+              : 'Choose the weekday for each session. Sessions may be non-consecutive or scheduled on the same weekday.'}
           </p>
         )}
-        {teachingDaysMode && (
+        {teachingDaysMode && !weeklyPlanMode && (
           <div className="teaching-day-count-control no-print">
             <label htmlFor="teaching-day-count">Sessions to include in this plan</label>
             <select
@@ -2436,8 +2535,8 @@ function ExemplarCoverageDocument({ planData, planId, onBack, onSaved, onRegener
         <table className="ges-table ges-meta-table coverage-schedule-table">
           <thead>
             <tr>
-              <th style={{ width: '12%' }}>{teachingDaysMode ? 'DAY' : 'PERIOD'}</th>
-              <th style={{ width: '18%' }}>{teachingDaysMode ? 'SESSION' : 'LESSON'}</th>
+              <th style={{ width: '12%' }}>{teachingDaysMode ? '#' : 'PERIOD'}</th>
+              <th style={{ width: '18%' }}>{weeklyPlanMode ? 'LESSON' : teachingDaysMode ? 'SESSION' : 'LESSON'}</th>
               <th>{teachingDaysMode ? 'LEARNING FOCUS' : 'OFFICIAL NaCCA EXEMPLAR TAUGHT'}</th>
               <th style={{ width: '14%' }}>DURATION</th>
               {teachingDaysMode && <th style={{ width: '22%' }}>WEEKDAY</th>}
@@ -2452,7 +2551,7 @@ function ExemplarCoverageDocument({ planData, planId, onBack, onSaved, onRegener
                 <td>{idx + 1}</td>
                 <td>
                   {teachingDaysMode
-                    ? `Day ${lesson.day_number || idx + 1}`
+                    ? `${weeklyPlanMode ? 'Lesson' : 'Day'} ${lesson.day_number || idx + 1}`
                     : lesson.lesson_label || `Lesson ${idx + 1} of ${lessons.length}`}
                 </td>
                 <td>
@@ -2460,7 +2559,20 @@ function ExemplarCoverageDocument({ planData, planId, onBack, onSaved, onRegener
                     ? text(`${lessonCollection}[${idx}].focus`, lesson.focus || lesson.title || '')
                     : lesson.title || lesson.exemplar || ''}
                 </td>
-                <td>{text(`${lessonCollection}[${idx}].duration`, lesson.duration || '')}</td>
+                <td>
+                  {weeklyPlanMode
+                    ? (() => {
+                        const pacing = getWeeklyPacing(lesson, idx);
+                        return pacing.valid
+                          ? `${pacing.planned} planned / ${pacing.available} available; ${
+                              pacing.unallocated >= 0
+                                ? `${pacing.unallocated} min unallocated`
+                                : `${Math.abs(pacing.unallocated)} min over`
+                            }`
+                          : 'Review timing';
+                      })()
+                    : text(`${lessonCollection}[${idx}].duration`, lesson.duration || '')}
+                </td>
                 {hasPendingDays && (
                   <td className="no-print coverage-ai-cell">
                     {pendingSet.has(dayExemplarIndex(lesson, idx)) ? (
@@ -2498,7 +2610,7 @@ function ExemplarCoverageDocument({ planData, planId, onBack, onSaved, onRegener
         <div className="teaching-day-assignments no-print" aria-label="Assign teaching days to weekdays">
           {lessons.map((lesson, idx) => (
             <label key={lesson.day_number || idx} className="teaching-day-assignment-control">
-              <span>Day {lesson.day_number || idx + 1}: {text(`${lessonCollection}[${idx}].focus`, lesson.focus || lesson.title || 'Teaching session')}</span>
+              <span>{weeklyPlanMode ? 'Lesson' : 'Day'} {lesson.day_number || idx + 1}: {text(`${lessonCollection}[${idx}].focus`, lesson.focus || lesson.title || 'Teaching session')}</span>
               <select
                 className="teaching-day-weekday-select"
                 value={text(`${lessonCollection}[${idx}].weekday`, lesson.weekday || '')}
@@ -2519,12 +2631,12 @@ function ExemplarCoverageDocument({ planData, planId, onBack, onSaved, onRegener
         {teachingDaysMode && (
         <table className="ges-table ges-meta-table teaching-day-print-assignments">
           <thead>
-            <tr><th>DAY</th><th>WEEKDAY</th><th>SESSION FOCUS</th></tr>
+            <tr><th>{weeklyPlanMode ? 'LESSON' : 'DAY'}</th><th>WEEKDAY</th><th>{weeklyPlanMode ? 'LEARNING FOCUS' : 'SESSION FOCUS'}</th></tr>
           </thead>
           <tbody>
             {lessons.map((lesson, idx) => (
               <tr key={lesson.day_number || idx}>
-                <td>Day {lesson.day_number || idx + 1}</td>
+                <td>{weeklyPlanMode ? 'Lesson' : 'Day'} {lesson.day_number || idx + 1}</td>
                 <td>{text(`${lessonCollection}[${idx}].weekday`, lesson.weekday || '') || 'Not assigned'}</td>
                 <td>{text(`${lessonCollection}[${idx}].focus`, lesson.focus || lesson.title || '')}</td>
               </tr>
@@ -2713,6 +2825,9 @@ function ExemplarCoverageDocument({ planData, planId, onBack, onSaved, onRegener
               onRegenerateDay={regenerateDay}
               lessonCollection={lessonCollection}
               dayMode={teachingDaysMode}
+              weeklyPlanMode={weeklyPlanMode}
+              weeklyPacing={weeklyPlanMode ? getWeeklyPacing(lesson, idx) : null}
+              indicatorMetadata={meta.indicators || []}
             />
           </React.Fragment>
         ))}

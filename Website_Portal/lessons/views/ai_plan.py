@@ -21,11 +21,12 @@ from .constants import _coverage_plan_is_requested
 from .guards import PlanGuardsMixin
 from .fallbacks import DeterministicPlanMixin
 from .coverage import ExemplarCoverageMixin
+from .weekly import WeeklyPlanMixin
 
 logger = logging.getLogger('portal')
 
 
-class AILessonPlanView(PlanGuardsMixin, DeterministicPlanMixin, ExemplarCoverageMixin, APIView):
+class AILessonPlanView(WeeklyPlanMixin, PlanGuardsMixin, DeterministicPlanMixin, ExemplarCoverageMixin, APIView):
     """
     AI Generation Endpoint for curriculum-grounded NaCCA documents.
 
@@ -172,6 +173,39 @@ class AILessonPlanView(PlanGuardsMixin, DeterministicPlanMixin, ExemplarCoverage
         doc_type = self._resolve_doc_type(
             request.data.get('mode') or request.data.get('doc_type')
         )
+
+        if request.data.get('weekly_plan') is True:
+            if doc_type != GeneratedLessonPlan.DOC_TYPE_LESSON_PLAN:
+                return Response(
+                    {'error': 'Weekly planning is available for lesson plans, not learner notes.'},
+                    status=status.HTTP_400_BAD_REQUEST,
+                )
+            raw_duration = request.data.get('duration_minutes', 60)
+            raw_class_size = request.data.get('class_size', 35)
+            raw_week = request.data.get('week_number', 1)
+            if (
+                not str(raw_duration).isdigit()
+                or not str(raw_class_size).isdigit()
+                or not str(raw_week).isdigit()
+            ):
+                return Response(
+                    {'error': 'Week number, available lesson minutes, and class size must be whole numbers.'},
+                    status=status.HTTP_400_BAD_REQUEST,
+                )
+            week_number_int = int(raw_week)
+            return self._generate_weekly_plan(
+                request=request,
+                primary_indicator=indicator,
+                subject=subject,
+                level=level,
+                strand=strand,
+                sub_strand=sub_strand,
+                week_number=week_number_int,
+                week_number_defaulted=not week_number_provided,
+                duration_minutes=int(raw_duration),
+                class_size=int(raw_class_size),
+                teacher_notes=teacher_notes,
+            )
 
         # Coverage mode: the selector's "Single Lesson (all N exemplars)" option
         # asks for one complete lesson per official exemplar inside one document.

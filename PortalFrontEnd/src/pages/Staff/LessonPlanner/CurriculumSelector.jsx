@@ -10,7 +10,6 @@ import {
   CheckCircle2,
   AlertCircle,
   RefreshCw,
-  Bot,
   Check,
   Edit3,
   ArrowRight,
@@ -38,7 +37,7 @@ const loadSavedDraft = () => {
 const STEPS = [
   { id: 1, label: 'Class & Subject' },
   { id: 2, label: 'Topic' },
-  { id: 3, label: 'Indicator' },
+  { id: 3, label: 'Indicators' },
   { id: 4, label: 'Format & Pacing' },
   { id: 5, label: 'Generate' },
 ];
@@ -72,6 +71,11 @@ export default function CurriculumSelector({
   const [selectedSubStrandCode, setSelectedSubStrandCode] = useState(initialDraft?.selectedSubStrandCode || '');
   const [selectedContentStandardCode, setSelectedContentStandardCode] = useState(initialDraft?.selectedContentStandardCode || '');
   const [selectedIndicatorCode, setSelectedIndicatorCode] = useState(initialDraft?.selectedIndicatorCode || '');
+  const [selectedIndicatorCodes, setSelectedIndicatorCodes] = useState(() => (
+    Array.isArray(initialDraft?.selectedIndicatorCodes)
+      ? initialDraft.selectedIndicatorCodes
+      : (initialDraft?.selectedIndicatorCode ? [initialDraft.selectedIndicatorCode] : [])
+  ));
 
   // Lesson Configuration State
   const [weekNumber, setWeekNumber] = useState(initialDraft?.weekNumber || 1);
@@ -130,6 +134,7 @@ export default function CurriculumSelector({
         selectedSubStrandCode,
         selectedContentStandardCode,
         selectedIndicatorCode,
+        selectedIndicatorCodes,
         weekNumber,
         lessonNumber,
         totalLessons,
@@ -147,6 +152,7 @@ export default function CurriculumSelector({
   }, [
     activeStep, selectedLevel, selectedSubject, selectedStrandCode,
     selectedSubStrandCode, selectedContentStandardCode, selectedIndicatorCode,
+    selectedIndicatorCodes,
     weekNumber, lessonNumber, totalLessons, exemplarScope,
     targetPerformanceIndicator, objectiveApplied, durationMinutes,
     classSize, teacherNotes, docType,
@@ -218,6 +224,7 @@ export default function CurriculumSelector({
     setSelectedSubStrandCode('');
     setSelectedContentStandardCode('');
     setSelectedIndicatorCode('');
+    setSelectedIndicatorCodes([]);
     setTargetPerformanceIndicator('');
     setObjectiveApplied(false);
     if (onClearError) onClearError();
@@ -229,6 +236,7 @@ export default function CurriculumSelector({
     setSelectedSubStrandCode('');
     setSelectedContentStandardCode('');
     setSelectedIndicatorCode('');
+    setSelectedIndicatorCodes([]);
     setTargetPerformanceIndicator('');
     setObjectiveApplied(false);
     if (onClearError) onClearError();
@@ -361,6 +369,7 @@ export default function CurriculumSelector({
     setSelectedSubStrandCode('');
     setSelectedContentStandardCode('');
     setSelectedIndicatorCode('');
+    setSelectedIndicatorCodes([]);
     setTargetPerformanceIndicator('');
     setObjectiveApplied(false);
     setIsEditingObjective(false);
@@ -370,21 +379,43 @@ export default function CurriculumSelector({
   const handleSubStrandChange = (value) => {
     setSelectedSubStrandCode(value);
     setSelectedContentStandardCode('');
-    setSelectedIndicatorCode('');
+    const nextSubStrand = currentStrand?.sub_strands?.find((item) => item.code === value);
+    const availableCodes = (nextSubStrand?.content_standards || [])
+      .flatMap((standard) => standard.indicators || [])
+      .map((indicator) => indicator.code);
+    const codes = docType === 'learner_notes' ? availableCodes.slice(0, 1) : availableCodes;
+    setSelectedIndicatorCodes(codes);
+    setSelectedIndicatorCode(codes[0] || '');
     setTargetPerformanceIndicator('');
     setObjectiveApplied(false);
     setIsEditingObjective(false);
     if (onClearError) onClearError();
   };
 
-  const handleIndicatorChange = (code) => {
-    setSelectedIndicatorCode(code);
-    setLessonNumber(1);
-    setTotalLessons(1);
-    setTargetPerformanceIndicator('');
-    setObjectiveApplied(false);
-    setIsEditingObjective(false);
+  const handleIndicatorToggle = (code) => {
+    const next = selectedIndicatorCodes.includes(code)
+      ? selectedIndicatorCodes.filter((selected) => selected !== code)
+      : [...selectedIndicatorCodes, code];
+    const nextPrimary = next[0] || '';
+    if (nextPrimary !== selectedIndicatorCode) {
+      setTargetPerformanceIndicator('');
+      setObjectiveApplied(false);
+      setIsEditingObjective(false);
+    }
+    setSelectedIndicatorCodes(next);
+    setSelectedIndicatorCode(nextPrimary);
     if (onClearError) onClearError();
+  };
+
+  const handleDocTypeChange = (nextType) => {
+    setDocType(nextType);
+    if (nextType === 'learner_notes' && selectedIndicatorCodes.length > 1) {
+      const [firstCode] = selectedIndicatorCodes;
+      setSelectedIndicatorCodes([firstCode]);
+      setSelectedIndicatorCode(firstCode);
+      setTargetPerformanceIndicator('');
+      setObjectiveApplied(false);
+    }
   };
 
   const handleAcceptObjective = () => {
@@ -403,15 +434,19 @@ export default function CurriculumSelector({
     if (onClearError) onClearError();
 
     onGenerate({
-      indicator_code: selectedIndicatorCode,
+      indicator_code: selectedIndicatorCodes[0] || selectedIndicatorCode,
       subject: selectedSubject,
       level: selectedLevel,
       mode: docType,
       week_number: Number(weekNumber) || 1,
-      lesson_number: Number(lessonNumber) || 1,
-      total_lessons: Number(totalLessons) || 1,
-      exemplar_scope: exemplarScope,
-      target_performance_indicator: (targetPerformanceIndicator || aiSuggestedObjective).trim(),
+      ...(docType === 'lesson_plan'
+        ? { weekly_plan: true, indicator_codes: selectedIndicatorCodes }
+        : {
+            lesson_number: Number(lessonNumber) || 1,
+            total_lessons: Number(totalLessons) || 1,
+            exemplar_scope: exemplarScope,
+            target_performance_indicator: (targetPerformanceIndicator || aiSuggestedObjective).trim(),
+          }),
       duration_minutes: Number(durationMinutes) || 60,
       class_size: Number(classSize) || 35,
       teacher_notes: teacherNotes.trim(),
@@ -421,7 +456,10 @@ export default function CurriculumSelector({
   // Step validity checks
   const isStep1Valid = Boolean(selectedLevel && selectedSubject);
   const isStep2Valid = Boolean(selectedStrandCode && selectedSubStrandCode);
-  const isStep3Valid = Boolean(selectedIndicatorCode && objectiveApplied && (targetPerformanceIndicator.trim() || aiSuggestedObjective.trim()));
+  const isStep3Valid = docType === 'lesson_plan'
+    ? selectedIndicatorCodes.length >= 1 && selectedIndicatorCodes.length <= 8
+    : selectedIndicatorCodes.length === 1 &&
+      Boolean(objectiveApplied && (targetPerformanceIndicator.trim() || aiSuggestedObjective.trim()));
   const isStep4Valid = Boolean(docType && Number(durationMinutes) > 0);
   const isStep5Valid = Boolean(Number(classSize) > 0);
   const isAllValid = isStep1Valid && isStep2Valid && isStep3Valid && isStep4Valid && isStep5Valid;
@@ -679,157 +717,123 @@ export default function CurriculumSelector({
                 disabled={!isStep2Valid}
                 onClick={() => goToStep(3)}
               >
-                <span>Next: Choose Indicator</span>
+                <span>Next: Choose Indicators</span>
                 <ArrowRight size={17} />
               </button>
             </div>
           </div>
         )}
 
-        {/* ── STEP 3: INDICATOR & OBJECTIVE ───────────────────────── */}
+        {/* ── STEP 3: INDICATORS FOR THE WEEK ─────────────────────── */}
         {activeStep === 3 && (
           <div className="wizard-step-container">
             <div className="step-section-heading">
-              <h2 className="step-section-title">What should learners achieve?</h2>
+              <h2 className="step-section-title">
+                {docType === 'lesson_plan' ? 'What should learners cover this week?' : 'Choose the learning indicator'}
+              </h2>
               <p className="step-section-desc">
-                Select the official NaCCA indicator, then review and accept the lesson objective.
+                {docType === 'lesson_plan'
+                  ? 'Select the NaCCA indicators for this subject and sub-strand. Related indicators can be taught together; the AI will propose a sensible number of complete lessons.'
+                  : 'Choose one NaCCA indicator for learner-facing study notes.'}
               </p>
             </div>
 
             <div className="compact-form-stack">
-              {/* Indicator selector */}
               <div className="compact-field-card">
                 <div className="field-card-label-row">
                   <div className="field-card-icon field-card-icon--purple">
                     <Target size={18} />
                   </div>
-                  <span className="field-card-title">Learning Objective & Official Indicator</span>
-                  {currentIndicator && (
-                    <span className="field-card-pill field-card-pill--gold">{currentIndicator.code}</span>
+                  <span className="field-card-title">
+                    {docType === 'lesson_plan' ? 'Indicators included in this weekly plan' : 'Indicator for these learner notes'}
+                  </span>
+                  <span className="field-card-pill field-card-pill--gold">
+                    {selectedIndicatorCodes.length} selected
+                  </span>
+                </div>
+
+                <div className="weekly-indicator-list">
+                  {(currentSubStrand?.content_standards || []).flatMap((standard) => (
+                    (standard.indicators || []).map((indicator) => (
+                      <label key={indicator.code} className="weekly-indicator-option">
+                        <input
+                          type="checkbox"
+                          checked={selectedIndicatorCodes.includes(indicator.code)}
+                          onChange={() => handleIndicatorToggle(indicator.code)}
+                        />
+                        <span className="weekly-indicator-copy">
+                          <strong>{indicator.code}</strong>
+                          <span>{indicator.description}</span>
+                          <small>{standard.code}: {standard.description}</small>
+                        </span>
+                      </label>
+                    ))
+                  ))}
+                  {!currentSubStrand && (
+                    <p className="selector-hint">Choose a sub-strand first to see its indicators.</p>
                   )}
                 </div>
 
-                <div className="selector-grid">
-                  <div className="selector-field selector-field--full">
-                    <div className="select-wrapper">
-                      <FullTextSelect
-                        id="planner-indicator"
-                        value={selectedIndicatorCode}
-                        onChange={handleIndicatorChange}
-                        options={(currentSubStrand?.content_standards || []).flatMap((standard) => (
-                          (standard.indicators || []).map((indicator) => ({
-                            value: indicator.code,
-                            label: `${indicator.code} — ${indicator.description}`,
-                            group: `${standard.code}: ${standard.description}`,
-                          }))
-                        ))}
-                        disabled={!selectedSubStrandCode}
-                        className="select-indicator"
-                        placeholder={selectedSubStrandCode
-                          ? '-- Select Authoritative GES/NaCCA Indicator --'
-                          : 'Select sub-strand first'}
-                        required
-                      />
-                    </div>
-                    {currentIndicator && (
-                      <p className="curriculum-selection-detail" aria-live="polite">
-                        <strong>{currentIndicator.code}:</strong> {currentIndicator.description}
-                      </p>
-                    )}
-                  </div>
-                </div>
-              </div>
+                {selectedIndicatorCodes.length > 8 && (
+                  <p className="weekly-indicator-warning" role="alert">
+                    A weekly plan can include up to 8 indicators at a time. Unselect at least {selectedIndicatorCodes.length - 8}.
+                  </p>
+                )}
+                {docType === 'learner_notes' && selectedIndicatorCodes.length !== 1 && (
+                  <p className="weekly-indicator-warning" role="alert">
+                    Learner notes cover one indicator. Select exactly one indicator to continue.
+                  </p>
+                )}
 
-              {/* AI Objective Acceptance Card */}
-              {currentIndicator && (
-                <div className={`ai-suggestion-box compact-ai-box ${objectiveApplied ? 'is-accepted' : 'is-pending-acceptance'}`}>
-                  <div className="ai-suggestion-header">
-                    <div className="ai-suggestion-badge">
-                      <Sparkles size={15} />
-                      <span>Learning Objective Suggestion</span>
-                    </div>
-                    {objectiveApplied ? (
-                      <span className="objective-status-badge accepted">
-                        <Check size={12} /> Accepted
-                      </span>
-                    ) : (
-                      <span className="objective-status-badge pending">
-                        <AlertCircle size={12} /> Mandatory: Review & Accept
-                      </span>
-                    )}
-                  </div>
-
-                  <div className="ai-suggestion-content">
-                    <div className="bot-avatar-wrap">
-                      <Bot size={26} />
-                    </div>
-
-                    <div className="ai-suggestion-text-box">
-                      {!isEditingObjective ? (
-                        <p className="ai-suggestion-text">
-                          &ldquo;{targetPerformanceIndicator || aiSuggestedObjective}&rdquo;
-                        </p>
-                      ) : (
-                        <div className="inline-objective-editor">
-                          <textarea
-                            className="inline-objective-input"
-                            value={targetPerformanceIndicator}
-                            onChange={(e) => {
-                              setTargetPerformanceIndicator(e.target.value);
-                              setObjectiveApplied(false);
-                            }}
-                            placeholder="Type tailored objective for this lesson..."
-                            rows={2}
-                          />
-                          <span className="editor-subtext">Edits must be explicitly accepted before continuing.</span>
-                        </div>
-                      )}
-
-                      <div className="ai-suggestion-actions">
-                        <button
-                          type="button"
-                          className={`btn-use-objective ${objectiveApplied ? 'is-used' : 'is-pending'}`}
-                          onClick={handleAcceptObjective}
-                        >
-                          {objectiveApplied ? <CheckCircle2 size={14} /> : <Check size={14} />}
-                          <span>
-                            {objectiveApplied
-                              ? 'Lesson Objective Accepted \u2713'
-                              : (isEditingObjective ? 'Save & Accept Lesson Objective' : 'Accept Lesson Objective')}
-                          </span>
-                        </button>
-
-                        <button
-                          type="button"
-                          className="btn-edit-objective"
-                          onClick={() => {
-                            if (!isEditingObjective) {
-                              if (!targetPerformanceIndicator) {
-                                setTargetPerformanceIndicator(aiSuggestedObjective);
-                              }
-                              setIsEditingObjective(true);
-                            } else {
-                              setIsEditingObjective(false);
-                            }
-                          }}
-                        >
-                          <Edit3 size={13} />
-                          <span>{isEditingObjective ? 'Close Editor' : 'Edit Objective'}</span>
-                        </button>
+                {docType === 'learner_notes' && currentIndicator && (
+                  <div className={`ai-suggestion-box compact-ai-box ${objectiveApplied ? 'is-accepted' : 'is-pending-acceptance'}`}>
+                    <div className="ai-suggestion-header">
+                      <div className="ai-suggestion-badge">
+                        <Sparkles size={15} />
+                        <span>Learning Objective Suggestion</span>
                       </div>
-
-                      {!objectiveApplied && (
-                        <div className="objective-compulsory-notice">
-                          <AlertCircle size={14} />
-                          <span>
-                            Please click <strong>&ldquo;Accept Lesson Objective&rdquo;</strong> above to unlock Step 4.
-                          </span>
-                        </div>
+                      {objectiveApplied ? (
+                        <span className="objective-status-badge accepted"><Check size={12} /> Accepted</span>
+                      ) : (
+                        <span className="objective-status-badge pending"><AlertCircle size={12} /> Review &amp; accept</span>
                       )}
                     </div>
+                    {!isEditingObjective ? (
+                      <p className="ai-suggestion-text">&ldquo;{targetPerformanceIndicator || aiSuggestedObjective}&rdquo;</p>
+                    ) : (
+                      <textarea
+                        className="inline-objective-input"
+                        value={targetPerformanceIndicator}
+                        onChange={(event) => {
+                          setTargetPerformanceIndicator(event.target.value);
+                          setObjectiveApplied(false);
+                        }}
+                        placeholder="Type a learning objective..."
+                        rows={2}
+                      />
+                    )}
+                    <div className="ai-suggestion-actions">
+                      <button type="button" className={`btn-use-objective ${objectiveApplied ? 'is-used' : 'is-pending'}`} onClick={handleAcceptObjective}>
+                        {objectiveApplied ? <CheckCircle2 size={14} /> : <Check size={14} />}
+                        <span>{objectiveApplied ? 'Objective accepted' : 'Accept objective'}</span>
+                      </button>
+                      <button
+                        type="button"
+                        className="btn-edit-objective"
+                        onClick={() => {
+                          if (!isEditingObjective && !targetPerformanceIndicator) {
+                            setTargetPerformanceIndicator(aiSuggestedObjective);
+                          }
+                          setIsEditingObjective((current) => !current);
+                        }}
+                      >
+                        <Edit3 size={13} />
+                        <span>{isEditingObjective ? 'Close editor' : 'Edit objective'}</span>
+                      </button>
+                    </div>
                   </div>
-                </div>
-              )}
+                )}
+              </div>
             </div>
 
             {/* Step 3 Footer */}
@@ -849,7 +853,7 @@ export default function CurriculumSelector({
               </button>
             </div>
 
-            {!isStep3Valid && selectedIndicatorCode && !objectiveApplied && (
+            {!isStep3Valid && docType === 'learner_notes' && selectedIndicatorCode && !objectiveApplied && (
               <div className="step-action-hint">
                 <AlertCircle size={14} />
                 <span>Accept the <strong>Lesson Objective</strong> above to proceed to Step 4.</span>
@@ -870,7 +874,7 @@ export default function CurriculumSelector({
             <div className="experience-types-grid">
               <div
                 className={`experience-type-card ${docType === 'lesson_plan' ? 'is-active' : ''}`}
-                onClick={() => setDocType('lesson_plan')}
+                onClick={() => handleDocTypeChange('lesson_plan')}
               >
                 <div className="experience-type-icon">
                   <FileText size={22} />
@@ -883,7 +887,7 @@ export default function CurriculumSelector({
 
               <div
                 className={`experience-type-card ${docType === 'learner_notes' ? 'is-active' : ''}`}
-                onClick={() => setDocType('learner_notes')}
+                onClick={() => handleDocTypeChange('learner_notes')}
               >
                 <div className="experience-type-icon">
                   <GraduationCap size={22} />
@@ -901,47 +905,49 @@ export default function CurriculumSelector({
                 <div className="field-card-icon field-card-icon--amber">
                   <Clock size={18} />
                 </div>
-                <span className="field-card-title">Lesson Pacing &amp; Duration</span>
+                <span className="field-card-title">Weekly Plan Pacing</span>
               </div>
 
               <div className="selector-grid">
-                <div className="selector-field">
-                  <label className="selector-label" htmlFor="planner-lesson-scheme">
-                    Lesson in Series
-                  </label>
-                  <div className="select-wrapper">
-                    <FullTextSelect
-                      id="planner-lesson-scheme"
-                      value={`${lessonNumber}/${totalLessons}`}
-                      options={dynamicLessonOptions.map((option) => ({
-                        value: option.value,
-                        label: option.label,
-                      }))}
-                      onChange={(val) => {
-                        const matched = dynamicLessonOptions.find((opt) => opt.value === val);
-                        if (matched) {
-                          setLessonNumber(matched.lessonNumber);
-                          setTotalLessons(matched.totalLessons);
-                          setExemplarScope(matched.exemplarScope || 'single');
-                        } else {
-                          const [lNum, tNum] = val.split('/').map(Number);
-                          setLessonNumber(lNum || 1);
-                          setTotalLessons(tNum || 1);
-                        }
-                      }}
-                      className="curriculum-series-select"
-                    />
+                {docType === 'learner_notes' ? (
+                  <div className="selector-field">
+                    <label className="selector-label" htmlFor="planner-lesson-scheme">
+                      Learner note scope
+                    </label>
+                    <div className="select-wrapper">
+                      <FullTextSelect
+                        id="planner-lesson-scheme"
+                        value={`${lessonNumber}/${totalLessons}`}
+                        options={dynamicLessonOptions.map((option) => ({
+                          value: option.value,
+                          label: option.label,
+                        }))}
+                        onChange={(val) => {
+                          const matched = dynamicLessonOptions.find((option) => option.value === val);
+                          if (matched) {
+                            setLessonNumber(matched.lessonNumber);
+                            setTotalLessons(matched.totalLessons);
+                            setExemplarScope(matched.exemplarScope || 'single');
+                          }
+                        }}
+                        className="curriculum-series-select"
+                      />
+                    </div>
+                    {selectedLessonOption && (
+                      <p className="curriculum-selection-detail" aria-live="polite">
+                        {selectedLessonOption.label}
+                      </p>
+                    )}
                   </div>
-                  {selectedLessonOption && (
-                    <p className="curriculum-selection-detail" aria-live="polite">
-                      {selectedLessonOption.label}
-                    </p>
-                  )}
-                </div>
+                ) : (
+                  <p className="weekly-plan-pacing-hint">
+                    The AI will decide how many complete lessons the selected indicators need. You can assign weekdays and adjust the proposed plan afterward.
+                  </p>
+                )}
 
                 <div className="selector-field">
                   <label className="selector-label" htmlFor="planner-duration">
-                    Duration (Minutes)
+                    Available minutes per lesson
                   </label>
                   <input
                     id="planner-duration"
@@ -953,10 +959,15 @@ export default function CurriculumSelector({
                     onChange={(e) => setDurationMinutes(e.target.value)}
                     className="logistics-input"
                   />
-                  {exemplarScope === 'all' && (
+                  {docType === 'learner_notes' && exemplarScope === 'all' && (
                     <p className="selector-hint">
                       Minutes for EACH exemplar lesson &mdash; total document will run to{' '}
                       {(currentIndicator?.exemplars?.length || 0) * (Number(durationMinutes) || 60)} mins.
+                    </p>
+                  )}
+                  {docType === 'lesson_plan' && (
+                    <p className="selector-hint">
+                      Planned activities may use less than this time. Unused minutes will be shown rather than filled with unnecessary work.
                     </p>
                   )}
                 </div>
@@ -982,7 +993,7 @@ export default function CurriculumSelector({
             <div className="wizard-step-footer step-footer-split mt-4">
               <button type="button" className="btn-wizard-back" onClick={() => goToStep(3)}>
                 <ArrowLeft size={16} />
-                <span>Back to Indicator</span>
+                <span>Back to Indicators</span>
               </button>
               <button
                 type="button"

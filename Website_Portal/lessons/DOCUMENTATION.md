@@ -302,6 +302,40 @@ All routes under `/api/lessons/` (declared in [`lessons/urls.py`](file:///c:/Use
 
 #### `/lessons/generate-plan/` — Request Body
 
+For a teacher-facing **weekly plan**, send the selected indicators from one subject,
+level, and sub-strand in a single bounded request:
+
+```json
+{
+  "weekly_plan": true,
+  "indicator_code": "B5.1.1.1.1",
+  "indicator_codes": ["B5.1.1.1.1", "B5.1.1.2.1"],
+  "subject": "Science",
+  "level": "Basic 5",
+  "mode": "lesson_plan",
+  "week_number": 3,
+  "duration_minutes": 40,
+  "class_size": 35,
+  "teacher_notes": "Optional teaching guidance"
+}
+```
+
+The first entry in `indicator_codes` must match `indicator_code`. The server verifies
+that every selected indicator belongs to the same subject, level, and sub-strand. Weekly
+generation accepts at most 8 indicators, returns at most 5 lessons, and makes one AI
+generation request. Weekly generation is serialized with a non-blocking per-process lock;
+while the Render web process is generating another weekly plan, a new request receives
+`503 Service Unavailable` with `Retry-After: 30` instead of competing for memory. The teacher
+assigns weekday names after generation; class/stream names
+and timetable slots are not part of this contract. Each returned `teaching_days` lesson
+includes its covered indicator codes, complete GES phases, estimated planned duration,
+available duration, and unallocated minutes. Phase/activity estimates must add up to the
+planned duration, which may be less than the available period; the generator must not add
+filler to consume unused time.
+
+The single-indicator request shape remains supported for existing clients and standalone
+learner-note generation:
+
 ```json
 {
   "indicator_code": "B5.1.1.1.1",
@@ -342,19 +376,23 @@ sequenceDiagram
     participant Guards
     participant DB
 
-    Client->>AILessonPlanView: POST /generate-plan/ {indicator_code, ...}
+    Client->>AILessonPlanView: POST /generate-plan/ {indicator_code(s), ...}
     AILessonPlanView->>CurriculumDB: Fetch CurriculumIndicator (with full hierarchy)
     CurriculumDB-->>AILessonPlanView: indicator + strand/sub_strand/content_standard
     AILessonPlanView->>pedagogy.py: resolve_subject_domain(subject.name)
     pedagogy.py-->>AILessonPlanView: domain + directive
     AILessonPlanView->>AIService: generate_chat_json(system_prompt, user_prompt)
     AIService-->>AILessonPlanView: parsed_plan OR error
-    alt AI Failed
-        AILessonPlanView->>Fallback: _build_deterministic_plan()
-        Fallback-->>AILessonPlanView: template-based plan
+    alt Weekly plan requested
+        AILessonPlanView->>AIService: one bounded multi-indicator request
+        AIService-->>AILessonPlanView: weekly lessons
+        AILessonPlanView->>AILessonPlanView: validate coverage, phases and time budgets
+    else Single-indicator request
+        alt AI Failed
+            AILessonPlanView->>Fallback: _build_deterministic_plan()
+            Fallback-->>AILessonPlanView: disclosed template-based plan
+        end
     end
-    AILessonPlanView->>Guards: _guard_learner_notes_block()
-    AILessonPlanView->>Guards: _guard_assessment_and_pacing()
     AILessonPlanView->>DB: GeneratedLessonPlan.objects.create(...)
     DB-->>AILessonPlanView: plan_record with ID
     AILessonPlanView-->>Client: plan payload + plan_id
@@ -446,22 +484,25 @@ teacher's accepted days or edits.
 
 ### 3.9.1 AI-Proposed Teaching Sessions
 
-Regular lesson-plan generation preserves its original top-level `phases` object and also
-returns `teaching_days`. Day 1 points to the same phase content; when the AI recommends a
-multi-session progression, each additional day has its own complete GES Phase 1/2/3,
-performance indicators, materials, focus, and duration. The offline fallback always supplies
-a usable single Day 1.
+Weekly planning treats the selected curriculum scope as **one weekly subject document**.
+The AI groups related/light indicators and exemplars where they fit, splits substantial
+learning only when useful, and proposes the fewest sensible lessons (up to five). Every
+lesson has its own complete Phase 1/2/3, and its `indicator_codes` identify what it covers.
+The server rejects missing indicator coverage, incomplete phases, invalid timings, and
+lessons that exceed the configured available minutes. It does not silently save a partial
+weekly plan or substitute a success-shaped fallback when the AI call fails.
 
-`weekday` starts empty and is assigned by the teacher from a weekday dropdown after generation.
-Weekday choices are independent: sessions may be non-consecutive and more than one session may
-use the same weekday. The teacher can reduce the number of AI-proposed sessions in the plan
-viewer; the full AI proposal remains in the saved plan so the teacher can later restore a
-previously hidden session. The chosen schedule and weekday assignments are included in saved
-plans, print, Word, and plain-text exports.
+`weekday` starts empty and is assigned by the teacher from a weekday dropdown after
+generation. The weekly plan does not collect class/stream names, start/end times, or
+timetable slots. Planned minutes can be lower than the available lesson period; the
+difference is shown as unallocated time rather than padded with unnecessary work. Weekday
+assignments and the complete weekly sequence are saved and included in print, Word, plain-text,
+and Smartboard views.
 
-This is a teaching progression, not exemplar coverage. `exemplar_scope: "all"` continues to use
-the separate `exemplar_lessons` contract described above and is not transformed into teaching
-sessions.
+The earlier single-indicator request path remains available for existing clients. It may
+return AI-proposed `teaching_days` for a meaningful progression of one indicator. That
+legacy path is distinct from the new multi-indicator weekly-plan mode. `exemplar_scope:
+"all"` remains the separate per-exemplar coverage behavior described above.
 
 ---
 

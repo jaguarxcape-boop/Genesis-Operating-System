@@ -104,6 +104,7 @@ export default function SmartboardPresenter({ planData, editor, onClose }) {
   // Multi-Lesson Coverage Support (Lesson 1, Lesson 2, Lesson 3 of the week)
   const exemplarLessons = Array.isArray(planData?.exemplar_lessons) ? planData.exemplar_lessons : [];
   const teachingDays = Array.isArray(planData?.teaching_days) ? planData.teaching_days : [];
+  const weeklyPlanMode = planData?.weekly_plan === true;
   const sessionCount = Number(
     editor?.value?.(
       'lesson_overview.session_count',
@@ -352,7 +353,7 @@ export default function SmartboardPresenter({ planData, editor, onClose }) {
   const slides = [];
 
   const lessonLabel = teachingDaysMode
-    ? `Day ${activeLessonIndex + 1} of ${activeLessons.length}`
+    ? `${weeklyPlanMode ? 'Lesson' : 'Day'} ${activeLessonIndex + 1} of ${activeLessons.length}`
     : hasMultipleLessons
       ? `Lesson ${activeLessonIndex + 1} of ${activeLessons.length}`
     : overview.lesson_label || (overview.total_lessons > 1 ? `Lesson ${overview.lesson_number} of ${overview.total_lessons}` : '');
@@ -361,7 +362,7 @@ export default function SmartboardPresenter({ planData, editor, onClose }) {
   slides.push({
     id: 'overview',
     type: 'overview',
-    tag: lessonLabel ? `${teachingDaysMode ? 'SESSION' : 'LESSON'} TARGETS • ${lessonLabel.toUpperCase()}` : 'LESSON OVERVIEW & TARGETS',
+    tag: lessonLabel ? `${teachingDaysMode ? (weeklyPlanMode ? 'LESSON' : 'SESSION') : 'LESSON'} TARGETS • ${lessonLabel.toUpperCase()}` : 'LESSON OVERVIEW & TARGETS',
     title: displayTopic,
     subtitle: `${meta.subject || overview.subject || 'Subject'} • ${meta.level || overview.level || 'Basic School'} • ${meta.strand_name || 'Strand'}`,
     editableTitle: isEditing ? (
@@ -506,9 +507,13 @@ export default function SmartboardPresenter({ planData, editor, onClose }) {
     slides.push({
       id: 'coverage_agenda',
       type: 'agenda',
-      tag: `${teachingDaysMode ? 'TEACHING SESSION PLAN' : 'WEEKLY SYLLABUS ROADMAP'} • ${activeLessons.length} ${teachingDaysMode ? 'DAYS' : 'LESSONS'}`,
-      title: teachingDaysMode ? 'Proposed Teaching Sessions' : 'Weekly Lesson Plan Overview',
-      subtitle: teachingDaysMode ? 'Select a session to present its teaching sequence' : 'One lesson per official GES curriculum exemplar indicator',
+      tag: `${teachingDaysMode ? (weeklyPlanMode ? 'WEEKLY LESSON PLAN' : 'TEACHING SESSION PLAN') : 'WEEKLY SYLLABUS ROADMAP'} • ${activeLessons.length} ${teachingDaysMode ? (weeklyPlanMode ? 'LESSONS' : 'DAYS') : 'LESSONS'}`,
+      title: teachingDaysMode
+        ? (weeklyPlanMode ? 'Weekly Lesson Sequence' : 'Proposed Teaching Sessions')
+        : 'Weekly Lesson Plan Overview',
+      subtitle: teachingDaysMode
+        ? (weeklyPlanMode ? 'Select a lesson to present its teaching sequence' : 'Select a session to present its teaching sequence')
+        : 'One lesson per official GES curriculum exemplar indicator',
       content: (
         <div className="sb-overview-grid">
           {activeLessons.map((entry, idx) => (
@@ -523,7 +528,7 @@ export default function SmartboardPresenter({ planData, editor, onClose }) {
               title="Click to switch to this lesson"
             >
               <span className="sb-card-label">
-                <Layers size={14} /> {teachingDaysMode ? 'Day' : 'Lesson'} {idx + 1} of {activeLessons.length} {idx === activeLessonIndex ? '(Active)' : ''}
+                <Layers size={14} /> {teachingDaysMode ? (weeklyPlanMode ? 'Lesson' : 'Day') : 'Lesson'} {idx + 1} of {activeLessons.length} {idx === activeLessonIndex ? '(Active)' : ''}
               </span>
               <h4 style={{ margin: '6px 0 10px 0', fontSize: '1.15rem' }}>{entry.title || `Exemplar Lesson ${idx + 1}`}</h4>
               <p className="sb-card-val" style={{ fontSize: '0.95rem', opacity: 0.85 }}>
@@ -1148,9 +1153,9 @@ export default function SmartboardPresenter({ planData, editor, onClose }) {
                     setActiveLessonIndex(idx);
                     setCurrentSlide(0);
                   }}
-                  title={`Present ${teachingDaysMode ? 'Day' : 'Lesson'} ${idx + 1}`}
+                  title={`Present ${teachingDaysMode ? (weeklyPlanMode ? 'Lesson' : 'Day') : 'Lesson'} ${idx + 1}`}
                 >
-                  {teachingDaysMode ? 'Day' : 'Lesson'} {idx + 1}
+                  {teachingDaysMode ? (weeklyPlanMode ? 'Lesson' : 'Day') : 'Lesson'} {idx + 1}
                 </button>
               ))}
             </div>
