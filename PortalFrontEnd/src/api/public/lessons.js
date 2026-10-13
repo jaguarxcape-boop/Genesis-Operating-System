@@ -39,7 +39,7 @@ export async function generateLessonPlanPublic(payload) {
       visitor_id: getPublicLessonVisitorId(),
     }, {
       skipAuth: true,
-      timeoutMs: 30000,
+      timeoutMs: 50000,
     });
   }
   const isCoverage = payload?.exemplar_scope === 'all';

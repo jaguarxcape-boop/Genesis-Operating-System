@@ -325,7 +325,7 @@ that every selected indicator belongs to the same subject, level, and sub-strand
 generation accepts at most 8 indicators and returns at most 5 lessons. The staff UI
 generates an outline, then requests each complete lesson independently, and finally
 submits the results for coverage validation and persistence. Each AI request is capped
-at 22 seconds, and each HTTP request has a 30-second client timeout. The browser stores
+at 50 seconds, and each HTTP request has a 50-second client timeout. The browser stores
 the outline and completed lesson responses in session storage, so retrying resumes at
 the unfinished step rather than repeating successful calls. Finalization performs no
 AI call and rejects a plan unless every selected indicator is covered. Each AI step is

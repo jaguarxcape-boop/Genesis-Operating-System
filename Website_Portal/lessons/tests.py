@@ -338,7 +338,7 @@ class AILessonPlanModeTests(TestCase):
             response = self._generate(**payload, weekly_plan_step='outline')
         self.assertEqual(response.status_code, 200, response.content)
         self.assertEqual(response.json()['weekly_outline'], outline)
-        self.assertEqual(generate.call_args.kwargs['budget_seconds'], 22)
+        self.assertEqual(generate.call_args.kwargs['budget_seconds'], 50)
 
         with patch(
             'lessons.views.AIService.generate_chat_json',
@@ -352,7 +352,7 @@ class AILessonPlanModeTests(TestCase):
             )
         self.assertEqual(response.status_code, 200, response.content)
         self.assertEqual(response.json()['lesson'], lesson)
-        self.assertEqual(generate.call_args.kwargs['budget_seconds'], 22)
+        self.assertEqual(generate.call_args.kwargs['budget_seconds'], 50)
 
         with patch('lessons.views.AIService.generate_chat_json') as generate:
             response = self._generate(

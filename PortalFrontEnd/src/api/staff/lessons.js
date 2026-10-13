@@ -48,7 +48,7 @@ export async function fetchB5ScienceTree() {
  */
 export async function generateLessonPlan(payload) {
   if (payload?.weekly_plan_step) {
-    return await apiPost('/lessons/generate-plan/', payload, { timeoutMs: 30000 });
+    return await apiPost('/lessons/generate-plan/', payload, { timeoutMs: 50000 });
   }
   // Coverage mode writes one full lesson per exemplar, so its output is several
   // times larger than a single lesson: it needs a longer budget before the
