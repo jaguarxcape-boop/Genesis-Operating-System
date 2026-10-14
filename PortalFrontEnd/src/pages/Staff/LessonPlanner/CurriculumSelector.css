@@ -634,6 +634,8 @@
   backdrop-filter: blur(8px);
   -webkit-backdrop-filter: blur(8px);
   cursor: pointer;
+  color: inherit;
+  font: inherit;
   display: flex;
   flex-direction: column;
   gap: 8px;
@@ -686,6 +688,94 @@
   color: var(--color-text-muted, #94a3b8);
   line-height: 1.45;
   margin: 0;
+}
+
+.weekly-content-standard {
+  padding: 12px;
+  border: 1px solid var(--glass-border, rgba(255, 255, 255, 0.1));
+  border-radius: 10px;
+}
+
+.weekly-content-standard + .weekly-content-standard {
+  margin-top: 10px;
+}
+
+.weekly-content-standard h3 {
+  margin: 0 0 8px;
+  color: var(--color-text-primary, #e2e8f0);
+  font-size: 0.82rem;
+}
+
+.weekly-indicator-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 4px 0 10px;
+  color: var(--color-text-muted, #94a3b8);
+  font-size: 0.76rem;
+}
+
+.weekly-indicator-actions > div {
+  display: flex;
+  gap: 8px;
+}
+
+.weekly-indicator-actions button {
+  padding: 5px 9px;
+  color: var(--color-text-primary, #e2e8f0);
+  background: var(--glass-bg, rgba(255, 255, 255, 0.05));
+  border: 1px solid var(--glass-border, rgba(255, 255, 255, 0.12));
+  border-radius: 7px;
+  cursor: pointer;
+}
+
+.weekly-planning-options {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  width: 100%;
+}
+
+.teaching-days-fieldset {
+  min-width: 0;
+  margin: 0;
+  padding: 10px 12px;
+  border: 1px solid var(--glass-border, rgba(255, 255, 255, 0.12));
+  border-radius: 9px;
+}
+
+.teaching-days-fieldset legend {
+  padding: 0 5px;
+  color: var(--color-text-primary, #e2e8f0);
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+
+.teaching-days-options,
+.date-range-inputs {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 14px;
+}
+
+.teaching-days-options label {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  color: var(--color-text-secondary, #cbd5e1);
+  font-size: 0.78rem;
+}
+
+.date-range-inputs .logistics-input {
+  flex: 1 1 140px;
+}
+
+@media (min-width: 900px) {
+  .experience-types-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
 }
 
 /* ──────────────────────────────────────────────────────────────────────────

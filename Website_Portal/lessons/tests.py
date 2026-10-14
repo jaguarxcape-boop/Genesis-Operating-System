@@ -12,6 +12,7 @@ all — came back as the "notes". These tests pin the two distinct artifacts:
 import json
 import re
 from io import StringIO
+from pathlib import Path
 from unittest.mock import patch
 
 from django.contrib.auth import get_user_model
@@ -327,6 +328,12 @@ class AILessonPlanModeTests(TestCase):
             'indicator_codes': [code],
             'subject': self.indicator.content_standard.sub_strand.strand.subject.name,
             'level': self.indicator.content_standard.sub_strand.strand.level.name,
+            'term': 'Term 1',
+            'class_stream': 'Basic 5 Blue',
+            'date_range': {'start': '2026-10-19', 'end': '2026-10-23'},
+            'lesson_count_mode': 'teacher_selected',
+            'lesson_count': 1,
+            'teaching_days': ['Monday'],
             'duration_minutes': 40,
             'class_size': 35,
         }
@@ -337,7 +344,11 @@ class AILessonPlanModeTests(TestCase):
         ) as generate:
             response = self._generate(**payload, weekly_plan_step='outline')
         self.assertEqual(response.status_code, 200, response.content)
-        self.assertEqual(response.json()['weekly_outline'], outline)
+        expected_outline = {
+            **outline,
+            'lessons': [{**outline['lessons'][0], 'weekday': 'Monday'}],
+        }
+        self.assertEqual(response.json()['weekly_outline'], expected_outline)
         self.assertEqual(generate.call_args.kwargs['budget_seconds'], 50)
 
         with patch(
@@ -354,6 +365,125 @@ class AILessonPlanModeTests(TestCase):
         self.assertEqual(response.json()['lesson'], lesson)
         self.assertEqual(generate.call_args.kwargs['budget_seconds'], 50)
 
+        with patch(
+            'lessons.views.AIService.generate_chat_json',
+            return_value=(lesson, None, 'test-provider'),
+        ) as generate:
+            response = self._generate(
+                **payload,
+                weekly_plan_step='lesson',
+                weekly_outline=outline,
+                lesson_index=0,
+            )
+        self.assertEqual(response.status_code, 200, response.content)
+        self.assertEqual(response.json()['lesson'], lesson)
+        self.assertIn(
+            'top-level "lesson" property',
+            generate.call_args.kwargs['prompt'],
+        )
+
+        partial_lesson = {
+            **lesson,
+            'phases': {
+                key: value
+                for key, value in lesson['phases'].items()
+                if key != 'phase_3_reflection'
+            },
+        }
+        with patch(
+            'lessons.views.AIService.generate_chat_json',
+            return_value=({'lesson': partial_lesson}, None, 'test-provider'),
+        ):
+            response = self._generate(
+                **payload,
+                weekly_plan_step='lesson',
+                weekly_outline=outline,
+                lesson_index=0,
+            )
+        self.assertEqual(response.status_code, 200, response.content)
+        self.assertEqual(response.json()['lesson']['missing_phases'], ['phase_3_reflection'])
+        self.assertIn('phase_1_starter', response.json()['lesson']['phases'])
+        self.assertIn('phase_2_main_activities', response.json()['lesson']['phases'])
+        with patch('lessons.views.AIService.generate_chat_json') as generate:
+            incomplete_finalize = self._generate(
+                **payload,
+                weekly_plan_step='finalize',
+                weekly_outline=outline,
+                weekly_lessons=[response.json()['lesson']],
+            )
+        self.assertEqual(incomplete_finalize.status_code, 400)
+        generate.assert_not_called()
+
+        replacement_reflection = lesson['phases']['phase_3_reflection']
+        with patch(
+            'lessons.views.AIService.generate_chat_json',
+            return_value=({'phase': replacement_reflection}, None, 'test-provider'),
+        ) as generate:
+            response = self._generate(
+                **payload,
+                weekly_plan_step='phase',
+                weekly_outline=outline,
+                lesson_index=0,
+                phase_name='phase_3_reflection',
+                weekly_lesson=response.json()['lesson'],
+            )
+        self.assertEqual(response.status_code, 200, response.content)
+        self.assertNotIn('missing_phases', response.json()['lesson'])
+        self.assertEqual(
+            response.json()['lesson']['phases']['phase_1_starter'],
+            lesson['phases']['phase_1_starter'],
+        )
+        self.assertIn('phase_3_reflection', generate.call_args.kwargs['prompt'])
+        self.assertIn('"phase": {"phase_3_reflection"', generate.call_args.kwargs['system_message'])
+
+        partial_main = {
+            **lesson,
+            'phases': {
+                key: value
+                for key, value in lesson['phases'].items()
+                if key not in {
+                    'phase_2_main_activities',
+                    'detailed_student_notes',
+                    'class_exercises',
+                }
+            },
+        }
+        with patch(
+            'lessons.views.AIService.generate_chat_json',
+            return_value=({'lesson': partial_main}, None, 'test-provider'),
+        ):
+            response = self._generate(
+                **payload,
+                weekly_plan_step='lesson',
+                weekly_outline=outline,
+                lesson_index=0,
+            )
+        self.assertEqual(response.status_code, 200, response.content)
+        self.assertEqual(response.json()['lesson']['missing_phases'], ['phase_2_main_activities'])
+        replacement_main = {
+            'phase_2_main_activities': lesson['phases']['phase_2_main_activities'],
+            'detailed_student_notes': lesson['phases']['detailed_student_notes'],
+            'class_exercises': lesson['phases']['class_exercises'],
+        }
+        with patch(
+            'lessons.views.AIService.generate_chat_json',
+            return_value=({'phase': replacement_main}, None, 'test-provider'),
+        ):
+            response = self._generate(
+                **payload,
+                weekly_plan_step='phase',
+                weekly_outline=outline,
+                lesson_index=0,
+                phase_name='phase_2_main_activities',
+                weekly_lesson=response.json()['lesson'],
+            )
+        self.assertEqual(response.status_code, 200, response.content)
+        self.assertNotIn('missing_phases', response.json()['lesson'])
+        self.assertEqual(
+            response.json()['lesson']['phases']['phase_1_starter'],
+            lesson['phases']['phase_1_starter'],
+        )
+
         with patch('lessons.views.AIService.generate_chat_json') as generate:
             response = self._generate(
                 **payload,
@@ -363,8 +493,213 @@ class AILessonPlanModeTests(TestCase):
             )
         self.assertEqual(response.status_code, 200, response.content)
         self.assertEqual(response.json()['teaching_days'][0]['indicator_codes'], [code])
+        self.assertEqual(response.json()['teaching_days'][0]['weekday'], 'Monday')
+        self.assertEqual(response.json()['artifact_type'], 'weekly_lesson_plan')
+        metadata = response.json()['curriculum_metadata']
+        self.assertEqual(metadata['term'], 'Term 1')
+        self.assertEqual(metadata['class_stream'], 'Basic 5 Blue')
+        self.assertEqual(metadata['school_name'], self.school.name)
+        self.assertEqual(metadata['teacher_name'], self.teacher.get_username())
+        self.assertEqual(metadata['date_range'], payload['date_range'])
+        self.assertEqual(metadata['teaching_days'], ['Monday'])
+        self.assertEqual(metadata['lesson_count_mode'], 'teacher_selected')
+        self.assertEqual(metadata['requested_lesson_count'], 1)
         self.assertIsNotNone(response.json()['plan_id'])
         generate.assert_not_called()
+
+    def test_weekly_plan_rejects_invalid_lesson_counts_and_weekdays_before_ai(self):
+        cases = (
+            {'lesson_count_mode': 'teacher_selected', 'lesson_count': 6},
+            {'lesson_count_mode': 'teacher_selected', 'lesson_count': 2, 'teaching_days': ['Monday']},
+            {'lesson_count_mode': 'ai_decide', 'teaching_days': ['Funday']},
+            {'lesson_count_mode': 'ai_decide', 'teaching_days': ['Monday', 'Monday']},
+        )
+        for extra in cases:
+            with self.subTest(extra=extra):
+                with patch('lessons.views.AIService.generate_chat_json') as generate:
+                    response = self._generate(
+                        weekly_plan=True,
+                        indicator_codes=[self.indicator.code],
+                        duration_minutes=40,
+                        class_size=35,
+                        **extra,
+                    )
+                self.assertEqual(response.status_code, 400, response.content)
+                generate.assert_not_called()
+
+    def test_weekly_plan_requires_the_teacher_selected_outline_count(self):
+        code = self.indicator.code
+        outline = {
+            'title': 'Living Things',
+            'lessons': [
+                {
+                    'title': f'Lesson {index}: Classify living things',
+                    'focus': f'Use life processes in lesson {index}.',
+                    'indicator_codes': [code],
+                    'performance_indicators': [f'Learners classify examples in lesson {index}.'],
+                }
+                for index in range(1, 3)
+            ],
+        }
+        with patch(
+            'lessons.views.AIService.generate_chat_json',
+            return_value=(outline, None, 'test-provider'),
+        ) as generate:
+            response = self._generate(
+                weekly_plan=True,
+                weekly_plan_step='outline',
+                indicator_codes=[code],
+                lesson_count_mode='teacher_selected',
+                lesson_count=3,
+                duration_minutes=40,
+                class_size=35,
+            )
+
+        self.assertEqual(response.status_code, 502)
+        self.assertIn('exactly 3 lessons', response.json()['error'])
+        self.assertIn('Create exactly 3 lessons', generate.call_args.kwargs['system_message'])
+
+    def test_weekly_plan_rejects_invalid_teacher_context(self):
+        for extra in (
+            {'date_range': {'start': '2026-10-24', 'end': '2026-10-19'}},
+            {'date_range': {'start': '2026-02-30', 'end': '2026-03-02'}},
+            {'term': 'T' * 81},
+            {'class_stream': 'B' * 81},
+        ):
+            with self.subTest(extra=extra):
+                with patch('lessons.views.AIService.generate_chat_json') as generate:
+                    response = self._generate(
+                        weekly_plan=True,
+                        indicator_codes=[self.indicator.code],
+                        duration_minutes=40,
+                        class_size=35,
+                        **extra,
+                    )
+                self.assertEqual(response.status_code, 400, response.content)
+                generate.assert_not_called()
+
+    def test_weekly_plan_does_not_accept_learner_notes_mode(self):
+        response = self._generate(
+            weekly_plan=True,
+            mode='learner_notes',
+            indicator_codes=[self.indicator.code],
+            duration_minutes=40,
+            class_size=35,
+        )
+
+        self.assertEqual(response.status_code, 400, response.content)
+        self.assertIn('not learner notes', response.json()['error'])
+
+    def test_catalog_excludes_early_years_and_tree_handles_empty_standards(self):
+        subject = self.indicator.content_standard.sub_strand.strand.subject
+        creche = CurriculumLevel.objects.create(name='Creche')
+        nursery = CurriculumLevel.objects.create(name='Nursery 1')
+        for level in (creche, nursery):
+            strand = CurriculumStrand.objects.create(
+                subject=subject,
+                level=level,
+                code=f'TEST-{level.name}',
+                name='Excluded planner level',
+            )
+            sub_strand = CurriculumSubStrand.objects.create(
+                strand=strand,
+                code=f'TEST-{level.name}-1',
+                name='Empty indicator scope',
+            )
+            CurriculumContentStandard.objects.create(
+                sub_strand=sub_strand,
+                code=f'TEST-{level.name}-1-1',
+                description='A standard without indicators.',
+            )
+
+        empty_standard = CurriculumContentStandard.objects.create(
+            sub_strand=self.indicator.content_standard.sub_strand,
+            code='TEST-EMPTY-INDICATORS',
+            description='A standard without indicators.',
+        )
+        self.indicator.nb_alerts = ['Use safe classroom materials.']
+        self.indicator.projects = ['Create a simple class model.']
+        self.indicator.save(update_fields=['nb_alerts', 'projects'])
+
+        catalog = self.client.get('/api/lessons/catalog/').json()
+        self.assertNotIn('Creche', catalog['levels'])
+        self.assertNotIn('Nursery 1', catalog['levels'])
+        tree_response = self.client.get(
+            '/api/lessons/tree/?subject=Science&level=Basic%205'
+        )
+        self.assertEqual(tree_response.status_code, 200, tree_response.content)
+        tree = tree_response.json()
+
+        def find_node(nodes, code):
+            for node in nodes:
+                if node.get('code') == code:
+                    return node
+                for key in ('sub_strands', 'content_standards'):
+                    found = find_node(node.get(key, []), code)
+                    if found:
+                        return found
+            return None
+
+        found_standard = find_node(tree['strands'], empty_standard.code)
+        self.assertIsNotNone(found_standard)
+        self.assertEqual(found_standard['indicators'], [])
+        found_indicator = find_node(
+            tree['strands'],
+            self.indicator.content_standard.code,
+        )
+        api_indicator = next(
+            item for item in found_indicator['indicators']
+            if item['code'] == self.indicator.code
+        )
+        self.assertEqual(api_indicator['nb_alerts'], self.indicator.nb_alerts)
+        self.assertEqual(api_indicator['projects'], self.indicator.projects)
+
+        excluded_tree = self.client.get(
+            '/api/lessons/tree/?subject=Science&level=Creche'
+        ).json()
+        self.assertEqual(excluded_tree['strands'], [])
+
+    def test_curriculum_source_has_well_formed_english_hierarchy(self):
+        data_dir = Path(__file__).parent / 'data' / 'curriculum' / 'upper-primary' / 'english-language'
+
+        def find_node(node, code):
+            if isinstance(node, dict):
+                if node.get('code') == code:
+                    return node
+                for value in node.values():
+                    found = find_node(value, code)
+                    if found:
+                        return found
+            elif isinstance(node, list):
+                for value in node:
+                    found = find_node(value, code)
+                    if found:
+                        return found
+            return None
+
+        basic_four = json.loads((data_dir / 'basic-four.curriculum.json').read_text(encoding='utf-8-sig'))
+        content_standard = find_node(basic_four, 'B4.4.11.2')
+        self.assertIsNotNone(content_standard)
+        self.assertTrue(content_standard.get('indicators'))
+        self.assertEqual(content_standard['indicators'][0]['code'], 'B4.4.11.2.1')
+
+        basic_six = json.loads((data_dir / 'basic-6.curriculum.json').read_text(encoding='utf-8-sig'))
+        letter_writing = find_node(basic_six, 'B6.4.15')
+        self.assertIsNotNone(letter_writing)
+        descendants = []
+
+        def collect_indicators(node):
+            if isinstance(node, dict):
+                descendants.extend(node.get('indicators', []))
+                for value in node.values():
+                    collect_indicators(value)
+            elif isinstance(node, list):
+                for value in node:
+                    collect_indicators(value)
+
+        collect_indicators(letter_writing)
+        self.assertTrue(descendants)
+        self.assertTrue(all(item.get('code') and item.get('description', '').strip() for item in descendants))
 
     def test_weekly_plan_rejects_incomplete_indicator_coverage(self):
         indicators = list(

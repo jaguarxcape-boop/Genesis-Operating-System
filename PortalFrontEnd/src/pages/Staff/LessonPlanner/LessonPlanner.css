@@ -1332,6 +1332,126 @@
 
 .sk-step--spin svg { animation: lessonPlannerSpin 1s linear infinite; }
 
+.weekly-generation-results {
+  width: min(100%, 880px);
+  text-align: left;
+}
+
+.weekly-generation-results > h4 {
+  margin: 0 0 var(--spacing-md, 16px);
+  color: var(--color-text-primary, #f8fafc);
+}
+
+.weekly-generation-disclaimer {
+  margin: 0 0 var(--spacing-md, 16px);
+  color: var(--color-text-muted, #94a3b8);
+  font-size: 0.875rem;
+}
+
+.weekly-generation-lesson-list {
+  display: grid;
+  gap: var(--spacing-md, 16px);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.weekly-generation-lesson {
+  overflow: hidden;
+  border: 1px solid var(--glass-border, rgba(255, 255, 255, 0.12));
+  border-radius: var(--radius-md, 12px);
+  background: var(--glass-bg, rgba(255, 255, 255, 0.03));
+}
+
+.weekly-generation-lesson.is-complete {
+  border-color: rgba(16, 185, 129, 0.45);
+}
+
+.weekly-generation-lesson.needs-retry {
+  border-color: rgba(248, 113, 113, 0.55);
+}
+
+.weekly-generation-lesson-heading {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--spacing-md, 16px);
+  padding: var(--spacing-md, 16px);
+}
+
+.weekly-generation-lesson-heading strong,
+.weekly-generation-lesson-heading p,
+.weekly-generation-lesson-heading small {
+  color: var(--color-text-primary, #f8fafc);
+}
+
+.weekly-generation-lesson-heading p {
+  margin: var(--spacing-xs, 4px) 0;
+}
+
+.weekly-generation-lesson-heading small {
+  color: var(--color-text-muted, #94a3b8);
+}
+
+.weekly-generation-status {
+  flex: 0 0 auto;
+  padding: 4px 9px;
+  border-radius: var(--radius-full, 9999px);
+  background: rgba(255, 255, 255, 0.08);
+  color: var(--color-text-primary, #f8fafc);
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+
+.is-complete .weekly-generation-status {
+  background: rgba(16, 185, 129, 0.15);
+  color: #34d399;
+}
+
+.needs-retry .weekly-generation-status {
+  background: rgba(248, 113, 113, 0.15);
+  color: #fca5a5;
+}
+
+.weekly-generation-lesson-content {
+  padding: 0 var(--spacing-md, 16px) var(--spacing-md, 16px);
+  color: var(--color-text-primary, #f8fafc);
+}
+
+.weekly-generation-lesson-content h5 {
+  margin: var(--spacing-md, 16px) 0 var(--spacing-xs, 4px);
+  color: var(--planner-gold, #d4a017);
+}
+
+.weekly-generation-lesson-content p {
+  margin: var(--spacing-xs, 4px) 0;
+}
+
+.weekly-generation-lesson-content li {
+  margin-bottom: var(--spacing-xs, 4px);
+}
+
+.weekly-generation-phase-retries {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--spacing-sm, 8px);
+  margin-top: var(--spacing-md, 16px);
+}
+
+.weekly-generation-phase-retries > strong {
+  margin-right: var(--spacing-xs, 4px);
+}
+
+.weekly-generation-phase-retries .btn-generate {
+  padding: 7px 12px;
+  font-size: 0.8125rem;
+}
+
+.weekly-generation-results > .btn-generate {
+  margin-top: var(--spacing-md, 16px);
+}
+
 /* Motion preference: honour reduced-motion for the whole module. */
 @media (prefers-reduced-motion: reduce) {
   .lesson-planner-page,

@@ -644,6 +644,8 @@ class Command(BaseCommand):
                                     ind_dict.get('subject_specific_practices')
                                 ),
                                 'exemplars': self._clean_strings(ind_dict.get('exemplars')),
+                                'nb_alerts': self._clean_strings(ind_dict.get('nb_alerts')),
+                                'projects': self._clean_strings(ind_dict.get('projects')),
                             },
                         )
                         counts['indicators'] += 1

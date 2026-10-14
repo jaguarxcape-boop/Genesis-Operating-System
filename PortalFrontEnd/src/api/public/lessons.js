@@ -28,8 +28,12 @@ export async function fetchCurriculumTree({ subject = 'Science', level = 'Basic 
 
 /**
  * Generate a new structured NaCCA document via AI (unauthenticated & rate limited).
- * @param {object} payload - { indicator_code, mode, week_number, duration_minutes,
- *   class_size, teacher_notes, exemplar_scope }
+ * @param {object} payload - Single-indicator fields, or weekly-plan context:
+ *   { weekly_plan, mode, subject, level, term, class_stream, week_number,
+ *   date_range, lesson_count_mode, lesson_count, teaching_days,
+ *   indicator_code, indicator_codes, duration_minutes, class_size, teacher_notes }.
+ *   Weekly plans support 1–5 lessons and at most 8 indicators from one sub-strand.
+ *   `exemplar_scope: 'all'` requests a separate Coverage Plan.
  * @returns {Promise<object>} - Structured document (includes doc_type)
  */
 export async function generateLessonPlanPublic(payload) {
@@ -39,7 +43,7 @@ export async function generateLessonPlanPublic(payload) {
       visitor_id: getPublicLessonVisitorId(),
     }, {
       skipAuth: true,
-      timeoutMs: 50000,
+      timeoutMs: 6000000,
     });
   }
   const isCoverage = payload?.exemplar_scope === 'all';

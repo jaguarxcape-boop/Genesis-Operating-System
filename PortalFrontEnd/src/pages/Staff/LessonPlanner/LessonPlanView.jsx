@@ -1,32 +1,5 @@
 import React, { useState } from 'react';
-import {
-  Printer,
-  Copy,
-  Check,
-  ArrowLeft,
-  BookOpen,
-  Sparkles,
-  BookmarkCheck,
-  Pencil,
-  Save,
-  Undo2,
-  RotateCcw,
-  FileDown,
-  Loader2,
-  AlertTriangle,
-  List,
-  ListOrdered,
-  AlignLeft,
-  Tv,
-  Globe,
-  Lock,
-  Share2,
-  X,
-  Zap,
-} from 'lucide-react';
-
-import RichText from './RichText.jsx';
-import RichTextEditor, { RichListField } from './RichTextEditor';
+import { ArrowLeft, Loader2, Zap } from 'lucide-react';
 import usePlanEditor from './usePlanEditor';
 import {
   buildPlanFilename,
@@ -37,6 +10,11 @@ import {
 } from './wordExport';
 import { richHtmlToPlainText, noteToPlainText } from './richText';
 import SmartboardPresenter from './SmartboardPresenter';
+import {
+  BoardNote, DocumentToolbar, EditableBlock, EditableDate, EditableList,
+  EditorActionDock, EditorNotice,
+} from './components/PlanDocumentControls';
+import { normaliseKeyWords, toList, toTextList } from './planViewUtils';
 
 // Render audit: the sheet was walked for values that can arrive as objects or
 // numbers from the model, or from an older payload. Payload lists are coerced
@@ -44,21 +22,6 @@ import SmartboardPresenter from './SmartboardPresenter';
 // their shape-aware consumers, dates go through `formatSheetDate`, and paragraph
 // joins use explicit separators — so the sheet can no longer print
 // `[object Object]` or `Invalid Date` on a teacher's document.
-
-/** Formats an ISO-ish date for the printed sheet. Invalid input prints blank. */
-const formatSheetDate = (value) => {
-  if (!value) return '';
-  const date = value instanceof Date ? value : new Date(value);
-  if (Number.isNaN(date.getTime())) return '';
-  return date.toLocaleDateString('en-GB');
-};
-
-const formatDateInput = (value) => {
-  const text = String(value || '').trim();
-  if (/^\d{4}-\d{2}-\d{2}$/.test(text)) return text;
-  const date = new Date(text);
-  return Number.isNaN(date.getTime()) ? '' : date.toISOString().slice(0, 10);
-};
 
 const TEACHING_WEEKDAYS = [
   'Monday',
@@ -74,30 +37,6 @@ const planExportFilename = (planData, editor, documentType, extension) => {
   const fallbackDate = planData?.lesson_overview?.date || planData?.created_on || '';
   const date = richHtmlToPlainText(editor.value('lesson_overview.date', fallbackDate));
   return buildPlanFilename({ planData, documentType, date, extension });
-};
-
-/**
- * Normalises a plan field that may be a list or a single string into an array,
- * with structured values preserved for shape-aware readers.
- *
- * `homework_or_project` was stored as one string before the NaCCA engine began
- * returning separate class-exercise and homework lists. Scalars are rendered
- * through `toTextList`; model-shaped objects (keyword entries, note sections)
- * stay untouched here for their structured consumers.
- */
-const toList = (value) => {
-  if (!value) return [];
-  return Array.isArray(value) ? value : [value];
-};
-
-/** Printable strings only: numbers/booleans coerce, objects (except Dates) do not print. */
-const toTextList = (value) => {
-  const items = Array.isArray(value) ? value : [value];
-  return items
-    .filter((item) => item !== null && item !== undefined)
-    .filter((item) => typeof item !== 'object' || item instanceof Date)
-    .map((item) => String(item).trim())
-    .filter((item) => item.length > 0);
 };
 
 const joinList = (items, separator) => toTextList(items).join(separator);
@@ -128,543 +67,6 @@ const formatEditedAt = (value) => {
     minute: '2-digit',
   });
 };
-
-/** Screen-only banner for save results and refusals. */
-function EditorNotice({ notice, onDismiss }) {
-  if (!notice) return null;
-  return (
-    <div className={`editor-notice editor-notice--${notice.tone} no-print`} role="status">
-      {notice.tone === 'error' || notice.tone === 'warning' ? (
-        <AlertTriangle size={16} />
-      ) : (
-        <Check size={16} />
-      )}
-      <span>{notice.message}</span>
-      <button type="button" className="editor-notice-dismiss" onClick={onDismiss} aria-label="Dismiss message">
-        ×
-      </button>
-    </div>
-  );
-}
-
-/**
- * One editable field on a sheet: the document's own markup when read-only, a
- * rich-text field while editing.
- *
- * Every editable value on both artifacts goes through here, so a field cannot be
- * editable on one sheet and frozen on the other.
- */
-function EditableBlock({
-  editor,
-  path,
-  fallback = '',
-  label,
-  paragraphClass = 'learner-note-line',
-  listClass = 'learner-note-points',
-  multiline = true,
-  editorClassName = '',
-  formatActionList = false,
-}) {
-  const value = editor.value(path, fallback);
-
-  if (editor.editing && editor.canEdit(path)) {
-    return (
-      <RichTextEditor
-        value={value}
-        onChange={(html) => editor.setValue(path, html)}
-        label={label}
-        multiline={multiline}
-        className={editorClassName}
-      />
-    );
-  }
-
-  const isActivity = formatActionList || paragraphClass === 'activity-text';
-  return (
-    <RichText
-      value={value}
-      paragraphClass={paragraphClass}
-      listClass={isActivity ? 'activity-action-list' : listClass}
-      formatActionList={isActivity}
-    />
-  );
-}
-
-/**
- * One editable list on a sheet: add, reword and remove items while editing.
- *
- * Readers keep the sheet's list typography; writers get the add/remove buttons a
- * word processor would give them.
- */
-function EditableList({
-  editor,
-  path,
-  fallback = [],
-  label,
-  ordered = true,
-  listClass = 'exercises-list',
-  paragraphClass = 'learner-note-line',
-  emptyLabel = '',
-  itemClassName = '',
-}) {
-  const items = editor.list(path, fallback);
-  const ListTag = ordered ? 'ol' : 'ul';
-
-  if (editor.editing && editor.canEdit(path)) {
-    return (
-      <RichListField
-        items={items}
-        onChange={(next) => editor.setList(path, next)}
-        label={label}
-        ordered={ordered}
-        addLabel={`Add ${label.toLowerCase()}`}
-      />
-    );
-  }
-
-  if (!items.length) return emptyLabel ? <span>{emptyLabel}</span> : null;
-
-  return (
-    <ListTag className={listClass}>
-      {items.map((item, index) => (
-        <li key={index} className={itemClassName}>
-          <RichText value={item} paragraphClass={paragraphClass} listClass={listClass} />
-        </li>
-      ))}
-    </ListTag>
-  );
-}
-
-function EditableDate({ editor, path, fallback = '', label }) {
-  const value = richHtmlToPlainText(editor.value(path, fallback));
-
-  if (editor.editing && editor.canEdit(path)) {
-    return (
-      <>
-        <input
-          className="lesson-date-input no-print"
-          type="date"
-          value={formatDateInput(value)}
-          onChange={(event) => editor.setValue(path, event.target.value)}
-          aria-label={label}
-        />
-        <span className="date-print-value">{formatSheetDate(value) || '________'}</span>
-      </>
-    );
-  }
-
-  return formatSheetDate(value) || '________';
-}
-
-/** The three shapes a note section can take, as a segmented control. */
-const NOTE_KIND_OPTIONS = [
-  { kind: 'steps', label: 'Numbered steps', Icon: ListOrdered },
-  { kind: 'bullets', label: 'Bullet points', Icon: List },
-  { kind: 'paragraph', label: 'Paragraph', Icon: AlignLeft },
-];
-
-/** One section's points, in the style its `kind` names. */
-function NotePoints({ section, paragraphClass = 'learner-note-line', listClass = 'learner-note-points' }) {
-  const points = toList(section?.points);
-  if (!points.length) return null;
-  const textPoints = toTextList(points);
-  if (!textPoints.length) return null;
-
-  if (section.kind === 'steps' || section.kind === 'bullets') {
-    const ListTag = section.kind === 'steps' ? 'ol' : 'ul';
-    return (
-      <ListTag className={listClass}>
-        {textPoints.map((point, index) => (
-          <li key={index}>
-            <RichText value={point} paragraphClass={paragraphClass} listClass={listClass} />
-          </li>
-        ))}
-      </ListTag>
-    );
-  }
-
-  return <RichText value={textPoints.join(' ')} paragraphClass={paragraphClass} listClass={listClass} />;
-}
-
-/**
- * The board note: a bold title over sections, each a heading and a kind-aware list.
- *
- * The structure comes from the payload rather than from markdown, so a procedure
- * prints as numbered steps and facts as bullets — and because the kind is data,
- * adding or removing a step while editing renumbers it for free.
- */
-function BoardNote({ editor, path, label }) {
-  const value = editor.note(path);
-  const editable = editor.editing && editor.canEdit(path);
-
-  if (!editable) {
-    if (!value.title && !value.sections.length) return null;
-    return (
-      <div className="board-note">
-        {value.title && <p className="learner-note-title">{value.title}</p>}
-        {value.sections.map((section, index) => (
-          <div key={index} className="learner-note-section">
-            {section.heading && <p className="learner-note-heading">{section.heading}</p>}
-            <NotePoints section={section} />
-          </div>
-        ))}
-      </div>
-    );
-  }
-
-  const update = (next) => editor.setNote(path, next);
-  const setSection = (index, patch) =>
-    update({
-      ...value,
-      sections: value.sections.map((section, sectionIndex) =>
-        sectionIndex === index ? { ...section, ...patch } : section,
-      ),
-    });
-
-  return (
-    <div className="board-note">
-      <RichTextEditor
-        value={value.title}
-        onChange={(title) => update({ ...value, title })}
-        label={`${label} title`}
-        multiline={false}
-        placeholder="Note title (prints bold)"
-        className="rt-editor-wrap--heading"
-      />
-
-      {value.sections.map((section, index) => (
-        <div key={index} className="learner-note-section">
-          {/* The heading is content — it prints. Only the style controls are chrome. */}
-          <RichTextEditor
-            value={section.heading}
-            onChange={(heading) => setSection(index, { heading })}
-            label={`Section ${index + 1} heading`}
-            multiline={false}
-            placeholder="Section heading (prints bold)"
-            className="rt-editor-wrap--heading"
-          />
-
-          <div
-            className="note-section-header no-print"
-            role="toolbar"
-            aria-label={`Section ${index + 1} controls`}
-            data-editor-chrome="true"
-          >
-            <div
-              className="note-kind-switch"
-              role="radiogroup"
-              aria-label={`Section ${index + 1} list style`}
-            >
-              {NOTE_KIND_OPTIONS.map(({ kind, label: kindLabel, Icon }) => (
-                <button
-                  key={kind}
-                  type="button"
-                  role="radio"
-                  aria-checked={section.kind === kind}
-                  className={`note-kind-option${section.kind === kind ? ' is-active' : ''}`}
-                  title={kindLabel}
-                  onMouseDown={(event) => event.preventDefault()}
-                  onClick={() => setSection(index, { kind })}
-                >
-                  <Icon size={14} />
-                </button>
-              ))}
-            </div>
-
-            <button
-              type="button"
-              className="rt-list-remove"
-              title={`Remove section ${index + 1}`}
-              aria-label={`Remove section ${index + 1}`}
-              onMouseDown={(event) => event.preventDefault()}
-              onClick={() =>
-                update({ ...value, sections: value.sections.filter((_s, i) => i !== index) })
-              }
-            >
-              ×
-            </button>
-          </div>
-
-          <RichListField
-            items={section.points || []}
-            onChange={(points) => setSection(index, { points })}
-            label={`Section ${index + 1} point`}
-            ordered={section.kind === 'steps'}
-            addLabel="Add point"
-          />
-        </div>
-      ))}
-
-      <button
-        type="button"
-        className="rt-list-add no-print"
-        data-editor-chrome="true"
-        onMouseDown={(event) => event.preventDefault()}
-        onClick={() =>
-          update({
-            ...value,
-            sections: [...value.sections, { heading: '', kind: 'bullets', points: [] }],
-          })
-        }
-      >
-        + <span>Add section</span>
-      </button>
-    </div>
-  );
-}
-
-/**
- * Normalises the AI's `key_words` payload into `{ term, meaning }` objects.
- * The learner-notes schema asks for objects, but older/looser model output can
- * return plain strings, so both shapes are accepted.
- */
-const normaliseKeyWords = (value) => {
-  return toList(value)
-    .map((item) => {
-      if (item && typeof item === 'object') {
-        const term = String(item.term || item.word || '').trim();
-        const meaning = String(item.meaning || item.definition || '').trim();
-        if (!term && !meaning) return null;
-        return { term: term || meaning, meaning: term ? meaning : '' };
-      }
-      const term = String(item || '').trim();
-      return term ? { term, meaning: '' } : null;
-    })
-    .filter(Boolean);
-};
-
-/**
- * Shared screen-only action toolbar used by both the GES lesson plan and the
- * learner-notes document, so the two sheets cannot drift apart.
- *
- * Editing lives here rather than in each sheet: save, discard and revert, plus
- * Word-shaped export, behave identically for both artifacts.
- */
-function DocumentToolbar({
-  onBack,
-  planId,
-  isAiGenerated,
-  copied,
-  copiedForWord,
-  onCopy,
-  onCopyForWord,
-  onDownloadWord,
-  onPrint,
-  onLaunchSmartboard,
-  isPublished,
-  onTogglePublish,
-  backLabel,
-  editor,
-}) {
-  const busy = editor.saving;
-  // Printing an unsaved draft would put a document in a teacher's hands that the
-  // school's record does not contain, so print waits for the save.
-  const printBlocked = editor.editing && editor.dirty;
-
-  return (
-    <div className="no-print lesson-toolbar">
-      <button type="button" onClick={onBack} className="btn-toolbar btn-toolbar--ghost">
-        <ArrowLeft size={16} />
-        <span>{backLabel || 'New Lesson Note'}</span>
-      </button>
-
-      <div className="toolbar-info">
-        {planId && (
-          <span className="plan-id-tag">
-            <BookmarkCheck size={14} className="text-emerald" /> Plan #{planId} Saved
-          </span>
-        )}
-        {isAiGenerated ? (
-          <span className="ai-status-badge live">
-            <Sparkles size={12} /> AI Synthesized
-          </span>
-        ) : (
-          <span className="ai-status-badge fallback">
-            <BookOpen size={12} /> NaCCA Authority Grounded
-          </span>
-        )}
-        {editor.editedCount > 0 && (
-          <span className="ai-status-badge edited">
-            <Pencil size={12} /> Edited ({editor.editedCount})
-          </span>
-        )}
-        {editor.editing && editor.dirty && (
-          <span className="editor-dirty-tag">Unsaved changes</span>
-        )}
-      </div>
-
-      <div className="toolbar-actions">
-        {onLaunchSmartboard && (
-          <button
-            type="button"
-            onClick={onLaunchSmartboard}
-            className="btn-toolbar btn-toolbar--primary"
-            style={{ background: '#d4a017', color: '#0f172a', borderColor: '#d4a017' }}
-            title="Launch interactive full-screen Smartboard slide deck for classroom presentation."
-          >
-            <Tv size={16} />
-            <span>Smartboard Deck</span>
-          </button>
-        )}
-
-        {onTogglePublish && (
-          <button
-            type="button"
-            onClick={onTogglePublish}
-            className={`btn-toolbar ${isPublished ? 'btn-toolbar--neutral' : 'btn-toolbar--ghost'}`}
-            title={isPublished ? 'Currently published to Student Portal' : 'Draft only — click to publish to Student Portal'}
-          >
-            {isPublished ? <Globe size={16} className="text-emerald" /> : <Lock size={16} />}
-            <span>{isPublished ? 'Published to Portal' : 'Publish to Portal'}</span>
-          </button>
-        )}
-
-        {!editor.editing && editor.editedCount > 0 && (
-          <button
-            type="button"
-            onClick={editor.reset}
-            className="btn-toolbar btn-toolbar--ghost"
-            disabled={busy}
-            title="Remove every edit and print the generated text again."
-          >
-            <RotateCcw size={16} />
-            <span>Revert to AI text</span>
-          </button>
-        )}
-
-        <button
-          type="button"
-          onClick={onCopy}
-          className="btn-toolbar btn-toolbar--neutral"
-          disabled={editor.editing}
-        >
-          {copied ? <Check size={16} className="text-emerald" /> : <Copy size={16} />}
-          <span>{copied ? 'Copied!' : 'Copy Text'}</span>
-        </button>
-
-        <button
-          type="button"
-          onClick={onCopyForWord}
-          className="btn-toolbar btn-toolbar--neutral"
-          disabled={editor.editing}
-          title="Copy with tables and emphasis, so a paste into Word keeps its layout."
-        >
-          {copiedForWord ? <Check size={16} className="text-emerald" /> : <Copy size={16} />}
-          <span>{copiedForWord ? 'Copied for Word!' : 'Copy for Word'}</span>
-        </button>
-
-        <button
-          type="button"
-          onClick={onDownloadWord}
-          className="btn-toolbar btn-toolbar--neutral"
-          disabled={editor.editing}
-          title="Download this note as a .docx you can keep editing in Word."
-        >
-          <FileDown size={16} />
-          <span>Download DOCX</span>
-        </button>
-
-        <button
-          type="button"
-          onClick={onPrint}
-          className="btn-toolbar btn-toolbar--primary"
-          disabled={printBlocked}
-          title={printBlocked ? 'Save or discard your changes before printing.' : undefined}
-        >
-          <Printer size={16} />
-          <span>Print / Save as PDF</span>
-        </button>
-      </div>
-    </div>
-  );
-}
-
-function EditorActionDock({ editor, planId, onShare, content }) {
-  const busy = editor.saving;
-  const [sharing, setSharing] = useState(false);
-  const [shareMessage, setShareMessage] = useState('');
-
-  const handleShare = async () => {
-    setSharing(true);
-    setShareMessage('');
-    try {
-      const result = await onShare();
-      if (result === 'downloaded') {
-        setShareMessage('File sharing is unavailable. The DOCX was downloaded; attach it to your message.');
-      }
-    } catch (error) {
-      if (error?.name !== 'AbortError') {
-        setShareMessage(error?.message || 'Could not share this document.');
-      }
-    } finally {
-      setSharing(false);
-    }
-  };
-
-  return (
-    <div className="editor-action-group no-print">
-      <div className="editor-action-dock" aria-label="Lesson plan editing actions">
-        {editor.editing ? (
-          <>
-            <span className="editor-dock-status">
-              {editor.dirty ? 'Unsaved changes' : 'Editing'}
-            </span>
-            <button
-              type="button"
-              onClick={editor.discard}
-              className="btn-toolbar btn-toolbar--ghost"
-              disabled={busy}
-            >
-              <Undo2 size={16} />
-              <span>Cancel</span>
-            </button>
-            <button
-              type="button"
-              onClick={editor.save}
-              className="btn-toolbar btn-toolbar--primary"
-              disabled={busy || !editor.dirty}
-            >
-              {busy ? <Loader2 size={16} className="spin-icon" /> : <Save size={16} />}
-              <span>{busy ? 'Saving...' : 'Save changes'}</span>
-            </button>
-          </>
-        ) : (
-          <>
-            <button
-              type="button"
-              onClick={handleShare}
-              className="btn-toolbar btn-toolbar--neutral"
-              disabled={sharing || !onShare}
-              title="Share the plan as a DOCX file, or download it to attach manually."
-            >
-              {sharing ? <Loader2 size={16} className="spin-icon" /> : <Share2 size={16} />}
-              <span>{sharing ? 'Preparing...' : 'Share document'}</span>
-            </button>
-            <button
-              type="button"
-              onClick={editor.begin}
-              className="btn-toolbar btn-toolbar--primary"
-              disabled={!planId}
-              title={planId ? 'Edit this note' : 'This note has no saved record to edit yet.'}
-            >
-              <Pencil size={16} />
-              <span>Edit</span>
-            </button>
-            {shareMessage && (
-              <div className="editor-share-status" role="status">
-                <span>{shareMessage}</span>
-                <button type="button" onClick={() => setShareMessage('')} aria-label="Dismiss message">
-                  <X size={14} />
-                </button>
-              </div>
-            )}
-          </>
-        )}
-      </div>
-      {content}
-    </div>
-  );
-}
 
 export default function LessonPlanView({ planData, planId, onBack, onSaved, onRegenerateRemaining, isRegenerating, regeneratingIndex, actionDockContent }) {
   const [copied, setCopied] = useState(false);
@@ -722,7 +124,10 @@ export default function LessonPlanView({ planData, planId, onBack, onSaved, onRe
   // so the document is a stack of lesson sheets rather than a single one. It gets
   // its own renderer because the top-level `phases` block is a WEEK OVERVIEW here,
   // not a lesson — printing it as "PHASE 1/2/3" would misreport what it is.
-  if (Array.isArray(planData.exemplar_lessons) && planData.exemplar_lessons.length > 1) {
+  if (
+    planData.artifact_type === 'coverage_plan' ||
+    (Array.isArray(planData.exemplar_lessons) && planData.exemplar_lessons.length > 1)
+  ) {
     return (
       <ExemplarCoverageDocument
         planData={planData}
@@ -922,13 +327,11 @@ Extension: ${text('differentiation.extension_activities')}
             <h1 className="doc-ministry-title">GHANA EDUCATION SERVICE</h1>
             <h2 className="doc-sub-title">STANDARD WEEKLY LESSON PLAN (NaCCA 2019 ALIGNED)</h2>
             <div className="doc-meta-strip">
-              {/* The API does not return the academic term, so it is left as a
-                  fill-in blank rather than asserting a term the data cannot
-                  confirm — this was previously hardcoded to "TERM 1". */}
-              <span><strong>ACADEMIC TERM:</strong> ________</span>
+              {/* Single-indicator plans do not carry term context; never invent one. */}
+              <span><strong>ACADEMIC TERM:</strong> {meta.term || overview.term || '________'}</span>
               <span><strong>CURRICULUM:</strong> NaCCA 2019</span>
               <span><strong>SUBJECT:</strong> {meta.subject || 'Science'}</span>
-              <span><strong>CLASS:</strong> {meta.level || 'Basic 5'}</span>
+              <span><strong>CLASS:</strong> {meta.level || 'Basic 5'}{meta.class_stream ? ` / ${meta.class_stream}` : ''}</span>
             </div>
           </div>
         </div>
@@ -1944,7 +1347,7 @@ ${items('study_notes.review_questions', toList(notes.review_questions)).map((que
         onLaunchSmartboard={() => setShowSmartboard(true)}
         isPublished={isPublishedToPortal}
         onTogglePublish={() => setIsPublishedToPortal(prev => !prev)}
-        backLabel="New Learner Notes"
+        backLabel="New Plan"
         editor={editor}
       />
       <EditorNotice notice={editor.notice} onDismiss={editor.clearNotice} />
@@ -2302,8 +1705,10 @@ function ExemplarCoverageDocument({ planData, planId, onBack, onSaved, onRegener
             : 'GHANA EDUCATION SERVICE (GES) - MULTI-DAY LESSON PLAN'
           : 'GHANA EDUCATION SERVICE (GES) - WEEK-LONG COVERAGE PLAN (ONE LESSON PER EXEMPLAR)',
         `Subject: ${meta.subject || 'Science'}`,
-        `Class: ${meta.level || 'Basic 5'}`,
+        `Class: ${meta.level || 'Basic 5'}${meta.class_stream ? ` / ${meta.class_stream}` : ''}`,
+        `Term: ${meta.term || overview.term || '—'}`,
         `Week: ${overview.week || 1} | ${lessons.length} lesson${lessons.length === 1 ? '' : 's'}`,
+        ...(meta.date_range ? [`Date range: ${meta.date_range.start} to ${meta.date_range.end}`] : []),
         `Topic / Sub-Strand: ${meta.sub_strand_name || overview.topic || ''}`,
         `Strand: ${meta.strand_code} - ${meta.strand_name}`,
         `Content Standard: ${meta.content_standard_code} - ${meta.content_standard_description}`,
@@ -2400,7 +1805,7 @@ function ExemplarCoverageDocument({ planData, planId, onBack, onSaved, onRegener
         onLaunchSmartboard={() => setShowSmartboard(true)}
         isPublished={isPublishedToPortal}
         onTogglePublish={() => setIsPublishedToPortal((prev) => !prev)}
-        backLabel="New Learner Plan"
+        backLabel="New Plan"
         editor={editor}
       />
       <EditorNotice notice={editor.notice} onDismiss={editor.clearNotice} />
@@ -2418,10 +1823,12 @@ function ExemplarCoverageDocument({ planData, planId, onBack, onSaved, onRegener
                 : 'WEEK-LONG COVERAGE PLAN — ONE COMPLETE LESSON PER NaCCA EXEMPLAR (NaCCA 2019 ALIGNED)'}
             </h2>
             <div className="doc-meta-strip">
-              <span><strong>ACADEMIC TERM:</strong> ________</span>
+              <span><strong>SCHOOL:</strong> {meta.school_name || '________'}</span>
+              <span><strong>TEACHER:</strong> {meta.teacher_name || '________'}</span>
+              <span><strong>ACADEMIC TERM:</strong> {meta.term || overview.term || '________'}</span>
               <span><strong>CURRICULUM:</strong> NaCCA 2019</span>
               <span><strong>SUBJECT:</strong> {meta.subject || 'Science'}</span>
-              <span><strong>CLASS:</strong> {meta.level || 'Basic 5'}</span>
+              <span><strong>CLASS:</strong> {meta.level || 'Basic 5'}{meta.class_stream ? ` / ${meta.class_stream}` : ''}</span>
             </div>
           </div>
         </div>
@@ -2450,14 +1857,16 @@ function ExemplarCoverageDocument({ planData, planId, onBack, onSaved, onRegener
             <tr>
               <th>CLASS SIZE:</th>
               <td>{planData.class_size || '—'} Learners</td>
-              <th>DATE:</th>
+              <th>{meta.date_range ? 'DATE RANGE:' : 'DATE:'}</th>
               <td>
-                <EditableDate
-                  editor={editor}
-                  path="lesson_overview.date"
-                  fallback={overview.date || planData.created_on || ''}
-                  label="Plan date"
-                />
+                {meta.date_range
+                  ? `${meta.date_range.start} to ${meta.date_range.end}`
+                  : <EditableDate
+                      editor={editor}
+                      path="lesson_overview.date"
+                      fallback={overview.date || planData.created_on || ''}
+                      label="Plan date"
+                    />}
               </td>
             </tr>
             <tr>
@@ -2472,6 +1881,16 @@ function ExemplarCoverageDocument({ planData, planId, onBack, onSaved, onRegener
                 <strong>{meta.sub_strand_code}:</strong> {meta.sub_strand_name || overview.topic}
               </td>
             </tr>
+            {weeklyPlanMode && Array.isArray(meta.content_standards) && meta.content_standards.length > 0 && (
+              <tr>
+                <th>CONTENT STANDARDS:</th>
+                <td colSpan="3">
+                  {meta.content_standards.map((standard) => (
+                    <div key={standard.code}><strong>{standard.code}:</strong> {standard.description}</div>
+                  ))}
+                </td>
+              </tr>
+            )}
             {Array.isArray(meta.indicators) && meta.indicators.length > 1 ? (
               <tr className="highlight-row">
                 <th>INDICATORS:</th>

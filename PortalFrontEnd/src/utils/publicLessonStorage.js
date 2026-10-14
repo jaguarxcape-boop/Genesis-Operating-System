@@ -73,6 +73,7 @@ export function savePublicPlan(planData) {
     id,
     plan_id: id,
     doc_type: planWithId.doc_type || 'lesson_plan',
+    artifact_type: planWithId.artifact_type || 'lesson_plan',
     usage_id: usageId || null,
     class_size: planWithId.class_size || 35,
     class_duration: planWithId.class_duration || 60,

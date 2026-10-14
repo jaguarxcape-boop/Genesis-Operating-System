@@ -150,6 +150,8 @@ class CurriculumIndicator(models.Model):
     core_competencies = models.JSONField(default=list, blank=True)
     subject_specific_practices = models.JSONField(default=list, blank=True)
     exemplars = models.JSONField(default=list, blank=True)
+    nb_alerts = models.JSONField(default=list, blank=True)
+    projects = models.JSONField(default=list, blank=True)
 
     # ---- Learner-facing content (subject- and level-agnostic) ----------------
     learner_content = models.JSONField(

@@ -21,7 +21,7 @@ import FullTextSelect from './components/FullTextSelect';
 import './CurriculumSelector.css';
 
 const DRAFT_STORAGE_KEY = 'genesis_learner_plan_draft';
-const TOTAL_STEPS = 5;
+const TOTAL_STEPS = 6;
 
 const loadSavedDraft = () => {
   try {
@@ -35,11 +35,12 @@ const loadSavedDraft = () => {
 
 // Step metadata for the progress bar
 const STEPS = [
-  { id: 1, label: 'Class & Subject' },
-  { id: 2, label: 'Topic' },
-  { id: 3, label: 'Indicators' },
-  { id: 4, label: 'Format & Pacing' },
-  { id: 5, label: 'Generate' },
+  { id: 1, label: 'Plan Type' },
+  { id: 2, label: 'Class & Week' },
+  { id: 3, label: 'Topic' },
+  { id: 4, label: 'Indicators' },
+  { id: 5, label: 'Teaching Time' },
+  { id: 6, label: 'Generate' },
 ];
 
 export default function CurriculumSelector({
@@ -80,6 +81,19 @@ export default function CurriculumSelector({
 
   // Lesson Configuration State
   const [weekNumber, setWeekNumber] = useState(initialDraft?.weekNumber || 1);
+  const [term, setTerm] = useState(initialDraft?.term || '');
+  const [classStream, setClassStream] = useState(initialDraft?.classStream || '');
+  const [dateRangeStart, setDateRangeStart] = useState(initialDraft?.dateRangeStart || '');
+  const [dateRangeEnd, setDateRangeEnd] = useState(initialDraft?.dateRangeEnd || '');
+  const [lessonCountMode, setLessonCountMode] = useState(
+    initialDraft?.lessonCountMode || 'ai_decide',
+  );
+  const [requestedLessonCount, setRequestedLessonCount] = useState(
+    initialDraft?.requestedLessonCount || 3,
+  );
+  const [teachingDays, setTeachingDays] = useState(
+    Array.isArray(initialDraft?.teachingDays) ? initialDraft.teachingDays : [],
+  );
   const [lessonNumber, setLessonNumber] = useState(initialDraft?.lessonNumber || 1);
   const [totalLessons, setTotalLessons] = useState(initialDraft?.totalLessons || 1);
   const [exemplarScope, setExemplarScope] = useState(initialDraft?.exemplarScope || 'single');
@@ -110,9 +124,9 @@ export default function CurriculumSelector({
 
   // Auto-focus primary field when step changes
   useEffect(() => {
-    if (activeStep === 1 && levelSelectRef.current) {
+    if (activeStep === 2 && levelSelectRef.current) {
       levelSelectRef.current.focus();
-    } else if (activeStep === 5 && classSizeInputRef.current) {
+    } else if (activeStep === 6 && classSizeInputRef.current) {
       classSizeInputRef.current.focus();
     }
   }, [activeStep]);
@@ -120,7 +134,7 @@ export default function CurriculumSelector({
   // If parent reports a generation error / timeout, go to Step 5 to retry
   useEffect(() => {
     if (generateError) {
-      goToStep(5);
+      goToStep(6);
     }
   }, [generateError, goToStep]);
 
@@ -146,6 +160,13 @@ export default function CurriculumSelector({
         classSize,
         teacherNotes,
         docType,
+        term,
+        classStream,
+        dateRangeStart,
+        dateRangeEnd,
+        lessonCountMode,
+        requestedLessonCount,
+        teachingDays,
       }));
     } catch (e) {
       // storage quota or private mode fail-safe
@@ -156,7 +177,8 @@ export default function CurriculumSelector({
     selectedIndicatorCodes,
     weekNumber, lessonNumber, totalLessons, exemplarScope,
     targetPerformanceIndicator, objectiveApplied, durationMinutes,
-    classSize, teacherNotes, docType,
+    classSize, teacherNotes, docType, term, classStream, dateRangeStart,
+    dateRangeEnd, lessonCountMode, requestedLessonCount, teachingDays,
   ]);
 
   // Fetch catalog on mount
@@ -384,7 +406,7 @@ export default function CurriculumSelector({
     const availableCodes = (nextSubStrand?.content_standards || [])
       .flatMap((standard) => standard.indicators || [])
       .map((indicator) => indicator.code);
-    const codes = docType === 'learner_notes' ? availableCodes.slice(0, 1) : availableCodes;
+    const codes = docType === 'lesson_plan' ? availableCodes : availableCodes.slice(0, 1);
     setSelectedIndicatorCodes(codes);
     setSelectedIndicatorCode(codes[0] || '');
     setTargetPerformanceIndicator('');
@@ -410,7 +432,7 @@ export default function CurriculumSelector({
 
   const handleDocTypeChange = (nextType) => {
     setDocType(nextType);
-    if (nextType === 'learner_notes' && selectedIndicatorCodes.length > 1) {
+    if (nextType !== 'lesson_plan' && selectedIndicatorCodes.length > 1) {
       const [firstCode] = selectedIndicatorCodes;
       setSelectedIndicatorCodes([firstCode]);
       setSelectedIndicatorCode(firstCode);
@@ -438,10 +460,25 @@ export default function CurriculumSelector({
       indicator_code: selectedIndicatorCodes[0] || selectedIndicatorCode,
       subject: selectedSubject,
       level: selectedLevel,
-      mode: docType,
+      mode: docType === 'learner_notes' ? 'learner_notes' : 'lesson_plan',
       week_number: Number(weekNumber) || 1,
       ...(docType === 'lesson_plan'
-        ? { weekly_plan: true, indicator_codes: selectedIndicatorCodes }
+        ? {
+            weekly_plan: true,
+            indicator_codes: selectedIndicatorCodes,
+            lesson_count_mode: lessonCountMode,
+            ...(lessonCountMode === 'teacher_selected'
+              ? { lesson_count: Number(requestedLessonCount) }
+              : {}),
+            teaching_days: teachingDays,
+            term: term.trim(),
+            class_stream: classStream.trim(),
+            date_range: dateRangeStart && dateRangeEnd
+              ? { start: dateRangeStart, end: dateRangeEnd }
+              : null,
+          }
+        : docType === 'coverage_plan'
+          ? { artifact_type: 'coverage_plan', exemplar_scope: 'all' }
         : {
             lesson_number: Number(lessonNumber) || 1,
             total_lessons: Number(totalLessons) || 1,
@@ -455,22 +492,39 @@ export default function CurriculumSelector({
   };
 
   // Step validity checks
-  const isStep1Valid = Boolean(selectedLevel && selectedSubject);
-  const isStep2Valid = Boolean(selectedStrandCode && selectedSubStrandCode);
-  const isStep3Valid = docType === 'lesson_plan'
+  const isStep1Valid = Boolean(docType);
+  const isStep2Valid = Boolean(selectedLevel && selectedSubject) &&
+    Number.isInteger(Number(weekNumber)) && Number(weekNumber) >= 1 && Number(weekNumber) <= 53 &&
+    Boolean((!dateRangeStart && !dateRangeEnd) || (
+      dateRangeStart && dateRangeEnd && dateRangeEnd >= dateRangeStart
+    ));
+  const isStep3Valid = Boolean(selectedStrandCode && selectedSubStrandCode);
+  const isStep4Valid = docType === 'lesson_plan'
     ? selectedIndicatorCodes.length >= 1 && selectedIndicatorCodes.length <= 8
     : selectedIndicatorCodes.length === 1 &&
-      Boolean(objectiveApplied && (targetPerformanceIndicator.trim() || aiSuggestedObjective.trim()));
-  const isStep4Valid = Boolean(docType && Number(durationMinutes) > 0);
-  const isStep5Valid = Boolean(Number(classSize) > 0);
-  const isAllValid = isStep1Valid && isStep2Valid && isStep3Valid && isStep4Valid && isStep5Valid;
+      (docType !== 'learner_notes' ||
+        Boolean(objectiveApplied && (targetPerformanceIndicator.trim() || aiSuggestedObjective.trim())));
+  const isStep5Valid = Number(durationMinutes) >= 30 && Number(durationMinutes) <= 120 &&
+    (docType !== 'lesson_plan' || (
+      lessonCountMode === 'ai_decide' ||
+      (lessonCountMode === 'teacher_selected' &&
+        Number(requestedLessonCount) >= 1 && Number(requestedLessonCount) <= 5)
+    )) &&
+    (docType !== 'lesson_plan' || teachingDays.length === 0 || (
+      lessonCountMode !== 'teacher_selected' ||
+      teachingDays.length === Number(requestedLessonCount)
+    ));
+  const isStep6Valid = Number(classSize) >= 5 && Number(classSize) <= 100;
+  const isAllValid = isStep1Valid && isStep2Valid && isStep3Valid &&
+    isStep4Valid && isStep5Valid && isStep6Valid;
 
   const stepCompleted = (id) => {
     if (id === 1) return isStep1Valid;
     if (id === 2) return isStep2Valid;
     if (id === 3) return isStep3Valid;
     if (id === 4) return isStep4Valid;
-    if (id === 5) return isStep5Valid && !isGenerating;
+    if (id === 5) return isStep5Valid;
+    if (id === 6) return isStep6Valid && !isGenerating;
     return false;
   };
 
@@ -480,6 +534,8 @@ export default function CurriculumSelector({
     if (step === 3) return isStep1Valid && isStep2Valid;
     if (step === 4) return isStep1Valid && isStep2Valid && isStep3Valid;
     if (step === 5) return isStep1Valid && isStep2Valid && isStep3Valid && isStep4Valid;
+    if (step === 6) return isStep1Valid && isStep2Valid && isStep3Valid &&
+      isStep4Valid && isStep5Valid;
     return false;
   };
 
@@ -528,12 +584,70 @@ export default function CurriculumSelector({
           })}
         </div>
 
-        {/* ── STEP 1: CLASS & SUBJECT ──────────────────────────────── */}
+        {/* ── STEP 1: DOCUMENT TYPE ────────────────────────────────── */}
         {activeStep === 1 && (
           <div className="wizard-step-container">
             <div className="step-section-heading">
-              <h2 className="step-section-title">Which class and subject?</h2>
-              <p className="step-section-desc">Select the class level and subject you are planning for.</p>
+              <h2 className="step-section-title">What are you preparing?</h2>
+              <p className="step-section-desc">Choose the kind of document before selecting curriculum content.</p>
+            </div>
+
+            <div className="experience-types-grid">
+              <button
+                type="button"
+                className={`experience-type-card ${docType === 'lesson_plan' ? 'is-active' : ''}`}
+                aria-pressed={docType === 'lesson_plan'}
+                onClick={() => handleDocTypeChange('lesson_plan')}
+              >
+                <div className="experience-type-icon"><FileText size={22} /></div>
+                <h3 className="experience-type-title">Weekly Lesson Plan</h3>
+                <p className="experience-type-desc">One editable teacher-facing plan with 1–5 lessons and multiple indicators from one sub-strand.</p>
+              </button>
+              <button
+                type="button"
+                className={`experience-type-card ${docType === 'learner_notes' ? 'is-active' : ''}`}
+                aria-pressed={docType === 'learner_notes'}
+                onClick={() => handleDocTypeChange('learner_notes')}
+              >
+                <div className="experience-type-icon"><GraduationCap size={22} /></div>
+                <h3 className="experience-type-title">Single-Indicator Learner Notes</h3>
+                <p className="experience-type-desc">Learner-facing revision notes and exercises for one NaCCA indicator.</p>
+              </button>
+              <button
+                type="button"
+                className={`experience-type-card ${docType === 'coverage_plan' ? 'is-active' : ''}`}
+                aria-pressed={docType === 'coverage_plan'}
+                onClick={() => handleDocTypeChange('coverage_plan')}
+              >
+                <div className="experience-type-icon"><Layers size={22} /></div>
+                <h3 className="experience-type-title">Coverage Plan</h3>
+                <p className="experience-type-desc">One complete lesson for each official exemplar under one indicator.</p>
+              </button>
+            </div>
+
+            {/* Step 1 Footer */}
+            <div className="wizard-step-footer mt-4">
+              <button
+                type="button"
+                className="btn-wizard-next"
+                disabled={!isStep1Valid}
+                onClick={() => goToStep(2)}
+              >
+                <span>Next: Class &amp; Week</span>
+                <ArrowRight size={17} />
+              </button>
+            </div>
+          </div>
+        )}
+
+        {/* ── STEP 2: CLASS & WEEK ─────────────────────────────────── */}
+        {activeStep === 2 && (
+          <div className="wizard-step-container">
+            <div className="step-section-heading">
+              <h2 className="step-section-title">Which class and week?</h2>
+              <p className="step-section-desc">
+                Select the subject and class, then add the academic week context for your document.
+              </p>
             </div>
 
             <div className="compact-form-stack">
@@ -542,17 +656,13 @@ export default function CurriculumSelector({
                   <div className="field-card-icon field-card-icon--blue">
                     <BookOpen size={18} />
                   </div>
-                  <span className="field-card-title">Subject & Class Level</span>
-                  {selectedLevel && selectedSubject && (
-                    <span className="field-card-pill">{selectedLevel} &bull; {selectedSubject}</span>
-                  )}
+                  <span className="field-card-title">Subject &amp; Class Level</span>
+                  {selectedLevel && selectedSubject && <span className="field-card-pill">{selectedLevel} &bull; {selectedSubject}</span>}
                 </div>
 
                 <div className="selector-grid">
                   <div className="selector-field">
-                    <label className="selector-label" htmlFor="curriculum-level">
-                      Class Level
-                    </label>
+                    <label className="selector-label" htmlFor="curriculum-level">Class Level</label>
                     <div className="select-wrapper">
                       <FullTextSelect
                         ref={levelSelectRef}
@@ -565,17 +675,9 @@ export default function CurriculumSelector({
                         required
                       />
                     </div>
-                    {currentStrand && (
-                      <p className="curriculum-selection-detail">
-                        <strong>Selected strand:</strong> {currentStrand.code} — {currentStrand.name}
-                      </p>
-                    )}
                   </div>
-
                   <div className="selector-field">
-                    <label className="selector-label" htmlFor="curriculum-subject">
-                      Subject
-                    </label>
+                    <label className="selector-label" htmlFor="curriculum-subject">Subject</label>
                     <div className="select-wrapper">
                       <FullTextSelect
                         id="curriculum-subject"
@@ -588,64 +690,74 @@ export default function CurriculumSelector({
                         required
                       />
                     </div>
-                    {currentSubStrand && (
-                      <p className="curriculum-selection-detail">
-                        <strong>Selected sub-strand:</strong> {currentSubStrand.code} — {currentSubStrand.name}
-                      </p>
-                    )}
+                  </div>
+                </div>
+              </div>
+
+              <div className="compact-field-card">
+                <div className="field-card-label-row">
+                  <div className="field-card-icon field-card-icon--amber"><Clock size={18} /></div>
+                  <span className="field-card-title">Academic Week</span>
+                </div>
+                <div className="selector-grid">
+                  <div className="selector-field">
+                    <label className="selector-label" htmlFor="planner-term">Academic term (optional)</label>
+                    <input id="planner-term" maxLength={80} value={term} onChange={(event) => setTerm(event.target.value)} className="logistics-input" placeholder="e.g. Term 1" />
+                  </div>
+                  <div className="selector-field">
+                    <label className="selector-label" htmlFor="planner-week">Week number</label>
+                    <input id="planner-week" type="number" min="1" max="53" value={weekNumber} onChange={(event) => setWeekNumber(event.target.value)} className="logistics-input" />
+                  </div>
+                  <div className="selector-field">
+                    <label className="selector-label" htmlFor="planner-stream">Class / stream (optional)</label>
+                    <input id="planner-stream" maxLength={80} value={classStream} onChange={(event) => setClassStream(event.target.value)} className="logistics-input" placeholder="e.g. Basic 5 Blue" />
+                  </div>
+                  <div className="selector-field">
+                    <label className="selector-label" htmlFor="planner-date-start">Date range (optional)</label>
+                    <div className="date-range-inputs">
+                      <input id="planner-date-start" type="date" value={dateRangeStart} onChange={(event) => setDateRangeStart(event.target.value)} className="logistics-input" aria-label="Week start date" />
+                      <span aria-hidden="true">to</span>
+                      <input type="date" value={dateRangeEnd} onChange={(event) => setDateRangeEnd(event.target.value)} className="logistics-input" aria-label="Week end date" />
+                    </div>
+                    {Boolean(dateRangeStart) !== Boolean(dateRangeEnd) && <p className="weekly-indicator-warning">Enter both dates, or leave the date range blank.</p>}
+                    {dateRangeStart && dateRangeEnd && dateRangeEnd < dateRangeStart && <p className="weekly-indicator-warning">The end date must not be before the start date.</p>}
                   </div>
                 </div>
               </div>
             </div>
 
-            {/* Step 1 Footer */}
-            <div className="wizard-step-footer mt-4">
-              <button
-                type="button"
-                className="btn-wizard-next"
-                disabled={!isStep1Valid || loadingTree}
-                onClick={() => goToStep(2)}
-              >
-                <span>Next: Choose Topic</span>
-                <ArrowRight size={17} />
+            {/* Step 3 Footer */}
+            <div className="wizard-step-footer step-footer-split mt-4">
+              <button type="button" className="btn-wizard-back" onClick={() => goToStep(1)}><ArrowLeft size={16} /><span>Back</span></button>
+              <button type="button" className="btn-wizard-next" disabled={!isStep2Valid || loadingTree} onClick={() => goToStep(3)}>
+                <span>Next: Choose Curriculum Area</span><ArrowRight size={17} />
               </button>
             </div>
           </div>
         )}
 
-        {/* ── STEP 2: TOPIC (STRAND & SUB-STRAND) ─────────────────── */}
-        {activeStep === 2 && (
+        {/* ── STEP 3: CURRICULUM AREA ─────────────────────────────── */}
+        {activeStep === 3 && (
           <div className="wizard-step-container">
             <div className="step-section-heading">
               <h2 className="step-section-title">What topic or skill?</h2>
-              <p className="step-section-desc">
-                {selectedSubject && selectedLevel
-                  ? `${selectedSubject} \u2014 ${selectedLevel}: select the strand and sub-strand.`
-                  : 'Select the strand and sub-strand for this lesson.'}
-              </p>
+              <p className="step-section-desc">{selectedSubject && selectedLevel ? `${selectedSubject} — ${selectedLevel}: select the strand and sub-strand.` : 'Select the strand and sub-strand for this plan.'}</p>
             </div>
 
             {treeError && (
               <div className="wizard-retry-banner" role="alert">
                 <AlertCircle className="retry-banner-icon" size={20} />
-                <div className="retry-banner-text">
-                  <p className="retry-banner-desc">{treeError}</p>
-                </div>
+                <div className="retry-banner-text"><p className="retry-banner-desc">{treeError}</p></div>
               </div>
             )}
 
             <div className="compact-form-stack">
               <div className="compact-field-card">
                 <div className="field-card-label-row">
-                  <div className="field-card-icon field-card-icon--teal">
-                    <Layers size={18} />
-                  </div>
-                  <span className="field-card-title">Topic or Skill (Strand & Sub-strand)</span>
-                  {currentSubStrand && (
-                    <span className="field-card-pill">{currentSubStrand.code}</span>
-                  )}
+                  <div className="field-card-icon field-card-icon--teal"><Layers size={18} /></div>
+                  <span className="field-card-title">Topic or Skill (Strand &amp; Sub-strand)</span>
+                  {currentSubStrand && <span className="field-card-pill">{currentSubStrand.code}</span>}
                 </div>
-
                 <div className="selector-grid">
                   <div className="selector-field">
                     <label className="selector-label" htmlFor="planner-strand">
@@ -708,15 +820,15 @@ export default function CurriculumSelector({
 
             {/* Step 2 Footer */}
             <div className="wizard-step-footer step-footer-split mt-4">
-              <button type="button" className="btn-wizard-back" onClick={() => goToStep(1)}>
+              <button type="button" className="btn-wizard-back" onClick={() => goToStep(2)}>
                 <ArrowLeft size={16} />
                 <span>Back</span>
               </button>
               <button
                 type="button"
                 className="btn-wizard-next"
-                disabled={!isStep2Valid}
-                onClick={() => goToStep(3)}
+                disabled={!isStep3Valid}
+                onClick={() => goToStep(4)}
               >
                 <span>Next: Choose Indicators</span>
                 <ArrowRight size={17} />
@@ -725,17 +837,19 @@ export default function CurriculumSelector({
           </div>
         )}
 
-        {/* ── STEP 3: INDICATORS FOR THE WEEK ─────────────────────── */}
-        {activeStep === 3 && (
+        {/* ── STEP 4: INDICATORS FOR THE WEEK ─────────────────────── */}
+        {activeStep === 4 && (
           <div className="wizard-step-container">
             <div className="step-section-heading">
               <h2 className="step-section-title">
-                {docType === 'lesson_plan' ? 'What should learners cover this week?' : 'Choose the learning indicator'}
+                {docType === 'lesson_plan' ? 'What should learners cover this week?' : 'Choose one learning indicator'}
               </h2>
               <p className="step-section-desc">
                 {docType === 'lesson_plan'
                   ? 'Select the NaCCA indicators for this subject and sub-strand. Related indicators can be taught together; the AI will propose a sensible number of complete lessons.'
-                  : 'Choose one NaCCA indicator for learner-facing study notes.'}
+                  : docType === 'coverage_plan'
+                    ? 'Choose one NaCCA indicator. Coverage mode will create one complete lesson for each official exemplar.'
+                    : 'Choose one NaCCA indicator for learner-facing study notes.'}
               </p>
             </div>
 
@@ -746,43 +860,72 @@ export default function CurriculumSelector({
                     <Target size={18} />
                   </div>
                   <span className="field-card-title">
-                    {docType === 'lesson_plan' ? 'Indicators included in this weekly plan' : 'Indicator for these learner notes'}
+                    {docType === 'lesson_plan'
+                      ? 'Indicators included in this weekly plan'
+                      : docType === 'coverage_plan'
+                        ? 'Indicator for exemplar coverage'
+                        : 'Indicator for these learner notes'}
                   </span>
                   <span className="field-card-pill field-card-pill--gold">
                     {selectedIndicatorCodes.length} selected
                   </span>
                 </div>
 
+                {docType === 'lesson_plan' && currentSubStrand && (
+                  <div className="weekly-indicator-actions">
+                    <span>Selected indicators are what you plan to teach this week.</span>
+                    <div>
+                      <button type="button" onClick={() => {
+                        const codes = (currentSubStrand.content_standards || [])
+                          .flatMap((standard) => standard.indicators || [])
+                          .map((indicator) => indicator.code);
+                        setSelectedIndicatorCodes(codes);
+                        setSelectedIndicatorCode(codes[0] || '');
+                      }}>Select all</button>
+                      <button type="button" onClick={() => {
+                        setSelectedIndicatorCodes([]);
+                        setSelectedIndicatorCode('');
+                        setTargetPerformanceIndicator('');
+                        setObjectiveApplied(false);
+                      }}>Clear all</button>
+                    </div>
+                  </div>
+                )}
+
                 <div className="weekly-indicator-list">
-                  {(currentSubStrand?.content_standards || []).flatMap((standard) => (
-                    (standard.indicators || []).map((indicator) => (
-                      <label key={indicator.code} className="weekly-indicator-option">
-                        <input
-                          type="checkbox"
-                          checked={selectedIndicatorCodes.includes(indicator.code)}
-                          onChange={() => handleIndicatorToggle(indicator.code)}
-                        />
-                        <span className="weekly-indicator-copy">
-                          <strong>{indicator.code}</strong>
-                          <span>{indicator.description}</span>
-                          <small>{standard.code}: {standard.description}</small>
-                        </span>
-                      </label>
-                    ))
+                  {(currentSubStrand?.content_standards || []).map((standard) => (
+                    <section className="weekly-content-standard" key={standard.code}>
+                      <h3>{standard.code}: {standard.description}</h3>
+                      {(standard.indicators || []).map((indicator) => (
+                        <label key={indicator.code} className="weekly-indicator-option">
+                          <input
+                            type="checkbox"
+                            checked={selectedIndicatorCodes.includes(indicator.code)}
+                            onChange={() => handleIndicatorToggle(indicator.code)}
+                          />
+                          <span className="weekly-indicator-copy">
+                            <strong>{indicator.code}</strong>
+                            <span>{indicator.description}</span>
+                          </span>
+                        </label>
+                      ))}
+                    </section>
                   ))}
                   {!currentSubStrand && (
                     <p className="selector-hint">Choose a sub-strand first to see its indicators.</p>
                   )}
                 </div>
 
-                {selectedIndicatorCodes.length > 8 && (
+                {docType === 'lesson_plan' && selectedIndicatorCodes.length > 8 && (
                   <p className="weekly-indicator-warning" role="alert">
                     A weekly plan can include up to 8 indicators at a time. Unselect at least {selectedIndicatorCodes.length - 8}.
                   </p>
                 )}
-                {docType === 'learner_notes' && selectedIndicatorCodes.length !== 1 && (
+                {docType !== 'lesson_plan' && selectedIndicatorCodes.length !== 1 && (
                   <p className="weekly-indicator-warning" role="alert">
-                    Learner notes cover one indicator. Select exactly one indicator to continue.
+                    {docType === 'coverage_plan'
+                      ? 'Coverage Plans cover one indicator. Select exactly one indicator to continue.'
+                      : 'Learner Notes cover one indicator. Select exactly one indicator to continue.'}
                   </p>
                 )}
 
@@ -839,22 +982,22 @@ export default function CurriculumSelector({
 
             {/* Step 3 Footer */}
             <div className="wizard-step-footer step-footer-split mt-4">
-              <button type="button" className="btn-wizard-back" onClick={() => goToStep(2)}>
+              <button type="button" className="btn-wizard-back" onClick={() => goToStep(3)}>
                 <ArrowLeft size={16} />
                 <span>Back</span>
               </button>
               <button
                 type="button"
                 className="btn-wizard-next"
-                disabled={!isStep3Valid}
-                onClick={() => goToStep(4)}
+                disabled={!isStep4Valid}
+                onClick={() => goToStep(5)}
               >
                 <span>Next: Format & Generate</span>
                 <ArrowRight size={17} />
               </button>
             </div>
 
-            {!isStep3Valid && docType === 'learner_notes' && selectedIndicatorCode && !objectiveApplied && (
+            {!isStep4Valid && docType === 'learner_notes' && selectedIndicatorCode && !objectiveApplied && (
               <div className="step-action-hint">
                 <AlertCircle size={14} />
                 <span>Accept the <strong>Lesson Objective</strong> above to proceed to Step 4.</span>
@@ -863,41 +1006,12 @@ export default function CurriculumSelector({
           </div>
         )}
 
-        {/* ── STEP 4: FORMAT & PACING ───────────────────────────────── */}
-        {activeStep === 4 && (
+        {/* ── STEP 5: TEACHING TIME ───────────────────────────────── */}
+        {activeStep === 5 && (
           <div className="wizard-step-container">
             <div className="step-section-heading">
               <h2 className="step-section-title">How should the lesson be structured?</h2>
-              <p className="step-section-desc">Choose the document type and set the lesson pacing before generation.</p>
-            </div>
-
-            {/* Document Type Cards */}
-            <div className="experience-types-grid">
-              <div
-                className={`experience-type-card ${docType === 'lesson_plan' ? 'is-active' : ''}`}
-                onClick={() => handleDocTypeChange('lesson_plan')}
-              >
-                <div className="experience-type-icon">
-                  <FileText size={22} />
-                </div>
-                <h3 className="experience-type-title">GES 3-Phase Lesson Plan</h3>
-                <p className="experience-type-desc">
-                  Official teacher-facing pedagogical plan with Starter (Phase 1), Main Teaching &amp; Group Scaffolding (Phase 2), and Plenary/Assessment (Phase 3).
-                </p>
-              </div>
-
-              <div
-                className={`experience-type-card ${docType === 'learner_notes' ? 'is-active' : ''}`}
-                onClick={() => handleDocTypeChange('learner_notes')}
-              >
-                <div className="experience-type-icon">
-                  <GraduationCap size={22} />
-                </div>
-                <h3 className="experience-type-title">Learner Notes &amp; Exercises</h3>
-                <p className="experience-type-desc">
-                  Revision notes for students' exercise books, including core definitions, worked examples, and comprehension questions.
-                </p>
-              </div>
+              <p className="step-section-desc">Choose how many periods you have and when they will take place.</p>
             </div>
 
             {/* Timing & Pacing Card */}
@@ -940,9 +1054,63 @@ export default function CurriculumSelector({
                       </p>
                     )}
                   </div>
+                ) : docType === 'lesson_plan' ? (
+                  <div className="weekly-planning-options">
+                    <label className="selector-label" htmlFor="planner-lesson-count-mode">Number of lessons this week</label>
+                    <select
+                      id="planner-lesson-count-mode"
+                      className="logistics-input"
+                      value={lessonCountMode}
+                      onChange={(event) => setLessonCountMode(event.target.value)}
+                    >
+                      <option value="ai_decide">Let AI decide (1–5 lessons)</option>
+                      <option value="teacher_selected">I will choose the lesson count</option>
+                    </select>
+                    {lessonCountMode === 'teacher_selected' && (
+                      <div className="selector-field">
+                        <label className="selector-label" htmlFor="planner-requested-lessons">Lesson count</label>
+                        <select
+                          id="planner-requested-lessons"
+                          className="logistics-input"
+                          value={requestedLessonCount}
+                          onChange={(event) => setRequestedLessonCount(Number(event.target.value))}
+                        >
+                          {[1, 2, 3, 4, 5].map((count) => <option key={count} value={count}>{count} {count === 1 ? 'lesson' : 'lessons'}</option>)}
+                        </select>
+                      </div>
+                    )}
+                    <fieldset className="teaching-days-fieldset">
+                      <legend>Teaching days (optional)</legend>
+                      <div className="teaching-days-options">
+                        {['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'].map((day) => (
+                          <label key={day}>
+                            <input
+                              type="checkbox"
+                              checked={teachingDays.includes(day)}
+                              onChange={() => setTeachingDays((current) => (
+                                current.includes(day)
+                                  ? current.filter((selected) => selected !== day)
+                                  : [...current, day]
+                              ))}
+                            />
+                            {day}
+                          </label>
+                        ))}
+                      </div>
+                    </fieldset>
+                    {teachingDays.length > 0 && lessonCountMode === 'teacher_selected' &&
+                      teachingDays.length !== Number(requestedLessonCount) && (
+                        <p className="weekly-indicator-warning" role="alert">
+                          Choose exactly {requestedLessonCount} teaching days or clear the day selection.
+                        </p>
+                      )}
+                    {teachingDays.length > 0 && lessonCountMode === 'ai_decide' && (
+                      <p className="selector-hint">The selected days set the number of lessons to {teachingDays.length}.</p>
+                    )}
+                  </div>
                 ) : (
                   <p className="weekly-plan-pacing-hint">
-                    The AI will decide how many complete lessons the selected indicators need. You can assign weekdays and adjust the proposed plan afterward.
+                    Coverage mode creates one complete lesson per official exemplar. Learner Notes do not create a weekly teaching schedule.
                   </p>
                 )}
 
@@ -973,44 +1141,30 @@ export default function CurriculumSelector({
                   )}
                 </div>
 
-                <div className="selector-field">
-                  <label className="selector-label" htmlFor="planner-week">
-                    Academic Week #
-                  </label>
-                  <input
-                    id="planner-week"
-                    type="number"
-                    min="1"
-                    max="16"
-                    value={weekNumber}
-                    onChange={(e) => setWeekNumber(e.target.value)}
-                    className="logistics-input"
-                  />
-                </div>
               </div>
             </div>
 
-            {/* Step 4 Footer */}
+            {/* Step 5 Footer */}
             <div className="wizard-step-footer step-footer-split mt-4">
-              <button type="button" className="btn-wizard-back" onClick={() => goToStep(3)}>
+              <button type="button" className="btn-wizard-back" onClick={() => goToStep(4)}>
                 <ArrowLeft size={16} />
                 <span>Back to Indicators</span>
               </button>
               <button
                 type="button"
                 className="btn-wizard-next"
-                disabled={!isStep4Valid}
-                onClick={() => goToStep(5)}
+                disabled={!isStep5Valid}
+                onClick={() => goToStep(6)}
               >
-                <span>Next: Class Details</span>
+                <span>Next: Review &amp; Generate</span>
                 <ArrowRight size={17} />
               </button>
             </div>
           </div>
         )}
 
-        {/* ── STEP 5: CLASS DETAILS & GENERATE ─────────────────────── */}
-        {activeStep === 5 && (
+        {/* ── STEP 6: CLASS DETAILS & GENERATE ─────────────────────── */}
+        {activeStep === 6 && (
           <div className="wizard-step-container">
             <div className="step-section-heading">
               <h2 className="step-section-title">Who are you teaching?</h2>
@@ -1138,10 +1292,10 @@ export default function CurriculumSelector({
               <button
                 type="button"
                 className="btn-wizard-back"
-                onClick={() => goToStep(4)}
+                onClick={() => goToStep(5)}
               >
                 <ArrowLeft size={16} />
-                <span>Back to Format</span>
+                <span>Back to Teaching Time</span>
               </button>
 
               {generateError ? (
@@ -1169,7 +1323,13 @@ export default function CurriculumSelector({
                   ) : (
                     <>
                       <Sparkles size={17} />
-                      <span>Generate Learner Plan</span>
+                      <span>
+                        {isGenerating ? 'Generating...' : docType === 'lesson_plan'
+                          ? 'Generate Weekly Lesson Plan'
+                          : docType === 'coverage_plan'
+                            ? 'Generate Coverage Plan'
+                            : 'Generate Learner Notes'}
+                      </span>
                     </>
                   )}
                 </button>

@@ -12,6 +12,13 @@ from ..models import (
     CurriculumIndicator,
 )
 
+EXCLUDED_PLANNER_LEVEL_NAMES = {'creche', 'nursery'}
+
+
+def _excluded_from_planner(level_name):
+    normalized = str(level_name or '').strip().casefold()
+    return normalized == 'creche' or normalized.startswith('nursery')
+
 
 class CurriculumCatalogView(APIView):
     """
@@ -55,6 +62,7 @@ class CurriculumCatalogView(APIView):
                 },
             }
             for row in rows
+            if not _excluded_from_planner(row['level__name'])
         ]
 
         subjects = sorted({pair['subject'] for pair in pairs})
@@ -97,6 +105,20 @@ class CurriculumTreeView(APIView):
         level_label = level.name if level else (level_name or self.DEFAULT_LEVEL)
         country = subject.country if subject else 'Ghana'
         framework = subject.framework if subject else 'NaCCA 2019'
+        if _excluded_from_planner(level_label):
+            return Response({
+                'subject': subject_label,
+                'level': level_label,
+                'country': country,
+                'curriculum_framework': framework,
+                'meta': {
+                    'strands_count': 0,
+                    'sub_strands_count': 0,
+                    'content_standards_count': 0,
+                    'indicators_count': 0,
+                },
+                'strands': [],
+            }, status=status.HTTP_200_OK)
 
         # 1. Query strands for the requested subject / level with deeply prefetched hierarchy
         strands = CurriculumStrand.objects.filter(
@@ -156,6 +178,8 @@ class CurriculumTreeView(APIView):
                             "core_competencies": ind.core_competencies,
                             "subject_specific_practices": ind.subject_specific_practices,
                             "exemplars": ind.exemplars,
+                            "nb_alerts": ind.nb_alerts,
+                            "projects": ind.projects,
                         })
                     sub_node["content_standards"].append(cs_node)
                 strand_node["sub_strands"].append(sub_node)

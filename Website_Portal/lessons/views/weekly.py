@@ -2,6 +2,7 @@ import json
 import logging
 import re
 import threading
+from datetime import date
 
 from rest_framework import status
 from rest_framework.response import Response
@@ -24,7 +25,7 @@ class WeeklyPlanMixin:
     """Generate one bounded weekly sequence across selected sub-strand indicators."""
 
     @staticmethod
-    def _validate_weekly_outline(outline, codes):
+    def _validate_weekly_outline(outline, codes, expected_count=None):
         if not isinstance(outline, dict):
             raise ValueError('The weekly outline must be an object.')
         title = outline.get('title')
@@ -34,6 +35,10 @@ class WeeklyPlanMixin:
         if not isinstance(lessons, list) or not 1 <= len(lessons) <= MAX_WEEKLY_LESSONS:
             raise ValueError(
                 f'The weekly outline must contain between 1 and {MAX_WEEKLY_LESSONS} lessons.'
+            )
+        if expected_count is not None and len(lessons) != expected_count:
+            raise ValueError(
+                f'The weekly outline must contain exactly {expected_count} lessons.'
             )
         selected = set(codes)
         normalized_lessons = []
@@ -137,6 +142,30 @@ class WeeklyPlanMixin:
         if len(cleaned) > max_length:
             raise ValueError(f'{field} exceeds the {max_length}-character limit.')
         return cleaned
+
+    @staticmethod
+    def _weekly_date_range(value):
+        if value is None or value == '':
+            return None
+        if not isinstance(value, dict):
+            raise ValueError('date_range must be an object with start and end dates.')
+        start = value.get('start')
+        end = value.get('end')
+        if (
+            not isinstance(start, str)
+            or not re.fullmatch(r'\d{4}-\d{2}-\d{2}', start)
+            or not isinstance(end, str)
+            or not re.fullmatch(r'\d{4}-\d{2}-\d{2}', end)
+        ):
+            raise ValueError('date_range start and end must be valid YYYY-MM-DD dates.')
+        try:
+            start_date = date.fromisoformat(start)
+            end_date = date.fromisoformat(end)
+        except ValueError as exc:
+            raise ValueError('date_range contains an invalid calendar date.') from exc
+        if end_date < start_date:
+            raise ValueError('date_range end must be on or after its start.')
+        return {'start': start, 'end': end}
 
     @staticmethod
     def _weekly_list(value, field, *, minimum=0, maximum=20, max_item_length=1000):
@@ -300,6 +329,98 @@ class WeeklyPlanMixin:
             'differentiation': lesson.get('differentiation') or {},
         }
 
+    def _weekly_missing_phases(self, lesson, index):
+        phases = lesson.get('phases')
+        phases = phases if isinstance(phases, dict) else {}
+        missing = []
+
+        try:
+            starter = phases.get('phase_1_starter')
+            if not isinstance(starter, dict):
+                raise ValueError
+            minutes = self._weekly_minutes(starter.get('duration_minutes'))
+            if minutes is None or minutes < 1:
+                raise ValueError
+            self._weekly_text(starter.get('teacher_activities'), f'Lesson {index + 1} Starter teacher activities')
+            self._weekly_text(starter.get('learner_activities'), f'Lesson {index + 1} Starter learner activities')
+        except ValueError:
+            missing.append('phase_1_starter')
+
+        try:
+            steps = phases.get('phase_2_main_activities')
+            if not isinstance(steps, list) or not 1 <= len(steps) <= 5:
+                raise ValueError
+            for step_index, step in enumerate(steps):
+                if not isinstance(step, dict):
+                    raise ValueError
+                minutes = self._weekly_minutes(step.get('duration_minutes'))
+                if minutes is None or minutes < 1:
+                    raise ValueError
+                self._weekly_text(step.get('title'), f'Lesson {index + 1} Main activity {step_index + 1} title')
+                self._weekly_text(step.get('teacher_activities'), f'Lesson {index + 1} Main activity teacher activities')
+                self._weekly_text(step.get('learner_activities'), f'Lesson {index + 1} Main activity learner activities')
+            notes = phases.get('detailed_student_notes')
+            if not isinstance(notes, (str, dict)) or not notes:
+                raise ValueError
+            self._weekly_list(
+                phases.get('class_exercises'),
+                f'Lesson {index + 1} class exercises',
+                minimum=2,
+                maximum=6,
+            )
+        except ValueError:
+            missing.append('phase_2_main_activities')
+
+        try:
+            reflection = phases.get('phase_3_reflection')
+            if not isinstance(reflection, dict):
+                raise ValueError
+            minutes = self._weekly_minutes(reflection.get('duration_minutes'))
+            if minutes is None or minutes < 1:
+                raise ValueError
+            self._weekly_text(reflection.get('summary_plenary'), f'Lesson {index + 1} Reflection summary')
+            self._weekly_list(
+                reflection.get('formative_assessment_questions'),
+                f'Lesson {index + 1} formative assessment questions',
+                minimum=2,
+                maximum=6,
+            )
+        except ValueError:
+            missing.append('phase_3_reflection')
+        return missing
+
+    def _validate_partial_weekly_lesson(self, lesson, index, selected_by_code, available_minutes):
+        if not isinstance(lesson, dict):
+            raise ValueError(f'Lesson {index + 1} must be an object.')
+        self._weekly_text(lesson.get('title'), f'Lesson {index + 1} title', max_length=160)
+        self._weekly_text(lesson.get('focus'), f'Lesson {index + 1} focus', max_length=500)
+        codes = lesson.get('indicator_codes')
+        if (
+            not isinstance(codes, list)
+            or not codes
+            or any(not isinstance(code, str) or code not in selected_by_code for code in codes)
+        ):
+            raise ValueError(f'Lesson {index + 1} must name only selected indicators.')
+        self._weekly_list(
+            lesson.get('teaching_learning_materials'),
+            f'Lesson {index + 1} teaching and learning materials',
+            minimum=1,
+            maximum=12,
+        )
+        self._weekly_list(
+            lesson.get('performance_indicators'),
+            f'Lesson {index + 1} performance indicators',
+            minimum=1,
+            maximum=4,
+        )
+        missing = self._weekly_missing_phases(lesson, index)
+        if not missing:
+            self._normalise_weekly_lesson(lesson, index, selected_by_code, available_minutes)
+            complete_lesson = dict(lesson)
+            complete_lesson.pop('missing_phases', None)
+            return complete_lesson
+        return {**lesson, 'missing_phases': missing}
+
     def _generate_weekly_plan(
         self, request, primary_indicator, subject, level, strand, sub_strand,
         week_number, week_number_defaulted, duration_minutes, class_size,
@@ -353,6 +474,81 @@ class WeeklyPlanMixin:
                 status=status.HTTP_400_BAD_REQUEST,
             )
 
+        try:
+            term = self._weekly_text(
+                request.data.get('term', ''), 'term', required=False, max_length=80,
+            )
+            class_stream = self._weekly_text(
+                request.data.get('class_stream', ''), 'class_stream',
+                required=False, max_length=80,
+            )
+            date_range = self._weekly_date_range(request.data.get('date_range'))
+        except ValueError as exc:
+            return Response({'error': str(exc)}, status=status.HTTP_400_BAD_REQUEST)
+
+        lesson_count_mode = request.data.get('lesson_count_mode', 'ai_decide')
+        if lesson_count_mode not in {'ai_decide', 'teacher_selected'}:
+            return Response(
+                {'error': "lesson_count_mode must be 'ai_decide' or 'teacher_selected'."},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+        requested_lesson_count = None
+        if lesson_count_mode == 'teacher_selected':
+            raw_lesson_count = request.data.get('lesson_count')
+            if isinstance(raw_lesson_count, bool) or not str(raw_lesson_count or '').isdigit():
+                return Response(
+                    {'error': 'lesson_count must be a whole number from 1 to 5.'},
+                    status=status.HTTP_400_BAD_REQUEST,
+                )
+            requested_lesson_count = int(raw_lesson_count)
+            if not 1 <= requested_lesson_count <= MAX_WEEKLY_LESSONS:
+                return Response(
+                    {'error': f'lesson_count must be between 1 and {MAX_WEEKLY_LESSONS}.'},
+                    status=status.HTTP_400_BAD_REQUEST,
+                )
+        try:
+            supplied_days = request.data.get('teaching_days', [])
+            supplied_days = [] if supplied_days is None else supplied_days
+            requested_teaching_days = self._weekly_list(
+                supplied_days,
+                'teaching_days',
+                maximum=5,
+                max_item_length=12,
+            )
+        except ValueError as exc:
+            return Response({'error': str(exc)}, status=status.HTTP_400_BAD_REQUEST)
+        valid_weekdays = ('Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday')
+        if any(day not in valid_weekdays for day in requested_teaching_days):
+            return Response(
+                {'error': 'teaching_days may contain only Monday through Friday.'},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+        if len(set(requested_teaching_days)) != len(requested_teaching_days):
+            return Response(
+                {'error': 'teaching_days must not contain duplicate weekdays.'},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+        requested_teaching_days = [
+            day for day in valid_weekdays if day in requested_teaching_days
+        ]
+        if (
+            lesson_count_mode == 'teacher_selected'
+            and requested_teaching_days
+            and len(requested_teaching_days) != requested_lesson_count
+        ):
+            return Response(
+                {'error': 'When teaching_days are supplied, their count must match lesson_count.'},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+        expected_lesson_count = requested_lesson_count
+        if expected_lesson_count is None and requested_teaching_days:
+            expected_lesson_count = len(requested_teaching_days)
+        lesson_count_instruction = (
+            f'Create exactly {expected_lesson_count} lessons.'
+            if expected_lesson_count is not None
+            else f'Return between 1 and {MAX_WEEKLY_LESSONS} lessons.'
+        )
+
         indicators = list(
             CurriculumIndicator.objects.select_related(
                 'content_standard__sub_strand__strand__subject',
@@ -384,6 +580,8 @@ class WeeklyPlanMixin:
                 'core_competencies': item.core_competencies or [],
                 'subject_specific_practices': item.subject_specific_practices or [],
                 'official_exemplars': exemplars,
+                'nb_alerts': item.nb_alerts or [],
+                'projects': item.projects or [],
             })
         context_json = json.dumps(contexts, ensure_ascii=False)
         if len(context_json) > MAX_WEEKLY_CONTEXT_CHARS:
@@ -398,12 +596,13 @@ class WeeklyPlanMixin:
             )
 
         step = request.data.get('weekly_plan_step')
-        if isinstance(step, str) and step in {'outline', 'lesson'}:
+        if isinstance(step, str) and step in {'outline', 'lesson', 'phase'}:
             outline = None
-            if step == 'lesson':
+            if step in {'lesson', 'phase'}:
                 try:
                     outline = self._validate_weekly_outline(
                         request.data.get('weekly_outline'), codes,
+                        expected_count=expected_lesson_count,
                     )
                     lesson_index = int(request.data.get('lesson_index'))
                 except (TypeError, ValueError) as exc:
@@ -416,6 +615,31 @@ class WeeklyPlanMixin:
                         {'error': 'The requested lesson is not in the weekly outline.'},
                         status=status.HTTP_400_BAD_REQUEST,
                     )
+                if step == 'phase':
+                    phase_name = request.data.get('phase_name')
+                    if phase_name not in {
+                        'phase_1_starter',
+                        'phase_2_main_activities',
+                        'phase_3_reflection',
+                    }:
+                        return Response(
+                            {'error': 'The requested lesson phase is not supported.'},
+                            status=status.HTTP_400_BAD_REQUEST,
+                        )
+                    current_lesson = request.data.get('weekly_lesson')
+                    try:
+                        if set(current_lesson.get('indicator_codes', [])) != set(
+                            outline['lessons'][lesson_index]['indicator_codes']
+                        ):
+                            raise ValueError('The lesson does not match its approved indicator assignment.')
+                        missing_phases = self._weekly_missing_phases(current_lesson, lesson_index)
+                        if phase_name not in missing_phases:
+                            raise ValueError('The requested phase is not missing.')
+                    except (AttributeError, TypeError, ValueError) as exc:
+                        return Response(
+                            {'error': f'Invalid weekly phase retry request: {exc}'},
+                            status=status.HTTP_400_BAD_REQUEST,
+                        )
 
             if step == 'outline':
                 step_system = f"""You are planning a coherent weekly sequence for
@@ -424,12 +648,19 @@ curriculum context:
 {context_json}
 Assign every selected indicator to one or more lessons. Group related light indicators
 when pedagogically sensible; do not split an indicator merely to create more lessons.
-Return a concise outline of 1 to {MAX_WEEKLY_LESSONS} lessons. Each outline item needs
+{lesson_count_instruction} Each outline item needs
 a short title, focused learning focus, covered indicator_codes, and 1-3 measurable
 performance_indicators. This is an outline only: do not write teaching phases yet.
 Return JSON only with title and lessons. Do not use codes outside the selected set.
 {build_pedagogy_directive(subject.name)}"""
-                step_prompt = f"""Plan Week {week_number}. Available duration is
+                weekly_context = [
+                    f'Term: {term}' if term else '',
+                    f'Class/stream: {class_stream}' if class_stream else '',
+                    f'Date range: {date_range["start"]} to {date_range["end"]}' if date_range else '',
+                    f'Teaching days: {", ".join(requested_teaching_days)}' if requested_teaching_days else '',
+                ]
+                step_prompt = f"""Plan Week {week_number}. {'; '.join(item for item in weekly_context if item)}
+Available duration is
 {duration_minutes} minutes per lesson; class size is {class_size}. Teacher guidance:
 {teacher_notes or 'None provided.'}
 Return {{"title":"weekly title","lessons":[{{"title":"Lesson 1: ...",
@@ -445,7 +676,12 @@ Return {{"title":"weekly title","lessons":[{{"title":"Lesson 1: ...",
                     return error_response
                 generated, provider = result
                 try:
-                    clean_outline = self._validate_weekly_outline(generated, codes)
+                    clean_outline = self._validate_weekly_outline(
+                        generated, codes, expected_count=expected_lesson_count,
+                    )
+                    for index, outline_lesson in enumerate(clean_outline['lessons']):
+                        if requested_teaching_days:
+                            outline_lesson['weekday'] = requested_teaching_days[index]
                 except ValueError as exc:
                     return Response(
                         {'error': f'The generated weekly outline was incomplete: {exc} Retry the outline step.'},
@@ -463,6 +699,105 @@ Return {{"title":"weekly title","lessons":[{{"title":"Lesson 1: ...",
                 context for context in contexts
                 if context['indicator_code'] in selected_lesson['indicator_codes']
             ]
+            if step == 'phase':
+                phase_name = request.data['phase_name']
+                phase_instructions = {
+                    'phase_1_starter': (
+                        'Return phase_1_starter with duration_minutes, teacher_activities, '
+                        'and learner_activities.'
+                    ),
+                    'phase_2_main_activities': (
+                        'Return phase_2_main_activities (one to five complete activities), '
+                        'detailed_student_notes, and class_exercises (at least two).'
+                    ),
+                    'phase_3_reflection': (
+                        'Return phase_3_reflection with duration_minutes, summary_plenary, '
+                        'at least two formative_assessment_questions, and homework_or_project.'
+                    ),
+                }[phase_name]
+                phase_system = f"""You are completing only the missing {phase_name} in
+one GES lesson for {subject.name}, {level.name}, sub-strand "{sub_strand.name}".
+Official curriculum context:
+{json.dumps(lesson_contexts, ensure_ascii=False)}
+Approved lesson outline:
+{json.dumps(selected_lesson, ensure_ascii=False)}
+Existing lesson content (preserve it; do not rewrite other phases):
+{json.dumps(request.data['weekly_lesson'], ensure_ascii=False)}
+Use the same teaching context and indicator assignments. Produce only the requested
+phase bundle. The sum of all existing phase durations plus this phase's duration must
+not exceed {duration_minutes} minutes. Match this exact JSON shape:
+{json.dumps({'phase': {phase_name: {'...': 'phase content'}}}) if phase_name != 'phase_2_main_activities' else '{"phase":{"phase_2_main_activities":[],"detailed_student_notes":{},"class_exercises":[]}}'}.
+{build_pedagogy_directive(subject.name)}"""
+                phase_prompt = f"""Complete lesson {lesson_index + 1} of {len(outline['lessons'])}
+for Week {week_number}. Class size: {class_size}. Teacher guidance:
+{teacher_notes or 'None provided.'}
+Requested phase: {phase_name}. {phase_instructions}
+Do not change the lesson title, focus, indicators, outcomes, or any other phase."""
+                result, error_response = self._weekly_ai_step(
+                    prompt=phase_prompt,
+                    system_message=phase_system,
+                    max_tokens=2400,
+                    indicator_code=primary_indicator.code,
+                )
+                if error_response:
+                    return error_response
+                generated, provider = result
+                phase_data = generated.get('phase')
+                phase_keys = {
+                    'phase_1_starter': {'phase_1_starter'},
+                    'phase_2_main_activities': {
+                        'phase_2_main_activities',
+                        'detailed_student_notes',
+                        'class_exercises',
+                    },
+                    'phase_3_reflection': {'phase_3_reflection'},
+                }[phase_name]
+                if (
+                    not isinstance(phase_data, dict)
+                    and phase_keys.issubset(generated)
+                ):
+                    phase_data = generated
+                if (
+                    isinstance(phase_data, dict)
+                    and not phase_keys.issubset(phase_data)
+                    and phase_name in {'phase_1_starter', 'phase_3_reflection'}
+                ):
+                    phase_data = {phase_name: phase_data}
+                if not isinstance(phase_data, dict) or not phase_keys.issubset(phase_data):
+                    return Response(
+                        {'error': f'Lesson {lesson_index + 1} {phase_name} was not returned. Retry this phase.'},
+                        status=status.HTTP_502_BAD_GATEWAY,
+                    )
+                updated_lesson = dict(request.data['weekly_lesson'])
+                current_phases = updated_lesson.get('phases')
+                updated_phases = dict(current_phases) if isinstance(current_phases, dict) else {}
+                updated_phases.update({
+                    key: phase_data[key]
+                    for key in phase_keys
+                    if key in phase_data
+                })
+                updated_lesson['phases'] = updated_phases
+                try:
+                    updated_lesson = self._validate_partial_weekly_lesson(
+                        updated_lesson, lesson_index, by_code, int(duration_minutes),
+                    )
+                    remaining_phases = updated_lesson.get('missing_phases', [])
+                    if phase_name in remaining_phases:
+                        raise ValueError('The returned phase did not pass validation.')
+                except (TypeError, ValueError) as exc:
+                    return Response(
+                        {'error': f'Lesson {lesson_index + 1} {phase_name} was incomplete: {exc} Retry this phase.'},
+                        status=status.HTTP_502_BAD_GATEWAY,
+                    )
+                return Response({
+                    'weekly_plan': True,
+                    'weekly_plan_step': 'phase',
+                    'lesson_index': lesson_index,
+                    'phase_name': phase_name,
+                    'lesson': updated_lesson,
+                    '_provider': provider,
+                })
+
             step_system = f"""You are writing ONE complete GES lesson from this
 approved weekly outline for {subject.name}, {level.name}, sub-strand "{sub_strand.name}".
 Official curriculum context for this lesson:
@@ -491,6 +826,7 @@ Use this lesson JSON shape:
 "class_exercises":["...","..."],
 "phase_3_reflection":{{"duration_minutes":7,"summary_plenary":"...",
 "formative_assessment_questions":["...","..."],"homework_or_project":[]}}}}}}.
+Return exactly one JSON object with a top-level "lesson" property containing this shape.
 The lesson must cover exactly these selected codes: {json.dumps(selected_lesson['indicator_codes'])}.
 Its title, focus, and outcomes must follow the approved outline."""
             result, error_response = self._weekly_ai_step(
@@ -503,13 +839,17 @@ Its title, focus, and outcomes must follow the approved outline."""
                 return error_response
             generated, provider = result
             lesson = generated.get('lesson')
+            if lesson is None and {
+                'title', 'focus', 'indicator_codes',
+            }.issubset(generated):
+                lesson = generated
             if not isinstance(lesson, dict):
                 return Response(
                     {'error': f'Lesson {lesson_index + 1} was not returned. Retry this lesson.'},
                     status=status.HTTP_502_BAD_GATEWAY,
                 )
             try:
-                normalised = self._normalise_weekly_lesson(
+                normalised = self._validate_partial_weekly_lesson(
                     lesson, lesson_index, by_code, int(duration_minutes),
                 )
             except ValueError as exc:
@@ -522,6 +862,7 @@ Its title, focus, and outcomes must follow the approved outline."""
                     {'error': f'Lesson {lesson_index + 1} did not match the approved indicator assignment. Retry this lesson.'},
                     status=status.HTTP_502_BAD_GATEWAY,
                 )
+            lesson = normalised
             lesson['title'] = selected_lesson['title']
             lesson['focus'] = selected_lesson['focus']
             lesson['performance_indicators'] = selected_lesson['performance_indicators']
@@ -537,7 +878,11 @@ Its title, focus, and outcomes must follow the approved outline."""
             try:
                 outline = self._validate_weekly_outline(
                     request.data.get('weekly_outline'), codes,
+                    expected_count=expected_lesson_count,
                 )
+                for index, outline_lesson in enumerate(outline['lessons']):
+                    if requested_teaching_days:
+                        outline_lesson['weekday'] = requested_teaching_days[index]
                 raw_lessons = request.data.get('weekly_lessons')
                 if not isinstance(raw_lessons, list) or len(raw_lessons) != len(outline['lessons']):
                     raise ValueError('Every outlined lesson must be completed before finalizing.')
@@ -557,6 +902,8 @@ Its title, focus, and outcomes must follow the approved outline."""
                         != outline['lessons'][index]['performance_indicators']
                     ):
                         raise ValueError(f'Lesson {index + 1} does not match the approved outline.')
+                    if requested_teaching_days:
+                        lesson['weekday'] = requested_teaching_days[index]
                 generated = {'title': outline['title'], 'lessons': raw_lessons}
                 provider = 'multi-step'
             except (TypeError, ValueError) as exc:
@@ -566,7 +913,7 @@ Its title, focus, and outcomes must follow the approved outline."""
                 )
         elif step not in (None, '', 'complete'):
             return Response(
-                {'error': "weekly_plan_step must be 'outline', 'lesson', or 'finalize'."},
+                {'error': "weekly_plan_step must be 'outline', 'lesson', 'phase', or 'finalize'."},
                 status=status.HTTP_400_BAD_REQUEST,
             )
 
@@ -581,7 +928,7 @@ Planning rules:
 - Recommend the fewest sensible complete lessons. Combine related, light indicators
   and exemplars in one lesson when they genuinely fit; do not create a lesson per
   exemplar by default. Split a substantial indicator only for a clear learning reason.
-- Return between 1 and {MAX_WEEKLY_LESSONS} lessons. An indicator may continue across
+- {lesson_count_instruction} An indicator may continue across
   lessons when needed. Every lesson must identify its covered indicator codes.
 - Each lesson must have a complete GES Phase 1 Starter, Phase 2 Main, and Phase 3
   Reflection/Assessment. Include concrete teacher and learner actions, at most five
@@ -692,6 +1039,11 @@ across the lessons, without adding any other code.
                 {'error': f'The generated plan must contain between 1 and {MAX_WEEKLY_LESSONS} complete lessons. Please retry.'},
                 status=status.HTTP_502_BAD_GATEWAY,
             )
+        if expected_lesson_count is not None and len(raw_lessons) != expected_lesson_count:
+            return Response(
+                {'error': f'The generated weekly plan must contain exactly {expected_lesson_count} lessons. Please retry.'},
+                status=status.HTTP_502_BAD_GATEWAY,
+            )
         try:
             teaching_days = [
                 self._normalise_weekly_lesson(
@@ -699,6 +1051,9 @@ across the lessons, without adding any other code.
                 )
                 for index, lesson in enumerate(raw_lessons)
             ]
+            if requested_teaching_days:
+                for index, lesson in enumerate(teaching_days):
+                    lesson['weekday'] = requested_teaching_days[index]
         except ValueError as exc:
             logger.warning(
                 'Rejected invalid weekly lesson-plan response for %s: %s',
@@ -725,9 +1080,23 @@ across the lessons, without adding any other code.
             )
 
         unique_standards = list(dict.fromkeys(item.content_standard for item in indicators))
+        teacher_name = ''
+        school_name = ''
+        if request.user.is_authenticated:
+            teacher_name = request.user.get_full_name().strip() or request.user.get_username()
+            school = getattr(request.user, 'school', None)
+            school_name = getattr(school, 'name', '') if school else ''
         metadata = {
             'subject': subject.name,
             'level': level.name,
+            'teacher_name': teacher_name,
+            'school_name': school_name,
+            'term': term,
+            'class_stream': class_stream,
+            'date_range': date_range,
+            'teaching_days': requested_teaching_days,
+            'lesson_count_mode': lesson_count_mode,
+            'requested_lesson_count': requested_lesson_count,
             'strand_code': strand.code,
             'strand_name': strand.name,
             'sub_strand_code': sub_strand.code,
@@ -750,6 +1119,8 @@ across the lessons, without adding any other code.
                     'content_standard_code': item.content_standard.code,
                     'core_competencies': item.core_competencies or [],
                     'subject_specific_practices': item.subject_specific_practices or [],
+                    'nb_alerts': item.nb_alerts or [],
+                    'projects': item.projects or [],
                 }
                 for item in indicators
             ],
@@ -771,10 +1142,16 @@ across the lessons, without adding any other code.
         }
         plan = {
             'doc_type': GeneratedLessonPlan.DOC_TYPE_LESSON_PLAN,
+            'artifact_type': 'weekly_lesson_plan',
             'weekly_plan': True,
             'weekly_plan_status': 'complete',
             'curriculum_metadata': metadata,
             'lesson_overview': {
+                'subject': subject.name,
+                'level': level.name,
+                'term': term,
+                'class_stream': class_stream,
+                'date_range': date_range,
                 'week': int(week_number),
                 'topic': sub_strand.name,
                 'duration': f'{int(duration_minutes)} mins available per lesson',

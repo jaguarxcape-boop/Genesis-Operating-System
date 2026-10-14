@@ -25,7 +25,7 @@
 4. [Frontend — React Components](#4-frontend--react-components)
    - [Component Tree](#41-component-tree)
    - [LessonPlanner.jsx — Shell Orchestrator](#42-lessonplannerjsx--shell-orchestrator)
-   - [CurriculumSelector.jsx — 2-Step Configuration Wizard](#43-curriculumselectorjsx--2-step-configuration-wizard)
+   - [CurriculumSelector.jsx — Teacher-First Planning Wizard](#43-curriculumselectorjsx--teacher-first-planning-wizard)
    - [LessonPlanView.jsx — Document Canvas](#44-lessonplanviewjsx--document-canvas)
    - [SmartboardPresenter.jsx — Presentation Mode](#45-smartboardpresenterjsx--presentation-mode)
    - [Mobile Components](#46-mobile-components)
@@ -54,10 +54,12 @@ construct the document from scratch.
 
 | Capability | Description |
 |---|---|
-| **Curriculum Cascade** | 4-level NaCCA hierarchy: Strand → Sub-Strand → Content Standard → Indicator |
+| **Curriculum Cascade** | Subject → Level/Class → Strand → Sub-Strand → Content Standard → Indicator, with exemplars and competencies |
+| **Weekly Lesson Plan** | Teacher-facing weekly document for 1–5 lessons and up to 8 indicators from one sub-strand |
+| **Single-Indicator Learner Notes** | Learner-facing revision notes grounded in one selected indicator |
 | **AI Generation** | GPT-powered synthesis of GES 3-phase lesson plans or learner study notes |
 | **Deterministic Fallback** | Template-based plan generation when AI is offline or rate-limited |
-| **Exemplar Coverage Mode** | One complete lesson per each official exemplar *of the selected indicator*, assembled into one week-long document |
+| **Coverage Plan** | Special mode: one complete lesson per official exemplar of the selected indicator |
 | **Pedagogical Copilot** | Post-generation AI assistant: differentiation, warmup games, Ghana context, exit tickets |
 | **Inline Editing** | Teachers can reword AI output; edits are stored separately from the engine's text |
 | **Word Export** | `.docx` export and clipboard HTML copy via the `docx` npm library |
@@ -72,7 +74,7 @@ construct the document from scratch.
 graph TD
     subgraph Frontend ["React Frontend"]
         LP["LessonPlanner.jsx\n(Shell Orchestrator)"]
-        CS["CurriculumSelector.jsx\n(2-Step Wizard)"]
+        CS["CurriculumSelector.jsx\n(Teacher-First Wizard)"]
         LPV["LessonPlanView.jsx\n(Document Canvas)"]
         SP["SmartboardPresenter.jsx"]
         MB["Mobile Components\n(BottomSheet, Toast, Roadmap)"]
@@ -302,8 +304,9 @@ All routes under `/api/lessons/` (declared in [`lessons/urls.py`](file:///c:/Use
 
 #### `/lessons/generate-plan/` — Request Body
 
-For a teacher-facing **weekly plan**, send the selected indicators from one subject,
-level, and sub-strand. The initial outline request uses this shape:
+For a teacher-facing **weekly lesson plan**, select one subject, level, and sub-strand,
+then send the indicators the teacher intends to cover that week. The initial outline
+request accepts this planning context:
 
 ```json
 {
@@ -313,7 +316,13 @@ level, and sub-strand. The initial outline request uses this shape:
   "subject": "Science",
   "level": "Basic 5",
   "mode": "lesson_plan",
+  "term": "Term 1",
+  "class_stream": "Basic 5 Blue",
   "week_number": 3,
+  "date_range": {"start": "2026-10-19", "end": "2026-10-23"},
+  "lesson_count_mode": "teacher_selected",
+  "lesson_count": 3,
+  "teaching_days": ["Monday", "Wednesday", "Friday"],
   "duration_minutes": 40,
   "class_size": 35,
   "teacher_notes": "Optional teaching guidance"
@@ -321,19 +330,33 @@ level, and sub-strand. The initial outline request uses this shape:
 ```
 
 The first entry in `indicator_codes` must match `indicator_code`. The server verifies
-that every selected indicator belongs to the same subject, level, and sub-strand. Weekly
-generation accepts at most 8 indicators and returns at most 5 lessons. The staff UI
-generates an outline, then requests each complete lesson independently, and finally
-submits the results for coverage validation and persistence. Each AI request is capped
+that every selected indicator belongs to the same subject, level, and sub-strand.
+Weekly generation accepts at most 8 indicators and returns at most 5 lessons. When
+`lesson_count_mode` is `teacher_selected`, `lesson_count` must be 1–5 and the outline
+must contain exactly that many lessons. `ai_decide` lets the outline select 1–5 lessons.
+When teaching days are supplied, they must be unique weekdays; teacher-selected lesson
+counts must match the number of supplied days. Dates must be valid ISO calendar dates
+with the end on or after the start. Term and stream text is trimmed and length-limited.
+The selected indicators are the intended scope for this week, not a request to generate
+one separate document per indicator.
+
+The staff UI generates an outline, then requests each complete lesson independently,
+and finally submits the results for coverage validation and persistence. Each AI request is capped
 at 50 seconds, and each HTTP request has a 50-second client timeout. The browser stores
 the outline and completed lesson responses in session storage, so retrying resumes at
 the unfinished step rather than repeating successful calls. Finalization performs no
-AI call and rejects a plan unless every selected indicator is covered. Each AI step is
+AI call and rejects a plan unless every selected indicator is covered and every phase
+is complete. A lesson response may be retained as a partial draft when one or more
+phases are absent or invalid; the browser displays valid content and requests only the
+missing phase. Phase 2 retries include its main activities, learner-facing notes, and
+class exercises. The replacement phase is merged without overwriting the other phases.
+Each AI step is
 serialized with a non-blocking per-process lock; while the Render web process is
 generating another weekly step, a new request receives `503 Service Unavailable` with
-`Retry-After: 30` instead of competing for memory. The teacher
-assigns weekday names after generation; class/stream names
-and timetable slots are not part of this contract. Each returned `teaching_days` lesson
+`Retry-After: 30` instead of competing for memory. Weekday names are carried through
+outline and finalization when supplied. Term, class/stream, date range, lesson-count mode,
+requested lesson count, teaching days, and authenticated tenant/teacher display names are
+saved in `curriculum_metadata`. Each returned `teaching_days` lesson
 includes its covered indicator codes, complete GES phases, estimated planned duration,
 available duration, and unallocated minutes. Phase/activity estimates must add up to the
 planned duration, which may be less than the available period; the generator must not add
@@ -343,13 +366,15 @@ The follow-up requests use `weekly_plan_step` with the same weekly request field
 
 ```json
 {"weekly_plan": true, "weekly_plan_step": "lesson", "weekly_outline": {}, "lesson_index": 0}
+{"weekly_plan": true, "weekly_plan_step": "phase", "weekly_outline": {}, "lesson_index": 0, "phase_name": "phase_3_reflection", "weekly_lesson": {}}
 {"weekly_plan": true, "weekly_plan_step": "finalize", "weekly_outline": {}, "weekly_lessons": []}
 ```
 
 The outline response contains validated indicator assignments. A lesson response
-contains one complete lesson and can be retried independently. Finalization revalidates
-each lesson, checks full indicator coverage, and saves one weekly document without
-calling the AI.
+contains a complete lesson or a partial draft marked with `missing_phases`. Each
+missing phase can be retried independently; `phase_2_main_activities` also regenerates
+board notes and class exercises. Finalization revalidates every phase, checks full
+indicator coverage, and saves one weekly document without calling the AI.
 
 The single-indicator request shape remains supported for existing clients and standalone
 learner-note generation:
@@ -507,22 +532,22 @@ The client can send `plan_id + regenerate_indexes: [2, 4]` to rebuild only the s
 exemplar lesson numbers, merging them back into the same saved document without touching the
 teacher's accepted days or edits.
 
-### 3.9.1 AI-Proposed Teaching Sessions
+### 3.9.1 Weekly Lesson Plan
 
 Weekly planning treats the selected curriculum scope as **one weekly subject document**.
-The AI groups related/light indicators and exemplars where they fit, splits substantial
-learning only when useful, and proposes the fewest sensible lessons (up to five). Every
-lesson has its own complete Phase 1/2/3, and its `indicator_codes` identify what it covers.
-The server rejects missing indicator coverage, incomplete phases, invalid timings, and
-lessons that exceed the configured available minutes. It does not silently save a partial
-weekly plan or substitute a success-shaped fallback when the AI call fails.
+Teachers can provide their term, class/stream, week, date range, lesson count, teaching
+days, available minutes, and class size before choosing curriculum indicators. Indicators
+are grouped under their content standards in the selector, and the normal planning boundary
+is one sub-strand.
 
-`weekday` starts empty and is assigned by the teacher from a weekday dropdown after
-generation. The weekly plan does not collect class/stream names, start/end times, or
-timetable slots. Planned minutes can be lower than the available lesson period; the
-difference is shown as unallocated time rather than padded with unnecessary work. Weekday
-assignments and the complete weekly sequence are saved and included in print, Word, plain-text,
-and Smartboard views.
+The AI groups related indicators and exemplars where appropriate. Each lesson has its own
+complete Phase 1/2/3, and its `indicator_codes` identify what it covers. The server rejects
+missing indicator coverage, incomplete phases, invalid timings, and lessons that exceed
+the configured available minutes. It does not silently save a partial weekly plan or
+substitute a success-shaped fallback when the AI call fails. Planned minutes can be lower
+than the available lesson period; the difference is shown as unallocated time rather than
+padded with unnecessary work. The schedule, selected indicators, and teacher context are
+saved and included in print, Word, plain-text, and Smartboard views.
 
 The earlier single-indicator request path remains available for existing clients. It may
 return AI-proposed `teaching_days` for a meaningful progression of one indicator. That
@@ -622,7 +647,7 @@ Defined in [`lessons/richtext.py`](file:///c:/Users/user/Documents/GitHub/Genesi
 ```
 LessonPlanner.jsx (Shell Orchestrator)
 ├── [view: selector]
-│   └── CurriculumSelector.jsx (2-Step Wizard)
+│   └── CurriculumSelector.jsx (Teacher-First Wizard)
 ├── [view: generating]
 │   └── (inline skeleton animation)
 ├── [view: viewer]
@@ -657,7 +682,7 @@ The root component. Manages global state and orchestrates all views.
 | `'selector'` | `CurriculumSelector` wizard (kept mounted, never unmounted, to preserve state across retries) |
 | `'generating'` | Animated skeleton with AI generation progress steps |
 | `'viewer'` | 3-pane workspace: Left Rail + `LessonPlanView` + Right Copilot Drawer |
-| `'saved'` | Saved Notes browsing grid |
+| `'saved'` | Saved Plans browsing grid |
 
 #### Key State
 
@@ -682,34 +707,25 @@ document without touching the teacher's accepted days or edits.
 
 ---
 
-### 4.3 CurriculumSelector.jsx — 2-Step Configuration Wizard
+### 4.3 CurriculumSelector.jsx — Teacher-First Planning Wizard
 
 File: [`CurriculumSelector.jsx`](file:///c:/Users/user/Documents/GitHub/Genesis-Operating-System-master/PortalFrontEnd/src/pages/Staff/LessonPlanner/CurriculumSelector.jsx)
 
-#### Step 1 — Syllabus Target & Learning Objective
-
-1. **Subject & Level** — dropdowns populated from `/lessons/catalog/`
-2. **Curriculum Tree** — fetched from `/lessons/tree/?subject=&level=` when the pair changes
-3. **Cascading selectors** — Strand → Sub-Strand → Content Standard → Indicator
-4. **AI-Suggested Objective** — displayed when an indicator is selected
-5. **Explicit Objective Acceptance** — teacher must click `[ Accept & Use This Objective ]` to unlock Step 2
-
-> [!IMPORTANT]
-> The objective **must be explicitly accepted**. The "Proceed to Step 2" button is disabled until
-> `objectiveApplied === true`. This enforces teacher intentionality and prevents accidental
-> generation with an unreviewed objective.
-
-#### Step 2 — Format, Pacing & Generate
+The wizard starts with the artifact choice, then gathers the class/week context and
+teaching time before curriculum selection:
 
 | Control | Options | Default |
 |---|---|---|
-| Document Type | GES Lesson Plan / Learner Study Notes | Lesson Plan |
-| Lesson Duration | Number input (minutes) | 60 |
-| Class Size | Number input | 35 |
-| Week Number | Number input | 1 |
-| Total Lessons | 1, 2, 3 | 1 |
-| Exemplar Scope | Single Lesson / Full Coverage (one lesson per exemplar) | Single |
-| Teacher Notes | Free text | — |
+| Artifact | Weekly Lesson Plan / Single-Indicator Learner Notes / Coverage Plan | Weekly Lesson Plan |
+| Class and week | Subject, level/class, term, week, optional stream and date range | — |
+| Teaching time | 1–5 teacher-selected lessons or AI decision; minutes per lesson; weekdays | AI decision |
+| Curriculum scope | Strand → Sub-Strand → Content Standard → Indicator | — |
+| Indicator selection | Indicators grouped under standards, with select-all/clear-all and selected count | — |
+
+Weekly plans accept at most 8 indicators from one sub-strand. The UI warns when more
+than 8 are selected. Learner Notes remains a single-indicator artifact; Coverage Plan is
+the separate one-lesson-per-exemplar mode. The generation screen describes the current
+artifact and exposes retry/resume progress for completed weekly steps.
 
 #### Draft Persistence
 All selections are saved to `sessionStorage` under key `genesis_learner_plan_draft` on every
@@ -1024,6 +1040,13 @@ To seed the database from the JSON files:
 python manage.py seed_curriculum --auto
 ```
 
+The planner catalog and tree intentionally omit Creche and Nursery levels. Curriculum
+indicators also preserve the optional `nb_alerts` and `projects` fields when seeded;
+empty indicator lists are valid and render as empty content-standard groups. Validate
+curriculum JSON hierarchy before seeding: every indicator belongs under a content
+standard, and malformed nested `indicators` objects should be corrected at the source
+rather than compensated for in the selector.
+
 ---
 
 ## 9. Known Constraints & Edge Cases
@@ -1031,6 +1054,9 @@ python manage.py seed_curriculum --auto
 | Issue | Details |
 |---|---|
 | **Ambiguous indicator codes** | The same code (e.g. `B5.1.1.1.1`) can exist in both Science and Mathematics at the same level. Always send `subject` + `level` to avoid 400 `Ambiguous indicator code` errors. |
+| **Early-years catalog scope** | Creche and Nursery are intentionally excluded from the planner catalog/tree for now. |
+| **Weekly plan boundaries** | Up to 8 indicators from one subject, level, and sub-strand; teacher-selected lesson count is 1–5. Learner Notes remains single-indicator and is rejected in weekly-plan mode. |
+| **Curriculum source corrections** | English Basic 4 `B4.4.11.2` is a content standard with indicator `B4.4.11.2.1`; the inspected Basic 6 `B6.4.15` letter-writing subtree has populated indicators. |
 | **Coverage mode: AI summarisation failure** | Even with explicit instructions, the AI sometimes collapses all exemplars into one summarised lesson instead of producing separate lessons per exemplar. The guard (`_coverage_lesson_is_complete`) detects and rejects these. The affected days are rebuilt from the NaCCA taxonomy and listed in `exemplars_pending`. Use the per-day Regenerate buttons to get a proper AI lesson for the failed days. |
 | **Coverage mode: scope is per-indicator, not per-content-standard** | Coverage mode covers the exemplars of **one selected indicator only**. It does not generate one lesson per indicator within a content standard. If a content standard has multiple indicators, each indicator requires a separate generation request. |
 | **Coverage mode timeout** | All exemplar calls share one 90-second wall-clock budget. Indicators with many exemplars (> 5) will almost always have some `exemplars_pending`. |

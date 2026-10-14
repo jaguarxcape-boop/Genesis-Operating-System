@@ -1,3 +1,4 @@
+import json
 import logging
 import time
 import uuid
@@ -217,6 +218,21 @@ class AILessonPlanView(WeeklyPlanMixin, PlanGuardsMixin, DeterministicPlanMixin,
         cover_all_exemplars = _coverage_plan_is_requested(
             request.data.get('exemplar_scope'), exemplars,
         )
+        artifact_type = request.data.get('artifact_type')
+        if artifact_type not in (None, 'coverage_plan'):
+            return Response(
+                {'error': "artifact_type must be 'coverage_plan' when supplied."},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+        if artifact_type == 'coverage_plan' and (
+            doc_type != GeneratedLessonPlan.DOC_TYPE_LESSON_PLAN
+            or request.data.get('exemplar_scope') != 'all'
+            or not exemplars
+        ):
+            return Response(
+                {'error': 'Coverage Plans require lesson-plan mode and at least one official exemplar.'},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
         # Optional regeneration: rebuild only the requested exemplars of a stored
         # coverage plan and merge them back, leaving the rest of the document
         # untouched (see ``regenerate_indexes`` / ``plan_id`` in step 4).
@@ -240,6 +256,8 @@ Core Competencies: {competencies_formatted}
 Subject-Specific Practices: {practices_formatted}
 Official Exemplars:
 {exemplars_formatted}
+Important curriculum alerts: {json.dumps(indicator.nb_alerts or [], ensure_ascii=False)}
+Suggested curriculum projects: {json.dumps(indicator.projects or [], ensure_ascii=False)}
 =================================================================================
 """
 
@@ -762,6 +780,15 @@ Before returning your answer, verify all four of the following and correct anyth
         # The artifact type must travel with the payload so the viewer and the
         # saved-notes history can render the right document.
         parsed_plan['doc_type'] = doc_type
+        parsed_plan['artifact_type'] = (
+            'coverage_plan'
+            if artifact_type == 'coverage_plan'
+            else (
+                'single_indicator_learner_notes'
+                if doc_type == GeneratedLessonPlan.DOC_TYPE_LEARNER_NOTES
+                else 'lesson_plan'
+            )
+        )
         parsed_plan['_week_number_defaulted'] = not week_number_provided
 
         # 6. Ensure authoritative curriculum metadata is strictly grounded in DB
@@ -779,6 +806,8 @@ Before returning your answer, verify all four of the following and correct anyth
             "core_competencies": indicator.core_competencies,
             "subject_specific_practices": indicator.subject_specific_practices,
             "exemplars": indicator.exemplars,
+            "nb_alerts": indicator.nb_alerts,
+            "projects": indicator.projects,
         }
 
         # 7. Persist to GeneratedLessonPlan (if enabled)
@@ -918,7 +947,7 @@ class PublicAILessonPlanView(AILessonPlanView):
                 generation.http_status = response.status_code if response else None
                 is_intermediate_weekly_step = (
                     isinstance(weekly_step, str)
-                    and weekly_step in {'outline', 'lesson'}
+                    and weekly_step in {'outline', 'lesson', 'phase'}
                     and response
                     and response.status_code == status.HTTP_200_OK
                 )

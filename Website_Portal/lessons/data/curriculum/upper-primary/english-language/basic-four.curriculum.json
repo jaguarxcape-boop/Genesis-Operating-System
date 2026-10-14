@@ -1685,21 +1685,21 @@
                   "exemplars": [
                     "Use think-pair-share, brainstorming, peer editing, and final publishing for environmental topics[cite: 54]."
                   ]
-                },
+                }
+              ]
+            },
+            {
+              "code": "B4.4.11.2",
+              "description": "Write poems and imaginative, narrative stories and illustrate them",
+              "indicators": [
                 {
-                  "code": "B4.4.11.2",
-                  "description": "Write poems and imaginative, narrative stories and illustrate them",
-                  "indicators": [
-                    {
-                      "code": "B4.4.11.2.1",
-                      "description": "Write poems and imaginative stories and illustrate them",
-                      "core_competencies": [
-                        "Creativity and Innovation"
-                      ],
-                      "exemplars": [
-                        "Guide learners to write parallel poems, four-line illustrated poems, and imaginative narrative stories[cite: 54]."
-                      ]
-                    }
+                  "code": "B4.4.11.2.1",
+                  "description": "Write poems and imaginative stories and illustrate them",
+                  "core_competencies": [
+                    "Creativity and Innovation"
+                  ],
+                  "exemplars": [
+                    "Guide learners to write parallel poems, four-line illustrated poems, and imaginative narrative stories[cite: 54]."
                   ]
                 }
               ]

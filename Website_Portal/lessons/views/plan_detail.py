@@ -166,20 +166,34 @@ class GeneratedLessonPlanListView(APIView):
         plans = []
         for p in qs[:50]:
             plan_body = p.plan_data or {}
+            curriculum_metadata = plan_body.get('curriculum_metadata') or {}
+            overview = plan_body.get('lesson_overview') or {}
             topic = (
-                plan_body.get('lesson_overview', {}).get('topic')
-                or plan_body.get('study_notes', {}).get('topic')
+                overview.get('topic')
+                or (plan_body.get('study_notes') or {}).get('topic')
                 or p.indicator.description[:50]
             )
+            lesson_collection = plan_body.get('teaching_days') or plan_body.get('exemplar_lessons') or []
+            lesson_count = len(lesson_collection) or overview.get('total_lessons') or overview.get('session_count') or 1
             plans.append({
                 "id": p.id,
                 "indicator_code": p.indicator.code,
                 "doc_type": p.doc_type,
+                "artifact_type": plan_body.get('artifact_type') or (
+                    'single_indicator_learner_notes'
+                    if p.doc_type == GeneratedLessonPlan.DOC_TYPE_LEARNER_NOTES
+                    else 'lesson_plan'
+                ),
                 "topic": topic,
+                "subject": curriculum_metadata.get('subject', ''),
+                "level": curriculum_metadata.get('level', ''),
+                "week": overview.get('week'),
+                "lesson_count": lesson_count,
                 "class_duration": p.class_duration,
                 "class_size": p.class_size,
                 "teacher": p.teacher.username if p.teacher else 'Anonymous',
                 "created_at": p.created_at.isoformat(),
+                "edited_at": p.edited_at.isoformat() if p.edited_at else None,
             })
 
         return Response(plans, status=status.HTTP_200_OK)

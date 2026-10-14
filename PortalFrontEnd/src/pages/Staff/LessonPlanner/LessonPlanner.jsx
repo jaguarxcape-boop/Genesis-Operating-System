@@ -49,6 +49,19 @@ const readWeeklyProgress = () => {
   }
 };
 
+const getArtifactType = (plan) => (
+  plan?.artifact_type ||
+  plan?.plan_data?.artifact_type ||
+  (plan?.doc_type === 'learner_notes' ? 'single_indicator_learner_notes' : 'lesson_plan')
+);
+
+const getArtifactLabel = (artifactType) => {
+  if (artifactType === 'weekly_lesson_plan') return 'Weekly Lesson Plan';
+  if (artifactType === 'single_indicator_learner_notes') return 'Single-Indicator Learner Notes';
+  if (artifactType === 'coverage_plan') return 'Coverage Plan';
+  return 'Lesson Plan';
+};
+
 export default function LessonPlanner({ isPublic = false }) {
   const [activeView, setActiveView] = useState('selector'); // 'selector' | 'generating' | 'viewer' | 'saved'
   const [currentPlanData, setCurrentPlanData] = useState(null);
@@ -65,6 +78,7 @@ export default function LessonPlanner({ isPublic = false }) {
   const [lastPayload, setLastPayload] = useState(null);
   const [weeklyJob, setWeeklyJob] = useState(() => readWeeklyProgress());
   const [generationProgress, setGenerationProgress] = useState(null);
+  const [phaseRetryState, setPhaseRetryState] = useState(null);
 
   // Copilot Assistant State
   const [copilotLoadingAction, setCopilotLoadingAction] = useState(null);
@@ -122,6 +136,8 @@ export default function LessonPlanner({ isPublic = false }) {
     setLastPayload(payload);
     setActiveView('generating');
     setGenerateError(null);
+    let canResumeWeeklyPlan = false;
+    let failedWeeklyStep = null;
 
     try {
       let response;
@@ -135,6 +151,7 @@ export default function LessonPlanner({ isPublic = false }) {
         let job = weeklyJob?.payloadKey === payloadKey
           ? weeklyJob
           : { payloadKey, payload, outline: null, lessons: [], usageId: null };
+        canResumeWeeklyPlan = Boolean(job.outline);
         const persistJob = (nextJob) => {
           job = nextJob;
           setWeeklyJob(nextJob);
@@ -146,11 +163,12 @@ export default function LessonPlanner({ isPublic = false }) {
         };
 
         setGenerationProgress({
-          completed: job.lessons.filter(Boolean).length,
+          completed: job.lessons.filter((lesson) => lesson && !lesson.missing_phases?.length).length,
           total: job.outline?.lessons?.length || null,
           label: job.outline ? 'Resuming weekly lessons' : 'Planning the weekly lesson sequence',
         });
         if (!job.outline) {
+          failedWeeklyStep = { type: 'outline' };
           const outlineResponse = await generateWeeklyStep({
             ...payload,
             weekly_plan_step: 'outline',
@@ -161,21 +179,25 @@ export default function LessonPlanner({ isPublic = false }) {
             lessons: [],
             usageId: outlineResponse.usage_id || null,
           });
+          canResumeWeeklyPlan = true;
+          failedWeeklyStep = null;
         }
 
         const lessons = [...(job.lessons || [])];
         setGenerationProgress({
-          completed: lessons.filter(Boolean).length,
+          completed: lessons.filter((lesson) => lesson && !lesson.missing_phases?.length).length,
           total: job.outline.lessons.length,
           label: 'Generating complete lesson plans',
         });
         for (let index = 0; index < job.outline.lessons.length; index += 1) {
           if (lessons[index]) continue;
           setGenerationProgress({
-            completed: lessons.filter(Boolean).length,
+            completed: lessons.filter((lesson) => lesson && !lesson.missing_phases?.length).length,
             total: job.outline.lessons.length,
+            lessonIndex: index,
             label: `Generating lesson ${index + 1} of ${job.outline.lessons.length}`,
           });
+          failedWeeklyStep = { type: 'lesson', index };
           const lessonResponse = await generateWeeklyStep({
             ...payload,
             weekly_plan_step: 'lesson',
@@ -185,6 +207,25 @@ export default function LessonPlanner({ isPublic = false }) {
           });
           lessons[index] = lessonResponse.lesson;
           persistJob({ ...job, lessons });
+          failedWeeklyStep = null;
+        }
+
+        const incompleteLessonIndexes = lessons.reduce((indexes, lesson, index) => (
+          lesson?.missing_phases?.length ? [...indexes, index] : indexes
+        ), []);
+        if (incompleteLessonIndexes.length) {
+          const completedLessons = lessons.filter(
+            (lesson) => lesson && !lesson.missing_phases?.length,
+          ).length;
+          setGenerationProgress({
+            completed: completedLessons,
+            total: lessons.length,
+            failedStep: 'phases',
+            label: 'Some lessons need individual phase retries',
+          });
+          setGenerateError('Review the completed phase content below and retry only the missing phases. The plan will not be finalized until all phases pass validation.');
+          setActiveView('generating');
+          return;
         }
 
         setGenerationProgress({
@@ -192,6 +233,7 @@ export default function LessonPlanner({ isPublic = false }) {
           total: lessons.length,
           label: 'Checking coverage and saving the complete plan',
         });
+        failedWeeklyStep = { type: 'finalize' };
         response = await generateWeeklyStep({
           ...payload,
           weekly_plan_step: 'finalize',
@@ -199,12 +241,14 @@ export default function LessonPlanner({ isPublic = false }) {
           weekly_lessons: lessons,
           ...(job.usageId ? { usage_id: job.usageId } : {}),
         });
+        failedWeeklyStep = null;
         try {
           sessionStorage.removeItem(WEEKLY_PROGRESS_KEY);
         } catch (storageError) {
           console.warn('Could not clear completed weekly lesson-plan progress:', storageError);
         }
         setWeeklyJob(null);
+        setGenerationProgress(null);
       } else {
         response = isPublic
           ? await generateLessonPlanPublic(payload)
@@ -236,21 +280,110 @@ export default function LessonPlanner({ isPublic = false }) {
 
       setActiveView('viewer');
       loadSavedHistory(); // refresh history list in background
+      const artifactLabel = getArtifactLabel(
+        payload.artifact_type ||
+        (payload.mode === 'learner_notes' ? 'single_indicator_learner_notes' : 'lesson_plan')
+      );
       showToast(
         isPublic
-          ? 'GES Lesson Plan generated and saved to your browser!'
-          : 'GES Lesson Plan generated successfully!',
+          ? `${artifactLabel} generated and saved to your browser!`
+          : `${artifactLabel} generated successfully!`,
         'success'
       );
     } catch (err) {
       console.error('Lesson plan generation failed:', err);
       const errMsg = err.message || 'This step could not be completed. Your completed weekly-plan steps are saved; retry to continue.';
       setGenerateError(errMsg);
-      setActiveView('selector');
-      showToast(errMsg, 'error', 'Retry', () => lastPayload && handleGeneratePlan(lastPayload));
+      if (canResumeWeeklyPlan) {
+        setGenerationProgress((current) => ({
+          ...(current || {}),
+          failedIndex: failedWeeklyStep?.type === 'lesson' ? failedWeeklyStep.index : null,
+          failedStep: failedWeeklyStep?.type || 'lesson',
+          label: failedWeeklyStep?.type === 'finalize'
+            ? 'All lessons are ready; final validation needs retry'
+            : failedWeeklyStep?.type === 'lesson'
+              ? `Lesson ${failedWeeklyStep.index + 1} needs retry`
+              : 'Weekly planning needs retry',
+        }));
+        setActiveView('generating');
+      } else {
+        setActiveView('selector');
+      }
+      showToast(errMsg, 'error', 'Retry', () => handleGeneratePlan(payload));
     } finally {
       setIsGenerating(false);
-      setGenerationProgress(null);
+    }
+  };
+
+  const handleRetryWeeklyPhase = async (lessonIndex, phaseName) => {
+    const payload = lastPayload;
+    if (!payload?.weekly_plan || !activeWeeklyJob?.outline || phaseRetryState) return;
+    const job = activeWeeklyJob;
+    const lesson = job.lessons[lessonIndex];
+    if (!lesson?.missing_phases?.includes(phaseName)) return;
+    const generateWeeklyStep = (stepPayload) => (
+      isPublic
+        ? generateLessonPlanPublic(stepPayload)
+        : generateLessonPlan(stepPayload)
+    );
+
+    setPhaseRetryState({ lessonIndex, phaseName });
+    setGenerateError(null);
+    setGenerationProgress({
+      completed: job.lessons.filter((item) => item && !item.missing_phases?.length).length,
+      total: job.outline.lessons.length,
+      lessonIndex,
+      phaseName,
+      label: `Retrying Lesson ${lessonIndex + 1} ${phaseName.replaceAll('_', ' ')}`,
+    });
+    try {
+      const phaseResponse = await generateWeeklyStep({
+        ...payload,
+        weekly_plan_step: 'phase',
+        weekly_outline: job.outline,
+        lesson_index: lessonIndex,
+        phase_name: phaseName,
+        weekly_lesson: lesson,
+        ...(job.usageId ? { usage_id: job.usageId } : {}),
+      });
+      const lessons = [...job.lessons];
+      lessons[lessonIndex] = phaseResponse.lesson;
+      const nextJob = { ...job, lessons };
+      setWeeklyJob(nextJob);
+      try {
+        sessionStorage.setItem(WEEKLY_PROGRESS_KEY, JSON.stringify(nextJob));
+      } catch (storageError) {
+        console.warn('Could not persist weekly lesson-plan phase retry:', storageError);
+      }
+      const incomplete = lessons.some((item) => item?.missing_phases?.length);
+      if (incomplete) {
+        setGenerateError('Phase updated. Retry any other missing phases below; the completed content is preserved.');
+        setGenerationProgress({
+          completed: lessons.filter((item) => item && !item.missing_phases?.length).length,
+          total: lessons.length,
+          failedStep: 'phases',
+          label: 'Some lessons still need phase retries',
+        });
+      } else {
+        setGenerateError('All lesson phases are ready. Finalize the weekly plan to validate and save it.');
+        setGenerationProgress({
+          completed: lessons.length,
+          total: lessons.length,
+          failedStep: 'finalize',
+          label: 'All phases are ready for final validation',
+        });
+      }
+    } catch (err) {
+      console.error('Weekly lesson phase retry failed:', err);
+      setGenerateError(err.message || 'This phase could not be completed. Retry this phase.');
+      setGenerationProgress((current) => ({
+        ...(current || {}),
+        failedIndex: lessonIndex,
+        failedPhase: phaseName,
+        label: `Lesson ${lessonIndex + 1} ${phaseName.replaceAll('_', ' ')} needs retry`,
+      }));
+    } finally {
+      setPhaseRetryState(null);
     }
   };
 
@@ -437,6 +570,11 @@ export default function LessonPlanner({ isPublic = false }) {
     loadSavedHistory();
   };
 
+  const activeWeeklyJob = weeklyJob?.payloadKey === JSON.stringify({
+    isPublic,
+    payload: lastPayload,
+  }) ? weeklyJob : null;
+
   return (
     <div className="lesson-planner-page">
       {/* Top Banner (No-Print) — Shown only for internal staff; public mode uses hero header */}
@@ -504,7 +642,7 @@ export default function LessonPlanner({ isPublic = false }) {
                 </span>
                 <span className="view-tab-text">
                   <span className="view-tab-title">
-                    Active Lesson Note{currentPlanId ? ` (#${currentPlanId})` : ''}
+                    {getArtifactLabel(getArtifactType(currentPlanData))}{currentPlanId ? ` (#${currentPlanId})` : ''}
                   </span>
                   <span className="view-tab-hint">Read, edit & print</span>
                 </span>
@@ -523,7 +661,7 @@ export default function LessonPlanner({ isPublic = false }) {
                   <FileText size={18} />
                 </span>
                 <span className="view-tab-text">
-                  <span className="view-tab-title">Active Lesson Note</span>
+                  <span className="view-tab-title">Active Plan</span>
                   <span className="view-tab-hint">Generate a plan to unlock</span>
                 </span>
               </button>
@@ -544,7 +682,7 @@ export default function LessonPlanner({ isPublic = false }) {
               </span>
               <span className="view-tab-text">
                 <span className="view-tab-title">
-                  Saved Notes
+                Saved Plans
                   <span className="view-tab-count">{savedPlans.length}</span>
                 </span>
                 <span className="view-tab-hint">Browse history & reprint</span>
@@ -554,7 +692,7 @@ export default function LessonPlanner({ isPublic = false }) {
           <p className="sidebar-nav-footer">
             {currentPlanData
               ? 'Plan loaded — switch views without losing work.'
-              : 'Start in the selector, then review saved notes.'}
+              : 'Start in the selector, then review saved plans.'}
           </p>
         </aside>
 
@@ -575,18 +713,28 @@ export default function LessonPlanner({ isPublic = false }) {
             <Sparkles size={36} />
           </div>
           <div className="skeleton-copy">
-            <h3>{lastPayload?.weekly_plan ? 'Building Your Weekly Lesson Plan...' : 'Synthesizing NaCCA Lesson Note...'}</h3>
+            <h3>{lastPayload?.weekly_plan
+              ? generateError ? 'Weekly Plan Needs Attention' : 'Building Your Weekly Lesson Plan...'
+              : lastPayload?.artifact_type === 'coverage_plan'
+                ? 'Building Your Coverage Plan...'
+                : lastPayload?.mode === 'learner_notes'
+                  ? 'Preparing Single-Indicator Learner Notes...'
+                  : 'Preparing Your Lesson Plan...'}</h3>
             <p>
               {lastPayload?.weekly_plan
-                ? 'Each outline and lesson is generated and validated in a separate short request. Completed lessons are saved so a retry can continue where it stopped.'
-                : 'Extracting syllabus exemplars, mapping core competencies, and assembling GES 3-phase lesson phases.'}
+                ? 'Lessons are generated one request at a time. Completed lesson drafts appear below as soon as they are ready; the weekly plan is finalized only after every lesson passes validation.'
+                : lastPayload?.artifact_type === 'coverage_plan'
+                  ? 'Preparing one complete lesson for each official exemplar in the selected indicator.'
+                  : lastPayload?.mode === 'learner_notes'
+                    ? 'Preparing learner-facing revision notes for the selected indicator.'
+                    : 'Preparing a teacher-facing GES lesson plan grounded in the selected curriculum indicator.'}
             </p>
           </div>
 
           <div className="skeleton-steps">
             {lastPayload?.weekly_plan ? (
               <>
-                <div className="sk-step sk-step--active sk-step--spin">
+                <div className={`sk-step ${isGenerating ? 'sk-step--active sk-step--spin' : 'sk-step--pending'}`}>
                   <Clock size={16} />
                   <span>{generationProgress?.label || 'Preparing the next bounded generation step...'}</span>
                 </div>
@@ -596,6 +744,129 @@ export default function LessonPlanner({ isPublic = false }) {
                     <span>
                       {generationProgress.completed} of {generationProgress.total} lessons completed
                     </span>
+                  </div>
+                )}
+                {activeWeeklyJob?.outline && (
+                  <div className="weekly-generation-results" aria-label="Weekly lesson generation progress">
+                    <h4>Weekly lesson progress</h4>
+                    <p className="weekly-generation-disclaimer">
+                      Completed lessons are available to review now. This is a draft; it is not saved as a complete plan until all lessons are generated and validated.
+                    </p>
+                    <ol className="weekly-generation-lesson-list">
+                      {activeWeeklyJob.outline.lessons.map((outlineLesson, index) => {
+                        const lesson = activeWeeklyJob.lessons[index];
+                        const missingPhases = Array.isArray(lesson?.missing_phases)
+                          ? lesson.missing_phases
+                          : [];
+                        const isFailed = generationProgress?.failedIndex === index;
+                        const isCurrent = isGenerating && generationProgress?.lessonIndex === index;
+                        const isComplete = Boolean(lesson && missingPhases.length === 0);
+                        const statusLabel = isComplete
+                          ? 'Complete'
+                          : lesson
+                            ? 'Needs phase retry'
+                          : isFailed
+                            ? 'Needs retry'
+                            : isCurrent
+                              ? 'Generating'
+                              : 'Waiting';
+                        const phases = lesson?.phases || {};
+                        const mainActivities = Array.isArray(phases.phase_2_main_activities)
+                          ? phases.phase_2_main_activities
+                          : [];
+                        const boardNote = phases.detailed_student_notes || {};
+                        const reflection = phases.phase_3_reflection || {};
+
+                        return (
+                          <li key={index} className={`weekly-generation-lesson${isComplete ? ' is-complete' : lesson || isFailed ? ' needs-retry' : ''}`}>
+                            <div className="weekly-generation-lesson-heading">
+                              <div>
+                                <strong>Lesson {index + 1}: {outlineLesson.title}</strong>
+                                <p>{outlineLesson.focus}</p>
+                                <small>Indicators: {(outlineLesson.indicator_codes || []).join(', ')}</small>
+                              </div>
+                              <span className="weekly-generation-status">{statusLabel}</span>
+                            </div>
+                            {lesson && (
+                              <div className="weekly-generation-lesson-content">
+                                {Number.isFinite(lesson.planned_duration_minutes) && (
+                                  <p><strong>Duration:</strong> {lesson.planned_duration_minutes} minutes</p>
+                                )}
+                                <p><strong>Materials:</strong> {(Array.isArray(lesson.teaching_learning_materials) ? lesson.teaching_learning_materials : []).filter((item) => typeof item === 'string').join(', ')}</p>
+                                {phases.phase_1_starter && typeof phases.phase_1_starter === 'object' ? (
+                                  <>
+                                    <h5>Phase 1 — Starter</h5>
+                                    <p><strong>Teacher:</strong> {typeof phases.phase_1_starter.teacher_activities === 'string' ? phases.phase_1_starter.teacher_activities : ''}</p>
+                                    <p><strong>Learners:</strong> {typeof phases.phase_1_starter.learner_activities === 'string' ? phases.phase_1_starter.learner_activities : ''}</p>
+                                  </>
+                                ) : <h5>Phase 1 — Starter is missing</h5>}
+                                <h5>Main activities</h5>
+                                <ol>
+                                  {mainActivities.map((activity, activityIndex) => (
+                                    <li key={activityIndex}>
+                                      <strong>{typeof activity?.title === 'string' ? activity.title : `Activity ${activityIndex + 1}`}</strong>
+                                      <p><strong>Teacher:</strong> {typeof activity?.teacher_activities === 'string' ? activity.teacher_activities : ''}</p>
+                                      <p><strong>Learners:</strong> {typeof activity?.learner_activities === 'string' ? activity.learner_activities : ''}</p>
+                                    </li>
+                                  ))}
+                                </ol>
+                                {boardNote && typeof boardNote === 'object' && (
+                                  <>
+                                    <h5>{typeof boardNote.title === 'string' ? boardNote.title : 'Learner notes'}</h5>
+                                    {(Array.isArray(boardNote.sections) ? boardNote.sections : []).map((section, sectionIndex) => (
+                                      <div key={sectionIndex}>
+                                        <strong>{typeof section?.heading === 'string' ? section.heading : ''}</strong>
+                                        <ul>{(Array.isArray(section?.points) ? section.points : []).filter((point) => typeof point === 'string').map((point, pointIndex) => <li key={pointIndex}>{point}</li>)}</ul>
+                                      </div>
+                                    ))}
+                                  </>
+                                )}
+                                <h5>Class exercises</h5>
+                                <ol>{(Array.isArray(phases.class_exercises) ? phases.class_exercises : []).filter((exercise) => typeof exercise === 'string').map((exercise, exerciseIndex) => <li key={exerciseIndex}>{exercise}</li>)}</ol>
+                                {reflection && typeof reflection === 'object' ? (
+                                  <>
+                                    <h5>Phase 3 — Reflection and assessment</h5>
+                                    <p>{typeof reflection.summary_plenary === 'string' ? reflection.summary_plenary : ''}</p>
+                                    <ol>{(Array.isArray(reflection.formative_assessment_questions) ? reflection.formative_assessment_questions : []).filter((question) => typeof question === 'string').map((question, questionIndex) => <li key={questionIndex}>{question}</li>)}</ol>
+                                  </>
+                                ) : <h5>Phase 3 — Reflection is missing</h5>}
+                                {missingPhases.length > 0 && (
+                                  <div className="weekly-generation-phase-retries">
+                                    <strong>Retry missing phase:</strong>
+                                    {missingPhases.map((phaseName) => (
+                                      <button
+                                        key={phaseName}
+                                        type="button"
+                                        className="btn-generate"
+                                        disabled={Boolean(phaseRetryState)}
+                                        onClick={() => handleRetryWeeklyPhase(index, phaseName)}
+                                      >
+                                        {phaseRetryState?.lessonIndex === index && phaseRetryState.phaseName === phaseName
+                                          ? 'Retrying phase…'
+                                          : `Retry ${phaseName === 'phase_1_starter' ? 'Phase 1' : phaseName === 'phase_2_main_activities' ? 'Phase 2' : 'Phase 3'}`}
+                                      </button>
+                                    ))}
+                                  </div>
+                                )}
+                              </div>
+                            )}
+                          </li>
+                        );
+                      })}
+                    </ol>
+                    {!isGenerating && generateError && !activeWeeklyJob.lessons.some(
+                      (lesson) => lesson?.missing_phases?.length,
+                    ) && (
+                      <button
+                        type="button"
+                        className="btn-generate"
+                        onClick={() => lastPayload && handleGeneratePlan(lastPayload)}
+                      >
+                        {generationProgress?.failedStep === 'finalize'
+                          ? 'Finalize weekly plan'
+                          : 'Continue generation'}
+                      </button>
+                    )}
                   </div>
                 )}
               </>
@@ -690,7 +961,9 @@ export default function LessonPlanner({ isPublic = false }) {
                     <span className="unit-topic-title">{currentPlanData?.lesson_overview?.topic || currentPlanData?.study_notes?.topic || 'Active Lesson Unit'}</span>
                     <div className="unit-badges-row">
                       <span className="unit-tag-pill is-ready">Plan Ready</span>
-                      <span className="unit-tag-pill is-ready">Learner Notes</span>
+                      <span className="unit-tag-pill is-ready">
+                        {getArtifactLabel(getArtifactType(currentPlanData))}
+                      </span>
                     </div>
                   </div>
 
@@ -704,7 +977,7 @@ export default function LessonPlanner({ isPublic = false }) {
                       <span className="unit-code-badge">{plan.indicator_code}</span>
                       <span className="unit-topic-title">{plan.topic}</span>
                       <div className="unit-badges-row">
-                        <span className="unit-tag-pill">{plan.doc_type === 'learner_notes' ? 'Learner Notes' : 'GES Plan'}</span>
+                        <span className="unit-tag-pill">{getArtifactLabel(getArtifactType(plan))}</span>
                       </div>
                     </button>
                   ))}
@@ -855,18 +1128,18 @@ export default function LessonPlanner({ isPublic = false }) {
         </div>
       )}
 
-      {/* View 4: Saved Notes History */}
+      {/* View 4: Saved Plans History */}
       {activeView === 'saved' && (
         <div className="curriculum-selector-container">
           <div className="selector-header">
             <h2 className="selector-title">
               <History className="title-icon title-icon--emerald" size={24} />
-              Saved Lesson Notes
+              Saved Plans
             </h2>
             <p className="selector-subtitle">
               {isPublic
-                ? 'Browse your saved lesson notes stored in this browser. Select any note to preview, edit, or print.'
-                : 'Browse previously generated and persisted lesson notes for every subject and level. Select any note to preview or print.'}
+                ? 'Browse your saved plans stored in this browser. Select any plan to preview, edit, or print.'
+                : 'Browse previously generated and persisted plans for every subject and level. Select any plan to preview or print.'}
             </p>
           </div>
 
@@ -875,20 +1148,31 @@ export default function LessonPlanner({ isPublic = false }) {
           ) : savedPlans.length === 0 ? (
             <div className="planner-empty-state">
               <FileText size={36} />
-              <p>No lesson notes generated yet.</p>
+              <p>No plans generated yet.</p>
               <button
                 type="button"
                 onClick={() => setActiveView('selector')}
                 className="btn-generate"
               >
-                Generate Your First Note
+                Create Your First Plan
               </button>
             </div>
           ) : (
             <div className="saved-notes-grid">
               {savedPlans.map(plan => {
                 const indicatorCode = plan.indicator_code || plan.indicator?.code || plan.curriculum_metadata?.indicator_code;
-                const topic = plan.topic || plan.plan_data?.lesson_overview?.topic || plan.plan_data?.study_notes?.topic || plan.indicator?.description || 'Lesson Plan';
+                const planData = plan.plan_data || plan;
+                const metadata = plan.curriculum_metadata || planData.curriculum_metadata || {};
+                const overview = planData.lesson_overview || {};
+                const topic = plan.topic || overview.topic || planData.study_notes?.topic || plan.indicator?.description || 'Lesson Plan';
+                const artifactType = getArtifactType(plan);
+                const lessonCount = plan.lesson_count ||
+                  planData.teaching_days?.length ||
+                  planData.exemplar_lessons?.length ||
+                  overview.total_lessons ||
+                  overview.session_count ||
+                  1;
+                const savedDate = plan.edited_at || plan.created_at;
                 const isLocal = String(plan.id).startsWith('local_');
 
                 return (
@@ -904,12 +1188,15 @@ export default function LessonPlanner({ isPublic = false }) {
                         <span className="saved-note-id">{isLocal ? 'Saved in Browser' : `Plan #${plan.id}`}</span>
                       </span>
                       <span className="saved-note-topic">{topic}</span>
-                      <span className={`saved-note-doctype${plan.doc_type === 'learner_notes' ? ' is-notes' : ''}`}>
-                        {plan.doc_type === 'learner_notes' ? 'Learner Notes' : 'GES Lesson Plan'}
+                      <span className={`saved-note-doctype${artifactType === 'single_indicator_learner_notes' ? ' is-notes' : ''}`}>
+                        {getArtifactLabel(artifactType)}
                       </span>
                       <span className="saved-note-facts">
-                        <span><Clock size={12} /> {plan.class_duration || 60} mins</span>
-                        <span>{new Date(plan.created_at).toLocaleDateString()}</span>
+                        <span>{metadata.subject || plan.subject || 'Subject'} · {metadata.level || plan.level || 'Class'}</span>
+                        {(overview.week || plan.week) ? <span>Week {overview.week || plan.week}</span> : null}
+                        <span>{lessonCount} {lessonCount === 1 ? 'lesson' : 'lessons'}</span>
+                        <span><Clock size={12} /> {plan.class_duration || planData.class_duration || 60} mins per lesson</span>
+                        <span>{savedDate ? new Date(savedDate).toLocaleDateString() : 'Date unavailable'}{plan.edited_at ? ' · edited' : ''}</span>
                       </span>
                     </span>
 

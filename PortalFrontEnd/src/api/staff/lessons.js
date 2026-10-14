@@ -38,13 +38,16 @@ export async function fetchB5ScienceTree() {
 
 /**
  * Generate a new structured NaCCA document via AI
- * @param {object} payload - { indicator_code, mode, week_number, duration_minutes,
- *   class_size, teacher_notes, exemplar_scope }
+ * @param {object} payload - Single-indicator fields, or weekly-plan context:
+ *   { weekly_plan, mode, subject, level, term, class_stream, week_number,
+ *   date_range, lesson_count_mode, lesson_count, teaching_days,
+ *   indicator_code, indicator_codes, duration_minutes, class_size, teacher_notes }.
  *   `mode` is 'lesson_plan' (default, formal GES 3-phase plan) or 'learner_notes'
  *   (learner-facing study notes with no teaching steps).
- *   `exemplar_scope` is 'all' (one complete lesson per official exemplar inside
- *   one week-long document) or 'single' (this exemplar only, the default).
- * @returns {Promise<object>} - Structured document (includes `doc_type`) with plan_id
+ *   Weekly plans support 1–5 lessons and at most 8 indicators from one sub-strand.
+ *   `exemplar_scope: 'all'` requests a separate Coverage Plan, with one lesson per
+ *   official exemplar of the selected indicator.
+ * @returns {Promise<object>} - Structured document (includes artifact and document types) with plan_id
  */
 export async function generateLessonPlan(payload) {
   if (payload?.weekly_plan_step) {
@@ -60,9 +63,9 @@ export async function generateLessonPlan(payload) {
 }
 
 /**
- * Retrieve a saved lesson note by ID
+ * Retrieve a saved planning document by ID
  * @param {number|string} planId
- * @returns {Promise<object>} - Persisted lesson note with plan_data
+ * @returns {Promise<object>} - Persisted planning document with plan_data
  */
 export async function fetchSavedLessonPlan(planId) {
   return await apiGet(`/lessons/plans/${planId}/`);
@@ -84,8 +87,8 @@ export async function updateSavedLessonPlan(planId, payload) {
 }
 
 /**
- * List recent generated lesson plans
- * @returns {Promise<Array>} - List of saved lesson note summaries
+ * List recent generated planning documents
+ * @returns {Promise<Array>} - List of saved planning-document summaries
  */
 export async function fetchSavedLessonPlans() {
   return await apiGet('/lessons/plans/');
