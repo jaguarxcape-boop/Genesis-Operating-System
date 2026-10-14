@@ -96,7 +96,7 @@ const FullTextSelect = React.forwardRef(function FullTextSelect({
   let currentGroup = null;
 
   return (
-    <div className="full-text-select" ref={rootRef}>
+    <div className={`full-text-select${isOpen ? ' is-open' : ''}`} ref={rootRef}>
       <button
         ref={(element) => {
           triggerRef.current = element;
