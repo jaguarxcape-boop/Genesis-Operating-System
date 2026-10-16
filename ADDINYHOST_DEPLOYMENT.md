@@ -8,7 +8,8 @@ static files from the same origin.
 
 - Repository root: `.`
 - Python version: `3.12.3` (from `.python-version`)
-- Node.js: `22.12+` (Vite 8 also supports Node `20.19+` and `24+`)
+- Node.js: `22.12+` (set Forge variable `NIXPACKS_NODE_VERSION=22`; Node 24
+  is unavailable in the current Forge Nix package set)
 - Build command: `bash Website_Portal/build.sh`
 - Start command:
 
@@ -16,7 +17,11 @@ static files from the same origin.
   cd Website_Portal && MALLOC_ARENA_MAX=2 PYTHONUNBUFFERED=1 gunicorn --workers 1 --threads 2 --timeout 180 --graceful-timeout 30 --max-requests 100 --max-requests-jitter 20 Website_Portal.wsgi:application --bind 0.0.0.0:${PORT:-8000}
   ```
 
-The build script uses `npm ci` and the committed frontend lockfile. It also
+The build script uses `npm ci --include=dev --include=optional` and the
+committed frontend lockfile. Vite/Rolldown require the optional Linux native
+binding, and Vite is a development dependency needed during the build. Verify
+Forge provides Node 22.12 or newer; if its Node 22 runtime is older, AddinyHost
+must update the available Node 22 package. The script also
 runs database migrations and initialization commands, so Forge must make the
 service's database environment variables available to the build command.
 The repository-root `requirements.txt` includes
