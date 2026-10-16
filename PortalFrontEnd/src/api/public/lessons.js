@@ -1,0 +1,67 @@
+/**
+ * Public Lesson Planning API Service
+ * Unauthenticated calls for curriculum tree browsing and AI plan generation.
+ */
+
+import { apiGet, apiPost } from '../auth/client';
+import { postWeeklyLessonPlanStep } from '../lessonPlanRequests';
+import { getPublicLessonVisitorId } from '../../utils/publicLessonAnalytics';
+
+/**
+ * Fetch every seeded (subject, level) pair with indicator counts without authentication.
+ * Drives the subject/level dropdowns so no pair is hardcoded.
+ * @returns {Promise<{pairs: Array, subjects: Array, levels: Array}>}
+ */
+export async function fetchCurriculumCatalog() {
+  return await apiGet('/lessons/catalog/', { skipAuth: true });
+}
+
+/**
+ * Fetch the cascading curriculum tree for any (subject, level) pair without authentication.
+ * Defaults to Basic 5 Science when called with no args.
+ * @param {object} [options] - { subject, level } e.g. { subject: 'Mathematics', level: 'Basic 5' }
+ * @returns {Promise<object>} - Nested curriculum tree (Strands -> Sub-strands -> Content Standards -> Indicators)
+ */
+export async function fetchCurriculumTree({ subject = 'Science', level = 'Basic 5' } = {}) {
+  const params = new URLSearchParams({ subject, level });
+  return await apiGet(`/lessons/tree/?${params.toString()}`, { skipAuth: true });
+}
+
+/**
+ * Generate a new structured NaCCA document via AI (unauthenticated & rate limited).
+ * @param {object} payload - Single-indicator fields, or weekly-plan context:
+ *   { weekly_plan, mode, subject, level, term, class_stream, week_number,
+ *   date_range, lesson_count_mode, lesson_count, teaching_days,
+ *   indicator_code, indicator_codes, duration_minutes, class_size, teacher_notes }.
+ *   Weekly plans support 1–5 lessons and at most 8 indicators from one sub-strand.
+ *   `exemplar_scope: 'all'` requests a separate Coverage Plan.
+ * @returns {Promise<object>} - Structured document (includes doc_type)
+ */
+export async function generateLessonPlanPublic(payload) {
+  if (payload?.weekly_plan_step) {
+    return await postWeeklyLessonPlanStep('/lessons/public/generate-plan/', {
+      ...payload,
+      visitor_id: getPublicLessonVisitorId(),
+    }, { skipAuth: true });
+  }
+  const isCoverage = payload?.exemplar_scope === 'all';
+  return await apiPost('/lessons/public/generate-plan/', {
+    ...payload,
+    visitor_id: getPublicLessonVisitorId(),
+  }, {
+    skipAuth: true,
+    timeoutMs: isCoverage ? 300000 : 150000,
+  });
+}
+
+/**
+ * Submit an anonymous plan rating and optional feedback without requiring signup.
+ */
+export async function submitPublicPlanFeedback(payload) {
+  return await apiPost('/lessons/public/feedback/', {
+    ...payload,
+    visitor_id: getPublicLessonVisitorId(),
+  }, {
+    skipAuth: true,
+  });
+}

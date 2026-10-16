@@ -1,0 +1,331 @@
+{
+  "subject": "Early Childhood Education",
+  "level": "Creche",
+  "strands": [
+    {
+      "code": "CR.1",
+      "name": "SHAPES, COLOURS AND PATTERNS",
+      "sub_strands": [
+        {
+          "code": "CR.1.1",
+          "name": "Shape and Colour Recognition",
+          "content_standards": [
+            {
+              "code": "CR1.1.1",
+              "description": "Shape and Colour Recognition Standard 1",
+              "indicators": [
+                {
+                  "code": "CR1.1.1.1",
+                  "description": "Recognise, colour, and trace Number 0.",
+                  "core_competencies": [
+                    "Communication and collaboration (CC)",
+                    "Personal Development and Leadership (PL)",
+                    "Creativity and innovation (CI)"
+                  ],
+                  "exemplars": [
+                    "Learners sit in a semi-circle during circle time. Show number flashcards for '0' and trace the shape in the air.",
+                    "Guide learners to trace Number 0 in a sand tray using their index fingers.",
+                    "Provide tracing worksheets for learners to colour and trace Number 0."
+                  ]
+                },
+                {
+                  "code": "CR1.1.1.2",
+                  "description": "Recognise and colour letters of the alphabet (Aa–Zz) with objects.",
+                  "core_competencies": [
+                    "Communication and collaboration (CC)",
+                    "Personal Development and Leadership (PL)",
+                    "Creativity and innovation (CI)"
+                  ],
+                  "exemplars": [
+                    "Display alphabet charts featuring letters paired with familiar object pictures.",
+                    "Have learners point to and repeat letter names after the teacher.",
+                    "Guide learners to colour letter outlines using thick crayons."
+                  ]
+                },
+                {
+                  "code": "CR1.1.1.3",
+                  "description": "Engage in finger painting activities.",
+                  "core_competencies": [
+                    "Communication and collaboration (CC)",
+                    "Personal Development and Leadership (PL)",
+                    "Creativity and innovation (CI)"
+                  ],
+                  "exemplars": [
+                    "Demonstrate dipping fingers into non-toxic finger paints and making marks on large paper.",
+                    "Allow learners to freely explore texture and colour creation on paper sheets."
+                  ]
+                }
+              ]
+            },
+            {
+              "code": "CR1.1.2",
+              "description": "Shape and Colour Recognition Standard 2",
+              "indicators": [
+                {
+                  "code": "CR1.1.2.1",
+                  "description": "Recognise, colour, and trace Number 1.",
+                  "core_competencies": [
+                    "Critical thinking and problem-solving",
+                    "Personal Development and Leadership (PL)"
+                  ],
+                  "exemplars": [
+                    "Show flashcard of Number 1 and hold up one finger.",
+                    "Guide learners to trace Number 1 in sand trays and on paper worksheets."
+                  ]
+                },
+                {
+                  "code": "CR1.1.2.2",
+                  "description": "Perform finger tracing across lines and shapes.",
+                  "core_competencies": [
+                    "Critical thinking and problem-solving",
+                    "Personal Development and Leadership (PL)"
+                  ],
+                  "exemplars": [
+                    "Guide learners' fingers along thick pre-drawn lines using markers and crayons.",
+                    "Encourage smooth directional movement from left to right."
+                  ]
+                }
+              ]
+            },
+            {
+              "code": "CR1.1.3",
+              "description": "Shape and Colour Recognition Standard 3",
+              "indicators": [
+                {
+                  "code": "CR1.1.3.1",
+                  "description": "Recognise, colour, and trace Number 2 and Number 3.",
+                  "core_competencies": [
+                    "Creativity and innovation (CI)",
+                    "Communication and collaboration (CC)"
+                  ],
+                  "exemplars": [
+                    "Introduce numbers 2 and 3 using physical counting objects and flashcards.",
+                    "Provide tracing sheets for guided practice."
+                  ]
+                },
+                {
+                  "code": "CR1.1.3.2",
+                  "description": "Practice free scribbling and mark making.",
+                  "core_competencies": [
+                    "Creativity and innovation (CI)",
+                    "Communication and collaboration (CC)"
+                  ],
+                  "exemplars": [
+                    "Provide large paper sheets and thick crayons.",
+                    "Encourage learners to make large circular and linear scribbles independently."
+                  ]
+                }
+              ]
+            },
+            {
+              "code": "CR1.1.4",
+              "description": "Shape and Colour Recognition Standard 4",
+              "indicators": [
+                {
+                  "code": "CR1.1.4.1",
+                  "description": "Recognise, colour, and trace Numbers 4 and 5.",
+                  "core_competencies": [
+                    "Personal Development and Leadership (PL)",
+                    "Critical thinking and problem-solving"
+                  ],
+                  "exemplars": [
+                    "Count objects up to 5 as a group during circle time.",
+                    "Have learners trace and colour numbers 4 and 5 on worksheets."
+                  ]
+                },
+                {
+                  "code": "CR1.1.4.2",
+                  "description": "Identify primary colours and basic shapes.",
+                  "core_competencies": [
+                    "Personal Development and Leadership (PL)",
+                    "Critical thinking and problem-solving"
+                  ],
+                  "exemplars": [
+                    "Show shape cut-outs (circle, square) in primary colours.",
+                    "Ask learners to match shape cut-outs with corresponding coloured cards."
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "code": "CR.2",
+      "name": "ORAL LANGUAGE AND EARLY EXPRESSION",
+      "sub_strands": [
+        {
+          "code": "CR.2.1",
+          "name": "Action Words and Picture Reading",
+          "content_standards": [
+            {
+              "code": "CR2.1.1",
+              "description": "Action Words and Picture Reading Standard 1",
+              "indicators": [
+                {
+                  "code": "CR2.1.1.1",
+                  "description": "Read and colour pictures depicting action words.",
+                  "core_competencies": [
+                    "Communication and collaboration (CC)",
+                    "Creativity and innovation (CI)"
+                  ],
+                  "exemplars": [
+                    "Display picture flashcards showing simple actions (e.g., jump, run, eat, sleep).",
+                    "Ask learners to imitate the action shown on each flashcard.",
+                    "Provide worksheets for learners to colour action scene pictures."
+                  ]
+                },
+                {
+                  "code": "CR2.1.1.2",
+                  "description": "Complete incomplete picture outlines.",
+                  "core_competencies": [
+                    "Communication and collaboration (CC)",
+                    "Creativity and innovation (CI)"
+                  ],
+                  "exemplars": [
+                    "Provide worksheets with partially drawn familiar objects.",
+                    "Guide learners to complete lines and colour the finished picture."
+                  ]
+                }
+              ]
+            },
+            {
+              "code": "CR2.1.2",
+              "description": "Action Words and Picture Reading Standard 2",
+              "indicators": [
+                {
+                  "code": "CR2.1.2.1",
+                  "description": "Connect dots to form simple lines and shapes.",
+                  "core_competencies": [
+                    "Critical thinking and problem-solving",
+                    "Personal Development and Leadership (PL)"
+                  ],
+                  "exemplars": [
+                    "Demonstrate connecting numbered or adjacent dots on a flipchart.",
+                    "Assist learners in drawing lines from dot to dot on activity sheets."
+                  ]
+                },
+                {
+                  "code": "CR2.1.2.2",
+                  "description": "Identify and sort primary colours (Red and Yellow).",
+                  "core_competencies": [
+                    "Critical thinking and problem-solving",
+                    "Personal Development and Leadership (PL)"
+                  ],
+                  "exemplars": [
+                    "Provide red and yellow sorting blocks.",
+                    "Guide learners to place red blocks in a red container and yellow blocks in a yellow container."
+                  ]
+                }
+              ]
+            },
+            {
+              "code": "CR2.1.3",
+              "description": "Action Words and Picture Reading Standard 3",
+              "indicators": [
+                {
+                  "code": "CR2.1.3.1",
+                  "description": "Count, colour, and trace Numbers 6, 7, and 8.",
+                  "core_competencies": [
+                    "Critical thinking and problem-solving",
+                    "Communication and collaboration (CC)"
+                  ],
+                  "exemplars": [
+                    "Use counting beads or blocks to demonstrate quantities 6 through 8.",
+                    "Have learners trace numerals 6, 7, and 8 using sand trays and worksheets."
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "code": "CR.3",
+      "name": "COMPREHENSION AND NATURAL EXPLORATION",
+      "sub_strands": [
+        {
+          "code": "CR.3.1",
+          "name": "Storytelling and Environmental Awareness",
+          "content_standards": [
+            {
+              "code": "CR3.1.1",
+              "description": "Storytelling and Environmental Awareness Standard 1",
+              "indicators": [
+                {
+                  "code": "CR3.1.1.1",
+                  "description": "Listen to short stories and discuss picture scenes.",
+                  "core_competencies": [
+                    "Communication and collaboration (CC)",
+                    "Creativity and innovation (CI)"
+                  ],
+                  "exemplars": [
+                    "Read an illustrated picture storybook aloud to learners seated in a semi-circle.",
+                    "Point to key story characters and ask learners to name them.",
+                    "Provide story-related drawings for learners to colour."
+                  ]
+                },
+                {
+                  "code": "CR3.1.1.2",
+                  "description": "Draw vertical and horizontal lines.",
+                  "core_competencies": [
+                    "Communication and collaboration (CC)",
+                    "Creativity and innovation (CI)"
+                  ],
+                  "exemplars": [
+                    "Demonstrate drawing top-to-bottom and left-to-right lines on the board.",
+                    "Have learners practice drawing straight lines using thick crayons."
+                  ]
+                }
+              ]
+            },
+            {
+              "code": "CR3.1.2",
+              "description": "Storytelling and Environmental Awareness Standard 2",
+              "indicators": [
+                {
+                  "code": "CR3.1.2.1",
+                  "description": "Draw and colour natural objects from the immediate environment.",
+                  "core_competencies": [
+                    "Personal Development and Leadership (PL)",
+                    "Critical thinking and problem-solving"
+                  ],
+                  "exemplars": [
+                    "Bring natural objects (leaves, flowers, stones) into the classroom.",
+                    "Guide learners to observe features and draw simple representations."
+                  ]
+                },
+                {
+                  "code": "CR3.1.2.2",
+                  "description": "Recite nursery rhymes with actions and colour theme pictures.",
+                  "core_competencies": [
+                    "Personal Development and Leadership (PL)",
+                    "Critical thinking and problem-solving"
+                  ],
+                  "exemplars": [
+                    "Lead learners in singing rhymes (e.g., Twinkle Twinkle Little Star) with gestures.",
+                    "Provide theme worksheets corresponding to rhyme topics for colouring."
+                  ]
+                },
+                {
+                  "code": "CR3.1.2.3",
+                  "description": "Count, colour, and trace Numbers 9 and 10.",
+                  "core_competencies": [
+                    "Personal Development and Leadership (PL)",
+                    "Critical thinking and problem-solving"
+                  ],
+                  "exemplars": [
+                    "Count ten physical objects aloud as a class.",
+                    "Guide learners in tracing and colouring numbers 9 and 10 on activity sheets."
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

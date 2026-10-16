@@ -159,6 +159,7 @@ INSTALLED_APPS = [
     "finance",
     "communications",
     "finance_enterprise",
+    "lessons",
 ]
 
 MIDDLEWARE = [
@@ -203,11 +204,16 @@ WSGI_APPLICATION = "Website_Portal.wsgi.application"
 # Priority: DATABASE_URL (Render/Neon) > SQLite (Local)
 DATABASE_URL = os.environ.get("DATABASE_URL")
 
+if ENVIRONMENT == "production" and not DATABASE_URL:
+    raise ImproperlyConfigured(
+        "DATABASE_URL must be configured in production; SQLite is for local development only."
+    )
+
 if DATABASE_URL:
     DATABASES = {
         "default": dj_database_url.config(
             default=DATABASE_URL,
-            conn_max_age=600,
+            conn_max_age=60,
             conn_health_checks=True,
             ssl_require=True,
         )
@@ -398,6 +404,8 @@ REST_FRAMEWORK = {
     "EXCEPTION_HANDLER": "portal.exceptions.global_exception_handler",
     "DEFAULT_THROTTLE_RATES": {
         "anon": "5/hour",
+        "public_weekly_plan_steps": "40/hour",
+        "public_plan_feedback": "30/hour",
         "user": "1000/day",
         "login": "10/hour",
         "token_refresh": "30/hour",
@@ -493,6 +501,7 @@ CACHES = {
 SESSION_ENGINE = "django.contrib.sessions.backends.db"
 
 # Production security settings
+SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
 SECURE_SSL_REDIRECT = env_bool("DJANGO_SECURE_SSL_REDIRECT", default=not DEBUG)
 SESSION_COOKIE_SECURE = env_bool("DJANGO_SESSION_COOKIE_SECURE", default=not DEBUG)
 CSRF_COOKIE_SECURE = env_bool("DJANGO_CSRF_COOKIE_SECURE", default=not DEBUG)

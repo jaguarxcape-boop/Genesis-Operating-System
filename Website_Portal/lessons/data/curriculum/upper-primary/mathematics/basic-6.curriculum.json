@@ -1,0 +1,703 @@
+{
+  "subject": "Mathematics",
+  "level": "Basic 6",
+  "country": "Ghana",
+  "curriculum_framework": "NaCCA 2019",
+  "strands": [
+    {
+      "code": "B6.1",
+      "name": "Number",
+      "sub_strands": [
+        {
+          "code": "B6.1.1",
+          "name": "Counting, Representation, Cardinality & Ordinality",
+          "content_standards": [
+            {
+              "code": "B6.1.1.1",
+              "description": "Demonstrate understanding of place value and multi-digit numerals up to 1,000,000,000",
+              "indicators": [
+                {
+                  "code": "B6.1.1.1.1",
+                  "description": "Model number quantities up to 1,000,000 using graph sheets and multi-base blocks (e.g., cube = 1,000, rod = 10,000, flat = 100,000, block = 1,000,000) or token currency notes",
+                  "core_competencies": [],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "Model number quantities up to 1,000,000 using graph sheets and multi-base blocks (e.g., cube = 1,000, rod = 10,000, flat = 100,000, block = 1,000,000) or token currency notes"
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                },
+                {
+                  "code": "B6.1.1.1.2",
+                  "description": "Read and write numbers in figures and words up to 1,000,000,000 using place value charts, number wheels, and expanded forms",
+                  "core_competencies": [],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "Read and write numbers in figures and words up to 1,000,000,000 using place value charts, number wheels, and expanded forms"
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                },
+                {
+                  "code": "B6.1.1.1.3",
+                  "description": "Identify numbers in different positions around a given number in a number grid/chart (e.g., multiples of 1,500 between 10,000 and 50,000)",
+                  "core_competencies": [],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "Identify numbers in different positions around a given number in a number grid/chart (e.g., multiples of 1,500 between 10,000 and 50,000)"
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                },
+                {
+                  "code": "B6.1.1.1.4",
+                  "description": "Compare and order whole numbers up to 100,000 using standard mathematical symbols (>, <, =) and place value strategies",
+                  "core_competencies": [],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "Compare and order whole numbers up to 100,000 using standard mathematical symbols (>, <, =) and place value strategies"
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                },
+                {
+                  "code": "B6.1.1.1.5",
+                  "description": "Round off, round up, and round down whole numbers up to 100,000 to the nearest tens, hundreds, thousands, and ten thousands to estimate sums and differences",
+                  "core_competencies": [],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "Round off, round up, and round down whole numbers up to 100,000 to the nearest tens, hundreds, thousands, and ten thousands to estimate sums and differences"
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                },
+                {
+                  "code": "B6.1.1.1.6",
+                  "description": "Skip count forwards and backwards in 5,000s and 10,000s up to and from 1,000,000, identifying and correcting sequence errors",
+                  "core_competencies": [],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "Skip count forwards and backwards in 5,000s and 10,000s up to and from 1,000,000, identifying and correcting sequence errors"
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                }
+              ]
+            },
+            {
+              "code": "B6.1.1.2",
+              "description": "Demonstrate understanding of Roman Numerals up to C (100)",
+              "indicators": [
+                {
+                  "code": "B6.1.1.2.1",
+                  "description": "Recognize Roman numerals up to C = 100 using basic symbols (I, V, X, L, C)",
+                  "core_competencies": [],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "Recognize Roman numerals up to C = 100 using basic symbols (I, V, X, L, C)"
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                },
+                {
+                  "code": "B6.1.1.2.2",
+                  "description": "Count and convert between Hindu-Arabic numbers and Roman numerals up to 100 and solve missing number equations/puzzles",
+                  "core_competencies": [],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "Count and convert between Hindu-Arabic numbers and Roman numerals up to 100 and solve missing number equations/puzzles"
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                }
+              ]
+            },
+            {
+              "code": "B6.1.1.3",
+              "description": "Demonstrate understanding of Factors, Multiples & Prime Numbers",
+              "indicators": [
+                {
+                  "code": "B6.1.1.3.1",
+                  "description": "Determine the Highest Common Factor (HCF) and Lowest Common Multiple (LCM) of two or three numbers using prime factorization (factor trees, inspection, Venn diagrams, and division tables)",
+                  "core_competencies": [],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "Determine the Highest Common Factor (HCF) and Lowest Common Multiple (LCM) of two or three numbers using prime factorization (factor trees, inspection, Venn diagrams, and division tables)"
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "code": "B6.1.2",
+          "name": "Number Operations",
+          "content_standards": [
+            {
+              "code": "B6.1.2.1",
+              "description": "Apply mental mathematics strategies for basic facts and multiplication facts up to 81",
+              "indicators": [
+                {
+                  "code": "B6.1.2.1.1",
+                  "description": "Apply mental strategies (skip counting, doubling/halving, patterns in 9s and 11s, repeated doubling/halving, division-multiplication relationships) for basic facts up to 81",
+                  "core_competencies": [],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "Apply mental strategies (skip counting, doubling/halving, patterns in 9s and 11s, repeated doubling/halving, division-multiplication relationships) for basic facts up to 81"
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                },
+                {
+                  "code": "B6.1.2.1.2",
+                  "description": "Apply multiplication strategies including annexing zeros, halving and doubling, and the distributive property",
+                  "core_competencies": [],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "Apply multiplication strategies including annexing zeros, halving and doubling, and the distributive property"
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                }
+              ]
+            },
+            {
+              "code": "B6.1.2.2",
+              "description": "Demonstrate understanding of Multi-Digit Multiplication",
+              "indicators": [
+                {
+                  "code": "B6.1.2.2.1",
+                  "description": "Multiply 2- or 3-digit numbers by 2- or 3-digit numbers using the \"expand and box\" method, column method, distributive property, and lattice method",
+                  "core_competencies": [],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "Multiply 2- or 3-digit numbers by 2- or 3-digit numbers using the \"expand and box\" method, column method, distributive property, and lattice method"
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                }
+              ]
+            },
+            {
+              "code": "B6.1.2.3",
+              "description": "Demonstrate understanding of Basic Division Facts",
+              "indicators": [
+                {
+                  "code": "B6.1.2.3.1",
+                  "description": "Determine division facts up to 81, exploring divisibility rules for 6, 8, 9, and 11",
+                  "core_competencies": [],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "Determine division facts up to 81, exploring divisibility rules for 6, 8, 9, and 11"
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                }
+              ]
+            },
+            {
+              "code": "B6.1.2.4",
+              "description": "Demonstrate understanding of Long Division",
+              "indicators": [
+                {
+                  "code": "B6.1.2.4.1",
+                  "description": "Efficiently divide 3-digit numbers by 1- or 2-digit numbers using long division and repeated subtraction",
+                  "core_competencies": [],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "Efficiently divide 3-digit numbers by 1- or 2-digit numbers using long division and repeated subtraction"
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                }
+              ]
+            },
+            {
+              "code": "B6.1.2.5",
+              "description": "Solve Multi-Step Word Problems involving basic arithmetic operations",
+              "indicators": [
+                {
+                  "code": "B6.1.2.5.1",
+                  "description": "Model, role-play, and solve multi-step word problems involving all four basic arithmetic operations (+, -, ×, ÷)",
+                  "core_competencies": [],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "Model, role-play, and solve multi-step word problems involving all four basic arithmetic operations (+, -, ×, ÷)"
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                }
+              ]
+            },
+            {
+              "code": "B6.1.2.6",
+              "description": "Demonstrate understanding of Integers",
+              "indicators": [
+                {
+                  "code": "B6.1.2.6.1",
+                  "description": "Locate, compare, and order sets of integers using number lines and symbols (<, >)",
+                  "core_competencies": [],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "Locate, compare, and order sets of integers using number lines and symbols (<, >)"
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                },
+                {
+                  "code": "B6.1.2.6.2",
+                  "description": "Solve simple addition and subtraction problems with integers (excluding subtraction of negative numbers)",
+                  "core_competencies": [],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "Solve simple addition and subtraction problems with integers (excluding subtraction of negative numbers)"
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                },
+                {
+                  "code": "B6.1.2.6.3",
+                  "description": "Perform simple integer multiplication using number lines",
+                  "core_competencies": [],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "Perform simple integer multiplication using number lines"
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "code": "B6.1.3",
+          "name": "Fractions",
+          "content_standards": [
+            {
+              "code": "B6.1.3.1",
+              "description": "Perform operations with Fractions, Decimals, & Percentages",
+              "indicators": [
+                {
+                  "code": "B6.1.3.1.1",
+                  "description": "Compare and order a mixture of common, decimal, and percent fractions up to thousandths by converting to a common format or plotting on a number line",
+                  "core_competencies": [],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "Compare and order a mixture of common, decimal, and percent fractions up to thousandths by converting to a common format or plotting on a number line"
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                },
+                {
+                  "code": "B6.1.3.1.2",
+                  "description": "Add and subtract unlike and mixed fractions using the Lowest Common Denominator (LCD)",
+                  "core_competencies": [],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "Add and subtract unlike and mixed fractions using the Lowest Common Denominator (LCD)"
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                },
+                {
+                  "code": "B6.1.3.1.3",
+                  "description": "Use visual models and algebraic steps to multiply fractions by whole numbers, whole numbers by fractions, and fractions by fractions",
+                  "core_competencies": [],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "Use visual models and algebraic steps to multiply fractions by whole numbers, whole numbers by fractions, and fractions by fractions"
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "code": "B6.1.4",
+          "name": "Ratios and Proportion",
+          "content_standards": [
+            {
+              "code": "B6.1.4.1",
+              "description": "Demonstrate understanding of the Concept of Ratios",
+              "indicators": [
+                {
+                  "code": "B6.1.4.1.1",
+                  "description": "Use concrete models and pictorial representations to express ratios in simplest form",
+                  "core_competencies": [],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "Use concrete models and pictorial representations to express ratios in simplest form"
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                },
+                {
+                  "code": "B6.1.4.1.2",
+                  "description": "Express ratios in equivalent forms, compare, order, and solve ratio word problems",
+                  "core_competencies": [],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "Express ratios in equivalent forms, compare, order, and solve ratio word problems"
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                }
+              ]
+            },
+            {
+              "code": "B6.1.4.2",
+              "description": "Apply Proportional Reasoning, Rates & Scales to solve problems",
+              "indicators": [
+                {
+                  "code": "B6.1.4.2.1",
+                  "description": "Use mapping diagrams to explain proportional relationships as equivalent fractions/ratios",
+                  "core_competencies": [],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "Use mapping diagrams to explain proportional relationships as equivalent fractions/ratios"
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                },
+                {
+                  "code": "B6.1.4.2.3",
+                  "description": "Solve real-world proportional reasoning problems involving unit rates and map scales",
+                  "core_competencies": [],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "Solve real-world proportional reasoning problems involving unit rates and map scales"
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "code": "B6.2",
+      "name": "Algebra",
+      "sub_strands": [
+        {
+          "code": "B6.2.1",
+          "name": "Patterns and Relationships",
+          "content_standards": [
+            {
+              "code": "B6.2.1.1",
+              "description": "Demonstrate understanding of Pattern Rules & Predictions",
+              "indicators": [
+                {
+                  "code": "B6.2.1.1.4",
+                  "description": "Represent geometric and numerical patterns visually (e.g., matchstick shapes) to verify predictions",
+                  "core_competencies": [],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "Represent geometric and numerical patterns visually (e.g., matchstick shapes) to verify predictions"
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                },
+                {
+                  "code": "B6.2.1.1.7",
+                  "description": "Formulate pattern rules using words and algebraic expressions (e.g., 9n, 4(n-1))",
+                  "core_competencies": [],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "Formulate pattern rules using words and algebraic expressions (e.g., 9n, 4(n-1))"
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                },
+                {
+                  "code": "B6.2.1.1.8",
+                  "description": "Analyze patterns in tables or charts using mathematical expressions to make predictions",
+                  "core_competencies": [],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "Analyze patterns in tables or charts using mathematical expressions to make predictions"
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "code": "B6.2.2",
+          "name": "Algebraic Expressions",
+          "content_standards": [
+            {
+              "code": "B6.2.2.1",
+              "description": "Demonstrate understanding of Algebraic Concepts & Operations",
+              "indicators": [
+                {
+                  "code": "B6.2.2.1.1",
+                  "description": "Translate verbal statements, perimeter, and area formulas into algebraic expressions; simplify by collecting like terms; substitute given values into expressions to compute numerical answers",
+                  "core_competencies": [],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "Translate verbal statements, perimeter, and area formulas into algebraic expressions; simplify by collecting like terms; substitute given values into expressions to compute numerical answers"
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "code": "B6.2.3",
+          "name": "Variables and Equations",
+          "content_standards": [
+            {
+              "code": "B6.2.3.1",
+              "description": "Demonstrate understanding of Single-Variable One-Step Equations",
+              "indicators": [
+                {
+                  "code": "B6.2.3.1.2",
+                  "description": "Identify unknowns and solve one-step linear equations concretely, pictorially, or symbolically",
+                  "core_competencies": [],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "Identify unknowns and solve one-step linear equations concretely, pictorially, or symbolically"
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                },
+                {
+                  "code": "B6.2.3.1.3",
+                  "description": "Create word problems or word stories corresponding to a given algebraic equation and solve arithmetic logic puzzles",
+                  "core_competencies": [],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "Create word problems or word stories corresponding to a given algebraic equation and solve arithmetic logic puzzles"
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "code": "B6.3",
+      "name": "Geometry and Measurement",
+      "sub_strands": [
+        {
+          "code": "B6.3.1",
+          "name": "Prisms",
+          "content_standards": [
+            {
+              "code": "B6.3.1.1",
+              "description": "Demonstrate understanding of Properties and Nets of 3D Prisms",
+              "indicators": [
+                {
+                  "code": "B6.3.1.1.1",
+                  "description": "Identify rectangular and triangular prisms based on uniform cross-sections",
+                  "core_competencies": [],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "Identify rectangular and triangular prisms based on uniform cross-sections"
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                },
+                {
+                  "code": "B6.3.1.1.2",
+                  "description": "Construct rectangular and triangular prisms from their 2D nets",
+                  "core_competencies": [],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "Construct rectangular and triangular prisms from their 2D nets"
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "code": "B6.3.3",
+          "name": "Geometric Reasoning",
+          "content_standards": [
+            {
+              "code": "B6.3.3.5",
+              "description": "Demonstrate understanding of Spatial Positions, Transformations & Coordinate Geometry",
+              "indicators": [
+                {
+                  "code": "B6.3.3.5.1",
+                  "description": "Describe the position and motion of objects using 8 cardinal points (N, S, E, W, NE, NW, SE, SW); perform single reflections across symmetry lines and single translations using column vectors on a coordinate grid",
+                  "core_competencies": [],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "Describe the position and motion of objects using 8 cardinal points (N, S, E, W, NE, NW, SE, SW)",
+                    "Perform single reflections across symmetry lines and single translations using column vectors on a coordinate grid"
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                },
+                {
+                  "code": "B6.3.3.5.2",
+                  "description": "Identify reflection images and translation vectors of 2D shapes on a Cartesian plane",
+                  "core_competencies": [],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "Identify reflection images and translation vectors of 2D shapes on a Cartesian plane"
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "code": "B6.4",
+      "name": "Data",
+      "sub_strands": [
+        {
+          "code": "B6.4.1",
+          "name": "Data Collection, Organization, Presentation, Interpretation and Analysis",
+          "content_standards": [
+            {
+              "code": "B6.4.1.1",
+              "description": "Demonstrate understanding of Line Graphs & Data Types",
+              "indicators": [
+                {
+                  "code": "B6.4.1.1.1",
+                  "description": "Draw line graphs using appropriate attributes (title, labeled axes, uniform scale intervals) to present time-series data",
+                  "core_competencies": [],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "Draw line graphs using appropriate attributes (title, labeled axes, uniform scale intervals) to present time-series data"
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                },
+                {
+                  "code": "B6.4.1.1.2",
+                  "description": "Differentiate between continuous data (line graph) and discrete data (point plots/bar charts)",
+                  "core_competencies": [],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "Differentiate between continuous data (line graph) and discrete data (point plots/bar charts)"
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                },
+                {
+                  "code": "B6.4.1.1.3",
+                  "description": "Interpret line graphs to draw conclusions and answer analytical questions",
+                  "core_competencies": [],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "Interpret line graphs to draw conclusions and answer analytical questions"
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                }
+              ]
+            },
+            {
+              "code": "B6.4.1.2",
+              "description": "Demonstrate understanding of Data Collection Methods & Questionnaires",
+              "indicators": [
+                {
+                  "code": "B6.4.1.2.1",
+                  "description": "Select and justify appropriate data collection tools (questionnaires, interviews, observations, experiments, databases, online tools)",
+                  "core_competencies": [],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "Select and justify appropriate data collection tools (questionnaires, interviews, observations, experiments, databases, online tools)"
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                },
+                {
+                  "code": "B6.4.1.2.2",
+                  "description": "Design and administer class questionnaires, recording outcomes in structured data tables",
+                  "core_competencies": [],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "Design and administer class questionnaires, recording outcomes in structured data tables"
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                },
+                {
+                  "code": "B6.4.1.2.3",
+                  "description": "Process collected data into tally and frequency tables, generate corresponding graphs, and summarize findings",
+                  "core_competencies": [],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "Process collected data into tally and frequency tables, generate corresponding graphs, and summarize findings"
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "code": "B6.4.2",
+          "name": "Chance or Probability",
+          "content_standards": [
+            {
+              "code": "B6.4.2.2",
+              "description": "Demonstrate understanding of Theoretical and Experimental Probability",
+              "indicators": [
+                {
+                  "code": "B6.4.2.2.1",
+                  "description": "List outcomes for experiments (coin tosses, die rolls, spinners) and calculate theoretical probabilities",
+                  "core_competencies": [],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "List outcomes for experiments (coin tosses, die rolls, spinners) and calculate theoretical probabilities"
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                },
+                {
+                  "code": "B6.4.2.2.2",
+                  "description": "Predict outcomes using theoretical probability and calculate experimental probability from trial data",
+                  "core_competencies": [],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "Predict outcomes using theoretical probability and calculate experimental probability from trial data"
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                },
+                {
+                  "code": "B6.4.2.2.3",
+                  "description": "Explain how experimental probability approaches theoretical probability as the number of trials increases",
+                  "core_competencies": [],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "Explain how experimental probability approaches theoretical probability as the number of trials increases"
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

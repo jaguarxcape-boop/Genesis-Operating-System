@@ -1,0 +1,24 @@
+{% extends "admin/index.html" %}
+
+{% block content %}
+  {% if public_learner_planner %}
+    <section class="module" aria-labelledby="public-learner-planner-heading" style="margin-bottom: 20px;">
+      <h2 id="public-learner-planner-heading">Public Learner Planner — last {{ public_learner_planner.window_days }} days</h2>
+      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; padding: 16px;">
+        <div><strong>{{ public_learner_planner.unique_visitors }}</strong><br>Unique browsers with a successful plan</div>
+        <div><strong>{{ public_learner_planner.new_plans }}</strong><br>New plans generated</div>
+        <div><strong>{{ public_learner_planner.successful_requests }}</strong><br>Successful requests</div>
+        <div><strong>{{ public_learner_planner.regenerations }}</strong><br>Regenerations</div>
+        <div><strong>{{ public_learner_planner.failed_requests }}</strong><br>Failed requests</div>
+        <div><strong>{{ public_learner_planner.feedback_responses }}</strong><br>Feedback responses ({{ public_learner_planner.feedback_rate }}%)</div>
+        <div><strong>{{ public_learner_planner.helpful_rate }}%</strong><br>Helpful ratings</div>
+      </div>
+      <p style="padding: 0 16px 12px;">
+        <a href="{% url 'portal_admin:lessons_publicplanfeedback_changelist' %}">Review learner-plan feedback</a>
+        &nbsp;|&nbsp;
+        <a href="{% url 'portal_admin:lessons_publicplangeneration_changelist' %}">View generation records</a>
+      </p>
+    </section>
+  {% endif %}
+  {{ block.super }}
+{% endblock %}

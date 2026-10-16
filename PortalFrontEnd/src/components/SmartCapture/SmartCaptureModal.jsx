@@ -8,7 +8,7 @@ import './SmartCaptureModal.css'; // We should use inline styles or create this 
 const ACCEPTED_MIME_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
 const MAX_IMAGE_SIZE = 5 * 1024 * 1024;
 
-export default function SmartCaptureModal({ isOpen, onClose, onDataExtracted, contextType, criteria, expectedStudents }) {
+export default function SmartCaptureModal({ isOpen, onClose, onDataExtracted, contextType, criteria, expectedStudents, templateHint, formatGuide }) {
   const [file, setFile] = useState(null);
   const [preview, setPreview] = useState(null);
   const [loading, setLoading] = useState(false);
@@ -108,6 +108,12 @@ export default function SmartCaptureModal({ isOpen, onClose, onDataExtracted, co
         formData.append('criteria', JSON.stringify(criteria));
       }
 
+      // Optional: the explicit sheet layout the teacher was asked to follow.
+      // Omit the field entirely when absent so existing callers are unaffected.
+      if (templateHint) {
+        formData.append('templateHint', templateHint);
+      }
+
       // Use the centralized client: adds the auth header + X-School-ID, applies
       // a generous timeout (Gemini can take a while), handles token refresh,
       // and normalizes error messages.
@@ -146,7 +152,9 @@ export default function SmartCaptureModal({ isOpen, onClose, onDataExtracted, co
     }}>
       <div className="modal-content" style={{
         backgroundColor: '#fff', borderRadius: '8px', width: '90%', maxWidth: '500px',
-        padding: '24px', boxShadow: '0 10px 25px rgba(0,0,0,0.2)', position: 'relative'
+        padding: '24px', boxShadow: '0 10px 25px rgba(0,0,0,0.2)', position: 'relative',
+        // Keep the panel on-screen when a caller supplies a tall formatGuide.
+        maxHeight: '90vh', overflowY: 'auto'
       }}>
         <button 
           onClick={onClose} 
@@ -167,6 +175,12 @@ export default function SmartCaptureModal({ isOpen, onClose, onDataExtracted, co
         <p style={{ color: '#4b5563', fontSize: '14px', marginBottom: '24px' }}>
           Upload a photo or screenshot of your written sheet. Our AI will automatically extract the data and map it to your students.
         </p>
+
+        {/* Caller-supplied reminder of the required sheet layout. Kept as a slot so
+            this component stays domain-agnostic. Shown only before a file is chosen. */}
+        {formatGuide && !preview && !extractedData && (
+          <div style={{ marginBottom: '24px' }}>{formatGuide}</div>
+        )}
 
         {!preview && !extractedData ? (
           <div 

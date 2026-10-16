@@ -1,0 +1,113 @@
+/**
+ * Lesson Planning API Service
+ * Handles fetching curriculum trees, generating AI lesson plans, and retrieving saved plans.
+ */
+
+import { apiGet, apiPatch, apiPost } from '../auth/client';
+import { postWeeklyLessonPlanStep } from '../lessonPlanRequests';
+
+/**
+ * Fetch every seeded (subject, level) pair with indicator counts.
+ * Drives the subject/level dropdowns so no pair is hardcoded.
+ * @returns {Promise<{pairs: Array, subjects: Array, levels: Array}>}
+ */
+export async function fetchCurriculumCatalog() {
+  return await apiGet('/lessons/catalog/', { skipAuth: true });
+}
+
+/**
+ * Fetch the cascading curriculum tree for any (subject, level) pair.
+ * Defaults to Basic 5 Science when called with no args, preserving the
+ * behaviour of the old B5-only endpoint.
+ * @param {object} [options] - { subject, level } e.g. { subject: 'Mathematics', level: 'Basic 5' }
+ * @returns {Promise<object>} - Nested curriculum tree (Strands -> Sub-strands -> Content Standards -> Indicators)
+ */
+export async function fetchCurriculumTree({ subject = 'Science', level = 'Basic 5' } = {}) {
+  const params = new URLSearchParams({ subject, level });
+  return await apiGet(`/lessons/tree/?${params.toString()}`, { skipAuth: true });
+}
+
+/**
+ * Fetch the complete cascading tree for Basic 5 Science.
+ * Backwards-compatible alias kept for older callers; served by the same
+ * generic tree endpoint.
+ * @returns {Promise<object>} - Nested curriculum tree (Strands -> Sub-strands -> Content Standards -> Indicators)
+ */
+export async function fetchB5ScienceTree() {
+  return await fetchCurriculumTree({ subject: 'Science', level: 'Basic 5' });
+}
+
+/**
+ * Generate a new structured NaCCA document via AI
+ * @param {object} payload - Single-indicator fields, or weekly-plan context:
+ *   { weekly_plan, mode, subject, level, term, class_stream, week_number,
+ *   date_range, lesson_count_mode, lesson_count, teaching_days,
+ *   indicator_code, indicator_codes, duration_minutes, class_size, teacher_notes }.
+ *   `mode` is 'lesson_plan' (default, formal GES 3-phase plan) or 'learner_notes'
+ *   (learner-facing study notes with no teaching steps).
+ *   Weekly plans support 1–5 lessons and at most 8 indicators from one sub-strand.
+ *   `exemplar_scope: 'all'` requests a separate Coverage Plan, with one lesson per
+ *   official exemplar of the selected indicator.
+ * @returns {Promise<object>} - Structured document (includes artifact and document types) with plan_id
+ */
+export async function generateLessonPlan(payload) {
+  if (payload?.weekly_plan_step) {
+    return await postWeeklyLessonPlanStep('/lessons/generate-plan/', payload);
+  }
+  // Coverage mode writes one full lesson per exemplar, so its output is several
+  // times larger than a single lesson: it needs a longer budget before the
+  // request is abandoned and the teacher is shown a timeout.
+  const isCoverage = payload?.exemplar_scope === 'all';
+  return await apiPost('/lessons/generate-plan/', payload, {
+    timeoutMs: isCoverage ? 300000 : 150000,
+  });
+}
+
+/**
+ * Retrieve a saved planning document by ID
+ * @param {number|string} planId
+ * @returns {Promise<object>} - Persisted planning document with plan_data
+ */
+export async function fetchSavedLessonPlan(planId) {
+  return await apiGet(`/lessons/plans/${planId}/`);
+}
+
+/**
+ * Store a teacher's edits to a saved lesson note.
+ *
+ * @param {number|string} planId
+ * @param {object} payload - { edits: { [fieldPath]: string | string[] }, replace?: boolean }
+ *   `edits` may be the editor's whole draft: fields whose text still matches the
+ *   engine's own are dropped server-side, so only real changes are stored.
+ *   `replace: true` (the default here) submits the draft as the complete set.
+ * @returns {Promise<object>} - Updated envelope, including `edits`, `edited_by`,
+ *   `edited_at` and `rejected_fields` for any path the server will not accept.
+ */
+export async function updateSavedLessonPlan(planId, payload) {
+  return await apiPatch(`/lessons/plans/${planId}/`, { replace: true, ...payload });
+}
+
+/**
+ * Retry persisting a generated document that was retained after a database
+ * write failed. Existing recovery records include plan_id and expected_version.
+ */
+export async function persistGeneratedLessonPlan(payload) {
+  return await apiPost('/lessons/plans/', payload);
+}
+
+/**
+ * List recent generated planning documents
+ * @returns {Promise<Array>} - List of saved planning-document summaries
+ */
+export async function fetchSavedLessonPlans() {
+  return await apiGet('/lessons/plans/');
+}
+
+/**
+ * Run an AI Pedagogical Copilot targeted assistant action
+ * @param {object} payload - { action, indicator_code, plan_id, current_plan_data }
+ * @returns {Promise<object>} - { success, action, copilot_result, updated_plan_data }
+ */
+export async function runCopilotAction(payload) {
+  return await apiPost('/lessons/copilot/', payload, { timeoutMs: 90000 });
+}

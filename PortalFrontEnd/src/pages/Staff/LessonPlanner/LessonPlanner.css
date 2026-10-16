@@ -1,0 +1,4052 @@
+/* ==========================================================================
+   Genesis OS — Lesson Planner & GES Lesson Note Stylesheet
+   Aligned to the Genesis UI Design System (UI_SYSTEM.md §2 Layer A, §4, §5).
+   Reference implementation: DailyAssessmentManager.css (teacher workspace).
+   ========================================================================== */
+
+/* Main Container Layout
+   The app shell (.layout-content) owns the horizontal gutter and the width of
+   every routed page (`> * { width: 100% }`). Adding a second gutter + max-width
+   here made the planner the only Staff page with a 48px inset on desktop and a
+   wider inset than the shell on phones. */
+.lesson-planner-page {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  width: 100%;
+  animation: lessonPlannerFadeIn 0.3s ease-out;
+
+  /* Offset for the sticky Workspace tabs = sticky banner height + page gap.
+     Falls back to just the gap when there is no banner (public mode). */
+  --planner-sticky-tabs-top: 16px;
+
+  /* ── Module-local tints ────────────────────────────────────────────────
+     CSS rgba() cannot accept a hex custom property, so the 15% tint fills
+     (UI_SYSTEM.md §1 "Stripe tinted pills") are declared once here instead
+     of being repeated as magic literals across the module. */
+  --planner-gold: var(--platform-gold, #d4a017);
+  --planner-gold-tint: rgba(212, 160, 23, 0.15);
+  --planner-gold-border: rgba(212, 160, 23, 0.32);
+  --planner-accent-tint: rgba(var(--primary-accent-rgb, 56, 189, 248), 0.12);
+  --planner-accent-border: rgba(var(--primary-accent-rgb, 56, 189, 248), 0.32);
+  --planner-emerald-tint: rgba(16, 185, 129, 0.14);
+  --planner-emerald-border: rgba(16, 185, 129, 0.3);
+  --planner-danger-tint: rgba(var(--color-danger-rgb, 211, 47, 47), 0.12);
+  --planner-danger-border: rgba(var(--color-danger-rgb, 211, 47, 47), 0.32);
+}
+
+.lesson-planner-page:has(> .planner-top-banner) {
+  /* ~76px banner + 16px page gap, with breathing room. */
+  --planner-sticky-tabs-top: 108px;
+}
+
+.lesson-planner-page .text-emerald { color: var(--accent-emerald, #10b981); }
+.lesson-planner-page .text-gold { color: var(--planner-gold); }
+.lesson-planner-page .text-accent { color: var(--primary-accent, #38bdf8); }
+
+.public-plan-feedback {
+  position: relative;
+  width: min(360px, 100%);
+  max-width: calc(100vw - 32px);
+  box-sizing: border-box;
+  padding: 16px;
+  color: var(--color-text-primary, #f8fafc);
+  background: var(--color-surface, #0f172a);
+  border: 1px solid var(--glass-border, rgba(255, 255, 255, 0.14));
+  border-radius: 12px;
+  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.28);
+}
+
+.public-plan-feedback-heading {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.public-plan-feedback-heading > div {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.public-plan-feedback-heading span,
+.public-plan-feedback-thanks {
+  color: var(--color-text-muted, #94a3b8);
+  font-size: 0.82rem;
+}
+
+.public-plan-feedback button,
+.public-plan-feedback select,
+.public-plan-feedback textarea {
+  font: inherit;
+}
+
+.public-plan-feedback-heading > button {
+  display: inline-flex;
+  padding: 4px;
+  color: var(--color-text-muted, #94a3b8);
+  background: transparent;
+  border: 0;
+  cursor: pointer;
+}
+
+.public-plan-feedback-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.public-plan-feedback-actions button,
+.public-plan-feedback-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 36px;
+  padding: 6px 12px;
+  color: var(--color-text-primary, #f8fafc);
+  background: var(--glass-bg, rgba(255, 255, 255, 0.05));
+  border: 1px solid var(--glass-border, rgba(255, 255, 255, 0.12));
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.public-plan-feedback-actions button:disabled {
+  cursor: wait;
+  opacity: 0.65;
+}
+
+.public-plan-feedback-link {
+  margin-top: 10px;
+  color: var(--primary-accent, #38bdf8);
+}
+
+.public-plan-feedback-details {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.public-plan-feedback-details label {
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+
+.public-plan-feedback-details select,
+.public-plan-feedback-details textarea {
+  width: 100%;
+  padding: 8px;
+  color: var(--color-text-primary, #f8fafc);
+  background: var(--glass-bg, rgba(255, 255, 255, 0.05));
+  border: 1px solid var(--glass-border, rgba(255, 255, 255, 0.12));
+  border-radius: 8px;
+}
+
+.public-plan-feedback-error {
+  margin: 8px 0 0;
+  color: var(--color-danger, #f87171);
+  font-size: 0.82rem;
+}
+
+/* Namespaced so it can never be shadowed by the global `fadeIn` keyframes
+   declared in components/Layout/Layout.css.
+   Opacity-only on purpose: a transform here would make this element a
+   containing block and disable `position: sticky` on the banner + sidebar
+   inside it (the tabs would scroll away with the generator). */
+@keyframes lessonPlannerFadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+/* Page Header (Layer A glass surface — separated by a 1px stroke, not a shadow).
+   Sticky so the title + stats stay visible while long plans scroll inside
+   `.layout-content` (the app's scroll container). `top: 0` is correct here —
+   `.layout-content` already sits below the navbar, so no navbar offset. */
+.planner-top-banner {
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--spacing-md, 16px);
+  padding: var(--spacing-md, 16px) var(--spacing-lg, 24px);
+  background: var(--color-surface, #0f172a);
+  border: 1px solid var(--glass-border, rgba(255, 255, 255, 0.08));
+  border-radius: var(--radius-md, 12px);
+  box-shadow: 0 4px 20px -2px rgba(0, 0, 0, 0.05);
+}
+
+.banner-left,
+.banner-right { min-width: 0; }
+
+.planner-brand-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--spacing-xs, 4px);
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  padding: var(--spacing-xs, 4px) var(--spacing-sm, 8px);
+  border-radius: var(--radius-sm, 6px);
+  background: var(--planner-gold-tint);
+  color: var(--planner-gold);
+  border: 1px solid var(--planner-gold-border);
+}
+
+.planner-title {
+  font-size: 1.5rem;
+  font-weight: 700;
+  line-height: 1.2;
+  color: var(--color-text-primary, #f8fafc);
+  margin-top: var(--spacing-xs, 4px);
+}
+
+.planner-subtitle {
+  color: var(--color-text-muted, #94a3b8);
+  font-size: 0.875rem;
+  margin-top: var(--spacing-xs, 4px);
+}
+
+.planner-stats-strip {
+  display: flex;
+  gap: var(--spacing-sm, 8px);
+  flex-wrap: wrap;
+}
+
+.stat-pill {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-width: 72px;
+  padding: var(--spacing-sm, 8px) var(--spacing-md, 16px);
+  background: var(--glass-bg, rgba(255, 255, 255, 0.03));
+  border: 1px solid var(--glass-border, rgba(255, 255, 255, 0.08));
+  border-radius: var(--radius-sm, 6px);
+}
+
+.stat-num {
+  font-size: 1.25rem;
+  font-weight: 700;
+  line-height: 1.2;
+  color: var(--primary-accent, #38bdf8);
+}
+
+.stat-lbl {
+  font-size: 0.68rem;
+  text-transform: uppercase;
+  color: var(--color-text-muted, #94a3b8);
+  letter-spacing: 0.05em;
+  white-space: nowrap;
+}
+
+/* ==========================================================================
+   View Switcher (Linear-style segmented tabs — 44px touch targets)
+   ========================================================================== */
+.planner-view-switcher {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--spacing-sm, 8px);
+  flex-wrap: wrap;
+  border-bottom: 1px solid var(--glass-border, rgba(255, 255, 255, 0.08));
+  padding: 1rem 0 var(--spacing-sm, 8px) 0;
+  margin-bottom: 0;
+}
+
+.view-tabs {
+  display: inline-flex;
+  gap: 4px;
+  padding: 4px;
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid var(--glass-border, rgba(255, 255, 255, 0.08));
+  border-radius: 12px;
+  flex-wrap: wrap;
+}
+
+.view-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 38px;
+  padding: 0 16px;
+  font-family: inherit;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--color-text-muted, #94a3b8);
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.view-tab:hover {
+  color: var(--color-text-primary, #f8fafc);
+  background: rgba(255, 255, 255, 0.05);
+}
+
+.view-tab.is-active {
+  color: #38bdf8;
+  background: rgba(56, 189, 248, 0.12);
+  border-color: rgba(56, 189, 248, 0.3);
+  box-shadow: 0 2px 10px rgba(56, 189, 248, 0.15);
+}
+
+/* The generated document is the brand-verified artefact, so its tab is
+   gold-keyed; "Saved" is emerald-keyed, matching every other persisted /
+   complete signal in the product. */
+.view-tab--viewer.is-active {
+  color: var(--planner-gold);
+  background: var(--planner-gold-tint);
+  border-color: var(--planner-gold-border);
+  box-shadow: 0 2px 10px rgba(212, 160, 23, 0.15);
+}
+
+.view-tab--saved.is-active {
+  color: var(--accent-emerald, #10b981);
+  background: var(--planner-emerald-tint);
+  border-color: var(--planner-emerald-border);
+  box-shadow: 0 2px 10px rgba(16, 185, 129, 0.15);
+}
+
+/* ==========================================================================
+   Workspace Shell: sidebar nav + main content
+   The old top `.planner-view-switcher` tab strip is now a left sidebar.
+   ========================================================================== */
+.planner-body-with-sidebar {
+  display: flex;
+  align-items: flex-start;
+  gap: 16px;
+  width: 100%;
+}
+
+.planner-sidebar-nav {
+  position: sticky;
+  top: var(--planner-sticky-tabs-top, 16px);
+  z-index: 30;
+  align-self: flex-start;
+  flex: 0 0 288px;
+  width: 288px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 14px;
+  background: var(--color-surface, #0f172a);
+  border: 1px solid var(--glass-border, rgba(255, 255, 255, 0.08));
+  border-radius: var(--radius-md, 12px);
+  box-shadow: 0 4px 20px -2px rgba(0, 0, 0, 0.05);
+  /* Fixed tabs must not grow past the viewport on long scrolls — the tab
+     list scrolls internally instead of pushing the page longer. */
+  max-height: calc(100dvh - var(--planner-sticky-tabs-top, 16px) - 16px);
+  overflow-y: auto;
+  scrollbar-width: thin;
+}
+
+.sidebar-nav-label {
+  margin: 0;
+  font-size: 0.68rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--color-text-muted, #94a3b8);
+}
+
+.sidebar-nav-footer {
+  margin: 0;
+  font-size: 0.76rem;
+  line-height: 1.5;
+  color: var(--color-text-muted, #94a3b8);
+  border-top: 1px dashed var(--glass-border, rgba(255, 255, 255, 0.08));
+  padding-top: 10px;
+}
+
+.planner-main-content {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+}
+
+/* Vertical nav variant — overrides the old horizontal segmented control */
+.view-tabs--sidebar.planner-view-switcher {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 8px;
+  width: 100%;
+  padding: 0;
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+}
+
+.view-tabs--sidebar .view-tab {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 0;
+  padding: 12px;
+  text-align: left;
+  border-radius: 10px;
+  border: 1px solid transparent;
+  position: relative;
+}
+
+.view-tabs--sidebar .view-tab::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 10px;
+  bottom: 10px;
+  width: 3px;
+  border-radius: 999px;
+  background: transparent;
+  transition: background 0.15s ease;
+}
+
+.view-tabs--sidebar .view-tab.is-active::before { background: currentColor; }
+
+.view-tabs--sidebar .view-tab-icon {
+  flex: 0 0 38px;
+  width: 38px;
+  height: 38px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid var(--glass-border, rgba(255, 255, 255, 0.08));
+}
+
+.view-tabs--sidebar .view-tab.is-active .view-tab-icon {
+  background: rgba(255, 255, 255, 0.06);
+  border-color: currentColor;
+}
+
+.view-tabs--sidebar .view-tab-text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.view-tabs--sidebar .view-tab-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.88rem;
+  font-weight: 700;
+  line-height: 1.25;
+  color: inherit;
+}
+
+.view-tabs--sidebar .view-tab-hint {
+  font-size: 0.75rem;
+  font-weight: 500;
+  line-height: 1.35;
+  color: var(--color-text-muted, #94a3b8);
+}
+
+.view-tabs--sidebar .view-tab.is-active .view-tab-hint { opacity: 0.9; }
+
+.view-tab-count {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 24px;
+  height: 20px;
+  padding: 0 7px;
+  font-size: 0.7rem;
+  font-weight: 800;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid var(--glass-border, rgba(255, 255, 255, 0.08));
+}
+
+.view-tabs--sidebar .view-tab.is-disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.view-tabs--sidebar .view-tab.is-disabled:hover {
+  color: var(--color-text-muted, #94a3b8);
+  background: transparent;
+}
+
+/* Collapse to a top horizontal scroller on tablet / phone.
+   Phones already have `.mobile-bottom-nav`, so this row is a compact
+   secondary switcher, not a duplicate bottom bar.
+   The tab strip stays sticky below the page banner so teachers never lose
+   their place in long plans. */
+@media (max-width: 1023px) {
+  .lesson-planner-page:has(> .planner-top-banner) {
+    /* Banner stacks (title over stats) on narrow screens, so the tab strip
+       needs a taller offset to clear it. */
+    --planner-sticky-tabs-top: 210px;
+  }
+
+  .planner-body-with-sidebar {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .planner-sidebar-nav {
+    position: sticky;
+    top: var(--planner-sticky-tabs-top, 16px);
+    z-index: 30;
+    align-self: auto;
+    width: 100%;
+    flex: 1 1 auto;
+    flex-direction: column;
+    max-height: none;
+    overflow-y: visible;
+  }
+
+  .view-tabs--sidebar.planner-view-switcher {
+    flex-direction: row;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    padding-bottom: 2px;
+  }
+
+  .view-tabs--sidebar .view-tab {
+    flex: 1 0 auto;
+    min-width: 210px;
+  }
+
+  .view-tabs--sidebar .view-tab::before {
+    left: 10px;
+    right: 10px;
+    top: auto;
+    bottom: 0;
+    width: auto;
+    height: 3px;
+  }
+
+  .sidebar-nav-footer { display: none; }
+}
+
+.view-tab:focus-visible {
+  outline: 2px solid var(--primary-accent, #38bdf8);
+  outline-offset: 2px;
+}
+
+/* ==========================================================================
+   Inline Alert (generation failure)
+   ========================================================================== */
+.planner-alert {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-sm, 8px);
+  padding: var(--spacing-md, 16px);
+  border-radius: var(--radius-sm, 6px);
+  background: var(--planner-danger-tint);
+  border: 1px solid var(--planner-danger-border);
+  font-size: 0.875rem;
+  color: #f87171;
+}
+
+.planner-alert svg { flex-shrink: 0; }
+
+[data-theme='light'] .planner-alert { color: #b91c1c; }
+
+/* ==========================================================================
+   Curriculum Selector Card
+   ========================================================================== */
+.curriculum-selector-container {
+  background: var(--color-surface, #0f172a);
+  border: 1px solid var(--glass-border, rgba(255, 255, 255, 0.08));
+  border-radius: var(--radius-md, 12px);
+  padding: var(--spacing-lg, 24px);
+  box-shadow: 0 4px 20px -2px rgba(0, 0, 0, 0.05);
+}
+
+/* Shared surface for the selector's loading / error states. */
+.curriculum-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--spacing-sm, 8px);
+  padding: var(--spacing-3xl, 48px) var(--spacing-lg, 24px);
+  background: var(--color-surface, #0f172a);
+  border: 1px solid var(--glass-border, rgba(255, 255, 255, 0.08));
+  border-radius: var(--radius-md, 12px);
+  text-align: center;
+  color: var(--color-text-muted, #94a3b8);
+  box-shadow: 0 4px 20px -2px rgba(0, 0, 0, 0.05);
+}
+
+.curriculum-card h3 {
+  color: var(--color-text-primary, #f8fafc);
+  font-size: 1rem;
+  font-weight: 700;
+}
+
+.curriculum-card p {
+  font-size: 0.875rem;
+  max-width: 48ch;
+}
+
+/* Tokenised retry action — replaces the bare global `.btn-secondary`,
+   which rendered `--color-primary` (#1a5490) text on the dark surface. */
+.btn-retry {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--spacing-xs, 4px);
+  min-height: 44px;
+  margin-top: var(--spacing-sm, 8px);
+  padding: 0 var(--spacing-md, 16px);
+  font-family: var(--font-main);
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--color-text-primary, #f8fafc);
+  background: var(--glass-bg, rgba(255, 255, 255, 0.03));
+  border: 1px solid var(--glass-border, rgba(255, 255, 255, 0.08));
+  border-radius: var(--radius-sm, 6px);
+  cursor: pointer;
+  transition: var(--transition-fast, 0.15s ease);
+}
+
+.btn-retry:hover {
+  background: var(--color-surface-hover, #1e293b);
+  border-color: var(--planner-accent-border);
+}
+
+.btn-retry:focus-visible {
+  outline: 2px solid var(--primary-accent, #38bdf8);
+  outline-offset: 2px;
+}
+
+.selector-header {
+  margin-bottom: 1.5rem;
+}
+
+.header-badges {
+  display: flex;
+  gap: var(--spacing-sm, 8px);
+  margin-bottom: var(--spacing-sm, 8px);
+  flex-wrap: wrap;
+}
+
+/* Namespaced: the module previously shipped a bare `.badge` rule that leaked
+   into every other page in the bundle (7 other modules also define `.badge`). */
+.selector-badge {
+  font-size: 0.72rem;
+  font-weight: 600;
+  padding: var(--spacing-xs, 4px) 10px;
+  border-radius: var(--radius-xs, 4px);
+  border: 1px solid transparent;
+  white-space: nowrap;
+}
+
+.selector-badge--gold {
+  background: var(--planner-gold-tint);
+  color: var(--planner-gold);
+  border-color: var(--planner-gold-border);
+}
+
+.selector-badge--primary {
+  background: var(--planner-accent-tint);
+  color: var(--primary-accent, #38bdf8);
+  border-color: var(--planner-accent-border);
+}
+
+.selector-badge--outline {
+  background: var(--glass-bg, rgba(255, 255, 255, 0.03));
+  color: var(--color-text-muted, #94a3b8);
+  border-color: var(--glass-border, rgba(255, 255, 255, 0.08));
+}
+
+.selector-title {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-sm, 8px);
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: var(--color-text-primary, #f8fafc);
+}
+
+.title-icon {
+  color: var(--primary-accent, #38bdf8);
+  flex-shrink: 0;
+}
+
+/* Persisted / complete signal — matches the Saved Notes tab key. */
+.title-icon--emerald { color: var(--accent-emerald, #10b981); }
+
+.selector-subtitle {
+  color: var(--color-text-muted, #94a3b8);
+  font-size: 0.875rem;
+  margin-top: var(--spacing-xs, 4px);
+}
+
+/* Selector Grid — collapses to one column on narrow screens. */
+.selector-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: var(--spacing-md, 16px);
+}
+
+/* Namespaced: `.form-group` is defined by 8+ other modules in the bundle. */
+.selector-field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-xs, 4px);
+  min-width: 0;
+}
+
+.selector-field--full {
+  grid-column: 1 / -1;
+}
+
+.selector-label {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-xs, 4px);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--color-text-muted, #94a3b8);
+}
+
+.highlighted-label {
+  color: var(--planner-gold);
+}
+
+.select-wrapper {
+  position: relative;
+  width: 100%;
+}
+
+.full-text-select {
+  position: relative;
+  width: 100%;
+}
+
+.select-wrapper:has(.full-text-select.is-open) {
+  z-index: 30;
+}
+
+.custom-select.full-text-select-trigger {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  height: auto;
+  min-height: 44px;
+  text-align: left;
+  white-space: normal;
+  line-height: 1.4;
+}
+
+.full-text-select-trigger > span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.full-text-select-arrow {
+  flex: 0 0 auto;
+  color: var(--color-text-muted, #94a3b8);
+}
+
+.full-text-select-options {
+  position: absolute;
+  top: calc(100% + 4px);
+  left: 0;
+  z-index: 100;
+  width: max(100%, min(680px, calc(100vw - 32px)));
+  max-height: min(55vh, 420px);
+  overflow-y: auto;
+  padding: 5px;
+  color: var(--color-text-primary, #f8fafc);
+  background: var(--color-surface, #0f172a);
+  border: 1px solid var(--glass-border, rgba(255, 255, 255, 0.14));
+  border-radius: var(--radius-sm, 6px);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.32);
+}
+
+.full-text-select-options.is-align-right {
+  right: 0;
+  left: auto;
+}
+
+.full-text-select-option {
+  padding: 9px 11px;
+  border-radius: 4px;
+  line-height: 1.45;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+}
+
+.full-text-select-option[aria-selected='true'] {
+  background: rgba(56, 189, 248, 0.14);
+}
+
+.full-text-select-option:focus,
+.full-text-select-option:hover {
+  outline: none;
+  background: var(--color-surface-hover, #1e293b);
+}
+
+.full-text-select-group {
+  padding: 9px 11px 5px;
+  color: var(--color-text-muted, #94a3b8);
+  font-size: 0.75rem;
+  font-weight: 700;
+  line-height: 1.4;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+[data-theme='light'] .full-text-select-options {
+  color: #0f172a;
+  background: #ffffff;
+  border-color: #cbd5e1;
+}
+
+[data-theme='light'] .full-text-select-option[aria-selected='true'] {
+  background: #dbeafe;
+}
+
+[data-theme='light'] .full-text-select-option:focus,
+[data-theme='light'] .full-text-select-option:hover {
+  background: #eff6ff;
+}
+
+.curriculum-selection-detail {
+  margin: 8px 0 0;
+  color: var(--color-text-secondary, #cbd5e1);
+  font-size: 0.8rem;
+  line-height: 1.5;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+.curriculum-selection-detail strong {
+  color: var(--color-text-primary, #f8fafc);
+}
+
+.custom-select {
+  width: 100%;
+  min-height: 44px;
+  appearance: none;
+  background: var(--neu-surface-inset, #0a101c);
+  border: 1px solid var(--glass-border, rgba(255, 255, 255, 0.08));
+  border-radius: var(--radius-sm, 6px);
+  color: var(--color-text-primary, #f8fafc);
+  padding: var(--spacing-sm, 8px) var(--spacing-2xl, 40px) var(--spacing-sm, 8px) var(--spacing-md, 16px);
+  font-family: var(--font-main);
+  font-size: 0.875rem;
+  transition: var(--transition-fast, 0.15s ease);
+  cursor: pointer;
+}
+
+/* Native dropdown list must match the surface, otherwise the options render
+   as light-on-light (or dark-on-dark) in the opposite theme. */
+.custom-select option {
+  background: var(--color-surface, #0f172a);
+  color: var(--color-text-primary, #f8fafc);
+}
+
+.custom-select:focus-visible {
+  outline: none;
+  border-color: var(--primary-accent, #38bdf8);
+  box-shadow: 0 0 0 3px var(--planner-accent-tint);
+}
+
+.custom-select:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+  background: var(--neu-surface, #0b1220);
+}
+
+.select-indicator {
+  border-color: var(--planner-gold-border);
+}
+
+.select-indicator:focus-visible {
+  border-color: var(--planner-gold);
+  box-shadow: 0 0 0 3px var(--planner-gold-tint);
+}
+
+.select-arrow {
+  position: absolute;
+  right: var(--spacing-md, 16px);
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--color-text-muted, #94a3b8);
+  pointer-events: none;
+}
+
+/* Indicator Preview Box */
+.indicator-preview-box {
+  margin-top: var(--spacing-lg, 24px);
+  padding: var(--spacing-md, 16px);
+  background: var(--planner-accent-tint);
+  border: 1px solid var(--planner-accent-border);
+  border-radius: var(--radius-md, 12px);
+  animation: lessonPlannerFadeIn 0.25s ease-out;
+}
+
+.indicator-preview-header {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--spacing-sm, 8px);
+  margin-bottom: var(--spacing-md, 16px);
+  flex-wrap: wrap;
+}
+
+.code-pill {
+  display: inline-block;
+  font-family: var(--font-family-mono, monospace);
+  font-size: 0.78rem;
+  font-weight: 700;
+  background: var(--primary-accent, #38bdf8);
+  color: #020617;
+  padding: var(--spacing-xs, 4px) var(--spacing-sm, 8px);
+  border-radius: var(--radius-xs, 4px);
+  white-space: nowrap;
+}
+
+.preview-desc {
+  flex: 1;
+  min-width: 0;
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: var(--color-text-primary, #f8fafc);
+  line-height: 1.4;
+}
+
+.preview-details-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: var(--spacing-md, 16px);
+}
+
+.preview-section--full {
+  grid-column: 1 / -1;
+}
+
+/* Renamed from the bare `.section-title`, which is defined by 6 other modules. */
+.preview-section-title {
+  display: block;
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--color-text-muted, #94a3b8);
+  margin-bottom: var(--spacing-xs, 4px);
+}
+
+.pill-cloud {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--spacing-xs, 4px);
+}
+
+.competency-pill,
+.practice-pill {
+  font-size: 0.72rem;
+  padding: var(--spacing-xs, 4px) var(--spacing-sm, 8px);
+  border-radius: var(--radius-xs, 4px);
+  border: 1px solid transparent;
+}
+
+.competency-pill {
+  background: rgba(168, 85, 247, 0.15);
+  color: #c084fc;
+  border-color: rgba(168, 85, 247, 0.3);
+}
+
+.practice-pill {
+  background: var(--planner-emerald-tint);
+  color: var(--accent-emerald, #10b981);
+  border-color: var(--planner-emerald-border);
+}
+
+[data-theme='light'] .competency-pill { color: #6d28d9; }
+
+.exemplar-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-xs, 4px);
+}
+
+.exemplar-list li {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--spacing-xs, 4px);
+  font-size: 0.8125rem;
+  color: var(--color-text-secondary, #e2e8f0);
+  line-height: 1.4;
+}
+
+.more-exemplars {
+  font-size: 0.75rem !important;
+  color: var(--color-text-muted, #94a3b8) !important;
+  font-style: italic;
+  padding-left: var(--spacing-lg, 24px);
+}
+
+/* Lesson Sequence & Performance Indicator Panel */
+.lesson-sequence-panel {
+  margin-top: var(--spacing-md, 16px);
+  padding: var(--spacing-md, 16px);
+  background: var(--neu-surface, #0b1220);
+  border: 1px solid var(--planner-accent-border, rgba(56, 189, 248, 0.25));
+  border-radius: var(--radius-md, 12px);
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-sm, 12px);
+  animation: lessonPlannerFadeIn 0.25s ease-out;
+}
+
+.lesson-sequence-header {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.sequence-title-group {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-xs, 6px);
+}
+
+.sequence-title {
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: var(--color-text-primary, #f8fafc);
+  letter-spacing: 0.02em;
+}
+
+.sequence-hint {
+  font-size: 0.75rem;
+  color: var(--color-text-muted, #94a3b8);
+}
+
+.lesson-sequence-grid {
+  display: flex;
+  gap: var(--spacing-md, 16px);
+  flex-wrap: wrap;
+}
+
+.sequence-field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-xs, 4px);
+  min-width: 220px;
+}
+
+.sequence-field--wide {
+  flex: 1 1 340px;
+}
+
+.sequence-label {
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--color-text-secondary, #cbd5e1);
+}
+
+.sequence-input {
+  width: 100%;
+}
+
+.exemplar-chips-row {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-xs, 6px);
+  margin-top: var(--spacing-xs, 4px);
+  padding-top: var(--spacing-xs, 8px);
+  border-top: 1px dashed rgba(255, 255, 255, 0.08);
+}
+
+.chips-label {
+  font-size: 0.7rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--color-text-muted, #94a3b8);
+}
+
+.chips-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--spacing-xs, 6px);
+}
+
+.exemplar-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 0.72rem;
+  background: rgba(56, 189, 248, 0.08);
+  color: var(--color-text-secondary, #cbd5e1);
+  border: 1px solid rgba(56, 189, 248, 0.2);
+  border-radius: var(--radius-xs, 4px);
+  padding: 4px 8px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  text-align: left;
+}
+
+.exemplar-chip:hover {
+  background: rgba(56, 189, 248, 0.18);
+  border-color: var(--primary-accent, #38bdf8);
+  color: #fff;
+}
+
+.exemplar-chip--active {
+  background: var(--primary-accent, #38bdf8);
+  color: #020617;
+  font-weight: 700;
+  border-color: var(--primary-accent, #38bdf8);
+}
+
+.exemplar-chip--clear {
+  background: rgba(239, 68, 68, 0.15);
+  color: #f87171;
+  border-color: rgba(239, 68, 68, 0.3);
+}
+
+.exemplar-chip--clear:hover {
+  background: rgba(239, 68, 68, 0.25);
+  color: #fff;
+}
+
+.indicator-lesson-badge {
+  display: inline-block;
+  font-weight: 700;
+  color: #065f46;
+  background: #d1fae5;
+  border: 1px solid #a7f3d0;
+  padding: 0.15rem 0.45rem;
+  border-radius: 4px;
+  margin-right: 0.5rem;
+  font-size: 0.82rem;
+  vertical-align: middle;
+}
+
+/* Logistics Bar — inset Soft-UI recess holding the lesson parameters. */
+.lesson-logistics-bar {
+  display: flex;
+  gap: var(--spacing-md, 16px);
+  margin-top: var(--spacing-lg, 24px);
+  flex-wrap: wrap;
+  background: var(--neu-surface, #0b1220);
+  padding: var(--spacing-md, 16px);
+  border-radius: var(--radius-sm, 6px);
+  border: 1px solid var(--glass-border, rgba(255, 255, 255, 0.08));
+}
+
+.logistics-item {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-xs, 4px);
+  min-width: 120px;
+}
+
+.logistics-item.flex-grow { flex: 1 1 260px; }
+
+.logistics-label {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-xs, 4px);
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--color-text-muted, #94a3b8);
+}
+
+.logistics-input {
+  min-height: 44px;
+  background: var(--color-surface, #0f172a);
+  border: 1px solid var(--glass-border, rgba(255, 255, 255, 0.08));
+  border-radius: var(--radius-sm, 6px);
+  color: var(--color-text-primary, #f8fafc);
+  padding: var(--spacing-sm, 8px);
+  font-family: var(--font-main);
+  font-size: 0.875rem;
+  transition: var(--transition-fast, 0.15s ease);
+}
+
+.logistics-input::placeholder { color: var(--color-text-light, #64748b); }
+
+.logistics-input:focus-visible {
+  outline: none;
+  border-color: var(--primary-accent, #38bdf8);
+  box-shadow: 0 0 0 3px var(--planner-accent-tint);
+}
+
+/* Action Row — a single primary action colour for the module. Previously the
+   generate CTA was a gold gradient while "Print / Save as PDF" was cyan, so the
+   module presented two different "primary" buttons. This mirrors the documented
+   premium action recipe (`.btn-premium-cyan` in styles/variables.css). */
+.action-row {
+  margin-top: var(--spacing-lg, 24px);
+  display: flex;
+  justify-content: flex-end;
+}
+
+.btn-generate {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--spacing-sm, 8px);
+  min-height: 44px;
+  padding: 0 var(--spacing-lg, 24px);
+  font-family: var(--font-main);
+  font-size: 0.95rem;
+  font-weight: 700;
+  border-radius: var(--radius-sm, 6px);
+  border: none;
+  cursor: pointer;
+  background: linear-gradient(135deg, #38bdf8 0%, #0ea5e9 100%);
+  color: #020617;
+  box-shadow: 0 4px 15px rgba(var(--primary-accent-rgb, 56, 189, 248), 0.2);
+  transition: var(--transition-fast, 0.15s ease);
+}
+
+.btn-generate:hover:not(:disabled) {
+  transform: translateY(-1px);
+  box-shadow: 0 6px 20px rgba(var(--primary-accent-rgb, 56, 189, 248), 0.3);
+}
+
+.btn-generate:focus-visible {
+  outline: 2px solid var(--primary-accent, #38bdf8);
+  outline-offset: 2px;
+}
+
+.btn-generate:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+  box-shadow: none;
+  transform: none;
+}
+
+/* Loading & Error States (the surface comes from `.curriculum-card`) */
+.curriculum-card.loading-state,
+.curriculum-card.error-state {
+  padding: var(--spacing-3xl, 48px) var(--spacing-lg, 24px);
+}
+
+.spinner-orbit {
+  margin-bottom: var(--spacing-sm, 8px);
+  color: var(--primary-accent, #38bdf8);
+}
+
+/* Local spin helper — `.animate-spin` is only declared inside the unrelated
+   ReportCardTemplateGallery module, so this module must not depend on it. */
+.spin-icon { animation: lessonPlannerSpin 1s linear infinite; }
+
+@keyframes lessonPlannerSpin {
+  to { transform: rotate(360deg); }
+}
+
+/* Generating state — AI synthesis wait screen. */
+.generating-skeleton-container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: var(--spacing-3xl, 48px) var(--spacing-lg, 24px);
+  background: var(--color-surface, #0f172a);
+  border: 1px solid var(--glass-border, rgba(255, 255, 255, 0.08));
+  border-radius: var(--radius-md, 12px);
+  text-align: center;
+  gap: var(--spacing-lg, 24px);
+  box-shadow: 0 4px 20px -2px rgba(0, 0, 0, 0.05);
+}
+
+.skeleton-copy h3 {
+  font-size: 1.15rem;
+  font-weight: 700;
+  color: var(--color-text-primary, #f8fafc);
+}
+
+.skeleton-copy p {
+  font-size: 0.875rem;
+  color: var(--color-text-muted, #94a3b8);
+  margin-top: var(--spacing-xs, 4px);
+  max-width: 56ch;
+}
+
+.ai-pulse-icon {
+  width: 64px;
+  height: 64px;
+  border-radius: var(--radius-full, 9999px);
+  background: var(--planner-gold-tint);
+  border: 2px solid var(--planner-gold);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--planner-gold);
+  animation: plannerPulseGlow 1.5s infinite alternate;
+}
+
+/* Namespaced so it cannot collide with another module's `pulseGlow`. */
+@keyframes plannerPulseGlow {
+  from { box-shadow: 0 0 10px rgba(212, 160, 23, 0.2); transform: scale(0.96); }
+  to { box-shadow: 0 0 25px rgba(212, 160, 23, 0.4); transform: scale(1.04); }
+}
+
+.skeleton-steps {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-sm, 8px);
+  text-align: left;
+  max-width: 480px;
+  width: 100%;
+}
+
+.sk-step {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-sm, 8px);
+  font-size: 0.8125rem;
+  color: var(--color-text-muted, #94a3b8);
+  padding: var(--spacing-sm, 8px);
+  background: var(--glass-bg, rgba(255, 255, 255, 0.03));
+  border: 1px solid var(--glass-border, rgba(255, 255, 255, 0.08));
+  border-radius: var(--radius-sm, 6px);
+}
+
+.sk-step svg { flex-shrink: 0; }
+
+.sk-step--done svg { color: var(--accent-emerald, #10b981); }
+.sk-step--active svg { color: var(--planner-gold); }
+.sk-step--pending { opacity: 0.65; }
+.sk-step--pending svg { color: var(--color-text-light, #64748b); }
+
+.sk-step--spin svg { animation: lessonPlannerSpin 1s linear infinite; }
+
+.weekly-generation-results {
+  width: min(100%, 880px);
+  text-align: left;
+}
+
+.weekly-generation-results > h4 {
+  margin: 0 0 var(--spacing-md, 16px);
+  color: var(--color-text-primary, #f8fafc);
+}
+
+.weekly-generation-disclaimer {
+  margin: 0 0 var(--spacing-md, 16px);
+  color: var(--color-text-muted, #94a3b8);
+  font-size: 0.875rem;
+}
+
+.weekly-generation-lesson-list {
+  display: grid;
+  gap: var(--spacing-md, 16px);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.weekly-generation-lesson {
+  overflow: hidden;
+  border: 1px solid var(--glass-border, rgba(255, 255, 255, 0.12));
+  border-radius: var(--radius-md, 12px);
+  background: var(--glass-bg, rgba(255, 255, 255, 0.03));
+}
+
+.weekly-generation-lesson.is-complete {
+  border-color: rgba(16, 185, 129, 0.45);
+}
+
+.weekly-generation-lesson.needs-retry {
+  border-color: rgba(248, 113, 113, 0.55);
+}
+
+.weekly-generation-lesson-heading {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--spacing-md, 16px);
+  padding: var(--spacing-md, 16px);
+}
+
+.weekly-generation-lesson-heading strong,
+.weekly-generation-lesson-heading p,
+.weekly-generation-lesson-heading small {
+  color: var(--color-text-primary, #f8fafc);
+}
+
+.weekly-generation-lesson-heading p {
+  margin: var(--spacing-xs, 4px) 0;
+}
+
+.weekly-generation-lesson-heading small {
+  color: var(--color-text-muted, #94a3b8);
+}
+
+.weekly-generation-status {
+  flex: 0 0 auto;
+  padding: 4px 9px;
+  border-radius: var(--radius-full, 9999px);
+  background: rgba(255, 255, 255, 0.08);
+  color: var(--color-text-primary, #f8fafc);
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+
+.is-complete .weekly-generation-status {
+  background: rgba(16, 185, 129, 0.15);
+  color: #34d399;
+}
+
+.needs-retry .weekly-generation-status {
+  background: rgba(248, 113, 113, 0.15);
+  color: #fca5a5;
+}
+
+.weekly-generation-lesson-content {
+  padding: 0 var(--spacing-md, 16px) var(--spacing-md, 16px);
+  color: var(--color-text-primary, #f8fafc);
+}
+
+.weekly-generation-lesson-content h5 {
+  margin: var(--spacing-md, 16px) 0 var(--spacing-xs, 4px);
+  color: var(--planner-gold, #d4a017);
+}
+
+.weekly-generation-lesson-content p {
+  margin: var(--spacing-xs, 4px) 0;
+}
+
+.weekly-generation-lesson-content li {
+  margin-bottom: var(--spacing-xs, 4px);
+}
+
+.weekly-generation-phase-retry-slot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--spacing-sm, 8px);
+  margin-top: var(--spacing-md, 16px);
+  padding: var(--spacing-sm, 8px) var(--spacing-md, 16px);
+  border: 1px dashed rgba(248, 113, 113, 0.55);
+  border-radius: var(--radius-sm, 8px);
+  color: var(--color-text-muted, #cbd5e1);
+}
+
+.weekly-generation-phase-retry-slot .btn-generate {
+  padding: 7px 12px;
+  font-size: 0.8125rem;
+}
+
+.weekly-generation-results > .btn-generate {
+  margin-top: var(--spacing-md, 16px);
+}
+
+/* Motion preference: honour reduced-motion for the whole module. */
+@media (prefers-reduced-motion: reduce) {
+  .lesson-planner-page,
+  .indicator-preview-box,
+  .ai-pulse-icon,
+  .spin-icon,
+  .sk-step--spin svg {
+    animation: none;
+  }
+
+  .btn-generate:hover:not(:disabled) { transform: none; }
+}
+
+/* ==========================================================================
+   Screen Lesson Plan Viewer
+   ========================================================================== */
+.lesson-note-wrapper {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-md, 16px);
+  padding-bottom: 76px;
+}
+
+.lesson-toolbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--spacing-sm, 8px);
+  padding: var(--spacing-sm, 8px) var(--spacing-md, 16px);
+  background: var(--color-surface, #0f172a);
+  border: 1px solid var(--glass-border, rgba(255, 255, 255, 0.08));
+  border-radius: var(--radius-md, 12px);
+  box-shadow: 0 4px 20px -2px rgba(0, 0, 0, 0.05);
+}
+
+.editor-action-group {
+  position: fixed;
+  inset-inline-end: 24px;
+  bottom: max(16px, env(safe-area-inset-bottom));
+  z-index: 100;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 8px;
+  max-width: calc(100vw - 32px);
+}
+
+.editor-action-dock {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-sm, 8px);
+  max-width: 100%;
+  padding: var(--spacing-sm, 8px);
+  background: var(--color-surface, #0f172a);
+  border: 1px solid var(--glass-border, rgba(255, 255, 255, 0.12));
+  border-radius: var(--radius-md, 12px);
+  box-shadow: 0 8px 28px rgba(0, 0, 0, 0.24);
+}
+
+.editor-dock-status {
+  padding: 0 var(--spacing-xs, 4px);
+  color: var(--color-text-muted, #94a3b8);
+  font-size: 0.78rem;
+  white-space: nowrap;
+}
+
+.editor-share-status {
+  position: absolute;
+  inset-inline-end: 0;
+  bottom: calc(100% + 8px);
+  display: flex;
+  align-items: flex-start;
+  gap: var(--spacing-sm, 8px);
+  width: min(360px, calc(100vw - 32px));
+  padding: 10px 12px;
+  color: var(--color-text-primary, #f8fafc);
+  background: var(--color-surface, #0f172a);
+  border: 1px solid var(--glass-border, rgba(255, 255, 255, 0.12));
+  border-radius: var(--radius-sm, 6px);
+  box-shadow: 0 8px 28px rgba(0, 0, 0, 0.24);
+  font-size: 0.8rem;
+}
+
+.editor-share-status button {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  padding: 2px;
+  color: inherit;
+  background: transparent;
+  border: 0;
+  cursor: pointer;
+}
+
+.lesson-date-input {
+  min-height: 36px;
+  padding: 4px 8px;
+  color: #0f172a;
+  background: #ffffff;
+  border: 1px solid #94a3b8;
+  border-radius: 4px;
+  font: inherit;
+}
+
+.lesson-date-input:focus-visible {
+  outline: 2px solid var(--primary-accent, #38bdf8);
+  outline-offset: 2px;
+}
+
+.date-print-value { display: none; }
+
+.toolbar-info {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-sm, 8px);
+  flex-wrap: wrap;
+}
+
+.plan-id-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--spacing-xs, 4px);
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--accent-emerald, #10b981);
+  background: var(--planner-emerald-tint);
+  border: 1px solid var(--planner-emerald-border);
+  padding: var(--spacing-xs, 4px) var(--spacing-sm, 8px);
+  border-radius: var(--radius-xs, 4px);
+}
+
+.ai-status-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--spacing-xs, 4px);
+  font-size: 0.72rem;
+  font-weight: 600;
+  padding: var(--spacing-xs, 4px) var(--spacing-sm, 8px);
+  border-radius: var(--radius-xs, 4px);
+  border: 1px solid transparent;
+}
+
+.ai-status-badge.live {
+  background: var(--planner-accent-tint);
+  color: var(--primary-accent, #38bdf8);
+  border-color: var(--planner-accent-border);
+}
+
+.ai-status-badge.fallback {
+  background: var(--planner-gold-tint);
+  color: var(--planner-gold);
+  border-color: var(--planner-gold-border);
+}
+
+.toolbar-actions {
+  display: flex;
+  gap: var(--spacing-sm, 8px);
+  flex-wrap: wrap;
+}
+
+/* Toolbar buttons — deliberately NOT named `.btn-primary` / `.btn-secondary`.
+   Those are global rules in styles/variables.css (transparent background +
+   `--color-primary` text) that this module previously had to out-specify. */
+.btn-toolbar {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--spacing-xs, 4px);
+  min-height: 44px;
+  padding: 0 var(--spacing-md, 16px);
+  font-family: var(--font-main);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  border-radius: var(--radius-sm, 6px);
+  border: 1px solid transparent;
+  cursor: pointer;
+  transition: var(--transition-fast, 0.15s ease);
+}
+
+.btn-toolbar:focus-visible {
+  outline: 2px solid var(--primary-accent, #38bdf8);
+  outline-offset: 2px;
+}
+
+.btn-toolbar--ghost {
+  background: transparent;
+  border-color: var(--glass-border, rgba(255, 255, 255, 0.08));
+  color: var(--color-text-primary, #f8fafc);
+}
+
+.btn-toolbar--ghost:hover {
+  background: var(--glass-bg, rgba(255, 255, 255, 0.03));
+}
+
+.btn-toolbar--neutral {
+  background: var(--glass-bg, rgba(255, 255, 255, 0.03));
+  border-color: var(--glass-border, rgba(255, 255, 255, 0.08));
+  color: var(--color-text-primary, #f8fafc);
+}
+
+.btn-toolbar--neutral:hover {
+  background: var(--color-surface-hover, #1e293b);
+}
+
+.btn-toolbar--primary {
+  background: linear-gradient(135deg, #38bdf8 0%, #0ea5e9 100%);
+  color: #020617;
+}
+
+.btn-toolbar--primary:hover {
+  filter: brightness(1.06);
+}
+
+/* ==========================================================================
+   Saved Notes History
+   Previously rendered with Tailwind utility classes (`grid grid-cols-1
+   md:grid-cols-2`, `bg-slate-900/60`, `line-clamp-1`, `opacity-0
+   group-hover:opacity-100`) in a vanilla-CSS-only codebase, so the cards had
+   no surface, the action hint was always visible, and the grid never
+   responded to the viewport.
+   ========================================================================== */
+.planner-loading-note {
+  padding: var(--spacing-lg, 24px);
+  text-align: center;
+  color: var(--color-text-muted, #94a3b8);
+  font-size: 0.875rem;
+}
+
+.planner-empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--spacing-sm, 8px);
+  padding: var(--spacing-3xl, 48px) var(--spacing-lg, 24px);
+  text-align: center;
+  color: var(--color-text-muted, #94a3b8);
+  font-size: 0.875rem;
+  border: 1px dashed var(--glass-border, rgba(255, 255, 255, 0.08));
+  border-radius: var(--radius-md, 12px);
+}
+
+.planner-empty-state svg { color: var(--color-text-light, #64748b); }
+
+.planner-empty-state .btn-generate { margin-top: var(--spacing-sm, 8px); }
+
+.saved-notes-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+  gap: var(--spacing-md, 16px);
+}
+
+/* A real <button> so the row is keyboard reachable — it was a plain
+   <div onClick>, which no keyboard or screen-reader user could activate. */
+.saved-note-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--spacing-md, 16px);
+  padding: var(--spacing-md, 16px);
+  text-align: left;
+  font-family: var(--font-main);
+  background: var(--neu-surface-raised, #131c2e);
+  border: 1px solid var(--glass-border, rgba(255, 255, 255, 0.08));
+  border-radius: var(--radius-md, 12px);
+  color: var(--color-text-primary, #f8fafc);
+  cursor: pointer;
+  transition: var(--transition-fast, 0.15s ease);
+}
+
+.saved-note-card:hover {
+  border-color: var(--planner-accent-border);
+  background: var(--color-surface-hover, #1e293b);
+}
+
+.saved-note-card:focus-visible {
+  outline: 2px solid var(--primary-accent, #38bdf8);
+  outline-offset: 2px;
+}
+
+.saved-note-body {
+  min-width: 0;
+  flex: 1;
+}
+
+.saved-note-topline {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-sm, 8px);
+  margin-bottom: var(--spacing-xs, 4px);
+  flex-wrap: wrap;
+}
+
+.saved-note-indicator {
+  font-family: var(--font-family-mono, monospace);
+  font-size: 0.72rem;
+  font-weight: 700;
+  background: var(--planner-accent-tint);
+  color: var(--primary-accent, #38bdf8);
+  border: 1px solid var(--planner-accent-border);
+  padding: 2px var(--spacing-sm, 8px);
+  border-radius: var(--radius-xs, 4px);
+}
+
+.saved-note-id {
+  font-size: 0.72rem;
+  color: var(--color-text-light, #64748b);
+}
+
+.saved-note-topic {
+  display: block;
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--color-text-primary, #f8fafc);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.saved-note-card:hover .saved-note-topic { color: var(--primary-accent, #38bdf8); }
+
+.saved-note-facts {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-md, 16px);
+  flex-wrap: wrap;
+  font-size: 0.75rem;
+  color: var(--color-text-muted, #94a3b8);
+  margin-top: var(--spacing-sm, 8px);
+}
+
+.saved-note-facts span {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--spacing-xs, 4px);
+}
+
+.saved-note-cta {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--spacing-xs, 4px);
+  flex-shrink: 0;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--primary-accent, #38bdf8);
+  opacity: 0;
+  transition: var(--transition-fast, 0.15s ease);
+}
+
+.saved-note-card:hover .saved-note-cta,
+.saved-note-card:focus-visible .saved-note-cta {
+  opacity: 1;
+}
+
+/* ==========================================================================
+   Official GES Document Sheet (Screen Presentation)
+   This is a deliberate "paper" surface — fixed dark ink on white paper so the
+   on-screen preview matches the printed A4 sheet exactly. It therefore uses
+   literal paper colours by design (see the @media print block) and opts into
+   the base UI font rather than the Outfit display face.
+   ========================================================================== */
+.ges-document-sheet {
+  background: #ffffff;
+  color: #0f172a;
+  padding: 32px 40px;
+  border-radius: var(--radius-sm, 6px);
+  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.35);
+  font-family: var(--font-family-base, 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif);
+  line-height: 1.5;
+  max-width: 100%;
+  overflow-x: auto;
+}
+
+.doc-header {
+  border-bottom: 2px solid #0f172a;
+  padding-bottom: var(--spacing-md, 16px);
+  margin-bottom: var(--spacing-md, 16px);
+  text-align: center;
+}
+
+.doc-ministry-title {
+  font-size: 1.4rem;
+  font-weight: 900;
+  letter-spacing: 0.08em;
+  color: #0f172a;
+  margin: 0;
+}
+
+.doc-sub-title {
+  font-size: 1rem;
+  font-weight: 700;
+  color: #334155;
+  margin: 0.25rem 0 0.5rem 0;
+}
+
+.doc-meta-strip {
+  display: flex;
+  justify-content: space-around;
+  flex-wrap: wrap;
+  gap: var(--spacing-xs, 4px) var(--spacing-md, 16px);
+  font-size: 0.8rem;
+  font-weight: 600;
+  background: #f1f5f9;
+  padding: var(--spacing-sm, 8px);
+  border-radius: var(--radius-xs, 4px);
+}
+
+/* Tables */
+.ges-table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-bottom: var(--spacing-lg, 24px);
+  font-size: 0.88rem;
+}
+
+.ges-table th,
+.ges-table td {
+  border: 1px solid #94a3b8;
+  padding: var(--spacing-sm, 8px) 12px;
+  vertical-align: top;
+}
+
+.ges-table th {
+  background-color: #f8fafc;
+  color: #0f172a;
+  font-weight: 700;
+  text-align: left;
+  font-size: 0.82rem;
+}
+
+.ges-meta-table th {
+  background: #f1f5f9;
+}
+
+.highlight-row {
+  background: #eff6ff;
+}
+
+.indicator-code-badge {
+  display: inline-block;
+  font-weight: 800;
+  color: #1e3a8a;
+  background: #dbeafe;
+  padding: 0.15rem 0.4rem;
+  border-radius: 3px;
+  margin-right: 0.5rem;
+}
+
+.indicator-text {
+  font-weight: 600;
+  color: #0f172a;
+}
+
+.clean-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.clean-list li {
+  margin-bottom: 0.2rem;
+}
+
+/* Opt-in top spacing — the meta-table instance must stay flush. */
+.clean-list--spaced { margin-top: var(--spacing-xs, 4px); }
+
+.print-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+}
+
+.doc-pill {
+  font-size: 0.75rem;
+  font-weight: 600;
+  padding: 0.15rem 0.45rem;
+  border-radius: 3px;
+  display: inline-block;
+}
+
+.doc-pill.competency {
+  background: #ede9fe;
+  color: #5b21b6;
+  border: 1px solid #ddd6fe;
+}
+
+.doc-section-heading {
+  font-size: 1rem;
+  font-weight: 800;
+  text-align: center;
+  background: #0f172a;
+  color: #ffffff;
+  padding: var(--spacing-sm, 8px);
+  margin: var(--spacing-lg, 24px) 0 var(--spacing-sm, 8px) 0;
+  letter-spacing: 0.05em;
+  /* Never orphan the heading from the table it introduces. */
+  page-break-after: avoid;
+  break-after: avoid;
+}
+
+.ges-differentiation-table {
+  margin-top: var(--spacing-md, 16px);
+}
+
+.ges-activities-table thead th {
+  background: #e2e8f0;
+  text-align: center;
+  font-size: 0.85rem;
+}
+
+.phase-title {
+  font-weight: 800;
+  font-size: 0.85rem;
+  color: #0f172a;
+}
+
+.phase-duration {
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: #2563eb;
+  margin-top: 0.15rem;
+}
+
+.step-subtitle {
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: #475569;
+  margin-top: 0.2rem;
+}
+
+.step-competency-tag {
+  font-size: 0.7rem;
+  color: #6d28d9;
+  font-style: italic;
+  margin-top: 0.3rem;
+}
+
+.activity-text {
+  font-size: 0.86rem;
+  line-height: 1.48;
+  color: #1e293b;
+}
+
+/* ──────────────────────────────────────────────────────────────────────────
+   STRUCTURED TEACHING & LEARNER ACTIVITY ACTION LISTS
+   Elevates flat paragraph runs into clear, scannable pedagogical action steps
+   ────────────────────────────────────────────────────────────────────────── */
+.activity-action-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.activity-action-item {
+  position: relative;
+  padding-left: 17px;
+  font-size: 0.86rem;
+  line-height: 1.48;
+  color: #334155;
+}
+
+/* Crisp colored action bullets: Blue for Teacher, Emerald for Learner */
+.activity-action-item::before {
+  content: "";
+  position: absolute;
+  left: 2px;
+  top: 7px;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #2563eb; /* Primary instructional blue */
+  flex-shrink: 0;
+}
+
+/* In the 3rd table column (Learner Activities), use emerald for learner engagement */
+td:nth-child(3) .activity-action-item::before {
+  background: #059669; /* Engagement emerald */
+}
+
+/* Bold imperative action lead verb */
+.activity-action-verb {
+  font-weight: 750;
+  color: #0f172a;
+  letter-spacing: -0.01em;
+}
+
+.activity-text .activity-action-verb {
+  font-weight: 750;
+  color: #0f172a;
+}
+
+.hw-block {
+  background: #f8fafc;
+  border-left: 3px solid #2563eb;
+  padding: var(--spacing-sm, 8px) 10px;
+  border-radius: 0 var(--radius-xs, 4px) var(--radius-xs, 4px) 0;
+  margin-top: var(--spacing-sm, 8px);
+}
+
+.hw-block p { margin: 0; }
+
+/* ──────────────────────────────────────────────────────────────────────────
+   COVERAGE DOCUMENT: ONE COMPLETE LESSON PER NaCCA EXEMPLAR
+   Each lesson is a self-contained sheet, so it starts on its own printed page
+   and can be detached and taken into class on its own.
+   ────────────────────────────────────────────────────────────────────────── */
+.coverage-lesson-sheet {
+  margin-top: var(--spacing-lg, 24px);
+  padding-top: var(--spacing-md, 16px);
+  border-top: 2px dashed #cbd5e1;
+}
+
+.coverage-lesson-heading {
+  background: #0f766e !important;
+  color: #ffffff !important;
+}
+
+.coverage-lesson-subtitle {
+  margin: 0 0 var(--spacing-sm, 8px);
+}
+
+.coverage-lesson-title {
+  font-size: 1.05rem;
+  font-weight: 800;
+  color: #0f172a;
+  margin: 0;
+}
+
+.coverage-schedule-table thead th {
+  background: #f1f5f9;
+  font-size: 0.72rem;
+  letter-spacing: 0.04em;
+}
+
+.teaching-day-schedule-hint {
+  margin: 0 0 10px;
+  color: var(--color-text-muted, #94a3b8);
+  font-size: 0.88rem;
+}
+
+.teaching-day-count-control {
+  display: grid;
+  grid-template-columns: minmax(180px, 1fr) minmax(150px, 240px);
+  align-items: center;
+  gap: 6px 12px;
+  max-width: 560px;
+  margin: 0 0 12px;
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+.teaching-day-count-control > span {
+  grid-column: 1 / -1;
+  color: var(--color-text-muted, #94a3b8);
+  font-size: 0.8rem;
+  font-weight: 400;
+}
+
+.teaching-day-assignments {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 12px;
+  margin: 14px 0;
+}
+
+.teaching-day-assignment-control {
+  display: grid;
+  gap: 6px;
+  font-size: 0.86rem;
+  font-weight: 600;
+}
+
+.teaching-day-print-assignments {
+  display: none;
+}
+
+.teaching-day-weekday-select {
+  width: 100%;
+  min-width: 120px;
+  padding: 7px 9px;
+  color: #0f172a;
+  background: #ffffff;
+  border: 1px solid #94a3b8;
+  border-radius: 6px;
+  font: inherit;
+}
+
+.teaching-day-weekday-label {
+  display: block;
+  margin-bottom: 5px;
+  font-weight: 600;
+}
+
+.teaching-day-weekday-print {
+  display: none;
+}
+
+.teaching-day-assignment {
+  margin-bottom: 14px;
+}
+
+.teaching-day-single-print {
+  display: none;
+}
+
+.teaching-day-assignment th {
+  width: 24%;
+}
+
+/* Per-day "Regenerate this day" control. It is a screen action, never part of
+   the printed plan, so every use site also carries `.no-print`. */
+.btn-regenerate-day {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 28px;
+  padding: 0 10px;
+  font-family: var(--font-main);
+  font-size: 0.74rem;
+  font-weight: 700;
+  border-radius: var(--radius-xs, 4px);
+  border: 1px solid #0ea5e9;
+  background: #e0f2fe;
+  color: #075985;
+  cursor: pointer;
+  transition: var(--transition-fast, 0.15s ease);
+}
+
+.btn-regenerate-day:hover:not(:disabled) {
+  background: #bae6fd;
+}
+
+.btn-regenerate-day:focus-visible {
+  outline: 2px solid var(--primary-accent, #38bdf8);
+  outline-offset: 2px;
+}
+
+.btn-regenerate-day:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* On the dark lesson heading the light skin would vanish, so invert it. */
+.btn-regenerate-day--on-dark {
+  border-color: rgba(255, 255, 255, 0.6);
+  background: rgba(255, 255, 255, 0.14);
+  color: #ffffff;
+}
+
+.btn-regenerate-day--on-dark:hover:not(:disabled) {
+  background: rgba(255, 255, 255, 0.26);
+}
+
+.coverage-regenerate-slot {
+  float: right;
+  display: inline-flex;
+}
+
+.coverage-ai-cell {
+  text-align: center;
+}
+
+.coverage-ai-done {
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: #475569;
+}
+
+/* One lesson per printed page, so a single lesson can be photocopied alone. */
+@media print {
+  .coverage-lesson-sheet {
+    page-break-before: always;
+    break-before: page;
+    border-top: none;
+  }
+}
+
+/* Detailed Learner Notes & Class Exercises (teacher-to-learner delivery) */
+.learner-delivery-section {
+  margin-top: var(--spacing-md, 16px);
+}
+
+.learner-notes-sheet {
+  border: 1px solid #cbd5e1;
+  border-radius: var(--radius-xs, 4px);
+  padding: var(--spacing-md, 16px);
+  background: #ffffff;
+}
+
+.learner-note-line {
+  font-size: 0.86rem;
+  line-height: 1.5;
+  color: #1e293b;
+  margin: 0 0 0.35rem 0;
+}
+
+.learner-note-line:last-child {
+  margin-bottom: 0;
+}
+
+/* Shown when the engine has no reviewed learner content for an indicator.
+   Deliberately not styled like `.learner-notes-sheet`: activity instructions
+   must not look like notes that are ready to copy into exercise books. */
+.notes-unavailable-notice {
+  border: 1px dashed #d97706;
+  border-left: 3px solid #d97706;
+  border-radius: var(--radius-xs, 4px);
+  background: #fffbeb;
+  padding: var(--spacing-md, 16px);
+  font-size: 0.86rem;
+  line-height: 1.5;
+  color: #78350f;
+}
+
+/* Printed disclosure for documents the AI service did not write, so the sheet
+   never passes a generator template off as an AI-synthesised plan. */
+.doc-footer-disclosure {
+  font-weight: 700;
+  color: #92400e;
+}
+
+.exercises-sheet {
+  margin-top: var(--spacing-md, 16px);
+  background: #f8fafc;
+  border-left: 3px solid #16a34a;
+  padding: var(--spacing-sm, 8px) 10px;
+  border-radius: 0 var(--radius-xs, 4px) var(--radius-xs, 4px) 0;
+  /* Keep the exercises with their heading instead of orphaning the title. */
+  page-break-inside: avoid;
+}
+
+.exercises-title {
+  font-size: 0.78rem;
+  font-weight: 800;
+  color: #0f172a;
+  margin: 0 0 0.4rem 0;
+}
+
+.exercises-list {
+  margin: 0;
+  padding-left: 1.25rem;
+  font-size: 0.86rem;
+  line-height: 1.45;
+  color: #1e293b;
+}
+
+.exercises-list li {
+  margin-bottom: 0.2rem;
+}
+
+.exercises-list li:last-child {
+  margin-bottom: 0;
+}
+
+/* Sign-off Section */
+.doc-signoff-section {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: var(--spacing-lg, 24px);
+  margin-top: var(--spacing-xl, 32px);
+  page-break-inside: avoid;
+}
+
+.signoff-box {
+  border: 1px solid #94a3b8;
+  padding: 0.75rem;
+  border-radius: 4px;
+}
+
+.signoff-title {
+  font-size: 0.78rem;
+  font-weight: 800;
+  margin: 0 0 0.5rem 0;
+  color: #0f172a;
+}
+
+.blank-lines {
+  height: 40px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-around;
+  margin-bottom: var(--spacing-sm, 8px);
+}
+
+.blank-lines .line {
+  border-bottom: 1px dotted #94a3b8;
+}
+
+.signature-row {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.75rem;
+  color: #334155;
+}
+
+.doc-footer {
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--spacing-xs, 4px) var(--spacing-md, 16px);
+  font-size: 0.7rem;
+  color: #64748b;
+  border-top: 1px solid #cbd5e1;
+  margin-top: var(--spacing-lg, 24px);
+  padding-top: var(--spacing-sm, 8px);
+}
+
+.doc-provenance-note {
+  margin-top: var(--spacing-md, 16px);
+  padding-top: var(--spacing-sm, 8px);
+  border-top: 1px solid #cbd5e1;
+  color: #64748b;
+  font-size: 0.75rem;
+}
+
+.doc-provenance-note p { margin: 0 0 4px; }
+
+/* ==========================================================================
+   RESPONSIVE — the module previously had no breakpoints at all, so the fixed
+   2-column selector / preview / sign-off grids and the 40px document padding
+   overflowed every phone viewport.
+   ========================================================================== */
+@media (max-width: 900px) {
+  .preview-details-grid,
+  .doc-signoff-section {
+    grid-template-columns: 1fr;
+  }
+
+  .toolbar-actions {
+    width: 100%;
+  }
+
+  .toolbar-actions .btn-toolbar {
+    flex: 1 1 auto;
+  }
+}
+
+@media (max-width: 768px) {
+  .planner-top-banner {
+    padding: var(--spacing-md, 16px);
+  }
+
+  .planner-title { font-size: 1.25rem; }
+
+  /* Stack the stats strip under the title instead of letting it overflow. */
+  .banner-left,
+  .banner-right,
+  .planner-stats-strip { width: 100%; }
+
+  .stat-pill {
+    flex: 1 1 0;
+    padding: var(--spacing-sm, 8px);
+  }
+
+  .selector-grid,
+  .saved-notes-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .curriculum-selector-container,
+  .generating-skeleton-container,
+  .planner-empty-state,
+  .curriculum-card {
+    padding: var(--spacing-md, 16px);
+  }
+
+  .lesson-logistics-bar { gap: var(--spacing-sm, 8px); }
+
+  .logistics-item { min-width: 100%; }
+
+  .logistics-item.flex-grow { flex: 1 1 100%; }
+
+  .action-row { justify-content: stretch; }
+
+  .btn-generate { width: 100%; }
+
+  .lesson-toolbar {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .toolbar-info { justify-content: flex-start; }
+
+  /* The GES sheet keeps its paper colour but tightens its margins so the
+     table columns stay legible instead of overflowing the viewport. */
+  .ges-document-sheet {
+    padding: 16px;
+    border-radius: var(--radius-xs, 4px);
+  }
+
+  .doc-ministry-title { font-size: 1.05rem; }
+  .doc-sub-title { font-size: 0.85rem; }
+  .ges-table { font-size: 0.78rem; }
+  .ges-table th,
+  .ges-table td { padding: var(--spacing-xs, 4px) 6px; }
+}
+
+@media (max-width: 480px) {
+  .view-tabs:not(.view-tabs--sidebar) { width: 100%; }
+
+  .view-tabs:not(.view-tabs--sidebar) .view-tab {
+    flex: 1 1 auto;
+    padding: 0 var(--spacing-sm, 8px);
+    font-size: 0.78rem;
+  }
+
+  .view-tabs--sidebar .view-tab-hint { display: none; }
+
+  .view-tabs--sidebar .view-tab { min-width: 0; }
+
+  .saved-note-cta { display: none; }
+
+  .editor-action-group {
+    inset-inline: 12px;
+    max-width: none;
+  }
+
+  .editor-action-dock { justify-content: flex-end; }
+
+  .editor-dock-status { display: none; }
+
+  .editor-action-dock .btn-toolbar { padding: 0 10px; }
+
+  .editor-share-status { inset-inline: 0; width: auto; }
+}
+
+/* ==========================================================================
+   LIGHT THEME
+   The brand gold (#d4a017) only reaches ~2.5:1 contrast on a white surface, so
+   the gold-keyed text/border treatments darken while the tints stay intact.
+   Everything else is driven by tokens and needs no override.
+   ========================================================================== */
+[data-theme='light'] .lesson-planner-page {
+  --planner-gold: #8a6410;
+  --planner-gold-tint: rgba(212, 160, 23, 0.18);
+  --planner-gold-border: rgba(138, 100, 16, 0.35);
+}
+
+[data-theme='light'] .code-pill { color: #ffffff; }
+
+/* ==========================================================================
+   PRINT / PDF EXPORT RULES
+   The app-shell teardown (hiding `nav` / `aside`, unlocking `position: fixed`)
+   is owned centrally by components/Layout/Layout.css. This block therefore
+   only hides the planner's own screen chrome — the previous `nav, header,
+   aside` blanket also stripped <header> semantics from any other surface
+   rendered inside the same print root.
+   ========================================================================== */
+@media print {
+  /* Page margins and size */
+  @page {
+    size: A4 portrait;
+    margin: 10mm 12mm 20mm;
+  }
+
+  body, html {
+    background: #ffffff !important;
+    color: #000000 !important;
+    font-size: 10pt !important;
+  }
+
+  /* Planner screen chrome only */
+  .no-print,
+  .planner-top-banner,
+  .planner-view-switcher,
+  .planner-sidebar-nav,
+  .planner-alert,
+  .lesson-toolbar,
+  .curriculum-selector-container,
+  .curriculum-card,
+  .generating-skeleton-container {
+    display: none !important;
+  }
+
+  .lesson-note-wrapper { padding-bottom: 0 !important; }
+  .date-print-value { display: inline; }
+  .teaching-day-weekday-print { display: inline; }
+  .teaching-day-print-assignments { display: table; }
+  .teaching-day-single-print { display: block; }
+
+  .lesson-planner-page {
+    padding: 0 !important;
+    margin: 0 !important;
+    gap: 0 !important;
+    max-width: 100% !important;
+  }
+
+  .planner-body-with-sidebar {
+    display: block !important;
+  }
+
+  .planner-main-content {
+    display: block !important;
+  }
+
+  .module-workspace-layout,
+  .center-canvas-stage {
+    display: block !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+
+  .ges-document-sheet {
+    box-shadow: none !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    width: 100% !important;
+    background: transparent !important;
+  }
+
+  .ges-table {
+    border-collapse: collapse !important;
+  }
+
+  .ges-table th,
+  .ges-table td {
+    border: 1px solid #111111 !important;
+    color: #000000 !important;
+    padding: 4px 6px !important;
+  }
+
+  .ges-table th {
+    background: #f0f0f0 !important;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+
+  .doc-section-heading {
+    background: #111111 !important;
+    color: #ffffff !important;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+    margin: 8px 0 4px 0 !important;
+    font-size: 9pt !important;
+  }
+
+  .highlight-row {
+    background: #fafafa !important;
+  }
+
+  .indicator-code-badge {
+    background: #e2e8f0 !important;
+    color: #000000 !important;
+    border: 1px solid #000000 !important;
+  }
+
+  .doc-pill {
+    border: 1px solid #666666 !important;
+    background: transparent !important;
+    color: #000000 !important;
+  }
+
+  .doc-signoff-section,
+  .ges-table tr {
+    page-break-inside: avoid !important;
+    break-inside: avoid !important;
+  }
+
+  .doc-footer {
+    position: fixed !important;
+    left: 12mm !important;
+    right: 12mm !important;
+    bottom: -12mm !important;
+    display: block !important;
+    margin: 0 !important;
+    padding-top: 2mm !important;
+    border-top: 0.5pt solid #94a3b8 !important;
+    color: #444444 !important;
+    background: #ffffff !important;
+    font-size: 7pt !important;
+    text-align: center !important;
+  }
+
+  .doc-provenance-note {
+    break-inside: avoid !important;
+    page-break-inside: avoid !important;
+    color: #444444 !important;
+  }
+}
+
+/* ==========================================================================
+   DOCUMENT TYPE SWITCH (GES Lesson Plan vs Learner Notes)
+   Added because the generator always produced the formal GES lesson plan, so a
+   teacher asking for "notes for the learners" received the teaching steps.
+   ========================================================================== */
+.doc-type-switch {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--spacing-sm, 8px);
+  margin-bottom: var(--spacing-md, 16px);
+}
+
+.doc-type-option {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  padding: var(--spacing-sm, 8px) 12px;
+  background: #ffffff;
+  border: 1px solid #cbd5e1;
+  border-radius: var(--radius-sm, 8px);
+  cursor: pointer;
+  text-align: left;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease, background 0.15s ease;
+  color: #334155;
+}
+
+.doc-type-option:hover {
+  border-color: var(--planner-gold, #d4a017);
+}
+
+.doc-type-option.is-active {
+  border-color: var(--planner-gold, #d4a017);
+  background: rgba(212, 160, 23, 0.08);
+  box-shadow: inset 0 0 0 1px var(--planner-gold, #d4a017);
+  color: #0f172a;
+}
+
+.doc-type-option-label {
+  font-size: 0.86rem;
+  font-weight: 700;
+}
+
+.doc-type-option-hint {
+  font-size: 0.72rem;
+  color: #64748b;
+}
+
+/* Saved-notes history badge distinguishing the two artifact types. */
+.saved-note-doctype {
+  display: inline-block;
+  align-self: flex-start;
+  font-size: 0.66rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  color: #8a6410;
+  background: rgba(212, 160, 23, 0.12);
+  border: 1px solid rgba(212, 160, 23, 0.35);
+  border-radius: 999px;
+  padding: 1px 8px;
+  margin-top: 2px;
+}
+
+.saved-note-doctype.is-notes {
+  color: #15803d;
+  background: rgba(22, 163, 74, 0.1);
+  border-color: rgba(22, 163, 74, 0.3);
+}
+
+/* ==========================================================================
+   LEARNER NOTES DOCUMENT (learner-facing study notes, no teaching steps)
+   ========================================================================== */
+.learner-note-heading {
+  font-size: 0.92rem;
+  font-weight: 800;
+  color: #0f172a;
+  margin: var(--spacing-md, 16px) 0 var(--spacing-xs, 4px) 0;
+}
+
+.learner-note-section {
+  margin-bottom: var(--spacing-md, 16px);
+  page-break-inside: avoid;
+}
+
+.learner-note-intro,
+.learner-note-summary {
+  font-size: 0.86rem;
+  line-height: 1.55;
+  color: #1e293b;
+  margin: 0 0 var(--spacing-sm, 8px) 0;
+}
+
+.learner-note-points,
+.learner-keyword-list {
+  margin: 0;
+  padding-left: 1.25rem;
+  font-size: 0.86rem;
+  line-height: 1.55;
+  color: #1e293b;
+}
+
+.learner-note-points li,
+.learner-keyword-list li {
+  margin-bottom: 0.25rem;
+}
+
+@media (max-width: 600px) {
+  .doc-type-switch { grid-template-columns: 1fr; }
+}
+
+@media print {
+  .doc-type-switch { display: none !important; }
+}
+
+/* ==========================================================================
+   IN-APP EDITING (Word-like editing of a generated document)
+   The sheet is paper (white surface, dark ink) while the app around it is dark,
+   so the editor surface follows the paper, not the app theme. Everything the
+   editor adds beyond the document text is screen-only chrome and is stripped
+   from both the print stylesheet and the Word export (`data-editor-chrome`).
+   ========================================================================== */
+.btn-toolbar:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.ai-status-badge.edited {
+  background: var(--planner-emerald-tint);
+  color: var(--accent-emerald, #10b981);
+  border-color: var(--planner-emerald-border);
+}
+
+.editor-dirty-tag {
+  font-size: 0.72rem;
+  font-weight: 700;
+  padding: var(--spacing-xs, 4px) var(--spacing-sm, 8px);
+  border-radius: var(--radius-xs, 4px);
+  color: var(--color-danger, #d32f2f);
+  background: var(--planner-danger-tint);
+  border: 1px solid var(--planner-danger-border);
+}
+
+.editor-notice {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-sm, 8px);
+  margin-bottom: var(--spacing-md, 16px);
+  padding: var(--spacing-sm, 8px) var(--spacing-md, 16px);
+  font-size: 0.8125rem;
+  border-radius: var(--radius-sm, 6px);
+  border: 1px solid transparent;
+}
+
+.editor-notice--success {
+  color: var(--accent-emerald, #10b981);
+  background: var(--planner-emerald-tint);
+  border-color: var(--planner-emerald-border);
+}
+
+.editor-notice--warning {
+  color: var(--planner-gold);
+  background: var(--planner-gold-tint);
+  border-color: var(--planner-gold-border);
+}
+
+.editor-notice--error {
+  color: var(--color-danger, #d32f2f);
+  background: var(--planner-danger-tint);
+  border-color: var(--planner-danger-border);
+}
+
+.editor-notice-dismiss {
+  margin-left: auto;
+  border: none;
+  background: transparent;
+  color: inherit;
+  font-size: 1.1rem;
+  line-height: 1;
+  cursor: pointer;
+  padding: 2px 6px;
+}
+
+.rt-editor-wrap {
+  width: 100%;
+}
+
+.rt-toolbar {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  margin-bottom: var(--spacing-xs, 4px);
+  padding: 2px;
+  background: var(--color-surface, #0f172a);
+  border: 1px solid var(--glass-border, rgba(255, 255, 255, 0.08));
+  border-radius: var(--radius-xs, 4px);
+}
+
+.rt-tool {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border: none;
+  border-radius: var(--radius-xs, 4px);
+  background: transparent;
+  color: var(--color-text-muted, #94a3b8);
+  cursor: pointer;
+}
+
+.rt-tool:hover {
+  background: var(--color-surface-hover, #1e293b);
+  color: var(--color-text-primary, #f8fafc);
+}
+
+/* Which marks the caret sits in — the affordance a word processor gives. */
+.rt-tool.is-active {
+  background: var(--planner-accent-tint);
+  color: var(--primary-accent, #38bdf8);
+}
+
+.rt-editor {
+  min-height: 38px;
+  padding: var(--spacing-sm, 8px) var(--spacing-sm, 8px);
+  background: #ffffff;
+  border: 1px solid #cbd5e1;
+  border-radius: var(--radius-xs, 4px);
+  color: #1e293b;
+  font-size: 0.86rem;
+  line-height: 1.55;
+  outline: none;
+}
+
+.rt-editor:focus-visible {
+  border-color: var(--primary-accent, #38bdf8);
+  box-shadow: 0 0 0 2px var(--planner-accent-tint);
+}
+
+.rt-editor:empty::before {
+  content: attr(data-placeholder);
+  color: #94a3b8;
+}
+
+/* One line, not a paragraph: fields that hold a label or a single sentence. */
+.rt-editor-wrap--inline .rt-editor {
+  min-height: 24px;
+  padding: 2px 4px;
+  border-color: transparent;
+  background: transparent;
+}
+
+.rt-editor-wrap--inline .rt-editor:focus-visible {
+  border-color: #cbd5e1;
+  background: #ffffff;
+}
+
+/* A heading stays a heading while it is being edited. */
+.rt-editor-wrap--heading .rt-editor {
+  font-size: 0.92rem;
+  font-weight: 800;
+  color: #0f172a;
+  border-color: transparent;
+  background: transparent;
+}
+
+/* Editable lists: add, reword and remove items like a word-processor list. */
+.rt-list-field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-xs, 4px);
+}
+
+.rt-list-row {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--spacing-xs, 4px);
+}
+
+.rt-list-row .rt-editor-wrap {
+  flex: 1 1 auto;
+}
+
+.rt-list-marker {
+  min-width: 1.4rem;
+  padding-top: 8px;
+  font-size: 0.86rem;
+  line-height: 1.55;
+  color: #1e293b;
+}
+
+.rt-list-remove,
+.rt-list-add {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--spacing-xs, 4px);
+  border-radius: var(--radius-xs, 4px);
+  cursor: pointer;
+  font-size: 0.78rem;
+  font-weight: 600;
+}
+
+.rt-list-remove {
+  border: none;
+  background: transparent;
+  color: var(--color-danger, #d32f2f);
+  padding: 8px 4px;
+}
+
+.rt-list-remove:hover {
+  background: var(--planner-danger-tint);
+}
+
+.rt-list-add {
+  align-self: flex-start;
+  min-height: 32px;
+  padding: 0 10px;
+  border: 1px dashed #cbd5e1;
+  background: #ffffff;
+  color: #334155;
+}
+
+.rt-list-add:hover {
+  border-color: var(--planner-gold, #d4a017);
+  color: #0f172a;
+}
+
+/* Key words read as one line — "term: meaning" — and stay that way while edited. */
+.learner-keyword-list .kw-term,
+.learner-keyword-list .kw-meaning {
+  display: inline;
+  margin: 0;
+}
+
+/* ==========================================================================
+   BOARD NOTE — structured title + sections, so a procedure prints as numbered
+   steps and facts as bullets. The heading and title are content and print; only
+   the style controls are editor chrome.
+   ========================================================================== */
+.learner-note-title {
+  font-size: 1rem;
+  font-weight: 800;
+  color: #0f172a;
+  margin: 0 0 var(--spacing-sm, 8px) 0;
+}
+
+.note-section-header {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-sm, 8px);
+  margin-bottom: var(--spacing-xs, 4px);
+}
+
+.note-section-header .rt-editor-wrap {
+  flex: 1 1 auto;
+}
+
+.note-kind-switch {
+  display: inline-flex;
+  gap: 2px;
+  padding: 2px;
+  background: var(--color-surface, #0f172a);
+  border: 1px solid var(--glass-border, rgba(255, 255, 255, 0.08));
+  border-radius: var(--radius-xs, 4px);
+}
+
+.note-kind-option {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border: none;
+  border-radius: var(--radius-xs, 4px);
+  background: transparent;
+  color: var(--color-text-muted, #94a3b8);
+  cursor: pointer;
+}
+
+.note-kind-option:hover {
+  background: var(--color-surface-hover, #1e293b);
+}
+
+.note-kind-option.is-active {
+  background: var(--planner-gold-tint);
+  color: var(--planner-gold);
+}
+
+.learner-keyword-list .kw-term {
+  font-weight: 700;
+  color: #0f172a;
+}
+
+.learner-keyword-list .kw-separator {
+  color: #1e293b;
+}
+
+/* ==========================================================================
+   PRINT — the editor is chrome, not content: none of it may reach the paper.
+   The document text a teacher typed must print exactly as it reads on screen.
+   ========================================================================== */
+@media print {
+  .rt-toolbar,
+  .rt-list-remove,
+  .rt-list-add,
+  .editor-notice,
+  .editor-dirty-tag {
+    display: none !important;
+  }
+
+  .rt-editor {
+    border: none !important;
+    background: transparent !important;
+    padding: 0 !important;
+    min-height: 0 !important;
+    color: #000000 !important;
+  }
+
+  .rt-list-marker {
+    display: none !important;
+  }
+
+  /* While editing, the list rows carry their own numbers in the marker span,
+     which print strips — so the sheet's list markers take over instead. */
+  .rt-list-field {
+    list-style: decimal;
+    padding-left: 1.25rem;
+  }
+}
+
+/* ==========================================================================
+   3-PANE MODULAR WORKSPACE LAYOUT (Teaching Module Architecture)
+   ========================================================================== */
+.module-workspace-layout {
+  display: grid;
+  grid-template-columns: 280px 1fr 320px;
+  gap: var(--spacing-md, 16px);
+  align-items: start;
+  width: 100%;
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.module-workspace-layout.left-collapsed {
+  grid-template-columns: 48px 1fr 320px;
+}
+
+.module-workspace-layout.right-collapsed {
+  grid-template-columns: 280px 1fr 48px;
+}
+
+.module-workspace-layout.left-collapsed.right-collapsed {
+  grid-template-columns: 48px 1fr 48px;
+}
+
+/* --- Left Rail: Module Tree & Unit Navigator --- */
+.left-module-rail {
+  background: var(--color-surface, #0f172a);
+  border: 1px solid var(--glass-border, rgba(255, 255, 255, 0.08));
+  border-radius: var(--radius-md, 12px);
+  padding: var(--spacing-md, 16px);
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-md, 16px);
+  position: sticky;
+  top: 16px;
+  max-height: calc(100vh - 32px);
+  overflow-y: auto;
+}
+
+.left-module-rail.is-collapsed {
+  padding: var(--spacing-sm, 8px);
+  align-items: center;
+}
+
+.rail-toggle-btn {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  padding: 6px 10px;
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid var(--glass-border, rgba(255, 255, 255, 0.08));
+  border-radius: var(--radius-sm, 6px);
+  color: var(--color-text-muted, #94a3b8);
+  font-size: 0.75rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.rail-toggle-btn:hover {
+  background: var(--color-surface-hover, #1e293b);
+  color: var(--color-text-primary, #f8fafc);
+}
+
+.rail-header {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.rail-title {
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: var(--color-text-primary, #f8fafc);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.rail-subtitle {
+  font-size: 0.75rem;
+  color: var(--color-text-muted, #94a3b8);
+}
+
+.unit-roadmap-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.unit-roadmap-card {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 10px 12px;
+  background: rgba(255, 255, 255, 0.02);
+  border: 1px solid var(--glass-border, rgba(255, 255, 255, 0.06));
+  border-radius: var(--radius-sm, 8px);
+  cursor: pointer;
+  text-align: left;
+  transition: all 0.2s ease;
+}
+
+.unit-roadmap-card:hover {
+  background: rgba(255, 255, 255, 0.05);
+  border-color: var(--planner-gold-border);
+}
+
+.unit-roadmap-card.is-active {
+  background: var(--planner-gold-tint);
+  border-color: var(--planner-gold);
+}
+
+.unit-code-badge {
+  font-size: 0.7rem;
+  font-weight: 700;
+  color: var(--planner-gold);
+  font-family: monospace;
+}
+
+.unit-topic-title {
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--color-text-primary, #f8fafc);
+  line-height: 1.3;
+}
+
+.unit-badges-row {
+  display: flex;
+  gap: 4px;
+  flex-wrap: wrap;
+}
+
+.unit-tag-pill {
+  font-size: 0.65rem;
+  padding: 2px 6px;
+  border-radius: 4px;
+  background: rgba(255, 255, 255, 0.06);
+  color: var(--color-text-muted, #94a3b8);
+}
+
+.unit-tag-pill.is-ready {
+  background: var(--planner-emerald-tint);
+  color: var(--accent-emerald, #10b981);
+}
+
+/* --- Center Stage Canvas --- */
+.center-canvas-stage {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-md, 16px);
+  min-width: 0;
+}
+
+.portal-publish-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 16px;
+  background: var(--color-surface, #0f172a);
+  border: 1px solid var(--glass-border, rgba(255, 255, 255, 0.08));
+  border-radius: var(--radius-md, 12px);
+  gap: 12px;
+}
+
+.publish-status-info {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.85rem;
+  color: var(--color-text-primary, #f8fafc);
+}
+
+.publish-status-info strong {
+  color: var(--accent-emerald, #10b981);
+}
+
+.btn-publish-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 14px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  border-radius: var(--radius-sm, 6px);
+  border: 1px solid var(--planner-emerald-border);
+  background: var(--planner-emerald-tint);
+  color: var(--accent-emerald, #10b981);
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.btn-publish-toggle:hover {
+  background: rgba(16, 185, 129, 0.25);
+}
+
+/* --- Right Drawer: AI Copilot & NaCCA Standards --- */
+.right-copilot-drawer {
+  background: var(--color-surface, #0f172a);
+  border: 1px solid var(--glass-border, rgba(255, 255, 255, 0.08));
+  border-radius: var(--radius-md, 12px);
+  padding: var(--spacing-md, 16px);
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-md, 16px);
+  position: sticky;
+  top: 16px;
+  max-height: calc(100vh - 32px);
+  overflow-y: auto;
+}
+
+.right-copilot-drawer.is-collapsed {
+  padding: var(--spacing-sm, 8px);
+  align-items: center;
+}
+
+.copilot-section-title {
+  font-size: 0.85rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--planner-gold);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.nacca-card {
+  background: rgba(255, 255, 255, 0.02);
+  border: 1px solid var(--glass-border, rgba(255, 255, 255, 0.06));
+  border-radius: var(--radius-sm, 8px);
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.nacca-code-lbl {
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: var(--primary-accent, #38bdf8);
+  font-family: monospace;
+}
+
+.nacca-desc-text {
+  font-size: 0.8rem;
+  color: var(--color-text-muted, #94a3b8);
+  line-height: 1.4;
+}
+
+.copilot-chip-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.copilot-action-chip {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px;
+  background: rgba(56, 189, 248, 0.08);
+  border: 1px solid rgba(56, 189, 248, 0.2);
+  border-radius: var(--radius-sm, 6px);
+  color: var(--primary-accent, #38bdf8);
+  font-size: 0.78rem;
+  font-weight: 600;
+  cursor: pointer;
+  text-align: left;
+  transition: all 0.2s ease;
+}
+
+.copilot-action-chip:hover:not(:disabled) {
+  background: rgba(56, 189, 248, 0.16);
+  border-color: var(--primary-accent, #38bdf8);
+  transform: translateX(2px);
+}
+
+.copilot-action-chip:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.spin-icon {
+  animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+.copilot-toast-msg {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 10px;
+  background: rgba(16, 185, 129, 0.15);
+  border: 1px solid rgba(16, 185, 129, 0.3);
+  border-radius: var(--radius-sm, 6px);
+  color: #10b981;
+  font-size: 0.75rem;
+  font-weight: 500;
+  margin-bottom: 8px;
+}
+
+
+/* ==========================================================================
+   SMARTBOARD PRESENTER STYLES (Modularized to SmartboardPresenter.css)
+   ========================================================================== */
+
+/* Quick Help & AI Field Assist */
+.quick-help-wrap {
+  position: relative;
+  display: inline-block;
+}
+
+.qh-trigger-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  padding: 4px 10px;
+  border-radius: 6px;
+  background: linear-gradient(135deg, rgba(99, 102, 241, 0.25) 0%, rgba(139, 92, 246, 0.25) 100%);
+  color: #a5b4fc;
+  border: 1px solid rgba(129, 140, 248, 0.35);
+  cursor: pointer;
+  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.qh-trigger-btn:hover {
+  background: linear-gradient(135deg, rgba(99, 102, 241, 0.4) 0%, rgba(139, 92, 246, 0.4) 100%);
+  color: #ffffff;
+  border-color: rgba(165, 180, 252, 0.6);
+  box-shadow: 0 0 12px rgba(99, 102, 241, 0.35);
+}
+
+.qh-sparkle-icon {
+  color: #c084fc;
+}
+
+.qh-popover {
+  position: absolute;
+  right: 0;
+  top: 100%;
+  margin-top: 8px;
+  width: 310px;
+  z-index: 1000;
+  padding: 14px;
+  background: #0f172a;
+  background: rgba(15, 23, 42, 0.95);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 12px;
+  box-shadow: 0 20px 40px -8px rgba(0, 0, 0, 0.6), 0 0 1px 1px rgba(255, 255, 255, 0.05);
+  color: #f8fafc;
+  text-align: left;
+  animation: qhPopoverFadeIn 0.18s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@keyframes qhPopoverFadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(-6px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.qh-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-bottom: 10px;
+  margin-bottom: 10px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.qh-header-title {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: #f1f5f9;
+  letter-spacing: 0.01em;
+}
+
+.qh-header-sparkle {
+  color: #a855f7;
+}
+
+.qh-header-close {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 6px;
+  border: none;
+  background: transparent;
+  color: #94a3b8;
+  cursor: pointer;
+  transition: all 0.15s ease;
+  margin: 0;
+  padding: 0;
+}
+
+.qh-header-close:hover {
+  background: rgba(255, 255, 255, 0.1);
+  color: #ffffff;
+}
+
+.qh-action-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.qh-action-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 9px 10px;
+  width: 100%;
+  border-radius: 8px;
+  border: 1px solid transparent;
+  background: rgba(255, 255, 255, 0.02);
+  cursor: pointer;
+  text-align: left;
+  transition: all 0.18s cubic-bezier(0.16, 1, 0.3, 1);
+  margin: 0;
+  outline: none;
+}
+
+.qh-action-item:hover {
+  background: rgba(99, 102, 241, 0.14);
+  border-color: rgba(129, 140, 248, 0.3);
+  transform: translateY(-1px);
+}
+
+.qh-action-badge {
+  width: 30px;
+  height: 30px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 7px;
+  background: rgba(129, 140, 248, 0.12);
+  color: #a5b4fc;
+  border: 1px solid rgba(129, 140, 248, 0.25);
+  transition: all 0.18s ease;
+}
+
+.qh-action-item:hover .qh-action-badge {
+  background: rgba(129, 140, 248, 0.25);
+  color: #ffffff;
+  border-color: rgba(165, 180, 252, 0.45);
+}
+
+.qh-action-body {
+  flex: 1;
+  min-width: 0;
+}
+
+.qh-action-title {
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: #f1f5f9;
+  line-height: 1.25;
+  margin-bottom: 2px;
+}
+
+.qh-action-desc {
+  font-size: 0.72rem;
+  color: #94a3b8;
+  line-height: 1.35;
+}
+
+.qh-loading {
+  padding: 24px 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  color: #a5b4fc;
+}
+
+.qh-spinner {
+  animation: spin 1s linear infinite;
+}
+
+.qh-loading-text {
+  font-size: 0.75rem;
+  font-weight: 500;
+  color: #cbd5e1;
+}
+
+.qh-result-wrapper {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.qh-result-box {
+  padding: 12px;
+  background: rgba(99, 102, 241, 0.1);
+  border: 1px solid rgba(129, 140, 248, 0.25);
+  border-radius: 8px;
+  color: #e2e8f0;
+  font-size: 0.775rem;
+  line-height: 1.5;
+  max-height: 180px;
+  overflow-y: auto;
+}
+
+.qh-result-footer {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.qh-apply-btn {
+  flex: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 8px 14px;
+  background: linear-gradient(135deg, #6366f1 0%, #4f46e5 100%);
+  color: #ffffff;
+  border-radius: 7px;
+  font-size: 0.775rem;
+  font-weight: 600;
+  border: none;
+  cursor: pointer;
+  box-shadow: 0 4px 12px rgba(99, 102, 241, 0.35);
+  transition: all 0.18s ease;
+  margin: 0;
+}
+
+.qh-apply-btn:hover {
+  filter: brightness(1.1);
+  transform: translateY(-1px);
+}
+
+.qh-retry-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  color: #cbd5e1;
+  border-radius: 7px;
+  cursor: pointer;
+  transition: all 0.18s ease;
+  margin: 0;
+  padding: 0;
+}
+
+.qh-retry-btn:hover {
+  background: rgba(255, 255, 255, 0.12);
+  color: #ffffff;
+}
+
+/* ==========================================================================
+   MOBILE-FIRST REVAMP STYLES (Ergonomics, Touch Targets, Bottom Sheets, Toasts)
+   ========================================================================== */
+
+/* ── Touch Stepper Controls (Min 48x48px hit targets) ─────────────────────── */
+.touch-stepper-wrap {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+}
+
+.touch-stepper-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 48px;
+  min-height: 48px;
+  width: 48px;
+  height: 48px;
+  background: var(--color-surface-hover, rgba(255, 255, 255, 0.08));
+  border: 1px solid var(--glass-border, rgba(255, 255, 255, 0.15));
+  border-radius: var(--radius-md, 10px);
+  color: var(--color-text-primary, #f8fafc);
+  font-size: 1.35rem;
+  font-weight: 700;
+  cursor: pointer;
+  touch-action: manipulation;
+  user-select: none;
+  transition: all 0.15s ease;
+}
+
+.touch-stepper-btn:active {
+  transform: scale(0.95);
+  background: var(--planner-gold-tint, rgba(212, 160, 23, 0.2));
+  border-color: var(--planner-gold, #d4a017);
+}
+
+.touch-stepper-input {
+  flex: 1;
+  text-align: center;
+  font-size: 1.1rem;
+  font-weight: 700;
+  min-height: 48px;
+}
+
+/* ── Floating Mobile Toast Notification (Snackbar) ────────────────────────── */
+.mobile-toast {
+  position: fixed;
+  bottom: 76px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 9999;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  width: calc(100% - 32px);
+  max-width: 540px;
+  padding: 12px 16px;
+  background: #1e293b;
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  border-radius: 12px;
+  box-shadow: 0 10px 30px -5px rgba(0, 0, 0, 0.5), 0 0 15px rgba(56, 189, 248, 0.15);
+  color: #f8fafc;
+  animation: mobileToastSlideUp 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@keyframes mobileToastSlideUp {
+  from {
+    opacity: 0;
+    transform: translate(-50%, 20px);
+  }
+  to {
+    opacity: 1;
+    transform: translate(-50%, 0);
+  }
+}
+
+.mobile-toast--success {
+  border-color: rgba(16, 185, 129, 0.4);
+  background: #064e3b;
+}
+
+.mobile-toast--error {
+  border-color: rgba(239, 68, 68, 0.4);
+  background: #7f1d1d;
+}
+
+.mobile-toast--warning {
+  border-color: rgba(245, 158, 11, 0.4);
+  background: #78350f;
+}
+
+.mobile-toast-content {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.mobile-toast-text {
+  font-size: 0.875rem;
+  font-weight: 500;
+  line-height: 1.35;
+  color: #ffffff;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.mobile-toast-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.mobile-toast-btn {
+  padding: 6px 12px;
+  background: rgba(255, 255, 255, 0.15);
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  border-radius: 6px;
+  color: #ffffff;
+  font-size: 0.8rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.mobile-toast-dismiss {
+  background: transparent;
+  border: none;
+  color: #94a3b8;
+  cursor: pointer;
+  padding: 4px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* ── Sticky Mobile Bottom Navigation Bar ────────────────────────────────── */
+.mobile-bottom-nav {
+  display: none;
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  z-index: 9000;
+  background: rgba(15, 23, 42, 0.95);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
+  padding: 6px 12px calc(6px + env(safe-area-inset-bottom, 0px));
+}
+
+.mobile-nav-items {
+  display: flex;
+  align-items: center;
+  justify-content: space-around;
+  width: 100%;
+}
+
+.mobile-nav-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  min-width: 56px;
+  padding: 6px 8px;
+  background: transparent;
+  border: none;
+  color: #94a3b8;
+  font-size: 0.725rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: color 0.15s ease, transform 0.15s ease;
+}
+
+.mobile-nav-btn.is-active {
+  color: var(--planner-gold, #d4a017);
+}
+
+.mobile-nav-btn:active {
+  transform: scale(0.92);
+}
+
+/* ── Copilot & Roadmap Mobile Bottom Sheet Drawers ────────────────────────── */
+.copilot-bottom-sheet-overlay,
+.roadmap-drawer-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 9500;
+  background: rgba(0, 0, 0, 0.65);
+  backdrop-filter: blur(4px);
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  animation: backdropFadeIn 0.2s ease-out;
+}
+
+@keyframes backdropFadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+.copilot-bottom-sheet-content,
+.roadmap-drawer-content {
+  width: 100%;
+  max-width: 600px;
+  max-height: 85vh;
+  overflow-y: auto;
+  background: #0f172a;
+  border-top-left-radius: 20px;
+  border-top-right-radius: 20px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-bottom: none;
+  box-shadow: 0 -10px 40px rgba(0, 0, 0, 0.6);
+  padding: 12px 20px 32px;
+  animation: sheetSlideUp 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@keyframes sheetSlideUp {
+  from { transform: translateY(100%); }
+  to { transform: translateY(0); }
+}
+
+.bottom-sheet-handle-bar {
+  display: flex;
+  justify-content: center;
+  padding-bottom: 12px;
+}
+
+.bottom-sheet-handle {
+  width: 44px;
+  height: 5px;
+  background: rgba(255, 255, 255, 0.25);
+  border-radius: 10px;
+}
+
+.bottom-sheet-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-bottom: 14px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.bottom-sheet-title {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 1.1rem;
+  font-weight: 700;
+  color: #f8fafc;
+}
+
+.bottom-sheet-close {
+  background: transparent;
+  border: none;
+  color: #94a3b8;
+  cursor: pointer;
+  padding: 4px;
+}
+
+.bottom-sheet-body {
+  padding-top: 16px;
+}
+
+.bottom-sheet-nacca-card {
+  padding: 14px;
+  background: rgba(212, 160, 23, 0.08);
+  border: 1px solid rgba(212, 160, 23, 0.25);
+  border-radius: 10px;
+  margin-bottom: 16px;
+}
+
+.nacca-card-header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 700;
+  color: var(--planner-gold, #d4a017);
+  font-size: 0.9rem;
+}
+
+.nacca-desc {
+  font-size: 0.85rem;
+  color: #cbd5e1;
+  margin-top: 6px;
+  line-height: 1.4;
+}
+
+.copilot-action-group-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.875rem;
+  font-weight: 700;
+  color: #94a3b8;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  margin-bottom: 12px;
+}
+
+.copilot-sheet-chip-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.copilot-sheet-chip-grid .copilot-action-chip {
+  width: 100%;
+  min-height: 48px;
+  justify-content: flex-start;
+  padding: 12px 16px;
+  font-size: 0.95rem;
+  border-radius: 12px;
+}
+
+.btn-drawer-add-unit {
+  width: 100%;
+  min-height: 48px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  background: rgba(212, 160, 23, 0.15);
+  color: var(--planner-gold, #d4a017);
+  border: 1px solid rgba(212, 160, 23, 0.3);
+  border-radius: 12px;
+  font-weight: 700;
+  font-size: 0.95rem;
+  cursor: pointer;
+}
+
+/* ── Mobile Breakpoint Responsive Adjustments ──────────────────────────────── */
+@media (max-width: 768px) {
+  .lesson-planner-page {
+    padding-bottom: 70px; /* space for sticky mobile bottom nav */
+  }
+
+  .mobile-bottom-nav {
+    display: flex;
+  }
+
+  .editor-action-group {
+    bottom: calc(70px + env(safe-area-inset-bottom, 0px));
+  }
+
+  .planner-top-banner {
+    flex-direction: column;
+    align-items: flex-start;
+    padding: 14px 16px;
+  }
+
+  .banner-right {
+    width: 100%;
+  }
+
+  .planner-stats-strip {
+    width: 100%;
+    justify-content: space-between;
+  }
+
+  .stat-pill {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .planner-view-switcher:not(.view-tabs--sidebar) {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .view-tabs:not(.view-tabs--sidebar) {
+    flex-wrap: nowrap;
+    width: max-content;
+  }
+
+  .view-tabs:not(.view-tabs--sidebar) .view-tab {
+    min-height: 44px;
+    padding: 10px 16px;
+    white-space: nowrap;
+  }
+
+  /* Hide desktop 3-pane rails on mobile (replaced by bottom sheets) */
+  .left-module-rail,
+  .right-copilot-drawer {
+    display: none !important;
+  }
+
+  .module-workspace-layout {
+    grid-template-columns: 1fr !important;
+  }
+
+  /* Inputs minimum 16px font to prevent iOS viewport auto-zoom */
+  input, select, textarea {
+    font-size: 16px !important;
+  }
+
+  .custom-select,
+  .logistics-input {
+    min-height: 48px;
+  }
+}

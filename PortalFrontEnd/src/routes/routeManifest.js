@@ -238,6 +238,15 @@ export const ADMIN_ROUTE_MANIFEST = [
     section: 'delegated',
   },
   {
+    id: 'timetable_grid',
+    label: 'Timetable Grid',
+    path: PATHS.ADMIN.TIMETABLES,
+    icon: Calendar,
+    requiredPermissions: ['academics.manage_timetables'],
+    showInSidebar: true,
+    section: 'delegated',
+  },
+  {
     id: 'report_card_templates',
     label: 'Report Card Templates',
     path: PATHS.ADMIN.REPORT_CARD_TEMPLATES,

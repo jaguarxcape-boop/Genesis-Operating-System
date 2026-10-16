@@ -1,0 +1,960 @@
+{
+    "subject": "Science",
+    "level": "Basic 7",
+    "strands": [
+        {
+            "code": "B7.1",
+            "name": "Diversity of Matter",
+            "sub_strands": [
+                {
+                    "code": "B7.1.1",
+                    "name": "Materials",
+                    "content_standards": [
+                        {
+                            "code": "B7.1.1.1",
+                            "description": "Classify materials into liquids, solids and gases.",
+                            "indicators": [
+                                {
+                                    "code": "B7.1.1.1.1",
+                                    "description": "Classify materials into liquids, solids and gases.",
+                                    "core_competencies": [
+                                        "Critical Thinking and Problem Solving (CP)",
+                                        "Communication and Collaboration (CC)"
+                                    ],
+                                    "exemplars": [
+                                        "Group a wide range of everyday local substances (e.g., stone, water, cooking oil, kerosene, air in a balloon, wood) into solids, liquids, and gases based on observable physical properties.",
+                                        "Demonstrate the shape and volume characteristics of solids, liquids, and gases using containers of different shapes and sizes."
+                                    ]
+                                },
+                                {
+                                    "code": "B7.1.1.1.2",
+                                    "description": "Discuss the importance of liquids in the life of humans.",
+                                    "core_competencies": [
+                                        "Communication and Collaboration (CC)",
+                                        "Critical Thinking and Problem Solving (CP)"
+                                    ],
+                                    "exemplars": [
+                                        "Brainstorm and record domestic, agricultural, and industrial applications of water and other common liquids (e.g., digestion, transport, solvent in cooking and cleaning).",
+                                        "Conduct a guided class debate or group presentation on the consequences of water scarcity and contaminated liquid ingestion on human health."
+                                    ]
+                                },
+                                {
+                                    "code": "B7.1.1.1.3",
+                                    "description": "Discuss the importance of specific solids to life.",
+                                    "core_competencies": [
+                                        "Critical Thinking and Problem Solving (CP)",
+                                        "Cultural Identity and Global Citizenship (CG)"
+                                    ],
+                                    "exemplars": [
+                                        "Investigate the structural, constructive, and dietary roles of everyday solid materials (e.g., timber for shelter, salt for metabolic function, metals for tools).",
+                                        "Match various solid objects found within the school environment to their specific physical properties and utility in daily survival."
+                                    ]
+                                }
+                            ]
+                        },
+                        {
+                            "code": "B7.1.1.2",
+                            "description": "Demonstrate the knowledge of the orderly arrangement of metals, non-metals and noble gases in the periodic table.",
+                            "indicators": [
+                                {
+                                    "code": "B7.1.1.2.1",
+                                    "description": "Demonstrate the knowledge of the orderly arrangement of metals, non-metals and noble gases in the periodic table.",
+                                    "core_competencies": [
+                                        "Critical Thinking and Problem Solving (CP)",
+                                        "Personal Development and Leadership (PL)",
+                                        "Digital Literacy (DL)"
+                                    ],
+                                    "exemplars": [
+                                        "Use a standard Periodic Table wall chart to identify and color-code the first 20 elements into metals, non-metals, and noble gases.",
+                                        "Model atomic arrangements or layout patterns using locally available materials (e.g., bottle caps, beads) to distinguish metallic elements from noble gases."
+                                    ]
+                                }
+                            ]
+                        }
+                    ]
+                },
+                {
+                    "code": "B7.1.2",
+                    "name": "Living cells",
+                    "content_standards": [
+                        {
+                            "code": "B7.1.2.1",
+                            "description": "Describe the structure and function of living cells of an animal.",
+                            "indicators": [
+                                {
+                                    "code": "B7.1.2.1.1",
+                                    "description": "Describe the structure and function of living cells of an animal.",
+                                    "core_competencies": [
+                                        "Critical Thinking and Problem Solving (CP)",
+                                        "Communication and Collaboration (CC)"
+                                    ],
+                                    "exemplars": [
+                                        "Observe prepared slides of animal cells (or cheek cell swabs) under a light microscope or view labeled anatomical charts.",
+                                        "Draw and label the key structural components of a typical animal cell (nucleus, cytoplasm, cell membrane, mitochondria)."
+                                    ]
+                                },
+                                {
+                                    "code": "B7.1.2.1.2",
+                                    "description": "State the functions of each organelle in a plant cell.",
+                                    "core_competencies": [
+                                        "Creativity and Innovation (CI)",
+                                        "Critical Thinking and Problem Solving (CP)"
+                                    ],
+                                    "exemplars": [
+                                        "Construct a comparative chart listing plant cell organelles (chloroplast, vacuole, cell wall, nucleus) alongside their specific physiological functions.",
+                                        "Create a 3D model of a plant cell using local clay or cardboard to illustrate how the rigid cell wall and central vacuole maintain structural integrity."
+                                    ]
+                                }
+                            ]
+                        }
+                    ]
+                }
+            ]
+        },
+        {
+            "code": "B7.2",
+            "name": "Cycles",
+            "sub_strands": [
+                {
+                    "code": "B7.2.1",
+                    "name": "Earth science",
+                    "content_standards": [
+                        {
+                            "code": "B7.2.1.1",
+                            "description": "Explain how the water cycle occurs as a repeated pattern in nature.",
+                            "indicators": [
+                                {
+                                    "code": "B7.2.1.1.1",
+                                    "description": "Explain how the water cycle occurs as a repeated pattern in nature.",
+                                    "core_competencies": [
+                                        "Critical Thinking and Problem Solving (CP)",
+                                        "Creativity and Innovation (CI)"
+                                    ],
+                                    "exemplars": [
+                                        "Diagram and describe the key physical processes involved in the hydrological cycle: evaporation, condensation, precipitation, and transpiration.",
+                                        "Set up a simple enclosed terrarium or bowl-and-plastic-wrap experiment to simulate water evaporation, condensation, and precipitation in the classroom."
+                                    ]
+                                },
+                                {
+                                    "code": "B7.2.1.1.2",
+                                    "description": "Describe the importance of the water cycle in nature.",
+                                    "core_competencies": [
+                                        "Cultural Identity and Global Citizenship (CG)",
+                                        "Communication and Collaboration (CC)"
+                                    ],
+                                    "exemplars": [
+                                        "Discuss how the continuous movement of water regulates global climate patterns, recharges groundwater reserves, and sustains flora and fauna.",
+                                        "Analyze local rainfall patterns and explain the impact of water cycle disruption (e.g., drought, flooding) on local agriculture and water supply."
+                                    ]
+                                }
+                            ]
+                        }
+                    ]
+                },
+                {
+                    "code": "B7.2.2",
+                    "name": "Life cycle of organisms",
+                    "content_standards": [
+                        {
+                            "code": "B7.2.2.1",
+                            "description": "Describe the life cycle of the housefly.",
+                            "indicators": [
+                                {
+                                    "code": "B7.2.2.1.1",
+                                    "description": "Describe the life cycle of the housefly.",
+                                    "core_competencies": [
+                                        "Critical Thinking and Problem Solving (CP)",
+                                        "Personal Development and Leadership (PL)"
+                                    ],
+                                    "exemplars": [
+                                        "Draw and annotate the complete metamorphosis stages of the housefly (egg, larva/maggot, pupa, adult).",
+                                        "Observe or trace the timelines and physical conditions necessary for each development stage of Musca domestica."
+                                    ]
+                                },
+                                {
+                                    "code": "B7.2.2.1.2",
+                                    "description": "Discuss the activities of the housefly as a menace to humans and show how to reduce the effects of those activities.",
+                                    "core_competencies": [
+                                        "Personal Development and Leadership (PL)",
+                                        "Cultural Identity and Global Citizenship (CG)",
+                                        "Critical Thinking and Problem Solving (CP)"
+                                    ],
+                                    "exemplars": [
+                                        "Investigate how houseflies transfer pathogens to uncovered food and cause diseases like cholera, typhoid, and dysentery.",
+                                        "Formulate and implement practical sanitation measures in school or home settings (e.g., proper trash covering, food covering, fly traps) to break the vector breeding cycle."
+                                    ]
+                                }
+                            ]
+                        }
+                    ]
+                },
+                {
+                    "code": "B7.2.3",
+                    "name": "Crop production",
+                    "content_standards": [
+                        {
+                            "code": "B7.2.3.1",
+                            "description": "Observe and list all plant nutrient sources available in a community and categorise them into organic and inorganic nutrient sources.",
+                            "indicators": [
+                                {
+                                    "code": "B7.2.3.1.1",
+                                    "description": "Observe and list all plant nutrient sources available in a community and categorise them into organic and inorganic nutrient sources.",
+                                    "core_competencies": [
+                                        "Critical Thinking and Problem Solving (CP)",
+                                        "Cultural Identity and Global Citizenship (CG)"
+                                    ],
+                                    "exemplars": [
+                                        "Conduct a local field walk or farm survey to collect and identify plant growth supplements used by community farmers.",
+                                        "Categorize collected inputs into organic fertilizers (poultry manure, compost, green manure) and inorganic fertilizers (NPK, Urea)."
+                                    ]
+                                },
+                                {
+                                    "code": "B7.2.3.1.2",
+                                    "description": "Describe the physical characteristics of different plant nutrients (organic and inorganic) and how each is applied to plants in the field.",
+                                    "core_competencies": [
+                                        "Personal Development and Leadership (PL)",
+                                        "Creativity and Innovation (CI)"
+                                    ],
+                                    "exemplars": [
+                                        "Examine texture, odor, and solubility differences between composted organic manure and granular chemical fertilizers.",
+                                        "Demonstrate standard application methods on a demonstration farm bed (e.g., broadcasting, side-dressing, ring method, foliar spraying)."
+                                    ]
+                                }
+                            ]
+                        }
+                    ]
+                },
+                {
+                    "code": "B7.2.4",
+                    "name": "Animal production",
+                    "content_standards": [
+                        {
+                            "code": "B7.2.4.1",
+                            "description": "Examine and list domestic animals in the community.",
+                            "indicators": [
+                                {
+                                    "code": "B7.2.4.1.1",
+                                    "description": "Examine and list domestic animals in the community.",
+                                    "core_competencies": [
+                                        "Cultural Identity and Global Citizenship (CG)",
+                                        "Communication and Collaboration (CC)"
+                                    ],
+                                    "exemplars": [
+                                        "Compile a comprehensive inventory of common domestic animals raised within the immediate neighborhood or farm settlements (e.g., cattle, goats, sheep, poultry, pigs).",
+                                        "Classify local domestic animals into ruminants, non-ruminants, and poultry based on visible anatomical features."
+                                    ]
+                                },
+                                {
+                                    "code": "B7.2.4.1.2",
+                                    "description": "Show the differences and similarities among domestic animals.",
+                                    "core_competencies": [
+                                        "Critical Thinking and Problem Solving (CP)",
+                                        "Communication and Collaboration (CC)"
+                                    ],
+                                    "exemplars": [
+                                        "Construct a comparative matrix highlighting differences in feeding habits, skin coverings, foot structures, and reproductive methods among domestic animals.",
+                                        "Identify shared physiological characteristics that distinguish domestic stock from wild fauna."
+                                    ]
+                                }
+                            ]
+                        },
+                        {
+                            "code": "B7.2.4.2",
+                            "description": "Discuss and write the domestic and commercial uses of different types of animals.",
+                            "indicators": [
+                                {
+                                    "code": "B7.2.4.2.1",
+                                    "description": "Discuss and write the domestic and commercial uses of different types of animals.",
+                                    "core_competencies": [
+                                        "Communication and Collaboration (CC)",
+                                        "Personal Development and Leadership (PL)"
+                                    ],
+                                    "exemplars": [
+                                        "List primary economic outputs (meat, eggs, milk, leather, wool) and domestic utilities (draft power, security, companionship) derived from farm animals.",
+                                        "Draft a short report on how livestock rearing generates household income and employment opportunities in the local economy."
+                                    ]
+                                },
+                                {
+                                    "code": "B7.2.4.2.2",
+                                    "description": "Observe and compare the uses of the different types of animals.",
+                                    "core_competencies": [
+                                        "Critical Thinking and Problem Solving (CP)",
+                                        "Creativity and Innovation (CI)"
+                                    ],
+                                    "exemplars": [
+                                        "Compare the efficiency and secondary benefits of raising small ruminants (goats/sheep) versus poultry or cattle for quick income generation versus long-term asset accumulation.",
+                                        "Analyze how by-products (e.g., animal dung used for biomanure or fuel) enhance integrated farming systems."
+                                    ]
+                                }
+                            ]
+                        }
+                    ]
+                }
+            ]
+        },
+        {
+            "code": "B7.3",
+            "name": "Systems",
+            "sub_strands": [
+                {
+                    "code": "B7.3.1",
+                    "name": "The human body system",
+                    "content_standards": [
+                        {
+                            "code": "B7.3.1.1",
+                            "description": "Explain the concept of food and the need for humans to eat.",
+                            "indicators": [
+                                {
+                                    "code": "B7.3.1.1.1",
+                                    "description": "Explain the concept of food and the need for humans to eat.",
+                                    "core_competencies": [
+                                        "Critical Thinking and Problem Solving (CP)",
+                                        "Personal Development and Leadership (PL)"
+                                    ],
+                                    "exemplars": [
+                                        "Define food and discuss its biological importance in providing energy, repair of damaged tissues, growth, and disease prevention.",
+                                        "Analyze local food items and categorize them into balanced diet groups (carbohydrates, proteins, lipids, vitamins, minerals, water)."
+                                    ]
+                                },
+                                {
+                                    "code": "B7.3.1.1.2",
+                                    "description": "Examine what happens to food at the stages of digestion in humans.",
+                                    "core_competencies": [
+                                        "Critical Thinking and Problem Solving (CP)",
+                                        "Creativity and Innovation (CI)"
+                                    ],
+                                    "exemplars": [
+                                        "Trace the mechanical and chemical breakdown of food sequentially along the alimentary canal (mouth, esophagus, stomach, small intestine, large intestine).",
+                                        "Simulate mechanical chewing and enzymatic action using household items (e.g., crushing biscuits in water/vinegar) to illustrate digestive breakdown."
+                                    ]
+                                },
+                                {
+                                    "code": "B7.3.1.1.3",
+                                    "description": "Identify the end product of digestion of starchy, protein and oily foods and explain how absorption of the digested food occurs in humans.",
+                                    "core_competencies": [
+                                        "Critical Thinking and Problem Solving (CP)",
+                                        "Communication and Collaboration (CC)"
+                                    ],
+                                    "exemplars": [
+                                        "State the end products of major nutrients: glucose for starches, amino acids for proteins, and fatty acids/glycerol for lipids.",
+                                        "Illustrate how villi in the small intestine absorb dissolved nutrients into the bloodstream for distribution across body cells."
+                                    ]
+                                }
+                            ]
+                        }
+                    ]
+                },
+                {
+                    "code": "B7.3.2",
+                    "name": "The solar system",
+                    "content_standards": [
+                        {
+                            "code": "B7.3.2.1",
+                            "description": "Identify the inner planets of the solar system and describe their properties.",
+                            "indicators": [
+                                {
+                                    "code": "B7.3.2.1.1",
+                                    "description": "Identify the inner planets of the solar system and describe their properties.",
+                                    "core_competencies": [
+                                        "Digital Literacy (DL)",
+                                        "Critical Thinking and Problem Solving (CP)"
+                                    ],
+                                    "exemplars": [
+                                        "List the terrestrial inner planets in order of proximity to the sun: Mercury, Venus, Earth, and Mars.",
+                                        "Compare physical properties (surface composition, relative size, temperature extremes, presence of atmosphere) of the four inner planets."
+                                    ]
+                                },
+                                {
+                                    "code": "B7.3.2.1.2",
+                                    "description": "Discuss the properties and the relative motions of the planets Mercury and Venus.",
+                                    "core_competencies": [
+                                        "Critical Thinking and Problem Solving (CP)",
+                                        "Communication and Collaboration (CC)"
+                                    ],
+                                    "exemplars": [
+                                        "Demonstrate orbital revolution and axial rotation speed differences between Mercury and Venus relative to Earth.",
+                                        "Explain why Venus exhibits extreme greenhouse surface temperatures despite Mercury being closer to the Sun."
+                                    ]
+                                }
+                            ]
+                        }
+                    ]
+                },
+                {
+                    "code": "B7.3.3",
+                    "name": "Ecosystem",
+                    "content_standards": [
+                        {
+                            "code": "B7.3.3.1",
+                            "description": "Analyse the components of ecosystems and identify the interactions within.",
+                            "indicators": [
+                                {
+                                    "code": "B7.3.3.1.1",
+                                    "description": "Analyse the components of ecosystems and identify the interactions within.",
+                                    "core_competencies": [
+                                        "Critical Thinking and Problem Solving (CP)",
+                                        "Cultural Identity and Global Citizenship (CG)"
+                                    ],
+                                    "exemplars": [
+                                        "Identify biotic (plants, animals, decomposers) and abiotic (sunlight, soil, water, air) components of a local ecosystem (e.g., school garden, pond, forest patch).",
+                                        "Construct simple food chains and food webs demonstrating energy flow between producers, primary consumers, secondary consumers, and decomposers."
+                                    ]
+                                }
+                            ]
+                        }
+                    ]
+                },
+                {
+                    "code": "B7.3.4",
+                    "name": "Farming systems",
+                    "content_standards": [
+                        {
+                            "code": "B7.3.4.1",
+                            "description": "Examine and discuss the differences among the various farming systems.",
+                            "indicators": [
+                                {
+                                    "code": "B7.3.4.1.1",
+                                    "description": "Examine and discuss the differences among the various farming systems.",
+                                    "core_competencies": [
+                                        "Critical Thinking and Problem Solving (CP)",
+                                        "Communication and Collaboration (CC)"
+                                    ],
+                                    "exemplars": [
+                                        "Define and compare major farming systems practicing locally: land rotation/shifting cultivation, mixed farming, mono-cropping, crop rotation, and pastoral farming.",
+                                        "Field-visit or observe photo charts illustrating different operational methods across diverse agricultural holdings."
+                                    ]
+                                },
+                                {
+                                    "code": "B7.3.4.1.2",
+                                    "description": "Categorise different farming systems.",
+                                    "core_competencies": [
+                                        "Critical Thinking and Problem Solving (CP)",
+                                        "Personal Development and Leadership (PL)"
+                                    ],
+                                    "exemplars": [
+                                        "Group farming practices under subsistence-level systems versus commercial/large-scale farming operations based on technology, land area, and output.",
+                                        "Classify systems based on soil management techniques and crop-livestock integration level."
+                                    ]
+                                },
+                                {
+                                    "code": "B7.3.4.1.3",
+                                    "description": "Discuss the usefulness of different farming systems.",
+                                    "core_competencies": [
+                                        "Cultural Identity and Global Citizenship (CG)",
+                                        "Creativity and Innovation (CI)"
+                                    ],
+                                    "exemplars": [
+                                        "Evaluate advantages and limitations of each system regarding soil fertility conservation, labor requirement, yield volume, and environmental sustainability.",
+                                        "Recommend appropriate farming systems suitable for specific ecological zones and land size constraints."
+                                    ]
+                                }
+                            ]
+                        }
+                    ]
+                }
+            ]
+        },
+        {
+            "code": "B7.4",
+            "name": "Forces and Energy",
+            "sub_strands": [
+                {
+                    "code": "B7.4.1",
+                    "name": "Energy",
+                    "content_standards": [
+                        {
+                            "code": "B7.4.1.1",
+                            "description": "Identify the various forms of energy and show how they are related.",
+                            "indicators": [
+                                {
+                                    "code": "B7.4.1.1.1",
+                                    "description": "Identify the various forms of energy and show how they are related.",
+                                    "core_competencies": [
+                                        "Critical Thinking and Problem Solving (CP)",
+                                        "Creativity and Innovation (CI)"
+                                    ],
+                                    "exemplars": [
+                                        "Identify forms of energy in the surroundings (kinetic, potential, chemical, thermal, electrical, light, sound).",
+                                        "Demonstrate simple energy transformations (e.g., chemical to electrical to light in a torchlight; potential to kinetic in a falling object)."
+                                    ]
+                                },
+                                {
+                                    "code": "B7.4.1.1.2",
+                                    "description": "Explain daily applications of forms of energy.",
+                                    "core_competencies": [
+                                        "Critical Thinking and Problem Solving (CP)",
+                                        "Personal Development and Leadership (PL)"
+                                    ],
+                                    "exemplars": [
+                                        "Cite practical applications of solar energy (drying crops, solar panels), electrical energy (powering appliances), and chemical energy (fueling engines, body metabolism).",
+                                        "Map out household devices to the energy inputs they consume and the output forms they deliver."
+                                    ]
+                                }
+                            ]
+                        },
+                        {
+                            "code": "B7.4.1.2",
+                            "description": "Explain and demonstrate how heat is transferred in various media.",
+                            "indicators": [
+                                {
+                                    "code": "B7.4.1.2.1",
+                                    "description": "Explain and demonstrate how heat is transferred in various media.",
+                                    "core_competencies": [
+                                        "Critical Thinking and Problem Solving (CP)",
+                                        "Creativity and Innovation (CI)"
+                                    ],
+                                    "exemplars": [
+                                        "Set up simple experiments to demonstrate conduction in solids (metal spoon in hot water), convection in liquids/gases (heating water with sawdust particles), and radiation (feeling heat from a glowing bulb/fire without contact).",
+                                        "Identify everyday applications and precautions associated with conductors and insulators (e.g., wooden handles on cooking utensils, thermos flasks)."
+                                    ]
+                                }
+                            ]
+                        },
+                        {
+                            "code": "B7.4.1.3",
+                            "description": "Demonstrate how light travels in a straight line.",
+                            "indicators": [
+                                {
+                                    "code": "B7.4.1.3.1",
+                                    "description": "Demonstrate how light travels in a straight line.",
+                                    "core_competencies": [
+                                        "Critical Thinking and Problem Solving (CP)",
+                                        "Personal Development and Leadership (PL)"
+                                    ],
+                                    "exemplars": [
+                                        "Perform the three-cardboard alignment experiment with pinholes to prove the rectilinear propagation of light.",
+                                        "Demonstrate shadow formation and pinhole camera image inversion as practical evidence of light moving in straight paths."
+                                    ]
+                                }
+                            ]
+                        }
+                    ]
+                },
+                {
+                    "code": "B7.4.2",
+                    "name": "Electricity and electronics",
+                    "content_standards": [
+                        {
+                            "code": "B7.4.2.1",
+                            "description": "Describe the various forms of electricity generation.",
+                            "indicators": [
+                                {
+                                    "code": "B7.4.2.1.1",
+                                    "description": "Describe the various forms of electricity generation.",
+                                    "core_competencies": [
+                                        "Critical Thinking and Problem Solving (CP)",
+                                        "Digital Literacy (DL)"
+                                    ],
+                                    "exemplars": [
+                                        "Outline principles of electricity generation via hydroelectric dams (e.g., Akosombo), thermal power plants, solar installations, and wind turbines.",
+                                        "Distinguish between renewable energy power sources and non-renewable generation methods."
+                                    ]
+                                },
+                                {
+                                    "code": "B7.4.2.1.2",
+                                    "description": "Explain the impact of electricity generation on the environment.",
+                                    "core_competencies": [
+                                        "Cultural Identity and Global Citizenship (CG)",
+                                        "Critical Thinking and Problem Solving (CP)"
+                                    ],
+                                    "exemplars": [
+                                        "Discuss atmospheric emissions from thermal generation, land submergence from hydroelectric dams, and electronic waste accumulation.",
+                                        "Propose clean energy alternatives to mitigate carbon emissions and localized environmental degradation."
+                                    ]
+                                }
+                            ]
+                        },
+                        {
+                            "code": "B7.4.2.2",
+                            "description": "Demonstrate how to assemble basic electronic components in an electronic circuit.",
+                            "indicators": [
+                                {
+                                    "code": "B7.4.2.2.1",
+                                    "description": "Demonstrate how to assemble basic electronic components in an electronic circuit.",
+                                    "core_competencies": [
+                                        "Creativity and Innovation (CI)",
+                                        "Critical Thinking and Problem Solving (CP)"
+                                    ],
+                                    "exemplars": [
+                                        "Connect simple electric circuits using dry cells, connecting wires, switches, LEDs, and small resistors on a breadboard or circuit kit.",
+                                        "Draw standard circuit diagrams using internationally recognized electronic symbols for batteries, switches, bulbs, resistors, and diodes."
+                                    ]
+                                },
+                                {
+                                    "code": "B7.4.2.2.2",
+                                    "description": "Discuss the function of each electronic component and their interdependence with each other.",
+                                    "core_competencies": [
+                                        "Critical Thinking and Problem Solving (CP)",
+                                        "Communication and Collaboration (CC)"
+                                    ],
+                                    "exemplars": [
+                                        "Explain the functional role of current sources, conductors, switches (control), and loads (bulbs/buzzers) within an active loop.",
+                                        "Demonstrate what occurs when individual components are removed, reversed, or fail within a series versus parallel connection."
+                                    ]
+                                },
+                                {
+                                    "code": "B7.4.2.2.3",
+                                    "description": "Discuss the function of each electronic component such as resistor, diode, and inductor, and their interdependence for the functioning of an electronic gadget.",
+                                    "core_competencies": [
+                                        "Critical Thinking and Problem Solving (CP)",
+                                        "Digital Literacy (DL)"
+                                    ],
+                                    "exemplars": [
+                                        "Explain how resistors limit current, diodes allow unidirectional flow, and inductors store magnetic energy in electronic gadgets.",
+                                        "Dismantle simple non-functional electronics under safety supervision to observe printed circuit boards (PCBs) and identify mounted components."
+                                    ]
+                                }
+                            ]
+                        }
+                    ]
+                },
+                {
+                    "code": "B7.4.3",
+                    "name": "Conversion and conservation of energy",
+                    "content_standards": [
+                        {
+                            "code": "B7.4.3.1",
+                            "description": "Explain the principle underlying conservation and conversion of energy.",
+                            "indicators": [
+                                {
+                                    "code": "B7.4.3.1.1",
+                                    "description": "Explain the principle underlying conservation and conversion of energy.",
+                                    "core_competencies": [
+                                        "Critical Thinking and Problem Solving (CP)",
+                                        "Communication and Collaboration (CC)"
+                                    ],
+                                    "exemplars": [
+                                        "State the Law of Conservation of Energy (energy cannot be created or destroyed, only transformed from one form to another).",
+                                        "Trace step-by-step energy conversion sequences in everyday devices (e.g., hydroelectric dam -> electrical -> mechanical blender movement)."
+                                    ]
+                                },
+                                {
+                                    "code": "B7.4.3.1.2",
+                                    "description": "Demonstrate the conversion of energy into useable forms.",
+                                    "core_competencies": [
+                                        "Creativity and Innovation (CI)",
+                                        "Critical Thinking and Problem Solving (CP)"
+                                    ],
+                                    "exemplars": [
+                                        "Construct simple energy conversion setups (e.g., solar mini-fan convert solar to electrical to mechanical energy, battery to buzzer).",
+                                        "Measure temperature changes during chemical reactions or mechanical friction to observe heat energy generation."
+                                    ]
+                                },
+                                {
+                                    "code": "B7.4.3.1.3",
+                                    "description": "Know how energy could be conserved for future use in life.",
+                                    "core_competencies": [
+                                        "Personal Development and Leadership (PL)",
+                                        "Cultural Identity and Global Citizenship (CG)"
+                                    ],
+                                    "exemplars": [
+                                        "List efficient practices for reducing domestic and industrial energy waste (e.g., LED lighting, turning off idle appliances, using energy-efficient cookstoves).",
+                                        "Design a school/home conservation campaign strategy detailing simple habits that cut down monthly power usage."
+                                    ]
+                                }
+                            ]
+                        }
+                    ]
+                },
+                {
+                    "code": "B7.4.4",
+                    "name": "Force and motion",
+                    "content_standards": [
+                        {
+                            "code": "B7.4.4.1",
+                            "description": "Understand that unbalanced forces acting on an object cause it to move.",
+                            "indicators": [
+                                {
+                                    "code": "B7.4.4.1.1",
+                                    "description": "Understand that unbalanced forces acting on an object cause it to move.",
+                                    "core_competencies": [
+                                        "Critical Thinking and Problem Solving (CP)",
+                                        "Communication and Collaboration (CC)"
+                                    ],
+                                    "exemplars": [
+                                        "Demonstrate balanced vs unbalanced forces using a tug-of-war activity or pushing stationary objects across surfaces.",
+                                        "Explain how net force alters an object's state of rest, speed, or direction of movement."
+                                    ]
+                                },
+                                {
+                                    "code": "B7.4.4.1.2",
+                                    "description": "State and explain Newton's First Law of motion.",
+                                    "core_competencies": [
+                                        "Critical Thinking and Problem Solving (CP)",
+                                        "Personal Development and Leadership (PL)"
+                                    ],
+                                    "exemplars": [
+                                        "Define Newton's First Law of Motion (Inertia) in simple, accessible terms.",
+                                        "Demonstrate inertia using a coin placed on a card over a glass tumbler, snapping the card away quickly so the coin drops into the glass."
+                                    ]
+                                },
+                                {
+                                    "code": "B7.4.4.1.3",
+                                    "description": "Examine the application of Newton's First Law of motion in life.",
+                                    "core_competencies": [
+                                        "Personal Development and Leadership (PL)",
+                                        "Critical Thinking and Problem Solving (CP)"
+                                    ],
+                                    "exemplars": [
+                                        "Analyze real-world safety mechanisms rooted in inertia, such as wearing seatbelts in vehicles and securing cargo during transport.",
+                                        "Discuss why passengers lurch forward when a fast-moving vehicle brakes abruptly."
+                                    ]
+                                },
+                                {
+                                    "code": "B7.4.4.1.4",
+                                    "description": "Demonstrate the behaviour of magnet and its use to life.",
+                                    "core_competencies": [
+                                        "Critical Thinking and Problem Solving (CP)",
+                                        "Creativity and Innovation (CI)"
+                                    ],
+                                    "exemplars": [
+                                        "Investigate magnetic poles (like poles repel, unlike poles attract) and map out magnetic field lines using bar magnets and iron filings.",
+                                        "Identify practical everyday uses of magnets (e.g., in magnetic compasses, door latches, loudspeakers, electric motors)."
+                                    ]
+                                }
+                            ]
+                        },
+                        {
+                            "code": "B7.4.4.2",
+                            "description": "Identify simple machines.",
+                            "indicators": [
+                                {
+                                    "code": "B7.4.4.2.1",
+                                    "description": "Identify simple machines.",
+                                    "core_competencies": [
+                                        "Critical Thinking and Problem Solving (CP)",
+                                        "Cultural Identity and Global Citizenship (CG)"
+                                    ],
+                                    "exemplars": [
+                                        "Identify and collect examples of six simple machines: lever, inclined plane, wedge, screw, wheel and axle, and pulley.",
+                                        "Explain how simple machines make work easier by changing force magnitude or direction."
+                                    ]
+                                },
+                                {
+                                    "code": "B7.4.4.2.2",
+                                    "description": "Describe the types and functions of levers.",
+                                    "core_competencies": [
+                                        "Critical Thinking and Problem Solving (CP)",
+                                        "Communication and Collaboration (CC)"
+                                    ],
+                                    "exemplars": [
+                                        "Classify levers into first-class, second-class, and third-class levers based on relative positions of fulcrum, effort, and load.",
+                                        "Categorize common household tools (crowbar, wheelbarrow, scissors, sugar tongs, bottle opener) into their correct lever classes."
+                                    ]
+                                },
+                                {
+                                    "code": "B7.4.4.2.3",
+                                    "description": "Know work input, and output and efficiency as they apply to machines.",
+                                    "core_competencies": [
+                                        "Critical Thinking and Problem Solving (CP)",
+                                        "Digital Literacy (DL)"
+                                    ],
+                                    "exemplars": [
+                                        "Define work input, work output, mechanical advantage, and machine efficiency.",
+                                        "Calculate work done and explain why no practical machine operates at 100% efficiency due to frictional energy losses."
+                                    ]
+                                }
+                            ]
+                        }
+                    ]
+                },
+                {
+                    "code": "B7.4.5",
+                    "name": "Agricultural tools",
+                    "content_standards": [
+                        {
+                            "code": "B7.4.5.1",
+                            "description": "Explain the basic rules in handling and maintaining simple agricultural tools.",
+                            "indicators": [
+                                {
+                                    "code": "B7.4.5.1.1",
+                                    "description": "Explain the basic rules in handling and maintaining simple agricultural tools.",
+                                    "core_competencies": [
+                                        "Personal Development and Leadership (PL)",
+                                        "Communication and Collaboration (CC)"
+                                    ],
+                                    "exemplars": [
+                                        "List standard safety precautions and maintenance protocols for farm tools (cutlasses, hoes, rakes, shears, wheelbarrows).",
+                                        "Discuss proper cleaning, drying, oiling/greasing of metal parts, and sharpening procedures after field use."
+                                    ]
+                                },
+                                {
+                                    "code": "B7.4.5.1.2",
+                                    "description": "Apply the handling and maintenance of basic and simple agricultural tools in their community.",
+                                    "core_competencies": [
+                                        "Personal Development and Leadership (PL)",
+                                        "Creativity and Innovation (CI)"
+                                    ],
+                                    "exemplars": [
+                                        "Demonstrate safe tool handling techniques during a practical school gardening session.",
+                                        "Perform routine maintenance steps (e.g., removing rust with wire brushes, sharpening hoe edges, oiling joints, safe storage in tool racks)."
+                                    ]
+                                }
+                            ]
+                        }
+                    ]
+                }
+            ]
+        },
+        {
+            "code": "B7.5",
+            "name": "Humans and the Environment",
+            "sub_strands": [
+                {
+                    "code": "B7.5.1",
+                    "name": "Waste management",
+                    "content_standards": [
+                        {
+                            "code": "B7.5.1.1",
+                            "description": "Apply information from research on good management practices of waste to make the environment clean.",
+                            "indicators": [
+                                {
+                                    "code": "B7.5.1.1.1",
+                                    "description": "Apply information from research on good management practices of waste to make the environment clean.",
+                                    "core_competencies": [
+                                        "Critical Thinking and Problem Solving (CP)",
+                                        "Personal Development and Leadership (PL)",
+                                        "Cultural Identity and Global Citizenship (CG)"
+                                    ],
+                                    "exemplars": [
+                                        "Identify common categories of solid and liquid waste generated in homes and schools (biodegradable vs non-biodegradable).",
+                                        "Design and execute a community or school waste-segregation plan based on the 3Rs (Reduce, Reuse, Recycle) and composting."
+                                    ]
+                                }
+                            ]
+                        }
+                    ]
+                },
+                {
+                    "code": "B7.5.2",
+                    "name": "Human health",
+                    "content_standards": [
+                        {
+                            "code": "B7.5.2.1",
+                            "description": "Explain the relationship between food nutrients and common deficiency diseases and how they affect humans.",
+                            "indicators": [
+                                {
+                                    "code": "B7.5.2.1.1",
+                                    "description": "Explain the relationship between food nutrients and common deficiency diseases and how they affect humans.",
+                                    "core_competencies": [
+                                        "Critical Thinking and Problem Solving (CP)",
+                                        "Personal Development and Leadership (PL)"
+                                    ],
+                                    "exemplars": [
+                                        "Match specific nutrient deficiencies to their corresponding diseases (e.g., Protein -> Kwashiorkor, Vitamin C -> Scurvy, Iodine -> Goiter, Iron -> Anemia, Vitamin D -> Rickets).",
+                                        "Propose dietary interventions using locally accessible nutrient-dense foods to prevent deficiency conditions."
+                                    ]
+                                }
+                            ]
+                        },
+                        {
+                            "code": "B7.5.2.2",
+                            "description": "Explain the nature of viral diseases with special emphasis on corona virus (COVID-19) /Ebola/H1N1 disease its causes, symptoms, effects on humans and its prevention.",
+                            "indicators": [
+                                {
+                                    "code": "B7.5.2.2.1",
+                                    "description": "Explain the nature of viral diseases with special emphasis on corona virus (COVID-19) /Ebola/H1N1 disease its causes, symptoms, effects on humans and its prevention.",
+                                    "core_competencies": [
+                                        "Personal Development and Leadership (PL)",
+                                        "Cultural Identity and Global Citizenship (CG)",
+                                        "Communication and Collaboration (CC)"
+                                    ],
+                                    "exemplars": [
+                                        "Describe modes of transmission, incubation, and key clinical symptoms associated with viral outbreaks (e.g., COVID-19, Ebola, H1N1 influenza).",
+                                        "Demonstrate effective preventive measures including correct handwashing protocol, mask usage, sanitation, physical distancing, and vaccination awareness."
+                                    ]
+                                }
+                            ]
+                        }
+                    ]
+                },
+                {
+                    "code": "B7.5.3",
+                    "name": "Science and industry",
+                    "content_standards": [
+                        {
+                            "code": "B7.5.3.1",
+                            "description": "Discover and explain how careers in science can improve human conditions and relate these careers to the work of great national and international scientists and science educators.",
+                            "indicators": [
+                                {
+                                    "code": "B7.5.3.1.1",
+                                    "description": "Discover and explain how careers in science can improve human conditions and relate these careers to the work of great national and international scientists and science educators.",
+                                    "core_competencies": [
+                                        "Personal Development and Leadership (PL)",
+                                        "Cultural Identity and Global Citizenship (CG)",
+                                        "Digital Literacy (DL)"
+                                    ],
+                                    "exemplars": [
+                                        "Research and present on diverse STEM careers (e.g., agricultural engineering, medicine, environmental science, software engineering) and their contributions to societal development.",
+                                        "Highlight notable Ghanaian and global scientists (e.g., Prof. Francis Allotey, Dr. Thomas Mensah) and analyze how their innovations solved human problems."
+                                    ]
+                                }
+                            ]
+                        }
+                    ]
+                },
+                {
+                    "code": "B7.5.4",
+                    "name": "Climate change and green economy",
+                    "content_standards": [
+                        {
+                            "code": "B7.5.4.1",
+                            "description": "Search for information on ways sustainable energy choices and scientific ideas are used to protect the environment.",
+                            "indicators": [
+                                {
+                                    "code": "B7.5.4.1.1",
+                                    "description": "Search for information on ways sustainable energy choices and scientific ideas are used to protect the environment.",
+                                    "core_competencies": [
+                                        "Cultural Identity and Global Citizenship (CG)",
+                                        "Critical Thinking and Problem Solving (CP)",
+                                        "Digital Literacy (DL)"
+                                    ],
+                                    "exemplars": [
+                                        "Investigate green economy concepts, such as eco-friendly transportation, tree planting, bioplastics, and renewable solar/wind adoption.",
+                                        "Identify local human activities that accelerate climate change (e.g., deforestation, galamsey/illegal mining, bush burning) and propose community-led restoration activities."
+                                    ]
+                                }
+                            ]
+                        }
+                    ]
+                },
+                {
+                    "code": "B7.5.5",
+                    "name": "Understanding the environment",
+                    "content_standards": [
+                        {
+                            "code": "B7.5.5.1",
+                            "description": "List and describe the different types of plants and animals that live in different landforms such as plateau plain, mountain valley and others (with emphasis on landforms in Ghana).",
+                            "indicators": [
+                                {
+                                    "code": "B7.5.5.1.1",
+                                    "description": "List and describe the different types of plants and animals that live in different landforms such as plateau plain, mountain valley and others (with emphasis on landforms in Ghana).",
+                                    "core_competencies": [
+                                        "Cultural Identity and Global Citizenship (CG)",
+                                        "Critical Thinking and Problem Solving (CP)"
+                                    ],
+                                    "exemplars": [
+                                        "Map major landforms in Ghana (e.g., Kwahu Plateau, Volta Basin plains, Akwapim-Togo ranges) and list signature plant and animal species inhabiting them.",
+                                        "Describe structural and physiological adaptations that enable organisms to thrive across distinct geographical terrain types."
+                                    ]
+                                },
+                                {
+                                    "code": "B7.5.5.1.2",
+                                    "description": "Explain the nature of associations that exist among plants and animals in different landforms and their mechanisms for survival.",
+                                    "core_competencies": [
+                                        "Critical Thinking and Problem Solving (CP)",
+                                        "Communication and Collaboration (CC)"
+                                    ],
+                                    "exemplars": [
+                                        "Examine ecological relationships among organisms across landforms, including symbiosis, mutualism, parasitism, commensalism, and predator-prey dynamics.",
+                                        "Explain survival mechanisms (camouflaging, burrowing, drought resistance in plants) developed by flora and fauna in specific Ghanaian habitats."
+                                    ]
+                                }
+                            ]
+                        }
+                    ]
+                }
+            ]
+        }
+    ]
+}

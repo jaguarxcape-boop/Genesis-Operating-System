@@ -1,0 +1,34 @@
+﻿14: def _env_seconds(name, default):
+40: * ``generate_chat_json``  - prompt in, JSON out. NVIDIA is tried first, with
+53: DEFAULT_TIMEOUT = 90
+56: # that worker's own timeout. Three attempts per provider at 90s each across
+58: # `--timeout 120`: the request then outlives its worker, gunicorn aborts it
+62: # budget, after which the caller serves the offline template instead of being
+63: # killed mid-call. Override with AI_GENERATION_BUDGET_SECONDS.
+64: GENERATION_BUDGET = max(5.0, _env_seconds('AI_GENERATION_BUDGET_SECONDS', 75.0))
+79: def get_provider_config(cls):
+101: def _provider_order(cls, config):
+120: def is_configured(cls, provider, config):
+130: def generate_chat_json(cls, prompt, system_message, temperature=0.2):
+143: # never run this request past the worker's own timeout (GENERATION_BUDGET).
+144: deadline = time.monotonic() + cls.GENERATION_BUDGET
+152: f'{provider}: skipped, the {cls.GENERATION_BUDGET:.0f}s generation '
+153: 'budget was already spent'
+171: def _text_request(cls, provider, config, prompt, system_message, temperature, deadline=None):
+198: def extract_vision_json(cls, base64_image, mime_type, system_prompt, temperature=0.0):
+222: # Same worker, same timeout: an extraction that cannot finish inside
+223: # the budget is better reported than left to get the worker killed.
+224: deadline=time.monotonic() + cls.GENERATION_BUDGET,
+236: def _post_with_retry(cls, label, url, *, json_payload, extract, headers=None, params=None, deadline=None):
+252: # Bounded by whatever is left of the caller's budget: an attempt that
+253: # outlives the web worker's timeout gets the worker killed mid-call,
+255: attempt_timeout = cls.DEFAULT_TIMEOUT
+260: f'{label} skipped: the generation time budget was exhausted'
+262: attempt_timeout = max(1.0, min(cls.DEFAULT_TIMEOUT, remaining))
+270: timeout=attempt_timeout,
+314: def _backoff_for(backoff_seconds, deadline):
+316: The wait before the next attempt, never longer than the caller's budget.
+326: def _nvidia_request(cls, api_key, model, prompt, system_prompt, temperature, deadline=None):
+344: "max_tokens": 4096,
+352: def _gemini_request(cls, api_key, model, system_prompt, base64_image, mime_type, temperature, deadline=None):
+381: def _parse_json(text):

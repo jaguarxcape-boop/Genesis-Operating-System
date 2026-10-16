@@ -1,0 +1,13 @@
+.learner-plan-announcement {
+  margin-top: 96px;
+}
+
+.marketing-container .story-hero.story-hero--below-announcement {
+  padding-top: 2rem;
+}
+
+@media (max-width: 760px) {
+  .learner-plan-announcement {
+    margin-top: 85px;
+  }
+}

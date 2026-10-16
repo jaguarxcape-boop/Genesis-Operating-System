@@ -18,7 +18,7 @@ from portal.webhook_views import PaystackWebhookView
 
 urlpatterns = [
     # Genesis Command Center
-    path('genesis-admin/', admin.site.urls),
+    path('genesis-admin/', admin_site.urls),
 
     # --- REST API ---
     # Auth: obtain and refresh JWT tokens
@@ -44,6 +44,7 @@ urlpatterns = [
     path('api/attendance/', include('attendance.urls')),
     path('api/marketing/', include('marketing.urls')),
     path('api/ambassadors/', include('ambassadors.urls')),
+    path('api/lessons/', include('lessons.urls')),
     
     # -------------------------------------------------------------------------
     # Core Finance Module API Routes

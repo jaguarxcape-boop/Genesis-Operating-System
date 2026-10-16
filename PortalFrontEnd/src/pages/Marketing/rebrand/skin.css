@@ -1,0 +1,211 @@
+/* ==========================================================================
+   Genesis OS — Landing page rebrand: SKIN LAYER
+   ==========================================================================
+   These rules only exist to repaint values that are HARDCODED in the parts
+   (values already driven by var(--warm-*) follow tokens.css automatically and
+   are deliberately not repeated here).
+
+   SCOPING — why every selector is prefixed:
+     .marketing-container:is(.is-brand-a, .is-brand-b) …
+   That is specificity (0,3,0), which beats the parts' (0,1,0) regardless of
+   import order, and beats their breakpoint rules too (media queries add no
+   specificity). Critically it also means that with NEITHER class present —
+   i.e. `?brand=classic` — not one of these rules matches, so the original
+   design is preserved exactly and these files can be deleted cleanly.
+   ========================================================================== */
+
+/* ── Global container text ─────────────────────────────────────────────── */
+.marketing-container:is(.is-brand-a, .is-brand-b) {
+  color: var(--rb-ink);
+  background-color: var(--rb-canvas);
+}
+
+/* ─ HERO ──────────────────────────────────────────────────────────────────
+   Shipping background is a cream wash with gold + leaf radial glows and a
+   9px kente stripe. Replaced with a white → blue-tint wash + two blue glows. */
+.marketing-container:is(.is-brand-a, .is-brand-b) .story-hero {
+  background:
+    linear-gradient(135deg, var(--rb-canvas) 0%, rgba(238, 244, 251, 0.92) 100%),
+    radial-gradient(circle at 84% 18%, var(--rb-accent-glow), transparent 34%),
+    radial-gradient(circle at 8% 82%, rgba(45, 123, 179, 0.14), transparent 32%);
+}
+
+/* The kente stripe: was clay → gold → leaf → near-black. Now a blue ramp. */
+.marketing-container:is(.is-brand-a, .is-brand-b) .story-hero::after {
+  background: linear-gradient(
+    90deg,
+    var(--rb-blue-dark),
+    var(--rb-blue),
+    var(--rb-accent-bright),
+    var(--rb-blue-dark)
+  );
+}
+
+/* Media frame: was #fffdf8 on a warm border with a warm-brown shadow. */
+.marketing-container:is(.is-brand-a, .is-brand-b) .story-hero-media {
+  background: var(--rb-surface);
+  border-color: var(--rb-border);
+  box-shadow: var(--rb-shadow-lg);
+}
+
+.marketing-container:is(.is-brand-a, .is-brand-b) .story-youtube-crop {
+  border-color: var(--rb-border);
+  background: var(--rb-ink);
+}
+
+.marketing-container:is(.is-brand-a, .is-brand-b) .story-kicker {
+  background: var(--rb-accent-soft);
+  border-color: var(--rb-border-strong);
+  color: var(--rb-accent);
+}
+
+/* Hero badge / cycling verb / trust ticks (ai-identity.css) */
+.marketing-container:is(.is-brand-a, .is-brand-b) .hero-ai-badge {
+  background: rgba(255, 255, 255, 0.95);
+  border-color: var(--rb-border);
+  color: var(--rb-ink-body);
+  box-shadow: var(--rb-shadow-sm);
+}
+
+.marketing-container:is(.is-brand-a, .is-brand-b) .hero-ai-badge svg,
+.marketing-container:is(.is-brand-a, .is-brand-b) .hero-cycling-verb-wrapper {
+  color: var(--rb-accent);
+}
+
+.marketing-container:is(.is-brand-a, .is-brand-b) .hero-ai-badge-divider {
+  background: var(--rb-border);
+}
+
+.marketing-container:is(.is-brand-a, .is-brand-b) .hero-trust-tick {
+  color: var(--rb-ink-body);
+}
+
+/* Shipping ticks are semantic green (#10b981). Pulled into the blue ramp so a
+   strict two-colour page reads as one system. Revert to #10b981 to keep green. */
+.marketing-container:is(.is-brand-a, .is-brand-b) .hero-trust-tick .tick-icon {
+  color: var(--rb-accent);
+}
+
+/* ── NAV ───────────────────────────────────────────────────────────────────
+   warm-minimal.css paints this cream: rgba(255,250,241,0.93). */
+.marketing-container:is(.is-brand-a, .is-brand-b) .marketing-nav {
+  background: rgba(255, 255, 255, 0.92);
+  border-bottom-color: transparent;
+}
+
+.marketing-container:is(.is-brand-a, .is-brand-b) .marketing-nav.nav-scrolled {
+  border-bottom-color: var(--rb-border);
+  box-shadow: 0 4px 20px rgba(11, 31, 51, 0.06);
+}
+
+.marketing-container:is(.is-brand-a, .is-brand-b) .nav-center a:hover {
+  color: var(--rb-accent);
+}
+
+/* Replaces the inline styles that were on the Ambassador link in
+   MarketingNav.jsx. Geometry is repeated here verbatim (margin-right, padding,
+   radius, weight, size, transition) because the inline style block that used to
+   carry it was removed; only the colours became tokens. */
+.marketing-container:is(.is-brand-a, .is-brand-b) .nav-ambassador-link {
+  margin-right: 1rem;
+  text-decoration: none;
+  font-weight: 600;
+  font-size: 0.95rem;
+  padding: 0.5rem 1rem;
+  border-radius: 9999px;
+  transition: all 0.2s ease;
+  color: var(--rb-ink-body);
+  background-color: var(--rb-surface-tint);
+  border: 1px solid var(--rb-border);
+}
+
+.marketing-container:is(.is-brand-a, .is-brand-b) .nav-ambassador-link:hover {
+  color: var(--rb-accent);
+  border-color: var(--rb-accent);
+  background-color: var(--rb-accent-soft);
+}
+
+/* The hamburger / close glyphs hardcode stroke="#1e293b" as a presentation
+   attribute; the CSS `stroke` property overrides those, no JSX attr change. */
+.marketing-container:is(.is-brand-a, .is-brand-b) .nav-icon path {
+  stroke: var(--rb-ink);
+}
+
+/* ── BUTTONS ───────────────────────────────────────────────────────────────
+   The single biggest visual win: .btn-primary ships as near-black (#0f172a,
+   then var(--warm-ink)) on white. On a white+blue brief the primary action
+   should be the brand blue. */
+.marketing-container:is(.is-brand-a, .is-brand-b) .btn-primary {
+  background: var(--rb-blue);
+  color: #ffffff;
+  box-shadow: 0 10px 24px var(--rb-accent-glow);
+}
+
+.marketing-container:is(.is-brand-a, .is-brand-b) .btn-primary:hover {
+  background: var(--rb-blue-dark);
+}
+
+.marketing-container:is(.is-brand-a, .is-brand-b) .btn-secondary {
+  background: var(--rb-surface);
+  border-color: var(--rb-border);
+  color: var(--rb-ink);
+}
+
+.marketing-container:is(.is-brand-a, .is-brand-b) .btn-secondary:hover {
+  background: var(--rb-surface-soft);
+}
+
+.marketing-container:is(.is-brand-a, .is-brand-b) .btn-outline-white {
+  color: var(--rb-ink);
+  border-color: var(--rb-border-strong);
+}
+
+/* Teal → sky gradient used by text accents; now a single blue ramp. */
+.marketing-container:is(.is-brand-a, .is-brand-b) .u-text-gradient {
+  background: linear-gradient(135deg, var(--rb-blue) 0%, var(--rb-accent-bright) 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+/* ── FOOTER ────────────────────────────────────────────────────────────────
+   warm-minimal.css paints this cream (#f8efe2). The footer carries inline
+   #0f172a / #64748b / #0284c7 styles in MarketingFooter.jsx, so it is kept
+   LIGHT here — a dark inversion would make those inline colours illegible and
+   is out of prototype scope (see README "not yet converted"). */
+.marketing-container:is(.is-brand-a, .is-brand-b) .marketing-footer {
+  background: var(--rb-surface-soft);
+  border-top-color: var(--rb-border);
+}
+
+.marketing-container:is(.is-brand-a, .is-brand-b) .marketing-footer-bottom {
+  border-top-color: var(--rb-border);
+}
+
+.marketing-container:is(.is-brand-a, .is-brand-b) .marketing-footer-links a {
+  color: var(--rb-ink-muted);
+}
+
+.marketing-container:is(.is-brand-a, .is-brand-b) .marketing-footer-links a:hover,
+.marketing-container:is(.is-brand-a, .is-brand-b) .marketing-footer-socials a:hover {
+  color: var(--rb-accent);
+}
+
+.marketing-container:is(.is-brand-a, .is-brand-b) .marketing-footer-legal-card,
+.marketing-container:is(.is-brand-a, .is-brand-b) .footer-legal-link {
+  background: var(--rb-surface);
+  border-color: var(--rb-border);
+}
+
+.marketing-container:is(.is-brand-a, .is-brand-b) .footer-legal-link:hover {
+  background: var(--rb-accent-soft);
+  border-color: var(--rb-accent);
+}
+
+/* Momentum hints — the hero cycling verb is the loudest accent on the page. */
+.marketing-container:is(.is-brand-a, .is-brand-b) .section-header h2 {
+  color: var(--rb-ink);
+}
+
+.marketing-container:is(.is-brand-a, .is-brand-b) .section-header p {
+  color: var(--rb-ink-muted);
+}

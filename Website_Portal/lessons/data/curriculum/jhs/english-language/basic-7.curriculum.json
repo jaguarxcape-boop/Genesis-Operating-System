@@ -1,0 +1,1350 @@
+{
+  "subject": "English Language",
+  "level": "Basic 7",
+  "country": "Ghana",
+  "curriculum_framework": "Common Core Programme (CCP)",
+  "strands": [
+    {
+      "code": "B7.1",
+      "name": "ORAL LANGUAGE (LISTENING AND SPEAKING)",
+      "sub_strands": [
+        {
+          "code": "B7.1.1",
+          "name": "CONVERSATION/EVERYDAY DISCOURSE",
+          "content_standards": [
+            {
+              "code": "B7.1.1.1",
+              "description": "Demonstrate use of appropriate language orally in specific situations",
+              "indicators": [
+                {
+                  "code": "B7.1.1.1.1",
+                  "description": "Use appropriate register in everyday communication (informal and formal) with diverse partners on grade-level topics/texts/issues",
+                  "core_competencies": [
+                    "Communication and Collaboration",
+                    "Personal Development and Leadership",
+                    "Creativity and Innovation",
+                    "Critical Thinking and Problem-Solving"
+                  ],
+                  "subject_specific_practices": [
+                    "Presentation"
+                  ],
+                  "exemplars": [
+                    "• Identify formal situations. E.g. interactions between strangers on varied themes, announcements, standards for work, school and public offices and business settings.",
+                    "• Use appropriate language to participate in formal interactions. (No slang/jargon).",
+                    "• Identify informal conversations: E.g. casual or intimate relationship between friends and acquaintances, family and teammates, different situations in the classroom etc.",
+                    "• Use appropriate language to participate in conversations in the following situations: Greetings, requests, encouragements, partings etc."
+                  ],
+                  "nb_alerts": [
+                    "NB: Examples of informal language include; slang words, jargon, contracted forms and non-verbal communication."
+                  ],
+                  "projects": []
+                },
+                {
+                  "code": "B7.1.1.1.2",
+                  "description": "Ask questions that elicit elaboration and respond to others’ questions in conversation",
+                  "core_competencies": [
+                    "Communication and Collaboration",
+                    "Personal Development and Leadership",
+                    "Creativity and Innovation",
+                    "Critical Thinking and Problem-Solving"
+                  ],
+                  "subject_specific_practices": [
+                    "Presentation"
+                  ],
+                  "exemplars": [
+                    "• Identify words that can help give elaborate responses to questions in conversation (e.g. why, how, for what reason).",
+                    "• Engage in conversation using these words to elicit elaboration E.g. Ama: Do you think girls should study courses in the male dominated areas? Aziz: Yes Ama: Why do you think so?"
+                  ],
+                  "nb_alerts": [
+                    "NB: Includes gender, equity, equality, and inclusion issues."
+                  ],
+                  "projects": []
+                },
+                {
+                  "code": "B7.1.1.1.3",
+                  "description": "Use appropriate language orally to describe experiences about oneself and others",
+                  "core_competencies": [
+                    "Communication and Collaboration",
+                    "Creativity and Innovation",
+                    "Critical Thinking and Problem-Solving",
+                    "Cultural Identity and Global Citizenship"
+                  ],
+                  "subject_specific_practices": [
+                    "Presentation"
+                  ],
+                  "exemplars": [
+                    "• Use o language: tense structures, variety of sentences, figurative expressions etc. o vocabulary: nouns, adjectives, adverbs, etc. to communicate about one’s experiences and those of others in specific situations e.g. the hospital, shopping in a market/supermarket, at a bus terminal/station, etc."
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                },
+                {
+                  "code": "B7.1.1.1.4",
+                  "description": "Listen to and give accurate directions to familiar places",
+                  "core_competencies": [
+                    "Communication and Collaboration",
+                    "Personal Development and Leadership",
+                    "Creativity and Innovation",
+                    "Critical Thinking and Problem-Solving"
+                  ],
+                  "subject_specific_practices": [
+                    "Presentation"
+                  ],
+                  "exemplars": [
+                    "• Use appropriate language (e.g. opposite, adjacent, a few metres away, ten minute-walk /drive, turn left/right) and landmarks (church, mosque, hospital, filling station, etc.) to give directions.",
+                    "• Direct different individuals using a range of these vocabularies and expressions appropriately to given locations."
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                },
+                {
+                  "code": "B7.1.1.1.5",
+                  "description": "Use techniques (voice modulation and eye contact) for effective oral communication",
+                  "core_competencies": [
+                    "Communication and Collaboration",
+                    "Personal Development and Leadership",
+                    "Creativity and Innovation",
+                    "Critical Thinking and Problem-Solving"
+                  ],
+                  "subject_specific_practices": [
+                    "Presentation"
+                  ],
+                  "exemplars": [
+                    "• Converse using appropriate voice (pace, volume, tone, stress) e.g. word and sentence stress. E.g.: increase (noun) and increase (verb).",
+                    "• Maintain eye contact (look in the eyes/face of the person speaking, maintain appropriate posture and facial expression) in conversation.",
+                    "• Engage in conversation using voice modulation and maintaining eye contact. Monitor how your partner shows this in the conversation. Demonstrate appropriate non-interruptive verbal and non-verbal cues/responses to show attention."
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "code": "B7.1.2",
+          "name": "LISTENING COMPREHENSION",
+          "content_standards": [
+            {
+              "code": "B7.1.2.1",
+              "description": "Demonstrate the ability to listen to extended reading and identify key information",
+              "indicators": [
+                {
+                  "code": "B7.1.2.1.1",
+                  "description": "Listen to level-appropriate text attentively and identify key information",
+                  "core_competencies": [
+                    "Communication and Collaboration",
+                    "Personal Development and Leadership",
+                    "Creativity and Innovation",
+                    "Critical Thinking and Problem-Solving"
+                  ],
+                  "subject_specific_practices": [
+                    "Presentation"
+                  ],
+                  "exemplars": [
+                    "• Identify key points: o intent or purpose of the message (e.g. to inform, persuade, instruct); o the speaker’s enthusiasm and passion for the topic; o main idea (s) and supporting points.",
+                    "• Read out and cross check the information written."
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                },
+                {
+                  "code": "B7.1.2.1.2",
+                  "description": "Listen to, discuss ideas and share opinions from a level-appropriate text",
+                  "core_competencies": [
+                    "Communication and Collaboration",
+                    "Critical Thinking and Problem Solving"
+                  ],
+                  "subject_specific_practices": [
+                    "Presentation"
+                  ],
+                  "exemplars": [
+                    "• Listen to and write key points from texts/speeches/presentations.",
+                    "• Discuss key points identified and share opinions."
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "code": "B7.1.3",
+          "name": "ENGLISH SOUNDS",
+          "content_standards": [
+            {
+              "code": "B7.1.3.1",
+              "description": "Articulate English speech sounds to develop confidence and skills in listening and speaking",
+              "indicators": [
+                {
+                  "code": "B7.1.3.1.1",
+                  "description": "Produce pure vowel sounds (short vowels) in context",
+                  "core_competencies": [
+                    "Communication and Collaboration",
+                    "Critical Thinking and Problem-Solving"
+                  ],
+                  "subject_specific_practices": [
+                    "Presentation"
+                  ],
+                  "exemplars": [
+                    "• Identify and produce pure vowels e.g. /a/, /i/, /e/ in context.",
+                    "• Articulate pure vowels clearly in speech."
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                },
+                {
+                  "code": "B7.1.3.1.2",
+                  "description": "Produce pure vowel sounds (long vowels) in context",
+                  "core_competencies": [
+                    "Communication and Collaboration",
+                    "Critical Thinking and Problem-Solving"
+                  ],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "• Identify and produce long vowels in context. E.g.: part, peel, bloom.",
+                    "• Distinguish between long and short vowels in context.",
+                    "• Listen to and produce sounds as used in connected speech."
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                },
+                {
+                  "code": "B7.1.3.1.3",
+                  "description": "Produce diphthongs in context (centring and closing)",
+                  "core_competencies": [
+                    "Communication and Collaboration",
+                    "Critical Thinking and Problem-Solving"
+                  ],
+                  "subject_specific_practices": [
+                    "Presentation"
+                  ],
+                  "exemplars": [
+                    "• Identify centring diphthongs e.g. /eǝ / /iǝ/ in context.",
+                    "• Identify closing diphthongs e.g. /au/, /ai/ in context.",
+                    "• Listen and distinguish between vowels and diphthongs in context.",
+                    "• Use vowels and diphthongs accurately in connected speech."
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "code": "B7.2",
+      "name": "READING",
+      "sub_strands": [
+        {
+          "code": "B7.2.1",
+          "name": "COMPREHENSION",
+          "content_standards": [
+            {
+              "code": "B7.2.1.1",
+              "description": "Demonstrate increasing confidence and enjoyment in independent reading",
+              "indicators": [
+                {
+                  "code": "B7.2.1.1.1",
+                  "description": "Read and understand a range of texts using monitoring and mental visualisation strategies to interpret texts",
+                  "core_competencies": [
+                    "Communication and Collaboration",
+                    "Personal Development and Leadership",
+                    "Creativity and Innovation",
+                    "Critical Thinking and Problem-Solving"
+                  ],
+                  "subject_specific_practices": [
+                    "Presentation"
+                  ],
+                  "exemplars": [
+                    "• Engage narrative texts and create mental pictures to aid understanding.",
+                    "• Read fluently to build confidence.",
+                    "• Engage in meaningful interaction with text and peers.",
+                    "• Monitor for understanding and self-correct where necessary.",
+                    "• Make connections with what is read to own experiences."
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                },
+                {
+                  "code": "B7.2.1.1.2",
+                  "description": "Use prediction to assess and improve understanding of texts",
+                  "core_competencies": [
+                    "Communication and Collaboration",
+                    "Personal Development and Leadership",
+                    "Creativity and Innovation",
+                    "Critical Thinking and Problem-Solving"
+                  ],
+                  "subject_specific_practices": [
+                    "Presentation"
+                  ],
+                  "exemplars": [
+                    "• Make predictions about the content of a text using: o prior knowledge; o typographical and visual features; o text features; o organisational patterns; o organisational structure.",
+                    "• Ask questions to form ideas.",
+                    "• Answer questions to elicit understanding (meaning)."
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                },
+                {
+                  "code": "B7.2.1.1.3",
+                  "description": "Generate and answer questions to increase understanding and independent reading of fiction texts",
+                  "core_competencies": [
+                    "Communication and Collaboration",
+                    "Creativity and Innovation",
+                    "Critical Thinking and Problem-Solving"
+                  ],
+                  "subject_specific_practices": [
+                    "Presentation"
+                  ],
+                  "exemplars": [
+                    "• Read a text closely for implicit meaning.",
+                    "• Write questions to guide reading.",
+                    "• Look back at questions as you read and create a link with text.",
+                    "• Provide and interpret evidence to support understanding.",
+                    "• Answer questions accurately.",
+                    "• Use the answers to identify the main idea of the text."
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                },
+                {
+                  "code": "B7.2.1.1.4",
+                  "description": "Use text structure to understand and read texts independently",
+                  "core_competencies": [
+                    "Communication and Collaboration",
+                    "Creativity and Innovation",
+                    "Critical Thinking and Problem-Solving"
+                  ],
+                  "subject_specific_practices": [
+                    "Presentation"
+                  ],
+                  "exemplars": [
+                    "• Interact with a variety of texts.",
+                    "• Examine the topic sentences that give clues to a specific structure.",
+                    "• Identify how the structure (how the information is organised) of the text influences meaning. These may include: o description, o sequence, o problem and solution, o cause and effect and o compare and contrast.",
+                    "• Use a graphic organiser to make a chart of the text structure.",
+                    "• Write paragraphs that follow a specific text structure.",
+                    "• Read independently and identify how text structure helps with understanding other texts."
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                }
+              ]
+            },
+            {
+              "code": "B7.2.1.2",
+              "description": "Read, comprehend and interpret texts",
+              "indicators": [
+                {
+                  "code": "B7.2.1.2.1",
+                  "description": "Identify the main text features of a non-literary texts",
+                  "core_competencies": [
+                    "Communication and Collaboration",
+                    "Personal Development and Leadership",
+                    "Creativity and Innovation",
+                    "Critical Thinking and Problem-Solving"
+                  ],
+                  "subject_specific_practices": [
+                    "Presentation"
+                  ],
+                  "exemplars": [
+                    "• Use samples of varied texts such as non-fiction – articles, formal letters (business letters, newsletters), etc. to identify text features (Print, Graphic, and Organisational): o Print Features: title, heading/sub-heading, bold Print, italics, caption, etc. o Graphic Features: Photograph with or without caption, Drawing, Diagram, Map, Graph, Chart, etc. o Organisational Features: Table of Content, Index, Glossary, etc.",
+                    "• Discuss how the text features aid in the comprehension of a text. E.g. o A title indicates the topic, subject matter or the main idea of an entire text. o Bold print signals important vocabulary and/or a phrase that is integral to understanding the content of a text."
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                },
+                {
+                  "code": "B7.2.1.2.2",
+                  "description": "Interpret non-fiction texts pointing out attitudes, opinions, biases and facts",
+                  "core_competencies": [
+                    "Communication and Collaboration",
+                    "Personal Development and Leadership",
+                    "Creativity and Innovation",
+                    "Critical Thinking and Problem-Solving"
+                  ],
+                  "subject_specific_practices": [
+                    "Presentation"
+                  ],
+                  "exemplars": [
+                    "• Write out essential questions.",
+                    "• Read the text.",
+                    "• Make connections between texts and personal experiences.",
+                    "• Research or make inferences and share opinions on biases and facts in texts.",
+                    "• Distinguish between facts and opinions in a range of non-fiction texts. Interpret the different attitudes exhibited by the choice of words in texts to support understanding."
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                },
+                {
+                  "code": "B7.2.1.2.3",
+                  "description": "Interpret a non-literary text showing personal responses and supporting responses with textual evidences",
+                  "core_competencies": [
+                    "Communication and Collaboration",
+                    "Personal Development and Leadership",
+                    "Creativity and Innovation",
+                    "Critical Thinking and Problem-Solving"
+                  ],
+                  "subject_specific_practices": [
+                    "Presentation"
+                  ],
+                  "exemplars": [
+                    "• Read a variety of texts discussing the main ideas.",
+                    "• Identify how a writer’s choice of words and intentions contribute to meaning.",
+                    "• Differentiate viewpoints with textual evidence.",
+                    "• Examine the impact of different viewpoints and how these contribute to meaning."
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "code": "B7.2.2",
+          "name": "SUMMARISING",
+          "content_standards": [
+            {
+              "code": "B7.2.2.1",
+              "description": "Demonstrate an understanding in summarising",
+              "indicators": [
+                {
+                  "code": "B7.2.2.1.1",
+                  "description": "Use summarising to understand key ideas in a range of texts",
+                  "core_competencies": [
+                    "Communication and Collaboration",
+                    "Creativity and Innovation",
+                    "Critical Thinking and Problem-Solving"
+                  ],
+                  "subject_specific_practices": [
+                    "Presentation"
+                  ],
+                  "exemplars": [
+                    "• Read a variety of passages and identify the main ideas.",
+                    "• Analyse and decide what is important. o Do not write the same words as the author. o Think and write in your own words. o Ask, “What is the whole write up about?”",
+                    "• Restate or map out the gist/main idea and key details.",
+                    "• Put up a defence for the choice/ answer.",
+                    "• Restate the main ideas in own words."
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                }
+              ]
+            },
+            {
+              "code": "B7.2.2.2",
+              "description": "Demonstrate understanding of textual evidence that supports a writing piece",
+              "indicators": [
+                {
+                  "code": "B7.2.2.2.1",
+                  "description": "Determine and analyse central and supporting ideas of texts",
+                  "core_competencies": [
+                    "Communication and Collaboration",
+                    "Personal Development and Leadership",
+                    "Creativity and Innovation",
+                    "Critical Thinking and Problem-Solving"
+                  ],
+                  "subject_specific_practices": [
+                    "Presentation"
+                  ],
+                  "exemplars": [
+                    "• Read a variety of texts for main ideas.",
+                    "• Identify the main idea/topic sentence in the paragraphs.",
+                    "• Identify supporting details and how these relate to main details in texts.",
+                    "• Summarise main ideas of texts in own words and peer edit it."
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "code": "B7.3",
+      "name": "GRAMMAR USAGE",
+      "sub_strands": [
+        {
+          "code": "B7.3.1",
+          "name": "GRAMMAR",
+          "content_standards": [
+            {
+              "code": "B7.3.1.1",
+              "description": "Apply the knowledge of word classes and their functions in Communication.",
+              "indicators": [
+                {
+                  "code": "B7.3.1.1.1",
+                  "description": "Demonstrate command and application of nouns in speaking and texts",
+                  "core_competencies": [
+                    "Communication and Collaboration",
+                    "Personal Development and Leadership",
+                    "Creativity and Innovation",
+                    "Critical Thinking and Problem-Solving",
+                    "Cultural Identity and Global Citizenship",
+                    "Digital Literacy"
+                  ],
+                  "subject_specific_practices": [
+                    "Presentation"
+                  ],
+                  "exemplars": [
+                    "• Identify noun types (common, proper, countable and uncountable, concrete) from passages.",
+                    "• Construct sentences using noun types.",
+                    "• Categorise plural noun forms (emphasis on irregular nouns) in passages e.g. mouse – mice, child – children, sheep – sheep, half – halves.",
+                    "• Use plural noun forms in paragraphs."
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                },
+                {
+                  "code": "B7.3.1.1.2",
+                  "description": "Use types of pronouns accurately in speaking and texts",
+                  "core_competencies": [
+                    "Communication and Collaboration",
+                    "Personal Development and Leadership",
+                    "Creativity and Innovation",
+                    "Critical Thinking and Problem-Solving",
+                    "Cultural Identity and Global Citizenship",
+                    "Digital Literacy"
+                  ],
+                  "subject_specific_practices": [
+                    "Presentation"
+                  ],
+                  "exemplars": [
+                    "• Explore the use of types of pronouns in narratives: o Personal Pronouns o Possessive Pronouns o Relative Pronouns o Reflexive Pronouns o Interrogative Pronouns o Demonstrative Pronouns",
+                    "• Use pronouns in contextual sentences."
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                },
+                {
+                  "code": "B7.3.1.1.3",
+                  "description": "Explore accurate use of adjectives in texts",
+                  "core_competencies": [
+                    "Communication and Collaboration",
+                    "Personal Development and Leadership",
+                    "Creativity and Innovation",
+                    "Critical Thinking and Problem-Solving"
+                  ],
+                  "subject_specific_practices": [
+                    "Presentation"
+                  ],
+                  "exemplars": [
+                    "• Recognise the effective use of adjectives in paragraphs: o directly before nouns. E.g. Asiedu is an excellent singer. o with the verb “to be” to describe the subject of the sentence. E.g. Adzo was very tired.",
+                    "• Use adjectives with sense verbs (sight, taste, smell, touch, hearing) or verbs of appearance to modify the nouns, which come before the verb. E.g. The fish tasted awful. He seemed very upset."
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                },
+                {
+                  "code": "B7.3.1.1.4",
+                  "description": "Relate forms of verbs to everyday activities (Tense & Aspects) in context, role play, radio, TV, films and narratives",
+                  "core_competencies": [
+                    "Communication and Collaboration",
+                    "Creativity and Innovation",
+                    "Critical Thinking and Problem-Solving"
+                  ],
+                  "subject_specific_practices": [
+                    "Presentation"
+                  ],
+                  "exemplars": [
+                    "Present Tense 1. Identify the use of verbs that show present tense and aspect in sentences o simple present tense – I wash a car. o present progressive – I am washing a car. o present perfect – I have washed the car. o present perfect progressive – I have been washing the car Past Tense 2. Identify the use of verbs that show past tense and aspect in sentences: o simple past tense – I washed the car. o past progressive – I was washing the car. o past perfect – I had washed the car. o past perfect progressive – I had been washing the car."
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                },
+                {
+                  "code": "B7.3.1.1.5",
+                  "description": "Use adverbs to modify verbs accurately at the phrase and sentence level",
+                  "core_competencies": [
+                    "Communication and Collaboration",
+                    "Personal Development and Leadership",
+                    "Creativity and Innovation",
+                    "Critical Thinking and Problem-Solving"
+                  ],
+                  "subject_specific_practices": [
+                    "Presentation"
+                  ],
+                  "exemplars": [
+                    "3. Recognise the effective use of adverbs in paragraphs; o to give more information about the verb. E.g. She slowly entered the room. o to give more information about the adjective. E.g. The test was extremely difficult. 4. Explore using the first adverb to give more information about the second adverb in sentences. E.g. The cheetah runs incredibly quickly."
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                },
+                {
+                  "code": "B7.3.1.1.6",
+                  "description": "Use conjunctions accurately to link ideas in everyday discourse",
+                  "core_competencies": [
+                    "Communication and Collaboration",
+                    "Personal Development and Leadership",
+                    "Creativity and Innovation",
+                    "Critical Thinking and Problem-Solving"
+                  ],
+                  "subject_specific_practices": [
+                    "Presentation"
+                  ],
+                  "exemplars": [
+                    "• Explore sentences using coordinating conjunctions. E.g. for, and, nor, but, or, yet, and so.",
+                    "• Construct sentences using correlative conjunctions. E.g. either... or, neither... nor, and not only... but also.",
+                    "• Use subordinating conjunctions to link ideas. E.g. because, since, as, although, though, while, and whereas.",
+                    "• Use adverbs that function as conjunctions in sentences. E.g. until, after, or before."
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                },
+                {
+                  "code": "B7.3.1.1.7",
+                  "description": "Demonstrate command of the use of prepositions in daily discourse (TV, radio, social media, news, home, role play)",
+                  "core_competencies": [
+                    "Communication and Collaboration",
+                    "Personal Development and Leadership",
+                    "Creativity and Innovation",
+                    "Critical Thinking and Problem-Solving"
+                  ],
+                  "subject_specific_practices": [
+                    "Presentation"
+                  ],
+                  "exemplars": [
+                    "• Use complex prepositions (more than one word) in constructing sentences. e.g. consist of, in front of, on behalf of, in view of, in spite of, due to, near to, because of, by means of, by dint of (hard work), etc. E.g.: o The tree is in front of the house. o The prefect spoke on behalf of the class.",
+                    "• Use complex prepositions to express: o place e.g. near/close to, in front of, out of, far from, by the side of, etc. o time e.g. in time of, about to, during the course of, at noon, for one week, etc. o reason e.g. due to, because of, on account of, as a result of, etc. o concession e.g. in spite of, apart from etc."
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                },
+                {
+                  "code": "B7.3.1.1.8",
+                  "description": "Identify and use determiners in speaking and texts",
+                  "core_competencies": [
+                    "Communication and Collaboration",
+                    "Personal Development and Leadership",
+                    "Creativity and Innovation",
+                    "Critical Thinking and Problem-Solving"
+                  ],
+                  "subject_specific_practices": [
+                    "Presentation"
+                  ],
+                  "exemplars": [
+                    "• Identify determiners from texts. o Articles are the most popular types of determiners. E.g. definite article ‘the,’ indefinite ‘a,’ and ‘an.’ o Possessives provide context in a sentence by informing the reader what belongs to the subject, such as ‘our,’ ‘your,’ my,’ ‘their,’ ‘her,’ and ‘his’. E.g. Her car is over there. o Demonstratives (that, this, there, these, and those) identify an object based on its location.",
+                    "• Use determiners in sentences and paragraphs. E.g. That cat is very fat. An apple fell from the tree. Is your coffee on the counter?"
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                }
+              ]
+            },
+            {
+              "code": "B7.3.1.2",
+              "description": "Demonstrate command of structural and functional use of sentences",
+              "indicators": [
+                {
+                  "code": "B7.3.1.2.1",
+                  "description": "Identify and use subject and predicate in text",
+                  "core_competencies": [
+                    "Communication and Collaboration",
+                    "Creativity and Innovation",
+                    "Critical Thinking and Problem-Solving"
+                  ],
+                  "subject_specific_practices": [
+                    "Presentation"
+                  ],
+                  "exemplars": [
+                    "• Distinguish elements of a sentence.",
+                    "• Use the knowledge of the composition of subject.",
+                    "• Know the composition of predicate of a sentence."
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                }
+              ]
+            },
+            {
+              "code": "B7.3.1.3",
+              "description": "Demonstrate command of structural and functional use of sentences.",
+              "indicators": [
+                {
+                  "code": "B7.3.1.3.1",
+                  "description": "Demonstrate command and use of compound sentences",
+                  "core_competencies": [
+                    "Communication and Collaboration",
+                    "Creativity and Innovation"
+                  ],
+                  "subject_specific_practices": [
+                    "Presentation"
+                  ],
+                  "exemplars": [
+                    "• Construct independent clauses. E.g. Kofi arrived late. He missed the exam.",
+                    "• Join two or more independent clauses to form compound sentences using coordinating conjunctions (and, but, or, so, etc.)",
+                    "• Analyse compound sentences to identify the various independent clauses in them."
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                }
+              ]
+            },
+            {
+              "code": "B7.3.1.4",
+              "description": "Apply knowledge of clauses in communication",
+              "indicators": [
+                {
+                  "code": "B7.3.1.4.1",
+                  "description": "Use dependent and independent clauses appropriately in speaking and writing",
+                  "core_competencies": [
+                    "Communication and Collaboration",
+                    "Creativity and Innovation",
+                    "Critical Thinking and Problem-Solving"
+                  ],
+                  "subject_specific_practices": [
+                    "Presentation"
+                  ],
+                  "exemplars": [
+                    "• Recognise sentences as independent/dependent clauses in texts. E.g. We danced at the party all night long.",
+                    "• Construct sentences by combining dependent and independent clauses."
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                }
+              ]
+            },
+            {
+              "code": "B7.3.1.5",
+              "description": "Demonstrate understanding of the use of conditional tenses in communication",
+              "indicators": [
+                {
+                  "code": "B7.3.1.5.1",
+                  "description": "Use conditional sentences in communication to indicate a possible condition and its possible result",
+                  "core_competencies": [
+                    "Communication and Collaboration",
+                    "Personal Development and Leadership",
+                    "Creativity and Innovation",
+                    "Critical Thinking and Problem-Solving"
+                  ],
+                  "subject_specific_practices": [
+                    "Presentation"
+                  ],
+                  "exemplars": [
+                    "• Construct simple sentences using the future time, e.g. We will go home tomorrow.",
+                    "• Construct complex sentences and analyse them to show the main clause and the subordinate clause(s). e.g. When we came, they were at a meeting. When we came – subordinate clause They were at a meeting – main clause",
+                    "• Use if- clauses appropriately in communication (to indicate varied possible conditions and their possible results). e.g. If it rains, we will get there late.",
+                    "• Analyse given conditional sentences (main clause and subordinate clauses)."
+                  ],
+                  "nb_alerts": [
+                    "Note: In a Type 1 conditional sentence, the tense in the ‘if ’ clause is the simple present, and the tense in the main clause is the simple future. E.g. I will be happy if you come to my party. The ‘If clause’ is the condition while main clause is the result and the order of the clauses are not fixed. Conditional sentence Type 1 is used to communicate real situations."
+                  ],
+                  "projects": []
+                }
+              ]
+            },
+            {
+              "code": "B7.3.1.6",
+              "description": "Demonstrate mastery of use of active and passive voice",
+              "indicators": [
+                {
+                  "code": "B7.3.1.6.1",
+                  "description": "Use passive sentences for a range of functions",
+                  "core_competencies": [
+                    "Communication and Collaboration",
+                    "Personal Development and Leadership",
+                    "Creativity and Innovation",
+                    "Critical Thinking and Problem-Solving"
+                  ],
+                  "subject_specific_practices": [
+                    "Presentation"
+                  ],
+                  "exemplars": [
+                    "• Use the passive voice to: o describe processes. o talk/write about past actions (when we do not know who did them). o talk/write about past actions (when we know who did them). o write reports and other formal texts.",
+                    "• Construct sentences in the active voice (subject, verb and object). E.g. The class won the game.",
+                    "• Reconstruct active sentences into the passive voice. E.g. The game was won by the class."
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                },
+                {
+                  "code": "B7.3.1.6.2",
+                  "description": "Demonstrate use and command of reported speech",
+                  "core_competencies": [
+                    "Communication and Collaboration",
+                    "Personal Development and Leadership",
+                    "Creativity and Innovation",
+                    "Critical Thinking and Problem-Solving"
+                  ],
+                  "subject_specific_practices": [
+                    "Presentation"
+                  ],
+                  "exemplars": [
+                    "• Compose sentences in the direct speech and change them to reported speech.",
+                    "• Report what people say in formal and informal situations. e.g. ‘She agreed she would meet me after school.’ ‘He regretted he was busy on Saturday and wouldn’t be able to come.’ ‘You admitted there wasn’t any homework.’ ‘He reported he had been walking along the road when the car hit the tree.’",
+                    "• Compose news reports."
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                }
+              ]
+            },
+            {
+              "code": "B7.3.1.7",
+              "description": "Show understanding and use of question tags in communication",
+              "indicators": [
+                {
+                  "code": "B7.3.1.7.1",
+                  "description": "Use question tags accurately",
+                  "core_competencies": [
+                    "Communication and Collaboration",
+                    "Personal Development and Leadership",
+                    "Creativity and Innovation",
+                    "Critical Thinking and Problem-Solving"
+                  ],
+                  "subject_specific_practices": [
+                    "Presentation"
+                  ],
+                  "exemplars": [
+                    "• Listen to dialogues involving question tags.",
+                    "• Identify statements with question tags. e.g. ‘You’re not going to play football today, are you?’ ‘You like tea, don’t you?’ ‘She’s older than me, isn’t she?’",
+                    "• Compose statements with question tags."
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "code": "B7.3.2",
+          "name": "PUNCTUATION AND CAPITALISATION",
+          "content_standards": [
+            {
+              "code": "B7.3.2.1",
+              "description": "Demonstrate use and mastery of capitalisation and punctuation in communication",
+              "indicators": [
+                {
+                  "code": "B7.3.2.1.1",
+                  "description": "Identify and use punctuation marks (question, exclamation, full-stop, comma) in given texts",
+                  "core_competencies": [
+                    "Communication and Collaboration",
+                    "Personal Development and Leadership",
+                    "Creativity and Innovation",
+                    "Critical Thinking and Problem-Solving"
+                  ],
+                  "subject_specific_practices": [
+                    "Presentation"
+                  ],
+                  "exemplars": [
+                    "• Identify and use punctuation marks (question, exclamation, full- stop, comma) in given texts.",
+                    "• Correct punctuation errors in paragraphs."
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "code": "B7.3.3",
+          "name": "VOCABULARY",
+          "content_standards": [
+            {
+              "code": "B7.3.3.1",
+              "description": "Demonstrate appropriate use of vocabulary in communication",
+              "indicators": [
+                {
+                  "code": "B7.3.3.1.1",
+                  "description": "Apply vocabulary appropriately in specific contexts",
+                  "core_competencies": [
+                    "Communication and Collaboration",
+                    "Personal Development and Leadership",
+                    "Creativity and Innovation",
+                    "Critical Thinking and Problem-Solving",
+                    "Cultural Identity and Global Citizenship",
+                    "Digital Literacy"
+                  ],
+                  "subject_specific_practices": [
+                    "Presentation"
+                  ],
+                  "exemplars": [
+                    "• Use appropriate vocabulary in specific contexts and situations. E.g.: 1. When asking for and giving advice Asking for advice: o I need some advice. I’ve no idea what to do. o What do you think I should do? o What would you recommend? o What would you do if you were me? o Do you think I should ...? Giving advice: possible suggestions o You could always … (go to the shop and ask for an exchange). o My advice would be to ... (take it back and ask for a refund). o What you need to do is ... (make a copy in case the original gets lost). o One thing you could do is ... (read your speech/presentation to a friend). 2. When agreeing and disagreeing Agreeing: o I tend to agree with you. o That’s a good idea. o I’m with you on that point. o I’ll go along with that. Disagreeing: o I see things differently. o I tend to disagree with that idea. o I agree up to a point. However, ... o You have a point there, but ... 3. when ordering food in a restaurant 4. when speaking at a friend’s birthday party 5. when in conversation with peers, adults etc."
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                }
+              ]
+            },
+            {
+              "code": "B7.3.4.1",
+              "description": "Demonstrate understanding of use of aesthetic language to enrich communication",
+              "indicators": [
+                {
+                  "code": "B7.3.4.1.1",
+                  "description": "Explore the use of proverbs to enrich communication",
+                  "core_competencies": [
+                    "Communication and Collaboration",
+                    "Personal Development and Leadership",
+                    "Creativity and Innovation",
+                    "Critical Thinking and Problem-Solving",
+                    "Cultural Identity and Global Citizenship",
+                    "Digital Literacy"
+                  ],
+                  "subject_specific_practices": [
+                    "Presentation"
+                  ],
+                  "exemplars": [
+                    "• Identify and examine proverbs in context to figure out their meanings.",
+                    "• Find Ghanaian proverbs to match the English ones identified.",
+                    "• Use proverbs to construct meaningful sentences."
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "code": "B7.4",
+      "name": "WRITING",
+      "sub_strands": [
+        {
+          "code": "B7.4.1",
+          "name": "PRODUCTION AND DISTRIBUTION OF WRITING",
+          "content_standards": [
+            {
+              "code": "B7.4.1.1",
+              "description": "Develop, organise and express ideas coherently and cohesively in writing",
+              "indicators": [
+                {
+                  "code": "B7.4.1.1.1",
+                  "description": "Use cohesive devices (pronouns, punctuations and conjunctions) to link sentences",
+                  "core_competencies": [
+                    "Communication and Collaboration",
+                    "Personal Development and Leadership",
+                    "Creativity and Innovation",
+                    "Critical Thinking and Problem-Solving",
+                    "Cultural Identity and Global Citizenship",
+                    "Digital Literacy"
+                  ],
+                  "subject_specific_practices": [
+                    "Presentation"
+                  ],
+                  "exemplars": [
+                    "• Consolidate basic understanding of compound sentences using conjunctions (connectives): nor, or, so, then, yet.",
+                    "• Write complex sentences using subordinating conjunctions: o time clauses: when, before, after, since, while, as, until o conditional clauses: if, unless o purpose clauses: in order to, so that o reason clauses: because, since, as o result clauses: so that o concessive clauses: although, though, while o place clauses: where, wherever o clauses of manner: as, like, the way.",
+                    "• Use pronouns to connect ideas in paragraphs: E.g. - subject pronouns (he, she, they, etc.) - object pronouns (me, him, them, etc.) - demonstrative pronouns (these, this, those, that)",
+                    "• Use appropriate punctuation (question, exclamation, full-stop, comma, quotation (speech) marks). NB. Use logical connectors, pronouns and the repetition of words, synonyms and antonyms to create a cohesive text (i.e. a text in which sentences and paragraphs are linked together to show meaning and beauty)."
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                }
+              ]
+            },
+            {
+              "code": "B7.4.1.2",
+              "description": "Create different paragraphs on a given topic",
+              "indicators": [
+                {
+                  "code": "B7.4.1.2.1",
+                  "description": "Organise information in a logical manner.",
+                  "core_competencies": [
+                    "Communication and Collaboration",
+                    "Personal Development and Leadership",
+                    "Creativity and Innovation",
+                    "Critical Thinking and Problem-Solving",
+                    "Cultural Identity and Global Citizenship",
+                    "Digital Literacy"
+                  ],
+                  "subject_specific_practices": [
+                    "Presentation"
+                  ],
+                  "exemplars": [
+                    "• Write a paragraph beginning with topic (main) sentence and supporting sentences.",
+                    "• Organise sentences in a logical sequence to create a coherent paragraph that is appropriate for the text type (narrative, descriptive, instruction (directions), persuasive, explanation (notice), etc.).",
+                    "• Use logical connectors to link sentences in a paragraph: o ordering ideas: firstly, secondly, finally, etc. o addition: moreover, furthermore, in addition, etc. o similarity: similarly, likewise, in the same way, etc. o contrast: however, nevertheless, although, though, on the other hand, etc. o cause/effect: because, therefore, as a result, consequently, etc. o sequence in time: next, soon, after, then, later, suddenly, afterwards, etc. NB. Use logical connectors, pronouns and the repetition of words, synonyms and antonyms to create a cohesive text (i.e. a text in which sentences and paragraphs are linked together to show meaning and beauty)."
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "code": "B7.4.2",
+          "name": "TEXT TYPES AND PURPOSES",
+          "content_standards": [
+            {
+              "code": "B7.4.2.1",
+              "description": "Develop, organise and express ideas coherently and cohesively in writing for a variety of purposes (description, narration, exposition/information and persuasion), audiences and contexts",
+              "indicators": [
+                {
+                  "code": "B7.4.2.1.1",
+                  "description": "Write personal narratives using effective techniques incorporating descriptive details and logical event sequences.",
+                  "core_competencies": [
+                    "Communication and Collaboration",
+                    "Personal Development and Leadership",
+                    "Creativity and Innovation",
+                    "Critical Thinking and Problem-Solving",
+                    "Cultural Identity and Global Citizenship",
+                    "Digital Literacy"
+                  ],
+                  "subject_specific_practices": [
+                    "Presentation"
+                  ],
+                  "exemplars": [
+                    "• Plan and record ideas detailing personal experiences or past events: o Use: - descriptive details (setting, experiences or series of events). - first-person point of view to convey feelings, experiences and thoughts. - appropriate grammatical structures.  adjectives and adjective phrases for producing vivid descriptions  adverbs and adverbials for describing how an action has been carried out  connectors for showing sequence of events  direct and indirect speech for variation and adding interest  nouns and noun phrases (e.g., participants, objects)  prepositions and prepositional phrases  first-person pronouns",
+                    "• Edit/Proofread the writing for sense, meaning and effect (targeted audience reaction).",
+                    "• Publish writing using different media including ICT."
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                },
+                {
+                  "code": "B7.4.2.1.2",
+                  "description": "Use precise (technical) vocabulary, phrases and sensory language to convey a vivid mental picture of people and experiences",
+                  "core_competencies": [
+                    "Communication and Collaboration",
+                    "Personal Development and Leadership",
+                    "Creativity and Innovation",
+                    "Critical Thinking and Problem-Solving",
+                    "Cultural Identity and Global Citizenship",
+                    "Digital Literacy"
+                  ],
+                  "subject_specific_practices": [
+                    "Presentation"
+                  ],
+                  "exemplars": [
+                    "• Describe people using precise words (e.g. He staggers, to say precisely how someone walks), phrases and sensory details (words that appeal to sight, sound, smell, taste, and touch).",
+                    "• Use appropriate grammatical structures: o adjectives and adjective phrases for producing vivid descriptions in paragraph o adverbs and adverbials for describing how an action has been carried out o connectors to show sequence of events and extend ideas o direct and indirect speech for variation and adding interest o nouns and noun phrases (e.g. participants, objects) o prepositions and prepositional phrase o first-person pronouns",
+                    "• Revise and edit the writing for sense or meaning, and effect (emotional reaction).",
+                    "• Proofread to self-correct or peer-correct."
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                },
+                {
+                  "code": "B7.4.2.1.3",
+                  "description": "Create advertisements to persuade a given audience to take decisions on products and services",
+                  "core_competencies": [
+                    "Communication and Collaboration",
+                    "Personal Development and Leadership",
+                    "Creativity and Innovation",
+                    "Critical Thinking and Problem-Solving",
+                    "Cultural Identity and Global Citizenship",
+                    "Digital Literacy"
+                  ],
+                  "subject_specific_practices": [
+                    "Presentation"
+                  ],
+                  "exemplars": [
+                    "• Compose advertisement for the sale of products, services, events following appropriate format/style using process approach: e.g. o Title o body – information about the product or service including design and pictures, the buyer (target market/audience) and selling points (what is good about the product or service, why is the product or service better than others?)",
+                    "• Use: o the simple present for conveying timeless statements and facts o modals or imperative(command) for persuasive effect and hedging o mental verbs (e.g. I think, I believe) for conveying a viewpoint o verb phrases o rhetorical questions and repetition for persuasion",
+                    "• Edit/Proofread the writing for sense or meaning, and effect (emotional reaction).",
+                    "• Publish writing using different media including ICT"
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                },
+                {
+                  "code": "B7.4.2.1.4",
+                  "description": "Compose a paragraph to explain a process, social and natural phenomena (how to do or use something, how something works)",
+                  "core_competencies": [
+                    "Communication and Collaboration",
+                    "Personal Development and Leadership",
+                    "Creativity and Innovation",
+                    "Critical Thinking and Problem-Solving",
+                    "Cultural Identity and Global Citizenship",
+                    "Digital Literacy"
+                  ],
+                  "subject_specific_practices": [
+                    "Presentation"
+                  ],
+                  "exemplars": [
+                    "• Write the steps taken to do or make something or how something works (e.g. rules of a game or sport, recipes, instructions on how to use a device, volcanic eruption, flooding) by: o writing the aim of the text o listing the materials needed o sequencing and/or describing items to be carried out or conditions to be observed o using appropriate text features (e.g., main headings, sub-headings, diagrams/illustrations, bullets/numbering)",
+                    "• Use: o adjectives and adjective phrases for describing materials and objects o connectors for showing sequence in steps o nouns and noun phrases (e.g., ingredients in recipes) o quantifiers for indicating amounts of ingredients and materials o simple present for indicating the timeless nature of procedures"
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                }
+              ]
+            },
+            {
+              "code": "B7.4.2.2",
+              "description": "Apply writing skills to specific life situations",
+              "indicators": [
+                {
+                  "code": "B7.4.2.2.1",
+                  "description": "Compose informal letters on varied topics using appropriate format",
+                  "core_competencies": [
+                    "Communication and Collaboration",
+                    "Personal Development and Leadership",
+                    "Creativity and Innovation",
+                    "Critical Thinking and Problem-Solving",
+                    "Cultural Identity and Global Citizenship",
+                    "Digital Literacy"
+                  ],
+                  "subject_specific_practices": [
+                    "Presentation"
+                  ],
+                  "exemplars": [
+                    "• Identify features of informal letters (writer’s address, date, salutation, body, subscription, name).",
+                    "• Use the correct features of informal letters appropriately.",
+                    "• Write informal letters on a range of themes to friends and relatives. (E.g. of themes; school life, excursions, games, festivals etc.).",
+                    "• Correct errors of informal letters written by others."
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                },
+                {
+                  "code": "B7.4.2.2.2",
+                  "description": "Compose formal writing (application, invitation, email, media texts) on given topics using appropriate format",
+                  "core_competencies": [
+                    "Communication and Collaboration",
+                    "Personal Development and Leadership",
+                    "Creativity and Innovation",
+                    "Critical Thinking and Problem-Solving",
+                    "Cultural Identity and Global Citizenship",
+                    "Digital Literacy"
+                  ],
+                  "subject_specific_practices": [
+                    "Presentation"
+                  ],
+                  "exemplars": [
+                    "• Identify features of formal letters (writer’s address, recipient address, date, heading, salutation, body, subscription, signature, name, etc.).",
+                    "• Write formal letters to offices. (E.g. to the Headmaster/mistress, the Director of Education, the Assembly Man/woman, the SMC chairman/ chairperson, the PTA Chairman etc.).",
+                    "• Correct errors of formal letters written by others.",
+                    "• write notices to class or club members to provide updates on rules, schedules or programmes.",
+                    "• Create a variety of media texts for different purposes and audiences using appropriate forms, conventions, and techniques.",
+                    "• Reflect on and identify strengths, areas for improvement, and the strategies found most helpful in understanding and creating media texts.",
+                    "• Edit/Proofread the writing for sense or meaning, and effect (emotional reaction).",
+                    "• Publish writing using different media including ICT."
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                },
+                {
+                  "code": "B7.4.2.2.3",
+                  "description": "Take notes for academic and other purposes",
+                  "core_competencies": [
+                    "Communication and Collaboration",
+                    "Personal Development and Leadership",
+                    "Creativity and Innovation",
+                    "Critical Thinking and Problem-Solving",
+                    "Cultural Identity and Global Citizenship",
+                    "Digital Literacy"
+                  ],
+                  "subject_specific_practices": [
+                    "Presentation"
+                  ],
+                  "exemplars": [
+                    "• Identify and record: o source information (title, author, date etc.) o headings to help you identify the key topics o key points, examples, names, new ideas o triggers to make your notes more memorable – such as mnemonics, colour or drawings. o further reading and ideas to follow up later.",
+                    "• Identify and select key ideas.",
+                    "• Organise ideas and make connections.",
+                    "• Plan and structure written assignments.",
+                    "• Write notes while listening to the teacher, reading a text, viewing a video recording or revising.",
+                    "• Edit/Proofread the writing for sense or meaning, and effect (emotional reaction).",
+                    "• Record/represent writing in a flow chart, illustrations and notes in other media including ICT."
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                },
+                {
+                  "code": "B7.4.2.2.4",
+                  "description": "Design notices and posters for different purposes and audiences",
+                  "core_competencies": [
+                    "Communication and Collaboration",
+                    "Personal Development and Leadership",
+                    "Creativity and Innovation",
+                    "Critical Thinking and Problem-Solving",
+                    "Cultural Identity and Global Citizenship",
+                    "Digital Literacy"
+                  ],
+                  "subject_specific_practices": [
+                    "Presentation"
+                  ],
+                  "exemplars": [
+                    "• Write notices/posters of different lengths for different purposes and audiences, using appropriate forms, conventions, and techniques (posters on a school excursion, notices on voluntary cleaning etc.)",
+                    "• Edit/Proofread the writing for sense or meaning, and effect (emotional reaction).",
+                    "• Record/represent writing in a flow chart and illustrations and other design packages including ICT."
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                },
+                {
+                  "code": "B7.4.2.2.6",
+                  "description": "Create dialogues between two interlocutors on different themes",
+                  "core_competencies": [
+                    "Communication and Collaboration",
+                    "Personal Development and Leadership",
+                    "Creativity and Innovation",
+                    "Critical Thinking and Problem-Solving",
+                    "Cultural Identity and Global Citizenship",
+                    "Digital Literacy"
+                  ],
+                  "subject_specific_practices": [
+                    "Presentation"
+                  ],
+                  "exemplars": [
+                    "• Compose dialogues of different lengths on given topics by using the following strategies: o say the dialogue out loud o keep your dialogue brief and impactful o give each character a unique voice o add world-appropriate slang o be consistent with the characters’ voices o remember who they are speaking to o avoid long dialogue paragraphs o cut out greetings",
+                    "• Use appropriate grammatical conventions and structures e.g. o capitalisation o use of speech (quotation) marks o comma o question mark where needed o full-stops"
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                }
+              ]
+            },
+            {
+              "code": "B7.4.2.3",
+              "description": "Writing the article",
+              "indicators": [
+                {
+                  "code": "B7.4.2.2.5",
+                  "description": "Write articles on given issues for publication in class and club magazines.",
+                  "core_competencies": [
+                    "Communication and Collaboration",
+                    "Personal Development and Leadership",
+                    "Creativity and Innovation",
+                    "Critical Thinking and Problem-Solving",
+                    "Cultural Identity and Global Citizenship",
+                    "Digital Literacy"
+                  ],
+                  "subject_specific_practices": [
+                    "Presentation"
+                  ],
+                  "exemplars": [
+                    "• Identify the topic for, purpose of, and audience for article writing.",
+                    "• Generate ideas about more challenging topics and identify those most appropriate for the purpose.",
+                    "• Write, using a variety of strategies and a wide range of print and electronic resources.",
+                    "• Sort and classify ideas and information for writing a variety of articles.",
+                    "• Write articles of different lengths on given issues for publication(e.g., a rap poem or jingle, to express a personal view to the class; a report for a community newspaper about a public meeting on an environmental issue affecting local neighbourhoods; an autobiography for a youth magazine, issues on gender and inclusion, web page, blog, or zine)."
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "code": "B7.4.3",
+          "name": "BUILDING AND PRESENTING KNOWLEDGE",
+          "content_standards": [
+            {
+              "code": "B7.4.3.1",
+              "description": "Research to build and present knowledge",
+              "indicators": [
+                {
+                  "code": "B7.4.3.1.1",
+                  "description": "Identify and record information from non-text sources (figures and tables), organise and present it in writing",
+                  "core_competencies": [
+                    "Communication and Collaboration",
+                    "Personal Development and Leadership",
+                    "Creativity and Innovation",
+                    "Critical Thinking and Problem-Solving",
+                    "Cultural Identity and Global Citizenship",
+                    "Digital Literacy"
+                  ],
+                  "subject_specific_practices": [
+                    "Presentation"
+                  ],
+                  "exemplars": [
+                    "• Identify and record: o source information (title, author, date etc.) o headings to help you identify the key topics o key points, examples, names, new ideas o triggers to make your notes more memorable – such as mnemonics, colour or drawings. o further reading and ideas to follow up later.",
+                    "• Identify and select key ideas.",
+                    "• Organise ideas and make connections: (Write sentences to describe simple graphical data accurately).",
+                    "• Edit/Proofread the writing for sense or meaning, and effect.",
+                    "• Record/represent writing in a flow chart, illustrations and notes in other media including ICT.",
+                    "• Describe simple graphical data in words during presentation."
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "code": "B7.5",
+      "name": "LITERATURE",
+      "sub_strands": [
+        {
+          "code": "B7.5.1",
+          "name": "NARRATIVE, DRAMA AND POETRY",
+          "content_standards": [
+            {
+              "code": "B7.5.1.1",
+              "description": "Demonstrate understanding of how various elements of literary genres contribute to meaning",
+              "indicators": [
+                {
+                  "code": "B7.5.1.1.1",
+                  "description": "Demonstrate understanding of oral literature (narratives, poetry, drama) and how the different genres contribute to meaning",
+                  "core_competencies": [
+                    "Communication and Collaboration",
+                    "Personal Development and Leadership",
+                    "Creativity and Innovation",
+                    "Critical Thinking and Problem-Solving"
+                  ],
+                  "subject_specific_practices": [
+                    "Presentation"
+                  ],
+                  "exemplars": [
+                    "• Narrative o Identify and distinguish between the types of oral narratives: folktales, myths and legends. o Write simple folktales, myths and legends.",
+                    "• Poetry o Read aloud and distinguish between the types of poetry by function (African poems such as dirges, lullabies, war and praise songs) paying attention to the rhythmic variations. o Discuss the cultural and social significance of the poems. o Write and recite poems (African poems such as dirges, lullabies, war and praise songs).",
+                    "• Drama o Read and listen to traditional drama (drama according to social function: outdooring, puberty rites, marriages, festivals and enstoolment/enskinment etc.) texts. o Distinguish types of traditional drama according to their social functions. o Determine cultural/social significance of drama. o Act or perform a traditional drama. INDICATORS AND EXEMPLARS"
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                },
+                {
+                  "code": "B7.5.1.1.2",
+                  "description": "Analyse the elements of written literature (narrative, or poetry)",
+                  "core_competencies": [
+                    "Communication and Collaboration",
+                    "Personal Development and Leadership",
+                    "Creativity and Innovation",
+                    "Critical Thinking and Problem-Solving"
+                  ],
+                  "subject_specific_practices": [
+                    "Presentation"
+                  ],
+                  "exemplars": [
+                    "• Narrative o Identify and describe the plot, setting, characters. o Compare plot, setting and characters between two texts. o Compose and read out simple narratives.",
+                    "• Drama o Identify and describe the plot, setting, characters. o Compare plot, setting and characters between two texts. o Compose and act out a simple drama.",
+                    "• Poetry o Read and distinguish between poems looking at the different types and functions. o Discuss and make connections with values in poems o Compose and perform poems illustrating values e.g. love for neighbour, respect for one another and public property etc."
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                },
+                {
+                  "code": "B7.5.1.1.3",
+                  "description": "Use basic literary devices in texts (e.g. metaphor, simile, personification, alliteration, assonance, consonance, etc.)",
+                  "core_competencies": [
+                    "Communication and Collaboration",
+                    "Personal Development and Leadership",
+                    "Creativity and Innovation",
+                    "Critical Thinking and Problem-Solving"
+                  ],
+                  "subject_specific_practices": [
+                    "Presentation"
+                  ],
+                  "exemplars": [
+                    "• Identify the use of basic literary devices in selected genres (poetry, narrative and drama).",
+                    "• Use basic literary devices in texts (e.g. metaphor, simile, personification, alliteration, assonance, consonance, etc)."
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

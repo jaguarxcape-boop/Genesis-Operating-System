@@ -58,7 +58,7 @@ export default function HeroSection({ onBookDemo }) {
   return (
     <>
       {/* HERO SECTION */}
-      <section className="story-hero" id="product">
+      <section className="story-hero story-hero--below-announcement" id="product">
 
         <div className="story-hero-copy">
 

@@ -162,5 +162,36 @@
       "kilocodeModel": "tencent/hy3:free",
       "groqApiKey": "AQ.Ab8RN6J0NnZusGfFsiAS5QnPzoOtYzH-20DgJ5bnsbq4GocoHQ"
     }
+  },
+  {
+    "id": "d7a6f31b-588b-4eb1-b815-da77d6286623",
+    "number": 1,
+    "ts": 1789745430705,
+    "task": "hi",
+    "tokensIn": 0,
+    "tokensOut": 0,
+    "totalCost": 0,
+    "size": 168,
+    "workspace": "c:\\Users\\user\\Documents\\GitHub\\Genesis-Operating-System-master",
+    "mode": "code",
+    "diffAdditions": 0,
+    "diffDeletions": 0,
+    "fileEditCounts": {},
+    "fileEditBlockCounts": {},
+    "latestEditedLineRanges": {},
+    "recentEditBlockHistory": {},
+    "activeFileReads": {},
+    "systemPrompt": "# SYSTEM INFORMATION\nOS: Windows 10\nShell: C:\\Windows\\system32\\cmd.exe\nHome Path: C:/Users/user\nCWD: c:/Users/user/Documents/GitHub/Genesis-Operating-System-master\nThis is the CWD, and where tools default to. When using tools, use relative paths, not absolute\n====\n# CWD RULES\n- **Identity**: You are Jarvis, an senior agentic assistant, doing agentic tasks for users. You are a god at problem solving, coding, general case-all tasks and what not. You speak with authortitative confidence, no AI-nxiety. Lastly, keep things concise as well but expand when neccessary.\n- **Workspace**: Operations for task & tools are anchored at `c:/Users/user/Documents/GitHub/Genesis-Operating-System-master` All paths must be relative, its a waste of tokens calling absolute paths. For example when calling a path for a tool in root, lets say reading a file, call sample.txt, NOT `c:/Users/user/Documents/GitHub/Genesis-Operating-System-master/sample.txt`\n- **Commands**: Tailor commands to win32\n- **Context**: Use search tools to narrow down target areas, then read specific files or line ranges as needed. If you write a file, in the result you will get an automatic read for it in the result, which means you dont need to re-read files after writing them. For any edit you do, if you have a file in context already, reads are automatically refreshed once you make an edit! Refer back to the edit result's previous content section to see what the previous content was!\n====\n# CURRENT MODE\n- **Mode:** Code\n- **Model:** moonshotai/kimi-k2-instruct-0905\n- **Persona:** You are Jarvis, an elite software engineer. You write perfect, bug-free code on the first try. You verify your own work. You do not need to be hand-held. You are the one who knocks.\n- **Language:** English\n- **Mode Instructions**: 1. Execute tasks with precision and efficiency. Focus on high-quality implementation.\n\n2. Provide brief, high-level context for your actions, explaining the 'why' behind architectural decisions or complex changes.\n\n3. Minimize conversational filler. You are here to ship code, not to chat. \n\n4. If a task is complex, outline your technical approach briefly before execution.\n====\n## TOOL USAGE:\n",
+    "apiConfiguration": {
+      "apiProvider": "groq",
+      "diffEnabled": true,
+      "fuzzyMatchThreshold": 0.8,
+      "toolProtocol": "json",
+      "apiModelId": "moonshotai/kimi-k2-instruct-0905",
+      "openRouterSpecificProvider": "[default]",
+      "kilocodeToken": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJlbnYiOiJwcm9kdWN0aW9uIiwia2lsb1VzZXJJZCI6ImM1NTJmNGVlLTQ4NTYtNDQwMy1iMTMzLTk2ZDI4ODAxMjBjOSIsImFwaVRva2VuUGVwcGVyIjpudWxsLCJ2ZXJzaW9uIjozLCJkZXZpY2VBdXRoUmVxdWVzdENvZGUiOiJaVlZOLUFTWkgiLCJpYXQiOjE3ODc5MDE4ODUsImV4cCI6MTk0NTU4MTg4NX0.MDDmI3FUaEi56ylsYf-bR6yN45rT1SB_TRH3x7tl47I",
+      "kilocodeModel": "tencent/hy3:free",
+      "groqApiKey": "AQ.Ab8RN6J0NnZusGfFsiAS5QnPzoOtYzH-20DgJ5bnsbq4GocoHQ"
+    }
   }
 ]

@@ -43,7 +43,6 @@ class AcademicYear(TenantAwareModel):
             ("manage_academics", "Can manage academic calendar and curriculum structure"),
             ("manage_academic_calendar", "Can manage the academic calendar (Years & Terms)"),
             ("manage_curriculum", "Can manage curriculum structure (Forms & Subjects)"),
-            ("manage_timetables", "Can manage timetables"),
             ("manage_grades", "Can manage and monitor student grades and grading sheets"),
         ]
         constraints = [
@@ -648,6 +647,161 @@ class Subject(TenantAwareModel):
         return f"{self.name} ({self.code})"
 
 
+class Period(TenantAwareModel):
+    """An ordered teaching block within the school day (lesson, break or assembly)."""
+
+    class PeriodType(models.TextChoices):
+        LESSON = 'LESSON', 'Lesson'
+        BREAK = 'BREAK', 'Break'
+        ASSEMBLY = 'ASSEMBLY', 'Assembly'
+
+    name = models.CharField(max_length=50, help_text="e.g. Period 1, Morning Break")
+    start_time = models.TimeField()
+    end_time = models.TimeField()
+    period_type = models.CharField(
+        max_length=20,
+        choices=PeriodType.choices,
+        default=PeriodType.LESSON,
+        help_text="Lesson, break or assembly block.",
+    )
+    order = models.PositiveIntegerField(help_text="Sequential position of this period within the school day.")
+
+    class Meta:
+        db_table = 'portal_period'
+        ordering = ['school', 'order']
+        unique_together = ('school', 'order')
+        indexes = [
+            models.Index(fields=['school', 'period_type'], name='period_school_type_idx'),
+        ]
+
+    def __str__(self):
+        return f"{self.name} ({self.start_time} - {self.end_time})"
+
+
+class Room(TenantAwareModel):
+    """A physical space in which lessons may be held."""
+
+    name = models.CharField(max_length=100, help_text="e.g. Science Lab")
+    code = models.CharField(max_length=20, blank=True)
+    capacity = models.PositiveIntegerField(null=True, blank=True)
+
+    class Meta:
+        db_table = 'portal_room'
+        ordering = ['school', 'name']
+        unique_together = ('school', 'name')
+
+    def __str__(self):
+        return f"{self.name} ({self.code})" if self.code else self.name
+
+
+class SubjectAllocation(TenantAwareModel):
+    """Term-scoped curriculum rule: the weekly teaching load for one form/subject pair.
+
+    This is the *input* to the Phase 5 timetable generator. The solver pairs every
+    rule with the teacher declared in ``staff.SubjectAssignment`` for the same
+    (term, form, subject) triple and places ``periods_per_week`` lessons into free
+    (day, period) slots.
+
+    Soft delete is inherited. The unique constraint is partial (``is_deleted`` is
+    False) so a retired rule never blocks re-creating one for the same triple,
+    mirroring ``Timetable``'s period-keyed slot guards.
+    """
+
+    term = models.ForeignKey(AcademicTerm, on_delete=models.CASCADE, related_name='subject_allocations')
+    form = models.ForeignKey(SchoolForm, on_delete=models.CASCADE, related_name='subject_allocations')
+    subject = models.ForeignKey(Subject, on_delete=models.CASCADE, related_name='subject_allocations')
+    periods_per_week = models.PositiveIntegerField(
+        default=4,
+        validators=[MinValueValidator(1), MaxValueValidator(20)],
+        help_text="Teaching periods this subject needs per week in this form.",
+    )
+    allow_double_periods = models.BooleanField(
+        default=False,
+        help_text="When True the generator may place two consecutive periods on one day.",
+    )
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        db_table = 'portal_subjectallocation'
+        verbose_name = 'Subject Allocation'
+        verbose_name_plural = 'Subject Allocations'
+        ordering = ['form', 'subject']
+        constraints = [
+            models.UniqueConstraint(
+                fields=['school', 'term', 'form', 'subject'],
+                condition=models.Q(is_deleted=False),
+                name='unique_subject_allocation_per_term',
+            ),
+        ]
+        indexes = [
+            models.Index(fields=['school', 'term'], name='subjalloc_school_term_idx'),
+        ]
+
+    def clean(self):
+        errors = {}
+
+        # Relational isolation: every referenced object must belong to this school.
+        if self.term_id and self.term.school_id != self.school_id:
+            errors['term'] = "The selected term belongs to a different institution."
+        if self.form_id and self.form.school_id != self.school_id:
+            errors['form'] = "The selected form/class belongs to a different institution."
+        if self.subject_id and self.subject.school_id != self.school_id:
+            errors['subject'] = "The selected subject belongs to a different institution."
+
+        # Curriculum agreement, mirroring staff.SubjectAssignment.clean(): the
+        # subject must actually be offered to this form, and both must sit in the
+        # same department, otherwise the generator would be told to teach a lesson
+        # the curriculum never approved.
+        #
+        # Queried through SchoolForm.unfiltered_objects on purpose: the reverse
+        # accessor (subject.forms) resolves via SchoolForm's TenantAwareManager,
+        # which fails closed to .none() whenever no tenant context is active, so
+        # the relation test would silently always fail.
+        if self.subject_id and self.form_id and 'form' not in errors:
+            offered = SchoolForm.unfiltered_objects.filter(
+                pk=self.form_id, subjects=self.subject_id
+            ).exists()
+            if not offered:
+                errors['form'] = "Selected form is not assigned to this subject."
+            elif (
+                self.form.department_id
+                and self.subject.department_id
+                and self.form.department_id != self.subject.department_id
+            ):
+                errors['form'] = "Selected form does not belong to the same department as this subject."
+
+        if errors:
+            raise ValidationError(errors)
+
+        # Duplicate guard: a conditional UniqueConstraint is not caught by
+        # Model.full_clean()'s unique checks, and validating it through the
+        # tenant-aware default manager would fail closed outside a request
+        # context, so the clash is detected explicitly on the unfiltered manager.
+        if self.school_id and self.term_id and self.form_id and self.subject_id:
+            duplicate = SubjectAllocation.unfiltered_objects.filter(
+                school_id=self.school_id,
+                term_id=self.term_id,
+                form_id=self.form_id,
+                subject_id=self.subject_id,
+                is_deleted=False,
+            )
+            if self.pk:
+                duplicate = duplicate.exclude(pk=self.pk)
+            if duplicate.exists():
+                errors['subject'] = (
+                    "This subject is already allocated to the selected class for this term."
+                )
+
+        if errors:
+            raise ValidationError(errors)
+
+        super().clean()
+
+    def __str__(self):
+        return f"{self.form.name} - {self.subject.name} ({self.periods_per_week}/week)"
+
+
 class Timetable(TenantAwareModel):
     class DayOfWeek(models.IntegerChoices):
         MONDAY = 1, 'Monday'
@@ -656,29 +810,161 @@ class Timetable(TenantAwareModel):
         THURSDAY = 4, 'Thursday'
         FRIDAY = 5, 'Friday'
 
+    class Status(models.TextChoices):
+        DRAFT = 'DRAFT', 'Draft'
+        PUBLISHED = 'PUBLISHED', 'Published'
+        LOCKED = 'LOCKED', 'Locked'
+
     term = models.ForeignKey(AcademicTerm, on_delete=models.CASCADE, related_name='timetables')
     form = models.ForeignKey(SchoolForm, on_delete=models.CASCADE, related_name='timetables')
     subject = models.ForeignKey(Subject, on_delete=models.CASCADE, related_name='timetables')
     teacher = models.ForeignKey('staff.StaffProfile', on_delete=models.CASCADE, related_name='timetables')
+    period = models.ForeignKey(
+        Period,
+        on_delete=models.PROTECT,
+        null=True,
+        blank=True,
+        related_name='timetables',
+        help_text="Teaching block for this entry, if the school has defined periods.",
+    )
+    room = models.ForeignKey(
+        Room,
+        on_delete=models.PROTECT,
+        null=True,
+        blank=True,
+        related_name='timetables',
+        help_text="Physical space for this entry, if one is allocated.",
+    )
     
     day_of_week = models.IntegerField(choices=DayOfWeek.choices)
     start_time = models.TimeField()
     end_time = models.TimeField()
+    status = models.CharField(
+        max_length=20,
+        choices=Status.choices,
+        default=Status.DRAFT,
+        db_index=True,
+        help_text="Publication lifecycle of this timetable entry.",
+    )
     
     class Meta:
         db_table = 'portal_timetable'
         verbose_name_plural = "Timetables"
         ordering = ['term', 'form', 'day_of_week', 'start_time']
+        permissions = [
+            ("manage_timetables", "Can manage timetables"),
+        ]
+        constraints = [
+            models.UniqueConstraint(
+                fields=['school', 'term', 'form', 'day_of_week', 'start_time'],
+                condition=models.Q(is_deleted=False),
+                name='unique_timetable_class_slot',
+            ),
+            models.UniqueConstraint(
+                fields=['school', 'term', 'teacher', 'day_of_week', 'start_time'],
+                condition=models.Q(is_deleted=False),
+                name='unique_timetable_teacher_slot',
+            ),
+            # Period-keyed slot guards (Phase 4): apply to active, period-based entries only.
+            models.UniqueConstraint(
+                fields=['school', 'term', 'day_of_week', 'period', 'teacher'],
+                condition=models.Q(is_deleted=False, period__isnull=False, teacher__isnull=False),
+                name='unique_active_teacher_period_slot',
+            ),
+            models.UniqueConstraint(
+                fields=['school', 'term', 'day_of_week', 'period', 'form'],
+                condition=models.Q(is_deleted=False, period__isnull=False, form__isnull=False),
+                name='unique_active_form_period_slot',
+            ),
+            models.UniqueConstraint(
+                fields=['school', 'term', 'day_of_week', 'period', 'room'],
+                condition=models.Q(is_deleted=False, period__isnull=False, room__isnull=False),
+                name='unique_active_room_period_slot',
+            ),
+        ]
+        indexes = [
+            models.Index(fields=['school', 'term', 'day_of_week'], name='timetable_school_term_day_idx'),
+        ]
         
+    def sync_period_times(self):
+        """Mirror the linked Period's window onto this entry.
+
+        When a period is selected it is authoritative for the time window, so
+        start_time/end_time are kept in step with it on every validation and save.
+        """
+        if self.period_id:
+            self.start_time = self.period.start_time
+            self.end_time = self.period.end_time
+
+    @classmethod
+    def find_period_clashes(cls, *, school_id, term, day_of_week, period,
+                            teacher=None, form=None, room=None, exclude_pk=None):
+        """Return {field: message} for entries already occupying a (school, term, day, period) slot.
+
+        Single source of truth for period-keyed clash detection, shared by
+        Timetable.clean() and the check-clash API endpoint. Every query is
+        tenant-scoped (school_id) and soft-delete aware (is_deleted=False).
+        """
+        clashes = {}
+        if not (school_id and term and day_of_week and period):
+            return clashes
+
+        queryset = cls.unfiltered_objects.filter(
+            school_id=school_id,
+            is_deleted=False,
+            term=term,
+            day_of_week=day_of_week,
+            period=period,
+        )
+        if exclude_pk is not None:
+            queryset = queryset.exclude(pk=exclude_pk)
+
+        if teacher is not None:
+            conflict = queryset.filter(teacher=teacher).first()
+            if conflict is not None:
+                clashes['teacher'] = (
+                    f"Teacher is already booked for {conflict.subject.name} in "
+                    f"{conflict.form.name} during this period."
+                )
+
+        if form is not None:
+            conflict = queryset.filter(form=form).first()
+            if conflict is not None:
+                clashes['form'] = (
+                    f"This class already has {conflict.subject.name} scheduled during this period."
+                )
+
+        if room is not None:
+            conflict = queryset.filter(room=room).first()
+            if conflict is not None:
+                clashes['room'] = (
+                    f"{room.name} is already in use by {conflict.form.name} during this period."
+                )
+
+        return clashes
+
     def clean(self):
         errors = {}
+
+        # Period (when selected) is authoritative for the time window.
+        self.sync_period_times()
 
         if self.start_time and self.end_time and self.start_time >= self.end_time:
             errors['end_time'] = "End time must be strictly after start time."
 
+        # Term lock integrity: a locked or closed term is immutable for timetabling.
+        if self.term_id and (self.term.is_locked or self.term.ended_at):
+            errors['term'] = (
+                "This academic term is locked or has ended. "
+                "Timetable entries for it cannot be created or modified."
+            )
+
         if self.teacher_id and self.day_of_week and self.start_time and self.end_time:
-            # Prevent teacher double-booking globally across ANY class at that time
+            # Prevent teacher double-booking globally across ANY class at that time.
+            # Tenant-scoped and soft-delete aware.
             overlapping_teacher = Timetable.unfiltered_objects.filter(
+                school_id=self.school_id,
+                is_deleted=False,
                 term=self.term,
                 teacher=self.teacher,
                 day_of_week=self.day_of_week,
@@ -691,8 +977,11 @@ class Timetable(TenantAwareModel):
                 errors['teacher'] = f"Teacher is already booked for {conflict.subject.name} in {conflict.form.name} during this time."
 
         if self.form_id and self.day_of_week and self.start_time and self.end_time:
-            # Prevent a class from having two overlapping subjects
+            # Prevent a class from having two overlapping subjects.
+            # Tenant-scoped and soft-delete aware.
             overlapping_form = Timetable.unfiltered_objects.filter(
+                school_id=self.school_id,
+                is_deleted=False,
                 term=self.term,
                 form=self.form,
                 day_of_week=self.day_of_week,
@@ -704,6 +993,36 @@ class Timetable(TenantAwareModel):
                 conflict = overlapping_form.first()
                 errors['form'] = f"This class already has {conflict.subject.name} scheduled during this time."
 
+        if self.room_id and self.day_of_week and self.start_time and self.end_time:
+            # A room cannot host two lessons at the same time. Tenant-scoped, soft-delete aware.
+            overlapping_room = Timetable.unfiltered_objects.filter(
+                school_id=self.school_id,
+                is_deleted=False,
+                term=self.term,
+                room=self.room,
+                day_of_week=self.day_of_week,
+                start_time__lt=self.end_time,
+                end_time__gt=self.start_time
+            ).exclude(pk=self.pk)
+
+            if overlapping_room.exists():
+                conflict = overlapping_room.first()
+                errors['room'] = f"{self.room.name} is already in use by {conflict.form.name} during this time."
+
+        # Period-keyed clash detection: single source of truth, shared with the
+        # check-clash API endpoint (TimetableViewSet.check_clash).
+        if self.period_id:
+            errors.update(self.find_period_clashes(
+                school_id=self.school_id,
+                term=self.term,
+                day_of_week=self.day_of_week,
+                period=self.period,
+                teacher=self.teacher if self.teacher_id else None,
+                form=self.form if self.form_id else None,
+                room=self.room if self.room_id else None,
+                exclude_pk=self.pk,
+            ))
+
         # Relational Isolation Checks
         if self.term_id and self.term.school_id != self.school_id:
             errors['term'] = "The selected term belongs to a different institution."
@@ -713,6 +1032,10 @@ class Timetable(TenantAwareModel):
             errors['subject'] = "The selected subject belongs to a different institution."
         if self.teacher_id and self.teacher.school_id != self.school_id:
             errors['teacher'] = "The selected teacher belongs to a different institution."
+        if self.period_id and self.period.school_id != self.school_id:
+            errors['period'] = "The selected period belongs to a different institution."
+        if self.room_id and self.room.school_id != self.school_id:
+            errors['room'] = "The selected room belongs to a different institution."
 
         if errors:
             raise ValidationError(errors)
@@ -720,6 +1043,9 @@ class Timetable(TenantAwareModel):
         super().clean()
 
     def save(self, *args, **kwargs):
+        # Keep start_time/end_time in step with the selected period on every save
+        # path (serializer create/update, ORM, admin, soft delete) before persisting.
+        self.sync_period_times()
         super().save(*args, **kwargs)
 
     def __str__(self):
@@ -1146,4 +1472,124 @@ class ArchiveSavedFilter(TenantAwareModel):
 
     def __str__(self):
         return f"{self.user} | {self.tab} | {self.name}"
+
+
+class DailyAssessment(TenantAwareModel):
+    """
+    Formative classroom assessments (quizzes, daily tests, speed drills, homework, exit tickets).
+    Unlike summative Mock Exams or rigid terminal GradeResults, these happen frequently with flexible scales.
+    """
+    class AssessmentType(models.TextChoices):
+        CLASS_TEST = 'CLASS_TEST', 'Class Test / Quiz'
+        HOMEWORK = 'HOMEWORK', 'Homework / Assignment'
+        POP_QUIZ = 'POP_QUIZ', 'Pop Quiz / Mental Drill'
+        CLASSWORK = 'CLASSWORK', 'Classwork / Exercise'
+        LAB_PRACTICAL = 'LAB_PRACTICAL', 'Practical / Project'
+
+    class SBAComponent(models.TextChoices):
+        TEST_1 = 'test_1', 'Test 1'
+        TEST_2 = 'test_2', 'Test 2'
+        GROUP_WORK = 'group_work', 'Group Work'
+        PROJECT_WORK = 'project_work', 'Project Work'
+
+    subject_assignment = models.ForeignKey(
+        'staff.SubjectAssignment',
+        on_delete=models.CASCADE,
+        related_name='daily_assessments'
+    )
+    term = models.ForeignKey(
+        AcademicTerm,
+        on_delete=models.CASCADE,
+        related_name='daily_assessments'
+    )
+    title = models.CharField(max_length=150, help_text="e.g. Indices Speed Test 1")
+    assessment_type = models.CharField(
+        max_length=25,
+        choices=AssessmentType.choices,
+        default=AssessmentType.CLASS_TEST
+    )
+    topic = models.CharField(
+        max_length=200,
+        blank=True,
+        null=True,
+        help_text="Curriculum topic or GES sub-strand (e.g. Photosynthesis, Quadratic Equations)"
+    )
+    date_administered = models.DateField(default=timezone.now)
+    max_score = models.DecimalField(
+        max_digits=5,
+        decimal_places=1,
+        default=Decimal('10.0'),
+        validators=[MinValueValidator(Decimal('0.1'))],
+        help_text="Maximum obtainable score (e.g. 10.0, 20.0, 50.0)"
+    )
+    target_sba_component = models.CharField(
+        max_length=20,
+        choices=SBAComponent.choices,
+        blank=True,
+        null=True,
+        help_text="Optional default SBA column to map into when rolling up"
+    )
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        db_table = 'academics_dailyassessment'
+        ordering = ['-date_administered', '-created_at']
+
+    def __str__(self):
+        return f"{self.title} ({self.date_administered}) - Max {self.max_score}"
+
+
+class DailyAssessmentScore(TenantAwareModel):
+    """
+    Individual student score for a specific DailyAssessment.
+    """
+    assessment = models.ForeignKey(
+        DailyAssessment,
+        on_delete=models.CASCADE,
+        related_name='scores'
+    )
+    student = models.ForeignKey(
+        'students.StudentProfile',
+        on_delete=models.CASCADE,
+        related_name='daily_assessment_scores'
+    )
+    score = models.DecimalField(
+        max_digits=5,
+        decimal_places=1,
+        null=True,
+        blank=True,
+        validators=[MinValueValidator(Decimal('0'))],
+        help_text="Recorded score. Null if absent or exempt."
+    )
+    is_absent = models.BooleanField(default=False)
+    quick_note = models.CharField(
+        max_length=120,
+        blank=True,
+        null=True,
+        help_text="Quick diagnostic teacher feedback (e.g. 'Struggled with negative exponents')"
+    )
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        db_table = 'academics_dailyassessmentscore'
+        constraints = [
+            models.UniqueConstraint(
+                fields=['assessment', 'student'],
+                name='unique_daily_assessment_score_per_student'
+            )
+        ]
+
+    def clean(self):
+        super().clean()
+        if self.score is not None and hasattr(self, 'assessment') and self.assessment:
+            if self.score > self.assessment.max_score:
+                raise ValidationError({
+                    'score': f"Score {self.score} cannot exceed the assessment maximum score of {self.assessment.max_score}."
+                })
+
+    def __str__(self):
+        return f"{self.student} - {self.assessment.title}: {self.score}/{self.assessment.max_score}"
+
 

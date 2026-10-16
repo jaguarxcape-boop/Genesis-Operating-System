@@ -1,0 +1,21 @@
+lessons\tests.py:96:            'lessons.views.AIService.generate_chat_json',
+lessons\tests.py:228:            'lessons.views.AIService.generate_chat_json',
+lessons\tests.py:244:            'lessons.views.AIService.generate_chat_json',
+lessons\tests.py:263:            'lessons.views.AIService.generate_chat_json',
+lessons\tests.py:310:            'lessons.views.AIService.generate_chat_json',
+lessons\tests.py:382:            'lessons.views.AIService.generate_chat_json',
+lessons\tests.py:440:            'lessons.views.AIService.generate_chat_json',
+lessons\tests.py:578:            'lessons.views.AIService.generate_chat_json',
+lessons\tests.py:603:            'lessons.views.AIService.generate_chat_json',
+lessons\tests.py:685:            'lessons.views.AIService.generate_chat_json',
+lessons\tests.py:703:            'lessons.views.AIService.generate_chat_json',
+lessons\tests.py:752:            'lessons.views.AIService.generate_chat_json', side_effect=fake_generate
+lessons\tests.py:778:            'lessons.views.AIService.generate_chat_json', side_effect=flaky
+lessons\tests.py:806:            'lessons.views.AIService.generate_chat_json', side_effect=now_fixed
+lessons\tests.py:959:        with patch('lessons.views.AIService.generate_chat_json', side_effect=fake_generate):
+lessons\tests.py:1017:            'lessons.views.AIService.generate_chat_json',
+lessons\tests.py:1416:            'lessons.views.AIService.generate_chat_json',
+lessons\tests.py:1631:            'lessons.views.AIService.generate_chat_json',
+lessons\tests.py:1657:            'lessons.views.AIService.generate_chat_json',
+lessons\tests.py:1679:            'lessons.views.AIService.generate_chat_json',
+lessons\tests.py:1700:            'lessons.views.AIService.generate_chat_json',

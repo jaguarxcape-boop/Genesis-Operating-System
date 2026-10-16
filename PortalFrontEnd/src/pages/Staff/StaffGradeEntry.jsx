@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react'
-import { useParams, useNavigate } from 'react-router-dom'
+import { useParams, useNavigate, useSearchParams } from 'react-router-dom'
 import {
   teacherGetClassStudents,
   teacherSubmitGrades,
@@ -23,10 +23,12 @@ import {
   PieChart as ChartIcon,
   Table as TableIcon,
   Camera,
-  Wand2
+  Wand2,
+  Zap
 } from 'lucide-react'
 import './StaffGradeEntry.css'
 import ClassAnalyticsTab from './components/ClassAnalyticsTab'
+import DailyAssessmentManager from './DailyAssessments/DailyAssessmentManager'
 import { useMediaQuery } from '../../hooks/useMediaQuery'
 import SmartCaptureModal from '../../components/SmartCapture/SmartCaptureModal'
 import PremiumModal from '../../components/Common/PremiumModal'
@@ -47,7 +49,9 @@ const displayScore = (value) => (
 export default function StaffGradeEntry() {
   const { assignmentId, formId } = useParams()
   const navigate = useNavigate()
+  const [searchParams] = useSearchParams()
   const activeAssignmentId = assignmentId || formId
+  const initialTab = searchParams.get('tab')?.toUpperCase() === 'DAILY' ? 'DAILY' : (searchParams.get('tab')?.toUpperCase() === 'ANALYTICS' ? 'ANALYTICS' : 'ENTRY')
 
   const [loading, setLoading] = useState(true)
   const [students, setStudents] = useState([])
@@ -64,7 +68,7 @@ export default function StaffGradeEntry() {
   const [importResult, setImportResult] = useState(null)
   const [importSuccess, setImportSuccess] = useState(false)
   const [importProgress, setImportProgress] = useState({ current: 0, total: 0 })
-  const [activeTab, setActiveTab] = useState('ENTRY') // 'ENTRY' or 'ANALYTICS'
+  const [activeTab, setActiveTab] = useState(initialTab)
   const [expandedStudents, setExpandedStudents] = useState(new Set())
   const [isSmartCaptureOpen, setIsSmartCaptureOpen] = useState(false)
   const [premiumUpsellModalOpen, setPremiumUpsellModalOpen] = useState(false)
@@ -521,7 +525,14 @@ export default function StaffGradeEntry() {
               onClick={() => setActiveTab('ENTRY')}
             >
               <TableIcon size={16} />
-              <span>Entry</span>
+              <span>Official SBA</span>
+            </button>
+            <button
+              className={`tab-btn ${activeTab === 'DAILY' ? 'active' : ''}`}
+              onClick={() => setActiveTab('DAILY')}
+            >
+              <Zap size={16} />
+              <span>Daily Tests</span>
             </button>
             <button
               className={`tab-btn ${activeTab === 'ANALYTICS' ? 'active' : ''}`}
@@ -977,6 +988,13 @@ export default function StaffGradeEntry() {
             </div>
           )}
         </>
+      ) : activeTab === 'DAILY' ? (
+        <DailyAssessmentManager
+          assignmentId={activeAssignmentId}
+          formId={formId}
+          criteria={criteria}
+          isLocked={isLocked || isWindowClosed}
+        />
       ) : (
         <ClassAnalyticsTab assignmentId={activeAssignmentId} type="SUBJECT" />
       )}

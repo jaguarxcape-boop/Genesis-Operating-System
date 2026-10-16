@@ -1,0 +1,40 @@
+# AddinyHost Forge deployment
+
+This repository deploys as one Django service. Vite builds the React app into
+`PortalFrontEnd/dist`, Django collects it, and WhiteNoise serves the resulting
+static files from the same origin.
+
+## Forge settings
+
+- Repository root: `.`
+- Python version: `3.12.3` (from `.python-version`)
+- Node.js: `22.12+` (Vite 8 also supports Node `20.19+` and `24+`)
+- Build command: `bash Website_Portal/build.sh`
+- Start command:
+
+  ```sh
+  cd Website_Portal && MALLOC_ARENA_MAX=2 PYTHONUNBUFFERED=1 gunicorn --workers 1 --threads 2 --timeout 180 --graceful-timeout 30 --max-requests 100 --max-requests-jitter 20 Website_Portal.wsgi:application --bind 0.0.0.0:${PORT:-8000}
+  ```
+
+The build script uses `npm ci` and the committed frontend lockfile. It also
+runs database migrations and initialization commands, so Forge must make the
+service's database environment variables available to the build command.
+The HTTPS proxy must set/overwrite `X-Forwarded-Proto`; Django uses that
+header to recognize HTTPS when enforcing secure redirects and cookies.
+
+## Required environment variables
+
+Set these in Forge's service environment, not in the repository:
+
+- `DJANGO_ENV=production`
+- `DJANGO_SECRET_KEY`: a random secret with at least 50 characters
+- `DATABASE_URL`: the AddinyHost PostgreSQL connection URL
+- `DJANGO_ALLOWED_HOSTS`: comma-separated hostnames, without schemes (include
+  the Forge hostname and any custom domains)
+- `DJANGO_CSRF_TRUSTED_ORIGINS`: comma-separated origins with schemes, such as
+  `https://your-forge-hostname` and `https://your-domain.example`
+
+Forge supplies `PORT`; do not hard-code it. `LOG_DATABASE_URL` is optional and
+is only needed when audit logs should use a separate PostgreSQL database.
+Because the frontend and backend share an origin, a separate frontend service
+or `CORS_ALLOWED_ORIGINS` entry is not needed for the normal deployment.

@@ -1,0 +1,742 @@
+{
+  "subject": "Mathematics",
+  "level": "Basic 3",
+  "strands": [
+    {
+      "code": "B3.1",
+      "name": "NUMBER",
+      "sub_strands": [
+        {
+          "code": "B3.1.1",
+          "name": "Counting, Representation, Cardinality & Ordinality",
+          "content_standards": [
+            {
+              "code": "B3.1.1.1",
+              "description": "Demonstrate an understanding of quantities and number names for whole numbers up to 10,000",
+              "indicators": [
+                {
+                  "code": "B3.1.1.1.1",
+                  "description": "Use number names and the counting sequence to count and estimate quantities up to 10,000.",
+                  "core_competencies": [
+                    "Problem Solving Skills",
+                    "Critical Thinking",
+                    "Justification of Ideas",
+                    "Collaborative Learning",
+                    "Personal Development and Leadership Attention to Precision"
+                  ],
+                  "exemplars": [
+                    "Skip count forwards and backwards from 0 to 10,000 by 10s, 50s 100s, 500s and 1000s starting at any point. Identify and correct errors or omissions in a skip counting sequence",
+                    "Count to tell the number of objects in given collection of objects by selecting the most appropriate of three estimates for a given collection of objects and justify the choice. E.g. 3 Represent numbers or quantities to 1000 with written numerals E.g. 4 Write number words for given multiples of ten to 9999 and for multiples of 100 to 99990"
+                  ]
+                },
+                {
+                  "code": "B3.1.1.1.2",
+                  "description": "Identify numbers in different positions around a given number in a number chart",
+                  "core_competencies": [
+                    "Problem Solving Skills",
+                    "Critical Thinking",
+                    "Justification of Ideas",
+                    "Collaborative Learning",
+                    "Personal Development and Leadership Attention to Precision"
+                  ],
+                  "exemplars": [
+                    "Display a number chart with numbers between 0 and 10,000 and have learners identify numbers in different positions around a given number. Put learners in convenient groups and give each group a number grid and have them identify numbers in different positions around a chosen number. For example, choose 34 and identify numbers above, below, to the right or to the left etc. 1204 848 1175 112 253 2418 3806 1640 4615 4909 634 2990 6320 3832 7479 4768 910 8091 9802 9007"
+                  ]
+                },
+                {
+                  "code": "B3.1.1.1.3",
+                  "description": "Describe numbers and the relationship between numbers from 0 to 10,000 in equivalent ways using the place value concept",
+                  "core_competencies": [],
+                  "exemplars": [
+                    "Demonstrate a conceptual understanding of place value of whole numbers between 100 and 10,000 by: - explaining and showing - with bundles of hundreds, tens and ones - the meaning of each digit in a given 3-digit number (when the three digits are different, as well as when two or more of the digits are the same) and representing the number in a hundreds frame - explaining why the value of a digit depends upon its placement within a numeral."
+                  ]
+                },
+                {
+                  "code": "B3.1.1.1.4",
+                  "description": "Compare and order whole numbers up to 10,000 and represent comparisons using the symbols >, <, or =.",
+                  "core_competencies": [
+                    "Problem Solving Skills",
+                    "Critical Thinking",
+                    "Justification of Ideas",
+                    "Collaborative Learning",
+                    "Attention to Precision"
+                  ],
+                  "exemplars": [
+                    "Demonstrate an understanding of how place value determines the relative size of whole numbers (between 100 and 10,000) by: - describing the relative size of two numbers (i.e., saying whether one number is a little or a lot bigger or smaller than another and justifying the answer) - identifying which of two given numbers is bigger (or smaller), explaining why using place value and representing the relationship using the symbols< and >; - putting a small group of numbers in increasing or decreasing order and justifying the order using a hundreds frame, a number line or place value; - identifying the missing numbers or errors in a section of number line from 100 to 10,000 or in a hundreds chart and justifying the answer using place value - solving word problems that involve comparing quantities to 1000 (i.e., Agbo has 230 chickens. Dzifa has 460. What can you say?)"
+                  ]
+                }
+              ]
+            },
+            {
+              "code": "B3.1.1.2",
+              "description": "Develop an understanding of positive and negative numbers",
+              "indicators": [
+                {
+                  "code": "B3.1.1.2.1",
+                  "description": "Describe situations having opposite directions or values",
+                  "core_competencies": [
+                    "Problem Solving Skills",
+                    "Critical Thinking",
+                    "Justification of Ideas",
+                    "Collaborative Learning",
+                    "Attention to Precision"
+                  ],
+                  "exemplars": [
+                    "Invite pairs of learners to play the \"opposite game\" (i.e. a learner performs an action and the partner does the opposite whilst the rest of the class serve as referees)",
+                    "Make a space down the centre of the classroom and mark with chalk cross and ask a pair to stand on the cross with their back facing. the learners then move in the opposite direction a straight line"
+                  ]
+                },
+                {
+                  "code": "B3.1.1.2.2",
+                  "description": "Use real life contexts to deduce positive and negative number representations",
+                  "core_competencies": [
+                    "Problem Solving Skills",
+                    "Critical Thinking",
+                    "Justification of Ideas",
+                    "Collaborative Learning",
+                    "Attention to Precision"
+                  ],
+                  "exemplars": [
+                    "Draw a large picture showing the sea, mountains above the sea and space below sea level. Provide pictures of items such as a fish, a whale, a boat, car, house, an octopus etc. Ask the learners where they would place each of the items on your picture. Encourage them to say \"above the sea level\" or \"below the sea level\". When all the items are stuck, discuss how high the plane might be and how low the octopus might be and so on. Introduce the \"minus\" sign to indicate under the sea level"
+                  ]
+                }
+              ]
+            },
+            {
+              "code": "B3.1.1.3",
+              "description": "Identify negative numbers up to -10",
+              "indicators": [
+                {
+                  "code": "B3.1.1.3.1",
+                  "description": "Describe situations using positive and negative values",
+                  "core_competencies": [
+                    "Problem Solving Skills",
+                    "Critical Thinking",
+                    "Justification of Ideas",
+                    "Collaborative Learning",
+                    "Attention to Precision"
+                  ],
+                  "exemplars": [
+                    "Draw a number line on the floor or any convenient place. Ask a pair to stand on the cross (centre) with their back facing. The learners then move in the opposite direction a straight line on the number line. Have learners move on the opposite direction on the number line and name the numbers as shown: Learners also build their own number line to include -10 A blank number line B4.1.1.3.2 Count forwards and backwards with positive and negative whole numbers through zero",
+                    "Display the number line, mention a number and ask learners to move/hop from the number to another number through zero."
+                  ]
+                }
+              ]
+            },
+            {
+              "code": "B3.1.2.1",
+              "description": "Develop and use standard strategies for adding and subtracting within 1000",
+              "indicators": [
+                {
+                  "code": "B3.1.2.1.1",
+                  "description": "Use standard strategy or procedure to do addition or subtraction within 1000",
+                  "core_competencies": [
+                    "Problem Solving Skills",
+                    "Critical Thinking",
+                    "Justification of Ideas",
+                    "Collaborative Learning",
+                    "Personal Development and Leadership Attention to Precision"
+                  ],
+                  "exemplars": [
+                    "Explain the purpose of a symbol like a square or an underline in a given addition or subtraction mathematics sentences with one unknown (e.g.: 227 + ☐ = 609)",
+                    "Create an addition or subtraction question with an unknown for a classmate to solve, and using either ☐ or ___ to represent the unknown",
+                    "Solve an addition or subtraction question with one unknown, using a variety of strategies and explaining the strategy used.",
+                    "Use the methods of decomposition to find the sums and difference of numbers within 1000"
+                  ]
+                }
+              ]
+            },
+            {
+              "code": "B3.1.2.2",
+              "description": "Demonstrate an understanding of the relationship between addition and subtraction",
+              "indicators": [
+                {
+                  "code": "B3.1.2.2.1",
+                  "description": "Use the concept of \"equal to\" and \"not equal to\"",
+                  "core_competencies": [
+                    "Problem Solving Skills",
+                    "Critical Thinking",
+                    "Justification of Ideas",
+                    "Collaborative Learning",
+                    "Personal Development and Leadership Attention to Precision"
+                  ],
+                  "exemplars": [
+                    "Explain that “≠” means “not the same as” or “not equal to” learners construct two sets that are not equal, explaining why they are not equal and recording the relationship using the symbol ≠ (e.g., ≠ ); - Change two given sets, equal in size, to create sets that are not equal (e.g., change = to ≠ ), explain the changes made and why - learners determine whether two sides of a given number sentence are equal or not and using the appropriate symbol to represent the relationship (e.g., 160 ≠ 80 + 50)"
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "code": "B3.1.2",
+          "name": "Number Operations (Addition, Subtraction, Multiplication and Division)",
+          "content_standards": [
+            {
+              "code": "B3.1.2.3",
+              "description": "Develop and use strategies for mentally computing basic addition and subtraction facts within 100",
+              "indicators": [
+                {
+                  "code": "B3.1.2.3.1",
+                  "description": "Use strategies to mentally add and subtract whole numbers within 100 E.g. 1 Use strategies studied in B1 and B2 (counting up, counting down, making doubles, making doubles plus or minus 1 or 2, making 10s, rearranging order of additions to make friendlier combinations, converting a subtraction into an addition and solving the addition) to demonstrate mastery of basic addition facts to 18 (and related subtraction facts) E.g.2 Make doubles when both numbers are close to doubles or when one number is close to the double of the other by: - decomposing one of the numbers to create doubles (e.g. when adding 25 + 26, think 25 + 25 + 1) or - shifting a quantity from one number to the other to create doubles (e.g., when adding 24 + 26, think 25 + 25, or when adding 69 + 23, think 70 + 22) E.g. 3 Make 10s when one number is close to 10 or to multiples of 10 by shifting a quantity from one number to the other to create a multiple of 10 (e.g. for example, instead of 28 + 47, think 30 + 45, which is the equivalent of moving 2 from 47 to 28 or think 25 + 50, which is the equivalent of moving 3 from 28 to 45)",
+                  "core_competencies": [
+                    "Problem Solving Skills",
+                    "Critical Thinking",
+                    "Justification of Ideas",
+                    "Collaborative learning, Attention to Precision"
+                  ],
+                  "exemplars": []
+                }
+              ]
+            },
+            {
+              "code": "B3.1.2.4",
+              "description": "Develop and apply personal and standard strategies for adding and subtracting within 1000",
+              "indicators": [
+                {
+                  "code": "B3.1.2.4.1",
+                  "description": "Use a variety of personal strategies for adding within 1000 E.g. 1 Use objects (groups of 100s, 10s and ones) or drawings to model addition and subtraction of 1 to 3 digit numbers (with answers to 1000) and record the process symbolically, with and without a 100s frame. Addition frame Hundreds Tens Ones +",
+                  "core_competencies": [
+                    "Problem Solving Skills",
+                    "Critical Thinking",
+                    "Justification of Ideas",
+                    "Collaborative Learning",
+                    "Personal Development and Leadership Attention to Precision"
+                  ],
+                  "exemplars": []
+                },
+                {
+                  "code": "B3.1.2.4.2",
+                  "description": "Use a variety of personal and standard strategies to solve different types of subtraction and addition equations and problems with missing numbers in all positions",
+                  "core_competencies": [
+                    "Problem Solving Skills",
+                    "Critical Thinking",
+                    "Justification of Ideas",
+                    "Collaborative Learning",
+                    "Personal Development and Leadership Attention to Precision"
+                  ],
+                  "exemplars": [
+                    "Splitting or partial sums, or adding 100s together first, then 10s together, then 1s, and then adding those partial sums together (see example of 168 + 384 to right)"
+                  ]
+                },
+                {
+                  "code": "B3.1.2.4.3",
+                  "description": "Develop and explain estimation strategies to estimate the solution for a given word problem involving addition or subtraction sums up to 1000",
+                  "core_competencies": [
+                    "Problem Solving Skills",
+                    "Critical Thinking",
+                    "Justification of Ideas",
+                    "Collaborative Learning",
+                    "Personal Development and Leadership Attention to Precision"
+                  ],
+                  "exemplars": [
+                    "To estimate the sum of 430 + 561, use 400 + 500. The sum must be close to 900; to estimate the different of 660 and 430, use 600 and 400 or 700 and 400. The difference must be close to 200 or 300.)"
+                  ]
+                },
+                {
+                  "code": "B3.1.2.4.4",
+                  "description": "Show an understanding of the property of commutativity",
+                  "core_competencies": [
+                    "Problem Solving Skills",
+                    "Critical Thinking",
+                    "Justification of Ideas",
+                    "Collaborative Learning",
+                    "Personal Development and Leadership Attention to Precision"
+                  ],
+                  "exemplars": [
+                    "Give addition problems and have learners interchange the position of the addends and solve. for example 236 + 453 = and 453 + 236 ="
+                  ]
+                }
+              ]
+            },
+            {
+              "code": "B3.1.2.5",
+              "description": "Demonstrate an understanding of multiplication up to 5 × 5",
+              "indicators": [
+                {
+                  "code": "B3.1.2.5.1",
+                  "description": "Represent and explain multiplication using equal groupings Learners make formation of sets of equal object from a given quantity. For example with 12 straws Learners make groupings such as: Problem Solving Skills; Critical Thinking; Justification of Ideas; Collaborative Learning; Personal Development and Leadership Attention to Precision 3 𝑔𝑟𝑜𝑢𝑝𝑠 𝑜𝑓 4 ⇒3 × 4 4 𝑔𝑟𝑜𝑢𝑝𝑠 𝑜𝑓 3 ⇒4 × 3 2 𝑔𝑟𝑜𝑢𝑝𝑠 𝑜𝑓 6 ⇒2 × 6",
+                  "core_competencies": [],
+                  "exemplars": []
+                },
+                {
+                  "code": "B3.1.2.5.2",
+                  "description": "Represent and explain multiplication using rectangular arrays",
+                  "core_competencies": [],
+                  "exemplars": [
+                    "To find 2 × 3 = ? Learners arrange 2 straws vertically (legs) and put across it with 3 horizontal ones (arms). Learners count the number of intersections.",
+                    "Learners model different multiplication sentences. Learners mention the number of dots (intersections) for other learners to model fence."
+                  ]
+                }
+              ]
+            },
+            {
+              "code": "B3.1.2.6",
+              "description": "Demonstrate an understanding of division as sharing, grouping, and inverse of multiplication",
+              "indicators": [
+                {
+                  "code": "B3.1.2.6.1",
+                  "description": "Use concrete and pictorial representations to explain division as equal sharing or partitioning equally into given groups and finding how many are in each group",
+                  "core_competencies": [
+                    "Problem Solving Skills",
+                    "Critical Thinking",
+                    "Justification of Ideas",
+                    "Collaborative Learning",
+                    "Personal Development and Leadership Attention to Precision"
+                  ],
+                  "exemplars": [
+                    "Give a quantity of straws (e.g. 12) and invite 4 learners to share equally among themselves by picking one at a time in turns until all straws are finished and then asking each learner to count and tell the number of straws they received."
+                  ]
+                },
+                {
+                  "code": "B3.1.2.6.2",
+                  "description": "Use concrete and pictorial representations to explain division as repeated subtraction or determining the number of times given equal groups can be obtained in (i.e. goes into or can be subtracted from) a given number E.g. 1 Give a quantity of straws (e.g. 12) and have learners make equal groups formation of 3 straws in each group and then have learners count the number of equal groups formed.",
+                  "core_competencies": [
+                    "Problem Solving Skills",
+                    "Critical Thinking",
+                    "Justification of Ideas",
+                    "Collaborative Learning",
+                    "Personal Development and Leadership Attention to Precision"
+                  ],
+                  "exemplars": []
+                },
+                {
+                  "code": "B3.1.2.6.3",
+                  "description": "Use concrete and pictorial representation to explain division as inverse of multiplication E.g. 1 Explain that division can be carried out as an inverse of multiplication by the following process: For example, to solve 12 ÷ 3. Write: 12 ÷ 3 = What? Which means 3 × What? = 12 Learners use the multiplication chart to identify the number which multiplies 3 to obtain 12 Learners choose the number as the answer to the problem That is 12 ÷ 3 = 4",
+                  "core_competencies": [
+                    "Problem Solving Skills",
+                    "Critical Thinking",
+                    "Justification of Ideas",
+                    "Collaborative Learning",
+                    "Personal Development and Leadership Attention to Precision"
+                  ],
+                  "exemplars": []
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "code": "B3.1.3",
+          "name": "Fractions",
+          "content_standards": [
+            {
+              "code": "B3.1.3.1",
+              "description": "Develop an understanding of fractions using concrete and pictorial representations and write fractions in words and symbols",
+              "indicators": [
+                {
+                  "code": "B3.1.3.1.1",
+                  "description": "Understand a unit fraction by explaining the fraction 𝒇 as the quantity obtained by taking 1 part when a whole is partitioned into f equal parts and that a 𝟏 𝟏 fraction 𝒇 is the quantity obtained by taking parts of the 𝒇 size",
+                  "core_competencies": [
+                    "Problem Solving skills",
+                    "Critical Thinking",
+                    "Justification of Ideas",
+                    "Collaborative learning",
+                    "Personal Development and Leadership Attention to Precision"
+                  ],
+                  "exemplars": [
+                    "Use several pictorial representations (or card cut outs) to introduce unit fractions like half, thirds, fifths, tenths, etc. and ask learners to identify the fractions A, B, C, D, and E",
+                    "Introduce the fraction notation by explaining the fraction one-half as the quantity obtained by taking 1 part when a whole is partitioned into 2 equal parts and is represented by ask learners to write symbols for the fractions A, B, C, D, and E",
+                    "Ask learners to match pictorial representations of fractions to their symbols"
+                  ]
+                },
+                {
+                  "code": "B3.1.3.1.2",
+                  "description": "Understand, explain and demonstrate that fractions can be used to represent parts of a group of objects, point on a line, or distances on a number line [Read and write fractions using words and symbols. (E.g. one-half, two halves, thirds, fifths etc.)]",
+                  "core_competencies": [
+                    "Problem Solving Skills",
+                    "Critical Thinking",
+                    "Justification of Ideas",
+                    "Collaborative Learning",
+                    "Personal Development and Leadership Attention to Precision"
+                  ],
+                  "exemplars": [
+                    "Use concrete objects and pictorial representations to explain the fraction half as the quantity obtained by taking 1 part when a group of object is partitioned into two equal parts.",
+                    "Ask learners to colour given fractions of given groups of object or match fractions to given groups of objects"
+                  ]
+                },
+                {
+                  "code": "B3.1.3.1.3",
+                  "description": "Compare and order unit fractions and fractions with like denominators by using concrete models, pictorial representations and number line. 3",
+                  "core_competencies": [
+                    "Problem Solving Skills",
+                    "Critical Thinking Abilities",
+                    "Justification of Ideas",
+                    "Collaborative Learning",
+                    "Attention to Precision",
+                    "Look for Patterns and Relationships"
+                  ],
+                  "exemplars": [
+                    "Use pictorial representations to compare pairs of fractions. Which is larger, 8 and 3 2 5 Arrange from smallest to largest 6, 3 and 6 3 1",
+                    "Use fraction charts to compare pairs of fractions. Which is larger, 8 and 4 ? Arrange 3 2 5 from smallest to largest 6, 3 and 6"
+                  ]
+                }
+              ]
+            },
+            {
+              "code": "B3.1.4.1",
+              "description": "Determine the value of coins and notes in order to solve monetary transactions",
+              "indicators": [
+                {
+                  "code": "B3.1.4.1.1",
+                  "description": "Use different denominations of money (1,2, 5, 10, 20, 50 cedis notes an pesewas coins) to buy and give change",
+                  "core_competencies": [
+                    "Problem Solving Skills",
+                    "Critical Thinking Abilities",
+                    "Justification of Ideas",
+                    "Collaborative learning",
+                    "Attention to Precision",
+                    "Look for Patterns and Relationships"
+                  ],
+                  "exemplars": [
+                    "Solve word problems involving money including 1,2, 5, 10 and 20 cedi denominations and giving change Display a chart with items and their prices as in the example below Ask learners to copy and complete the table (based on items and their prices in the picture and find the change to receive in each case Shopping money Items to buy Change to receive 1. GH¢100 3 shirts 2. GH¢50 4 books 3. GH¢5 8 pencils 4. GH¢10 4 bottles coca cola"
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "code": "B3.2",
+      "name": "ALGEBRA",
+      "sub_strands": [
+        {
+          "code": "B3.2.1",
+          "name": "Patterns and Relationship",
+          "content_standards": [
+            {
+              "code": "B3.2.1.1",
+              "description": "Recognise, create, extend, describe, and use patterns and rules to solve mathematical tasks",
+              "indicators": [
+                {
+                  "code": "B3.2.1.1.1",
+                  "description": "Demonstrate an understanding of increasing and decreasing patterns by extending the next two or three terms and identifying errors or missing elements E.g. 1 Identify the pattern rule used to create more complex increasing or decreasing pattern and extend the pattern for the next 2 or 3 terms e.g. - 3, 6, 9, 12, 15… - the rule is “add 3 or take 3 steps forward or - 30, 27, 24, 21, 18 … - the rule is take 3 steps backwards or subtract 3) E.g. 2 Create a pattern for a given pattern rule (e.g., create a pattern for the rule “add 10”) E.g. 3 Identify errors or missing elements in an increasing or decreasing pattern and justify the answer e.g. - 5, 10, 20, 25, 30 … or - 45, 40, 35, 30, __, 20 … E.g. 4 Locate and describe increasing or decreasing patterns in a 100s chart (horizontal, vertical, diagonal patterns, etc.)",
+                  "core_competencies": [
+                    "Problem Solving Skills",
+                    "Critical Thinking Abilities",
+                    "Justification of Ideas",
+                    "Collaborative Learning",
+                    "Attention to Precision",
+                    "Look for Patterns and Relationships"
+                  ],
+                  "exemplars": []
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "code": "B3.3",
+      "name": "Geometry and Measurement",
+      "sub_strands": [
+        {
+          "code": "B3.3.1",
+          "name": "2D & 3D Shapes",
+          "content_standards": [
+            {
+              "code": "B3.3.1.1",
+              "description": "Analyse the relationships among and between 2-D shapes and 3-D objects according to a variety of attributes, including measurement",
+              "indicators": [
+                {
+                  "code": "B3.3.1.1.1",
+                  "description": "Describe 3D objects according to the shape of the faces, the number of edges and vertices. Sort regular and irregular polygons including triangles, quadrilaterals, pentagons, heptagons according to the number of sides",
+                  "core_competencies": [
+                    "Problem Solving Skills",
+                    "Critical Thinking Abilities",
+                    "Justification of Ideas",
+                    "Collaborative learning",
+                    "Attention to Precision",
+                    "Look for Patterns and Relationships"
+                  ],
+                  "exemplars": [
+                    "Identify a variety of 3D shapes (cubes, spheres, cones, cylinders, pyramids and prisms) by: - identifying and counting the faces, edges and vertices: - describing the shape of the faces - constructing a skeleton of an object and describing the relationship between the skeleton and the object",
+                    "Sort a collection of 3D objects according to the number/nature of faces, number of edges or number of vertices and describe sorting rule used",
+                    "Identify regular and irregular 2D shapes (triangles, rhombus, rectangles, squares,"
+                  ]
+                },
+                {
+                  "code": "B3.3.1.1.2",
+                  "description": "Draw and identify angles",
+                  "core_competencies": [
+                    "Problem Solving Skills",
+                    "Critical Thinking Abilities",
+                    "Justification of Ideas",
+                    "Collaborative learning",
+                    "Attention to Precision",
+                    "Look for Patterns and Relationships"
+                  ],
+                  "exemplars": [
+                    "Sort 2D shapes into larger categories (e.g. rhombuses, rectangles and squares are all four-sided shapes.) according to a common, shared attribute and justify sorting; Draw examples of shapes that belong to and those that do not belong to given category",
+                    "Measure the sides of a given polygon; Draw a polygon with given sides"
+                  ]
+                },
+                {
+                  "code": "B3.3.1.1.3",
+                  "description": "Use cut-out paper as a square corner to determine angles which are right angles and angles which are not right angles",
+                  "core_competencies": [
+                    "Problem solving skills",
+                    "Critical Thinking",
+                    "Justification of Ideas",
+                    "Collaborative learning",
+                    "Personal Development and Leadership Attention to Precision"
+                  ],
+                  "exemplars": [
+                    "Identify polygons with square corners and those without square corners in and around their environment using cut-out papers"
+                  ]
+                },
+                {
+                  "code": "B3.3.1.1.4",
+                  "description": "Use attributes to recognize rhombuses, parallelograms, trapezoids, rectangles, and squares as examples of quadrilaterals and draw examples of quadrilaterals that do not belong to any of these subcategories",
+                  "core_competencies": [
+                    "Problem solving skills",
+                    "Critical Thinking",
+                    "Justification of Ideas",
+                    "Collaborative learning",
+                    "Personal Development and Leadership Attention to Precision"
+                  ],
+                  "exemplars": [
+                    "Give cut-out shapes of different types of quadrilaterals and have learners examine their features. Learners discuss the characteristics and regroup them as rhombuses, parallelograms, trapezoids, rectangles, and squares and draw these quadrilaterals"
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "code": "B3.3.2",
+          "name": "Position/ Transformation",
+          "content_standards": [
+            {
+              "code": "B3.3.2.1",
+              "description": "Demonstrate that the length of an object does not change with its placement or direction",
+              "indicators": [
+                {
+                  "code": "B3.3.2.1.1",
+                  "description": "Represent whole numbers as distances from any given location on a number line.",
+                  "core_competencies": [
+                    "Problem solving skills",
+                    "Critical Thinking",
+                    "Justification of Ideas",
+                    "Collaborative learning",
+                    "Attention to Precision"
+                  ],
+                  "exemplars": [
+                    "Learners draw the number line, place rod A on different number points and count the number of unit intervals it covers in order to determine its length. Do same to rods B, C and D."
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "code": "B3.3.3",
+          "name": "Measurement – Length, Mass, Time",
+          "content_standards": [
+            {
+              "code": "B3.3.3.1",
+              "description": "Demonstrate an understanding of a metre and centimetre (cm, m) units for measuring length",
+              "indicators": [
+                {
+                  "code": "B3.3.3.1.1",
+                  "description": "Model and describe the relationship between the units metre and centimetre",
+                  "core_competencies": [
+                    "Problem Solving Skills",
+                    "Critical Thinking Abilities",
+                    "Justification of Ideas",
+                    "Collaborative Learning",
+                    "Attention to Precision",
+                    "Look for Patterns and Relationships"
+                  ],
+                  "exemplars": [
+                    "Guide learners to study the calibration on the tape measure, metre rule and ruler",
+                    "Identify objects that measure approximately 1 cm or 1m; Estimating the length of given objects using these base objects as a reference point or point of comparison",
+                    "Identify the appropriate standard unit (cm or m) for measuring the length of a given object",
+                    "Estimate, then measure, using a ruler and recording the length and width of 2 D shapes or the length, width and height of given 3D objects",
+                    "Draw a line segment of a given length with a ruler, grid paper etc.",
+                    "Demonstrate the relationship between 100 cm and 1 m using concrete materials"
+                  ]
+                },
+                {
+                  "code": "B3.3.3.1.2",
+                  "description": "Select and justify referents for metre and centimetre",
+                  "core_competencies": [],
+                  "exemplars": [
+                    "Make or show a list of items in the learners environment and have learners select and justify the choice of referents for measuring the length of the item mentioned"
+                  ]
+                },
+                {
+                  "code": "B3.3.3.1.3",
+                  "description": "Estimate lengths, heights and perimeter of regular and irregular shapes using referents and verify by measuring, using a ruler or tape.",
+                  "core_competencies": [
+                    "Problem solving skills",
+                    "Critical Thinking Abilities",
+                    "Justification of Ideas",
+                    "Collaborative learning",
+                    "Attention to Precision"
+                  ],
+                  "exemplars": [
+                    "Measure and record the perimeter of a given regular or irregular shape and explain the strategy used",
+                    "Construct shapes for a given perimeter (cm or m); Construct more than one shape for the same given perimeter to demonstrate that many shapes are possible for a given perimeter",
+                    "Estimate the perimeter of a given shape (cm, m) using personal reference points for length, then measure to assess the accuracy of the estimation"
+                  ]
+                }
+              ]
+            },
+            {
+              "code": "B3.3.3.2",
+              "description": "Demonstrate an understanding of kilogram and gram (Kg, g) unit for measuring mass and millitre and litre (ml, l) for measuring capacity",
+              "indicators": [
+                {
+                  "code": "B3.3.3.2.1",
+                  "description": "Model and describe the relationship between the units Kilogram and gram as well as litres and millilitres",
+                  "core_competencies": [
+                    "Problem Solving Skills",
+                    "Critical Thinking Abilities",
+                    "Justification of Ideas",
+                    "Collaborative Learning",
+                    "Attention to Precision"
+                  ],
+                  "exemplars": [
+                    "Identify objects that weigh approximately 1 g or 1 kilogram (or that hold 1 ml or 1 l). Estimating the mass, or capacity of given objects using these objects as a reference point or point of comparison",
+                    "Identify the appropriate standard unit (g or Kg; ml or l;) for measuring the mass or capacity of a given object",
+                    "Estimate, then measure, using a scale (or graduated cylinder) and recording the mass (capacity) of common, everyday objects to the nearest g or kg (or ml or l).",
+                    "Explain the relationship between 1000 g and 1 kg using a model or balance or between 1000 ml and 1 l using a graduated cylinder"
+                  ]
+                },
+                {
+                  "code": "B3.3.3.2.2",
+                  "description": "Estimate masses and volumes using referents and verify by measuring, using a pan balance and weights, calibrated measuring cans.",
+                  "core_competencies": [
+                    "Problem Solving Skills",
+                    "Critical Thinking Abilities",
+                    "Justification of Ideas",
+                    "Collaborative learning",
+                    "Attention to Precision"
+                  ],
+                  "exemplars": [
+                    "Bring to class a collection of different types of objects and have learners estimate their weights or volumes using direct or indirect comparisons and then later verify the estimate by using standard measuring tools"
+                  ]
+                }
+              ]
+            },
+            {
+              "code": "B3.3.3.3",
+              "description": "Demonstrate an understanding of time taken by events in days, weeks and months",
+              "indicators": [
+                {
+                  "code": "B3.3.3.3.1",
+                  "description": "Use arbitrary units to measure time taken to complete simple events",
+                  "core_competencies": [
+                    "Problem Solving Skills",
+                    "Critical Thinking Abilities",
+                    "Justification of Ideas",
+                    "Collaborative Learning",
+                    "Attention to Precision",
+                    "Look for Patterns and Relationships"
+                  ],
+                  "exemplars": [
+                    "Identifying personal referents for minutes or hours (i.e., 10 minutes is about the time it takes to…or 3 hours is about the time it takes to…)",
+                    "Identifying activities that can or cannot be accomplished in minutes, hours, days, months and years",
+                    "Ask learners to time, using watches or clock and tell how much time (in minute and seconds) it would take to iv. walk round the school building; v. walk to the nearest house to the school; vi. walk to the nearest toilet; etc.",
+                    "Give learners the start and end times of events and ask to determine the duration of the event",
+                    "Complete the table Sporting event Start Finish How long? Ampe 10.30 a.m. 10.45 a.m. Netball 9.00 a.m. 10.00 a.m. Basket ball 2.00 p.m. 3.50 p.m. Football 3.30 p.m. 5.00 p.m."
+                  ]
+                },
+                {
+                  "code": "B3.3.3.3.2",
+                  "description": "Read dates on the calendar, order dates of events and count days, weeks, months and years taken by given events",
+                  "core_competencies": [
+                    "Problem solving skills",
+                    "Critical Thinking Abilities",
+                    "Justification of Ideas",
+                    "Collaborative learning",
+                    "Attention to Precision",
+                    "Look for Patterns and Relationships"
+                  ],
+                  "exemplars": [
+                    "Ask learners to say the rhyme “Thirty-days has September” 30 days has September, April, June, and November. All the rest have 31, Except for February alone, which has 28 days clear, and 29 in each leap year.",
+                    "Use the calendar to do the following: - Identify or read the day of the week and the month of the year for a given calendar date. - Identify the day (or month) that comes before or after a given day (or month) - Name, order and count the days in a week and the months in a year, - Identify certain events and when they occur within the year (Christmas, Easter, local festivals, leap years, FIFA world cup etc.)"
+                  ]
+                },
+                {
+                  "code": "B3.3.3.3.3",
+                  "description": "Relate the number of seconds to a minute, minutes to an hour and days to a month in a problem-solving context",
+                  "core_competencies": [
+                    "Problem Solving Skills",
+                    "Critical Thinking Abilities",
+                    "Justification of Ideas",
+                    "Collaborative Learning",
+                    "Attention to Precision",
+                    "Look for Patterns and Relationships"
+                  ],
+                  "exemplars": [
+                    "Develop understanding of the 60 seconds one minute; 60 minutes one hour; 24 hours one day; 7 days one week 52 weeks one year; 12 months one year relationship between seconds, minutes, hours, days and months. Ask learners to say the rhyme on units of time (in the box)",
+                    "Solving problems requiring an understanding of number of seconds in a minute, the number of minutes in an hour and the number of days in a month"
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "code": "B3.4",
+      "name": "Data",
+      "sub_strands": [
+        {
+          "code": "B3.4.1",
+          "name": "Data Collection, Organisation, Presentation, Interpretation and Analysis",
+          "content_standards": [
+            {
+              "code": "B3.4.1.1",
+              "description": "Collect first-hand data and organise it using tallies, checkmarks, charts, lists or line plots to answer and pose questions",
+              "indicators": [
+                {
+                  "code": "B3.4.1.1.1",
+                  "description": "Gather and record Data",
+                  "core_competencies": [
+                    "Problem solving skills",
+                    "Critical Thinking Abilities",
+                    "Justification of Ideas",
+                    "Collaborative Learning",
+                    "Attention to Precision"
+                  ],
+                  "exemplars": [
+                    "Use tallies, checkmarks, charts, lists or tables to collect and organize data to answer a question",
+                    "Use tallies, checkmarks, charts, lists or tables to answer questions, and justify the answers, based on the organised data"
+                  ]
+                }
+              ]
+            },
+            {
+              "code": "B3.4.1.2",
+              "description": "Construct and interpret concrete graphs and pictographs to solve problems",
+              "indicators": [
+                {
+                  "code": "B3.4.1.2.1",
+                  "description": "Draw and interpret concrete graphs and pictographs to solve problems",
+                  "core_competencies": [
+                    "Problem solving skills",
+                    "Critical Thinking Abilities",
+                    "Justification of Ideas",
+                    "Collaborative learning",
+                    "Attention to Precision"
+                  ],
+                  "exemplars": [
+                    "Identify common features of bar graphs that use one-to-many correspondence and use that understanding to create concrete graphs or pictographs, complete with title, labeled axes, key or legend, to represent data collected (up to 3 categories of data)",
+                    "Using a one-to-many correspondence solve simple problems (how many altogether, comparing, or take apart problems) requiring interpretation of one-to- many bar graphs (up to 3 categories of data)"
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

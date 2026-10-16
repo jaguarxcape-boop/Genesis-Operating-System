@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>shot</title>
+<style>html, body { margin: 0; padding: 0; background: #020617; } iframe { border: 0; display: block; }</style>
+</head>
+<body>
+<script>
+  var m = /w=(\d+)/.exec(location.search) || [0, '425'];
+  var w = parseInt(m[1], 10);
+  var hm = /h=(\d+)/.exec(location.search) || [0, '2400'];
+  var h = parseInt(hm[1], 10);
+  var ym = /y=(\d+)/.exec(location.search) || [0, '0'];
+  var y = parseInt(ym[1], 10);
+  document.write('<iframe src="index.html?noprobe" width="' + w + '" height="' + h + '" style="margin-top:-' + y + 'px"></iframe>');
+</script>
+</body>
+</html>

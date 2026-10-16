@@ -394,6 +394,7 @@
   color: var(--text-secondary);
 }
 
+
 .chart-toggles {
   display: flex;
   gap: 0.5rem;
@@ -585,4 +586,3 @@
   box-shadow: 0 2px 10px rgba(234, 179, 8, 0.1);
   backdrop-filter: blur(4px);
 }
-

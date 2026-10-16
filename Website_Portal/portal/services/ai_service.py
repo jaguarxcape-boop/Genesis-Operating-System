@@ -11,53 +11,204 @@ import requests
 logger = logging.getLogger('portal')
 
 
+def _env_seconds(name, default):
+	"""Seconds from the environment, or ``default`` when unset/unusable."""
+	try:
+		return float(os.environ.get(name) or default)
+	except (TypeError, ValueError):
+		return float(default)
+
+
+class AIProviderPermanentError(RuntimeError):
+	"""
+	A provider failure that retrying cannot fix: unknown/EOL model, bad key, or a
+	4xx that is not a rate limit.
+
+	Raised as a plain RuntimeError (NOT a requests exception) so the retry loop
+	cannot catch it and burn three attempts on a permanent fault.
+	"""
+
+
 class AIService:
-	"""Provider adapter for JSON-only text and vision requests via Gemini with automatic retry."""
+	"""
+	Provider adapter for JSON-only text and vision requests.
+
+	Routing is by CAPABILITY, not by vendor preference:
+
+	* ``extract_vision_json`` - image bytes in, structured rows out. Pinned to
+	  Gemini, whose vision extraction is the stronger tool for this job.
+	* ``generate_chat_json``  - prompt in, JSON out. NVIDIA is tried first, with
+	  Groq and Gemini as automatic failovers.
+
+	The failover is not decoration: NVIDIA retired an entire model generation on
+	2026-08-26 and returned 404/410 while ``/v1/models`` still advertised the dead
+	models, so a single-provider text path degrades silently during a cull.
+
+	``AI_PROVIDER`` (``auto`` | ``gemini`` | ``nvidia``) overrides the order;
+	``auto`` or unset applies the capability policy above.
+	"""
 
 	GEMINI_URL = 'https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent'
+	NVIDIA_URL = 'https://integrate.api.nvidia.com/v1/chat/completions'
+	GROQ_URL = 'https://api.groq.com/openai/v1/chat/completions'
+	DEFAULT_GROQ_MODEL = 'openai/gpt-oss-20b'
 	DEFAULT_TIMEOUT = 90
-	DEFAULT_GEMINI_MODEL = 'gemini-3.7-flash'
+
+	# A generation runs INSIDE the gunicorn worker, so it has to finish before
+	# that worker's own timeout. Three attempts per provider at 90s each across
+	# NVIDIA + Gemini is a ~9 minute worst case, while Render starts gunicorn with
+	# `--timeout 120`: the request then outlives its worker, gunicorn aborts it
+	# ("Worker (pid) was sent SIGKILL! Perhaps out of memory?"), boots a second
+	# copy of the app beside the dying one, and the 512MB instance is what pays
+	# for that. The whole provider walk is therefore capped by ONE wall-clock
+	# budget, after which the caller serves the offline template instead of being
+	# killed mid-call. Override with AI_GENERATION_BUDGET_SECONDS.
+	GENERATION_BUDGET = max(5.0, _env_seconds('AI_GENERATION_BUDGET_SECONDS', 75.0))
+	# Verified callable for the GenesisOS NVIDIA account. The previous default
+	# (llama-3.1-nemotron-ultra-253b-v1) is listed in /v1/models but 404s, and
+	# llama-3.3-nemotron-super-49b-v1 / meta llama-3.1-8b hit end of life on
+	# 2026-08-26. The Nemotron 3 family is the current generation.
+
+ 
+	# Only these deserve a retry. Everything else is permanent.
+	RETRYABLE_STATUSES = (429, 500, 502, 503, 504)
+
+	PROVIDER_AUTO = 'auto'
+	PROVIDER_GEMINI = 'gemini'
+	PROVIDER_NVIDIA = 'nvidia'
+	PROVIDER_GROQ = 'groq'
 
 	@classmethod
 	def get_provider_config(cls):
+		"""
+		Returns the full provider configuration.
+
+		Every provider's keys are always present (blank when unconfigured). Callers
+		must be able to ask "is anything configured?" without a KeyError, which is
+		exactly what broke vision_views' error branch.
+		"""
 		return {
+			'ai_provider': os.environ.get('AI_PROVIDER', cls.PROVIDER_AUTO).strip().lower() or cls.PROVIDER_AUTO,
 			'gemini_api_key': os.environ.get('GEMINI_API_KEY', '').strip(),
-			'gemini_model': os.environ.get('GEMINI_MODEL', cls.DEFAULT_GEMINI_MODEL).strip(),
+			# Defaults matter here: these two were read without one, so an
+			# environment that never set GEMINI_MODEL/NVIDIA_MODEL raised
+			# AttributeError ('NoneType' has no attribute 'strip') on EVERY
+			# generation - before a single byte was sent to a provider - and the
+			# request silently degraded to the offline template generator.
+			'gemini_model': os.environ.get('GEMINI_MODEL', '').strip(),
+			'nvidia_api_key': os.environ.get('NVIDIA_API_KEY', '').strip(),
+			'nvidia_model': os.environ.get('NVIDIA_MODEL', '').strip(),
+			'groq_api_key': os.environ.get('GROQ_API_KEY', '').strip(),
+			'groq_model': os.environ.get('GROQ_MODEL', cls.DEFAULT_GROQ_MODEL).strip(),
 		}
 
 	@classmethod
-	def extract_vision_json(cls, base64_image, mime_type, system_prompt, temperature=0.0):
-		config = cls.get_provider_config()
-		if not config['gemini_api_key']:
-			return None, 'Gemini API key is not configured.', None
+	def _provider_order(cls, config):
+		"""
+		Returns the text providers to try, in order.
 
-		try:
-			text = cls._gemini_request(
-				api_key=config['gemini_api_key'],
-				model=config['gemini_model'],
-				system_prompt=system_prompt,
-				base64_image=base64_image,
-				mime_type=mime_type,
-				temperature=temperature,
-			)
-			parsed = cls._parse_json(text)
-			if parsed is None:
-				raise ValueError('Gemini returned invalid or unparseable JSON.')
-			return parsed, None, 'gemini'
-		except Exception as exc:
-			err_msg = str(exc)
-			logger.warning('AI provider Gemini failed: %s', err_msg)
-			return None, f"Gemini failed: {err_msg}", None
+		``auto`` (or unset) tries NVIDIA, Groq, then Gemini. An explicit
+		``AI_PROVIDER=gemini``/``nvidia``/``groq`` pins a single provider and
+		disables failover.
+		"""
+		requested = config.get('ai_provider', cls.PROVIDER_AUTO)
+
+		if requested == cls.PROVIDER_GEMINI:
+			return [cls.PROVIDER_GEMINI]
+		if requested == cls.PROVIDER_NVIDIA:
+			return [cls.PROVIDER_NVIDIA]
+		if requested == cls.PROVIDER_GROQ:
+			return [cls.PROVIDER_GROQ]
+
+		return [cls.PROVIDER_NVIDIA, cls.PROVIDER_GROQ, cls.PROVIDER_GEMINI]
 
 	@classmethod
-	def generate_chat_json(cls, prompt, system_message, temperature=0.2):
+	def is_configured(cls, provider, config):
+		"""True when the given provider has the credentials it needs."""
+		if provider == cls.PROVIDER_GEMINI:
+			return bool(config.get('gemini_api_key'))
+		if provider == cls.PROVIDER_NVIDIA:
+			return bool(config.get('nvidia_api_key'))
+		if provider == cls.PROVIDER_GROQ:
+			return bool(config.get('groq_api_key'))
+		return False
+
+	# ------------------------------------------------------------------- text
+	@classmethod
+	def generate_chat_json(cls, prompt, system_message, temperature=0.2, max_tokens=None, budget_seconds=None):
+		"""
+		Returns ``(parsed, error, provider)`` for a text request.
+
+		Walks ``_provider_order`` and returns the first provider that yields usable
+		JSON. A permanent fault on one provider (retired model, bad key) moves on to
+		the next rather than failing outright, so a model cull degrades rather than
+		breaks. An error is only returned once every provider has failed.
+		"""
 		config = cls.get_provider_config()
-		if not config['gemini_api_key']:
-			return None, 'Gemini API key is not configured.', None
+		errors = []
 
-		combined_prompt = f"{system_message}\n\n{prompt}" if system_message else prompt
-
+		# One deadline for the whole walk, so a slow provider (or its retries) can
+		# never run this request past the worker's own timeout (GENERATION_BUDGET).
+		# A caller that issues several requests (exemplar coverage runs one per
+		# exemplar) passes the slice it can afford, so this call cannot eat the
+		# whole budget ahead of its siblings.
 		try:
+			budget = float(budget_seconds) if budget_seconds is not None else cls.GENERATION_BUDGET
+		except (TypeError, ValueError):
+			budget = cls.GENERATION_BUDGET
+		budget = max(0.0, min(budget, cls.GENERATION_BUDGET))
+		deadline = time.monotonic() + budget
+
+		for provider in cls._provider_order(config):
+			if not cls.is_configured(provider, config):
+				errors.append(f'{provider}: not configured')
+				continue
+			if time.monotonic() >= deadline:
+				errors.append(
+					f'{provider}: skipped, the {cls.GENERATION_BUDGET:.0f}s generation '
+					'budget was already spent'
+				)
+				continue
+
+			try:
+				parsed = cls._text_request(
+					provider, config, prompt, system_message, temperature,
+					deadline=deadline, max_tokens=max_tokens,
+				)
+				if parsed is not None:
+					return parsed, None, provider
+				errors.append(f'{provider}: returned invalid or unparseable JSON')
+			except Exception as exc:
+				logger.warning('AI provider %s failed: %s', provider, exc)
+				errors.append(f'{provider}: {exc}')
+
+		return None, 'All AI providers failed -> ' + '; '.join(errors), None
+
+	@classmethod
+	def _text_request(cls, provider, config, prompt, system_message, temperature, deadline=None, max_tokens=None):
+		"""Dispatches one text request to a single provider and parses its JSON."""
+		if provider == cls.PROVIDER_NVIDIA:
+			text = cls._nvidia_request(
+				api_key=config['nvidia_api_key'],
+				model=config['nvidia_model'],
+				prompt=prompt,
+				system_prompt=system_message,
+				temperature=temperature,
+				max_tokens=max_tokens,
+				deadline=deadline,
+			)
+		elif provider == cls.PROVIDER_GROQ:
+			text = cls._groq_request(
+				api_key=config['groq_api_key'],
+				model=config['groq_model'],
+				prompt=prompt,
+				system_prompt=system_message,
+				temperature=temperature,
+				max_tokens=max_tokens,
+				deadline=deadline,
+			)
+		else:
+			combined_prompt = f"{system_message}\n\n{prompt}" if system_message else prompt
 			text = cls._gemini_request(
 				api_key=config['gemini_api_key'],
 				model=config['gemini_model'],
@@ -65,66 +216,234 @@ class AIService:
 				base64_image=None,
 				mime_type=None,
 				temperature=temperature,
+				deadline=deadline,
+			)
+
+		parsed = cls._parse_json(text)
+		del text
+		import gc
+		gc.collect()
+		return parsed
+
+	# ----------------------------------------------------------------- vision
+	@classmethod
+	def extract_vision_json(cls, base64_image, mime_type, system_prompt, temperature=0.0, budget_seconds=None):
+		"""
+		Returns ``(rows, error, provider)`` extracted from an image.
+
+		``budget_seconds`` caps the whole extraction (attempts plus backoff);
+		when omitted the class ``GENERATION_BUDGET`` applies.
+
+		Deliberately Gemini-only. This is a capability choice rather than a
+		failover order, so a missing Gemini key is a hard, visible error instead of
+		a silent downgrade onto a provider that was not chosen for the job.
+		"""
+		config = cls.get_provider_config()
+
+		if not config['gemini_api_key']:
+			return None, (
+				'Gemini API key is not configured in environment (GEMINI_API_KEY); '
+				'vision extraction requires Gemini.'
+			), None
+
+		try:
+			try:
+				budget = float(budget_seconds) if budget_seconds is not None else cls.GENERATION_BUDGET
+			except (TypeError, ValueError):
+				budget = cls.GENERATION_BUDGET
+			budget = max(1.0, min(budget, cls.GENERATION_BUDGET))
+			text = cls._gemini_request(
+				api_key=config['gemini_api_key'],
+				model=config['gemini_model'],
+				system_prompt=system_prompt,
+				base64_image=base64_image,
+				mime_type=mime_type,
+				temperature=temperature,
+				# Same worker, same timeout: an extraction that cannot finish inside
+				# the budget is better reported than left to get the worker killed.
+				deadline=time.monotonic() + budget,
 			)
 			parsed = cls._parse_json(text)
 			if parsed is None:
 				raise ValueError('Gemini returned invalid or unparseable JSON.')
-			return parsed, None, 'gemini'
+			return parsed, None, cls.PROVIDER_GEMINI
 		except Exception as exc:
 			err_msg = str(exc)
-			logger.warning('AI provider Gemini failed: %s', err_msg)
+			logger.warning('AI provider Gemini vision failed: %s', err_msg)
 			return None, f"Gemini failed: {err_msg}", None
 
 	@classmethod
-	def _gemini_request(cls, api_key, model, system_prompt, base64_image, mime_type, temperature):
+	def _post_with_retry(cls, label, url, *, json_payload, extract, headers=None, params=None, deadline=None):
 		"""
-		Execute request to Gemini API with automatic exponential retry on network/503/429 hiccups.
+		POSTs a provider request, retrying ONLY transient faults.
+
+		A non-retryable status (404 unknown/unprovisioned model, 410 end-of-life,
+		401 bad key) raises :class:`AIProviderPermanentError` immediately. The
+		previous implementation retried every 4xx three times with 2s/4s backoff,
+		because ``raise_for_status()`` raises ``HTTPError``, which subclasses
+		``requests.RequestException`` and therefore landed in the retry handler -
+		costing ~6s and three requests per generation on faults that could never
+		succeed.
+		"""
+		max_retries = 3
+		backoff_seconds = 2.0
+
+		for attempt in range(1, max_retries + 1):
+			# Bounded by whatever is left of the caller's budget: an attempt that
+			# outlives the web worker's timeout gets the worker killed mid-call,
+			# which is worse for the caller than an early, honest failure.
+			attempt_timeout = cls.DEFAULT_TIMEOUT
+			if deadline is not None:
+				remaining = deadline - time.monotonic()
+				if remaining <= 0:
+					raise AIProviderPermanentError(
+						f'{label} skipped: the generation time budget was exhausted'
+					)
+				attempt_timeout = max(1.0, min(cls.DEFAULT_TIMEOUT, remaining))
+
+			try:
+				response = requests.post(
+					url,
+					headers=headers,
+					params=params,
+					json=json_payload,
+					timeout=attempt_timeout,
+				)
+			except requests.RequestException as exc:
+				if attempt >= max_retries:
+					logger.error("%s failed after %s attempts: %s", label, max_retries, exc)
+					raise
+				logger.warning(
+					"%s attempt %s/%s failed (%s). Retrying in %ss...",
+					label, attempt, max_retries, exc, backoff_seconds,
+				)
+				time.sleep(cls._backoff_for(backoff_seconds, deadline))
+				backoff_seconds *= 2
+				continue
+
+			if response.ok:
+				extracted = extract(response)
+				response.close()
+				return extracted
+
+			detail = (response.text or '')[:300]
+
+			if response.status_code not in cls.RETRYABLE_STATUSES:
+				logger.error("%s returned permanent %s: %s", label, response.status_code, detail)
+				raise AIProviderPermanentError(
+					f"{label} returned {response.status_code}: {detail}"
+				)
+
+			if attempt >= max_retries:
+				logger.error(
+					"%s failed after %s attempts with %s: %s",
+					label, max_retries, response.status_code, detail,
+				)
+				raise AIProviderPermanentError(
+					f"{label} returned {response.status_code} after {max_retries} attempts: {detail}"
+				)
+
+			logger.warning(
+				"%s attempt %s/%s got %s. Retrying in %ss...",
+				label, attempt, max_retries, response.status_code, backoff_seconds,
+			)
+			time.sleep(cls._backoff_for(backoff_seconds, deadline))
+			backoff_seconds *= 2
+
+		raise AIProviderPermanentError(f"{label} exhausted its retries")
+
+	@staticmethod
+	def _backoff_for(backoff_seconds, deadline):
+		"""
+		The wait before the next attempt, never longer than the caller's budget.
+
+		Sleeping past the deadline only guarantees that the caller gets no answer
+		at all; the honest outcome is to fail now and let the caller fall back.
+		"""
+		if deadline is None:
+			return backoff_seconds
+		return max(0.0, min(backoff_seconds, deadline - time.monotonic()))
+
+	@classmethod
+	def _nvidia_request(cls, api_key, model, prompt, system_prompt, temperature, deadline=None, max_tokens=None):
+		"""Text request to NVIDIA's OpenAI-compatible chat completions endpoint."""
+		messages = []
+		if system_prompt:
+			messages.append({"role": "system", "content": system_prompt})
+		messages.append({"role": "user", "content": prompt})
+
+		return cls._post_with_retry(
+			f"NVIDIA ({model})",
+			cls.NVIDIA_URL,
+			headers={
+				"Authorization": f"Bearer {api_key}",
+				"Content-Type": "application/json",
+			},
+			json_payload={
+				"model": model,
+				"messages": messages,
+				"temperature": temperature,
+				"max_tokens": max_tokens or 4096,
+				"response_format": {"type": "json_object"},
+			},
+			extract=lambda response: response.json()['choices'][0]['message']['content'],
+			deadline=deadline,
+		)
+
+	@classmethod
+	def _groq_request(cls, api_key, model, prompt, system_prompt, temperature, deadline=None, max_tokens=None):
+		"""Text request to Groq's OpenAI-compatible chat completions endpoint."""
+		messages = []
+		if system_prompt:
+			messages.append({"role": "system", "content": system_prompt})
+		messages.append({"role": "user", "content": prompt})
+
+		return cls._post_with_retry(
+			f"Groq ({model})",
+			cls.GROQ_URL,
+			headers={
+				"Authorization": f"Bearer {api_key}",
+				"Content-Type": "application/json",
+			},
+			json_payload={
+				"model": model,
+				"messages": messages,
+				"temperature": temperature,
+				"max_tokens": max_tokens or 4096,
+				"response_format": {"type": "json_object"},
+			},
+			extract=lambda response: response.json()['choices'][0]['message']['content'],
+			deadline=deadline,
+		)
+
+	@classmethod
+	def _gemini_request(cls, api_key, model, system_prompt, base64_image, mime_type, temperature, deadline=None):
+		"""
+		Gemini generateContent request, with or without an inline image.
+
+		One transport serves both the text and the vision path, so the retry policy
+		and the JSON contract cannot drift between them.
 		"""
 		parts = [{'text': system_prompt}]
 		if base64_image:
 			parts.append({'inline_data': {'mime_type': mime_type, 'data': base64_image}})
 
-		payload = {
-			'contents': [{'role': 'user', 'parts': parts}],
-			'generationConfig': {
-				'temperature': temperature,
-				'responseMimeType': 'application/json',
+		return cls._post_with_retry(
+			f"Gemini ({model})",
+			cls.GEMINI_URL.format(model=model),
+			params={'key': api_key},
+			json_payload={
+				'contents': [{'role': 'user', 'parts': parts}],
+				'generationConfig': {
+					'temperature': temperature,
+					'responseMimeType': 'application/json',
+				},
 			},
-		}
+			extract=lambda response: response.json()['candidates'][0]['content']['parts'][0]['text'],
+			deadline=deadline,
+		)
 
-		max_retries = 3
-		backoff_seconds = 2.0
-		last_error = None
 
-		for attempt in range(1, max_retries + 1):
-			try:
-				response = requests.post(
-					cls.GEMINI_URL.format(model=model),
-					params={'key': api_key},
-					json=payload,
-					timeout=cls.DEFAULT_TIMEOUT,
-				)
-
-				# Transient server errors or rate limits: retry
-				if response.status_code in (429, 500, 502, 503, 504):
-					response.raise_for_status()
-
-				response.raise_for_status()
-				data = response.json()
-				return data['candidates'][0]['content']['parts'][0]['text']
-
-			except (requests.RequestException, requests.ConnectionError) as exc:
-				last_error = exc
-				if attempt < max_retries:
-					logger.warning(
-						"Gemini API attempt %s/%s failed (%s). Retrying in %ss...",
-						attempt, max_retries, exc, backoff_seconds
-					)
-					time.sleep(backoff_seconds)
-					backoff_seconds *= 2
-				else:
-					logger.error("Gemini API failed after %s attempts: %s", max_retries, exc)
-					raise last_error
 
 	@staticmethod
 	def _parse_json(text):

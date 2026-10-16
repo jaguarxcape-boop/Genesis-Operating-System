@@ -1,0 +1,1275 @@
+{
+  "subject": "Mathematics",
+  "level": "Basic 7",
+  "country": "Ghana",
+  "curriculum_framework": "Common Core Programme (CCP)",
+  "strands": [
+    {
+      "code": "B7.1",
+      "name": "Number",
+      "sub_strands": [
+        {
+          "code": "B7.1.1",
+          "name": "Number and Numeration Systems",
+          "content_standards": [
+            {
+              "code": "B7.1.1.1",
+              "description": "Demonstrate understanding and the use of place value for expressing quantities recorded as base ten numerals as well as rounding these to given decimal places and significant figures",
+              "indicators": [
+                {
+                  "code": "B7.1.1.1.1",
+                  "description": "Model number quantities more than 1,000,000,000 using graph sheets, isometric papers and multi-base blocks",
+                  "core_competencies": [
+                    "Critical Thinking and Problem Solving",
+                    "Communication and Collaboration"
+                  ],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "Model number quantities up to 1,000,000,000 (one billion) using graph sheets or multi-base ten materials. For instance, with multi-base blocks one cube = 100,000, one rod = ten of the cubes (1,000,000) and a flat =10,000,000, and a block =100,000,000 as shown below. i. Determine how many blocks will make a billion",
+                    "Use multiples of 10s, 50s, 100s and 200s to represent numbers in multiples of ways (make sure each figure is used) i. 5,560 = 20×200 + 10×100 +11×50 + 1×10; or = 15×200 + 20×100 +10×50 + 6×10; etc"
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                },
+                {
+                  "code": "B7.1.1.1.3",
+                  "description": "Round (off, up, down) whole numbers more than 1,000,000,000 to the nearest hundred-thousand, ten-thousands, thousands, hundreds and tens",
+                  "core_competencies": [
+                    "Personal Development and Leadership",
+                    "Creativity and Innovation"
+                  ],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "Round off whole numbers up to over 1,000,000,000 to the nearest hundred-thousands, ten-thousands, thousands, hundreds, etc. i. 1,879,653 is 1,900,000 to the nearest hundred thousand and 1,880,000 to the nearest ten thousand",
+                    "Explain the differences between the “round up” and “round down” concepts. When rounding up, we consider the larger number, while when rounding down, we consider the smaller of the two. The table below may bring out the meaning of the concept. 2,846,655 Round up Round down Round off To the nearest thousand 2,847,000 2,846,000 2,847,000 To the nearest ten thousand 2,850,000 2,840,000 2,850,000 To the nearest hundred thousand 2,900,000 2,800,000 2,800,000",
+                    "Express whole numbers to significant figures (i) 857386321  five significant figures  four significant figures  three significant figures, etc"
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                },
+                {
+                  "code": "B7.1.1.1.4",
+                  "description": "Round decimals to the nearest tenth, hundredth, thousandths, etc",
+                  "core_competencies": [
+                    "Critical Thinking and Problem Solving"
+                  ],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "Round (off, up and down) decimals to the nearest tenths, hundredths, thousandths……. i. Round 486.3685 as indicated in the table below Number Round to the nearest tenths Round to the nearest hundredths Round to the nearest thousandths 486.3685 486.4 486.37 486.369 0.0605368 0.1 0.06 0.061 ii. Round 78.4604783 as indicated in the table below Round up Round off Round down nearest tenths 78.5 78.5 78.4 nearest hundredths 78.47 78.46 78.46 nearest thousandths 78.461 78.460 78.460"
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                },
+                {
+                  "code": "B7.1.1.1.5",
+                  "description": "Express decimal numerals to given significant and decimal places",
+                  "core_competencies": [
+                    "Critical Thinking and Problem Solving",
+                    "Communication and Collaboration",
+                    "Creativity and Innovation"
+                  ],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "Explain when zero (0) is significant in a decimal numeral i. 0.360 (3sf) ii. 7.021 (4sf)",
+                    "Round the following numbers to 0.00234567 and 84.40995000 i. 3sf ii. 4sf iii. 6sf",
+                    "Express decimal numbers to a given number of decimal places (i) 745.9674 correct to -three decimal places -two decimal places one decimal place iii. Musa measured the length of his teacher’s table and corrected his measurement to 2 decimal places as 0.76m. State the possible actual readings Musa might have obtained. iv. Investigate similar problems on significant figures"
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                }
+              ]
+            },
+            {
+              "code": "B7.1.1.2",
+              "description": "Compare and order whole numbers more than1,000,000,000 and represent the comparison using \">, <, or=\"",
+              "indicators": []
+            }
+          ]
+        },
+        {
+          "code": "B7.1.2",
+          "name": "Number Operations",
+          "content_standards": [
+            {
+              "code": "B7.1.2.1",
+              "description": "Apply mental mathematics strategies and number properties used to solve problems",
+              "indicators": [
+                {
+                  "code": "B7.1.2.1.1",
+                  "description": "Multiply and divide given numbers by powers of 10 including decimals and benchmark fractions",
+                  "core_competencies": [
+                    "Communication and Collaboration",
+                    "Creativity and Innovation"
+                  ],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "Recall decimal names of given benchmark fractions converted to decimals or percentages (and vice versa)",
+                    "Find the product of a given decimal number when it is multiplied by 10, 100, 1000, 10 , 100, 1000, etc. i. 105.25 × 1000 ii. 105.25 ×"
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                },
+                {
+                  "code": "B7.1.2.1.2",
+                  "description": "Apply mental mathematics strategies and number properties used to perform calculations",
+                  "core_competencies": [
+                    "Creativity and Innovation",
+                    "Critical Thinking and Problem Solving"
+                  ],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "Apply the halving and doubling techniques to determine the product of two given numbers. i. 28 x 5, think 14 x 10=140 ii. 125 x 4, think (125 x 2) x 2 = 250 x 2 = 500",
+                    "Apply the distributive property to determine the product of two given numbers i. 7 x 15, think 7 × (10 + 5) = 70 + 35 = 105 ii. 18 × 6, think (20 − 2) × 6 = (20 × 6)–(6 × 2) = 120 −12 = 108"
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                },
+                {
+                  "code": "B7.1.2.1.3",
+                  "description": "Apply mental mathematics strategies to solve word problems",
+                  "core_competencies": [
+                    "Creativity and Innovation",
+                    "Critical Thinking and Problem Solving"
+                  ],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "Play mental mathematics games: - learners use mental strategies to perform the following; i. addition using words like plus, add, calculate the sum, increase a number by, and find the total; ii. subtraction using words like minus, from a number take, , find the difference, and what must be added to make; iii. multiplication using words like times, multiply, find the product, square, and what must be divided by … to give …; iv. division using words like divide, share, how many times does it go into? and what must be multiplied by … to give …",
+                    "Play mental mathematics games: Find the cost of three 5 kg bags of rice at ₵2 per kg. i. What is the cost of 1 dozen of eggs at 80 pesewas each? ii. 8 x 99. iii. 28 x 25. iv. How many 21cm pieces can I cut off a string one metre long? v. What fraction of a litre is 250ml? vi. The area of a square board is 81 cm2. What is its perimeter? vii. Two angles of a triangle add up to 98o. What is the size of the third angle? viii. How many minutes are there from 10.15 a.m. to noon? ix. What is 60 pesewas as a decimal of ₵2.40?"
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                }
+              ]
+            },
+            {
+              "code": "B7.1.2.2",
+              "description": "Demonstrate an understanding of addition, subtraction, multiplication and division of (i) whole numbers, and (ii) decimal numbers, to solve problems",
+              "indicators": [
+                {
+                  "code": "B7.1.2.2.1",
+                  "description": "Add and subtract up to four-digit numbers",
+                  "core_competencies": [
+                    "Critical Thinking and Problem Solving"
+                  ],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "Use partitioning (or expanded form) and place value system to add and subtract whole and decimal numbers. i) Add 785 and 9,342 785 = 700+80+5 + 9,342 = 9000+300+40+2 10,127 = 9000+1000+120+7 iii) Subtract 7.85 from 93.6 93.60 = 90 + 3+ 10 + 100- --- − 7.85 = 7+ 10+ 85.75 = 80 + 5 + 100---- ii) Add 327.6 and 54.13 327.60 = 300 + 20 + 7 + 10 + 100--- - + 54.13 = 50 + 4 + 110+ 3100 381.73 = 300+ 70+ 11+ 710+ 3100"
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                },
+                {
+                  "code": "B7.1.2.2.2",
+                  "description": "Multiply or divide multi-digit numbers by 1- and 2- digit numbers",
+                  "core_competencies": [
+                    "Critical Thinking and Problem Solving",
+                    "Personal Development and Leadership"
+                  ],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "Use partitioning/expanded form to multiply and divide efficiently i) Multiply 584 by 8 584 = (500+ 80+4) × 8 = x8 4,000+640+32 4,672 = 4,672",
+                    "Multiply whole numbers using the vertical place value method or lattice method: i. Place value method: 345 x 27 = x27 2,415 + 6,900 9,315 Lattice method: Draw a 2 by 3 lattice for solving 345 × 27"
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                },
+                {
+                  "code": "B7.1.2.2.3",
+                  "description": "Create and solve story problems involving decimals on the four basic operations",
+                  "core_competencies": [
+                    "Critical Thinking and Problem Solving",
+                    "Personal Development and Leadership"
+                  ],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "Solve word problems. (i) A group of two hundred and fifteen men and seven hundred and eighty-four women went to watch a musical concert. An amount of GH₵25 was collected at the gate from each person. How much money was collected all together?"
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                }
+              ]
+            },
+            {
+              "code": "B7.1.2.3",
+              "description": "Demonstrate understanding and the use of powers of natural numbers in solving problems",
+              "indicators": [
+                {
+                  "code": "B7.1.2.3.1",
+                  "description": "Illustrate with examples the meaning of repeated factors using counting objects such as bottle tops or bundle sticks",
+                  "core_competencies": [
+                    "Creativity and Innovation",
+                    "Critical Thinking and Problem Solving"
+                  ],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "Model repeated factors using counters or bottle tops. i. 3×3×3, is repeated factors, and each factor is 3. ` E.g.2 Explain what is meant by a power of a number. i. 2×2×2×2x2 = 25=32",
+                    "Explain the features of the power 23 The 2 in 23 is the base, while the 3 in 23 is the exponent or index"
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                },
+                {
+                  "code": "B7.1.2.3.2",
+                  "description": "Express a given number as a product of a given number or numbers, as well as, in the form of a power or two such numbers as product of powers",
+                  "core_competencies": [],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "i. 32 = 2×2×2×2×2 . = 25 ii. 81 = 3×3×3×3 = 34 iii. 49 = 7×7 = 72 iv. 16 × 27 = 2×2×2×2 × 3×3×3 = 24 × 33"
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                },
+                {
+                  "code": "B7.1.2.3.3",
+                  "description": "Show that the value of any natural number with zero as its exponent or index is 1 and use it to solve problems",
+                  "core_competencies": [
+                    "Creativity and Innovation"
+                  ],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "Verify why the value of any natural number with exponent zero is 1. Verification:. 𝑥𝑥 𝑥𝑥 = 1, but from indices, 𝑥𝑥 𝑥𝑥 = 𝑥𝑥0 , hence 𝑥𝑥0 = 1 for any natural number Thus: if we have 4, the result is 1. This can also be done using powers of numbers. That is, 4 = 22 ÷ 22 = 22−2 = 20 = 1. Therefore, any natural number with an exponent of 0 is 1. Also, if we have 27, the result is 1. This can also be done using powers of numbers. That is, 27 = 33 ÷ 33 = 33−3 = 30 = 1. Therefore, any natural number with an exponent of 0 is 1"
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                },
+                {
+                  "code": "B7.1.2.3.4",
+                  "description": "Find the value of a number written in index form",
+                  "core_competencies": [
+                    "Creativity and Innovation"
+                  ],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "i. 53 = 5×5×5 = 25 × 5 = 125 ii. 34 = 3×3×3×3 = 9 × 9 = 81 iii. 63 = 6×6×6 = 36 × 6 = 216 𝐢𝐢𝐢𝐢. 𝟐𝟐𝟓𝟓 = 𝟐𝟐×𝟐𝟐×𝟐𝟐×𝟐𝟐×𝟐𝟐 = 𝟑𝟑𝟐𝟐"
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                },
+                {
+                  "code": "B7.1.2.3.5",
+                  "description": "Apply the concept of powers of numbers (product of prime) to find Highest Common Factor (HCF)",
+                  "core_competencies": [
+                    "Creativity and Innovation",
+                    "Critical Thinking and Problem Solving"
+                  ],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "Expand a given number using product of prime concept",
+                    "HCF Real life example: Akweley has two pieces of paper. One piece is 24 cm wide and the other piece is 30 cm wide. She wants to cut both pieces into strips of equal width that are as wide as possible. How wide should she cut the strips? Answer: This problem can be solved using H.C.F. because we are cutting or “dividing” the strips of cloth into smaller pieces (Factor) of 24 and 30 (Common) and we are looking for the widest possible strips (Highest). So, H.C.F. of 24 and 30 is 6 So we can say that Akweley should cut each piece to be 18 cm wide"
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "code": "B7.1.3",
+          "name": "Fractions, Decimals and Percentages",
+          "content_standards": [
+            {
+              "code": "B7.1.3.1",
+              "description": "Simplify, compare and order a mixture of positive fractions (i.e. common, percent and decimal) by changing all to equivalent (i) fractions (ii) decimals, or (iii) percentages",
+              "indicators": [
+                {
+                  "code": "B7.1.3.1.1",
+                  "description": "Determine and recall the percentages and decimals of given benchmark fractions (i.e. tenths, fifths, fourths, thirds and halves) and use these to compare quantities",
+                  "core_competencies": [
+                    "Critical Thinking and Problem Solving",
+                    "Creativity and Innovation"
+                  ],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "Review the concept of fractions. i. Shade given fraction of squares in given shapes: i.e. shade 6 of the rectangle. ii. Write down 3 fractions equivalent to iii. Express the fraction 10in its simplest form: 10 = iv. Convert to mixed numbers: v. Convert to improper fractions: 2",
+                    "Work out common, and decimal fractions and percent equivalences of given benchmark fractions to complete a table. Common 110 A 14 13 B C 23 Percent 10% 20% D E 50% F G Decimal 0.1 H I J K 0.4 L"
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                },
+                {
+                  "code": "B7.1.3.1.2",
+                  "description": "Compare and order fractions (i.e. common, percent and decimal fractions up to thousandths) limit to the benchmark fractions",
+                  "core_competencies": [
+                    "Communication and Collaboration",
+                    "Critical Thinking and Problem Solving"
+                  ],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "Arrange in descending order, the following fractions 6 , 4 and 8",
+                    "Find which decimal fractions is greater: 0.99 is greater than 0.977",
+                    "Order the decimal numbers 0.098, 0.985 and0.123 from least to greatest",
+                    "Compare and order common and decimal fractions and percent, and express them in one form (i.e. either common, decimal or percent). For instance, to order 0.832, 8and 38% from least to largest; we have 0.832 = 1000 = 83.2%, → 8 = 1000 = 37.5%, 38% = 100 = 0.38%, Hence the order from least to the largest is 8 , 38% and 0.832"
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                }
+              ]
+            },
+            {
+              "code": "B7.1.3.2",
+              "description": "Demonstrate an understanding of the process of addition and/or subtraction of fractions and apply this in solving problems",
+              "indicators": [
+                {
+                  "code": "B7.1.3.2.1",
+                  "description": "Explain the process of addition and subtraction of two or three unlike and mixed fractions",
+                  "core_competencies": [
+                    "Communication and Collaboration",
+                    "Critical Thinking and Problem Solving"
+                  ],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "To add mixed fractions, i.e. 2 5 and 1 3, we first add the whole numbers and then add the fractions; i.e. 2 + 1 + 5 + 3 = 3 + 15 + = 3 6+10 15 = 3 15 = 4",
+                    "To subtract mixed fractions, i.e. 2 5-1 3, we first subtract the whole numbers and then subtract the fractions; i.e. (2 – 1) + 5 − 3 = 1 12 −10 = 1 15. Alternatively, we may change the mixed fractions to improper fractions first"
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                },
+                {
+                  "code": "B7.1.3.2.2",
+                  "description": "Solve problems involving addition or subtraction of fractions",
+                  "core_competencies": [
+                    "Critical Thinking and Problem Solving",
+                    "Digital Literacy"
+                  ],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "Solve word problems involving addition or subtraction of fractions. i. 3 3 feet are cut off a board that is 12 4 feet long. How long is the remaining part of the board? ii. The Musa family decided to hike to a waterfall, approximately 8⅝ kilometres away. After an hour the lake was still 5⅓ kilometres away. How far did the group hike so far? iii. If you add 2 fractions and the sum is greater than ½, what can you say about the fractions"
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                }
+              ]
+            },
+            {
+              "code": "B7.1.3.3",
+              "description": "Demonstrate an understanding of the process of multiplying and dividing positive fractions and apply this in solving problems",
+              "indicators": [
+                {
+                  "code": "B7.1.3.3.1",
+                  "description": "Explain the process of multiplying a fraction (i.e. common, percent and decimal fractions up to thousandths) by a whole number and by a fraction",
+                  "core_competencies": [
+                    "Critical Thinking and Problem Solving"
+                  ],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "To multiply a whole number by a fraction, the multiplication is read as ‘times’. For instance, 3 × 2 3 means 3 times 2 3 or 3 groups of 2 3 ; i.e. 3 × (2 + 3) or 3 × 3. The product can be obtained by (i) changing all into common fraction; (ii) multiplying all numerators and denominators; (iii) simplifying the results. Find 1. 15 × 3 2. 12 × 8",
+                    "To multiply a fraction by a whole number, the multiplication is read as ‘of’. for instance, 3× 5 means 3 of 5 or i.e. 3 × 1 = 2 ×5 3 ×1 = 3 = 3. The product can be obtained by (i) changing all into common fraction; (ii) multiplying all numerators and denominators; (iii) simplifying the results. [Note: (ii) and (iii) can be alternated] Find (i) 3× 240 (ii). 8× 480",
+                    "Calculate the following (when necessary, round your answer to the nearest tenth): a. 28% of 40 b. 234% of 8 c. 3½ % of 50 d. 0.2% of 15000 e. 8.25% of 62",
+                    "To multiply a fraction by a fraction, the multiplication is read as ‘of’. For instance, 3× 2 means 3 of 2 or i.e. 3 × 2 = 2 ×1 3 ×2 = 6 = 3. The product can be obtained by (i) changing all into common fraction; (ii) multiplying all numerators and denominators; (iii) simplifying the results. [Note: (ii) and (iii) can be alternated] Find (i) 3× 5(ii) 8×"
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                },
+                {
+                  "code": "B7.1.3.3.2",
+                  "description": "Find a fraction of given quantity (i.e. money or given quantity of objects)",
+                  "core_competencies": [
+                    "Critical Thinking and Problem Solving"
+                  ],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "To multiply a given quantity by a fraction is just like multiplying by a whole number, so the multiplication is read as ‘of’. For instance, 3×GH₵60 means 3 of GH₵60, i.e. 3 × 1 = 2 ×60 3 ×1 =GH₵40",
+                    "There are 132 learners in a class. If 3 of the learners are girls, how many boys are in the class?",
+                    "The graph shows the ages of learners in a Primary 5 class. (i) Approximately, what fraction of the learners are 10 years old? (ii) How many learners are 11 years old if there are 32 learners in the class?"
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                },
+                {
+                  "code": "B7.1.3.3.3",
+                  "description": "Explain the process of dividing a fraction (i.e. common, percent and decimal fractions up to thousandths) by a 1-digit whole number and by a fraction",
+                  "core_competencies": [
+                    "Critical Thinking and Problem Solving"
+                  ],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "To divide a whole number by a fraction, the division means ‘how many times the fraction goes into the whole number’ or the product of the fraction and which number makes 3? For instance, 3 ÷ 4means how many 4 s can be obtained in 3, or 3 = 4 × 𝑤𝑤ℎ𝑎𝑎𝑎𝑎? The quotient can be obtained by multiplying both dividend by divisor the reciprocal of the divisor. For 3 ÷ 4 , the reciprocal of the divisor is 1 , hence 3 ÷ 4→(3 × 1) ÷ ( 4 × 1) = 12, and for 4 ÷ 3, the reciprocal of the divisor is 3, hence 4 ÷ 3→( 3 × 4) ÷ (3 × 3) = Divide: 1. 5 ÷1 2. 8 ÷"
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                },
+                {
+                  "code": "B7.1.3.3.4",
+                  "description": "Determine the result of dividing a quantity (i.e. money or objects) or a fraction by a fraction",
+                  "core_competencies": [
+                    "Critical Thinking and Problem Solving"
+                  ],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "A set of stacked plates for serving snacks at a party weighs 10 kg. If each plate in the stack weighs 4kg, how many plates are in the stack? To divide by a fraction, multiply both dividend by divisor the reciprocal of the divisor, hence 10 ÷ 4→(10 × 1) ÷ ( 4 × 1) = 40 (10× 1) ÷ (1) = (10 × 1 ) = 40",
+                    "A class was given 9 12litres of fruit juice to share equally. If there are 38 learners in the class, how many millilitres of fruit juice will each student get?",
+                    "The graph shows the ages of learners in a Primary 5 class. How many learners are in the class if there are twelve 10-year-old learners in the class?"
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "code": "B7.1.4",
+          "name": "Number: Ratios and Proportion",
+          "content_standards": [
+            {
+              "code": "B7.1.4.1",
+              "description": "Demonstrate an understanding of the concept of ratios and its relationship to fractions and use it to solve problems that involve rates, ratios, and proportional reasoning",
+              "indicators": [
+                {
+                  "code": "B7.1.4.1.1",
+                  "description": "Find ratio and use ratio language to describe relationship between two quantities",
+                  "core_competencies": [
+                    "Critical Thinking and Problem Solving",
+                    "Communication and Collaboration"
+                  ],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "Determine ratio of given quantities. i. There are 60 boys and 120 girls in a school. So the ratio of boys to girls in the school is 120 = 2= 1:2)",
+                    "Express two quantities as a ratio. i. The ratio of wings to beaks in the bird house at the Kumasi Zoo is 2:1, because for every 2 wings there is 1 beak",
+                    "Describe quantities with ratio language. i. The ratio of Musa to Alhasan’s age is 1:2. If Alhasan is 50 years old and his son, Musa is 25 years old, we can say that • Alhasan is twice as old as his son. • Musa is half the age of his father"
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                },
+                {
+                  "code": "B7.1.4.1.2",
+                  "description": "Use the concept of a unit rate 𝒂𝒂𝒃𝒃associated with a ratio a:b with b ≠ 0, and use rate language in the context of a ratio relationship",
+                  "core_competencies": [
+                    "Critical Thinking and Problem Solving"
+                  ],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "Write given ratios as unit rate𝒂𝒂𝒃𝒃. i. This recipe has a ratio of 3 cups of flour to 4 cups of sugar, so there is cups of flour for each cup of sugar. ii. Aisha polishes 8 square yards of floor tiles every 7 minutes, so there are 7 square yards per minute",
+                    "Work out rates and use them in solving problems. i. If 2 litres of coca cola cost GH₵18, find the cost of (a) 1. 5 litres (b) 3 litres (c) 7 litres",
+                    "Use tables/diagrams to explain the concept of rate that compares two different quantities measured in different units. i. The table shows the weight and cost of meat at Salaga Market. If 3kg of meat costs GH₵ 60, use the information to complete the table. Meat (kg) 2 3 5 12 Cost (GH₵) 60"
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                },
+                {
+                  "code": "B7.1.4.1.3",
+                  "description": "Make tables of equivalent ratios (written as common fractions) relating quantities that are proportional",
+                  "core_competencies": [
+                    "Critical Thinking and Problem Solving"
+                  ],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "Kafui, Adoley and Jantuah shared an amount of money in the ratio of their ages. Kafui is 36 years old, Adoley is 48years and Jantuah is 24years old. If Jantuah received GH₵24000, how much money did they share? Solution Names Equivalent Ratios Kafui 36 18 9 3 Adoley 48 24 12 4 Jantuah 24 12 6 2 Hint: Any of these ratios can be used for the calculation. 2 → 24000 9 →𝑥𝑥 9 × 24000 = 2𝑥𝑥 9 × 12000 = 𝑥𝑥 𝑥𝑥 = 108,000, Hence, the amount of money shared = GH₵108,000"
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                },
+                {
+                  "code": "B7.1.4.1.4",
+                  "description": "Use the proportional reasoning to find missing values in the tables, and plot pairs of values on the coordinate plane",
+                  "core_competencies": [
+                    "Critical Thinking and Problem Solving"
+                  ],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "Find the missing value marked x in a table of equivalent ratios. 3 10 6 x 9 30 y 40 𝑥𝑥 6 = 103 𝑚𝑚𝑚𝑚𝑎𝑎𝑚𝑚𝑚𝑚 𝑎𝑎ℎ𝑚𝑚 𝑣𝑣𝑎𝑎𝑣𝑣𝑣𝑣𝑚𝑚 𝑜𝑜𝑜𝑜 𝑥𝑥 = 103 × 6 = 603 = 20"
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                },
+                {
+                  "code": "B7.1.4.1.5",
+                  "description": "Find a percent of a quantity as a rate per 100 (e.g",
+                  "core_competencies": [
+                    "Critical Thinking and Problem Solving"
+                  ],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "30% of a quantity means 𝟑𝟑𝟑𝟑 𝟏𝟏𝟑𝟑𝟑𝟑times the quantity). i. A salesman gets paid 35% commissions. How much commission does he make on sales of GH₵700? ii. Yaw paid GH₵80 for a shirt that was on sale at a discount of 20%. What was the original price? iii. A cell phone which regularly sells for GH₵450 is on sale for 40% off. How much would you pay for the phone? iv. A woman put GH₵520 into a savings account for one year. The rate of interest on the account was 6%. How much was the interest for the year?"
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "code": "B7.2",
+      "name": "Algebra",
+      "sub_strands": [
+        {
+          "code": "B7.2.1",
+          "name": "Patterns and Relations",
+          "content_standards": [
+            {
+              "code": "B7.2.1.1",
+              "description": "Derive the rule for a set of points of a relation, draw a table of values to graph the relation in a number plane and make predictions about subsequent elements of the relation",
+              "indicators": [
+                {
+                  "code": "B7.2.1.1.1",
+                  "description": "Extend a given relation presented with and without symbolic materials and explain how each element differs from the preceding one",
+                  "core_competencies": [
+                    "Creativity and Innovation",
+                    "Critical Thinking and Problem Solving"
+                  ],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "Extend a given symbolic relation. i. Study the pattern made with match sticks below and draw the fifth pattern. ii. How does each pattern differ from the pattern that comes before it? iii. Copy and complete the table for the number of sticks in each pattern. Pattern No. 1 2 3 4 5 6 7 Number of sticks 8 15",
+                    "Study the pattern of numbers below and complete table. i. What are the missing numbers in the co-domain? Domain 1 2 3 4 5 6 7 Co-domain 4 7 10 16"
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                },
+                {
+                  "code": "B7.2.1.1.2",
+                  "description": "Describe the rule for a given relation using mathematical language such as one more, one less, one more than twice, etc",
+                  "core_competencies": [
+                    "Creativity and Innovation",
+                    "Critical Thinking and Problem Solving"
+                  ],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "Describe given relations"
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                },
+                {
+                  "code": "B7.2.1.1.3",
+                  "description": "Identify the relation or rule in a pattern/mapping presented numerically or symbolically and predict subsequent elements",
+                  "core_competencies": [
+                    "Creativity and Innovation",
+                    "Critical Thinking and Problem Solving",
+                    "Communication and Collaboration"
+                  ],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "Determine the rule for a given symbolic pattern",
+                    "Determine the rule for a given numerical pattern. i. Find the rule ii. Find the rule and determine the value of n",
+                    "Determine an element when given the rule i. The result of x in the mapping 𝑥𝑥 → 2𝑥𝑥 + 3 𝑖𝑖𝑚𝑚 3. Find the value of x. ii. The result of x in the mapping 𝑥𝑥 → −2𝑥𝑥 + 5 is 45. Find the value of x. iii. Copy the table and use the rule to find the missing values of n"
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                },
+                {
+                  "code": "B7.2.1.1.4",
+                  "description": "Locate points on the number plane, draw a table of values of a given relation, draw graphs for given relations and use them to solve problems",
+                  "core_competencies": [
+                    "Creativity and Innovation",
+                    "Critical Thinking and Problem Solving"
+                  ],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "Make a table of values for a given rule: I. Draw a table for the mapping defined by the rule on the domain {-2, -1, 0, 1, 2, 3} Rule: 𝒙𝒙 → 𝟐𝟐𝒙𝒙 + 𝟏𝟏 ii. Draw a table for the mapping defined by the rule on the domain {-2, -1, 0, 1, 2, 3} Rule: 𝒙𝒙 → 𝒙𝒙𝟐𝟐 + 𝟐𝟐 x -2 -1 0 1 2 3 y 6 3 x -2 -1 0 1 2 3 y -3 5"
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "code": "B7.2.2",
+          "name": "Algebraic Expressions",
+          "content_standards": [
+            {
+              "code": "B7.2.2.1",
+              "description": "Simplify algebraic expressions involving the four basic operations and substituting values to evaluate algebraic expressions",
+              "indicators": [
+                {
+                  "code": "B7.2.2.1.1",
+                  "description": "Create simple algebraic expressions using simple logic to translate a set of instructions into an algebraic expression",
+                  "core_competencies": [
+                    "Communication and Collaboration",
+                    "Critical Thinking and Problem Solving"
+                  ],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "Form algebraic expressions from real life situations. i. Afrako is 3 years older than Maako. If Maako is now 𝑥𝑥 years old, what is Afrako’s age? ii. Agbolosu and Tetteh were given GH₵400.00 to share. Tetteh had GH₵35.00 more than Agbolosu. If Agbolosu’s share is 𝑥𝑥, write an expression for Tetteh’s share. iii. Find the profit a woman makes if she buys a basket of oranges for x cedi sand sells it for y cedes. iv. Find the area of a rectangle which is t metres long and q metres wide. v. Find the perimeter of a rectangle which is x metres long and y metres wide"
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                },
+                {
+                  "code": "B7.2.2.1.2",
+                  "description": "Perform addition and subtraction of algebraic expressions with rational coefficients",
+                  "core_competencies": [
+                    "Critical Thinking and Problem Solving"
+                  ],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "Add algebraic expressions i. Write each of these expressions in its simplest form: 1. 𝑥𝑥 + 𝑥𝑥 2. 𝑦𝑦 + 𝑦𝑦 + 𝑦𝑦 + 𝑦𝑦 3. 𝑚𝑚 + 𝑚𝑚 + 𝑚𝑚 + 𝑎𝑎 + 𝑎𝑎 + 𝑘𝑘 + 𝑘𝑘 + 𝑘𝑘 ii. Simplify the following expressions: 1. 4𝑥𝑥 + 3𝑥𝑥 + 𝑥𝑥 2. 5𝑥𝑥 + 4𝑥𝑥 + 2𝑥𝑥 + 3𝑥𝑥 3. 3𝑎𝑎𝑎𝑎𝑎𝑎 + 4𝑎𝑎𝑎𝑎𝑎𝑎 + 2𝑎𝑎𝑎𝑎𝑎𝑎 iii. Write an expression for the perimeter of the following shapes",
+                    "Subtract algebraic expressions. i. Write each of these expressions in its simplest form. 1. 5𝑥𝑥 − 2𝑥𝑥 2. 3𝑥𝑥 − 4𝑥𝑥 − 2𝑥𝑥 3. 7𝑥𝑥 − 4𝑥𝑥 − 𝑥𝑥"
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                },
+                {
+                  "code": "B7.2.2.1.3",
+                  "description": "Perform multiplication and division of algebraic expressions with rational coefficients",
+                  "core_competencies": [
+                    "Communication and Collaboration",
+                    "Critical Thinking and Problem Solving"
+                  ],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "Solve multiplication of algebraic expressions. i. Simplify the following expressions 1. 4𝑝𝑝 × 8𝑝𝑝2 2. 5𝑥𝑥𝑦𝑦2 × 4𝑥𝑥4𝑦𝑦3 3. −2𝑎𝑎 × 4𝑎𝑎 × 5𝑎𝑎 4. −3𝑥𝑥𝑦𝑦 × 5𝑦𝑦 ii. Write an expression for the area of the following shapes",
+                    "Solve division of algebraic expressions. Simplify the following expression: I. 12𝑥𝑥3𝑦𝑦2 16𝑥𝑥𝑦𝑦4 II. −30𝑎𝑎𝑎𝑎𝑎𝑎 6𝑎𝑎𝑎𝑎3𝑎𝑎−2 III. 18𝑥𝑥5𝑦𝑦2 24𝑥𝑥7𝑦𝑦2"
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                },
+                {
+                  "code": "B7.2.2.1.4",
+                  "description": "Substitute values to evaluate algebraic expressions",
+                  "core_competencies": [
+                    "Communication and Collaboration",
+                    "Critical Thinking and Problem Solving"
+                  ],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "Simplify the following expressions and substitute the values to evaluate them, if 𝑥𝑥 = 2, 𝑦𝑦 = 4, 𝑝𝑝 = 3 𝑎𝑎𝑚𝑚𝑎𝑎 𝑧𝑧 = −1,. I. 3𝑥𝑥𝑦𝑦 × 5𝑦𝑦 II. 7𝑥𝑥𝑦𝑦 + 5𝑥𝑥 − 4𝑥𝑥 + 2𝑥𝑥𝑦𝑦 − 3 III. 4𝑝𝑝 × 8𝑧𝑧2 IV. 5𝑥𝑥 + 4 − 9𝑦𝑦 + 3𝑥𝑥 + 2𝑦𝑦 − 7",
+                    "Simplify the following expressions and substitute the values to evaluate them, if 𝑥𝑥 = 2, 𝑦𝑦 = 4, 𝑎𝑎 = 3, 𝑎𝑎 = 2, 𝑧𝑧 = 1 𝑎𝑎𝑚𝑚𝑎𝑎 𝑎𝑎 = −1, i. 12𝑥𝑥3𝑦𝑦2 16𝑥𝑥𝑦𝑦4 ii. −30𝑎𝑎𝑎𝑎𝑎𝑎 6𝑎𝑎𝑎𝑎3𝑎𝑎2 iii. 18𝑥𝑥5𝑦𝑦2 24𝑥𝑥3𝑦𝑦2 iv. 8xyz 16xy v. 5ab2 ab vi. 21x7 3x4"
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                },
+                {
+                  "code": "B7.2.2.1.5",
+                  "description": "Use properties of the four operations to simplify algebraic expressions with rational coefficients",
+                  "core_competencies": [],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "Simplify algebraic expressions involving the four operations. i. 3𝑥𝑥𝑦𝑦 × 2 + 6𝑥𝑥2𝑦𝑦3 2𝑦𝑦2 ii. 7𝑥𝑥+4𝑥𝑥−2𝑥𝑥 3𝑥𝑥 iii. 3x2y + 2xy2 − 4x2y − 6xy2 iv. (15𝑝𝑝3𝑞𝑞2 × 12𝑥𝑥5𝑦𝑦3) ÷ (36𝑝𝑝𝑞𝑞 × 45𝑥𝑥𝑦𝑦) v. 7𝑥𝑥2+2𝑥𝑥2 3𝑥𝑥2 vi. 7𝑎𝑎 − 7𝑎𝑎3 + 14𝑎𝑎4"
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "code": "B7.2.3",
+          "name": "Variables and Equations",
+          "content_standards": [
+            {
+              "code": "B7.2.3.1",
+              "description": "Demonstrate an understanding of linear equations of the form x + a = b (where a and b are integers) by modelling problems as a linear equation and solving the problems concretely, pictorially, and symbolically",
+              "indicators": [
+                {
+                  "code": "B7.2.3.1.1",
+                  "description": "Translate word problems to linear equations in one variable",
+                  "core_competencies": [
+                    "Communication and Collaboration",
+                    "Critical Thinking and Problem Solving"
+                  ],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "and vice versa E.g.1: Use a flag diagram for equations and their inverses to solve equations. i. Think of a number, double it and subtract 7. The result is 41. What was the original number? The flag diagram is: i.e. 2x− 7 = 41 To solve the equation, move in the opposite direction and do the inverse of the operations. 2𝑥𝑥 − 7 = 41 +7 + 7 2𝑥𝑥 = 48 ÷2 ÷ 2 𝑥𝑥 = 24"
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                },
+                {
+                  "code": "B7.2.3.1.2",
+                  "description": "Model and solve linear equations using concrete materials (e.g., counters and integer tiles) and describe the process orally and symbolically",
+                  "core_competencies": [
+                    "Communication and Collaboration",
+                    "Critical Thinking and Problem Solving"
+                  ],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "E.g. 1 Model and solve linear equations set with objects on a balance i. Solution: 𝑥𝑥 + 3 = 7 −3 − 3 𝑥𝑥 = 4 ii. Solution: 3𝑥𝑥 + 1 = 3𝑥𝑥 + 5 −3𝑥𝑥 − 3𝑥𝑥 2𝑥𝑥 + 1 = 5 −1 − 1 2𝑥𝑥 = 4 𝑥𝑥 = 2 iii. Solution: 3𝑦𝑦 + 4 = 2𝑦𝑦 + 8 −2𝑦𝑦 − 2𝑦𝑦 𝑦𝑦 + 4 = 4 + 4 −4 − 4 𝑦𝑦 = 4"
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                },
+                {
+                  "code": "B7.2.3.1.3",
+                  "description": "Model linear equations, then write mathematical expressions and describe the process of solving the equation using algebraic tiles",
+                  "core_competencies": [],
+                  "subject_specific_practices": [],
+                  "exemplars": [],
+                  "nb_alerts": [],
+                  "projects": []
+                },
+                {
+                  "code": "B7.2.3.1.4",
+                  "description": "Solve linear equations in one variable",
+                  "core_competencies": [],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "Using the idea of balance solve simple linear equations. 3x + 5 = 20 3x + 5 - 5 = 20 - 5 3x =15 x = 5 Solve the following simple linear equations i. 4𝑥𝑥 + 1 = 3𝑥𝑥 + 7 ii. 7𝑤𝑤 + 3 = 2𝑤𝑤 + 18 iii. 5𝑜𝑜 − 3 = 𝑜𝑜 − 1 iv. 20 − 3𝑘𝑘 = 𝑘𝑘 + 12 v. 6𝑧𝑧 + 4 = 28"
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "code": "B7.3",
+      "name": "Geometry and Measurement",
+      "sub_strands": [
+        {
+          "code": "B7.3.1",
+          "name": "Shape and Space",
+          "content_standards": [
+            {
+              "code": "B7.3.1.1",
+              "description": "Demonstrate understanding of angles including adjacent, vertically opposite, complementary, supplementary and use them to solve problems",
+              "indicators": [
+                {
+                  "code": "B7.3.1.1.1",
+                  "description": "Measure and classify angles according to their measured sizes – right, acute, obtuse and reflex",
+                  "core_competencies": [
+                    "Creativity and Innovation"
+                  ],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "Sort angles into those which are right, acute, obtuse or reflex angles from photocopied worksheets with several angles to measure. (Note: angles are not drawn to scale)",
+                    "Use a protractor to draw angles such as 30o, 45o, 60o, 75o, 90o, 120o, 150o, 270o, 300o, etc"
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                },
+                {
+                  "code": "B7.3.1.1.2",
+                  "description": "Apply the fact that (i) complementary angles are two angles that have a sum of 90°, and (ii) supplementary angles are two angles that have a sum of 180° to solve problems",
+                  "core_competencies": [
+                    "Creativity and Innovation"
+                  ],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "Determine the missing angle marked x",
+                    "Determine the missing angle marked x"
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                },
+                {
+                  "code": "B7.3.1.1.3",
+                  "description": "Use adjacent, supplementary and vertically opposite angles to solve problems",
+                  "core_competencies": [
+                    "Creativity and Innovation"
+                  ],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "Determine the angle(s) marked with letters in the adjacent and/or supplementary angles below",
+                    "Identify each pair of angles as adjacent, vertically opposite, complementary or supplementary"
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                }
+              ]
+            },
+            {
+              "code": "B7.3.1.2",
+              "description": "Demonstrate how to construct a perpendicular to a line from a given point, bisect a line, bisect angles, and construct angles of the following sizes: 30˚, 45˚, 60˚, 75˚ and 90˚",
+              "indicators": [
+                {
+                  "code": "B7.3.1.2.1",
+                  "description": "Construct a line segment perpendicular to another line segment",
+                  "core_competencies": [
+                    "Critical Thinking and Problem Solving"
+                  ],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "Use a pair of compasses and a ruler to construct a copy of a given line segment. For instance, Line segment RS is a copy of PQ",
+                    "Use a pair of compasses and ruler to construct a perpendicular at a point on a line segment, and drop a perpendicular from a given point outside a line segment. (i) A perpendicular at a point on a line segment: (ii) A perpendicular from a given point outside a line segment"
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                },
+                {
+                  "code": "B7.3.1.2.2",
+                  "description": "Construct the perpendicular bisector of a line segment",
+                  "core_competencies": [
+                    "Critical Thinking and Problem Solving"
+                  ],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "Use a pair of compasses and a ruler to construct a perpendicular bisector of a given line segment. (The line segment 𝐶𝐶𝐶𝐶 is a perpendicular bisector of 𝐴𝐴𝐴𝐴)",
+                    "Draw and bisect the following lines (i) AB�����⃗= 8cm (ii) AB�����⃗=5.5cm"
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                },
+                {
+                  "code": "B7.3.1.2.3",
+                  "description": "Copy and bisect angles",
+                  "core_competencies": [
+                    "Critical Thinking and Problem Solving"
+                  ],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "Use a pair of compasses and a ruler to copy a given angle 𝐴𝐴, (i.e. draw a line and locate point B; copy the arc 𝑆𝑆𝑆𝑆 and transfer using B as the centre to obtain 𝑉𝑉𝑉𝑉;join 𝐴𝐴 𝑎𝑎𝑚𝑚𝑎𝑎 𝑉𝑉 to obtain the copied angle"
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                },
+                {
+                  "code": "B7.3.1.2.4",
+                  "description": "Construct angles of 900 and",
+                  "core_competencies": [
+                    "Critical Thinking and Problem Solving"
+                  ],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "Use a pair of compasses and a ruler to construct an angle of 90˚ (raise a perpendicular at a point) on a given line segment and verify using the protractor. (The line segment 𝑃𝑃𝑆𝑆 is perpendicular to 𝑃𝑃𝐴𝐴 therefore ∠𝐴𝐴𝑃𝑃𝑆𝑆 = 90˚)",
+                    "Construct an angle of 45˚ by bisecting an angle of 90˚ (i.e. bisect ∠𝐴𝐴𝐴𝐴𝐶𝐶 = 90˚ to obtain ∠𝐴𝐴𝐴𝐴𝐶𝐶 = 45˚: line ⃒𝐴𝐴𝐶𝐶⃒ is the angle bisector of the right angle). (i) Construct ∠𝐴𝐴𝐴𝐴𝐶𝐶 = 45˚ such that ⃒𝐴𝐴𝐴𝐴⃒ = 5𝑎𝑎𝑚𝑚 and ⃒𝐴𝐴𝐶𝐶⃒ = 6𝑎𝑎𝑚𝑚: bisect ∠𝐴𝐴𝐴𝐴𝐶𝐶 = 45˚ (ii) Construct ∠𝐴𝐴𝐴𝐴𝐶𝐶 = 90˚ and bisect it"
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                },
+                {
+                  "code": "B7.3.1.2.5",
+                  "description": "Construct angles of 60˚ and 30˚",
+                  "core_competencies": [
+                    "Critical Thinking and Problem Solving"
+                  ],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "Use a pair of compasses and a ruler to: a) Construct an angle of 60˚ at a point on a given line segment (∠𝐴𝐴𝐵𝐵𝐶𝐶 = 60˚) and verify with the protractor",
+                    "Construct an angle of 30˚ by bisecting an angle whose measure is 60˚(i.e. bisect ∠𝐴𝐴𝐵𝐵𝐴𝐴 = 60˚ to obtain ∠𝐴𝐴𝐵𝐵𝐶𝐶 = ∠𝐶𝐶𝐵𝐵𝐴𝐴 = 30˚: line ⃒𝐵𝐵𝐶𝐶⃒ is the angle bisector)"
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                },
+                {
+                  "code": "B7.3.1.2.6",
+                  "description": "Construct angles whose measures are15˚ and 75˚",
+                  "core_competencies": [
+                    "Critical Thinking and Problem Solving",
+                    "Communication and Collaboration"
+                  ],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "Construct an angle of 15˚ by bisecting an angle of30˚ (i.e. bisect ∠𝐴𝐴𝐵𝐵𝐶𝐶 = 60˚ to obtain ∠𝐴𝐴𝐵𝐵𝐶𝐶 = 30˚ and then bisect ∠𝐴𝐴𝐵𝐵𝐶𝐶 = 30˚ to obtain ∠𝐴𝐴𝐵𝐵𝐴𝐴 = 15˚)",
+                    "2 Construct the following: (i) ∠𝑃𝑃𝑃𝑃𝑃𝑃 = 7 2 ˚ (ii) ∠𝐴𝐴𝐴𝐴𝐶𝐶 = 60˚ (iii) ∠𝐾𝐾𝐾𝐾𝐾𝐾 = 30˚ (iv) ∠𝑃𝑃𝑆𝑆𝑆𝑆 = 15˚"
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                },
+                {
+                  "code": "B7.3.1.2.7",
+                  "description": "Describe examples of perpendicular line segments, perpendicular bisectors and angle bisectors in the environment",
+                  "core_competencies": [],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "Identify angle bisectors and perpendicular bisectors in structures and artefacts such as buildings, water tanks, boxes, etc. in the environment",
+                    "Estimate the measure of the size of angles in artefacts, tools, and structures"
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "code": "B7.3.2",
+          "name": "Measurement",
+          "content_standards": [
+            {
+              "code": "B7.3.2.1",
+              "description": "Demonstrate the ability to find the perimeter of plane shapes including circles using the concept of pi (π) to find the circumference of a circle",
+              "indicators": [
+                {
+                  "code": "B7.3.2.1.1",
+                  "description": "Calculate the perimeter of given shapes whose dimensions are in two units (i.e. cm and mm, m and cm, or km and m)",
+                  "core_competencies": [
+                    "Communication and Collaboration",
+                    "Critical Thinking and Problem Solving"
+                  ],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "Calculate the perimeter of a shape with dimensions given in km and m by converting to the smaller unit and adding the distance around the shapes",
+                    "Calculate the perimeter of a shape with dimensions given in cm and mm by converting to decimal fractions in the larger unit (i.e. 7cm 5mm = 7.5cm)"
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                },
+                {
+                  "code": "B7.3.2.1.2",
+                  "description": "Use the relationships between the diameter and the circumference to deduce the formula for finding the circumference of a circle and use it to solve problems",
+                  "core_competencies": [],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "Identify the name the parts of a circle – radius, diameter, circumference, arc, sector, etc"
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                },
+                {
+                  "code": "B7.3.2.1.3",
+                  "description": "Draw in a square grid rectangles and triangles with given dimensions",
+                  "core_competencies": [
+                    "Creativity and Innovation",
+                    "Critical Thinking and Problem Solving",
+                    "Communication and Collaboration"
+                  ],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "(i) Draw a rectangle whose area is twice as large as the one drawn on the grid. (ii) Draw a rectangle which is twice as wide as and one and a half times as long as the one in the grid",
+                    "(i) Draw in the dot square grid another triangle whose area is 3 square units",
+                    "(i) What is the area of the triangle in the square grid? (ii) How many different triangles which have the same area as the one in the grid can you draw?"
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                }
+              ]
+            },
+            {
+              "code": "B7.3.2.2",
+              "description": "Derive the formula for determining the area of a triangle and use it to solve problems",
+              "indicators": [
+                {
+                  "code": "B7.3.2.2.1",
+                  "description": "Use the relationships between a triangle and a rectangle (or parallelogram) to deduce the formula for determining the area of a triangle",
+                  "core_competencies": [
+                    "Creativity and Innovation",
+                    "Critical Thinking and Problem Solving",
+                    "Communication and Collaboration"
+                  ],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "Determine the number of unit squares enclosed by the triangles below. i. What is the perpendicular height of each triangle? ii. What is the area of each of the triangles? iii. How does the perpendicular heights of each triangle help you in calculating its area?",
+                    "Spot the RECTANGLE enclosing the triangles to find the unit squares in each triangle. Notice the base and height of the triangle. Area of a triangle = 𝟐𝟐 (Areaof the rectangle = 𝟐𝟐 base × perpendicular height"
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                },
+                {
+                  "code": "B7.3.2.2.2",
+                  "description": "Determine the area of a triangle",
+                  "core_competencies": [
+                    "Communication and Collaboration",
+                    "Critical Thinking and Problem Solving"
+                  ],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "Calculate the area of the triangles"
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                }
+              ]
+            },
+            {
+              "code": "B7.3.2.3",
+              "description": "Demonstrate understanding of bearings, vector and its components using real life cases",
+              "indicators": [
+                {
+                  "code": "B7.3.2.3.1",
+                  "description": "Describe the bearing of a point from another point",
+                  "core_competencies": [
+                    "Critical Thinking and Problem Solving"
+                  ],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "use protractor to find the marked angles. For each diagram write the three-digit bearing"
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                },
+                {
+                  "code": "B7.3.2.3.2",
+                  "description": "Explain how to find the back bearing when the direction of travel has a bearing which is less than 180˚ and/ or greater than 180˚",
+                  "core_competencies": [
+                    "Critical Thinking and Problem Solving"
+                  ],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "The bearing of P from Q is 060˚.What is the bearing of Q from P",
+                    "The bearing of P from Q is 145˚.What is the bearing of Q from P"
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                },
+                {
+                  "code": "B7.3.2.3.3",
+                  "description": "Distinguish between scalar and vector quantities",
+                  "core_competencies": [
+                    "Critical Thinking and Problem Solving",
+                    "Communication and Collaboration"
+                  ],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "Read on scalar quantity and vector quantity on the internet",
+                    "Group these examples under scalar quantity and vector quantity, weight, force, velocity time, speed, distance, mass, volume, energy, work momentum etc…",
+                    "Identify a vector as a movement (distance) along a given bearing",
+                    "Draw a vector given its length and bearing E.g. 𝑆𝑆𝑆𝑆����⃗ =. (6km,245˚)",
+                    "Identify the distance along a vector as its magnitude and the 3 – digit clockwise angle from the north as its bearing",
+                    "Identify a zero vector as a point with no magnitude and direction"
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                },
+                {
+                  "code": "B7.3.2.3.4",
+                  "description": "Represent vector in the column (component) form �𝒙𝒙𝒚𝒚� and determine its magnitude and direction",
+                  "core_competencies": [
+                    "Critical Thinking and Problem Solving",
+                    "Communication and Collaboration"
+                  ],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "Write each of the following as column vectors using graph. (i) 𝐴𝐴𝐴𝐴�����⃗ =(5km,030˚), 𝐶𝐶𝐶𝐶�����⃗=(25km,150˚)",
+                    "Use any other method apart from graph to write the following as column vectors (i) 𝑋𝑋𝑋𝑋�����⃗ = ( 10km, 270˚) (ii) 𝑆𝑆𝑆𝑆����⃗= (70km, 090˚) and find it magnitude and direction"
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                },
+                {
+                  "code": "B7.3.2.3.5",
+                  "description": "Convert vectors in the column (component) form �𝒙𝒙𝒚𝒚� to the Magnitude–Bearing form (𝒌𝒌, 𝜽𝜽) and vice versa",
+                  "core_competencies": [
+                    "Critical Thinking and Problem Solving",
+                    "Communication and Collaboration"
+                  ],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "Use the Pythagorean theorem to find the length or the magnitude of a vector. Eg.2 Find the magnitude and the direction of the following vectors (i) 𝐴𝐴𝐴𝐴������⃗=�1215� (ii) 𝑃𝑃𝑃𝑃������⃗=�159 �"
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "code": "B7.3.3",
+          "name": "Position and Transformation",
+          "content_standards": [
+            {
+              "code": "B7.3.3.1",
+              "description": "Perform a single transformation (i.e. reflection and translation) on a 2D shape using graph paper (including technology) and describe the properties of the image under the transformation (i.e. congruence, similarity, etc.)",
+              "indicators": [
+                {
+                  "code": "B7.3.3.1.1",
+                  "description": "Determine shapes in real life that have reflectional (or fold) symmetries",
+                  "core_competencies": [
+                    "Critical Thinking and Problem Solving",
+                    "Creativity and Innovation"
+                  ],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "Identify examples of designs (or objects) in everyday life that have reflectional (or fold) symmetries (e.g. adinkra symbols)",
+                    "In how many different ways can one more square be shaded in this shape so that it can have a line of symmetry?"
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                },
+                {
+                  "code": "B7.3.3.1.2",
+                  "description": "Plot points and shapes (i.e. plane figures) on a coordinate plane and draw their images under reflection in given lines",
+                  "core_competencies": [
+                    "Creativity and Innovation",
+                    "Digital Literacy"
+                  ],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "Plot points and shapes (i.e. plane figures) with given coordinates in the number plane. i. Plot the points A (3, 1), B (3, 3), C (4, 3), D (4, 2), E (5, 2), F (5, 3), H (6, 3), and I (6, 1)",
+                    "Identify points with given coordinates and lines (i.e. constant lines parallel to the x-axis or y-axis) in the number plane. Draw and label the axes of the coordinate plane and label the lines such as Line 1 is y-axis or x=0; Line 2 is x-axis or y=0; Line 3 is y=x; Line 5 is 𝑦𝑦 = −1, etc"
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                },
+                {
+                  "code": "B7.3.3.1.3",
+                  "description": "Plot points and shapes (i.e. plane figures) on a coordinate plane and draw their images under translation by a given vector",
+                  "core_competencies": [
+                    "Digital Literacy",
+                    "Creativity and Innovation"
+                  ],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "As people go down a slide, they undergo a translation",
+                    "Plot point(s) and shapes (i.e. plane figures) in a coordinate plane using a translating vector and describe the changes in the vertices as well as the direction of the movement. ii. Draw a shape and its image under a translation by a given vector. iii. Describe a single movement or transformation that takes the shape PART to the image P’A’R’T"
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                },
+                {
+                  "code": "B7.3.3.1.4",
+                  "description": "Verify the concept of congruent and similar shapes in coordinate plane using properties of both the object(s) and image(s); and in real life situations (carpet designs, fabric pattern)",
+                  "core_competencies": [
+                    "Creativity and Innovation"
+                  ],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "Verify which shapes are similar and which are congruent",
+                    "Which of the following shapes are congruent?"
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "code": "B7.4",
+      "name": "Handling Data",
+      "sub_strands": [
+        {
+          "code": "B7.4.1",
+          "name": "Data",
+          "content_standards": [
+            {
+              "code": "B7.4.1.1",
+              "description": "Select, justify, and use appropriate methods to collect data (quantitative and qualitative), display and analyse the data (grouped/ungrouped) presented in frequency tables, line graphs, pie graphs, bar graphs or pictographs and use these to solve and/or pose problems",
+              "indicators": [
+                {
+                  "code": "B7.4.1.1.1",
+                  "description": "Select and justify a method to collect data (quantitative and qualitative) to answer a given question",
+                  "core_competencies": [
+                    "Critical Thinking and Problem Solving",
+                    "Communication and Collaboration",
+                    "Digital Literacy"
+                  ],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "In small groups, learners discuss and write down how they would make decisions in the following situations, what facts they would take into account and how they would collect these ‘facts: (a) The type of drinks to buy for a class party. (b) The make of football boots to buy for the school team. (c) Do people who eat more fufu develop pot belly? (d) The number of desks in each classroom. (e) The amount of money B6 students spend on bus fare to school every month. (g) Buy a mobile phone from an online shop",
+                    "Lead a discussion on the methods of data collection below and ask them to identify which method they will use to gather the facts for each situation (i.e. in E.g. 1. above)  questionnaires,  interview,  observation,  experiments,  survey  databases,  electronic media or internet"
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                },
+                {
+                  "code": "B7.4.1.1.2",
+                  "description": "Design and administer a questionnaire for collecting data to answer questions and record the results",
+                  "core_competencies": [
+                    "Critical Thinking and Problem Solving",
+                    "Communication and Collaboration"
+                  ],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "Conduct a survey (within a small group of learners) by producing a question form (such as the one below) and collecting real information. Class Survey Question Form 1) Hello, What’s your name? _________________ 2) How old are you? _________________ 3) What’s your favourite school subject? _________________ 4) What’s your worst subject? _________________ 5) What’s the most important school subject? _________________ 6) What is your favourite hobby _________________ 7) What’s your favourite day of the week? ________________ 8) How much do you spend on bus fare to school every day? _____",
+                    "Use a table (like the one below) to organise the data obtained with the question form (or questionnaire). Name Age Favourite subject Worst subject Important subject Favourit e hobby Favourite weekday Daily bus fare (cedes)"
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                },
+                {
+                  "code": "B7.4.1.1.3",
+                  "description": "Organise and present data from a survey into a table and/or chart, and analyse it to solve and/or pose problems",
+                  "core_competencies": [
+                    "Critical Thinking and Problem Solving",
+                    "Personal Development and Leadership",
+                    "Digital Literacy",
+                    "Creativity and Innovation"
+                  ],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "Use tallies to organise into a frequency table marks obtained in a mathematics test by students in a class. i. Complete the frequency table below for the data recorded in the mathematics test. 10 7 4 5 6 8 7 6 7 5 3 4 6 5 4 5 4 6 5 6 7 6 3 4 5 8 6 7 5 9 4 6 6 1 7 7 9 5 1 5 2 7 10 8 6 7 4 1 6 6 CONTENT STANDARD INDICATORS AND EXEMPLARS CONTENT STANDARD"
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                }
+              ]
+            },
+            {
+              "code": "B7.4.1.2",
+              "description": "Determine the measures of central tendency (mean, median, mode) for a given ungrouped data and use it to solve problems",
+              "indicators": [
+                {
+                  "code": "B7.4.1.2.1",
+                  "description": "Calculate the mean for a given ungrouped data and use it to solve problems",
+                  "core_competencies": [
+                    "Critical Thinking and Problem Solving"
+                  ],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "Find the mean for a data set by dividing the sum of all the items in the data set by the by the number of items. i. The mean for the data set {8, 9, 7, 6, 8,10} is 8+9+7+6+8+10 6 = 8 ii. Find the mean for the data set below which is the marks obtained out of a total of 5 in a mathematics class test",
+                    "Find the mean for a data set (in a frequency table) by dividing the sum of all the items in the data set by the by the number of items. i. Find the mean for the marks obtained out of a total of 5 in a mathematics class test presented in the frequency table: ii. Find the mean of the ages of children at a party presented in the frequency table: Ages (x): 1 3 5 6 7 8 9 10 Frequency (f): 2 5 6 10 8 5 3 1 3 4 2 4 3 2 2 5 4 3 4 1 2 6 3 5 5 2 4 1 Score 1 2 3 4 5 Frequency 2 6 4 5 3",
+                    "Solve problems involving calculating the mean or average. i. A shop keeper sold the following loaves of bread over the last 6 days: 25, 48, 25, 33, 57, 50. What was the average number of loaves sold each day? ii. Sena has had the following scores in five of the common core subjects this term: 75, 87, 90, 88, 79. If she wishes to have an average score of 85, what must she score on the sixth test? i.e. Set up the problem like this: (75 + 87 + 90 + 88 + 79 + ) ÷ 6 = 85"
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                },
+                {
+                  "code": "B7.4.1.2.2",
+                  "description": "Calculate the median for a given ungrouped data and use it to solve problems",
+                  "core_competencies": [
+                    "Critical Thinking and Problem Solving"
+                  ],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "Find the median for a data set by arranging the items in the set in an array and identifying the middle item. i. Find the median of 19, 29, 36, 15, and 20. (i.e. the middle item in the array 15, 19, 20, 29, 36 is 20). NB. since there are 5 values (odd number), 20 is the median (middle number) ii. Find the median for the data set 8, 9, 7, 6, 8, and 10. (i.e. the middle item in the array 6, 7, 8, 8, 9, and 10 is 8). NB. since there are 6 values (even number), we must average those two middle numbers to get the median value"
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "code": "B7.4.2",
+          "name": "Chance or Probability",
+          "content_standards": [
+            {
+              "code": "B7.4.2.1",
+              "description": "Identify the sample space for a probability experiment involving single events and express the probabilities of given events as fractions, decimals, percentages and/or ratios to solve problems",
+              "indicators": [
+                {
+                  "code": "B7.4.2.1.1",
+                  "description": "Demonstrate understanding of likelihood of a single outcome occurring by providing examples of events that are impossible, possible, or certain from personal contexts",
+                  "core_competencies": [
+                    "Critical Thinking and Problem Solving",
+                    "Communication and Collaboration",
+                    "Personal Development and Leadership"
+                  ],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "Describe each outcome using words like: impossible, possible, or certain. i. The dog will fly tomorrow (impossible). ii. Someone in the class would be a teacher in the future (possible). iii. Ghana will still be an African country tomorrow (certain)",
+                    "Ask learners to work in groups to discuss the outcome of the following events using words like: impossible, possible, or certain A. A coin lands heads side up. B. The day after Monday will be Tuesday. C. A new-born baby will be a girl. D. It will rain in Winneba in the first week of January"
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                },
+                {
+                  "code": "B7.4.2.1.2",
+                  "description": "Classify the likelihood of a single outcome occurring in a probability experiment as impossible, possible, or certain",
+                  "core_competencies": [
+                    "Critical Thinking and Problem Solving",
+                    "Communication and Collaboration"
+                  ],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "Discuss the following outcomes of throwing a die using words like impossible, possible, or certain. A. Obtaining the number 1 B. Obtaining the number 7 C. Obtaining the number 4",
+                    "Discuss the following outcomes of throwing two dice using words like impossible, possible, or certain. A. Obtaining a total of 12 B. Obtaining a total of 2 C. Obtaining a total of 13"
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                },
+                {
+                  "code": "B7.4.2.1.3",
+                  "description": "Calculate the probability of the event and express the probability as fractions, decimals, percentages and/or ratios",
+                  "core_competencies": [
+                    "Critical Thinking and Problem Solving"
+                  ],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "Calculate the probabilities and complete the table. Name: Score: Probability with a single die The probability of rolling: Fractio ns Decim als Percenta ges Ratios 1. factors of 60 1 2. a multiple of 3 13 3. factors of 2 13 4. divisors of 12 0.83 5. a 3 or greater 23 6. factors of 8 1:2 7. factors of 6 23 8. divisors of 30 56 9. a 3 or smaller. 50 BASIC 8"
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

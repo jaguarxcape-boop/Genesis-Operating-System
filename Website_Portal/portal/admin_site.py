@@ -1,5 +1,10 @@
+from copy import copy
+from datetime import timedelta
+
 from accounts.models import School
 from django.contrib.admin import AdminSite
+from django.db.models import Count, Q
+from django.utils import timezone
 from students.models import StudentProfile
 from staff.models import StaffProfile
 from academics.models import AcademicYear, AcademicTerm
@@ -47,6 +52,58 @@ class PortalAdminSite(AdminSite):
 
         if request.user.is_superuser:
             extra_context['total_schools'] = School.objects.count()
+            from lessons.models import PublicPlanGeneration
+
+            window_start = timezone.now() - timedelta(days=30)
+            usage = PublicPlanGeneration.objects.filter(
+                created_at__gte=window_start,
+            ).aggregate(
+                unique_visitors=Count(
+                    'visitor_id',
+                    filter=Q(status=PublicPlanGeneration.STATUS_SUCCEEDED),
+                    distinct=True,
+                ),
+                successful_requests=Count(
+                    'id',
+                    filter=Q(status=PublicPlanGeneration.STATUS_SUCCEEDED),
+                ),
+                new_plans=Count(
+                    'id',
+                    filter=Q(
+                        status=PublicPlanGeneration.STATUS_SUCCEEDED,
+                        is_regeneration=False,
+                    ),
+                ),
+                regenerations=Count(
+                    'id',
+                    filter=Q(
+                        status=PublicPlanGeneration.STATUS_SUCCEEDED,
+                        is_regeneration=True,
+                    ),
+                ),
+                failed_requests=Count(
+                    'id',
+                    filter=Q(status=PublicPlanGeneration.STATUS_FAILED),
+                ),
+                feedback_responses=Count('feedback', distinct=True),
+                helpful_responses=Count(
+                    'feedback',
+                    filter=Q(feedback__helpful=True),
+                    distinct=True,
+                ),
+            )
+            usage['feedback_rate'] = (
+                round(usage['feedback_responses'] * 100 / usage['successful_requests'], 1)
+                if usage['successful_requests']
+                else 0
+            )
+            usage['helpful_rate'] = (
+                round(usage['helpful_responses'] * 100 / usage['feedback_responses'], 1)
+                if usage['feedback_responses']
+                else 0
+            )
+            usage['window_days'] = 30
+            extra_context['public_learner_planner'] = usage
 
         return super().index(request, extra_context)
 
@@ -81,8 +138,11 @@ class PortalAdminSite(AdminSite):
         # Must do this BEFORE calling super().get_urls() so they are included in generated patterns
         for model, admin_obj in admin.site._registry.items():
             if model not in self._registry:
-                # We reuse the same admin instance to preserve configuration
-                self._registry[model] = admin_obj
+                # Preserve each registration's configuration while binding its
+                # views and URL reversals to this PortalAdminSite instance.
+                model_admin = copy(admin_obj)
+                model_admin.admin_site = self
+                self._registry[model] = model_admin
 
         urls = super().get_urls()
         

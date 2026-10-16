@@ -234,3 +234,78 @@ export const getAcademicRecordsMonitor = async () => {
     return await apiGet('/admin/academics/monitor/');
 };
 
+// ── Periods (Phase 4 endpoints) ─────────────────────────────────────────────
+export const getPeriods = async (params = {}) => {
+    const query = new URLSearchParams(params).toString();
+    return await apiGet(`${API_BASE}/periods/${query ? `?${query}` : ''}`);
+};
+
+export const createPeriod = async (payload) => {
+    return await apiPost(`${API_BASE}/periods/`, payload);
+};
+
+export const updatePeriod = async (id, payload) => {
+    return await apiPatch(`${API_BASE}/periods/${id}/`, payload);
+};
+
+export const deletePeriod = async (id) => {
+    return await apiDelete(`${API_BASE}/periods/${id}/`);
+};
+
+// ─── Rooms (Phase 4 endpoints) ───────────────────────────────────────────────
+export const getRooms = async (params = {}) => {
+    const query = new URLSearchParams(params).toString();
+    return await apiGet(`${API_BASE}/rooms/${query ? `?${query}` : ''}`);
+};
+
+export const createRoom = async (payload) => {
+    return await apiPost(`${API_BASE}/rooms/`, payload);
+};
+
+export const updateRoom = async (id, payload) => {
+    return await apiPatch(`${API_BASE}/rooms/${id}/`, payload);
+};
+
+export const deleteRoom = async (id) => {
+    return await apiDelete(`${API_BASE}/rooms/${id}/`);
+};
+
+// ─── Timetable clash pre-check (dry run, writes nothing) ────────────────────
+/**
+ * POST /api/academics/timetables/check-clash/
+ * Returns { has_clash: false } or { has_clash: true, clash_type, message }.
+ * Pass exclude_id when validating an existing row so it does not clash with itself.
+ */
+export const checkTimetableClash = async (payload) => {
+    return await apiPost(`${API_BASE}/timetables/check-clash/`, payload);
+};
+
+// ─── Auto-generation (Phase 5) ──────────────────────────────────────────────
+/**
+ * POST /api/academics/timetables/generate/
+ * Body: { term_id, overwrite_existing }
+ * Returns { success, placed_entries, unplaced_rules: [...], removed_entries,
+ *           skipped_locked_entries, rules_total, rules_fully_placed }.
+ */
+export const generateTimetable = async (payload) => {
+    return await apiPost(`${API_BASE}/timetables/generate/`, payload);
+};
+
+// ─── Subject allocations (weekly load rules feeding the generator) ──────────
+export const getSubjectAllocations = async (params = {}) => {
+    const query = new URLSearchParams(params).toString();
+    return await apiGet(`${API_BASE}/subject-allocations/${query ? `?${query}` : ''}`);
+};
+
+export const createSubjectAllocation = async (payload) => {
+    return await apiPost(`${API_BASE}/subject-allocations/`, payload);
+};
+
+export const updateSubjectAllocation = async (id, payload) => {
+    return await apiPatch(`${API_BASE}/subject-allocations/${id}/`, payload);
+};
+
+export const deleteSubjectAllocation = async (id) => {
+    return await apiDelete(`${API_BASE}/subject-allocations/${id}/`);
+};
+

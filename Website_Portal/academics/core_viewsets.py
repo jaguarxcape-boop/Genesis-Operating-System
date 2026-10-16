@@ -1,4 +1,6 @@
 from .view_common import *
+from .models import Period, Room, SubjectAllocation
+from .serializers import PeriodSerializer, RoomSerializer, SubjectAllocationSerializer
 
 class AcademicYearViewSet(viewsets.ModelViewSet):
     serializer_class = AcademicYearSerializer
@@ -524,6 +526,266 @@ class TimetableViewSet(viewsets.ModelViewSet):
         return queryset.select_related('term', 'form', 'subject', 'teacher__user').order_by(
             'term', 'form', 'day_of_week', 'start_time'
         )
+
+    def perform_create(self, serializer):
+        serializer.save(school=self.request.user.school)
+
+    def perform_update(self, serializer):
+        serializer.save(school=self.request.user.school)
+
+    @action(detail=False, methods=['post'], url_path='check-clash')
+    def check_clash(self, request):
+        """Dry-run clash check for a prospective timetable slot. Writes nothing.
+
+        POST /api/academics/timetables/check-clash/
+        Body: term, day_of_week, period (required); teacher, form, room, exclude_id (optional).
+        Returns 200 {"has_clash": false} when the slot is clear, 200
+        {"has_clash": true, "clash_type": ..., "message": ...} for the first conflict found,
+        or 400 {"detail": ...} when the payload is missing or references another institution.
+        """
+        # Local imports keep this module's star-import surface unchanged.
+        from .models import Period, Room
+        from staff.models import StaffProfile
+
+        school = getattr(request.user, 'school', None)
+        if school is None:
+            return Response(
+                {'detail': 'No school context is available for this user.'},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+
+        data = request.data
+
+        def resolve(model, raw_value, label, required=False):
+            """Resolve a raw PK to an object owned by the caller's school."""
+            if raw_value in (None, ''):
+                if required:
+                    return None, f"{label} is required."
+                return None, None
+            try:
+                pk = int(raw_value)
+            except (TypeError, ValueError):
+                return None, f"{label} must be a valid identifier."
+            obj = model.unfiltered_objects.filter(pk=pk, school=school).first()
+            if obj is None:
+                return None, f"{label} does not belong to your institution."
+            return obj, None
+
+        resolved = {}
+        for label, model, required in (
+            ('term', AcademicTerm, True),
+            ('period', Period, True),
+            ('teacher', StaffProfile, False),
+            ('form', SchoolForm, False),
+            ('room', Room, False),
+        ):
+            obj, error = resolve(model, data.get(label), label, required=required)
+            if error:
+                return Response({'detail': error}, status=status.HTTP_400_BAD_REQUEST)
+            resolved[label] = obj
+
+        try:
+            day_of_week = int(data.get('day_of_week'))
+        except (TypeError, ValueError):
+            return Response(
+                {'detail': 'day_of_week is required and must be an integer.'},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+        if day_of_week not in Timetable.DayOfWeek.values:
+            return Response(
+                {'detail': f"day_of_week must be one of {list(Timetable.DayOfWeek.values)}."},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+
+        exclude_pk = data.get('exclude_id')
+        if exclude_pk in (None, ''):
+            exclude_pk = None
+        else:
+            try:
+                exclude_pk = int(exclude_pk)
+            except (TypeError, ValueError):
+                return Response(
+                    {'detail': 'exclude_id must be a valid identifier.'},
+                    status=status.HTTP_400_BAD_REQUEST,
+                )
+
+        clashes = Timetable.find_period_clashes(
+            school_id=school.id,
+            term=resolved['term'],
+            day_of_week=day_of_week,
+            period=resolved['period'],
+            teacher=resolved['teacher'],
+            form=resolved['form'],
+            room=resolved['room'],
+            exclude_pk=exclude_pk,
+        )
+
+        for clash_type in ('teacher', 'form', 'room'):
+            if clash_type in clashes:
+                return Response({
+                    'has_clash': True,
+                    'clash_type': clash_type,
+                    'message': clashes[clash_type],
+                })
+
+        return Response({'has_clash': False})
+
+    @action(detail=False, methods=['post'], url_path='generate')
+    def generate(self, request):
+        """Auto-generate the weekly timetable for a term.
+
+        POST /api/academics/timetables/generate/
+        Body: {"term_id": <id>, "overwrite_existing": true|false}
+        Returns 200 {"success": true, "placed_entries": N, "unplaced_rules": [...],
+        "removed_entries": N, "skipped_locked_entries": N, ...} or 400 {"detail": ...}
+        when the payload is unusable.
+        """
+        # Local import keeps this module's star-import surface unchanged.
+        from .timetable_engine import TimetableGeneratorEngine
+
+        school = getattr(request.user, 'school', None)
+        if school is None:
+            return Response(
+                {'detail': 'No school context is available for this user.'},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+
+        raw_term_id = request.data.get('term_id', request.data.get('term'))
+        try:
+            term_id = int(raw_term_id)
+        except (TypeError, ValueError):
+            return Response(
+                {'detail': 'term_id must be a valid identifier.'},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+
+        term = AcademicTerm.unfiltered_objects.filter(
+            pk=term_id, school=school, is_deleted=False
+        ).first()
+        if term is None:
+            return Response(
+                {'detail': 'term_id does not belong to your institution.'},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+
+        # The generator writes with bulk_create(), which skips save()/clean(), so
+        # the immutable-term rule that Timetable.clean() enforces on single entries
+        # has to be re-asserted here or a locked term could be rewritten.
+        if term.is_locked or term.ended_at:
+            return Response(
+                {'detail': (
+                    'This academic term is locked or has ended. '
+                    'Timetable entries for it cannot be created or modified.'
+                )},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+
+        raw_overwrite = request.data.get('overwrite_existing', False)
+        if isinstance(raw_overwrite, str):
+            overwrite = raw_overwrite.strip().lower() in ('1', 'true', 'yes', 'on')
+        else:
+            overwrite = bool(raw_overwrite)
+
+        engine = TimetableGeneratorEngine.for_term(
+            school=school, term=term, overwrite_existing=overwrite
+        )
+        if not engine.periods:
+            return Response(
+                {'detail': (
+                    'No lesson periods are configured for this institution. '
+                    'Add at least one LESSON period before generating.'
+                )},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+
+        try:
+            summary = engine.run()
+        except IntegrityError:
+            # The solver and the DB slot constraints disagreed: a bug, not a user
+            # error. transaction.atomic() inside the engine has rolled back, so
+            # report it as a rejected request instead of a 500.
+            return Response(
+                {'detail': (
+                    'Generation was rolled back because a slot clash reached the '
+                    'database. No timetable entries were changed.'
+                )},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+
+        return Response({'success': True, **summary}, status=status.HTTP_200_OK)
+
+class PeriodViewSet(viewsets.ModelViewSet):
+    """CRUD for the school's ordered teaching periods.
+
+    Tenant-scoped (explicit school filter), soft-delete aware, ordered by the
+    school's configured period sequence.
+    """
+
+    serializer_class = PeriodSerializer
+    permission_classes = [CanManageTimetables]
+
+    def get_queryset(self):
+        school = getattr(self.request.user, 'school', None)
+        if not school:
+            return Period.unfiltered_objects.none()
+        return Period.unfiltered_objects.filter(
+            school=school, is_deleted=False
+        ).order_by('order', 'start_time')
+
+    def perform_create(self, serializer):
+        serializer.save(school=self.request.user.school)
+
+    def perform_update(self, serializer):
+        serializer.save(school=self.request.user.school)
+
+class RoomViewSet(viewsets.ModelViewSet):
+    """CRUD for the school's rooms/venues.
+
+    Tenant-scoped (explicit school filter) and soft-delete aware.
+    """
+
+    serializer_class = RoomSerializer
+    permission_classes = [CanManageTimetables]
+
+    def get_queryset(self):
+        school = getattr(self.request.user, 'school', None)
+        if not school:
+            return Room.unfiltered_objects.none()
+        return Room.unfiltered_objects.filter(
+            school=school, is_deleted=False
+        ).order_by('name')
+
+    def perform_create(self, serializer):
+        serializer.save(school=self.request.user.school)
+
+    def perform_update(self, serializer):
+        serializer.save(school=self.request.user.school)
+
+class SubjectAllocationViewSet(viewsets.ModelViewSet):
+    """CRUD for the weekly subject allocation rules that feed the timetable generator.
+
+    Tenant-scoped (explicit school filter) and soft-delete aware, mirroring the
+    Period/Room viewsets so a retired rule cannot leak into another institution or
+    block re-creating the same rule.
+    """
+
+    serializer_class = SubjectAllocationSerializer
+    permission_classes = [CanManageTimetables]
+
+    def get_queryset(self):
+        school = getattr(self.request.user, 'school', None)
+        if not school:
+            return SubjectAllocation.unfiltered_objects.none()
+        queryset = SubjectAllocation.unfiltered_objects.filter(
+            school=school, is_deleted=False
+        ).select_related('term', 'form', 'subject')
+        term_id = self.request.query_params.get('term')
+        form_id = self.request.query_params.get('form')
+        if term_id:
+            queryset = queryset.filter(term_id=term_id)
+        if form_id:
+            queryset = queryset.filter(form_id=form_id)
+        return queryset.order_by('form__name', 'subject__name')
 
     def perform_create(self, serializer):
         serializer.save(school=self.request.user.school)

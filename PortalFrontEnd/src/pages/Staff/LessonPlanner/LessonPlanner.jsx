@@ -1,0 +1,1364 @@
+import React, { useState, useEffect, useRef, useCallback } from 'react';
+import { 
+  Sparkles, 
+  BookOpen, 
+  History, 
+  FileText, 
+  CheckCircle2, 
+  AlertCircle,
+  Clock,
+  Printer,
+  ChevronLeft,
+  ChevronRight,
+  Layers,
+  Award,
+  Zap,
+  Loader2,
+  Trash2,
+} from 'lucide-react';
+import CurriculumSelector from './CurriculumSelector';
+import LessonPlanView from './LessonPlanView';
+import { generateLessonPlan, fetchSavedLessonPlans, fetchSavedLessonPlan, persistGeneratedLessonPlan, runCopilotAction } from '../../../api/staff/lessons';
+import { generateLessonPlanPublic } from '../../../api/public/lessons';
+import PublicPlanFeedback from './components/PublicPlanFeedback';
+import {
+  getPublicSavedPlans,
+  getPublicPlan,
+  savePublicPlan,
+  deletePublicPlan,
+  updatePublicPlanFeedbackStatus,
+} from '../../../utils/publicLessonStorage';
+import MobileToast from './components/MobileToast';
+import CopilotBottomSheet from './components/CopilotBottomSheet';
+import UnitRoadmapDrawer from './components/UnitRoadmapDrawer';
+import MobileBottomNav from './components/MobileBottomNav';
+import './LessonPlanner.css';
+
+const WEEKLY_PROGRESS_KEY = 'genesis_weekly_plan_progress';
+
+const readWeeklyProgress = () => {
+  try {
+    const saved = JSON.parse(sessionStorage.getItem(WEEKLY_PROGRESS_KEY) || 'null');
+    return saved && typeof saved.payloadKey === 'string' &&
+      saved.payload && Array.isArray(saved.lessons)
+      ? saved
+      : null;
+  } catch (err) {
+    console.warn('Failed to restore weekly lesson-plan progress:', err);
+    return null;
+  }
+};
+
+const getArtifactType = (plan) => (
+  plan?.artifact_type ||
+  plan?.plan_data?.artifact_type ||
+  (plan?.doc_type === 'learner_notes' ? 'single_indicator_learner_notes' : 'lesson_plan')
+);
+
+const getArtifactLabel = (artifactType) => {
+  if (artifactType === 'weekly_lesson_plan') return 'Weekly Lesson Plan';
+  if (artifactType === 'single_indicator_learner_notes') return 'Single-Indicator Learner Notes';
+  if (artifactType === 'coverage_plan') return 'Coverage Plan';
+  return 'Lesson Plan';
+};
+
+export default function LessonPlanner({ isPublic = false }) {
+  const [activeView, setActiveView] = useState('selector'); // 'selector' | 'generating' | 'viewer' | 'saved'
+  const [currentPlanData, setCurrentPlanData] = useState(null);
+  const [currentPlanId, setCurrentPlanId] = useState(null);
+  const [currentUsageId, setCurrentUsageId] = useState(null);
+  const [feedbackStatus, setFeedbackStatus] = useState('pending');
+  const [feedbackHelpful, setFeedbackHelpful] = useState(null);
+  const [isGenerating, setIsGenerating] = useState(false);
+  const [isRegenerating, setIsRegenerating] = useState(false);
+  const [isSavingRecoveredPlan, setIsSavingRecoveredPlan] = useState(false);
+  // Which single day a per-day regeneration is working on, so only that day's
+  // button shows progress while every other day's button is merely disabled.
+  const [regeneratingIndex, setRegeneratingIndex] = useState(null);
+  const [generateError, setGenerateError] = useState(null);
+  const [lastPayload, setLastPayload] = useState(null);
+  const [weeklyJob, setWeeklyJob] = useState(() => readWeeklyProgress());
+  const [generationProgress, setGenerationProgress] = useState(null);
+  const [phaseRetryState, setPhaseRetryState] = useState(null);
+  const generationInFlightRef = useRef(false);
+
+  // Copilot Assistant State
+  const [copilotLoadingAction, setCopilotLoadingAction] = useState(null);
+  const [copilotMessage, setCopilotMessage] = useState(null);
+
+
+  // 3-Pane Workspace Collapsible Rail States
+  const [leftRailCollapsed, setLeftRailCollapsed] = useState(false);
+  const [rightDrawerCollapsed, setRightDrawerCollapsed] = useState(false);
+
+  // Mobile Bottom Sheet & Toast States
+  const [isCopilotOpen, setIsCopilotOpen] = useState(false);
+  const [isRoadmapOpen, setIsRoadmapOpen] = useState(false);
+  const [toast, setToast] = useState(null);
+
+  const showToast = (message, type = 'info', actionLabel = null, onAction = null) => {
+    setToast({ message, type, actionLabel, onAction });
+    if (type !== 'error') {
+      setTimeout(() => setToast(null), 5000);
+    }
+  };
+
+  // Saved Notes History
+  const [savedPlans, setSavedPlans] = useState([]);
+  const [loadingSaved, setLoadingSaved] = useState(false);
+  const [savedHistoryError, setSavedHistoryError] = useState(null);
+
+  // Curriculum counts for the header strip. These were hardcoded (5 / 14 / 30)
+  // while the selector rendered the live `meta.indicators_count` from the API,
+  // so the two surfaces could disagree. Now there is a single source of truth.
+  const [curriculumMeta, setCurriculumMeta] = useState(null);
+
+  const loadSavedHistory = useCallback(async () => {
+    setLoadingSaved(true);
+    setSavedHistoryError(null);
+    try {
+      if (isPublic) {
+        const list = getPublicSavedPlans();
+        setSavedPlans(list || []);
+      } else {
+        const list = await fetchSavedLessonPlans();
+        setSavedPlans(list || []);
+      }
+    } catch (err) {
+      console.error('Failed to load saved plans history:', err);
+      setSavedHistoryError(
+        'Saved plans could not be loaded. Check your connection and try again.',
+      );
+    } finally {
+      setLoadingSaved(false);
+    }
+  }, [isPublic]);
+
+  useEffect(() => {
+    loadSavedHistory();
+  }, [loadSavedHistory]);
+
+  const handleRetryPersistGeneratedPlan = async () => {
+    if (isPublic || !currentPlanData?._persistence_pending || isSavingRecoveredPlan) return;
+    setIsSavingRecoveredPlan(true);
+    try {
+      const envelope = await persistGeneratedLessonPlan({
+        plan_data: currentPlanData,
+        class_duration: Number(lastPayload?.duration_minutes) || 60,
+        class_size: Number(lastPayload?.class_size) || 35,
+        ...(currentPlanData._persistence_plan_id
+          ? {
+              plan_id: currentPlanData._persistence_plan_id,
+              expected_version: currentPlanData.version,
+            }
+          : {}),
+      });
+      setCurrentPlanData(applyPlanEnvelope(envelope));
+      setCurrentPlanId(envelope.id);
+      loadSavedHistory();
+      showToast('Your lesson plan is now saved to school history.', 'success');
+    } catch (err) {
+      console.error('Could not retry saving generated lesson plan:', err);
+      showToast(
+        err.message || 'The plan is still available here. Please retry saving.',
+        'error',
+      );
+    } finally {
+      setIsSavingRecoveredPlan(false);
+    }
+  };
+
+  const handleGeneratePlan = async (payload) => {
+    if (generationInFlightRef.current) return;
+    generationInFlightRef.current = true;
+    setIsGenerating(true);
+    setLastPayload(payload);
+    setActiveView('generating');
+    setGenerateError(null);
+    let canResumeWeeklyPlan = false;
+    let failedWeeklyStep = null;
+
+    try {
+      let response;
+      if (payload.weekly_plan) {
+        const payloadKey = JSON.stringify({ isPublic, payload });
+        const generateWeeklyStep = (stepPayload) => (
+          isPublic
+            ? generateLessonPlanPublic(stepPayload)
+            : generateLessonPlan(stepPayload)
+        );
+        let job = weeklyJob?.payloadKey === payloadKey
+          ? weeklyJob
+          : { payloadKey, payload, outline: null, lessons: [], usageId: null };
+        canResumeWeeklyPlan = Boolean(job.outline);
+        const persistJob = (nextJob) => {
+          job = nextJob;
+          setWeeklyJob(nextJob);
+          try {
+            sessionStorage.setItem(WEEKLY_PROGRESS_KEY, JSON.stringify(nextJob));
+          } catch (storageError) {
+            console.warn('Could not persist weekly lesson-plan progress:', storageError);
+          }
+        };
+
+        setGenerationProgress({
+          completed: job.lessons.filter((lesson) => lesson && !lesson.missing_phases?.length).length,
+          total: job.outline?.lessons?.length || null,
+          label: job.outline ? 'Resuming weekly lessons' : 'Planning the weekly lesson sequence',
+        });
+        if (!job.outline) {
+          failedWeeklyStep = { type: 'outline' };
+          const outlineResponse = await generateWeeklyStep({
+            ...payload,
+            weekly_plan_step: 'outline',
+          });
+          persistJob({
+            ...job,
+            outline: outlineResponse.weekly_outline,
+            lessons: [],
+            usageId: outlineResponse.usage_id || null,
+          });
+          canResumeWeeklyPlan = true;
+          failedWeeklyStep = null;
+        }
+
+        const lessons = [...(job.lessons || [])];
+        setGenerationProgress({
+          completed: lessons.filter((lesson) => lesson && !lesson.missing_phases?.length).length,
+          total: job.outline.lessons.length,
+          label: 'Generating complete lesson plans',
+        });
+        for (let index = 0; index < job.outline.lessons.length; index += 1) {
+          if (lessons[index]) continue;
+          setGenerationProgress({
+            completed: lessons.filter((lesson) => lesson && !lesson.missing_phases?.length).length,
+            total: job.outline.lessons.length,
+            lessonIndex: index,
+            label: `Generating lesson ${index + 1} of ${job.outline.lessons.length}`,
+          });
+          failedWeeklyStep = { type: 'lesson', index };
+          const lessonResponse = await generateWeeklyStep({
+            ...payload,
+            weekly_plan_step: 'lesson',
+            weekly_outline: job.outline,
+            lesson_index: index,
+            ...(job.usageId ? { usage_id: job.usageId } : {}),
+          });
+          lessons[index] = lessonResponse.lesson;
+          persistJob({ ...job, lessons });
+          failedWeeklyStep = null;
+        }
+
+        const incompleteLessonIndexes = lessons.reduce((indexes, lesson, index) => (
+          lesson?.missing_phases?.length ? [...indexes, index] : indexes
+        ), []);
+        if (incompleteLessonIndexes.length) {
+          const completedLessons = lessons.filter(
+            (lesson) => lesson && !lesson.missing_phases?.length,
+          ).length;
+          setGenerationProgress({
+            completed: completedLessons,
+            total: lessons.length,
+            failedStep: 'phases',
+            label: 'Some lessons need individual phase retries',
+          });
+          setGenerateError('Review the completed phase content below and retry only the missing phases. The plan will not be finalized until all phases pass validation.');
+          setActiveView('generating');
+          return;
+        }
+
+        setGenerationProgress({
+          completed: lessons.length,
+          total: lessons.length,
+          label: 'Checking coverage and saving the complete plan',
+        });
+        failedWeeklyStep = { type: 'finalize' };
+        response = await generateWeeklyStep({
+          ...payload,
+          weekly_plan_step: 'finalize',
+          weekly_outline: job.outline,
+          weekly_lessons: lessons,
+          ...(job.usageId ? { usage_id: job.usageId } : {}),
+        });
+        failedWeeklyStep = null;
+        try {
+          sessionStorage.removeItem(WEEKLY_PROGRESS_KEY);
+        } catch (storageError) {
+          console.warn('Could not clear completed weekly lesson-plan progress:', storageError);
+        }
+        setWeeklyJob(null);
+        setGenerationProgress(null);
+      } else {
+        response = isPublic
+          ? await generateLessonPlanPublic(payload)
+          : await generateLessonPlan(payload);
+      }
+      const { usage_id: usageId, ...documentResponse } = response;
+
+      // The generate endpoint returns the plan body without the persistence
+      // envelope, so carry the teacher's own inputs onto the document instead
+      // of letting the printed sheet fall back to a hardcoded default.
+      const planWithInputs = {
+        ...documentResponse,
+        class_size: Number(payload.class_size) || response.class_size,
+        created_on: response.created_on || new Date().toISOString(),
+      };
+
+      if (isPublic) {
+        const savedEnvelope = savePublicPlan({ ...planWithInputs, usage_id: usageId });
+        setCurrentPlanData(applyPlanEnvelope(savedEnvelope));
+        setCurrentPlanId(savedEnvelope.id);
+        setCurrentUsageId(savedEnvelope.usage_id);
+        setFeedbackStatus(savedEnvelope.feedback_status || 'pending');
+        setFeedbackHelpful(savedEnvelope.feedback_helpful ?? null);
+      } else {
+        setCurrentPlanData(planWithInputs);
+        setCurrentPlanId(response.plan_id || null);
+        setCurrentUsageId(null);
+      }
+
+      setActiveView('viewer');
+      loadSavedHistory(); // refresh history list in background
+      const artifactLabel = getArtifactLabel(
+        payload.artifact_type ||
+        (payload.mode === 'learner_notes' ? 'single_indicator_learner_notes' : 'lesson_plan')
+      );
+      showToast(
+        !isPublic && documentResponse._persistence_pending
+          ? documentResponse.persistence_message || 'Your plan was generated but could not be saved. Retry saving from the document.'
+          : isPublic
+          ? `${artifactLabel} generated and saved to your browser!`
+          : `${artifactLabel} generated successfully!`,
+        !isPublic && documentResponse._persistence_pending ? 'error' : 'success',
+      );
+    } catch (err) {
+      console.error('Lesson plan generation failed:', err);
+      const errMsg = err.message || 'This step could not be completed. Your completed weekly-plan steps are saved; retry to continue.';
+      setGenerateError(errMsg);
+      if (canResumeWeeklyPlan) {
+        setGenerationProgress((current) => ({
+          ...(current || {}),
+          failedIndex: failedWeeklyStep?.type === 'lesson' ? failedWeeklyStep.index : null,
+          failedStep: failedWeeklyStep?.type || 'lesson',
+          label: failedWeeklyStep?.type === 'finalize'
+            ? 'All lessons are ready; final validation needs retry'
+            : failedWeeklyStep?.type === 'lesson'
+              ? `Lesson ${failedWeeklyStep.index + 1} needs retry`
+              : 'Weekly planning needs retry',
+        }));
+        setActiveView('generating');
+      } else {
+        setActiveView('selector');
+      }
+      showToast(errMsg, 'error', 'Retry', () => handleGeneratePlan(payload));
+    } finally {
+      generationInFlightRef.current = false;
+      setIsGenerating(false);
+    }
+  };
+
+  const handleRetryWeeklyPhase = async (lessonIndex, phaseName) => {
+    const payload = lastPayload;
+    if (!payload?.weekly_plan || !activeWeeklyJob?.outline || phaseRetryState) return;
+    const job = activeWeeklyJob;
+    const lesson = job.lessons[lessonIndex];
+    if (!lesson?.missing_phases?.includes(phaseName)) return;
+    const generateWeeklyStep = (stepPayload) => (
+      isPublic
+        ? generateLessonPlanPublic(stepPayload)
+        : generateLessonPlan(stepPayload)
+    );
+
+    setPhaseRetryState({ lessonIndex, phaseName });
+    setGenerateError(null);
+    setGenerationProgress({
+      completed: job.lessons.filter((item) => item && !item.missing_phases?.length).length,
+      total: job.outline.lessons.length,
+      lessonIndex,
+      phaseName,
+      label: `Retrying Lesson ${lessonIndex + 1} ${phaseName.replaceAll('_', ' ')}`,
+    });
+    try {
+      const phaseResponse = await generateWeeklyStep({
+        ...payload,
+        weekly_plan_step: 'phase',
+        weekly_outline: job.outline,
+        lesson_index: lessonIndex,
+        phase_name: phaseName,
+        weekly_lesson: lesson,
+        ...(job.usageId ? { usage_id: job.usageId } : {}),
+      });
+      const lessons = [...job.lessons];
+      lessons[lessonIndex] = phaseResponse.lesson;
+      const nextJob = { ...job, lessons };
+      setWeeklyJob(nextJob);
+      try {
+        sessionStorage.setItem(WEEKLY_PROGRESS_KEY, JSON.stringify(nextJob));
+      } catch (storageError) {
+        console.warn('Could not persist weekly lesson-plan phase retry:', storageError);
+      }
+      const incomplete = lessons.some((item) => item?.missing_phases?.length);
+      if (incomplete) {
+        setGenerateError('Phase updated. Retry any other missing phases below; the completed content is preserved.');
+        setGenerationProgress({
+          completed: lessons.filter((item) => item && !item.missing_phases?.length).length,
+          total: lessons.length,
+          failedStep: 'phases',
+          label: 'Some lessons still need phase retries',
+        });
+      } else {
+        setGenerateError('All lesson phases are ready. Finalize the weekly plan to validate and save it.');
+        setGenerationProgress({
+          completed: lessons.length,
+          total: lessons.length,
+          failedStep: 'finalize',
+          label: 'All phases are ready for final validation',
+        });
+      }
+    } catch (err) {
+      console.error('Weekly lesson phase retry failed:', err);
+      setGenerateError(err.message || 'This phase could not be completed. Retry this phase.');
+      setGenerationProgress((current) => ({
+        ...(current || {}),
+        failedIndex: lessonIndex,
+        failedPhase: phaseName,
+        label: `Lesson ${lessonIndex + 1} ${phaseName.replaceAll('_', ' ')} needs retry`,
+      }));
+    } finally {
+      setPhaseRetryState(null);
+    }
+  };
+
+  const handleRegenerateRemaining = async (pendingIndexes, activeIndex = null) => {
+    // Partial failure is normal when N AI calls share one wall-clock budget:
+    // retry ONLY the days that fell back, then merge them into the same saved
+    // document — the teacher edits nothing twice.
+    const indexes = (Array.isArray(pendingIndexes) ? pendingIndexes : [])
+      .map((n) => Number(n))
+      .filter((n) => Number.isFinite(n) && n >= 1);
+    const meta = currentPlanData?.curriculum_metadata || {};
+    if (!currentPlanId || indexes.length === 0 || !meta.indicator_code) return;
+
+    const payload = {
+      ...(lastPayload || {}),
+      indicator_code: meta.indicator_code,
+      exemplar_scope: 'all',
+      plan_id: currentPlanId,
+      regenerate_indexes: indexes,
+    };
+    setIsRegenerating(true);
+    setRegeneratingIndex(activeIndex);
+    try {
+      const response = isPublic
+        ? await generateLessonPlanPublic(payload)
+        : await generateLessonPlan(payload);
+      const { usage_id: usageId, ...documentResponse } = response;
+
+      const planWithInputs = {
+        ...documentResponse,
+        class_size: Number(payload.class_size) || response.class_size,
+        created_on: currentPlanData?.created_on || new Date().toISOString(),
+      };
+
+      if (isPublic) {
+        const savedEnvelope = savePublicPlan({
+          ...planWithInputs,
+          plan_id: currentPlanId,
+          usage_id: usageId,
+        });
+        setCurrentPlanData(applyPlanEnvelope(savedEnvelope));
+        setCurrentPlanId(savedEnvelope.id);
+        setCurrentUsageId(savedEnvelope.usage_id);
+        setFeedbackStatus(savedEnvelope.feedback_status || 'pending');
+        setFeedbackHelpful(savedEnvelope.feedback_helpful ?? null);
+      } else {
+        setCurrentPlanData(planWithInputs);
+        setCurrentPlanId(response.plan_id || currentPlanId);
+        setCurrentUsageId(null);
+      }
+
+      loadSavedHistory();
+      const stillPending = Array.isArray(response.exemplars_pending)
+        ? response.exemplars_pending
+        : [];
+      showToast(
+        stillPending.length === 0
+          ? 'Pending days regenerated with AI — the document is now complete.'
+          : `Regenerated what the budget allowed; still pending: ${stillPending.map((n) => `E${n}`).join(', ')}.`,
+        stillPending.length === 0 ? 'success' : 'info',
+      );
+    } catch (err) {
+      console.error('Lesson day regeneration failed:', err);
+      showToast(
+        err.message || 'Regeneration timed out. Please try the pending days again.',
+        'error',
+      );
+    } finally {
+      setIsRegenerating(false);
+      setRegeneratingIndex(null);
+    }
+  };
+
+  const handleCopilotAction = async (actionKey) => {
+    if (isPublic) {
+      showToast(
+        'AI Copilot pedagogical tools are available for schools on Genesis OS. Sign in to access full AI tools.',
+        'info',
+        'Sign In',
+        () => window.location.assign('/login')
+      );
+      return;
+    }
+
+    if (copilotLoadingAction) return;
+
+    const indicatorCode = currentPlanData?.curriculum_metadata?.indicator_code || 'B5.1.1.1.1';
+    setCopilotLoadingAction(actionKey);
+    setCopilotMessage(null);
+
+    try {
+      const res = await runCopilotAction({
+        action: actionKey,
+        indicator_code: indicatorCode,
+        plan_id: currentPlanId,
+        expected_version: currentPlanData?.version,
+        current_plan_data: currentPlanData,
+      });
+
+      if (res?.updated_plan_data) {
+        setCurrentPlanData({
+          ...res.updated_plan_data,
+          ...(res.version ? { version: res.version } : {}),
+        });
+      }
+      setCopilotMessage(res?.message || 'AI Copilot generated content successfully.');
+      setTimeout(() => setCopilotMessage(null), 4500);
+    } catch (err) {
+      console.error('Copilot action failed:', err);
+      setCopilotMessage('Failed to run AI Copilot action. Please try again.');
+      setTimeout(() => setCopilotMessage(null), 4500);
+    } finally {
+      setCopilotLoadingAction(null);
+    }
+  };
+
+
+  /**
+   * Rebuilds the sheet's document data from a saved-plan envelope.
+   *
+   * Both the detail GET and the edit PATCH return the same shape, so a save
+   * updates the sheet through exactly the path that opened it — including the
+   * teacher's edits and the provenance line they print.
+   */
+  const applyPlanEnvelope = (envelope) => {
+    const planBody = envelope.plan_data || {};
+    return {
+      ...planBody,
+      // Older saved records predate the `doc_type` column, so resolve it from
+      // the envelope first and only then fall back to the plan body.
+      doc_type: envelope.doc_type || planBody.doc_type || 'lesson_plan',
+      class_size: envelope.class_size,
+      created_on: envelope.created_at,
+      plan_id: envelope.id,
+      version: envelope.version,
+      // Teacher edits live inside plan_data, but the envelope repeats them (and
+      // the provenance) so a reader never has to dig for them.
+      edits: envelope.edits || planBody.edits || {},
+      edited_by: envelope.edited_by || null,
+      edited_at: envelope.edited_at || null,
+    };
+  };
+
+  const handleOpenSavedPlan = async (planId) => {
+    try {
+      if (isPublic) {
+        const localRecord = getPublicPlan(planId);
+        if (localRecord) {
+          setCurrentPlanData(applyPlanEnvelope(localRecord));
+          setCurrentPlanId(localRecord.id);
+          setCurrentUsageId(localRecord.usage_id || null);
+          setFeedbackStatus(localRecord.feedback_status || 'pending');
+          setFeedbackHelpful(localRecord.feedback_helpful ?? null);
+          setActiveView('viewer');
+        }
+      } else {
+        const fullPlan = await fetchSavedLessonPlan(planId);
+        // Keep the envelope (class size + creation date) alongside the plan body.
+        // Previously only `plan_data` was retained, so the printed sheet silently
+        // showed a default class size and today's date instead of the real ones.
+        setCurrentPlanData(applyPlanEnvelope(fullPlan));
+        setCurrentPlanId(fullPlan.id);
+        setCurrentUsageId(null);
+        setActiveView('viewer');
+      }
+    } catch (err) {
+      console.error('Failed to open saved plan:', err);
+    }
+  };
+
+  const handleDeleteSavedPlan = (e, planId) => {
+    e.stopPropagation();
+    if (isPublic) {
+      deletePublicPlan(planId);
+      loadSavedHistory();
+      if (currentPlanId === planId) {
+        setCurrentPlanData(null);
+        setCurrentPlanId(null);
+        setCurrentUsageId(null);
+        setActiveView('selector');
+      }
+      showToast('Lesson plan removed from your browser.', 'info');
+    }
+  };
+
+  /** A saved edit replaces what the sheet is showing, without a reload. */
+  const handlePlanSaved = (envelope) => {
+    if (!envelope) return;
+    setCurrentPlanData(applyPlanEnvelope(envelope));
+    loadSavedHistory();
+  };
+
+  const activeWeeklyJob = weeklyJob?.payloadKey === JSON.stringify({
+    isPublic,
+    payload: lastPayload,
+  }) ? weeklyJob : null;
+
+  return (
+    <div className="lesson-planner-page">
+      {/* Top Banner (No-Print) — Shown only for internal staff; public mode uses hero header */}
+      {!isPublic && (
+        <div className="no-print planner-top-banner">
+          <div className="banner-left">
+            <h1 className="planner-title">GenesisOs AI Teaching Plan Guide</h1>
+          </div>
+
+          <div className="banner-right">
+            <div className="planner-stats-strip">
+              <div className="stat-pill">
+                <span className="stat-num">{curriculumMeta?.strands_count ?? '—'}</span>
+                <span className="stat-lbl">Strands</span>
+              </div>
+              <div className="stat-pill">
+                <span className="stat-num">{curriculumMeta?.sub_strands_count ?? '—'}</span>
+                <span className="stat-lbl">Sub-Strands</span>
+              </div>
+              <div className="stat-pill">
+                <span className="stat-num">{curriculumMeta?.indicators_count ?? '—'}</span>
+                <span className="stat-lbl">Indicators</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+      {!isPublic && currentPlanData?._persistence_pending && (
+        <div className="no-print planner-alert" role="alert">
+          <AlertCircle size={20} />
+          <span>
+            {currentPlanData.persistence_message ||
+              'Your plan is available but has not been saved to school history.'}
+          </span>
+          <button
+            type="button"
+            className="btn-generate"
+            onClick={handleRetryPersistGeneratedPlan}
+            disabled={isSavingRecoveredPlan}
+          >
+            {isSavingRecoveredPlan ? 'Saving…' : 'Retry saving'}
+          </button>
+        </div>
+      )}
+
+      {/* Workspace shell: sidebar nav + main content */}
+      <div className="planner-body-with-sidebar">
+        <aside className="planner-sidebar-nav no-print" aria-label="Lesson planner workspace">
+          <p className="sidebar-nav-label">Workspace</p>
+          <div
+            className="view-tabs view-tabs--sidebar planner-view-switcher"
+            role="tablist"
+            aria-label="Lesson planner views"
+            aria-orientation="vertical"
+          >
+            <button
+              type="button"
+              role="tab"
+              aria-selected={activeView === 'selector'}
+              onClick={() => setActiveView('selector')}
+              className={`view-tab view-tab--selector${activeView === 'selector' ? ' is-active' : ''}`}
+            >
+              <span className="view-tab-icon">
+                <BookOpen size={18} />
+              </span>
+              <span className="view-tab-text">
+                <span className="view-tab-title">Curriculum Selector</span>
+                <span className="view-tab-hint">Pick strand & indicators</span>
+              </span>
+            </button>
+
+            {currentPlanData ? (
+              <button
+                type="button"
+                role="tab"
+                aria-selected={activeView === 'viewer'}
+                onClick={() => setActiveView('viewer')}
+                className={`view-tab view-tab--viewer${activeView === 'viewer' ? ' is-active' : ''}`}
+              >
+                <span className="view-tab-icon">
+                  <FileText size={18} />
+                </span>
+                <span className="view-tab-text">
+                  <span className="view-tab-title">
+                    {getArtifactLabel(getArtifactType(currentPlanData))}{currentPlanId ? ` (#${currentPlanId})` : ''}
+                  </span>
+                  <span className="view-tab-hint">Read, edit & print</span>
+                </span>
+              </button>
+            ) : (
+              <button
+                type="button"
+                role="tab"
+                aria-selected={false}
+                aria-disabled="true"
+                disabled
+                title="Generate a plan first to unlock the viewer"
+                className="view-tab view-tab--viewer is-disabled"
+              >
+                <span className="view-tab-icon">
+                  <FileText size={18} />
+                </span>
+                <span className="view-tab-text">
+                  <span className="view-tab-title">Active Plan</span>
+                  <span className="view-tab-hint">Generate a plan to unlock</span>
+                </span>
+              </button>
+            )}
+
+            <button
+              type="button"
+              role="tab"
+              aria-selected={activeView === 'saved'}
+              onClick={() => {
+                setActiveView('saved');
+                loadSavedHistory();
+              }}
+              className={`view-tab view-tab--saved${activeView === 'saved' ? ' is-active' : ''}`}
+            >
+              <span className="view-tab-icon">
+                <History size={18} />
+              </span>
+              <span className="view-tab-text">
+                <span className="view-tab-title">
+                Saved Plans
+                  <span className="view-tab-count">{savedPlans.length}</span>
+                </span>
+                <span className="view-tab-hint">Browse history & reprint</span>
+              </span>
+            </button>
+          </div>
+          <p className="sidebar-nav-footer">
+            {currentPlanData
+              ? 'Plan loaded — switch views without losing work.'
+              : 'Start in the selector, then review saved plans.'}
+          </p>
+        </aside>
+
+        <div className="planner-main-content">
+
+      {/* Error alert */}
+      {generateError && (
+        <div className="no-print planner-alert" role="alert">
+          <AlertCircle size={20} />
+          <span>{generateError}</span>
+        </div>
+      )}
+
+      {/* View 1: Generating State Animation */}
+      {activeView === 'generating' && (
+        <div className="generating-skeleton-container">
+          <div className="ai-pulse-icon">
+            <Sparkles size={36} />
+          </div>
+          <div className="skeleton-copy">
+            <h3>{lastPayload?.weekly_plan
+              ? generateError ? 'Weekly Plan Needs Attention' : 'Building Your Weekly Lesson Plan...'
+              : lastPayload?.artifact_type === 'coverage_plan'
+                ? 'Building Your Coverage Plan...'
+                : lastPayload?.mode === 'learner_notes'
+                  ? 'Preparing Single-Indicator Learner Notes...'
+                  : 'Preparing Your Lesson Plan...'}</h3>
+            <p>
+              {lastPayload?.weekly_plan
+                ? 'Lessons are generated one request at a time. Completed lesson drafts appear below as soon as they are ready; the weekly plan is finalized only after every lesson passes validation.'
+                : lastPayload?.artifact_type === 'coverage_plan'
+                  ? 'Preparing one complete lesson for each official exemplar in the selected indicator.'
+                  : lastPayload?.mode === 'learner_notes'
+                    ? 'Preparing learner-facing revision notes for the selected indicator.'
+                    : 'Preparing a teacher-facing GES lesson plan grounded in the selected curriculum indicator.'}
+            </p>
+          </div>
+
+          <div className="skeleton-steps">
+            {lastPayload?.weekly_plan ? (
+              <>
+                <div className={`sk-step ${isGenerating ? 'sk-step--active sk-step--spin' : 'sk-step--pending'}`}>
+                  <Clock size={16} />
+                  <span>{generationProgress?.label || 'Preparing the next bounded generation step...'}</span>
+                </div>
+                {generationProgress?.total && (
+                  <div className="sk-step sk-step--pending">
+                    <Clock size={16} />
+                    <span>
+                      {generationProgress.completed} of {generationProgress.total} lessons completed
+                    </span>
+                  </div>
+                )}
+                {activeWeeklyJob?.outline && (
+                  <div className="weekly-generation-results" aria-label="Weekly lesson generation progress">
+                    <h4>Weekly lesson progress</h4>
+                    <p className="weekly-generation-disclaimer">
+                      Completed lessons are available to review now. This is a draft; it is not saved as a complete plan until all lessons are generated and validated.
+                    </p>
+                    <ol className="weekly-generation-lesson-list">
+                      {activeWeeklyJob.outline.lessons.map((outlineLesson, index) => {
+                        const lesson = activeWeeklyJob.lessons[index];
+                        const missingPhases = Array.isArray(lesson?.missing_phases)
+                          ? lesson.missing_phases
+                          : [];
+                        const isFailed = generationProgress?.failedIndex === index;
+                        const isCurrent = isGenerating && generationProgress?.lessonIndex === index;
+                        const isComplete = Boolean(lesson && missingPhases.length === 0);
+                        const statusLabel = isComplete
+                          ? 'Complete'
+                          : lesson
+                            ? 'Needs phase retry'
+                          : isFailed
+                            ? 'Needs retry'
+                            : isCurrent
+                              ? 'Generating'
+                              : 'Waiting';
+                        const phases = lesson?.phases || {};
+                        const mainActivities = Array.isArray(phases.phase_2_main_activities)
+                          ? phases.phase_2_main_activities
+                          : [];
+                        const boardNote = phases.detailed_student_notes || {};
+                        const reflection = phases.phase_3_reflection || {};
+                        const renderPhaseRetry = (phaseName, phaseLabel) => (
+                          <div className="weekly-generation-phase-retry-slot">
+                            <span>{phaseLabel} could not be generated.</span>
+                            <button
+                              type="button"
+                              className="btn-generate"
+                              disabled={Boolean(phaseRetryState)}
+                              onClick={() => handleRetryWeeklyPhase(index, phaseName)}
+                            >
+                              {phaseRetryState?.lessonIndex === index && phaseRetryState.phaseName === phaseName
+                                ? `Retrying ${phaseLabel}…`
+                                : `Retry ${phaseLabel}`}
+                            </button>
+                          </div>
+                        );
+
+                        return (
+                          <li key={index} className={`weekly-generation-lesson${isComplete ? ' is-complete' : lesson || isFailed ? ' needs-retry' : ''}`}>
+                            <div className="weekly-generation-lesson-heading">
+                              <div>
+                                <strong>Lesson {index + 1}: {outlineLesson.title}</strong>
+                                <p>{outlineLesson.focus}</p>
+                                <small>Indicators: {(outlineLesson.indicator_codes || []).join(', ')}</small>
+                              </div>
+                              <span className="weekly-generation-status">{statusLabel}</span>
+                            </div>
+                            {lesson && (
+                              <div className="weekly-generation-lesson-content">
+                                {Number.isFinite(lesson.planned_duration_minutes) && (
+                                  <p><strong>Duration:</strong> {lesson.planned_duration_minutes} minutes</p>
+                                )}
+                                <p><strong>Materials:</strong> {(Array.isArray(lesson.teaching_learning_materials) ? lesson.teaching_learning_materials : []).filter((item) => typeof item === 'string').join(', ')}</p>
+                                {missingPhases.includes('phase_1_starter') ? (
+                                  renderPhaseRetry('phase_1_starter', 'Phase 1 — Starter')
+                                ) : phases.phase_1_starter && typeof phases.phase_1_starter === 'object' ? (
+                                  <>
+                                    <h5>Phase 1 — Starter</h5>
+                                    <p><strong>Teacher:</strong> {typeof phases.phase_1_starter.teacher_activities === 'string' ? phases.phase_1_starter.teacher_activities : ''}</p>
+                                    <p><strong>Learners:</strong> {typeof phases.phase_1_starter.learner_activities === 'string' ? phases.phase_1_starter.learner_activities : ''}</p>
+                                  </>
+                                ) : null}
+                                {missingPhases.includes('phase_2_main_activities') ? (
+                                  renderPhaseRetry('phase_2_main_activities', 'Phase 2 — Main activities')
+                                ) : (
+                                  <>
+                                    <h5>Main activities</h5>
+                                    <ol>
+                                      {mainActivities.map((activity, activityIndex) => (
+                                        <li key={activityIndex}>
+                                          <strong>{typeof activity?.title === 'string' ? activity.title : `Activity ${activityIndex + 1}`}</strong>
+                                          <p><strong>Teacher:</strong> {typeof activity?.teacher_activities === 'string' ? activity.teacher_activities : ''}</p>
+                                          <p><strong>Learners:</strong> {typeof activity?.learner_activities === 'string' ? activity.learner_activities : ''}</p>
+                                        </li>
+                                      ))}
+                                    </ol>
+                                    {boardNote && typeof boardNote === 'object' && (
+                                      <>
+                                        <h5>{typeof boardNote.title === 'string' ? boardNote.title : 'Learner notes'}</h5>
+                                        {(Array.isArray(boardNote.sections) ? boardNote.sections : []).map((section, sectionIndex) => (
+                                          <div key={sectionIndex}>
+                                            <strong>{typeof section?.heading === 'string' ? section.heading : ''}</strong>
+                                            <ul>{(Array.isArray(section?.points) ? section.points : []).filter((point) => typeof point === 'string').map((point, pointIndex) => <li key={pointIndex}>{point}</li>)}</ul>
+                                          </div>
+                                        ))}
+                                      </>
+                                    )}
+                                    <h5>Class exercises</h5>
+                                    <ol>{(Array.isArray(phases.class_exercises) ? phases.class_exercises : []).filter((exercise) => typeof exercise === 'string').map((exercise, exerciseIndex) => <li key={exerciseIndex}>{exercise}</li>)}</ol>
+                                  </>
+                                )}
+                                {missingPhases.includes('phase_3_reflection') ? (
+                                  renderPhaseRetry('phase_3_reflection', 'Phase 3 — Reflection')
+                                ) : reflection && typeof reflection === 'object' && Object.keys(reflection).length > 0 ? (
+                                  <>
+                                    <h5>Phase 3 — Reflection and assessment</h5>
+                                    <p>{typeof reflection.summary_plenary === 'string' ? reflection.summary_plenary : ''}</p>
+                                    <ol>{(Array.isArray(reflection.formative_assessment_questions) ? reflection.formative_assessment_questions : []).filter((question) => typeof question === 'string').map((question, questionIndex) => <li key={questionIndex}>{question}</li>)}</ol>
+                                  </>
+                                ) : null}
+                              </div>
+                            )}
+                          </li>
+                        );
+                      })}
+                    </ol>
+                    {!isGenerating && generateError && !activeWeeklyJob.lessons.some(
+                      (lesson) => lesson?.missing_phases?.length,
+                    ) && (
+                      <button
+                        type="button"
+                        className="btn-generate"
+                        onClick={() => lastPayload && handleGeneratePlan(lastPayload)}
+                      >
+                        {generationProgress?.failedStep === 'finalize'
+                          ? 'Finalize weekly plan'
+                          : 'Continue generation'}
+                      </button>
+                    )}
+                  </div>
+                )}
+              </>
+            ) : (
+              <>
+            <div className="sk-step sk-step--done">
+              <CheckCircle2 size={16} />
+              <span>Verifying authoritative NaCCA indicator hierarchy</span>
+            </div>
+            <div className="sk-step sk-step--done">
+              <CheckCircle2 size={16} />
+              <span>Embedding classroom exemplars & science practices</span>
+            </div>
+            <div className="sk-step sk-step--active sk-step--spin">
+              <Clock size={16} />
+              <span>
+                {lastPayload?.exemplar_scope === 'all'
+                  ? 'Writing one complete lesson per exemplar...'
+                  : 'Formulating Phase 1 Starter & Phase 2 Scaffolding...'}
+              </span>
+            </div>
+            <div className="sk-step sk-step--pending">
+              <Clock size={16} />
+              <span>
+                {lastPayload?.exemplar_scope === 'all'
+                  ? 'Pacing each lesson, then checking every exemplar is covered'
+                  : 'Structuring reflection, plenary & printable layout'}
+              </span>
+            </div>
+              </>
+            )}
+          </div>
+
+          <div className="generating-cancel-wrap mt-4">
+            <button
+              type="button"
+              className="btn-cancel-generating"
+              onClick={() => {
+                setIsGenerating(false);
+                setActiveView('selector');
+              }}
+            >
+              Cancel and return to editor
+            </button>
+          </div>
+        </div>
+      )}
+
+      {/* View 2: Curriculum Selector (kept mounted to preserve all teacher configuration across timeouts/retries) */}
+      <div style={{ display: activeView === 'selector' ? 'block' : 'none' }}>
+        <CurriculumSelector
+          onGenerate={handleGeneratePlan}
+          onTreeLoaded={setCurriculumMeta}
+          isGenerating={isGenerating}
+          generateError={generateError}
+          generationProgress={generationProgress}
+          onClearError={() => setGenerateError(null)}
+          onRetry={() => lastPayload && handleGeneratePlan(lastPayload)}
+        />
+      </div>
+
+      {/* View 3: 3-Pane Modular Teaching Workspace View */}
+      {activeView === 'viewer' && (
+        <div className={`module-workspace-layout ${leftRailCollapsed ? 'left-collapsed' : ''} ${rightDrawerCollapsed ? 'right-collapsed' : ''}`}>
+          {/* Left Rail: Module Sequence Tree & Unit Roadmap */}
+          <div className={`left-module-rail no-print ${leftRailCollapsed ? 'is-collapsed' : ''}`}>
+            <button
+              type="button"
+              className="rail-toggle-btn"
+              onClick={() => setLeftRailCollapsed(!leftRailCollapsed)}
+              title={leftRailCollapsed ? 'Expand Left Rail' : 'Collapse Left Rail'}
+            >
+              {!leftRailCollapsed && <span>Module Roadmap</span>}
+              {leftRailCollapsed ? <ChevronRight size={16} /> : <ChevronLeft size={16} />}
+            </button>
+
+            {!leftRailCollapsed && (
+              <>
+                <div className="rail-header">
+                  <span className="rail-title">
+                    <Layers size={16} className="text-gold" />
+                    {currentPlanData?.curriculum_metadata?.strand_code || 'B5.1'} Module
+                  </span>
+                  <span className="rail-subtitle">
+                    {currentPlanData?.curriculum_metadata?.sub_strand_name || 'Sub-Strand Units'}
+                  </span>
+                </div>
+
+                <div className="unit-roadmap-list">
+                  <div className="unit-roadmap-card is-active">
+                    <span className="unit-code-badge">{currentPlanData?.curriculum_metadata?.indicator_code || 'UNIT 1'}</span>
+                    <span className="unit-topic-title">{currentPlanData?.lesson_overview?.topic || currentPlanData?.study_notes?.topic || 'Active Lesson Unit'}</span>
+                    <div className="unit-badges-row">
+                      <span className="unit-tag-pill is-ready">Plan Ready</span>
+                      <span className="unit-tag-pill is-ready">
+                        {getArtifactLabel(getArtifactType(currentPlanData))}
+                      </span>
+                    </div>
+                  </div>
+
+                  {savedPlans.filter(p => p.id !== currentPlanId).slice(0, 4).map(plan => (
+                    <button
+                      type="button"
+                      key={plan.id}
+                      className="unit-roadmap-card"
+                      onClick={() => handleOpenSavedPlan(plan.id)}
+                    >
+                      <span className="unit-code-badge">{plan.indicator_code}</span>
+                      <span className="unit-topic-title">{plan.topic}</span>
+                      <div className="unit-badges-row">
+                        <span className="unit-tag-pill">{getArtifactLabel(getArtifactType(plan))}</span>
+                      </div>
+                    </button>
+                  ))}
+                </div>
+
+                <button
+                  type="button"
+                  onClick={() => setActiveView('selector')}
+                  className="rail-toggle-btn"
+                  style={{ marginTop: 'auto', background: 'var(--planner-gold-tint)', color: 'var(--planner-gold)', border: '1px solid var(--planner-gold-border)' }}
+                >
+                  <BookOpen size={14} />
+                  <span>+ Select / Add Unit</span>
+                </button>
+              </>
+            )}
+          </div>
+
+          {/* Center Stage Canvas */}
+          <div className="center-canvas-stage">
+            <LessonPlanView
+              key={currentPlanId || 'unsaved-plan'}
+              planData={currentPlanData}
+              planId={currentPlanId}
+              onBack={() => setActiveView('selector')}
+              onSaved={handlePlanSaved}
+              onRegenerateRemaining={handleRegenerateRemaining}
+              isRegenerating={isRegenerating}
+              regeneratingIndex={regeneratingIndex}
+              actionDockContent={isPublic && (
+                <PublicPlanFeedback
+                  key={currentUsageId || 'no-public-usage'}
+                  usageId={currentUsageId}
+                  initialStatus={feedbackStatus}
+                  initialHelpful={feedbackHelpful}
+                  onStatusChange={(nextStatus, helpful) => {
+                    setFeedbackStatus(nextStatus);
+                    setFeedbackHelpful(helpful);
+                    updatePublicPlanFeedbackStatus(currentPlanId, nextStatus, helpful);
+                  }}
+                />
+              )}
+            />
+          </div>
+
+          {/* Right Copilot Drawer: NaCCA Standards & AI Assistants */}
+          <div className={`right-copilot-drawer no-print ${rightDrawerCollapsed ? 'is-collapsed' : ''}`}>
+            <button
+              type="button"
+              className="rail-toggle-btn"
+              onClick={() => setRightDrawerCollapsed(!rightDrawerCollapsed)}
+              title={rightDrawerCollapsed ? 'Expand Copilot Drawer' : 'Collapse Copilot Drawer'}
+            >
+              {rightDrawerCollapsed ? <ChevronLeft size={16} /> : <ChevronRight size={16} />}
+              {!rightDrawerCollapsed && <span>Copilot & Standards</span>}
+            </button>
+
+            {!rightDrawerCollapsed && (
+              <>
+                <div className="copilot-section-title">
+                  <Award size={16} /> NaCCA Indicator Standards
+                </div>
+
+                <div className="nacca-card">
+                  <span className="nacca-code-lbl">
+                    {currentPlanData?.curriculum_metadata?.indicator_code || 'B5.1.1.1.1'}
+                  </span>
+                  <p className="nacca-desc-text">
+                    {currentPlanData?.curriculum_metadata?.indicator_description || 'Authoritative NaCCA learning outcome indicator.'}
+                  </p>
+                </div>
+
+                <div className="copilot-section-title">
+                  <Zap size={16} /> AI Pedagogical Copilot
+                </div>
+
+                {copilotMessage && (
+                  <div className="copilot-toast-msg">
+                    <CheckCircle2 size={14} /> {copilotMessage}
+                  </div>
+                )}
+
+                <div className="copilot-chip-grid">
+                  <button
+                    type="button"
+                    className={`copilot-action-chip ${copilotLoadingAction === 'differentiate' ? 'is-loading' : ''}`}
+                    disabled={!!copilotLoadingAction}
+                    onClick={() => handleCopilotAction('differentiate')}
+                  >
+                    {copilotLoadingAction === 'differentiate' ? (
+                      <Loader2 size={14} className="spin-icon" />
+                    ) : (
+                      <Sparkles size={14} />
+                    )}
+                    Differentiate for Slow Learners
+                  </button>
+                  <button
+                    type="button"
+                    className={`copilot-action-chip ${copilotLoadingAction === 'warmup_game' ? 'is-loading' : ''}`}
+                    disabled={!!copilotLoadingAction}
+                    onClick={() => handleCopilotAction('warmup_game')}
+                  >
+                    {copilotLoadingAction === 'warmup_game' ? (
+                      <Loader2 size={14} className="spin-icon" />
+                    ) : (
+                      <Clock size={14} />
+                    )}
+                    Generate 5-min Warmup Game
+                  </button>
+                  <button
+                    type="button"
+                    className={`copilot-action-chip ${copilotLoadingAction === 'ghana_context' ? 'is-loading' : ''}`}
+                    disabled={!!copilotLoadingAction}
+                    onClick={() => handleCopilotAction('ghana_context')}
+                  >
+                    {copilotLoadingAction === 'ghana_context' ? (
+                      <Loader2 size={14} className="spin-icon" />
+                    ) : (
+                      <BookOpen size={14} />
+                    )}
+                    Add Local Ghana Context
+                  </button>
+                  <button
+                    type="button"
+                    className={`copilot-action-chip ${copilotLoadingAction === 'exit_tickets' ? 'is-loading' : ''}`}
+                    disabled={!!copilotLoadingAction}
+                    onClick={() => handleCopilotAction('exit_tickets')}
+                  >
+                    {copilotLoadingAction === 'exit_tickets' ? (
+                      <Loader2 size={14} className="spin-icon" />
+                    ) : (
+                      <CheckCircle2 size={14} />
+                    )}
+                    Generate 3 Exit Tickets
+                  </button>
+                </div>
+
+
+                <div className="nacca-card" style={{ marginTop: 'auto', background: 'rgba(16, 185, 129, 0.08)', borderColor: 'rgba(16, 185, 129, 0.2)' }}>
+                  <span className="nacca-code-lbl" style={{ color: '#10b981' }}>Provenanced Record</span>
+                  <p className="nacca-desc-text" style={{ fontSize: '0.75rem' }}>
+                    School-owned asset. Aligned to NaCCA 2019 framework.
+                  </p>
+                </div>
+              </>
+            )}
+          </div>
+        </div>
+      )}
+
+      {/* View 4: Saved Plans History */}
+      {activeView === 'saved' && (
+        <div className="curriculum-selector-container">
+          <div className="selector-header">
+            <h2 className="selector-title">
+              <History className="title-icon title-icon--emerald" size={24} />
+              Saved Plans
+            </h2>
+            <p className="selector-subtitle">
+              {isPublic
+                ? 'Browse your saved plans stored in this browser. Select any plan to preview, edit, or print.'
+                : 'Browse previously generated and persisted plans for every subject and level. Select any plan to preview or print.'}
+            </p>
+          </div>
+
+          {loadingSaved ? (
+            <div className="planner-loading-note">Loading saved plans...</div>
+          ) : savedHistoryError ? (
+            <div className="planner-empty-state" role="alert">
+              <AlertCircle size={36} />
+              <p>{savedHistoryError}</p>
+              <button
+                type="button"
+                onClick={loadSavedHistory}
+                className="btn-generate"
+              >
+                Try again
+              </button>
+            </div>
+          ) : savedPlans.length === 0 ? (
+            <div className="planner-empty-state">
+              <FileText size={36} />
+              <p>No plans generated yet.</p>
+              <button
+                type="button"
+                onClick={() => setActiveView('selector')}
+                className="btn-generate"
+              >
+                Create Your First Plan
+              </button>
+            </div>
+          ) : (
+            <div className="saved-notes-grid">
+              {savedPlans.map(plan => {
+                const indicatorCode = plan.indicator_code || plan.indicator?.code || plan.curriculum_metadata?.indicator_code;
+                const planData = plan.plan_data || plan;
+                const metadata = plan.curriculum_metadata || planData.curriculum_metadata || {};
+                const overview = planData.lesson_overview || {};
+                const topic = plan.topic || overview.topic || planData.study_notes?.topic || plan.indicator?.description || 'Lesson Plan';
+                const artifactType = getArtifactType(plan);
+                const lessonCount = plan.lesson_count ||
+                  planData.teaching_days?.length ||
+                  planData.exemplar_lessons?.length ||
+                  overview.total_lessons ||
+                  overview.session_count ||
+                  1;
+                const savedDate = plan.edited_at || plan.created_at;
+                const isLocal = String(plan.id).startsWith('local_');
+
+                return (
+                  <button
+                    type="button"
+                    key={plan.id}
+                    onClick={() => handleOpenSavedPlan(plan.id)}
+                    className="saved-note-card"
+                  >
+                    <span className="saved-note-body">
+                      <span className="saved-note-topline">
+                        <span className="saved-note-indicator">{indicatorCode}</span>
+                        <span className="saved-note-id">{isLocal ? 'Saved in Browser' : `Plan #${plan.id}`}</span>
+                      </span>
+                      <span className="saved-note-topic">{topic}</span>
+                      <span className={`saved-note-doctype${artifactType === 'single_indicator_learner_notes' ? ' is-notes' : ''}`}>
+                        {getArtifactLabel(artifactType)}
+                      </span>
+                      <span className="saved-note-facts">
+                        <span>{metadata.subject || plan.subject || 'Subject'} · {metadata.level || plan.level || 'Class'}</span>
+                        {(overview.week || plan.week) ? <span>Week {overview.week || plan.week}</span> : null}
+                        <span>{lessonCount} {lessonCount === 1 ? 'lesson' : 'lessons'}</span>
+                        <span><Clock size={12} /> {plan.class_duration || planData.class_duration || 60} mins per lesson</span>
+                        <span>{savedDate ? new Date(savedDate).toLocaleDateString() : 'Date unavailable'}{plan.edited_at ? ' · edited' : ''}</span>
+                      </span>
+                    </span>
+
+                    <span className="saved-note-cta" style={{ display: 'flex', gap: '8px', alignItems: 'center' }}>
+                      <span>View & Print</span>
+                      <Printer size={14} />
+                      {isPublic && (
+                        <span
+                          role="button"
+                          tabIndex={0}
+                          onClick={(e) => handleDeleteSavedPlan(e, plan.id)}
+                          title="Delete from browser"
+                          style={{
+                            marginLeft: 'auto',
+                            padding: '4px',
+                            color: '#ef4444',
+                            cursor: 'pointer',
+                            display: 'inline-flex',
+                            alignItems: 'center',
+                          }}
+                        >
+                          <Trash2 size={14} />
+                        </span>
+                      )}
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+          )}
+        </div>
+      )}
+
+
+        </div>{/* /.planner-main-content */}
+      </div>{/* /.planner-body-with-sidebar */}
+
+      {/* Floating Toast Notification */}
+      {toast && (
+        <MobileToast
+          message={toast.message}
+          type={toast.type}
+          actionLabel={toast.actionLabel}
+          onAction={toast.onAction}
+          onClose={() => setToast(null)}
+        />
+      )}
+
+      {/* Mobile Sticky Bottom Navigation Bar */}
+      <MobileBottomNav
+        activeView={activeView}
+        setActiveView={setActiveView}
+        hasActivePlan={Boolean(currentPlanData)}
+        savedCount={savedPlans.length}
+        onOpenCopilot={() => setIsCopilotOpen(true)}
+        onOpenRoadmap={() => setIsRoadmapOpen(true)}
+      />
+
+      {/* Copilot Mobile Bottom Sheet */}
+      <CopilotBottomSheet
+        isOpen={isCopilotOpen}
+        onClose={() => setIsCopilotOpen(false)}
+        currentPlanData={currentPlanData}
+        copilotLoadingAction={copilotLoadingAction}
+        handleCopilotAction={handleCopilotAction}
+        copilotMessage={copilotMessage}
+      />
+
+      {/* Unit Roadmap Mobile Bottom Sheet */}
+      <UnitRoadmapDrawer
+        isOpen={isRoadmapOpen}
+        onClose={() => setIsRoadmapOpen(false)}
+        currentPlanData={currentPlanData}
+        currentPlanId={currentPlanId}
+        savedPlans={savedPlans}
+        onOpenSavedPlan={handleOpenSavedPlan}
+        onOpenSelector={() => setActiveView('selector')}
+      />
+    </div>
+  );
+}

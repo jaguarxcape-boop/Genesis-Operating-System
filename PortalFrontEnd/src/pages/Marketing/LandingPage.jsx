@@ -1,5 +1,10 @@
 import React, { useState, useEffect } from 'react';
 import './LandingPage.css';
+// Rebrand experiment layer. Sits ON TOP of the byte-frozen split parts
+// (LandingPage/parts/*.css must not be edited — see scripts/verify-css-split.mjs),
+// so deleting these two imports restores the original design exactly.
+import './rebrand/tokens.css';
+import './rebrand/skin.css';
 import gradesVideoMp4 from '../../assets/marketing/AD/motion ad/compressed/manage_student_grades_big.mp4';
 import gradesVideoWebm from '../../assets/marketing/AD/motion ad/compressed/manage_student_grades_big.webm';
 import gradesVideoSmallMp4 from '../../assets/marketing/AD/motion ad/compressed/manage_student_grades_small.mp4';
@@ -23,6 +28,22 @@ import LandingLeadLegalModal from './LandingLeadLegalModal';
 import { Helmet } from 'react-helmet-async';
 
 
+/**
+ * Rebrand palette harness (see ./rebrand/README.md).
+ *
+ *   (no ?brand=)    → Palette A — "Crisp Institutional" (white + the existing
+ *                     brand blue #1a5490). This is the DEFAULT, so the
+ *                     rebrand is what visitors see.
+ *   ?brand=b        → Palette B — "Electric" (white + vivid blue #2563eb).
+ *   ?brand=classic  → the original warm/cream design. No brand class is added,
+ *                     so not one rule in rebrand/skin.css matches and the
+ *                     shipping design renders untouched.
+ *
+ * Module scope so the map is not rebuilt on every render.
+ */
+const BRAND_CLASSES = { a: 'is-brand-a', b: 'is-brand-b', classic: '' };
+
+
 export default function LandingPage() {
   const { notify } = usePremiumNotification();
   const [activeModal, setActiveModal] = useState('none');
@@ -35,6 +56,15 @@ export default function LandingPage() {
   const [isSuccess, setIsSuccess] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const [activeSection, setActiveSection] = useState('product');
+
+  // Read the palette choice once on mount. URL-driven on purpose: it keeps the
+  // portal-wide themeStore out of the marketing page entirely (no FOUC risk,
+  // nothing global to reset) and lets the two palettes be compared side by side.
+  const [brandClass] = useState(() => {
+    if (typeof window === 'undefined') return BRAND_CLASSES.a;
+    const key = (new URLSearchParams(window.location.search).get('brand') || 'a').toLowerCase();
+    return key in BRAND_CLASSES ? BRAND_CLASSES[key] : BRAND_CLASSES.a;
+  });
 
   const dashboardVideos = [
     {
@@ -160,7 +190,7 @@ export default function LandingPage() {
   };
 
   return (
-    <div className="marketing-container">
+    <div className={`marketing-container ${brandClass}`.trim()}>
       <Helmet>
         <title>Genesis OS — Agentic AI School Management for Ghana</title>
         <meta name="description" content="AI-powered school management for Ghanaian JHS, SHS, and Basic schools. Automate grading, report cards, promotions, and fee collection with Genesis OS." />

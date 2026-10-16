@@ -142,7 +142,7 @@ const StudentNav = () => {
         </div>
       )}
 
-      {isTermActive && isTeachingStaff && (
+      {isTeachingStaff && (
         <>
           <Link to={PATHS.STAFF.ASSIGNMENTS} className={`nav-link-premium ${isActive(PATHS.STAFF.ASSIGNMENTS) ? 'active' : ''}`}>
             <Users size={20} /> <span>Classes & Subjects</span>
@@ -150,15 +150,13 @@ const StudentNav = () => {
           <Link to={PATHS.STAFF.AUDIT_LOG} className={`nav-link-premium ${isActive(PATHS.STAFF.AUDIT_LOG) ? 'active' : ''}`}>
             <History size={20} /> <span>Grading Logs</span>
           </Link>
+          <Link to={PATHS.STAFF.LESSON_PLANNER} className={`nav-link-premium ${isActive(PATHS.STAFF.LESSON_PLANNER) ? 'active' : ''}`}>
+            <BookOpen size={20} /> <span>Lesson Planner</span>
+          </Link>
+          <Link to={PATHS.STAFF.MOCK_EXAMS} className={`nav-link-premium ${isActive(PATHS.STAFF.MOCK_EXAMS) ? 'active' : ''}`}>
+            <PieChart size={20} /> <span>Mock Exams</span>
+          </Link>
         </>
-      )}
-      <Link to={PATHS.STAFF.PROFILE} className={`nav-link-premium ${isActive(PATHS.STAFF.PROFILE) ? 'active' : ''}`}>
-        <UserCircle size={20} /> <span>Profile</span>
-      </Link>
-      {isTeachingStaff && (
-        <Link to={PATHS.STAFF.MOCK_EXAMS} className={`nav-link-premium ${isActive(PATHS.STAFF.MOCK_EXAMS) ? 'active' : ''}`}>
-          <PieChart size={20} /> <span>Mock Exams</span>
-        </Link>
       )}
       <div className="genesis-sidebar-divider my-2 border-t border-slate-700/50 mx-4" />
       <div className="px-4 py-1 text-xs font-semibold text-slate-400 uppercase tracking-wider">My Employment</div>

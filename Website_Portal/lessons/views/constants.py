@@ -1,0 +1,133 @@
+import os
+import re
+import unicodedata
+
+
+# ---------------------------------------------------------------------------
+# Learner-notes honesty guard
+# ---------------------------------------------------------------------------
+# ``indicator.exemplars`` are NaCCA *classroom activities* ("Learners go outside
+# the classroom...", "Engage learners to..."). Rendering them under a
+# "DETAILED LEARNER NOTES (FOR LEARNERS' EXERCISE BOOKS)" heading sent a
+# to-do list home as revision material: no definitions, no criteria, nothing a
+# learner can revise from. Until reviewed learner content exists per indicator,
+# the engine must refuse to pass activity text off as notes and say so plainly.
+LEARNER_NOTES_UNAVAILABLE = (
+    "Reviewed learner notes are not yet available for this indicator. Activity "
+    "instructions are not revision material, so develop the note from the "
+    "activities above in your own words before learners copy it into their "
+    "exercise books."
+)
+
+# Which content may be served as notes. Reviewed content only: a draft has not
+# been read by a teacher, so it must not print as if it had been. Flip this to
+# True only to pilot a subject before review, and the documents will say so.
+SERVE_DRAFT_NOTES = False
+
+
+# ---------------------------------------------------------------------------
+# Exemplar coverage mode ("one complete lesson per exemplar")
+# ---------------------------------------------------------------------------
+# An indicator can carry several NaCCA exemplars. The selector's "Single Lesson"
+# option hands that whole set to the model as context, which — told to fit ONE
+# period — answers by summarising every exemplar into a single thin lesson.
+# Coverage mode makes "one complete lesson per exemplar" an explicit, guarded
+# contract: each official exemplar becomes its own complete lesson inside one
+# document, and any exemplar the model failed to plan is rebuilt from the
+# authoritative NaCCA taxonomy and disclosed rather than silently merged away.
+EXEMPLAR_SCOPE_AUTO = 'auto'
+EXEMPLAR_SCOPE_ALL_ALIASES = frozenset({
+    'all', 'all_exemplars', 'every_exemplar', 'cover_all', 'full',
+})
+
+# The week-overview block is a MAP of periods, not a lesson, so it owns no
+# learner note. Saying so stops the sheet printing the "note not written yet"
+# gap notice as if a note were missing from the overview.
+WEEK_OVERVIEW_NOTES_NOTICE = (
+    "This week overview is a plan of the period-by-period lessons below. Each "
+    "lesson carries its own board note; the overview itself is not a lesson, "
+    "so it has no learner note."
+)
+
+
+def _env_seconds(name, default):
+    """Seconds from the environment, or ``default`` when unset/unusable."""
+    try:
+        return float(os.environ.get(name) or default)
+    except (TypeError, ValueError):
+        return float(default)
+
+
+# One AI call per exemplar means N calls could otherwise run N times the
+# single-call budget. They therefore share ONE wall-clock budget (kept under the
+# WSGI worker's own timeout) and each call gets an even slice of what is left;
+# an exemplar a call could not cover is rebuilt from the authoritative taxonomy
+# and listed in ``exemplars_pending`` so the client can regenerate just those.
+COVERAGE_AI_BUDGET_SECONDS = max(5.0, _env_seconds('AI_COVERAGE_BUDGET_SECONDS', 90.0))
+COVERAGE_MIN_CALL_SECONDS = 3.0
+
+
+def _normalise_exemplar_text(value):
+    """
+    Whitespace- and case-insensitive form of an exemplar, so what the model
+    returned can be matched against the authoritative NaCCA list without being
+    defeated by a re-wrapped line, a trailing full stop, smart quotes, or
+    dashes — all routine when a model echoes the text back.
+
+    This is a *matching* aid only; matching is a tiebreak, so its misses are
+    repaired and disclosed rather than shipped silently.
+    """
+    text = unicodedata.normalize('NFKC', str(value or ''))
+    # Smart punctuation folding (models emit these freely).
+    for src, dst in (
+        ('\u2018', "'"), ('\u2019', "'"), ('\u201c', '"'), ('\u201d', '"'),
+        ('\u2013', '-'), ('\u2014', '-'), ('\u2026', '...'),
+    ):
+        text = text.replace(src, dst)
+    text = re.sub(r'\s+', ' ', text).strip().lower()
+    return text.rstrip('.')
+
+
+def _coverage_plan_is_requested(exemplar_scope, exemplars):
+    """
+    True when this request must produce one complete lesson per exemplar.
+
+    A single-exemplar indicator has nothing to split, so it keeps the ordinary
+    single-lesson shape even when the client asks for full coverage. An absent
+    or unknown scope keeps today's behaviour exactly.
+    """
+    scope = str(exemplar_scope or '').strip().lower().replace('-', '_').replace(' ', '_')
+    return scope in EXEMPLAR_SCOPE_ALL_ALIASES and len(exemplars) > 1
+
+
+# ---------------------------------------------------------------------------
+# Assessment / pacing honesty guard
+# ---------------------------------------------------------------------------
+# Same failure mode as the learner-notes gap above, on two different fields:
+# a blank ``formative_assessment_questions`` array still prints a "Formative
+# Assessment Questions:" heading with nothing under it, and a Phase 2 with no
+# per-step ``duration`` still renders a full page of activities with no way
+# for the teacher to pace them inside the lesson's actual minutes. Both are
+# made visible on the payload rather than silently shipped as finished.
+ASSESSMENT_GAP_NOTICE = (
+    "Formative assessment questions were not generated for this lesson. "
+    "Write two or three questions here that check the indicator directly "
+    "before this document is used in class."
+)
+
+
+def _served_content_status(indicator):
+    """
+    Returns the learner-content status worth serving for an indicator, or ''.
+
+    Kept in one place because three surfaces ask the same question: the lesson
+    plan's notes block, the standalone notes sheet, and the plan listing.
+    """
+    from ..curriculum import CONTENT_STATUS_DRAFT, CONTENT_STATUS_REVIEWED
+
+    status = getattr(indicator, 'content_status', '') or ''
+    if status == CONTENT_STATUS_REVIEWED:
+        return CONTENT_STATUS_REVIEWED
+    if status == CONTENT_STATUS_DRAFT and SERVE_DRAFT_NOTES:
+        return CONTENT_STATUS_DRAFT
+    return ''

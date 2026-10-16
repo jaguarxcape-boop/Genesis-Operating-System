@@ -19,21 +19,20 @@ export default function MarketingNav({ scrolled, activeSection, onBookDemo }) {
       
 
       <div className="nav-actions">
+        <a
+          href={PATHS.PUBLIC.PLAN}
+          className="hide-on-mobile"
+          style={{
+            color: '#1e293b',
+            fontWeight: 600,
+            textDecoration: 'none',
+          }}
+        >
+          Learner Plan
+        </a>
         <a 
           href={PATHS.AMBASSADOR.APPLY} 
-          className="hide-on-mobile" 
-          style={{ 
-            marginRight: '1rem', 
-            textDecoration: 'none', 
-            color: '#1e293b', 
-            fontWeight: '600',
-            fontSize: '0.95rem',
-            padding: '0.5rem 1rem',
-            borderRadius: '9999px',
-            backgroundColor: '#f1f5f9',
-            border: '1px solid #e2e8f0',
-            transition: 'all 0.2s ease'
-          }}
+          className="hide-on-mobile nav-ambassador-link"
         >
           Ambassador Program
         </a>
@@ -44,7 +43,7 @@ export default function MarketingNav({ scrolled, activeSection, onBookDemo }) {
 
         {/* Mobile Hamburger Button */}
         <button className="show-on-mobile" onClick={() => setMenuOpen(true)} style={{ background: 'none', border: 'none', cursor: 'pointer', padding: '0.5rem', display: 'flex', alignItems: 'center' }} aria-label="Open Menu">
-          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <svg className="nav-icon" width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
             <path d="M3 6h18M3 12h18M3 18h18" stroke="#1e293b" strokeWidth="2" strokeLinecap="round"/>
           </svg>
         </button>
@@ -72,13 +71,14 @@ export default function MarketingNav({ scrolled, activeSection, onBookDemo }) {
             <div className="mobile-drawer-header">
               <GenesisLogo height="48px" theme="light" />
               <button className="mobile-drawer-close" onClick={() => setMenuOpen(false)} aria-label="Close">
-                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <svg className="nav-icon" width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
                   <path d="M6 6l12 12M6 18L18 6" stroke="#1e293b" strokeWidth="2" strokeLinecap="round"/>
                 </svg>
               </button>
             </div>
             
             <nav className="mobile-drawer-nav">
+              <a href={PATHS.PUBLIC.PLAN} onClick={() => setMenuOpen(false)}>Free Learner Plan</a>
               <a href={PATHS.AMBASSADOR.APPLY} onClick={() => setMenuOpen(false)}>Ambassador Program</a>
 
                <div className="mobile-drawer-footer">
@@ -100,4 +100,3 @@ export default function MarketingNav({ scrolled, activeSection, onBookDemo }) {
     </>
   );
 }
-

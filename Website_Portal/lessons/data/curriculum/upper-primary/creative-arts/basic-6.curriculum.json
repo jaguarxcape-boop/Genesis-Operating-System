@@ -1,0 +1,178 @@
+{
+  "subject": "Creative Arts",
+  "level": "Basic 6",
+  "strands": [
+    {
+      "code": "B6.1",
+      "name": "Visual Arts",
+      "sub_strands": [
+        {
+          "code": "B6.1.1",
+          "name": "Thinking and Making Processes",
+          "content_standards": [
+            {
+              "code": "B6.1.1.1",
+              "description": "Demonstrate understanding of research and conceptualization processes to generate innovative visual arts solutions.",
+              "indicators": [
+                {
+                  "code": "B6.1.1.1.1",
+                  "description": "Investigate and select local and recycled materials, tools, and equipment safely for advanced visual arts project creation."
+                },
+                {
+                  "code": "B6.1.1.1.2",
+                  "description": "Experiment with combined visual arts techniques (drawing, painting, sculpture, and textile design) to address contemporary issues."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "code": "B6.1.2",
+          "name": "Planning, Making and Composing",
+          "content_standards": [
+            {
+              "code": "B6.1.2.2",
+              "description": "Demonstrate advanced technical skills in producing functional and decorative 2-D and 3-D visual artworks.",
+              "indicators": [
+                {
+                  "code": "B6.1.2.2.1",
+                  "description": "Design and construct multi-media visual artworks that integrate cultural symbols, aesthetics, and social themes."
+                },
+                {
+                  "code": "B6.1.2.2.2",
+                  "description": "Apply elements and principles of design to solve functional problems in school and community contexts."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "code": "B6.1.3",
+          "name": "Displaying and Presenting",
+          "content_standards": [
+            {
+              "code": "B6.1.3.3",
+              "description": "Demonstrate proficiency in curating, organizing, and managing visual art exhibitions.",
+              "indicators": [
+                {
+                  "code": "B6.1.3.3.1",
+                  "description": "Curate an exhibition space by systematically organizing, mounting, and cataloging visual artworks."
+                },
+                {
+                  "code": "B6.1.3.3.2",
+                  "description": "Present and defend the artistic concepts, choices, and processes of exhibited artworks to an audience."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "code": "B6.1.4",
+          "name": "Appreciating and Appraising",
+          "content_standards": [
+            {
+              "code": "B6.1.4.4",
+              "description": "Demonstrate critical thinking in analyzing and evaluating visual artworks in terms of socio-cultural impact.",
+              "indicators": [
+                {
+                  "code": "B6.1.4.4.1",
+                  "description": "Conduct comprehensive aesthetic evaluations of personal, peer, and professional artworks using formal visual art vocabulary."
+                },
+                {
+                  "code": "B6.1.4.4.2",
+                  "description": "Assess the economic, social, and historical value of traditional Ghanaian and global visual arts forms."
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "code": "B6.2",
+      "name": "Performing Arts",
+      "sub_strands": [
+        {
+          "code": "B6.2.1",
+          "name": "Thinking and Making Processes",
+          "content_standards": [
+            {
+              "code": "B6.2.1.1",
+              "description": "Demonstrate mastery in researching and experimenting with elements of music, dance, and drama for artistic production.",
+              "indicators": [
+                {
+                  "code": "B6.2.1.1.1",
+                  "description": "Analyze and combine traditional Ghanaian rhythm, choreography, and dramatic dialogue to formulate creative performance themes."
+                },
+                {
+                  "code": "B6.2.1.1.2",
+                  "description": "Improvise complex musical compositions, dance routines, and dramatic scripts based on real-world challenges."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "code": "B6.2.2",
+          "name": "Planning, Making and Composing",
+          "content_standards": [
+            {
+              "code": "B6.2.2.2",
+              "description": "Demonstrate ability to compose, direct, and refine integrated multi-disciplinary performing arts presentations.",
+              "indicators": [
+                {
+                  "code": "B6.2.2.2.1",
+                  "description": "Structure and rehearse original musical pieces, dance compositions, and theatrical plays incorporating proper pacing and dynamics."
+                },
+                {
+                  "code": "B6.2.2.2.2",
+                  "description": "Perform complex ensemble compositions demonstrating technical proficiency, emotional expression, and group unity."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "code": "B6.2.3",
+          "name": "Displaying and Presenting",
+          "content_standards": [
+            {
+              "code": "B6.2.3.3",
+              "description": "Demonstrate expertise in technical production and staging for full performing arts productions.",
+              "indicators": [
+                {
+                  "code": "B6.2.3.3.1",
+                  "description": "Manage stage production elements including set designs, sound, costume, props, and lighting for live performances."
+                },
+                {
+                  "code": "B6.2.3.3.2",
+                  "description": "Execute public performing arts presentations for school and community audiences showing professional stage etiquette."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "code": "B6.2.4",
+          "name": "Appreciating and Appraising",
+          "content_standards": [
+            {
+              "code": "B6.2.4.4",
+              "description": "Demonstrate critical analysis and evaluation of local and international performing arts productions.",
+              "indicators": [
+                {
+                  "code": "B6.2.4.4.1",
+                  "description": "Critique complex performances using established parameters of melody, rhythm, movement, stagecraft, and message delivery."
+                },
+                {
+                  "code": "B6.2.4.4.2",
+                  "description": "Formulate structured reflections and actionable recommendations to elevate performance quality in future productions."
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

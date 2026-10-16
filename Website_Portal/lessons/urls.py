@@ -1,0 +1,46 @@
+from django.urls import path
+from .views import (
+    B5ScienceCurriculumTreeView,
+    CurriculumCatalogView,
+    CurriculumTreeView,
+    AILessonPlanView,
+    PublicAILessonPlanView,
+    PublicPlanFeedbackView,
+    GeneratedLessonPlanDetailView,
+    GeneratedLessonPlanListView,
+    CurriculumIndicatorDetailView,
+    AILessonCopilotView,
+)
+
+app_name = 'lessons'
+
+urlpatterns = [
+    # Every seeded (subject, level) pair: drives the frontend dropdowns.
+    path('catalog/', CurriculumCatalogView.as_view(), name='curriculum_catalog'),
+
+    # Generic cascading selector tree: /api/lessons/tree/?subject=Mathematics&level=Basic 5
+    # (defaults to Science / Basic 5 when no params are given).
+    path('tree/', CurriculumTreeView.as_view(), name='curriculum_tree'),
+
+    # Backwards-compatible alias for older clients (Science / Basic 5).
+    path('b5-science/tree/', B5ScienceCurriculumTreeView.as_view(), name='b5_science_tree'),
+
+    # Public Unauthenticated AI Lesson Plan Generator (rate-limited, localStorage persisted)
+    path('public/generate-plan/', PublicAILessonPlanView.as_view(), name='public_generate_plan'),
+    path('public/feedback/', PublicPlanFeedbackView.as_view(), name='public_plan_feedback'),
+
+    # AI Lesson Plan Generator & Persistence (Authenticated staff)
+    path('ai-plan/', AILessonPlanView.as_view(), name='ai_lesson_plan'),
+    path('generate-plan/', AILessonPlanView.as_view(), name='generate_plan'),
+    path('generate-ai-plan/', AILessonPlanView.as_view(), name='generate_ai_lesson_plan'),
+
+    # Saved Lesson Plans
+    path('plans/<int:pk>/', GeneratedLessonPlanDetailView.as_view(), name='plan_detail'),
+    path('plans/', GeneratedLessonPlanListView.as_view(), name='plan_list'),
+
+    # Direct Indicator Inspection
+    path('indicators/<str:code>/', CurriculumIndicatorDetailView.as_view(), name='indicator_detail'),
+
+    # AI Pedagogical Copilot Assistant
+    path('copilot/', AILessonCopilotView.as_view(), name='ai_copilot'),
+]
