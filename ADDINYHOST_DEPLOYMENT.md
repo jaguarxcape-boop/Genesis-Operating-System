@@ -19,6 +19,10 @@ static files from the same origin.
 The build script uses `npm ci` and the committed frontend lockfile. It also
 runs database migrations and initialization commands, so Forge must make the
 service's database environment variables available to the build command.
+The repository-root `requirements.txt` includes
+`Website_Portal/requirements.txt` so Forge detects and installs the Python
+dependencies. Do not put `-r Website_Portal/requirements.txt` in Forge's build
+command field; Forge interprets that field as arguments to its build CLI.
 The HTTPS proxy must set/overwrite `X-Forwarded-Proto`; Django uses that
 header to recognize HTTPS when enforcing secure redirects and cookies.
 
