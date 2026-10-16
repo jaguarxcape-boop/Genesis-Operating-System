@@ -255,6 +255,7 @@ class GeneratedLessonPlan(TenantAwareModel):
     class_duration = models.IntegerField(default=60, help_text="Duration in minutes")
     class_size = models.IntegerField(default=35, null=True, blank=True)
     plan_data = models.JSONField(default=dict, help_text="Complete structured GES lesson plan payload")
+    version = models.PositiveIntegerField(default=1)
 
     # --- Teacher edits --------------------------------------------------
     # The engine's output lives in ``plan_data``; a teacher's rewording lives in

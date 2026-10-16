@@ -38,7 +38,7 @@ class AIService:
 	* ``extract_vision_json`` - image bytes in, structured rows out. Pinned to
 	  Gemini, whose vision extraction is the stronger tool for this job.
 	* ``generate_chat_json``  - prompt in, JSON out. NVIDIA is tried first, with
-	  Gemini as automatic failover.
+	  Groq and Gemini as automatic failovers.
 
 	The failover is not decoration: NVIDIA retired an entire model generation on
 	2026-08-26 and returned 404/410 while ``/v1/models`` still advertised the dead
@@ -50,6 +50,8 @@ class AIService:
 
 	GEMINI_URL = 'https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent'
 	NVIDIA_URL = 'https://integrate.api.nvidia.com/v1/chat/completions'
+	GROQ_URL = 'https://api.groq.com/openai/v1/chat/completions'
+	DEFAULT_GROQ_MODEL = 'openai/gpt-oss-20b'
 	DEFAULT_TIMEOUT = 90
 
 	# A generation runs INSIDE the gunicorn worker, so it has to finish before
@@ -74,6 +76,7 @@ class AIService:
 	PROVIDER_AUTO = 'auto'
 	PROVIDER_GEMINI = 'gemini'
 	PROVIDER_NVIDIA = 'nvidia'
+	PROVIDER_GROQ = 'groq'
 
 	@classmethod
 	def get_provider_config(cls):
@@ -95,6 +98,8 @@ class AIService:
 			'gemini_model': os.environ.get('GEMINI_MODEL', '').strip(),
 			'nvidia_api_key': os.environ.get('NVIDIA_API_KEY', '').strip(),
 			'nvidia_model': os.environ.get('NVIDIA_MODEL', '').strip(),
+			'groq_api_key': os.environ.get('GROQ_API_KEY', '').strip(),
+			'groq_model': os.environ.get('GROQ_MODEL', cls.DEFAULT_GROQ_MODEL).strip(),
 		}
 
 	@classmethod
@@ -102,10 +107,9 @@ class AIService:
 		"""
 		Returns the text providers to try, in order.
 
-		``auto`` (or unset) follows the capability policy: NVIDIA first, Gemini as
-		failover. An explicit ``AI_PROVIDER=gemini``/``nvidia`` pins a single
-		provider and disables failover, which is the documented meaning of the
-		setting.
+		``auto`` (or unset) tries NVIDIA, Groq, then Gemini. An explicit
+		``AI_PROVIDER=gemini``/``nvidia``/``groq`` pins a single provider and
+		disables failover.
 		"""
 		requested = config.get('ai_provider', cls.PROVIDER_AUTO)
 
@@ -113,8 +117,10 @@ class AIService:
 			return [cls.PROVIDER_GEMINI]
 		if requested == cls.PROVIDER_NVIDIA:
 			return [cls.PROVIDER_NVIDIA]
+		if requested == cls.PROVIDER_GROQ:
+			return [cls.PROVIDER_GROQ]
 
-		return [cls.PROVIDER_NVIDIA, cls.PROVIDER_GEMINI]
+		return [cls.PROVIDER_NVIDIA, cls.PROVIDER_GROQ, cls.PROVIDER_GEMINI]
 
 	@classmethod
 	def is_configured(cls, provider, config):
@@ -123,6 +129,8 @@ class AIService:
 			return bool(config.get('gemini_api_key'))
 		if provider == cls.PROVIDER_NVIDIA:
 			return bool(config.get('nvidia_api_key'))
+		if provider == cls.PROVIDER_GROQ:
+			return bool(config.get('groq_api_key'))
 		return False
 
 	# ------------------------------------------------------------------- text
@@ -148,7 +156,7 @@ class AIService:
 			budget = float(budget_seconds) if budget_seconds is not None else cls.GENERATION_BUDGET
 		except (TypeError, ValueError):
 			budget = cls.GENERATION_BUDGET
-		budget = max(1.0, min(budget, cls.GENERATION_BUDGET))
+		budget = max(0.0, min(budget, cls.GENERATION_BUDGET))
 		deadline = time.monotonic() + budget
 
 		for provider in cls._provider_order(config):
@@ -183,6 +191,16 @@ class AIService:
 			text = cls._nvidia_request(
 				api_key=config['nvidia_api_key'],
 				model=config['nvidia_model'],
+				prompt=prompt,
+				system_prompt=system_message,
+				temperature=temperature,
+				max_tokens=max_tokens,
+				deadline=deadline,
+			)
+		elif provider == cls.PROVIDER_GROQ:
+			text = cls._groq_request(
+				api_key=config['groq_api_key'],
+				model=config['groq_model'],
 				prompt=prompt,
 				system_prompt=system_message,
 				temperature=temperature,
@@ -357,6 +375,32 @@ class AIService:
 		return cls._post_with_retry(
 			f"NVIDIA ({model})",
 			cls.NVIDIA_URL,
+			headers={
+				"Authorization": f"Bearer {api_key}",
+				"Content-Type": "application/json",
+			},
+			json_payload={
+				"model": model,
+				"messages": messages,
+				"temperature": temperature,
+				"max_tokens": max_tokens or 4096,
+				"response_format": {"type": "json_object"},
+			},
+			extract=lambda response: response.json()['choices'][0]['message']['content'],
+			deadline=deadline,
+		)
+
+	@classmethod
+	def _groq_request(cls, api_key, model, prompt, system_prompt, temperature, deadline=None, max_tokens=None):
+		"""Text request to Groq's OpenAI-compatible chat completions endpoint."""
+		messages = []
+		if system_prompt:
+			messages.append({"role": "system", "content": system_prompt})
+		messages.append({"role": "user", "content": prompt})
+
+		return cls._post_with_retry(
+			f"Groq ({model})",
+			cls.GROQ_URL,
 			headers={
 				"Authorization": f"Bearer {api_key}",
 				"Content-Type": "application/json",

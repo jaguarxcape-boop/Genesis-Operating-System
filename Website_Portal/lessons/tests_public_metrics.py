@@ -7,6 +7,7 @@ from django.contrib.auth import get_user_model
 from django.contrib.auth.models import Permission
 from django.contrib.contenttypes.models import ContentType
 from django.core.management import call_command
+from django.db import DatabaseError
 from django.test import TestCase
 from django.utils import timezone
 from rest_framework.test import APIClient
@@ -121,6 +122,35 @@ class PublicPlanMetricsTests(TestCase):
         generation = PublicPlanGeneration.objects.get()
         self.assertEqual(generation.status, PublicPlanGeneration.STATUS_FAILED)
         self.assertEqual(generation.http_status, 400)
+
+    def test_metrics_create_failure_does_not_block_public_generation(self):
+        with patch(
+            'lessons.views.ai_plan.PublicPlanGeneration.objects.create',
+            side_effect=DatabaseError('temporary metrics database outage'),
+        ):
+            response = self._generate(uuid.uuid4())
+
+        self.assertEqual(response.status_code, 200, response.content)
+        self.assertIn('lesson_overview', response.json())
+        self.assertNotIn('usage_id', response.json())
+
+    def test_metrics_completion_write_failure_does_not_hide_generated_plan(self):
+        generation = PublicPlanGeneration.objects.create(visitor_id=uuid.uuid4())
+        with (
+            patch(
+                'lessons.views.ai_plan.PublicPlanGeneration.objects.create',
+                return_value=generation,
+            ),
+            patch.object(
+                generation,
+                'save',
+                side_effect=DatabaseError('temporary metrics database outage'),
+            ),
+        ):
+            response = self._generate(generation.visitor_id)
+
+        self.assertEqual(response.status_code, 200, response.content)
+        self.assertEqual(response.json()['usage_id'], generation.pk)
 
     def test_generation_rejects_malformed_visitor_ids(self):
         response = self._generate(visitor_id='not-a-uuid')

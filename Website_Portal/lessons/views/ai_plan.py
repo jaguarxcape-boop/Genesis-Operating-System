@@ -3,6 +3,8 @@ import logging
 import time
 import uuid
 
+from django.db import DatabaseError
+from django.db.models import F
 from rest_framework.views import APIView
 from rest_framework.response import Response
 from rest_framework import status, permissions
@@ -818,45 +820,83 @@ Before returning your answer, verify all four of the following and correct anyth
             parsed_class_size = int(class_size) if str(class_size).isdigit() else 35
 
             plan_record = None
-            if (
-                cover_all_exemplars
-                and doc_type == GeneratedLessonPlan.DOC_TYPE_LESSON_PLAN
-                and coverage_plan_id
-                and regenerate_indexes
-            ):
-                # Regenerating the leftovers rewrites the SAME document the teacher is
-                # looking at: rebuilt days replace the pending ones, untouched days and
-                # the teacher's own edits stay exactly where they were.
-                candidate = self._load_coverage_plan(coverage_plan_id, indicator)
-                if candidate is None:
-                    return Response(
-                        {
-                            "error": (
-                                f"Coverage plan '{coverage_plan_id}' was not found for "
-                                f"indicator '{indicator.code}' in this school."
-                            ),
-                        },
-                        status=status.HTTP_404_NOT_FOUND,
+            recovery_plan_id = None
+            recovery_version = None
+            try:
+                if (
+                    cover_all_exemplars
+                    and doc_type == GeneratedLessonPlan.DOC_TYPE_LESSON_PLAN
+                    and coverage_plan_id
+                    and regenerate_indexes
+                ):
+                    # Regenerating the leftovers rewrites the SAME document the teacher is
+                    # looking at: rebuilt days replace the pending ones, untouched days and
+                    # the teacher's own edits stay exactly where they were.
+                    candidate = self._load_coverage_plan(coverage_plan_id, indicator)
+                    if candidate is None:
+                        return Response(
+                            {
+                                "error": (
+                                    f"Coverage plan '{coverage_plan_id}' was not found for "
+                                    f"indicator '{indicator.code}' in this school."
+                                ),
+                            },
+                            status=status.HTTP_404_NOT_FOUND,
+                        )
+                    recovery_plan_id = candidate.pk
+                    recovery_version = candidate.version
+                    preserved_edits = (candidate.plan_data or {}).get('edits') or {}
+                    if preserved_edits:
+                        parsed_plan['edits'] = preserved_edits
+                    updated = GeneratedLessonPlan.objects.filter(
+                        pk=candidate.pk,
+                        teacher=request.user,
+                        version=candidate.version,
+                    ).update(
+                        plan_data=parsed_plan,
+                        class_duration=duration_minutes_int,
+                        class_size=parsed_class_size,
+                        updated_at=timezone.now(),
+                        version=F('version') + 1,
                     )
-                preserved_edits = (candidate.plan_data or {}).get('edits') or {}
-                if preserved_edits:
-                    parsed_plan['edits'] = preserved_edits
-                candidate.plan_data = parsed_plan
-                candidate.class_duration = duration_minutes_int
-                candidate.class_size = parsed_class_size
-                candidate.save()
-                plan_record = candidate
-            else:
-                plan_record = GeneratedLessonPlan.objects.create(
-                    teacher=request.user,
-                    indicator=indicator,
-                    doc_type=doc_type,
-                    class_duration=duration_minutes_int,
-                    class_size=parsed_class_size,
-                    plan_data=parsed_plan
+                    if not updated:
+                        return Response(
+                            {
+                                "error": (
+                                    "This coverage plan changed while its pending lessons "
+                                    "were being regenerated. Reload it before retrying."
+                                ),
+                                "code": "stale_plan",
+                            },
+                            status=status.HTTP_409_CONFLICT,
+                        )
+                    candidate.refresh_from_db()
+                    plan_record = candidate
+                else:
+                    plan_record = GeneratedLessonPlan.objects.create(
+                        teacher=request.user,
+                        indicator=indicator,
+                        doc_type=doc_type,
+                        class_duration=duration_minutes_int,
+                        class_size=parsed_class_size,
+                        plan_data=parsed_plan
+                    )
+            except DatabaseError:
+                logger.exception(
+                    "Generated lesson plan could not be persisted for indicator %s.",
+                    indicator.code,
                 )
-
-            parsed_plan['plan_id'] = plan_record.id
+                parsed_plan['_persistence_pending'] = True
+                parsed_plan['_persistence_plan_id'] = recovery_plan_id
+                parsed_plan['version'] = recovery_version
+                parsed_plan['plan_id'] = None
+                parsed_plan['persistence_message'] = (
+                    "Your plan was generated, but it could not be saved to school history. "
+                    "It is still available here; retry saving when the connection is available."
+                )
+            else:
+                parsed_plan['plan_id'] = plan_record.id
+                parsed_plan['version'] = plan_record.version
         else:
             parsed_plan['plan_id'] = None
 
@@ -905,33 +945,51 @@ class PublicAILessonPlanView(AILessonPlanView):
                 )
 
             if weekly_step and weekly_step != 'outline':
-                try:
-                    generation = PublicPlanGeneration.objects.get(
-                        pk=request.data.get('usage_id'),
-                        visitor_id=visitor_id,
-                    )
-                except (PublicPlanGeneration.DoesNotExist, TypeError, ValueError):
-                    return Response(
-                        {'error': 'The public weekly-plan usage session was not found. Restart the outline step.'},
-                        status=status.HTTP_404_NOT_FOUND,
-                    )
-                generation.status = PublicPlanGeneration.STATUS_PENDING
-                generation.completed_at = None
-                generation.save(update_fields=['status', 'completed_at'])
+                usage_id = request.data.get('usage_id')
+                if usage_id is not None:
+                    try:
+                        generation = PublicPlanGeneration.objects.get(
+                            pk=usage_id,
+                            visitor_id=visitor_id,
+                        )
+                    except (PublicPlanGeneration.DoesNotExist, TypeError, ValueError):
+                        return Response(
+                            {'error': 'The public weekly-plan usage session was not found. Restart the outline step.'},
+                            status=status.HTTP_404_NOT_FOUND,
+                        )
+                    except DatabaseError:
+                        logger.exception("Could not load public generation metrics.")
+                        generation = None
+                    if generation:
+                        generation.status = PublicPlanGeneration.STATUS_PENDING
+                        generation.completed_at = None
+                        try:
+                            generation.save(update_fields=['status', 'completed_at'])
+                        except DatabaseError:
+                            logger.exception(
+                                "Could not update public generation metrics %s.",
+                                generation.pk,
+                            )
+                # Metrics are optional. Continue a weekly plan without a usage id
+                # when the initial metrics write was unavailable.
             else:
-                generation = PublicPlanGeneration.objects.create(
-                    visitor_id=visitor_id,
-                    indicator_code=str(request.data.get('indicator_code') or '').strip()[:50],
-                    subject=str(request.data.get('subject') or '').strip()[:100],
-                    level=str(request.data.get('level') or '').strip()[:100],
-                    doc_type=self._resolve_doc_type(
-                        request.data.get('mode') or request.data.get('doc_type')
-                    ),
-                    is_regeneration=bool(
-                        request.data.get('regenerate_indexes')
-                        or request.data.get('plan_id')
-                    ),
-                )
+                try:
+                    generation = PublicPlanGeneration.objects.create(
+                        visitor_id=visitor_id,
+                        indicator_code=str(request.data.get('indicator_code') or '').strip()[:50],
+                        subject=str(request.data.get('subject') or '').strip()[:100],
+                        level=str(request.data.get('level') or '').strip()[:100],
+                        doc_type=self._resolve_doc_type(
+                            request.data.get('mode') or request.data.get('doc_type')
+                        ),
+                        is_regeneration=bool(
+                            request.data.get('regenerate_indexes')
+                            or request.data.get('plan_id')
+                        ),
+                    )
+                except DatabaseError:
+                    logger.exception("Could not create public generation metrics.")
+                    generation = None
 
         response = None
         try:
@@ -967,13 +1025,19 @@ class PublicAILessonPlanView(AILessonPlanView):
                     and weekly_step != 'outline'
                 ):
                     generation.used_fallback = response.data.get('_ai_generated') is False
-                generation.save(update_fields=[
-                    'duration_ms',
-                    'http_status',
-                    'status',
-                    'completed_at',
-                    'used_fallback',
-                ])
+                try:
+                    generation.save(update_fields=[
+                        'duration_ms',
+                        'http_status',
+                        'status',
+                        'completed_at',
+                        'used_fallback',
+                    ])
+                except DatabaseError:
+                    logger.exception(
+                        "Could not record completion for public generation %s.",
+                        generation.pk,
+                    )
 
 
 class PublicPlanFeedbackThrottle(AnonRateThrottle):

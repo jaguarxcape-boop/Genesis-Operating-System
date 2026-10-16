@@ -146,8 +146,8 @@ class VisionExtractionView(APIView):
                 config = AIService.get_provider_config()
                 # .get(): the provider config is a cross-app contract and must never
                 # be able to raise KeyError inside an error branch.
-                if not config.get("gemini_api_key") and not config.get("nvidia_api_key"):
-                    return Response({"error": "AI service is not configured on the server (Missing GEMINI_API_KEY or NVIDIA_API_KEY)."}, status=503)
+                if not config.get("gemini_api_key"):
+                    return Response({"error": "AI vision service is not configured on the server (Missing GEMINI_API_KEY)."}, status=503)
                 if "budget" in err.lower() and "exhaust" in err.lower():
                     return Response({"error": "AI service timed out. Please retry with a clearer image."}, status=504)
                 return Response({"error": f"AI service error: {err}"}, status=502)

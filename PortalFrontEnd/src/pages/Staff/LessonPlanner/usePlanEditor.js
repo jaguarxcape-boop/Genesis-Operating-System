@@ -231,7 +231,11 @@ export default function usePlanEditor({ planData, planId, onSaved }) {
         envelope = updatePublicPlan(planId, { edits: editsBody, replace: true });
         setNotice({ tone: 'success', message: 'Changes saved to local storage.' });
       } else {
-        envelope = await updateSavedLessonPlan(planId, { edits: editsBody, replace: true });
+        envelope = await updateSavedLessonPlan(planId, {
+          edits: editsBody,
+          replace: true,
+          expected_version: planData?.version,
+        });
         const rejected = envelope?.rejected_fields || [];
         if (rejected.length) {
           setNotice({
@@ -254,7 +258,7 @@ export default function usePlanEditor({ planData, planId, onSaved }) {
     } finally {
       setSaving(false);
     }
-  }, [draft, onSaved, planId]);
+  }, [draft, onSaved, planData?.version, planId]);
 
   /** Hands the document back to the engine's own wording. */
   const reset = useCallback(async () => {
@@ -265,7 +269,11 @@ export default function usePlanEditor({ planData, planId, onSaved }) {
       if (String(planId).startsWith('local_')) {
         envelope = updatePublicPlan(planId, { edits: {}, replace: true });
       } else {
-        envelope = await updateSavedLessonPlan(planId, { edits: {}, replace: true });
+        envelope = await updateSavedLessonPlan(planId, {
+          edits: {},
+          replace: true,
+          expected_version: planData?.version,
+        });
       }
       setDraft({});
       baseline.current = '';
@@ -279,7 +287,7 @@ export default function usePlanEditor({ planData, planId, onSaved }) {
     } finally {
       setSaving(false);
     }
-  }, [editedCount, onSaved, planId]);
+  }, [editedCount, onSaved, planData?.version, planId]);
 
   return {
     editing,

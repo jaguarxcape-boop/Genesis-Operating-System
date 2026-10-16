@@ -6,8 +6,8 @@ The policy these tests pin is the one the platform agreed to:
 * ``extract_vision_json`` - image in, rows out. Gemini only. There is no NVIDIA
   branch, so it can never silently downgrade onto a provider that was not chosen
   for the job.
-* ``generate_chat_json``  - text. NVIDIA first, Gemini as automatic failover, so
-  a retired NVIDIA model degrades rather than breaks the engine.
+* ``generate_chat_json``  - text. NVIDIA first, then Groq, then Gemini as
+  automatic failovers, so a provider failure degrades rather than breaks the engine.
 
 It also pins the retry contract: transient 5xx/429 are retried, permanent 4xx
 (unknown model, end-of-life, bad key) fail fast instead of burning three
@@ -34,6 +34,9 @@ class _FakeResponse:
 	def json(self):
 		return self._payload
 
+	def close(self):
+		pass
+
 
 def _gemini_payload(text):
 	return {'candidates': [{'content': {'parts': [{'text': text}]}}]}
@@ -43,31 +46,41 @@ def _nvidia_payload(text):
 	return {'choices': [{'message': {'content': text}}]}
 
 
+def _groq_payload(text):
+	return {'choices': [{'message': {'content': text}}]}
+
+
 def _both_providers_configured():
 	config = AIService.get_provider_config()
 	config['ai_provider'] = 'auto'
 	config['nvidia_api_key'] = 'nvidia-test-key'
 	config['nvidia_model'] = 'nvidia/test-model'
+	config['groq_api_key'] = 'groq-test-key'
+	config['groq_model'] = 'groq/test-model'
 	config['gemini_api_key'] = 'gemini-test-key'
 	config['gemini_model'] = 'gemini-test-model'
 	return config
 
 
 class ProviderOrderTests(SimpleTestCase):
-	def test_auto_tries_nvidia_first_with_gemini_as_failover(self):
+	def test_auto_tries_nvidia_groq_then_gemini(self):
 		config = AIService.get_provider_config()
 		config['ai_provider'] = 'auto'
-		self.assertEqual(AIService._provider_order(config), ['nvidia', 'gemini'])
+		self.assertEqual(AIService._provider_order(config), ['nvidia', 'groq', 'gemini'])
 
 	def test_missing_or_blank_setting_behaves_like_auto(self):
 		for value in ('', None):
 			config = AIService.get_provider_config()
 			config['ai_provider'] = value
-			self.assertEqual(AIService._provider_order(config), ['nvidia', 'gemini'], msg=repr(value))
+			self.assertEqual(AIService._provider_order(config), ['nvidia', 'groq', 'gemini'], msg=repr(value))
 
 	def test_an_explicit_setting_pins_one_provider(self):
 		"""Pinning is the documented meaning of AI_PROVIDER, so there is no failover then."""
-		for requested, expected in (('gemini', ['gemini']), ('nvidia', ['nvidia'])):
+		for requested, expected in (
+			('gemini', ['gemini']),
+			('nvidia', ['nvidia']),
+			('groq', ['groq']),
+		):
 			config = AIService.get_provider_config()
 			config['ai_provider'] = requested
 			self.assertEqual(AIService._provider_order(config), expected, msg=requested)
@@ -78,7 +91,10 @@ class ProviderOrderTests(SimpleTestCase):
 		from get_provider_config() or it raises KeyError inside an error handler.
 		"""
 		config = AIService.get_provider_config()
-		for key in ('ai_provider', 'gemini_api_key', 'gemini_model', 'nvidia_api_key', 'nvidia_model'):
+		for key in (
+			'ai_provider', 'gemini_api_key', 'gemini_model',
+			'nvidia_api_key', 'nvidia_model', 'groq_api_key', 'groq_model',
+		):
 			self.assertIn(key, config)
 
 
@@ -89,13 +105,15 @@ class _FailoverTestBase(SimpleTestCase):
 		self.calls = []
 
 	def _fake_post(self, nvidia_status, nvidia_text='', nvidia_payload=None,
-	               gemini_status=None, gemini_payload=None):
+	               groq_status=404, groq_payload=None, gemini_status=None, gemini_payload=None):
 		self.calls.clear()
 
 		def fake_post(url, **kwargs):
 			self.calls.append(url)
 			if 'integrate.api.nvidia.com' in url:
 				return _FakeResponse(nvidia_status, text=nvidia_text, payload=nvidia_payload)
+			if 'api.groq.com' in url:
+				return _FakeResponse(groq_status, text='Groq unavailable', payload=groq_payload)
 			return _FakeResponse(gemini_status if gemini_status is not None else 200, payload=gemini_payload)
 
 		return fake_post
@@ -105,28 +123,64 @@ class _FailoverTestBase(SimpleTestCase):
 
 
 class TextFailoverTests(_FailoverTestBase):
-	def test_a_retired_nvidia_model_falls_through_to_gemini(self):
-		"""Exactly the live incident: NVIDIA 404 'Function ... not found for account'."""
+	def test_a_retired_nvidia_model_falls_through_to_groq(self):
 		with patch('portal.services.ai_service.requests.post', side_effect=self._fake_post(
 			404, '{"detail": "Function not found for account"}',
+			groq_status=200, groq_payload=_groq_payload('{"ok": true}'),
 			gemini_payload=_gemini_payload('{"ok": true}'),
-		)):
+		)) as post:
+			parsed, error, provider = AIService.generate_chat_json('p', 's')
+
+		self.assertIsNone(error)
+		self.assertEqual(provider, 'groq')
+		self.assertEqual(parsed, {'ok': True})
+		# Fail fast on the permanent 404: one attempt, not three.
+		self.assertEqual(self._nvidia_call_count(), 1)
+		self.assertEqual(len([call for call in self.calls if 'api.groq.com' in call]), 1)
+		self.assertEqual(len([call for call in self.calls if 'generativelanguage.googleapis.com' in call]), 0)
+		groq_call = post.call_args_list[1]
+		self.assertEqual(groq_call.args[0], AIService.GROQ_URL)
+		self.assertEqual(groq_call.kwargs['headers']['Authorization'], 'Bearer groq-test-key')
+		self.assertEqual(groq_call.kwargs['json']['model'], 'groq/test-model')
+		self.assertEqual(groq_call.kwargs['json']['response_format'], {'type': 'json_object'})
+
+	def test_groq_failure_falls_through_to_gemini(self):
+		with patch('portal.services.ai_service.requests.post', side_effect=self._fake_post(
+			404, 'NVIDIA model unavailable',
+			groq_status=429,
+			gemini_payload=_gemini_payload('{"ok": true}'),
+		)), patch('portal.services.ai_service.time.sleep', return_value=None):
 			parsed, error, provider = AIService.generate_chat_json('p', 's')
 
 		self.assertIsNone(error)
 		self.assertEqual(provider, 'gemini')
 		self.assertEqual(parsed, {'ok': True})
-		# Fail fast on the permanent 404: one attempt, not three.
-		self.assertEqual(self._nvidia_call_count(), 1)
+		self.assertEqual(len([call for call in self.calls if 'api.groq.com' in call]), 3)
+		self.assertEqual(len([call for call in self.calls if 'generativelanguage.googleapis.com' in call]), 1)
+
+	def test_groq_success_short_circuits_gemini(self):
+		with patch('portal.services.ai_service.requests.post', side_effect=self._fake_post(
+			404, 'NVIDIA model unavailable',
+			groq_status=200, groq_payload=_groq_payload('{"ok": true}'),
+			gemini_payload=_gemini_payload('{"should_not_be_reached": true}'),
+		)):
+			parsed, error, provider = AIService.generate_chat_json('p', 's')
+
+		self.assertIsNone(error)
+		self.assertEqual(provider, 'groq')
+		self.assertEqual(parsed, {'ok': True})
 
 	def test_failure_on_every_provider_aggregates_the_reasons(self):
 		with patch('portal.services.ai_service.time.sleep', return_value=None), \
-			patch('portal.services.ai_service.requests.post', side_effect=self._fake_post(404, 'gone')):
+			patch('portal.services.ai_service.requests.post', side_effect=self._fake_post(
+				404, 'gone', groq_status=404, gemini_status=404,
+			)):
 			parsed, error, provider = AIService.generate_chat_json('p', 's')
 
 		self.assertIsNone(parsed)
 		self.assertIsNone(provider)
 		self.assertIn('nvidia', error)
+		self.assertIn('groq', error)
 		self.assertIn('gemini', error)
 
 	def test_a_rate_limited_nvidia_is_retried_before_failing_over(self):
@@ -144,12 +198,14 @@ class TextFailoverTests(_FailoverTestBase):
 	def test_nvidia_success_short_circuits_gemini(self):
 		with patch('portal.services.ai_service.requests.post', side_effect=self._fake_post(
 			200, nvidia_payload=_nvidia_payload('{"ok": true}'),
+			groq_status=200, groq_payload=_groq_payload('{"should_not_be_reached": true}'),
 			gemini_payload=_gemini_payload('{"should_not_be_reached": true}'),
 		)):
 			parsed, error, provider = AIService.generate_chat_json('p', 's')
 
 		self.assertEqual(provider, 'nvidia')
 		self.assertEqual(parsed, {'ok': True})
+		self.assertEqual(len([call for call in self.calls if 'api.groq.com' in call]), 0)
 		self.assertEqual(len([call for call in self.calls if 'gemini' in call]), 0)
 
 	def test_empty_content_is_treated_as_a_failure_not_a_success(self):
@@ -234,6 +290,8 @@ class VisionRoutingTests(SimpleTestCase):
 			'gemini_model': '',
 			'nvidia_api_key': 'nvidia-test-key',
 			'nvidia_model': 'nvidia/test-model',
+			'groq_api_key': 'groq-test-key',
+			'groq_model': 'groq/test-model',
 		}
 
 		with patch.object(AIService, 'get_provider_config', return_value=stubbed), \

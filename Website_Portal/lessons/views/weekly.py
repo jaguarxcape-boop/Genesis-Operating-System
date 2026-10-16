@@ -88,10 +88,14 @@ class WeeklyPlanMixin:
     def _weekly_ai_step(self, *, prompt, system_message, max_tokens, indicator_code):
         if not WEEKLY_GENERATION_LOCK.acquire(blocking=False):
             response = Response(
-                {'error': 'A weekly lesson-plan generation step is already running. Please retry shortly.'},
+                {
+                    'error': 'A weekly lesson-plan generation step is already running. Please retry shortly.',
+                    'retryable': True,
+                    'retry_after_seconds': WEEKLY_STEP_BUDGET_SECONDS,
+                },
                 status=status.HTTP_503_SERVICE_UNAVAILABLE,
             )
-            response['Retry-After'] = '30'
+            response['Retry-After'] = str(WEEKLY_STEP_BUDGET_SECONDS)
             return None, response
         try:
             generated, error_msg, provider = self._weekly_ai_generate(
@@ -999,10 +1003,14 @@ across the lessons, without adding any other code.
         if step != 'finalize':
             if not WEEKLY_GENERATION_LOCK.acquire(blocking=False):
                 response = Response(
-                    {'error': 'A weekly lesson plan is already being generated. Please retry shortly.'},
+                    {
+                        'error': 'A weekly lesson plan is already being generated. Please retry shortly.',
+                        'retryable': True,
+                        'retry_after_seconds': WEEKLY_STEP_BUDGET_SECONDS,
+                    },
                     status=status.HTTP_503_SERVICE_UNAVAILABLE,
                 )
-                response['Retry-After'] = '30'
+                response['Retry-After'] = str(WEEKLY_STEP_BUDGET_SECONDS)
                 return response
             try:
                 generated, error_msg, provider = self._weekly_ai_generate(

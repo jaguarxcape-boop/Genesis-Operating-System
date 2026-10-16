@@ -1,5 +1,8 @@
 import logging
 
+from django.db import DatabaseError
+from django.db.models import F
+from django.utils import timezone
 from rest_framework.views import APIView
 from rest_framework.response import Response
 from rest_framework import status, permissions
@@ -84,6 +87,7 @@ class AILessonCopilotView(APIView):
                 )
 
             parsed_data = None
+            err = None
             try:
                 parsed_data, err, _provider = AIService.generate_chat_json(
                     prompt=prompt,
@@ -91,13 +95,16 @@ class AILessonCopilotView(APIView):
                     temperature=0.3
                 )
             except Exception:
+                logger.exception("Quick-help generation failed for action '%s'.", action)
                 parsed_data = None
 
             result_text = ""
-            if parsed_data and isinstance(parsed_data, dict):
+            if isinstance(parsed_data, dict) and not err:
                 result_text = parsed_data.get('result_text') or parsed_data.get('text') or ''
+            fallback_used = not isinstance(result_text, str) or not result_text.strip()
 
-            if not result_text:
+            if fallback_used:
+                logger.warning("Using built-in quick-help fallback for action '%s'.", action)
                 if action == 'enrich_field':
                     result_text = (current_text + " Show all work clearly and explain your answer in two sentences.") if current_text else "Explain your answer clearly using examples from daily life."
                 elif action == 'align_nacca':
@@ -113,11 +120,17 @@ class AILessonCopilotView(APIView):
                 "success": True,
                 "action": action,
                 "result_text": result_text,
-                "message": f"Quick help action '{action}' executed successfully."
+                "fallback_used": fallback_used,
+                "message": (
+                    "AI suggestions are temporarily unavailable. This built-in suggestion is a starting point; review it before applying."
+                    if fallback_used
+                    else f"Quick help action '{action}' completed."
+                ),
             }, status=status.HTTP_200_OK)
 
         # Resolve indicator and plan instance if plan_id is supplied
         plan_instance = None
+        expected_version = request.data.get('expected_version')
         if plan_id:
             try:
                 plan_instance = GeneratedLessonPlan.objects.get(pk=plan_id)
@@ -127,6 +140,29 @@ class AILessonCopilotView(APIView):
                     current_plan_data = plan_instance.plan_data or {}
             except (GeneratedLessonPlan.DoesNotExist, ValueError):
                 pass
+            if plan_instance and plan_instance.teacher_id != request.user.id:
+                return Response(
+                    {"error": "Only the teacher who generated this note can apply Copilot changes to it."},
+                    status=status.HTTP_403_FORBIDDEN,
+                )
+            if plan_instance and (
+                isinstance(expected_version, bool)
+                or not isinstance(expected_version, int)
+                or expected_version < 1
+            ):
+                return Response(
+                    {"error": "'expected_version' must be a positive integer. Reload the plan and try again."},
+                    status=status.HTTP_400_BAD_REQUEST,
+                )
+            if plan_instance and plan_instance.version != expected_version:
+                return Response(
+                    {
+                        "error": "This plan changed after you opened it. Reload the latest version before using Copilot.",
+                        "code": "stale_plan",
+                        "current_version": plan_instance.version,
+                    },
+                    status=status.HTTP_409_CONFLICT,
+                )
 
         if not indicator_code:
             return Response(
@@ -234,6 +270,7 @@ class AILessonCopilotView(APIView):
 
         parsed_data = None
         err = None
+        fallback_used = False
 
         try:
             parsed_data, err, _provider = AIService.generate_chat_json(
@@ -243,10 +280,12 @@ class AILessonCopilotView(APIView):
             )
         except Exception as exc:
             err = str(exc)
+            logger.exception("Copilot generation failed for action '%s'.", action)
 
         # Fallback generator if AI service is unconfigured/offline
         if not parsed_data or err:
-            logger.info("Using fallback copilot payload for action '%s'", action)
+            fallback_used = True
+            logger.warning("Using built-in copilot fallback for action '%s'.", action)
             if action == 'differentiate':
                 parsed_data = {
                     "remedial_support": f"<b>Remedial Support:</b> Provide pre-labeled diagrams and pair struggling learners with peer buddies to review {indicator.code}.",
@@ -312,14 +351,49 @@ class AILessonCopilotView(APIView):
             p3['formative_assessment_questions'] = parsed_data.get('formative_assessment_questions', [])
 
         # Persist to database if plan_instance exists
+        response_version = None
         if plan_instance:
-            plan_instance.plan_data = updated_plan_data
-            plan_instance.save(update_fields=['plan_data', 'updated_at'])
+            now = timezone.now()
+            try:
+                updated = GeneratedLessonPlan.objects.filter(
+                    pk=plan_instance.pk,
+                    teacher=request.user,
+                    version=expected_version,
+                ).update(
+                    plan_data=updated_plan_data,
+                    updated_at=now,
+                    version=F('version') + 1,
+                )
+            except DatabaseError:
+                logger.exception("Could not save Copilot changes to lesson plan %s.", plan_instance.pk)
+                return Response(
+                    {"error": "Copilot content was generated but could not be saved. Reload the plan and retry."},
+                    status=status.HTTP_503_SERVICE_UNAVAILABLE,
+                )
+            if not updated:
+                current_version = GeneratedLessonPlan.objects.filter(
+                    pk=plan_instance.pk, teacher=request.user,
+                ).values_list('version', flat=True).first()
+                return Response(
+                    {
+                        "error": "This plan changed while Copilot was working. Reload the latest version before applying.",
+                        "code": "stale_plan",
+                        "current_version": current_version,
+                    },
+                    status=status.HTTP_409_CONFLICT,
+                )
+            response_version = expected_version + 1
 
         return Response({
             "success": True,
             "action": action,
-            "message": f"AI Copilot action '{action}' executed successfully.",
+            "fallback_used": fallback_used,
+            "message": (
+                "AI suggestions are temporarily unavailable. This built-in content is a starting point; review it before using."
+                if fallback_used
+                else f"AI Copilot action '{action}' completed."
+            ),
             "copilot_result": parsed_data,
-            "updated_plan_data": updated_plan_data
+            "updated_plan_data": updated_plan_data,
+            "version": response_version,
         }, status=status.HTTP_200_OK)

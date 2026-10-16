@@ -181,6 +181,7 @@ This is a `TenantAwareModel` — it belongs to a **school**, not an individual t
 | `class_duration` | `IntegerField` | Lesson duration in minutes |
 | `class_size` | `IntegerField` | Estimated class size for pacing |
 | `plan_data` | `JSONField` | Full structured AI output payload |
+| `version` | `PositiveIntegerField` | Incremented on each persisted document change; protects against stale edits |
 | `edited_by` | `FK → User (SET_NULL)` | Teacher who last edited the document |
 | `edited_at` | `DateTimeField` | When the last edit was saved |
 
@@ -297,8 +298,9 @@ All routes under `/api/lessons/` (declared in [`lessons/urls.py`](file:///c:/Use
 | `POST` | `/lessons/public/generate-plan/` | Public (rate-limited) | Generate without auth; stores anonymous usage metadata, not plan content |
 | `POST` | `/lessons/public/feedback/` | Public (rate-limited) | Submit or update an anonymous rating and optional details |
 | `GET` | `/lessons/plans/` | 🔒 Auth | List this teacher's saved plans (most recent 50) |
+| `POST` | `/lessons/plans/` | 🔒 Auth | Retry saving a generated plan retained after a transient database failure |
 | `GET` | `/lessons/plans/<pk>/` | 🔒 Auth | Retrieve a saved plan by ID |
-| `PATCH` | `/lessons/plans/<pk>/` | 🔒 Auth | Save teacher edits to a plan |
+| `PATCH` | `/lessons/plans/<pk>/` | 🔒 Auth | Save teacher edits with an `expected_version` concurrency check |
 | `GET` | `/lessons/indicators/<code>/` | 🔒 Auth | Inspect a single NaCCA indicator by code |
 | `POST` | `/lessons/copilot/` | 🔒 Auth | Run a pedagogical copilot action |
 
@@ -447,6 +449,14 @@ sequenceDiagram
     DB-->>AILessonPlanView: plan_record with ID
     AILessonPlanView-->>Client: plan payload + plan_id
 ```
+
+Text generation uses `AI_PROVIDER=auto` (the default) to try NVIDIA, then Groq,
+then Gemini. Configure Groq with `GROQ_API_KEY`; `GROQ_MODEL` optionally
+overrides the default `openai/gpt-oss-20b`. Set `AI_PROVIDER` to `nvidia`,
+`groq`, or `gemini` only to pin text generation to one provider, which disables
+text failover. Vision extraction remains Gemini-only and requires `GEMINI_API_KEY`.
+Keep provider keys in deployment secrets or local environment configuration,
+never in source control.
 
 **System prompt guardrails include:**
 1. **Anti-hallucination** — must use the exact indicator and content standard codes from the DB
@@ -605,7 +615,8 @@ Post-generation AI assistant. All actions require authentication and an `indicat
 | `simplify` | Simplifies wording for learner level |
 | `fix_grammar` | Grammar and spelling correction |
 
-All copilot actions have **deterministic fallbacks** so the teacher always receives something even when the AI is offline.
+Copilot actions have **deterministic fallbacks** when the AI is offline. The API and UI
+identify fallback content explicitly so the teacher can review it before applying.
 
 ---
 
@@ -618,6 +629,7 @@ Defined in [`lessons/views/plan_detail.py`](file:///c:/Users/user/Documents/GitH
 - Edited fields live in `plan_data['edits']` keyed by field path (`"phases.phase_1_starter.teacher_activities"`)
 - `edited_by` and `edited_at` are stamped for provenance
 - `rejected_fields` is returned (non-fatal) for any path outside the server's whitelist
+- Saves require the `version` returned by GET/generation; stale drafts receive `409` and retain the local draft
 
 ---
 

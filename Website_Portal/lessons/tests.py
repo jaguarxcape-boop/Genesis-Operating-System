@@ -17,6 +17,7 @@ from unittest.mock import patch
 
 from django.contrib.auth import get_user_model
 from django.core.management import call_command
+from django.db import DatabaseError
 from django.test import SimpleTestCase, TestCase
 from rest_framework.test import APIClient
 
@@ -781,7 +782,9 @@ class AILessonPlanModeTests(TestCase):
             WEEKLY_GENERATION_LOCK.release()
 
         self.assertEqual(response.status_code, 503)
-        self.assertEqual(response['Retry-After'], '30')
+        self.assertEqual(response['Retry-After'], '50')
+        self.assertTrue(response.json()['retryable'])
+        self.assertEqual(response.json()['retry_after_seconds'], 50)
         generate.assert_not_called()
 
     # ------------------------------------------------------- learner notes path
@@ -989,6 +992,36 @@ class AILessonPlanModeTests(TestCase):
         plan_id = self._generate().json()['plan_id']
         record = GeneratedLessonPlan.unfiltered_objects.get(pk=plan_id)
         self.assertEqual(record.doc_type, GeneratedLessonPlan.DOC_TYPE_LESSON_PLAN)
+
+    def test_generated_plan_can_be_retried_after_persistence_failure(self):
+        with patch(
+            'lessons.views.ai_plan.GeneratedLessonPlan.objects.create',
+            side_effect=DatabaseError('temporary database outage'),
+        ):
+            generated = self._generate()
+
+        self.assertEqual(generated.status_code, 200)
+        document = generated.json()
+        self.assertTrue(document['_persistence_pending'])
+        self.assertIsNone(document['plan_id'])
+        self.assertIn('still available here', document['persistence_message'])
+
+        saved = self.client.post(
+            '/api/lessons/plans/',
+            {
+                'plan_data': document,
+                'class_duration': 60,
+                'class_size': 35,
+            },
+            format='json',
+        )
+        self.assertEqual(saved.status_code, 201, saved.content)
+        envelope = saved.json()
+        self.assertGreater(envelope['id'], 0)
+        self.assertEqual(envelope['version'], 1)
+        record = GeneratedLessonPlan.unfiltered_objects.get(pk=envelope['id'])
+        self.assertNotIn('_persistence_pending', record.plan_data)
+        self.assertNotIn('persistence_message', record.plan_data)
 
     # --------------------------------------------------------- saved surfaces
 
@@ -2147,7 +2180,11 @@ class GeneratedLessonPlanEditEndpointTests(TestCase):
         return self.client.post('/api/lessons/generate-plan/', body, format='json').json()
 
     def _patch(self, plan_id, edits, client=None, **extra):
-        body = {'edits': edits, 'replace': True}
+        body = {
+            'edits': edits,
+            'replace': True,
+            'expected_version': self._record(plan_id).version,
+        }
         body.update(extra)
         return (client or self.client).patch(
             f'/api/lessons/plans/{plan_id}/', body, format='json',
@@ -2192,6 +2229,35 @@ class GeneratedLessonPlanEditEndpointTests(TestCase):
         # The engine's own output stays on the record, so the school keeps both
         # what was generated and what the teacher chose to print.
         self.assertTrue(record.plan_data['curriculum_metadata'])
+        self.assertEqual(record.version, 2)
+
+    def test_stale_edit_is_rejected_without_overwriting_the_newer_edit(self):
+        plan_id = self._generate()['plan_id']
+        first_version = self._record(plan_id).version
+
+        first = self._patch(plan_id, {'lesson_overview.topic': 'First tab'}, expected_version=first_version)
+        stale = self._patch(plan_id, {'lesson_overview.topic': 'Stale tab'}, expected_version=first_version)
+
+        self.assertEqual(first.status_code, 200)
+        self.assertEqual(stale.status_code, 409)
+        self.assertEqual(stale.json()['code'], 'stale_plan')
+        self.assertEqual(stale.json()['current_version'], first_version + 1)
+        self.assertEqual(
+            self._record(plan_id).plan_data['edits']['lesson_overview.topic'],
+            'First tab',
+        )
+
+    def test_edit_requires_a_version_token(self):
+        plan_id = self._generate()['plan_id']
+
+        response = self.client.patch(
+            f'/api/lessons/plans/{plan_id}/',
+            {'edits': {'lesson_overview.topic': 'Edited'}, 'replace': True},
+            format='json',
+        )
+
+        self.assertEqual(response.status_code, 400)
+        self.assertNotIn('edits', self._record(plan_id).plan_data)
 
     def test_saved_edits_are_sanitised(self):
         plan_id = self._generate()['plan_id']
@@ -2451,6 +2517,12 @@ class AILessonCopilotViewTests(TestCase):
         )
         self.client = APIClient(HTTP_HOST='copilot-test.genesisengine.org')
         self.client.force_authenticate(user=self.teacher)
+        patcher = patch(
+            'lessons.views.copilot.AIService.generate_chat_json',
+            return_value=(None, 'AI service unavailable in test', None),
+        )
+        patcher.start()
+        self.addCleanup(patcher.stop)
 
         self.subject = CurriculumSubject.objects.create(name='Science')
         self.level = CurriculumLevel.objects.create(name='Basic 5')
@@ -2527,3 +2599,56 @@ class AILessonCopilotViewTests(TestCase):
         self.assertTrue(data['success'])
         self.assertIn('result_text', data)
         self.assertTrue(len(data['result_text']) > 0)
+        self.assertTrue(data['fallback_used'])
+        self.assertIn('temporarily unavailable', data['message'])
+
+    def test_copilot_fallback_is_disclosed(self):
+        response = self.client.post('/api/lessons/copilot/', {
+            'action': 'warmup_game',
+            'indicator_code': 'B5.1.1.1.1',
+        }, format='json')
+
+        self.assertEqual(response.status_code, 200)
+        self.assertTrue(response.json()['fallback_used'])
+        self.assertIn('temporarily unavailable', response.json()['message'])
+
+    def test_copilot_updates_saved_plan_version_and_rejects_stale_document(self):
+        school = School.objects.create(name='Copilot Saved School', subdomain='copilot-saved')
+        teacher = get_user_model().objects.create_user(
+            username='copilot.saved@copilot-saved',
+            password='test-password',
+            school=school,
+        )
+        client = APIClient(HTTP_HOST='copilot-saved.genesisengine.org')
+        client.force_authenticate(user=teacher)
+        plan = GeneratedLessonPlan.objects.create(
+            teacher=teacher,
+            school=school,
+            indicator=self.indicator,
+            doc_type=GeneratedLessonPlan.DOC_TYPE_LESSON_PLAN,
+            plan_data={
+                'curriculum_metadata': {'indicator_code': self.indicator.code},
+                'phases': {},
+            },
+        )
+        original_version = plan.version
+
+        updated = client.post('/api/lessons/copilot/', {
+            'action': 'warmup_game',
+            'plan_id': plan.pk,
+            'indicator_code': self.indicator.code,
+            'expected_version': original_version,
+            'current_plan_data': plan.plan_data,
+        }, format='json')
+        self.assertEqual(updated.status_code, 200, updated.content)
+        self.assertEqual(updated.json()['version'], original_version + 1)
+
+        stale = client.post('/api/lessons/copilot/', {
+            'action': 'warmup_game',
+            'plan_id': plan.pk,
+            'indicator_code': self.indicator.code,
+            'expected_version': original_version,
+            'current_plan_data': plan.plan_data,
+        }, format='json')
+        self.assertEqual(stale.status_code, 409)
+        self.assertEqual(stale.json()['code'], 'stale_plan')

@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { 
   Sparkles, 
   BookOpen, 
@@ -18,7 +18,7 @@ import {
 } from 'lucide-react';
 import CurriculumSelector from './CurriculumSelector';
 import LessonPlanView from './LessonPlanView';
-import { generateLessonPlan, fetchSavedLessonPlans, fetchSavedLessonPlan, runCopilotAction } from '../../../api/staff/lessons';
+import { generateLessonPlan, fetchSavedLessonPlans, fetchSavedLessonPlan, persistGeneratedLessonPlan, runCopilotAction } from '../../../api/staff/lessons';
 import { generateLessonPlanPublic } from '../../../api/public/lessons';
 import PublicPlanFeedback from './components/PublicPlanFeedback';
 import {
@@ -71,6 +71,7 @@ export default function LessonPlanner({ isPublic = false }) {
   const [feedbackHelpful, setFeedbackHelpful] = useState(null);
   const [isGenerating, setIsGenerating] = useState(false);
   const [isRegenerating, setIsRegenerating] = useState(false);
+  const [isSavingRecoveredPlan, setIsSavingRecoveredPlan] = useState(false);
   // Which single day a per-day regeneration is working on, so only that day's
   // button shows progress while every other day's button is merely disabled.
   const [regeneratingIndex, setRegeneratingIndex] = useState(null);
@@ -79,6 +80,7 @@ export default function LessonPlanner({ isPublic = false }) {
   const [weeklyJob, setWeeklyJob] = useState(() => readWeeklyProgress());
   const [generationProgress, setGenerationProgress] = useState(null);
   const [phaseRetryState, setPhaseRetryState] = useState(null);
+  const generationInFlightRef = useRef(false);
 
   // Copilot Assistant State
   const [copilotLoadingAction, setCopilotLoadingAction] = useState(null);
@@ -104,14 +106,16 @@ export default function LessonPlanner({ isPublic = false }) {
   // Saved Notes History
   const [savedPlans, setSavedPlans] = useState([]);
   const [loadingSaved, setLoadingSaved] = useState(false);
+  const [savedHistoryError, setSavedHistoryError] = useState(null);
 
   // Curriculum counts for the header strip. These were hardcoded (5 / 14 / 30)
   // while the selector rendered the live `meta.indicators_count` from the API,
   // so the two surfaces could disagree. Now there is a single source of truth.
   const [curriculumMeta, setCurriculumMeta] = useState(null);
 
-  const loadSavedHistory = async () => {
+  const loadSavedHistory = useCallback(async () => {
     setLoadingSaved(true);
+    setSavedHistoryError(null);
     try {
       if (isPublic) {
         const list = getPublicSavedPlans();
@@ -122,16 +126,51 @@ export default function LessonPlanner({ isPublic = false }) {
       }
     } catch (err) {
       console.error('Failed to load saved plans history:', err);
+      setSavedHistoryError(
+        'Saved plans could not be loaded. Check your connection and try again.',
+      );
     } finally {
       setLoadingSaved(false);
     }
-  };
+  }, [isPublic]);
 
   useEffect(() => {
     loadSavedHistory();
-  }, [isPublic]);
+  }, [loadSavedHistory]);
+
+  const handleRetryPersistGeneratedPlan = async () => {
+    if (isPublic || !currentPlanData?._persistence_pending || isSavingRecoveredPlan) return;
+    setIsSavingRecoveredPlan(true);
+    try {
+      const envelope = await persistGeneratedLessonPlan({
+        plan_data: currentPlanData,
+        class_duration: Number(lastPayload?.duration_minutes) || 60,
+        class_size: Number(lastPayload?.class_size) || 35,
+        ...(currentPlanData._persistence_plan_id
+          ? {
+              plan_id: currentPlanData._persistence_plan_id,
+              expected_version: currentPlanData.version,
+            }
+          : {}),
+      });
+      setCurrentPlanData(applyPlanEnvelope(envelope));
+      setCurrentPlanId(envelope.id);
+      loadSavedHistory();
+      showToast('Your lesson plan is now saved to school history.', 'success');
+    } catch (err) {
+      console.error('Could not retry saving generated lesson plan:', err);
+      showToast(
+        err.message || 'The plan is still available here. Please retry saving.',
+        'error',
+      );
+    } finally {
+      setIsSavingRecoveredPlan(false);
+    }
+  };
 
   const handleGeneratePlan = async (payload) => {
+    if (generationInFlightRef.current) return;
+    generationInFlightRef.current = true;
     setIsGenerating(true);
     setLastPayload(payload);
     setActiveView('generating');
@@ -285,10 +324,12 @@ export default function LessonPlanner({ isPublic = false }) {
         (payload.mode === 'learner_notes' ? 'single_indicator_learner_notes' : 'lesson_plan')
       );
       showToast(
-        isPublic
+        !isPublic && documentResponse._persistence_pending
+          ? documentResponse.persistence_message || 'Your plan was generated but could not be saved. Retry saving from the document.'
+          : isPublic
           ? `${artifactLabel} generated and saved to your browser!`
           : `${artifactLabel} generated successfully!`,
-        'success'
+        !isPublic && documentResponse._persistence_pending ? 'error' : 'success',
       );
     } catch (err) {
       console.error('Lesson plan generation failed:', err);
@@ -311,6 +352,7 @@ export default function LessonPlanner({ isPublic = false }) {
       }
       showToast(errMsg, 'error', 'Retry', () => handleGeneratePlan(payload));
     } finally {
+      generationInFlightRef.current = false;
       setIsGenerating(false);
     }
   };
@@ -479,11 +521,15 @@ export default function LessonPlanner({ isPublic = false }) {
         action: actionKey,
         indicator_code: indicatorCode,
         plan_id: currentPlanId,
+        expected_version: currentPlanData?.version,
         current_plan_data: currentPlanData,
       });
 
       if (res?.updated_plan_data) {
-        setCurrentPlanData(res.updated_plan_data);
+        setCurrentPlanData({
+          ...res.updated_plan_data,
+          ...(res.version ? { version: res.version } : {}),
+        });
       }
       setCopilotMessage(res?.message || 'AI Copilot generated content successfully.');
       setTimeout(() => setCopilotMessage(null), 4500);
@@ -513,6 +559,8 @@ export default function LessonPlanner({ isPublic = false }) {
       doc_type: envelope.doc_type || planBody.doc_type || 'lesson_plan',
       class_size: envelope.class_size,
       created_on: envelope.created_at,
+      plan_id: envelope.id,
+      version: envelope.version,
       // Teacher edits live inside plan_data, but the envelope repeats them (and
       // the provenance) so a reader never has to dig for them.
       edits: envelope.edits || planBody.edits || {},
@@ -600,6 +648,23 @@ export default function LessonPlanner({ isPublic = false }) {
               </div>
             </div>
           </div>
+        </div>
+      )}
+      {!isPublic && currentPlanData?._persistence_pending && (
+        <div className="no-print planner-alert" role="alert">
+          <AlertCircle size={20} />
+          <span>
+            {currentPlanData.persistence_message ||
+              'Your plan is available but has not been saved to school history.'}
+          </span>
+          <button
+            type="button"
+            className="btn-generate"
+            onClick={handleRetryPersistGeneratedPlan}
+            disabled={isSavingRecoveredPlan}
+          >
+            {isSavingRecoveredPlan ? 'Saving…' : 'Retry saving'}
+          </button>
         </div>
       )}
 
@@ -776,6 +841,21 @@ export default function LessonPlanner({ isPublic = false }) {
                           : [];
                         const boardNote = phases.detailed_student_notes || {};
                         const reflection = phases.phase_3_reflection || {};
+                        const renderPhaseRetry = (phaseName, phaseLabel) => (
+                          <div className="weekly-generation-phase-retry-slot">
+                            <span>{phaseLabel} could not be generated.</span>
+                            <button
+                              type="button"
+                              className="btn-generate"
+                              disabled={Boolean(phaseRetryState)}
+                              onClick={() => handleRetryWeeklyPhase(index, phaseName)}
+                            >
+                              {phaseRetryState?.lessonIndex === index && phaseRetryState.phaseName === phaseName
+                                ? `Retrying ${phaseLabel}…`
+                                : `Retry ${phaseLabel}`}
+                            </button>
+                          </div>
+                        );
 
                         return (
                           <li key={index} className={`weekly-generation-lesson${isComplete ? ' is-complete' : lesson || isFailed ? ' needs-retry' : ''}`}>
@@ -793,61 +873,53 @@ export default function LessonPlanner({ isPublic = false }) {
                                   <p><strong>Duration:</strong> {lesson.planned_duration_minutes} minutes</p>
                                 )}
                                 <p><strong>Materials:</strong> {(Array.isArray(lesson.teaching_learning_materials) ? lesson.teaching_learning_materials : []).filter((item) => typeof item === 'string').join(', ')}</p>
-                                {phases.phase_1_starter && typeof phases.phase_1_starter === 'object' ? (
+                                {missingPhases.includes('phase_1_starter') ? (
+                                  renderPhaseRetry('phase_1_starter', 'Phase 1 — Starter')
+                                ) : phases.phase_1_starter && typeof phases.phase_1_starter === 'object' ? (
                                   <>
                                     <h5>Phase 1 — Starter</h5>
                                     <p><strong>Teacher:</strong> {typeof phases.phase_1_starter.teacher_activities === 'string' ? phases.phase_1_starter.teacher_activities : ''}</p>
                                     <p><strong>Learners:</strong> {typeof phases.phase_1_starter.learner_activities === 'string' ? phases.phase_1_starter.learner_activities : ''}</p>
                                   </>
-                                ) : <h5>Phase 1 — Starter is missing</h5>}
-                                <h5>Main activities</h5>
-                                <ol>
-                                  {mainActivities.map((activity, activityIndex) => (
-                                    <li key={activityIndex}>
-                                      <strong>{typeof activity?.title === 'string' ? activity.title : `Activity ${activityIndex + 1}`}</strong>
-                                      <p><strong>Teacher:</strong> {typeof activity?.teacher_activities === 'string' ? activity.teacher_activities : ''}</p>
-                                      <p><strong>Learners:</strong> {typeof activity?.learner_activities === 'string' ? activity.learner_activities : ''}</p>
-                                    </li>
-                                  ))}
-                                </ol>
-                                {boardNote && typeof boardNote === 'object' && (
+                                ) : null}
+                                {missingPhases.includes('phase_2_main_activities') ? (
+                                  renderPhaseRetry('phase_2_main_activities', 'Phase 2 — Main activities')
+                                ) : (
                                   <>
-                                    <h5>{typeof boardNote.title === 'string' ? boardNote.title : 'Learner notes'}</h5>
-                                    {(Array.isArray(boardNote.sections) ? boardNote.sections : []).map((section, sectionIndex) => (
-                                      <div key={sectionIndex}>
-                                        <strong>{typeof section?.heading === 'string' ? section.heading : ''}</strong>
-                                        <ul>{(Array.isArray(section?.points) ? section.points : []).filter((point) => typeof point === 'string').map((point, pointIndex) => <li key={pointIndex}>{point}</li>)}</ul>
-                                      </div>
-                                    ))}
+                                    <h5>Main activities</h5>
+                                    <ol>
+                                      {mainActivities.map((activity, activityIndex) => (
+                                        <li key={activityIndex}>
+                                          <strong>{typeof activity?.title === 'string' ? activity.title : `Activity ${activityIndex + 1}`}</strong>
+                                          <p><strong>Teacher:</strong> {typeof activity?.teacher_activities === 'string' ? activity.teacher_activities : ''}</p>
+                                          <p><strong>Learners:</strong> {typeof activity?.learner_activities === 'string' ? activity.learner_activities : ''}</p>
+                                        </li>
+                                      ))}
+                                    </ol>
+                                    {boardNote && typeof boardNote === 'object' && (
+                                      <>
+                                        <h5>{typeof boardNote.title === 'string' ? boardNote.title : 'Learner notes'}</h5>
+                                        {(Array.isArray(boardNote.sections) ? boardNote.sections : []).map((section, sectionIndex) => (
+                                          <div key={sectionIndex}>
+                                            <strong>{typeof section?.heading === 'string' ? section.heading : ''}</strong>
+                                            <ul>{(Array.isArray(section?.points) ? section.points : []).filter((point) => typeof point === 'string').map((point, pointIndex) => <li key={pointIndex}>{point}</li>)}</ul>
+                                          </div>
+                                        ))}
+                                      </>
+                                    )}
+                                    <h5>Class exercises</h5>
+                                    <ol>{(Array.isArray(phases.class_exercises) ? phases.class_exercises : []).filter((exercise) => typeof exercise === 'string').map((exercise, exerciseIndex) => <li key={exerciseIndex}>{exercise}</li>)}</ol>
                                   </>
                                 )}
-                                <h5>Class exercises</h5>
-                                <ol>{(Array.isArray(phases.class_exercises) ? phases.class_exercises : []).filter((exercise) => typeof exercise === 'string').map((exercise, exerciseIndex) => <li key={exerciseIndex}>{exercise}</li>)}</ol>
-                                {reflection && typeof reflection === 'object' ? (
+                                {missingPhases.includes('phase_3_reflection') ? (
+                                  renderPhaseRetry('phase_3_reflection', 'Phase 3 — Reflection')
+                                ) : reflection && typeof reflection === 'object' && Object.keys(reflection).length > 0 ? (
                                   <>
                                     <h5>Phase 3 — Reflection and assessment</h5>
                                     <p>{typeof reflection.summary_plenary === 'string' ? reflection.summary_plenary : ''}</p>
                                     <ol>{(Array.isArray(reflection.formative_assessment_questions) ? reflection.formative_assessment_questions : []).filter((question) => typeof question === 'string').map((question, questionIndex) => <li key={questionIndex}>{question}</li>)}</ol>
                                   </>
-                                ) : <h5>Phase 3 — Reflection is missing</h5>}
-                                {missingPhases.length > 0 && (
-                                  <div className="weekly-generation-phase-retries">
-                                    <strong>Retry missing phase:</strong>
-                                    {missingPhases.map((phaseName) => (
-                                      <button
-                                        key={phaseName}
-                                        type="button"
-                                        className="btn-generate"
-                                        disabled={Boolean(phaseRetryState)}
-                                        onClick={() => handleRetryWeeklyPhase(index, phaseName)}
-                                      >
-                                        {phaseRetryState?.lessonIndex === index && phaseRetryState.phaseName === phaseName
-                                          ? 'Retrying phase…'
-                                          : `Retry ${phaseName === 'phase_1_starter' ? 'Phase 1' : phaseName === 'phase_2_main_activities' ? 'Phase 2' : 'Phase 3'}`}
-                                      </button>
-                                    ))}
-                                  </div>
-                                )}
+                                ) : null}
                               </div>
                             )}
                           </li>
@@ -1145,6 +1217,18 @@ export default function LessonPlanner({ isPublic = false }) {
 
           {loadingSaved ? (
             <div className="planner-loading-note">Loading saved plans...</div>
+          ) : savedHistoryError ? (
+            <div className="planner-empty-state" role="alert">
+              <AlertCircle size={36} />
+              <p>{savedHistoryError}</p>
+              <button
+                type="button"
+                onClick={loadSavedHistory}
+                className="btn-generate"
+              >
+                Try again
+              </button>
+            </div>
           ) : savedPlans.length === 0 ? (
             <div className="planner-empty-state">
               <FileText size={36} />

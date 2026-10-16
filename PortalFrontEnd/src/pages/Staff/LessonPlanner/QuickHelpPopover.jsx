@@ -3,7 +3,7 @@ import { Sparkles, Loader2, Check, RefreshCw, X, Lightbulb, Target, AlignLeft, S
 import { runCopilotAction } from '../../../api/staff/lessons';
 import { plainTextToRichHtml } from './richText';
 
-export const QUICK_HELP_PRESETS = [
+const QUICK_HELP_PRESETS = [
   {
     id: 'enrich_field',
     label: 'Enrich & Expand',
@@ -45,8 +45,8 @@ export default function QuickHelpPopover({
 }) {
   const [open, setOpen] = useState(false);
   const [loading, setLoading] = useState(false);
-  const [activeAction, setActiveAction] = useState(null);
   const [suggestion, setSuggestion] = useState('');
+  const [notice, setNotice] = useState('');
   const popoverRef = useRef(null);
 
   // Close when clicking outside
@@ -62,9 +62,9 @@ export default function QuickHelpPopover({
   }, [open]);
 
   const handleAction = async (preset) => {
-    setActiveAction(preset.id);
     setLoading(true);
     setSuggestion('');
+    setNotice('');
     try {
       const cleanText = typeof currentValue === 'string'
         ? currentValue.replace(/<[^>]*>/g, '').trim()
@@ -79,10 +79,12 @@ export default function QuickHelpPopover({
       const rawResult = (res && res.result_text) ? res.result_text : (cleanText || 'Unable to generate suggestion.');
       const formattedHtml = plainTextToRichHtml(rawResult);
       setSuggestion(formattedHtml);
+      if (res?.fallback_used) {
+        setNotice(res.message || 'AI suggestions are temporarily unavailable. Review this built-in suggestion before applying.');
+      }
     } catch (err) {
       console.error('Quick help request failed:', err);
-      const fallbackHtml = plainTextToRichHtml(currentValue || 'Error generating quick help suggestion.');
-      setSuggestion(fallbackHtml);
+      setNotice('Quick Assist could not connect. Your text is unchanged; check your connection and try again.');
     } finally {
       setLoading(false);
     }
@@ -112,7 +114,7 @@ export default function QuickHelpPopover({
             <button
               type="button"
               className="qh-header-close"
-              onClick={() => { setOpen(false); setSuggestion(''); }}
+              onClick={() => { setOpen(false); setSuggestion(''); setNotice(''); }}
               title="Close Quick Assist"
               aria-label="Close Quick Assist"
             >
@@ -144,6 +146,12 @@ export default function QuickHelpPopover({
             </div>
           )}
 
+          {notice && (
+            <div className="qh-notice" role="status">
+              {notice}
+            </div>
+          )}
+
           {loading && (
             <div className="qh-loading">
               <Loader2 size={20} className="qh-spinner" />
@@ -164,6 +172,7 @@ export default function QuickHelpPopover({
                     onApply(suggestion);
                     setOpen(false);
                     setSuggestion('');
+                    setNotice('');
                   }}
                   className="qh-apply-btn"
                 >
@@ -171,7 +180,7 @@ export default function QuickHelpPopover({
                 </button>
                 <button
                   type="button"
-                  onClick={() => setSuggestion('')}
+                  onClick={() => { setSuggestion(''); setNotice(''); }}
                   className="qh-retry-btn"
                   title="Try another action"
                 >

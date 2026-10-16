@@ -1,14 +1,20 @@
+import logging
+
+from django.db import DatabaseError
+from django.db.models import F
 from django.utils import timezone
 from rest_framework.views import APIView
 from rest_framework.response import Response
 from rest_framework import status, permissions
 
-from ..models import GeneratedLessonPlan
+from ..models import CurriculumIndicator, GeneratedLessonPlan
 from ..richtext import (
     RichTextEditError,
     editable_path_templates,
     sanitize_edits,
 )
+
+logger = logging.getLogger('portal')
 
 
 class GeneratedLessonPlanDetailView(APIView):
@@ -39,6 +45,7 @@ class GeneratedLessonPlanDetailView(APIView):
             "teacher": plan.teacher.username if plan.teacher else None,
             "created_at": plan.created_at.isoformat(),
             "updated_at": plan.updated_at.isoformat(),
+            "version": plan.version,
             "plan_data": plan_data,
             # Teacher rewording, stored apart from the engine's own text so the
             # two can be told apart on the sheet and in the record.
@@ -106,6 +113,26 @@ class GeneratedLessonPlanDetailView(APIView):
             )
 
         payload = request.data if isinstance(request.data, dict) else {}
+        expected_version = payload.get('expected_version')
+        if (
+            isinstance(expected_version, bool)
+            or not isinstance(expected_version, int)
+            or expected_version < 1
+        ):
+            return Response(
+                {"error": "'expected_version' must be a positive integer. Reload the plan and try again."},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+        if expected_version != plan.version:
+            return Response(
+                {
+                    "error": "This plan changed after you opened it. Reload the latest version before saving.",
+                    "code": "stale_plan",
+                    "current_version": plan.version,
+                },
+                status=status.HTTP_409_CONFLICT,
+            )
+
         plan_data = dict(plan.plan_data or {})
         previous_edits = plan_data.get('edits') or {}
 
@@ -135,11 +162,38 @@ class GeneratedLessonPlanDetailView(APIView):
             # the engine's wording, so the key is removed rather than stored empty.
             plan_data.pop('edits', None)
 
-        plan.plan_data = plan_data
-        plan.edited_by = request.user
-        plan.edited_at = timezone.now()
-        plan.save(update_fields=['plan_data', 'edited_by', 'edited_at', 'updated_at'])
-
+        now = timezone.now()
+        try:
+            updated = GeneratedLessonPlan.objects.filter(
+                pk=plan.pk,
+                teacher=request.user,
+                version=expected_version,
+            ).update(
+                plan_data=plan_data,
+                edited_by=request.user,
+                edited_at=now,
+                updated_at=now,
+                version=F('version') + 1,
+            )
+        except DatabaseError:
+            logger.exception("Failed to save edits for lesson plan %s.", plan.pk)
+            return Response(
+                {"error": "Your changes could not be saved. They are still in your editor; please retry."},
+                status=status.HTTP_503_SERVICE_UNAVAILABLE,
+            )
+        if not updated:
+            current_version = GeneratedLessonPlan.objects.filter(
+                pk=plan.pk, teacher=request.user,
+            ).values_list('version', flat=True).first()
+            return Response(
+                {
+                    "error": "This plan changed after you opened it. Reload the latest version before saving.",
+                    "code": "stale_plan",
+                    "current_version": current_version,
+                },
+                status=status.HTTP_409_CONFLICT,
+            )
+        plan.refresh_from_db()
         response = self._serialize_plan(plan)
         if rejected:
             # Reported, not fatal: the accepted fields were saved and the editor
@@ -151,6 +205,7 @@ class GeneratedLessonPlanDetailView(APIView):
 class GeneratedLessonPlanListView(APIView):
     """
     GET /api/lessons/plans/
+    POST /api/lessons/plans/ (persist a previously generated document)
     Lists recent generated lesson plans.
 
     The tenant manager already limits the queryset to the caller's school; the
@@ -158,6 +213,156 @@ class GeneratedLessonPlanListView(APIView):
     teacher's own work.
     """
     permission_classes = [permissions.IsAuthenticated]
+
+    def post(self, request, *args, **kwargs):
+        """Persist a generated document retained by the client after a DB write failure."""
+        payload = request.data if isinstance(request.data, dict) else {}
+        plan_data = payload.get('plan_data')
+        if not isinstance(plan_data, dict):
+            return Response(
+                {"error": "'plan_data' must be a lesson-plan object."},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+        if plan_data.get('_persistence_pending') is not True:
+            return Response(
+                {"error": "Only a generated document awaiting its first save can use this endpoint."},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+        metadata = plan_data.get('curriculum_metadata')
+        if not isinstance(metadata, dict):
+            return Response(
+                {"error": "The document is missing its curriculum metadata."},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+        indicator_code = metadata.get('indicator_code')
+        subject_name = metadata.get('subject')
+        level_name = metadata.get('level')
+        if not all(isinstance(value, str) and value.strip() for value in (
+            indicator_code, subject_name, level_name,
+        )):
+            return Response(
+                {"error": "The document must identify its curriculum indicator, subject, and level."},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+
+        doc_type = plan_data.get('doc_type')
+        if doc_type not in dict(GeneratedLessonPlan.DOC_TYPE_CHOICES):
+            return Response(
+                {"error": "The document has an invalid type."},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+
+        def positive_integer(name, default, maximum):
+            value = payload.get(name, default)
+            if isinstance(value, bool) or not (
+                isinstance(value, int) or isinstance(value, str) and value.isdecimal()
+            ):
+                return None
+            value = int(value)
+            return value if 1 <= value <= maximum else None
+
+        class_duration = positive_integer('class_duration', 60, 600)
+        class_size = positive_integer('class_size', 35, 1000)
+        if class_duration is None or class_size is None:
+            return Response(
+                {"error": "Class duration and class size must be valid positive whole numbers."},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+
+        stored_plan_data = dict(plan_data)
+        stored_plan_data.pop('_persistence_pending', None)
+        stored_plan_data.pop('_persistence_plan_id', None)
+        stored_plan_data.pop('persistence_message', None)
+        stored_plan_data.pop('plan_id', None)
+        stored_plan_data.pop('version', None)
+        plan_id = payload.get('plan_id')
+
+        try:
+            if plan_id is not None:
+                try:
+                    plan = GeneratedLessonPlan.objects.get(
+                        pk=plan_id, teacher=request.user,
+                    )
+                except (GeneratedLessonPlan.DoesNotExist, TypeError, ValueError):
+                    return Response(
+                        {"error": "The lesson plan to update was not found."},
+                        status=status.HTTP_404_NOT_FOUND,
+                    )
+                expected_version = payload.get('expected_version')
+                if (
+                    isinstance(expected_version, bool)
+                    or not isinstance(expected_version, int)
+                    or expected_version != plan.version
+                ):
+                    return Response(
+                        {
+                            "error": "This plan changed after generation. Reload it before retrying the save.",
+                            "code": "stale_plan",
+                            "current_version": plan.version,
+                        },
+                        status=status.HTTP_409_CONFLICT,
+                    )
+                if plan.indicator.code.lower() != indicator_code.strip().lower():
+                    return Response(
+                        {"error": "The document indicator does not match the saved plan."},
+                        status=status.HTTP_400_BAD_REQUEST,
+                    )
+                updated = GeneratedLessonPlan.objects.filter(
+                    pk=plan.pk,
+                    teacher=request.user,
+                    version=expected_version,
+                ).update(
+                    plan_data=stored_plan_data,
+                    class_duration=class_duration,
+                    class_size=class_size,
+                    updated_at=timezone.now(),
+                    version=F('version') + 1,
+                )
+                if not updated:
+                    plan.refresh_from_db()
+                    return Response(
+                        {
+                            "error": "This plan changed after generation. Reload it before retrying the save.",
+                            "code": "stale_plan",
+                            "current_version": plan.version,
+                        },
+                        status=status.HTTP_409_CONFLICT,
+                    )
+                plan.refresh_from_db()
+            else:
+                indicators = CurriculumIndicator.objects.select_related(
+                    'content_standard__sub_strand__strand__subject',
+                    'content_standard__sub_strand__strand__level',
+                ).filter(
+                    code__iexact=indicator_code.strip(),
+                    content_standard__sub_strand__strand__subject__name__iexact=subject_name.strip(),
+                    content_standard__sub_strand__strand__level__name__iexact=level_name.strip(),
+                )
+                if indicators.count() != 1:
+                    return Response(
+                        {"error": "The document's curriculum indicator could not be verified. Regenerate it and try again."},
+                        status=status.HTTP_400_BAD_REQUEST,
+                    )
+                plan = GeneratedLessonPlan.objects.create(
+                    teacher=request.user,
+                    indicator=indicators.first(),
+                    doc_type=doc_type,
+                    class_duration=class_duration,
+                    class_size=class_size,
+                    plan_data=stored_plan_data,
+                )
+        except DatabaseError:
+            logger.exception(
+                "Failed to persist retained lesson plan for user %s.",
+                request.user.pk,
+            )
+            return Response(
+                {"error": "The plan is still available, but could not be saved. Please retry."},
+                status=status.HTTP_503_SERVICE_UNAVAILABLE,
+            )
+
+        response = GeneratedLessonPlanDetailView._serialize_plan(plan)
+        return Response(response, status=status.HTTP_201_CREATED)
 
     def get(self, request, *args, **kwargs):
         qs = GeneratedLessonPlan.objects.select_related('indicator', 'teacher')
@@ -177,6 +382,7 @@ class GeneratedLessonPlanListView(APIView):
             lesson_count = len(lesson_collection) or overview.get('total_lessons') or overview.get('session_count') or 1
             plans.append({
                 "id": p.id,
+                "version": p.version,
                 "indicator_code": p.indicator.code,
                 "doc_type": p.doc_type,
                 "artifact_type": plan_body.get('artifact_type') or (

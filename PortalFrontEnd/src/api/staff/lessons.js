@@ -4,6 +4,7 @@
  */
 
 import { apiGet, apiPatch, apiPost } from '../auth/client';
+import { postWeeklyLessonPlanStep } from '../lessonPlanRequests';
 
 /**
  * Fetch every seeded (subject, level) pair with indicator counts.
@@ -51,7 +52,7 @@ export async function fetchB5ScienceTree() {
  */
 export async function generateLessonPlan(payload) {
   if (payload?.weekly_plan_step) {
-    return await apiPost('/lessons/generate-plan/', payload, { timeoutMs: 50000 });
+    return await postWeeklyLessonPlanStep('/lessons/generate-plan/', payload);
   }
   // Coverage mode writes one full lesson per exemplar, so its output is several
   // times larger than a single lesson: it needs a longer budget before the
@@ -87,6 +88,14 @@ export async function updateSavedLessonPlan(planId, payload) {
 }
 
 /**
+ * Retry persisting a generated document that was retained after a database
+ * write failed. Existing recovery records include plan_id and expected_version.
+ */
+export async function persistGeneratedLessonPlan(payload) {
+  return await apiPost('/lessons/plans/', payload);
+}
+
+/**
  * List recent generated planning documents
  * @returns {Promise<Array>} - List of saved planning-document summaries
  */
@@ -100,5 +109,5 @@ export async function fetchSavedLessonPlans() {
  * @returns {Promise<object>} - { success, action, copilot_result, updated_plan_data }
  */
 export async function runCopilotAction(payload) {
-  return await apiPost('/lessons/copilot/', payload);
+  return await apiPost('/lessons/copilot/', payload, { timeoutMs: 90000 });
 }

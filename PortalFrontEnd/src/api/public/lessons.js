@@ -4,6 +4,7 @@
  */
 
 import { apiGet, apiPost } from '../auth/client';
+import { postWeeklyLessonPlanStep } from '../lessonPlanRequests';
 import { getPublicLessonVisitorId } from '../../utils/publicLessonAnalytics';
 
 /**
@@ -38,13 +39,10 @@ export async function fetchCurriculumTree({ subject = 'Science', level = 'Basic 
  */
 export async function generateLessonPlanPublic(payload) {
   if (payload?.weekly_plan_step) {
-    return await apiPost('/lessons/public/generate-plan/', {
+    return await postWeeklyLessonPlanStep('/lessons/public/generate-plan/', {
       ...payload,
       visitor_id: getPublicLessonVisitorId(),
-    }, {
-      skipAuth: true,
-      timeoutMs: 6000000,
-    });
+    }, { skipAuth: true });
   }
   const isCoverage = payload?.exemplar_scope === 'all';
   return await apiPost('/lessons/public/generate-plan/', {

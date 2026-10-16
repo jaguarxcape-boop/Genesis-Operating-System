@@ -1431,19 +1431,19 @@
   margin-bottom: var(--spacing-xs, 4px);
 }
 
-.weekly-generation-phase-retries {
+.weekly-generation-phase-retry-slot {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: var(--spacing-sm, 8px);
   margin-top: var(--spacing-md, 16px);
+  padding: var(--spacing-sm, 8px) var(--spacing-md, 16px);
+  border: 1px dashed rgba(248, 113, 113, 0.55);
+  border-radius: var(--radius-sm, 8px);
+  color: var(--color-text-muted, #cbd5e1);
 }
 
-.weekly-generation-phase-retries > strong {
-  margin-right: var(--spacing-xs, 4px);
-}
-
-.weekly-generation-phase-retries .btn-generate {
+.weekly-generation-phase-retry-slot .btn-generate {
   padding: 7px 12px;
   font-size: 0.8125rem;
 }
