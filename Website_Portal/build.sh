@@ -8,7 +8,7 @@ echo "Inside Website_Portal"
 # Get the directory where this script is located
 SCRIPT_DIR="$( cd "$( dirname "${BASH_SOURCE[0]}" )" && pwd )"
 cd "$SCRIPT_DIR/../PortalFrontEnd"
-npm ci --include=dev --include=optional
+npm install
 npm run build
 cd "$SCRIPT_DIR"
 
@@ -71,3 +71,4 @@ python manage.py seed_curriculum --auto
 # python seed_students_lite.py
 
 echo "Build Complete!"
+
