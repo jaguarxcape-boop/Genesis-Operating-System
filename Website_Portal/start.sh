@@ -1,9 +1,0 @@
-#!/usr/bin/env bash
-set -euo pipefail
-
-cd "$(dirname "${BASH_SOURCE[0]}")"
-export MALLOC_ARENA_MAX=2
-export PYTHONUNBUFFERED=1
-exec gunicorn --workers 1 --threads 2 --timeout 180 --graceful-timeout 30 \
-  --max-requests 100 --max-requests-jitter 20 \
-  --bind "0.0.0.0:${PORT:-3000}" Website_Portal.wsgi:application
