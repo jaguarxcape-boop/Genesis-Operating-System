@@ -22,6 +22,7 @@ from sentry_sdk.integrations.django import DjangoIntegration
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
+FRONTEND_DIST = BASE_DIR / "frontend_dist"
 
 
 def load_dotenv(path):
@@ -183,7 +184,7 @@ TEMPLATES = [
         "BACKEND": "django.template.backends.django.DjangoTemplates",
         "DIRS": [
             BASE_DIR / "portal" / "templates",
-            BASE_DIR.parent / "PortalFrontEnd" / "dist",
+            FRONTEND_DIST,
         ],
         "APP_DIRS": True,
         "OPTIONS": {
@@ -302,17 +303,9 @@ USE_TZ = True
 STATIC_URL = "/static/"
 STATIC_ROOT = BASE_DIR / "staticfiles"
 
-# Extra places for collectstatic to find static files.
-# We use absolute paths to ensure the React "dist" folder is found on Render.
-import os
-FRONTEND_DIST = os.path.abspath(os.path.join(BASE_DIR, "..", "PortalFrontEnd", "dist"))
-
-STATICFILES_DIRS = []
-if os.path.exists(FRONTEND_DIST):
-    STATICFILES_DIRS.append(FRONTEND_DIST)
-    print(f"DEBUG: Static files found at {FRONTEND_DIST}")
-else:
-    print(f"DEBUG: Static files NOT found at {FRONTEND_DIST}")
+# The built React assets are committed here because the host deploys only this
+# Django project directory.
+STATICFILES_DIRS = [FRONTEND_DIST]
 
 
 # ---------------------------------------------------------------------------

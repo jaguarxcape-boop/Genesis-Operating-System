@@ -1,0 +1,9 @@
+User-agent: *
+Allow: /
+Disallow: /login
+Disallow: /admin
+Disallow: /student
+Disallow: /teacher
+Disallow: /dashboard
+
+Sitemap: https://genesisengine.org/sitemap.xml

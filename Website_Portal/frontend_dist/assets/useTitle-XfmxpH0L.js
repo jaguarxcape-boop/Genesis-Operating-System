@@ -1,0 +1,1 @@
+import{s as e,t}from"./react-BiFTh4zh.js";import{Y as n}from"./index-BA1S6KUR.js";var r=e(t(),1);function i(e){let{schoolName:t}=n();(0,r.useEffect)(()=>{e?document.title=`${e} - ${t||`Genesis Portal`}`:document.title=t||`Genesis Portal`},[e,t])}export{i as t};
