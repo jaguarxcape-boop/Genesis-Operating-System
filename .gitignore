@@ -46,6 +46,7 @@ Website_Portal/*.sqlite3
 .DS_Store
 
 # Frontend
+/node_modules/
 PortalFrontEnd/node_modules/
 PortalFrontEnd/dist/
 PortalFrontEnd/.env.local
@@ -71,6 +72,14 @@ Thumbs.db
 # Management Artifacts
 management/tests/data/extracted_urls.json
 management/scripts/maintenance/orphaned_students_report.csv
+/scripts/checks/output/
+/scripts/maintenance/reports/
+
+# Generated Chromium profiles from responsive checks
+/scratch/responsive-check/cprofile/
+/scratch/responsive-check/prof_*/
+/scratch/responsive-check/shprof_*/
+/scratch/responsive-check/shp_*/
 
 *.pre-split.bak
 

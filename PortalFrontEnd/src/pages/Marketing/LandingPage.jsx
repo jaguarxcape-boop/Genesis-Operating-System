@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import './LandingPage.css';
 // Rebrand experiment layer. Sits ON TOP of the byte-frozen split parts
-// (LandingPage/parts/*.css must not be edited — see scripts/verify-css-split.mjs),
+// (LandingPage/parts/*.css must not be edited — see scripts/css-splits/verify-css-split.mjs),
 // so deleting these two imports restores the original design exactly.
 import './rebrand/tokens.css';
 import './rebrand/skin.css';

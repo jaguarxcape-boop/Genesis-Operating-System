@@ -10,7 +10,7 @@
    `LandingPage/parts/*.css` and has almost no variables. Those part files are a
    byte-frozen snapshot of a larger stylesheet (there is a
    `LandingPage.css.pre-split.bak` next to every facade, and
-   `scripts/verify-css-split.mjs` asserts the parts still reproduce it
+   `scripts/css-splits/verify-css-split.mjs` asserts the parts still reproduce it
    byte-for-byte). Editing them would invalidate that proof.
 
    So the rebrand is layered ON TOP instead — delete these two files (and their

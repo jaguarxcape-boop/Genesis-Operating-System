@@ -1,7 +1,7 @@
 /*
  *  Facade: AdminFinance.css was split into section parts under ./AdminFinance/parts/.
  *  The @import order below preserves the original cascade order exactly.
- *  Content parity is verified by scripts/verify-css-split.mjs. Do not add rules here.
+ *  Content parity is verified by scripts/css-splits/verify-css-split.mjs. Do not add rules here.
  */
 @import './AdminFinance/parts/core.css';
 @import './AdminFinance/parts/help-tour.css';
@@ -11,4 +11,3 @@
 @import './AdminFinance/parts/settings-redesigned.css';
 @import './AdminFinance/parts/reports-settings.css';
 @import './AdminFinance/parts/light-theme.css';
-

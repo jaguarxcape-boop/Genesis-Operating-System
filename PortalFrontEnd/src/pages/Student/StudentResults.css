@@ -1,7 +1,7 @@
 /*
  *  Facade: StudentResults.css was split into section parts under ./StudentResults/parts/.
  *  The @import order below preserves the original cascade order exactly.
- *  Content parity is verified by scripts/verify-css-split.mjs. Do not add rules here.
+ *  Content parity is verified by scripts/css-splits/verify-css-split.mjs. Do not add rules here.
  */
 @import './StudentResults/parts/core.css';
 @import './StudentResults/parts/archive-polish.css';

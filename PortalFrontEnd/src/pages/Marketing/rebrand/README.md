@@ -15,7 +15,7 @@ Both palettes live in `tokens.css` — **edit values there and nowhere else.**
 ## Why it is built this way
 
 `LandingPage.css` is a facade over seven part files, and every facade has a
-`.pre-split.bak` snapshot next to it. `scripts/verify-css-split.mjs` asserts the
+`.pre-split.bak` snapshot next to it. `scripts/css-splits/verify-css-split.mjs` asserts the
 parts still reproduce that snapshot **byte-for-byte** and that the facade
 contains **nothing but** the manifest's `@import` lines. So:
 

@@ -1,10 +1,9 @@
 /*
  *  Facade: ReportCardTemplateGallery.css was split into section parts under ./ReportCardTemplateGallery/parts/.
  *  The @import order below preserves the original cascade order exactly.
- *  Content parity is verified by scripts/verify-css-split.mjs. Do not add rules here.
+ *  Content parity is verified by scripts/css-splits/verify-css-split.mjs. Do not add rules here.
  */
 @import './ReportCardTemplateGallery/parts/core.css';
 @import './ReportCardTemplateGallery/parts/responsive.css';
 @import './ReportCardTemplateGallery/parts/mockup.css';
 @import './ReportCardTemplateGallery/parts/light-theme.css';
-

@@ -1,10 +1,9 @@
 /*
  *  Facade: AdminDashboard.css was split into section parts under ./AdminDashboard/parts/.
  *  The @import order below preserves the original cascade order exactly.
- *  Content parity is verified by scripts/verify-css-split.mjs. Do not add rules here.
+ *  Content parity is verified by scripts/css-splits/verify-css-split.mjs. Do not add rules here.
  */
 @import './AdminDashboard/parts/core.css';
 @import './AdminDashboard/parts/responsive.css';
 @import './AdminDashboard/parts/attendance-widget.css';
 @import './AdminDashboard/parts/light-theme.css';
-

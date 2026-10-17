@@ -1,11 +1,10 @@
 /*
  *  Facade: AdminArchives.css was split into section parts under ./AdminArchives/parts/.
  *  The @import order below preserves the original cascade order exactly.
- *  Content parity is verified by scripts/verify-css-split.mjs. Do not add rules here.
+ *  Content parity is verified by scripts/css-splits/verify-css-split.mjs. Do not add rules here.
  */
 @import './AdminArchives/parts/core.css';
 @import './AdminArchives/parts/academic-archive.css';
 @import './AdminArchives/parts/search-logs.css';
 @import './AdminArchives/parts/print.css';
 @import './AdminArchives/parts/light-theme.css';
-

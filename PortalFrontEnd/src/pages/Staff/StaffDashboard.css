@@ -1,7 +1,7 @@
 /*
  *  Facade: StaffDashboard.css was split into section parts under ./StaffDashboard/parts/.
  *  The @import order below preserves the original cascade order exactly.
- *  Content parity is verified by scripts/verify-css-split.mjs. Do not add rules here.
+ *  Content parity is verified by scripts/css-splits/verify-css-split.mjs. Do not add rules here.
  */
 @import './StaffDashboard/parts/core.css';
 @import './StaffDashboard/parts/responsive.css';

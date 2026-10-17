@@ -1,7 +1,0 @@
-Traceback (most recent call last):
-  File "C:\Users\user\Documents\GitHub\Genesis-Operating-System-master\Website_Portal\measure.py", line 6, in <module>
-    from lessons.views import AILessonPlanView
-ImportError: cannot import name 'AILessonPlanView' from 'lessons.views' (C:\Users\user\Documents\GitHub\Genesis-Operating-System-master\Website_Portal\lessons\views.py)
-Sentry is attempting to send 2 pending events
-Waiting up to 2 seconds
-Press Ctrl-Break to quit

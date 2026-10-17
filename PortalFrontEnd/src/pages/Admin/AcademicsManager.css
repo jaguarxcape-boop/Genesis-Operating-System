@@ -1,7 +1,7 @@
 /*
  *  Facade: AcademicsManager.css was split into section parts under ./AcademicsManager/parts/.
  *  The @import order below preserves the original cascade order exactly.
- *  Content parity is verified by scripts/verify-css-split.mjs. Do not add rules here.
+ *  Content parity is verified by scripts/css-splits/verify-css-split.mjs. Do not add rules here.
  */
 @import './AcademicsManager/parts/core.css';
 @import './AcademicsManager/parts/list-toggle.css';
@@ -13,4 +13,3 @@
 @import './AcademicsManager/parts/elective-modal.css';
 @import './AcademicsManager/parts/term-detail.css';
 @import './AcademicsManager/parts/light-theme.css';
-

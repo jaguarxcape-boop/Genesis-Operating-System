@@ -1,9 +1,8 @@
 /*
  *  Facade: DisciplinaryManager.css was split into section parts under ./DisciplinaryManager/parts/.
  *  The @import order below preserves the original cascade order exactly.
- *  Content parity is verified by scripts/verify-css-split.mjs. Do not add rules here.
+ *  Content parity is verified by scripts/css-splits/verify-css-split.mjs. Do not add rules here.
  */
 @import './DisciplinaryManager/parts/core.css';
 @import './DisciplinaryManager/parts/log-modal.css';
 @import './DisciplinaryManager/parts/light-theme.css';
-
