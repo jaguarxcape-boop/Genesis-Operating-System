@@ -11,19 +11,29 @@ static files from the same origin.
 - Node.js: `22.12+` (set Forge variable `NIXPACKS_NODE_VERSION=22`; Node 24
   is unavailable in the current Forge Nix package set)
 - Build command: `bash Website_Portal/build.sh`
-- Start command:
+- Start command (do not use the build script here):
 
   ```sh
-  cd Website_Portal && MALLOC_ARENA_MAX=2 PYTHONUNBUFFERED=1 gunicorn --workers 1 --threads 2 --timeout 180 --graceful-timeout 30 --max-requests 100 --max-requests-jitter 20 Website_Portal.wsgi:application --bind 0.0.0.0:${PORT:-8000}
+  npm start
   ```
+
+The root package contains only the `start` script; frontend packages are
+installed separately from `PortalFrontEnd/package-lock.json` by
+`Website_Portal/build.sh`. This keeps Forge's root `npm ci` from installing a
+second, unused set of Node dependencies. The start script executes Gunicorn in
+the foreground, binds to `0.0.0.0`, and uses Forge's `PORT` (defaulting to
+3000). Set the Forge start command to `npm start`, or use
+`bash Website_Portal/start.sh` directly. Do not use
+`bash Website_Portal/build.sh` as the start command: it exits after building
+and initializing the application.
 
 The build script uses `npm ci --include=dev --include=optional` and the
 committed frontend lockfile. Vite/Rolldown require the optional Linux native
 binding, and Vite is a development dependency needed during the build. Verify
 Forge provides Node 22.12 or newer; if its Node 22 runtime is older, AddinyHost
-must update the available Node 22 package. The script also
-runs database migrations and initialization commands, so Forge must make the
-service's database environment variables available to the build command.
+must update the available Node 22 package. The script also runs database
+migrations and initialization commands, so Forge must make the service's
+database environment variables available to the build command.
 The repository-root `requirements.txt` includes
 `Website_Portal/requirements.txt` so Forge detects and installs the Python
 dependencies. The root `nixpacks.toml` explicitly keeps the detected Node
