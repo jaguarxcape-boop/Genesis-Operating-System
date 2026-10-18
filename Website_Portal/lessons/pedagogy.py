@@ -120,6 +120,27 @@ DOMAIN_DIRECTIVES = {
 SHARED_DIRECTIVE_RULES = """
 Whatever the domain, transform the Official Exemplars into structured, teachable
 content of your own. Do NOT copy exemplar bullet points verbatim into the output.
+
+TEACHING AND LEARNING MATERIALS - GHANAIAN BASIC-SCHOOL REALITY:
+- Recommend materials that a typical Ghanaian basic school can reasonably access,
+  such as a chalkboard and chalk, learners' exercise books and pencils, teacher-made
+  drawings, locally available natural objects, and clean reusable household packaging.
+  Do not assume the school has sticky notes, magnifying glasses, specialist kits,
+  reliable internet, a projector, or enough devices for every learner.
+- Before naming a specialist or costly item as required, consider whether the learning
+  goal can be met with a safe, low-cost local substitute. Examples: draw a large
+  magnified view on the board instead of requiring a magnifying glass; use reusable
+  cardboard or scrap paper cards instead of sticky notes; use clean bottle tops,
+  seeds, stones, sticks, or locally available objects as counters or manipulatives.
+- When a specialist item would add real value, list it as optional and name a specific
+  DIY or locally sourced substitute. Make clear which materials the teacher actually
+  needs to prepare; do not make learners buy or bring supplies.
+- Use substitutes only when they fit the subject and learning objective. Keep all
+  reused materials clean and age-appropriate, and avoid sharp, toxic, contaminated, or
+  otherwise unsafe materials. Do not claim a resource is locally available unless it
+  is a common classroom item or described as an option to check locally.
+- Ensure every material named in the lesson's activities appears in the materials
+  list, and ensure the activities still work with the stated low-cost substitute.
 """
 
 
