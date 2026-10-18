@@ -224,11 +224,11 @@ Return ONLY a valid JSON object matching this schema:
             performance_indicators = [target_performance_indicator]
         elif total_lessons > 1:
             performance_indicators = [
-                f"Learners will be able to demonstrate understanding of {indicator.description.lower()} (Lesson {lesson_number} of {total_lessons})."
+                f"Learners can describe {sub_strand.name} using examples from Lesson {lesson_number} of {total_lessons}."
             ]
         else:
             performance_indicators = [
-                f"Learners will be able to demonstrate understanding of {indicator.description.lower()}."
+                f"Learners can describe {sub_strand.name} using examples from the lesson."
             ]
 
         lesson_label = f"Lesson {lesson_number} of {total_lessons}" if total_lessons > 1 else "Lesson 1 of 1"

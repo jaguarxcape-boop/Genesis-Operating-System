@@ -30,9 +30,9 @@
   --sb-text-faint: #94a3b8;
   --sb-primary: #f59e0b;
   --sb-primary-contrast: #0f172a;
-  --sb-accent-cyan: #38bdf8;
-  --sb-accent-emerald: #10b981;
-  --sb-accent-indigo: #818cf8;
+  --sb-accent-cyan: #f59e0b;
+  --sb-accent-emerald: #f59e0b;
+  --sb-accent-indigo: #f59e0b;
   --sb-danger: #f87171;
   --sb-bar-bg: rgba(15, 23, 42, 0.88);
   --sb-card-shadow: 0 20px 45px -10px rgba(0, 0, 0, 0.6);
@@ -52,9 +52,9 @@
   --sb-text-faint: #64748b;
   --sb-primary: #d97706;
   --sb-primary-contrast: #ffffff;
-  --sb-accent-cyan: #0284c7;
-  --sb-accent-emerald: #059669;
-  --sb-accent-indigo: #4f46e5;
+  --sb-accent-cyan: #d97706;
+  --sb-accent-emerald: #d97706;
+  --sb-accent-indigo: #d97706;
   --sb-danger: #dc2626;
   --sb-bar-bg: rgba(255, 255, 255, 0.94);
   --sb-card-shadow: 0 16px 36px -8px rgba(15, 23, 42, 0.1);
@@ -74,9 +74,9 @@
   --sb-text-faint: #e5e5e5;
   --sb-primary: #facc15;
   --sb-primary-contrast: #000000;
-  --sb-accent-cyan: #38bdf8;
-  --sb-accent-emerald: #4ade80;
-  --sb-accent-indigo: #a78bfa;
+  --sb-accent-cyan: #facc15;
+  --sb-accent-emerald: #facc15;
+  --sb-accent-indigo: #facc15;
   --sb-danger: #ef4444;
   --sb-bar-bg: #000000;
   --sb-card-shadow: 0 0 0 2px #facc15;
@@ -150,9 +150,9 @@
 .sb-meta-tag {
   font-size: 0.78rem;
   padding: 4px 10px;
-  background: rgba(56, 189, 248, 0.12);
-  color: var(--sb-accent-cyan);
-  border: 1px solid rgba(56, 189, 248, 0.25);
+  background: rgba(245, 158, 11, 0.1);
+  color: var(--sb-primary);
+  border: 1px solid rgba(245, 158, 11, 0.22);
   border-radius: 999px;
   font-weight: 700;
   letter-spacing: 0.03em;
@@ -407,9 +407,9 @@
   font-size: 0.76rem;
   font-weight: 700;
   padding: 2px 8px;
-  background: rgba(129, 140, 248, 0.12);
+  background: rgba(245, 158, 11, 0.1);
   color: var(--sb-accent-indigo);
-  border: 1px solid rgba(129, 140, 248, 0.25);
+  border: 1px solid rgba(245, 158, 11, 0.22);
   border-radius: 6px;
   letter-spacing: 0.04em;
 }
@@ -418,9 +418,9 @@
   font-size: 0.78rem;
   font-weight: 700;
   padding: 3px 10px;
-  background: rgba(16, 185, 129, 0.12);
+  background: rgba(245, 158, 11, 0.1);
   color: var(--sb-accent-emerald);
-  border: 1px solid rgba(16, 185, 129, 0.25);
+  border: 1px solid rgba(245, 158, 11, 0.22);
   border-radius: 999px;
   display: inline-flex;
   align-items: center;
@@ -515,9 +515,9 @@
 .sb-badge {
   font-size: var(--sb-body-sm);
   padding: 6px 12px;
-  background: rgba(56, 189, 248, 0.12);
+  background: rgba(245, 158, 11, 0.1);
   color: var(--sb-accent-cyan);
-  border: 1px solid rgba(56, 189, 248, 0.22);
+  border: 1px solid rgba(245, 158, 11, 0.22);
   border-radius: 8px;
   font-weight: 700;
 }
@@ -588,8 +588,8 @@
   align-items: center;
   gap: 10px;
   padding: 8px 16px;
-  background: rgba(16, 185, 129, 0.15);
-  border: 1px solid rgba(16, 185, 129, 0.35);
+  background: rgba(245, 158, 11, 0.1);
+  border: 1px solid rgba(245, 158, 11, 0.25);
   border-radius: 10px;
   font-weight: 800;
   color: var(--sb-accent-emerald);
@@ -597,8 +597,8 @@
 }
 
 .sb-live-card-timer .sb-timer-btn--sm {
-  background: rgba(16, 185, 129, 0.2);
-  border: 1px solid rgba(16, 185, 129, 0.4);
+  background: rgba(245, 158, 11, 0.16);
+  border: 1px solid rgba(245, 158, 11, 0.3);
   color: var(--sb-accent-emerald);
   width: 26px;
   height: 26px;
@@ -841,8 +841,8 @@
 .sb-check-step-pill {
   margin-top: auto;
   padding: 12px 16px;
-  background: rgba(16, 185, 129, 0.12);
-  border: 1px solid rgba(16, 185, 129, 0.25);
+  background: rgba(245, 158, 11, 0.1);
+  border: 1px solid rgba(245, 158, 11, 0.22);
   border-radius: 12px;
   display: flex;
   align-items: center;
@@ -979,8 +979,8 @@
   align-items: center;
   gap: 8px;
   padding: 8px 16px;
-  background: rgba(56, 189, 248, 0.12);
-  border: 1px solid rgba(56, 189, 248, 0.25);
+  background: rgba(245, 158, 11, 0.1);
+  border: 1px solid rgba(245, 158, 11, 0.22);
   color: var(--sb-accent-cyan);
   border-radius: 8px;
   font-size: 0.88rem;
@@ -990,13 +990,13 @@
 }
 
 .sb-reveal-btn:hover {
-  background: rgba(56, 189, 248, 0.22);
+  background: rgba(245, 158, 11, 0.18);
 }
 
 .sb-answer-box {
   margin-top: 12px;
   padding: 16px 20px;
-  background: rgba(16, 185, 129, 0.1);
+  background: rgba(245, 158, 11, 0.1);
   border-left: 4px solid var(--sb-accent-emerald);
   border-radius: 0 12px 12px 0;
   font-size: var(--sb-body-md);
@@ -1396,7 +1396,7 @@ ol.sb-list-points { list-style-type: decimal; }
   font-weight: 800;
   cursor: pointer;
   transition: all 0.2s ease;
-  box-shadow: 0 4px 12px rgba(16, 185, 129, 0.25);
+  box-shadow: 0 4px 12px rgba(245, 158, 11, 0.22);
 }
 
 .sb-save-btn:hover:not(:disabled) {
@@ -1568,11 +1568,6 @@ ol.sb-list-points { list-style-type: decimal; }
   .sb-timer-widget {
     padding: 4px 8px;
     gap: 5px;
-  }
-
-  .sb-timer-widget button[title="Subtract 1 minute"],
-  .sb-timer-widget button[title="Add 1 minute"] {
-    display: none;
   }
 
   .sb-theme-group {
@@ -1898,6 +1893,55 @@ ol.sb-list-points { list-style-type: decimal; }
   .sb-thumb-title {
     font-size: 0.75rem;
   }
+}
+
+/* Keep scrolling in one predictable place, with the presentation controls fixed. */
+.sb-slide-canvas {
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: var(--sb-border) transparent;
+}
+
+.sb-slide-canvas::-webkit-scrollbar {
+  width: 8px;
+}
+
+.sb-slide-canvas::-webkit-scrollbar-thumb {
+  background: var(--sb-border);
+  border-radius: 999px;
+}
+
+.sb-slide-body {
+  flex: 0 0 auto;
+  overflow: visible;
+}
+
+.sb-overview-grid,
+.sb-overview-side-col,
+.sb-starter-container,
+.sb-notes-container,
+.sb-teaching-container,
+.sb-exercises-grid,
+.sb-assessment-container,
+.sb-summary-container {
+  height: auto;
+  min-height: 0;
+  overflow: visible;
+}
+
+.sb-board-notepad {
+  flex: 0 0 auto;
+  min-height: 0;
+  overflow: visible;
+}
+
+.sb-notes-points-list,
+.sb-step-card-content,
+.sb-questions-list {
+  flex: 0 0 auto;
+  overflow: visible;
 }
 
 

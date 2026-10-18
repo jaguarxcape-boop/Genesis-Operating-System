@@ -1,0 +1,89 @@
+"""Formatting and validation for lesson-sized, observable learner outcomes."""
+
+import re
+
+
+OBSERVABLE_ACTION_VERBS = {
+    'act', 'add', 'analyse', 'analyze', 'apply', 'arrange', 'assemble', 'build',
+    'calculate', 'categorise', 'categorize', 'check', 'choose', 'cite', 'classify',
+    'collect', 'compare', 'complete', 'compose', 'compute', 'conduct', 'construct',
+    'contrast', 'convert', 'create', 'demonstrate', 'derive', 'describe', 'design',
+    'differentiate', 'discuss', 'divide', 'draw', 'estimate', 'evaluate', 'examine',
+    'execute', 'exemplify', 'explain', 'extract', 'factor', 'generate', 'graph',
+    'group', 'identify', 'illustrate', 'infer', 'interpret', 'investigate', 'judge',
+    'justify', 'label', 'list', 'map', 'measure', 'mix',
+    'model', 'multiply', 'name', 'observe', 'operate', 'order', 'organise',
+    'organize', 'outline', 'paint', 'paraphrase', 'perform', 'plan', 'plant',
+    'plot', 'predict', 'prepare', 'present', 'produce', 'pronounce', 'prove',
+    'read', 'recall', 'recite', 'recognise', 'recognize', 'record', 'represent',
+    'select', 'sequence', 'show', 'sing', 'sketch', 'solve', 'sort', 'speak',
+    'state', 'subtract', 'summarise', 'summarize', 'support', 'test', 'trace',
+    'transcribe', 'translate', 'use', 'verify', 'weave', 'write',
+}
+
+ABSTRACT_ACTION_VERBS = {
+    'appreciate', 'comprehend', 'know', 'learn', 'understand',
+}
+
+
+def normalize_lesson_performance_indicator(value):
+    """Return one sentence using ``Learners can + observable verb + context``."""
+    if not isinstance(value, str) or not value.strip():
+        raise ValueError('A lesson performance indicator must be non-empty text.')
+
+    text = re.sub(r'\s+', ' ', value.strip()).strip(' "\'')
+    text = re.sub(r'^(?:[-*•]\s*|\d+[.)]\s*)', '', text)
+    text = re.sub(
+        r'^(?:By the end of (?:this|the) lesson,?\s*)',
+        '',
+        text,
+        flags=re.IGNORECASE,
+    )
+
+    text = re.sub(
+        r'^learners?\s+will\s+be\s+able\s+to\s+',
+        'Learners can ',
+        text,
+        flags=re.IGNORECASE,
+    )
+    text = re.sub(
+        r'^learners?\s+can\s+',
+        'Learners can ',
+        text,
+        flags=re.IGNORECASE,
+    )
+    if not text.startswith('Learners can '):
+        learner_action = re.match(r'^learners?\s+([A-Za-z]+)\s+', text, re.IGNORECASE)
+        if learner_action:
+            text = f'Learners can {text[learner_action.start(1):]}'
+        else:
+            text = f'Learners can {text[0].lower()}{text[1:]}'
+
+    action = re.match(r'^Learners can\s+([A-Za-z]+)\b', text)
+    if not action:
+        raise ValueError('Use “Learners can” followed by one observable action verb.')
+    verb = action.group(1).lower()
+    if verb in ABSTRACT_ACTION_VERBS:
+        raise ValueError(
+            f'“{verb}” is not observable; choose a measurable action verb.'
+        )
+    if verb not in OBSERVABLE_ACTION_VERBS:
+        raise ValueError(
+            f'“{verb}” is not an approved observable action verb for a lesson outcome.'
+        )
+
+    text = text.rstrip(' .!?')
+    if re.search(r'[.!?]\s+\S', text):
+        raise ValueError('Each lesson performance indicator must be exactly one sentence.')
+    if len(text) <= len('Learners can ') + len(verb):
+        raise ValueError('Add specific lesson content to the performance indicator.')
+    return f'{text}.'
+
+
+def normalize_lesson_performance_indicators(values, *, minimum=1, maximum=5):
+    """Normalize and validate a bounded list of lesson outcomes."""
+    if not isinstance(values, list) or not minimum <= len(values) <= maximum:
+        raise ValueError(
+            f'Provide between {minimum} and {maximum} lesson performance indicators.'
+        )
+    return [normalize_lesson_performance_indicator(item) for item in values]

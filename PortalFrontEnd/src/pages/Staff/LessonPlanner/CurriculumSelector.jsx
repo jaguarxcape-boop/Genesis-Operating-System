@@ -40,7 +40,7 @@ const STEPS = [
   { id: 3, label: 'Topic' },
   { id: 4, label: 'Indicators' },
   { id: 5, label: 'Teaching Time' },
-  { id: 6, label: 'Generate' },
+  { id: 6, label: 'Review & Generate' },
 ];
 
 export default function CurriculumSelector({
@@ -54,7 +54,7 @@ export default function CurriculumSelector({
 }) {
   const initialDraft = useMemo(() => loadSavedDraft(), []);
 
-  // Clamp to valid 5-step range
+  // Clamp the restored draft step to the current wizard.
   const [activeStep, setActiveStep] = useState(() => {
     const s = initialDraft?.activeStep;
     return (s >= 1 && s <= TOTAL_STEPS) ? s : 1;
@@ -386,6 +386,11 @@ export default function CurriculumSelector({
   const selectedLessonOption = dynamicLessonOptions.find(
     (option) => option.value === `${lessonNumber}/${totalLessons}`,
   );
+  const selectedIndicators = useMemo(() => (
+    (currentSubStrand?.content_standards || [])
+      .flatMap((standard) => standard.indicators || [])
+      .filter((indicator) => selectedIndicatorCodes.includes(indicator.code))
+  ), [currentSubStrand, selectedIndicatorCodes]);
 
   const handleStrandChange = (value) => {
     setSelectedStrandCode(value);
@@ -406,7 +411,7 @@ export default function CurriculumSelector({
     const availableCodes = (nextSubStrand?.content_standards || [])
       .flatMap((standard) => standard.indicators || [])
       .map((indicator) => indicator.code);
-    const codes = docType === 'lesson_plan' ? availableCodes : availableCodes.slice(0, 1);
+    const codes = docType === 'lesson_plan' ? [] : availableCodes.slice(0, 1);
     setSelectedIndicatorCodes(codes);
     setSelectedIndicatorCode(codes[0] || '');
     setTargetPerformanceIndicator('');
@@ -555,7 +560,7 @@ export default function CurriculumSelector({
     <div className="learner-plan-wizard" ref={wizardTopRef}>
       <div className="wizard-main">
 
-        {/* ── 4-STEP PROGRESS BAR ─────────────────────────────────── */}
+        {/* ── 6-STEP PROGRESS BAR ─────────────────────────────────── */ }
         <div className="wizard-stepper" role="navigation" aria-label="Wizard Steps">
           {STEPS.map((step, idx) => {
             const isActive = activeStep === step.id;
@@ -601,7 +606,7 @@ export default function CurriculumSelector({
               >
                 <div className="experience-type-icon"><FileText size={22} /></div>
                 <h3 className="experience-type-title">Weekly Lesson Plan</h3>
-                <p className="experience-type-desc">One editable teacher-facing plan with 1–5 lessons and multiple indicators from one sub-strand.</p>
+                <p className="experience-type-desc">One editable teacher-facing plan covering the NaCCA indicators you select, organised into 1–5 lessons.</p>
               </button>
               <button
                 type="button"
@@ -842,11 +847,11 @@ export default function CurriculumSelector({
           <div className="wizard-step-container">
             <div className="step-section-heading">
               <h2 className="step-section-title">
-                {docType === 'lesson_plan' ? 'What should learners cover this week?' : 'Choose one learning indicator'}
+                {docType === 'lesson_plan' ? 'Which NaCCA performance indicators are you teaching this week?' : 'Choose one learning indicator'}
               </h2>
               <p className="step-section-desc">
                 {docType === 'lesson_plan'
-                  ? 'Select the NaCCA indicators for this subject and sub-strand. Related indicators can be taught together; the AI will propose a sensible number of complete lessons.'
+                  ? 'Choose the official NaCCA indicators you are responsible for teaching this week. Nothing is preselected; select only the indicators you want included. You can review and edit objectives for each lesson before full lesson generation.'
                   : docType === 'coverage_plan'
                     ? 'Choose one NaCCA indicator. Coverage mode will create one complete lesson for each official exemplar.'
                     : 'Choose one NaCCA indicator for learner-facing study notes.'}
@@ -861,7 +866,7 @@ export default function CurriculumSelector({
                   </div>
                   <span className="field-card-title">
                     {docType === 'lesson_plan'
-                      ? 'Indicators included in this weekly plan'
+                      ? 'Performance indicators for this weekly plan'
                       : docType === 'coverage_plan'
                         ? 'Indicator for exemplar coverage'
                         : 'Indicator for these learner notes'}
@@ -873,7 +878,7 @@ export default function CurriculumSelector({
 
                 {docType === 'lesson_plan' && currentSubStrand && (
                   <div className="weekly-indicator-actions">
-                    <span>Selected indicators are what you plan to teach this week.</span>
+                    <span>Select the indicators you plan to teach this week. Start with the ones due for this class and week.</span>
                     <div>
                       <button type="button" onClick={() => {
                         const codes = (currentSubStrand.content_standards || [])
@@ -1010,8 +1015,8 @@ export default function CurriculumSelector({
         {activeStep === 5 && (
           <div className="wizard-step-container">
             <div className="step-section-heading">
-              <h2 className="step-section-title">How should the lesson be structured?</h2>
-              <p className="step-section-desc">Choose how many periods you have and when they will take place.</p>
+              <h2 className="step-section-title">How many lessons, and when?</h2>
+              <p className="step-section-desc">Set the number of lessons for this week, the teaching days, and the time available for each lesson.</p>
             </div>
 
             {/* Timing & Pacing Card */}
@@ -1167,8 +1172,10 @@ export default function CurriculumSelector({
         {activeStep === 6 && (
           <div className="wizard-step-container">
             <div className="step-section-heading">
-              <h2 className="step-section-title">Who are you teaching?</h2>
-              <p className="step-section-desc">Enter class size and any optional guidance notes for the AI before generating.</p>
+              <h2 className="step-section-title">Review your plan and class</h2>
+              <p className="step-section-desc">
+                Check the curriculum scope and lesson schedule, then confirm your class details. First, the system prepares draft lesson objectives for the selected performance indicators. Review and edit them before it generates the full lessons.
+              </p>
             </div>
 
             {/* Error / Retry Banner */}
@@ -1200,6 +1207,89 @@ export default function CurriculumSelector({
                   : '...'}
               </p>
             )}
+
+            <div className="compact-field-card weekly-final-review-card">
+              <div className="field-card-label-row">
+                <div className="field-card-icon field-card-icon--purple">
+                  <CheckCircle2 size={18} />
+                </div>
+                <span className="field-card-title">Plan summary</span>
+              </div>
+              <dl className="weekly-final-review-grid">
+                <div>
+                  <dt>Plan type</dt>
+                  <dd>{docType === 'lesson_plan'
+                    ? 'Weekly lesson plan'
+                    : docType === 'coverage_plan'
+                      ? 'Exemplar coverage plan'
+                      : 'Learner notes'}</dd>
+                </div>
+                <div>
+                  <dt>Class and subject</dt>
+                  <dd>{selectedLevel} — {selectedSubject}</dd>
+                </div>
+                <div>
+                  <dt>Week</dt>
+                  <dd>
+                    {term ? `${term}, ` : ''}Week {weekNumber}
+                    {classStream ? ` — ${classStream}` : ''}
+                    {dateRangeStart && dateRangeEnd
+                      ? ` (${dateRangeStart} to ${dateRangeEnd})`
+                      : ''}
+                  </dd>
+                </div>
+                <div>
+                  <dt>Curriculum area</dt>
+                  <dd>
+                    {currentStrand?.name || 'No strand selected'}
+                    {currentSubStrand ? ` — ${currentSubStrand.name}` : ''}
+                  </dd>
+                </div>
+                <div className="weekly-final-review-indicators">
+                  <dt>Official NaCCA performance indicators ({selectedIndicatorCodes.length})</dt>
+                  <dd>
+                    {selectedIndicators.length
+                      ? (
+                        <ul>
+                          {selectedIndicators.map((indicator) => (
+                            <li key={indicator.code}>
+                              <strong>{indicator.code}:</strong> {indicator.description}
+                            </li>
+                          ))}
+                        </ul>
+                      )
+                      : 'No indicators selected'}
+                  </dd>
+                </div>
+                <div>
+                  <dt>Teaching time</dt>
+                  <dd>
+                    {durationMinutes} minutes per lesson
+                    {docType === 'lesson_plan'
+                      ? ` — ${lessonCountMode === 'ai_decide'
+                        ? teachingDays.length
+                          ? `${teachingDays.length} ${teachingDays.length === 1 ? 'lesson' : 'lessons'} based on selected days`
+                          : 'AI proposes 1–5 lessons'
+                        : `${requestedLessonCount} ${Number(requestedLessonCount) === 1 ? 'lesson' : 'lessons'}`}`
+                      : ''}
+                    {teachingDays.length ? ` — ${teachingDays.join(', ')}` : ''}
+                  </dd>
+                </div>
+                <div>
+                  <dt>Number of learners</dt>
+                  <dd>{classSize}</dd>
+                </div>
+              </dl>
+              {selectedIndicatorCodes.length > 0 && selectedIndicatorCodes.length <= 8 && (
+                <button
+                  type="button"
+                  className="weekly-final-review-edit"
+                  onClick={() => goToStep(4)}
+                >
+                  Change selected indicators
+                </button>
+              )}
+            </div>
 
             {/* Class Dynamics & Guidance */}
             <div className="compact-field-card">
@@ -1325,7 +1415,7 @@ export default function CurriculumSelector({
                       <Sparkles size={17} />
                       <span>
                         {isGenerating ? 'Generating...' : docType === 'lesson_plan'
-                          ? 'Generate Weekly Lesson Plan'
+                          ? 'Generate objectives for review'
                           : docType === 'coverage_plan'
                             ? 'Generate Coverage Plan'
                             : 'Generate Learner Notes'}

@@ -45,6 +45,10 @@ def load_dotenv(path):
             os.environ[key] = value
 
 
+# Developer-specific secrets and overrides stay in the ignored .env.local file.
+# Load it first so process environment variables retain highest priority and
+# .env.local values take precedence over the shared development defaults.
+load_dotenv(BASE_DIR / ".env.local")
 load_dotenv(BASE_DIR / ".env")
 
 

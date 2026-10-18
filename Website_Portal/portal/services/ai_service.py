@@ -37,21 +37,23 @@ class AIService:
 
 	* ``extract_vision_json`` - image bytes in, structured rows out. Pinned to
 	  Gemini, whose vision extraction is the stronger tool for this job.
-	* ``generate_chat_json``  - prompt in, JSON out. NVIDIA is tried first, with
-	  Groq and Gemini as automatic failovers.
+	* ``generate_chat_json``  - prompt in, JSON out. OpenRouter is tried first,
+	  with NVIDIA, Groq, and Gemini as automatic failovers.
 
 	The failover is not decoration: NVIDIA retired an entire model generation on
 	2026-08-26 and returned 404/410 while ``/v1/models`` still advertised the dead
 	models, so a single-provider text path degrades silently during a cull.
 
-	``AI_PROVIDER`` (``auto`` | ``gemini`` | ``nvidia``) overrides the order;
+	``AI_PROVIDER`` (``auto`` | ``openrouter`` | ``gemini`` | ``nvidia`` | ``groq``) overrides the order;
 	``auto`` or unset applies the capability policy above.
 	"""
 
 	GEMINI_URL = 'https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent'
 	NVIDIA_URL = 'https://integrate.api.nvidia.com/v1/chat/completions'
 	GROQ_URL = 'https://api.groq.com/openai/v1/chat/completions'
+	OPENROUTER_URL = 'https://openrouter.ai/api/v1/chat/completions'
 	DEFAULT_GROQ_MODEL = 'openai/gpt-oss-20b'
+	DEFAULT_OPENROUTER_MODEL = 'openai/gpt-oss-20b'
 	DEFAULT_TIMEOUT = 90
 
 	# A generation runs INSIDE the gunicorn worker, so it has to finish before
@@ -63,7 +65,7 @@ class AIService:
 	# for that. The whole provider walk is therefore capped by ONE wall-clock
 	# budget, after which the caller serves the offline template instead of being
 	# killed mid-call. Override with AI_GENERATION_BUDGET_SECONDS.
-	GENERATION_BUDGET = max(5.0, _env_seconds('AI_GENERATION_BUDGET_SECONDS', 75.0))
+	GENERATION_BUDGET = max(5.0, _env_seconds('AI_GENERATION_BUDGET_SECONDS', 480.0))
 	# Verified callable for the GenesisOS NVIDIA account. The previous default
 	# (llama-3.1-nemotron-ultra-253b-v1) is listed in /v1/models but 404s, and
 	# llama-3.3-nemotron-super-49b-v1 / meta llama-3.1-8b hit end of life on
@@ -77,6 +79,7 @@ class AIService:
 	PROVIDER_GEMINI = 'gemini'
 	PROVIDER_NVIDIA = 'nvidia'
 	PROVIDER_GROQ = 'groq'
+	PROVIDER_OPENROUTER = 'openrouter'
 
 	@classmethod
 	def get_provider_config(cls):
@@ -100,6 +103,8 @@ class AIService:
 			'nvidia_model': os.environ.get('NVIDIA_MODEL', '').strip(),
 			'groq_api_key': os.environ.get('GROQ_API_KEY', '').strip(),
 			'groq_model': os.environ.get('GROQ_MODEL', cls.DEFAULT_GROQ_MODEL).strip(),
+			'openrouter_api_key': os.environ.get('OPENROUTER_API_KEY', '').strip(),
+			'openrouter_model': os.environ.get('OPENROUTER_MODEL', cls.DEFAULT_OPENROUTER_MODEL).strip(),
 		}
 
 	@classmethod
@@ -107,8 +112,8 @@ class AIService:
 		"""
 		Returns the text providers to try, in order.
 
-		``auto`` (or unset) tries NVIDIA, Groq, then Gemini. An explicit
-		``AI_PROVIDER=gemini``/``nvidia``/``groq`` pins a single provider and
+		``auto`` (or unset) tries OpenRouter, NVIDIA, Groq, then Gemini. An explicit
+		provider selection pins a single provider and
 		disables failover.
 		"""
 		requested = config.get('ai_provider', cls.PROVIDER_AUTO)
@@ -119,8 +124,10 @@ class AIService:
 			return [cls.PROVIDER_NVIDIA]
 		if requested == cls.PROVIDER_GROQ:
 			return [cls.PROVIDER_GROQ]
+		if requested == cls.PROVIDER_OPENROUTER:
+			return [cls.PROVIDER_OPENROUTER]
 
-		return [cls.PROVIDER_NVIDIA, cls.PROVIDER_GROQ, cls.PROVIDER_GEMINI]
+		return [cls.PROVIDER_OPENROUTER, cls.PROVIDER_NVIDIA, cls.PROVIDER_GROQ, cls.PROVIDER_GEMINI]
 
 	@classmethod
 	def is_configured(cls, provider, config):
@@ -131,6 +138,8 @@ class AIService:
 			return bool(config.get('nvidia_api_key'))
 		if provider == cls.PROVIDER_GROQ:
 			return bool(config.get('groq_api_key'))
+		if provider == cls.PROVIDER_OPENROUTER:
+			return bool(config.get('openrouter_api_key'))
 		return False
 
 	# ------------------------------------------------------------------- text
@@ -201,6 +210,16 @@ class AIService:
 			text = cls._groq_request(
 				api_key=config['groq_api_key'],
 				model=config['groq_model'],
+				prompt=prompt,
+				system_prompt=system_message,
+				temperature=temperature,
+				max_tokens=max_tokens,
+				deadline=deadline,
+			)
+		elif provider == cls.PROVIDER_OPENROUTER:
+			text = cls._openrouter_request(
+				api_key=config['openrouter_api_key'],
+				model=config['openrouter_model'],
 				prompt=prompt,
 				system_prompt=system_message,
 				temperature=temperature,
@@ -404,6 +423,34 @@ class AIService:
 			headers={
 				"Authorization": f"Bearer {api_key}",
 				"Content-Type": "application/json",
+			},
+			json_payload={
+				"model": model,
+				"messages": messages,
+				"temperature": temperature,
+				"max_tokens": max_tokens or 4096,
+				"response_format": {"type": "json_object"},
+			},
+			extract=lambda response: response.json()['choices'][0]['message']['content'],
+			deadline=deadline,
+		)
+
+	@classmethod
+	def _openrouter_request(cls, api_key, model, prompt, system_prompt, temperature, deadline=None, max_tokens=None):
+		"""Text request through OpenRouter's OpenAI-compatible API."""
+		messages = []
+		if system_prompt:
+			messages.append({"role": "system", "content": system_prompt})
+		messages.append({"role": "user", "content": prompt})
+
+		return cls._post_with_retry(
+			f"OpenRouter ({model})",
+			cls.OPENROUTER_URL,
+			headers={
+				"Authorization": f"Bearer {api_key}",
+				"Content-Type": "application/json",
+				"HTTP-Referer": "https://genesisengine.org",
+				"X-Title": "Genesis OS",
 			},
 			json_payload={
 				"model": model,

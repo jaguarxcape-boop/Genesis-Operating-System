@@ -14,6 +14,7 @@ curriculum/
     science/basic-5.curriculum.json + basic-5.content.json
   jhs/
     english-language/basic-7|8|9.curriculum.json
+    integrated-science/basic-seven|eight|nine.curriculum.json
     career-technology/basic-7|8|9 + jhs-1|2|3
     religious-and-moral-education/jhs-1|2|3
     social-studies/jhs-1, jhs-3
@@ -35,4 +36,3 @@ curriculum/
 Known data gaps: `jhs/social-studies` has no JHS 2 taxonomy, and
 `jhs/career-technology` carries two overlapping files per JHS level
 (`basic-7` and `jhs-1`), which seed into the same subject+level.
-

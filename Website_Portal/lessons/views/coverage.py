@@ -90,7 +90,7 @@ class ExemplarCoverageMixin:
             "title": f"{sub_strand.name}: {short}",
             "duration": f"{period_minutes} mins",
             "performance_indicators": [
-                f"Learners will be able to carry out: {exemplar}",
+                f"Learners can complete the classroom activity for {sub_strand.name} and record their observations.",
             ],
             "teaching_learning_materials": [
                 f"Realia, charts or specimens for {sub_strand.name}",
@@ -182,7 +182,12 @@ class ExemplarCoverageMixin:
         school's document.
         """
         try:
-            plan = GeneratedLessonPlan.objects.select_related('indicator').get(pk=plan_id)
+            plan_pk = int(plan_id)
+        except (TypeError, ValueError, OverflowError):
+            return None
+
+        try:
+            plan = GeneratedLessonPlan.objects.select_related('indicator').get(pk=plan_pk)
         except GeneratedLessonPlan.DoesNotExist:
             return None
         if plan.indicator_id != indicator.id:
@@ -380,7 +385,7 @@ Return ONLY a valid JSON object with EXACTLY this top-level key:
       "exemplar": "<the official exemplar text, verbatim>",
       "title": "short lesson title naming the content THIS exemplar teaches",
       "duration": "{period_minutes} mins",
-      "performance_indicators": ["the ONE measurable indicator achieved in this {period_minutes}-minute lesson"],
+      "performance_indicators": ["Learners can [observable action verb] [specific exemplar content]."],
       "teaching_learning_materials": ["materials/resources needed for THIS exemplar's activities"],
       "key_words": ["keyword for THIS exemplar content"],
       "phases": {{
@@ -489,7 +494,10 @@ Rules:
             overview = {}
         overview.setdefault('week', week_number)
         overview.setdefault('topic', sub_strand.name)
-        overview.setdefault('performance_indicators', list(exemplars))
+        overview.setdefault(
+            'performance_indicators',
+            (plan.get('exemplar_lessons') or [{}])[0].get('performance_indicators', []),
+        )
         overview['lesson_number'] = 1
         overview['total_lessons'] = count
         overview['lesson_label'] = f"Week coverage — {count} exemplar lessons"

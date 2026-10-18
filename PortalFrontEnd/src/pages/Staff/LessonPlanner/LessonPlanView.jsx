@@ -11,7 +11,7 @@ import {
 import { richHtmlToPlainText, noteToPlainText } from './richText';
 import SmartboardPresenter from './SmartboardPresenter';
 import {
-  BoardNote, DocumentToolbar, EditableBlock, EditableDate, EditableList,
+  BoardNote, DocumentToolbar, EditableBlock, EditableDate, EditableDuration, EditableList,
   EditorActionDock, EditorNotice,
 } from './components/PlanDocumentControls';
 import { normaliseKeyWords, toList, toTextList } from './planViewUtils';
@@ -222,10 +222,11 @@ export default function LessonPlanView({ planData, planId, onBack, onSaved, onRe
     }
   };
 
-  const handleShareWord = () =>
+  const handleShareWord = (destination) =>
     shareSheetAsWord(
       'GES Weekly Lesson Plan',
       planExportFilename(planData, editor, 'lesson-plan', 'docx'),
+      destination,
     );
 
   const handleCopyText = () => {
@@ -495,6 +496,8 @@ Extension: ${text('differentiation.extension_activities')}
         {/* 3-Phase Teaching & Learning Delivery Table */}
         <h3 className="doc-section-heading">TEACHING AND LEARNING ACTIVITIES (3-PHASE SEQUENCE)</h3>
 
+        <div className="plan-table-scroll" role="region" aria-label="Teaching and learning activities table" tabIndex={0}>
+          <p className="plan-table-scroll-hint">Swipe horizontally to view all columns.</p>
         <table className="ges-table ges-activities-table">
           <thead>
             <tr>
@@ -508,7 +511,7 @@ Extension: ${text('differentiation.extension_activities')}
             <tr className="phase-row phase-starter">
               <td>
                 <div className="phase-title">PHASE 1: STARTER</div>
-                <EditableBlock
+                <EditableDuration
                   editor={editor}
                   path="phases.phase_1_starter.duration"
                   label="Phase 1 duration"
@@ -543,7 +546,7 @@ Extension: ${text('differentiation.extension_activities')}
                   {/* The step's own minutes, printed rather than carried silently
                       in the payload: they are what the pacing guard checks, and
                       what a teacher has to adjust when a lesson runs long. */}
-                  <EditableBlock
+                  <EditableDuration
                     editor={editor}
                     path={`phases.phase_2_main_activities[${idx}].duration`}
                     label={`Step ${idx + 1} duration`}
@@ -588,7 +591,7 @@ Extension: ${text('differentiation.extension_activities')}
             <tr className="phase-row phase-reflection">
               <td>
                 <div className="phase-title">PHASE 3: REFLECTION</div>
-                <EditableBlock
+                <EditableDuration
                   editor={editor}
                   path="phases.phase_3_reflection.duration"
                   label="Phase 3 duration"
@@ -636,6 +639,7 @@ Extension: ${text('differentiation.extension_activities')}
             </tr>
           </tbody>
         </table>
+        </div>
 
         {/* Detailed Learner Notes & Class Exercises (teacher-to-learner delivery) */}
         <div className="learner-delivery-section">
@@ -973,17 +977,18 @@ function CoverageLessonSheet({ lesson, index, total, editor, text, isPending, ca
             <th>DURATION:</th>
             <td>
               {weeklyPlanMode ? (
-                <p className="phase-duration">
-                  {weeklyPacing?.valid
-                    ? `${weeklyPacing.planned} minutes planned; ${weeklyPacing.available} available; ${
-                        weeklyPacing.unallocated >= 0
-                          ? `${weeklyPacing.unallocated} minutes unallocated`
-                          : `${Math.abs(weeklyPacing.unallocated)} minutes over the available time`
-                      }`
-                    : 'Review phase durations to confirm the lesson total.'}
-                </p>
+                <>
+                  <p className="phase-duration">
+                    {weeklyPacing?.valid
+                      ? weeklyPacing.planned
+                      : '—'}
+                  </p>
+                  {editor.editing && (
+                    <small className="duration-edit-hint">Adjust the phase times below; this total updates automatically.</small>
+                  )}
+                </>
               ) : (
-                <EditableBlock
+                <EditableDuration
                   editor={editor}
                   path={`${lessonPath}.duration`}
                   label={`${dayMode ? 'Day' : 'Lesson'} ${index + 1} duration`}
@@ -1015,6 +1020,8 @@ function CoverageLessonSheet({ lesson, index, total, editor, text, isPending, ca
         </tbody>
       </table>
 
+      <div className="plan-table-scroll" role="region" aria-label="Teaching and learning activities table" tabIndex={0}>
+        <p className="plan-table-scroll-hint">Swipe horizontally to view all columns.</p>
       <table className="ges-table ges-activities-table">
         <thead>
           <tr>
@@ -1027,7 +1034,7 @@ function CoverageLessonSheet({ lesson, index, total, editor, text, isPending, ca
           <tr className="phase-row phase-starter">
             <td>
               <div className="phase-title">PHASE 1: STARTER</div>
-              <EditableBlock
+              <EditableDuration
                 editor={editor}
                 path={`${basePath}.phase_1_starter.duration`}
                 label={`Lesson ${index + 1} Phase 1 duration`}
@@ -1058,7 +1065,7 @@ function CoverageLessonSheet({ lesson, index, total, editor, text, isPending, ca
             <tr key={stepIdx} className="phase-row phase-main">
               <td>
                 <div className="phase-title">{step.step || `STEP ${stepIdx + 1}`}</div>
-                <EditableBlock
+                <EditableDuration
                   editor={editor}
                   path={`${basePath}.phase_2_main_activities[${stepIdx}].duration`}
                   label={`Lesson ${index + 1} step ${stepIdx + 1} duration`}
@@ -1102,7 +1109,7 @@ function CoverageLessonSheet({ lesson, index, total, editor, text, isPending, ca
       <tr className="phase-row phase-reflection">
             <td>
               <div className="phase-title">PHASE 3: REFLECTION</div>
-              <EditableBlock
+              <EditableDuration
                 editor={editor}
                 path={`${basePath}.phase_3_reflection.duration`}
                 label={`Lesson ${index + 1} Phase 3 duration`}
@@ -1150,6 +1157,7 @@ function CoverageLessonSheet({ lesson, index, total, editor, text, isPending, ca
           </tr>
         </tbody>
       </table>
+      </div>
 
       <div className="learner-delivery-section">
         <h4 className="doc-section-heading">DETAILED LEARNER NOTES — LESSON {index + 1}</h4>
@@ -1275,10 +1283,11 @@ function LearnerNotesDocument({ planData, planId, onBack, onSaved, actionDockCon
     }
   };
 
-  const handleShareWord = () =>
+  const handleShareWord = (destination) =>
     shareSheetAsWord(
       'NaCCA Learner Study Notes',
       planExportFilename(planData, editor, 'learner-notes', 'docx'),
+      destination,
     );
 
   const handlePrint = () => {
@@ -1687,12 +1696,13 @@ function ExemplarCoverageDocument({ planData, planId, onBack, onSaved, onRegener
     }
   };
 
-  const handleShareWord = () =>
+  const handleShareWord = (destination) =>
     shareSheetAsWord(
       documentTitle,
       planExportFilename(
         planData, editor, weeklyPlanMode ? 'weekly-plan' : teachingDaysMode ? 'teaching-sessions' : 'coverage-plan', 'docx',
       ),
+      destination,
     );
 
   /** Plain-text export: one block per lesson, so a teacher can paste into a doc. */
@@ -1733,17 +1743,21 @@ function ExemplarCoverageDocument({ planData, planId, onBack, onSaved, onRegener
                 `Weekday: ${text(`${lessonPath}.weekday`, lesson.weekday || '') || 'Not assigned'}`,
                 ...(weeklyPlanMode ? [
                   `Indicators: ${(lesson.indicator_codes || []).join(', ')}`,
-                  `Time: ${lesson.duration} planned / ${lesson.available_duration} available; ${lesson.unallocated_minutes} minutes unallocated`,
+                  `Time: ${lesson.planned_duration_minutes === lesson.available_duration_minutes
+                    ? `${lesson.planned_duration_minutes} minutes planned (full lesson time)`
+                    : `${lesson.duration} planned / ${lesson.available_duration} available; ${lesson.unallocated_minutes} minutes unallocated`}`,
                 ] : []),
               ]
             : [`Official exemplar: ${lesson.exemplar || ''}`]),
           `Duration: ${weeklyPlanMode
             ? (pacing?.valid
-              ? `${pacing.planned} mins planned / ${pacing.available} mins available; ${
-                  pacing.unallocated >= 0
-                    ? `${pacing.unallocated} mins unallocated`
-                    : `${Math.abs(pacing.unallocated)} mins over`
-                }`
+              ? pacing.unallocated === 0
+                ? `${pacing.planned} mins planned — full lesson time`
+                : `${pacing.planned} mins planned of ${pacing.available} available; ${
+                    pacing.unallocated > 0
+                      ? `${pacing.unallocated} mins unallocated`
+                      : `${Math.abs(pacing.unallocated)} mins over`
+                  }`
               : 'Review phase durations')
             : text(`${lessonPath}.duration`, lesson.duration || '')}`,
           `Performance indicator: ${toTextList(lesson.performance_indicators).join(' | ')}`,
@@ -1951,6 +1965,8 @@ function ExemplarCoverageDocument({ planData, planId, onBack, onSaved, onRegener
             <span>You can keep fewer sessions than the AI proposed; the original proposal stays available until you save.</span>
           </div>
         )}
+        <div className="plan-table-scroll" role="region" aria-label="Lesson schedule table" tabIndex={0}>
+          <p className="plan-table-scroll-hint">Swipe horizontally to view all columns.</p>
         <table className="ges-table ges-meta-table coverage-schedule-table">
           <thead>
             <tr>
@@ -1983,15 +1999,16 @@ function ExemplarCoverageDocument({ planData, planId, onBack, onSaved, onRegener
                     ? (() => {
                         const pacing = getWeeklyPacing(lesson, idx);
                         return pacing.valid
-                          ? `${pacing.planned} planned / ${pacing.available} available; ${
-                              pacing.unallocated >= 0
-                                ? `${pacing.unallocated} min unallocated`
-                                : `${Math.abs(pacing.unallocated)} min over`
-                            }`
-                          : 'Review timing';
+                          ? pacing.planned
+                          : '—';
                       })()
                     : text(`${lessonCollection}[${idx}].duration`, lesson.duration || '')}
                 </td>
+                {teachingDaysMode && (
+                  <td>
+                    {text(`${lessonCollection}[${idx}].weekday`, lesson.weekday || '') || 'Not assigned'}
+                  </td>
+                )}
                 {hasPendingDays && (
                   <td className="no-print coverage-ai-cell">
                     {pendingSet.has(dayExemplarIndex(lesson, idx)) ? (
@@ -2025,6 +2042,7 @@ function ExemplarCoverageDocument({ planData, planId, onBack, onSaved, onRegener
             ))}
           </tbody>
         </table>
+        </div>
         {teachingDaysMode && (
         <div className="teaching-day-assignments no-print" aria-label="Assign teaching days to weekdays">
           {lessons.map((lesson, idx) => (
@@ -2046,22 +2064,6 @@ function ExemplarCoverageDocument({ planData, planId, onBack, onSaved, onRegener
             </label>
           ))}
         </div>
-        )}
-        {teachingDaysMode && (
-        <table className="ges-table ges-meta-table teaching-day-print-assignments">
-          <thead>
-            <tr><th>{weeklyPlanMode ? 'LESSON' : 'DAY'}</th><th>WEEKDAY</th><th>{weeklyPlanMode ? 'LEARNING FOCUS' : 'SESSION FOCUS'}</th></tr>
-          </thead>
-          <tbody>
-            {lessons.map((lesson, idx) => (
-              <tr key={lesson.day_number || idx}>
-                <td>{weeklyPlanMode ? 'Lesson' : 'Day'} {lesson.day_number || idx + 1}</td>
-                <td>{text(`${lessonCollection}[${idx}].weekday`, lesson.weekday || '') || 'Not assigned'}</td>
-                <td>{text(`${lessonCollection}[${idx}].focus`, lesson.focus || lesson.title || '')}</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
         )}
 
         {/* Any coverage shortfall is stated on the document rather than left to be
@@ -2112,6 +2114,8 @@ function ExemplarCoverageDocument({ planData, planId, onBack, onSaved, onRegener
         )}
 
         {!teachingDaysMode && overviewSteps.length > 0 && (
+          <div className="plan-table-scroll" role="region" aria-label="Teaching and learning activities table" tabIndex={0}>
+            <p className="plan-table-scroll-hint">Swipe horizontally to view all columns.</p>
           <table className="ges-table ges-activities-table">
             <thead>
               <tr>
@@ -2124,7 +2128,7 @@ function ExemplarCoverageDocument({ planData, planId, onBack, onSaved, onRegener
               <tr className="phase-row phase-starter">
                 <td>
                   <div className="phase-title">WEEK OPENER</div>
-                  <EditableBlock
+                  <EditableDuration
                     editor={editor}
                     path="phases.phase_1_starter.duration"
                     label="Week opener duration"
@@ -2155,7 +2159,7 @@ function ExemplarCoverageDocument({ planData, planId, onBack, onSaved, onRegener
                 <tr key={stepIdx} className="phase-row phase-main">
                   <td>
                     <div className="phase-title">{step.step || `STEP ${stepIdx + 1}`}</div>
-                    <EditableBlock
+                    <EditableDuration
                       editor={editor}
                       path={`phases.phase_2_main_activities[${stepIdx}].duration`}
                       label={`Week step ${stepIdx + 1} duration`}
@@ -2194,7 +2198,7 @@ function ExemplarCoverageDocument({ planData, planId, onBack, onSaved, onRegener
               <tr className="phase-row phase-reflection">
                 <td>
                   <div className="phase-title">WEEK CONSOLIDATION</div>
-                  <EditableBlock
+                  <EditableDuration
                     editor={editor}
                     path="phases.phase_3_reflection.duration"
                     label="Week consolidation duration"
@@ -2225,6 +2229,7 @@ function ExemplarCoverageDocument({ planData, planId, onBack, onSaved, onRegener
               </tr>
             </tbody>
           </table>
+          </div>
         )}
 
         {/* One complete lesson per exemplar. Each starts on its own printed page so

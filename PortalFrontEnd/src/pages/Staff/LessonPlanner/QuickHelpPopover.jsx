@@ -5,6 +5,12 @@ import { plainTextToRichHtml } from './richText';
 
 const QUICK_HELP_PRESETS = [
   {
+    id: 'regenerate_field',
+    label: 'Regenerate this section',
+    description: 'Create a fresh version of this part only; review before applying.',
+    Icon: RefreshCw,
+  },
+  {
     id: 'enrich_field',
     label: 'Enrich & Expand',
     description: 'Add detail, clarity, and steps for learners.',
@@ -84,7 +90,7 @@ export default function QuickHelpPopover({
       }
     } catch (err) {
       console.error('Quick help request failed:', err);
-      setNotice('Quick Assist could not connect. Your text is unchanged; check your connection and try again.');
+      setNotice('Quick Assist could not connect just now. Your text is safe and unchanged. Check your connection, then try again.');
     } finally {
       setLoading(false);
     }
@@ -121,6 +127,8 @@ export default function QuickHelpPopover({
               <X size={14} />
             </button>
           </div>
+
+          {!suggestion && <p className="qh-intro">Choose a helpful change for this part of your plan.</p>}
 
           {!suggestion && !loading && (
             <div className="qh-action-list">

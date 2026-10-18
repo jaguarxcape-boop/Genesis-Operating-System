@@ -6,7 +6,7 @@ The policy these tests pin is the one the platform agreed to:
 * ``extract_vision_json`` - image in, rows out. Gemini only. There is no NVIDIA
   branch, so it can never silently downgrade onto a provider that was not chosen
   for the job.
-* ``generate_chat_json``  - text. NVIDIA first, then Groq, then Gemini as
+* ``generate_chat_json``  - text. OpenRouter first, then NVIDIA, Groq, and Gemini as
   automatic failovers, so a provider failure degrades rather than breaks the engine.
 
 It also pins the retry contract: transient 5xx/429 are retried, permanent 4xx
@@ -53,6 +53,9 @@ def _groq_payload(text):
 def _both_providers_configured():
 	config = AIService.get_provider_config()
 	config['ai_provider'] = 'auto'
+	# Keep legacy failover tests isolated even when a developer has a local key.
+	config['openrouter_api_key'] = ''
+	config['openrouter_model'] = 'openai/gpt-oss-20b'
 	config['nvidia_api_key'] = 'nvidia-test-key'
 	config['nvidia_model'] = 'nvidia/test-model'
 	config['groq_api_key'] = 'groq-test-key'
@@ -63,16 +66,16 @@ def _both_providers_configured():
 
 
 class ProviderOrderTests(SimpleTestCase):
-	def test_auto_tries_nvidia_groq_then_gemini(self):
+	def test_auto_order_starts_with_openrouter_then_existing_providers(self):
 		config = AIService.get_provider_config()
 		config['ai_provider'] = 'auto'
-		self.assertEqual(AIService._provider_order(config), ['nvidia', 'groq', 'gemini'])
+		self.assertEqual(AIService._provider_order(config), ['openrouter', 'nvidia', 'groq', 'gemini'])
 
 	def test_missing_or_blank_setting_behaves_like_auto(self):
 		for value in ('', None):
 			config = AIService.get_provider_config()
 			config['ai_provider'] = value
-			self.assertEqual(AIService._provider_order(config), ['nvidia', 'groq', 'gemini'], msg=repr(value))
+			self.assertEqual(AIService._provider_order(config), ['openrouter', 'nvidia', 'groq', 'gemini'], msg=repr(value))
 
 	def test_an_explicit_setting_pins_one_provider(self):
 		"""Pinning is the documented meaning of AI_PROVIDER, so there is no failover then."""
@@ -80,12 +83,13 @@ class ProviderOrderTests(SimpleTestCase):
 			('gemini', ['gemini']),
 			('nvidia', ['nvidia']),
 			('groq', ['groq']),
+			('openrouter', ['openrouter']),
 		):
 			config = AIService.get_provider_config()
 			config['ai_provider'] = requested
 			self.assertEqual(AIService._provider_order(config), expected, msg=requested)
 
-	def test_provider_config_always_exposes_both_keys(self):
+	def test_provider_config_always_exposes_all_provider_keys(self):
 		"""
 		vision_views' error branch reads both keys, so neither may ever be absent
 		from get_provider_config() or it raises KeyError inside an error handler.
@@ -94,6 +98,7 @@ class ProviderOrderTests(SimpleTestCase):
 		for key in (
 			'ai_provider', 'gemini_api_key', 'gemini_model',
 			'nvidia_api_key', 'nvidia_model', 'groq_api_key', 'groq_model',
+			'openrouter_api_key', 'openrouter_model',
 		):
 			self.assertIn(key, config)
 
@@ -123,6 +128,28 @@ class _FailoverTestBase(SimpleTestCase):
 
 
 class TextFailoverTests(_FailoverTestBase):
+	def test_openrouter_is_used_when_configured_and_sends_json_request(self):
+		config = _both_providers_configured()
+		config.update({
+			'openrouter_api_key': 'openrouter-test-key',
+			'openrouter_model': 'openai/gpt-oss-20b',
+		})
+		with patch.object(AIService, 'get_provider_config', return_value=config), \
+			patch('portal.services.ai_service.requests.post') as post:
+			post.return_value = _FakeResponse(200, payload=_groq_payload('{"ok": true}'))
+			parsed, error, provider = AIService.generate_chat_json('p', 'system')
+
+		self.assertIsNone(error)
+		self.assertEqual(provider, 'openrouter')
+		self.assertEqual(parsed, {'ok': True})
+		args, kwargs = post.call_args
+		self.assertEqual(args[0], AIService.OPENROUTER_URL)
+		self.assertEqual(kwargs['headers']['Authorization'], 'Bearer openrouter-test-key')
+		self.assertEqual(kwargs['headers']['X-Title'], 'Genesis OS')
+		self.assertEqual(kwargs['json']['model'], 'openai/gpt-oss-20b')
+		self.assertEqual(kwargs['json']['response_format'], {'type': 'json_object'})
+		self.assertEqual(kwargs['json']['messages'][0], {'role': 'system', 'content': 'system'})
+
 	def test_a_retired_nvidia_model_falls_through_to_groq(self):
 		with patch('portal.services.ai_service.requests.post', side_effect=self._fake_post(
 			404, '{"detail": "Function not found for account"}',

@@ -35,14 +35,34 @@ import MobileBottomNav from './components/MobileBottomNav';
 import './LessonPlanner.css';
 
 const WEEKLY_PROGRESS_KEY = 'genesis_weekly_plan_progress';
+const OBSERVABLE_ACTION_VERBS = new Set(
+  'act add analyse analyze apply arrange assemble build calculate categorise categorize check choose cite classify collect compare complete compose compute conduct construct contrast convert create demonstrate derive describe design differentiate discuss divide draw estimate evaluate examine execute exemplify explain extract factor generate graph group identify illustrate infer interpret investigate judge justify label list map measure mix model multiply name observe operate order organise organize outline paint paraphrase perform plan plant plot predict prepare present produce pronounce prove read recall recite recognise recognize record represent select sequence show sing sketch solve sort speak state subtract summarise summarize support test trace transcribe translate use verify weave write'
+    .split(' '),
+);
+const isValidLessonPerformanceIndicator = (item) => {
+  if (typeof item !== 'string') return false;
+  const text = item.trim();
+  const match = /^Learners can ([a-z]+)\b(.+)\.$/i.exec(text);
+  return Boolean(
+    match &&
+    OBSERVABLE_ACTION_VERBS.has(match[1].toLowerCase()) &&
+    /[A-Za-z0-9]/.test(match[2]) &&
+    !/[.!?]\s+\S/.test(text.slice(0, -1))
+  );
+};
 
 const readWeeklyProgress = () => {
   try {
     const saved = JSON.parse(sessionStorage.getItem(WEEKLY_PROGRESS_KEY) || 'null');
-    return saved && typeof saved.payloadKey === 'string' &&
+    if (saved && typeof saved.payloadKey === 'string' &&
       saved.payload && Array.isArray(saved.lessons)
-      ? saved
-      : null;
+    ) {
+      if (saved.outline && typeof saved.outlineApproved !== 'boolean') {
+        saved.outlineApproved = true;
+      }
+      return saved;
+    }
+    return null;
   } catch (err) {
     console.warn('Failed to restore weekly lesson-plan progress:', err);
     return null;
@@ -76,6 +96,7 @@ export default function LessonPlanner({ isPublic = false }) {
   // button shows progress while every other day's button is merely disabled.
   const [regeneratingIndex, setRegeneratingIndex] = useState(null);
   const [generateError, setGenerateError] = useState(null);
+  const [outlineValidationErrors, setOutlineValidationErrors] = useState([]);
   const [lastPayload, setLastPayload] = useState(null);
   const [weeklyJob, setWeeklyJob] = useState(() => readWeeklyProgress());
   const [generationProgress, setGenerationProgress] = useState(null);
@@ -168,7 +189,7 @@ export default function LessonPlanner({ isPublic = false }) {
     }
   };
 
-  const handleGeneratePlan = async (payload) => {
+  const handleGeneratePlan = async (payload, resumeJobOverride = null) => {
     if (generationInFlightRef.current) return;
     generationInFlightRef.current = true;
     setIsGenerating(true);
@@ -187,8 +208,10 @@ export default function LessonPlanner({ isPublic = false }) {
             ? generateLessonPlanPublic(stepPayload)
             : generateLessonPlan(stepPayload)
         );
-        let job = weeklyJob?.payloadKey === payloadKey
-          ? weeklyJob
+        let job = resumeJobOverride?.payloadKey === payloadKey
+          ? resumeJobOverride
+          : weeklyJob?.payloadKey === payloadKey
+            ? weeklyJob
           : { payloadKey, payload, outline: null, lessons: [], usageId: null };
         canResumeWeeklyPlan = Boolean(job.outline);
         const persistJob = (nextJob) => {
@@ -215,11 +238,22 @@ export default function LessonPlanner({ isPublic = false }) {
           persistJob({
             ...job,
             outline: outlineResponse.weekly_outline,
+            outlineApproved: false,
             lessons: [],
             usageId: outlineResponse.usage_id || null,
           });
           canResumeWeeklyPlan = true;
           failedWeeklyStep = null;
+        }
+
+        if (!job.outlineApproved) {
+          setGenerationProgress({
+            completed: 0,
+            total: job.outline.lessons.length,
+            label: 'Review the official indicators and lesson objectives before continuing',
+          });
+          setActiveView('generating');
+          return;
         }
 
         const lessons = [...(job.lessons || [])];
@@ -357,6 +391,61 @@ export default function LessonPlanner({ isPublic = false }) {
     }
   };
 
+  const updateWeeklyOutline = (updateLesson) => {
+    if (!activeWeeklyJob?.outline || activeWeeklyJob.outlineApproved) return;
+    setOutlineValidationErrors([]);
+    setGenerateError(null);
+    const lessons = [...activeWeeklyJob.lessons];
+    const outlineLessons = activeWeeklyJob.outline.lessons.map((lesson, index) => {
+      const updatedLesson = updateLesson(lesson, index);
+      if (updatedLesson !== lesson) lessons[index] = null;
+      return updatedLesson;
+    });
+    const outline = {
+      ...activeWeeklyJob.outline,
+      lessons: outlineLessons,
+    };
+    const nextJob = { ...activeWeeklyJob, outline, lessons };
+    setWeeklyJob(nextJob);
+    try {
+      sessionStorage.setItem(WEEKLY_PROGRESS_KEY, JSON.stringify(nextJob));
+    } catch (storageError) {
+      console.warn('Could not persist weekly lesson-plan review edits:', storageError);
+    }
+  };
+
+  const handleApproveWeeklyOutline = () => {
+    if (!activeWeeklyJob?.outline || isGenerating) return;
+    const invalidLessons = activeWeeklyJob.outline.lessons.reduce((invalid, lesson, index) => {
+      const indicators = Array.isArray(lesson.performance_indicators) ? lesson.performance_indicators : [];
+      const reasons = [];
+      if (indicators.length < 1 || indicators.length > 5) reasons.push('add 1 to 5 indicators');
+      if (indicators.some((indicator) => !isValidLessonPerformanceIndicator(indicator))) {
+        reasons.push('write each as “Learners can…” with an observable action and specific lesson content');
+      }
+      if (reasons.length) invalid.push({ lesson: index + 1, reasons });
+      return invalid;
+    }, []);
+    if (invalidLessons.length) {
+      setOutlineValidationErrors(invalidLessons);
+      setGenerateError('Review the lesson performance indicators below, then approve the outline again.');
+      return;
+    }
+    setOutlineValidationErrors([]);
+    setGenerateError(null);
+    const approvedJob = {
+      ...activeWeeklyJob,
+      outlineApproved: true,
+    };
+    setWeeklyJob(approvedJob);
+    try {
+      sessionStorage.setItem(WEEKLY_PROGRESS_KEY, JSON.stringify(approvedJob));
+    } catch (storageError) {
+      console.warn('Could not persist weekly lesson-plan approval:', storageError);
+    }
+    handleGeneratePlan(lastPayload, approvedJob);
+  };
+
   const handleRetryWeeklyPhase = async (lessonIndex, phaseName) => {
     const payload = lastPayload;
     if (!payload?.weekly_plan || !activeWeeklyJob?.outline || phaseRetryState) return;
@@ -438,13 +527,29 @@ export default function LessonPlanner({ isPublic = false }) {
       .filter((n) => Number.isFinite(n) && n >= 1);
     const meta = currentPlanData?.curriculum_metadata || {};
     if (!currentPlanId || indexes.length === 0 || !meta.indicator_code) return;
+    const weekNumber = Number(
+      currentPlanData?.lesson_overview?.week ??
+      currentPlanData?.study_notes?.week ??
+      lastPayload?.week_number
+    );
 
     const payload = {
       ...(lastPayload || {}),
       indicator_code: meta.indicator_code,
+      subject: meta.subject || lastPayload?.subject,
+      level: meta.level || lastPayload?.level,
+      ...(Number.isInteger(weekNumber) && weekNumber > 0
+        ? { week_number: weekNumber }
+        : {}),
       exemplar_scope: 'all',
       plan_id: currentPlanId,
       regenerate_indexes: indexes,
+      ...(isPublic && String(currentPlanId).startsWith('local_')
+        ? {
+            existing_exemplar_lessons: currentPlanData?.exemplar_lessons || [],
+            existing_plan_ai_generated: Boolean(currentPlanData?._ai_generated),
+          }
+        : {}),
     };
     setIsRegenerating(true);
     setRegeneratingIndex(activeIndex);
@@ -764,7 +869,7 @@ export default function LessonPlanner({ isPublic = false }) {
         <div className="planner-main-content">
 
       {/* Error alert */}
-      {generateError && (
+      {generateError && outlineValidationErrors.length === 0 && (
         <div className="no-print planner-alert" role="alert">
           <AlertCircle size={20} />
           <span>{generateError}</span>
@@ -813,9 +918,11 @@ export default function LessonPlanner({ isPublic = false }) {
                 )}
                 {activeWeeklyJob?.outline && (
                   <div className="weekly-generation-results" aria-label="Weekly lesson generation progress">
-                    <h4>Weekly lesson progress</h4>
+                    <h4>{activeWeeklyJob.outlineApproved ? 'Weekly lesson progress' : 'Review official indicators and lesson performance indicators'}</h4>
                     <p className="weekly-generation-disclaimer">
-                      Completed lessons are available to review now. This is a draft; it is not saved as a complete plan until all lessons are generated and validated.
+                      {activeWeeklyJob.outlineApproved
+                        ? 'Completed lessons are available to review now. This is a draft; it is not saved as a complete plan until all lessons are generated and validated.'
+                        : 'Check each official NaCCA indicator and its separate lesson performance indicator. Edit the lesson indicator if needed; full lesson activities start only after you approve.'}
                     </p>
                     <ol className="weekly-generation-lesson-list">
                       {activeWeeklyJob.outline.lessons.map((outlineLesson, index) => {
@@ -826,7 +933,13 @@ export default function LessonPlanner({ isPublic = false }) {
                         const isFailed = generationProgress?.failedIndex === index;
                         const isCurrent = isGenerating && generationProgress?.lessonIndex === index;
                         const isComplete = Boolean(lesson && missingPhases.length === 0);
-                        const statusLabel = isComplete
+                        const objectives = Array.isArray(outlineLesson.performance_indicators)
+                          ? outlineLesson.performance_indicators
+                          : [];
+                        const isOutlineReview = !activeWeeklyJob.outlineApproved;
+                        const statusLabel = isOutlineReview
+                          ? 'Review'
+                          : isComplete
                           ? 'Complete'
                           : lesson
                             ? 'Needs phase retry'
@@ -858,12 +971,108 @@ export default function LessonPlanner({ isPublic = false }) {
                         );
 
                         return (
-                          <li key={index} className={`weekly-generation-lesson${isComplete ? ' is-complete' : lesson || isFailed ? ' needs-retry' : ''}`}>
+                          <li
+                            key={index}
+                            className={`weekly-generation-lesson ${outlineValidationErrors.some((item) => item.lesson === index + 1) ? 'has-validation-error' : ''} ${
+                              isOutlineReview
+                                ? 'is-review'
+                                : isComplete
+                                  ? 'is-complete'
+                                  : lesson || isFailed
+                                    ? 'needs-retry'
+                                    : isCurrent
+                                      ? 'is-current'
+                                      : 'is-waiting'
+                            }`}
+                          >
                             <div className="weekly-generation-lesson-heading">
                               <div>
                                 <strong>Lesson {index + 1}: {outlineLesson.title}</strong>
-                                <p>{outlineLesson.focus}</p>
-                                <small>Indicators: {(outlineLesson.indicator_codes || []).join(', ')}</small>
+                                <div className="weekly-generation-official-indicators">
+                                  <strong>Official NaCCA performance indicator{Array.isArray(outlineLesson.official_indicators) && outlineLesson.official_indicators.length === 1 ? '' : 's'}:</strong>
+                                  {(Array.isArray(outlineLesson.official_indicators) && outlineLesson.official_indicators.length
+                                    ? outlineLesson.official_indicators
+                                    : (outlineLesson.indicator_codes || []).map((code) => ({ code, description: '' }))
+                                  ).map((indicator) => (
+                                    <div key={indicator.code}>
+                                      <small>{indicator.code}</small>
+                                      {indicator.description && <span>{indicator.description}</span>}
+                                    </div>
+                                  ))}
+                                </div>
+                                <p><strong>Lesson focus:</strong> {outlineLesson.focus}</p>
+                                <strong className="weekly-generation-objectives-label">Lesson performance indicators (measurable objectives):</strong>
+                                {isOutlineReview ? (
+                                  <div className="weekly-generation-objectives-editor">
+                                    {objectives.map((objective, objectiveIndex) => (
+                                      <div key={objectiveIndex} className="weekly-generation-objective-field">
+                                        <label htmlFor={`weekly-objective-${index}-${objectiveIndex}`}>
+                                          Objective {objectiveIndex + 1}
+                                        </label>
+                                        <textarea
+                                          id={`weekly-objective-${index}-${objectiveIndex}`}
+                                          rows="2"
+                                          value={objective}
+                                          onChange={(event) => updateWeeklyOutline((currentLesson, lessonIndex) => (
+                                            lessonIndex === index
+                                              ? {
+                                                  ...currentLesson,
+                                                  performance_indicators: currentLesson.performance_indicators.map(
+                                                    (item, itemIndex) => itemIndex === objectiveIndex
+                                                      ? event.target.value
+                                                      : item,
+                                                  ),
+                                                }
+                                              : currentLesson
+                                          ))}
+                                        />
+                                        {objectives.length > 1 && (
+                                          <button
+                                            type="button"
+                                            className="weekly-generation-objective-remove"
+                                            onClick={() => updateWeeklyOutline((currentLesson, lessonIndex) => (
+                                              lessonIndex === index
+                                                ? {
+                                                    ...currentLesson,
+                                                    performance_indicators: currentLesson.performance_indicators.filter(
+                                                      (_, itemIndex) => itemIndex !== objectiveIndex,
+                                                    ),
+                                                  }
+                                                : currentLesson
+                                            ))}
+                                          >
+                                            Remove objective
+                                          </button>
+                                        )}
+                                      </div>
+                                    ))}
+                                    {objectives.length < 5 && (
+                                      <button
+                                        type="button"
+                                        className="weekly-generation-objective-add"
+                                        onClick={() => updateWeeklyOutline((currentLesson, lessonIndex) => (
+                                          lessonIndex === index
+                                            ? {
+                                                ...currentLesson,
+                                                performance_indicators: [
+                                                  ...currentLesson.performance_indicators,
+                                                  '',
+                                                ],
+                                              }
+                                            : currentLesson
+                                        ))}
+                                      >
+                                        Add objective
+                                      </button>
+                                    )}
+                                  </div>
+                                ) : (
+                                  <ul className="weekly-generation-objectives-list">
+                                    {objectives.map((objective, objectiveIndex) => (
+                                      <li key={objectiveIndex}>{objective}</li>
+                                    ))}
+                                  </ul>
+                                )}
                               </div>
                               <span className="weekly-generation-status">{statusLabel}</span>
                             </div>
@@ -926,7 +1135,33 @@ export default function LessonPlanner({ isPublic = false }) {
                         );
                       })}
                     </ol>
-                    {!isGenerating && generateError && !activeWeeklyJob.lessons.some(
+                    {!isGenerating && !activeWeeklyJob.outlineApproved && (
+                      <>
+                        <button
+                          type="button"
+                          className="btn-generate"
+                          onClick={handleApproveWeeklyOutline}
+                        >
+                          Approve objectives and generate full lessons
+                        </button>
+                        {outlineValidationErrors.length > 0 && (
+                          <div className="no-print planner-alert weekly-outline-alert" role="alert">
+                            <AlertCircle size={20} />
+                            <div className="planner-alert-content">
+                              <strong>Some lesson indicators need changes</strong>
+                              <p>{generateError}</p>
+                              <ul>
+                                {outlineValidationErrors.map(({ lesson, reasons }) => (
+                                  <li key={lesson}><strong>Lesson {lesson}:</strong> {reasons.join('; ')}.</li>
+                                ))}
+                              </ul>
+                              <p className="planner-alert-hint">Edit the highlighted lesson fields above. Each indicator should be one sentence, for example: “Learners can compare two local sources of water.”</p>
+                            </div>
+                          </div>
+                        )}
+                      </>
+                    )}
+                    {!isGenerating && activeWeeklyJob.outlineApproved && generateError && !activeWeeklyJob.lessons.some(
                       (lesson) => lesson?.missing_phases?.length,
                     ) && (
                       <button

@@ -32,6 +32,10 @@ from .models import (
     CurriculumSubStrand,
     GeneratedLessonPlan,
 )
+from .outcomes import (
+    normalize_lesson_performance_indicator,
+    normalize_lesson_performance_indicators,
+)
 from .pedagogy import (
     DOMAIN_GENERAL,
     DOMAIN_HUMANITIES,
@@ -67,6 +71,46 @@ User = get_user_model()
 # the school's own subdomain, exactly as they do in production.
 TEST_SUBDOMAIN = 'lessons-test-basic'
 TEST_HOST = f'{TEST_SUBDOMAIN}.genesisengine.org'
+
+
+class LessonPerformanceIndicatorTests(SimpleTestCase):
+    def test_normalizes_common_learner_outcome_phrasing(self):
+        self.assertEqual(
+            normalize_lesson_performance_indicator(
+                'Learners will be able to classify living things.'
+            ),
+            'Learners can classify living things.',
+        )
+        self.assertEqual(
+            normalize_lesson_performance_indicator(
+                'Identify fractions with like denominators'
+            ),
+            'Learners can identify fractions with like denominators.',
+        )
+        self.assertEqual(
+            normalize_lesson_performance_indicators(
+                ['Learners compare fractions using fraction strips.']
+            ),
+            ['Learners can compare fractions using fraction strips.'],
+        )
+
+    def test_rejects_abstract_actions_and_multiple_sentences(self):
+        for outcome in (
+            'Learners can understand the water cycle.',
+            'Learners can classify examples. They can explain their choices.',
+        ):
+            with self.subTest(outcome=outcome):
+                with self.assertRaises(ValueError):
+                    normalize_lesson_performance_indicator(outcome)
+
+    def test_rejects_unrecognized_action_and_missing_context(self):
+        for outcome in (
+            'Learners can know the parts of a plant.',
+            'Learners can identify.',
+        ):
+            with self.subTest(outcome=outcome):
+                with self.assertRaises(ValueError):
+                    normalize_lesson_performance_indicator(outcome)
 
 
 
@@ -345,16 +389,26 @@ class AILessonPlanModeTests(TestCase):
         ) as generate:
             response = self._generate(**payload, weekly_plan_step='outline')
         self.assertEqual(response.status_code, 200, response.content)
-        expected_outline = {
-            **outline,
-            'lessons': [{**outline['lessons'][0], 'weekday': 'Monday'}],
-        }
-        self.assertEqual(response.json()['weekly_outline'], expected_outline)
+        generated_outline = response.json()['weekly_outline']
+        self.assertEqual(generated_outline['title'], outline['title'])
+        generated_lesson = generated_outline['lessons'][0]
+        self.assertEqual(generated_lesson['focus'], outline['lessons'][0]['focus'])
+        self.assertEqual(generated_lesson['indicator_codes'], [code])
+        self.assertEqual(
+            generated_lesson['official_indicators'],
+            [{'code': code, 'description': self.indicator.description}],
+        )
+        self.assertEqual(generated_lesson['weekday'], 'Monday')
         self.assertEqual(generate.call_args.kwargs['budget_seconds'], 50)
+        self.assertIn('official indicator remains the teacher', generate.call_args.kwargs['system_message'])
 
+        ai_lesson = {
+            **lesson,
+            'performance_indicators': ['AI proposed a different outcome.'],
+        }
         with patch(
             'lessons.views.AIService.generate_chat_json',
-            return_value=({'lesson': lesson}, None, 'test-provider'),
+            return_value=({'lesson': ai_lesson}, None, 'test-provider'),
         ) as generate:
             response = self._generate(
                 **payload,
@@ -363,7 +417,17 @@ class AILessonPlanModeTests(TestCase):
                 lesson_index=0,
             )
         self.assertEqual(response.status_code, 200, response.content)
-        self.assertEqual(response.json()['lesson'], lesson)
+        expected_lesson = {
+            **lesson,
+            'performance_indicators': [
+                'Learners can classify examples using observable life processes.',
+            ],
+        }
+        self.assertEqual(response.json()['lesson'], expected_lesson)
+        self.assertEqual(
+            response.json()['lesson']['performance_indicators'],
+            generated_outline['lessons'][0]['performance_indicators'],
+        )
         self.assertEqual(generate.call_args.kwargs['budget_seconds'], 50)
 
         with patch(
@@ -507,6 +571,82 @@ class AILessonPlanModeTests(TestCase):
         self.assertEqual(metadata['requested_lesson_count'], 1)
         self.assertIsNotNone(response.json()['plan_id'])
         generate.assert_not_called()
+
+    def test_weekly_outline_derives_missing_focus_from_official_indicator(self):
+        code = self.indicator.code
+        outline = {
+            'title': 'Living Things',
+            'lessons': [{
+                'title': 'Lesson 1: Classify living things',
+                'indicator_codes': [code],
+                'performance_indicators': [
+                    'Learners classify examples using observable life processes.',
+                ],
+            }],
+        }
+        with patch(
+            'lessons.views.AIService.generate_chat_json',
+            return_value=(outline, None, 'test-provider'),
+        ) as generate:
+            response = self._generate(
+                weekly_plan=True,
+                weekly_plan_step='outline',
+                indicator_codes=[code],
+                lesson_count_mode='teacher_selected',
+                lesson_count=1,
+                duration_minutes=40,
+                class_size=35,
+            )
+
+        self.assertEqual(response.status_code, 200, response.content)
+        generated_lesson = response.json()['weekly_outline']['lessons'][0]
+        self.assertEqual(generated_lesson['focus'], self.indicator.description)
+        self.assertEqual(
+            generated_lesson['official_indicators'],
+            [{'code': code, 'description': self.indicator.description}],
+        )
+        self.assertEqual(
+            generated_lesson['performance_indicators'],
+            ['Learners can classify examples using observable life processes.'],
+        )
+        generate.assert_called_once()
+
+    def test_weekly_outline_still_rejects_invalid_indicators_and_missing_outcomes(self):
+        code = self.indicator.code
+        valid_lesson = {
+            'title': 'Lesson 1: Classify examples',
+            'focus': 'Use observable life processes to classify examples.',
+            'indicator_codes': [code],
+            'performance_indicators': ['Learners classify examples correctly.'],
+        }
+        payload = {
+            'weekly_plan': True,
+            'weekly_plan_step': 'outline',
+            'indicator_codes': [code],
+            'lesson_count_mode': 'teacher_selected',
+            'lesson_count': 1,
+            'duration_minutes': 40,
+            'class_size': 35,
+        }
+        invalid_outlines = (
+            {
+                'title': 'Invalid assignment',
+                'lessons': [{**valid_lesson, 'indicator_codes': ['NOT-A-REAL-CODE']}],
+            },
+            {
+                'title': 'Missing outcome',
+                'lessons': [{**valid_lesson, 'performance_indicators': []}],
+            },
+        )
+        for invalid_outline in invalid_outlines:
+            with self.subTest(title=invalid_outline['title']):
+                with patch(
+                    'lessons.views.AIService.generate_chat_json',
+                    return_value=(invalid_outline, None, 'test-provider'),
+                ):
+                    response = self._generate(**payload)
+                self.assertEqual(response.status_code, 502, response.content)
+                self.assertIn('generated weekly outline was incomplete', response.json()['error'])
 
     def test_weekly_plan_rejects_invalid_lesson_counts_and_weekdays_before_ai(self):
         cases = (
@@ -946,7 +1086,10 @@ class AILessonPlanModeTests(TestCase):
         self.assertEqual(overview['lesson_number'], 2)
         self.assertEqual(overview['total_lessons'], 2)
         self.assertEqual(overview['lesson_label'], 'Lesson 2 of 2')
-        self.assertIn(target_pi, overview['performance_indicators'])
+        self.assertIn(
+            'Learners can explain respiration and excretion as life processes.',
+            overview['performance_indicators'],
+        )
 
     def test_lesson_plan_keeps_notes_mentioning_exemplar_in_context(self):
         """
@@ -1509,6 +1652,45 @@ class ExemplarCoverageModeTests(TestCase):
             regenerate_indexes=[2],
         )
         self.assertEqual(response.status_code, 404)
+
+    def test_local_plan_id_does_not_query_the_database(self):
+        """Browser-local IDs are not integer GeneratedLessonPlan primary keys."""
+        view = AILessonPlanView()
+        with patch('lessons.views.coverage.GeneratedLessonPlan.objects.select_related') as query:
+            self.assertIsNone(
+                view._load_coverage_plan('local_1792262909946', self.indicator)
+            )
+        query.assert_not_called()
+
+    def test_public_regeneration_keeps_unmodified_local_exemplar_lessons(self):
+        """Public plans are merged from the browser payload, not a DB plan row."""
+        first_lesson = self._complete_ai_lesson(1, self.exemplars[0])
+        regenerated_lesson = self._complete_ai_lesson(2, self.exemplars[1])
+        public_client = APIClient(HTTP_HOST='lessons-coverage-test.genesisengine.org')
+
+        with patch(
+            'lessons.views.AIService.generate_chat_json',
+            return_value=(regenerated_lesson, None, 'test-provider'),
+        ):
+            response = public_client.post(
+                '/api/lessons/public/generate-plan/',
+                {
+                    'indicator_code': self.indicator.code,
+                    'exemplar_scope': 'all',
+                    'plan_id': 'local_1792262909946',
+                    'regenerate_indexes': [2],
+                    'existing_exemplar_lessons': [
+                        first_lesson['exemplar_lessons'][0],
+                    ],
+                    'existing_plan_ai_generated': True,
+                },
+                format='json',
+            )
+
+        self.assertEqual(response.status_code, 200, response.content)
+        lessons = response.json()['exemplar_lessons']
+        self.assertEqual(lessons[0]['title'], 'AI lesson 1')
+        self.assertEqual(lessons[1]['title'], 'AI lesson 2')
 
 
 class SubjectPedagogyRoutingTests(TestCase):

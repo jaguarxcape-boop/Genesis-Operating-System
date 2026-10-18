@@ -34,7 +34,9 @@ export async function fetchCurriculumTree({ subject = 'Science', level = 'Basic 
  *   date_range, lesson_count_mode, lesson_count, teaching_days,
  *   indicator_code, indicator_codes, duration_minutes, class_size, teacher_notes }.
  *   Weekly plans support 1–5 lessons and at most 8 indicators from one sub-strand.
- *   `exemplar_scope: 'all'` requests a separate Coverage Plan.
+ *   `exemplar_scope: 'all'` requests a separate Coverage Plan. Public coverage
+ *   regeneration also sends the saved local exemplar lessons to preserve days
+ *   that are not being regenerated.
  * @returns {Promise<object>} - Structured document (includes doc_type)
  */
 export async function generateLessonPlanPublic(payload) {

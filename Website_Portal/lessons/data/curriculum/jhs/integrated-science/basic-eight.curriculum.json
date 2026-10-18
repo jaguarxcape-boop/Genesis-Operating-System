@@ -1,0 +1,908 @@
+{
+  "subject": "Science",
+  "level": "Basic 8",
+  "strands": [
+    {
+      "code": "B8.1",
+      "name": "Diversity Of Matter",
+      "sub_strands": [
+        {
+          "code": "B8.1.1",
+          "name": "Materials",
+          "content_standards": [
+            {
+              "code": "B8.1.1.1",
+              "description": "Demonstrate knowledge of types of mixtures, and understanding of the processes of scientific ways of separating the components of mixtures",
+              "indicators": [
+                {
+                  "code": "B8.1.1.1.1",
+                  "description": "Identify types of mixtures by name and characteristics",
+                  "core_competencies": [
+                    "Critical Thinking and Problem solving (CP)",
+                    "Communication and Collaboration (CC)"
+                  ],
+                  "exemplars": [
+                    "Group materials such as powder, pebbles, bottle tops, salt, sugar, sand, gari, gravel, oil, water and others into two main categories: solids and liquids.",
+                    "Put any two of the materials (in 1) together and describe the resultant nature of the product formed.",
+                    "Draw observable conclusions on homogeneous and heterogeneous characteristics from mixtures of two or more materials such as sand and gravel; sand and water; oil and water.",
+                    "Compare and contrast solutes and solvents based on their physical characteristics.",
+                    "Identify and separate mixtures such as sand and sugar mixture, sugar and salt mixture and solutions such as salt solution, sugar solution, fruit juice, vinegar solution based on their physical properties.",
+                    "Identify a suspension as a type of mixture e.g. mixture of groundnut paste and water in a glass.",
+                    "Differentiate between a colloid and a suspension and show the colloidal effect."
+                  ]
+                },
+                {
+                  "code": "B8.1.1.1.2",
+                  "description": "Design and perform processes for separating kinds of mixtures.",
+                  "core_competencies": [
+                    "Creativity and Innovation (CI)",
+                    "Communication and Collaboration (CC)",
+                    "Digital Literacy (DL)"
+                  ],
+                  "exemplars": [
+                    "Perform activities such as distilling, filtering, sieving and others to separate different kinds of mixtures and present a report on your findings using drawing and written work."
+                  ]
+                }
+              ]
+            },
+            {
+              "code": "B8.1.1.2",
+              "description": "Demonstrate understanding of atoms and the atomic structure of elements in the periodic table",
+              "indicators": [
+                {
+                  "code": "B8.1.1.2.1",
+                  "description": "Describe atoms as composed of sub - atomic particles",
+                  "core_competencies": [
+                    "Critical Thinking and Problem Solving (CP)",
+                    "Communication and Collaboration (CC)"
+                  ],
+                  "exemplars": [
+                    "Explain an atom and its structure of an element using/linking it to the periodic table.",
+                    "List the sub - atomic particles found in the atom and indicate their location in the atom (e.g. proton, electron, neutron).",
+                    "State the electrical charges on the sub - atomic particles.",
+                    "Describe the differences between the atomic number and the mass number of elements.",
+                    "Determine the number of protons, neutrons and electrons in an atom."
+                  ]
+                },
+                {
+                  "code": "B8.1.1.2.2",
+                  "description": "Explain the arrangement of elements in terms the number of protons in the nuclei of atoms of each element.",
+                  "core_competencies": [
+                    "Critical Thinking and Problem Solving (CP)",
+                    "Communication and Collaboration (CC)",
+                    "Digital Literacy (DL)"
+                  ],
+                  "exemplars": [
+                    "Explain how elements are arranged in order of the number of protons using the periodic table.",
+                    "Draw the distribution of electrons (electron configuration) in the atoms.",
+                    "Explain the formation of ions.",
+                    "Describe a molecule as a combination of atoms."
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "code": "B8.1.2",
+          "name": "Living Cells",
+          "content_standards": [
+            {
+              "code": "B8.1.2.1",
+              "description": "Demonstrate an understanding of the types of cells and their structure in relation to different organisms",
+              "indicators": [
+                {
+                  "code": "B8.1.2.1.1",
+                  "description": "Examine and describe the structure of prokaryotic and eukaryotic cells.",
+                  "core_competencies": [
+                    "Critical Thinking and Problem Solving (CP)",
+                    "Communication and Collaboration (CC)",
+                    "Creativity and Innovation (CI)"
+                  ],
+                  "exemplars": [
+                    "Compare and contrast prokaryotic and eukaryotic cells.",
+                    "Create a table to show a chart or a slideshow depicting images labels of the types of cells. Identify their differences and similarities after observation.",
+                    "Draw and label a prokaryotic cell and a eukaryotic cell and make presentation on what is observed."
+                  ]
+                },
+                {
+                  "code": "B8.1.2.1.2",
+                  "description": "Classify organisms (plants or animals) as prokaryotic or eukaryotic based on the type of cells they are made of",
+                  "core_competencies": [
+                    "Digital Literacy (DL)"
+                  ],
+                  "exemplars": [
+                    "Observe and list examples of organisms; plants and animals as prokaryotic or eukaryotic based on each cell type.",
+                    "Explain the impact of prokaryotes and eukaryotes on humans health and devise safety measures to protect them."
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "code": "B8.2",
+      "name": "Life Cycles Of Organisms",
+      "sub_strands": [
+        {
+          "code": "B8.2.1",
+          "name": "Earth Science",
+          "content_standards": [
+            {
+              "code": "B8.2.1.1",
+              "description": "Demonstrate understanding of the process of Carbon cycle as an example of repeated pattern of change in nature and how it relates to the environment",
+              "indicators": [
+                {
+                  "code": "B8.2.1.1.1",
+                  "description": "Explain the process of the carbon cycle.",
+                  "core_competencies": [
+                    "Critical Thinking and Problem Solving (CP)",
+                    "Communication and Collaboration (CC)",
+                    "Digital Literacy (DL)"
+                  ],
+                  "exemplars": [
+                    "Identify the carbon cycle from the internet, charts or pictures and write short notes on what happens at each stage.",
+                    "Produce a flow chart to trace the process of the carbon cycle nature.",
+                    "Explain the process of the carbon cycle depicting processes such a) Photosynthesis b) Respiration c) Burning d) Decay.",
+                    "Compile information on the carbon cycle and give reasons why it is a repeated pattern e.g. it is because the carbon is circulated continuously in the environment."
+                  ]
+                },
+                {
+                  "code": "B8.2.1.1.2",
+                  "description": "Describe the role of the carbon cycle to the environment.",
+                  "core_competencies": [
+                    "Critical Thinking and Problem Solving (CP)",
+                    "Communication and Collaboration (CC)",
+                    "Digital Literacy (DL)"
+                  ],
+                  "exemplars": [
+                    "Describe the role of the carbon cycle in maintaining balance in composition of air in the environment. E.g. plants absorb carbon in the form of Carbon (IV) Oxide from the air for photosynthesis and oxygen is produced for respiration in return, respiration gives out carbon in the form of Carbon Oxide. Note : Discuss photosynthesis and respiration in plants as part of carbon cycle .",
+                    "Explain the effect of the carbon cycle on food chains, using diagrams.",
+                    "Describe the relationship between greenhouse gases and the carbon cycle."
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "code": "B8.2.2",
+          "name": "Life Cycle Of Organisms",
+          "content_standards": [
+            {
+              "code": "B8.2.2.1",
+              "description": "Demonstrate an activity to show the life cycle of the Anopheles mosquito and show how the effects of the mosquito on humans can be managed",
+              "indicators": [
+                {
+                  "code": "B8.2.2.1.1",
+                  "description": "Describe the life cycle and economic importance of the Anopheles mosquito",
+                  "core_competencies": [
+                    "Critical Thinking and Problem Solving (CP)",
+                    "Communication and Collaboration (CC)",
+                    "Digital Literacy (DL)"
+                  ],
+                  "exemplars": [
+                    "Observe and draw the different stages of the life cycle of the Anopheles mosquito e.g. by breeding the mosquito in a glass jar.",
+                    "Describe the economic importance of the Anopheles mosquito."
+                  ]
+                },
+                {
+                  "code": "B8.2.2.1.2",
+                  "description": "Discuss the impact of the Anopheles mosquito on humans and how it can be controlled.",
+                  "core_competencies": [
+                    "Critical Thinking and Problem Solving (CP)",
+                    "Communication and Collaboration (CC)",
+                    "Digital Literacy (DL)"
+                  ],
+                  "exemplars": [
+                    "Discuss the impact of the female Anopheles mosquito as a vector plasmodium on humans.",
+                    "Generate solutions to control malaria in Ghana."
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "code": "B8.2.3",
+          "name": "Crop Production",
+          "content_standards": [
+            {
+              "code": "B8.2.3.1",
+              "description": "Demonstrate knowledge and skills in planting crops on different seed beds.",
+              "indicators": [
+                {
+                  "code": "B8.2.3.1.1",
+                  "description": "Explore the different seed beds for planting crops in your community.",
+                  "core_competencies": [
+                    "Critical Thinking and Problem Solving (CP)",
+                    "Communication and Collaboration (CC)",
+                    "Digital Literacy (DL)"
+                  ],
+                  "exemplars": [
+                    "Observe and discuss different seed beds for planting different crops.",
+                    "List and compare the differences and similarities among seed beds the community.",
+                    "Match the types of seed beds with the types and stages of crops planted in your community."
+                  ]
+                },
+                {
+                  "code": "B8.2.3.1.2",
+                  "description": "Plant different types of crops on different beds.",
+                  "core_competencies": [
+                    "Digital Literacy (DL)",
+                    "Creativity and Innovation (CI)"
+                  ],
+                  "exemplars": [
+                    "Observe and discuss the practice of planting different crops in different seed beds.",
+                    "Select different plant parts, (seeds, seedlings, cuttings, leaves, roots) and plant them in different seed beds."
+                  ]
+                }
+              ]
+            },
+            {
+              "code": "B8.2.3.2",
+              "description": "Demonstrate understanding of the differences in height, size, and flowering of crops grown in different seed beds",
+              "indicators": [
+                {
+                  "code": "B8.2.3.2.1",
+                  "description": "Compare and contrast the differences in height, size, and flowering of crops grown in different seed beds",
+                  "core_competencies": [
+                    "Critical Thinking and Problem Solving (CP)",
+                    "Communication and Collaboration (CC)",
+                    "Digital Literacy (DL)"
+                  ],
+                  "exemplars": [
+                    "Measure the heights, sizes, number of flowers, and number of fruits of plants grown in different seed beds.",
+                    "Discuss the differences and similarities in the heights, sizes, number flowers and fruits of plants grown in different seed beds using tables and graphs.",
+                    "Write and give presentations on the reasons for differences in the heights, sizes, number of flowers and fruits of plants grown in different seed beds."
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "code": "B8.2.4",
+          "name": "Animal Production",
+          "content_standards": [
+            {
+              "code": "B8.2.4.1",
+              "description": "Recognise the different types of feed for different types of animals",
+              "indicators": [
+                {
+                  "code": "B8.2.4.1.1",
+                  "description": "Compare and contrast the different types feed for different types of animals",
+                  "core_competencies": [
+                    "Critical Thinking and Problem Solving (CP)",
+                    "Communication and Collaboration (CC)",
+                    "Digital Literacy (DL)"
+                  ],
+                  "exemplars": [
+                    "Match the different types of feed with different types of animals.",
+                    "Discuss the types of nutrients and their sources in the different of animal feed.",
+                    "Select and discuss appropriate feed for animal based on the proportions of nutrients indicated on the package or labels."
+                  ]
+                }
+              ]
+            },
+            {
+              "code": "B8.2.4.2",
+              "description": "Demonstrate understanding of the importance of water and animal feed to the growth of animals.",
+              "indicators": [
+                {
+                  "code": "B8.2.4.2.1",
+                  "description": "Explain the importance of water and animal feed to the growth of animals",
+                  "core_competencies": [
+                    "Critical Thinking and Problem Solving (CP)",
+                    "Communication and Collaboration (CC)",
+                    "Digital Literacy (DL)"
+                  ],
+                  "exemplars": [
+                    "List and discuss the usefulness of water and feed for the growth reproduction of animals.",
+                    "Predict what will happen to animals who are not provided with adequate water. INDICATOR AND EXEMPLARS"
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "code": "B8.3",
+      "name": "Systems",
+      "sub_strands": [
+        {
+          "code": "B8.3.1",
+          "name": "The Human Body System",
+          "content_standards": [
+            {
+              "code": "B8.3.1.1",
+              "description": "Demonstrate knowledge of parts of mammalian tooth and the functions of the different types of teeth in relation to feeding in man",
+              "indicators": [
+                {
+                  "code": "B8.3.1.1.1",
+                  "description": "Identify parts of a mammalian tooth",
+                  "core_competencies": [
+                    "Critical Thinking and Problem Solving (CP)",
+                    "Communication and Collaboration (CC)",
+                    "Digital Literacy (DL)"
+                  ],
+                  "exemplars": [
+                    "Label parts, such as crown, neck, and root of a mammalian tooth.",
+                    "Explain the functions of each part of the mammalian tooth of humans."
+                  ]
+                },
+                {
+                  "code": "B8.3.1.1.2",
+                  "description": "Discuss the functions of the different types teeth such as incisors, canines, premolars, and molars.",
+                  "core_competencies": [
+                    "Critical Thinking and Problem Solving (CP)",
+                    "Communication and Collaboration (CC)",
+                    "Digital Literacy (DL)"
+                  ],
+                  "exemplars": [
+                    "Discuss the functions of the different types of human teeth.",
+                    "Draw the different types of teeth. INDICATOR AND EXEMPLARS"
+                  ]
+                },
+                {
+                  "code": "B8.3.1.1.3",
+                  "description": "Explain the causes and prevention of tooth gum decay.",
+                  "core_competencies": [
+                    "Critical Thinking and Problem Solving (CP)",
+                    "Communication and Collaboration (CC)",
+                    "Digital Literacy (DL)"
+                  ],
+                  "exemplars": [
+                    "Describe the causes of tooth decay, gum diseases and formation plaque and the proper way of preventing tooth decay.",
+                    "Demonstrate proper ways of cleaning the teeth."
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "code": "B8.3.2",
+          "name": "The Solar System",
+          "content_standards": [
+            {
+              "code": "B8.3.2.1",
+              "description": "Demonstrate knowledge of the outer planets of the solar system",
+              "indicators": [
+                {
+                  "code": "B8.3.2.1.1",
+                  "description": "Identify the outer planets of the solar system and describe their properties",
+                  "core_competencies": [
+                    "Critical Thinking and Problem Solving (CP)",
+                    "Communication and Collaboration (CC)",
+                    "Digital Literacy (DL)"
+                  ],
+                  "exemplars": [
+                    "Describe the composition of the solar system using charts, pictures and digital content.",
+                    "Identify and draw the planets that form the outer solar system.",
+                    "Discuss the p r ope r ties that a r e peculiar to each of the planet: Saturn, Uranus, and Neptune.",
+                    "Sea r ch and explain w h y the r e is no li f e on J upite r , Saturn, Ura n us, Neptune.",
+                    "Construct a model of the outer solar system (Jupiter, Saturn, Uranus, and Neptune ) and display it for discussion."
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "code": "B8.3.3",
+          "name": "Ecosystem",
+          "content_standards": [
+            {
+              "code": "B8.3.3.1",
+              "description": "Demonstrate an understanding of the interdependence of organisms in an ecosystem and their interaction",
+              "indicators": [
+                {
+                  "code": "B8.3.3.1.1",
+                  "description": "Explore the feeding relationships within an ecosystem",
+                  "core_competencies": [
+                    "Critical Thinking and Problem Solving (CP)",
+                    "Communication and Collaboration (CC)",
+                    "Creativity and Innovation (CI)"
+                  ],
+                  "exemplars": [
+                    "Discuss how life on earth will be like without the sun.",
+                    "Explain the terms: producer, primary consumer, secondary consumer, food chain and food web as applied in energy transfer in an ecosystem.",
+                    "Illustrate with diagrams how energy from the sun flows through food chain and food web in an ecosystem."
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "code": "B8.3.4",
+          "name": "Farming Systems",
+          "content_standards": [
+            {
+              "code": "B8.3.4.1",
+              "description": "Demonstrate understanding of the different crop, animal and land combinations under various farming systems",
+              "indicators": [
+                {
+                  "code": "B8.3.4.1.1",
+                  "description": "Identify and describe the types of crops, animals and land combinations for the different farming systems",
+                  "core_competencies": [
+                    "Critical Thinking and Problem Solving (CP)",
+                    "Communication and Collaboration (CC)",
+                    "Digital Literacy (DL)"
+                  ],
+                  "exemplars": [
+                    "Describe the types of crops, animals and land combinations in different farming systems in your community.",
+                    "Discuss the advantages and disadvantages of each farming system identified."
+                  ]
+                },
+                {
+                  "code": "B8.3.4.1.2",
+                  "description": "Discuss the usefulness of the different crops animals involved in the different farming systems.",
+                  "core_competencies": [
+                    "Critical Thinking and Problem Solving (CP)",
+                    "Communication and Collaboration (CC)",
+                    "Digital Literacy (DL)"
+                  ],
+                  "exemplars": [
+                    "Explain how the different components of farming systems contribute to each other.",
+                    "Discuss and write down the contributions of crops and animals towards the sustainability of each farming system."
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "code": "B8.4",
+      "name": "Forces And Energy",
+      "sub_strands": [
+        {
+          "code": "B8.4.1",
+          "name": "Energy",
+          "content_standards": [
+            {
+              "code": "B8.4.1.1",
+              "description": "Demonstrate the skill to evaluate the conversion of energy from one form to another",
+              "indicators": [
+                {
+                  "code": "B8.4.1.1.1",
+                  "description": "Describe energy conversion",
+                  "core_competencies": [
+                    "Critical Thinking and Problem Solving (CP)",
+                    "Communication and Collaboration (CC)",
+                    "Digital Literacy (DL)"
+                  ],
+                  "exemplars": [
+                    "Describe how energy is converted from one form to another. B8/JH S2 .4.1.1.2 Discuss the importance of conversion of energy.",
+                    "Explain the processes that a dammed river goes through to produce electricity.",
+                    "Describe how to harness natural forms of energy into other forms."
+                  ]
+                }
+              ]
+            },
+            {
+              "code": "B8.4.1.2",
+              "description": "Show an understanding of the sources of renewable energy and how to manage these sources in a sustainable manner",
+              "indicators": [
+                {
+                  "code": "B8.4.1.2.1",
+                  "description": "Describe renewable and non - renewable forms energy",
+                  "core_competencies": [
+                    "Critical Thinking and Problem Solving (CP)",
+                    "Communication and Collaboration (CC)",
+                    "Digital Literacy (DL)"
+                  ],
+                  "exemplars": [
+                    "Explain renewable and non - renewable sources of energy.",
+                    "Identify the various sources of renewable and non - renewable forms of energy and classify them e.g. wind, coal, hydro, crude oil, natural solar and biogas.",
+                    "Describe how to produce energy from a renewable source."
+                  ]
+                },
+                {
+                  "code": "B8.4.1.2.2",
+                  "description": "Demonstrate how to manage sources of renewable energy sustainably.",
+                  "core_competencies": [
+                    "Digital Literacy (DL)"
+                  ],
+                  "exemplars": [
+                    "Research about information on the stages involved in managing renewable energy sources.",
+                    "Create a table to describe challenges associated with the management of different sources of renewable energy."
+                  ]
+                }
+              ]
+            },
+            {
+              "code": "B8.4.1.3",
+              "description": "Demonstrate an understanding of the relationship between heat and temperature.",
+              "indicators": [
+                {
+                  "code": "B8.4.1.3.1",
+                  "description": "Discuss the differences and the relationship between heat and temperature in the environment.",
+                  "core_competencies": [
+                    "Critical Thinking and Problem Solving (CP)",
+                    "Communication and Collaboration (CC)",
+                    "Digital Literacy (DL)"
+                  ],
+                  "exemplars": [
+                    "Create a table to show the distinguishing features of temperature heat.",
+                    "Discuss the relationship between temperature and heat."
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "code": "B8.4.2",
+          "name": "Electricity And Electronics",
+          "content_standards": [
+            {
+              "code": "B8.4.2.1",
+              "description": "Demonstrate knowledge of electricity transmission",
+              "indicators": [
+                {
+                  "code": "B8.4.2.1.1",
+                  "description": "Explain how electricity transmission occurs.",
+                  "core_competencies": [
+                    "Critical Thinking and Problem Solving (CP)",
+                    "Communication and Collaboration (CC)",
+                    "Digital Literacy (DL)"
+                  ],
+                  "exemplars": [
+                    "Identify different stages of electricity transmission.",
+                    "Draw a flow chart to show the stages of electricity transmission the point of generation to the point of consumption."
+                  ]
+                }
+              ]
+            },
+            {
+              "code": "B8.4.2.2",
+              "description": "Demonstrate understanding of the functions of capacitors in relation to LEDs, Diodes and resistors in electronic circuits",
+              "indicators": [
+                {
+                  "code": "B8.4.2.2.1",
+                  "description": "Demonstrate the charging and discharging action of a capacitor in a DC electronic circuit",
+                  "core_competencies": [
+                    "Creativity and Innovation (CI)"
+                  ],
+                  "exemplars": [
+                    "Research information about capacitors in electronic circuits and explain their functions when connected with direct current (DC).",
+                    "Describe the charging and discharging actions of a capacitor and explain the role of LEDs, diodes and resistors in an electronic"
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "code": "B8.4.3",
+          "name": "Conversion And Conservation Of Energy",
+          "content_standards": [
+            {
+              "code": "B8.4.3.1",
+              "description": "Evaluate the impact of conversion of energy and energy conservation on the environment",
+              "indicators": [
+                {
+                  "code": "B8.4.3.1.1",
+                  "description": "Explain the importance of conversion of and energy conservation in daily life",
+                  "core_competencies": [
+                    "Critical Thinking and Problem Solving (CP)",
+                    "Communication and Collaboration (CC)",
+                    "Creativity and Innovation (CI)"
+                  ],
+                  "exemplars": [
+                    "Classify the importance of energy conversion and energy conservation in daily life.",
+                    "Search from multimedia sources, books, internet for information the impact of energy.",
+                    "Conversion and conservation in their environment, and make a poster presentation on their findings."
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "code": "B8.4.4",
+          "name": "Force And Motion",
+          "content_standards": [
+            {
+              "code": "B8.4.4.1",
+              "description": "Demonstrate the production of magnet, domestic and industrial application of Magnetic force and its relationship with Newton’s Second law of motion and in everyday life",
+              "indicators": [
+                {
+                  "code": "B8.4.4.1.1",
+                  "description": "Demonstrate simple ways of making magnets and show how magnetic force can be applied in domestic and industrial activities",
+                  "core_competencies": [
+                    "Critical Thinking and Problem Solving (CP)",
+                    "Communication and Collaboration (CC)",
+                    "Creativity and Innovation (CI)"
+                  ],
+                  "exemplars": [
+                    "Produce magnets (using magnetic materials such as pieces of iron bar magnet; and electricity).",
+                    "Demonstrate some application of magnetic force in domestic and industrial activities (E. g. compass, alarms, loud speakers, etc.).",
+                    "Explore other industrial and domestic applications of magnetic and present findings."
+                  ]
+                },
+                {
+                  "code": "B8.4.4.1.2",
+                  "description": "Explain the relationship between magnetic force and Newton’s Second Law of motion; and show the law’s application to life.",
+                  "core_competencies": [
+                    "Critical Thinking and Problem Solving (CP)"
+                  ],
+                  "exemplars": [
+                    "Explain Newton’s Second Law of motion with examples from daily",
+                    "Perform an experiment to show the relationship between force motion using magnetic force, and the principle of Newton’s Second Law of Motion."
+                  ]
+                }
+              ]
+            },
+            {
+              "code": "B8.4.4.2",
+              "description": "Demonstrate understanding of complex machines and how they work",
+              "indicators": [
+                {
+                  "code": "B8.4.4.2.1",
+                  "description": "Identify complex machines and describe functions in life",
+                  "core_competencies": [
+                    "Critical Thinking and Problem Solving (CP)",
+                    "Communication and Collaboration (CC)",
+                    "Creativity and Innovation (CI)"
+                  ],
+                  "exemplars": [
+                    "Recap what simple machines are from B7/JHS1 .4.4.2.1",
+                    "Explain what complex machines are and show how different they are from simple machines.",
+                    "Identify simple machine in complex machines.",
+                    "Explain how the functions of a complex machine can improve the quality of life."
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "code": "B8.4.5",
+          "name": "Agricultural Tools",
+          "content_standards": [
+            {
+              "code": "B8.4.5.1",
+              "description": "Demonstrate knowledge and skills in the use of basic and simple agricultural tools for basic on - farm activities",
+              "indicators": [
+                {
+                  "code": "B8.4.5.1.1",
+                  "description": "Show and discuss the use of basic and simple agricultural tools for basic on - farm activities",
+                  "core_competencies": [
+                    "Critical Thinking and Problem Solving (CP)",
+                    "Communication and Collaboration (CC)",
+                    "Creativity and Innovation (CI)"
+                  ],
+                  "exemplars": [
+                    "Collect and list different types of agricultural tools used for on activities.",
+                    "Match each tool with the familiar type of agricultural activity it for and create an album of the tools."
+                  ]
+                },
+                {
+                  "code": "B8.4.5.1.2",
+                  "description": "Engage in the use of basic and simple agricultural tools for basic farm activities.",
+                  "core_competencies": [
+                    "Critical Thinking and Problem Solving (CP)",
+                    "Communication and Collaboration (CC)",
+                    "Creativity and Innovation (CI)"
+                  ],
+                  "exemplars": [
+                    "Explain how the different agricultural tools are used on a farm school garden to perform specific agricultural activities.",
+                    "Practice the use of different agricultural tools for specific activities a farm or school garden.",
+                    "Select appropriate tools for specific agriculture tasks."
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "code": "B8.5",
+      "name": "Humans And The Environment",
+      "sub_strands": [
+        {
+          "code": "B8.5.1",
+          "name": "Waste Management",
+          "content_standards": [
+            {
+              "code": "B8.5.1.1",
+              "description": "Demonstrate knowledge of waste management systems and apply it in an environment CONTENT INDICATORS STANDARD",
+              "indicators": [
+                {
+                  "code": "B8.5.1.1.1",
+                  "description": "Explain sustainable waste management practices",
+                  "core_competencies": [
+                    "Critical Thinking and Problem Solving (CP)",
+                    "Communication and Collaboration (CC)",
+                    "Creativity and Innovation (CI)"
+                  ],
+                  "exemplars": [
+                    "Outline approaches to waste management in promoting sustainable management.",
+                    "Conduct a survey in a community’s waste management practices present a report."
+                  ]
+                },
+                {
+                  "code": "B8.5.1.1.2",
+                  "description": "Apply knowledge of waste management practices to manage waste in a community",
+                  "core_competencies": [
+                    "Creativity and Innovation (CI)",
+                    "Digital Literacy (DL)",
+                    "Critical Thinking and Problem Solving (CP)",
+                    "Communication and Collaboration (CC)"
+                  ],
+                  "exemplars": [
+                    "Carry out an activity to manage waste using knowledge acquired indicator B8/JHS2 .5.1.1.1 in their communities.",
+                    "Evaluate the waste management practices carried out in a community and present a report. AND EXEMPLARS . 5.2.1.1 Explain the symptoms, effects prevention of common communicable",
+                    "Compile data on the number of males and females who suffer from common communicable diseases such as hepatitis, from a medical centre and determine the possible causes of these diseases.",
+                    "Identify causes, symptoms, effects and prevention of hepatitis, HIV, measles and others and make a presentation.",
+                    "Search for the causes, symptoms and prevention of hepatitis and develop a plan to minimise the disease. AND EXEMPLARS . 5.2.1.2. Analyse the risk factors of diseases",
+                    "Search for information that is associated with communicable diseases.",
+                    "Create awareness about risk factors of communicable diseases such as hepatitis, HIV, measles and others in order to prevent the diseases in their schools and communities. AND EXEMPLARS . 5.2.2.1 Explain the nature of bacterial with special emphasis on food meningitis their causes, effects on humans and prevention",
+                    "Discuss the nature of bacterial diseases.",
+                    "Search for information and make presentations on food poisoning, gonorrhoea, and meningitis diseases their mode of transmission from person to person, community to community and from country to country.",
+                    "Describe the symptoms, effects and prevention of food poisoning,, gonorrhoea, and meningitis diseases.",
+                    "Describe the role of individuals, community members and government in managing food poisoning, gonorrhoea, and meningitis diseases.",
+                    "Design and produce a poster to educate their community members on the incidence and control of named b acterial diseases: food poisoning, gonorrhoea, and meningitis."
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "code": "B8.5.2",
+          "name": "Human Health",
+          "content_standards": [
+            {
+              "code": "B8.5.2.1",
+              "description": "B8/JHS2 Demonstrate and knowledge of common diseases. communicable diseases, such as Hepatitis, Exemplars: of humans, causes, symptoms, effects and their prevention CONTENT INDICATORS STANDARD B8/JHS2 communicable Exemplars: CONTENT INDICATORS STANDARD",
+              "indicators": []
+            },
+            {
+              "code": "B8.5.2.2",
+              "description": "B8/JHS2 Demonstrate diseases knowledge of the poisoning/gonorrhoea/ nature of selected symptoms, bacterial diseases of Exemplars: humans, their causes, symptoms, effects and prevention",
+              "indicators": []
+            }
+          ]
+        },
+        {
+          "code": "B8.5.3",
+          "name": "Science And Industry",
+          "content_standards": [
+            {
+              "code": "B8.5.3.1",
+              "description": "Demonstrate an understanding of connections among science, technology, innovation, society and the environment",
+              "indicators": [
+                {
+                  "code": "B8.5.3.1.1",
+                  "description": "Examine the relationship among science, technology, innovation and society.",
+                  "core_competencies": [
+                    "Critical Thinking and Problem Solving (CP)",
+                    "Communication and Collaboration (CC)",
+                    "Creativity and Innovation (CI)"
+                  ],
+                  "exemplars": [
+                    "Explain the interrelationship of science and technology and innovation.",
+                    "Discuss technological advancements in the world and its impact the Ghanaian environment."
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "code": "B8.5.4",
+          "name": "Climate Change And Green Economy",
+          "content_standards": [
+            {
+              "code": "B8.5.4.1",
+              "description": "Demonstrate an understanding of the effects of climate change in the world and greening of other tropical countries including Ghana.",
+              "indicators": [
+                {
+                  "code": "B8.5.4.1.1",
+                  "description": "Explain the concept of climate change and effect on the environment.",
+                  "core_competencies": [
+                    "Creativity and Innovation (CI)"
+                  ],
+                  "exemplars": [
+                    "Describe the signs of climate change.",
+                    "Search for causes and effects of climate change and present a",
+                    "Explain how countries in the continents are adapting to climate change for example tree planting and legislation on bush burning."
+                  ]
+                },
+                {
+                  "code": "B8.5.4.1.2",
+                  "description": "Describe climate change and green economy actions.",
+                  "core_competencies": [
+                    "Critical Thinking and Problem Solving (CP)",
+                    "Communication and Collaboration (CC)",
+                    "Creativity and Innovation (CI)"
+                  ],
+                  "exemplars": [
+                    "Describe climate change adaptation measures that can be applied in the community.",
+                    "Discuss mitigation strategies that your community can adapt to reduce the effects of climate change."
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "code": "B8.5.5",
+          "name": "Understanding The Environment",
+          "content_standards": [
+            {
+              "code": "B8.5.5.1",
+              "description": "Demonstrate understanding of the differences among soils, plant roots, stems, leaves, flowers, and fruits of plants in the different environments",
+              "indicators": [
+                {
+                  "code": "B8.5.5.1.1",
+                  "description": "Discuss physical properties of soils",
+                  "core_competencies": [
+                    "Critical Thinking and Problem Solving (CP)",
+                    "Communication and Collaboration (CC)",
+                    "Creativity and Innovation (CI)"
+                  ],
+                  "exemplars": [
+                    "Collect and describe different samples of soils (sandy soil, loamy clay soil, etc.) from the school garden and the community.",
+                    "Discuss how each soil type retains water and supports the root system of plants.",
+                    "Conduct an experiment to demonstrate how different soil types retain water to support the root system of crops."
+                  ]
+                },
+                {
+                  "code": "B8.5.5.1.2",
+                  "description": "Analyse the physical properties of soils and soil water content and demonstrate their importance in crop production.",
+                  "core_competencies": [
+                    "Critical Thinking and Problem Solving (CP)",
+                    "Communication and Collaboration (CC)",
+                    "Creativity and Innovation (CI)"
+                  ],
+                  "exemplars": [
+                    "Examine and discuss the different physical properties of each soil and how these properties help support crop production.",
+                    "Observe and describe the growth of different plants on different types.",
+                    "Demonstrate how plants absorb water and nutrients from the (osmosis)."
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "code": "B8.5.6",
+          "name": "Soil as a Component of the Environment",
+          "content_standards": [
+            {
+              "code": "B8.5.6.1",
+              "description": "Recognise the different types of rocks as origin of different types of soils",
+              "indicators": [
+                {
+                  "code": "B8.5.6.1.1",
+                  "description": "Observe and describe different types of rocks origins of soils.",
+                  "core_competencies": [
+                    "Critical Thinking and Problem Solving (CP)",
+                    "Creativity and Innovation (CI)"
+                  ],
+                  "exemplars": [
+                    "Identify different labelled samples of rocks presented in the classroom/ laboratory.",
+                    "Describe the visible characteristics of each rock.",
+                    "Collect samples of rocks from around the community and label them rock identification guide and compare them with the labelled laboratory samples in Exemplar 1."
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -34,7 +34,7 @@ class AILessonCopilotView(APIView):
         current_plan_data = request.data.get('current_plan_data') or {}
 
         valid_copilot_actions = {'differentiate', 'warmup_game', 'ghana_context', 'exit_tickets'}
-        field_help_actions = {'enrich_field', 'align_nacca', 'generate_example', 'simplify', 'fix_grammar'}
+        field_help_actions = {'enrich_field', 'align_nacca', 'generate_example', 'simplify', 'fix_grammar', 'regenerate_field'}
         all_valid_actions = valid_copilot_actions | field_help_actions
 
         if action not in all_valid_actions:
@@ -60,6 +60,14 @@ class AILessonCopilotView(APIView):
                     f"Current Text: '{current_text}'\n\n"
                     "Enrich and expand this instruction or question for Ghanaian basic school learners. "
                     "Make it clear, engaging, and pedagogical. Output 1-2 concise, polished sentences."
+                )
+            elif action == 'regenerate_field':
+                prompt = (
+                    f"Section: {section_label}\n"
+                    f"Current Text: '{current_text}'\n\n"
+                    "Write a fresh alternative for this part of the teacher's lesson plan. "
+                    "Keep the same curriculum meaning, subject, and learner level; do not refer to other sections. "
+                    "Return only the replacement text, using a practical and teachable Ghanaian classroom example where appropriate."
                 )
             elif action == 'align_nacca':
                 prompt = (
@@ -107,6 +115,12 @@ class AILessonCopilotView(APIView):
                 logger.warning("Using built-in quick-help fallback for action '%s'.", action)
                 if action == 'enrich_field':
                     result_text = (current_text + " Show all work clearly and explain your answer in two sentences.") if current_text else "Explain your answer clearly using examples from daily life."
+                elif action == 'regenerate_field':
+                    result_text = (
+                        f"Revised {section_label.lower()}: {current_text}"
+                        if current_text
+                        else f"Add a clear, practical {section_label.lower()} connected to the lesson objective."
+                    )
                 elif action == 'align_nacca':
                     result_text = f"Analyze and demonstrate: {current_text}" if current_text else "Analyze the problem and evaluate your solution."
                 elif action == 'generate_example':

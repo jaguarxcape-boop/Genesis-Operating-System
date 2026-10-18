@@ -18,7 +18,9 @@ import {
   WidthType,
   BorderStyle,
   AlignmentType,
+  PageOrientation,
   ShadingType,
+  TableLayoutType,
 } from 'docx';
 
 const SHEET_ID = 'printable-lesson-note';
@@ -30,6 +32,9 @@ const BORDER_COLOR = '94A3B8'; // Slate 400
 const HEADER_BG = 'F1F5F9'; // Slate 100
 const SECTION_BG = '1E293B'; // Slate 800
 const HIGHLIGHT_BG = 'EFF6FF'; // Blue 50
+const A4_PAGE_WIDTH = 11906;
+const A4_PAGE_HEIGHT = 16838;
+const PAGE_MARGIN = 680;
 
 const CELL_BORDER = {
   style: BorderStyle.SINGLE,
@@ -47,11 +52,18 @@ const TABLE_BORDERS = {
 };
 
 const CELL_MARGINS = {
-  top: 100, // dxa (approx 5pt)
-  bottom: 100,
-  left: 140, // approx 7pt
-  right: 140,
+  top: 90,
+  bottom: 90,
+  left: 110,
+  right: 110,
 };
+
+function sheetContentWidth(sheet) {
+  const pageWidth = sheet.querySelector('.ges-activities-table')
+    ? A4_PAGE_HEIGHT
+    : A4_PAGE_WIDTH;
+  return pageWidth - PAGE_MARGIN * 2;
+}
 
 const filenamePart = (value) =>
   String(value || '')
@@ -87,14 +99,31 @@ export function buildPlanFilename({ planData, documentType, date, extension }) {
   return `${parts.join('_')}.${safeExtension}`;
 }
 
-export function printSheetAsPdf(filename) {
+export function printSheetAsPdf(filename, sheetId = 'printable-lesson-note') {
+  const sheet = document.getElementById(sheetId);
+  if (!sheet) {
+    throw new Error(`Cannot print lesson plan: document sheet "${sheetId}" was not found.`);
+  }
+
   const previousTitle = document.title;
   const printTitle = String(filename || 'GenesisOs_LearnerPlan.pdf').replace(/\.pdf$/i, '');
+  const scopedAncestors = [];
   const restoreTitle = () => {
     document.title = previousTitle;
+    document.body.classList.remove('print-document-only');
+    scopedAncestors.forEach((element) => element.classList.remove('print-document-ancestor'));
     window.removeEventListener('afterprint', restoreTitle);
   };
 
+  let ancestor = sheet.parentElement;
+  while (ancestor) {
+    ancestor.classList.add('print-document-ancestor');
+    scopedAncestors.push(ancestor);
+    if (ancestor === document.body) break;
+    ancestor = ancestor.parentElement;
+  }
+
+  document.body.classList.add('print-document-only');
   document.title = printTitle;
   window.addEventListener('afterprint', restoreTitle, { once: true });
   try {
@@ -142,6 +171,10 @@ function extractTextRuns(element, inheritedStyle = {}) {
     const tag = node.tagName.toLowerCase();
     const nextStyle = { ...style };
 
+    if ((tag === 'p' || tag === 'div') && runs.length > 0) {
+      runs.push(new TextRun({ break: 1 }));
+    }
+
     if (tag === 'b' || tag === 'strong' || node.classList.contains('font-bold')) {
       nextStyle.bold = true;
     }
@@ -171,7 +204,7 @@ function extractTextRuns(element, inheritedStyle = {}) {
 /**
  * Converts a table cell DOM element into a docx TableCell.
  */
-function convertTableCell(cellEl, isHeader = false) {
+function convertTableCell(cellEl, isHeader = false, width = undefined) {
   const colSpan = Number(cellEl.getAttribute('colspan') || 1);
   const rowSpan = Number(cellEl.getAttribute('rowspan') || 1);
   const isHighlight = cellEl.parentElement?.classList.contains('highlight-row');
@@ -242,9 +275,11 @@ function convertTableCell(cellEl, isHeader = false) {
   }
 
   return new TableCell({
+    width: width ? { size: width, type: WidthType.DXA } : undefined,
     columnSpan: colSpan > 1 ? colSpan : undefined,
     rowSpan: rowSpan > 1 ? rowSpan : undefined,
     margins: CELL_MARGINS,
+    verticalAlign: 'top',
     borders: TABLE_BORDERS,
     shading: fill ? { fill, type: ShadingType.CLEAR } : undefined,
     children,
@@ -254,25 +289,59 @@ function convertTableCell(cellEl, isHeader = false) {
 /**
  * Converts an HTML Table into a native docx Table.
  */
-function convertTable(tableEl) {
+function convertTable(tableEl, availableWidth) {
   const rows = [];
   const trElements = Array.from(tableEl.querySelectorAll('tr'));
+  const firstRowCells = Array.from(trElements[0]?.children || [])
+    .filter((cell) => ['th', 'td'].includes(cell.tagName.toLowerCase()));
+  const columnCount = Math.max(1, firstRowCells.reduce(
+    (total, cell) => total + Math.max(1, Number(cell.getAttribute('colspan') || 1)),
+    0,
+  ));
+  const declaredWidths = [];
+  firstRowCells.forEach((cell) => {
+    const span = Math.max(1, Number(cell.getAttribute('colspan') || 1));
+    const match = cell.style.width?.match(/([\d.]+)%/);
+    const share = match ? Number(match[1]) / span : null;
+    for (let index = 0; index < span; index += 1) declaredWidths.push(share);
+  });
+  const knownTotal = declaredWidths.reduce((total, width) => total + (width || 0), 0);
+  const missingCount = declaredWidths.filter((width) => !width).length;
+  const missingShare = missingCount ? Math.max(0, 100 - knownTotal) / missingCount : 0;
+  const normalizedWidths = declaredWidths.length === columnCount
+    ? declaredWidths.map((width) => width || missingShare)
+    : Array(columnCount).fill(100 / columnCount);
+  const widthTotal = normalizedWidths.reduce((total, width) => total + width, 0) || 100;
+  const columnWidths = normalizedWidths.map((width) => Math.round((width / widthTotal) * availableWidth));
+  const widthRemainder = availableWidth - columnWidths.reduce((total, width) => total + width, 0);
+  columnWidths[columnWidths.length - 1] += widthRemainder;
 
   trElements.forEach((tr) => {
     const cells = [];
+    let columnIndex = 0;
     Array.from(tr.children).forEach((cell) => {
       const tag = cell.tagName.toLowerCase();
       if (tag === 'th' || tag === 'td') {
-        cells.push(convertTableCell(cell, tag === 'th'));
+        const span = Math.max(1, Number(cell.getAttribute('colspan') || 1));
+        const cellWidth = columnWidths.slice(columnIndex, columnIndex + span)
+          .reduce((total, width) => total + width, 0);
+        cells.push(convertTableCell(cell, tag === 'th', cellWidth));
+        columnIndex += span;
       }
     });
     if (cells.length > 0) {
-      rows.push(new TableRow({ children: cells }));
+      rows.push(new TableRow({
+        children: cells,
+        cantSplit: true,
+        tableHeader: tr.parentElement?.tagName.toLowerCase() === 'thead',
+      }));
     }
   });
 
   return new Table({
     width: { size: 100, type: WidthType.PERCENTAGE },
+    columnWidths,
+    layout: TableLayoutType.FIXED,
     borders: TABLE_BORDERS,
     rows,
   });
@@ -355,9 +424,19 @@ function convertSheetToDocxChildren(sheet) {
     }
   }
 
-  // 3. Process all top-level sections in DOM order
-  // Walk through the document sheet direct sections
-  const walkNodes = Array.from(clone.children);
+  // 3. Process document content in DOM order. Tables and lesson sections often
+  // sit inside screen-only scrolling/layout wrappers, so direct children alone
+  // silently omitted them from the exported file.
+  const walkNodes = Array.from(clone.querySelectorAll(
+    '.plan-table-scroll, table, .doc-section-heading, h3, h4, .learner-delivery-section, .learner-notes-sheet, .coverage-lesson-subtitle, .notes-unavailable-notice, .doc-signoff-section, .doc-provenance-note',
+  )).filter((node) => {
+    if (node.tagName.toLowerCase() === 'table' && node.closest('.plan-table-scroll')) return false;
+    const deliverySection = node.closest('.learner-delivery-section');
+    if (deliverySection && node !== deliverySection) return false;
+    const notesSheet = node.closest('.learner-notes-sheet');
+    if (notesSheet && node !== notesSheet) return false;
+    return true;
+  });
 
   walkNodes.forEach((node) => {
     const tag = node.tagName.toLowerCase();
@@ -367,25 +446,29 @@ function convertSheetToDocxChildren(sheet) {
     // Already handled header
     if (node.classList.contains('doc-header')) return;
 
-    // Tables
-    if (tag === 'table' || node.classList.contains('ges-table')) {
-      children.push(convertTable(tag === 'table' ? node : node.querySelector('table') || node));
+    // Tables can be direct children or wrapped for horizontal scrolling.
+    if (tag === 'table' || node.classList.contains('plan-table-scroll') || node.classList.contains('ges-table')) {
+      const table = tag === 'table' ? node : node.querySelector('table');
+      if (table) children.push(convertTable(table, sheetContentWidth(sheet)));
       children.push(new Paragraph({ spacing: { after: 120 }, children: [] }));
       return;
     }
 
     // Section headings (e.g. DETAILED LEARNER NOTES, STUDY NOTES)
-    if (node.classList.contains('doc-section-heading') || tag === 'h3') {
+    if (node.classList.contains('doc-section-heading') || tag === 'h3' || tag === 'h4') {
       children.push(
         new Paragraph({
-          spacing: { before: 180, after: 80 },
+          spacing: { before: 200, after: 100 },
+          indent: { left: 120, right: 120 },
+          keepNext: true,
+          shading: { fill: SECTION_BG, type: ShadingType.CLEAR },
           children: [
             new TextRun({
               text: cleanText(node.innerText),
               bold: true,
-              size: 20,
+              size: 19,
               font: FONT_FAMILY,
-              color: '0F172A',
+              color: 'FFFFFF',
             }),
           ],
         }),
@@ -521,6 +604,14 @@ function convertSheetToDocxChildren(sheet) {
       return;
     }
 
+    if (node.classList.contains('coverage-lesson-subtitle') || node.classList.contains('notes-unavailable-notice')) {
+      children.push(new Paragraph({
+        spacing: { before: 60, after: 60 },
+        children: extractTextRuns(node, { size: 20 }),
+      }));
+      return;
+    }
+
     // Signoff / Footer
     if (node.classList.contains('doc-signoff-section') || node.classList.contains('doc-provenance-note')) {
       children.push(
@@ -602,6 +693,65 @@ function currentSheet() {
   return sheet;
 }
 
+function getPlainSheetText() {
+  const clone = currentSheet().cloneNode(true);
+  clone.querySelectorAll('.no-print, [data-editor-chrome], .plan-table-scroll-hint, button')
+    .forEach((element) => element.remove());
+  return (clone.innerText || clone.textContent || '').replace(/\n{3,}/g, '\n\n').trim();
+}
+
+function sharePreview(title, limit) {
+  const text = `${title}\n\n${getPlainSheetText()}`;
+  if (text.length <= limit) return text;
+  const suffix = '\n\n[Preview shortened. Download the DOCX to share the full plan.]';
+  return `${text.slice(0, Math.max(0, limit - suffix.length)).trimEnd()}${suffix}`;
+}
+
+async function copyPlainText(text) {
+  if (navigator.clipboard?.writeText) {
+    try {
+      await navigator.clipboard.writeText(text);
+      return;
+    } catch {
+      // Fall through to the selection-based copy used by older desktop browsers.
+    }
+  }
+
+  const input = document.createElement('textarea');
+  input.value = text;
+  input.setAttribute('readonly', '');
+  input.style.position = 'fixed';
+  input.style.opacity = '0';
+  document.body.appendChild(input);
+  input.select();
+  const copied = document.execCommand('copy');
+  input.remove();
+  if (!copied) throw new Error('This browser could not copy the document text.');
+}
+
+/** Shares a short text preview with a web app, or copies the complete document. */
+export async function shareSheetText(destination, title) {
+  if (destination === 'copy') {
+    await copyPlainText(`${title}\n\n${getPlainSheetText()}`);
+    return 'copied';
+  }
+
+  let url;
+  if (destination === 'whatsapp') {
+    url = `https://wa.me/?text=${encodeURIComponent(sharePreview(title, 2400))}`;
+  } else if (destination === 'x') {
+    url = `https://x.com/intent/tweet?text=${encodeURIComponent(sharePreview(title, 260))}`;
+  } else if (destination === 'email') {
+    const subject = encodeURIComponent(title);
+    url = `mailto:?subject=${subject}&body=${encodeURIComponent(sharePreview(title, 3500))}`;
+  } else {
+    throw new Error('That sharing option is not supported.');
+  }
+
+  window.open(url, '_blank', 'noopener,noreferrer');
+  return 'opened';
+}
+
 /**
  * Copies the sheet to clipboard with high-fidelity Word styles.
  */
@@ -631,6 +781,9 @@ async function createSheetWordFile(title, filename) {
   const sheet = currentSheet();
   const children = convertSheetToDocxChildren(sheet);
   const footer = convertSheetFooter(sheet);
+  const isWideLessonPlan = Boolean(sheet.querySelector('.ges-activities-table'));
+  const pageWidth = isWideLessonPlan ? A4_PAGE_HEIGHT : A4_PAGE_WIDTH;
+  const pageHeight = isWideLessonPlan ? A4_PAGE_WIDTH : A4_PAGE_HEIGHT;
 
   const doc = new Document({
     styles: {
@@ -648,11 +801,16 @@ async function createSheetWordFile(title, filename) {
       {
         properties: {
           page: {
+            size: {
+              width: pageWidth,
+              height: pageHeight,
+              orientation: isWideLessonPlan ? PageOrientation.LANDSCAPE : PageOrientation.PORTRAIT,
+            },
             margin: {
-              top: 680, // ~12mm
-              bottom: 680,
-              left: 680,
-              right: 680,
+              top: PAGE_MARGIN,
+              bottom: PAGE_MARGIN,
+              left: PAGE_MARGIN,
+              right: PAGE_MARGIN,
             },
           },
         },
@@ -692,8 +850,17 @@ export async function downloadSheetAsWord(title, filename) {
   downloadFile(file);
 }
 
-/** Shares the native document when supported, otherwise downloads it to attach manually. */
-export async function shareSheetAsWord(title, filename) {
+/** Shares the native document when supported, otherwise opens the share choices. */
+export async function shareSheetAsWord(title, filename, destination = 'native') {
+  if (destination !== 'native') {
+    if (destination === 'download') {
+      const file = await createSheetWordFile(title, filename);
+      downloadFile(file);
+      return 'downloaded';
+    }
+    return shareSheetText(destination, title);
+  }
+
   const file = await createSheetWordFile(title, filename);
   let fileSharingSupported = false;
   if (typeof navigator.share === 'function' && typeof navigator.canShare === 'function') {
@@ -714,6 +881,5 @@ export async function shareSheetAsWord(title, filename) {
     }
   }
 
-  downloadFile(file);
-  return 'downloaded';
+  return 'menu';
 }

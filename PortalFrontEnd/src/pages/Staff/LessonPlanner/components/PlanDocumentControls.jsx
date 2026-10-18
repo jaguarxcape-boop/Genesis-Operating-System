@@ -1,8 +1,8 @@
 import React, { useState } from 'react';
 import {
   AlertTriangle, AlignLeft, ArrowLeft, BookmarkCheck, BookOpen, Check, Copy,
-  FileDown, Globe, List, ListOrdered, Loader2, Lock, Pencil, Printer,
-  RotateCcw, Save, Share2, Sparkles, Tv, Undo2, X,
+  FileDown, Globe, List, ListOrdered, Loader2, Lock, Mail, MessageCircle,
+  Pencil, Printer, RotateCcw, Save, Send, Share2, Sparkles, Tv, Undo2, X,
 } from 'lucide-react';
 import RichText from '../RichText.jsx';
 import RichTextEditor, { RichListField } from '../RichTextEditor';
@@ -134,6 +134,40 @@ export function EditableDate({ editor, path, fallback = '', label }) {
   }
 
   return formatSheetDate(value) || '________';
+}
+
+/** A duration stays easy to scan in the document and becomes a numeric control while editing. */
+export function EditableDuration({ editor, path, fallback = '', label }) {
+  const rawValue = richHtmlToPlainText(editor.value(path, fallback)).trim();
+  const match = rawValue.match(/^(\d+)(?:\s*(?:mins?|minutes?))?$/i);
+  const minutes = match ? match[1] : '';
+
+  if (!editor.editing || !editor.canEdit(path)) {
+    return (
+      <span className="phase-duration">
+        {minutes || '—'}
+      </span>
+    );
+  }
+
+  return (
+    <label className="lesson-duration-editor">
+      <input
+        type="number"
+        min="1"
+        max="120"
+        step="1"
+        inputMode="numeric"
+        value={minutes}
+        aria-label={label}
+        onChange={(event) => {
+          const value = event.target.value;
+          editor.setValue(path, value ? `${value} mins` : '');
+        }}
+      />
+      <span>min</span>
+    </label>
+  );
 }
 
 /** The three shapes a note section can take, as a segmented control. */
@@ -443,14 +477,21 @@ export function EditorActionDock({ editor, planId, onShare, content }) {
   const busy = editor.saving;
   const [sharing, setSharing] = useState(false);
   const [shareMessage, setShareMessage] = useState('');
+  const [shareMenuOpen, setShareMenuOpen] = useState(false);
 
-  const handleShare = async () => {
+  const handleShare = async (destination = 'native') => {
     setSharing(true);
     setShareMessage('');
     try {
-      const result = await onShare();
-      if (result === 'downloaded') {
-        setShareMessage('File sharing is unavailable. The DOCX was downloaded; attach it to your message.');
+      const result = await onShare(destination);
+      if (result === 'menu') {
+        setShareMenuOpen(true);
+      } else if (result === 'copied') {
+        setShareMessage('Full document text copied. Paste it into any social app, or download the DOCX to attach the formatted plan.');
+      } else if (result === 'opened') {
+        setShareMessage('A text preview opened in the selected app. Download the DOCX to share the full formatted plan.');
+      } else if (result === 'downloaded') {
+        setShareMessage('DOCX downloaded. Attach it to a message or social post.');
       }
     } catch (error) {
       if (error?.name !== 'AbortError') {
@@ -459,6 +500,19 @@ export function EditorActionDock({ editor, planId, onShare, content }) {
     } finally {
       setSharing(false);
     }
+  };
+
+  const startShare = () => {
+    if (shareMenuOpen) {
+      setShareMenuOpen(false);
+      return;
+    }
+    if (typeof window !== 'undefined' && window.matchMedia?.('(min-width: 769px)').matches) {
+      setShareMessage('');
+      setShareMenuOpen(true);
+      return;
+    }
+    handleShare();
   };
 
   return (
@@ -490,19 +544,53 @@ export function EditorActionDock({ editor, planId, onShare, content }) {
           </>
         ) : (
           <>
+            {shareMenuOpen && (
+              <div id="editor-share-menu" className="editor-share-menu" role="group" aria-label="Share document options">
+                <div className="editor-share-menu-heading">
+                  <strong>Share this plan</strong>
+                  <button
+                    type="button"
+                    onClick={() => setShareMenuOpen(false)}
+                    aria-label="Close share options"
+                  >
+                    <X size={16} />
+                  </button>
+                </div>
+                <p>Social apps receive a text preview. Copy the full text or download the DOCX to attach the complete plan.</p>
+                <div className="editor-share-menu-actions">
+                  <button type="button" onClick={() => { setShareMenuOpen(false); handleShare('whatsapp'); }}>
+                    <MessageCircle size={16} /> WhatsApp
+                  </button>
+                  <button type="button" onClick={() => { setShareMenuOpen(false); handleShare('x'); }}>
+                    <Send size={16} /> X
+                  </button>
+                  <button type="button" onClick={() => { setShareMenuOpen(false); handleShare('email'); }}>
+                    <Mail size={16} /> Email
+                  </button>
+                  <button type="button" onClick={() => { setShareMenuOpen(false); handleShare('copy'); }}>
+                    <Copy size={16} /> Copy full text
+                  </button>
+                  <button type="button" onClick={() => { setShareMenuOpen(false); handleShare('download'); }}>
+                    <FileDown size={16} /> Download DOCX
+                  </button>
+                </div>
+              </div>
+            )}
             <button
               type="button"
-              onClick={handleShare}
+              onClick={startShare}
               className="btn-toolbar btn-toolbar--neutral"
               disabled={sharing || !onShare}
-              title="Share the plan as a DOCX file, or download it to attach manually."
+              aria-expanded={shareMenuOpen}
+              aria-controls={shareMenuOpen ? 'editor-share-menu' : undefined}
+              title="Share this plan with a social app, copy its text, or download the DOCX."
             >
               {sharing ? <Loader2 size={16} className="spin-icon" /> : <Share2 size={16} />}
               <span>{sharing ? 'Preparing...' : 'Share document'}</span>
             </button>
             <button
               type="button"
-              onClick={editor.begin}
+              onClick={() => { setShareMenuOpen(false); editor.begin(); }}
               className="btn-toolbar btn-toolbar--primary"
               disabled={!planId}
               title={planId ? 'Edit this note' : 'This note has no saved record to edit yet.'}

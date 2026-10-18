@@ -21,7 +21,6 @@ import {
   Volume2,
   VolumeX,
   Plus,
-  Minus,
   Sparkles,
   Edit3,
   HelpCircle,
@@ -163,10 +162,6 @@ export default function SmartboardPresenter({ planData, editor, onClose }) {
   const resetTimer = () => {
     setIsTimerRunning(false);
     setTimerSeconds(initialTimerSetting);
-  };
-
-  const adjustTimer = (deltaSecs) => {
-    setTimerSeconds((prev) => Math.max(0, prev + deltaSecs));
   };
 
   const formatTime = (secs) => {
@@ -1161,8 +1156,6 @@ export default function SmartboardPresenter({ planData, editor, onClose }) {
             </div>
           )}
 
-          <span className="sb-meta-tag">{currentSlideData.tag}</span>
-
           {isEditing && (
             <span className="sb-edit-badge">
               <Edit3 size={13} /> Edit Mode
@@ -1200,24 +1193,6 @@ export default function SmartboardPresenter({ planData, editor, onClose }) {
               title="Reset Timer"
             >
               <RotateCcw size={15} />
-            </button>
-
-            <button
-              type="button"
-              className="sb-timer-btn"
-              onClick={() => adjustTimer(-60)}
-              title="Subtract 1 minute"
-            >
-              <Minus size={14} />
-            </button>
-
-            <button
-              type="button"
-              className="sb-timer-btn"
-              onClick={() => adjustTimer(60)}
-              title="Add 1 minute"
-            >
-              <Plus size={14} />
             </button>
 
             <div className="sb-quick-timer-presets">

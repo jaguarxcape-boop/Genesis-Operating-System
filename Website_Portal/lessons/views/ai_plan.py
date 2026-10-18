@@ -18,6 +18,7 @@ from ..models import (
     PublicPlanFeedback,
     PublicPlanGeneration,
 )
+from ..outcomes import normalize_lesson_performance_indicators
 from ..pedagogy import build_pedagogy_directive, resolve_subject_domain
 from ..richtext import normalise_note_blocks
 from .constants import _coverage_plan_is_requested
@@ -279,6 +280,7 @@ Suggested curriculum projects: {json.dumps(indicator.projects or [], ensure_asci
                 f"   - Return ONE complete lesson per exemplar listed in the task, in curriculum order, under the 'exemplar_lessons' array.\n"
                 f"   - Each lesson covers exactly ONE exemplar, is paced to {duration_minutes} minutes, and names that exemplar verbatim in its 'exemplar' field.\n"
                 f"   - Do NOT merge, summarise away, drop or repeat any exemplar: every listed exemplar must appear once as its own complete lesson.\n"
+                f"   - Each lesson's performance_indicators must contain exactly one concise sentence beginning 'Learners can', followed by an observable, measurable action verb and specific exemplar content. Avoid abstract verbs and make the indicator achievable in {duration_minutes} minutes.\n"
             )
         else:
             lesson_scope_directive = (
@@ -298,6 +300,8 @@ Suggested curriculum projects: {json.dumps(indicator.projects or [], ensure_asci
             lesson_scope_directive += (
                 f"   - CRITICAL REQUIREMENT FOR PERFORMANCE INDICATORS: The 'performance_indicators' array in 'lesson_overview' "
                 f"MUST contain ONLY the specific, measurable performance indicator achieved in THIS {duration_minutes}-minute lesson (Lesson {lesson_number_int} of {total_lessons_int}). "
+                f"Each item MUST be exactly one concise sentence in the form 'Learners can' + one observable, measurable action verb + specific lesson content. "
+                f"Do not use abstract verbs such as understand, know, appreciate, learn or comprehend. "
                 f"Never list multiple performance indicators if Phase 2 only covers the first one. All Phase 2 activities, detailed student notes, and exercises must focus 100% on this lesson's performance indicator."
             )
 
@@ -325,6 +329,7 @@ CRITICAL ANTI-HALLUCINATION & COMPLIANCE GUARDRAILS:
    - DO NOT reproduce the Official Exemplars as the notes — those are classroom ACTIVITIES for the teacher. Explain the underlying SUBJECT CONTENT they point at in simple, factual language the learner can revise from.
    - Use short sentences and vocabulary appropriate to {level.name} learners, and ground every statement in the NaCCA content standard and indicator — do not invent facts.
    - Every field must be filled: a 2-4 sentence "introduction", a non-empty "sections" array (each with a "heading" and a "points" list of clear factual statements), "key_words" (term + simple meaning), "examples", a 3-5 sentence "summary", and at least 2 "review_questions".
+12. LESSON PERFORMANCE INDICATORS. For every lesson performance_indicators item, output exactly one concise sentence in the form "Learners can" + one observable, measurable action verb + specific lesson content. Use active Bloom's/Depth of Knowledge verbs such as identify, list, state, explain, classify, compare, calculate, construct or solve. Never use abstract verbs such as "understand", "know", "appreciate", "learn" or "comprehend" as the action. Each indicator must be achievable within this {duration_minutes}-minute lesson. Keep official NaCCA indicator descriptions separate and verbatim.
 {lesson_scope_directive}
 
 {pedagogy_directive}
@@ -554,6 +559,16 @@ Before returning your answer, verify all four of the following and correct anyth
                     stored_data = stored.plan_data or {}
                     existing_entries = stored_data.get('exemplar_lessons') or []
                     existing_ai = bool(stored_data.get('_ai_generated'))
+                elif (
+                    not self.persist
+                    and isinstance(coverage_plan_id, str)
+                    and coverage_plan_id.startswith('local_')
+                ):
+                    # Public plans live in browser storage. Carry their untouched
+                    # exemplar lessons through regeneration without treating the
+                    # browser's local ID as a database primary key.
+                    existing_entries = request.data.get('existing_exemplar_lessons')
+                    existing_ai = bool(request.data.get('existing_plan_ai_generated'))
             parsed_plan, provider = self._generate_coverage_plan(
                 indicator=indicator, exemplars=exemplars, subject=subject,
                 level=level, sub_strand=sub_strand, week_number=week_number,
@@ -778,6 +793,41 @@ Before returning your answer, verify all four of the following and correct anyth
                         'partial — these notes cover the indicator as a whole; '
                         'one note per exemplar is not available.'
                     )
+
+        if doc_type == GeneratedLessonPlan.DOC_TYPE_LESSON_PLAN:
+            try:
+                overview = parsed_plan.get('lesson_overview')
+                if isinstance(overview, dict):
+                    overview['performance_indicators'] = normalize_lesson_performance_indicators(
+                        overview.get('performance_indicators'),
+                    )
+                for day in parsed_plan.get('teaching_days', []):
+                    if isinstance(day, dict):
+                        day['performance_indicators'] = normalize_lesson_performance_indicators(
+                            day.get('performance_indicators'),
+                            maximum=4,
+                        )
+                for exemplar_lesson in parsed_plan.get('exemplar_lessons', []):
+                    if isinstance(exemplar_lesson, dict):
+                        exemplar_lesson['performance_indicators'] = normalize_lesson_performance_indicators(
+                            exemplar_lesson.get('performance_indicators'),
+                            maximum=1,
+                        )
+            except ValueError as exc:
+                logger.warning(
+                    'Generated lesson performance indicator failed validation for %s: %s',
+                    indicator.code,
+                    exc,
+                )
+                return Response(
+                    {
+                        'error': (
+                            'The generated lesson performance indicator did not meet '
+                            'the required measurable, lesson-sized format. Please retry.'
+                        ),
+                    },
+                    status=status.HTTP_502_BAD_GATEWAY,
+                )
 
         # The artifact type must travel with the payload so the viewer and the
         # saved-notes history can render the right document.
