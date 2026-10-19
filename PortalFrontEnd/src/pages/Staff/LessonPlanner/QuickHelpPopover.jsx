@@ -1,7 +1,7 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { Sparkles, Loader2, Check, RefreshCw, X, Lightbulb, Target, AlignLeft, ShieldCheck } from 'lucide-react';
 import { runCopilotAction } from '../../../api/staff/lessons';
-import { plainTextToRichHtml } from './richText';
+import { plainTextToRichHtml, richHtmlToPlainText } from './richText';
 
 const QUICK_HELP_PRESETS = [
   {
@@ -73,7 +73,7 @@ export default function QuickHelpPopover({
     setNotice('');
     try {
       const cleanText = typeof currentValue === 'string'
-        ? currentValue.replace(/<[^>]*>/g, '').trim()
+        ? richHtmlToPlainText(currentValue)
         : String(currentValue || '');
 
       const res = await runCopilotAction({
@@ -82,7 +82,10 @@ export default function QuickHelpPopover({
         section_label: sectionLabel,
       });
 
-      const rawResult = (res && res.result_text) ? res.result_text : (cleanText || 'Unable to generate suggestion.');
+      const rawResult = typeof res?.result_text === 'string' ? res.result_text.trim() : '';
+      if (!res?.success || !rawResult) {
+        throw new Error(res?.message || 'No suggestion was returned. Your text has not been changed.');
+      }
       const formattedHtml = plainTextToRichHtml(rawResult);
       setSuggestion(formattedHtml);
       if (res?.fallback_used) {
@@ -90,7 +93,7 @@ export default function QuickHelpPopover({
       }
     } catch (err) {
       console.error('Quick help request failed:', err);
-      setNotice('Quick Assist could not connect just now. Your text is safe and unchanged. Check your connection, then try again.');
+      setNotice(err?.message || 'Quick Assist could not connect just now. Your text is safe and unchanged. Try again.');
     } finally {
       setLoading(false);
     }
@@ -130,6 +133,12 @@ export default function QuickHelpPopover({
 
           {!suggestion && <p className="qh-intro">Choose a helpful change for this part of your plan.</p>}
 
+          {notice && (
+            <div className="qh-notice" role="status">
+              {notice}
+            </div>
+          )}
+
           {!suggestion && !loading && (
             <div className="qh-action-list">
               {QUICK_HELP_PRESETS.map((preset) => {
@@ -151,12 +160,6 @@ export default function QuickHelpPopover({
                   </button>
                 );
               })}
-            </div>
-          )}
-
-          {notice && (
-            <div className="qh-notice" role="status">
-              {notice}
             </div>
           )}
 

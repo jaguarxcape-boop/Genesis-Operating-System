@@ -2759,16 +2759,13 @@ class AILessonCopilotViewTests(TestCase):
         data = res.json()
         self.assertTrue(data['success'])
 
-    def test_copilot_exit_tickets_action(self):
+    def test_copilot_rejects_removed_exit_tickets_action(self):
         res = self.client.post('/api/lessons/copilot/', {
             'action': 'exit_tickets',
             'indicator_code': 'B5.1.1.1.1'
         }, format='json')
-        self.assertEqual(res.status_code, 200)
-        data = res.json()
-        self.assertTrue(data['success'])
-        questions = data['updated_plan_data']['phases']['phase_3_reflection']['formative_assessment_questions']
-        self.assertEqual(len(questions), 3)
+        self.assertEqual(res.status_code, 400)
+        self.assertIn('Invalid copilot action', res.json()['error'])
 
     def test_copilot_quick_help_enrich_action(self):
         res = self.client.post('/api/lessons/copilot/', {
@@ -2776,13 +2773,65 @@ class AILessonCopilotViewTests(TestCase):
             'current_text': 'Write a short explanation.',
             'section_label': 'Take-Home Assignment 1'
         }, format='json')
-        self.assertEqual(res.status_code, 200)
+        self.assertEqual(res.status_code, 503)
         data = res.json()
-        self.assertTrue(data['success'])
-        self.assertIn('result_text', data)
-        self.assertTrue(len(data['result_text']) > 0)
-        self.assertTrue(data['fallback_used'])
-        self.assertIn('temporarily unavailable', data['message'])
+        self.assertFalse(data['success'])
+        self.assertIn('has not been changed', data['detail'])
+
+    def test_all_quick_help_actions_return_ai_suggestions(self):
+        actions = (
+            'regenerate_field', 'enrich_field', 'align_nacca',
+            'generate_example', 'simplify', 'fix_grammar',
+        )
+        with patch(
+            'lessons.views.copilot.AIService.generate_chat_json',
+            return_value=({'result_text': 'Learners can compare two local water sources.'}, None, 'openrouter'),
+        ) as generate:
+            for action in actions:
+                with self.subTest(action=action):
+                    response = self.client.post('/api/lessons/copilot/', {
+                        'action': action,
+                        'current_text': 'Compare two water sources.',
+                        'section_label': 'Learner activity',
+                    }, format='json')
+                    self.assertEqual(response.status_code, 200)
+                    data = response.json()
+                    self.assertTrue(data['success'])
+                    self.assertEqual(data['action'], action)
+                    self.assertEqual(data['result_text'], 'Learners can compare two local water sources.')
+                    self.assertFalse(data['fallback_used'])
+                    self.assertIn(f'Action: {action}', generate.call_args.kwargs['prompt'])
+
+    def test_quick_help_is_available_without_a_portal_login(self):
+        anon_client = APIClient(HTTP_HOST='copilot-test.genesisengine.org')
+        with patch(
+            'lessons.views.copilot.AIService.generate_chat_json',
+            return_value=({'result_text': 'A clear sample question.'}, None, 'openrouter'),
+        ):
+            response = anon_client.post('/api/lessons/copilot/', {
+                'action': 'generate_example',
+                'current_text': 'Local water sources',
+                'section_label': 'Class exercise',
+            }, format='json')
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.json()['result_text'], 'A clear sample question.')
+
+    def test_all_quick_help_actions_fail_without_fabricating_suggestions(self):
+        actions = (
+            'regenerate_field', 'enrich_field', 'align_nacca',
+            'generate_example', 'simplify', 'fix_grammar',
+        )
+        for action in actions:
+            with self.subTest(action=action):
+                response = self.client.post('/api/lessons/copilot/', {
+                    'action': action,
+                    'current_text': 'Original teacher text.',
+                    'section_label': 'Learner activity',
+                }, format='json')
+                self.assertEqual(response.status_code, 503)
+                self.assertFalse(response.json()['success'])
+                self.assertIn('has not been changed', response.json()['detail'])
 
     def test_copilot_fallback_is_disclosed(self):
         response = self.client.post('/api/lessons/copilot/', {

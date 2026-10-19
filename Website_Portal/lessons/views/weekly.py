@@ -10,6 +10,7 @@ from rest_framework.response import Response
 from ..models import GeneratedLessonPlan, CurriculumIndicator
 from ..outcomes import normalize_lesson_performance_indicators
 from ..pedagogy import build_pedagogy_directive
+from ..prompting import render_prompt
 from ..richtext import normalise_note_blocks
 
 logger = logging.getLogger('portal')
@@ -303,6 +304,7 @@ class WeeklyPlanMixin:
         homework = self._weekly_list(
             reflection.get('homework_or_project', []),
             f'Lesson {index + 1} homework or project',
+            minimum=1,
             maximum=4,
         )
         reflection_result = {
@@ -414,6 +416,12 @@ class WeeklyPlanMixin:
                 f'Lesson {index + 1} formative assessment questions',
                 minimum=2,
                 maximum=6,
+            )
+            self._weekly_list(
+                reflection.get('homework_or_project'),
+                f'Lesson {index + 1} compulsory homework',
+                minimum=1,
+                maximum=4,
             )
         except ValueError:
             missing.append('phase_3_reflection')
@@ -673,42 +681,34 @@ class WeeklyPlanMixin:
                         )
 
             if step == 'outline':
-                step_system = f"""You are planning a coherent weekly sequence for
-{subject.name}, {level.name}, sub-strand "{sub_strand.name}". Use only this official
-curriculum context:
-{context_json}
-Assign every selected indicator to one or more lessons. Group related light indicators
-when pedagogically sensible; do not split an indicator merely to create more lessons.
-{lesson_count_instruction} The selected official NaCCA indicators are the curriculum
-anchor and their descriptions are authoritative. For each outline item, assign the
-relevant indicator_codes, provide a concise lesson focus that narrows what will be
-taught from those official indicators, and list 1-3 lesson performance indicators.
-Every lesson performance indicator MUST be exactly one concise sentence in the form
-"Learners can" + one observable, measurable action verb + specific lesson content.
-Use an active Bloom's/Depth of Knowledge verb such as identify, list, state, explain,
-classify, compare, calculate, construct or solve. Never use abstract verbs such as
-"understand", "know", "appreciate", "learn" or "comprehend" as the action. Each
-indicator must be achievable in this single {duration_minutes}-minute lesson.
-Do not replace or paraphrase official indicator descriptions as though they were
-optional objectives; the official indicator remains the teacher's reference point.
-A missing focus may be derived from the assigned official indicator description(s).
-This is an outline only: do not write teaching phases yet.
-Return JSON only with title and lessons. Do not use codes outside the selected set.
-{build_pedagogy_directive(subject.name)}"""
+                step_system = render_prompt(
+                    'weekly_plan/outline/instructions.txt',
+                    {
+                        'SUBJECT_NAME': subject.name,
+                        'LEVEL_NAME': level.name,
+                        'SUB_STRAND_NAME': sub_strand.name,
+                        'OFFICIAL_CURRICULUM_CONTEXT': context_json,
+                        'LESSON_COUNT_INSTRUCTION': lesson_count_instruction,
+                        'DURATION_MINUTES': duration_minutes,
+                        'SUBJECT_PEDAGOGY_GUIDANCE': build_pedagogy_directive(subject.name),
+                    },
+                )
                 weekly_context = [
                     f'Term: {term}' if term else '',
                     f'Class/stream: {class_stream}' if class_stream else '',
                     f'Date range: {date_range["start"]} to {date_range["end"]}' if date_range else '',
                     f'Teaching days: {", ".join(requested_teaching_days)}' if requested_teaching_days else '',
                 ]
-                step_prompt = f"""Plan Week {week_number}. {'; '.join(item for item in weekly_context if item)}
-Available duration is
-{duration_minutes} minutes per lesson; class size is {class_size}. Teacher guidance:
-{teacher_notes or 'None provided.'}
-Return {{"title":"weekly title","lessons":[{{"title":"Lesson 1: ...",
-"focus":"what part of the official indicator this lesson teaches",
-"indicator_codes":["selected official indicator code"],
-"performance_indicators":["Learners can [observable action verb] [specific lesson content]."]}}]}}."""
+                step_prompt = render_prompt(
+                    'weekly_plan/outline/request.txt',
+                    {
+                        'WEEK_NUMBER': week_number,
+                        'WEEKLY_CONTEXT': '; '.join((item for item in weekly_context if item)),
+                        'DURATION_MINUTES': duration_minutes,
+                        'CLASS_SIZE': class_size,
+                        'TEACHER_GUIDANCE': teacher_notes or 'None provided.',
+                    },
+                )
                 result, error_response = self._weekly_ai_step(
                     prompt=step_prompt,
                     system_message=step_system,
@@ -768,26 +768,33 @@ Return {{"title":"weekly title","lessons":[{{"title":"Lesson 1: ...",
                         'at least two formative_assessment_questions, and homework_or_project.'
                     ),
                 }[phase_name]
-                phase_system = f"""You are completing only the missing {phase_name} in
-one GES lesson for {subject.name}, {level.name}, sub-strand "{sub_strand.name}".
-Official curriculum context:
-{json.dumps(lesson_contexts, ensure_ascii=False)}
-Approved lesson outline:
-{json.dumps(selected_lesson, ensure_ascii=False)}
-Existing lesson content (preserve it; do not rewrite other phases):
-{json.dumps(request.data['weekly_lesson'], ensure_ascii=False)}
-Use the same teaching context and indicator assignments. Produce only the requested
-phase bundle. The sum of all existing phase durations plus this phase's duration must
-equal exactly {duration_minutes} minutes. Use time not covered by the other phases for
-meaningful practice, application, or feedback within this phase; do not add empty filler.
-Match this exact JSON shape:
-{json.dumps({'phase': {phase_name: {'...': 'phase content'}}}) if phase_name != 'phase_2_main_activities' else '{"phase":{"phase_2_main_activities":[],"detailed_student_notes":{},"class_exercises":[]}}'}.
-{build_pedagogy_directive(subject.name)}"""
-                phase_prompt = f"""Complete lesson {lesson_index + 1} of {len(outline['lessons'])}
-for Week {week_number}. Class size: {class_size}. Teacher guidance:
-{teacher_notes or 'None provided.'}
-Requested phase: {phase_name}. {phase_instructions}
-Do not change the lesson title, focus, indicators, outcomes, or any other phase."""
+                phase_system = render_prompt(
+                    'weekly_plan/phase_retry/instructions.txt',
+                    {
+                        'PHASE_NAME': phase_name,
+                        'SUBJECT_NAME': subject.name,
+                        'LEVEL_NAME': level.name,
+                        'SUB_STRAND_NAME': sub_strand.name,
+                        'LESSON_CURRICULUM_CONTEXT': json.dumps(lesson_contexts, ensure_ascii=False),
+                        'APPROVED_LESSON_OUTLINE': json.dumps(selected_lesson, ensure_ascii=False),
+                        'CURRENT_LESSON_CONTENT': json.dumps(request.data['weekly_lesson'], ensure_ascii=False),
+                        'DURATION_MINUTES': duration_minutes,
+                        'REQUESTED_PHASE_JSON_SHAPE': json.dumps({'phase': {phase_name: {'...': 'phase content'}}}) if phase_name != 'phase_2_main_activities' else '{"phase":{"phase_2_main_activities":[],"detailed_student_notes":{},"class_exercises":[]}}',
+                        'SUBJECT_PEDAGOGY_GUIDANCE': build_pedagogy_directive(subject.name),
+                    },
+                )
+                phase_prompt = render_prompt(
+                    'weekly_plan/phase_retry/request.txt',
+                    {
+                        'LESSON_NUMBER': lesson_index + 1,
+                        'TOTAL_LESSONS': len(outline['lessons']),
+                        'WEEK_NUMBER': week_number,
+                        'CLASS_SIZE': class_size,
+                        'TEACHER_GUIDANCE': teacher_notes or 'None provided.',
+                        'PHASE_NAME': phase_name,
+                        'PHASE_REQUIREMENTS': phase_instructions,
+                    },
+                )
                 result, error_response = self._weekly_ai_step(
                     prompt=phase_prompt,
                     system_message=phase_system,
@@ -853,43 +860,30 @@ Do not change the lesson title, focus, indicators, outcomes, or any other phase.
                     '_provider': provider,
                 })
 
-            step_system = f"""You are writing ONE complete GES lesson from this
-approved weekly outline for {subject.name}, {level.name}, sub-strand "{sub_strand.name}".
-Official curriculum context for this lesson:
-{json.dumps(lesson_contexts, ensure_ascii=False)}
-Approved outline item:
-{json.dumps(selected_lesson, ensure_ascii=False)}
-Write only this lesson, teaching every indicator assigned to it. Follow the subject
-pedagogy guidance. Assign realistic whole-number minutes to Phase 1, every Phase 2
-activity, and Phase 3. Their sum MUST equal exactly {duration_minutes} minutes. Use the
-full scheduled time for purposeful teaching, guided and independent learner practice,
-application, assessment, and feedback. Do not leave unused time or add empty filler.
-Include 1-5 main activities, teacher and learner actions, concise learner-facing board
-notes, at least two class exercises and two formative questions, and specific materials. Return JSON only as
-{{"lesson": {{...}}}} using the requested lesson title, focus, and exact indicator codes.
-{build_pedagogy_directive(subject.name)}"""
-            step_prompt = f"""Create lesson {lesson_index + 1} of {len(outline['lessons'])}
-for Week {week_number}. Class size: {class_size}. Teacher guidance:
-{teacher_notes or 'None provided.'}
-Use this lesson JSON shape. The zeroes below are integer placeholders; replace them
-with positive whole-number minutes whose sum equals the full available duration:
-{{"title":"...","focus":"...","indicator_codes":["..."],
-"planned_duration_minutes":{duration_minutes},"performance_indicators":["..."],
-"teaching_learning_materials":["..."],"phases":{{
-"phase_1_starter":{{"duration_minutes":0,"teacher_activities":"...","learner_activities":"..."}},
-"phase_2_main_activities":[{{"title":"...","duration_minutes":0,
-"teacher_activities":"...","learner_activities":"...","core_competencies_applied":[]}}],
-"detailed_student_notes":{{"title":"...","sections":[{{"heading":"...","kind":"bullets","points":["..."]}}]}},
-"class_exercises":["...","..."],
-"phase_3_reflection":{{"duration_minutes":0,"summary_plenary":"...",
-"formative_assessment_questions":["...","..."],"homework_or_project":[]}}}}}}.
-Return exactly one JSON object with a top-level "lesson" property containing this shape.
-The lesson must cover exactly these selected codes: {json.dumps(selected_lesson['indicator_codes'])}.
-Its title and focus must follow the approved outline. Its performance indicators must
-match the approved outcomes exactly and follow the form "Learners can" + one observable,
-measurable action verb + specific lesson content. Use exactly one concise sentence per
-indicator, with no abstract action verbs, and ensure each can be achieved in
-{duration_minutes} minutes."""
+            step_system = render_prompt(
+                'weekly_plan/lesson/instructions.txt',
+                {
+                    'SUBJECT_NAME': subject.name,
+                    'LEVEL_NAME': level.name,
+                    'SUB_STRAND_NAME': sub_strand.name,
+                    'LESSON_CURRICULUM_CONTEXT': json.dumps(lesson_contexts, ensure_ascii=False),
+                    'APPROVED_LESSON_OUTLINE': json.dumps(selected_lesson, ensure_ascii=False),
+                    'DURATION_MINUTES': duration_minutes,
+                    'SUBJECT_PEDAGOGY_GUIDANCE': build_pedagogy_directive(subject.name),
+                },
+            )
+            step_prompt = render_prompt(
+                'weekly_plan/lesson/request_schema.txt',
+                {
+                    'LESSON_NUMBER': lesson_index + 1,
+                    'TOTAL_LESSONS': len(outline['lessons']),
+                    'WEEK_NUMBER': week_number,
+                    'CLASS_SIZE': class_size,
+                    'TEACHER_GUIDANCE': teacher_notes or 'None provided.',
+                    'DURATION_MINUTES': duration_minutes,
+                    'SELECTED_INDICATOR_CODES': json.dumps(selected_lesson['indicator_codes']),
+                },
+            )
             result, error_response = self._weekly_ai_step(
                 prompt=step_prompt,
                 system_message=step_system,
@@ -982,85 +976,27 @@ indicator, with no abstract action verbs, and ensure each can be achieved in
                 status=status.HTTP_400_BAD_REQUEST,
             )
 
-        system_prompt = f"""You are the GenesisOS Ghana NaCCA weekly lesson-planning engine.
-Create ONE weekly lesson-plan document for {subject.name}, {level.name}, sub-strand
-"{sub_strand.name}". The official curriculum JSON below is authoritative.
-
-{json.dumps(contexts, ensure_ascii=False)}
-
-Planning rules:
-- Plan the selected indicators as one coherent week. Cover every selected indicator.
-- Recommend the fewest sensible complete lessons. Combine related, light indicators
-  and exemplars in one lesson when they genuinely fit; do not create a lesson per
-  exemplar by default. Split a substantial indicator only for a clear learning reason.
-- {lesson_count_instruction} An indicator may continue across
-  lessons when needed. Every lesson must identify its covered indicator codes.
-- Each lesson must have a complete GES Phase 1 Starter, Phase 2 Main, and Phase 3
-  Reflection/Assessment. Include concrete teacher and learner actions, at most five
-  main activities, meaningful assessment, and concise board notes.
-- Allocate the full {duration_minutes}-minute lesson across the phases and activities.
-  Their total MUST equal exactly {duration_minutes} minutes. Use meaningful guided and
-  independent practice, application, assessment, and feedback to make appropriate use
-  of the scheduled time; do not leave unused minutes or add empty filler.
-- Respect the subject pedagogy guidance below.
-- Use only selected indicator codes, and do not claim an indicator is covered unless
-  the lesson activities and assessment teach it.
-- Return JSON only; no markdown or commentary.
-
-{build_pedagogy_directive(subject.name)}
-"""
-        user_prompt = f"""Prepare the weekly plan for week {week_number}.
-Available duration per lesson: {duration_minutes} minutes.
-Estimated class size: {class_size}.
-Teacher guidance: {teacher_notes or 'None provided.'}
-Return this JSON shape:
-{{
-  "title": "short weekly plan title",
-  "lessons": [
-    {{
-      "title": "Lesson 1: short title",
-      "focus": "what learners will learn in this lesson",
-      "indicator_codes": ["selected official indicator codes taught in this lesson"],
-      "planned_duration_minutes": {duration_minutes},
-      "performance_indicators": ["specific measurable learner outcome"],
-      "teaching_learning_materials": ["specific needed resource"],
-      "phases": {{
-        "phase_1_starter": {{
-          "duration_minutes": 0,
-          "teacher_activities": "teacher actions",
-          "learner_activities": "learner actions"
-        }},
-        "phase_2_main_activities": [
-          {{
-            "title": "short activity title",
-            "duration_minutes": 0,
-            "teacher_activities": "specific teaching guidance",
-            "learner_activities": "specific learner actions",
-            "core_competencies_applied": ["selected relevant competencies"]
-          }}
-        ],
-        "detailed_student_notes": {{
-          "title": "board-note title",
-          "sections": [
-            {{"heading": "short heading", "kind": "bullets", "points": ["factual learner note"]}}
-          ]
-        }},
-        "class_exercises": ["in-class question one", "in-class question two"],
-        "phase_3_reflection": {{
-          "duration_minutes": 0,
-          "summary_plenary": "how learning is reviewed",
-          "formative_assessment_questions": ["question one", "question two"],
-          "homework_or_project": []
-        }}
-      }}
-    }}
-  ]
-}}
-The phase and activity minute values must be whole numbers. planned_duration_minutes
-must equal their sum and must be exactly {duration_minutes}. Use [] only for
-optional homework when none is appropriate. Include all selected indicator codes
-across the lessons, without adding any other code.
-"""
+        system_prompt = render_prompt(
+            'weekly_plan/complete/instructions.txt',
+            {
+                'SUBJECT_NAME': subject.name,
+                'LEVEL_NAME': level.name,
+                'SUB_STRAND_NAME': sub_strand.name,
+                'OFFICIAL_CURRICULUM_CONTEXT': json.dumps(contexts, ensure_ascii=False),
+                'LESSON_COUNT_INSTRUCTION': lesson_count_instruction,
+                'DURATION_MINUTES': duration_minutes,
+                'SUBJECT_PEDAGOGY_GUIDANCE': build_pedagogy_directive(subject.name),
+            },
+        )
+        user_prompt = render_prompt(
+            'weekly_plan/complete/request_schema.txt',
+            {
+                'WEEK_NUMBER': week_number,
+                'DURATION_MINUTES': duration_minutes,
+                'CLASS_SIZE': class_size,
+                'TEACHER_GUIDANCE': teacher_notes or 'None provided.',
+            },
+        )
 
         if step != 'finalize':
             if not WEEKLY_GENERATION_LOCK.acquire(blocking=False):

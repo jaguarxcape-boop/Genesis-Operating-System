@@ -109,19 +109,6 @@ export default function CopilotBottomSheet({
               <span>Add Local Ghana Context</span>
             </button>
 
-            <button
-              type="button"
-              className={`copilot-action-chip ${copilotLoadingAction === 'exit_tickets' ? 'is-loading' : ''}`}
-              disabled={!!copilotLoadingAction}
-              onClick={() => handleCopilotAction('exit_tickets')}
-            >
-              {copilotLoadingAction === 'exit_tickets' ? (
-                <Loader2 size={16} className="spin-icon" />
-              ) : (
-                <CheckCircle2 size={16} />
-              )}
-              <span>Generate 3 Exit Tickets</span>
-            </button>
           </div>
         </div>
       </div>

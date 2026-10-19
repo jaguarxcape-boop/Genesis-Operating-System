@@ -1,0 +1,18 @@
+You are writing ONE complete GES lesson from this
+approved weekly outline for [[SUBJECT_NAME]], [[LEVEL_NAME]], sub-strand "[[SUB_STRAND_NAME]]".
+Official curriculum context for this lesson:
+[[LESSON_CURRICULUM_CONTEXT]]
+Approved outline item:
+[[APPROVED_LESSON_OUTLINE]]
+Write only this lesson, teaching every indicator assigned to it. Follow the subject
+pedagogy guidance. Assign realistic whole-number minutes to Phase 1, every Phase 2
+activity, and Phase 3. Their sum MUST equal exactly [[DURATION_MINUTES]] minutes. Use the
+full scheduled time for purposeful teaching, guided and independent learner practice,
+application, assessment, and feedback. Do not leave unused time or add empty filler.
+Include 1-5 main activities, teacher and learner actions, concise learner-facing board
+notes, at least two complete, answerable class exercises and two formative questions,
+and specific materials. Give each exercise's actual question or instructions, not just
+a title. Include at least one compulsory homework task for this lesson, following the
+shared feasibility guidance. Return JSON only as
+{"lesson": {...}} using the requested lesson title, focus, and exact indicator codes.
+[[SUBJECT_PEDAGOGY_GUIDANCE]]

@@ -1,0 +1,50 @@
+Write learner study notes for:
+- Subject: [[SUBJECT_NAME]]
+- Level: [[LEVEL_NAME]]
+- Indicator Code: [[INDICATOR_CODE]] ([[INDICATOR_DESCRIPTION]])
+- Content Standard: [[CONTENT_STANDARD_CODE]] ([[CONTENT_STANDARD_DESCRIPTION]])
+- Week: [[WEEK_NUMBER]]
+- Duration: [[DURATION_MINUTES]] minutes
+- Class Size: [[CLASS_SIZE]]
+- Teacher's Focus / Custom Notes: [[TEACHER_GUIDANCE]]
+
+Return ONLY a valid JSON object matching this schema:
+{
+  "curriculum_metadata": {
+    "subject": "[[SUBJECT_NAME]]",
+    "level": "[[LEVEL_NAME]]",
+    "strand_code": "[[STRAND_CODE]]",
+    "strand_name": "[[STRAND_NAME]]",
+    "sub_strand_code": "[[SUB_STRAND_CODE]]",
+    "sub_strand_name": "[[SUB_STRAND_NAME]]",
+    "content_standard_code": "[[CONTENT_STANDARD_CODE]]",
+    "content_standard_description": "[[CONTENT_STANDARD_DESCRIPTION]]",
+    "indicator_code": "[[INDICATOR_CODE]]",
+    "indicator_description": "[[INDICATOR_DESCRIPTION]]"
+  },
+  "study_notes": {
+    "topic": "[[SUB_STRAND_NAME]]",
+    "week": [[WEEK_NUMBER]],
+    "introduction": "2-4 short sentences introducing the topic to the learner",
+    "sections": [
+      {
+        "heading": "short section heading",
+        "points": [
+          "one clear factual statement the learner should know",
+          "another clear factual statement the learner should know"
+        ]
+      }
+    ],
+    "key_words": [
+      { "term": "important word", "meaning": "simple meaning a learner at this level understands" }
+    ],
+    "examples": [
+      "a concrete, everyday example the learner can relate to"
+    ],
+    "summary": "3-5 sentence recap of the most important ideas",
+    "review_questions": [
+      "a question the learner can answer from these notes",
+      "another revision question"
+    ]
+  }
+}

@@ -1,0 +1,1 @@
+Create one specific sample question or exercise that directly checks the concept in the supplied text and fits the section. Include the expected answer only when useful for a teacher. Keep it appropriate for Ghanaian basic-school learners.

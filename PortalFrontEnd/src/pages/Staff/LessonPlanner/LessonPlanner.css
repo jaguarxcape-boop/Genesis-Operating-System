@@ -4454,7 +4454,8 @@ td:nth-child(3) .activity-action-item::before {
   }
 
   .lesson-planner-page {
-    padding-bottom: 70px; /* space for sticky mobile bottom nav */
+    /* Keep the final content clear of the nav and the device home-indicator area. */
+    padding-bottom: calc(70px + env(safe-area-inset-bottom, 0px));
   }
 
   .mobile-bottom-nav {

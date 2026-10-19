@@ -1,0 +1,8 @@
+Plan Week [[WEEK_NUMBER]]. [[WEEKLY_CONTEXT]]
+Available duration is
+[[DURATION_MINUTES]] minutes per lesson; class size is [[CLASS_SIZE]]. Teacher guidance:
+[[TEACHER_GUIDANCE]]
+Return {"title":"weekly title","lessons":[{"title":"Lesson 1: ...",
+"focus":"what part of the official indicator this lesson teaches",
+"indicator_codes":["selected official indicator code"],
+"performance_indicators":["Learners can [observable action verb] [specific lesson content]."]}]}.

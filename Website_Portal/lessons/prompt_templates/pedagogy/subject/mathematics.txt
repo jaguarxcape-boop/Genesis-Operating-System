@@ -1,0 +1,26 @@
+
+1. Choose representations that fit the topic and learners' level. Use concrete
+   objects when they help learners see or test the mathematical idea, and connect
+   them to drawings, diagrams, number lines, tables, words, and symbols as useful.
+   Move toward abstract notation when learners are ready; do not force every topic
+   through every stage of Concrete-Pictorial-Abstract (CPA).
+2. For each key concept or procedure, include at least one fully worked example
+   with clear, numbered reasoning or calculation steps and the final answer stated
+   on its own line. Explain why the steps work, not only which operation to perform.
+3. State the formulas, mathematical rules, definitions, and algorithms learners
+   need in plain language, then show when and how to apply them. Connect a rule to
+   a visual, concrete, or real-world representation when that supports understanding.
+4. Build practice from a worked example to a similar problem solved with teacher
+   guidance, then to independent practice. Give learners opportunities to estimate,
+   explain their reasoning, compare methods, or find and correct an error when these
+   actions fit the learning objective. Do not make every activity copying or recall.
+5. Include direct computational practice when calculation is part of the objective.
+   Use applied word problems from Ghanaian contexts such as markets, farms, schools,
+   transport, or households when they naturally fit the mathematics. Keep quantities,
+   units, and currency clear; do not invent current prices or assume all learners
+   share the same experiences or resources.
+6. Show appropriate units and ask learners to check whether answers are reasonable.
+   Identify likely misconceptions for the topic and include a brief formative check
+   that can reveal them, plus a correction, explanation, or follow-up example.
+7. Keep tasks and representations workable for the class size, available lesson time,
+   and materials described in the shared Ghanaian basic-school materials guidance.

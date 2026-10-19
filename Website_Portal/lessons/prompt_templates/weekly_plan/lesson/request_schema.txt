@@ -1,0 +1,22 @@
+Create lesson [[LESSON_NUMBER]] of [[TOTAL_LESSONS]]
+for Week [[WEEK_NUMBER]]. Class size: [[CLASS_SIZE]]. Teacher guidance:
+[[TEACHER_GUIDANCE]]
+Use this lesson JSON shape. The zeroes below are integer placeholders; replace them
+with positive whole-number minutes whose sum equals the full available duration:
+{"title":"...","focus":"...","indicator_codes":["..."],
+"planned_duration_minutes":[[DURATION_MINUTES]],"performance_indicators":["..."],
+"teaching_learning_materials":["..."],"phases":{
+"phase_1_starter":{"duration_minutes":0,"teacher_activities":"...","learner_activities":"..."},
+"phase_2_main_activities":[{"title":"...","duration_minutes":0,
+"teacher_activities":"...","learner_activities":"...","core_competencies_applied":[]}],
+"detailed_student_notes":{"title":"...","sections":[{"heading":"...","kind":"bullets","points":["..."]}]},
+"class_exercises":["complete learner-facing question or task 1, answerable in an exercise book","complete learner-facing question or task 2, with enough information to answer"],
+"phase_3_reflection":{"duration_minutes":0,"summary_plenary":"...",
+"formative_assessment_questions":["...","..."],"homework_or_project":["required short, clear, independently doable homework question or task linked to this lesson"]}}}.
+Return exactly one JSON object with a top-level "lesson" property containing this shape.
+The lesson must cover exactly these selected codes: [[SELECTED_INDICATOR_CODES]].
+Its title and focus must follow the approved outline. Its performance indicators must
+match the approved outcomes exactly and follow the form "Learners can" + one observable,
+measurable action verb + specific lesson content. Use exactly one concise sentence per
+indicator, with no abstract action verbs, and ensure each can be achieved in
+[[DURATION_MINUTES]] minutes.

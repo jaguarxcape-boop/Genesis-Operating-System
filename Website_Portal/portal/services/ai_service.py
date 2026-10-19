@@ -56,16 +56,15 @@ class AIService:
 	DEFAULT_OPENROUTER_MODEL = 'openai/gpt-oss-20b'
 	DEFAULT_TIMEOUT = 90
 
-	# A generation runs INSIDE the gunicorn worker, so it has to finish before
-	# that worker's own timeout. Three attempts per provider at 90s each across
-	# NVIDIA + Gemini is a ~9 minute worst case, while Render starts gunicorn with
-	# `--timeout 120`: the request then outlives its worker, gunicorn aborts it
-	# ("Worker (pid) was sent SIGKILL! Perhaps out of memory?"), boots a second
-	# copy of the app beside the dying one, and the 512MB instance is what pays
-	# for that. The whole provider walk is therefore capped by ONE wall-clock
-	# budget, after which the caller serves the offline template instead of being
-	# killed mid-call. Override with AI_GENERATION_BUDGET_SECONDS.
-	GENERATION_BUDGET = max(5.0, _env_seconds('AI_GENERATION_BUDGET_SECONDS', 480.0))
+	# A generation runs inside a Gunicorn request worker. Keep the whole provider
+	# walk below the configured 180s worker timeout, leaving time for response
+	# parsing and cleanup. The cap also applies when the environment variable is
+	# set too high, so deployment configuration cannot accidentally reintroduce
+	# worker timeouts. A failed walk can then use the caller's offline fallback.
+	GENERATION_BUDGET = max(
+		5.0,
+		min(_env_seconds('AI_GENERATION_BUDGET_SECONDS', 150.0), 150.0),
+	)
 	# Verified callable for the GenesisOS NVIDIA account. The previous default
 	# (llama-3.1-nemotron-ultra-253b-v1) is listed in /v1/models but 404s, and
 	# llama-3.3-nemotron-super-49b-v1 / meta llama-3.1-8b hit end of life on

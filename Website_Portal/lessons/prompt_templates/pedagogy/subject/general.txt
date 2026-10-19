@@ -1,0 +1,5 @@
+
+1. State definitions, facts and key terms explicitly before elaborating on them.
+2. Where the subject has procedures, present them as numbered steps; where it
+   has rules, state them; where it has examples, give them.
+3. Keep every statement grounded in the authoritative NaCCA context provided.

@@ -109,5 +109,15 @@ export async function fetchSavedLessonPlans() {
  * @returns {Promise<object>} - { success, action, copilot_result, updated_plan_data }
  */
 export async function runCopilotAction(payload) {
-  return await apiPost('/lessons/copilot/', payload, { timeoutMs: 90000 });
+  const quickHelpActions = new Set([
+    'regenerate_field', 'enrich_field', 'align_nacca',
+    'generate_example', 'simplify', 'fix_grammar',
+  ]);
+  return await apiPost('/lessons/copilot/', payload, {
+    timeoutMs: 165000,
+    // Field suggestions are not saved to a school record. Keep them usable in
+    // the public planner without sending an expired portal token or triggering
+    // the shared client's login redirect.
+    skipAuth: quickHelpActions.has(payload?.action),
+  });
 }

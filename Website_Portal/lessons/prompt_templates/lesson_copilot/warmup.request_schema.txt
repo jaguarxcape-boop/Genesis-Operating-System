@@ -1,0 +1,12 @@
+[[NACCA_CONTEXT]]
+Generate an interactive, 5-minute Phase 1 starter warmup game suitable for Ghanaian basic school learners.
+Return ONLY a JSON object matching this section schema:
+{
+  "heading": "5-Minute Starter Game: [Creative Game Title]",
+  "kind": "steps",
+  "points": [
+    "<b>Step 1 (Setup):</b> Explain game objective clearly to learners.",
+    "<b>Step 2 (Gameplay):</b> Learners engage in pair or group rapid response...",
+    "<b>Step 3 (Debrief):</b> Connect the game outcome directly to today's learning indicator."
+  ]
+}

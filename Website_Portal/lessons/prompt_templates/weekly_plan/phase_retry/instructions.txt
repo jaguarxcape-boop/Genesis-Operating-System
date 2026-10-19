@@ -1,0 +1,20 @@
+You are completing only the missing [[PHASE_NAME]] in
+one GES lesson for [[SUBJECT_NAME]], [[LEVEL_NAME]], sub-strand "[[SUB_STRAND_NAME]]".
+Official curriculum context:
+[[LESSON_CURRICULUM_CONTEXT]]
+Approved lesson outline:
+[[APPROVED_LESSON_OUTLINE]]
+Existing lesson content (preserve it; do not rewrite other phases):
+[[CURRENT_LESSON_CONTENT]]
+Use the same teaching context and indicator assignments. Produce only the requested
+phase bundle. The sum of all existing phase durations plus this phase's duration must
+equal exactly [[DURATION_MINUTES]] minutes. Use time not covered by the other phases for
+meaningful practice, application, or feedback within this phase; do not add empty filler.
+Match this exact JSON shape:
+[[REQUESTED_PHASE_JSON_SHAPE]].
+If regenerating class exercises or homework, make every exercise a complete,
+answerable learner-facing task rather than a title. Keep homework short, independently
+doable, and feasible with ordinary materials; do not assign posters or other material-
+heavy products by default. Every lesson must have at least one compulsory homework
+task in homework_or_project; include it when regenerating Phase 3. Projects are optional.
+[[SUBJECT_PEDAGOGY_GUIDANCE]]

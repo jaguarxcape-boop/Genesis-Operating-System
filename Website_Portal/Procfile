@@ -1,0 +1,2 @@
+release: python manage.py migrate && python manage.py migrate accounts --database audit_logs
+web: bash start_addinyhost.sh

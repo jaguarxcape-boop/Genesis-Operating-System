@@ -3,6 +3,7 @@ import time
 
 from portal.services.ai_service import AIService
 from ..models import GeneratedLessonPlan
+from ..prompting import render_prompt
 from .constants import (
     COVERAGE_AI_BUDGET_SECONDS,
     COVERAGE_MIN_CALL_SECONDS,
@@ -42,6 +43,12 @@ class ExemplarCoverageMixin:
             phases.get('phase_1_starter')
             and phases.get('phase_2_main_activities')
             and phases.get('phase_3_reflection')
+            and isinstance(phases.get('phase_3_reflection'), dict)
+            and isinstance(phases['phase_3_reflection'].get('homework_or_project'), list)
+            and any(
+                isinstance(task, str) and task.strip()
+                for task in phases['phase_3_reflection']['homework_or_project']
+            )
         )
 
     def _build_coverage_lesson(self, index, count, exemplar, subject, level,
@@ -114,7 +121,7 @@ class ExemplarCoverageMixin:
                         f"Explain in your own words how exemplar {index} works.",
                     ],
                     "homework_or_project": [
-                        "Complete any unfinished work from this lesson in your exercise book.",
+                        f"In your exercise book, write one fact and one example you learned about {sub_strand.name}.",
                     ],
                 },
                 "class_exercises": [
@@ -165,7 +172,7 @@ class ExemplarCoverageMixin:
                     "Which exemplar did you find hardest, and why?",
                 ],
                 "homework_or_project": [
-                    "Finish any exemplar work not completed in class.",
+                    "In your exercise book, write one fact and one example you learned from this week's lessons.",
                 ],
             },
             "class_exercises": [
@@ -365,48 +372,22 @@ class ExemplarCoverageMixin:
         listing = "\n".join(
             f"  E{index}. {exemplar}" for index, exemplar in enumerate(exemplars, start=1)
         )
-        return f"""Generate a week-long NaCCA teaching document for:
-- Subject: {subject.name}
-- Level: {level.name}
-- Indicator Code: {indicator.code} ({indicator.description})
-- Week: {week_number}
-- Duration: {period_minutes} minutes per exemplar lesson ({total_minutes} minutes across the week)
-- Estimated Class Size: {class_size}
-- Teacher Focus / Custom Notes: {teacher_notes or 'Standard GES curriculum delivery'}
-
-This indicator carries exactly {count} official exemplars. Each one becomes its OWN complete lesson, in curriculum order:
-{listing}
-
-Return ONLY a valid JSON object with EXACTLY this top-level key:
-{{
-  "exemplar_lessons": [
-    {{
-      "exemplar_index": 1,
-      "exemplar": "<the official exemplar text, verbatim>",
-      "title": "short lesson title naming the content THIS exemplar teaches",
-      "duration": "{period_minutes} mins",
-      "performance_indicators": ["Learners can [observable action verb] [specific exemplar content]."],
-      "teaching_learning_materials": ["materials/resources needed for THIS exemplar's activities"],
-      "key_words": ["keyword for THIS exemplar content"],
-      "phases": {{
-        "phase_1_starter": {{ "duration": "X mins", "teacher_activities": "...", "learner_activities": "..." }},
-        "phase_2_main_activities": [
-          {{ "step": "Step 1", "title": "short step title", "duration": "X mins", "teacher_activities": "...", "learner_activities": "...", "core_competencies_applied": ["..."] }}
-        ],
-        "phase_3_reflection": {{ "duration": "X mins", "summary_plenary": "...", "formative_assessment_questions": ["...", "..."], "homework_or_project": ["..."] }},
-        "class_exercises": ["...", "..."]
-      }},
-      "differentiation": {{ "remedial_support": "...", "extension_activities": "..." }}
-    }}
-  ]
-}}
-
-Rules:
-1. Return EXACTLY {count} entries in 'exemplar_lessons', exemplar_index 1..{count}, in curriculum order — never merge, drop or repeat an exemplar.
-2. Every entry: phase_1_starter.duration + each phase_2 step's duration + phase_3_reflection.duration MUST sum to exactly {period_minutes} minutes.
-3. Every entry has its OWN performance indicator (exactly 1), its own materials, key_words, at least 2 class_exercises and at least 2 formative_assessment_questions — none shared, none empty.
-4. NEVER copy the Official Exemplar text as lesson content: transform each exemplar into your own teachable content.
-5. Return valid JSON only — no prose before or after."""
+        return render_prompt(
+            'exemplar_coverage/request_schema.txt',
+            {
+                'SUBJECT_NAME': subject.name,
+                'LEVEL_NAME': level.name,
+                'INDICATOR_CODE': indicator.code,
+                'INDICATOR_DESCRIPTION': indicator.description,
+                'WEEK_NUMBER': week_number,
+                'PERIOD_MINUTES': period_minutes,
+                'TOTAL_MINUTES': total_minutes,
+                'CLASS_SIZE': class_size,
+                'TEACHER_GUIDANCE': teacher_notes or 'Standard GES curriculum delivery',
+                'COUNT': count,
+                'LISTING': listing,
+            },
+        )
 
     def _apply_exemplar_coverage(self, plan, indicator, exemplars, subject, level,
                                  sub_strand, period_minutes, class_size, week_number):

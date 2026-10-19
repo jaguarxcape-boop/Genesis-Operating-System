@@ -110,6 +110,17 @@ class PlanGuardsMixin:
         if not real_exercises:
             phases['class_exercises'] = [ASSESSMENT_GAP_NOTICE]
 
+        homework = reflection.get('homework_or_project')
+        real_homework = [
+            task for task in homework
+            if isinstance(task, str) and task.strip()
+        ] if isinstance(homework, list) else []
+        if not real_homework:
+            reflection['homework_or_project'] = [
+                "In your exercise book, write one important idea from today's lesson "
+                "and explain how you could use it in a familiar situation."
+            ]
+
         def _minutes(value):
             match = re.search(r'\d+', str(value or ''))
             return int(match.group()) if match else None

@@ -1,4 +1,5 @@
 from ..pedagogy import build_pedagogy_directive
+from ..prompting import render_prompt
 from .constants import LEARNER_NOTES_UNAVAILABLE
 
 
@@ -28,82 +29,36 @@ class DeterministicPlanMixin:
         # the SUBJECT CONTENT so it can never turn notes back into a lesson plan.
         pedagogy_directive = build_pedagogy_directive(subject.name)
 
-        system_prompt = f"""You are the official GenesisOS Ghana NaCCA Learner Notes Engine.
-Your mission is to write clear, accurate STUDY NOTES that a learner copies into their exercise book.
-Write directly to the learner ("you"). This is a study/revision document, NOT a lesson plan.
+        system_prompt = render_prompt(
+            'learner_notes/instructions.txt',
+            {
+                'NACCA_CONTEXT': nacca_context,
+                'LEVEL_NAME': level.name,
+                'PRACTICES_FORMATTED': practices_formatted,
+                'COMPETENCIES_FORMATTED': competencies_formatted,
+                'PEDAGOGY_DIRECTIVE': pedagogy_directive,
+            },
+        )
 
-{nacca_context}
-
-CRITICAL RULES:
-1. This document is FOR LEARNERS. It is NOT a lesson plan and NOT a scheme of work.
-2. DO NOT include teacher instructions, teaching steps, "Phase 1/2/3" or "Step 1" labels,
-   activity plans, classroom management notes, materials lists, time allocations, or any
-   "the teacher should..." / "guide learners to..." text.
-3. DO NOT reproduce the Official Exemplars above as the notes. Those are classroom ACTIVITIES
-   for the teacher. Instead explain the underlying SUBJECT CONTENT they point at in simple,
-   factual language the learner can revise from.
-4. Use short sentences and vocabulary appropriate to {level.name} learners.
-5. Ground every statement in the NaCCA content standard and indicator above. Do not invent facts.
-6. Reflect the subject practices ({practices_formatted}) and core competencies
-   ({competencies_formatted}) through the ideas and examples you present.
-7. Output MUST be a valid JSON object matching the exact schema specified.
-
-{pedagogy_directive}
-
-The pedagogy directive above shapes the SUBJECT CONTENT only. It never overrides
-rules 1-3: this document remains learner-facing study notes, never a lesson plan.
-"""
-
-        user_prompt = f"""Write learner study notes for:
-- Subject: {subject.name}
-- Level: {level.name}
-- Indicator Code: {indicator.code} ({indicator.description})
-- Content Standard: {content_standard.code} ({content_standard.description})
-- Week: {week_number}
-- Duration: {duration_minutes} minutes
-- Class Size: {class_size}
-- Teacher's Focus / Custom Notes: {teacher_notes or 'Standard GES curriculum coverage'}
-
-Return ONLY a valid JSON object matching this schema:
-{{
-  "curriculum_metadata": {{
-    "subject": "{subject.name}",
-    "level": "{level.name}",
-    "strand_code": "{strand.code}",
-    "strand_name": "{strand.name}",
-    "sub_strand_code": "{sub_strand.code}",
-    "sub_strand_name": "{sub_strand.name}",
-    "content_standard_code": "{content_standard.code}",
-    "content_standard_description": "{content_standard.description}",
-    "indicator_code": "{indicator.code}",
-    "indicator_description": "{indicator.description}"
-  }},
-  "study_notes": {{
-    "topic": "{sub_strand.name}",
-    "week": {week_number},
-    "introduction": "2-4 short sentences introducing the topic to the learner",
-    "sections": [
-      {{
-        "heading": "short section heading",
-        "points": [
-          "one clear factual statement the learner should know",
-          "another clear factual statement the learner should know"
-        ]
-      }}
-    ],
-    "key_words": [
-      {{ "term": "important word", "meaning": "simple meaning a learner at this level understands" }}
-    ],
-    "examples": [
-      "a concrete, everyday example the learner can relate to"
-    ],
-    "summary": "3-5 sentence recap of the most important ideas",
-    "review_questions": [
-      "a question the learner can answer from these notes",
-      "another revision question"
-    ]
-  }}
-}}"""
+        user_prompt = render_prompt(
+            'learner_notes/request_schema.txt',
+            {
+                'SUBJECT_NAME': subject.name,
+                'LEVEL_NAME': level.name,
+                'INDICATOR_CODE': indicator.code,
+                'INDICATOR_DESCRIPTION': indicator.description,
+                'CONTENT_STANDARD_CODE': content_standard.code,
+                'CONTENT_STANDARD_DESCRIPTION': content_standard.description,
+                'WEEK_NUMBER': week_number,
+                'DURATION_MINUTES': duration_minutes,
+                'CLASS_SIZE': class_size,
+                'TEACHER_GUIDANCE': teacher_notes or 'Standard GES curriculum coverage',
+                'STRAND_CODE': strand.code,
+                'STRAND_NAME': strand.name,
+                'SUB_STRAND_CODE': sub_strand.code,
+                'SUB_STRAND_NAME': sub_strand.name,
+            },
+        )
 
         return system_prompt, user_prompt
 
@@ -289,8 +244,8 @@ Return ONLY a valid JSON object matching this schema:
                         f"Explain how {indicator.description.lower()} applies to our daily environment."
                     ],
                     "homework_or_project": [
-                        indicator.exemplars[-1] if indicator.exemplars else "Write a short summary in exercise books.",
-                        f"Identify three applications of {sub_strand.name} around your home."
+                        f"In your exercise book, write one fact you learned about {sub_strand.name} and give one example from the lesson.",
+                        f"Use an example from today's lesson to explain one way {sub_strand.name} is useful in everyday life."
                     ]
                 }
             },

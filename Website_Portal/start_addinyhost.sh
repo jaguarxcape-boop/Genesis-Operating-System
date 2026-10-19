@@ -8,6 +8,7 @@ export MALLOC_ARENA_MAX=2
 export PYTHONUNBUFFERED=1
 
 exec gunicorn \
+  --config "$SCRIPT_DIR/gunicorn.conf.py" \
   --bind "0.0.0.0:${PORT:-8000}" \
   --workers 1 \
   --threads 2 \

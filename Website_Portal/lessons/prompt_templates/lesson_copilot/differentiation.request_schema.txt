@@ -1,0 +1,7 @@
+[[NACCA_CONTEXT]]
+Generate targeted differentiation strategies for this lesson standard.
+Return ONLY a JSON object with keys:
+{
+  "remedial_support": "<b>Remedial Strategy:</b> Structured step-by-step scaffolding for struggling learners...",
+  "extension_activities": "<b>Extension Activity:</b> Challenging synthesis or investigation task for fast learners..."
+}

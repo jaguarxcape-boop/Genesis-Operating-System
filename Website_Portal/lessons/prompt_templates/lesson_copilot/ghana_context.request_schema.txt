@@ -1,0 +1,12 @@
+[[NACCA_CONTEXT]]
+Generate authentic Ghanaian cultural, agricultural, community, or local industry context and examples for this lesson.
+Return ONLY a JSON object matching this section schema:
+{
+  "heading": "Local Ghana Context & Real-World Community Examples",
+  "kind": "bullets",
+  "points": [
+    "<b>Local Community Application:</b> Example from local markets, farming, or daily life in Ghana...",
+    "<b>Ghanaian Industry Connection:</b> Connection to Ghanaian artisans, technology, or trade...",
+    "<b>Cultural Heritage:</b> Integration of Ghanaian traditions or local environmental practices..."
+  ]
+}

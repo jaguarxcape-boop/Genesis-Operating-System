@@ -1,0 +1,43 @@
+Generate a week-long NaCCA teaching document for:
+- Subject: [[SUBJECT_NAME]]
+- Level: [[LEVEL_NAME]]
+- Indicator Code: [[INDICATOR_CODE]] ([[INDICATOR_DESCRIPTION]])
+- Week: [[WEEK_NUMBER]]
+- Duration: [[PERIOD_MINUTES]] minutes per exemplar lesson ([[TOTAL_MINUTES]] minutes across the week)
+- Estimated Class Size: [[CLASS_SIZE]]
+- Teacher Focus / Custom Notes: [[TEACHER_GUIDANCE]]
+
+This indicator carries exactly [[COUNT]] official exemplars. Each one becomes its OWN complete lesson, in curriculum order:
+[[LISTING]]
+
+Return ONLY a valid JSON object with EXACTLY this top-level key:
+{
+  "exemplar_lessons": [
+    {
+      "exemplar_index": 1,
+      "exemplar": "<the official exemplar text, verbatim>",
+      "title": "short lesson title naming the content THIS exemplar teaches",
+      "duration": "[[PERIOD_MINUTES]] mins",
+      "performance_indicators": ["Learners can [observable action verb] [specific exemplar content]."],
+      "teaching_learning_materials": ["materials/resources needed for THIS exemplar's activities"],
+      "key_words": ["keyword for THIS exemplar content"],
+      "phases": {
+        "phase_1_starter": { "duration": "X mins", "teacher_activities": "...", "learner_activities": "..." },
+        "phase_2_main_activities": [
+          { "step": "Step 1", "title": "short step title", "duration": "X mins", "teacher_activities": "...", "learner_activities": "...", "core_competencies_applied": ["..."] }
+        ],
+        "phase_3_reflection": { "duration": "X mins", "summary_plenary": "...", "formative_assessment_questions": ["...", "..."], "homework_or_project": ["required short, clear, independently doable homework task linked to this lesson"] },
+        "class_exercises": ["complete learner-facing question or task one, answerable in an exercise book", "complete learner-facing question or task two"]
+      },
+      "differentiation": { "remedial_support": "...", "extension_activities": "..." }
+    }
+  ]
+}
+
+Rules:
+1. Return EXACTLY [[COUNT]] entries in 'exemplar_lessons', exemplar_index 1..[[COUNT]], in curriculum order — never merge, drop or repeat an exemplar.
+2. Every entry: phase_1_starter.duration + each phase_2 step's duration + phase_3_reflection.duration MUST sum to exactly [[PERIOD_MINUTES]] minutes.
+3. Every entry has its OWN performance indicator (exactly 1), its own materials, key_words, at least 2 complete, answerable class_exercises and at least 2 formative_assessment_questions — none shared, none empty. Do not provide only a title such as "worksheet" or "poster"; include the actual learner-facing questions or instructions. Learners can answer in their exercise books without a printed worksheet.
+4. Every exemplar lesson MUST include at least one compulsory homework task linked to its objective. It must be short, independently doable with ordinary materials, and safe to complete at home. Do not assign posters, charts, models, purchases, internet/device use, travel, or dependence on adult help by default. Projects are optional and do not replace the required homework task.
+5. NEVER copy the Official Exemplar text as lesson content: transform each exemplar into your own teachable content.
+6. Return valid JSON only — no prose before or after.

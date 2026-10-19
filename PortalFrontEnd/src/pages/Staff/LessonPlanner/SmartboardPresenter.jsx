@@ -857,7 +857,7 @@ export default function SmartboardPresenter({ planData, editor, onClose }) {
     });
   }
 
-  // Slide 6: Formative Assessment / Exit Ticket Questions (Editable)
+  // Slide 6: Formative Assessment Questions (Editable)
   const rawQuestions = reflection.formative_assessment_questions || overview.formative_assessment_questions || studyNotes.self_test_questions || reflection.questions || [];
   const questions = getList(`${lessonPathPrefix}.phase_3_reflection.formative_assessment_questions`, rawQuestions);
 
@@ -876,7 +876,7 @@ export default function SmartboardPresenter({ planData, editor, onClose }) {
       id: 'assessment',
       type: 'assessment',
       tag: 'PHASE 3: REFLECTION & ASSESSMENT',
-      title: 'Formative Check & Exit Ticket Questions',
+      title: 'Formative Assessment Questions',
       subtitle: 'Check for understanding before the session concludes',
       content: (
         <div className="sb-assessment-container">

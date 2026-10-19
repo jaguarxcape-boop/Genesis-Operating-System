@@ -1,0 +1,7 @@
+Action: [[ACTION]]
+Section: [[SECTION_LABEL]]
+Current field text:
+[[CURRENT_FIELD_TEXT]]
+
+[[ACTION_INSTRUCTIONS]]
+Return only the replacement content, without prefacing it with a label.

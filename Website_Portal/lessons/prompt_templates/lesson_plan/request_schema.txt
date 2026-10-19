@@ -1,0 +1,178 @@
+Generate a comprehensive NaCCA lesson note for:
+- Subject: [[SUBJECT_NAME]]
+- Level: [[LEVEL_NAME]]
+- Indicator Code: [[INDICATOR_CODE]] ([[INDICATOR_DESCRIPTION]])
+- Week: [[WEEK_NUMBER]]
+- Lesson: [[LESSON_LABEL]]
+[[TARGET_PI_LINE]]- Duration: [[DURATION_MINUTES]] minutes
+- Estimated Class Size: [[CLASS_SIZE]]
+- Teacher Focus / Custom Notes: [[TEACHER_GUIDANCE]]
+
+Return ONLY a valid JSON object matching this schema:
+{
+  "curriculum_metadata": {
+    "subject": "[[SUBJECT_NAME]]",
+    "level": "[[LEVEL_NAME]]",
+    "strand_code": "[[STRAND_CODE]]",
+    "strand_name": "[[STRAND_NAME]]",
+    "sub_strand_code": "[[SUB_STRAND_CODE]]",
+    "sub_strand_name": "[[SUB_STRAND_NAME]]",
+    "content_standard_code": "[[CONTENT_STANDARD_CODE]]",
+    "content_standard_description": "[[CONTENT_STANDARD_DESCRIPTION]]",
+    "indicator_code": "[[INDICATOR_CODE]]",
+    "indicator_description": "[[INDICATOR_DESCRIPTION]]",
+    "core_competencies": [[INDICATOR_CORE_COMPETENCIES]],
+    "subject_specific_practices": [[INDICATOR_SUBJECT_SPECIFIC_PRACTICES]]
+  },
+  "lesson_overview": {
+    "week": [[WEEK_NUMBER]],
+    "lesson_number": [[LESSON_NUMBER]],
+    "total_lessons": [[TOTAL_LESSONS]],
+    "lesson_label": "[[LESSON_LABEL]]",
+    "duration": "[[DURATION_MINUTES]] mins",
+    "topic": "[[SUB_STRAND_NAME]]",
+    "performance_indicators": [
+      "specific performance indicator achieved by learners by the end of THIS lesson ([[LESSON_LABEL]]) — required, 1-2 items maximum, must be fully taught in Phase 2"
+    ],
+    "teaching_learning_materials": [
+      "list of materials/resources needed for the lesson"
+    ],
+    "key_words": [
+      "keywords relevant to the indicator"
+    ]
+  },
+  "phases": {
+    "phase_1_starter": {
+      "duration": "whole-minute estimate as 'X mins' — this plus every Phase 2 step plus Phase 3 must sum to exactly [[DURATION_MINUTES]] mins",
+      "teacher_activities": "description of teacher actions to hook and activate prior knowledge",
+      "learner_activities": "description of learner actions"
+    },
+    "phase_2_main_activities": [
+      {
+        "step": "Step 1",
+        "title": "short step title",
+        "duration": "whole-minute estimate as 'X mins' for [[CLASS_SIZE]] learners to actually complete this step — REQUIRED, do not omit",
+        "teacher_activities": "detailed teacher instructions incorporating NaCCA exemplars",
+        "learner_activities": "hands-on learner actions",
+        "core_competencies_applied": ["competency 1", "competency 2"]
+      },
+      {
+        "step": "Step 2",
+        "title": "short step title",
+        "duration": "whole-minute estimate as 'X mins'",
+        "teacher_activities": "further step instructions",
+        "learner_activities": "learner group work or experiment",
+        "core_competencies_applied": ["competency 1"]
+      }
+    ],
+    "detailed_student_notes": {
+      "title": "short title for the note as it should appear on the board",
+      "sections": [
+        {
+          "heading": "short section heading",
+          "kind": "steps",
+          "points": [
+            "one action in the order performed — required, at least 2 points per section, never empty"
+          ]
+        },
+        {
+          "heading": "short section heading",
+          "kind": "bullets",
+          "points": [
+            "one idea per point — definitions as 'Term - simple meaning'"
+          ]
+        }
+      ]
+    },
+    "class_exercises": [
+      "Complete learner-facing question or task 1, with the expected response clear; learners answer in their exercise books — required, minimum 2 items",
+      "Complete learner-facing question or task 2, with enough information to answer from this lesson"
+    ],
+    "phase_3_reflection": {
+      "duration": "whole-minute estimate as 'X mins' — this is the remainder after Phase 1 and Phase 2, and must complete the sum to exactly [[DURATION_MINUTES]] mins",
+      "summary_plenary": "how learning is reviewed and summarized",
+      "formative_assessment_questions": [
+        "brief end-of-lesson check aligned with the performance indicator — REQUIRED, minimum 2 items, never return this array empty",
+        "independent question or task that reveals what the learner can do and supports a next teaching step"
+      ],
+      "homework_or_project": ["Required: one short, clear, independently doable homework question or task linked to this lesson; answer in the exercise book"]
+    }
+  },
+  "additional_teaching_days": [
+    {
+      "title": "Day 2: short, learner-friendly lesson title",
+      "focus": "the learning focus for this session, distinct from the other days",
+      "duration": "[[DURATION_MINUTES]] mins",
+      "performance_indicators": ["what learners will demonstrate by the end of this session"],
+      "teaching_learning_materials": ["materials needed for this session"],
+      "phases": {
+        "phase_1_starter": {
+          "duration": "whole-minute estimate as 'X mins'",
+          "teacher_activities": "teacher actions to connect to prior learning",
+          "learner_activities": "learner actions"
+        },
+        "phase_2_main_activities": [
+          {
+            "step": "Step 1",
+            "title": "short step title",
+            "duration": "whole-minute estimate as 'X mins'",
+            "teacher_activities": "detailed, practical teacher instructions",
+            "learner_activities": "hands-on learner actions",
+            "core_competencies_applied": ["competency 1"]
+          }
+        ],
+        "detailed_student_notes": {
+          "title": "short title",
+          "sections": [{"heading": "short heading", "kind": "bullets", "points": ["one clear idea"]}]
+        },
+        "class_exercises": ["complete learner-facing question or task one, answerable in an exercise book", "complete learner-facing question or task two"],
+        "phase_3_reflection": {
+          "duration": "whole-minute estimate as 'X mins'",
+          "summary_plenary": "how learning is reviewed",
+          "formative_assessment_questions": ["question 1", "question 2"],
+          "homework_or_project": ["Required: one short, clear, independently doable homework question or task linked to this session; answer in the exercise book"]
+        }
+      },
+      "differentiation": {
+        "remedial_support": "support for learners who need it",
+        "extension_activities": "challenge for learners ready to go further"
+      }
+    }
+  ],
+  "differentiation": {
+    "remedial_support": "how struggling learners will be assisted — base this on the Teacher Focus / Custom Notes above; do not default to heavy step-by-step scaffolding (pre-filled tables, simplified cards) if the notes describe a class already working at standard pace",
+    "extension_activities": "challenging tasks for fast learners"
+  },
+  "study_notes": {
+    "topic": "[[SUB_STRAND_NAME]]",
+    "week": [[WEEK_NUMBER]],
+    "introduction": "2-4 short sentences introducing the topic to the learner",
+    "sections": [
+      {
+        "heading": "short section heading",
+        "points": [
+          "one clear factual statement the learner should know",
+          "another clear factual statement the learner should know"
+        ]
+      }
+    ],
+    "key_words": [
+      { "term": "important word", "meaning": "simple meaning a learner at this level understands" }
+    ],
+    "examples": [
+      "a concrete, everyday example the learner can relate to"
+    ],
+    "summary": "3-5 sentence recap of the most important ideas",
+    "review_questions": [
+      "a question the learner can answer from these notes",
+      "another revision question"
+    ]
+  }
+}
+
+Before returning your answer, verify all four of the following and correct anything that fails:
+1. phase_1_starter.duration + every phase_2 step's duration + phase_3_reflection.duration add up to exactly [[DURATION_MINUTES]] minutes.
+2. formative_assessment_questions and class_exercises each contain at least 2 real items — neither is empty. Every class exercise is an answerable task, not a title. Every lesson includes at least one compulsory, feasible homework task; homework_or_project must not be empty.
+3. Any count of properties, categories, or concepts you name is the same number, and refers to the same list, everywhere it appears in the document.
+4. Every "kind": "steps" section is a procedure in the order performed, every point is a single action or a single idea with no "Step 1:" or bullet prefix inside it, and every section has a heading.
+5. When this request is a single lesson ([[LESSON_LABEL]] is Lesson 1 of 1), decide whether the indicator can be taught well in one [[DURATION_MINUTES]]-minute session. If not, propose 1-4 additional sessions in "additional_teaching_days". Each additional session must have its own complete Phase 1, Phase 2, and Phase 3, teach a distinct progression of the indicator, and fit within one [[DURATION_MINUTES]]-minute period. Return an empty array when one session is sufficient. For a request that is already part of a lesson series, return an empty array; do not combine the existing series with these proposed sessions. Do not split solely to cover exemplars; every session must represent a meaningful learning progression.

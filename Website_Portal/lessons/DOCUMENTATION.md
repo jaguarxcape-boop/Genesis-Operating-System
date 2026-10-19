@@ -60,7 +60,7 @@ construct the document from scratch.
 | **AI Generation** | GPT-powered synthesis of GES 3-phase lesson plans or learner study notes |
 | **Deterministic Fallback** | Template-based plan generation when AI is offline or rate-limited |
 | **Coverage Plan** | Special mode: one complete lesson per official exemplar of the selected indicator |
-| **Pedagogical Copilot** | Post-generation AI assistant: differentiation, warmup games, Ghana context, exit tickets |
+| **Pedagogical Copilot** | Post-generation AI assistant: differentiation, warmup games, and Ghana context |
 | **Inline Editing** | Teachers can reword AI output; edits are stored separately from the engine's text |
 | **Word Export** | `.docx` export and clipboard HTML copy via the `docx` npm library |
 | **Smartboard Mode** | Full-screen presentation mode for classroom display |
@@ -603,7 +603,6 @@ Post-generation AI assistant. All actions require authentication and an `indicat
 | `differentiate` | Remedial scaffolding + extension tasks | `plan_data.differentiation` |
 | `warmup_game` | 5-minute interactive Phase 1 starter game | Prepended to `phases.detailed_student_notes.sections` |
 | `ghana_context` | Authentic Ghanaian cultural/community examples | Appended to `phases.detailed_student_notes.sections` |
-| `exit_tickets` | 3 formative exit ticket questions with rubrics | `phases.phase_3_reflection.formative_assessment_questions` |
 
 #### Field-Level Quick Help Actions
 

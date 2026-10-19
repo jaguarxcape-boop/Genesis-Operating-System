@@ -1407,19 +1407,6 @@ export default function LessonPlanner({ isPublic = false }) {
                     )}
                     Add Local Ghana Context
                   </button>
-                  <button
-                    type="button"
-                    className={`copilot-action-chip ${copilotLoadingAction === 'exit_tickets' ? 'is-loading' : ''}`}
-                    disabled={!!copilotLoadingAction}
-                    onClick={() => handleCopilotAction('exit_tickets')}
-                  >
-                    {copilotLoadingAction === 'exit_tickets' ? (
-                      <Loader2 size={14} className="spin-icon" />
-                    ) : (
-                      <CheckCircle2 size={14} />
-                    )}
-                    Generate 3 Exit Tickets
-                  </button>
                 </div>
 
 

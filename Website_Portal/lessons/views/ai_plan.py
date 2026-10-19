@@ -21,6 +21,7 @@ from ..models import (
 from ..outcomes import normalize_lesson_performance_indicators
 from ..pedagogy import build_pedagogy_directive, resolve_subject_domain
 from ..richtext import normalise_note_blocks
+from ..prompting import render_prompt
 from .constants import _coverage_plan_is_requested
 from .guards import PlanGuardsMixin
 from .fallbacks import DeterministicPlanMixin
@@ -305,220 +306,49 @@ Suggested curriculum projects: {json.dumps(indicator.projects or [], ensure_asci
                 f"Never list multiple performance indicators if Phase 2 only covers the first one. All Phase 2 activities, detailed student notes, and exercises must focus 100% on this lesson's performance indicator."
             )
 
-        system_prompt = f"""You are the official GenesisOs Ghana Education Service (GES) & NaCCA Lesson Planning Engine.
-Your mission is to generate an authoritative, pedagogy-first weekly lesson note for Basic School teachers in Ghana.
-
-{nacca_context}
-
-CRITICAL ANTI-HALLUCINATION & COMPLIANCE GUARDRAILS:
-1. You MUST adhere strictly to the NaCCA curriculum metadata provided above.
-2. DO NOT invent, hallucinate, alter, or mix up indicator codes or content standard codes. You MUST output indicator code '{indicator.code}' and content standard '{content_standard.code}'.
-3. Your teaching and learning activities MUST directly incorporate and build upon the Official Exemplars and Subject-Specific Practices listed above.
-4. Cultivate the designated Core Competencies ({competencies_formatted}) within the classroom activities.
-5. Structure your output strictly according to the official Ghana Education Service (GES) 3-phase lesson format:
-   - Phase 1: Starter / Introduction (recap of prior knowledge, engagement hook, clear learning target)
-   - Phase 2: Main Activities (scaffolded step-by-step group and hands-on activities directly based on the exemplars. Provide a detailed, comprehensive topic note for the teacher to write or distribute to learners for their exercise books. Include structured class exercises for learners to complete during the lesson.)
-   - Phase 3: Plenary / Reflection & Assessment (formative check of understanding, evaluation questions, structured homework assignments/projects)
-6. Output MUST be a valid JSON object matching the exact schema specified.
-7. TIME BUDGET IS A HARD CONSTRAINT, NOT A FORMALITY. The lesson has exactly {duration_minutes} minutes total for a class of {class_size} learners. The Phase 1 duration, every individual Phase 2 step duration, and the Phase 3 duration MUST each be a whole-minute estimate of how long that activity genuinely takes {class_size} learners to do — distributing materials, doing hands-on work, building anything physical, presenting to the class — and MUST sum to exactly {duration_minutes} minutes. Do NOT default to round numbers like "10 mins" out of habit. If the activities you want to include do not fit in {duration_minutes} minutes for {class_size} learners, CUT activities (e.g. move presentations, posters, or written exercises to homework or a second period) rather than writing unrealistic time estimates to make them appear to fit.
-8. NO FIELD MAY BE LEFT EMPTY. Every list in the schema (performance_indicators, teaching_learning_materials, key_words, class_exercises, formative_assessment_questions, homework_or_project) MUST contain real, specific items, at least the minimum count the schema asks for. Never return an empty array, an empty string, or a placeholder such as "N/A" for a required field — omission is not acceptable even under time or token pressure.
-9. TERMINOLOGY MUST STAY CONSISTENT ACROSS SECTIONS. If you state a count of properties, categories, steps, or concepts anywhere in the document (e.g. "the four properties"), that exact count and the same list of items MUST be used everywhere else you refer to it — lesson_overview, detailed_student_notes, and class_exercises must never contradict each other about how many things learners are studying.
-10. CONTENT SHAPE — FORMAT THE CONTENT, DO NOT DESCRIBE IT. "detailed_student_notes" is a document, not a paragraph. It MUST be an object with a short "title" and a "sections" array. Use "kind": "steps" for any procedure (experiment, demonstration, method, sequence of actions) — one action per point, in the order performed. Use "kind": "bullets" for facts or properties — one idea per point. Use "kind": "paragraph" only for flowing explanation that is neither a procedure nor a list. Each section gets a short "heading". A definition is one point of the form "Term - simple meaning". NEVER write "Step 1:", "Firstly,", "•" or "-" inside a point's text: the document numbers and bullets the lists for you, so prefixes inside the text print twice.
-11. LEARNER STUDY NOTES (learner-facing, in addition to the board note). Produce a second, learner-facing document under "study_notes" that a learner copies into their exercise book. Write directly to the learner ("you"). This is study/revision material, NOT a lesson plan:
-   - DO NOT include teacher instructions, teaching steps, "Phase 1/2/3", activity plans, materials lists, or time allocations.
-   - DO NOT reproduce the Official Exemplars as the notes — those are classroom ACTIVITIES for the teacher. Explain the underlying SUBJECT CONTENT they point at in simple, factual language the learner can revise from.
-   - Use short sentences and vocabulary appropriate to {level.name} learners, and ground every statement in the NaCCA content standard and indicator — do not invent facts.
-   - Every field must be filled: a 2-4 sentence "introduction", a non-empty "sections" array (each with a "heading" and a "points" list of clear factual statements), "key_words" (term + simple meaning), "examples", a 3-5 sentence "summary", and at least 2 "review_questions".
-12. LESSON PERFORMANCE INDICATORS. For every lesson performance_indicators item, output exactly one concise sentence in the form "Learners can" + one observable, measurable action verb + specific lesson content. Use active Bloom's/Depth of Knowledge verbs such as identify, list, state, explain, classify, compare, calculate, construct or solve. Never use abstract verbs such as "understand", "know", "appreciate", "learn" or "comprehend" as the action. Each indicator must be achievable within this {duration_minutes}-minute lesson. Keep official NaCCA indicator descriptions separate and verbatim.
-{lesson_scope_directive}
-
-{pedagogy_directive}
-"""
+        system_prompt = render_prompt(
+            'lesson_plan/instructions.txt',
+            {
+                'NACCA_CONTEXT': nacca_context,
+                'INDICATOR_CODE': indicator.code,
+                'CONTENT_STANDARD_CODE': content_standard.code,
+                'COMPETENCIES_FORMATTED': competencies_formatted,
+                'DURATION_MINUTES': duration_minutes,
+                'CLASS_SIZE': class_size,
+                'LEVEL_NAME': level.name,
+                'LESSON_SCOPE_DIRECTIVE': lesson_scope_directive,
+                'PEDAGOGY_DIRECTIVE': pedagogy_directive,
+            },
+        )
 
         target_pi_line = f"- Target Performance Indicator: {target_performance_indicator}\n" if target_performance_indicator else ""
         lesson_label_str = f"Lesson {lesson_number_int} of {total_lessons_int}" if total_lessons_int > 1 else "Lesson 1 of 1"
 
-        user_prompt = f"""Generate a comprehensive NaCCA lesson note for:
-- Subject: {subject.name}
-- Level: {level.name}
-- Indicator Code: {indicator.code} ({indicator.description})
-- Week: {week_number}
-- Lesson: {lesson_label_str}
-{target_pi_line}- Duration: {duration_minutes} minutes
-- Estimated Class Size: {class_size}
-- Teacher Focus / Custom Notes: {teacher_notes or 'Standard GES curriculum delivery'}
-
-Return ONLY a valid JSON object matching this schema:
-{{
-  "curriculum_metadata": {{
-    "subject": "{subject.name}",
-    "level": "{level.name}",
-    "strand_code": "{strand.code}",
-    "strand_name": "{strand.name}",
-    "sub_strand_code": "{sub_strand.code}",
-    "sub_strand_name": "{sub_strand.name}",
-    "content_standard_code": "{content_standard.code}",
-    "content_standard_description": "{content_standard.description}",
-    "indicator_code": "{indicator.code}",
-    "indicator_description": "{indicator.description}",
-    "core_competencies": {indicator.core_competencies},
-    "subject_specific_practices": {indicator.subject_specific_practices}
-  }},
-  "lesson_overview": {{
-    "week": {week_number},
-    "lesson_number": {lesson_number_int},
-    "total_lessons": {total_lessons_int},
-    "lesson_label": "{lesson_label_str}",
-    "duration": "{duration_minutes} mins",
-    "topic": "{sub_strand.name}",
-    "performance_indicators": [
-      "specific performance indicator achieved by learners by the end of THIS lesson ({lesson_label_str}) — required, 1-2 items maximum, must be fully taught in Phase 2"
-    ],
-    "teaching_learning_materials": [
-      "list of materials/resources needed for the lesson"
-    ],
-    "key_words": [
-      "keywords relevant to the indicator"
-    ]
-  }},
-  "phases": {{
-    "phase_1_starter": {{
-      "duration": "whole-minute estimate as 'X mins' — this plus every Phase 2 step plus Phase 3 must sum to exactly {duration_minutes} mins",
-      "teacher_activities": "description of teacher actions to hook and activate prior knowledge",
-      "learner_activities": "description of learner actions"
-    }},
-    "phase_2_main_activities": [
-      {{
-        "step": "Step 1",
-        "title": "short step title",
-        "duration": "whole-minute estimate as 'X mins' for {class_size} learners to actually complete this step — REQUIRED, do not omit",
-        "teacher_activities": "detailed teacher instructions incorporating NaCCA exemplars",
-        "learner_activities": "hands-on learner actions",
-        "core_competencies_applied": ["competency 1", "competency 2"]
-      }},
-      {{
-        "step": "Step 2",
-        "title": "short step title",
-        "duration": "whole-minute estimate as 'X mins'",
-        "teacher_activities": "further step instructions",
-        "learner_activities": "learner group work or experiment",
-        "core_competencies_applied": ["competency 1"]
-      }}
-    ],
-    "detailed_student_notes": {{
-      "title": "short title for the note as it should appear on the board",
-      "sections": [
-        {{
-          "heading": "short section heading",
-          "kind": "steps",
-          "points": [
-            "one action in the order performed — required, at least 2 points per section, never empty"
-          ]
-        }},
-        {{
-          "heading": "short section heading",
-          "kind": "bullets",
-          "points": [
-            "one idea per point — definitions as 'Term - simple meaning'"
-          ]
-        }}
-      ]
-    }},
-    "class_exercises": [
-      "In-class exercise or practice question 1 for learners to solve during the lesson — required, minimum 2 items, never empty",
-      "In-class exercise or practice question 2"
-    ],
-    "phase_3_reflection": {{
-      "duration": "whole-minute estimate as 'X mins' — this is the remainder after Phase 1 and Phase 2, and must complete the sum to exactly {duration_minutes} mins",
-      "summary_plenary": "how learning is reviewed and summarized",
-      "formative_assessment_questions": [
-        "diagnostic question 1 — REQUIRED, minimum 2 items, never return this array empty",
-        "diagnostic question 2"
-      ],
-      "homework_or_project": [
-        "Homework question/task 1 to be done at home",
-        "Homework question/task 2"
-      ]
-    }}
-  }},
-  "additional_teaching_days": [
-    {{
-      "title": "Day 2: short, learner-friendly lesson title",
-      "focus": "the learning focus for this session, distinct from the other days",
-      "duration": "{duration_minutes} mins",
-      "performance_indicators": ["what learners will demonstrate by the end of this session"],
-      "teaching_learning_materials": ["materials needed for this session"],
-      "phases": {{
-        "phase_1_starter": {{
-          "duration": "whole-minute estimate as 'X mins'",
-          "teacher_activities": "teacher actions to connect to prior learning",
-          "learner_activities": "learner actions"
-        }},
-        "phase_2_main_activities": [
-          {{
-            "step": "Step 1",
-            "title": "short step title",
-            "duration": "whole-minute estimate as 'X mins'",
-            "teacher_activities": "detailed, practical teacher instructions",
-            "learner_activities": "hands-on learner actions",
-            "core_competencies_applied": ["competency 1"]
-          }}
-        ],
-        "detailed_student_notes": {{
-          "title": "short title",
-          "sections": [{{"heading": "short heading", "kind": "bullets", "points": ["one clear idea"]}}]
-        }},
-        "class_exercises": ["practice question 1", "practice question 2"],
-        "phase_3_reflection": {{
-          "duration": "whole-minute estimate as 'X mins'",
-          "summary_plenary": "how learning is reviewed",
-          "formative_assessment_questions": ["question 1", "question 2"],
-          "homework_or_project": ["optional follow-up task"]
-        }}
-      }},
-      "differentiation": {{
-        "remedial_support": "support for learners who need it",
-        "extension_activities": "challenge for learners ready to go further"
-      }}
-    }}
-  ],
-  "differentiation": {{
-    "remedial_support": "how struggling learners will be assisted — base this on the Teacher Focus / Custom Notes above; do not default to heavy step-by-step scaffolding (pre-filled tables, simplified cards) if the notes describe a class already working at standard pace",
-    "extension_activities": "challenging tasks for fast learners"
-  }},
-  "study_notes": {{
-    "topic": "{sub_strand.name}",
-    "week": {week_number},
-    "introduction": "2-4 short sentences introducing the topic to the learner",
-    "sections": [
-      {{
-        "heading": "short section heading",
-        "points": [
-          "one clear factual statement the learner should know",
-          "another clear factual statement the learner should know"
-        ]
-      }}
-    ],
-    "key_words": [
-      {{ "term": "important word", "meaning": "simple meaning a learner at this level understands" }}
-    ],
-    "examples": [
-      "a concrete, everyday example the learner can relate to"
-    ],
-    "summary": "3-5 sentence recap of the most important ideas",
-    "review_questions": [
-      "a question the learner can answer from these notes",
-      "another revision question"
-    ]
-  }}
-}}
-
-Before returning your answer, verify all four of the following and correct anything that fails:
-1. phase_1_starter.duration + every phase_2 step's duration + phase_3_reflection.duration add up to exactly {duration_minutes} minutes.
-2. formative_assessment_questions and class_exercises each contain at least 2 real items — neither is empty.
-3. Any count of properties, categories, or concepts you name is the same number, and refers to the same list, everywhere it appears in the document.
-4. Every "kind": "steps" section is a procedure in the order performed, every point is a single action or a single idea with no "Step 1:" or bullet prefix inside it, and every section has a heading.
-5. When this request is a single lesson ({lesson_label_str} is Lesson 1 of 1), decide whether the indicator can be taught well in one {duration_minutes}-minute session. If not, propose 1-4 additional sessions in "additional_teaching_days". Each additional session must have its own complete Phase 1, Phase 2, and Phase 3, teach a distinct progression of the indicator, and fit within one {duration_minutes}-minute period. Return an empty array when one session is sufficient. For a request that is already part of a lesson series, return an empty array; do not combine the existing series with these proposed sessions. Do not split solely to cover exemplars; every session must represent a meaningful learning progression."""
+        user_prompt = render_prompt(
+            'lesson_plan/request_schema.txt',
+            {
+                'SUBJECT_NAME': subject.name,
+                'LEVEL_NAME': level.name,
+                'INDICATOR_CODE': indicator.code,
+                'INDICATOR_DESCRIPTION': indicator.description,
+                'WEEK_NUMBER': week_number,
+                'LESSON_LABEL': lesson_label_str,
+                'TARGET_PI_LINE': target_pi_line,
+                'DURATION_MINUTES': duration_minutes,
+                'CLASS_SIZE': class_size,
+                'TEACHER_GUIDANCE': teacher_notes or 'Standard GES curriculum delivery',
+                'STRAND_CODE': strand.code,
+                'STRAND_NAME': strand.name,
+                'SUB_STRAND_CODE': sub_strand.code,
+                'SUB_STRAND_NAME': sub_strand.name,
+                'CONTENT_STANDARD_CODE': content_standard.code,
+                'CONTENT_STANDARD_DESCRIPTION': content_standard.description,
+                'INDICATOR_CORE_COMPETENCIES': indicator.core_competencies,
+                'INDICATOR_SUBJECT_SPECIFIC_PRACTICES': indicator.subject_specific_practices,
+                'LESSON_NUMBER': lesson_number_int,
+                'TOTAL_LESSONS': total_lessons_int,
+            },
+        )
 
         # 3b. Learner Notes mode replaces the GES lesson-plan prompts with a
         # learner-facing study-notes prompt. The lesson-plan schema above forces

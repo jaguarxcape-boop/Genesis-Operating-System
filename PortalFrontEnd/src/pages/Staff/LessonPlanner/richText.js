@@ -305,7 +305,7 @@ function inlineMarkup(value) {
 
   // Format key structural prefixes into bold labels if not already inside a <b> tag
   text = text.replace(
-    /^(Step\s+\d+|Phase\s+\d+|Task\s+\d+|Activity\s+\d+|Key Concept|Note|Example|Answer|Remedial Support|Extension Challenge|Exit Ticket\s+\d+|Objective)[:.-]\s*/i,
+    /^(Step\s+\d+|Phase\s+\d+|Task\s+\d+|Activity\s+\d+|Key Concept|Note|Example|Answer|Remedial Support|Extension Challenge|Objective)[:.-]\s*/i,
     (match) => `<b>${match.trim()}</b> `
   );
 

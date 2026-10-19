@@ -6,12 +6,24 @@ from django.utils import timezone
 from rest_framework.views import APIView
 from rest_framework.response import Response
 from rest_framework import status, permissions
+from rest_framework.throttling import AnonRateThrottle
 
 from portal.services.ai_service import AIService
 from ..models import CurriculumIndicator, GeneratedLessonPlan
+from ..prompting import read_prompt_text, render_prompt
 from ..richtext import normalise_note_blocks
 
 logger = logging.getLogger('portal')
+
+
+FIELD_HELP_ACTIONS = {
+    'enrich_field', 'align_nacca', 'generate_example',
+    'simplify', 'fix_grammar', 'regenerate_field',
+}
+
+
+class PublicQuickHelpThrottle(AnonRateThrottle):
+    scope = 'public_quick_help'
 
 
 class AILessonCopilotView(APIView):
@@ -23,9 +35,27 @@ class AILessonCopilotView(APIView):
     - 'differentiate': Scaffolding & extension strategies for remedial/fast learners.
     - 'warmup_game': Interactive 5-minute Phase 1 starter game.
     - 'ghana_context': Authentic Ghanaian cultural, environmental, & industry context.
-    - 'exit_tickets': Formative 3-question exit ticket check.
     """
     permission_classes = [permissions.IsAuthenticated]
+
+    def _is_field_help_request(self):
+        return str(self.request.data.get('action') or '').strip().lower() in FIELD_HELP_ACTIONS
+
+    def get_permissions(self):
+        # Field-level suggestions only return text for the browser to review;
+        # they never load or modify a saved school plan. Permit these six
+        # actions in the public planner while keeping plan-level actions private.
+        permission_classes = (
+            [permissions.AllowAny]
+            if self._is_field_help_request()
+            else self.permission_classes
+        )
+        return [permission() for permission in permission_classes]
+
+    def get_throttles(self):
+        if self._is_field_help_request() and not self.request.user.is_authenticated:
+            return [PublicQuickHelpThrottle()]
+        return super().get_throttles()
 
     def post(self, request, *args, **kwargs):
         action = str(request.data.get('action') or '').strip().lower()
@@ -33,8 +63,8 @@ class AILessonCopilotView(APIView):
         plan_id = request.data.get('plan_id')
         current_plan_data = request.data.get('current_plan_data') or {}
 
-        valid_copilot_actions = {'differentiate', 'warmup_game', 'ghana_context', 'exit_tickets'}
-        field_help_actions = {'enrich_field', 'align_nacca', 'generate_example', 'simplify', 'fix_grammar', 'regenerate_field'}
+        valid_copilot_actions = {'differentiate', 'warmup_game', 'ghana_context'}
+        field_help_actions = FIELD_HELP_ACTIONS
         all_valid_actions = valid_copilot_actions | field_help_actions
 
         if action not in all_valid_actions:
@@ -48,51 +78,24 @@ class AILessonCopilotView(APIView):
             current_text = str(request.data.get('current_text') or '').strip()
             section_label = str(request.data.get('section_label') or request.data.get('section_type') or 'Field').strip()
 
-            system_message = (
-                "You are an expert NaCCA / Ghana Education Service (GES) Pedagogical AI Assistant. "
-                "Your job is to assist teachers by improving, enriching, or generating clear curriculum field content. "
-                "Return ONLY a JSON object with key 'result_text'."
+            action_instructions = {
+                'enrich_field': read_prompt_text('quick_assist/actions/enrich_field.instructions.txt'),
+                'regenerate_field': read_prompt_text('quick_assist/actions/regenerate_field.instructions.txt'),
+                'align_nacca': read_prompt_text('quick_assist/actions/align_nacca.instructions.txt'),
+                'generate_example': read_prompt_text('quick_assist/actions/generate_example.instructions.txt'),
+                'simplify': read_prompt_text('quick_assist/actions/simplify.instructions.txt'),
+                'fix_grammar': read_prompt_text('quick_assist/actions/fix_grammar.instructions.txt'),
+            }
+            system_message = read_prompt_text('quick_assist/instructions.txt')
+            prompt = render_prompt(
+                'quick_assist/request.txt',
+                {
+                    'ACTION': action,
+                    'SECTION_LABEL': section_label,
+                    'CURRENT_FIELD_TEXT': current_text or '[empty field]',
+                    'ACTION_INSTRUCTIONS': action_instructions[action],
+                },
             )
-
-            if action == 'enrich_field':
-                prompt = (
-                    f"Section: {section_label}\n"
-                    f"Current Text: '{current_text}'\n\n"
-                    "Enrich and expand this instruction or question for Ghanaian basic school learners. "
-                    "Make it clear, engaging, and pedagogical. Output 1-2 concise, polished sentences."
-                )
-            elif action == 'regenerate_field':
-                prompt = (
-                    f"Section: {section_label}\n"
-                    f"Current Text: '{current_text}'\n\n"
-                    "Write a fresh alternative for this part of the teacher's lesson plan. "
-                    "Keep the same curriculum meaning, subject, and learner level; do not refer to other sections. "
-                    "Return only the replacement text, using a practical and teachable Ghanaian classroom example where appropriate."
-                )
-            elif action == 'align_nacca':
-                prompt = (
-                    f"Section: {section_label}\n"
-                    f"Current Text: '{current_text}'\n\n"
-                    "Rephrase this text to align with NaCCA standards using Bloom's Taxonomy action verbs (e.g., Analyze, Evaluate, Demonstrate, Formulate)."
-                )
-            elif action == 'generate_example':
-                prompt = (
-                    f"Section: {section_label}\n"
-                    f"Topic Context: '{current_text}'\n\n"
-                    "Generate a practical, high-quality sample exercise or question suitable for Ghanaian basic school learners for this section."
-                )
-            elif action == 'simplify':
-                prompt = (
-                    f"Section: {section_label}\n"
-                    f"Current Text: '{current_text}'\n\n"
-                    "Simplify the wording of this text so it is crystal clear for basic school learners."
-                )
-            elif action == 'fix_grammar':
-                prompt = (
-                    f"Section: {section_label}\n"
-                    f"Current Text: '{current_text}'\n\n"
-                    "Correct any grammar, punctuation, or spelling mistakes while preserving the core meaning."
-                )
 
             parsed_data = None
             err = None
@@ -100,7 +103,8 @@ class AILessonCopilotView(APIView):
                 parsed_data, err, _provider = AIService.generate_chat_json(
                     prompt=prompt,
                     system_message=system_message,
-                    temperature=0.3
+                    temperature=0.2,
+                    budget_seconds=120,
                 )
             except Exception:
                 logger.exception("Quick-help generation failed for action '%s'.", action)
@@ -108,38 +112,27 @@ class AILessonCopilotView(APIView):
 
             result_text = ""
             if isinstance(parsed_data, dict) and not err:
-                result_text = parsed_data.get('result_text') or parsed_data.get('text') or ''
-            fallback_used = not isinstance(result_text, str) or not result_text.strip()
-
-            if fallback_used:
-                logger.warning("Using built-in quick-help fallback for action '%s'.", action)
-                if action == 'enrich_field':
-                    result_text = (current_text + " Show all work clearly and explain your answer in two sentences.") if current_text else "Explain your answer clearly using examples from daily life."
-                elif action == 'regenerate_field':
-                    result_text = (
-                        f"Revised {section_label.lower()}: {current_text}"
-                        if current_text
-                        else f"Add a clear, practical {section_label.lower()} connected to the lesson objective."
-                    )
-                elif action == 'align_nacca':
-                    result_text = f"Analyze and demonstrate: {current_text}" if current_text else "Analyze the problem and evaluate your solution."
-                elif action == 'generate_example':
-                    result_text = "Use a number chart or model to solve this problem and verify your answer with a partner."
-                elif action == 'simplify':
-                    result_text = current_text.replace("in relation to", "compared to") if current_text else "Explain your steps in simple words."
-                elif action == 'fix_grammar':
-                    result_text = current_text or "Write your answer clearly."
+                result_text = parsed_data.get('result_text')
+            if not isinstance(result_text, str) or not result_text.strip():
+                logger.warning(
+                    "Quick-help action '%s' returned no usable suggestion: %s",
+                    action, err or 'empty result_text',
+                )
+                return Response({
+                    'success': False,
+                    'action': action,
+                    'detail': (
+                        'Quick Assist could not create a suggestion this time. '
+                        'Your text has not been changed. Please try again.'
+                    ),
+                }, status=status.HTTP_503_SERVICE_UNAVAILABLE)
 
             return Response({
                 "success": True,
                 "action": action,
-                "result_text": result_text,
-                "fallback_used": fallback_used,
-                "message": (
-                    "AI suggestions are temporarily unavailable. This built-in suggestion is a starting point; review it before applying."
-                    if fallback_used
-                    else f"Quick help action '{action}' completed."
-                ),
+                "result_text": result_text.strip(),
+                "fallback_used": False,
+                "message": f"Quick Assist completed {action.replace('_', ' ')}.",
             }, status=status.HTTP_200_OK)
 
         # Resolve indicator and plan instance if plan_id is supplied
@@ -219,69 +212,30 @@ class AILessonCopilotView(APIView):
             f"Exemplars: {', '.join(indicator.exemplars) or 'None'}\n"
         )
 
-        system_message = (
-            "You are an expert NaCCA / Ghana Education Service (GES) Pedagogical AI Copilot. "
-            "Your task is to generate rich, structured pedagogical content for teachers in Ghana. "
-            "FORMATTING MANDATE: Output MUST be a valid JSON object. "
-            "Never output unformatted raw blobs of text. Always include clear titles/headings, "
-            "use <b>bolding</b> for key terms, step numbers, and labels, and format procedures into step or bullet arrays."
-        )
+        system_message = read_prompt_text('lesson_copilot/instructions.txt')
 
         # Build prompt & schema per action
         if action == 'differentiate':
-            prompt = (
-                f"{nacca_context}\n"
-                "Generate targeted differentiation strategies for this lesson standard.\n"
-                "Return ONLY a JSON object with keys:\n"
-                "{\n"
-                '  "remedial_support": "<b>Remedial Strategy:</b> Structured step-by-step scaffolding for struggling learners...",\n'
-                '  "extension_activities": "<b>Extension Activity:</b> Challenging synthesis or investigation task for fast learners..."\n'
-                "}"
+            prompt = render_prompt(
+                'lesson_copilot/differentiation.request_schema.txt',
+                {
+                    'NACCA_CONTEXT': nacca_context,
+                },
             )
         elif action == 'warmup_game':
-            prompt = (
-                f"{nacca_context}\n"
-                "Generate an interactive, 5-minute Phase 1 starter warmup game suitable for Ghanaian basic school learners.\n"
-                "Return ONLY a JSON object matching this section schema:\n"
-                "{\n"
-                '  "heading": "5-Minute Starter Game: [Creative Game Title]",\n'
-                '  "kind": "steps",\n'
-                '  "points": [\n'
-                '    "<b>Step 1 (Setup):</b> Explain game objective clearly to learners.",\n'
-                '    "<b>Step 2 (Gameplay):</b> Learners engage in pair or group rapid response...",\n'
-                '    "<b>Step 3 (Debrief):</b> Connect the game outcome directly to today\'s learning indicator."\n'
-                '  ]\n'
-                "}"
+            prompt = render_prompt(
+                'lesson_copilot/warmup.request_schema.txt',
+                {
+                    'NACCA_CONTEXT': nacca_context,
+                },
             )
         elif action == 'ghana_context':
-            prompt = (
-                f"{nacca_context}\n"
-                "Generate authentic Ghanaian cultural, agricultural, community, or local industry context and examples for this lesson.\n"
-                "Return ONLY a JSON object matching this section schema:\n"
-                "{\n"
-                '  "heading": "Local Ghana Context & Real-World Community Examples",\n'
-                '  "kind": "bullets",\n'
-                '  "points": [\n'
-                '    "<b>Local Community Application:</b> Example from local markets, farming, or daily life in Ghana...",\n'
-                '    "<b>Ghanaian Industry Connection:</b> Connection to Ghanaian artisans, technology, or trade...",\n'
-                '    "<b>Cultural Heritage:</b> Integration of Ghanaian traditions or local environmental practices..."\n'
-                '  ]\n'
-                "}"
+            prompt = render_prompt(
+                'lesson_copilot/ghana_context.request_schema.txt',
+                {
+                    'NACCA_CONTEXT': nacca_context,
+                },
             )
-        elif action == 'exit_tickets':
-            prompt = (
-                f"{nacca_context}\n"
-                "Generate 3 quick, formative Exit Ticket diagnostic questions with answer rubrics for the end of class.\n"
-                "Return ONLY a JSON object matching this schema:\n"
-                "{\n"
-                '  "formative_assessment_questions": [\n'
-                '    "<b>Exit Ticket 1 (Recall):</b> What is [Key Concept]? <i>(Sample Answer: ...)</i>",\n'
-                '    "<b>Exit Ticket 2 (Application):</b> How would you use [Concept/Tool] to solve...? <i>(Sample Answer: ...)</i>",\n'
-                '    "<b>Exit Ticket 3 (Reasoning):</b> Why is [Concept] important in daily life? <i>(Sample Answer: ...)</i>"\n'
-                '  ]\n'
-                "}"
-            )
-
         parsed_data = None
         err = None
         fallback_used = False
@@ -324,15 +278,6 @@ class AILessonCopilotView(APIView):
                         "<b>Community Impact:</b> How local artisans and households apply these principles daily across Ghana."
                     ]
                 }
-            elif action == 'exit_tickets':
-                parsed_data = {
-                    "formative_assessment_questions": [
-                        f"<b>Exit Ticket 1 (Core):</b> State the main principle behind {indicator.code}. <i>(Answer: Key concept from lesson note)</i>",
-                        "<b>Exit Ticket 2 (Practical):</b> Give one real-life example observed in your school or community.",
-                        "<b>Exit Ticket 3 (Reflection):</b> Explain why safety or precision is important when applying this knowledge."
-                    ]
-                }
-
         # Merge into plan_data structure
         updated_plan_data = dict(current_plan_data or {})
 
@@ -358,11 +303,6 @@ class AILessonCopilotView(APIView):
                 sections.insert(0, section_item)
             else:
                 sections.append(section_item)
-
-        elif action == 'exit_tickets':
-            phases = updated_plan_data.setdefault('phases', {})
-            p3 = phases.setdefault('phase_3_reflection', {})
-            p3['formative_assessment_questions'] = parsed_data.get('formative_assessment_questions', [])
 
         # Persist to database if plan_instance exists
         response_version = None

@@ -1,0 +1,51 @@
+Prepare the weekly plan for week [[WEEK_NUMBER]].
+Available duration per lesson: [[DURATION_MINUTES]] minutes.
+Estimated class size: [[CLASS_SIZE]].
+Teacher guidance: [[TEACHER_GUIDANCE]]
+Return this JSON shape:
+{
+  "title": "short weekly plan title",
+  "lessons": [
+    {
+      "title": "Lesson 1: short title",
+      "focus": "what learners will learn in this lesson",
+      "indicator_codes": ["selected official indicator codes taught in this lesson"],
+      "planned_duration_minutes": [[DURATION_MINUTES]],
+      "performance_indicators": ["specific measurable learner outcome"],
+      "teaching_learning_materials": ["specific needed resource"],
+      "phases": {
+        "phase_1_starter": {
+          "duration_minutes": 0,
+          "teacher_activities": "teacher actions",
+          "learner_activities": "learner actions"
+        },
+        "phase_2_main_activities": [
+          {
+            "title": "short activity title",
+            "duration_minutes": 0,
+            "teacher_activities": "specific teaching guidance",
+            "learner_activities": "specific learner actions",
+            "core_competencies_applied": ["selected relevant competencies"]
+          }
+        ],
+        "detailed_student_notes": {
+          "title": "board-note title",
+          "sections": [
+            {"heading": "short heading", "kind": "bullets", "points": ["factual learner note"]}
+          ]
+        },
+        "class_exercises": ["complete learner-facing question or task one, answerable in an exercise book", "complete learner-facing question or task two"],
+        "phase_3_reflection": {
+          "duration_minutes": 0,
+          "summary_plenary": "how learning is reviewed",
+          "formative_assessment_questions": ["question one", "question two"],
+          "homework_or_project": ["required short, clear, independently doable homework task linked to this lesson"]
+        }
+      }
+    }
+  ]
+}
+The phase and activity minute values must be whole numbers. planned_duration_minutes
+must equal their sum and must be exactly [[DURATION_MINUTES]]. Include at least one
+compulsory, feasible homework task for each lesson. Projects are optional. Include all selected indicator codes
+across the lessons, without adding any other code.

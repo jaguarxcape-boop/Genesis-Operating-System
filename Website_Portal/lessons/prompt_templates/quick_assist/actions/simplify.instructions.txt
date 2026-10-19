@@ -1,0 +1,1 @@
+Rewrite the supplied text in shorter, clearer language suitable for the stated lesson field. Keep every important fact, instruction, and condition; do not remove meaning or add new claims.
