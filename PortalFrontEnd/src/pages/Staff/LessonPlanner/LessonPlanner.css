@@ -40,6 +40,15 @@
   --planner-sticky-tabs-top: 108px;
 }
 
+.lesson-planner-page.is-learn-standalone .planner-sidebar-nav,
+.lesson-planner-page.is-learn-standalone .mobile-bottom-nav {
+  display: none !important;
+}
+
+.lesson-planner-page.is-learn-standalone .planner-body-with-sidebar {
+  display: block;
+}
+
 .lesson-planner-page .text-emerald { color: var(--accent-emerald, #10b981); }
 .lesson-planner-page .text-gold { color: var(--planner-gold); }
 .lesson-planner-page .text-accent { color: var(--primary-accent, #38bdf8); }
@@ -2376,10 +2385,19 @@
 }
 
 .step-subtitle {
-  font-size: 0.78rem;
-  font-weight: 600;
-  color: #475569;
-  margin-top: 0.2rem;
+  font-size: 0.9rem;
+  font-weight: 800;
+  color: #1e3a8a;
+  margin-top: 0.3rem;
+}
+
+.phase-main-group-heading th {
+  text-align: left;
+  font-size: 0.85rem;
+  font-weight: 800;
+  letter-spacing: 0.025em;
+  color: #1e3a8a;
+  background: #dbeafe;
 }
 
 .step-competency-tag {
@@ -2465,6 +2483,116 @@ td:nth-child(3) .activity-action-item::before {
   margin-top: var(--spacing-lg, 24px);
   padding-top: var(--spacing-md, 16px);
   border-top: 2px dashed #cbd5e1;
+}
+
+/* Weekly lesson plans can be viewed as detachable lesson sheets or as one
+   continuous learner activity table. The same choice is reflected by print. */
+.weekly-plan-format-control {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 16px;
+  margin: 0 0 10px;
+  padding: 8px 12px;
+  color: #e2e8f0;
+  background: #0f1d30;
+  border: 1px solid rgba(148, 163, 184, 0.2);
+  border-radius: 12px;
+}
+
+.weekly-plan-format-control > div:first-child { display: grid; gap: 3px; }
+.weekly-plan-format-control > div:first-child span { color: #94a3b8; font-size: 0.78rem; }
+.weekly-plan-format-options { display: inline-flex; gap: 4px; padding: 4px; background: rgba(2, 6, 23, 0.45); border-radius: 9px; }
+.weekly-plan-format-options button { min-height: 36px; padding: 7px 12px; color: #cbd5e1; background: transparent; border: 1px solid transparent; border-radius: 7px; font: inherit; font-size: 0.8rem; font-weight: 700; cursor: pointer; }
+.weekly-plan-format-options button.is-active { color: #fff; background: #4f46e5; }
+.weekly-plan-format-options button:focus-visible { outline: 2px solid #38bdf8; outline-offset: 2px; }
+.weekly-plan-view--detailed .weekly-plan-overview-schedule,
+.weekly-plan-view--consolidated .weekly-plan-overview-schedule { display: none; }
+
+.weekly-learner-detail-sheet {
+  margin-top: 18px;
+  padding: 18px;
+  color: #0f172a;
+  background: #fff;
+  border: 1px solid #cbd5e1;
+  box-shadow: 0 6px 22px rgba(15, 23, 42, 0.09);
+}
+
+.weekly-learner-lesson-heading { margin-bottom: 12px; text-align: center; }
+.weekly-learner-lesson-heading > div { font-size: 0.85rem; font-weight: 800; text-transform: uppercase; }
+.weekly-learner-lesson-heading h2 { margin: 3px 0; font-family: Georgia, 'Times New Roman', serif; font-size: 1.2rem; }
+.weekly-learner-lesson-heading > span { color: #475569; font-size: 0.77rem; font-weight: 700; }
+.weekly-learner-meta-table { margin-bottom: 0; }
+.weekly-learner-meta-table th { width: 13%; white-space: nowrap; }
+.weekly-learner-meta-table td { width: 20%; }
+.weekly-learner-meta-table td[colspan='5'] { width: auto; }
+.weekly-learner-activities-table { margin-bottom: 0; }
+.weekly-learner-activities-table thead th { text-align: center; }
+.weekly-learner-phase-cell { width: 18%; text-align: center; }
+.weekly-learner-phase-cell > strong { display: block; }
+.weekly-learner-phase-cell small { display: block; margin-top: 5px; font-weight: 500; }
+.weekly-learner-subactivity-heading { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; margin-bottom: 5px; padding-bottom: 4px; border-bottom: 1px solid #cbd5e1; }
+.weekly-learner-subactivity-heading > strong { font-size: 1rem; font-weight: 800; color: #1e3a8a; }
+.weekly-learner-subactivity-heading .lesson-duration-editor { flex: 0 0 auto; margin-top: 0; }
+.weekly-learner-resources { width: 20%; }
+.weekly-learner-plain-list { margin: 0; padding-left: 18px; }
+.weekly-learner-plain-list li + li { margin-top: 4px; }
+.weekly-learner-assessment { display: grid; gap: 5px; margin-top: 12px; padding-top: 10px; border-top: 1px solid #cbd5e1; }
+.weekly-learner-assessment > strong:not(:first-child) { margin-top: 5px; }
+.weekly-learner-assessment ol { margin-top: 4px; }
+
+.weekly-learner-consolidated { margin-top: 18px; }
+.weekly-learner-consolidated-heading { margin-bottom: 10px; }
+.weekly-learner-consolidated-heading h3 { margin: 0; font-size: 1.05rem; }
+.weekly-learner-consolidated-heading p { margin: 4px 0 0; color: #64748b; font-size: 0.82rem; }
+.weekly-learner-consolidated-table { min-width: 760px; }
+.weekly-learner-consolidated-table > thead th { position: sticky; top: 0; z-index: 1; }
+.weekly-learner-consolidated-title th { padding: 10px 12px; color: #0f172a; background: #dbeafe; }
+.weekly-learner-consolidated-title strong,
+.weekly-learner-consolidated-title span,
+.weekly-learner-consolidated-title small { display: block; }
+.weekly-learner-consolidated-title span { margin-top: 3px; color: #334155; font-size: 0.78rem; font-weight: 600; }
+.weekly-learner-consolidated-title small { margin-top: 4px; color: #475569; font-size: 0.75rem; font-weight: 500; }
+.weekly-learner-consolidated-table .weekly-learner-phase-cell { width: 18%; }
+
+[data-theme='light'] .weekly-plan-format-control { color: #17263a; background: #f8fafc; border-color: #d7e0ea; }
+[data-theme='light'] .weekly-plan-format-control > div:first-child span { color: #61748a; }
+[data-theme='light'] .weekly-plan-format-options { background: #e2e8f0; }
+[data-theme='light'] .weekly-plan-format-options button { color: #334155; }
+[data-theme='light'] .weekly-plan-format-options button.is-active { color: #fff; }
+
+@media (max-width: 680px) {
+  .weekly-plan-format-control { align-items: stretch; flex-direction: column; }
+  .weekly-plan-format-options { display: grid; grid-template-columns: 1fr 1fr; }
+  .weekly-plan-format-options button { padding-inline: 8px; }
+  .weekly-learner-detail-sheet { padding: 8px; }
+  .weekly-learner-meta-table { min-width: 680px; }
+  .weekly-learner-activities-table { min-width: 640px; }
+}
+
+@media (max-width: 1280px) and (min-width: 769px) {
+  .center-canvas-stage .editor-action-group {
+    inset-inline: auto;
+    left: 50%;
+    transform: translateX(-50%);
+    max-width: calc(100vw - 32px);
+  }
+
+  .lesson-note-wrapper { padding-bottom: 92px; }
+}
+
+@media print {
+  .weekly-learner-detail-sheet {
+    page-break-before: always;
+    break-before: page;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    box-shadow: none;
+  }
+  .weekly-learner-consolidated-heading p { display: none; }
+  .weekly-learner-consolidated-table { min-width: 0; }
+  .weekly-learner-consolidated-table > thead th { position: static; }
 }
 
 .coverage-lesson-heading {
@@ -2960,6 +3088,15 @@ td:nth-child(3) .activity-action-item::before {
     margin: 10mm 12mm 20mm;
   }
 
+  @page learner-plan-landscape {
+    size: A4 landscape;
+    margin: 10mm 12mm;
+  }
+
+  body.print-document-landscape #printable-lesson-note {
+    page: learner-plan-landscape;
+  }
+
   body.print-document-only {
     margin: 0 !important;
     padding: 0 !important;
@@ -3063,6 +3200,14 @@ td:nth-child(3) .activity-action-item::before {
   .ges-table {
     border-collapse: collapse !important;
   }
+
+  .weekly-learner-consolidated-heading { display: none !important; }
+  .weekly-learner-consolidated-table { width: 100% !important; table-layout: fixed !important; }
+  .weekly-learner-consolidated-table thead { display: table-header-group; }
+  .weekly-learner-consolidated-table tr { break-inside: avoid; page-break-inside: avoid; }
+  .weekly-learner-consolidated-title { break-after: avoid; page-break-after: avoid; }
+  .weekly-learner-subactivity-heading { break-after: avoid; page-break-after: avoid; }
+  .weekly-learner-detail-sheet:first-child { page-break-before: auto; break-before: auto; }
 
   .plan-table-scroll {
     max-width: none !important;

@@ -52,6 +52,7 @@ const useTenantStore = create((set, get) => ({
     error: null,
     tenantNotFound: false,
     isMarketingSite: false,
+    isLearnApp: false,
     resultsWithholdingThreshold: 0,
 
     setSchoolId: (id) => set({ schoolId: id }),
@@ -62,6 +63,22 @@ const useTenantStore = create((set, get) => ({
             set({ isLoading: true, error: null });
 
             const hostname = window.location.hostname;
+
+            const isLearnHost = hostname === 'learn.genesisengine.org' || hostname === 'learn.localhost';
+            if (isLearnHost) {
+                set({
+                    isLearnApp: true,
+                    isMarketingSite: false,
+                    isLoading: false,
+                    tenantNotFound: false,
+                    schoolName: 'Genesis Learn',
+                    subdomain: null,
+                    schoolId: null,
+                });
+                updateDynamicManifest('Genesis Learn', '#0f172a', '/icon-512.png');
+                document.title = 'Genesis Learn | Teacher workspace';
+                return;
+            }
 
             // 1. Identify if we are on the root domain (Marketing Site Mode)
             // If hostname matches the PLATFORM_DOMAIN exactly or is 'www' prefix
@@ -83,6 +100,7 @@ const useTenantStore = create((set, get) => ({
 
             if (isRoot && !isInternalRoute) {
                 set({
+                    isLearnApp: false,
                     isMarketingSite: true,
                     isLoading: false,
                     schoolName: 'GenesisOs'
@@ -97,6 +115,7 @@ const useTenantStore = create((set, get) => ({
             // If it's an internal route on the root domain, mock an internal tenant context
             if (isRoot && isInternalRoute) {
                 set({
+                    isLearnApp: false,
                     isMarketingSite: false,
                     isLoading: false,
                     tenantNotFound: false,
@@ -106,7 +125,7 @@ const useTenantStore = create((set, get) => ({
                 return;
             }
 
-            set({ isMarketingSite: false });
+            set({ isLearnApp: false, isMarketingSite: false });
 
             // SWR (Stale-While-Revalidate) Cache implementation
             const cacheKey = `tenant_config_${targetSubdomain}`;

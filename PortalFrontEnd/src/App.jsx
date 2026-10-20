@@ -10,6 +10,7 @@ const PrivacyPolicy = lazy(() => import('./pages/Marketing/PrivacyPolicy'))
 const LegalDocumentPage = lazy(() => import('./pages/Marketing/LegalDocumentPage'))
 const AmbassadorApplication = lazy(() => import('./pages/Ambassador/AmbassadorApplication'))
 const PublicLessonPlanner = lazy(() => import('./pages/Public/LessonPlanner/PublicLessonPlanner'))
+const LearnWorkspace = lazy(() => import('./pages/Learn/LearnWorkspace'))
 import { router } from './routes' 
 import GenesisLogo from './components/GenesisLogo'
 import GenesisLoader from './components/Common/GenesisLoader'
@@ -23,7 +24,7 @@ import './App.css'
 function App() {
   const { theme } = useThemeStore()
   const { user, isAuthenticated } = useAuthStore()
-  const { hydrateTenant, isLoading: isTenantLoading, isMarketingSite, tenantNotFound, schoolId } = useTenantStore()
+  const { hydrateTenant, isLoading: isTenantLoading, isMarketingSite, isLearnApp, tenantNotFound, schoolId } = useTenantStore()
   const setSchoolId = useTenantStore(state => state.setSchoolId)
   const checkAuth = useAuthStore(state => state.bootstrapAuth)
   const isCheckingAuth = useAuthStore(state => state.isLoading)
@@ -34,7 +35,12 @@ function App() {
 
   // Initialize auth and tenant on app load
   useEffect(() => {
-    hydrateTenant()
+    const isLearnHost = ['learn.genesisengine.org', 'learn.localhost'].includes(window.location.hostname)
+    const tenantBootstrap = hydrateTenant()
+    if (isLearnHost) {
+      Promise.resolve(tenantBootstrap).finally(() => setHasBootstrapped(true))
+      return
+    }
     Promise.resolve(checkAuth()).finally(() => setHasBootstrapped(true))
   }, [])
 
@@ -76,6 +82,16 @@ function App() {
   const routerBasename = isViteDev ? '/static' : '/';
 
   // The entire application tree is now dictated securely by src/routes/index.jsx
+  if (isLearnApp) {
+    return (
+      <BrowserRouter basename={routerBasename}>
+        <Suspense fallback={<div className="learn-app-loading" role="status">Opening Genesis Learn…</div>}>
+          <LearnWorkspace />
+        </Suspense>
+      </BrowserRouter>
+    );
+  }
+
   return (
     <PremiumNotificationProvider>
       {isMarketingSite ? (

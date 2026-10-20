@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { ChevronDown } from 'lucide-react';
 
 const FullTextSelect = React.forwardRef(function FullTextSelect({
@@ -13,6 +14,7 @@ const FullTextSelect = React.forwardRef(function FullTextSelect({
 }, forwardedRef) {
   const rootRef = useRef(null);
   const triggerRef = useRef(null);
+  const menuRef = useRef(null);
   const optionRefs = useRef([]);
   const [isOpen, setIsOpen] = useState(false);
   const [activeIndex, setActiveIndex] = useState(0);
@@ -25,7 +27,9 @@ const FullTextSelect = React.forwardRef(function FullTextSelect({
     if (!isOpen) return undefined;
 
     const closeOnOutsideClick = (event) => {
-      if (!rootRef.current?.contains(event.target)) setIsOpen(false);
+      if (!rootRef.current?.contains(event.target) && !menuRef.current?.contains(event.target)) {
+        setIsOpen(false);
+      }
     };
     document.addEventListener('pointerdown', closeOnOutsideClick);
     return () => document.removeEventListener('pointerdown', closeOnOutsideClick);
@@ -43,11 +47,36 @@ const FullTextSelect = React.forwardRef(function FullTextSelect({
         Math.max(bounds.width, 680),
         window.innerWidth - 32,
       );
-      const left = Math.max(
-        16 - bounds.left,
-        Math.min(0, window.innerWidth - 16 - bounds.left - menuWidth),
-      );
-      setMenuStyle({ left: `${left}px`, width: `${menuWidth}px` });
+      const left = Math.max(16, Math.min(bounds.left, window.innerWidth - 16 - menuWidth));
+      const gap = 8;
+      const stickyHeader = document.querySelector('.planner-top-banner');
+      const headerBounds = stickyHeader?.getBoundingClientRect();
+      const safeTop = headerBounds && headerBounds.top <= 12 && headerBounds.bottom > 0
+        ? headerBounds.bottom + 8
+        : 12;
+      const progress = document.querySelector('.learner-plan-wizard > .wizard-progress');
+      const progressBounds = progress?.getBoundingClientRect();
+      const overlapsProgress = progressBounds
+        && left < progressBounds.right
+        && left + menuWidth > progressBounds.left
+        && progressBounds.top < window.innerHeight
+        && progressBounds.bottom > 0;
+      const safeBottom = overlapsProgress
+        ? Math.max(0, window.innerHeight - progressBounds.top)
+        : 12;
+      const spaceBelow = Math.max(0, window.innerHeight - bounds.bottom - safeBottom - gap);
+      const spaceAbove = Math.max(0, bounds.top - safeTop - gap);
+      const openUp = spaceBelow < 220 && spaceAbove > spaceBelow;
+      const availableHeight = openUp ? spaceAbove : spaceBelow;
+      setMenuStyle({
+        position: 'fixed',
+        left: `${left}px`,
+        width: `${menuWidth}px`,
+        top: openUp ? 'auto' : `${bounds.bottom + 4}px`,
+        bottom: openUp ? `${window.innerHeight - bounds.top + 4}px` : 'auto',
+        zIndex: 10000,
+        maxHeight: `${Math.max(80, Math.min(420, availableHeight))}px`,
+      });
     }
     setActiveIndex(index);
     setIsOpen(true);
@@ -119,10 +148,11 @@ const FullTextSelect = React.forwardRef(function FullTextSelect({
         <span>{selectedOption?.label || placeholder}</span>
         <ChevronDown className="full-text-select-arrow" size={15} aria-hidden="true" />
       </button>
-      {isOpen && (
+      {isOpen && createPortal((
         <div
           id={`${id}-options`}
           className="full-text-select-options"
+          ref={menuRef}
           style={menuStyle}
           role="listbox"
           aria-labelledby={id}
@@ -153,7 +183,7 @@ const FullTextSelect = React.forwardRef(function FullTextSelect({
             );
           })}
         </div>
-      )}
+      ), document.body)}
     </div>
   );
 });

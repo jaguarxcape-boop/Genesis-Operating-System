@@ -14,7 +14,8 @@ import {
   BoardNote, DocumentToolbar, EditableBlock, EditableDate, EditableDuration, EditableList,
   EditorActionDock, EditorNotice,
 } from './components/PlanDocumentControls';
-import { normaliseKeyWords, toList, toTextList } from './planViewUtils';
+import { formatSheetDate, normaliseKeyWords, toList, toTextList } from './planViewUtils';
+import { ConsolidatedWeeklyLearnerPlan, DetailedWeeklyLearnerPlan } from './WeeklyLearnerPlanViews';
 
 // Render audit: the sheet was walked for values that can arrive as objects or
 // numbers from the model, or from an older payload. Payload lists are coerced
@@ -539,6 +540,7 @@ Extension: ${text('differentiation.extension_activities')}
             </tr>
 
             {/* Phase 2: Main Activities (Scaffolded Steps) */}
+            {mainActivities.length > 0 && <tr className="phase-main-group-heading"><th colSpan="3">PHASE 2: MAIN PHASE</th></tr>}
             {mainActivities.map((step, idx) => (
               <tr key={idx} className="phase-row phase-main">
                 <td>
@@ -1061,6 +1063,7 @@ function CoverageLessonSheet({ lesson, index, total, editor, text, isPending, ca
             </td>
           </tr>
 
+          {mainActivities.length > 0 && <tr className="phase-main-group-heading"><th colSpan="3">PHASE 2: MAIN PHASE</th></tr>}
           {mainActivities.map((step, stepIdx) => (
             <tr key={stepIdx} className="phase-row phase-main">
               <td>
@@ -1572,6 +1575,7 @@ function ExemplarCoverageDocument({ planData, planId, onBack, onSaved, onRegener
   const [copied, setCopied] = useState(false);
   const [copiedForWord, setCopiedForWord] = useState(false);
   const [showSmartboard, setShowSmartboard] = useState(false);
+  const [weeklyPlanView, setWeeklyPlanView] = useState('detailed');
   const [isPublishedToPortal, setIsPublishedToPortal] = useState(planData?.is_published || false);
   const editor = usePlanEditor({ planData, planId, onSaved });
   const documentTitle = weeklyPlanMode
@@ -1716,6 +1720,7 @@ function ExemplarCoverageDocument({ planData, planId, onBack, onSaved, onRegener
           : 'GHANA EDUCATION SERVICE (GES) - WEEK-LONG COVERAGE PLAN (ONE LESSON PER EXEMPLAR)',
         `Subject: ${meta.subject || 'Science'}`,
         `Class: ${meta.level || 'Basic 5'}${meta.class_stream ? ` / ${meta.class_stream}` : ''}`,
+        ...(weeklyPlanMode ? [`Class size: ${planData.class_size || '—'} learners`, `View: ${weeklyPlanView === 'detailed' ? 'Detailed lessons' : 'Consolidated week'}`] : []),
         `Term: ${meta.term || overview.term || '—'}`,
         `Week: ${overview.week || 1} | ${lessons.length} lesson${lessons.length === 1 ? '' : 's'}`,
         ...(meta.date_range ? [`Date range: ${meta.date_range.start} to ${meta.date_range.end}`] : []),
@@ -1735,6 +1740,33 @@ function ExemplarCoverageDocument({ planData, planId, onBack, onSaved, onRegener
         const reflection = phases.phase_3_reflection || {};
         const starter = phases.phase_1_starter || {};
         const pacing = weeklyPlanMode ? getWeeklyPacing(lesson, idx) : null;
+        if (weeklyPlanMode) {
+          const phaseContent = [
+            `PHASE 1: STARTER (${text(`${base}.phase_1_starter.duration`, starter.duration || '')})`,
+            text(`${base}.phase_1_starter.learner_activities`, starter.learner_activities || ''),
+            ...steps.flatMap((step, stepIndex) => [
+              `PHASE 2: ${step.title || `NEW LEARNING ${stepIndex + 1}`} (${text(`${base}.phase_2_main_activities[${stepIndex}].duration`, step.duration || '')})`,
+              text(`${base}.phase_2_main_activities[${stepIndex}].learner_activities`, step.learner_activities || ''),
+            ]),
+            'CLASS EXERCISES:',
+            ...items(`${base}.class_exercises`, toList(phases.class_exercises)).map((exercise, exerciseIndex) => `${exerciseIndex + 1}. ${exercise}`),
+            `PHASE 3: REFLECTION (${text(`${base}.phase_3_reflection.duration`, reflection.duration || '')})`,
+            text(`${base}.phase_3_reflection.summary_plenary`, reflection.summary_plenary || ''),
+            'ASSESSMENT:',
+            ...items(`${base}.phase_3_reflection.formative_assessment_questions`, toList(reflection.formative_assessment_questions)).map((question, questionIndex) => `${questionIndex + 1}. ${question}`),
+            'HOMEWORK:',
+            ...items(`${base}.phase_3_reflection.homework_or_project`, toList(reflection.homework_or_project)).map((task, taskIndex) => `${taskIndex + 1}. ${task}`),
+          ];
+          return [
+            `LESSON ${idx + 1} OF ${lessons.length} — ${lesson.title || lesson.focus || ''}`,
+            `Day: ${text(`${lessonPath}.weekday`, lesson.weekday || '') || 'Not assigned'}`,
+            `Indicators: ${(lesson.indicator_codes || []).join(', ')}`,
+            `Performance indicators: ${toTextList(lesson.performance_indicators).join(' | ')}`,
+            `Resources: ${joinList(lesson.teaching_learning_materials, ', ')}`,
+            '',
+            ...phaseContent,
+          ].join('\n');
+        }
         return [
           `${teachingDaysMode ? `${weeklyPlanMode ? 'LESSON' : 'DAY'} ${lesson.day_number || idx + 1}` : `LESSON ${idx + 1}`} OF ${lessons.length} — ${lesson.title || ''}`,
           ...(teachingDaysMode
@@ -1825,17 +1857,27 @@ function ExemplarCoverageDocument({ planData, planId, onBack, onSaved, onRegener
       <EditorNotice notice={editor.notice} onDismiss={editor.clearNotice} />
       <EditorActionDock editor={editor} planId={planId} onShare={handleShareWord} content={actionDockContent} />
 
-      <div className="ges-document-sheet" id="printable-lesson-note">
+      {weeklyPlanMode && (
+        <div className="weekly-plan-format-control no-print" role="group" aria-label="Weekly plan format">
+          <div>
+            <strong>Plan view</strong>
+          </div>
+          <div className="weekly-plan-format-options">
+            <button type="button" className={weeklyPlanView === 'detailed' ? 'is-active' : ''} aria-pressed={weeklyPlanView === 'detailed'} onClick={() => setWeeklyPlanView('detailed')}>
+              Detailed lessons
+            </button>
+            <button type="button" className={weeklyPlanView === 'consolidated' ? 'is-active' : ''} aria-pressed={weeklyPlanView === 'consolidated'} onClick={() => setWeeklyPlanView('consolidated')}>
+              Consolidated week
+            </button>
+          </div>
+        </div>
+      )}
+
+      <div className={`ges-document-sheet${weeklyPlanMode ? ` weekly-plan-view--${weeklyPlanView}` : ''}`} id="printable-lesson-note">
         <div className="doc-header">
           <div className="doc-emblem-text">
-            <h1 className="doc-ministry-title">GHANA EDUCATION SERVICE</h1>
-            <h2 className="doc-sub-title">
-              {weeklyPlanMode
-                ? 'WEEKLY LESSON PLAN — SELECTED NaCCA INDICATORS (NaCCA 2019 ALIGNED)'
-                : teachingDaysMode
-                ? 'AI-PROPOSED TEACHING SESSIONS (NaCCA 2019 ALIGNED)'
-                : 'WEEK-LONG COVERAGE PLAN — ONE COMPLETE LESSON PER NaCCA EXEMPLAR (NaCCA 2019 ALIGNED)'}
-            </h2>
+            <h1 className="doc-ministry-title">LEARNER PLAN</h1>
+
             <div className="doc-meta-strip">
               <span><strong>SCHOOL:</strong> {meta.school_name || '________'}</span>
               <span><strong>TEACHER:</strong> {meta.teacher_name || '________'}</span>
@@ -1965,7 +2007,7 @@ function ExemplarCoverageDocument({ planData, planId, onBack, onSaved, onRegener
             <span>You can keep fewer sessions than the AI proposed; the original proposal stays available until you save.</span>
           </div>
         )}
-        <div className="plan-table-scroll" role="region" aria-label="Lesson schedule table" tabIndex={0}>
+        <div className={`plan-table-scroll${weeklyPlanMode ? ' weekly-plan-overview-schedule' : ''}`} role="region" aria-label="Lesson schedule table" tabIndex={0}>
           <p className="plan-table-scroll-hint">Swipe horizontally to view all columns.</p>
         <table className="ges-table ges-meta-table coverage-schedule-table">
           <thead>
@@ -2155,6 +2197,7 @@ function ExemplarCoverageDocument({ planData, planId, onBack, onSaved, onRegener
                 </td>
               </tr>
 
+              {overviewSteps.length > 0 && <tr className="phase-main-group-heading"><th colSpan="3">PHASE 2: MAIN PHASE</th></tr>}
               {overviewSteps.map((step, stepIdx) => (
                 <tr key={stepIdx} className="phase-row phase-main">
                   <td>
@@ -2234,7 +2277,25 @@ function ExemplarCoverageDocument({ planData, planId, onBack, onSaved, onRegener
 
         {/* One complete lesson per exemplar. Each starts on its own printed page so
             a single lesson can be detached and taken into class. */}
-        {lessons.map((lesson, idx) => (
+        {weeklyPlanMode ? (
+          weeklyPlanView === 'detailed' ? (
+            <DetailedWeeklyLearnerPlan
+              lessons={lessons}
+              lessonCollection={lessonCollection}
+              editor={editor}
+              metadata={meta}
+              overview={overview}
+              classSize={planData.class_size}
+            />
+          ) : (
+            <ConsolidatedWeeklyLearnerPlan
+              lessons={lessons}
+              lessonCollection={lessonCollection}
+              editor={editor}
+              metadata={meta}
+            />
+          )
+        ) : lessons.map((lesson, idx) => (
           <React.Fragment key={lesson.exemplar_index || lesson.day_number || idx}>
             <CoverageLessonSheet
               lesson={lesson}

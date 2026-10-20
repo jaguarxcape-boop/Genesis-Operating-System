@@ -10,6 +10,7 @@ import {
   Document,
   Footer,
   Packer,
+  PageBreak,
   Paragraph,
   TextRun,
   Table,
@@ -60,10 +61,16 @@ const CELL_MARGINS = {
 };
 
 function sheetContentWidth(sheet) {
-  const pageWidth = sheet.querySelector('.ges-activities-table')
+  const pageWidth = isWideLessonPlan(sheet)
     ? A4_PAGE_HEIGHT
     : A4_PAGE_WIDTH;
   return pageWidth - PAGE_MARGIN * 2;
+}
+
+function isWideLessonPlan(sheet) {
+  if (sheet.classList.contains('weekly-plan-view--detailed')) return false;
+  if (sheet.classList.contains('weekly-plan-view--consolidated')) return true;
+  return Boolean(sheet.querySelector('.ges-activities-table'));
 }
 
 const filenamePart = (value) =>
@@ -108,10 +115,12 @@ export function printSheetAsPdf(filename, sheetId = 'printable-lesson-note') {
 
   const previousTitle = document.title;
   const printTitle = String(filename || 'GenesisOs_LearnerPlan.pdf').replace(/\.pdf$/i, '');
+  const landscape = isWideLessonPlan(sheet);
   const scopedAncestors = [];
   const restoreTitle = () => {
     document.title = previousTitle;
     document.body.classList.remove('print-document-only');
+    document.body.classList.remove('print-document-landscape');
     scopedAncestors.forEach((element) => element.classList.remove('print-document-ancestor'));
     window.removeEventListener('afterprint', restoreTitle);
   };
@@ -125,6 +134,7 @@ export function printSheetAsPdf(filename, sheetId = 'printable-lesson-note') {
   }
 
   document.body.classList.add('print-document-only');
+  if (landscape) document.body.classList.add('print-document-landscape');
   document.title = printTitle;
   window.addEventListener('afterprint', restoreTitle, { once: true });
   try {
@@ -143,7 +153,7 @@ async function createSheetPdfFile(filename) {
   const safeFilename = String(filename || 'lesson-plan.pdf')
     .replace(/[<>:"/\\|?*]/g, '-')
     .replace(/\.docx?$/i, '.pdf');
-  const isWideLessonPlan = Boolean(sheet.querySelector('.ges-activities-table'));
+  const isWide = isWideLessonPlan(sheet);
   const { default: html2pdf } = await import('html2pdf.js');
   const blob = await html2pdf()
     .set({
@@ -151,7 +161,7 @@ async function createSheetPdfFile(filename) {
       margin: [8, 8, 8, 8],
       image: { type: 'jpeg', quality: 0.98 },
       html2canvas: { scale: 2, useCORS: true, backgroundColor: '#ffffff' },
-      jsPDF: { unit: 'mm', format: 'a4', orientation: isWideLessonPlan ? 'landscape' : 'portrait' },
+      jsPDF: { unit: 'mm', format: 'a4', orientation: isWide ? 'landscape' : 'portrait' },
       pagebreak: { mode: ['css', 'legacy'], avoid: ['tr', '.ges-section'] },
     })
     .from(clone)
@@ -453,7 +463,7 @@ function convertSheetToDocxChildren(sheet) {
   // sit inside screen-only scrolling/layout wrappers, so direct children alone
   // silently omitted them from the exported file.
   const walkNodes = Array.from(clone.querySelectorAll(
-    '.plan-table-scroll, table, .doc-section-heading, h3, h4, .learner-delivery-section, .learner-notes-sheet, .coverage-lesson-subtitle, .notes-unavailable-notice, .doc-signoff-section, .doc-provenance-note',
+    '.weekly-learner-detail-sheet, .weekly-learner-lesson-heading, .plan-table-scroll, table, .doc-section-heading, h3, h4, .learner-delivery-section, .learner-notes-sheet, .coverage-lesson-subtitle, .notes-unavailable-notice, .doc-signoff-section, .doc-provenance-note',
   )).filter((node) => {
     if (node.tagName.toLowerCase() === 'table' && node.closest('.plan-table-scroll')) return false;
     const deliverySection = node.closest('.learner-delivery-section');
@@ -465,6 +475,21 @@ function convertSheetToDocxChildren(sheet) {
 
   walkNodes.forEach((node) => {
     const tag = node.tagName.toLowerCase();
+
+    if (node.classList.contains('weekly-learner-detail-sheet')) {
+      children.push(new Paragraph({ children: [new PageBreak()] }));
+      return;
+    }
+
+    if (node.classList.contains('weekly-learner-lesson-heading')) {
+      const lines = [node.querySelector('div')?.innerText, node.querySelector('h2')?.innerText, node.querySelector('span')?.innerText].filter(Boolean);
+      lines.forEach((line, index) => children.push(new Paragraph({
+        alignment: AlignmentType.CENTER,
+        spacing: { before: index === 0 ? 60 : 0, after: 50 },
+        children: [new TextRun({ text: cleanText(line), bold: true, size: index === 1 ? 24 : 18, font: FONT_FAMILY })],
+      })));
+      return;
+    }
 
     if (node.classList.contains('doc-footer')) return;
 
@@ -706,7 +731,9 @@ export function buildWordDocument(sheet, title) {
     <meta charset="utf-8" />
     <title>${title || 'Lesson Note'}</title>
     <!--[if gte mso 9]><xml><w:WordDocument><w:View>Print</w:View></w:WordDocument></xml><![endif]-->
-    <style>${WORD_CLIPBOARD_STYLES}</style>
+    <style>${WORD_CLIPBOARD_STYLES.replace('A4 portrait', `A4 ${isWideLessonPlan(sheet) ? 'landscape' : 'portrait'}`)}
+      .weekly-learner-detail-sheet { page-break-before: always; break-before: page; }
+    </style>
   </head>
   <body>${clone.innerHTML}</body>
 </html>`;
@@ -806,9 +833,9 @@ async function createSheetWordFile(title, filename) {
   const sheet = currentSheet();
   const children = convertSheetToDocxChildren(sheet);
   const footer = convertSheetFooter(sheet);
-  const isWideLessonPlan = Boolean(sheet.querySelector('.ges-activities-table'));
-  const pageWidth = isWideLessonPlan ? A4_PAGE_HEIGHT : A4_PAGE_WIDTH;
-  const pageHeight = isWideLessonPlan ? A4_PAGE_WIDTH : A4_PAGE_HEIGHT;
+  const isWide = isWideLessonPlan(sheet);
+  const pageWidth = isWide ? A4_PAGE_HEIGHT : A4_PAGE_WIDTH;
+  const pageHeight = isWide ? A4_PAGE_WIDTH : A4_PAGE_HEIGHT;
 
   const doc = new Document({
     styles: {
@@ -829,7 +856,7 @@ async function createSheetWordFile(title, filename) {
             size: {
               width: pageWidth,
               height: pageHeight,
-              orientation: isWideLessonPlan ? PageOrientation.LANDSCAPE : PageOrientation.PORTRAIT,
+              orientation: isWide ? PageOrientation.LANDSCAPE : PageOrientation.PORTRAIT,
             },
             margin: {
               top: PAGE_MARGIN,

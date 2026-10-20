@@ -96,8 +96,13 @@ const getArtifactLabel = (artifactType) => {
   return 'Lesson Plan';
 };
 
-export default function LessonPlanner({ isPublic = false }) {
-  const [activeView, setActiveView] = useState('selector'); // 'selector' | 'generating' | 'viewer' | 'saved'
+export default function LessonPlanner({
+  isPublic = false,
+  standalone = false,
+  initialView = 'selector',
+  initialDocType = null,
+}) {
+  const [activeView, setActiveView] = useState(initialView); // 'selector' | 'generating' | 'viewer' | 'saved'
   const [currentPlanData, setCurrentPlanData] = useState(null);
   const [currentPlanId, setCurrentPlanId] = useState(null);
   const [currentUsageId, setCurrentUsageId] = useState(null);
@@ -123,8 +128,22 @@ export default function LessonPlanner({ isPublic = false }) {
 
 
   // 3-Pane Workspace Collapsible Rail States
-  const [leftRailCollapsed, setLeftRailCollapsed] = useState(false);
-  const [rightDrawerCollapsed, setRightDrawerCollapsed] = useState(false);
+  const [leftRailCollapsed, setLeftRailCollapsed] = useState(() =>
+    typeof window !== 'undefined' && window.matchMedia('(max-width: 1280px)').matches,
+  );
+  const [rightDrawerCollapsed, setRightDrawerCollapsed] = useState(() =>
+    typeof window !== 'undefined' && window.matchMedia('(max-width: 1280px)').matches,
+  );
+
+  useEffect(() => {
+    const compactWorkspace = window.matchMedia('(max-width: 1280px)');
+    const syncRailsToViewport = () => {
+      setLeftRailCollapsed(compactWorkspace.matches);
+      setRightDrawerCollapsed(compactWorkspace.matches);
+    };
+    compactWorkspace.addEventListener('change', syncRailsToViewport);
+    return () => compactWorkspace.removeEventListener('change', syncRailsToViewport);
+  }, []);
 
   // Mobile Bottom Sheet & Toast States
   const [isCopilotOpen, setIsCopilotOpen] = useState(false);
@@ -748,7 +767,7 @@ export default function LessonPlanner({ isPublic = false }) {
   }) ? weeklyJob : null;
 
   return (
-    <div className="lesson-planner-page">
+    <div className={`lesson-planner-page${standalone ? ' is-learn-standalone' : ''}`}>
       {/* Top Banner (No-Print) — Shown only for internal staff; public mode uses hero header */}
       {!isPublic && (
         <div className="no-print planner-top-banner">
@@ -1276,6 +1295,7 @@ export default function LessonPlanner({ isPublic = false }) {
       {/* View 2: Curriculum Selector (kept mounted to preserve all teacher configuration across timeouts/retries) */}
       <div style={{ display: activeView === 'selector' ? 'block' : 'none' }}>
         <CurriculumSelector
+          initialDocType={initialDocType}
           onGenerate={handleGeneratePlan}
           onTreeLoaded={setCurriculumMeta}
           isGenerating={isGenerating}
@@ -1360,7 +1380,7 @@ export default function LessonPlanner({ isPublic = false }) {
               key={currentPlanId || 'unsaved-plan'}
               planData={currentPlanData}
               planId={currentPlanId}
-              onBack={() => setActiveView('selector')}
+              onBack={() => setActiveView(standalone && initialView === 'saved' ? 'saved' : 'selector')}
               onSaved={handlePlanSaved}
               onRegenerateRemaining={handleRegenerateRemaining}
               isRegenerating={isRegenerating}
@@ -1603,14 +1623,14 @@ export default function LessonPlanner({ isPublic = false }) {
       )}
 
       {/* Mobile Sticky Bottom Navigation Bar */}
-      <MobileBottomNav
+      {!standalone && <MobileBottomNav
         activeView={activeView}
         setActiveView={setActiveView}
         hasActivePlan={Boolean(currentPlanData)}
         savedCount={savedPlans.length}
         onOpenCopilot={() => setIsCopilotOpen(true)}
         onOpenRoadmap={() => setIsRoadmapOpen(true)}
-      />
+      />}
 
       {/* Copilot Mobile Bottom Sheet */}
       <CopilotBottomSheet
