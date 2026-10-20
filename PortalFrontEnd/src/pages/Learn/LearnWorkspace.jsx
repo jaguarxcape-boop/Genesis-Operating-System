@@ -67,6 +67,18 @@ function Dashboard() {
         </div>
         <Link className="learn-primary-action" to="/create">Go to create <ArrowRight size={16} aria-hidden="true" /></Link>
       </section>
+      <section className="learn-home-shortcuts" aria-label="Quick ways to create a material">
+        <Link className="learn-home-shortcut" to="/create?type=lesson_plan">
+          <CalendarDays size={18} aria-hidden="true" />
+          <span><strong>Lesson plan</strong><small>One lesson or a full week</small></span>
+          <ArrowUpRight size={15} aria-hidden="true" />
+        </Link>
+        <Link className="learn-home-shortcut" to="/create?type=learner_notes">
+          <NotebookPen size={18} aria-hidden="true" />
+          <span><strong>Learner notes</strong><small>Study notes for your class</small></span>
+          <ArrowUpRight size={15} aria-hidden="true" />
+        </Link>
+      </section>
     </div>
   );
 }
