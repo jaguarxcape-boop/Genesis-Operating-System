@@ -6,9 +6,11 @@
 .learner-plan-wizard {
   display: flex;
   flex-direction: column;
-  max-width: 860px;
+  max-width: 1120px;
   margin: 0;
   width: 100%;
+  min-width: 0;
+  container-type: inline-size;
   gap: 20px;
   padding-top: 1.5rem;
   animation: lpFadeIn 0.35s ease-out;
@@ -271,8 +273,8 @@
 
 .weekly-final-review-grid {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 14px 20px;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px 18px;
   margin: 0;
 }
 
@@ -313,6 +315,58 @@
   background: transparent;
   color: var(--color-text-primary, #f8fafc);
   cursor: pointer;
+}
+
+.wizard-progress {
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+}
+
+.wizard-progress-caption {
+  display: flex;
+  align-items: baseline;
+  gap: 9px;
+  color: var(--color-text-muted, #94a3b8);
+  font-size: 0.76rem;
+}
+
+.wizard-progress-caption strong {
+  color: var(--color-text-primary, #f1f5f9);
+  font-size: 0.84rem;
+}
+
+.weekly-final-review-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 14px;
+}
+
+.weekly-final-review-edit { margin-top: 0; }
+
+.weekly-final-review-edit:hover {
+  border-color: rgba(129, 140, 248, 0.55);
+  background: rgba(99, 102, 241, 0.1);
+}
+
+.weekly-final-review-edit:focus-visible {
+  outline: 2px solid var(--primary-accent, #38bdf8);
+  outline-offset: 2px;
+}
+
+@container (max-width: 1100px) {
+  .step-label { display: none; }
+  .stepper-step {
+    justify-content: center;
+    flex: 0 0 auto;
+    padding-inline: 5px;
+  }
+  .stepper-connector { min-width: 8px; margin-inline: 2px; }
+}
+
+@container (max-width: 840px) {
+  .weekly-final-review-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 
 .field-card-label-row {
@@ -1443,20 +1497,15 @@
 
   .wizard-stepper {
     padding: 10px 12px;
-    overflow-x: auto;
-    -webkit-overflow-scrolling: touch;
-    scrollbar-width: none;
+    overflow: visible;
+    justify-content: space-between;
     gap: 0;
   }
 
-  .wizard-stepper::-webkit-scrollbar {
-    display: none;
-  }
-
   .stepper-step {
-    padding: 4px 6px;
-    gap: 6px;
-    flex-shrink: 0;
+    padding: 4px 2px;
+    gap: 0;
+    flex: 0 0 auto;
   }
 
   .step-label {
@@ -1464,9 +1513,9 @@
   }
 
   .stepper-connector {
-    min-width: 16px;
-    margin: 0 4px;
-    flex: 0 0 16px;
+    min-width: 0;
+    margin: 0 2px;
+    flex: 1 1 auto;
   }
 }
 
@@ -1508,4 +1557,10 @@
     width: 100%;
     justify-content: center;
   }
+}
+
+@media (max-width: 380px) {
+  .wizard-stepper { padding-inline: 5px; }
+  .stepper-step { padding-inline: 0; }
+  .stepper-connector { margin-inline: 1px; }
 }

@@ -561,32 +561,39 @@ export default function CurriculumSelector({
       <div className="wizard-main">
 
         {/* ── 6-STEP PROGRESS BAR ─────────────────────────────────── */ }
-        <div className="wizard-stepper" role="navigation" aria-label="Wizard Steps">
-          {STEPS.map((step, idx) => {
-            const isActive = activeStep === step.id;
-            const isCompleted = stepCompleted(step.id);
-            const canClick = canGoToStep(step.id);
+        <div className="wizard-progress">
+          <div className="wizard-progress-caption" aria-live="polite">
+            <span>Step {activeStep} of {TOTAL_STEPS}</span>
+            <strong>{STEPS[activeStep - 1]?.label}</strong>
+          </div>
+          <div className="wizard-stepper" role="navigation" aria-label="Lesson plan steps">
+            {STEPS.map((step, idx) => {
+              const isActive = activeStep === step.id;
+              const isCompleted = stepCompleted(step.id);
+              const canClick = canGoToStep(step.id);
 
-            return (
-              <React.Fragment key={step.id}>
-                <button
-                  type="button"
-                  className={`stepper-step ${isActive ? 'is-active' : ''} ${isCompleted ? 'is-completed' : ''}`}
-                  onClick={() => canClick && goToStep(step.id)}
-                  disabled={!canClick}
-                  aria-current={isActive ? 'step' : undefined}
-                >
-                  <div className="step-circle">
-                    {isCompleted && !isActive ? <Check size={14} /> : step.id}
-                  </div>
-                  <span className="step-label">{step.label}</span>
-                </button>
-                {idx < STEPS.length - 1 && (
-                  <div className={`stepper-connector ${isCompleted ? 'is-completed' : ''}`} />
-                )}
-              </React.Fragment>
-            );
-          })}
+              return (
+                <React.Fragment key={step.id}>
+                  <button
+                    type="button"
+                    className={`stepper-step ${isActive ? 'is-active' : ''} ${isCompleted ? 'is-completed' : ''}`}
+                    onClick={() => canClick && goToStep(step.id)}
+                    disabled={!canClick}
+                    aria-label={`Step ${step.id}: ${step.label}${isCompleted ? ', completed' : ''}`}
+                    aria-current={isActive ? 'step' : undefined}
+                  >
+                    <span className="step-circle" aria-hidden="true">
+                      {isCompleted && !isActive ? <Check size={14} /> : step.id}
+                    </span>
+                    <span className="step-label">{step.label}</span>
+                  </button>
+                  {idx < STEPS.length - 1 && (
+                    <div className={`stepper-connector ${isCompleted ? 'is-completed' : ''}`} aria-hidden="true" />
+                  )}
+                </React.Fragment>
+              );
+            })}
+          </div>
         </div>
 
         {/* ── STEP 1: DOCUMENT TYPE ────────────────────────────────── */}
@@ -1172,9 +1179,19 @@ export default function CurriculumSelector({
         {activeStep === 6 && (
           <div className="wizard-step-container">
             <div className="step-section-heading">
-              <h2 className="step-section-title">Review your plan and class</h2>
+              <h2 className="step-section-title">
+                {docType === 'lesson_plan'
+                  ? 'Review your weekly plan setup'
+                  : docType === 'coverage_plan'
+                    ? 'Review your coverage plan setup'
+                    : 'Review your learner notes setup'}
+              </h2>
               <p className="step-section-desc">
-                Check the curriculum scope and lesson schedule, then confirm your class details. First, the system prepares draft lesson objectives for the selected performance indicators. Review and edit them before it generates the full lessons.
+                {docType === 'lesson_plan'
+                  ? 'Confirm the curriculum, schedule, and class details. Next, review the draft objectives before the full lessons are generated.'
+                  : docType === 'coverage_plan'
+                    ? 'Confirm the curriculum and class details. Next, review the draft objectives before the exemplar lessons are generated.'
+                    : 'Confirm the curriculum and class details. Next, review the learning objective before the learner notes are generated.'}
               </p>
             </div>
 
@@ -1280,15 +1297,22 @@ export default function CurriculumSelector({
                   <dd>{classSize}</dd>
                 </div>
               </dl>
-              {selectedIndicatorCodes.length > 0 && selectedIndicatorCodes.length <= 8 && (
-                <button
-                  type="button"
-                  className="weekly-final-review-edit"
-                  onClick={() => goToStep(4)}
-                >
-                  Change selected indicators
+              <div className="weekly-final-review-actions" aria-label="Edit plan setup">
+                <button type="button" className="weekly-final-review-edit" onClick={() => goToStep(2)}>
+                  Edit class &amp; week
                 </button>
-              )}
+                <button type="button" className="weekly-final-review-edit" onClick={() => goToStep(3)}>
+                  Edit topic
+                </button>
+                {selectedIndicatorCodes.length > 0 && selectedIndicatorCodes.length <= 8 && (
+                  <button type="button" className="weekly-final-review-edit" onClick={() => goToStep(4)}>
+                    Edit indicators
+                  </button>
+                )}
+                <button type="button" className="weekly-final-review-edit" onClick={() => goToStep(5)}>
+                  Edit teaching time
+                </button>
+              </div>
             </div>
 
             {/* Class Dynamics & Guidance */}
