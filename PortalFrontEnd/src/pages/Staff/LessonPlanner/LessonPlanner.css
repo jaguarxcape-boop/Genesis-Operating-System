@@ -1516,6 +1516,29 @@
   resize: vertical;
 }
 
+.weekly-generation-objective-field.has-validation-error textarea,
+.weekly-generation-objective-field textarea.is-invalid {
+  border-color: #f87171;
+  box-shadow: 0 0 0 2px rgba(248, 113, 113, 0.18);
+}
+
+.weekly-generation-objective-error {
+  margin: 0;
+  color: #fecaca;
+  font-size: 0.84rem;
+  line-height: 1.5;
+}
+
+.weekly-outline-alert ul ul {
+  margin-top: 6px;
+}
+
+.weekly-outline-alert a {
+  color: #fecaca;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
 .weekly-generation-objective-add,
 .weekly-generation-objective-remove {
   justify-self: start;

@@ -43,7 +43,10 @@ is learner-facing notes rather than a teacher lesson plan.
 
 Used by [`views/weekly.py`](../views/weekly.py). The staged flow first creates an
 outline, then creates individual lessons, and can retry a missing phase. The
-complete pair supports the one-shot weekly-generation path.
+complete pair supports the one-shot weekly-generation path. Their instructions map
+lesson performance indicators to Bloom cognitive levels while preserving the official
+indicator's demand; the backend reports the specific invalid indicator when wording
+fails validation.
 
 | Template | Why it exists |
 | --- | --- |
@@ -89,7 +92,7 @@ the field.
 | [`quick_assist/request.txt`](quick_assist/request.txt) | Passes the field label, current text, selected action, and action guidance to the AI. |
 | [`quick_assist/actions/enrich_field.instructions.txt`](quick_assist/actions/enrich_field.instructions.txt) | Adds useful teaching detail while keeping the field concise and faithful to its original meaning. |
 | [`quick_assist/actions/regenerate_field.instructions.txt`](quick_assist/actions/regenerate_field.instructions.txt) | Produces a fresh replacement while retaining the field's purpose and curriculum facts. |
-| [`quick_assist/actions/align_nacca.instructions.txt`](quick_assist/actions/align_nacca.instructions.txt) | Rephrases learner outcomes using an observable NaCCA/GES-aligned action statement. |
+| [`quick_assist/actions/align_nacca.instructions.txt`](quick_assist/actions/align_nacca.instructions.txt) | Rephrases learner outcomes with a Bloom cognitive action verb while preserving the official indicator's thinking demand. |
 | [`quick_assist/actions/generate_example.instructions.txt`](quick_assist/actions/generate_example.instructions.txt) | Creates a sample question or exercise that checks the supplied concept. |
 | [`quick_assist/actions/simplify.instructions.txt`](quick_assist/actions/simplify.instructions.txt) | Makes wording clearer and shorter without removing conditions or changing meaning. |
 | [`quick_assist/actions/fix_grammar.instructions.txt`](quick_assist/actions/fix_grammar.instructions.txt) | Limits the edit to spelling, grammar, and punctuation so content does not drift. |

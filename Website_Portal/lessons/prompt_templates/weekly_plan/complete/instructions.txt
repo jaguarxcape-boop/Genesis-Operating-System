@@ -6,6 +6,14 @@ Create ONE weekly lesson-plan document for [[SUBJECT_NAME]], [[LEVEL_NAME]], sub
 
 Planning rules:
 - Plan the selected indicators as one coherent week. Cover every selected indicator.
+- Write every lesson performance indicator as exactly one concise sentence in the form
+  "Learners can" + one observable Bloom cognitive action verb + specific, assessable
+  lesson content. Match the verb to the official indicator's thinking demand: Remember
+  (name, list, state), Understand (describe, explain, classify), Apply (use, calculate,
+  demonstrate), Analyse (compare, categorize, infer), Evaluate (judge, justify), or
+  Create (design, construct, propose). Do not raise or lower that demand just to use a
+  more impressive verb. Avoid vague verbs such as "understand", "know", "appreciate",
+  "learn" or "comprehend". Use one main cognitive action per indicator.
 - Recommend the fewest sensible complete lessons. Combine related, light indicators
   and exemplars in one lesson when they genuinely fit; do not create a lesson per
   exemplar by default. Split a substantial indicator only for a clear learning reason.

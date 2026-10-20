@@ -492,6 +492,10 @@ export function EditorActionDock({ editor, planId, onShare, content }) {
         setShareMessage('A text preview opened in the selected app. Download the DOCX to share the full formatted plan.');
       } else if (result === 'downloaded') {
         setShareMessage('DOCX downloaded. Attach it to a message or social post.');
+      } else if (result === 'email-prepared') {
+        setShareMessage('PDF downloaded and email draft opened. Attach the PDF before sending.');
+      } else if (result === 'pdf-downloaded') {
+        setShareMessage('PDF downloaded. Attach it to an email to share the full plan.');
       }
     } catch (error) {
       if (error?.name !== 'AbortError') {
@@ -556,7 +560,7 @@ export function EditorActionDock({ editor, planId, onShare, content }) {
                     <X size={16} />
                   </button>
                 </div>
-                <p>Social apps receive a text preview. Copy the full text or download the DOCX to attach the complete plan.</p>
+                <p>WhatsApp and X receive a text preview. Email sharing sends the PDF where supported; otherwise, download and attach the PDF.</p>
                 <div className="editor-share-menu-actions">
                   <button type="button" onClick={() => { setShareMenuOpen(false); handleShare('whatsapp'); }}>
                     <MessageCircle size={16} /> WhatsApp
@@ -565,7 +569,7 @@ export function EditorActionDock({ editor, planId, onShare, content }) {
                     <Send size={16} /> X
                   </button>
                   <button type="button" onClick={() => { setShareMenuOpen(false); handleShare('email'); }}>
-                    <Mail size={16} /> Email
+                    <Mail size={16} /> Email PDF
                   </button>
                   <button type="button" onClick={() => { setShareMenuOpen(false); handleShare('copy'); }}>
                     <Copy size={16} /> Copy full text
@@ -583,7 +587,7 @@ export function EditorActionDock({ editor, planId, onShare, content }) {
               disabled={sharing || !onShare}
               aria-expanded={shareMenuOpen}
               aria-controls={shareMenuOpen ? 'editor-share-menu' : undefined}
-              title="Share this plan with a social app, copy its text, or download the DOCX."
+              title="Share this plan as a PDF, copy its text, or download the editable DOCX."
             >
               {sharing ? <Loader2 size={16} className="spin-icon" /> : <Share2 size={16} />}
               <span>{sharing ? 'Preparing...' : 'Share document'}</span>

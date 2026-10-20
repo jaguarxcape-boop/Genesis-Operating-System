@@ -445,10 +445,15 @@ class WeeklyPlanMixin:
             minimum=1,
             maximum=12,
         )
-        normalize_lesson_performance_indicators(
-            lesson.get('performance_indicators'),
-            maximum=4,
-        )
+        try:
+            normalize_lesson_performance_indicators(
+                lesson.get('performance_indicators'),
+                maximum=4,
+            )
+        except ValueError as exc:
+            raise ValueError(
+                f'Lesson {index + 1} has an invalid performance indicator: {exc}'
+            ) from exc
         missing = self._weekly_missing_phases(lesson, index)
         if not missing:
             self._normalise_weekly_lesson(lesson, index, selected_by_code, available_minutes)

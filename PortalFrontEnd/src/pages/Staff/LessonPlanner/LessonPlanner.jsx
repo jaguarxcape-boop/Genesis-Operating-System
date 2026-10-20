@@ -39,16 +39,30 @@ const OBSERVABLE_ACTION_VERBS = new Set(
   'act add analyse analyze apply arrange assemble build calculate categorise categorize check choose cite classify collect compare complete compose compute conduct construct contrast convert create demonstrate derive describe design differentiate discuss divide draw estimate evaluate examine execute exemplify explain extract factor generate graph group identify illustrate infer interpret investigate judge justify label list map measure mix model multiply name observe operate order organise organize outline paint paraphrase perform plan plant plot predict prepare present produce pronounce prove read recall recite recognise recognize record represent select sequence show sing sketch solve sort speak state subtract summarise summarize support test trace transcribe translate use verify weave write'
     .split(' '),
 );
-const isValidLessonPerformanceIndicator = (item) => {
-  if (typeof item !== 'string') return false;
+const ABSTRACT_ACTION_VERBS = new Set(['appreciate', 'comprehend', 'know', 'learn', 'understand']);
+const getLessonPerformanceIndicatorError = (item) => {
+  if (typeof item !== 'string' || !item.trim()) {
+    return 'Add an objective with a Bloom action verb and specific lesson content.';
+  }
   const text = item.trim();
   const match = /^Learners can ([a-z]+)\b(.+)\.$/i.exec(text);
-  return Boolean(
-    match &&
-    OBSERVABLE_ACTION_VERBS.has(match[1].toLowerCase()) &&
-    /[A-Za-z0-9]/.test(match[2]) &&
-    !/[.!?]\s+\S/.test(text.slice(0, -1))
-  );
+  if (!match) {
+    return 'Write one sentence in the form “Learners can [action verb] [specific lesson content].”';
+  }
+  const verb = match[1].toLowerCase();
+  if (ABSTRACT_ACTION_VERBS.has(verb)) {
+    return `“${verb}” is not an observable Bloom action. Choose an action such as explain, classify, compare, or design.`;
+  }
+  if (!OBSERVABLE_ACTION_VERBS.has(verb)) {
+    return `“${verb}” is not an approved observable action verb. Start with a Bloom action such as list, explain, calculate, compare, or design.`;
+  }
+  if (!/[A-Za-z0-9]/.test(match[2]) || match[2].trim().length < 2) {
+    return `Add specific lesson content after “${verb}” so the outcome can be assessed.`;
+  }
+  if (/[.!?]\s+\S/.test(text.slice(0, -1))) {
+    return 'Use one concise sentence for this performance indicator.';
+  }
+  return '';
 };
 
 const readWeeklyProgress = () => {
@@ -420,10 +434,15 @@ export default function LessonPlanner({ isPublic = false }) {
       const indicators = Array.isArray(lesson.performance_indicators) ? lesson.performance_indicators : [];
       const reasons = [];
       if (indicators.length < 1 || indicators.length > 5) reasons.push('add 1 to 5 indicators');
-      if (indicators.some((indicator) => !isValidLessonPerformanceIndicator(indicator))) {
-        reasons.push('write each as “Learners can…” with an observable action and specific lesson content');
+      const indicatorErrors = indicators
+        .map((text, indicatorIndex) => ({
+          indicator: indicatorIndex + 1,
+          error: getLessonPerformanceIndicatorError(text),
+        }))
+        .filter((item) => item.error);
+      if (reasons.length || indicatorErrors.length) {
+        invalid.push({ lesson: index + 1, reasons, indicators: indicatorErrors });
       }
-      if (reasons.length) invalid.push({ lesson: index + 1, reasons });
       return invalid;
     }, []);
     if (invalidLessons.length) {
@@ -936,6 +955,9 @@ export default function LessonPlanner({ isPublic = false }) {
                         const objectives = Array.isArray(outlineLesson.performance_indicators)
                           ? outlineLesson.performance_indicators
                           : [];
+                        const lessonIndicatorErrors = outlineValidationErrors.find(
+                          (item) => item.lesson === index + 1,
+                        );
                         const isOutlineReview = !activeWeeklyJob.outlineApproved;
                         const statusLabel = isOutlineReview
                           ? 'Review'
@@ -1005,14 +1027,20 @@ export default function LessonPlanner({ isPublic = false }) {
                                 {isOutlineReview ? (
                                   <div className="weekly-generation-objectives-editor">
                                     {objectives.map((objective, objectiveIndex) => (
-                                      <div key={objectiveIndex} className="weekly-generation-objective-field">
+                                      <div
+                                        key={objectiveIndex}
+                                        className={`weekly-generation-objective-field ${lessonIndicatorErrors?.indicators?.some((item) => item.indicator === objectiveIndex + 1) ? 'has-validation-error' : ''}`}
+                                      >
                                         <label htmlFor={`weekly-objective-${index}-${objectiveIndex}`}>
                                           Objective {objectiveIndex + 1}
                                         </label>
                                         <textarea
                                           id={`weekly-objective-${index}-${objectiveIndex}`}
+                                          className={lessonIndicatorErrors?.indicators?.some((item) => item.indicator === objectiveIndex + 1) ? 'is-invalid' : ''}
                                           rows="2"
                                           value={objective}
+                                          aria-invalid={Boolean(lessonIndicatorErrors?.indicators?.some((item) => item.indicator === objectiveIndex + 1))}
+                                          aria-describedby={lessonIndicatorErrors?.indicators?.some((item) => item.indicator === objectiveIndex + 1) ? `weekly-objective-error-${index}-${objectiveIndex}` : undefined}
                                           onChange={(event) => updateWeeklyOutline((currentLesson, lessonIndex) => (
                                             lessonIndex === index
                                               ? {
@@ -1026,6 +1054,15 @@ export default function LessonPlanner({ isPublic = false }) {
                                               : currentLesson
                                           ))}
                                         />
+                                        {lessonIndicatorErrors?.indicators?.find((item) => item.indicator === objectiveIndex + 1) && (
+                                          <p
+                                            id={`weekly-objective-error-${index}-${objectiveIndex}`}
+                                            className="weekly-generation-objective-error"
+                                            role="alert"
+                                          >
+                                            {lessonIndicatorErrors.indicators.find((item) => item.indicator === objectiveIndex + 1).error}
+                                          </p>
+                                        )}
                                         {objectives.length > 1 && (
                                           <button
                                             type="button"
@@ -1151,11 +1188,25 @@ export default function LessonPlanner({ isPublic = false }) {
                               <strong>Some lesson indicators need changes</strong>
                               <p>{generateError}</p>
                               <ul>
-                                {outlineValidationErrors.map(({ lesson, reasons }) => (
-                                  <li key={lesson}><strong>Lesson {lesson}:</strong> {reasons.join('; ')}.</li>
+                                {outlineValidationErrors.map(({ lesson, reasons, indicators }) => (
+                                  <li key={lesson}>
+                                    <strong>Lesson {lesson}:</strong>
+                                    {reasons.length > 0 && <span> {reasons.join('; ')}.</span>}
+                                    {indicators.length > 0 && (
+                                      <ul>
+                                        {indicators.map(({ indicator, error }) => (
+                                          <li key={indicator}>
+                                            <a href={`#weekly-objective-${lesson - 1}-${indicator - 1}`}>
+                                              Performance indicator {indicator}: {error}
+                                            </a>
+                                          </li>
+                                        ))}
+                                      </ul>
+                                    )}
+                                  </li>
                                 ))}
                               </ul>
-                              <p className="planner-alert-hint">Edit the highlighted lesson fields above. Each indicator should be one sentence, for example: “Learners can compare two local sources of water.”</p>
+                              <p className="planner-alert-hint">Select an error to jump to that field. Match one observable Bloom action verb to the official indicator’s thinking level; for example, “Learners can compare two local sources of water.”</p>
                             </div>
                           </div>
                         )}

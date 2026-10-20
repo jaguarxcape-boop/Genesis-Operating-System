@@ -9,11 +9,16 @@ anchor and their descriptions are authoritative. For each outline item, assign t
 relevant indicator_codes, provide a concise lesson focus that narrows what will be
 taught from those official indicators, and list 1-3 lesson performance indicators.
 Every lesson performance indicator MUST be exactly one concise sentence in the form
-"Learners can" + one observable, measurable action verb + specific lesson content.
-Use an active Bloom's/Depth of Knowledge verb such as identify, list, state, explain,
-classify, compare, calculate, construct or solve. Never use abstract verbs such as
-"understand", "know", "appreciate", "learn" or "comprehend" as the action. Each
-indicator must be achievable in this single [[DURATION_MINUTES]]-minute lesson.
+"Learners can" + one observable Bloom's cognitive action verb + specific lesson
+content. Choose the verb to match the intended thinking and the official indicator's
+demand: Remember (name, list, state), Understand (describe, explain, classify), Apply
+(use, calculate, demonstrate), Analyse (compare, categorize, infer), Evaluate (judge,
+justify), or Create (design, construct, propose). Use one main cognitive action per
+indicator; make the content specific enough to assess in learner work or responses.
+Do not raise or lower the official indicator's level of thinking just to use a more
+impressive verb. Never use vague or unobservable verbs such as "understand", "know",
+"appreciate", "learn" or "comprehend". Each indicator must be achievable in this
+single [[DURATION_MINUTES]]-minute lesson.
 Do not replace or paraphrase official indicator descriptions as though they were
 optional objectives; the official indicator remains the teacher's reference point.
 A missing focus may be derived from the assigned official indicator description(s).

@@ -281,7 +281,7 @@ Suggested curriculum projects: {json.dumps(indicator.projects or [], ensure_asci
                 f"   - Return ONE complete lesson per exemplar listed in the task, in curriculum order, under the 'exemplar_lessons' array.\n"
                 f"   - Each lesson covers exactly ONE exemplar, is paced to {duration_minutes} minutes, and names that exemplar verbatim in its 'exemplar' field.\n"
                 f"   - Do NOT merge, summarise away, drop or repeat any exemplar: every listed exemplar must appear once as its own complete lesson.\n"
-                f"   - Each lesson's performance_indicators must contain exactly one concise sentence beginning 'Learners can', followed by an observable, measurable action verb and specific exemplar content. Avoid abstract verbs and make the indicator achievable in {duration_minutes} minutes.\n"
+                f"   - Each lesson's performance_indicators must contain exactly one concise sentence: 'Learners can' + one observable Bloom cognitive action verb + specific, assessable exemplar content. Match the verb to the official indicator's thinking demand: Remember (name/list/state), Understand (describe/explain/classify), Apply (use/calculate/demonstrate), Analyse (compare/categorize/infer), Evaluate (judge/justify), or Create (design/construct/propose). Use one main cognitive action, avoid vague verbs such as understand/know/appreciate/learn/comprehend, and keep it achievable in {duration_minutes} minutes.\n"
             )
         else:
             lesson_scope_directive = (
@@ -301,8 +301,9 @@ Suggested curriculum projects: {json.dumps(indicator.projects or [], ensure_asci
             lesson_scope_directive += (
                 f"   - CRITICAL REQUIREMENT FOR PERFORMANCE INDICATORS: The 'performance_indicators' array in 'lesson_overview' "
                 f"MUST contain ONLY the specific, measurable performance indicator achieved in THIS {duration_minutes}-minute lesson (Lesson {lesson_number_int} of {total_lessons_int}). "
-                f"Each item MUST be exactly one concise sentence in the form 'Learners can' + one observable, measurable action verb + specific lesson content. "
-                f"Do not use abstract verbs such as understand, know, appreciate, learn or comprehend. "
+                f"Each item MUST be exactly one concise sentence in the form 'Learners can' + one observable Bloom cognitive action verb + specific, assessable lesson content. "
+                f"Match the verb to the official indicator's thinking demand (Remember: name/list/state; Understand: describe/explain/classify; Apply: use/calculate/demonstrate; Analyse: compare/categorize/infer; Evaluate: judge/justify; Create: design/construct/propose). Use one main cognitive action and do not raise or lower the official thinking demand. "
+                f"Do not use vague verbs such as understand, know, appreciate, learn or comprehend. "
                 f"Never list multiple performance indicators if Phase 2 only covers the first one. All Phase 2 activities, detailed student notes, and exercises must focus 100% on this lesson's performance indicator."
             )
 
@@ -631,18 +632,26 @@ Suggested curriculum projects: {json.dumps(indicator.projects or [], ensure_asci
                     overview['performance_indicators'] = normalize_lesson_performance_indicators(
                         overview.get('performance_indicators'),
                     )
-                for day in parsed_plan.get('teaching_days', []):
+                for day_index, day in enumerate(parsed_plan.get('teaching_days', []), start=1):
                     if isinstance(day, dict):
-                        day['performance_indicators'] = normalize_lesson_performance_indicators(
-                            day.get('performance_indicators'),
-                            maximum=4,
-                        )
-                for exemplar_lesson in parsed_plan.get('exemplar_lessons', []):
+                        try:
+                            day['performance_indicators'] = normalize_lesson_performance_indicators(
+                                day.get('performance_indicators'),
+                                maximum=4,
+                            )
+                        except ValueError as exc:
+                            raise ValueError(f'Teaching session {day_index}: {exc}') from exc
+                for exemplar_index, exemplar_lesson in enumerate(
+                    parsed_plan.get('exemplar_lessons', []), start=1,
+                ):
                     if isinstance(exemplar_lesson, dict):
-                        exemplar_lesson['performance_indicators'] = normalize_lesson_performance_indicators(
-                            exemplar_lesson.get('performance_indicators'),
-                            maximum=1,
-                        )
+                        try:
+                            exemplar_lesson['performance_indicators'] = normalize_lesson_performance_indicators(
+                                exemplar_lesson.get('performance_indicators'),
+                                maximum=1,
+                            )
+                        except ValueError as exc:
+                            raise ValueError(f'Exemplar lesson {exemplar_index}: {exc}') from exc
             except ValueError as exc:
                 logger.warning(
                     'Generated lesson performance indicator failed validation for %s: %s',
@@ -652,8 +661,8 @@ Suggested curriculum projects: {json.dumps(indicator.projects or [], ensure_asci
                 return Response(
                     {
                         'error': (
-                            'The generated lesson performance indicator did not meet '
-                            'the required measurable, lesson-sized format. Please retry.'
+                            f'The generated performance indicator needs correction: {exc} '
+                            'Please retry the generation.'
                         ),
                     },
                     status=status.HTTP_502_BAD_GATEWAY,

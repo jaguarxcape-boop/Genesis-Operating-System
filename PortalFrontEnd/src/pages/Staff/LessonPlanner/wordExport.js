@@ -1,5 +1,5 @@
 /**
- * Word (.docx) export and clipboard support for GES Lesson Plans and Learner Study Notes.
+ * Word (.docx) and PDF export plus clipboard support for GES Lesson Plans and Learner Study Notes.
  *
  * Generates native Office Open XML (.docx) files using the `docx` library for 100%
  * fidelity across Microsoft Word (all versions), WPS Office, and Google Docs.
@@ -25,6 +25,7 @@ import {
 
 const SHEET_ID = 'printable-lesson-note';
 const DOCX_MIME_TYPE = 'application/vnd.openxmlformats-officedocument.wordprocessingml.document';
+const PDF_MIME_TYPE = 'application/pdf';
 
 // Professional styling palette for Word documents
 const FONT_FAMILY = 'Calibri';
@@ -132,6 +133,30 @@ export function printSheetAsPdf(filename, sheetId = 'printable-lesson-note') {
     restoreTitle();
     throw error;
   }
+}
+
+async function createSheetPdfFile(filename) {
+  const sheet = currentSheet();
+  const clone = sheet.cloneNode(true);
+  clone.querySelectorAll('.no-print, [data-editor-chrome], .plan-table-scroll-hint, button')
+    .forEach((element) => element.remove());
+  const safeFilename = String(filename || 'lesson-plan.pdf')
+    .replace(/[<>:"/\\|?*]/g, '-')
+    .replace(/\.docx?$/i, '.pdf');
+  const isWideLessonPlan = Boolean(sheet.querySelector('.ges-activities-table'));
+  const { default: html2pdf } = await import('html2pdf.js');
+  const blob = await html2pdf()
+    .set({
+      filename: safeFilename,
+      margin: [8, 8, 8, 8],
+      image: { type: 'jpeg', quality: 0.98 },
+      html2canvas: { scale: 2, useCORS: true, backgroundColor: '#ffffff' },
+      jsPDF: { unit: 'mm', format: 'a4', orientation: isWideLessonPlan ? 'landscape' : 'portrait' },
+      pagebreak: { mode: ['css', 'legacy'], avoid: ['tr', '.ges-section'] },
+    })
+    .from(clone)
+    .outputPdf('blob');
+  return new File([blob], safeFilename, { type: PDF_MIME_TYPE });
 }
 
 /**
@@ -844,13 +869,55 @@ function downloadFile(file) {
   window.setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
+function shareSupportsFiles(files) {
+  if (typeof navigator.share !== 'function' || typeof navigator.canShare !== 'function') return false;
+  try {
+    return navigator.canShare({ files });
+  } catch {
+    return false;
+  }
+}
+
+async function shareSheetPdfByEmail(title, filename) {
+  const samplePdf = new File([''], 'lesson-plan.pdf', { type: PDF_MIME_TYPE });
+  const nativeFileShare = shareSupportsFiles([samplePdf]);
+  // Reserve the email tab during the click gesture. Browsers that cannot attach
+  // files through the system share sheet need a download-and-attach fallback.
+  const mailWindow = nativeFileShare ? null : window.open('', '_blank');
+
+  try {
+    const file = await createSheetPdfFile(filename);
+    if (nativeFileShare) {
+      try {
+        await navigator.share({ files: [file], title, text: title });
+        return 'shared';
+      } catch (error) {
+        if (error?.name === 'AbortError') throw error;
+        if (error?.name !== 'NotAllowedError') throw error;
+      }
+    }
+
+    downloadFile(file);
+    if (mailWindow && !mailWindow.closed) {
+      const subject = encodeURIComponent(title);
+      const body = encodeURIComponent('Please attach the downloaded lesson plan PDF before sending.');
+      mailWindow.location.href = `mailto:?subject=${subject}&body=${body}`;
+      return 'email-prepared';
+    }
+    return 'pdf-downloaded';
+  } catch (error) {
+    mailWindow?.close();
+    throw error;
+  }
+}
+
 /** Generates and downloads a native OpenXML (.docx) file. */
 export async function downloadSheetAsWord(title, filename) {
   const file = await createSheetWordFile(title, filename);
   downloadFile(file);
 }
 
-/** Shares the native document when supported, otherwise opens the share choices. */
+/** Shares a PDF when supported, otherwise opens the share choices. */
 export async function shareSheetAsWord(title, filename, destination = 'native') {
   if (destination !== 'native') {
     if (destination === 'download') {
@@ -858,18 +925,14 @@ export async function shareSheetAsWord(title, filename, destination = 'native') 
       downloadFile(file);
       return 'downloaded';
     }
+    if (destination === 'email') {
+      return shareSheetPdfByEmail(title, filename);
+    }
     return shareSheetText(destination, title);
   }
 
-  const file = await createSheetWordFile(title, filename);
-  let fileSharingSupported = false;
-  if (typeof navigator.share === 'function' && typeof navigator.canShare === 'function') {
-    try {
-      fileSharingSupported = navigator.canShare({ files: [file] });
-    } catch {
-      fileSharingSupported = false;
-    }
-  }
+  const file = await createSheetPdfFile(filename);
+  const fileSharingSupported = shareSupportsFiles([file]);
 
   if (fileSharingSupported) {
     try {

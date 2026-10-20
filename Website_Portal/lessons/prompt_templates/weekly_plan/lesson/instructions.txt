@@ -9,6 +9,9 @@ pedagogy guidance. Assign realistic whole-number minutes to Phase 1, every Phase
 activity, and Phase 3. Their sum MUST equal exactly [[DURATION_MINUTES]] minutes. Use the
 full scheduled time for purposeful teaching, guided and independent learner practice,
 application, assessment, and feedback. Do not leave unused time or add empty filler.
+Carry the approved outline's performance_indicators into this lesson exactly as
+approved. Do not silently rewrite them or add new ones. Ensure the activities, notes,
+exercises, and assessment teach and measure each approved indicator.
 Include 1-5 main activities, teacher and learner actions, concise learner-facing board
 notes, at least two complete, answerable class exercises and two formative questions,
 and specific materials. Give each exercise's actual question or instructions, not just

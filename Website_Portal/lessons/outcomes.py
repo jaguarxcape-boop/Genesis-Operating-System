@@ -86,4 +86,17 @@ def normalize_lesson_performance_indicators(values, *, minimum=1, maximum=5):
         raise ValueError(
             f'Provide between {minimum} and {maximum} lesson performance indicators.'
         )
-    return [normalize_lesson_performance_indicator(item) for item in values]
+    normalized = []
+    for index, item in enumerate(values, start=1):
+        try:
+            normalized.append(normalize_lesson_performance_indicator(item))
+        except ValueError as exc:
+            if isinstance(item, str) and item.strip():
+                source = re.sub(r'\s+', ' ', item.strip())
+                if len(source) > 90:
+                    source = f'{source[:87].rstrip()}...'
+                location = f'Performance indicator {index} ("{source}")'
+            else:
+                location = f'Performance indicator {index}'
+            raise ValueError(f'{location}: {exc}') from exc
+    return normalized
