@@ -19,16 +19,6 @@ import LessonPlanner from '../Staff/LessonPlanner/LessonPlanner';
 import PrivacyPolicy from '../Marketing/PrivacyPolicy';
 import './LearnWorkspace.css';
 
-const getArtifactType = (plan) => (
-  plan?.artifact_type || plan?.plan_data?.artifact_type ||
-  (plan?.doc_type === 'learner_notes' ? 'single_indicator_learner_notes' : 'lesson_plan')
-);
-
-const getPlanTitle = (plan) => (
-  plan?.topic || plan?.plan_data?.lesson_overview?.topic ||
-  plan?.plan_data?.study_notes?.topic || plan?.indicator?.description || 'Untitled learning material'
-);
-
 function useLocalPlans() {
   const [plans, setPlans] = useState(() => getPublicSavedPlans());
 
@@ -46,15 +36,49 @@ function useLocalPlans() {
 }
 
 function Dashboard() {
-  const plans = useLocalPlans();
-  const recentPlans = plans.slice(0, 4);
-  const materialOptions = [
+  return (
+    <div className="learn-dashboard learn-home-page">
+      <section className="learn-welcome-card" aria-labelledby="learn-home-title">
+        <div className="learn-welcome-copy">
+          <span className="learn-eyebrow">GENESIS LEARN <span aria-hidden="true">/</span> GHANA BASIC SCHOOLS</span>
+          <h1 id="learn-home-title">Plan your teaching. Prepare learners to learn.</h1>
+          <p>Use your class and NaCCA curriculum to prepare a lesson plan or clear notes for your learners. Review and edit each draft before using it in class.</p>
+          <div className="learn-welcome-actions">
+            <Link className="learn-primary-action" to="/create">
+              Choose what to create <ArrowRight size={16} aria-hidden="true" />
+            </Link>
+            <Link className="learn-secondary-action" to="/guide">
+              See how it works
+            </Link>
+          </div>
+        </div>
+        <div className="learn-home-aside" aria-label="Genesis Learn is for Ghanaian Basic School teachers">
+          <span className="learn-home-aside-icon"><BookOpenCheck size={25} aria-hidden="true" /></span>
+          <span className="learn-home-aside-label">A practical teacher workspace</span>
+          <strong>From curriculum choice to classroom-ready material.</strong>
+          <span className="learn-home-aside-caption">Make a plan, prepare learner notes, and keep your work together.</span>
+        </div>
+      </section>
+      <section className="learn-home-next" aria-label="Next step">
+        <div>
+          <span className="learn-eyebrow">READY WHEN YOU ARE</span>
+          <h2>Start with what you need today.</h2>
+          <p>Choose a lesson plan or learner notes. The next page will guide you through the details.</p>
+        </div>
+        <Link className="learn-primary-action" to="/create">Go to create <ArrowRight size={16} aria-hidden="true" /></Link>
+      </section>
+    </div>
+  );
+}
+
+function CreateChoices() {
+  const choices = [
     {
       id: 'lesson-plan',
       icon: CalendarDays,
       eyebrow: 'FOR YOUR TEACHING',
-      title: 'Plan a lesson or a week',
-      description: 'Choose one lesson or plan your teaching across the week. Add your class and curriculum details, then review the draft.',
+      title: 'Lesson plan',
+      description: 'Prepare one lesson or plan teaching across the week. Choose your class, subject, curriculum indicators, and schedule.',
       action: 'Start a lesson plan',
       to: '/create?type=lesson_plan',
     },
@@ -62,107 +86,69 @@ function Dashboard() {
       id: 'learner-notes',
       icon: NotebookPen,
       eyebrow: 'FOR YOUR LEARNERS',
-      title: 'Prepare learner notes',
-      description: 'Create clear study notes linked to a selected NaCCA indicator. Edit the wording before sharing it with your class.',
+      title: 'Learner notes',
+      description: 'Create learner-facing study notes linked to a selected NaCCA indicator. Review and edit them before sharing.',
       action: 'Create learner notes',
       to: '/create?type=learner_notes',
-    },
-    {
-      id: 'saved-materials',
-      icon: History,
-      eyebrow: 'PICK UP WHERE YOU LEFT OFF',
-      title: 'Open saved materials',
-      description: plans.length
-        ? `${plans.length} ${plans.length === 1 ? 'item is' : 'items are'} saved in this browser. Open, edit, print, or export them.`
-        : 'Find the plans and notes you have saved in this browser. You can reopen, edit, print, or export them.',
-      action: 'View saved materials',
-      to: '/materials',
     },
   ];
 
   return (
-    <div className="learn-dashboard">
-      <section className="learn-welcome-card" aria-labelledby="learn-home-title">
-        <div className="learn-welcome-copy">
-          <span className="learn-eyebrow">GENESIS LEARN <span aria-hidden="true">/</span> GHANA BASIC SCHOOLS</span>
-          <h1 id="learn-home-title">Plan your teaching. Prepare learners to learn.</h1>
-          <p>Make a lesson plan for one lesson or the full week, or prepare clear notes for your learners. Start with your class and NaCCA curriculum.</p>
-          <div className="learn-welcome-actions">
-            <Link className="learn-primary-action" to="/create?type=lesson_plan">
-              Start a lesson plan <ArrowRight size={16} aria-hidden="true" />
-            </Link>
-            <Link className="learn-secondary-action" to="/create?type=learner_notes">
-              Make learner notes
-            </Link>
-          </div>
-        </div>
-        <div className="learn-start-guide" aria-label="How to get started">
-          <div className="learn-start-guide-heading">
-            <span className="learn-guide-mark"><BookOpenCheck size={19} aria-hidden="true" /></span>
-            <div><strong>A simple place to start</strong><span>From curriculum to classroom</span></div>
-          </div>
-          <ol>
-            <li><span>1</span><div><strong>Choose what you need</strong><small>A lesson plan or learner notes</small></div></li>
-            <li><span>2</span><div><strong>Select your class and topic</strong><small>Use the relevant NaCCA curriculum</small></div></li>
-            <li><span>3</span><div><strong>Review and make it yours</strong><small>Edit, print, or save your material</small></div></li>
-          </ol>
-          <p className="learn-review-reminder"><CheckCircle2 size={15} aria-hidden="true" /> Always review a draft before teaching.</p>
-        </div>
-      </section>
+    <section className="learn-page learn-create-page" aria-labelledby="learn-create-title">
+      <div className="learn-page-intro">
+        <span className="learn-eyebrow">CREATE MATERIALS</span>
+        <h1 id="learn-create-title">What would you like to prepare?</h1>
+        <p>Choose a type of material. We will guide you through the class and curriculum details next.</p>
+      </div>
+      <div className="learn-choice-grid learn-choice-grid--two">
+        {choices.map(({ id, icon: Icon, eyebrow, title, description, action, to }) => (
+          <Link className={`learn-choice-card learn-choice-card--${id}`} to={to} key={id}>
+            <span className="learn-choice-icon"><Icon size={20} aria-hidden="true" /></span>
+            <span className="learn-choice-eyebrow">{eyebrow}</span>
+            <strong className="learn-choice-title">{title}</strong>
+            <span className="learn-choice-description">{description}</span>
+            <span className="learn-choice-action">{action}<ArrowUpRight size={16} aria-hidden="true" /></span>
+          </Link>
+        ))}
+      </div>
+    </section>
+  );
+}
 
-      <section className="learn-choices-section" aria-labelledby="learn-choices-title">
-        <div className="learn-section-heading learn-choices-heading">
-          <div>
-            <span className="learn-eyebrow">YOUR WORKSPACE</span>
-            <h2 id="learn-choices-title">What would you like to do?</h2>
-            <p>Choose an option to get started. You can review your work before you use it.</p>
-          </div>
-        </div>
-        <div className="learn-choice-grid">
-          {materialOptions.map(({ id, icon: Icon, eyebrow, title, description, action, to }) => (
-            <Link className={`learn-choice-card learn-choice-card--${id}`} to={to} key={id}>
-              <span className="learn-choice-icon"><Icon size={20} aria-hidden="true" /></span>
-              <span className="learn-choice-eyebrow">{eyebrow}</span>
-              <strong className="learn-choice-title">{title}</strong>
-              <span className="learn-choice-description">{description}</span>
-              <span className="learn-choice-action">{action}<ArrowUpRight size={16} aria-hidden="true" /></span>
-            </Link>
-          ))}
-        </div>
-        <p className="learn-storage-note"><FileText size={16} aria-hidden="true" /> Your saved materials stay in this browser on this device. Download or print a copy if you need to use them elsewhere.</p>
-      </section>
+function GettingStartedPage() {
+  const steps = [
+    { number: '01', title: 'Choose your material', detail: 'Start a lesson plan for one lesson or a full week, or choose learner notes.' },
+    { number: '02', title: 'Select your class and curriculum', detail: 'Choose the level, subject, and NaCCA indicator or topic you are teaching.' },
+    { number: '03', title: 'Review and make it yours', detail: 'Check the wording, examples, timing, and materials. Edit the draft, then print or download it.' },
+  ];
 
-      <section className="learn-recent-section" aria-labelledby="learn-recent-title">
-        <div className="learn-section-heading">
-          <div>
-            <span className="learn-eyebrow">PICK UP AGAIN</span>
-            <h2 id="learn-recent-title">Recently saved</h2>
-            <p>Your latest materials saved in this browser.</p>
-          </div>
-          {plans.length > 0 && <Link to="/materials">View all materials <ArrowRight size={15} /></Link>}
+  return (
+    <section className="learn-page learn-guide-page" aria-labelledby="learn-guide-title">
+      <div className="learn-page-intro">
+        <span className="learn-eyebrow">HOW GENESIS LEARN WORKS</span>
+        <h1 id="learn-guide-title">Three steps from curriculum to classroom</h1>
+        <p>You stay in control. Start with your curriculum selection, then check and adjust the material for your learners.</p>
+      </div>
+      <ol className="learn-guide-list">
+        {steps.map(({ number, title, detail }) => (
+          <li className="learn-guide-step" key={number}>
+            <span className="learn-guide-number">{number}</span>
+            <div><h2>{title}</h2><p>{detail}</p></div>
+          </li>
+        ))}
+      </ol>
+      <div className="learn-guide-notes">
+        <div className="learn-guide-note">
+          <CheckCircle2 size={19} aria-hidden="true" />
+          <div><strong>Review before teaching</strong><p>Generated material is a draft. Confirm it fits your class, available resources, and lesson time.</p></div>
         </div>
-        {recentPlans.length ? (
-          <div className="learn-recent-grid">
-            {recentPlans.map((plan) => (
-              <Link className="learn-recent-card" to="/materials" key={plan.id}>
-                <span className="learn-recent-type">{getArtifactType(plan) === 'single_indicator_learner_notes' ? 'LEARNER NOTES' : getArtifactType(plan) === 'weekly_lesson_plan' ? 'WEEKLY LESSON PLAN' : 'LESSON PLAN'}</span>
-                <strong>{getPlanTitle(plan)}</strong>
-                <span>{plan.subject || plan.curriculum_metadata?.subject || 'NaCCA curriculum'} · {plan.level || plan.curriculum_metadata?.level || 'Basic School'}</span>
-              </Link>
-            ))}
-          </div>
-        ) : (
-          <div className="learn-empty-recent">
-            <History size={22} />
-            <div>
-              <strong>Your saved materials will appear here</strong>
-              <p>After you create a plan or notes, save them to find them here next time.</p>
-            </div>
-            <Link to="/create?type=lesson_plan">Create your first lesson plan <ArrowRight size={15} /></Link>
-          </div>
-        )}
-      </section>
-    </div>
+        <div className="learn-guide-note">
+          <FileText size={19} aria-hidden="true" />
+          <div><strong>Know where your work is saved</strong><p>Materials in this guest workspace stay in this browser on this device. Download or print a copy to keep it elsewhere.</p></div>
+        </div>
+      </div>
+      <Link className="learn-primary-action learn-guide-cta" to="/create">Choose a material <ArrowRight size={16} aria-hidden="true" /></Link>
+    </section>
   );
 }
 function CreateMaterial() {
@@ -171,6 +157,8 @@ function CreateMaterial() {
   const initialDocType = ['lesson_plan', 'learner_notes', 'coverage_plan'].includes(requestedType)
     ? requestedType
     : null;
+
+  if (!initialDocType) return <CreateChoices />;
 
   return (
     <section className="learn-tool-page">
@@ -199,23 +187,21 @@ function MaterialsLibrary() {
 
 function WorkspaceNav() {
   const location = useLocation();
-  const isCreatePath = location.pathname === '/create';
-  const selectedType = new URLSearchParams(location.search).get('type');
   const activePage = location.pathname === '/'
     ? 'home'
     : location.pathname === '/materials'
       ? 'materials'
-      : isCreatePath && selectedType === 'learner_notes'
-        ? 'notes'
-        : isCreatePath
-          ? 'plans'
+      : location.pathname === '/guide'
+        ? 'guide'
+        : location.pathname === '/create'
+          ? 'create'
           : '';
 
   const navItems = [
-    { id: 'home', label: 'Home', to: '/', icon: BookOpen },
-    { id: 'plans', label: 'Weekly lesson plans', to: '/create?type=lesson_plan', icon: FileText },
-    { id: 'notes', label: 'Learner notes', to: '/create?type=learner_notes', icon: NotebookPen },
-    { id: 'materials', label: 'Generated materials', to: '/materials', icon: History },
+    { id: 'home', label: 'Home', mobileLabel: 'Home', to: '/', icon: BookOpen },
+    { id: 'create', label: 'Create materials', mobileLabel: 'Create', to: '/create', icon: FileText },
+    { id: 'guide', label: 'How it works', mobileLabel: 'Guide', to: '/guide', icon: BookOpenCheck },
+    { id: 'materials', label: 'Saved materials', mobileLabel: 'Library', to: '/materials', icon: History },
   ];
 
   return (
@@ -239,14 +225,13 @@ function WorkspaceNav() {
         </div>
       </aside>
       <nav className="learn-mobile-nav" aria-label="Mobile navigation">
-        {navItems.filter((item) => item.id !== 'notes').map(({ id, label, to, icon: Icon }) => (
+        {navItems.map(({ id, mobileLabel, to, icon: Icon }) => (
           <NavLink
             key={id}
             to={to}
             end={id === 'home'}
-            aria-current={activePage === id || (id === 'plans' && activePage === 'notes') ? 'page' : undefined}
           >
-            <Icon size={18} /><span>{id === 'materials' ? 'Library' : id === 'plans' ? 'Create' : label}</span>
+            <Icon size={18} /><span>{mobileLabel}</span>
           </NavLink>
         ))}
       </nav>
@@ -261,6 +246,7 @@ export default function LearnWorkspace() {
   const pageTitle = useMemo(() => (
     location.pathname === '/materials' ? 'Generated materials'
       : location.pathname === '/create' ? 'Create learning materials'
+        : location.pathname === '/guide' ? 'How it works'
         : location.pathname === '/privacy' ? 'Privacy' : 'Home'
   ), [location.pathname]);
 
@@ -275,6 +261,10 @@ export default function LearnWorkspace() {
       );
     }
   }, [pageTitle, theme]);
+
+  useEffect(() => {
+    window.scrollTo(0, 0);
+  }, [location.pathname, location.search]);
 
   return (
     <div className={`learn-app-root ${theme}`}>
@@ -303,6 +293,7 @@ export default function LearnWorkspace() {
           <Routes>
             <Route path="/" element={<Dashboard />} />
             <Route path="/create" element={<CreateMaterial />} />
+            <Route path="/guide" element={<GettingStartedPage />} />
             <Route path="/materials" element={<MaterialsLibrary />} />
             <Route path="/privacy" element={<PrivacyPolicy />} />
             <Route path="/plan" element={<Navigate to="/create" replace />} />
