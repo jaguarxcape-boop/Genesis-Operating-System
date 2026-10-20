@@ -50,6 +50,7 @@ complete pair supports the one-shot weekly-generation path.
 | --- | --- |
 | [`weekly_plan/outline/instructions.txt`](prompt_templates/weekly_plan/outline/instructions.txt) | Guides the AI to distribute selected indicators across a coherent week before lesson details are written. |
 | [`weekly_plan/outline/request.txt`](prompt_templates/weekly_plan/outline/request.txt) | Provides week, schedule, duration, teacher guidance, and the compact outline response shape. |
+| [`weekly_plan/outline/repair_instructions.txt`](prompt_templates/weekly_plan/outline/repair_instructions.txt) and [`weekly_plan/outline/repair_request.txt`](prompt_templates/weekly_plan/outline/repair_request.txt) | Repair an outline that omitted selected indicators by assigning only the missing codes to existing lessons, then let the normal validator approve or reject it. |
 | [`weekly_plan/lesson/instructions.txt`](prompt_templates/weekly_plan/lesson/instructions.txt) | Constrains generation to one lesson in the approved outline, with its assigned indicators, full scheduled duration, and compulsory feasible homework. |
 | [`weekly_plan/lesson/request_schema.txt`](prompt_templates/weekly_plan/lesson/request_schema.txt) | Supplies lesson-specific context and the JSON shape for phases, activities, notes, exercises, and assessment. |
 | [`weekly_plan/phase_retry/instructions.txt`](prompt_templates/weekly_plan/phase_retry/instructions.txt) | Regenerates a requested missing phase while telling the AI to preserve the existing lesson content and timing total. |
@@ -102,7 +103,7 @@ weekly, learner-notes, and exemplar-coverage prompts.
 
 | Template | Why it exists |
 | --- | --- |
-| [`pedagogy/shared_rules.txt`](prompt_templates/pedagogy/shared_rules.txt) | Applies common rules across subjects, including realistic and safe materials, usable exercises and homework, ongoing assessment, and cross-disciplinary cognitive demand. |
+| [`pedagogy/shared_rules.txt`](prompt_templates/pedagogy/shared_rules.txt) | Applies common rules across subjects for complete teacher cues and learner outputs, curriculum-aligned activity order, realistic and safe materials, usable exercises and homework, ongoing assessment, and cross-disciplinary cognitive demand. |
 | [`pedagogy/subject/mathematics.txt`](prompt_templates/pedagogy/subject/mathematics.txt) | Adds Mathematics-specific expectations such as concrete-to-abstract teaching, worked examples, and contextual practice. |
 | [`pedagogy/subject/languages.txt`](prompt_templates/pedagogy/subject/languages.txt) | Adds language-specific expectations for the four skills, vocabulary, model sentences, and practice. |
 | [`pedagogy/subject/sciences.txt`](prompt_templates/pedagogy/subject/sciences.txt) | Adds inquiry, procedure, safety, and real-world application expectations for science-related subjects. |

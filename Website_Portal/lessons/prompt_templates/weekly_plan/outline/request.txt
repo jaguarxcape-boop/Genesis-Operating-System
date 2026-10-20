@@ -1,4 +1,5 @@
 Plan Week [[WEEK_NUMBER]]. [[WEEKLY_CONTEXT]]
+Required selected indicators (assign every code at least once): [[SELECTED_INDICATORS]]
 Available duration is
 [[DURATION_MINUTES]] minutes per lesson; class size is [[CLASS_SIZE]]. Teacher guidance:
 [[TEACHER_GUIDANCE]]

@@ -27,11 +27,45 @@ class WeeklyPlanMixin:
     """Generate one bounded weekly sequence across selected sub-strand indicators."""
 
     @staticmethod
+    def _validate_weekly_generated_text(value, path='lesson'):
+        """Reject known corruption and dangling references in generated plan text."""
+        strings = []
+
+        def collect(node, node_path):
+            if isinstance(node, str):
+                strings.append((node_path, node))
+            elif isinstance(node, dict):
+                for key, child in node.items():
+                    collect(child, f'{node_path}.{key}')
+            elif isinstance(node, list):
+                for index, child in enumerate(node):
+                    collect(child, f'{node_path}[{index}]')
+
+        collect(value, path)
+        all_text = '\n'.join(text for _, text in strings)
+        checklist_supplied = bool(re.search(r'\bchecklist\s*:\s*\S', all_text, re.IGNORECASE))
+        checks = (
+            (re.compile(r'\bmandala\b', re.IGNORECASE), 'contains the banned word "mandala"'),
+            (re.compile(r'\bmandatory\b', re.IGNORECASE), 'contains the banned word "mandatory"'),
+            (re.compile(r'\[\[[^\]]+\]\]'), 'contains an unresolved prompt placeholder'),
+            (re.compile(r'\b([\w]+)\s*\(\s*\1\s*\)', re.IGNORECASE), 'contains a duplicated word in parentheses'),
+            (re.compile(r'\bthe\s+diagram\s+below\b', re.IGNORECASE), 'refers to a missing diagram below'),
+            (re.compile(r'\bthe\s+checklist\b', re.IGNORECASE) if not checklist_supplied else None,
+             'refers to a checklist that is not supplied'),
+            (re.compile('\u2014'), 'contains an em dash'),
+        )
+        for text_path, text in strings:
+            for pattern, message in checks:
+                if pattern is not None and pattern.search(text):
+                    raise ValueError(f'{text_path} {message}.')
+
+    @staticmethod
     def _validate_weekly_outline(
         outline, codes, expected_count=None, indicator_descriptions=None,
     ):
         if not isinstance(outline, dict):
             raise ValueError('The weekly outline must be an object.')
+        WeeklyPlanMixin._validate_weekly_generated_text(outline, path='Weekly outline')
         title = outline.get('title')
         if not isinstance(title, str) or not title.strip() or len(title.strip()) > 160:
             raise ValueError('The weekly outline must include a short title.')
@@ -102,6 +136,22 @@ class WeeklyPlanMixin:
                 f'The outline did not assign every selected indicator ({", ".join(missing)}).'
             )
         return {'title': title.strip(), 'lessons': normalized_lessons}
+
+    @staticmethod
+    def _missing_weekly_outline_codes(outline, codes):
+        lessons = outline.get('lessons') if isinstance(outline, dict) else None
+        if not isinstance(lessons, list):
+            return list(codes)
+        covered = {
+            code
+            for lesson in lessons if isinstance(lesson, dict)
+            for code in (
+                lesson.get('indicator_codes')
+                if isinstance(lesson.get('indicator_codes'), list) else []
+            )
+            if isinstance(code, str)
+        }
+        return [code for code in codes if code not in covered]
 
     def _weekly_ai_step(self, *, prompt, system_message, max_tokens, indicator_code):
         if not WEEKLY_GENERATION_LOCK.acquire(blocking=False):
@@ -208,6 +258,7 @@ class WeeklyPlanMixin:
     def _normalise_weekly_lesson(self, lesson, index, selected_by_code, available_minutes):
         if not isinstance(lesson, dict):
             raise ValueError(f'Lesson {index + 1} must be an object.')
+        self._validate_weekly_generated_text(lesson, path=f'Lesson {index + 1}')
 
         title = self._weekly_text(lesson.get('title'), f'Lesson {index + 1} title', max_length=160)
         focus = self._weekly_text(lesson.get('focus'), f'Lesson {index + 1} focus', max_length=500)
@@ -430,6 +481,7 @@ class WeeklyPlanMixin:
     def _validate_partial_weekly_lesson(self, lesson, index, selected_by_code, available_minutes):
         if not isinstance(lesson, dict):
             raise ValueError(f'Lesson {index + 1} must be an object.')
+        self._validate_weekly_generated_text(lesson, path=f'Lesson {index + 1}')
         self._weekly_text(lesson.get('title'), f'Lesson {index + 1} title', max_length=160)
         self._weekly_text(lesson.get('focus'), f'Lesson {index + 1} focus', max_length=500)
         codes = lesson.get('indicator_codes')
@@ -625,6 +677,13 @@ class WeeklyPlanMixin:
                 'projects': item.projects or [],
             })
         context_json = json.dumps(contexts, ensure_ascii=False)
+        selected_indicators_json = json.dumps(
+            [
+                {'code': item.code, 'description': item.description}
+                for item in indicators
+            ],
+            ensure_ascii=False,
+        )
         if len(context_json) > MAX_WEEKLY_CONTEXT_CHARS:
             return Response(
                 {
@@ -693,6 +752,7 @@ class WeeklyPlanMixin:
                         'LEVEL_NAME': level.name,
                         'SUB_STRAND_NAME': sub_strand.name,
                         'OFFICIAL_CURRICULUM_CONTEXT': context_json,
+                        'SELECTED_INDICATORS': selected_indicators_json,
                         'LESSON_COUNT_INSTRUCTION': lesson_count_instruction,
                         'DURATION_MINUTES': duration_minutes,
                         'SUBJECT_PEDAGOGY_GUIDANCE': build_pedagogy_directive(subject.name),
@@ -712,6 +772,7 @@ class WeeklyPlanMixin:
                         'DURATION_MINUTES': duration_minutes,
                         'CLASS_SIZE': class_size,
                         'TEACHER_GUIDANCE': teacher_notes or 'None provided.',
+                        'SELECTED_INDICATORS': selected_indicators_json,
                     },
                 )
                 result, error_response = self._weekly_ai_step(
@@ -730,6 +791,78 @@ class WeeklyPlanMixin:
                             code: by_code[code].description for code in codes
                         },
                     )
+                except ValueError as exc:
+                    missing_codes = self._missing_weekly_outline_codes(generated, codes)
+                    if not missing_codes or not str(exc).startswith(
+                        'The outline did not assign every selected indicator ('
+                    ):
+                        return Response(
+                            {'error': f'The generated weekly outline was incomplete: {exc} Retry the outline step.'},
+                            status=status.HTTP_502_BAD_GATEWAY,
+                        )
+
+                    repair_system = render_prompt(
+                        'weekly_plan/outline/repair_instructions.txt',
+                        {
+                            'SELECTED_INDICATORS': selected_indicators_json,
+                            'MISSING_INDICATOR_CODES': json.dumps(missing_codes),
+                            'EXPECTED_LESSON_COUNT': (
+                                expected_lesson_count if expected_lesson_count is not None
+                                else len(generated.get('lessons', []))
+                            ),
+                        },
+                    )
+                    repair_prompt = render_prompt(
+                        'weekly_plan/outline/repair_request.txt',
+                        {
+                            'ORIGINAL_OUTLINE': json.dumps(generated, ensure_ascii=False),
+                            'SELECTED_INDICATORS': selected_indicators_json,
+                            'MISSING_INDICATOR_CODES': json.dumps(missing_codes),
+                        },
+                    )
+                    repaired_result, repair_error = self._weekly_ai_step(
+                        prompt=repair_prompt,
+                        system_message=repair_system,
+                        max_tokens=1800,
+                        indicator_code=primary_indicator.code,
+                    )
+                    if repair_error:
+                        return Response(
+                            {
+                                'error': (
+                                    'The weekly outline omitted selected indicator(s) '
+                                    f'{", ".join(missing_codes)}, and automatic repair failed. '
+                                    'Retry the outline step.'
+                                ),
+                                'missing_indicator_codes': missing_codes,
+                            },
+                            status=status.HTTP_502_BAD_GATEWAY,
+                        )
+                    repaired_outline, provider = repaired_result
+                    try:
+                        clean_outline = self._validate_weekly_outline(
+                            repaired_outline, codes,
+                            expected_count=expected_lesson_count,
+                            indicator_descriptions={
+                                code: by_code[code].description for code in codes
+                            },
+                        )
+                    except ValueError as repair_exc:
+                        return Response(
+                            {
+                                'error': (
+                                    'Automatic repair returned an invalid weekly outline: '
+                                    f'{repair_exc} '
+                                    'Retry the outline step.'
+                                ),
+                                'missing_indicator_codes': self._missing_weekly_outline_codes(
+                                    repaired_outline, codes,
+                                ),
+                            },
+                            status=status.HTTP_502_BAD_GATEWAY,
+                        )
+
+                try:
                     for index, outline_lesson in enumerate(clean_outline['lessons']):
                         outline_lesson['official_indicators'] = [
                             {
@@ -1044,6 +1177,14 @@ class WeeklyPlanMixin:
                     status=status.HTTP_503_SERVICE_UNAVAILABLE,
                 )
 
+        try:
+            self._validate_weekly_generated_text(generated, path='Weekly plan')
+        except ValueError as exc:
+            logger.warning('Rejected weekly lesson-plan text for %s: %s', primary_indicator.code, exc)
+            return Response(
+                {'error': f'The generated weekly plan failed a text safety check: {exc} Please retry.'},
+                status=status.HTTP_502_BAD_GATEWAY,
+            )
         raw_lessons = generated.get('lessons')
         if not isinstance(raw_lessons, list) or not 1 <= len(raw_lessons) <= MAX_WEEKLY_LESSONS:
             return Response(

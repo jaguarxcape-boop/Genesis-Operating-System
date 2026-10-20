@@ -9,3 +9,13 @@
    component functions.
 5. Connect the concept to real-world Ghanaian applications and to the learner's
    own environment.
+6. Check every science statement against the selected level and the exact organism,
+   material, or process being taught. Do not generalize one organism's structures or
+   stages to another. For example, describe maize germination accurately: its seed
+   leaf (cotyledon) stays below the soil while the shoot emerges. Do not say that the
+   maize cotyledon emerges above the soil. Introduce a familiar term such as "seed
+   leaf" before "cotyledon" when the technical word is needed.
+7. Do not claim that one crop or seed type always germinates faster than another unless
+   the official curriculum or reliable evidence supports that claim. For a classroom
+   comparison, hold conditions as similar as practical, record observations over the
+   time needed, and state only what those observations show.

@@ -48,6 +48,24 @@ class AIService:
 	``auto`` or unset applies the capability policy above.
 	"""
 
+	@staticmethod
+	def _redact_error(value):
+		"""Remove credential values that providers or HTTP clients put in errors."""
+		text = str(value)
+		text = re.sub(
+			r'(?i)([?&](?:key|api[_-]?key|token|access_token)=)[^&\s\'\"]+',
+			r'\1[REDACTED]', text,
+		)
+		text = re.sub(
+			r'(?i)(\bBearer\s+)[A-Za-z0-9._~+/-]+=*',
+			r'\1[REDACTED]', text,
+		)
+		text = re.sub(
+			r'(?i)(\b(?:x-api-key|authorization)\s*[:=]\s*)(?:Bearer\s+)?[^\s,;\'\"]+',
+			r'\1[REDACTED]', text,
+		)
+		return text
+
 	GEMINI_URL = 'https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent'
 	NVIDIA_URL = 'https://integrate.api.nvidia.com/v1/chat/completions'
 	GROQ_URL = 'https://api.groq.com/openai/v1/chat/completions'
@@ -187,8 +205,9 @@ class AIService:
 					return parsed, None, provider
 				errors.append(f'{provider}: returned invalid or unparseable JSON')
 			except Exception as exc:
-				logger.warning('AI provider %s failed: %s', provider, exc)
-				errors.append(f'{provider}: {exc}')
+				safe_error = cls._redact_error(exc)
+				logger.warning('AI provider %s failed: %s', provider, safe_error)
+				errors.append(f'{provider}: {safe_error}')
 
 		return None, 'All AI providers failed -> ' + '; '.join(errors), None
 
@@ -286,7 +305,7 @@ class AIService:
 				raise ValueError('Gemini returned invalid or unparseable JSON.')
 			return parsed, None, cls.PROVIDER_GEMINI
 		except Exception as exc:
-			err_msg = str(exc)
+			err_msg = cls._redact_error(exc)
 			logger.warning('AI provider Gemini vision failed: %s', err_msg)
 			return None, f"Gemini failed: {err_msg}", None
 
@@ -328,12 +347,13 @@ class AIService:
 					timeout=attempt_timeout,
 				)
 			except requests.RequestException as exc:
+				safe_error = cls._redact_error(exc)
 				if attempt >= max_retries:
-					logger.error("%s failed after %s attempts: %s", label, max_retries, exc)
+					logger.error("%s failed after %s attempts: %s", label, max_retries, safe_error)
 					raise
 				logger.warning(
 					"%s attempt %s/%s failed (%s). Retrying in %ss...",
-					label, attempt, max_retries, exc, backoff_seconds,
+					label, attempt, max_retries, safe_error, backoff_seconds,
 				)
 				time.sleep(cls._backoff_for(backoff_seconds, deadline))
 				backoff_seconds *= 2
@@ -344,7 +364,7 @@ class AIService:
 				response.close()
 				return extracted
 
-			detail = (response.text or '')[:300]
+			detail = cls._redact_error((response.text or '')[:300])
 
 			if response.status_code not in cls.RETRYABLE_STATUSES:
 				logger.error("%s returned permanent %s: %s", label, response.status_code, detail)

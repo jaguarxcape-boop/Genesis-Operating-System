@@ -1,0 +1,7 @@
+Correct this weekly outline's indicator assignments. Add the missing selected
+indicator codes to suitable existing lessons, preserving all other lesson content.
+
+Selected indicators: [[SELECTED_INDICATORS]]
+Missing codes: [[MISSING_INDICATOR_CODES]]
+Original outline:
+[[ORIGINAL_OUTLINE]]

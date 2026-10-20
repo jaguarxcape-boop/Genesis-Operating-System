@@ -2,6 +2,9 @@ You are planning a coherent weekly sequence for
 [[SUBJECT_NAME]], [[LEVEL_NAME]], sub-strand "[[SUB_STRAND_NAME]]". Use only this official
 curriculum context:
 [[OFFICIAL_CURRICULUM_CONTEXT]]
+The teacher selected exactly these indicators for this plan. Every listed code
+must appear in at least one lesson's indicator_codes:
+[[SELECTED_INDICATORS]]
 Assign every selected indicator to one or more lessons. Group related light indicators
 when pedagogically sensible; do not split an indicator merely to create more lessons.
 [[LESSON_COUNT_INSTRUCTION]] The selected official NaCCA indicators are the curriculum

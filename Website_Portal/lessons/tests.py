@@ -22,6 +22,7 @@ from django.test import SimpleTestCase, TestCase
 from rest_framework.test import APIClient
 
 from accounts.models import School
+from portal.services.ai_service import AIService
 
 from .models import (
     CurriculumContentStandard,
@@ -150,6 +151,39 @@ class AILessonPlanModeTests(TestCase):
         body = {'indicator_code': self.indicator.code}
         body.update(payload)
         return self.client.post('/api/lessons/generate-plan/', body, format='json')
+
+    def test_weekly_generated_text_guard_rejects_corruption_and_dangling_references(self):
+        invalid_items = [
+            'mandala',
+            'mandatory part of a plant',
+            'plant (plant)',
+            '[[LEVEL_NAME]]',
+            'See the diagram below.',
+            'Use the checklist.',
+            'Plant parts — leaf and stem.',
+        ]
+        for text in invalid_items:
+            with self.subTest(text=text), self.assertRaises(ValueError):
+                AILessonPlanView._validate_weekly_generated_text({'learner_activities': text})
+
+        AILessonPlanView._validate_weekly_generated_text({
+            'teacher_activities': 'Ask learners to name the main parts of a plant.',
+            'learner_activities': 'Learners list two plant parts.',
+        })
+        AILessonPlanView._validate_weekly_generated_text({
+            'teacher_activities': 'Use this checklist: wash hands, return seeds.',
+            'learner_activities': 'Learners follow the checklist.',
+        })
+
+    def test_ai_provider_errors_redact_query_and_authorization_credentials(self):
+        unsafe = (
+            "Request failed for https://example.test/generate?key=secret-value "
+            "Authorization: Bearer bearer-secret"
+        )
+        safe = AIService._redact_error(unsafe)
+        self.assertNotIn('secret-value', safe)
+        self.assertNotIn('bearer-secret', safe)
+        self.assertEqual(safe.count('[REDACTED]'), 2)
 
     # ------------------------------------------------------------------ mode
 

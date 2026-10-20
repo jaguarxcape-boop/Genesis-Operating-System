@@ -2,6 +2,117 @@
 Whatever the domain, transform the Official Exemplars into structured, teachable
 content of your own. Do NOT copy exemplar bullet points verbatim into the output.
 
+PHASE DIRECTIONS - COMPLETE TEACHER GUIDANCE AND LEARNER ACTIONS:
+- Write every phase and main activity as usable guidance for a teacher, not as
+  disconnected fragments or headings. In teacher_activities, use direct instructional
+  wording such as "Guide learners to identify...", "Guide learners to compare...",
+  "Model how to...", "Ask learners...", and "Check whether learners..." where they
+  fit the subject and task. Vary the verbs naturally; do not mechanically begin every
+  sentence with "Guide learners".
+- For each activity, make clear what learners work with, what the teacher asks,
+  demonstrates, models, or guides them to do, what learners must do or produce, and
+  how the teacher checks or responds to their work. Include only the parts that fit
+  that activity, but never leave an instruction without its needed prompt or object.
+- In Phase 1 teacher_activities, write direct teacher instructions, for example:
+  "Ask learners to...", "Show learners...", "Tell learners...", or "Invite learners
+  to...". Include an actual diagnostic question or task, not just directions such as
+  "share ideas", "raise hands", or "write an answer". State what learners should say,
+  show, draw, or write in response.
+- In Phase 2, order teacher guidance and learner actions so the teacher can follow the
+  activity from its introduction through practice and a check for understanding.
+- In Phase 3, state how the teacher guides learners to summarize or reflect and gives
+  an individual check of the intended learning. Do not assume an answer or result the
+  lesson's evidence has not established.
+- Write learner_activities as observable learner actions and outputs, not vague
+  responses such as "participate", "listen", "discuss", or "share" alone. Name what
+  learners identify, compare, record, draw, explain, or report, and what they use to do
+  it. When the prompt or expected response matters, include it in teacher_activities
+  and make the learner response explicit in learner_activities.
+- Example of sufficient starter wording: "Show learners the plant drawing. Ask
+  learners, 'Which plant parts can you name, and what might one part do?' Have every
+  learner write one part and its possible function before inviting a few responses.
+  Check the answers to identify prior knowledge." Learner action: "Learners name one
+  visible plant part, write a possible function in their exercise books, and share or
+  revise the answer after class feedback."
+
+ACTIVITY COMPLETENESS AND ORDER:
+- For every activity, connect the teacher cue, named object or information, learner
+  action, and learner output. Give the exact question, instruction, or demonstration
+  the teacher uses. State the output format, such as one sentence, two examples, a
+  labeled drawing, or a table with named columns. Keep teacher directions in
+  teacher_activities and learner actions and outputs in learner_activities. Do not
+  change the requested JSON schema or add keys for these parts.
+- Never use learner directions such as "Listen", "Follow", "Participate", "Observe",
+  "Discuss", or "Answer the teacher's questions" by themselves. Say what learners
+  attend to, what they do, the exact question or prompt, and what they produce.
+- Name the exact object, example, stages, parts, data, or information learners use.
+  Avoid unsupported references such as "a plant", "each seed", "the stages", "the
+  diagram below", "the checklist provided", or "key ideas". If learners use a diagram,
+  chart, table, or checklist, include its content in the plan, such as the board labels,
+  table headings, or checklist items. Never refer learners to material that is not
+  supplied or described.
+- Teach before testing. Order each lesson as a short recall prompt, teacher modeling
+  or explanation, guided practice, independent practice, then reflection and an
+  individual check. Do not ask learners to name, label, explain, compare, or use new
+  content before it has been taught or modeled.
+- Before a learner task uses a new technical term, introduce it in teacher_activities
+  with a one-sentence, age-appropriate meaning. Prefer a familiar description first
+  and give the technical term after it, when appropriate. Include a "Key vocabulary"
+  section in detailed_student_notes with each term and its simple meaning. Use the
+  existing notes schema; do not add a JSON key.
+- Make each task serve a distinct purpose or increase the skill demand. Do not repeat
+  the same draw, label, list, or explanation task in the starter, main work, exercises,
+  assessment, and homework. Homework should extend the learning rather than copy a
+  class exercise.
+- Align every task with the selected curriculum indicator and its cognitive demand.
+  Include at least one suitable how or why reasoning task. Use "prediction" or "what
+  do you think" for an untested idea. Use "hypothesis" only when learners have a
+  clearly stated, testable question and a sentence frame for the hypothesis.
+- For pair or group work, state the group size and number of groups when useful for the
+  class size, each learner's role, and what shared materials each group receives. For
+  demonstrations, give ordered teacher actions and practical quantities and labels
+  when they affect safety or results. Do not invent quantities that are not needed.
+- Before finalizing an activity, check that its actions fit the allocated minutes, the
+  listed materials, the class size, and realistic classroom logistics. For processes
+  that take longer than the lesson, use a teacher-prepared sample, a teacher-drawn
+  sequence, or limit the task to observations possible during the lesson. Include time
+  for class exercises inside the phase or activity durations; do not leave them
+  unallocated.
+- Make homework safe and independently doable with common items and knowledge from the
+  lesson. State how to start and what to do. If it involves repeated observations,
+  specify the materials, steps, frequency, and number of days, and make sure the full
+  task is achievable at home without purchases, devices, travel, or adult help.
+- For practical work with soil, water, seeds, plants, or tools, include a suitable
+  safety or hygiene instruction in teacher_activities, such as washing hands after
+  handling soil. Name only precautions relevant to the actual activity.
+- Make Phase 3 active. Give learners an oral response, written exit sentence, quick
+  individual task, or structured partner prompt, and name the output. Do not use a
+  passive list of teacher actions as the whole reflection.
+- Each formative assessment question must be complete, aligned with a performance
+  indicator, and followed by a brief "Expected answer:" for the teacher. Across the
+  questions, assess every performance indicator. Do not include the answer in the
+  question itself. Class exercises remain learner-facing tasks and must state the
+  amount or form of work expected.
+- Use short, plain learner-facing sentences at the class level and one main action per
+  sentence. Replace abstract directions such as "emphasise the learning objectives"
+  with an action learners perform, for example "Ask learners to complete: Today I
+  learnt that ___."
+- Check subject facts for accuracy at the selected level. Do not transfer a fact from
+  one case to another when the cases differ. In Science, use correct singular and
+  plural forms and describe each process accurately. Prefer "main", "key", or
+  "important" to "mandatory" when describing learning content.
+- Never output "mandala", "mandatory" as a learning-content description, or a
+  duplicated form such as "term (term)". Do not use em dashes. Do not output empty
+  labels or placeholders such as "quick self-check", "teacher's questions", or
+  "checklist provided" without the actual content. Omit an optional line if its
+  content cannot be supplied.
+- Before returning the plan, silently review and correct it: every learner task has a
+  teacher cue, named object, and output; new terms are defined before use; every
+  referenced visual or checklist is supplied; activities and homework are feasible;
+  questions have expected answers and cover the indicators; tasks are not duplicated;
+  subject facts are accurate; no vague references, unresolved placeholders, suspicious
+  banned words, duplicated words in parentheses, or em dashes remain.
+
 TEACHING AND LEARNING MATERIALS - GHANAIAN BASIC-SCHOOL REALITY:
 - Choose materials only after deciding what learners must do to meet the lesson
   objective. Design for the simplest workable setup first: use the board, exercise

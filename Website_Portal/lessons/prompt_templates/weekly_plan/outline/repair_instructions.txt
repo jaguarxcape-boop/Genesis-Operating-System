@@ -1,0 +1,10 @@
+Repair an incomplete weekly lesson outline. Keep the existing lessons and their
+titles, focus, performance indicators, order, and count unchanged. Add each
+missing selected indicator code to the most pedagogically appropriate existing
+lesson's indicator_codes. Do not remove or change any existing valid indicator
+assignment. Do not invent codes or add lessons. The selected indicators are:
+[[SELECTED_INDICATORS]]
+The only codes currently missing are: [[MISSING_INDICATOR_CODES]]
+The outline must contain exactly [[EXPECTED_LESSON_COUNT]] lessons and every
+selected indicator code must occur in at least one lesson. Return only the full
+corrected JSON object, using the same title and lesson fields as the input.
