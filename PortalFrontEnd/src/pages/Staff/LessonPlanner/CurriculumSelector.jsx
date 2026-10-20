@@ -148,6 +148,7 @@ export default function CurriculumSelector({
   const [catalog, setCatalog] = useState(null);
   const [selectedSubject, setSelectedSubject] = useState(initialDraft?.selectedSubject || '');
   const [selectedLevel, setSelectedLevel] = useState(initialDraft?.selectedLevel || '');
+  const [isChangingLevel, setIsChangingLevel] = useState(false);
   const [treeData, setTreeData] = useState(null);
   const [loadingTree, setLoadingTree] = useState(false);
   const [loadingCatalog, setLoadingCatalog] = useState(true);
@@ -353,6 +354,7 @@ export default function CurriculumSelector({
 
   const handleLevelChange = (value) => {
     setSelectedLevel(value);
+    setIsChangingLevel(false);
     setSelectedSubject('');
     setSelectedStrandCode('');
     setExpandedStrandCode('');
@@ -797,7 +799,7 @@ export default function CurriculumSelector({
                     <span id="curriculum-level-label" className="selector-label">1. Choose a class</span>
                     <span>{selectedLevel || 'Select your learners’ level'}</span>
                   </div>
-                  <div className="curriculum-level-grid" role="group" aria-labelledby="curriculum-level-label">
+                  <div className={`curriculum-level-grid${selectedLevel && !isChangingLevel ? ' is-collapsed' : ''}`} role="group" aria-labelledby="curriculum-level-label">
                     {levelOptions.map((name, index) => (
                       <button
                         type="button"
@@ -813,11 +815,17 @@ export default function CurriculumSelector({
                       </button>
                     ))}
                   </div>
+                  {selectedLevel && !isChangingLevel && (
+                    <div className="curriculum-selected-level">
+                      <span><Check size={15} aria-hidden="true" /><strong>{selectedLevel}</strong> selected</span>
+                      <button type="button" onClick={() => setIsChangingLevel(true)}>Change class</button>
+                    </div>
+                  )}
                 </div>
                 <div className={`curriculum-choice-section${!selectedLevel ? ' is-locked' : ''}`} aria-labelledby="curriculum-subject-label">
                   <div className="curriculum-choice-heading">
                     <span id="curriculum-subject-label" className="selector-label">2. Choose a subject</span>
-                    <span>{selectedLevel ? `${subjectOptions.length} subjects available` : 'Choose a class to see its subjects'}</span>
+                    <span>{selectedLevel ? `Choose from ${subjectOptions.length} subjects for ${selectedLevel}` : 'Choose a class to see its subjects'}</span>
                   </div>
                   {selectedLevel ? (
                     <div className="curriculum-subject-grid" role="group" aria-labelledby="curriculum-subject-label">
