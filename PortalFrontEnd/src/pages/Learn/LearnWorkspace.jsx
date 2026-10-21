@@ -18,7 +18,7 @@ import { useThemeStore } from '../../store/themeStore';
 import { getPublicSavedPlans } from '../../utils/publicLessonStorage';
 import alluFamousPortrait from '../../assets/team/allu-famous.jpg';
 import gideonAduFreduahPortrait from '../../assets/team/gideon-adu-freduah.jpeg';
-import oforiRebeccaPortrait from '../../assets/team/ofori-rebecca.png';
+import oforiRebeccaPortrait from '../../assets/team/ofori-rebecca.jpg';
 import LessonPlanner from '../Staff/LessonPlanner/LessonPlanner';
 import PrivacyPolicy from '../Marketing/PrivacyPolicy';
 import './LearnWorkspace.css';
