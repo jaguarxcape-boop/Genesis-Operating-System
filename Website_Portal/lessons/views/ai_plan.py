@@ -182,7 +182,11 @@ class AILessonPlanView(WeeklyPlanMixin, PlanGuardsMixin, DeterministicPlanMixin,
         )
         if not isinstance(approved_performance_indicators, list):
             approved_performance_indicators = []
-        if doc_type == GeneratedLessonPlan.DOC_TYPE_LEARNER_NOTES and approved_performance_indicators:
+        requested_artifact_type = request.data.get('artifact_type')
+        if (
+            doc_type == GeneratedLessonPlan.DOC_TYPE_LEARNER_NOTES
+            or requested_artifact_type == 'indicator_based_lesson'
+        ) and approved_performance_indicators:
             try:
                 approved_performance_indicators = normalize_lesson_performance_indicators(
                     approved_performance_indicators, minimum=1, maximum=5,
@@ -191,6 +195,11 @@ class AILessonPlanView(WeeklyPlanMixin, PlanGuardsMixin, DeterministicPlanMixin,
                 return Response({'error': str(exc)}, status=status.HTTP_400_BAD_REQUEST)
 
         if request.data.get('weekly_plan') is True:
+            if requested_artifact_type == 'indicator_based_lesson':
+                return Response(
+                    {'error': 'Indicator-based lessons are single lessons and cannot be generated as weekly plans.'},
+                    status=status.HTTP_400_BAD_REQUEST,
+                )
             if doc_type != GeneratedLessonPlan.DOC_TYPE_LESSON_PLAN:
                 return Response(
                     {'error': 'Weekly planning is available for lesson plans, not learner notes.'},
@@ -234,9 +243,9 @@ class AILessonPlanView(WeeklyPlanMixin, PlanGuardsMixin, DeterministicPlanMixin,
             request.data.get('exemplar_scope'), exemplars,
         )
         artifact_type = request.data.get('artifact_type')
-        if artifact_type not in (None, 'coverage_plan'):
+        if artifact_type not in (None, 'coverage_plan', 'indicator_based_lesson'):
             return Response(
-                {'error': "artifact_type must be 'coverage_plan' when supplied."},
+                {'error': "artifact_type must be 'coverage_plan' or 'indicator_based_lesson' when supplied."},
                 status=status.HTTP_400_BAD_REQUEST,
             )
         if artifact_type == 'coverage_plan' and (
@@ -248,6 +257,22 @@ class AILessonPlanView(WeeklyPlanMixin, PlanGuardsMixin, DeterministicPlanMixin,
                 {'error': 'Coverage Plans require lesson-plan mode and at least one official exemplar.'},
                 status=status.HTTP_400_BAD_REQUEST,
             )
+        if artifact_type == 'indicator_based_lesson' and (
+            doc_type != GeneratedLessonPlan.DOC_TYPE_LESSON_PLAN
+            or request.data.get('exemplar_scope') != 'single'
+            or exemplars
+        ):
+            return Response(
+                {'error': 'Indicator-based lessons are available only for lesson-plan mode when the selected NaCCA indicator has no official exemplars.'},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+        if artifact_type == 'indicator_based_lesson' and not request.data.get('prepare_indicator_based_lesson_indicators'):
+            try:
+                approved_performance_indicators = normalize_lesson_performance_indicators(
+                    approved_performance_indicators, minimum=1, maximum=5,
+                )
+            except ValueError as exc:
+                return Response({'error': f'Approve 1 to 5 performance indicators before generating this lesson. {exc}'}, status=status.HTTP_400_BAD_REQUEST)
         # Optional regeneration: rebuild only the requested exemplars of a stored
         # coverage plan and merge them back, leaving the rest of the document
         # untouched (see ``regenerate_indexes`` / ``plan_id`` in step 4).
@@ -276,12 +301,22 @@ Suggested curriculum projects: {json.dumps(indicator.projects or [], ensure_asci
 =================================================================================
 """
 
-        if request.data.get('prepare_learner_notes_indicators') is True:
-            if doc_type != GeneratedLessonPlan.DOC_TYPE_LEARNER_NOTES:
+        preparing_indicator_based_lesson = request.data.get('prepare_indicator_based_lesson_indicators') is True
+        if request.data.get('prepare_learner_notes_indicators') is True or preparing_indicator_based_lesson:
+            if preparing_indicator_based_lesson and (
+                artifact_type != 'indicator_based_lesson' or exemplars or
+                doc_type != GeneratedLessonPlan.DOC_TYPE_LESSON_PLAN
+            ):
                 return Response(
-                    {'error': 'Performance indicators can be prepared here only for Learner Notes.'},
+                    {'error': 'Performance indicators can be drafted for an indicator-based lesson only when the selected NaCCA indicator has no official exemplars.'},
                     status=status.HTTP_400_BAD_REQUEST,
                 )
+            if doc_type != GeneratedLessonPlan.DOC_TYPE_LEARNER_NOTES:
+                if not preparing_indicator_based_lesson:
+                    return Response(
+                        {'error': 'Performance indicators can be prepared here only for Learner Notes.'},
+                        status=status.HTTP_400_BAD_REQUEST,
+                    )
             prompt = render_prompt(
                 'learner_notes/performance_indicators/request.txt',
                 {'NACCA_CONTEXT': nacca_context},
@@ -346,6 +381,14 @@ Suggested curriculum projects: {json.dumps(indicator.projects or [], ensure_asci
                 lesson_scope_directive += (
                     f"   - TARGET PERFORMANCE INDICATOR: \"{target_performance_indicator}\".\n"
                     f"   - The lesson MUST focus entirely on teaching and assessing this specific performance indicator.\n"
+                )
+            if artifact_type == 'indicator_based_lesson':
+                approved_lines = "\n".join(f"   - {item}" for item in approved_performance_indicators)
+                lesson_scope_directive += (
+                    "   - NO OFFICIAL EXEMPLARS ARE LISTED for this NaCCA indicator. Do not invent or label any activity as an official exemplar.\n"
+                    "   - The teacher has reviewed and approved these specific lesson performance indicators; teach and assess each one:\n"
+                    f"{approved_lines}\n"
+                    "   - Keep these approved indicators verbatim in lesson_overview.performance_indicators. Build the lesson activities, board notes, and assessment directly around them.\n"
                 )
             elif total_lessons_int > 1:
                 lesson_scope_directive += (
@@ -516,15 +559,21 @@ Suggested curriculum projects: {json.dumps(indicator.projects or [], ensure_asci
                 parsed_plan['_ai_generated'] = True
                 parsed_plan['_provider'] = provider
 
-        if doc_type == GeneratedLessonPlan.DOC_TYPE_LESSON_PLAN and isinstance(parsed_plan.get('lesson_overview'), dict):
-            parsed_plan['lesson_overview'].setdefault('lesson_number', lesson_number_int)
-            parsed_plan['lesson_overview'].setdefault('total_lessons', total_lessons_int)
+        if doc_type == GeneratedLessonPlan.DOC_TYPE_LESSON_PLAN:
+            overview = parsed_plan.get('lesson_overview')
+            if not isinstance(overview, dict):
+                overview = {}
+                parsed_plan['lesson_overview'] = overview
+            overview.setdefault('lesson_number', lesson_number_int)
+            overview.setdefault('total_lessons', total_lessons_int)
             if total_lessons_int > 1 or lesson_number_int > 1:
-                parsed_plan['lesson_overview'].setdefault('lesson_label', f"Lesson {lesson_number_int} of {total_lessons_int}")
-            if target_performance_indicator:
-                existing_pis = parsed_plan['lesson_overview'].get('performance_indicators') or []
+                overview.setdefault('lesson_label', f"Lesson {lesson_number_int} of {total_lessons_int}")
+            if artifact_type == 'indicator_based_lesson':
+                overview['performance_indicators'] = list(approved_performance_indicators)
+            elif target_performance_indicator:
+                existing_pis = overview.get('performance_indicators') or []
                 if not any(target_performance_indicator.lower() in str(pi).lower() for pi in existing_pis):
-                    parsed_plan['lesson_overview']['performance_indicators'] = [target_performance_indicator] + [
+                    overview['performance_indicators'] = [target_performance_indicator] + [
                         pi for pi in existing_pis if str(pi).strip()
                     ]
 
@@ -747,15 +796,12 @@ Suggested curriculum projects: {json.dumps(indicator.projects or [], ensure_asci
         # The artifact type must travel with the payload so the viewer and the
         # saved-notes history can render the right document.
         parsed_plan['doc_type'] = doc_type
-        parsed_plan['artifact_type'] = (
-            'coverage_plan'
-            if artifact_type == 'coverage_plan'
-            else (
-                'single_indicator_learner_notes'
-                if doc_type == GeneratedLessonPlan.DOC_TYPE_LEARNER_NOTES
-                else 'lesson_plan'
-            )
-        )
+        if artifact_type in ('coverage_plan', 'indicator_based_lesson'):
+            parsed_plan['artifact_type'] = artifact_type
+        elif doc_type == GeneratedLessonPlan.DOC_TYPE_LEARNER_NOTES:
+            parsed_plan['artifact_type'] = 'single_indicator_learner_notes'
+        else:
+            parsed_plan['artifact_type'] = 'lesson_plan'
         parsed_plan['_week_number_defaulted'] = not week_number_provided
 
         # 6. Ensure authoritative curriculum metadata is strictly grounded in DB
@@ -776,6 +822,9 @@ Suggested curriculum projects: {json.dumps(indicator.projects or [], ensure_asci
             "nb_alerts": indicator.nb_alerts,
             "projects": indicator.projects,
         }
+        if artifact_type == 'indicator_based_lesson':
+            parsed_plan['curriculum_metadata']['approved_performance_indicators'] = approved_performance_indicators
+            parsed_plan['curriculum_metadata']['exemplar_note'] = 'No official exemplars are listed for this NaCCA indicator.'
 
         # 7. Persist to GeneratedLessonPlan (if enabled)
         # The record belongs to the SCHOOL: `school_id` is injected by
@@ -937,7 +986,10 @@ class PublicAILessonPlanView(AILessonPlanView):
                             )
                 # Metrics are optional. Continue a weekly plan without a usage id
                 # when the initial metrics write was unavailable.
-            elif request.data.get('prepare_learner_notes_indicators') is not True:
+            elif (
+                request.data.get('prepare_learner_notes_indicators') is not True
+                and request.data.get('prepare_indicator_based_lesson_indicators') is not True
+            ):
                 try:
                     generation = PublicPlanGeneration.objects.create(
                         visitor_id=visitor_id,

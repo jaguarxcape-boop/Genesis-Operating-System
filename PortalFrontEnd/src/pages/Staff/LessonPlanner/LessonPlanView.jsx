@@ -417,6 +417,7 @@ Extension: ${text('differentiation.extension_activities')}
                   </span>
                 )}
                 <span className="indicator-text">{meta.indicator_description}</span>
+                {meta.exemplar_note && <small className="indicator-exemplar-note">{meta.exemplar_note}</small>}
               </td>
             </tr>
             <tr>

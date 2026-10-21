@@ -16,8 +16,8 @@ import {
   ArrowLeft,
   GraduationCap,
 } from 'lucide-react';
-import { fetchCurriculumCatalog, fetchCurriculumTree, generateLearnerNotesIndicators } from '../../../api/staff/lessons';
-import { generateLearnerNotesIndicatorsPublic } from '../../../api/public/lessons';
+import { fetchCurriculumCatalog, fetchCurriculumTree, generateLearnerNotesIndicators, generateIndicatorBasedLessonIndicators } from '../../../api/staff/lessons';
+import { generateLearnerNotesIndicatorsPublic, generateIndicatorBasedLessonIndicatorsPublic } from '../../../api/public/lessons';
 import './CurriculumSelector.css';
 
 const DRAFT_STORAGE_KEY = 'genesis_learner_plan_draft';
@@ -464,6 +464,8 @@ export default function CurriculumSelector({
     if (!currentContentStandard || !selectedIndicatorCode) return null;
     return currentContentStandard.indicators?.find(ind => ind.code === selectedIndicatorCode) || null;
   }, [currentContentStandard, selectedIndicatorCode]);
+  const isIndicatorBasedLesson = docType === 'coverage_plan' && Boolean(currentIndicator) &&
+    !(currentIndicator.exemplars || []).some((exemplar) => String(exemplar).trim());
 
   // Dynamic lesson options based on indicator exemplars
   const dynamicLessonOptions = useMemo(() => {
@@ -656,9 +658,9 @@ export default function CurriculumSelector({
     setPerformanceIndicatorError('');
     setObjectiveApplied(false);
     try {
-      const draftIndicators = isPublic
-        ? generateLearnerNotesIndicatorsPublic
-        : generateLearnerNotesIndicators;
+      const draftIndicators = isIndicatorBasedLesson
+        ? (isPublic ? generateIndicatorBasedLessonIndicatorsPublic : generateIndicatorBasedLessonIndicators)
+        : (isPublic ? generateLearnerNotesIndicatorsPublic : generateLearnerNotesIndicators);
       const result = await draftIndicators({
         indicator_code: selectedIndicatorCode,
         subject: selectedSubject,
@@ -713,6 +715,12 @@ export default function CurriculumSelector({
               ? { start: dateRangeStart, end: dateRangeEnd }
               : null,
           }
+        : docType === 'coverage_plan' && isIndicatorBasedLesson
+          ? {
+              artifact_type: 'indicator_based_lesson',
+              exemplar_scope: 'single',
+              approved_performance_indicators: targetPerformanceIndicator.split('\n').map((item) => item.trim()).filter(Boolean),
+            }
         : docType === 'coverage_plan'
           ? { artifact_type: 'coverage_plan', exemplar_scope: 'all' }
         : {
@@ -736,10 +744,11 @@ export default function CurriculumSelector({
       dateRangeStart && dateRangeEnd && dateRangeEnd >= dateRangeStart
     ));
   const isStep4Valid = Boolean(selectedStrandCode && selectedSubStrandCode);
+  const requiresPerformanceIndicators = docType === 'learner_notes' || isIndicatorBasedLesson;
   const isStep5Valid = docType === 'lesson_plan'
     ? selectedIndicatorCodes.length >= 1 && selectedIndicatorCodes.length <= 8
     : selectedIndicatorCodes.length === 1 &&
-      (docType !== 'learner_notes' ||
+      (!requiresPerformanceIndicators ||
         Boolean(objectiveApplied && targetPerformanceIndicator.split('\n').some((item) => item.trim())));
   const isStep6Valid = Number(durationMinutes) >= 30 && Number(durationMinutes) <= 120 &&
     (docType !== 'lesson_plan' || (
@@ -1239,17 +1248,17 @@ export default function CurriculumSelector({
                   </p>
                 )}
 
-                {docType === 'learner_notes' && currentIndicator && (
+                {requiresPerformanceIndicators && currentIndicator && (
                   <div className={`ai-suggestion-box compact-ai-box ${objectiveApplied ? 'is-accepted' : 'is-pending-acceptance'}`}>
                     <div className="ai-suggestion-header">
                       <div className="ai-suggestion-badge">
                         <Sparkles size={15} />
-                        <span>Performance Indicators for Your Notes</span>
+                        <span>{isIndicatorBasedLesson ? 'Performance Indicators for Your Lesson' : 'Performance Indicators for Your Notes'}</span>
                       </div>
                       {objectiveApplied ? (
                         <span className="objective-status-badge accepted"><Check size={12} /> Accepted</span>
                       ) : (
-                        <span className="objective-status-badge pending"><AlertCircle size={12} /> Review before notes</span>
+                        <span className="objective-status-badge pending"><AlertCircle size={12} /> Review before {isIndicatorBasedLesson ? 'lesson' : 'notes'}</span>
                       )}
                     </div>
                     {targetPerformanceIndicator || isEditingObjective ? (
@@ -1263,7 +1272,9 @@ export default function CurriculumSelector({
                         placeholder="One performance indicator per line"
                         rows={Math.max(3, targetPerformanceIndicator.split('\n').length)}
                       />
-                    ) : <p className="ai-suggestion-text">Generate indicators grounded in the selected NaCCA indicator, then review or edit each line before generating notes. Keep one “Learners can…” outcome per line and use an observable action verb.</p>}
+                      ) : <p className="ai-suggestion-text">{isIndicatorBasedLesson
+                        ? 'This NaCCA indicator has no official exemplars. Generate draft outcomes or write your own, then edit and approve the specific performance indicators you want the lesson to teach and assess.'
+                        : 'Generate indicators grounded in the selected NaCCA indicator, then review or edit each line before generating notes. Keep one “Learners can…” outcome per line and use an observable action verb.'}</p>}
                     {performanceIndicatorError && <p className="weekly-indicator-warning" role="alert">{performanceIndicatorError}</p>}
                     <div className="ai-suggestion-actions">
                       <button type="button" className="btn-edit-objective" disabled={isDraftingPerformanceIndicators || rateLimitBlocked || performanceIndicatorRateLimited} onClick={handleDraftPerformanceIndicators}>
@@ -1301,7 +1312,7 @@ export default function CurriculumSelector({
               </button>
             </div>
 
-            {!isStep5Valid && docType === 'learner_notes' && selectedIndicatorCode && !objectiveApplied && (
+            {!isStep5Valid && requiresPerformanceIndicators && selectedIndicatorCode && !objectiveApplied && (
               <div className="step-action-hint">
                 <AlertCircle size={14} />
                 <span>Generate, review, and approve the <strong>performance indicators</strong> above before proceeding.</span>
@@ -1575,14 +1586,16 @@ export default function CurriculumSelector({
                 {docType === 'lesson_plan'
                   ? 'Review your weekly plan setup'
                   : docType === 'coverage_plan'
-                    ? 'Review your coverage plan setup'
+                    ? (isIndicatorBasedLesson ? 'Review your indicator-based lesson setup' : 'Review your coverage plan setup')
                     : 'Review your learner notes setup'}
               </h2>
               <p className="step-section-desc">
                 {docType === 'lesson_plan'
                   ? 'Check your setup, then review the objectives before lessons are generated.'
                   : docType === 'coverage_plan'
-                    ? 'Check your setup, then review the objectives before the exemplar lessons are generated.'
+                    ? (isIndicatorBasedLesson
+                      ? 'Review your approved performance indicators; this lesson will be grounded in the NaCCA indicator because no official exemplars are listed.'
+                      : 'Check your setup, then review the objectives before the exemplar lessons are generated.')
                     : 'Check your selected curriculum indicator and approved performance indicators before generating notes.'}
               </p>
             </div>
@@ -1630,7 +1643,7 @@ export default function CurriculumSelector({
                   <dd>{docType === 'lesson_plan'
                     ? 'Weekly lesson plan'
                     : docType === 'coverage_plan'
-                      ? 'Exemplar coverage plan'
+                      ? (isIndicatorBasedLesson ? 'Indicator-based lesson' : 'Exemplar coverage plan')
                       : 'Learner notes'}</dd>
                 </div>
                 <div>
@@ -1673,7 +1686,7 @@ export default function CurriculumSelector({
                       : 'No indicators selected'}
                   </dd>
                 </div>
-                {isLearnerNotes && <div className="weekly-final-review-indicators">
+                {requiresPerformanceIndicators && <div className="weekly-final-review-indicators">
                   <dt>Approved performance indicators</dt>
                   <dd><ul>{targetPerformanceIndicator.split('\n').map((item) => item.trim()).filter(Boolean).map((item, index) => <li key={`${index}-${item}`}>{item}</li>)}</ul></dd>
                 </div>}
