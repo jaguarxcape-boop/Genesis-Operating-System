@@ -69,7 +69,7 @@ const formatEditedAt = (value) => {
   });
 };
 
-export default function LessonPlanView({ planData, planId, onBack, onSaved, onRegenerateRemaining, isRegenerating, regeneratingIndex, actionDockContent }) {
+export default function LessonPlanView({ planData, planId, onBack, onSaved, onRegenerateRemaining, isRegenerating, regeneratingIndex, actionDockContent, rateLimitBlocked = false }) {
   const [copied, setCopied] = useState(false);
   const [copiedForWord, setCopiedForWord] = useState(false);
   const [showSmartboard, setShowSmartboard] = useState(false);
@@ -99,6 +99,7 @@ export default function LessonPlanView({ planData, planId, onBack, onSaved, onRe
         planId={planId}
         onBack={onBack}
         onSaved={onSaved}
+        rateLimitBlocked={rateLimitBlocked}
         actionDockContent={actionDockContent}
       />
     );
@@ -136,6 +137,7 @@ export default function LessonPlanView({ planData, planId, onBack, onSaved, onRe
         onBack={onBack}
         onSaved={onSaved}
         onRegenerateRemaining={onRegenerateRemaining}
+        rateLimitBlocked={rateLimitBlocked}
         isRegenerating={isRegenerating}
         regeneratingIndex={regeneratingIndex}
         actionDockContent={actionDockContent}
@@ -894,7 +896,7 @@ Extension: ${text('differentiation.extension_activities')}
  * `phases...`), passed in through `basePath` so every editable field keeps the
  * exact same shape and therefore the same server-side allowlist entry.
  */
-function CoverageLessonSheet({ lesson, index, total, editor, text, isPending, canRegenerate, isBusy, isRegeneratingDay, onRegenerateDay, lessonCollection = 'exemplar_lessons', dayMode = false, weeklyPlanMode = false, weeklyPacing = null, indicatorMetadata = [] }) {
+function CoverageLessonSheet({ lesson, index, total, editor, text, isPending, canRegenerate, isBusy, isRegeneratingDay, onRegenerateDay, lessonCollection = 'exemplar_lessons', dayMode = false, weeklyPlanMode = false, weeklyPacing = null, indicatorMetadata = [], rateLimitBlocked = false }) {
   const lessonPath = `${lessonCollection}[${index}]`;
   const basePath = `${lessonPath}.phases`;
   const phases = lesson.phases || {};
@@ -914,7 +916,7 @@ function CoverageLessonSheet({ lesson, index, total, editor, text, isPending, ca
             <button
               type="button"
               className="btn-regenerate-day btn-regenerate-day--on-dark"
-              disabled={isBusy || !canRegenerate}
+              disabled={isBusy || rateLimitBlocked || !canRegenerate}
               onClick={() => onRegenerateDay && onRegenerateDay(lesson.exemplar_index || index + 1)}
               title={
                 canRegenerate
@@ -1571,7 +1573,7 @@ ${items('study_notes.review_questions', toList(notes.review_questions)).map((que
  * glance" sheet, and every lesson below it is a complete lesson a teacher can take
  * into class on its own, which is the whole point of asking for full coverage.
  */
-function ExemplarCoverageDocument({ planData, planId, onBack, onSaved, onRegenerateRemaining, isRegenerating, regeneratingIndex, actionDockContent, teachingDaysMode = false, weeklyPlanMode = false }) {
+function ExemplarCoverageDocument({ planData, planId, onBack, onSaved, onRegenerateRemaining, isRegenerating, regeneratingIndex, actionDockContent, teachingDaysMode = false, weeklyPlanMode = false, rateLimitBlocked = false }) {
   const [copied, setCopied] = useState(false);
   const [copiedForWord, setCopiedForWord] = useState(false);
   const [showSmartboard, setShowSmartboard] = useState(false);
@@ -1611,7 +1613,7 @@ function ExemplarCoverageDocument({ planData, planId, onBack, onSaved, onRegener
   const canRegenerate = Boolean(planId) && typeof onRegenerateRemaining === 'function';
   const dayExemplarIndex = (lesson, idx) => Number(lesson?.exemplar_index) || idx + 1;
   const regenerateDay = (exemplarIndex) => {
-    if (!canRegenerate || isRegenerating) return;
+    if (!canRegenerate || isRegenerating || rateLimitBlocked) return;
     onRegenerateRemaining([exemplarIndex], exemplarIndex);
   };
   const overviewPhases = planData.phases || {};
@@ -1743,16 +1745,19 @@ function ExemplarCoverageDocument({ planData, planId, onBack, onSaved, onRegener
         if (weeklyPlanMode) {
           const phaseContent = [
             `PHASE 1: STARTER (${text(`${base}.phase_1_starter.duration`, starter.duration || '')})`,
-            text(`${base}.phase_1_starter.learner_activities`, starter.learner_activities || ''),
+            `Teacher Activities: ${text(`${base}.phase_1_starter.teacher_activities`, starter.teacher_activities || '')}`,
+            `Learner Activities: ${text(`${base}.phase_1_starter.learner_activities`, starter.learner_activities || '')}`,
             ...steps.flatMap((step, stepIndex) => [
               `PHASE 2: ${step.title || `NEW LEARNING ${stepIndex + 1}`} (${text(`${base}.phase_2_main_activities[${stepIndex}].duration`, step.duration || '')})`,
-              text(`${base}.phase_2_main_activities[${stepIndex}].learner_activities`, step.learner_activities || ''),
+              `Teacher Activities: ${text(`${base}.phase_2_main_activities[${stepIndex}].teacher_activities`, step.teacher_activities || '')}`,
+              `Learner Activities: ${text(`${base}.phase_2_main_activities[${stepIndex}].learner_activities`, step.learner_activities || '')}`,
             ]),
             'CLASS EXERCISES:',
             ...items(`${base}.class_exercises`, toList(phases.class_exercises)).map((exercise, exerciseIndex) => `${exerciseIndex + 1}. ${exercise}`),
             `PHASE 3: REFLECTION (${text(`${base}.phase_3_reflection.duration`, reflection.duration || '')})`,
-            text(`${base}.phase_3_reflection.summary_plenary`, reflection.summary_plenary || ''),
-            'ASSESSMENT:',
+            `Teacher Activities: ${text(`${base}.phase_3_reflection.summary_plenary`, reflection.summary_plenary || '')}`,
+            'Learner Activities / Assessment:',
+            'Assessment Questions:',
             ...items(`${base}.phase_3_reflection.formative_assessment_questions`, toList(reflection.formative_assessment_questions)).map((question, questionIndex) => `${questionIndex + 1}. ${question}`),
             'HOMEWORK:',
             ...items(`${base}.phase_3_reflection.homework_or_project`, toList(reflection.homework_or_project)).map((task, taskIndex) => `${taskIndex + 1}. ${task}`),
@@ -2057,7 +2062,7 @@ function ExemplarCoverageDocument({ planData, planId, onBack, onSaved, onRegener
                       <button
                         type="button"
                         className="btn-regenerate-day"
-                        disabled={isRegenerating || !canRegenerate}
+                        disabled={isRegenerating || rateLimitBlocked || !canRegenerate}
                         onClick={() => regenerateDay(dayExemplarIndex(lesson, idx))}
                         title={
                           canRegenerate
@@ -2133,8 +2138,8 @@ function ExemplarCoverageDocument({ planData, planId, onBack, onSaved, onRegener
               <button
                 type="button"
                 className="btn-generate no-print"
-                disabled={isRegenerating || !planId}
-                onClick={() => onRegenerateRemaining && onRegenerateRemaining(planData.exemplars_pending)}
+                disabled={isRegenerating || rateLimitBlocked || !planId}
+                onClick={() => onRegenerateRemaining && !rateLimitBlocked && onRegenerateRemaining(planData.exemplars_pending)}
                 title={
                   planId
                     ? 'Ask the AI to plan only these days again and merge them into this document'
@@ -2305,6 +2310,7 @@ function ExemplarCoverageDocument({ planData, planId, onBack, onSaved, onRegener
               text={text}
               isPending={!teachingDaysMode && pendingSet.has(dayExemplarIndex(lesson, idx))}
               canRegenerate={canRegenerate}
+              rateLimitBlocked={rateLimitBlocked}
               isBusy={isRegenerating}
               isRegeneratingDay={regeneratingIndex === dayExemplarIndex(lesson, idx)}
               onRegenerateDay={regenerateDay}

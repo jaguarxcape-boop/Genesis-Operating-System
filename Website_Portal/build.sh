@@ -12,12 +12,16 @@ npm install
 npm run build
 cd "$SCRIPT_DIR"
 
+echo "Publishing Frontend Build..."
+mkdir -p "$SCRIPT_DIR/frontend_dist"
+cp -R "$SCRIPT_DIR/../PortalFrontEnd/dist/." "$SCRIPT_DIR/frontend_dist/"
+
 # --- 2. Backend Build ---
 echo "Installing Backend Dependencies..."
 pip install -r requirements.txt
 
 echo "Collecting Static Files..."
-# This will pick up the React 'dist' folder because of STATICFILES_DIRS in settings.py
+# This collects the published frontend_dist bundle configured in STATICFILES_DIRS.
 python manage.py collectstatic --no-input
 
 echo "Running Migrations..."

@@ -8,7 +8,7 @@ OBSERVABLE_ACTION_VERBS = {
     'calculate', 'categorise', 'categorize', 'check', 'choose', 'cite', 'classify',
     'collect', 'compare', 'complete', 'compose', 'compute', 'conduct', 'construct',
     'contrast', 'convert', 'create', 'demonstrate', 'derive', 'describe', 'design',
-    'differentiate', 'discuss', 'divide', 'draw', 'estimate', 'evaluate', 'examine',
+    'determine', 'differentiate', 'discuss', 'divide', 'draw', 'estimate', 'evaluate', 'examine',
     'execute', 'exemplify', 'explain', 'extract', 'factor', 'generate', 'graph',
     'group', 'identify', 'illustrate', 'infer', 'interpret', 'investigate', 'judge',
     'justify', 'label', 'list', 'map', 'measure', 'mix',
@@ -25,8 +25,16 @@ ABSTRACT_ACTION_VERBS = {
     'appreciate', 'comprehend', 'know', 'learn', 'understand',
 }
 
+GENERATED_VERB_REPLACEMENTS = {
+    'appreciate': 'describe',
+    'comprehend': 'explain',
+    'know': 'state',
+    'learn': 'demonstrate',
+    'understand': 'explain',
+}
 
-def normalize_lesson_performance_indicator(value):
+
+def normalize_lesson_performance_indicator(value, *, repair_generated_verb=False):
     """Return one sentence using ``Learners can + observable verb + context``."""
     if not isinstance(value, str) or not value.strip():
         raise ValueError('A lesson performance indicator must be non-empty text.')
@@ -63,14 +71,18 @@ def normalize_lesson_performance_indicator(value):
     if not action:
         raise ValueError('Use “Learners can” followed by one observable action verb.')
     verb = action.group(1).lower()
-    if verb in ABSTRACT_ACTION_VERBS:
-        raise ValueError(
-            f'“{verb}” is not observable; choose a measurable action verb.'
-        )
-    if verb not in OBSERVABLE_ACTION_VERBS:
-        raise ValueError(
-            f'“{verb}” is not an approved observable action verb for a lesson outcome.'
-        )
+    if verb in ABSTRACT_ACTION_VERBS or verb not in OBSERVABLE_ACTION_VERBS:
+        if not repair_generated_verb:
+            if verb in ABSTRACT_ACTION_VERBS:
+                raise ValueError(
+                    f'“{verb}” is not observable; choose a measurable action verb.'
+                )
+            raise ValueError(
+                f'“{verb}” is not an approved observable action verb for a lesson outcome.'
+            )
+        replacement = GENERATED_VERB_REPLACEMENTS.get(verb, 'identify')
+        text = f'{text[:action.start(1)]}{replacement}{text[action.end(1):]}'
+        verb = replacement
 
     text = text.rstrip(' .!?')
     if re.search(r'[.!?]\s+\S', text):
@@ -80,7 +92,9 @@ def normalize_lesson_performance_indicator(value):
     return f'{text}.'
 
 
-def normalize_lesson_performance_indicators(values, *, minimum=1, maximum=5):
+def normalize_lesson_performance_indicators(
+    values, *, minimum=1, maximum=5, repair_generated_verbs=False,
+):
     """Normalize and validate a bounded list of lesson outcomes."""
     if not isinstance(values, list) or not minimum <= len(values) <= maximum:
         raise ValueError(
@@ -89,7 +103,10 @@ def normalize_lesson_performance_indicators(values, *, minimum=1, maximum=5):
     normalized = []
     for index, item in enumerate(values, start=1):
         try:
-            normalized.append(normalize_lesson_performance_indicator(item))
+            normalized.append(normalize_lesson_performance_indicator(
+                item,
+                repair_generated_verb=repair_generated_verbs,
+            ))
         except ValueError as exc:
             if isinstance(item, str) and item.strip():
                 source = re.sub(r'\s+', ' ', item.strip())

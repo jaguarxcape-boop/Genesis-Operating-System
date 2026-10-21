@@ -2,6 +2,87 @@ import React from 'react';
 import { EditableBlock, EditableDuration, EditableList } from './components/PlanDocumentControls';
 import { formatSheetDate, toList, toTextList } from './planViewUtils';
 
+const DEFAULT_ACTIVITY_COLUMN_WIDTHS = [18, 27, 35, 20];
+const MIN_ACTIVITY_COLUMN_WIDTHS = [12, 15, 18, 12];
+
+function resizeColumnPair(widths, columnIndex, delta) {
+  const next = [...widths];
+  const maxDelta = next[columnIndex + 1] - MIN_ACTIVITY_COLUMN_WIDTHS[columnIndex + 1];
+  const minDelta = MIN_ACTIVITY_COLUMN_WIDTHS[columnIndex] - next[columnIndex];
+  const appliedDelta = Math.min(maxDelta, Math.max(minDelta, delta));
+  next[columnIndex] += appliedDelta;
+  next[columnIndex + 1] -= appliedDelta;
+  return next;
+}
+
+function useActivityColumnWidths() {
+  const [columnWidths, setColumnWidths] = React.useState(DEFAULT_ACTIVITY_COLUMN_WIDTHS);
+  return { columnWidths, setColumnWidths };
+}
+
+function ColumnResizeHandle({ columnIndex, columnName, columnWidths, setColumnWidths }) {
+  const drag = React.useRef(null);
+
+  const onPointerDown = (event) => {
+    if (event.button !== 0) return;
+    const table = event.currentTarget.closest('table');
+    if (!table) return;
+    event.preventDefault();
+    drag.current = {
+      pointerId: event.pointerId,
+      startX: event.clientX,
+      tableWidth: table.getBoundingClientRect().width,
+      startWidths: columnWidths,
+    };
+    event.currentTarget.setPointerCapture?.(event.pointerId);
+  };
+
+  const onPointerMove = (event) => {
+    const activeDrag = drag.current;
+    if (!activeDrag || activeDrag.pointerId !== event.pointerId || !activeDrag.tableWidth) return;
+    const delta = ((event.clientX - activeDrag.startX) / activeDrag.tableWidth) * 100;
+    setColumnWidths(resizeColumnPair(activeDrag.startWidths, columnIndex, delta));
+  };
+
+  const onPointerUp = () => {
+    drag.current = null;
+  };
+
+  const onKeyDown = (event) => {
+    if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
+    event.preventDefault();
+    const delta = event.key === 'ArrowRight' ? 2 : -2;
+    setColumnWidths((current) => resizeColumnPair(current, columnIndex, delta));
+  };
+
+  return (
+    <button
+      type="button"
+      className="weekly-column-resize-handle no-print"
+      aria-label={`Resize ${columnName} column`}
+      title={`Drag to resize ${columnName}; use arrow keys when focused`}
+      onPointerDown={onPointerDown}
+      onPointerMove={onPointerMove}
+      onPointerUp={onPointerUp}
+      onPointerCancel={onPointerUp}
+      onLostPointerCapture={onPointerUp}
+      onKeyDown={onKeyDown}
+      onClick={(event) => event.preventDefault()}
+    />
+  );
+}
+
+function ActivityColumnGroup({ columnWidths }) {
+  const names = ['Phase and duration', 'Teacher activities', 'Learner activities', 'Resources'];
+  return (
+    <colgroup>
+      {columnWidths.map((width, index) => (
+        <col key={names[index]} style={{ width: `${width}%` }} />
+      ))}
+    </colgroup>
+  );
+}
+
 const phaseRowsFor = (lesson) => {
   const phases = lesson.phases || {};
   return [
@@ -24,7 +105,7 @@ const scheduledDateFor = (endDate, weekday) => {
   return date.toISOString().slice(0, 10);
 };
 
-function PhaseContent({ lesson, index, lessonPath, row, editor }) {
+function LearnerPhaseContent({ lesson, index, lessonPath, row, editor }) {
   if (row.type === 'exercise') {
     return (
       <EditableList
@@ -46,12 +127,8 @@ function PhaseContent({ lesson, index, lessonPath, row, editor }) {
     : row.type === 'reflection'
       ? `${lessonPath}.phases.phase_3_reflection`
       : `${lessonPath}.phases.phase_2_main_activities[${phaseIndex}]`;
-  const contentPath = row.type === 'reflection' ? `${path}.summary_plenary` : `${path}.learner_activities`;
-  const content = row.type === 'reflection' ? row.phase.summary_plenary : row.phase.learner_activities;
-
   return (
     <>
-      {row.type === 'reflection' && <strong className="weekly-learner-section-label">Conclusion:</strong>}
       {row.type === 'activity' && (
         <div className="weekly-learner-subactivity-heading">
           <strong>{row.phase.title || `Sub-activity ${phaseIndex + 1}`}</strong>
@@ -63,17 +140,9 @@ function PhaseContent({ lesson, index, lessonPath, row, editor }) {
           />
         </div>
       )}
-      <EditableBlock
-        editor={editor}
-        path={contentPath}
-        fallback={content || ''}
-        label={`Lesson ${index + 1} ${row.label} learner activities`}
-        paragraphClass="activity-text"
-      />
       {row.type === 'reflection' && (
         <div className="weekly-learner-assessment">
-          {row.phase.evaluation && <><strong>Evaluation:</strong><EditableBlock editor={editor} path={`${path}.evaluation`} fallback={row.phase.evaluation} label={`Lesson ${index + 1} evaluation`} paragraphClass="activity-text" /></>}
-          <strong>Assessment:</strong>
+          <strong>Learner assessment:</strong>
           <EditableList
             editor={editor}
             path={`${path}.formative_assessment_questions`}
@@ -95,11 +164,70 @@ function PhaseContent({ lesson, index, lessonPath, row, editor }) {
           />
         </div>
       )}
+      {row.type !== 'reflection' && (
+        <EditableBlock
+          editor={editor}
+          path={`${path}.learner_activities`}
+          fallback={row.phase.learner_activities || ''}
+          label={`Lesson ${index + 1} ${row.label} learner activities`}
+          paragraphClass="activity-text"
+        />
+      )}
     </>
   );
 }
 
-function LessonDetails({ lesson, index, total, lessonPath, editor, metadata, overview, classSize, rows }) {
+function TeacherPhaseContent({ lesson, index, lessonPath, row, editor }) {
+  if (row.type === 'exercise') return null;
+
+  const phaseIndex = row.type === 'activity'
+    ? toList(lesson.phases?.phase_2_main_activities).indexOf(row.phase)
+    : -1;
+  const path = row.type === 'starter'
+    ? `${lessonPath}.phases.phase_1_starter`
+    : row.type === 'reflection'
+      ? `${lessonPath}.phases.phase_3_reflection`
+      : `${lessonPath}.phases.phase_2_main_activities[${phaseIndex}]`;
+
+  if (row.type === 'reflection') {
+    return (
+      <>
+        <strong>Teacher-led reflection and feedback</strong>
+        <EditableBlock
+          editor={editor}
+          path={`${path}.summary_plenary`}
+          fallback={row.phase.summary_plenary || ''}
+          label={`Lesson ${index + 1} reflection and teacher guidance`}
+          paragraphClass="activity-text"
+        />
+        {row.phase.evaluation && (
+          <>
+            <strong>Evaluation</strong>
+            <EditableBlock
+              editor={editor}
+              path={`${path}.evaluation`}
+              fallback={row.phase.evaluation}
+              label={`Lesson ${index + 1} evaluation`}
+              paragraphClass="activity-text"
+            />
+          </>
+        )}
+      </>
+    );
+  }
+
+  return (
+    <EditableBlock
+      editor={editor}
+      path={`${path}.teacher_activities`}
+      fallback={row.phase.teacher_activities || ''}
+      label={`Lesson ${index + 1} ${row.label} teacher activities`}
+      paragraphClass="activity-text"
+    />
+  );
+}
+
+function LessonDetails({ lesson, index, total, lessonPath, editor, metadata, overview, classSize, rows, columnWidths, setColumnWidths }) {
   const indicatorMap = new Map((metadata.indicators || []).map((indicator) => [indicator.code, indicator]));
   const indicators = (lesson.indicator_codes || []).map((code) => indicatorMap.get(code)).filter(Boolean);
   const standards = (metadata.content_standards || []).filter((standard) =>
@@ -150,10 +278,18 @@ function LessonDetails({ lesson, index, total, lessonPath, editor, metadata, ove
         </tbody>
       </table>
       </div>
-      <div className="plan-table-scroll" role="region" aria-label={`Lesson ${index + 1} learner activities and resources`} tabIndex={0}>
-      <p className="plan-table-scroll-hint">Swipe horizontally to view all columns.</p>
+      <div className="plan-table-scroll" role="region" aria-label={`Lesson ${index + 1} teaching and learner activities`} tabIndex={0}>
+      <p className="plan-table-scroll-hint">Swipe horizontally to view all columns. Drag a header separator to resize columns.</p>
       <table className="ges-table ges-activities-table weekly-learner-activities-table">
-        <thead><tr><th>Phase / Duration</th><th>Learner activities</th><th>Resources</th></tr></thead>
+        <ActivityColumnGroup columnWidths={columnWidths} />
+        <thead>
+          <tr>
+            <th>Phase / Duration<ColumnResizeHandle columnIndex={0} columnName="phase and duration" columnWidths={columnWidths} setColumnWidths={setColumnWidths} /></th>
+            <th>Teacher Activities<ColumnResizeHandle columnIndex={1} columnName="teacher activities" columnWidths={columnWidths} setColumnWidths={setColumnWidths} /></th>
+            <th>Learner Activities<ColumnResizeHandle columnIndex={2} columnName="learner activities" columnWidths={columnWidths} setColumnWidths={setColumnWidths} /></th>
+            <th>Resources</th>
+          </tr>
+        </thead>
         <tbody>
           {rows.map((row, rowIndex) => {
             const mainActivityCount = rows.filter((item) => item.type === 'activity').length;
@@ -178,7 +314,14 @@ function LessonDetails({ lesson, index, total, lessonPath, editor, metadata, ove
                     />
                     )}
                   </th>}
-                <td><PhaseContent lesson={lesson} index={index} lessonPath={lessonPath} row={row} editor={editor} /></td>
+                {row.type === 'exercise' ? (
+                  <td colSpan={2}><LearnerPhaseContent lesson={lesson} index={index} lessonPath={lessonPath} row={row} editor={editor} /></td>
+                ) : (
+                  <>
+                    <td><TeacherPhaseContent lesson={lesson} index={index} lessonPath={lessonPath} row={row} editor={editor} /></td>
+                    <td><LearnerPhaseContent lesson={lesson} index={index} lessonPath={lessonPath} row={row} editor={editor} /></td>
+                  </>
+                )}
                 {rowIndex === 0 && (
                   <td rowSpan={rows.length} className="weekly-learner-resources">
                     <ul className="weekly-learner-plain-list">{toTextList(lesson.teaching_learning_materials).map((item) => <li key={item}>{item}</li>)}</ul>
@@ -195,28 +338,50 @@ function LessonDetails({ lesson, index, total, lessonPath, editor, metadata, ove
 }
 
 export function DetailedWeeklyLearnerPlan({ lessons, lessonCollection, editor, metadata, overview, classSize }) {
+  const { columnWidths, setColumnWidths } = useActivityColumnWidths();
   return lessons.map((lesson, index) => {
     const lessonPath = `${lessonCollection}[${index}]`;
     const rows = phaseRowsFor(lesson);
     return (
       <section className="weekly-learner-detail-sheet" key={lesson.day_number || index}>
-        <LessonDetails lesson={lesson} index={index} total={lessons.length} lessonPath={lessonPath} editor={editor} metadata={metadata} overview={overview} classSize={classSize} rows={rows} />
+        <LessonDetails
+          lesson={lesson}
+          index={index}
+          total={lessons.length}
+          lessonPath={lessonPath}
+          editor={editor}
+          metadata={metadata}
+          overview={overview}
+          classSize={classSize}
+          rows={rows}
+          columnWidths={columnWidths}
+          setColumnWidths={setColumnWidths}
+        />
       </section>
     );
   });
 }
 
 export function ConsolidatedWeeklyLearnerPlan({ lessons, lessonCollection, editor, metadata }) {
+  const { columnWidths, setColumnWidths } = useActivityColumnWidths();
   return (
     <section className="weekly-learner-consolidated">
       <div className="weekly-learner-consolidated-heading">
-        <h3>Consolidated weekly learner plan</h3>
-        <p>Lesson activities, time, and resources together in one continuous view.</p>
+        <h3>Consolidated weekly lesson plan</h3>
+        <p>Teacher guidance, learner activities, time, and resources together in one continuous view.</p>
       </div>
-      <div className="plan-table-scroll" role="region" aria-label="Consolidated weekly learner plan" tabIndex={0}>
-        <p className="plan-table-scroll-hint">Swipe horizontally to view all columns.</p>
+      <div className="plan-table-scroll" role="region" aria-label="Consolidated weekly lesson plan" tabIndex={0}>
+        <p className="plan-table-scroll-hint">Swipe horizontally to view all columns. Drag a header separator to resize columns.</p>
         <table className="ges-table weekly-learner-consolidated-table">
-          <thead><tr><th>Phase / Duration</th><th>Learners Activities</th><th>Resources</th></tr></thead>
+          <ActivityColumnGroup columnWidths={columnWidths} />
+          <thead>
+            <tr>
+              <th>Phase / Duration<ColumnResizeHandle columnIndex={0} columnName="phase and duration" columnWidths={columnWidths} setColumnWidths={setColumnWidths} /></th>
+              <th>Teacher Activities<ColumnResizeHandle columnIndex={1} columnName="teacher activities" columnWidths={columnWidths} setColumnWidths={setColumnWidths} /></th>
+              <th>Learner Activities<ColumnResizeHandle columnIndex={2} columnName="learner activities" columnWidths={columnWidths} setColumnWidths={setColumnWidths} /></th>
+              <th>Resources</th>
+            </tr>
+          </thead>
           <tbody>
             {lessons.map((lesson, index) => {
               const lessonPath = `${lessonCollection}[${index}]`;
@@ -225,7 +390,7 @@ export function ConsolidatedWeeklyLearnerPlan({ lessons, lessonCollection, edito
               return (
                 <React.Fragment key={lesson.day_number || index}>
                   <tr className="weekly-learner-consolidated-title">
-                    <th colSpan="3">
+                    <th colSpan="4">
                       <strong>Lesson {index + 1}: {lesson.title || lesson.focus || 'Learning session'}</strong>
                       <span>{lesson.weekday || 'Day not assigned'} · {lesson.planned_duration_minutes || lesson.duration || '—'} minutes</span>
                       <small>{(lesson.indicator_codes || []).map((code) => {
@@ -252,7 +417,14 @@ export function ConsolidatedWeeklyLearnerPlan({ lessons, lessonCollection, edito
                           fallback={row.phase.duration || ''}
                         />}
                         </th>}
-                      <td><PhaseContent lesson={lesson} index={index} lessonPath={lessonPath} row={row} editor={editor} /></td>
+                      {row.type === 'exercise' ? (
+                        <td colSpan={2}><LearnerPhaseContent lesson={lesson} index={index} lessonPath={lessonPath} row={row} editor={editor} /></td>
+                      ) : (
+                        <>
+                          <td><TeacherPhaseContent lesson={lesson} index={index} lessonPath={lessonPath} row={row} editor={editor} /></td>
+                          <td><LearnerPhaseContent lesson={lesson} index={index} lessonPath={lessonPath} row={row} editor={editor} /></td>
+                        </>
+                      )}
                       {rowIndex === 0 && <td rowSpan={rows.length} className="weekly-learner-resources"><ul className="weekly-learner-plain-list">{toTextList(lesson.teaching_learning_materials).map((item) => <li key={item}>{item}</li>)}</ul></td>}
                     </tr>
                   ))}

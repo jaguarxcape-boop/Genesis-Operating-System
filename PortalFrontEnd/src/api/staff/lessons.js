@@ -63,6 +63,15 @@ export async function generateLessonPlan(payload) {
   });
 }
 
+/** Draft lesson-sized outcomes for the teacher to review before Learner Notes generation. */
+export async function generateLearnerNotesIndicators(payload) {
+  return await apiPost('/lessons/generate-plan/', {
+    ...payload,
+    mode: 'learner_notes',
+    prepare_learner_notes_indicators: true,
+  }, { timeoutMs: 90000 });
+}
+
 /**
  * Retrieve a saved planning document by ID
  * @param {number|string} planId

@@ -10,11 +10,61 @@ from django.conf.urls.static import static
 from django.contrib import admin
 from django.urls import path, include, re_path
 from django.views.generic import TemplateView
-from django.http import JsonResponse
+from django.http import HttpResponse, JsonResponse
 
 from portal.admin_site import admin_site
 from accounts.views import TenantTokenObtainPairView, TenantTokenRefreshView, CurrentUserView, LogoutView, VerifyOTPView
 from portal.webhook_views import PaystackWebhookView
+
+
+def _is_genesis_learn_host(request):
+    hostname = request.get_host().split(':', 1)[0].lower()
+    return hostname in {'learn.genesisengine.org', 'learn.localhost'}
+
+
+def robots_txt(request):
+    if _is_genesis_learn_host(request):
+        body = (
+            'User-agent: *\n'
+            'Allow: /\n'
+            'Sitemap: https://learn.genesisengine.org/sitemap.xml\n'
+        )
+    else:
+        body = (
+            'User-agent: *\n'
+            'Allow: /\n'
+            'Disallow: /login\n'
+            'Disallow: /admin\n'
+            'Disallow: /student\n'
+            'Disallow: /teacher\n'
+            'Disallow: /dashboard\n'
+            'Sitemap: https://genesisengine.org/sitemap.xml\n'
+        )
+    return HttpResponse(body, content_type='text/plain; charset=utf-8')
+
+
+def sitemap_xml(request):
+    if _is_genesis_learn_host(request):
+        body = '''<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <url><loc>https://learn.genesisengine.org/</loc></url>
+  <url><loc>https://learn.genesisengine.org/team</loc></url>
+</urlset>'''
+    else:
+        sitemap_path = settings.FRONTEND_DIST / 'sitemap.xml'
+        try:
+            body = sitemap_path.read_text(encoding='utf-8')
+        except OSError:
+            body = '''<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <url><loc>https://genesisengine.org/</loc></url>
+</urlset>'''
+    return HttpResponse(body, content_type='application/xml; charset=utf-8')
+
+
+def frontend_app(request):
+    template_name = 'learn.html' if _is_genesis_learn_host(request) else 'index.html'
+    return TemplateView.as_view(template_name=template_name)(request)
 
 urlpatterns = [
     # Genesis Command Center
@@ -65,8 +115,12 @@ urlpatterns = [
     # API 404 Catch-all (Ensures invalid API calls return JSON, not HTML)
     re_path(r'^api/.*$', lambda r: JsonResponse({'error': 'API endpoint not found', 'status': 404}, status=404)),
 
+    # Search crawler discovery endpoints; Learn has a separate public sitemap.
+    path('robots.txt', robots_txt, name='robots-txt'),
+    path('sitemap.xml', sitemap_xml, name='sitemap-xml'),
+
     # React Frontend Catch-all: serve index.html for any other route
-    re_path(r'^.*$', TemplateView.as_view(template_name='index.html'), name='react-frontend'),
+    re_path(r'^.*$', frontend_app, name='react-frontend'),
 ]
 
 if settings.DEBUG:

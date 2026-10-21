@@ -29,6 +29,14 @@ class AIProviderPermanentError(RuntimeError):
 	"""
 
 
+class AIProviderRateLimitError(AIProviderPermanentError):
+	"""A provider rate limit with its advertised retry delay, when available."""
+
+	def __init__(self, message, retry_after_seconds=None):
+		super().__init__(message)
+		self.retry_after_seconds = retry_after_seconds
+
+
 class AIService:
 	"""
 	Provider adapter for JSON-only text and vision requests.
@@ -66,6 +74,42 @@ class AIService:
 		)
 		return text
 
+	@classmethod
+	def _rate_limit_retry_after(cls, response, detail):
+		"""Read the retry delay from Retry-After or the provider's error message."""
+		try:
+			header_seconds = float(response.headers.get('Retry-After'))
+			if header_seconds > 0:
+				return header_seconds
+		except (AttributeError, TypeError, ValueError):
+			pass
+
+		match = cls.RATE_LIMIT_WAIT_RE.search(str(detail or ''))
+		if not match:
+			return None
+		try:
+			seconds = float(match.group(1))
+			return seconds if seconds > 0 else None
+		except (TypeError, ValueError):
+			return None
+
+	@staticmethod
+	def rate_limit_details(error_message):
+		"""Return structured rate-limit metadata encoded by generate_chat_json."""
+		if not error_message:
+			return None
+		match = re.search(
+			r'\[RATE_LIMITED(?:\s+retry_after_seconds=([0-9]+(?:\.[0-9]+)?))?\]',
+			str(error_message),
+		)
+		if not match:
+			return None
+		try:
+			seconds = float(match.group(1)) if match.group(1) else None
+		except (TypeError, ValueError):
+			seconds = None
+		return {'rate_limited': True, 'retry_after_seconds': seconds}
+
 	GEMINI_URL = 'https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent'
 	NVIDIA_URL = 'https://integrate.api.nvidia.com/v1/chat/completions'
 	GROQ_URL = 'https://api.groq.com/openai/v1/chat/completions'
@@ -73,6 +117,10 @@ class AIService:
 	DEFAULT_GROQ_MODEL = 'openai/gpt-oss-20b'
 	DEFAULT_OPENROUTER_MODEL = 'openai/gpt-oss-20b'
 	DEFAULT_TIMEOUT = 90
+	RATE_LIMIT_WAIT_RE = re.compile(
+		r'(?:please\s+)?try again in\s+([0-9]+(?:\.[0-9]+)?)\s*(?:s|sec(?:onds?)?)\b',
+		re.IGNORECASE,
+	)
 
 	# A generation runs inside a Gunicorn request worker. Keep the whole provider
 	# walk below the configured 180s worker timeout, leaving time for response
@@ -161,17 +209,31 @@ class AIService:
 
 	# ------------------------------------------------------------------- text
 	@classmethod
-	def generate_chat_json(cls, prompt, system_message, temperature=0.2, max_tokens=None, budget_seconds=None):
+	def generate_chat_json(
+		cls, prompt, system_message, temperature=0.2, max_tokens=None,
+		budget_seconds=None, provider_override=None,
+	):
 		"""
 		Returns ``(parsed, error, provider)`` for a text request.
 
 		Walks ``_provider_order`` and returns the first provider that yields usable
-		JSON. A permanent fault on one provider (retired model, bad key) moves on to
-		the next rather than failing outright, so a model cull degrades rather than
-		breaks. An error is only returned once every provider has failed.
+		JSON. ``provider_override`` pins this request to one provider without
+		changing routing for other callers. When pinned, provider failure does not
+		fall through to another provider.
 		"""
 		config = cls.get_provider_config()
 		errors = []
+		rate_limit_delays = []
+		rate_limit_seen = False
+		valid_providers = {
+			cls.PROVIDER_GEMINI,
+			cls.PROVIDER_NVIDIA,
+			cls.PROVIDER_GROQ,
+			cls.PROVIDER_OPENROUTER,
+		}
+		if provider_override is not None and provider_override not in valid_providers:
+			return None, f'Unsupported AI provider override: {provider_override}', None
+		provider_order = [provider_override] if provider_override else cls._provider_order(config)
 
 		# One deadline for the whole walk, so a slow provider (or its retries) can
 		# never run this request past the worker's own timeout (GENERATION_BUDGET).
@@ -185,7 +247,7 @@ class AIService:
 		budget = max(0.0, min(budget, cls.GENERATION_BUDGET))
 		deadline = time.monotonic() + budget
 
-		for provider in cls._provider_order(config):
+		for provider in provider_order:
 			if not cls.is_configured(provider, config):
 				errors.append(f'{provider}: not configured')
 				continue
@@ -204,12 +266,27 @@ class AIService:
 				if parsed is not None:
 					return parsed, None, provider
 				errors.append(f'{provider}: returned invalid or unparseable JSON')
+			except AIProviderRateLimitError as exc:
+				rate_limit_seen = True
+				if exc.retry_after_seconds:
+					rate_limit_delays.append(exc.retry_after_seconds)
+				safe_error = cls._redact_error(exc)
+				logger.warning('AI provider %s rate limited: %s', provider, safe_error)
+				errors.append(f'{provider}: {safe_error}')
 			except Exception as exc:
 				safe_error = cls._redact_error(exc)
 				logger.warning('AI provider %s failed: %s', provider, safe_error)
 				errors.append(f'{provider}: {safe_error}')
 
-		return None, 'All AI providers failed -> ' + '; '.join(errors), None
+		error_message = 'All AI providers failed -> ' + '; '.join(errors)
+		if rate_limit_seen:
+			retry_after = max(rate_limit_delays) if rate_limit_delays else None
+			marker = '[RATE_LIMITED'
+			if retry_after is not None:
+				marker += f' retry_after_seconds={retry_after:g}'
+			marker += '] '
+			error_message = marker + error_message
+		return None, error_message, None
 
 	@classmethod
 	def _text_request(cls, provider, config, prompt, system_message, temperature, deadline=None, max_tokens=None):
@@ -364,7 +441,24 @@ class AIService:
 				response.close()
 				return extracted
 
-			detail = cls._redact_error((response.text or '')[:300])
+			raw_detail = response.text or ''
+			detail = cls._redact_error(raw_detail[:300])
+
+			if response.status_code == 429:
+				retry_after_seconds = cls._rate_limit_retry_after(
+					response, cls._redact_error(raw_detail),
+				)
+				response.close()
+				logger.warning(
+					"%s was rate limited%s: %s",
+					label,
+					f'; retry after {retry_after_seconds:g}s' if retry_after_seconds else '',
+					detail,
+				)
+				raise AIProviderRateLimitError(
+					f"{label} returned 429: {detail}",
+					retry_after_seconds=retry_after_seconds,
+				)
 
 			if response.status_code not in cls.RETRYABLE_STATUSES:
 				logger.error("%s returned permanent %s: %s", label, response.status_code, detail)

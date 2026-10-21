@@ -7,6 +7,10 @@ Write learner study notes for:
 - Duration: [[DURATION_MINUTES]] minutes
 - Class Size: [[CLASS_SIZE]]
 - Teacher's Focus / Custom Notes: [[TEACHER_GUIDANCE]]
+- Teacher-approved lesson performance indicators (cover each one in the notes and review questions):
+[[APPROVED_PERFORMANCE_INDICATORS]]
+- The notes must also fully teach the broader official NaCCA indicator above. Treat these lesson
+  indicators as measurable steps toward that broader indicator, not as replacements for it.
 
 Return ONLY a valid JSON object matching this schema:
 {

@@ -168,7 +168,7 @@ function LearnerPlanAnnouncement() {
               fontSize: '1.1rem',
               fontWeight: 700,
             }}>
-              Try the free NaCCA Learner Plan
+              Try the free GenesisOs AI Coach
             </h2>
             <p style={{ margin: '0.25rem 0 0', color: '#475569', lineHeight: 1.5 }}>
               Create curriculum-grounded lesson plans and learner study materials, with no signup required.
@@ -190,7 +190,7 @@ function LearnerPlanAnnouncement() {
             whiteSpace: 'nowrap',
           }}
         >
-          Create a learner plan <ArrowRight size={16} />
+          Open GenesisOs AI Coach <ArrowRight size={16} />
         </Link>
       </div>
     </section>

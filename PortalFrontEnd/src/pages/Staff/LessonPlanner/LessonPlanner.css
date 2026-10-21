@@ -2526,8 +2526,36 @@ td:nth-child(3) .activity-action-item::before {
 .weekly-learner-meta-table th { width: 13%; white-space: nowrap; }
 .weekly-learner-meta-table td { width: 20%; }
 .weekly-learner-meta-table td[colspan='5'] { width: auto; }
-.weekly-learner-activities-table { margin-bottom: 0; }
+.weekly-learner-activities-table { width: 100%; margin-bottom: 0; table-layout: fixed; }
 .weekly-learner-activities-table thead th { text-align: center; }
+.weekly-learner-activities-table th,
+.weekly-learner-consolidated-table th { position: relative; }
+.weekly-column-resize-handle {
+  position: absolute;
+  z-index: 2;
+  top: 0;
+  right: -5px;
+  bottom: 0;
+  width: 10px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: col-resize;
+  touch-action: none;
+}
+.weekly-column-resize-handle::after {
+  position: absolute;
+  top: 22%;
+  bottom: 22%;
+  left: 4px;
+  width: 2px;
+  border-radius: 2px;
+  background: #94a3b8;
+  content: "";
+}
+.weekly-column-resize-handle:hover::after,
+.weekly-column-resize-handle:focus-visible::after { background: #2563eb; }
+.weekly-column-resize-handle:focus-visible { outline: 2px solid #2563eb; outline-offset: -2px; }
 .weekly-learner-phase-cell { width: 18%; text-align: center; }
 .weekly-learner-phase-cell > strong { display: block; }
 .weekly-learner-phase-cell small { display: block; margin-top: 5px; font-weight: 500; }
@@ -2545,7 +2573,7 @@ td:nth-child(3) .activity-action-item::before {
 .weekly-learner-consolidated-heading { margin-bottom: 10px; }
 .weekly-learner-consolidated-heading h3 { margin: 0; font-size: 1.05rem; }
 .weekly-learner-consolidated-heading p { margin: 4px 0 0; color: #64748b; font-size: 0.82rem; }
-.weekly-learner-consolidated-table { min-width: 760px; }
+.weekly-learner-consolidated-table { width: 100%; min-width: 1040px; table-layout: fixed; }
 .weekly-learner-consolidated-table > thead th { position: sticky; top: 0; z-index: 1; }
 .weekly-learner-consolidated-title th { padding: 10px 12px; color: #0f172a; background: #dbeafe; }
 .weekly-learner-consolidated-title strong,
@@ -2567,7 +2595,7 @@ td:nth-child(3) .activity-action-item::before {
   .weekly-plan-format-options button { padding-inline: 8px; }
   .weekly-learner-detail-sheet { padding: 8px; }
   .weekly-learner-meta-table { min-width: 680px; }
-  .weekly-learner-activities-table { min-width: 640px; }
+  .weekly-learner-activities-table { min-width: 880px; }
 }
 
 @media (max-width: 1280px) and (min-width: 769px) {

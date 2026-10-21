@@ -28,7 +28,7 @@ export default function MarketingNav({ scrolled, activeSection, onBookDemo }) {
             textDecoration: 'none',
           }}
         >
-          Learner Plan
+          GenesisOs AI Coach
         </a>
         <a 
           href={PATHS.AMBASSADOR.APPLY} 
@@ -78,7 +78,7 @@ export default function MarketingNav({ scrolled, activeSection, onBookDemo }) {
             </div>
             
             <nav className="mobile-drawer-nav">
-              <a href={PATHS.PUBLIC.PLAN} onClick={() => setMenuOpen(false)}>Free Learner Plan</a>
+              <a href={PATHS.PUBLIC.PLAN} onClick={() => setMenuOpen(false)}>GenesisOs AI Coach</a>
               <a href={PATHS.AMBASSADOR.APPLY} onClick={() => setMenuOpen(false)}>Ambassador Program</a>
 
                <div className="mobile-drawer-footer">

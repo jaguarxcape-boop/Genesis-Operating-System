@@ -17,6 +17,9 @@ CRITICAL RULES:
 6. Reflect the subject practices ([[PRACTICES_FORMATTED]]) and core competencies
    ([[COMPETENCIES_FORMATTED]]) through the ideas and examples you present.
 7. Output MUST be a valid JSON object matching the exact schema specified.
+8. When teacher-approved performance indicators are supplied, teach every one in the notes and
+   include review questions that let learners demonstrate each one. Keep each outcome within the
+   scope of the broader official NaCCA indicator; the outcomes are lesson-sized steps toward it.
 
 [[PEDAGOGY_DIRECTIVE]]
 

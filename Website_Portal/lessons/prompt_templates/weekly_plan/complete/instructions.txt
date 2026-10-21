@@ -10,7 +10,7 @@ Planning rules:
   "Learners can" + one observable Bloom cognitive action verb + specific, assessable
   lesson content. Match the verb to the official indicator's thinking demand: Remember
   (name, list, state), Understand (describe, explain, classify), Apply (use, calculate,
-  demonstrate), Analyse (compare, categorize, infer), Evaluate (judge, justify), or
+  demonstrate, determine), Analyse (compare, categorize, infer), Evaluate (judge, justify), or
   Create (design, construct, propose). Do not raise or lower that demand just to use a
   more impressive verb. Avoid vague verbs such as "understand", "know", "appreciate",
   "learn" or "comprehend". Use one main cognitive action per indicator.
@@ -35,6 +35,9 @@ Planning rules:
 - Respect the subject pedagogy guidance below.
 - Use only selected indicator codes, and do not claim an indicator is covered unless
   the lesson activities and assessment teach it.
+- Use each lesson's performance indicators as specific learning targets within the
+  broader official NaCCA indicator. Ensure learner notes teach the knowledge needed
+  for each lesson target and cover the relevant concepts in the broader indicator.
 - Return JSON only; no markdown or commentary.
 
 [[SUBJECT_PEDAGOGY_GUIDANCE]]

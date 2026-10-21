@@ -1,0 +1,9 @@
+Draft performance indicators for a teacher to review before learner study notes
+are generated. Use the selected official NaCCA indicator as the broad curriculum
+target, supported by its content standard, exemplars, subject practices, and core
+competencies below. Outcomes must be specific and achievable in one lesson.
+
+[[NACCA_CONTEXT]]
+
+Return exactly this JSON shape:
+{"performance_indicators": ["Learners can [observable verb] [specific content]."]}

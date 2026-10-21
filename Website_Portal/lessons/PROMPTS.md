@@ -39,6 +39,8 @@ is learner-facing notes rather than a teacher lesson plan.
 | --- | --- |
 | [`learner_notes/instructions.txt`](prompt_templates/learner_notes/instructions.txt) | Keeps the response learner-facing, grounded in the selected curriculum, and free of teacher directions or lesson phases. |
 | [`learner_notes/request_schema.txt`](prompt_templates/learner_notes/request_schema.txt) | Provides the selected indicator and the JSON fields used to render notes, key words, examples, summaries, and review questions. |
+| [`learner_notes/performance_indicators/instructions.txt`](prompt_templates/learner_notes/performance_indicators/instructions.txt) | Drafts observable lesson outcomes within the broader NaCCA indicator for teacher approval before notes are generated. |
+| [`learner_notes/performance_indicators/request.txt`](prompt_templates/learner_notes/performance_indicators/request.txt) | Supplies the curriculum context and strict JSON shape for the indicator drafting step. |
 
 ## Weekly lesson plan
 

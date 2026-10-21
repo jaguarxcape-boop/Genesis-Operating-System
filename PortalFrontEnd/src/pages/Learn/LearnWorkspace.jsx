@@ -1,5 +1,6 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { Link, Navigate, NavLink, Route, Routes, useLocation, useSearchParams } from 'react-router-dom';
+import { Helmet } from 'react-helmet-async';
 import {
   ArrowRight,
   ArrowUpRight,
@@ -15,6 +16,9 @@ import {
 } from 'lucide-react';
 import { useThemeStore } from '../../store/themeStore';
 import { getPublicSavedPlans } from '../../utils/publicLessonStorage';
+import alluFamousPortrait from '../../assets/team/allu-famous.jpg';
+import gideonAduFreduahPortrait from '../../assets/team/gideon-adu-freduah.jpeg';
+import oforiRebeccaPortrait from '../../assets/team/ofori-rebecca.png';
 import LessonPlanner from '../Staff/LessonPlanner/LessonPlanner';
 import PrivacyPolicy from '../Marketing/PrivacyPolicy';
 import './LearnWorkspace.css';
@@ -36,6 +40,28 @@ function useLocalPlans() {
 }
 
 function Dashboard() {
+  const teamMembers = [
+    {
+      name: 'Gideon Adu Freduah',
+      photo: gideonAduFreduahPortrait,
+      title: 'Founder & Lead Developer',
+      bio: 'A software developer and licensed Mathematics and ICT teacher, Gideon brings experience in both technology and education to building GenesisOS.',
+      linkedin: 'https://gh.linkedin.com/in/gideon-adu-freduah-3321361a8',
+    },
+    {
+      name: 'Allu Famous',
+      photo: alluFamousPortrait,
+      title: 'Licensed Pedagogical Facilitator·',
+      bio: 'Allu is a licensed pedagogical facilitator in Mathematics, English, Science, and Computing, with more than 10 years of teaching experience. He currently serves as the TTAG Volta Coordinator.',
+    },
+    {
+      name: 'Ofori Rebecca',
+      photo: oforiRebeccaPortrait,
+      title: 'Licensed Pedagogical Facilitator',
+      bio: 'Ofori Rebecca is a licensed pedagogical facilitator with more than 5 years of experience.',
+    },
+  ];
+
   return (
     <div className="learn-dashboard learn-home-page">
       <section className="learn-welcome-card" aria-labelledby="learn-home-title">
@@ -52,7 +78,7 @@ function Dashboard() {
             </Link>
           </div>
         </div>
-        <div className="learn-home-aside" aria-label="Genesis Learn is for Ghanaian Basic School teachers">
+        <div className="learn-home-aside" aria-label="GenesisOs AI Coach is for Ghanaian Basic School teachers">
           <span className="learn-home-aside-icon"><BookOpenCheck size={25} aria-hidden="true" /></span>
           <span className="learn-home-aside-label">A practical teacher workspace</span>
           <strong>From curriculum choice to classroom-ready material.</strong>
@@ -77,6 +103,39 @@ function Dashboard() {
           <NotebookPen size={18} aria-hidden="true" />
           <span><strong>Learner notes</strong><small>Study notes for your class</small></span>
           <ArrowUpRight size={15} aria-hidden="true" />
+        </Link>
+      </section>
+      <section className="learn-team-section" aria-labelledby="learn-team-title">
+        <div className="learn-team-heading">
+          <span className="learn-eyebrow">THE PEOPLE BEHIND THE WORK</span>
+          <h2 id="learn-team-title">Meet the team behind the GenesisOS AI Coach</h2>
+          <p>Built by people who care about making teaching and learning better.</p>
+        </div>
+        <ul className="learn-team-grid">
+          {teamMembers.map(({ name, photo, title, bio, linkedin }) => (
+            <li className="learn-team-card" key={name}>
+              {photo ? (
+                <img className="learn-team-avatar learn-team-avatar-photo" src={photo} alt={`${name} portrait`} />
+              ) : (
+                <span className="learn-team-avatar" aria-hidden="true">
+                  {name.split(' ').map((part) => part[0]).join('').slice(0, 2)}
+                </span>
+              )}
+              <div className="learn-team-copy">
+                <span className="learn-team-name">{name}</span>
+                {title && <span className="learn-team-title">{title}</span>}
+                {bio && <p className="learn-team-bio">{bio}</p>}
+                {linkedin && (
+                  <a className="learn-team-social" href={linkedin} target="_blank" rel="noreferrer" aria-label={`${name} on LinkedIn (opens in a new tab)`}>
+                    <span className="learn-linkedin-mark" aria-hidden="true">in</span> LinkedIn
+                  </a>
+                )}
+              </div>
+            </li>
+          ))}
+        </ul>
+        <Link className="learn-team-more" to="/team">
+          Get to know the team <ArrowRight size={16} aria-hidden="true" />
         </Link>
       </section>
     </div>
@@ -121,6 +180,70 @@ function CreateChoices() {
             <span className="learn-choice-description">{description}</span>
             <span className="learn-choice-action">{action}<ArrowUpRight size={16} aria-hidden="true" /></span>
           </Link>
+        ))}
+      </div>
+    </section>
+  );
+}
+
+function TeamPage() {
+  const teamMembers = [
+    {
+      name: 'Gideon Adu Freduah',
+      initials: 'GF',
+      photo: gideonAduFreduahPortrait,
+      title: 'Founder & Lead Developer',
+      imageAlt: 'Portrait of Gideon Adu Freduah',
+      bio: 'Gideon is a software developer and licensed Mathematics and ICT teacher. He founded GenesisOS and leads its development, bringing together experience in technology and education to build practical digital tools for Ghanaian schools.',
+      linkedin: 'https://gh.linkedin.com/in/gideon-adu-freduah-3321361a8',
+    },
+    {
+      name: 'Allu Famous',
+      initials: 'AF',
+      photo: alluFamousPortrait,
+      imageAlt: 'Portrait of Allu Famous',
+      title: 'Licensed Pedagogical Facilitator · TTAG Volta Coordinator',
+      bio: 'Allu is a licensed pedagogical facilitator in Mathematics, English, Science, and Computing, with more than 10 years of teaching experience. He currently serves as the TTAG Volta Coordinator.',
+    },
+    {
+      name: 'Ofori Rebecca',
+      initials: 'OR',
+      photo: oforiRebeccaPortrait,
+      imageAlt: 'Portrait of Ofori Rebecca',
+      title: 'Licensed Pedagogical Facilitator',
+      bio: 'Ofori Rebecca is a licensed pedagogical facilitator with more than 5 years of experience.',
+    },
+  ];
+
+  return (
+    <section className="learn-page learn-team-page" aria-labelledby="learn-team-page-title">
+      <Link className="learn-team-back" to="/">← Back to GenesisOs AI Coach</Link>
+      <header className="learn-team-page-heading">
+        <span className="learn-eyebrow">THE PEOPLE BEHIND THE AI COACH</span>
+        <h1 id="learn-team-page-title">Meet the GenesisOs AI Coach team</h1>
+        <p>People building thoughtful, curriculum-grounded support for Ghanaian teachers and learners.</p>
+      </header>
+      <div className="learn-team-profile-grid">
+        {teamMembers.map(({ name, initials, photo, title, imageAlt, bio, linkedin }) => (
+          <article className={`learn-team-profile${bio ? ' learn-team-profile--featured' : ''}`} key={name}>
+            <div className="learn-team-portrait">
+              {photo ? <img src={photo} alt={imageAlt} loading="lazy" /> : <span role="img" aria-label={imageAlt}>{initials}</span>}
+            </div>
+            <div className="learn-team-profile-copy">
+              <h2>{name}</h2>
+              {title && <p className="learn-team-profile-title">{title}</p>}
+              {bio ? (
+                <p className="learn-team-profile-bio">{bio}</p>
+              ) : (
+                <p className="learn-team-profile-pending">More about {name.split(' ')[0]} will be added soon.</p>
+              )}
+              {linkedin && (
+                <a className="learn-team-profile-social" href={linkedin} target="_blank" rel="noreferrer" aria-label={`${name} on LinkedIn (opens in a new tab)`}>
+                  <span className="learn-linkedin-mark" aria-hidden="true">in</span> LinkedIn
+                </a>
+              )}
+            </div>
+          </article>
         ))}
       </div>
     </section>
@@ -221,7 +344,7 @@ function WorkspaceNav() {
       <aside className="learn-sidebar" aria-label="Learn app navigation">
         <div className="learn-sidebar-brand">
           <span className="learn-brand-icon"><BookOpenCheck size={21} /></span>
-          <span><strong>Genesis Learn</strong><small>TEACHER WORKSPACE</small></span>
+          <span><strong>GenesisOs AI Coach</strong><small>TEACHER WORKSPACE</small></span>
         </div>
         <nav className="learn-sidebar-nav">
           <span className="learn-nav-caption">WORKSPACE</span>
@@ -255,24 +378,43 @@ export default function LearnWorkspace() {
   const { theme, toggleTheme } = useThemeStore();
   const plans = useLocalPlans();
   const location = useLocation();
-  const pageTitle = useMemo(() => (
-    location.pathname === '/materials' ? 'Generated materials'
-      : location.pathname === '/create' ? 'Create learning materials'
-        : location.pathname === '/guide' ? 'How it works'
-        : location.pathname === '/privacy' ? 'Privacy' : 'Home'
-  ), [location.pathname]);
+  const pageMeta = useMemo(() => {
+    const pages = {
+      '/': {
+        title: 'GenesisOs AI Coach | Ghana NaCCA Lesson Plans and Learner Notes',
+        description: 'Create Ghana NaCCA curriculum-grounded lesson plans and learner notes with GenesisOs AI Coach. Review and edit each draft before using it in class.',
+      },
+      '/team': {
+        title: 'Meet the Team | GenesisOs AI Coach',
+        description: 'Meet the people building GenesisOs AI Coach, a curriculum-grounded teaching and learning assistant for Ghanaian schools.',
+      },
+      '/create': {
+        title: 'Create Learning Materials | GenesisOs AI Coach',
+        description: 'Prepare Ghana NaCCA-aligned lesson plans and learner notes with GenesisOs AI Coach.',
+      },
+      '/guide': {
+        title: 'How It Works | GenesisOs AI Coach',
+        description: 'See how GenesisOs AI Coach helps Ghanaian teachers move from curriculum selection to classroom-ready learning materials.',
+      },
+      '/materials': {
+        title: 'Saved Learning Materials | GenesisOs AI Coach',
+        description: 'Review and manage lesson plans and learner notes created with GenesisOs AI Coach.',
+      },
+      '/privacy': {
+        title: 'Privacy | GenesisOs AI Coach',
+        description: 'Read the privacy information for GenesisOs AI Coach.',
+      },
+    };
+    const currentPage = pages[location.pathname] || pages['/'];
+    return {
+      ...currentPage,
+      canonical: `https://learn.genesisengine.org${location.pathname === '/' ? '/' : location.pathname}`,
+    };
+  }, [location.pathname]);
 
   useEffect(() => {
-    document.title = `${pageTitle} | Genesis Learn`;
     document.documentElement.setAttribute('data-theme', theme);
-    const description = document.querySelector('meta[name="description"]');
-    if (description) {
-      description.setAttribute(
-        'content',
-        'Create Ghana NaCCA curriculum-grounded weekly lesson plans and learner notes with Genesis Learn.',
-      );
-    }
-  }, [pageTitle, theme]);
+  }, [theme]);
 
   useEffect(() => {
     window.scrollTo(0, 0);
@@ -280,12 +422,35 @@ export default function LearnWorkspace() {
 
   return (
     <div className={`learn-app-root ${theme}`}>
+      <Helmet>
+        <title>{pageMeta.title}</title>
+        <meta name="description" content={pageMeta.description} />
+        <meta name="robots" content="index,follow,max-image-preview:large" />
+        <link rel="canonical" href={pageMeta.canonical} />
+        <meta property="og:type" content="website" />
+        <meta property="og:site_name" content="GenesisOs AI Coach" />
+        <meta property="og:title" content={pageMeta.title} />
+        <meta property="og:description" content={pageMeta.description} />
+        <meta property="og:url" content={pageMeta.canonical} />
+        <meta name="twitter:card" content="summary" />
+        <meta name="twitter:title" content={pageMeta.title} />
+        <meta name="twitter:description" content={pageMeta.description} />
+        <script type="application/ld+json">{JSON.stringify({
+          '@context': 'https://schema.org',
+          '@type': 'SoftwareApplication',
+          name: 'GenesisOs AI Coach',
+          url: 'https://learn.genesisengine.org/',
+          applicationCategory: 'EducationalApplication',
+          operatingSystem: 'Web browser',
+          description: 'A curriculum-grounded teaching and learning assistant for Ghanaian schools.',
+        })}</script>
+      </Helmet>
       <header className="learn-topbar">
-        <Link className="learn-mobile-brand" to="/" aria-label="Genesis Learn home">
-          <span className="learn-brand-icon"><BookOpenCheck size={20} /></span><strong>Genesis Learn</strong>
+        <Link className="learn-mobile-brand" to="/" aria-label="GenesisOs AI Coach home">
+          <span className="learn-brand-icon"><BookOpenCheck size={20} /></span><strong>GenesisOs AI Coach</strong>
         </Link>
         <div className="learn-topbar-title">
-          <strong>Welcome to Genesis Learn</strong>
+          <strong>Welcome to GenesisOs AI Coach</strong>
           <span>Build curriculum-grounded materials for your class.</span>
         </div>
         <div className="learn-topbar-actions">
@@ -305,6 +470,7 @@ export default function LearnWorkspace() {
           <Routes>
             <Route path="/" element={<Dashboard />} />
             <Route path="/create" element={<CreateMaterial />} />
+            <Route path="/team" element={<TeamPage />} />
             <Route path="/guide" element={<GettingStartedPage />} />
             <Route path="/materials" element={<MaterialsLibrary />} />
             <Route path="/privacy" element={<PrivacyPolicy />} />
@@ -312,7 +478,7 @@ export default function LearnWorkspace() {
             <Route path="*" element={<Navigate to="/" replace />} />
           </Routes>
           <footer className="learn-footer">
-            <span>Genesis Learn · Ghana NaCCA curriculum</span>
+            <span>GenesisOs AI Coach · Ghana NaCCA curriculum</span>
             <Link to="/privacy">Privacy</Link>
             <span>{plans.length} item{plans.length === 1 ? '' : 's'} saved on this device</span>
           </footer>

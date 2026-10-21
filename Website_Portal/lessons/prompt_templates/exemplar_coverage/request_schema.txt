@@ -10,6 +10,12 @@ Generate a week-long NaCCA teaching document for:
 This indicator carries exactly [[COUNT]] official exemplars. Each one becomes its OWN complete lesson, in curriculum order:
 [[LISTING]]
 
+For every lesson performance indicator, use "Learners can" followed by one measurable
+Bloom action verb matched to the official indicator's thinking demand. Prefer verbs
+from this vocabulary: identify, explain, classify, calculate, determine, compare,
+justify, and design. Avoid vague verbs such as understand, know, appreciate, learn,
+or comprehend.
+
 Return ONLY a valid JSON object with EXACTLY this top-level key:
 {
   "exemplar_lessons": [

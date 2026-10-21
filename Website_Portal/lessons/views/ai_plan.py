@@ -18,6 +18,7 @@ from ..models import (
     PublicPlanFeedback,
     PublicPlanGeneration,
 )
+from ..rate_limits import ai_rate_limit_response
 from ..outcomes import normalize_lesson_performance_indicators
 from ..pedagogy import build_pedagogy_directive, resolve_subject_domain
 from ..richtext import normalise_note_blocks
@@ -175,9 +176,19 @@ class AILessonPlanView(WeeklyPlanMixin, PlanGuardsMixin, DeterministicPlanMixin,
         total_lessons = request.data.get('total_lessons', 1)
         total_lessons_int = int(total_lessons) if str(total_lessons).isdigit() and int(total_lessons) > 0 else 1
         target_performance_indicator = str(request.data.get('target_performance_indicator') or '').strip()
+        approved_performance_indicators = request.data.get('approved_performance_indicators') or []
         doc_type = self._resolve_doc_type(
             request.data.get('mode') or request.data.get('doc_type')
         )
+        if not isinstance(approved_performance_indicators, list):
+            approved_performance_indicators = []
+        if doc_type == GeneratedLessonPlan.DOC_TYPE_LEARNER_NOTES and approved_performance_indicators:
+            try:
+                approved_performance_indicators = normalize_lesson_performance_indicators(
+                    approved_performance_indicators, minimum=1, maximum=5,
+                )
+            except ValueError as exc:
+                return Response({'error': str(exc)}, status=status.HTTP_400_BAD_REQUEST)
 
         if request.data.get('weekly_plan') is True:
             if doc_type != GeneratedLessonPlan.DOC_TYPE_LESSON_PLAN:
@@ -265,6 +276,49 @@ Suggested curriculum projects: {json.dumps(indicator.projects or [], ensure_asci
 =================================================================================
 """
 
+        if request.data.get('prepare_learner_notes_indicators') is True:
+            if doc_type != GeneratedLessonPlan.DOC_TYPE_LEARNER_NOTES:
+                return Response(
+                    {'error': 'Performance indicators can be prepared here only for Learner Notes.'},
+                    status=status.HTTP_400_BAD_REQUEST,
+                )
+            prompt = render_prompt(
+                'learner_notes/performance_indicators/request.txt',
+                {'NACCA_CONTEXT': nacca_context},
+            )
+            instructions = render_prompt(
+                'learner_notes/performance_indicators/instructions.txt',
+                {'LEVEL_NAME': level.name, 'SUBJECT_NAME': subject.name},
+            )
+            try:
+                draft, error, provider = AIService.generate_chat_json(
+                    prompt=prompt,
+                    system_message=instructions,
+                    temperature=0.1,
+                    provider_override=AIService.PROVIDER_GROQ,
+                )
+            except Exception as exc:
+                logger.warning("Learner-note indicator drafting failed for %s: %s", indicator.code, exc)
+                draft, error, provider = None, str(exc), None
+            rate_limit_response = ai_rate_limit_response(error)
+            if rate_limit_response is not None:
+                return rate_limit_response
+            try:
+                performance_indicators = normalize_lesson_performance_indicators(
+                    (draft or {}).get('performance_indicators'), minimum=2, maximum=4,
+                    repair_generated_verbs=True,
+                )
+            except (ValueError, TypeError, AttributeError):
+                logger.warning("Groq returned invalid learner-note indicators for %s", indicator.code)
+                return Response(
+                    {'error': 'Could not prepare suitable performance indicators. Please retry.'},
+                    status=status.HTTP_503_SERVICE_UNAVAILABLE,
+                )
+            return Response(
+                {'performance_indicators': performance_indicators, 'provider': provider},
+                status=status.HTTP_200_OK,
+            )
+
         # Route the subject to its pedagogy domain so one engine can serve
         # Mathematics, Languages, the Sciences and the Humanities without any of
         # them receiving a generic, subject-blind document.
@@ -281,7 +335,7 @@ Suggested curriculum projects: {json.dumps(indicator.projects or [], ensure_asci
                 f"   - Return ONE complete lesson per exemplar listed in the task, in curriculum order, under the 'exemplar_lessons' array.\n"
                 f"   - Each lesson covers exactly ONE exemplar, is paced to {duration_minutes} minutes, and names that exemplar verbatim in its 'exemplar' field.\n"
                 f"   - Do NOT merge, summarise away, drop or repeat any exemplar: every listed exemplar must appear once as its own complete lesson.\n"
-                f"   - Each lesson's performance_indicators must contain exactly one concise sentence: 'Learners can' + one observable Bloom cognitive action verb + specific, assessable exemplar content. Match the verb to the official indicator's thinking demand: Remember (name/list/state), Understand (describe/explain/classify), Apply (use/calculate/demonstrate), Analyse (compare/categorize/infer), Evaluate (judge/justify), or Create (design/construct/propose). Use one main cognitive action, avoid vague verbs such as understand/know/appreciate/learn/comprehend, and keep it achievable in {duration_minutes} minutes.\n"
+                f"   - Each lesson's performance_indicators must contain exactly one concise sentence: 'Learners can' + one observable Bloom cognitive action verb + specific, assessable exemplar content. Match the verb to the official indicator's thinking demand: Remember (name/list/state), Understand (describe/explain/classify), Apply (use/calculate/demonstrate/determine), Analyse (compare/categorize/infer), Evaluate (judge/justify), or Create (design/construct/propose). Use one main cognitive action, avoid vague verbs such as understand/know/appreciate/learn/comprehend, and keep it achievable in {duration_minutes} minutes.\n"
             )
         else:
             lesson_scope_directive = (
@@ -302,7 +356,7 @@ Suggested curriculum projects: {json.dumps(indicator.projects or [], ensure_asci
                 f"   - CRITICAL REQUIREMENT FOR PERFORMANCE INDICATORS: The 'performance_indicators' array in 'lesson_overview' "
                 f"MUST contain ONLY the specific, measurable performance indicator achieved in THIS {duration_minutes}-minute lesson (Lesson {lesson_number_int} of {total_lessons_int}). "
                 f"Each item MUST be exactly one concise sentence in the form 'Learners can' + one observable Bloom cognitive action verb + specific, assessable lesson content. "
-                f"Match the verb to the official indicator's thinking demand (Remember: name/list/state; Understand: describe/explain/classify; Apply: use/calculate/demonstrate; Analyse: compare/categorize/infer; Evaluate: judge/justify; Create: design/construct/propose). Use one main cognitive action and do not raise or lower the official thinking demand. "
+                f"Match the verb to the official indicator's thinking demand (Remember: name/list/state; Understand: describe/explain/classify; Apply: use/calculate/demonstrate/determine; Analyse: compare/categorize/infer; Evaluate: judge/justify; Create: design/construct/propose). Use one main cognitive action and do not raise or lower the official thinking demand. "
                 f"Do not use vague verbs such as understand, know, appreciate, learn or comprehend. "
                 f"Never list multiple performance indicators if Phase 2 only covers the first one. All Phase 2 activities, detailed student notes, and exercises must focus 100% on this lesson's performance indicator."
             )
@@ -370,6 +424,7 @@ Suggested curriculum projects: {json.dumps(indicator.projects or [], ensure_asci
                 nacca_context=nacca_context,
                 competencies_formatted=competencies_formatted,
                 practices_formatted=practices_formatted,
+                approved_performance_indicators=approved_performance_indicators,
             )
 
         # 4. Generate AI lesson plan
@@ -408,12 +463,16 @@ Suggested curriculum projects: {json.dumps(indicator.projects or [], ensure_asci
                 regenerate_indexes=regenerate_indexes,
                 existing_entries=existing_entries, existing_ai=existing_ai,
             )
+            rate_limit_response = ai_rate_limit_response(parsed_plan.pop('_rate_limit_error', None))
+            if rate_limit_response is not None:
+                return rate_limit_response
         else:
             try:
                 parsed_plan, error_msg, provider = AIService.generate_chat_json(
                     prompt=user_prompt,
                     system_message=system_prompt,
                     temperature=0.2,
+                    provider_override=AIService.PROVIDER_GROQ,
                 )
             except Exception as exc:
                 logger.warning("AI generation call raised exception: %s", exc)
@@ -421,6 +480,9 @@ Suggested curriculum projects: {json.dumps(indicator.projects or [], ensure_asci
 
             # 5. Fallback if AI service is offline / unconfigured / rate-limited
             if not parsed_plan:
+                rate_limit_response = ai_rate_limit_response(error_msg)
+                if rate_limit_response is not None:
+                    return rate_limit_response
                 if doc_type == GeneratedLessonPlan.DOC_TYPE_LEARNER_NOTES:
                     logger.info("Using authoritative NaCCA fallback learner-notes generator for %s", indicator.code)
                     parsed_plan = self._build_deterministic_learner_notes(
@@ -431,6 +493,7 @@ Suggested curriculum projects: {json.dumps(indicator.projects or [], ensure_asci
                         content_standard=content_standard,
                         indicator=indicator,
                         week_number=week_number,
+                        approved_performance_indicators=approved_performance_indicators,
                     )
                 else:
                     logger.info("Using authoritative NaCCA fallback template generator for %s", indicator.code)
@@ -490,6 +553,10 @@ Suggested curriculum projects: {json.dumps(indicator.projects or [], ensure_asci
                     content_standard=content_standard,
                     indicator=indicator,
                     week_number=week_number,
+                    approved_performance_indicators=(
+                        parsed_plan.get('lesson_overview', {}).get('performance_indicators', [])
+                        if isinstance(parsed_plan.get('lesson_overview'), dict) else []
+                    ),
                 )['study_notes']
 
         # Guard: in learner-notes mode the model must not return the lesson-plan
@@ -511,11 +578,17 @@ Suggested curriculum projects: {json.dumps(indicator.projects or [], ensure_asci
                 content_standard=content_standard,
                 indicator=indicator,
                 week_number=week_number,
+                approved_performance_indicators=approved_performance_indicators,
             )
             parsed_plan['_ai_generated'] = False
             parsed_plan['_fallback_reason'] = (
                 'AI returned an unexpected schema; learner notes rebuilt from the NaCCA taxonomy.'
             )
+
+        if doc_type == GeneratedLessonPlan.DOC_TYPE_LEARNER_NOTES and approved_performance_indicators:
+            metadata = parsed_plan.setdefault('curriculum_metadata', {})
+            if isinstance(metadata, dict):
+                metadata['approved_performance_indicators'] = approved_performance_indicators
 
         # The board note is a structured document, whatever the model returned:
         # a structured response is validated, a legacy markdown string is parsed
@@ -631,6 +704,7 @@ Suggested curriculum projects: {json.dumps(indicator.projects or [], ensure_asci
                 if isinstance(overview, dict):
                     overview['performance_indicators'] = normalize_lesson_performance_indicators(
                         overview.get('performance_indicators'),
+                        repair_generated_verbs=True,
                     )
                 for day_index, day in enumerate(parsed_plan.get('teaching_days', []), start=1):
                     if isinstance(day, dict):
@@ -638,6 +712,7 @@ Suggested curriculum projects: {json.dumps(indicator.projects or [], ensure_asci
                             day['performance_indicators'] = normalize_lesson_performance_indicators(
                                 day.get('performance_indicators'),
                                 maximum=4,
+                                repair_generated_verbs=True,
                             )
                         except ValueError as exc:
                             raise ValueError(f'Teaching session {day_index}: {exc}') from exc
@@ -649,6 +724,7 @@ Suggested curriculum projects: {json.dumps(indicator.projects or [], ensure_asci
                             exemplar_lesson['performance_indicators'] = normalize_lesson_performance_indicators(
                                 exemplar_lesson.get('performance_indicators'),
                                 maximum=1,
+                                repair_generated_verbs=True,
                             )
                         except ValueError as exc:
                             raise ValueError(f'Exemplar lesson {exemplar_index}: {exc}') from exc
@@ -861,7 +937,7 @@ class PublicAILessonPlanView(AILessonPlanView):
                             )
                 # Metrics are optional. Continue a weekly plan without a usage id
                 # when the initial metrics write was unavailable.
-            else:
+            elif request.data.get('prepare_learner_notes_indicators') is not True:
                 try:
                     generation = PublicPlanGeneration.objects.create(
                         visitor_id=visitor_id,

@@ -194,6 +194,7 @@ export default function LandingPage() {
       <Helmet>
         <title>Genesis OS — Agentic AI School Management for Ghana</title>
         <meta name="description" content="AI-powered school management for Ghanaian JHS, SHS, and Basic schools. Automate grading, report cards, promotions, and fee collection with Genesis OS." />
+        <link rel="canonical" href="https://genesisengine.org/" />
       </Helmet>
 
       <MarketingNav

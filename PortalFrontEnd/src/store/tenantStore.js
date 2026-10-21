@@ -71,12 +71,12 @@ const useTenantStore = create((set, get) => ({
                     isMarketingSite: false,
                     isLoading: false,
                     tenantNotFound: false,
-                    schoolName: 'Genesis Learn',
+                    schoolName: 'GenesisOs AI Coach',
                     subdomain: null,
                     schoolId: null,
                 });
-                updateDynamicManifest('Genesis Learn', '#0f172a', '/icon-512.png');
-                document.title = 'Genesis Learn | Teacher workspace';
+                updateDynamicManifest('GenesisOs AI Coach', '#0f172a', '/icon-512.png');
+                document.title = 'GenesisOs AI Coach | Ghana NaCCA lesson plans and learner notes';
                 return;
             }
 

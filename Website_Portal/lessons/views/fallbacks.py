@@ -17,7 +17,8 @@ class DeterministicPlanMixin:
                                      content_standard, indicator, week_number,
                                      duration_minutes, class_size, teacher_notes,
                                      nacca_context, competencies_formatted,
-                                     practices_formatted):
+                                     practices_formatted,
+                                     approved_performance_indicators=None):
         """
         Builds the (system, user) prompt pair for learner-facing study notes.
 
@@ -53,6 +54,9 @@ class DeterministicPlanMixin:
                 'DURATION_MINUTES': duration_minutes,
                 'CLASS_SIZE': class_size,
                 'TEACHER_GUIDANCE': teacher_notes or 'Standard GES curriculum coverage',
+                'APPROVED_PERFORMANCE_INDICATORS': '\n'.join(
+                    f'- {item}' for item in (approved_performance_indicators or [])
+                ) or 'No teacher-approved performance indicators supplied.',
                 'STRAND_CODE': strand.code,
                 'STRAND_NAME': strand.name,
                 'SUB_STRAND_CODE': sub_strand.code,
@@ -63,7 +67,8 @@ class DeterministicPlanMixin:
         return system_prompt, user_prompt
 
     def _build_deterministic_learner_notes(self, subject, level, strand, sub_strand,
-                                           content_standard, indicator, week_number):
+                                           content_standard, indicator, week_number,
+                                           approved_performance_indicators=None):
         """
         Builds learner-facing study notes directly from the persisted NaCCA
         taxonomy when the external LLM is offline or unconfigured.
@@ -72,12 +77,18 @@ class DeterministicPlanMixin:
         classroom teaching activities ("Learners go outside...", "Engage
         learners to..."), so they are deliberately NOT reused here.
         """
+        approved_performance_indicators = approved_performance_indicators or []
         sections = [
             {
                 "heading": indicator.description,
                 "points": [content_standard.description],
             },
         ]
+        if approved_performance_indicators:
+            sections.append({
+                "heading": "What you should be able to do",
+                "points": list(approved_performance_indicators),
+            })
         if indicator.subject_specific_practices:
             sections.append({
                 "heading": "Skills You Will Practise",
@@ -105,6 +116,7 @@ class DeterministicPlanMixin:
                 "content_standard_description": content_standard.description,
                 "indicator_code": indicator.code,
                 "indicator_description": indicator.description,
+                "approved_performance_indicators": approved_performance_indicators,
                 "core_competencies": indicator.core_competencies,
                 "subject_specific_practices": indicator.subject_specific_practices,
             },
@@ -119,6 +131,10 @@ class DeterministicPlanMixin:
                 "review_questions": [
                     f"What is {sub_strand.name}?",
                     f"Explain two important ideas about {sub_strand.name}.",
+                ] + [
+                    f"Can you {item[len('Learners can '):].rstrip('.')}?"
+                    for item in approved_performance_indicators
+                    if item.startswith('Learners can ')
                 ],
             },
         }

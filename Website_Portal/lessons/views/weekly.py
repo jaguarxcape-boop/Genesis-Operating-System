@@ -7,6 +7,7 @@ from datetime import date
 from rest_framework import status
 from rest_framework.response import Response
 
+from ..rate_limits import ai_rate_limit_response
 from ..models import GeneratedLessonPlan, CurriculumIndicator
 from ..outcomes import normalize_lesson_performance_indicators
 from ..pedagogy import build_pedagogy_directive
@@ -62,6 +63,7 @@ class WeeklyPlanMixin:
     @staticmethod
     def _validate_weekly_outline(
         outline, codes, expected_count=None, indicator_descriptions=None,
+        repair_generated_verbs=False,
     ):
         if not isinstance(outline, dict):
             raise ValueError('The weekly outline must be an object.')
@@ -118,6 +120,7 @@ class WeeklyPlanMixin:
             try:
                 outcomes = normalize_lesson_performance_indicators(
                     lesson.get('performance_indicators', []),
+                    repair_generated_verbs=repair_generated_verbs,
                 )
             except ValueError as exc:
                 raise ValueError(
@@ -189,6 +192,9 @@ class WeeklyPlanMixin:
                 'Weekly lesson-plan generation step failed for %s: %s',
                 indicator_code, error_msg,
             )
+            rate_limit_response = ai_rate_limit_response(error_msg)
+            if rate_limit_response is not None:
+                return None, rate_limit_response
             return None, Response(
                 {'error': 'The AI service could not complete this weekly-plan step. Retry this step.'},
                 status=status.HTTP_503_SERVICE_UNAVAILABLE,
@@ -790,6 +796,7 @@ class WeeklyPlanMixin:
                         indicator_descriptions={
                             code: by_code[code].description for code in codes
                         },
+                        repair_generated_verbs=True,
                     )
                 except ValueError as exc:
                     missing_codes = self._missing_weekly_outline_codes(generated, codes)
@@ -1172,6 +1179,9 @@ class WeeklyPlanMixin:
                     'Weekly lesson-plan generation failed for %s: %s',
                     primary_indicator.code, error_msg,
                 )
+                rate_limit_response = ai_rate_limit_response(error_msg)
+                if rate_limit_response is not None:
+                    return rate_limit_response
                 return Response(
                     {'error': 'The AI service could not generate this weekly plan. Please try again.'},
                     status=status.HTTP_503_SERVICE_UNAVAILABLE,
@@ -1350,4 +1360,5 @@ class WeeklyPlanMixin:
     def _weekly_ai_generate(*args, **kwargs):
         from portal.services.ai_service import AIService
 
+        kwargs['provider_override'] = AIService.PROVIDER_GROQ
         return AIService.generate_chat_json(*args, **kwargs)

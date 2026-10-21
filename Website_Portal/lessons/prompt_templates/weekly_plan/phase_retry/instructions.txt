@@ -10,6 +10,10 @@ Use the same teaching context and indicator assignments. Produce only the reques
 phase bundle. The sum of all existing phase durations plus this phase's duration must
 equal exactly [[DURATION_MINUTES]] minutes. Use time not covered by the other phases for
 meaningful practice, application, or feedback within this phase; do not add empty filler.
+When this is the Phase 2 notes bundle, use the approved lesson performance indicators
+in the outline as specific learning targets and the official NaCCA indicator in the
+curriculum context as the broader scope. Notes must explain the knowledge needed for
+each approved target and cover the broader indicator's required concepts.
 Match this exact JSON shape:
 [[REQUESTED_PHASE_JSON_SHAPE]].
 If regenerating class exercises or homework, make every exercise a complete,

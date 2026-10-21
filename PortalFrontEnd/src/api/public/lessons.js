@@ -56,6 +56,19 @@ export async function generateLessonPlanPublic(payload) {
   });
 }
 
+/** Draft Learner Notes outcomes through the public planner API without staff auth. */
+export async function generateLearnerNotesIndicatorsPublic(payload) {
+  return await apiPost('/lessons/public/generate-plan/', {
+    ...payload,
+    mode: 'learner_notes',
+    prepare_learner_notes_indicators: true,
+    visitor_id: getPublicLessonVisitorId(),
+  }, {
+    skipAuth: true,
+    timeoutMs: 90000,
+  });
+}
+
 /**
  * Submit an anonymous plan rating and optional feedback without requiring signup.
  */

@@ -35,8 +35,16 @@ import MobileBottomNav from './components/MobileBottomNav';
 import './LessonPlanner.css';
 
 const WEEKLY_PROGRESS_KEY = 'genesis_weekly_plan_progress';
+const formatRateLimitWait = (seconds) => {
+  const totalSeconds = Math.max(0, Math.ceil(Number(seconds) || 0));
+  const minutes = Math.floor(totalSeconds / 60);
+  const remainder = totalSeconds % 60;
+  if (minutes && remainder) return `${minutes} minute${minutes === 1 ? '' : 's'} ${remainder} seconds`;
+  if (minutes) return `${minutes} minute${minutes === 1 ? '' : 's'}`;
+  return `${remainder} second${remainder === 1 ? '' : 's'}`;
+};
 const OBSERVABLE_ACTION_VERBS = new Set(
-  'act add analyse analyze apply arrange assemble build calculate categorise categorize check choose cite classify collect compare complete compose compute conduct construct contrast convert create demonstrate derive describe design differentiate discuss divide draw estimate evaluate examine execute exemplify explain extract factor generate graph group identify illustrate infer interpret investigate judge justify label list map measure mix model multiply name observe operate order organise organize outline paint paraphrase perform plan plant plot predict prepare present produce pronounce prove read recall recite recognise recognize record represent select sequence show sing sketch solve sort speak state subtract summarise summarize support test trace transcribe translate use verify weave write'
+  'act add analyse analyze apply arrange assemble build calculate categorise categorize check choose cite classify collect compare complete compose compute conduct construct contrast convert create demonstrate derive describe design determine differentiate discuss divide draw estimate evaluate examine execute exemplify explain extract factor generate graph group identify illustrate infer interpret investigate judge justify label list map measure mix model multiply name observe operate order organise organize outline paint paraphrase perform plan plant plot predict prepare present produce pronounce prove read recall recite recognise recognize record represent select sequence show sing sketch solve sort speak state subtract summarise summarize support test trace transcribe translate use verify weave write'
     .split(' '),
 );
 const ABSTRACT_ACTION_VERBS = new Set(['appreciate', 'comprehend', 'know', 'learn', 'understand']);
@@ -115,6 +123,9 @@ export default function LessonPlanner({
   // button shows progress while every other day's button is merely disabled.
   const [regeneratingIndex, setRegeneratingIndex] = useState(null);
   const [generateError, setGenerateError] = useState(null);
+  const [rateLimitNotice, setRateLimitNotice] = useState(null);
+  const [rateLimitUntil, setRateLimitUntil] = useState(null);
+  const [rateLimitRemaining, setRateLimitRemaining] = useState(0);
   const [outlineValidationErrors, setOutlineValidationErrors] = useState([]);
   const [lastPayload, setLastPayload] = useState(null);
   const [weeklyJob, setWeeklyJob] = useState(() => readWeeklyProgress());
@@ -125,6 +136,23 @@ export default function LessonPlanner({
   // Copilot Assistant State
   const [copilotLoadingAction, setCopilotLoadingAction] = useState(null);
   const [copilotMessage, setCopilotMessage] = useState(null);
+
+  useEffect(() => {
+    if (!rateLimitUntil) {
+      setRateLimitRemaining(0);
+      return undefined;
+    }
+
+    let timerId;
+    const updateCountdown = () => {
+      const remaining = Math.max(0, Math.ceil((rateLimitUntil - Date.now()) / 1000));
+      setRateLimitRemaining(remaining);
+      if (remaining === 0 && timerId) clearInterval(timerId);
+    };
+    updateCountdown();
+    timerId = setInterval(updateCountdown, 250);
+    return () => clearInterval(timerId);
+  }, [rateLimitUntil]);
 
 
   // 3-Pane Workspace Collapsible Rail States
@@ -156,6 +184,30 @@ export default function LessonPlanner({
       setTimeout(() => setToast(null), 5000);
     }
   };
+
+  const registerAiRateLimit = (error) => {
+    if (error?.data?.rate_limited !== true) return null;
+    const rawSeconds = error.data.retry_after_seconds;
+    const retryAfterSeconds = rawSeconds == null ? null : Number(rawSeconds);
+    const hasExactWait = Number.isFinite(retryAfterSeconds) && retryAfterSeconds > 0;
+    const retryAt = hasExactWait ? Date.now() + retryAfterSeconds * 1000 : null;
+    setRateLimitNotice({ retryAt, hasExactWait });
+    setRateLimitUntil(retryAt);
+    setRateLimitRemaining(hasExactWait ? Math.ceil(retryAfterSeconds) : 0);
+    setGenerateError(null);
+    return hasExactWait
+      ? `Groq is sharing its capacity so every teacher gets a fair turn. Your setup and completed steps are safe. Please wait ${formatRateLimitWait(retryAfterSeconds)} before retrying; we’ll be right here when you’re ready.`
+      : 'Groq is sharing its capacity so every teacher gets a fair turn. Your setup is safe. Groq did not include a retry time, so we will not guess; please wait before retrying.';
+  };
+
+  const rateLimitMessage = rateLimitNotice
+    ? rateLimitRemaining > 0
+      ? `Groq is sharing its capacity so every teacher gets a fair turn. Your setup and completed steps are safe. Please wait ${formatRateLimitWait(rateLimitRemaining)} before retrying; we’ll be right here when you’re ready.`
+      : rateLimitNotice.hasExactWait
+        ? 'Thank you for helping us share AI capacity fairly. The wait is over, and you can continue whenever you’re ready.'
+        : 'Groq is sharing its capacity so every teacher gets a fair turn. Your setup is safe. Groq did not include a retry time, so we will not guess; please wait before retrying.'
+    : null;
+  const rateLimitBlocked = Boolean(rateLimitNotice && (!rateLimitNotice.hasExactWait || rateLimitRemaining > 0));
 
   // Saved Notes History
   const [savedPlans, setSavedPlans] = useState([]);
@@ -223,7 +275,10 @@ export default function LessonPlanner({
   };
 
   const handleGeneratePlan = async (payload, resumeJobOverride = null) => {
+    if (rateLimitBlocked) return;
     if (generationInFlightRef.current) return;
+    setRateLimitNotice(null);
+    setRateLimitUntil(null);
     generationInFlightRef.current = true;
     setIsGenerating(true);
     setLastPayload(payload);
@@ -400,8 +455,9 @@ export default function LessonPlanner({
       );
     } catch (err) {
       console.error('Lesson plan generation failed:', err);
+      const rateLimitErrorMessage = registerAiRateLimit(err);
       const errMsg = err.message || 'This step could not be completed. Your completed weekly-plan steps are saved; retry to continue.';
-      setGenerateError(errMsg);
+      if (!rateLimitErrorMessage) setGenerateError(errMsg);
       if (canResumeWeeklyPlan) {
         setGenerationProgress((current) => ({
           ...(current || {}),
@@ -417,7 +473,12 @@ export default function LessonPlanner({
       } else {
         setActiveView('selector');
       }
-      showToast(errMsg, 'error', 'Retry', () => handleGeneratePlan(payload));
+      showToast(
+        rateLimitErrorMessage || errMsg,
+        rateLimitErrorMessage ? 'info' : 'error',
+        rateLimitErrorMessage ? null : 'Retry',
+        rateLimitErrorMessage ? null : () => handleGeneratePlan(payload),
+      );
     } finally {
       generationInFlightRef.current = false;
       setIsGenerating(false);
@@ -448,7 +509,7 @@ export default function LessonPlanner({
   };
 
   const handleApproveWeeklyOutline = () => {
-    if (!activeWeeklyJob?.outline || isGenerating) return;
+    if (!activeWeeklyJob?.outline || isGenerating || rateLimitBlocked) return;
     const invalidLessons = activeWeeklyJob.outline.lessons.reduce((invalid, lesson, index) => {
       const indicators = Array.isArray(lesson.performance_indicators) ? lesson.performance_indicators : [];
       const reasons = [];
@@ -486,7 +547,7 @@ export default function LessonPlanner({
 
   const handleRetryWeeklyPhase = async (lessonIndex, phaseName) => {
     const payload = lastPayload;
-    if (!payload?.weekly_plan || !activeWeeklyJob?.outline || phaseRetryState) return;
+    if (!payload?.weekly_plan || !activeWeeklyJob?.outline || phaseRetryState || rateLimitBlocked) return;
     const job = activeWeeklyJob;
     const lesson = job.lessons[lessonIndex];
     if (!lesson?.missing_phases?.includes(phaseName)) return;
@@ -544,7 +605,8 @@ export default function LessonPlanner({
       }
     } catch (err) {
       console.error('Weekly lesson phase retry failed:', err);
-      setGenerateError(err.message || 'This phase could not be completed. Retry this phase.');
+      const rateLimitErrorMessage = registerAiRateLimit(err);
+      if (!rateLimitErrorMessage) setGenerateError(err.message || 'This phase could not be completed. Retry this phase.');
       setGenerationProgress((current) => ({
         ...(current || {}),
         failedIndex: lessonIndex,
@@ -564,7 +626,7 @@ export default function LessonPlanner({
       .map((n) => Number(n))
       .filter((n) => Number.isFinite(n) && n >= 1);
     const meta = currentPlanData?.curriculum_metadata || {};
-    if (!currentPlanId || indexes.length === 0 || !meta.indicator_code) return;
+    if (!currentPlanId || indexes.length === 0 || !meta.indicator_code || rateLimitBlocked) return;
     const weekNumber = Number(
       currentPlanData?.lesson_overview?.week ??
       currentPlanData?.study_notes?.week ??
@@ -632,9 +694,10 @@ export default function LessonPlanner({
       );
     } catch (err) {
       console.error('Lesson day regeneration failed:', err);
+      const rateLimitErrorMessage = registerAiRateLimit(err);
       showToast(
-        err.message || 'Regeneration timed out. Please try the pending days again.',
-        'error',
+        rateLimitErrorMessage || err.message || 'Regeneration timed out. Please try the pending days again.',
+        rateLimitErrorMessage ? 'info' : 'error',
       );
     } finally {
       setIsRegenerating(false);
@@ -643,6 +706,7 @@ export default function LessonPlanner({
   };
 
   const handleCopilotAction = async (actionKey) => {
+    if (rateLimitBlocked) return;
     if (isPublic) {
       showToast(
         'AI Copilot pedagogical tools are available for schools on Genesis OS. Sign in to access full AI tools.',
@@ -678,7 +742,8 @@ export default function LessonPlanner({
       setTimeout(() => setCopilotMessage(null), 4500);
     } catch (err) {
       console.error('Copilot action failed:', err);
-      setCopilotMessage('Failed to run AI Copilot action. Please try again.');
+      const rateLimitErrorMessage = registerAiRateLimit(err);
+      setCopilotMessage(rateLimitErrorMessage || 'Failed to run AI Copilot action. Please try again.');
       setTimeout(() => setCopilotMessage(null), 4500);
     } finally {
       setCopilotLoadingAction(null);
@@ -907,7 +972,16 @@ export default function LessonPlanner({
         <div className="planner-main-content">
 
       {/* Error alert */}
-      {generateError && outlineValidationErrors.length === 0 && (
+      {rateLimitNotice && (
+        <div className="no-print planner-alert" role="status" aria-live="polite">
+          <AlertCircle size={20} />
+          <div>
+            <strong>Taking turns helps every teacher</strong>
+            <span>{rateLimitMessage}</span>
+          </div>
+        </div>
+      )}
+      {generateError && !rateLimitNotice && outlineValidationErrors.length === 0 && (
         <div className="no-print planner-alert" role="alert">
           <AlertCircle size={20} />
           <span>{generateError}</span>
@@ -1001,7 +1075,7 @@ export default function LessonPlanner({
                             <button
                               type="button"
                               className="btn-generate"
-                              disabled={Boolean(phaseRetryState)}
+                              disabled={Boolean(phaseRetryState) || rateLimitBlocked}
                               onClick={() => handleRetryWeeklyPhase(index, phaseName)}
                             >
                               {phaseRetryState?.lessonIndex === index && phaseRetryState.phaseName === phaseName
@@ -1196,6 +1270,7 @@ export default function LessonPlanner({
                         <button
                           type="button"
                           className="btn-generate"
+                          disabled={rateLimitBlocked}
                           onClick={handleApproveWeeklyOutline}
                         >
                           Approve objectives and generate full lessons
@@ -1296,10 +1371,12 @@ export default function LessonPlanner({
       <div style={{ display: activeView === 'selector' ? 'block' : 'none' }}>
         <CurriculumSelector
           initialDocType={initialDocType}
+          isPublic={isPublic}
           onGenerate={handleGeneratePlan}
           onTreeLoaded={setCurriculumMeta}
           isGenerating={isGenerating}
           generateError={generateError}
+          rateLimitBlocked={rateLimitBlocked}
           generationProgress={generationProgress}
           onClearError={() => setGenerateError(null)}
           onRetry={() => lastPayload && handleGeneratePlan(lastPayload)}
@@ -1383,6 +1460,7 @@ export default function LessonPlanner({
               onBack={() => setActiveView(standalone && initialView === 'saved' ? 'saved' : 'selector')}
               onSaved={handlePlanSaved}
               onRegenerateRemaining={handleRegenerateRemaining}
+              rateLimitBlocked={rateLimitBlocked}
               isRegenerating={isRegenerating}
               regeneratingIndex={regeneratingIndex}
               actionDockContent={isPublic && (
@@ -1442,7 +1520,7 @@ export default function LessonPlanner({
                   <button
                     type="button"
                     className={`copilot-action-chip ${copilotLoadingAction === 'differentiate' ? 'is-loading' : ''}`}
-                    disabled={!!copilotLoadingAction}
+                    disabled={!!copilotLoadingAction || rateLimitBlocked}
                     onClick={() => handleCopilotAction('differentiate')}
                   >
                     {copilotLoadingAction === 'differentiate' ? (
@@ -1455,7 +1533,7 @@ export default function LessonPlanner({
                   <button
                     type="button"
                     className={`copilot-action-chip ${copilotLoadingAction === 'warmup_game' ? 'is-loading' : ''}`}
-                    disabled={!!copilotLoadingAction}
+                    disabled={!!copilotLoadingAction || rateLimitBlocked}
                     onClick={() => handleCopilotAction('warmup_game')}
                   >
                     {copilotLoadingAction === 'warmup_game' ? (
@@ -1468,7 +1546,7 @@ export default function LessonPlanner({
                   <button
                     type="button"
                     className={`copilot-action-chip ${copilotLoadingAction === 'ghana_context' ? 'is-loading' : ''}`}
-                    disabled={!!copilotLoadingAction}
+                    disabled={!!copilotLoadingAction || rateLimitBlocked}
                     onClick={() => handleCopilotAction('ghana_context')}
                   >
                     {copilotLoadingAction === 'ghana_context' ? (

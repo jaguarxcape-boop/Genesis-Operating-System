@@ -85,7 +85,7 @@ function App() {
   if (isLearnApp) {
     return (
       <BrowserRouter basename={routerBasename}>
-        <Suspense fallback={<div className="learn-app-loading" role="status">Opening Genesis Learn…</div>}>
+        <Suspense fallback={<div className="learn-app-loading" role="status">Opening GenesisOs AI Coach…</div>}>
           <LearnWorkspace />
         </Suspense>
       </BrowserRouter>

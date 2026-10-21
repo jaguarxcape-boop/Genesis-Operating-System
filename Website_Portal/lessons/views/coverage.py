@@ -318,6 +318,7 @@ class ExemplarCoverageMixin:
         deadline = time.monotonic() + COVERAGE_AI_BUDGET_SECONDS
         ai_engaged = bool(existing_ai) if requested is not None else False
         provider = None
+        rate_limit_error = None
         left = len(indexes)
 
         for index in indexes:
@@ -335,13 +336,21 @@ class ExemplarCoverageMixin:
             per_call = max(COVERAGE_MIN_CALL_SECONDS, remaining / max(1, left + 1))
             response = None
             used_provider = None
+            error = None
             try:
                 response, error, used_provider = AIService.generate_chat_json(
                     prompt=prompt, system_message=system_prompt, temperature=0.2,
                     budget_seconds=per_call,
+                    provider_override=AIService.PROVIDER_GROQ,
                 )
             except Exception as exc:
                 logger.warning("Coverage AI call for exemplar %s failed: %s", index, exc)
+
+            if AIService.rate_limit_details(error):
+                # Stop the per-exemplar loop immediately; further calls would
+                # only repeat the provider's active rate limit.
+                rate_limit_error = error
+                break
 
             if response is not None:
                 ai_engaged = True
@@ -357,6 +366,8 @@ class ExemplarCoverageMixin:
         }
         if provider:
             plan['_provider'] = provider
+        if rate_limit_error:
+            plan['_rate_limit_error'] = rate_limit_error
         return plan, provider
 
     def _build_coverage_user_prompt(self, subject, level, sub_strand, indicator,

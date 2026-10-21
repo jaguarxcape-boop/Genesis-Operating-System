@@ -82,6 +82,14 @@ export default defineConfig({
   esbuild: {
     drop: ['console', 'debugger']
   },
+  build: {
+    rollupOptions: {
+      input: {
+        main: path.resolve(fileURLToPath(import.meta.url), '..', 'index.html'),
+        learn: path.resolve(fileURLToPath(import.meta.url), '..', 'learn.html'),
+      },
+    },
+  },
   base: '/static/',
   server: {
     port: 5173,
