@@ -12,7 +12,7 @@ import AgentWorkflowSection from './landing-sections/AgentWorkflowSection';
 import PricingSection from './landing-sections/PricingSection';
 import { Link } from 'react-router-dom';
 import { ArrowRight, BookOpen, Gift } from 'lucide-react';
-import { PATHS } from '../../routes/paths';
+import { getLearnCoachUrl } from '../../routes/paths';
 import './LearnerPlanAnnouncement.css';
 
 export { default as MarketingNav } from './landing-sections/MarketingNav';
@@ -175,8 +175,8 @@ function LearnerPlanAnnouncement() {
             </p>
           </div>
         </div>
-        <Link
-          to={PATHS.PUBLIC.PLAN}
+        <a
+          href={getLearnCoachUrl()}
           style={{
             display: 'inline-flex',
             alignItems: 'center',
@@ -191,7 +191,7 @@ function LearnerPlanAnnouncement() {
           }}
         >
           Open GenesisOs AI Coach <ArrowRight size={16} />
-        </Link>
+        </a>
       </div>
     </section>
   );

@@ -51,14 +51,14 @@ function Dashboard() {
     {
       name: 'Allu Famous',
       photo: alluFamousPortrait,
-      title: 'Licensed Pedagogical Facilitator·',
-      bio: 'Allu is a licensed pedagogical facilitator in Mathematics, English, Science, and Computing, with more than 10 years of teaching experience. He currently serves as the TTAG Volta Coordinator.',
+      title: 'Licensed Pedagogical Facilitator, TTAG Volta Coordinator',
+      bio: 'With more than 10 years of teaching experience, Allu brings licensed pedagogical expertise across Mathematics, English, Science, and Computing. He currently serves as the TTAG Volta Coordinator.',
     },
     {
       name: 'Ofori Rebecca',
       photo: oforiRebeccaPortrait,
       title: 'Licensed Pedagogical Facilitator',
-      bio: 'Ofori Rebecca is a licensed pedagogical facilitator with more than 5 years of experience.',
+      bio: 'Ofori Rebecca is a licensed pedagogical facilitator with more than 5 years of experience, bringing practical classroom knowledge and a strong grounding in pedagogy to the GenesisOs AI Coach team.',
     },
   ];
 
@@ -202,7 +202,7 @@ function TeamPage() {
       initials: 'AF',
       photo: alluFamousPortrait,
       imageAlt: 'Portrait of Allu Famous',
-      title: 'Licensed Pedagogical Facilitator · TTAG Volta Coordinator',
+      title: 'Licensed Pedagogical Facilitator, TTAG Volta Coordinator',
       bio: 'Allu is a licensed pedagogical facilitator in Mathematics, English, Science, and Computing, with more than 10 years of teaching experience. He currently serves as the TTAG Volta Coordinator.',
     },
     {
@@ -211,7 +211,7 @@ function TeamPage() {
       photo: oforiRebeccaPortrait,
       imageAlt: 'Portrait of Ofori Rebecca',
       title: 'Licensed Pedagogical Facilitator',
-      bio: 'Ofori Rebecca is a licensed pedagogical facilitator with more than 5 years of experience.',
+      bio: 'Ofori Rebecca is a licensed pedagogical facilitator with more than 5 years of experience, bringing practical classroom knowledge and a strong grounding in pedagogy to the GenesisOs AI Coach team.',
     },
   ];
 

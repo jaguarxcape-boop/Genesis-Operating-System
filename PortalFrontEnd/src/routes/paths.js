@@ -167,3 +167,14 @@ export const PATHS = {
     BILLING: '/admin/billing',
   }
 };
+
+export function getLearnCoachUrl() {
+  const configuredUrl = import.meta.env.VITE_LEARN_APP_URL;
+  if (configuredUrl) return configuredUrl;
+
+  if (typeof window !== 'undefined' && window.location.port === '5173') {
+    return `${window.location.protocol}//learn.localhost:5173/static/`;
+  }
+
+  return 'https://learn.genesisengine.org/';
+}
