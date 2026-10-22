@@ -510,7 +510,37 @@ export default function LessonPlanner({
 
   const handleApproveWeeklyOutline = () => {
     if (!activeWeeklyJob?.outline || isGenerating || rateLimitBlocked) return;
-    const invalidLessons = activeWeeklyJob.outline.lessons.reduce((invalid, lesson, index) => {
+    let addedFinalPunctuation = false;
+    const normalizedOutline = {
+      ...activeWeeklyJob.outline,
+      lessons: (Array.isArray(activeWeeklyJob.outline.lessons) ? activeWeeklyJob.outline.lessons : [])
+        .map((lesson) => {
+          if (!lesson || !Array.isArray(lesson.performance_indicators)) return lesson;
+          return {
+            ...lesson,
+            performance_indicators: lesson.performance_indicators.map((indicator) => {
+              if (typeof indicator !== 'string') return indicator;
+              const trimmed = indicator.trimEnd();
+              if (!trimmed || /[.!?]$/.test(trimmed)) return indicator;
+              addedFinalPunctuation = true;
+              return `${trimmed}.`;
+            }),
+          };
+        }),
+    };
+    const reviewJob = addedFinalPunctuation
+      ? { ...activeWeeklyJob, outline: normalizedOutline }
+      : activeWeeklyJob;
+    if (addedFinalPunctuation) {
+      setWeeklyJob(reviewJob);
+      try {
+        sessionStorage.setItem(WEEKLY_PROGRESS_KEY, JSON.stringify(reviewJob));
+      } catch (storageError) {
+        console.warn('Could not persist punctuation fixes to the weekly lesson indicators:', storageError);
+      }
+    }
+
+    const invalidLessons = normalizedOutline.lessons.reduce((invalid, lesson, index) => {
       const indicators = Array.isArray(lesson.performance_indicators) ? lesson.performance_indicators : [];
       const reasons = [];
       if (indicators.length < 1 || indicators.length > 5) reasons.push('add 1 to 5 indicators');
@@ -533,7 +563,7 @@ export default function LessonPlanner({
     setOutlineValidationErrors([]);
     setGenerateError(null);
     const approvedJob = {
-      ...activeWeeklyJob,
+      ...reviewJob,
       outlineApproved: true,
     };
     setWeeklyJob(approvedJob);

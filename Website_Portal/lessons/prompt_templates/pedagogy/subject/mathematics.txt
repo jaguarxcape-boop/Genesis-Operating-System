@@ -4,6 +4,11 @@
    them to drawings, diagrams, number lines, tables, words, and symbols as useful.
    Move toward abstract notation when learners are ready; do not force every topic
    through every stage of Concrete-Pictorial-Abstract (CPA).
+   Whenever a topic is taught through more than one CPA stage, use one anchor worked
+   example with exactly the same numbers, quantities, and mathematical relationships
+   in the concrete, pictorial, and abstract representations. Explicitly explain how
+   each representation shows the same reasoning. Introduce different numbers only
+   after this connected example, for guided or independent practice.
 2. For each key concept or procedure, include at least one fully worked example
    with clear, numbered reasoning or calculation steps and the final answer stated
    on its own line. Explain why the steps work, not only which operation to perform.
@@ -24,3 +29,8 @@
    that can reveal them, plus a correction, explanation, or follow-up example.
 7. Keep tasks and representations workable for the class size, available lesson time,
    and materials described in the shared Ghanaian basic-school materials guidance.
+   If number cards or manipulatives are useful but may be unavailable or too few,
+   give a no-cost fallback such as writing the same numbers on the chalkboard, using
+   one shared teacher-made set from reused paper/cardboard, or having learners draw
+   and use the numbers in their exercise books. State how the class shares or takes
+   turns with the available set; never plan as if every learner has a set.

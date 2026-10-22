@@ -106,8 +106,8 @@ weekly, learner-notes, and exemplar-coverage prompts.
 
 | Template | Why it exists |
 | --- | --- |
-| [`pedagogy/shared_rules.txt`](pedagogy/shared_rules.txt) | Applies common rules across subjects, including realistic and safe materials, usable exercises and homework, ongoing assessment, and cross-disciplinary cognitive demand. |
-| [`pedagogy/subject/mathematics.txt`](pedagogy/subject/mathematics.txt) | Adds Mathematics-specific expectations such as concrete-to-abstract teaching, worked examples, and contextual practice. |
+| [`pedagogy/shared_rules.txt`](pedagogy/shared_rules.txt) | Applies common rules across subjects, including realistic and safe materials, explicit fallbacks for unavailable or insufficient TLRs, connected anchor examples across representations, varied learner response methods, usable exercises and homework, ongoing assessment, and cross-disciplinary cognitive demand. |
+| [`pedagogy/subject/mathematics.txt`](pedagogy/subject/mathematics.txt) | Adds Mathematics-specific expectations such as carrying the same numbers and relationships across CPA representations, practical number-card/manipulative fallbacks, worked examples, and contextual practice. |
 | [`pedagogy/subject/languages.txt`](pedagogy/subject/languages.txt) | Adds language-specific expectations for the four skills, vocabulary, model sentences, and practice. |
 | [`pedagogy/subject/sciences.txt`](pedagogy/subject/sciences.txt) | Adds inquiry, procedure, safety, and real-world application expectations for science-related subjects. |
 | [`pedagogy/subject/humanities.txt`](pedagogy/subject/humanities.txt) | Adds thematic, civic, cultural, case-based, and reflective expectations for humanities-related subjects. |

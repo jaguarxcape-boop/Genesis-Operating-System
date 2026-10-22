@@ -1,16 +1,12 @@
 from ..pedagogy import build_pedagogy_directive
 from ..prompting import render_prompt
-from .constants import LEARNER_NOTES_UNAVAILABLE
 
 
 class DeterministicPlanMixin:
     """
-    Mixin providing deterministic offline fallback generators and prompt builders
-    for AILessonPlanView.
-
-    When the external LLM is offline or unconfigured, these methods generate
-    authoritative, GES-standard lesson notes and learner study notes directly
-    from the persisted NaCCA taxonomy.
+    Mixin providing blank editable templates and prompt builders for
+    AILessonPlanView. Provider failures must not be replaced with invented
+    lesson content; only selected curriculum/setup metadata is retained.
     """
 
     def _build_learner_notes_prompts(self, subject, level, strand, sub_strand,
@@ -70,40 +66,8 @@ class DeterministicPlanMixin:
                                            content_standard, indicator, week_number,
                                            approved_performance_indicators=None):
         """
-        Builds learner-facing study notes directly from the persisted NaCCA
-        taxonomy when the external LLM is offline or unconfigured.
-
-        The lesson-plan fallback reuses ``indicator.exemplars``, but those are
-        classroom teaching activities ("Learners go outside...", "Engage
-        learners to..."), so they are deliberately NOT reused here.
+        Return an empty learner-notes template for manual completion.
         """
-        approved_performance_indicators = approved_performance_indicators or []
-        sections = [
-            {
-                "heading": indicator.description,
-                "points": [content_standard.description],
-            },
-        ]
-        if approved_performance_indicators:
-            sections.append({
-                "heading": "What you should be able to do",
-                "points": list(approved_performance_indicators),
-            })
-        if indicator.subject_specific_practices:
-            sections.append({
-                "heading": "Skills You Will Practise",
-                "points": list(indicator.subject_specific_practices),
-            })
-
-        key_words = []
-        for term in [sub_strand.name, strand.name] + list(indicator.core_competencies[:2]):
-            term = str(term or '').strip()
-            if term and all(term.lower() != existing['term'].lower() for existing in key_words):
-                key_words.append({
-                    "term": term,
-                    "meaning": f"An important idea in {sub_strand.name}.",
-                })
-
         return {
             "curriculum_metadata": {
                 "subject": subject.name,
@@ -116,26 +80,17 @@ class DeterministicPlanMixin:
                 "content_standard_description": content_standard.description,
                 "indicator_code": indicator.code,
                 "indicator_description": indicator.description,
-                "approved_performance_indicators": approved_performance_indicators,
-                "core_competencies": indicator.core_competencies,
-                "subject_specific_practices": indicator.subject_specific_practices,
+                "approved_performance_indicators": approved_performance_indicators or [],
             },
             "study_notes": {
                 "topic": sub_strand.name,
                 "week": week_number,
-                "introduction": indicator.description,
-                "sections": sections,
-                "key_words": key_words,
+                "introduction": "",
+                "sections": [],
+                "key_words": [],
                 "examples": [],
-                "summary": f"You have learnt about {sub_strand.name} as part of {strand.name}.",
-                "review_questions": [
-                    f"What is {sub_strand.name}?",
-                    f"Explain two important ideas about {sub_strand.name}.",
-                ] + [
-                    f"Can you {item[len('Learners can '):].rstrip('.')}?"
-                    for item in approved_performance_indicators
-                    if item.startswith('Learners can ')
-                ],
+                "summary": "",
+                "review_questions": [],
             },
         }
 
@@ -144,66 +99,11 @@ class DeterministicPlanMixin:
         week_number, duration_minutes, lesson_number=1, total_lessons=1,
         target_performance_indicator=None
     ):
-        """
-        Builds an authoritative, GES-standard lesson note directly from the
-        persisted NaCCA taxonomy when the external LLM is offline or unconfigured.
-        Partitions exemplars across lessons when total_lessons > 1.
-        """
-        all_exemplars = list(indicator.exemplars) if indicator.exemplars else ["Guide learners through direct observation and inquiry."]
-        
-        # Partition exemplars across lessons if this indicator spans multiple lessons
-        if total_lessons > 1 and len(all_exemplars) > 1:
-            n = len(all_exemplars)
-            slice_start = min((lesson_number - 1) * n // total_lessons, n - 1)
-            slice_end = max(lesson_number * n // total_lessons, slice_start + 1)
-            active_exemplars = all_exemplars[slice_start:slice_end]
-        else:
-            active_exemplars = all_exemplars
-
-        first_exemplar = active_exemplars[0]
-        other_exemplars = active_exemplars[1:] if len(active_exemplars) > 1 else [first_exemplar]
-
-        main_steps = []
-        for i, ex in enumerate(other_exemplars, start=1):
-            main_steps.append({
-                "step": f"Step {i}",
-                "title": f"Investigation and Practical Exploration {i}",
-                "teacher_activities": f"Facilitate and guide learner inquiry: {ex}",
-                "learner_activities": f"Engage in hands-on observation, discussion, and recording: {ex}",
-                "core_competencies_applied": indicator.core_competencies[:2]
-            })
-
-        if not main_steps:
-            main_steps.append({
-                "step": "Step 1",
-                "title": "Core Investigation",
-                "teacher_activities": f"Demonstrate and guide learners through: {first_exemplar}",
-                "learner_activities": "Observe, discuss in pairs, and record findings in science exercise books.",
-                "core_competencies_applied": indicator.core_competencies[:2]
-            })
-
-        # Distribute whatever time is left after the fixed 10-minute starter
-        # and 10-minute reflection across the Phase 2 steps, in whole minutes,
-        # so the fallback plan never ships without per-step timing either.
-        remaining_minutes = max(duration_minutes - 20, len(main_steps) * 5)
-        per_step, leftover = divmod(remaining_minutes, len(main_steps))
-        for i, step in enumerate(main_steps):
-            bonus = leftover if i == len(main_steps) - 1 else 0
-            step["duration"] = f"{per_step + bonus} mins"
-
-        if target_performance_indicator:
-            performance_indicators = [target_performance_indicator]
-        elif total_lessons > 1:
-            performance_indicators = [
-                f"Learners can describe {sub_strand.name} using examples from Lesson {lesson_number} of {total_lessons}."
-            ]
-        else:
-            performance_indicators = [
-                f"Learners can describe {sub_strand.name} using examples from the lesson."
-            ]
-
-        lesson_label = f"Lesson {lesson_number} of {total_lessons}" if total_lessons > 1 else "Lesson 1 of 1"
-
+        """Return a blank lesson-plan template for the teacher to complete."""
+        lesson_label = (
+            f"Lesson {lesson_number} of {total_lessons}"
+            if total_lessons > 1 else "Lesson 1 of 1"
+        )
         return {
             "curriculum_metadata": {
                 "subject": subject.name,
@@ -216,9 +116,6 @@ class DeterministicPlanMixin:
                 "content_standard_description": content_standard.description,
                 "indicator_code": indicator.code,
                 "indicator_description": indicator.description,
-                "core_competencies": indicator.core_competencies,
-                "subject_specific_practices": indicator.subject_specific_practices,
-                "exemplars": indicator.exemplars,
             },
             "lesson_overview": {
                 "week": week_number,
@@ -227,46 +124,28 @@ class DeterministicPlanMixin:
                 "lesson_label": lesson_label,
                 "duration": f"{duration_minutes} mins",
                 "topic": sub_strand.name,
-                "performance_indicators": performance_indicators,
-                "teaching_learning_materials": [
-                    "Charts and realia related to " + sub_strand.name,
-                    "Learner science workbooks",
-                    "Classroom specimen and display materials"
-                ],
-                "key_words": [sub_strand.name, strand.name] + [comp.split()[0] for comp in indicator.core_competencies[:3]]
+                "performance_indicators": [],
+                "teaching_learning_materials": [],
+                "key_words": [],
             },
             "phases": {
                 "phase_1_starter": {
-                    "duration": "10 mins",
-                    "teacher_activities": f"Review prior knowledge related to {strand.name}. Guide learners with opening prompt: {first_exemplar}",
-                    "learner_activities": "Respond to questions, participate in class brainstorming, and state expected lesson goals."
+                    "duration": "",
+                    "teacher_activities": "",
+                    "learner_activities": "",
                 },
-                "phase_2_main_activities": main_steps,
-                # Activity instructions are deliberately NOT rendered as notes
-                # here (see LEARNER_NOTES_UNAVAILABLE). The block still appears
-                # so the teacher knows where the note belongs, but it states
-                # plainly that the note has to be written.
-                "detailed_student_notes": LEARNER_NOTES_UNAVAILABLE,
-                "notes_status": "unavailable",
-                "class_exercises": [
-                    f"Explain in your own words what {sub_strand.name} means.",
-                    f"List two real-world examples related to {indicator.description.lower()}."
-                ],
+                "phase_2_main_activities": [],
+                "detailed_student_notes": "",
+                "class_exercises": [],
                 "phase_3_reflection": {
-                    "duration": "10 mins",
-                    "summary_plenary": f"Summarize key learnings regarding {indicator.description}. Let learners share insights.",
-                    "formative_assessment_questions": [
-                        f"State the primary concept of {sub_strand.name}.",
-                        f"Explain how {indicator.description.lower()} applies to our daily environment."
-                    ],
-                    "homework_or_project": [
-                        f"In your exercise book, write one fact you learned about {sub_strand.name} and give one example from the lesson.",
-                        f"Use an example from today's lesson to explain one way {sub_strand.name} is useful in everyday life."
-                    ]
-                }
+                    "duration": "",
+                    "summary_plenary": "",
+                    "formative_assessment_questions": [],
+                    "homework_or_project": [],
+                },
             },
             "differentiation": {
-                "remedial_support": "Pair struggling learners with peers for collaborative tasks and provide concrete realia.",
-                "extension_activities": "Encourage advanced learners to formulate additional inquiry questions and lead mini-group demonstrations."
-            }
+                "remedial_support": "",
+                "extension_activities": "",
+            },
         }

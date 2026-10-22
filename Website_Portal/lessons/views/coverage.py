@@ -7,8 +7,6 @@ from ..prompting import render_prompt
 from .constants import (
     COVERAGE_AI_BUDGET_SECONDS,
     COVERAGE_MIN_CALL_SECONDS,
-    LEARNER_NOTES_UNAVAILABLE,
-    WEEK_OVERVIEW_NOTES_NOTICE,
     _normalise_exemplar_text,
 )
 
@@ -19,20 +17,16 @@ class ExemplarCoverageMixin:
     """
     Mixin providing exemplar coverage methods for AILessonPlanView.
 
-    Coverage mode makes "one complete lesson per exemplar" an explicit, guarded
-    contract: each official exemplar becomes its own complete lesson inside one
-    document, and any exemplar the model failed to plan is rebuilt from the
-    authoritative NaCCA taxonomy and disclosed rather than silently merged away.
+    Coverage mode keeps one editable lesson shell per selected curriculum
+    exemplar. Failed or incomplete AI calls leave blank shells for teacher input.
     """
 
     @staticmethod
     def _coverage_lesson_is_complete(lesson):
         """
-        True when a model-supplied exemplar lesson is a usable complete lesson.
+        True when an AI-supplied coverage lesson has all required sections.
 
-        A merged document ("one lesson covering everything") or a stub with an
-        empty ``phases`` object is not a per-exemplar lesson, so it is treated as
-        missing and rebuilt from the authoritative taxonomy.
+        Missing or incomplete lesson content stays blank for the teacher.
         """
         if not isinstance(lesson, dict):
             return False
@@ -51,135 +45,44 @@ class ExemplarCoverageMixin:
             )
         )
 
-    def _build_coverage_lesson(self, index, count, exemplar, subject, level,
-                               sub_strand, indicator, period_minutes, class_size):
-        """
-        One complete GES lesson focused on a single official exemplar.
-
-        Durations are computed here so Phase 1 + every Phase 2 step + Phase 3 sum
-        to exactly ``period_minutes``; the lesson therefore paces to its own
-        period regardless of what the model returned.
-        """
-        starter = max(5, period_minutes // 6)
-        reflection = max(5, period_minutes // 6)
-        if starter + reflection >= period_minutes:
-            starter = max(1, period_minutes // 4)
-            reflection = max(1, period_minutes // 4)
-        remaining = max(0, period_minutes - starter - reflection)
-
-        step_specs = [
-            ("Demonstrate the expected outcome",
-             f"Model for the class exactly what to do for exemplar {index}: {exemplar}"),
-            ("Guided practice",
-             f"Work through exemplar {index} with the class, step by step: {exemplar}"),
-            ("Independent practice and recording",
-             f"Learners carry out exemplar {index} on their own and record their findings: {exemplar}"),
-        ]
-        base, leftover = divmod(remaining, len(step_specs))
-        main_steps = []
-        for offset, (title, activity) in enumerate(step_specs):
-            bonus = leftover if offset == len(step_specs) - 1 else 0
-            main_steps.append({
-                "step": f"Step {offset + 1}",
-                "title": title,
-                "duration": f"{base + bonus} mins",
-                "teacher_activities": activity,
-                "learner_activities": f"Learners participate and record their work for exemplar {index}.",
-                "core_competencies_applied": list(indicator.core_competencies[:2]),
-            })
-
-        short = exemplar if len(exemplar) <= 60 else exemplar[:57].rstrip() + '…'
+    @staticmethod
+    def _build_blank_coverage_lesson(index, count, period_minutes):
+        """Build an editable lesson shell without converting exemplars to content."""
         return {
             "exemplar_index": index,
-            "exemplar": exemplar,
             "lesson_number": index,
             "lesson_label": f"Lesson {index} of {count}",
-            "title": f"{sub_strand.name}: {short}",
+            "title": "",
             "duration": f"{period_minutes} mins",
-            "performance_indicators": [
-                f"Learners can complete the classroom activity for {sub_strand.name} and record their observations.",
-            ],
-            "teaching_learning_materials": [
-                f"Realia, charts or specimens for {sub_strand.name}",
-                "Learner exercise books",
-            ],
-            "key_words": [sub_strand.name] + [
-                str(comp).split()[0] for comp in indicator.core_competencies[:2] if str(comp).strip()
-            ],
+            "performance_indicators": [],
+            "teaching_learning_materials": [],
+            "key_words": [],
             "phases": {
-                "phase_1_starter": {
-                    "duration": f"{starter} mins",
-                    "teacher_activities": f"Recap prior knowledge for {sub_strand.name} and introduce exemplar {index}.",
-                    "learner_activities": "Respond to the recap and share what they already know.",
-                },
-                "phase_2_main_activities": main_steps,
+                "phase_1_starter": {"duration": "", "teacher_activities": "", "learner_activities": ""},
+                "phase_2_main_activities": [],
                 "phase_3_reflection": {
-                    "duration": f"{reflection} mins",
-                    "summary_plenary": f"Summarise the learning for exemplar {index} and check understanding.",
-                    "formative_assessment_questions": [
-                        f"What did you learn while working on exemplar {index}?",
-                        f"Explain in your own words how exemplar {index} works.",
-                    ],
-                    "homework_or_project": [
-                        f"In your exercise book, write one fact and one example you learned about {sub_strand.name}.",
-                    ],
+                    "duration": "", "summary_plenary": "",
+                    "formative_assessment_questions": [], "homework_or_project": [],
                 },
-                "class_exercises": [
-                    f"Demonstrate exemplar {index} in your own words.",
-                    f"Give one real-life example related to {sub_strand.name}.",
-                ],
-                "detailed_student_notes": LEARNER_NOTES_UNAVAILABLE,
-                "notes_status": "unavailable",
-                "pacing_status": "ok",
+                "class_exercises": [],
+                "detailed_student_notes": "",
             },
-            "differentiation": {
-                "remedial_support": "Pair learners who need support with peers and provide concrete materials.",
-                "extension_activities": "Ask advanced learners to extend the exemplar work with their own inquiry question.",
-            },
+            "differentiation": {"remedial_support": "", "extension_activities": ""},
         }
 
     def _build_coverage_overview(self, exemplars, period_minutes, sub_strand, indicator):
-        """
-        The week-overview ``phases`` block: one Phase 2 step per exemplar lesson.
-
-        It is a MAP of periods rather than a single period's teaching sequence,
-        so it deliberately states that it owns no learner note.
-        """
-        steps = []
-        for index, exemplar in enumerate(exemplars, start=1):
-            short = exemplar if len(exemplar) <= 60 else exemplar[:57].rstrip() + '…'
-            steps.append({
-                "step": f"Step {index}",
-                "title": f"Lesson {index}: {short}",
-                "duration": f"{period_minutes} mins",
-                "teacher_activities": f"Teach the complete lesson built on exemplar {index}.",
-                "learner_activities": f"Learners complete the activities for exemplar {index}.",
-                "core_competencies_applied": list(indicator.core_competencies[:2]),
-            })
-
+        """Return an empty overview shell for manual completion."""
         return {
             "phase_1_starter": {
-                "duration": "5 mins",
-                "teacher_activities": "Introduce the week's focus and activate prior knowledge.",
-                "learner_activities": "Share prior knowledge about the week's topic.",
+                "duration": "", "teacher_activities": "", "learner_activities": "",
             },
-            "phase_2_main_activities": steps,
+            "phase_2_main_activities": [],
             "phase_3_reflection": {
-                "duration": "5 mins",
-                "summary_plenary": "Review the week and consolidate the learning across all exemplars.",
-                "formative_assessment_questions": [
-                    "Which exemplar did you find easiest, and why?",
-                    "Which exemplar did you find hardest, and why?",
-                ],
-                "homework_or_project": [
-                    "In your exercise book, write one fact and one example you learned from this week's lessons.",
-                ],
+                "duration": "", "summary_plenary": "",
+                "formative_assessment_questions": [], "homework_or_project": [],
             },
-            "class_exercises": [
-                "Consolidation task drawing on the week's exemplar lessons.",
-            ],
-            "detailed_student_notes": WEEK_OVERVIEW_NOTES_NOTICE,
-            "notes_status": "not_applicable",
+            "class_exercises": [],
+            "detailed_student_notes": "",
         }
 
     def _load_coverage_plan(self, plan_id, indicator):
@@ -211,8 +114,8 @@ class ExemplarCoverageMixin:
         construction. Text matching is only a tiebreak for a legacy multi-entry
         payload, and it never discards a complete lesson.
 
-        Anything with no usable complete lesson returns None and is rebuilt
-        offline.
+        Anything with no usable complete lesson returns None and becomes a blank
+        editable template.
         """
         if not isinstance(response, dict):
             return None
@@ -258,7 +161,7 @@ class ExemplarCoverageMixin:
                 if body is None:
                     logger.info(
                         'Coverage exemplar %s: model returned %s entr%s but none '
-                        'named this exemplar; rebuilding from the taxonomy.',
+                        'matched this exemplar; leaving the lesson as a blank template.',
                         index, len(dict_candidates), 'y' if len(dict_candidates) == 1 else 'ies',
                     )
                     return None
@@ -282,8 +185,8 @@ class ExemplarCoverageMixin:
         Calls share a single wall-clock budget (``COVERAGE_AI_BUDGET_SECONDS``) so
         N exemplars cannot run the request past the worker's timeout, and each
         call gets an even slice of what is left. An exemplar whose call fails or
-        expires is omitted here and rebuilt from the authoritative taxonomy by
-        ``_apply_exemplar_coverage``; the rebuilt set becomes ``exemplars_pending``.
+        expires is represented by an empty editable lesson template and marked
+        pending in ``_apply_exemplar_coverage``.
 
         When ``regenerate_indexes`` is supplied, only those exemplars are called;
         the plan's other exemplars are carried over from ``existing_entries`` so a
@@ -341,7 +244,7 @@ class ExemplarCoverageMixin:
                 response, error, used_provider = AIService.generate_chat_json(
                     prompt=prompt, system_message=system_prompt, temperature=0.2,
                     budget_seconds=per_call,
-                    provider_override=AIService.PROVIDER_GROQ,
+                    provider_override=AIService.PROVIDER_OPENROUTER,
                 )
             except Exception as exc:
                 logger.warning("Coverage AI call for exemplar %s failed: %s", index, exc)
@@ -404,14 +307,10 @@ class ExemplarCoverageMixin:
                                  sub_strand, period_minutes, class_size, week_number):
         """
         Re-stamps ``plan`` as a coverage document: one complete lesson per official
-        exemplar, in curriculum order, with the week overview and the coverage
-        status attached.
+        in curriculum order, with the week overview and coverage status attached.
 
-        Model-supplied lessons are kept only when they are complete AND match an
-        official exemplar verbatim; every other exemplar is rebuilt from the
-        authoritative taxonomy. When the model planned fewer exemplars than the
-        indicator owns, ``exemplar_coverage_status`` discloses the shortfall
-        instead of shipping the merged document.
+        Model-supplied lessons are kept only when complete and matched to the
+        requested exemplar. Any missing lesson stays blank for manual completion.
         """
         count = len(exemplars)
         ai_generated = bool(plan.get('_ai_generated'))
@@ -438,10 +337,8 @@ class ExemplarCoverageMixin:
                 if isinstance(phases, dict):
                     phases.setdefault('pacing_status', 'ok')
             else:
-                lesson = self._build_coverage_lesson(
-                    index=index, count=count, exemplar=exemplar, subject=subject,
-                    level=level, sub_strand=sub_strand, indicator=indicator,
-                    period_minutes=period_minutes, class_size=class_size,
+                lesson = self._build_blank_coverage_lesson(
+                    index=index, count=count, period_minutes=period_minutes,
                 )
                 repaired.append(index)
             lessons.append(lesson)
@@ -458,24 +355,16 @@ class ExemplarCoverageMixin:
         plan['week_overview_status'] = 'ok'
 
         if not ai_generated:
-            # No AI call succeeded, so every lesson is the offline template. The
-            # days still exist — nothing is missing — but the document must say
-            # so and every day stays pending for regeneration.
             plan['exemplar_coverage_status'] = (
-                "shortfall — the AI service did not plan any day, so every lesson "
-                "(" + ', '.join(f'E{index}' for index in repaired)
-                + ") is written from the official NaCCA curriculum template. "
-                "Regenerate the days to replace them with AI-planned lessons."
+                "The AI service could not complete the plan. Blank lesson templates "
+                "are ready for you to fill in, or you can retry generation."
             )
             plan['exemplars_pending'] = list(repaired)
         elif repaired:
             plan['exemplar_coverage_status'] = (
-                "shortfall — one complete lesson per exemplar is required; the "
-                "model did not plan " + ', '.join(f'E{index}' for index in repaired)
-                + " and those lessons were rebuilt from the official NaCCA curriculum."
+                "Some lesson templates are blank because AI did not complete them. "
+                "Fill them in manually or retry those lessons."
             )
-            # The exemplars the model did not plan, so the client can offer to
-            # regenerate just those instead of the whole document.
             plan['exemplars_pending'] = list(repaired)
         else:
             plan['exemplar_coverage_status'] = 'ok'

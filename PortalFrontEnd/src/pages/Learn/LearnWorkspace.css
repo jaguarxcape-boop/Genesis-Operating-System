@@ -24,6 +24,90 @@
   --learn-accent-soft: rgba(8, 121, 172, 0.1);
 }
 
+/* ── Portal design-system token bridge ────────────────────────────────────────
+   The embedded LessonPlanner / CurriculumSelector components were built for the
+   authenticated portal and reference tokens like --color-surface, --glass-border,
+   --color-text-primary, --neu-surface, etc.  When those components run inside the
+   Learn standalone app they would otherwise fall back to their hard-coded dark
+   fallback values regardless of the active theme.
+
+   This block maps every portal token the planner uses to the equivalent
+   --learn-* value so both dark → dark and light → light work correctly.
+   Overrides only live here — none of the planner's own CSS is touched.
+   ─────────────────────────────────────────────────────────────────────────── */
+
+/* Dark mode bridge (default — matches .learn-app-root base) */
+.learn-app-root {
+  /* Surfaces */
+  --color-surface:              var(--learn-surface);
+  --color-surface-hover:        var(--learn-surface-raised);
+  --bg-main:                    var(--learn-bg);
+  --bg-surface:                 var(--learn-surface);
+  --secondary:                  var(--learn-surface-raised);
+
+  /* Neumorphic / glass surfaces */
+  --neu-surface:                var(--learn-surface);
+  --neu-surface-inset:          var(--learn-bg);
+  --neu-surface-raised:         var(--learn-surface-raised);
+  --glass-bg:                   rgba(255, 255, 255, 0.03);
+  --glass-border:               var(--learn-border);
+  --border-glass:               var(--learn-border);
+
+  /* Text */
+  --color-text-primary:         var(--learn-text);
+  --color-text-secondary:       var(--learn-muted);
+  --color-text-muted:           var(--learn-muted);
+  --color-text-light:           var(--learn-muted);
+  --color-text:                 var(--learn-text);
+  --text-primary:               var(--learn-text);
+  --text-secondary:             var(--learn-muted);
+  --text-muted:                 var(--learn-muted);
+
+  /* Accent */
+  --primary-accent:             var(--learn-accent);
+  --primary-accent-rgb:         56, 189, 248;   /* matches dark --learn-accent #38bdf8 */
+  --accent-emerald:             #10b981;
+  --platform-gold:              #d4a017;
+
+  /* Transitions / misc */
+  --transition-fast:            0.15s ease;
+  --transition-smooth:          all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* Light mode bridge — overrides the tokens above for .learn-app-root.light */
+.learn-app-root.light {
+  /* Surfaces */
+  --color-surface:              var(--learn-surface);           /* #ffffff */
+  --color-surface-hover:        var(--learn-surface-raised);    /* #f8fafc */
+  --bg-main:                    var(--learn-bg);                /* #f1f5f9 */
+  --bg-surface:                 var(--learn-surface);
+  --secondary:                  var(--learn-surface-raised);
+
+  /* Neumorphic / glass surfaces */
+  --neu-surface:                var(--learn-surface);
+  --neu-surface-inset:          var(--learn-surface-raised);
+  --neu-surface-raised:         #f0f4f8;
+  --glass-bg:                   rgba(255, 255, 255, 0.85);
+  --glass-border:               var(--learn-border);            /* #d7e0ea */
+  --border-glass:               var(--learn-border);
+  --bg-glass:                   rgba(255, 255, 255, 0.85);
+
+  /* Text */
+  --color-text-primary:         var(--learn-text);              /* #17263a */
+  --color-text-secondary:       #405873;
+  --color-text-muted:           var(--learn-muted);             /* #61748a */
+  --color-text-light:           var(--learn-muted);
+  --color-text:                 var(--learn-text);
+  --text-primary:               var(--learn-text);
+  --text-secondary:             #405873;
+  --text-muted:                 var(--learn-muted);
+
+  /* Accent */
+  --primary-accent:             var(--learn-accent);            /* #0879ac */
+  --primary-accent-rgb:         8, 121, 172;                    /* matches light --learn-accent */
+  --accent-purple:              #7c3aed;
+}
+
 .learn-topbar {
   position: sticky;
   top: 0;

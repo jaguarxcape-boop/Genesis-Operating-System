@@ -20,9 +20,26 @@ PHASE DIRECTIONS - COMPLETE TEACHER GUIDANCE AND LEARNER ACTIONS:
   show, draw, or write in response.
 - In Phase 2, order teacher guidance and learner actions so the teacher can follow the
   activity from its introduction through practice and a check for understanding.
+- When a concept is taught through connected representations or stages, choose one
+  anchor example first and carry that same example through the sequence. Keep its
+  objects, quantities, people, text, case, or process consistent while changing only
+  how learners represent or examine it. For example, if a Mathematics lesson moves
+  from concrete objects to a drawing and then symbols, use the same quantities and
+  reasoning in all three. In other subjects, keep the same specimen, text passage,
+  event, case, or process across the corresponding hands-on, visual, and explanatory
+  stages. Name the connection explicitly in teacher_activities so the teacher can
+  show how one representation becomes the next. Do not force these stages where they
+  do not fit the subject or objective. After learners understand the anchor example,
+  use a different example for guided or independent practice.
 - In Phase 3, state how the teacher guides learners to summarize or reflect and gives
   an individual check of the intended learning. Do not assume an answer or result the
   lesson's evidence has not established.
+- Choose a response method that fits the learning check and classroom task. Learners
+  may answer orally, tell a partner, write or draw in exercise books, show a response
+  signal, or demonstrate a skill. Use the board when displaying, comparing, or
+  building on answers helps teach the point; do not routinely ask the teacher to write
+  every learner response on the board. When individual evidence is needed, make sure
+  every learner responds, even if only a few learners are invited to report aloud.
 - Write learner_activities as observable learner actions and outputs, not vague
   responses such as "participate", "listen", "discuss", or "share" alone. Name what
   learners identify, compare, record, draw, explain, or report, and what they use to do
@@ -126,17 +143,24 @@ TEACHING AND LEARNING MATERIALS - GHANAIAN BASIC-SCHOOL REALITY:
 - Check that the activity works for the whole class and the stated class size. Do not
   assume one item per learner; use a teacher demonstration, shared class resource, or
   small-group set when that still gives learners meaningful participation.
+- For every TLR that a teacher may not have, or may not have in enough quantity,
+  give a clear fallback in both the materials list and the relevant activity. Make the
+  lesson teachable without the original item: name what the teacher can use instead,
+  what to prepare, and how learners will still take part. For example, if number cards
+  are unavailable, the teacher can write the same numbers on the board or on reused
+  paper/cardboard; learners can take turns using one shared set or copy and work with
+  the numbers in their exercise books. Do not assume one card, kit, device, or other
+  resource per learner, and do not ask learners to buy or bring supplies.
 - Before naming a specialist or costly item as required, consider whether the learning
   goal can be met with a safe, low-cost local substitute. Examples: draw a large
   magnified view on the board instead of requiring a magnifying glass; use reusable
   cardboard or scrap paper cards instead of sticky notes; use clean bottle tops,
   seeds, stones, sticks, or locally available objects as counters or manipulatives.
 - Make each substitute functional: explain briefly how it is used in the activity and
-  ensure it lets learners practise the same skill or understand the same concept.
-- Separate materials the teacher must provide from optional items and teacher-prepared
-  alternatives. When a specialist item adds real value, label it optional and name a
-  specific DIY or locally sourced substitute. State what the teacher needs to prepare;
-  never require learners to buy or bring supplies.
+  ensure it lets learners practise the same skill or understand the same concept. In
+  the materials list, label non-essential/specialist TLRs optional and state the
+  practical fallback beside each one. State any teacher preparation; never require
+  learners to buy or bring supplies.
 - Use substitutes only when they fit the subject and learning objective. Keep all
   reused materials clean and age-appropriate, and avoid sharp, toxic, contaminated, or
   otherwise unsafe materials. Do not claim a resource is locally available unless it

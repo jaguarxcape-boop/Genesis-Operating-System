@@ -1,8 +1,8 @@
 import React, { useState } from 'react';
 import {
-  AlertTriangle, AlignLeft, ArrowLeft, BookmarkCheck, BookOpen, Check, Copy,
-  FileDown, Globe, List, ListOrdered, Loader2, Lock, Mail, MessageCircle,
-  Pencil, Printer, RotateCcw, Save, Send, Share2, Sparkles, Tv, Undo2, X,
+  AlertTriangle, ArrowLeft, BookmarkCheck, BookOpen, Check, Copy,
+  FileDown, Globe, Loader2, Lock, Mail, MessageCircle,
+  Pencil, RotateCcw, Save, Send, Share2, Sparkles, Tv, Undo2, X,
 } from 'lucide-react';
 import RichText from '../RichText.jsx';
 import RichTextEditor, { RichListField } from '../RichTextEditor';
@@ -43,7 +43,6 @@ export function EditableBlock({
   listClass = 'learner-note-points',
   multiline = true,
   editorClassName = '',
-  formatActionList = false,
 }) {
   const value = editor.value(path, fallback);
 
@@ -59,13 +58,11 @@ export function EditableBlock({
     );
   }
 
-  const isActivity = formatActionList || paragraphClass === 'activity-text';
   return (
     <RichText
       value={value}
       paragraphClass={paragraphClass}
-      listClass={isActivity ? 'activity-action-list' : listClass}
-      formatActionList={isActivity}
+      listClass={listClass}
     />
   );
 }
@@ -170,13 +167,6 @@ export function EditableDuration({ editor, path, fallback = '', label }) {
   );
 }
 
-/** The three shapes a note section can take, as a segmented control. */
-const NOTE_KIND_OPTIONS = [
-  { kind: 'steps', label: 'Numbered steps', Icon: ListOrdered },
-  { kind: 'bullets', label: 'Bullet points', Icon: List },
-  { kind: 'paragraph', label: 'Paragraph', Icon: AlignLeft },
-];
-
 /** One section's points, in the style its `kind` names. */
 export function NotePoints({ section, paragraphClass = 'learner-note-line', listClass = 'learner-note-points' }) {
   const points = toList(section?.points);
@@ -242,7 +232,7 @@ export function BoardNote({ editor, path, label }) {
         onChange={(title) => update({ ...value, title })}
         label={`${label} title`}
         multiline={false}
-        placeholder="Note title (prints bold)"
+        placeholder="Note title"
         className="rt-editor-wrap--heading"
       />
 
@@ -254,7 +244,7 @@ export function BoardNote({ editor, path, label }) {
             onChange={(heading) => setSection(index, { heading })}
             label={`Section ${index + 1} heading`}
             multiline={false}
-            placeholder="Section heading (prints bold)"
+            placeholder="Section heading"
             className="rt-editor-wrap--heading"
           />
 
@@ -264,27 +254,6 @@ export function BoardNote({ editor, path, label }) {
             aria-label={`Section ${index + 1} controls`}
             data-editor-chrome="true"
           >
-            <div
-              className="note-kind-switch"
-              role="radiogroup"
-              aria-label={`Section ${index + 1} list style`}
-            >
-              {NOTE_KIND_OPTIONS.map(({ kind, label: kindLabel, Icon }) => (
-                <button
-                  key={kind}
-                  type="button"
-                  role="radio"
-                  aria-checked={section.kind === kind}
-                  className={`note-kind-option${section.kind === kind ? ' is-active' : ''}`}
-                  title={kindLabel}
-                  onMouseDown={(event) => event.preventDefault()}
-                  onClick={() => setSection(index, { kind })}
-                >
-                  <Icon size={14} />
-                </button>
-              ))}
-            </div>
-
             <button
               type="button"
               className="rt-list-remove"
@@ -343,7 +312,7 @@ export function DocumentToolbar({
   onCopy,
   onCopyForWord,
   onDownloadWord,
-  onPrint,
+  onDownloadPdf,
   onLaunchSmartboard,
   isPublished,
   onTogglePublish,
@@ -351,9 +320,9 @@ export function DocumentToolbar({
   editor,
 }) {
   const busy = editor.saving;
-  // Printing an unsaved draft would put a document in a teacher's hands that the
-  // school's record does not contain, so print waits for the save.
-  const printBlocked = editor.editing && editor.dirty;
+  // Exporting an unsaved draft would put a document in a teacher's hands that
+  // the school's record does not contain, so both downloads wait for the save.
+  const downloadBlocked = editor.editing && editor.dirty;
 
   return (
     <div className="no-print lesson-toolbar">
@@ -452,21 +421,21 @@ export function DocumentToolbar({
           onClick={onDownloadWord}
           className="btn-toolbar btn-toolbar--neutral"
           disabled={editor.editing}
-          title="Download this note as a .docx you can keep editing in Word."
+          title="Download the formatted Word document (.docx)."
         >
           <FileDown size={16} />
-          <span>Download DOCX</span>
+          <span>Download Word document</span>
         </button>
 
         <button
           type="button"
-          onClick={onPrint}
+          onClick={onDownloadPdf}
           className="btn-toolbar btn-toolbar--primary"
-          disabled={printBlocked}
-          title={printBlocked ? 'Save or discard your changes before printing.' : undefined}
+          disabled={downloadBlocked}
+          title={downloadBlocked ? 'Save or discard your changes before downloading.' : 'Download the formatted PDF document.'}
         >
-          <Printer size={16} />
-          <span>Print / Save as PDF</span>
+          <FileDown size={16} />
+          <span>Download PDF</span>
         </button>
       </div>
     </div>
@@ -575,7 +544,7 @@ export function EditorActionDock({ editor, planId, onShare, content }) {
                     <Copy size={16} /> Copy full text
                   </button>
                   <button type="button" onClick={() => { setShareMenuOpen(false); handleShare('download'); }}>
-                    <FileDown size={16} /> Download DOCX
+                    <FileDown size={16} /> Download Word document
                   </button>
                 </div>
               </div>

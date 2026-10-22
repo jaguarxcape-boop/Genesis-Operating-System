@@ -816,7 +816,7 @@ export default function CurriculumSelector({
           <div className="wizard-top-navigation">
             <button
               type="button"
-              className="btn-wizard-back"
+              className="btn-wizard-back learner-plan-back"
               onClick={() => goToStep(previousVisibleStep.id)}
               aria-label={`Go back to ${previousVisibleStep.label}`}
             >

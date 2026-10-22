@@ -1404,6 +1404,14 @@
   margin-bottom: -8px;
 }
 
+.learner-plan-back {
+  min-width: 112px;
+  min-height: 48px;
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: manipulation;
+}
+
 .step-footer-split {
   display: flex;
   flex-direction: row;

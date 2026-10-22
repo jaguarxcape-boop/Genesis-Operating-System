@@ -73,6 +73,69 @@ function isWideLessonPlan(sheet) {
   return Boolean(sheet.querySelector('.ges-activities-table'));
 }
 
+const MODERN_COLOR_FUNCTION = /\b(?:oklab|oklch|lab|lch|color-mix|color)\(/i;
+
+function cssColorToRgba(color, canvasContext) {
+  canvasContext.clearRect(0, 0, 1, 1);
+  canvasContext.fillStyle = '#000000';
+  canvasContext.fillStyle = color;
+  canvasContext.fillRect(0, 0, 1, 1);
+  const [red, green, blue, alpha] = canvasContext.getImageData(0, 0, 1, 1).data;
+  return `rgba(${red}, ${green}, ${blue}, ${Number((alpha / 255).toFixed(3))})`;
+}
+
+function normalizeColorFunctions(value, canvasContext) {
+  const functionStart = /\b(?:oklab|oklch|lab|lch|color-mix|color)\(/gi;
+  let output = '';
+  let cursor = 0;
+  let match;
+
+  while ((match = functionStart.exec(value))) {
+    output += value.slice(cursor, match.index);
+    let depth = 1;
+    let end = functionStart.lastIndex;
+    for (; end < value.length && depth > 0; end += 1) {
+      if (value[end] === '(') depth += 1;
+      else if (value[end] === ')') depth -= 1;
+    }
+    if (depth !== 0) {
+      output += value.slice(match.index);
+      return output;
+    }
+
+    output += cssColorToRgba(value.slice(match.index, end), canvasContext);
+    cursor = end;
+    functionStart.lastIndex = end;
+  }
+
+  return output + value.slice(cursor);
+}
+
+/** html2canvas cannot parse modern CSS color spaces, so flatten them in the PDF-only clone. */
+function normalizePdfCloneColors(clonedDocument) {
+  const sheet = clonedDocument.getElementById(SHEET_ID);
+  const view = clonedDocument.defaultView;
+  if (!sheet || !view) return;
+
+  const canvas = clonedDocument.createElement('canvas');
+  canvas.width = 1;
+  canvas.height = 1;
+  const context = canvas.getContext('2d', { willReadFrequently: true });
+  if (!context) return;
+
+  [sheet, ...sheet.querySelectorAll('*')].forEach((element) => {
+    const computed = view.getComputedStyle(element);
+    for (let index = 0; index < computed.length; index += 1) {
+      const property = computed[index];
+      const value = computed.getPropertyValue(property);
+      if (!MODERN_COLOR_FUNCTION.test(value)) continue;
+
+      const normalized = normalizeColorFunctions(value, context);
+      element.style.setProperty(property, normalized, 'important');
+    }
+  });
+}
+
 const filenamePart = (value) =>
   String(value || '')
     .normalize('NFKD')
@@ -107,44 +170,6 @@ export function buildPlanFilename({ planData, documentType, date, extension }) {
   return `${parts.join('_')}.${safeExtension}`;
 }
 
-export function printSheetAsPdf(filename, sheetId = 'printable-lesson-note') {
-  const sheet = document.getElementById(sheetId);
-  if (!sheet) {
-    throw new Error(`Cannot print lesson plan: document sheet "${sheetId}" was not found.`);
-  }
-
-  const previousTitle = document.title;
-  const printTitle = String(filename || 'GenesisOs_LearnerPlan.pdf').replace(/\.pdf$/i, '');
-  const landscape = isWideLessonPlan(sheet);
-  const scopedAncestors = [];
-  const restoreTitle = () => {
-    document.title = previousTitle;
-    document.body.classList.remove('print-document-only');
-    document.body.classList.remove('print-document-landscape');
-    scopedAncestors.forEach((element) => element.classList.remove('print-document-ancestor'));
-    window.removeEventListener('afterprint', restoreTitle);
-  };
-
-  let ancestor = sheet.parentElement;
-  while (ancestor) {
-    ancestor.classList.add('print-document-ancestor');
-    scopedAncestors.push(ancestor);
-    if (ancestor === document.body) break;
-    ancestor = ancestor.parentElement;
-  }
-
-  document.body.classList.add('print-document-only');
-  if (landscape) document.body.classList.add('print-document-landscape');
-  document.title = printTitle;
-  window.addEventListener('afterprint', restoreTitle, { once: true });
-  try {
-    window.print();
-  } catch (error) {
-    restoreTitle();
-    throw error;
-  }
-}
-
 async function createSheetPdfFile(filename) {
   const sheet = currentSheet();
   const clone = sheet.cloneNode(true);
@@ -160,7 +185,12 @@ async function createSheetPdfFile(filename) {
       filename: safeFilename,
       margin: [8, 8, 8, 8],
       image: { type: 'jpeg', quality: 0.98 },
-      html2canvas: { scale: 2, useCORS: true, backgroundColor: '#ffffff' },
+      html2canvas: {
+        scale: 2,
+        useCORS: true,
+        backgroundColor: '#ffffff',
+        onclone: (clonedDocument) => normalizePdfCloneColors(clonedDocument),
+      },
       jsPDF: { unit: 'mm', format: 'a4', orientation: isWide ? 'landscape' : 'portrait' },
       pagebreak: { mode: ['css', 'legacy'], avoid: ['tr', '.ges-section'] },
     })
@@ -941,6 +971,12 @@ async function shareSheetPdfByEmail(title, filename) {
 /** Generates and downloads a native OpenXML (.docx) file. */
 export async function downloadSheetAsWord(title, filename) {
   const file = await createSheetWordFile(title, filename);
+  downloadFile(file);
+}
+
+/** Generates and downloads a formatted PDF without opening the browser print dialog. */
+export async function downloadSheetAsPdf(filename) {
+  const file = await createSheetPdfFile(filename);
   downloadFile(file);
 }
 

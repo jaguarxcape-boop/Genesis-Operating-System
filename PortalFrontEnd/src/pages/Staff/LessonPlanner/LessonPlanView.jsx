@@ -4,8 +4,8 @@ import usePlanEditor from './usePlanEditor';
 import {
   buildPlanFilename,
   copySheetToWordClipboard,
+  downloadSheetAsPdf,
   downloadSheetAsWord,
-  printSheetAsPdf,
   shareSheetAsWord,
 } from './wordExport';
 import { richHtmlToPlainText, noteToPlainText } from './richText';
@@ -53,7 +53,7 @@ const durationMinutes = (value) => {
  * sheets so the lesson plan and the learner notes cannot drift apart.
  */
 const OFFLINE_TEMPLATE_NOTICE =
-  'Offline template — the AI service was unavailable. Review and complete before issuing to learners.';
+  'The AI could not complete this document. This is a blank template for you to fill in.';
 
 /** Printed/shown timestamp for the "edited by" provenance line. */
 const formatEditedAt = (value) => {
@@ -147,6 +147,7 @@ export default function LessonPlanView({ planData, planId, onBack, onSaved, onRe
 
   const meta = planData.curriculum_metadata || {};
   const overview = planData.lesson_overview || {};
+  const isBlankTemplate = planData._ai_generated === false;
   const phases = planData.phases || {};
   const starter = phases.phase_1_starter || {};
   const mainActivities = toList(phases.phase_2_main_activities);
@@ -173,6 +174,7 @@ export default function LessonPlanView({ planData, planId, onBack, onSaved, onRe
   const studySections = Array.isArray(studyNotes.sections) ? studyNotes.sections : [];
   const studyKeyWords = normaliseKeyWords(studyNotes.key_words);
   const hasStudyNotes = Boolean(
+    (isBlankTemplate && planData.doc_type === 'learner_notes') ||
     studyNotes.introduction ||
     studySections.length ||
     studyKeyWords.length ||
@@ -190,8 +192,12 @@ export default function LessonPlanView({ planData, planId, onBack, onSaved, onRe
     setTimeout(() => setter(false), 2500);
   };
 
-  const handlePrint = () => {
-    printSheetAsPdf(planExportFilename(planData, editor, 'lesson-plan', 'pdf'));
+  const handleDownloadPdf = async () => {
+    try {
+      await downloadSheetAsPdf(planExportFilename(planData, editor, 'lesson-plan', 'pdf'));
+    } catch (error) {
+      console.error('Failed to download the PDF:', error);
+    }
   };
 
   const handleBack = () => {
@@ -254,7 +260,7 @@ ${joinList(overview.performance_indicators, '\n')}
 TLMs:
 ${joinList(overview.teaching_learning_materials, ', ')}
 
-PHASE 1: STARTER (${text('phases.phase_1_starter.duration', starter.duration || '10 mins')})
+PHASE 1: STARTER (${text('phases.phase_1_starter.duration', starter.duration || (isBlankTemplate ? '' : '10 mins'))})
 Teacher Activities: ${text('phases.phase_1_starter.teacher_activities')}
 Learner Activities: ${text('phases.phase_1_starter.learner_activities')}
 
@@ -272,7 +278,7 @@ ${noteToPlainText(boardNote)}
 CLASS EXERCISES (TO BE SOLVED DURING THE LESSON):
 ${items('phases.class_exercises', toList(phases.class_exercises)).map((exercise, idx) => `${idx + 1}. ${exercise}`).join('\n')}
 
-PHASE 3: REFLECTION (${text('phases.phase_3_reflection.duration', reflection.duration || '10 mins')})
+PHASE 3: REFLECTION (${text('phases.phase_3_reflection.duration', reflection.duration || (isBlankTemplate ? '' : '10 mins'))})
 Summary: ${text('phases.phase_3_reflection.summary_plenary')}
 Assessment Questions:
 ${items('phases.phase_3_reflection.formative_assessment_questions', toList(reflection.formative_assessment_questions)).map(q => `- ${q}`).join('\n')}
@@ -314,7 +320,7 @@ Extension: ${text('differentiation.extension_activities')}
         onCopy={handleCopyText}
         onCopyForWord={handleCopyForWord}
         onDownloadWord={handleDownloadWord}
-        onPrint={handlePrint}
+        onDownloadPdf={handleDownloadPdf}
         onLaunchSmartboard={() => setShowSmartboard(true)}
         isPublished={isPublishedToPortal}
         onTogglePublish={() => setIsPublishedToPortal(prev => !prev)}
@@ -451,7 +457,7 @@ Extension: ${text('differentiation.extension_activities')}
             <tr>
               <th>TLMs:</th>
               <td colSpan="3">
-                {joinList(overview.teaching_learning_materials, '; ') || 'Standard classroom science materials and exercise books.'}
+                {joinList(overview.teaching_learning_materials, '; ') || (isBlankTemplate ? '' : 'Standard classroom science materials and exercise books.')}
               </td>
             </tr>
             {overview.key_words && joinList(overview.key_words, ', ') && (
@@ -519,7 +525,7 @@ Extension: ${text('differentiation.extension_activities')}
                   editor={editor}
                   path="phases.phase_1_starter.duration"
                   label="Phase 1 duration"
-                  fallback={starter.duration || '10 Mins'}
+                  fallback={starter.duration || (isBlankTemplate ? '' : '10 Mins')}
                   multiline={false}
                   paragraphClass="phase-duration"
                 />
@@ -600,7 +606,7 @@ Extension: ${text('differentiation.extension_activities')}
                   editor={editor}
                   path="phases.phase_3_reflection.duration"
                   label="Phase 3 duration"
-                  fallback={reflection.duration || '10 Mins'}
+                  fallback={reflection.duration || (isBlankTemplate ? '' : '10 Mins')}
                   multiline={false}
                   paragraphClass="phase-duration"
                 />
@@ -897,7 +903,7 @@ Extension: ${text('differentiation.extension_activities')}
  * `phases...`), passed in through `basePath` so every editable field keeps the
  * exact same shape and therefore the same server-side allowlist entry.
  */
-function CoverageLessonSheet({ lesson, index, total, editor, text, isPending, canRegenerate, isBusy, isRegeneratingDay, onRegenerateDay, lessonCollection = 'exemplar_lessons', dayMode = false, weeklyPlanMode = false, weeklyPacing = null, indicatorMetadata = [], rateLimitBlocked = false }) {
+function CoverageLessonSheet({ lesson, index, total, editor, text, isPending, canRegenerate, isBusy, isRegeneratingDay, onRegenerateDay, lessonCollection = 'exemplar_lessons', dayMode = false, weeklyPlanMode = false, weeklyPacing = null, indicatorMetadata = [], rateLimitBlocked = false, isBlankTemplate = false }) {
   const lessonPath = `${lessonCollection}[${index}]`;
   const basePath = `${lessonPath}.phases`;
   const phases = lesson.phases || {};
@@ -1043,7 +1049,7 @@ function CoverageLessonSheet({ lesson, index, total, editor, text, isPending, ca
                 editor={editor}
                 path={`${basePath}.phase_1_starter.duration`}
                 label={`Lesson ${index + 1} Phase 1 duration`}
-                fallback={starter.duration || '10 Mins'}
+                fallback={starter.duration || (isBlankTemplate ? '' : '10 Mins')}
                 multiline={false}
                 paragraphClass="phase-duration"
               />
@@ -1119,7 +1125,7 @@ function CoverageLessonSheet({ lesson, index, total, editor, text, isPending, ca
                 editor={editor}
                 path={`${basePath}.phase_3_reflection.duration`}
                 label={`Lesson ${index + 1} Phase 3 duration`}
-                fallback={reflection.duration || '10 Mins'}
+                fallback={reflection.duration || (isBlankTemplate ? '' : '10 Mins')}
                 multiline={false}
                 paragraphClass="phase-duration"
               />
@@ -1296,8 +1302,12 @@ function LearnerNotesDocument({ planData, planId, onBack, onSaved, actionDockCon
       destination,
     );
 
-  const handlePrint = () => {
-    printSheetAsPdf(planExportFilename(planData, editor, 'learner-notes', 'pdf'));
+  const handleDownloadPdf = async () => {
+    try {
+      await downloadSheetAsPdf(planExportFilename(planData, editor, 'learner-notes', 'pdf'));
+    } catch (error) {
+      console.error('Failed to download the PDF:', error);
+    }
   };
 
   const handleCopyText = () => {
@@ -1358,7 +1368,7 @@ ${items('study_notes.review_questions', toList(notes.review_questions)).map((que
         onCopy={handleCopyText}
         onCopyForWord={handleCopyForWord}
         onDownloadWord={handleDownloadWord}
-        onPrint={handlePrint}
+        onDownloadPdf={handleDownloadPdf}
         onLaunchSmartboard={() => setShowSmartboard(true)}
         isPublished={isPublishedToPortal}
         onTogglePublish={() => setIsPublishedToPortal(prev => !prev)}
@@ -1587,6 +1597,7 @@ function ExemplarCoverageDocument({ planData, planId, onBack, onSaved, onRegener
 
   const meta = planData.curriculum_metadata || {};
   const overview = planData.lesson_overview || {};
+  const isBlankTemplate = planData._ai_generated === false;
   const scheme = planData.scheme || {};
   const lessonCollection = teachingDaysMode ? 'teaching_days' : 'exemplar_lessons';
   const availableLessons = Array.isArray(planData[lessonCollection]) ? planData[lessonCollection] : [];
@@ -1675,10 +1686,14 @@ function ExemplarCoverageDocument({ planData, planId, onBack, onSaved, onRegener
     onBack();
   };
 
-  const handlePrint = () => {
-    printSheetAsPdf(planExportFilename(
-      planData, editor, weeklyPlanMode ? 'weekly-plan' : teachingDaysMode ? 'teaching-sessions' : 'coverage-plan', 'pdf',
-    ));
+  const handleDownloadPdf = async () => {
+    try {
+      await downloadSheetAsPdf(planExportFilename(
+        planData, editor, weeklyPlanMode ? 'weekly-plan' : teachingDaysMode ? 'teaching-sessions' : 'coverage-plan', 'pdf',
+      ));
+    } catch (error) {
+      console.error('Failed to download the PDF:', error);
+    }
   };
 
   const handleCopyForWord = async () => {
@@ -1853,7 +1868,7 @@ function ExemplarCoverageDocument({ planData, planId, onBack, onSaved, onRegener
         onCopy={handleCopyText}
         onCopyForWord={handleCopyForWord}
         onDownloadWord={handleDownloadWord}
-        onPrint={handlePrint}
+        onDownloadPdf={handleDownloadPdf}
         onLaunchSmartboard={() => setShowSmartboard(true)}
         isPublished={isPublishedToPortal}
         onTogglePublish={() => setIsPublishedToPortal((prev) => !prev)}
@@ -2320,6 +2335,7 @@ function ExemplarCoverageDocument({ planData, planId, onBack, onSaved, onRegener
               weeklyPlanMode={weeklyPlanMode}
               weeklyPacing={weeklyPlanMode ? getWeeklyPacing(lesson, idx) : null}
               indicatorMetadata={meta.indicators || []}
+              isBlankTemplate={isBlankTemplate}
             />
           </React.Fragment>
         ))}

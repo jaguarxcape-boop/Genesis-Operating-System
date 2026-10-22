@@ -1,7 +1,7 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { Sparkles, Loader2, Check, RefreshCw, X, Lightbulb, Target, AlignLeft, ShieldCheck } from 'lucide-react';
 import { runCopilotAction } from '../../../api/staff/lessons';
-import { plainTextToRichHtml, richHtmlToPlainText } from './richText';
+import { richValueToPlainText } from './richText';
 
 const QUICK_HELP_PRESETS = [
   {
@@ -73,7 +73,7 @@ export default function QuickHelpPopover({
     setNotice('');
     try {
       const cleanText = typeof currentValue === 'string'
-        ? richHtmlToPlainText(currentValue)
+        ? richValueToPlainText(currentValue)
         : String(currentValue || '');
 
       const res = await runCopilotAction({
@@ -86,8 +86,7 @@ export default function QuickHelpPopover({
       if (!res?.success || !rawResult) {
         throw new Error(res?.message || 'No suggestion was returned. Your text has not been changed.');
       }
-      const formattedHtml = plainTextToRichHtml(rawResult);
-      setSuggestion(formattedHtml);
+      setSuggestion(rawResult);
       if (res?.fallback_used) {
         setNotice(res.message || 'AI suggestions are temporarily unavailable. Review this built-in suggestion before applying.');
       }
@@ -172,10 +171,7 @@ export default function QuickHelpPopover({
 
           {suggestion && !loading && (
             <div className="qh-result-wrapper">
-              <div
-                className="qh-result-box"
-                dangerouslySetInnerHTML={{ __html: suggestion }}
-              />
+              <div className="qh-result-box plain-text-content">{suggestion}</div>
               <div className="qh-result-footer">
                 <button
                   type="button"

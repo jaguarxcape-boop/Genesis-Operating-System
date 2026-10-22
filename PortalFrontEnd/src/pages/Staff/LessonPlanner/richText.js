@@ -206,6 +206,13 @@ export function richHtmlToPlainText(value) {
     .join('\n');
 }
 
+/** Strip legacy rich markup while leaving newly edited plain-text line breaks intact. */
+export function richValueToPlainText(value) {
+  if (typeof value !== 'string') return '';
+  const hasAllowedMarkup = /<\/?(?:b|strong|i|em|u|br|p|div|ul|ol|li)\b/i.test(value);
+  return hasAllowedMarkup ? richHtmlToPlainText(value) : value.replace(/\r\n?/g, '\n');
+}
+
 export function isRichHtmlEmpty(value) {
   return richHtmlToPlainText(value).length === 0;
 }

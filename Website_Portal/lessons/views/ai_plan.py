@@ -330,7 +330,7 @@ Suggested curriculum projects: {json.dumps(indicator.projects or [], ensure_asci
                     prompt=prompt,
                     system_message=instructions,
                     temperature=0.1,
-                    provider_override=AIService.PROVIDER_GROQ,
+                    provider_override=AIService.PROVIDER_OPENROUTER,
                 )
             except Exception as exc:
                 logger.warning("Learner-note indicator drafting failed for %s: %s", indicator.code, exc)
@@ -344,7 +344,7 @@ Suggested curriculum projects: {json.dumps(indicator.projects or [], ensure_asci
                     repair_generated_verbs=True,
                 )
             except (ValueError, TypeError, AttributeError):
-                logger.warning("Groq returned invalid learner-note indicators for %s", indicator.code)
+                logger.warning("NVIDIA returned invalid performance indicators for %s", indicator.code)
                 return Response(
                     {'error': 'Could not prepare suitable performance indicators. Please retry.'},
                     status=status.HTTP_503_SERVICE_UNAVAILABLE,
@@ -515,19 +515,43 @@ Suggested curriculum projects: {json.dumps(indicator.projects or [], ensure_asci
                     prompt=user_prompt,
                     system_message=system_prompt,
                     temperature=0.2,
-                    provider_override=AIService.PROVIDER_GROQ,
+                    provider_override=AIService.PROVIDER_OPENROUTER,
                 )
             except Exception as exc:
                 logger.warning("AI generation call raised exception: %s", exc)
                 error_msg = str(exc)
 
-            # 5. Fallback if AI service is offline / unconfigured / rate-limited
+            if parsed_plan and not isinstance(parsed_plan, dict):
+                parsed_plan = None
+                error_msg = error_msg or 'AI returned an invalid plan structure.'
+
+            if parsed_plan and doc_type == GeneratedLessonPlan.DOC_TYPE_LESSON_PLAN:
+                phases = parsed_plan.get('phases') if isinstance(parsed_plan, dict) else None
+                phase_one = phases.get('phase_1_starter') if isinstance(phases, dict) else None
+                phase_two = phases.get('phase_2_main_activities') if isinstance(phases, dict) else None
+                phase_three = phases.get('phase_3_reflection') if isinstance(phases, dict) else None
+                if not (
+                    isinstance(parsed_plan.get('lesson_overview'), dict)
+                    and isinstance(phase_one, dict)
+                    and isinstance(phase_two, list)
+                    and any(isinstance(step, dict) for step in phase_two)
+                    and isinstance(phase_three, dict)
+                ):
+                    logger.warning(
+                        "AI response for %s was missing required lesson-plan sections; "
+                        "returning a blank template.",
+                        indicator.code,
+                    )
+                    parsed_plan = None
+                    error_msg = error_msg or 'AI returned an incomplete lesson-plan structure.'
+
+            # 5. When generation is unavailable, return only a blank editable template.
             if not parsed_plan:
                 rate_limit_response = ai_rate_limit_response(error_msg)
                 if rate_limit_response is not None:
                     return rate_limit_response
                 if doc_type == GeneratedLessonPlan.DOC_TYPE_LEARNER_NOTES:
-                    logger.info("Using authoritative NaCCA fallback learner-notes generator for %s", indicator.code)
+                    logger.info("Returning blank learner-notes template for %s", indicator.code)
                     parsed_plan = self._build_deterministic_learner_notes(
                         subject=subject,
                         level=level,
@@ -539,7 +563,7 @@ Suggested curriculum projects: {json.dumps(indicator.projects or [], ensure_asci
                         approved_performance_indicators=approved_performance_indicators,
                     )
                 else:
-                    logger.info("Using authoritative NaCCA fallback template generator for %s", indicator.code)
+                    logger.info("Returning blank lesson-plan template for %s", indicator.code)
                     parsed_plan = self._build_deterministic_plan(
                         subject=subject,
                         level=level,
@@ -554,7 +578,9 @@ Suggested curriculum projects: {json.dumps(indicator.projects or [], ensure_asci
                         target_performance_indicator=target_performance_indicator,
                     )
                 parsed_plan['_ai_generated'] = False
-                parsed_plan['_fallback_reason'] = error_msg or "AI service unavailable"
+                parsed_plan['_fallback_reason'] = (
+                    "AI could not complete this document; a blank template was returned."
+                )
             else:
                 parsed_plan['_ai_generated'] = True
                 parsed_plan['_provider'] = provider
@@ -577,46 +603,24 @@ Suggested curriculum projects: {json.dumps(indicator.projects or [], ensure_asci
                         pi for pi in existing_pis if str(pi).strip()
                     ]
 
-        # Guard: the lesson plan's learner-notes block is what the teacher writes
-        # on the board or dictates into exercise books. It must never be empty and
-        # must never be a passthrough of the NaCCA classroom exemplars.
-        if doc_type == GeneratedLessonPlan.DOC_TYPE_LESSON_PLAN:
+        # Keep failed or unusable generation responses as blank manual-fill
+        # templates. These content guards apply only to actual AI output.
+        if (
+            doc_type == GeneratedLessonPlan.DOC_TYPE_LESSON_PLAN
+            and parsed_plan.get('_ai_generated')
+        ):
             self._guard_learner_notes_block(parsed_plan, indicator)
             self._guard_assessment_and_pacing(parsed_plan, duration_minutes_int)
-            # The full learner-facing study notes ship with the lesson plan too,
-            # alongside the board note. If the MODEL omitted the object, rebuild
-            # it from the authoritative taxonomy rather than leaving the field
-            # absent. A document produced entirely by the offline generator keeps
-            # the lean GES shape instead — no study_notes — which is what the
-            # client and the tests expect of the deterministic fallback.
-            if (
-                parsed_plan.get('_ai_generated')
-                and not cover_all_exemplars
-                and not isinstance(parsed_plan.get('study_notes'), dict)
-            ):
-                parsed_plan['study_notes'] = self._build_deterministic_learner_notes(
-                    subject=subject,
-                    level=level,
-                    strand=strand,
-                    sub_strand=sub_strand,
-                    content_standard=content_standard,
-                    indicator=indicator,
-                    week_number=week_number,
-                    approved_performance_indicators=(
-                        parsed_plan.get('lesson_overview', {}).get('performance_indicators', [])
-                        if isinstance(parsed_plan.get('lesson_overview'), dict) else []
-                    ),
-                )['study_notes']
 
         # Guard: in learner-notes mode the model must not return the lesson-plan
-        # schema it was told to avoid. If it ignored the schema, rebuild the notes
-        # from the authoritative NaCCA taxonomy rather than surfacing teaching steps.
+        # schema it was told to avoid. If it ignored the schema, return an empty
+        # editable template rather than surfacing teaching steps.
         if (
             doc_type == GeneratedLessonPlan.DOC_TYPE_LEARNER_NOTES
             and not isinstance(parsed_plan.get('study_notes'), dict)
         ):
             logger.warning(
-                "AI response for %s was missing the learner-notes schema; using deterministic notes.",
+                "AI response for %s was missing the learner-notes schema; returning a blank template.",
                 indicator.code,
             )
             parsed_plan = self._build_deterministic_learner_notes(
@@ -631,7 +635,7 @@ Suggested curriculum projects: {json.dumps(indicator.projects or [], ensure_asci
             )
             parsed_plan['_ai_generated'] = False
             parsed_plan['_fallback_reason'] = (
-                'AI returned an unexpected schema; learner notes rebuilt from the NaCCA taxonomy.'
+                'AI returned an unexpected schema; blank learner-notes template returned.'
             )
 
         if doc_type == GeneratedLessonPlan.DOC_TYPE_LEARNER_NOTES and approved_performance_indicators:
@@ -647,6 +651,7 @@ Suggested curriculum projects: {json.dumps(indicator.projects or [], ensure_asci
         # content, so it is left exactly as the guard wrote it.
         if (
             doc_type == GeneratedLessonPlan.DOC_TYPE_LESSON_PLAN
+            and parsed_plan.get('_ai_generated')
             and isinstance(parsed_plan.get('phases'), dict)
             and parsed_plan['phases'].get('notes_status') != 'unavailable'
         ):

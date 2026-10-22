@@ -1360,5 +1360,5 @@ class WeeklyPlanMixin:
     def _weekly_ai_generate(*args, **kwargs):
         from portal.services.ai_service import AIService
 
-        kwargs['provider_override'] = AIService.PROVIDER_GROQ
+        kwargs['provider_override'] = AIService.PROVIDER_OPENROUTER
         return AIService.generate_chat_json(*args, **kwargs)
