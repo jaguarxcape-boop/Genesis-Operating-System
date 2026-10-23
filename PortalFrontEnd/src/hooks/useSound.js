@@ -1,0 +1,71 @@
+import { useState, useEffect, useCallback } from 'react';
+import {
+  playSound,
+  isSoundMuted,
+  setSoundMuted,
+  toggleSound,
+  subscribeSound,
+} from '../utils/soundEngine';
+
+/**
+ * Custom React hook for GenesisOS auditory feedback.
+ * Provides easy-to-use helpers for clicks, navigation, success, errors, and actions.
+ */
+export function useSound() {
+  const [muted, setMuted] = useState(() => isSoundMuted());
+
+  useEffect(() => {
+    const unsubscribe = subscribeSound((newMuted) => {
+      setMuted(newMuted);
+    });
+    return unsubscribe;
+  }, []);
+
+  const play = useCallback((type) => {
+    playSound(type);
+  }, []);
+
+  const playClick = useCallback(() => playSound('click'), []);
+  const playTap = useCallback(() => playSound('tap'), []);
+  const playNavigate = useCallback(() => playSound('navigate'), []);
+  const playSelect = useCallback(() => playSound('select'), []);
+  const playGenerate = useCallback(() => playSound('generate'), []);
+  const playSuccess = useCallback(() => playSound('success'), []);
+  const playError = useCallback(() => playSound('error'), []);
+  const playCopy = useCallback(() => playSound('copy'), []);
+  const playToggle = useCallback(() => playSound('toggle'), []);
+  const playDelete = useCallback(() => playSound('delete'), []);
+
+  const toggle = useCallback(() => {
+    const nextState = toggleSound();
+    setMuted(nextState);
+    if (!nextState) {
+      playSound('toggle');
+    }
+    return nextState;
+  }, []);
+
+  const setMuteState = useCallback((val) => {
+    setSoundMuted(val);
+    setMuted(Boolean(val));
+  }, []);
+
+  return {
+    isMuted: muted,
+    toggleMute: toggle,
+    setMuted: setMuteState,
+    play,
+    playClick,
+    playTap,
+    playNavigate,
+    playSelect,
+    playGenerate,
+    playSuccess,
+    playError,
+    playCopy,
+    playToggle,
+    playDelete,
+  };
+}
+
+export default useSound;

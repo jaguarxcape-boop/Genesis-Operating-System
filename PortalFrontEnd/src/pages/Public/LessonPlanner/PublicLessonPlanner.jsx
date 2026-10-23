@@ -1,14 +1,16 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { Sun, Moon, LogIn } from 'lucide-react';
+import { Sun, Moon, LogIn, Volume2, VolumeX } from 'lucide-react';
 import GenesisLogo from '../../../components/GenesisLogo';
 import { useThemeStore } from '../../../store/themeStore';
+import { useSound } from '../../../hooks/useSound';
 import { PATHS } from '../../../routes/paths';
 import LessonPlanner from '../../Staff/LessonPlanner/LessonPlanner';
 import './PublicLessonPlanner.css';
 
 export default function PublicLessonPlanner() {
   const { theme, toggleTheme } = useThemeStore();
+  const { isMuted, toggleMute, playToggle } = useSound();
 
   return (
     <div className={`public-planner-root ${theme}`}>
@@ -32,8 +34,25 @@ export default function PublicLessonPlanner() {
         <div className="public-planner-header-right">
           <button
             type="button"
+            className={`theme-toggle-btn${isMuted ? ' is-muted' : ''}`}
+            onClick={() => {
+              playToggle();
+              toggleMute();
+            }}
+            aria-label={isMuted ? 'Unmute sounds' : 'Mute sounds'}
+            aria-pressed={!isMuted}
+            title={isMuted ? 'Sound feedback muted (click to enable)' : 'Sound feedback enabled (click to mute)'}
+          >
+            {isMuted ? <VolumeX size={18} /> : <Volume2 size={18} />}
+          </button>
+
+          <button
+            type="button"
             className="theme-toggle-btn"
-            onClick={toggleTheme}
+            onClick={() => {
+              playToggle();
+              toggleTheme();
+            }}
             aria-label="Toggle Dark/Light Mode"
             title="Toggle Theme"
           >

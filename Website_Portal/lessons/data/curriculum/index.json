@@ -52,12 +52,28 @@
     },
     {
       "department": "UPPER_PRIMARY",
+      "level": "Basic 4",
+      "subject": "Science",
+      "notes_mode": "written",
+      "period_minutes": 60,
+      "taxonomy": "upper-primary/science/basic-4.curriculum.json"
+    },
+    {
+      "department": "UPPER_PRIMARY",
       "level": "Basic 5",
       "subject": "Science",
       "notes_mode": "written",
       "period_minutes": 60,
       "taxonomy": "upper-primary/science/basic-5.curriculum.json",
       "content": "upper-primary/science/basic-5.content.json"
+    },
+    {
+      "department": "UPPER_PRIMARY",
+      "level": "Basic 6",
+      "subject": "Science",
+      "notes_mode": "written",
+      "period_minutes": 60,
+      "taxonomy": "upper-primary/science/basic-6.curriculum.json"
     },
     {
       "department": "JHS",

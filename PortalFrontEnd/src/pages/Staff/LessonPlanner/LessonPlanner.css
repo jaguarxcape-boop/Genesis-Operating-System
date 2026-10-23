@@ -553,17 +553,67 @@
    ========================================================================== */
 .planner-alert {
   display: flex;
-  align-items: flex-start;
-  gap: var(--spacing-sm, 8px);
-  padding: var(--spacing-md, 16px);
-  border-radius: var(--radius-sm, 6px);
-  background: var(--planner-danger-tint);
-  border: 1px solid var(--planner-danger-border);
+  align-items: center;
+  gap: var(--spacing-sm, 10px);
+  padding: 12px 18px;
+  border-radius: var(--radius-sm, 10px);
+  background: rgba(220, 38, 38, 0.16);
+  border: 1px solid rgba(239, 68, 68, 0.35);
   font-size: 0.875rem;
-  color: #f87171;
+  color: #fca5a5;
+  position: sticky;
+  top: 76px;
+  z-index: 45;
+  box-shadow: 0 8px 24px -4px rgba(0, 0, 0, 0.45);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  animation: plannerAlertSlideDown 0.25s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
-.planner-alert svg { flex-shrink: 0; }
+@keyframes plannerAlertSlideDown {
+  from {
+    opacity: 0;
+    transform: translateY(-8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.planner-alert svg {
+  flex-shrink: 0;
+  color: #ef4444;
+}
+
+.planner-alert-text {
+  flex: 1;
+  min-width: 0;
+  line-height: 1.5;
+  word-break: break-word;
+}
+
+.planner-alert-dismiss {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  flex-shrink: 0;
+  background: transparent;
+  border: none;
+  border-radius: 6px;
+  color: #f87171;
+  font-size: 1.25rem;
+  line-height: 1;
+  cursor: pointer;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+
+.planner-alert-dismiss:hover {
+  background: rgba(239, 68, 68, 0.25);
+  color: #ffffff;
+}
 
 .planner-alert-content { min-width: 0; line-height: 1.55; }
 .planner-alert-content > strong { display: block; margin-bottom: 2px; }
@@ -572,7 +622,42 @@
 .planner-alert-content li + li { margin-top: 4px; }
 .planner-alert-hint { color: inherit; opacity: 0.88; }
 
-[data-theme='light'] .planner-alert { color: #b91c1c; }
+[data-theme='light'] .planner-alert {
+  background: #fef2f2;
+  border-color: #fecaca;
+  color: #b91c1c;
+  box-shadow: 0 6px 18px -2px rgba(185, 28, 28, 0.08);
+}
+[data-theme='light'] .planner-alert-dismiss { color: #b91c1c; }
+[data-theme='light'] .planner-alert-dismiss:hover { background: #fee2e2; }
+
+/* Inline error card inside the generating workspace card */
+.generating-inline-alert {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  margin-top: 14px;
+  padding: 12px 16px;
+  border-radius: 10px;
+  background: rgba(220, 38, 38, 0.14);
+  border: 1px solid rgba(239, 68, 68, 0.32);
+  color: #fca5a5;
+  font-size: 0.85rem;
+  line-height: 1.45;
+  text-align: left;
+}
+
+.generating-inline-alert svg {
+  flex-shrink: 0;
+  color: #ef4444;
+  margin-top: 1px;
+}
+
+[data-theme='light'] .generating-inline-alert {
+  background: #fef2f2;
+  border-color: #fecaca;
+  color: #991b1b;
+}
 
 /* ==========================================================================
    Curriculum Selector Card
@@ -1407,6 +1492,18 @@
   transition: border-color 0.2s ease, box-shadow 0.2s ease;
 }
 
+.lesson-planner-page.is-learn-standalone .weekly-generation-lesson {
+  animation: learnerPlanCardEnter 300ms cubic-bezier(0.2, 0.75, 0.25, 1) backwards;
+}
+
+.lesson-planner-page.is-learn-standalone .weekly-generation-lesson:nth-child(2) { animation-delay: 55ms; }
+.lesson-planner-page.is-learn-standalone .weekly-generation-lesson:nth-child(3) { animation-delay: 100ms; }
+
+@keyframes learnerPlanCardEnter {
+  from { opacity: 0; transform: translateY(9px); }
+  to { opacity: 1; transform: none; }
+}
+
 .weekly-generation-lesson.is-complete {
   border-color: rgba(16, 185, 129, 0.38);
 }
@@ -1618,11 +1715,18 @@
   color: var(--color-text-primary, #f8fafc);
   font-size: 0.75rem;
   font-weight: 700;
+  transition: color 180ms ease, background-color 180ms ease, transform 180ms cubic-bezier(0.2, 0.75, 0.25, 1);
 }
 
 .is-complete .weekly-generation-status {
   background: rgba(16, 185, 129, 0.15);
   color: #34d399;
+  animation: generationStatusSettle 280ms cubic-bezier(0.2, 0.75, 0.25, 1) both;
+}
+
+@keyframes generationStatusSettle {
+  from { opacity: 0.7; transform: scale(0.94); }
+  to { opacity: 1; transform: none; }
 }
 
 .is-review .weekly-generation-status {
@@ -2088,9 +2192,18 @@
   transition: var(--transition-fast, 0.15s ease);
 }
 
+.lesson-planner-page.is-learn-standalone .saved-note-card {
+  animation: learnerPlanCardEnter 280ms cubic-bezier(0.2, 0.75, 0.25, 1) backwards;
+}
+
+.lesson-planner-page.is-learn-standalone .saved-note-card:nth-child(2) { animation-delay: 45ms; }
+.lesson-planner-page.is-learn-standalone .saved-note-card:nth-child(3) { animation-delay: 85ms; }
+.lesson-planner-page.is-learn-standalone .saved-note-card:nth-child(4) { animation-delay: 125ms; }
+
 .saved-note-card:hover {
   border-color: var(--planner-accent-border);
   background: var(--color-surface-hover, #1e293b);
+  transform: translateY(-2px);
 }
 
 .saved-note-card:focus-visible {
@@ -3527,6 +3640,11 @@ td:nth-child(3) .activity-action-item::before {
   font-size: 0.8125rem;
   border-radius: var(--radius-sm, 6px);
   border: 1px solid transparent;
+}
+
+.lesson-planner-page.is-learn-standalone .editor-notice,
+.lesson-planner-page.is-learn-standalone .editor-dirty-tag {
+  animation: learnerPlanCardEnter 240ms cubic-bezier(0.2, 0.75, 0.25, 1) backwards;
 }
 
 .editor-notice--success {

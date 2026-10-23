@@ -117,6 +117,10 @@ function normalizePdfCloneColors(clonedDocument) {
   const view = clonedDocument.defaultView;
   if (!sheet || !view) return;
 
+  const staticExportStyles = clonedDocument.createElement('style');
+  staticExportStyles.textContent = `#${SHEET_ID}, #${SHEET_ID} *, #${SHEET_ID} *::before, #${SHEET_ID} *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }`;
+  clonedDocument.head.appendChild(staticExportStyles);
+
   const canvas = clonedDocument.createElement('canvas');
   canvas.width = 1;
   canvas.height = 1;

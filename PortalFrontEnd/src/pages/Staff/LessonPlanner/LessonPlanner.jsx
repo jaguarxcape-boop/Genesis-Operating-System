@@ -32,6 +32,7 @@ import MobileToast from './components/MobileToast';
 import CopilotBottomSheet from './components/CopilotBottomSheet';
 import UnitRoadmapDrawer from './components/UnitRoadmapDrawer';
 import MobileBottomNav from './components/MobileBottomNav';
+import { playSound } from '../../../utils/soundEngine';
 import './LessonPlanner.css';
 
 const WEEKLY_PROGRESS_KEY = 'genesis_weekly_plan_progress';
@@ -98,9 +99,9 @@ const getArtifactType = (plan) => (
 );
 
 const getArtifactLabel = (artifactType) => {
-  if (artifactType === 'weekly_lesson_plan') return 'Weekly Lesson Plan';
-  if (artifactType === 'single_indicator_learner_notes') return 'Single-Indicator Learner Notes';
-  if (artifactType === 'coverage_plan') return 'Coverage Plan';
+  if (artifactType === 'weekly_lesson_plan') return 'Weekly Teacher Lesson Plan';
+  if (artifactType === 'single_indicator_learner_notes') return 'Learner Study Notes & Exercises';
+  if (artifactType === 'coverage_plan') return 'Full Indicator Coverage Plan';
   return 'Lesson Plan';
 };
 
@@ -132,6 +133,7 @@ export default function LessonPlanner({
   const [generationProgress, setGenerationProgress] = useState(null);
   const [phaseRetryState, setPhaseRetryState] = useState(null);
   const generationInFlightRef = useRef(false);
+  const errorAlertRef = useRef(null);
 
   // Copilot Assistant State
   const [copilotLoadingAction, setCopilotLoadingAction] = useState(null);
@@ -180,10 +182,28 @@ export default function LessonPlanner({
 
   const showToast = (message, type = 'info', actionLabel = null, onAction = null) => {
     setToast({ message, type, actionLabel, onAction });
+    if (type === 'success') {
+      playSound('success');
+    } else if (type === 'error') {
+      playSound('error');
+    }
     if (type !== 'error') {
       setTimeout(() => setToast(null), 5000);
     }
   };
+
+  useEffect(() => {
+    if (generateError || rateLimitNotice) {
+      if (errorAlertRef.current) {
+        errorAlertRef.current.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      } else {
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+      if (generateError) {
+        showToast(generateError, 'error');
+      }
+    }
+  }, [generateError, rateLimitNotice]);
 
   const registerAiRateLimit = (error) => {
     if (error?.data?.rate_limited !== true) return null;
@@ -284,6 +304,7 @@ export default function LessonPlanner({
     setLastPayload(payload);
     setActiveView('generating');
     setGenerateError(null);
+    playSound('generate');
     let canResumeWeeklyPlan = false;
     let failedWeeklyStep = null;
 
@@ -818,6 +839,7 @@ export default function LessonPlanner({
           setFeedbackStatus(localRecord.feedback_status || 'pending');
           setFeedbackHelpful(localRecord.feedback_helpful ?? null);
           setActiveView('viewer');
+          playSound('navigate');
         }
       } else {
         const fullPlan = await fetchSavedLessonPlan(planId);
@@ -828,6 +850,7 @@ export default function LessonPlanner({
         setCurrentPlanId(fullPlan.id);
         setCurrentUsageId(null);
         setActiveView('viewer');
+        playSound('navigate');
       }
     } catch (err) {
       console.error('Failed to open saved plan:', err);
@@ -845,6 +868,7 @@ export default function LessonPlanner({
         setCurrentUsageId(null);
         setActiveView('selector');
       }
+      playSound('delete');
       showToast('Lesson plan removed from your browser.', 'info');
     }
   };
@@ -1003,18 +1027,27 @@ export default function LessonPlanner({
 
       {/* Error alert */}
       {rateLimitNotice && (
-        <div className="no-print planner-alert" role="status" aria-live="polite">
+        <div ref={errorAlertRef} className="no-print planner-alert" role="status" aria-live="polite">
           <AlertCircle size={20} />
-          <div>
+          <div className="planner-alert-text">
             <strong>Taking turns helps every teacher</strong>
             <span>{rateLimitMessage}</span>
           </div>
         </div>
       )}
       {generateError && !rateLimitNotice && outlineValidationErrors.length === 0 && (
-        <div className="no-print planner-alert" role="alert">
+        <div ref={errorAlertRef} className="no-print planner-alert" role="alert">
           <AlertCircle size={20} />
-          <span>{generateError}</span>
+          <span className="planner-alert-text">{generateError}</span>
+          <button
+            type="button"
+            className="planner-alert-dismiss"
+            onClick={() => setGenerateError(null)}
+            aria-label="Dismiss error"
+            title="Dismiss error"
+          >
+            ×
+          </button>
         </div>
       )}
 
@@ -1026,11 +1059,11 @@ export default function LessonPlanner({
           </div>
           <div className="skeleton-copy">
             <h3>{lastPayload?.weekly_plan
-              ? generateError ? 'Weekly Plan Needs Attention' : 'Building Your Weekly Lesson Plan...'
+              ? generateError ? 'Weekly Plan Needs Attention' : 'Building Your Weekly Teacher Lesson Plan...'
               : lastPayload?.artifact_type === 'coverage_plan'
-                ? 'Building Your Coverage Plan...'
+                ? 'Building Your Full Indicator Coverage Plan...'
                 : lastPayload?.mode === 'learner_notes'
-                  ? 'Preparing Single-Indicator Learner Notes...'
+                  ? 'Preparing Learner Study Notes & Exercises...'
                   : 'Preparing Your Lesson Plan...'}</h3>
             <p>
               {lastPayload?.weekly_plan
@@ -1041,6 +1074,12 @@ export default function LessonPlanner({
                     ? 'Preparing learner-facing revision notes for the selected indicator.'
                     : 'Preparing a teacher-facing GES lesson plan grounded in the selected curriculum indicator.'}
             </p>
+            {generateError && (
+              <div className="generating-inline-alert" role="alert">
+                <AlertCircle size={18} />
+                <span>{generateError}</span>
+              </div>
+            )}
           </div>
 
           <div className="skeleton-steps">
@@ -1134,7 +1173,7 @@ export default function LessonPlanner({
                               <div>
                                 <strong>Lesson {index + 1}: {outlineLesson.title}</strong>
                                 <div className="weekly-generation-official-indicators">
-                                  <strong>Official NaCCA performance indicator{Array.isArray(outlineLesson.official_indicators) && outlineLesson.official_indicators.length === 1 ? '' : 's'}:</strong>
+                                  <strong>Official NaCCA learning indicator{Array.isArray(outlineLesson.official_indicators) && outlineLesson.official_indicators.length === 1 ? '' : 's'}:</strong>
                                   {(Array.isArray(outlineLesson.official_indicators) && outlineLesson.official_indicators.length
                                     ? outlineLesson.official_indicators
                                     : (outlineLesson.indicator_codes || []).map((code) => ({ code, description: '' }))

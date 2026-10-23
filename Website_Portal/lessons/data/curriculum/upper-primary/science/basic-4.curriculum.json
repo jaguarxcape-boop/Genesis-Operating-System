@@ -1,0 +1,608 @@
+{
+  "subject": "Science",
+  "level": "Basic 4",
+  "country": "Ghana",
+  "curriculum_framework": "NaCCA 2019",
+  "strands": [
+    {
+      "code": "B4.1",
+      "name": "Diversity of Matter",
+      "sub_strands": [
+        {
+          "code": "B4.1.1",
+          "name": "Living and Non-Living Things",
+          "content_standards": [
+            {
+              "code": "B4.1.1.1",
+              "description": "Understand the physical features and life processes of living things and use this understanding to classify them",
+              "indicators": [
+                {
+                  "code": "B4.1.1.1.1",
+                  "description": "Classify animals into insects, birds, mammals and reptiles",
+                  "core_competencies": [],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "Learners embark on a walk to observe and record names of different kinds of animals in their community or show videos and pictures of different kinds of animals.",
+                    "Learners talk about the different animals based on their limbs, body covering, height, shape, size, where they live, how they move, what they eat, etc.",
+                    "Provide flashcards of many different animals to learners in groups.",
+                    "Assist learners to sort the pictures into insects, birds, mammals and reptiles and produce animal classification cards or tables.",
+                    "Learners display and do presentations on their group work.",
+                    "Learners to give reasons for their classifications.",
+                    "Ask learners to identify things which are common to all the different kinds of animals.",
+                    "Assist learners to mould different kinds of animals using suitable materials (such as blu tack, clay, cardboard etc.).",
+                    "Learners draw different kinds of animals (insects, birds, mammals and reptiles)."
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                },
+                {
+                  "code": "B4.1.1.1.2",
+                  "description": "Know life processes of animals (movement, nutrition and reproduction)",
+                  "core_competencies": [],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "Learners observe videos and pictures depicting movement, nutrition and reproduction in animals.",
+                    "Learners describe how various animals (insects, birds, reptiles and mammals) move, feed and reproduce.",
+                    "Learners role-play or pantomime movement and nutrition of animals.",
+                    "In groups, learners discuss the importance of movement, nutrition and reproduction to animals."
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                }
+              ]
+            },
+            {
+              "code": "B4.1.1.2",
+              "description": "Understand the differences between living things and things which have never been alive",
+              "indicators": [
+                {
+                  "code": "B4.1.1.2.2",
+                  "description": "Describe the physical appearance of different types of plants (trees, shrubs, climbing, creeping)",
+                  "core_competencies": [],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "Take learners out to observe different types of plants. Pictures and videos can also be used.",
+                    "Learners describe the physical features of different types of plants (in terms of their structure and size).",
+                    "Project: Learners create a plant album of different types of plants (shrubs, trees, climbing and creeping plants)."
+                  ],
+                  "nb_alerts": [],
+                  "projects": [
+                    "Learners create a plant album of different types of plants (shrubs, trees, climbing and creeping plants)."
+                  ]
+                },
+                {
+                  "code": "B4.1.1.2.3",
+                  "description": "Describe the physical features of mammals, reptiles, insects and amphibians",
+                  "core_competencies": [],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "Learners observe mammals, reptiles, insects and amphibians through videos and pictures (or relevant specimen such as frogs, lizards, cockroaches).",
+                    "Learners are guided to use think-pair-share to identify and discuss the animals they have observed.",
+                    "Learners describe the physical features of the animals stated in terms of their limbs, body covering, height, shape, size, where they live, how they move and what they eat.",
+                    "Learners, in a matching activity, use flashcards to match specific animals with their identified physical features."
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "code": "B4.1.2",
+          "name": "Materials",
+          "content_standards": [
+            {
+              "code": "B4.1.2.2",
+              "description": "Understand mixtures, their types, formation, uses and ways of separating them into their components",
+              "indicators": [
+                {
+                  "code": "B4.1.2.2.1",
+                  "description": "Identify a liquid-liquid mixture and describe how to separate its components",
+                  "core_competencies": [],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "Display different types of liquids for learners to observe, e.g. water, kerosene, cooking oil, milk, soft drinks, etc.",
+                    "Task learners to identify the liquids provided.",
+                    "In groups, learners mix liquids of the same kind, different kinds and then observe and record their findings, e.g., vinegar and water, palm oil and water, etc.",
+                    "Engage learners in discussion to describe the different types of liquid-liquid mixtures (those which are able to mix uniformly [miscible liquids] and those which are not able to mix uniformly [immiscible]).",
+                    "Project: Separation of a mixture of immiscible liquids. Learners investigate to separate a mixture of immiscible liquids such as cooking oil and water."
+                  ],
+                  "nb_alerts": [],
+                  "projects": [
+                    "Separation of a mixture of immiscible liquids: Learners investigate to separate a mixture of immiscible liquids such as cooking oil and water."
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "code": "B4.2",
+      "name": "Cycles",
+      "sub_strands": [
+        {
+          "code": "B4.2.1",
+          "name": "Earth Science",
+          "content_standards": [
+            {
+              "code": "B4.2.1.1",
+              "description": "Recognise that some events in our environment occur recurrently",
+              "indicators": [
+                {
+                  "code": "B4.2.1.1.1",
+                  "description": "Demonstrate understanding of cyclic movements in the environment",
+                  "core_competencies": [],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "Guide learners to build a pendulum (a ball hanging on a string) and let them observe the swinging motion.",
+                    "Learners observe the following movements: (1) the second hands on an analogue clock, (2) merry-go-round, (3) a swinging pendulum, (4) movement of their limbs during walking.",
+                    "Assist learners to come out with one thing that is common to all the movements.",
+                    "Project: Life Cycle of a Maize Plant. Learners investigate the life cycle of a maize plant and report on their findings."
+                  ],
+                  "nb_alerts": [],
+                  "projects": [
+                    "Life Cycle of a Maize Plant: Learners investigate the life cycle of a maize plant and report on their findings."
+                  ]
+                }
+              ]
+            },
+            {
+              "code": "B4.2.1.2",
+              "description": "Recognise the relationship between the earth and the sun",
+              "indicators": [
+                {
+                  "code": "B4.2.1.2.1",
+                  "description": "Identify the objects in the sky during day and night",
+                  "core_competencies": [],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "Ask learners to step outside the classroom and: (a) name the objects in the daytime sky; (b) identify the objects in the night time sky; (c) identify the differences and similarities in day and night sky; (d) answer the question: what happens to the sky in a 24-hour cycle?",
+                    "Learners draw Venn diagrams (2 circles then another circle overlapping the two) and put in them the things they see in the night sky, day sky and then in both skies and display their work on the classroom walls.",
+                    "Learners write about the importance of the things they see in the skies."
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                }
+              ]
+            },
+            {
+              "code": "B4.2.1.3",
+              "description": "Show understanding of the roles of condensation, evaporation, transpiration and precipitation in the hydrological (water) cycle",
+              "indicators": [
+                {
+                  "code": "B4.2.1.3.1",
+                  "description": "Demonstrate the process of evapotranspiration",
+                  "core_competencies": [],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "Learners are guided to breathe out or blow air onto a transparent surface, e.g. a glass or plastic bottle and share their observations.",
+                    "Explain to learners that just as humans release water vapour when they respire, so do plants when they transpire.",
+                    "Put learners into groups and give each group a young potted plant, plastic wrap bag and a rubber band to undertake the following activities: (1) Let learners examine the surface of the leaves of the plants and mop off any water droplets on the leaves. (2) Tie the plastic wrap bag around the plant up to the stem and leave it for an hour. (3) Observe both plant and plastic wrap surfaces. (4) Let learners report on what happens."
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                }
+              ]
+            },
+            {
+              "code": "B4.2.1.5",
+              "description": "Recognise water and air as important natural resources",
+              "indicators": [
+                {
+                  "code": "B4.2.1.5.1",
+                  "description": "Demonstrate ways of making water safe for use",
+                  "core_competencies": [],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "Learners identify the sources of water in the community.",
+                    "Learners discuss qualities of good drinking water.",
+                    "Provide learners with samples of water from the following sources: rivers, wells, lagoons, boreholes, ponds and standpipe, etc.",
+                    "Learners brainstorm on how to make water safe for use.",
+                    "Learners, in groups, demonstrate the different ways of making water safe. For example, filtering, boiling, addition of iodine tablets, use of chlorine, use of water filters, addition of alum, etc.",
+                    "Learners discuss the dangers of drinking unsafe water."
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "code": "B4.2.2",
+          "name": "Life Cycles of Organisms",
+          "content_standards": [
+            {
+              "code": "B4.2.2.1",
+              "description": "Demonstrate understanding of the life cycle of plants",
+              "indicators": [
+                {
+                  "code": "B4.2.2.1.1",
+                  "description": "Observe, identify and give functions of the parts of a plant",
+                  "core_competencies": [],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "Learners, in groups, uproot young plants from the school surroundings for a class activity.",
+                    "Learners observe, identify and give functions of parts of the plants (roots, stem, leaves and flower).",
+                    "Learners draw annotated diagrams of the plants and display them in class.",
+                    "Learners relate the functions of the parts to their positions on the plant."
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                },
+                {
+                  "code": "B4.2.2.1.2",
+                  "description": "Examine some common seeds and how they germinate",
+                  "core_competencies": [],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "Review learners' knowledge that seeds can germinate with or without soil. This activity will take some days.",
+                    "Learners will work with beans or maize seeds.",
+                    "Learners first observe the dry seed coat, then when it absorbs water to swell, rupturing of seed coat, sprouting of the root, sprouting of the stem and seed leaves, and the elongation of the root and stem.",
+                    "Learners follow the process and write reports."
+                  ],
+                  "nb_alerts": [
+                    "It is a repeat of the B3 activity but this time, the focus is on the process of germination.",
+                    "Report should include diagrams of each stage of germination."
+                  ],
+                  "projects": []
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "code": "B4.3",
+      "name": "Systems",
+      "sub_strands": [
+        {
+          "code": "B4.3.1",
+          "name": "The Human Body Systems",
+          "content_standards": [
+            {
+              "code": "B4.3.1.1",
+              "description": "Recognise that different parts of the human body work interdependently to perform a specific function",
+              "indicators": [
+                {
+                  "code": "B4.3.1.1.1",
+                  "description": "Know the organs of the digestive system and their functions",
+                  "core_competencies": [],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "Show videos, pictures and models of the digestive system.",
+                    "Learners keenly observe the organs of the digestive system.",
+                    "Explain to learners the functions of the various organs in the digestive system.",
+                    "Draw a diagram of the digestive system and cut out the various parts of the system into flash cards.",
+                    "Learners randomly pick the parts of the digestive system on flashcards.",
+                    "Learners build the digestive system by arranging the parts in an orderly manner as they appear in the digestive system.",
+                    "Engage learners in an activity to role-play the various parts of the digestive system and their functions, with the aid of flashcards."
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "code": "B4.3.2",
+          "name": "The Solar System",
+          "content_standards": [
+            {
+              "code": "B4.3.2.1",
+              "description": "Show an understanding of the orderliness of the sun, planets and satellites in the solar system, as well as the important role of the sun in the existence of the solar system",
+              "indicators": [
+                {
+                  "code": "B4.3.2.1.1",
+                  "description": "Explain that the sun is at the centre of the solar system",
+                  "core_competencies": [],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "Present learners with a chart, model or video showing the solar system.",
+                    "Draw the solar system, using different colours to illustrate the different bodies.",
+                    "Guide learners to role-play the stars, planets and satellites in the solar system (different learners assume and role-play the sun, the earth and other planets in the solar system).",
+                    "Present the chart of the solar system and help learners identify the sun as being at the centre of the solar system.",
+                    "Learners are guided to identify the benefits of the sun to the solar system.",
+                    "Project: Learners mould stars, planets and satellites in the solar system."
+                  ],
+                  "nb_alerts": [],
+                  "projects": [
+                    "Learners mould stars, planets and satellites in the solar system."
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "code": "B4.3.3",
+          "name": "Ecosystem",
+          "content_standards": [
+            {
+              "code": "B4.3.3.1",
+              "description": "Show understanding and appreciation of the interactions and interdependencies of organisms in an ecosystem",
+              "indicators": [
+                {
+                  "code": "B4.3.3.1.1",
+                  "description": "Explain the concept of ecosystem",
+                  "core_competencies": [],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "Learners role-play a typical family setup, showing how everyone is interdependent.",
+                    "Learners identify the role of each member of their family, e.g. father, mother, siblings. The key lesson is to understand that everybody in the group is important and depend on one another.",
+                    "Teacher mentions a habitat and the learners mention which plants, animals, and other organisms live there (use games).",
+                    "Show pictures and videos of forest settings having trees, grass, a stream, soil, fishes, rodents, frogs, etc. to explain to learners what an ecosystem looks like.",
+                    "Learners discuss the importance of every element/member of a given ecosystem, e.g. frogs, weeds, soil and fish in a pond.",
+                    "Brainstorm with learners to come out with responses to what happens when a member of the system is removed.",
+                    "Assist learners to realise that it causes imbalance in the ecosystem. Relate the concept to everyday life, e.g. the destruction of the forest through galamsey and the felling of trees bring about imbalances in the environment.",
+                    "Learners cite examples of ecosystems in their community and suggest ways of preserving them."
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "code": "B4.4",
+      "name": "Forces and Energy",
+      "sub_strands": [
+        {
+          "code": "B4.4.1",
+          "name": "Sources and Forms of Energy",
+          "content_standards": [
+            {
+              "code": "B4.4.1.1",
+              "description": "Demonstrate understanding of the concept of energy, its various forms, sources and how to transform and conserve it",
+              "indicators": [
+                {
+                  "code": "B4.4.1.1.1",
+                  "description": "Identify the effect of heat on the change of state of substances",
+                  "core_competencies": [],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "Guide learners through simple activities to identify effects of heat on substances (use liquids and solids, e.g. water, shea butter, candles, etc.).",
+                    "Learners demonstrate evaporation by boiling water and discuss their experiences.",
+                    "Elaborate on learners' ideas to explain how the escaping vapour can be changed into water (through the loss of heat)."
+                  ],
+                  "nb_alerts": [
+                    "Let learners measure the quantity of the water before and after boiling to show the effect of heat on water."
+                  ],
+                  "projects": []
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "code": "B4.4.2",
+          "name": "Electricity and Electronics",
+          "content_standards": [
+            {
+              "code": "B4.4.2.1",
+              "description": "Demonstrate knowledge of generation of electricity, its transmission and transformation into other forms",
+              "indicators": [
+                {
+                  "code": "B4.4.2.1.1",
+                  "description": "Identify the uses of electricity",
+                  "core_competencies": [],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "Begin by asking learners what they use to iron their school uniforms.",
+                    "Use simple activities to demonstrate uses of electricity (e.g. providing light, powering TVs, mobile phones, cooking, heating water, etc.).",
+                    "Learners draw things in the home and at school that use electricity.",
+                    "Project: Electricity Generation. Learners, in groups, generate electricity from fruit cells (orange, lime, tomatoes, potatoes and apple) and fuel cells, e.g. water."
+                  ],
+                  "nb_alerts": [],
+                  "projects": [
+                    "Electricity Generation: Learners, in groups, generate electricity from fruit cells (orange, lime, tomatoes, potatoes and apple) and fuel cells, e.g. water."
+                  ]
+                },
+                {
+                  "code": "B4.4.2.1.2",
+                  "description": "Describe ways of conserving electricity",
+                  "core_competencies": [],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "Learners explain why their parents put off the lights, television and other electrical appliances when leaving the house in the morning.",
+                    "Discuss with learners what happens when electrical gadgets such as heaters and pressing irons are left on when leaving the house.",
+                    "Learners work in groups to discuss activities that contribute to wastage of electricity.",
+                    "Based on their responses, facilitate a discussion on ways of conserving electricity.",
+                    "Learners present their ideas to class for discussion.",
+                    "Project: Monitoring electricity consumption in the home and at school. Learners record the amount of electricity consumed in their homes or at school over a period of three (3) months and report on their findings."
+                  ],
+                  "nb_alerts": [],
+                  "projects": [
+                    "Monitoring electricity consumption in the home and at school: Learners record the amount of electricity consumed in their homes or at school over a period of three (3) months and report on their findings."
+                  ]
+                }
+              ]
+            },
+            {
+              "code": "B4.4.2.2",
+              "description": "Know the functions and assemblage of basic electronics components",
+              "indicators": [
+                {
+                  "code": "B4.4.2.2.1",
+                  "description": "Identify the basic components of electronic circuits",
+                  "core_competencies": [],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "Learners are put into groups and each group is provided with connecting wires, batteries (dry cells), switches and LEDs (of different colours).",
+                    "Learners are assisted to identify the various components provided.",
+                    "Learners observe a demonstration on how to connect the components to light the LED.",
+                    "Learners are guided to connect the components to make the LED produce light.",
+                    "Engage learners to discuss the use of each component.",
+                    "Learners draw the circuits they have connected.",
+                    "Learners suggest other materials that can be used in the absence of the connecting wire.",
+                    "Learners act as electrons flowing in a circuit through the classroom. Learners act out the role of various components (resistor, capacitor, etc.) in the circuit."
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "code": "B4.4.3",
+          "name": "Forces and Movement",
+          "content_standards": [
+            {
+              "code": "B4.4.3.1",
+              "description": "Know that movement is caused by applied forces due to the release of stored energy",
+              "indicators": [
+                {
+                  "code": "B4.4.3.1.1",
+                  "description": "Demonstrate understanding of elastic and compressional forces and their everyday applications",
+                  "core_competencies": [],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "Learners bring catapults, rubber bands, springs and bicycle pumps to class.",
+                    "Guide learners to demonstrate different effects of forces, e.g. by kicking a ball in different directions, pushing a table, crumpling a piece of paper or stopping a moving toy.",
+                    "Engage learners in activities to demonstrate elastic and compression forces using the materials brought to class.",
+                    "Learners to discuss how elastic and compressional forces are applied in everyday life."
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "code": "B4.5",
+      "name": "Humans and the Environment",
+      "sub_strands": [
+        {
+          "code": "B4.5.1",
+          "name": "Personal Hygiene and Sanitation",
+          "content_standards": [
+            {
+              "code": "B4.5.1.1",
+              "description": "Recognise the importance of personal hygiene",
+              "indicators": [
+                {
+                  "code": "B4.5.1.1.1",
+                  "description": "Know how to care for one's self and the environment",
+                  "core_competencies": [],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "Learners brainstorm in groups and share ideas with the whole class on what they do to maintain personal hygiene.",
+                    "Learners write their ideas on flashcards (ideas may include bathing twice daily, cleaning the teeth, cutting their finger nails, washing their towels, sweeping their classrooms, etc.).",
+                    "Brainstorm with learners on what will happen if they do not take good care of their bodies.",
+                    "Learners are assigned to investigate materials that can be used to enhance personal hygiene (to brush the teeth, clean the armpit or bath)."
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                },
+                {
+                  "code": "B4.5.1.1.2",
+                  "description": "Describe ways of sustaining the environment through waste management",
+                  "core_competencies": [],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "Learners watch pictures and videos on how to sustain the environment, including separating waste.",
+                    "Engage learners in groups to mention the types of waste they produce in the home and at school, e.g. paper, rubber, bottles, etc.",
+                    "Write learners' ideas on the board and let them brainstorm on what will happen if the wastes they produce are not separated.",
+                    "Evaluate learners by asking them to perform individual tasks, e.g. by writing down four practical ways of sustaining the environment.",
+                    "Project: Design Litterbins to hold different forms of waste. Learners make or mould litterbins and other equipment from suitable materials for holding different types of waste."
+                  ],
+                  "nb_alerts": [],
+                  "projects": [
+                    "Design Litterbins to hold different forms of waste: Learners make or mould litterbins and other equipment from suitable materials for holding different types of waste."
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "code": "B4.5.2",
+          "name": "Diseases",
+          "content_standards": [
+            {
+              "code": "B4.5.2.1",
+              "description": "Know common diseases of humans; causes, symptoms, effects and prevention",
+              "indicators": [
+                {
+                  "code": "B4.5.2.1.1",
+                  "description": "Identify causes, symptoms and prevention of measles",
+                  "core_competencies": [],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "Learners watch pictures, videos or charts on causes, symptoms and prevention of measles or invite a health personnel or School Health Education Programme (SHEP) coordinator to give a talk on measles.",
+                    "In pairs, learners answer the following questions based on the pictures and videos: (1) What causes measles? (2) What are the symptoms of measles? (3) What should be done if someone is exposed to measles? (4) What are the ways of preventing the spread of measles?",
+                    "Project: Learners develop concept maps to show the causes, symptoms and prevention of measles. Learners develop posters to talk about how they can prevent measles."
+                  ],
+                  "nb_alerts": [],
+                  "projects": [
+                    "Learners develop concept maps to show the causes, symptoms and prevention of measles, and develop posters on how to prevent measles."
+                  ]
+                },
+                {
+                  "code": "B4.5.2.1.2",
+                  "description": "Demonstrate understanding of the causes, symptoms and prevention of food-borne diseases",
+                  "core_competencies": [],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "Learners watch pictures and videos on causes, symptoms and prevention of food-borne diseases.",
+                    "Invite a health personnel, SHEP coordinator or personnel from the Food and Drugs Authority (FDA) to give a talk on food-borne diseases.",
+                    "In pairs, let learners respond to the following questions: (1) What causes food-borne diseases? (2) What are the symptoms of food-borne diseases? (3) What should be done if someone contracts a food-borne disease?",
+                    "In pairs, learners give examples of food-borne diseases in their localities, i.e. cholera, diarrhoea, typhoid fever, etc.",
+                    "Learners predict what will happen when someone contracts a food-borne disease.",
+                    "Evaluate learners by asking them to prepare posters on the prevention and control of food-borne diseases."
+                  ],
+                  "nb_alerts": [],
+                  "projects": [
+                    "Prepare posters on the prevention and control of food-borne diseases."
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "code": "B4.5.4",
+          "name": "Climate Change",
+          "content_standards": [
+            {
+              "code": "B4.5.4.1",
+              "description": "Know that climate change is one of the most important environmental issues facing the world today",
+              "indicators": [
+                {
+                  "code": "B4.5.4.1.1",
+                  "description": "Explain that burning is one of the causes of climate change",
+                  "core_competencies": [],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "Learners watch pictures and videos or charts showing burning of fossil fuel and changing weather pattern.",
+                    "Narrate to learners a story of a bush fire and the effect it has on humans, animals and property.",
+                    "Learners, in groups discuss what happens when burning occurs.",
+                    "Learners present their ideas, i.e. burning brings out smoke, makes air dirty or unclean, etc.",
+                    "Brainstorm with learners on what will happen if there is continuous burning of vegetation and waste.",
+                    "Evaluate learners by asking them to design posters on the effect of burning on climate change."
+                  ],
+                  "nb_alerts": [],
+                  "projects": [
+                    "Design posters on the effect of burning on climate change."
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

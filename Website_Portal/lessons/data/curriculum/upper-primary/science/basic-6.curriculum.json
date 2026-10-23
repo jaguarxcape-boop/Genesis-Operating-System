@@ -1,0 +1,351 @@
+{
+  "subject": "Science",
+  "level": "Basic 6",
+  "country": "Ghana",
+  "curriculum_framework": "NaCCA 2019",
+  "strands": [
+    {
+      "code": "B6.1",
+      "name": "Diversity of Matter",
+      "sub_strands": [
+        {
+          "code": "B6.1.1",
+          "name": "Living and Non-Living Things",
+          "content_standards": [
+            {
+              "code": "B6.1.1.1",
+              "description": "Show understanding of the physical features and life processes of living things and use this understanding to classify them",
+              "indicators": [
+                {
+                  "code": "B6.1.1.1.1",
+                  "description": "Classify plants based on their root system",
+                  "core_competencies": [],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "Review previous lesson on parts of a plant with learners (stem, root, leaves and flowers).",
+                    "Learners uproot young plants (e.g. grass, beans, mango, cassava and sweet potato) and bring to class.",
+                    "Learners are shown pictures of the root systems of different plants.",
+                    "Learners observe and identify the similarities and differences between the roots of the various plants.",
+                    "Task learners to put the plants into two main groups based on the similarities in their root systems.",
+                    "Learners give reasons for their classifications.",
+                    "Build the vocabulary of learners by explaining to them the two main root systems of plants, namely; tap roots and fibrous roots.",
+                    "Learners to mould tap root and fibrous root using blu tack and display for discussion."
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "code": "B6.1.2",
+          "name": "Materials",
+          "content_standards": [
+            {
+              "code": "B6.1.2.1",
+              "description": "Recognise materials as important resources for providing human needs",
+              "indicators": [
+                {
+                  "code": "B6.1.2.1.1",
+                  "description": "Know the general properties of metals such as lustre, malleability, conductivity and ductility",
+                  "core_competencies": [],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "Learners, in groups, gather different objects such as ruler, erasers, exercise books, comb, plastic bowls, connecting wires, cups, plates, cooking pans, roofing sheets, iron nails, pins, etc.",
+                    "Learners classify the various materials as metals or non-metals based on the following properties: lustre, malleability, conductivity and ductility.",
+                    "Learners give reasons for their classification.",
+                    "Relate the lesson to everyday activities that involve the use of metals.",
+                    "Given a piece of aluminium foil and a drinking straw, learners describe how they will use conductivity to classify them as metals or non-metals.",
+                    "Learners design and make simple machines with metals."
+                  ],
+                  "nb_alerts": [],
+                  "projects": [
+                    "Learners design and make simple machines with metals."
+                  ]
+                },
+                {
+                  "code": "B6.1.2.1.2",
+                  "description": "Investigate the uses of metals in everyday life and link the uses to their properties",
+                  "core_competencies": [],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "Display different objects made from metals.",
+                    "Engage learners in groups to write names of the objects and present their answers in class.",
+                    "Learners, through discussion, come out with uses of metals by observing the objects displayed in class or from a video (these include farm tools, jewellery, ornaments, cars, bridges, metallic spoons).",
+                    "Link the use of the metal to its property, e.g. copper is used to make wires because it conducts electricity, aluminium is used to make roofing sheets because it is malleable.",
+                    "Relate the lesson to everyday life to promote curiosity."
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                }
+              ]
+            },
+            {
+              "code": "B6.1.2.2",
+              "description": "Understand mixtures, the types, formation, uses and ways of separating them into their components",
+              "indicators": [
+                {
+                  "code": "B6.1.2.2.1",
+                  "description": "Examine some uses of mixtures in everyday life",
+                  "core_competencies": [],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "Review previous lesson on mixtures with learners.",
+                    "Learners watch videos and pictures of different types of mixtures.",
+                    "Provide samples of materials and guide learners to produce mixtures such as salt solution, sugar solution, concrete, sand and water.",
+                    "In groups, learners investigate the daily uses and applications of mixtures, e.g. salt solution, sugar solution, concrete, gari and beans.",
+                    "Engage learners to write the names of the components of the mixtures stated.",
+                    "Learners mention other examples of mixtures and their daily uses."
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "code": "B6.2",
+      "name": "Cycles",
+      "sub_strands": [
+        {
+          "code": "B6.2.1",
+          "name": "Earth Science",
+          "content_standards": [
+            {
+              "code": "B6.2.1.1",
+              "description": "Recognise the relationship between the earth and the sun",
+              "indicators": [
+                {
+                  "code": "B6.2.1.1.1",
+                  "description": "Describe the relative sizes of the earth and sun and their importance",
+                  "core_competencies": [],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "Prior to the lesson, task learners to investigate the relative size of the sun in relation to its function in the solar system.",
+                    "Each group presents a report in class for discussion.",
+                    "Learners answer the following questions: (1) Which is bigger, the sun or the earth? (2) Which of the two bodies move, the sun or the earth?",
+                    "Evaluate learners by asking: 'If the earth was bigger than the sun, how would that affect the length of day and night?'"
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                }
+              ]
+            },
+            {
+              "code": "B6.2.1.2",
+              "description": "Show understanding of the roles of condensation, evaporation, transpiration and precipitation in the hydrological (water) cycle",
+              "indicators": [
+                {
+                  "code": "B6.2.1.2.1",
+                  "description": "Explain how rain falls from clouds",
+                  "core_competencies": [],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "Review formation of clouds with learners.",
+                    "Lead learners to explain the terms: evaporation, condensation, dew point, ice, cloud, gravity and precipitation.",
+                    "Learners, in an activity, design a model showing the formation of raindrops around tiny spots of dust or smoke and falling from high parts of a cloud.",
+                    "Explain that not all clouds result in rainfall."
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                }
+              ]
+            },
+            {
+              "code": "B6.2.1.3",
+              "description": "Demonstrate understanding of how carbon and nitrogen are cycled in nature",
+              "indicators": [
+                {
+                  "code": "B6.2.1.3.1",
+                  "description": "Know the functions of carbon within the environment",
+                  "core_competencies": [],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "Review previous lesson on the functions of carbon dioxide with learners.",
+                    "Learners are assisted to discuss the following questions: (1) materials in the environment that contain carbon; (2) the role of carbon in those materials.",
+                    "Learners use role-play to understand the function of carbon within the environment, e.g. the function of carbon in relation to pencils, charcoal, food and carbon dioxide."
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                }
+              ]
+            },
+            {
+              "code": "B6.2.1.4",
+              "description": "Recognise water and air as important natural resources",
+              "indicators": [
+                {
+                  "code": "B6.2.1.4.1",
+                  "description": "Investigate ways of conserving water in the home, school and community",
+                  "core_competencies": [],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "Discuss qualities of good drinking water and ways of making water safe for use with learners, e.g. sedimentation, boiling, filtration, adding alum, etc.",
+                    "Learners identify activities in the home that require the use of water.",
+                    "Learners write various activities which portray the right use of water in the home and other activities that show the wastage of water.",
+                    "Discuss ways of using water wisely and efficiently in the home and community with learners.",
+                    "Learners create a flyer or posters on water conservation with cut-out pictures and phrases on how to conserve water."
+                  ],
+                  "nb_alerts": [],
+                  "projects": [
+                    "Learners create a flyer or posters on water conservation with cut-out pictures and phrases on how to conserve water."
+                  ]
+                },
+                {
+                  "code": "B6.2.1.4.2",
+                  "description": "Demonstrate that air supports burning",
+                  "core_competencies": [],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "Review composition of air and the uses of the components.",
+                    "Learners, in groups, use simple experiments to show that air supports burning, using a lighted candle and a glass jar (or an improvised jar)."
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "code": "B6.2.2",
+          "name": "Life Cycles of Organisms",
+          "content_standards": [
+            {
+              "code": "B6.2.2.1",
+              "description": "Demonstrate understanding of the life cycle of a plant",
+              "indicators": [
+                {
+                  "code": "B6.2.2.1.1",
+                  "description": "Know the materials needed for the survival of plants in the environment (water, carbon dioxide, oxygen, sunlight)",
+                  "core_competencies": [],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "Review previous lesson on composition and uses of air.",
+                    "Prior to the lesson, learners investigate the materials required for plant survival.",
+                    "Learners present their findings on the materials required for plant survival.",
+                    "Using annotated diagrams, learners show sources and point of entry of the essential materials into the plants.",
+                    "Learners are guided to conduct an experiment to show the effect of water on plants' survival.",
+                    "Learners are assigned to find out the specific functions of oxygen, carbon dioxide, sunlight and water in the survival of plants."
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                },
+                {
+                  "code": "B6.2.2.1.2",
+                  "description": "Observe the life cycle of a plant (okra or maize plant)",
+                  "core_competencies": [],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "Guide learners to plant viable maize and okra seeds and care for them until they bear fruits.",
+                    "Learners observe the growing plants weekly and record the changes that take place until other viable seeds are produced.",
+                    "Learners write a report based on their observations."
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "code": "B6.3",
+      "name": "Systems",
+      "sub_strands": [
+        {
+          "code": "B6.3.1",
+          "name": "The Human Body Systems",
+          "content_standards": [
+            {
+              "code": "B6.3.1.1",
+              "description": "Recognise that different parts of the human body work interdependently to perform a specific function",
+              "indicators": [
+                {
+                  "code": "B6.3.1.1.1",
+                  "description": "Explain the functions of organs in the excretory system of humans",
+                  "core_competencies": [],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "Engage learners to review the functions of some human organs.",
+                    "Learners explain the need for activities such as breathing, urinating and sweating.",
+                    "With the aid of videos, charts or models, assist learners to identify the organs of the excretory system of humans (kidneys, lungs, skin, liver).",
+                    "Learners, in an activity, match the parts of the excretory system with their excretory products.",
+                    "Build vocabulary of learners by explaining key biological terms such as urea, kidney, lungs and excretion.",
+                    "Learners are provided with materials such as blu tack or clay to mould the kidney of humans."
+                  ],
+                  "nb_alerts": [
+                    "The lesson should mainly focus on the kidneys, lungs, skin, and their excretory products."
+                  ],
+                  "projects": []
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "code": "B6.3.2",
+          "name": "The Solar System",
+          "content_standards": [
+            {
+              "code": "B6.3.2.1",
+              "description": "Show understanding of the motion of bodies in the solar system",
+              "indicators": [
+                {
+                  "code": "B6.3.2.1.1",
+                  "description": "Explain the difference between a star, a planet and a satellite",
+                  "core_competencies": [],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "Show videos, models or pictures of the solar system and engage learners to identify the planets in the system.",
+                    "Draw the solar system on the board, using different colours to illustrate the different bodies.",
+                    "Learners tell what they see when they view the sky during the night and during day time.",
+                    "Based on their answers, use the chart to explain that a star is a heavenly body that produces its own light and is stationary (does not move).",
+                    "Using the solar system as an example, guide learners to understand that a planet is a body that moves around a star (e.g. the earth and the other planets move around the sun).",
+                    "Similarly, explain to learners that a satellite is a smaller body that moves around a bigger one, e.g. the moon is a satellite of the earth.",
+                    "Engage learners in a game that mimics the solar system (e.g. place a chair at the centre of the football field with one learner to represent the sun. Now ask 8 learners to go around the chair in circles to represent the planets)."
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "code": "B6.3.3",
+          "name": "Ecosystem",
+          "content_standards": [
+            {
+              "code": "B6.3.3.1",
+              "description": "Show understanding of ecosystems, interdependency of organisms in an ecosystem and appreciate the interactions",
+              "indicators": [
+                {
+                  "code": "B6.3.3.1.1",
+                  "description": "Investigate various interactions in an ecosystem and the effect on humans",
+                  "core_competencies": [],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "Show learners pictures of different ecosystems.",
+                    "Learners observe different ecosystems in the field such as a small bush or pond.",
+                    "Engage learners to brainstorm to come out with possible interactions that occur in the given ecosystem.",
+                    "Learners work in groups to draw or design different ecosystems in the classroom.",
+                    "Learners observe each of the ecosystems and identify some possible interactions that can take place within each ecosystem they have designed.",
+                    "Guide learners to discuss the effects of interactions (hunting, farming and predation) on humans and other living things within a given ecosystem."
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

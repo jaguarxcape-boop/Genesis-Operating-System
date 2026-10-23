@@ -14,10 +14,12 @@ import {
   Edit3,
   ArrowRight,
   ArrowLeft,
+  RotateCcw,
   GraduationCap,
 } from 'lucide-react';
 import { fetchCurriculumCatalog, fetchCurriculumTree, generateLearnerNotesIndicators, generateIndicatorBasedLessonIndicators } from '../../../api/staff/lessons';
 import { generateLearnerNotesIndicatorsPublic, generateIndicatorBasedLessonIndicatorsPublic } from '../../../api/public/lessons';
+import { playSound } from '../../../utils/soundEngine';
 import './CurriculumSelector.css';
 
 const DRAFT_STORAGE_KEY = 'genesis_learner_plan_draft';
@@ -36,7 +38,10 @@ function SelectionList({ id, options, value, onChange, ariaLabel, className = ''
             type="button"
             className={`wizard-choice-option${selected ? ' is-selected' : ''}`}
             aria-pressed={selected}
-            onClick={() => onChange(option.value)}
+            onClick={() => {
+              playSound('select');
+              onChange(option.value);
+            }}
           >
             <span className="wizard-choice-option-copy">
               <span className="wizard-choice-option-label">{option.label}</span>
@@ -107,7 +112,7 @@ const loadSavedDraft = () => {
 
 // Step metadata for the progress bar
 const LESSON_PLAN_STEPS = [
-  { id: 1, label: 'Plan Type' },
+  { id: 1, label: 'Material Type' },
   { id: 2, label: 'Class & Subject' },
   { id: 3, label: 'Academic Week' },
   { id: 4, label: 'Topic' },
@@ -118,7 +123,7 @@ const LESSON_PLAN_STEPS = [
 ];
 
 const LEARNER_NOTES_STEPS = [
-  { id: 1, label: 'Plan Type' },
+  { id: 1, label: 'Material Type' },
   { id: 2, label: 'Class & Subject' },
   { id: 4, label: 'Topic' },
   { id: 5, label: 'Indicators' },
@@ -160,6 +165,8 @@ export default function CurriculumSelector({
     }
     return (restoredStep >= 1 && restoredStep <= 8) ? restoredStep : 1;
   });
+  const [stepDirection, setStepDirection] = useState('forward');
+  const activeStepRef = useRef(activeStep);
 
   const [catalog, setCatalog] = useState(null);
   const [selectedSubject, setSelectedSubject] = useState(initialDraft?.selectedSubject || '');
@@ -182,6 +189,7 @@ export default function CurriculumSelector({
       : (initialDraft?.selectedIndicatorCode ? [initialDraft.selectedIndicatorCode] : [])
   ));
   const [mobileIndicatorsExpanded, setMobileIndicatorsExpanded] = useState(true);
+  const [collapsedStandardCodes, setCollapsedStandardCodes] = useState({});
 
   // Lesson Configuration State
   const initialWeekStart = initialDraft?.dateRangeStart || defaultWeekDates.start;
@@ -225,6 +233,9 @@ export default function CurriculumSelector({
 
   const [isEditingObjective, setIsEditingObjective] = useState(false);
   const [objectiveApplied, setObjectiveApplied] = useState(Boolean(initialDraft?.performanceIndicatorsApproved));
+  const [performanceIndicatorsExpanded, setPerformanceIndicatorsExpanded] = useState(
+    Boolean(initialDraft?.approvedPerformanceIndicators?.length)
+  );
   const isLearnerNotes = docType === 'learner_notes';
   const visibleSteps = isLearnerNotes ? LEARNER_NOTES_STEPS : LESSON_PLAN_STEPS;
   const progressStepIndex = Math.max(0, visibleSteps.findIndex((step) => step.id === activeStep));
@@ -252,14 +263,68 @@ export default function CurriculumSelector({
     const targetStep = isLearnerNotes
       ? ({ 3: 4, 6: 8, 7: 8 }[step] || step)
       : step;
+    setStepDirection(targetStep < activeStepRef.current ? 'backward' : 'forward');
+    activeStepRef.current = targetStep;
     setActiveStep(targetStep);
+    playSound('navigate');
     // Allow React to paint the new step before scrolling
     requestAnimationFrame(() => {
       if (wizardTopRef.current) {
-        wizardTopRef.current.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        const reduceMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+        wizardTopRef.current.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'start' });
       }
     });
   }, [isLearnerNotes]);
+
+  const handleResetForm = () => {
+    if (isGenerating || isDraftingPerformanceIndicators) return;
+    const confirmed = window.confirm('Start a new form? This clears the selections and entries in your current draft.');
+    if (!confirmed) return;
+
+    const week = getCurrentWeekDates();
+    activeStepRef.current = 1;
+    setActiveStep(1);
+    setStepDirection('backward');
+    setSelectedSubject('');
+    setSelectedLevel('');
+    setIsChangingLevel(false);
+    setSelectedStrandCode('');
+    setExpandedStrandCode('');
+    setSelectedSubStrandCode('');
+    setSelectedContentStandardCode('');
+    setSelectedIndicatorCode('');
+    setSelectedIndicatorCodes([]);
+    setMobileIndicatorsExpanded(true);
+    setWeekNumber(getCalendarWeekNumber(week.start));
+    setTerm('');
+    setClassStream('');
+    setDateRangeStart(week.start);
+    setDateRangeEnd(week.end);
+    setLessonCountMode('ai_decide');
+    setRequestedLessonCount(3);
+    setTeachingDays([]);
+    setLessonNumber(1);
+    setTotalLessons(1);
+    setExemplarScope('single');
+    setTargetPerformanceIndicator('');
+    setIsDraftingPerformanceIndicators(false);
+    setPerformanceIndicatorError('');
+    setPerformanceIndicatorRetryAfter(null);
+    setPerformanceIndicatorRateLimited(false);
+    setDurationMinutes(60);
+    setClassSize(35);
+    setTeacherNotes('');
+    setDocType(initialDocType || 'lesson_plan');
+    setIsEditingObjective(false);
+    setObjectiveApplied(false);
+    if (onClearError) onClearError();
+    try {
+      sessionStorage.removeItem(DRAFT_STORAGE_KEY);
+    } catch {
+      // Keep reset usable when browser storage is unavailable.
+    }
+    wizardTopRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  };
 
   // Auto-focus primary field when step changes
   useEffect(() => {
@@ -554,24 +619,160 @@ export default function CurriculumSelector({
     (currentSubStrand?.content_standards || [])
       .reduce((count, standard) => count + (standard.indicators || []).length, 0)
   ), [currentSubStrand]);
-  const indicatorGroups = (currentSubStrand?.content_standards || []).map((standard) => (
-    <section className="weekly-content-standard" key={standard.code}>
-      <h3>{standard.code}: {standard.description}</h3>
-      {(standard.indicators || []).map((indicator) => (
-        <label key={indicator.code} className="weekly-indicator-option">
-          <input
-            type="checkbox"
-            checked={selectedIndicatorCodes.includes(indicator.code)}
-            onChange={() => handleIndicatorToggle(indicator.code)}
-          />
-          <span className="weekly-indicator-copy">
-            <strong>{indicator.code}</strong>
-            <span>{indicator.description}</span>
-          </span>
-        </label>
-      ))}
-    </section>
-  ));
+  const getIndicatorPi = (code) => targetPerformanceIndicator ? (targetPerformanceIndicator.split('\n---\n').find((block) => block.startsWith(`[${code}]\n`))?.slice(`[${code}]\n`.length) || '') : '';
+  const setIndicatorPi = (code, value) => {
+    const blocks = targetPerformanceIndicator ? targetPerformanceIndicator.split('\n---\n') : [];
+    const existing = blocks.findIndex((block) => block.startsWith(`[${code}]\n`));
+    const newBlock = `[${code}]\n${value}`;
+    if (existing >= 0) {
+      blocks[existing] = newBlock;
+    } else {
+      blocks.push(newBlock);
+    }
+    setTargetPerformanceIndicator(blocks.filter((b) => b.trim()).join('\n---\n'));
+    setObjectiveApplied(false);
+  };
+  const hasIndicatorPi = (code) => {
+    const pi = getIndicatorPi(code);
+    return pi.split('\n').some((line) => line.trim().length > 0);
+  };
+  const toggleStandardCollapse = (code) => {
+    setCollapsedStandardCodes((prev) => ({
+      ...prev,
+      [code]: !prev[code],
+    }));
+  };
+
+  const handleExpandAllStandards = () => {
+    setCollapsedStandardCodes({});
+  };
+
+  const handleCollapseAllStandards = () => {
+    const allCollapsed = {};
+    (currentSubStrand?.content_standards || []).forEach((standard) => {
+      allCollapsed[standard.code] = true;
+    });
+    setCollapsedStandardCodes(allCollapsed);
+  };
+
+  const indicatorGroups = (currentSubStrand?.content_standards || []).map((standard) => {
+    const isCollapsed = Boolean(collapsedStandardCodes[standard.code]);
+    const isExpanded = !isCollapsed;
+    const standardIndicators = standard.indicators || [];
+    const selectedInStandard = standardIndicators.filter((ind) => selectedIndicatorCodes.includes(ind.code));
+    const selectedCount = selectedInStandard.length;
+    const hasCompletedAllSelected = selectedCount > 0 && selectedInStandard.every((ind) => hasIndicatorPi(ind.code));
+
+    return (
+      <section className={`weekly-content-standard${isExpanded ? ' is-expanded' : ' is-collapsed'}`} key={standard.code}>
+        <button
+          type="button"
+          className="content-standard-toggle-btn"
+          aria-expanded={isExpanded}
+          aria-controls={`standard-body-${standard.code}`}
+          onClick={() => toggleStandardCollapse(standard.code)}
+        >
+          <div className="content-standard-header-left">
+            <span className="content-standard-badge">{standard.code}</span>
+            <span className="content-standard-desc">{standard.description}</span>
+          </div>
+          <div className="content-standard-header-right">
+            {selectedCount > 0 ? (
+              <span className={`content-standard-count-pill ${hasCompletedAllSelected ? 'pill--ready' : 'pill--pending'}`}>
+                {hasCompletedAllSelected ? (
+                  <Check size={12} strokeWidth={2.8} />
+                ) : (
+                  <AlertCircle size={12} strokeWidth={2.4} />
+                )}
+                {selectedCount} selected
+              </span>
+            ) : (
+              <span className="content-standard-count-pill pill--neutral">
+                {standardIndicators.length} {standardIndicators.length === 1 ? 'indicator' : 'indicators'}
+              </span>
+            )}
+            <ChevronDown
+              size={18}
+              className={`content-standard-chevron${isExpanded ? ' is-open' : ''}`}
+              aria-hidden="true"
+            />
+          </div>
+        </button>
+
+        {isExpanded && (
+          <div className="content-standard-body" id={`standard-body-${standard.code}`}>
+            {standardIndicators.map((indicator) => {
+              const isChecked = selectedIndicatorCodes.includes(indicator.code);
+              const piValue = getIndicatorPi(indicator.code);
+              const hasPi = piValue.split('\n').some((line) => line.trim().length > 0);
+              return (
+                <div key={indicator.code} className="weekly-indicator-wrapper">
+                  <label className={`weekly-indicator-option${isChecked ? ' is-selected' : ''}`}>
+                    <input
+                      type="checkbox"
+                      checked={isChecked}
+                      onChange={() => handleIndicatorToggle(indicator.code)}
+                    />
+                    <span className="weekly-indicator-copy">
+                      <strong>{indicator.code}</strong>
+                      <span>{indicator.description}</span>
+                    </span>
+                    {isChecked ? (
+                      hasPi ? (
+                        <span className="weekly-indicator-check-badge" aria-label="Completed" title="Performance indicators entered">
+                          <Check size={15} strokeWidth={2.8} />
+                        </span>
+                      ) : (
+                        <span className="weekly-indicator-red-badge" aria-label="Needs performance indicators" title="Needs performance indicators from textbook">
+                          <AlertCircle size={15} strokeWidth={2.2} />
+                        </span>
+                      )
+                    ) : null}
+                  </label>
+                  {isChecked && (
+                    <div className="inline-pi-card">
+                      <div className="inline-pi-header">
+                        <div className="inline-pi-title-wrap">
+                          <BookOpen size={14} className="inline-pi-icon" />
+                          <span className="inline-pi-label">
+                            Performance indicators for <strong>{indicator.code}</strong>
+                          </span>
+                        </div>
+                        {hasPi ? (
+                          <span className="pi-completed-label-badge"><Check size={12} strokeWidth={2.8} /> Done</span>
+                        ) : (
+                          <span className="pi-required-mark-red"><AlertCircle size={12} strokeWidth={2.2} /> You can derive it from the sub-topics in your favorite textbook</span>
+                        )}
+                      </div>
+                      <textarea
+                        className={`inline-objective-input pi-textarea pi-textarea--inline ${!hasPi ? 'pi-textarea--required' : 'pi-textarea--done'}`}
+                        value={piValue}
+                        onChange={(event) => setIndicatorPi(indicator.code, event.target.value)}
+                        placeholder={`e.g.\nLearners can identify the parts of a plant.\nLearners can describe the functions of roots, stems, and leaves.`}
+                        rows={Math.max(2, piValue ? piValue.split('\n').length + 1 : 2)}
+                      />
+                      {!piValue.trim() && (
+                        <div className="inline-pi-helpers">
+                          <button
+                            type="button"
+                            className="btn-quick-template"
+                            onClick={() => setIndicatorPi(indicator.code, 'Learners can ')}
+                          >
+                            + Insert "Learners can..."
+                          </button>
+                          <span className="inline-pi-hint">Deduce what learners can do from your favorite textbook for this indicator.</span>
+                        </div>
+                      )}
+                    </div>
+                  )}
+                </div>
+              );
+            })}
+          </div>
+        )}
+      </section>
+    );
+  });
 
   const handleStrandChange = (value) => {
     setSelectedStrandCode(value);
@@ -580,6 +781,7 @@ export default function CurriculumSelector({
     setSelectedContentStandardCode('');
     setSelectedIndicatorCode('');
     setSelectedIndicatorCodes([]);
+    setCollapsedStandardCodes({});
     setTargetPerformanceIndicator('');
     setObjectiveApplied(false);
     setIsEditingObjective(false);
@@ -590,6 +792,7 @@ export default function CurriculumSelector({
   const handleSubStrandChange = (value) => {
     setSelectedSubStrandCode(value);
     setMobileIndicatorsExpanded(true);
+    setCollapsedStandardCodes({});
     setSelectedContentStandardCode('');
     const nextSubStrand = currentStrand?.sub_strands?.find((item) => item.code === value);
     const availableCodes = (nextSubStrand?.content_standards || [])
@@ -598,6 +801,9 @@ export default function CurriculumSelector({
     const codes = docType === 'lesson_plan' ? [] : availableCodes.slice(0, 1);
     setSelectedIndicatorCodes(codes);
     setSelectedIndicatorCode(codes[0] || '');
+    if (codes.length > 0) {
+      setPerformanceIndicatorsExpanded(true);
+    }
     setTargetPerformanceIndicator('');
     setObjectiveApplied(false);
     setIsEditingObjective(false);
@@ -619,11 +825,16 @@ export default function CurriculumSelector({
     }
     setSelectedIndicatorCodes(next);
     setSelectedIndicatorCode(nextPrimary);
+    if (next.length > 0) {
+      setPerformanceIndicatorsExpanded(true);
+    }
+    playSound('select');
     if (onClearError) onClearError();
   };
 
   const handleDocTypeChange = (nextType) => {
     setDocType(nextType);
+    playSound('select');
     if (nextType !== docType) {
       setTargetPerformanceIndicator('');
       setObjectiveApplied(false);
@@ -644,12 +855,14 @@ export default function CurriculumSelector({
     const indicators = targetPerformanceIndicator.split('\n').map((item) => item.trim()).filter(Boolean);
     if (!indicators.length || indicators.length > 5) {
       setPerformanceIndicatorError('Keep between 1 and 5 indicators, with one indicator per line.');
+      playSound('error');
       return;
     }
     setTargetPerformanceIndicator(indicators.join('\n'));
     setObjectiveApplied(true);
     setIsEditingObjective(false);
     setPerformanceIndicatorError('');
+    playSound('success');
   };
 
   const handleDraftPerformanceIndicators = async () => {
@@ -714,12 +927,15 @@ export default function CurriculumSelector({
             date_range: dateRangeStart && dateRangeEnd
               ? { start: dateRangeStart, end: dateRangeEnd }
               : null,
+            approved_performance_indicators: selectedIndicatorCodes.flatMap((code) =>
+              getIndicatorPi(code).split('\n').map((item) => item.trim()).filter(Boolean)
+            ),
           }
         : docType === 'coverage_plan' && isIndicatorBasedLesson
           ? {
               artifact_type: 'indicator_based_lesson',
               exemplar_scope: 'single',
-              approved_performance_indicators: targetPerformanceIndicator.split('\n').map((item) => item.trim()).filter(Boolean),
+              approved_performance_indicators: selectedIndicatorCodes.flatMap((code) => getIndicatorPi(code).split('\n').map((item) => item.trim()).filter(Boolean)),
             }
         : docType === 'coverage_plan'
           ? { artifact_type: 'coverage_plan', exemplar_scope: 'all' }
@@ -727,11 +943,17 @@ export default function CurriculumSelector({
             lesson_number: Number(lessonNumber) || 1,
             total_lessons: Number(totalLessons) || 1,
             exemplar_scope: exemplarScope,
-            approved_performance_indicators: targetPerformanceIndicator.split('\n').map((item) => item.trim()).filter(Boolean),
+            approved_performance_indicators: selectedIndicatorCodes.flatMap((code) => getIndicatorPi(code).split('\n').map((item) => item.trim()).filter(Boolean)),
           }),
       duration_minutes: Number(durationMinutes) || 60,
       class_size: Number(classSize) || 35,
-      teacher_notes: teacherNotes.trim(),
+      teacher_notes: [
+        teacherNotes.trim(),
+        ...selectedIndicatorCodes.map((code) => {
+          const pi = getIndicatorPi(code).split('\n').map((item) => item.trim()).filter(Boolean);
+          return pi.length ? `Performance indicators for ${code}:\n${pi.map((p) => `- ${p}`).join('\n')}` : '';
+        }).filter(Boolean),
+      ].filter(Boolean).join('\n\n'),
     });
   };
 
@@ -744,12 +966,16 @@ export default function CurriculumSelector({
       dateRangeStart && dateRangeEnd && dateRangeEnd >= dateRangeStart
     ));
   const isStep4Valid = Boolean(selectedStrandCode && selectedSubStrandCode);
-  const requiresPerformanceIndicators = docType === 'learner_notes' || isIndicatorBasedLesson;
+  const hasEnteredPerformanceIndicators = selectedIndicatorCodes.length > 0 &&
+    selectedIndicatorCodes.every((code) => hasIndicatorPi(code));
+  const canDraftWithAi = docType === 'learner_notes' || isIndicatorBasedLesson;
+  const requiresPerformanceIndicators = true;
   const isStep5Valid = docType === 'lesson_plan'
-    ? selectedIndicatorCodes.length >= 1 && selectedIndicatorCodes.length <= 8
+    ? selectedIndicatorCodes.length >= 1 &&
+      selectedIndicatorCodes.length <= 8 &&
+      hasEnteredPerformanceIndicators
     : selectedIndicatorCodes.length === 1 &&
-      (!requiresPerformanceIndicators ||
-        Boolean(objectiveApplied && targetPerformanceIndicator.split('\n').some((item) => item.trim())));
+      hasEnteredPerformanceIndicators;
   const isStep6Valid = Number(durationMinutes) >= 30 && Number(durationMinutes) <= 120 &&
     (docType !== 'lesson_plan' || (
       lessonCountMode === 'ai_decide' ||
@@ -810,10 +1036,10 @@ export default function CurriculumSelector({
   }
 
   return (
-    <div className="learner-plan-wizard" ref={wizardTopRef}>
+    <div className="learner-plan-wizard" ref={wizardTopRef} data-step-direction={stepDirection}>
       <div className="wizard-main">
-        {progressStepIndex > 0 && previousVisibleStep && (
-          <div className="wizard-top-navigation">
+        <div className="wizard-top-navigation">
+          {progressStepIndex > 0 && previousVisibleStep ? (
             <button
               type="button"
               className="btn-wizard-back learner-plan-back"
@@ -823,15 +1049,24 @@ export default function CurriculumSelector({
               <ArrowLeft size={16} />
               <span>Back</span>
             </button>
-          </div>
-        )}
+          ) : <span aria-hidden="true" />}
+          <button
+            type="button"
+            className="btn-wizard-reset"
+            onClick={handleResetForm}
+            disabled={isGenerating || isDraftingPerformanceIndicators}
+          >
+            <RotateCcw size={15} />
+            <span>Reset form</span>
+          </button>
+        </div>
 
         {/* -- STEP 1: DOCUMENT TYPE ---------------------------------- */}
         {activeStep === 1 && (
           <div className="wizard-step-container">
             <div className="step-section-heading">
-              <h2 className="step-section-title">What are you preparing?</h2>
-              <p className="step-section-desc">Choose the kind of document before selecting curriculum content.</p>
+              <h2 className="step-section-title">Choose the material you need</h2>
+              <p className="step-section-desc">Select by who will use it and how much of the curriculum you need to cover.</p>
             </div>
 
             <div className="experience-types-grid">
@@ -842,8 +1077,8 @@ export default function CurriculumSelector({
                 onClick={() => handleDocTypeChange('lesson_plan')}
               >
                 <div className="experience-type-icon"><FileText size={22} /></div>
-                <h3 className="experience-type-title">Weekly Lesson Plan</h3>
-                <p className="experience-type-desc">One editable teacher-facing plan covering the NaCCA indicators you select, organised into 1–5 lessons.</p>
+                <h3 className="experience-type-title">Weekly Teacher Lesson Plan</h3>
+                <p className="experience-type-desc">For teachers: objectives, activities, materials, and assessment for your selected NaCCA learning outcomes (indicators), arranged across 1–5 lessons.</p>
               </button>
               <button
                 type="button"
@@ -852,8 +1087,8 @@ export default function CurriculumSelector({
                 onClick={() => handleDocTypeChange('learner_notes')}
               >
                 <div className="experience-type-icon"><GraduationCap size={22} /></div>
-                <h3 className="experience-type-title">Single-Indicator Learner Notes</h3>
-                <p className="experience-type-desc">Learner-facing revision notes and exercises for one NaCCA indicator.</p>
+                <h3 className="experience-type-title">Learner Study Notes &amp; Exercises</h3>
+                <p className="experience-type-desc">For learners: notes and practice questions for one selected NaCCA learning outcome (indicator), for study or revision.</p>
               </button>
               <button
                 type="button"
@@ -862,12 +1097,12 @@ export default function CurriculumSelector({
                 onClick={() => handleDocTypeChange('coverage_plan')}
               >
                 <div className="experience-type-icon"><Layers size={22} /></div>
-                <h3 className="experience-type-title">Coverage Plan</h3>
-                <p className="experience-type-desc">One complete lesson for each official exemplar under one indicator.</p>
+                <h3 className="experience-type-title">Full Indicator Coverage Plan</h3>
+                <p className="experience-type-desc">For teachers: one complete lesson for each curriculum example listed under one NaCCA learning outcome (indicator), so you can teach them all.</p>
               </button>
             </div>
 
-            <p className="selector-hint" role="status">Choose a plan type to continue.</p>
+            <p className="selector-hint" role="status">Choose a material type to continue.</p>
           </div>
         )}
 
@@ -886,7 +1121,15 @@ export default function CurriculumSelector({
                     <BookOpen size={18} />
                   </div>
                   <span className="field-card-title">Subject &amp; Class Level</span>
-                  {selectedLevel && selectedSubject && <span className="field-card-pill">{selectedLevel} &bull; {selectedSubject}</span>}
+                  {selectedLevel && selectedSubject ? (
+                    <span className="field-card-pill field-card-pill--success">
+                      <Check size={12} strokeWidth={2.8} /> {selectedLevel} &bull; {selectedSubject}
+                    </span>
+                  ) : (
+                    <span className="field-card-pill field-card-pill--red">
+                      <AlertCircle size={12} strokeWidth={2.4} /> * Required
+                    </span>
+                  )}
                 </div>
 
                 <div className="curriculum-choice-section" aria-labelledby="curriculum-level-label">
@@ -1012,7 +1255,15 @@ export default function CurriculumSelector({
                 <div className="field-card-label-row">
                   <div className="field-card-icon field-card-icon--teal"><Layers size={18} /></div>
                   <span className="field-card-title">Topic or Skill (Strand &amp; Sub-strand)</span>
-                  {currentSubStrand && <span className="field-card-pill">{currentSubStrand.code}</span>}
+                  {currentSubStrand ? (
+                    <span className="field-card-pill field-card-pill--success">
+                      <Check size={12} strokeWidth={2.8} /> {currentSubStrand.code}
+                    </span>
+                  ) : (
+                    <span className="field-card-pill field-card-pill--red">
+                      <AlertCircle size={12} strokeWidth={2.4} /> * Required
+                    </span>
+                  )}
                 </div>
                 <div className="selector-grid curriculum-topic-desktop">
                   <div className="selector-field">
@@ -1134,14 +1385,14 @@ export default function CurriculumSelector({
           <div className="wizard-step-container">
             <div className="step-section-heading">
               <h2 className="step-section-title">
-                {docType === 'lesson_plan' ? 'Which NaCCA performance indicators are you teaching this week?' : 'Choose one learning indicator'}
+                {docType === 'lesson_plan' ? 'Which NaCCA learning indicators are you teaching this week?' : 'Choose one NaCCA learning indicator'}
               </h2>
               <p className="step-section-desc">
                 {docType === 'lesson_plan'
-                  ? 'Choose the official NaCCA indicators you are responsible for teaching this week. Nothing is preselected; select only the indicators you want included. You can review and edit objectives for each lesson before full lesson generation.'
+                  ? 'Choose the official NaCCA learning indicators you are responsible for teaching this week. Nothing is preselected; select only the indicators you want included. You can deduce and enter your performance indicators below, and review lesson objectives before final generation.'
                   : docType === 'coverage_plan'
-                    ? 'Choose one NaCCA indicator. Coverage mode will create one complete lesson for each official exemplar.'
-                    : 'Choose one NaCCA indicator for learner-facing study notes.'}
+                    ? 'Choose one NaCCA learning indicator. Coverage mode will create one complete lesson for each official exemplar.'
+                    : 'Choose one NaCCA learning indicator for learner-facing study notes.'}
               </p>
             </div>
 
@@ -1153,32 +1404,63 @@ export default function CurriculumSelector({
                   </div>
                   <span className="field-card-title">
                     {docType === 'lesson_plan'
-                      ? 'Performance indicators for this weekly plan'
+                      ? 'NaCCA learning indicators for this weekly plan'
                       : docType === 'coverage_plan'
-                        ? 'Indicator for exemplar coverage'
-                        : 'Indicator for these learner notes'}
+                        ? 'Learning indicator for exemplar coverage'
+                        : 'Learning indicator for these learner notes'}
                   </span>
-                  <span className="field-card-pill field-card-pill--gold">
-                    {selectedIndicatorCodes.length} selected
-                  </span>
+                  {selectedIndicatorCodes.length > 0 && hasEnteredPerformanceIndicators ? (
+                    <span className="field-card-pill field-card-pill--success">
+                      <Check size={12} strokeWidth={2.8} /> {selectedIndicatorCodes.length} {selectedIndicatorCodes.length === 1 ? 'indicator' : 'indicators'} ready
+                    </span>
+                  ) : selectedIndicatorCodes.length > 0 ? (
+                    <span className="field-card-pill field-card-pill--red">
+                      <AlertCircle size={12} strokeWidth={2.4} /> * Performance indicators required
+                    </span>
+                  ) : (
+                    <span className="field-card-pill field-card-pill--red">
+                      <AlertCircle size={12} strokeWidth={2.4} /> * Required
+                    </span>
+                  )}
                 </div>
 
                 {docType === 'lesson_plan' && currentSubStrand && (
                   <div className="weekly-indicator-actions">
                     <span>Select up to 8 indicators for this weekly plan.</span>
-                    <div>
+                    <div className="weekly-indicator-action-btns">
+                      {(currentSubStrand.content_standards || []).length > 1 && (
+                        <>
+                          <button
+                            type="button"
+                            onClick={handleExpandAllStandards}
+                            title="Expand all content standards"
+                          >
+                            Expand all
+                          </button>
+                          <button
+                            type="button"
+                            onClick={handleCollapseAllStandards}
+                            title="Collapse all content standards"
+                          >
+                            Collapse all
+                          </button>
+                        </>
+                      )}
                       <button type="button" onClick={() => {
                         const codes = (currentSubStrand.content_standards || [])
                           .flatMap((standard) => standard.indicators || [])
                           .map((indicator) => indicator.code);
                         setSelectedIndicatorCodes(codes);
                         setSelectedIndicatorCode(codes[0] || '');
+                        setCollapsedStandardCodes({});
+                        if (codes.length > 0) setPerformanceIndicatorsExpanded(true);
                       }}>Select all</button>
                       <button type="button" onClick={() => {
                         setSelectedIndicatorCodes([]);
                         setSelectedIndicatorCode('');
                         setTargetPerformanceIndicator('');
                         setObjectiveApplied(false);
+                        setPerformanceIndicatorsExpanded(false);
                       }}>Clear all</button>
                     </div>
                   </div>
@@ -1243,59 +1525,32 @@ export default function CurriculumSelector({
                 {docType !== 'lesson_plan' && selectedIndicatorCodes.length !== 1 && (
                   <p className="weekly-indicator-warning" role="alert">
                     {docType === 'coverage_plan'
-                      ? 'Coverage Plans cover one indicator. Select exactly one indicator to continue.'
+                      ? 'Full Indicator Coverage Plans cover one indicator. Select exactly one indicator to continue.'
                       : 'Learner Notes cover one indicator. Select exactly one indicator to continue.'}
                   </p>
                 )}
 
-                {requiresPerformanceIndicators && currentIndicator && (
-                  <div className={`ai-suggestion-box compact-ai-box ${objectiveApplied ? 'is-accepted' : 'is-pending-acceptance'}`}>
-                    <div className="ai-suggestion-header">
-                      <div className="ai-suggestion-badge">
-                        <Sparkles size={15} />
-                        <span>{isIndicatorBasedLesson ? 'Performance Indicators for Your Lesson' : 'Performance Indicators for Your Notes'}</span>
-                      </div>
-                      {objectiveApplied ? (
-                        <span className="objective-status-badge accepted"><Check size={12} /> Accepted</span>
-                      ) : (
-                        <span className="objective-status-badge pending"><AlertCircle size={12} /> Review before {isIndicatorBasedLesson ? 'lesson' : 'notes'}</span>
-                      )}
+                {/* Textbook Guidance Banner — shown once when indicators are selected */}
+                {selectedIndicatorCodes.length > 0 && (
+                  <div className="textbook-guidance-callout" style={{ marginTop: '14px' }}>
+                    <div className="textbook-callout-icon">
+                      <BookOpen size={20} />
                     </div>
-                    {targetPerformanceIndicator || isEditingObjective ? (
-                      <textarea
-                        className="inline-objective-input"
-                        value={targetPerformanceIndicator}
-                        onChange={(event) => {
-                          setTargetPerformanceIndicator(event.target.value);
-                          setObjectiveApplied(false);
-                        }}
-                        placeholder="One performance indicator per line"
-                        rows={Math.max(3, targetPerformanceIndicator.split('\n').length)}
-                      />
-                      ) : <p className="ai-suggestion-text">{isIndicatorBasedLesson
-                        ? 'This NaCCA indicator has no official exemplars. Generate draft outcomes or write your own, then edit and approve the specific performance indicators you want the lesson to teach and assess.'
-                        : 'Generate indicators grounded in the selected NaCCA indicator, then review or edit each line before generating notes. Keep one “Learners can…” outcome per line and use an observable action verb.'}</p>}
-                    {performanceIndicatorError && <p className="weekly-indicator-warning" role="alert">{performanceIndicatorError}</p>}
-                    <div className="ai-suggestion-actions">
-                      <button type="button" className="btn-edit-objective" disabled={isDraftingPerformanceIndicators || rateLimitBlocked || performanceIndicatorRateLimited} onClick={handleDraftPerformanceIndicators}>
-                        <Sparkles size={13} />
-                        <span>{isDraftingPerformanceIndicators ? 'Preparing indicators…' : performanceIndicatorRetryAfter != null ? `Please wait ${Math.floor(performanceIndicatorRetryAfter / 60)}:${String(performanceIndicatorRetryAfter % 60).padStart(2, '0')}` : performanceIndicatorRateLimited ? 'Please wait before retrying' : targetPerformanceIndicator ? 'Regenerate indicators' : 'Generate indicators'}</span>
-                      </button>
-                      {!targetPerformanceIndicator && !isEditingObjective && <button type="button" className="btn-edit-objective" onClick={() => setIsEditingObjective(true)}>
-                        <Edit3 size={13} />
-                        <span>Enter indicators manually</span>
-                      </button>}
-                      {targetPerformanceIndicator && <button type="button" className={`btn-use-objective ${objectiveApplied ? 'is-used' : 'is-pending'}`} onClick={handleAcceptObjective}>
-                        {objectiveApplied ? <CheckCircle2 size={14} /> : <Check size={14} />}
-                        <span>{objectiveApplied ? 'Indicators approved' : 'Approve indicators'}</span>
-                      </button>}
+                    <div className="textbook-callout-body">
+                      <strong>Use your favorite textbook(s) to deduce performance indicators (Compulsory)</strong>
+                      <p>
+                        At this point, you will need your favorite textbook(s) to see the various topics and deduce the performance indicators from there. Type them directly under each selected indicator above.
+                      </p>
+                      <p className="textbook-callout-hint">
+                        Format: State what learners can do by the end of each lesson (e.g. <em>"Learners can identify..."</em>, <em>"Learners can differentiate between..."</em>). One per line.
+                      </p>
                     </div>
                   </div>
                 )}
               </div>
             </div>
 
-            {/* Step 3 Footer */}
+            {/* Step 5 Footer */}
             <div className="wizard-step-footer step-footer-split mt-4">
               <button type="button" className="btn-wizard-back" onClick={() => goToStep(4)}>
                 <ArrowLeft size={16} />
@@ -1306,16 +1561,17 @@ export default function CurriculumSelector({
                 className="btn-wizard-next"
                 disabled={!isStep5Valid}
                 onClick={() => goToStep(isLearnerNotes ? 8 : 6)}
+                title={!isStep5Valid ? (selectedIndicatorCodes.length === 0 ? 'Select at least one indicator' : 'Please enter your performance indicators from your textbook') : ''}
               >
-                <span>{isLearnerNotes ? 'Review Learner Notes' : 'Next: Format & Generate'}</span>
+                <span>{isLearnerNotes ? 'Review Learner Notes' : 'Next: Teaching Time'}</span>
                 <ArrowRight size={17} />
               </button>
             </div>
 
-            {!isStep5Valid && requiresPerformanceIndicators && selectedIndicatorCode && !objectiveApplied && (
-              <div className="step-action-hint">
-                <AlertCircle size={14} />
-                <span>Generate, review, and approve the <strong>performance indicators</strong> above before proceeding.</span>
+            {!isStep5Valid && selectedIndicatorCodes.length > 0 && !hasEnteredPerformanceIndicators && (
+              <div className="step-action-hint step-action-hint--compulsory">
+                <AlertCircle size={15} />
+                <span>Entering performance indicators from your textbook is <strong>compulsory</strong> to unlock the next step.</span>
               </div>
             )}
           </div>
@@ -1481,7 +1737,15 @@ export default function CurriculumSelector({
               <div className="field-card-label-row">
                 <div className="field-card-icon field-card-icon--blue"><Users size={18} /></div>
                 <span className="field-card-title">Class details</span>
-                <span className="weekly-review-optional-label">Teaching guidance is optional</span>
+                {isStep7Valid ? (
+                  <span className="field-card-pill field-card-pill--success">
+                    <Check size={12} strokeWidth={2.8} /> {classSize} learners
+                  </span>
+                ) : (
+                  <span className="field-card-pill field-card-pill--red">
+                    <AlertCircle size={12} strokeWidth={2.4} /> * Required
+                  </span>
+                )}
               </div>
 
               <div className="selector-grid mb-3">
@@ -1686,10 +1950,20 @@ export default function CurriculumSelector({
                       : 'No indicators selected'}
                   </dd>
                 </div>
-                {requiresPerformanceIndicators && <div className="weekly-final-review-indicators">
-                  <dt>Approved performance indicators</dt>
-                  <dd><ul>{targetPerformanceIndicator.split('\n').map((item) => item.trim()).filter(Boolean).map((item, index) => <li key={`${index}-${item}`}>{item}</li>)}</ul></dd>
-                </div>}
+                {(requiresPerformanceIndicators || Boolean(targetPerformanceIndicator.trim())) && (
+                  <div className="weekly-final-review-indicators">
+                    <dt>Performance indicators</dt>
+                    <dd>
+                      <ul>
+                        {targetPerformanceIndicator
+                          .split('\n')
+                          .map((item) => item.trim())
+                          .filter(Boolean)
+                          .map((item, index) => <li key={`${index}-${item}`}>{item}</li>)}
+                      </ul>
+                    </dd>
+                  </div>
+                )}
                 {!isLearnerNotes && <div className="weekly-final-review-teaching-time">
                   <dt>Teaching time</dt>
                   <dd>
@@ -1794,7 +2068,7 @@ export default function CurriculumSelector({
                         {isGenerating ? 'Generating...' : docType === 'lesson_plan'
                           ? 'Generate objectives for review'
                           : docType === 'coverage_plan'
-                            ? 'Generate Coverage Plan'
+                            ? 'Generate Full Coverage Plan'
                             : 'Generate Learner Notes'}
                       </span>
                     </>

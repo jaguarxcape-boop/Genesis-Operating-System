@@ -104,6 +104,10 @@
   border-color: rgba(255, 255, 255, 0.15);
 }
 
+.theme-toggle-btn.is-muted {
+  opacity: 0.6;
+}
+
 .public-portal-login-btn {
   display: inline-flex;
   align-items: center;

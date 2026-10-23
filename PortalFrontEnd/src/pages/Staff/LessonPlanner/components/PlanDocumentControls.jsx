@@ -8,6 +8,7 @@ import RichText from '../RichText.jsx';
 import RichTextEditor, { RichListField } from '../RichTextEditor';
 import { richHtmlToPlainText } from '../richText';
 import { formatDateInput, formatSheetDate, toList, toTextList } from '../planViewUtils';
+import { playSound } from '../../../../utils/soundEngine';
 
 /** Screen-only banner for save results and refusals. */
 export function EditorNotice({ notice, onDismiss }) {
@@ -326,7 +327,14 @@ export function DocumentToolbar({
 
   return (
     <div className="no-print lesson-toolbar">
-      <button type="button" onClick={onBack} className="btn-toolbar btn-toolbar--ghost">
+      <button
+        type="button"
+        onClick={() => {
+          playSound('navigate');
+          onBack();
+        }}
+        className="btn-toolbar btn-toolbar--ghost"
+      >
         <ArrowLeft size={16} />
         <span>{backLabel || 'New Plan'}</span>
       </button>
@@ -360,7 +368,10 @@ export function DocumentToolbar({
         {onLaunchSmartboard && (
           <button
             type="button"
-            onClick={onLaunchSmartboard}
+            onClick={() => {
+              playSound('click');
+              onLaunchSmartboard();
+            }}
             className="btn-toolbar btn-toolbar--primary"
             style={{ background: '#d4a017', color: '#0f172a', borderColor: '#d4a017' }}
             title="Launch interactive full-screen Smartboard slide deck for classroom presentation."
@@ -373,7 +384,10 @@ export function DocumentToolbar({
         {onTogglePublish && (
           <button
             type="button"
-            onClick={onTogglePublish}
+            onClick={() => {
+              playSound('toggle');
+              onTogglePublish();
+            }}
             className={`btn-toolbar ${isPublished ? 'btn-toolbar--neutral' : 'btn-toolbar--ghost'}`}
             title={isPublished ? 'Currently published to Student Portal' : 'Draft only — click to publish to Student Portal'}
           >
@@ -385,7 +399,10 @@ export function DocumentToolbar({
         {!editor.editing && editor.editedCount > 0 && (
           <button
             type="button"
-            onClick={editor.reset}
+            onClick={() => {
+              playSound('click');
+              editor.reset();
+            }}
             className="btn-toolbar btn-toolbar--ghost"
             disabled={busy}
             title="Remove every edit and print the generated text again."
@@ -397,7 +414,10 @@ export function DocumentToolbar({
 
         <button
           type="button"
-          onClick={onCopy}
+          onClick={() => {
+            playSound('copy');
+            onCopy();
+          }}
           className="btn-toolbar btn-toolbar--neutral"
           disabled={editor.editing}
         >
@@ -407,7 +427,10 @@ export function DocumentToolbar({
 
         <button
           type="button"
-          onClick={onCopyForWord}
+          onClick={() => {
+            playSound('copy');
+            onCopyForWord();
+          }}
           className="btn-toolbar btn-toolbar--neutral"
           disabled={editor.editing}
           title="Copy with tables and emphasis, so a paste into Word keeps its layout."
@@ -418,7 +441,10 @@ export function DocumentToolbar({
 
         <button
           type="button"
-          onClick={onDownloadWord}
+          onClick={() => {
+            playSound('click');
+            onDownloadWord();
+          }}
           className="btn-toolbar btn-toolbar--neutral"
           disabled={editor.editing}
           title="Download the formatted Word document (.docx)."
@@ -429,7 +455,10 @@ export function DocumentToolbar({
 
         <button
           type="button"
-          onClick={onDownloadPdf}
+          onClick={() => {
+            playSound('click');
+            onDownloadPdf();
+          }}
           className="btn-toolbar btn-toolbar--primary"
           disabled={downloadBlocked}
           title={downloadBlocked ? 'Save or discard your changes before downloading.' : 'Download the formatted PDF document.'}

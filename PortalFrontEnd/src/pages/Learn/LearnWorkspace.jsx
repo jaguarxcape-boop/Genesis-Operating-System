@@ -13,8 +13,11 @@ import {
   Moon,
   NotebookPen,
   Sun,
+  Volume2,
+  VolumeX,
 } from 'lucide-react';
 import { useThemeStore } from '../../store/themeStore';
+import { useSound } from '../../hooks/useSound';
 import { getPublicSavedPlans } from '../../utils/publicLessonStorage';
 import alluFamousPortrait from '../../assets/team/allu-famous.jpg';
 import gideonAduFreduahPortrait from '../../assets/team/gideon-adu-freduah.jpeg';
@@ -40,6 +43,7 @@ function useLocalPlans() {
 }
 
 function Dashboard() {
+  const { playClick, playNavigate } = useSound();
   const teamMembers = [
     {
       name: 'Gideon Adu Freduah',
@@ -70,10 +74,10 @@ function Dashboard() {
           <h1 id="learn-home-title">Plan your teaching. Prepare learners to learn.</h1>
           <p>Use your class and NaCCA curriculum to prepare a lesson plan or clear notes for your learners. Review and edit each draft before using it in class.</p>
           <div className="learn-welcome-actions">
-            <Link className="learn-primary-action" to="/create">
+            <Link className="learn-primary-action" to="/create" onClick={() => playClick()}>
               Choose what to create <ArrowRight size={16} aria-hidden="true" />
             </Link>
-            <Link className="learn-secondary-action" to="/guide">
+            <Link className="learn-secondary-action" to="/guide" onClick={() => playNavigate()}>
               See how it works
             </Link>
           </div>
@@ -91,15 +95,17 @@ function Dashboard() {
           <h2>Start with what you need today.</h2>
           <p>Choose a lesson plan or learner notes. The next page will guide you through the details.</p>
         </div>
-        <Link className="learn-primary-action" to="/create">Go to create <ArrowRight size={16} aria-hidden="true" /></Link>
+        <Link className="learn-primary-action" to="/create" onClick={() => playClick()}>
+          Go to create <ArrowRight size={16} aria-hidden="true" />
+        </Link>
       </section>
       <section className="learn-home-shortcuts" aria-label="Quick ways to create a material">
-        <Link className="learn-home-shortcut" to="/create?type=lesson_plan">
+        <Link className="learn-home-shortcut" to="/create?type=lesson_plan" onClick={() => playClick()}>
           <CalendarDays size={18} aria-hidden="true" />
           <span><strong>Lesson plan</strong><small>One lesson or a full week</small></span>
           <ArrowUpRight size={15} aria-hidden="true" />
         </Link>
-        <Link className="learn-home-shortcut" to="/create?type=learner_notes">
+        <Link className="learn-home-shortcut" to="/create?type=learner_notes" onClick={() => playClick()}>
           <NotebookPen size={18} aria-hidden="true" />
           <span><strong>Learner notes</strong><small>Study notes for your class</small></span>
           <ArrowUpRight size={15} aria-hidden="true" />
@@ -134,7 +140,7 @@ function Dashboard() {
             </li>
           ))}
         </ul>
-        <Link className="learn-team-more" to="/team">
+        <Link className="learn-team-more" to="/team" onClick={() => playNavigate()}>
           Get to know the team <ArrowRight size={16} aria-hidden="true" />
         </Link>
       </section>
@@ -143,6 +149,7 @@ function Dashboard() {
 }
 
 function CreateChoices() {
+  const { playSelect } = useSound();
   const choices = [
     {
       id: 'lesson-plan',
@@ -173,7 +180,12 @@ function CreateChoices() {
       </div>
       <div className="learn-choice-grid learn-choice-grid--two">
         {choices.map(({ id, icon: Icon, eyebrow, title, description, action, to }) => (
-          <Link className={`learn-choice-card learn-choice-card--${id}`} to={to} key={id}>
+          <Link
+            className={`learn-choice-card learn-choice-card--${id}`}
+            to={to}
+            key={id}
+            onClick={() => playSelect()}
+          >
             <span className="learn-choice-icon"><Icon size={20} aria-hidden="true" /></span>
             <span className="learn-choice-eyebrow">{eyebrow}</span>
             <strong className="learn-choice-title">{title}</strong>
@@ -187,6 +199,7 @@ function CreateChoices() {
 }
 
 function TeamPage() {
+  const { playNavigate } = useSound();
   const teamMembers = [
     {
       name: 'Gideon Adu Freduah',
@@ -217,7 +230,9 @@ function TeamPage() {
 
   return (
     <section className="learn-page learn-team-page" aria-labelledby="learn-team-page-title">
-      <Link className="learn-team-back" to="/">← Back to GenesisOs AI Coach</Link>
+      <Link className="learn-team-back" to="/" onClick={() => playNavigate()}>
+        ← Back to GenesisOs AI Coach
+      </Link>
       <header className="learn-team-page-heading">
         <span className="learn-eyebrow">THE PEOPLE BEHIND THE AI COACH</span>
         <h1 id="learn-team-page-title">Meet the GenesisOs AI Coach team</h1>
@@ -251,6 +266,7 @@ function TeamPage() {
 }
 
 function GettingStartedPage() {
+  const { playClick } = useSound();
   const steps = [
     { number: '01', title: 'Choose your material', detail: 'Start a lesson plan for one lesson or a full week, or choose learner notes.' },
     { number: '02', title: 'Select your class and curriculum', detail: 'Choose the level, subject, and NaCCA indicator or topic you are teaching.' },
@@ -282,7 +298,9 @@ function GettingStartedPage() {
           <div><strong>Know where your work is saved</strong><p>Materials in this guest workspace stay in this browser on this device. Download or print a copy to keep it elsewhere.</p></div>
         </div>
       </div>
-      <Link className="learn-primary-action learn-guide-cta" to="/create">Choose a material <ArrowRight size={16} aria-hidden="true" /></Link>
+      <Link className="learn-primary-action learn-guide-cta" to="/create" onClick={() => playClick()}>
+        Choose a material <ArrowRight size={16} aria-hidden="true" />
+      </Link>
     </section>
   );
 }
@@ -321,6 +339,7 @@ function MaterialsLibrary() {
 }
 
 function WorkspaceNav() {
+  const { playNavigate } = useSound();
   const location = useLocation();
   const activePage = location.pathname === '/'
     ? 'home'
@@ -349,7 +368,13 @@ function WorkspaceNav() {
         <nav className="learn-sidebar-nav">
           <span className="learn-nav-caption">WORKSPACE</span>
           {navItems.map(({ id, label, to, icon: Icon }) => (
-            <NavLink key={id} to={to} end={id === 'home'} className={`learn-nav-link${activePage === id ? ' is-active' : ''}`}>
+            <NavLink
+              key={id}
+              to={to}
+              end={id === 'home'}
+              className={`learn-nav-link${activePage === id ? ' is-active' : ''}`}
+              onClick={() => playNavigate()}
+            >
               <Icon size={18} aria-hidden="true" /><span>{label}</span>
             </NavLink>
           ))}
@@ -365,6 +390,7 @@ function WorkspaceNav() {
             key={id}
             to={to}
             end={id === 'home'}
+            onClick={() => playNavigate()}
           >
             <Icon size={18} /><span>{mobileLabel}</span>
           </NavLink>
@@ -376,6 +402,7 @@ function WorkspaceNav() {
 
 export default function LearnWorkspace() {
   const { theme, toggleTheme } = useThemeStore();
+  const { isMuted, toggleMute, playToggle } = useSound();
   const plans = useLocalPlans();
   const location = useLocation();
   const pageMeta = useMemo(() => {
@@ -458,7 +485,28 @@ export default function LearnWorkspace() {
           <span className="learn-local-save-chip" title="Materials are saved in this browser">
             <CheckCircle2 size={15} /> Guest · {plans.length} saved
           </span>
-          <button type="button" className="learn-theme-toggle" onClick={toggleTheme} aria-label="Toggle color theme">
+          <button
+            type="button"
+            className={`learn-sound-toggle${isMuted ? ' is-muted' : ''}`}
+            onClick={() => {
+              playToggle();
+              toggleMute();
+            }}
+            aria-label={isMuted ? 'Unmute sounds' : 'Mute sounds'}
+            aria-pressed={!isMuted}
+            title={isMuted ? 'Sound feedback muted (click to enable)' : 'Sound feedback enabled (click to mute)'}
+          >
+            {isMuted ? <VolumeX size={18} aria-hidden="true" /> : <Volume2 size={18} aria-hidden="true" />}
+          </button>
+          <button
+            type="button"
+            className="learn-theme-toggle"
+            onClick={() => {
+              playToggle();
+              toggleTheme();
+            }}
+            aria-label="Toggle color theme"
+          >
             {theme === 'light' ? <Moon size={18} /> : <Sun size={18} />}
           </button>
         </div>
@@ -467,16 +515,18 @@ export default function LearnWorkspace() {
       <div className="learn-workspace-layout">
         <WorkspaceNav />
         <main className="learn-main-content">
-          <Routes>
-            <Route path="/" element={<Dashboard />} />
-            <Route path="/create" element={<CreateMaterial />} />
-            <Route path="/team" element={<TeamPage />} />
-            <Route path="/guide" element={<GettingStartedPage />} />
-            <Route path="/materials" element={<MaterialsLibrary />} />
-            <Route path="/privacy" element={<PrivacyPolicy />} />
-            <Route path="/plan" element={<Navigate to="/create" replace />} />
-            <Route path="*" element={<Navigate to="/" replace />} />
-          </Routes>
+          <div key={location.pathname} className="learn-route-stage">
+            <Routes>
+              <Route path="/" element={<Dashboard />} />
+              <Route path="/create" element={<CreateMaterial />} />
+              <Route path="/team" element={<TeamPage />} />
+              <Route path="/guide" element={<GettingStartedPage />} />
+              <Route path="/materials" element={<MaterialsLibrary />} />
+              <Route path="/privacy" element={<PrivacyPolicy />} />
+              <Route path="/plan" element={<Navigate to="/create" replace />} />
+              <Route path="*" element={<Navigate to="/" replace />} />
+            </Routes>
+          </div>
           <footer className="learn-footer">
             <span>GenesisOs AI Coach · Ghana NaCCA curriculum</span>
             <Link to="/privacy">Privacy</Link>
