@@ -4,6 +4,10 @@ URL configuration for Website_Portal project.
 The `urlpatterns` list routes URLs to views. For more information please see:
     https://docs.djangoproject.com/en/6.0/topics/http/urls/
 """
+import logging
+import hashlib
+from pathlib import Path
+
 from django.urls import reverse
 from django.conf import settings
 from django.conf.urls.static import static
@@ -11,6 +15,8 @@ from django.contrib import admin
 from django.urls import path, include, re_path
 from django.views.generic import TemplateView
 from django.http import HttpResponse, JsonResponse
+
+logger = logging.getLogger(__name__)
 
 from portal.admin_site import admin_site
 from accounts.views import TenantTokenObtainPairView, TenantTokenRefreshView, CurrentUserView, LogoutView, VerifyOTPView
@@ -64,6 +70,31 @@ def sitemap_xml(request):
 
 def frontend_app(request):
     template_name = 'learn.html' if _is_genesis_learn_host(request) else 'index.html'
+
+    # --- DEPLOYMENT DEBUG LOG ---
+    # Confirms which physical index.html is being served so the host's
+    # server log proves the latest build is actually deployed.
+    try:
+        index_path = Path(settings.FRONTEND_DIST) / template_name
+        if index_path.exists():
+            content = index_path.read_bytes()
+            md5 = hashlib.md5(content).hexdigest()
+            size = len(content)
+            mtime = index_path.stat().st_mtime
+            import datetime
+            mtime_str = datetime.datetime.utcfromtimestamp(mtime).strftime('%Y-%m-%d %H:%M:%S UTC')
+            logger.warning(
+                "[GENESIS DEPLOY CHECK] Serving %s | size=%d bytes | md5=%s | modified=%s | FRONTEND_DIST=%s",
+                template_name, size, md5, mtime_str, settings.FRONTEND_DIST,
+            )
+        else:
+            logger.error(
+                "[GENESIS DEPLOY CHECK] %s NOT FOUND at %s", template_name, index_path
+            )
+    except Exception as _exc:
+        logger.exception("[GENESIS DEPLOY CHECK] Failed to inspect %s: %s", template_name, _exc)
+    # --- END DEPLOYMENT DEBUG LOG ---
+
     return TemplateView.as_view(template_name=template_name)(request)
 
 urlpatterns = [
