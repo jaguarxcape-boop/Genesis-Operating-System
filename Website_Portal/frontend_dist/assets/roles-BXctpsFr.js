@@ -1,1 +1,0 @@
-import{a as e,i as t,r as n}from"./client-BcoMNLZ-.js";var r=`/admin/accounts/roles`,i=async()=>await n(`${r}/`),a=async()=>await n(`${r}/permissions/`),o=async t=>await e(`${r}/`,t),s=async(e,n)=>await t(`${r}/${e}/`,n);export{s as i,a as n,i as r,o as t};
