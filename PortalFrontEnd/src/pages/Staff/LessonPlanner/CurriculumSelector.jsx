@@ -11,6 +11,9 @@ import {
   RefreshCw,
   Check,
   ChevronDown,
+  ChevronsDown,
+  ChevronsUp,
+  CheckSquare,
   Edit3,
   ArrowRight,
   ArrowLeft,
@@ -632,6 +635,16 @@ export default function CurriculumSelector({
     setTargetPerformanceIndicator(blocks.filter((b) => b.trim()).join('\n---\n'));
     setObjectiveApplied(false);
   };
+  const handleAppendPiStem = (code, stem) => {
+    const current = getIndicatorPi(code);
+    if (!current.trim()) {
+      setIndicatorPi(code, `${stem} `);
+    } else {
+      const endsWithNewline = current.endsWith('\n');
+      setIndicatorPi(code, `${current}${endsWithNewline ? '' : '\n'}${stem} `);
+    }
+  };
+
   const hasIndicatorPi = (code) => {
     const pi = getIndicatorPi(code);
     return pi.split('\n').some((line) => line.trim().length > 0);
@@ -678,11 +691,11 @@ export default function CurriculumSelector({
           </div>
           <div className="content-standard-header-right">
             {selectedCount > 0 ? (
-              <span className={`content-standard-count-pill ${hasCompletedAllSelected ? 'pill--ready' : 'pill--pending'}`}>
+              <span className={`content-standard-count-pill ${hasCompletedAllSelected ? 'pill--ready' : 'pill--active'}`}>
                 {hasCompletedAllSelected ? (
                   <Check size={12} strokeWidth={2.8} />
                 ) : (
-                  <AlertCircle size={12} strokeWidth={2.4} />
+                  <Edit3 size={12} strokeWidth={2.4} />
                 )}
                 {selectedCount} selected
               </span>
@@ -706,7 +719,7 @@ export default function CurriculumSelector({
               const piValue = getIndicatorPi(indicator.code);
               const hasPi = piValue.split('\n').some((line) => line.trim().length > 0);
               return (
-                <div key={indicator.code} className="weekly-indicator-wrapper">
+                <div key={indicator.code} className={`weekly-indicator-wrapper${isChecked ? ' is-composite-open' : ''}`}>
                   <label className={`weekly-indicator-option${isChecked ? ' is-selected' : ''}`}>
                     <input
                       type="checkbox"
@@ -723,8 +736,8 @@ export default function CurriculumSelector({
                           <Check size={15} strokeWidth={2.8} />
                         </span>
                       ) : (
-                        <span className="weekly-indicator-red-badge" aria-label="Needs performance indicators" title="Needs performance indicators from textbook">
-                          <AlertCircle size={15} strokeWidth={2.2} />
+                        <span className="weekly-indicator-guide-badge" aria-label="Objectives needed" title="Add your lesson performance indicators below">
+                          <Edit3 size={13} strokeWidth={2.2} />
                         </span>
                       )
                     ) : null}
@@ -735,34 +748,56 @@ export default function CurriculumSelector({
                         <div className="inline-pi-title-wrap">
                           <BookOpen size={14} className="inline-pi-icon" />
                           <span className="inline-pi-label">
-                            Performance indicators for <strong>{indicator.code}</strong>
+                            Lesson objectives for <strong>{indicator.code}</strong>
                           </span>
                         </div>
                         {hasPi ? (
-                          <span className="pi-completed-label-badge"><Check size={12} strokeWidth={2.8} /> Done</span>
+                          <span className="pi-completed-label-badge"><Check size={12} strokeWidth={2.8} /> Objectives added</span>
                         ) : (
-                          <span className="pi-required-mark-red"><AlertCircle size={12} strokeWidth={2.2} /> You can derive it from the sub-topics in your favorite textbook</span>
+                          <span className="pi-guide-label-badge"><Sparkles size={12} strokeWidth={2} /> State what learners can do</span>
                         )}
                       </div>
                       <textarea
-                        className={`inline-objective-input pi-textarea pi-textarea--inline ${!hasPi ? 'pi-textarea--required' : 'pi-textarea--done'}`}
+                        className={`inline-objective-input pi-textarea pi-textarea--inline ${hasPi ? 'pi-textarea--done' : 'pi-textarea--active'}`}
                         value={piValue}
                         onChange={(event) => setIndicatorPi(indicator.code, event.target.value)}
                         placeholder={`e.g.\nLearners can identify the parts of a plant.\nLearners can describe the functions of roots, stems, and leaves.`}
                         rows={Math.max(2, piValue ? piValue.split('\n').length + 1 : 2)}
                       />
-                      {!piValue.trim() && (
-                        <div className="inline-pi-helpers">
+                      <div className="inline-pi-helpers">
+                        <div className="pi-quick-chips" role="group" aria-label="Quick objective stems">
+                          <span className="pi-chips-prefix">Quick stems:</span>
                           <button
                             type="button"
-                            className="btn-quick-template"
-                            onClick={() => setIndicatorPi(indicator.code, 'Learners can ')}
+                            className="btn-quick-chip"
+                            onClick={() => handleAppendPiStem(indicator.code, 'Learners can identify')}
                           >
-                            + Insert "Learners can..."
+                            + identify...
                           </button>
-                          <span className="inline-pi-hint">Deduce what learners can do from your favorite textbook for this indicator.</span>
+                          <button
+                            type="button"
+                            className="btn-quick-chip"
+                            onClick={() => handleAppendPiStem(indicator.code, 'Learners can classify')}
+                          >
+                            + classify...
+                          </button>
+                          <button
+                            type="button"
+                            className="btn-quick-chip"
+                            onClick={() => handleAppendPiStem(indicator.code, 'Learners can explain')}
+                          >
+                            + explain...
+                          </button>
+                          <button
+                            type="button"
+                            className="btn-quick-chip"
+                            onClick={() => handleAppendPiStem(indicator.code, 'Learners can demonstrate')}
+                          >
+                            + demonstrate...
+                          </button>
                         </div>
-                      )}
+                        <span className="inline-pi-hint">Deduce what learners can do from your favorite textbook for this indicator.</span>
+                      </div>
                     </div>
                   )}
                 </div>
@@ -833,9 +868,9 @@ export default function CurriculumSelector({
   };
 
   const handleDocTypeChange = (nextType) => {
-    setDocType(nextType);
     playSound('select');
     if (nextType !== docType) {
+      setDocType(nextType);
       setTargetPerformanceIndicator('');
       setObjectiveApplied(false);
       setIsEditingObjective(false);
@@ -848,7 +883,7 @@ export default function CurriculumSelector({
       setTargetPerformanceIndicator('');
       setObjectiveApplied(false);
     }
-    if (activeStep === 1) goToStep(2);
+    if (onClearError) onClearError();
   };
 
   const handleAcceptObjective = () => {
@@ -1065,44 +1100,127 @@ export default function CurriculumSelector({
         {activeStep === 1 && (
           <div className="wizard-step-container">
             <div className="step-section-heading">
+              <div className="step-section-badge">
+                <Sparkles size={13} />
+                <span>Step 1 of {visibleSteps.length}</span>
+              </div>
               <h2 className="step-section-title">Choose the material you need</h2>
               <p className="step-section-desc">Select by who will use it and how much of the curriculum you need to cover.</p>
             </div>
 
-            <div className="experience-types-grid">
+            <div className="experience-types-grid" role="radiogroup" aria-label="Material types">
+              {/* Card 1: Weekly Teacher Lesson Plan */}
               <button
                 type="button"
-                className={`experience-type-card ${docType === 'lesson_plan' ? 'is-active' : ''}`}
-                aria-pressed={docType === 'lesson_plan'}
+                className={`experience-type-card card--lesson-plan ${docType === 'lesson_plan' ? 'is-active' : ''}`}
+                role="radio"
+                aria-checked={docType === 'lesson_plan'}
                 onClick={() => handleDocTypeChange('lesson_plan')}
+                onDoubleClick={() => goToStep(2)}
               >
-                <div className="experience-type-icon"><FileText size={22} /></div>
-                <h3 className="experience-type-title">Weekly Teacher Lesson Plan</h3>
-                <p className="experience-type-desc">For teachers: objectives, activities, materials, and assessment for your selected NaCCA learning outcomes (indicators), arranged across 1–5 lessons.</p>
+                <div className="card-top-row">
+                  <span className="card-audience-badge badge--indigo">
+                    <Users size={12} />
+                    <span>For Teachers • Weekly</span>
+                  </span>
+                  <span className="card-radio-indicator">
+                    {docType === 'lesson_plan' && <Check size={12} strokeWidth={3} />}
+                  </span>
+                </div>
+                <div className="card-main-row">
+                  <div className="experience-type-icon icon--indigo">
+                    <FileText size={22} />
+                  </div>
+                  <div className="card-copy-block">
+                    <h3 className="experience-type-title">Weekly Teacher Lesson Plan</h3>
+                    <p className="experience-type-desc">
+                      Objectives, starters, activities, and diagnostic assessment for your chosen NaCCA indicators, scheduled across 1–5 lessons.
+                    </p>
+                  </div>
+                </div>
+                <div className="card-feature-chips">
+                  <span className="feature-chip">1–5 Daily Lessons</span>
+                  <span className="feature-chip">Core Competencies</span>
+                  <span className="feature-chip">GES Standard</span>
+                </div>
               </button>
+
+              {/* Card 2: Learner Study Notes & Exercises */}
               <button
                 type="button"
-                className={`experience-type-card ${docType === 'learner_notes' ? 'is-active' : ''}`}
-                aria-pressed={docType === 'learner_notes'}
+                className={`experience-type-card card--learner-notes ${docType === 'learner_notes' ? 'is-active' : ''}`}
+                role="radio"
+                aria-checked={docType === 'learner_notes'}
                 onClick={() => handleDocTypeChange('learner_notes')}
+                onDoubleClick={() => goToStep(2)}
               >
-                <div className="experience-type-icon"><GraduationCap size={22} /></div>
-                <h3 className="experience-type-title">Learner Study Notes &amp; Exercises</h3>
-                <p className="experience-type-desc">For learners: notes and practice questions for one selected NaCCA learning outcome (indicator), for study or revision.</p>
+                <div className="card-top-row">
+                  <span className="card-audience-badge badge--emerald">
+                    <GraduationCap size={12} />
+                    <span>For Learners • Self-Study</span>
+                  </span>
+                  <span className="card-radio-indicator">
+                    {docType === 'learner_notes' && <Check size={12} strokeWidth={3} />}
+                  </span>
+                </div>
+                <div className="card-main-row">
+                  <div className="experience-type-icon icon--emerald">
+                    <GraduationCap size={22} />
+                  </div>
+                  <div className="card-copy-block">
+                    <h3 className="experience-type-title">Learner Study Notes &amp; Exercises</h3>
+                    <p className="experience-type-desc">
+                      Clear explanations, key concepts, summaries, and practice revision questions for one selected NaCCA learning outcome.
+                    </p>
+                  </div>
+                </div>
+                <div className="card-feature-chips">
+                  <span className="feature-chip">Study Notes</span>
+                  <span className="feature-chip">Practice Exercises</span>
+                  <span className="feature-chip">Revision Ready</span>
+                </div>
               </button>
+
+              {/* Card 3: Full Indicator Coverage Plan */}
               <button
                 type="button"
-                className={`experience-type-card ${docType === 'coverage_plan' ? 'is-active' : ''}`}
-                aria-pressed={docType === 'coverage_plan'}
+                className={`experience-type-card card--coverage-plan ${docType === 'coverage_plan' ? 'is-active' : ''}`}
+                role="radio"
+                aria-checked={docType === 'coverage_plan'}
                 onClick={() => handleDocTypeChange('coverage_plan')}
+                onDoubleClick={() => goToStep(2)}
               >
-                <div className="experience-type-icon"><Layers size={22} /></div>
-                <h3 className="experience-type-title">Full Indicator Coverage Plan</h3>
-                <p className="experience-type-desc">For teachers: one complete lesson for each curriculum example listed under one NaCCA learning outcome (indicator), so you can teach them all.</p>
+                <div className="card-top-row">
+                  <span className="card-audience-badge badge--purple">
+                    <Layers size={12} />
+                    <span>Exemplar Deep-Dive</span>
+                  </span>
+                  <span className="card-radio-indicator">
+                    {docType === 'coverage_plan' && <Check size={12} strokeWidth={3} />}
+                  </span>
+                </div>
+                <div className="card-main-row">
+                  <div className="experience-type-icon icon--purple">
+                    <Layers size={22} />
+                  </div>
+                  <div className="card-copy-block">
+                    <h3 className="experience-type-title">Full Indicator Coverage Plan</h3>
+                    <p className="experience-type-desc">
+                      One complete lesson per curriculum exemplar under the indicator, ensuring 100% comprehensive curriculum syllabus coverage.
+                    </p>
+                  </div>
+                </div>
+                <div className="card-feature-chips">
+                  <span className="feature-chip">All Exemplars Covered</span>
+                  <span className="feature-chip">Full Depth</span>
+                  <span className="feature-chip">Mastery Tracking</span>
+                </div>
               </button>
             </div>
 
-            <p className="selector-hint" role="status">Choose a material type to continue.</p>
+            <p className="selector-hint" role="status">
+              {docType ? 'Material type selected. Click Continue below to proceed.' : 'Choose a material type to continue.'}
+            </p>
           </div>
         )}
 
@@ -1414,12 +1532,12 @@ export default function CurriculumSelector({
                       <Check size={12} strokeWidth={2.8} /> {selectedIndicatorCodes.length} {selectedIndicatorCodes.length === 1 ? 'indicator' : 'indicators'} ready
                     </span>
                   ) : selectedIndicatorCodes.length > 0 ? (
-                    <span className="field-card-pill field-card-pill--red">
-                      <AlertCircle size={12} strokeWidth={2.4} /> * Performance indicators required
+                    <span className="field-card-pill field-card-pill--guidance">
+                      <Sparkles size={12} /> Add lesson objectives below
                     </span>
                   ) : (
-                    <span className="field-card-pill field-card-pill--red">
-                      <AlertCircle size={12} strokeWidth={2.4} /> * Required
+                    <span className="field-card-pill field-card-pill--neutral">
+                      Select indicators
                     </span>
                   )}
                 </div>
@@ -1432,36 +1550,56 @@ export default function CurriculumSelector({
                         <>
                           <button
                             type="button"
+                            className="btn-pill-action"
                             onClick={handleExpandAllStandards}
                             title="Expand all content standards"
                           >
-                            Expand all
+                            <ChevronsDown size={13} />
+                            <span>Expand all</span>
                           </button>
                           <button
                             type="button"
+                            className="btn-pill-action"
                             onClick={handleCollapseAllStandards}
                             title="Collapse all content standards"
                           >
-                            Collapse all
+                            <ChevronsUp size={13} />
+                            <span>Collapse all</span>
                           </button>
                         </>
                       )}
-                      <button type="button" onClick={() => {
-                        const codes = (currentSubStrand.content_standards || [])
-                          .flatMap((standard) => standard.indicators || [])
-                          .map((indicator) => indicator.code);
-                        setSelectedIndicatorCodes(codes);
-                        setSelectedIndicatorCode(codes[0] || '');
-                        setCollapsedStandardCodes({});
-                        if (codes.length > 0) setPerformanceIndicatorsExpanded(true);
-                      }}>Select all</button>
-                      <button type="button" onClick={() => {
-                        setSelectedIndicatorCodes([]);
-                        setSelectedIndicatorCode('');
-                        setTargetPerformanceIndicator('');
-                        setObjectiveApplied(false);
-                        setPerformanceIndicatorsExpanded(false);
-                      }}>Clear all</button>
+                      <button
+                        type="button"
+                        className="btn-pill-action"
+                        onClick={() => {
+                          const codes = (currentSubStrand.content_standards || [])
+                            .flatMap((standard) => standard.indicators || [])
+                            .map((indicator) => indicator.code);
+                          setSelectedIndicatorCodes(codes);
+                          setSelectedIndicatorCode(codes[0] || '');
+                          setCollapsedStandardCodes({});
+                          if (codes.length > 0) setPerformanceIndicatorsExpanded(true);
+                        }}
+                        title="Select all indicators"
+                      >
+                        <CheckSquare size={13} />
+                        <span>Select all</span>
+                      </button>
+                      <button
+                        type="button"
+                        className="btn-pill-action btn-pill-action--clear"
+                        onClick={() => {
+                          setSelectedIndicatorCodes([]);
+                          setSelectedIndicatorCode('');
+                          setTargetPerformanceIndicator('');
+                          setObjectiveApplied(false);
+                          setPerformanceIndicatorsExpanded(false);
+                        }}
+                        title="Clear all selections"
+                      >
+                        <RotateCcw size={12} />
+                        <span>Clear all</span>
+                      </button>
                     </div>
                   </div>
                 )}
@@ -2079,40 +2217,132 @@ export default function CurriculumSelector({
           </div>
         )}
       </div>
-      <div className="wizard-progress">
-        <div className="wizard-progress-caption" aria-live="polite">
-          <span>Step {progressStepIndex + 1} of {visibleSteps.length}</span>
-          <strong>{visibleSteps[progressStepIndex]?.label}</strong>
-        </div>
-        <div className="wizard-stepper" role="navigation" aria-label={isLearnerNotes ? 'Learner notes steps' : 'Lesson plan steps'}>
-          {visibleSteps.map((step, idx) => {
-            const isActive = activeStep === step.id;
-            const isCompleted = stepCompleted(step.id);
-            const canClick = canGoToStep(step.id);
+      {/* ────────────────────────────────────────────────────────────
+          UNIFIED STICKY NAVIGATION DOCK & STEPPER
+          Pinned to the bottom of the screen with ergonomic Back, Stepper, and Next
+          ──────────────────────────────────────────────────────────── */}
+      <nav className="wizard-navigation-dock" aria-label="Wizard navigation toolbar">
+        <div className="nav-dock-container">
+          <div className="nav-dock-left">
+            <button
+              type="button"
+              className="btn-dock-action btn-dock-back"
+              disabled={progressStepIndex === 0 || isGenerating}
+              onClick={() => previousVisibleStep && goToStep(previousVisibleStep.id)}
+              aria-label={previousVisibleStep ? `Back to ${previousVisibleStep.label}` : 'Back'}
+            >
+              <ArrowLeft size={16} />
+              <span>Back</span>
+            </button>
+            <button
+              type="button"
+              className="btn-dock-action btn-dock-reset"
+              onClick={handleResetForm}
+              disabled={isGenerating || isDraftingPerformanceIndicators}
+              title="Reset wizard back to start"
+            >
+              <RotateCcw size={14} />
+              <span className="btn-dock-reset-label">Reset</span>
+            </button>
+          </div>
 
-            return (
-              <React.Fragment key={step.id}>
-                <button
-                  type="button"
-                  className={`stepper-step ${isActive ? 'is-active' : ''} ${isCompleted ? 'is-completed' : ''}`}
-                  onClick={() => canClick && goToStep(step.id)}
-                  disabled={!canClick}
-                  aria-label={`Step ${idx + 1}: ${step.label}${isCompleted ? ', completed' : ''}`}
-                  aria-current={isActive ? 'step' : undefined}
-                >
-                  <span className="step-circle" aria-hidden="true">
-                    {isCompleted && !isActive ? <Check size={14} /> : idx + 1}
-                  </span>
-                  <span className="step-label">{step.label}</span>
-                </button>
-                {idx < visibleSteps.length - 1 && (
-                  <div className={`stepper-connector ${isCompleted ? 'is-completed' : ''}`} aria-hidden="true" />
+          <div className="nav-dock-center">
+            <div className="nav-dock-caption" aria-live="polite">
+              <span className="dock-step-count">Step {progressStepIndex + 1} of {visibleSteps.length}</span>
+              <strong className="dock-step-name">{visibleSteps[progressStepIndex]?.label}</strong>
+            </div>
+            <div className="wizard-stepper nav-dock-stepper" role="navigation" aria-label={isLearnerNotes ? 'Learner notes steps' : 'Lesson plan steps'}>
+              {visibleSteps.map((step, idx) => {
+                const isActive = activeStep === step.id;
+                const isCompleted = stepCompleted(step.id);
+                const canClick = canGoToStep(step.id);
+
+                return (
+                  <React.Fragment key={step.id}>
+                    <button
+                      type="button"
+                      className={`stepper-step ${isActive ? 'is-active' : ''} ${isCompleted ? 'is-completed' : ''}`}
+                      onClick={() => canClick && goToStep(step.id)}
+                      disabled={!canClick || isGenerating}
+                      aria-label={`Step ${idx + 1}: ${step.label}${isCompleted ? ', completed' : ''}`}
+                      aria-current={isActive ? 'step' : undefined}
+                    >
+                      <span className="step-circle" aria-hidden="true">
+                        {isCompleted && !isActive ? <Check size={14} /> : idx + 1}
+                      </span>
+                      <span className="step-label">{step.label}</span>
+                    </button>
+                    {idx < visibleSteps.length - 1 && (
+                      <div className={`stepper-connector ${isCompleted ? 'is-completed' : ''}`} aria-hidden="true" />
+                    )}
+                  </React.Fragment>
+                );
+              })}
+            </div>
+          </div>
+
+          <div className="nav-dock-right">
+            {progressStepIndex < visibleSteps.length - 1 ? (
+              <button
+                type="button"
+                className="btn-dock-action btn-dock-next"
+                disabled={!validByStep[activeStep] || isGenerating || (activeStep === 3 && loadingTree)}
+                onClick={() => {
+                  const next = visibleSteps[progressStepIndex + 1];
+                  if (next) goToStep(next.id);
+                }}
+              >
+                <span>
+                  {activeStep === 1
+                    ? 'Continue to Class & Subject'
+                    : activeStep === 2
+                      ? (isLearnerNotes ? 'Continue to Strand' : 'Continue to Academic Week')
+                      : activeStep === 3
+                        ? 'Continue to Topic'
+                        : activeStep === 4
+                          ? 'Continue to Indicators'
+                          : activeStep === 5
+                            ? (isLearnerNotes ? 'Review Learner Notes' : 'Continue to Teaching Time')
+                            : activeStep === 6
+                              ? 'Continue to Class Context'
+                              : 'Review & Finalize'}
+                </span>
+                <ArrowRight size={17} />
+              </button>
+            ) : (
+              <button
+                type="button"
+                className="btn-dock-action btn-dock-next btn-dock-generate"
+                disabled={!isAllValid || isGenerating || rateLimitBlocked || performanceIndicatorRateLimited}
+                onClick={handleSubmit}
+              >
+                {isGenerating ? (
+                  <>
+                    <RefreshCw className="spin-icon" size={17} />
+                    <span>{isLearnerNotes ? 'Generating Notes...' : 'Synthesizing Plan...'}</span>
+                  </>
+                ) : generateError ? (
+                  <>
+                    <RefreshCw size={17} />
+                    <span>Retry Generation</span>
+                  </>
+                ) : (
+                  <>
+                    <Sparkles size={17} />
+                    <span>
+                      {docType === 'lesson_plan'
+                        ? 'Generate objectives for review'
+                        : docType === 'coverage_plan'
+                          ? 'Generate Full Coverage Plan'
+                          : 'Generate Learner Notes'}
+                    </span>
+                  </>
                 )}
-              </React.Fragment>
-            );
-          })}
+              </button>
+            )}
+          </div>
         </div>
-      </div>
+      </nav>
     </div>
   );
 }

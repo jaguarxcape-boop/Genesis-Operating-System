@@ -7,11 +7,20 @@ import {
   BookOpen,
   BookOpenCheck,
   CalendarDays,
+  Check,
   CheckCircle2,
+  ChevronLeft,
+  ChevronRight,
+  FileCheck,
   FileText,
   History,
+  Layers,
   Moon,
   NotebookPen,
+  Printer,
+  ShieldCheck,
+  Sliders,
+  Sparkles,
   Sun,
   Volume2,
   VolumeX,
@@ -266,12 +275,83 @@ function TeamPage() {
 }
 
 function GettingStartedPage() {
-  const { playClick } = useSound();
+  const { playClick, playNavigate } = useSound();
+  const [activeStepIndex, setActiveStepIndex] = useState(0);
+
   const steps = [
-    { number: '01', title: 'Choose your material', detail: 'Start a lesson plan for one lesson or a full week, or choose learner notes.' },
-    { number: '02', title: 'Select your class and curriculum', detail: 'Choose the level, subject, and NaCCA indicator or topic you are teaching.' },
-    { number: '03', title: 'Review and make it yours', detail: 'Check the wording, examples, timing, and materials. Edit the draft, then print or download it.' },
+    {
+      id: 'material',
+      number: '01',
+      badge: 'Step 1 · Format Selection',
+      title: 'Choose your material',
+      detail: 'Start a lesson plan for one lesson or a full week, or prepare learner study notes aligned with the national syllabus.',
+      tags: ['Weekly Lesson Plan', 'Single Period', 'Learner Study Notes'],
+      icon: Layers,
+    },
+    {
+      id: 'curriculum',
+      number: '02',
+      badge: 'Step 2 · Curriculum Alignment',
+      title: 'Select your class and curriculum',
+      detail: 'Choose your basic school grade (KG through JHS 3), subject, strand, and exact NaCCA indicator or topic you are teaching.',
+      tags: ['Basic 1 – JHS 3', 'NaCCA Strands', 'Direct Code Match'],
+      icon: Sliders,
+    },
+    {
+      id: 'review',
+      number: '03',
+      badge: 'Step 3 · Review & Export',
+      title: 'Review and make it yours',
+      detail: 'Check wording, teacher-learner activities, timing, and resources. Tweak the draft in-browser, then print or download Word/PDF.',
+      tags: ['Live In-Browser Edit', 'Print Format', 'DOCX & PDF Export'],
+      icon: FileCheck,
+    },
   ];
+
+  const currentStep = steps[activeStepIndex];
+
+  const handleStepSelect = (idx) => {
+    if (idx !== activeStepIndex) {
+      playClick();
+      setActiveStepIndex(idx);
+    }
+  };
+
+  const handleKeyDown = (e, index) => {
+    if (e.key === 'ArrowDown' || e.key === 'ArrowRight') {
+      e.preventDefault();
+      const nextIdx = (index + 1) % steps.length;
+      handleStepSelect(nextIdx);
+      document.getElementById(`tab-${steps[nextIdx].id}`)?.focus();
+    } else if (e.key === 'ArrowUp' || e.key === 'ArrowLeft') {
+      e.preventDefault();
+      const prevIdx = (index - 1 + steps.length) % steps.length;
+      handleStepSelect(prevIdx);
+      document.getElementById(`tab-${steps[prevIdx].id}`)?.focus();
+    } else if (e.key === 'Home') {
+      e.preventDefault();
+      handleStepSelect(0);
+      document.getElementById(`tab-${steps[0].id}`)?.focus();
+    } else if (e.key === 'End') {
+      e.preventDefault();
+      handleStepSelect(steps.length - 1);
+      document.getElementById(`tab-${steps[steps.length - 1].id}`)?.focus();
+    }
+  };
+
+  const handleNextStep = () => {
+    if (activeStepIndex < steps.length - 1) {
+      playClick();
+      setActiveStepIndex(activeStepIndex + 1);
+    }
+  };
+
+  const handlePrevStep = () => {
+    if (activeStepIndex > 0) {
+      playClick();
+      setActiveStepIndex(activeStepIndex - 1);
+    }
+  };
 
   return (
     <section className="learn-page learn-guide-page" aria-labelledby="learn-guide-title">
@@ -280,27 +360,289 @@ function GettingStartedPage() {
         <h1 id="learn-guide-title">Three steps from curriculum to classroom</h1>
         <p>You stay in control. Start with your curriculum selection, then check and adjust the material for your learners.</p>
       </div>
-      <ol className="learn-guide-list">
-        {steps.map(({ number, title, detail }) => (
-          <li className="learn-guide-step" key={number}>
-            <span className="learn-guide-number">{number}</span>
-            <div><h2>{title}</h2><p>{detail}</p></div>
-          </li>
-        ))}
-      </ol>
-      <div className="learn-guide-notes">
-        <div className="learn-guide-note">
-          <CheckCircle2 size={19} aria-hidden="true" />
-          <div><strong>Review before teaching</strong><p>Generated material is a draft. Confirm it fits your class, available resources, and lesson time.</p></div>
+
+      <div className="learn-guide-showcase">
+        {/* Left Column: Connected Vertical Timeline (Direction B) */}
+        <div className="learn-timeline-column">
+          <div className="learn-timeline-header">
+            <span className="learn-timeline-caption">WORKFLOW ROADMAP</span>
+            <span className="learn-timeline-hint">Click or use ↑↓ keys to inspect</span>
+          </div>
+
+          <div className="learn-timeline-list" role="tablist" aria-label="Workflow steps">
+            {steps.map(({ id, number, badge, title, detail, tags, icon: StepIcon }, index) => {
+              const isActive = index === activeStepIndex;
+              const isPassed = index < activeStepIndex;
+              return (
+                <button
+                  type="button"
+                  key={id}
+                  role="tab"
+                  id={`tab-${id}`}
+                  tabIndex={isActive ? 0 : -1}
+                  aria-selected={isActive}
+                  aria-controls={`panel-${id}`}
+                  className={`learn-timeline-item ${isActive ? 'is-active' : ''} ${isPassed ? 'is-passed' : ''}`}
+                  onClick={() => handleStepSelect(index)}
+                  onKeyDown={(e) => handleKeyDown(e, index)}
+                >
+                  <div className="learn-timeline-rail">
+                    <span className="learn-timeline-node">
+                      <span className="learn-timeline-node-num">{number}</span>
+                      <StepIcon size={14} className="learn-timeline-node-icon" aria-hidden="true" />
+                    </span>
+                    {index < steps.length - 1 && <span className="learn-timeline-line" aria-hidden="true" />}
+                  </div>
+
+                  <div className="learn-timeline-content">
+                    <div className="learn-timeline-meta">
+                      <span className="learn-timeline-badge">{badge}</span>
+                      {isActive && <span className="learn-timeline-pill-active">Active</span>}
+                    </div>
+                    <h2 className="learn-timeline-title">{title}</h2>
+                    <p className="learn-timeline-detail">{detail}</p>
+                    <div className="learn-timeline-tags" aria-hidden="true">
+                      {tags.map((tag) => (
+                        <span key={tag} className="learn-timeline-tag">{tag}</span>
+                      ))}
+                    </div>
+                  </div>
+
+                  <span className="learn-timeline-arrow" aria-hidden="true">
+                    <ChevronRight size={18} />
+                  </span>
+                </button>
+              );
+            })}
+          </div>
         </div>
-        <div className="learn-guide-note">
-          <FileText size={19} aria-hidden="true" />
-          <div><strong>Know where your work is saved</strong><p>Materials in this guest workspace stay in this browser on this device. Download or print a copy to keep it elsewhere.</p></div>
+
+        {/* Right Column: Interactive Split Showcase (Direction C) */}
+        <div className="learn-preview-column">
+          <div className="learn-preview-card" role="tabpanel" id={`panel-${currentStep.id}`} aria-labelledby={`tab-${currentStep.id}`}>
+            {/* Topbar / Window header */}
+            <div className="learn-preview-topbar">
+              <div className="learn-preview-status">
+                <span className="learn-preview-dot-wrap" aria-hidden="true">
+                  <span className="learn-preview-dot" />
+                  <span className="learn-preview-dot-ping" />
+                </span>
+                <span className="learn-preview-status-text">Interactive Step Simulation</span>
+              </div>
+              <div className="learn-preview-step-badge">
+                Step {currentStep.number} of 03
+              </div>
+            </div>
+
+            {/* Dynamic Stage */}
+            <div className="learn-preview-stage" key={currentStep.id}>
+              {activeStepIndex === 0 && (
+                <div className="learn-sim-material">
+                  <div className="learn-sim-header">
+                    <span className="learn-sim-eyebrow">STEP 01 IN ACTION</span>
+                    <h3 className="learn-sim-title">Choose your document format</h3>
+                    <p className="learn-sim-desc">
+                      Select whether you need a full lesson plan structure for your teaching or pupil notes for classroom study.
+                    </p>
+                  </div>
+
+                  <div className="learn-sim-options">
+                    <Link
+                      to="/create?type=lesson_plan"
+                      onClick={() => playNavigate()}
+                      className="learn-sim-option-card is-primary"
+                    >
+                      <div className="learn-sim-option-icon">
+                        <CalendarDays size={20} />
+                      </div>
+                      <div className="learn-sim-option-info">
+                        <div className="learn-sim-option-top">
+                          <strong>Lesson Plan</strong>
+                          <span className="learn-sim-chip">Recommended</span>
+                        </div>
+                        <p>One lesson or a full week with Starter, Main, and Reflection phases.</p>
+                      </div>
+                      <ArrowRight size={16} className="learn-sim-option-arrow" />
+                    </Link>
+
+                    <Link
+                      to="/create?type=learner_notes"
+                      onClick={() => playNavigate()}
+                      className="learn-sim-option-card"
+                    >
+                      <div className="learn-sim-option-icon is-notes">
+                        <NotebookPen size={20} />
+                      </div>
+                      <div className="learn-sim-option-info">
+                        <div className="learn-sim-option-top">
+                          <strong>Learner Notes</strong>
+                          <span className="learn-sim-chip is-soft">Study Resource</span>
+                        </div>
+                        <p>Concise explanations, key definitions, examples, and classroom exercises.</p>
+                      </div>
+                      <ArrowRight size={16} className="learn-sim-option-arrow" />
+                    </Link>
+                  </div>
+                </div>
+              )}
+
+              {activeStepIndex === 1 && (
+                <div className="learn-sim-curriculum">
+                  <div className="learn-sim-header">
+                    <span className="learn-sim-eyebrow">STEP 02 IN ACTION</span>
+                    <h3 className="learn-sim-title">NaCCA curriculum & indicator alignment</h3>
+                    <p className="learn-sim-desc">
+                      Ground every lesson in the official Ghanaian syllabus with exact indicator mapping.
+                    </p>
+                  </div>
+
+                  <div className="learn-sim-selectors">
+                    <div className="learn-sim-selector-row">
+                      <div className="learn-sim-field">
+                        <label>Class Level</label>
+                        <div className="learn-sim-val">Basic 7 (JHS 1)</div>
+                      </div>
+                      <div className="learn-sim-field">
+                        <label>Subject</label>
+                        <div className="learn-sim-val">Computing / ICT</div>
+                      </div>
+                    </div>
+
+                    <div className="learn-sim-field">
+                      <label>Strand & Sub-strand</label>
+                      <div className="learn-sim-val">Strand 1 · Intro to Computing › Sub-strand 1 · Components</div>
+                    </div>
+
+                    <div className="learn-sim-indicator-box">
+                      <div className="learn-sim-indicator-badge">
+                        <span className="learn-sim-code">B7.1.1.1.1</span>
+                        <span className="learn-sim-verified"><Check size={12} /> Official NaCCA Code</span>
+                      </div>
+                      <p className="learn-sim-indicator-text">
+                        Examine parts of the computer system unit (CPU, RAM, Motherboard, Power Supply) and explain their primary functions in data processing.
+                      </p>
+                    </div>
+                  </div>
+                </div>
+              )}
+
+              {activeStepIndex === 2 && (
+                <div className="learn-sim-review">
+                  <div className="learn-sim-header">
+                    <span className="learn-sim-eyebrow">STEP 03 IN ACTION</span>
+                    <h3 className="learn-sim-title">Review, personalize & export</h3>
+                    <p className="learn-sim-desc">
+                      Examine the draft, customize learning activities, then print or download.
+                    </p>
+                  </div>
+
+                  <div className="learn-sim-sheet">
+                    <div className="learn-sim-sheet-header">
+                      <div>
+                        <strong>Weekly Lesson Plan · Computing</strong>
+                        <div className="learn-sim-sheet-meta">Basic 7 · Term 1 (Week 4) · 60 mins</div>
+                      </div>
+                      <span className="learn-sim-sheet-status">Ready to Edit</span>
+                    </div>
+
+                    <div className="learn-sim-phases">
+                      <div className="learn-sim-phase">
+                        <span className="learn-sim-phase-tag">Phase 1 · Starter (10 min)</span>
+                        <p>Show physical system unit casing; ask learners to name internal parts they recognize.</p>
+                      </div>
+                      <div className="learn-sim-phase is-highlight">
+                        <span className="learn-sim-phase-tag">Phase 2 · Main Activities (40 min)</span>
+                        <p>Guide groups to compare CPU to human brain, RAM to short-term memory, with real-life analogies.</p>
+                      </div>
+                      <div className="learn-sim-phase">
+                        <span className="learn-sim-phase-tag">Phase 3 · Reflection (10 min)</span>
+                        <p>Learner pairs formulate exit questions and summarize key hardware functions.</p>
+                      </div>
+                    </div>
+
+                    <div className="learn-sim-sheet-actions">
+                      <button type="button" className="learn-sim-action-btn" onClick={() => playClick()}>
+                        <Sparkles size={13} aria-hidden="true" /> Edit Content
+                      </button>
+                      <button type="button" className="learn-sim-action-btn" onClick={() => playClick()}>
+                        <Printer size={13} aria-hidden="true" /> Print Sheet
+                      </button>
+                      <Link to="/create?type=lesson_plan" className="learn-sim-action-btn is-accent" onClick={() => playNavigate()}>
+                        <FileCheck size={13} aria-hidden="true" /> DOCX / PDF
+                      </Link>
+                    </div>
+                  </div>
+                </div>
+              )}
+            </div>
+
+            {/* Footer controls inside preview */}
+            <div className="learn-preview-footer">
+              <div className="learn-preview-nav">
+                <button
+                  type="button"
+                  className="learn-preview-nav-btn"
+                  disabled={activeStepIndex === 0}
+                  onClick={handlePrevStep}
+                  aria-label="Previous step"
+                >
+                  <ChevronLeft size={16} /> Previous
+                </button>
+                <button
+                  type="button"
+                  className="learn-preview-nav-btn"
+                  disabled={activeStepIndex === steps.length - 1}
+                  onClick={handleNextStep}
+                  aria-label="Next step"
+                >
+                  Next <ChevronRight size={16} />
+                </button>
+              </div>
+              <Link
+                to="/create"
+                className="learn-preview-cta"
+                onClick={() => playClick()}
+              >
+                Start this step <ArrowRight size={14} />
+              </Link>
+            </div>
+          </div>
         </div>
       </div>
-      <Link className="learn-primary-action learn-guide-cta" to="/create" onClick={() => playClick()}>
-        Choose a material <ArrowRight size={16} aria-hidden="true" />
-      </Link>
+
+      <div className="learn-guide-notes">
+        <div className="learn-guide-note learn-guide-note--pedagogy">
+          <div className="learn-guide-note-icon">
+            <CheckCircle2 size={20} aria-hidden="true" />
+          </div>
+          <div>
+            <strong>Review before teaching</strong>
+            <p>
+              Generated material is a collaborative draft. Confirm and refine the activities to match your specific learners, available teaching learning materials (TLMs), and lesson time.
+            </p>
+          </div>
+        </div>
+        <div className="learn-guide-note learn-guide-note--storage">
+          <div className="learn-guide-note-icon">
+            <ShieldCheck size={20} aria-hidden="true" />
+          </div>
+          <div>
+            <strong>Know where your work is saved</strong>
+            <p>
+              Materials in this guest workspace stay securely in this browser on this device. Download Word/PDF copies or print anytime to keep and share elsewhere.
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <div className="learn-guide-bottom-bar">
+        <Link className="learn-primary-action learn-guide-cta" to="/create" onClick={() => playClick()}>
+          Choose a material to create <ArrowRight size={16} aria-hidden="true" />
+        </Link>
+        <Link className="learn-secondary-action learn-guide-cta-secondary" to="/materials" onClick={() => playClick()}>
+          Open saved materials
+        </Link>
+      </div>
     </section>
   );
 }
