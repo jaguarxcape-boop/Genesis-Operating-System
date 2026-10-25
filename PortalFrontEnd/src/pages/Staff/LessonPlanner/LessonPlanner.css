@@ -2369,6 +2369,7 @@
   margin: 0 0 6px;
   color: #64748b;
   font-size: 0.75rem;
+  font-style: italic;
 }
 
 .ges-table th,
@@ -3071,6 +3072,27 @@ td:nth-child(3) .activity-action-item::before {
   .toolbar-actions .btn-toolbar {
     flex: 1 1 auto;
   }
+
+  /* 3-pane workspace: drop side rails into stacked rows on tablets. */
+  .module-workspace-layout,
+  .module-workspace-layout.left-collapsed,
+  .module-workspace-layout.right-collapsed,
+  .module-workspace-layout.left-collapsed.right-collapsed {
+    grid-template-columns: 1fr;
+  }
+
+  .left-module-rail,
+  .right-copilot-drawer {
+    position: static;
+    max-height: none;
+    overflow-y: visible;
+  }
+
+  /* Teaching-day count control: single column on tablet. */
+  .teaching-day-count-control {
+    grid-template-columns: 1fr;
+    max-width: 100%;
+  }
 }
 
 @media (max-width: 768px) {
@@ -3131,6 +3153,61 @@ td:nth-child(3) .activity-action-item::before {
   .ges-table { font-size: 0.78rem; }
   .ges-table th,
   .ges-table td { padding: var(--spacing-xs, 4px) 6px; }
+
+  /* Show the horizontal-scroll hint on mobile so users know to swipe. */
+  .plan-table-scroll-hint { display: block; }
+
+  /* Meta-table two-column pairs: stack them on mobile so each header/value
+     pair gets its own full-width row instead of squeezing side-by-side. */
+  .ges-meta-table tr {
+    display: grid;
+    grid-template-columns: minmax(90px, 28%) 1fr;
+  }
+
+  /* Rows that already use colSpan="3" need their two cells (th + td) to
+     span the full width — the span attribute has no effect in display:grid. */
+  .ges-meta-table td[colspan],
+  .ges-meta-table td[colSpan] {
+    grid-column: 2 / -1;
+  }
+
+  /* WEEK/DURATION and CLASS SIZE/DATE rows each have two th+td pairs.
+     Flatten them into a two-column grid, letting each pair wrap naturally. */
+  .ges-meta-table tr:has(th:nth-child(3)) {
+    grid-template-columns: minmax(90px, 28%) 1fr minmax(80px, 24%) 1fr;
+  }
+
+  /* Signature row: stack the two signature items vertically on small screens. */
+  .signature-row {
+    flex-direction: column;
+    gap: var(--spacing-xs, 4px);
+  }
+
+  /* Teaching-day assignment grid: single column on mobile. */
+  .teaching-day-assignments {
+    grid-template-columns: 1fr;
+  }
+
+  /* Coverage lesson heading: let the regenerate button wrap below the title. */
+  .doc-section-heading.coverage-lesson-heading {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--spacing-xs, 4px);
+  }
+
+  .coverage-regenerate-slot {
+    float: none;
+    flex: 0 0 auto;
+  }
+
+  /* Portal publish banner: stack on mobile. */
+  .portal-publish-banner {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .btn-publish-toggle { width: 100%; justify-content: center; }
 }
 
 /* Keep the navigation useful without spending nearly a third of a laptop
@@ -3214,6 +3291,73 @@ td:nth-child(3) .activity-action-item::before {
   .editor-action-dock .btn-toolbar { padding: 0 10px; }
 
   .editor-share-status { inset-inline: 0; width: auto; }
+
+  /* Document sheet: minimum padding on very small phones. */
+  .ges-document-sheet { padding: 10px 8px; }
+
+  /* Header titles shrink further on very small phones. */
+  .doc-ministry-title { font-size: 0.9rem; letter-spacing: 0.04em; }
+  .doc-sub-title { font-size: 0.75rem; }
+
+  /* Meta strip: stack items vertically and left-align them. */
+  .doc-meta-strip {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--spacing-xs, 4px);
+    font-size: 0.75rem;
+  }
+
+  /* For the two-pair meta rows, force a clean two-column layout. */
+  .ges-meta-table tr:has(th:nth-child(3)) {
+    grid-template-columns: minmax(80px, 30%) 1fr;
+  }
+
+  /* On very small screens the second th/td pair wraps to a new row. */
+  .ges-meta-table tr:has(th:nth-child(3)) th:nth-child(3),
+  .ges-meta-table tr:has(th:nth-child(3)) td:nth-child(4) {
+    grid-column: 1 / 2;
+  }
+
+  .ges-meta-table tr:has(th:nth-child(3)) td:nth-child(4) {
+    grid-column: 2 / -1;
+  }
+
+  /* Toolbar: icon-only mode for the smallest screens — hide button labels. */
+  .btn-toolbar .btn-toolbar-label { display: none; }
+  .btn-toolbar { min-height: 40px; padding: 0 10px; }
+
+  /* Share menu: full-width single-column on phones. */
+  .editor-share-menu-actions {
+    grid-template-columns: 1fr;
+  }
+  .editor-share-menu-actions button:last-child {
+    grid-column: 1;
+  }
+
+  /* Weekly plan format switcher: single-column buttons. */
+  .weekly-plan-format-options {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Absolute minimum: very small phones (≤375px) */
+@media (max-width: 375px) {
+  .ges-document-sheet { padding: 8px 6px; }
+
+  .doc-ministry-title { font-size: 0.82rem; }
+  .ges-table { font-size: 0.72rem; }
+  .ges-table th,
+  .ges-table td { padding: 3px 4px; }
+
+  /* At this width the two-pair rows are better as four stacked rows. */
+  .ges-meta-table tr,
+  .ges-meta-table tr:has(th:nth-child(3)) {
+    grid-template-columns: minmax(70px, 35%) 1fr;
+  }
+
+  .lesson-toolbar { padding: var(--spacing-xs, 4px) var(--spacing-sm, 8px); }
+
+  .doc-section-heading { font-size: 0.82rem; letter-spacing: 0.02em; }
 }
 
 /* ==========================================================================

@@ -2956,6 +2956,66 @@
   color: #78350f;
 }
 
+@container (max-width: 1120px) {
+  .learner-plan-wizard .experience-types-grid {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));
+    gap: 12px;
+  }
+
+  .learner-plan-wizard .experience-type-card {
+    min-height: 0;
+  }
+}
+
+@container (max-width: 900px) {
+  .learner-plan-wizard .wizard-navigation-dock {
+    padding: 8px 10px;
+  }
+
+  .learner-plan-wizard .nav-dock-stepper {
+    display: none;
+  }
+
+  .learner-plan-wizard .nav-dock-container {
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .learner-plan-wizard .nav-dock-center {
+    order: -1;
+    width: 100%;
+    flex: 1 1 100%;
+    justify-content: flex-start;
+  }
+
+  .learner-plan-wizard .nav-dock-left,
+  .learner-plan-wizard .nav-dock-right {
+    min-width: 0;
+  }
+
+  .learner-plan-wizard .btn-dock-next {
+    max-width: 100%;
+    white-space: normal;
+    text-align: center;
+    line-height: 1.2;
+  }
+}
+
+@container (max-width: 560px) {
+  .learner-plan-wizard .nav-dock-left,
+  .learner-plan-wizard .nav-dock-right {
+    flex: 1 1 100%;
+  }
+
+  .learner-plan-wizard .nav-dock-left {
+    justify-content: space-between;
+  }
+
+  .learner-plan-wizard .btn-dock-next {
+    width: 100%;
+  }
+}
+
 /* ──────────────────────────────────────────────────────────────────────────
    GREEN SUCCESS PILLS & COMPLETION TICKS
    ────────────────────────────────────────────────────────────────────────── */

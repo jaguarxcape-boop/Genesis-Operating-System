@@ -282,6 +282,7 @@ function GettingStartedPage() {
     {
       id: 'material',
       number: '01',
+      mobileLabel: 'Format',
       badge: 'Step 1 · Format Selection',
       title: 'Choose your material',
       detail: 'Start a lesson plan for one lesson or a full week, or prepare learner study notes aligned with the national syllabus.',
@@ -291,6 +292,7 @@ function GettingStartedPage() {
     {
       id: 'curriculum',
       number: '02',
+      mobileLabel: 'Curriculum',
       badge: 'Step 2 · Curriculum Alignment',
       title: 'Select your class and curriculum',
       detail: 'Choose your basic school grade (KG through JHS 3), subject, strand, and exact NaCCA indicator or topic you are teaching.',
@@ -300,6 +302,7 @@ function GettingStartedPage() {
     {
       id: 'review',
       number: '03',
+      mobileLabel: 'Review',
       badge: 'Step 3 · Review & Export',
       title: 'Review and make it yours',
       detail: 'Check wording, teacher-learner activities, timing, and resources. Tweak the draft in-browser, then print or download Word/PDF.',
@@ -370,7 +373,7 @@ function GettingStartedPage() {
           </div>
 
           <div className="learn-timeline-list" role="tablist" aria-label="Workflow steps">
-            {steps.map(({ id, number, badge, title, detail, tags, icon: StepIcon }, index) => {
+            {steps.map(({ id, number, mobileLabel, badge, title, detail, tags, icon: StepIcon }, index) => {
               const isActive = index === activeStepIndex;
               const isPassed = index < activeStepIndex;
               return (
@@ -382,6 +385,7 @@ function GettingStartedPage() {
                   tabIndex={isActive ? 0 : -1}
                   aria-selected={isActive}
                   aria-controls={`panel-${id}`}
+                  aria-label={`${badge}: ${title}`}
                   className={`learn-timeline-item ${isActive ? 'is-active' : ''} ${isPassed ? 'is-passed' : ''}`}
                   onClick={() => handleStepSelect(index)}
                   onKeyDown={(e) => handleKeyDown(e, index)}
@@ -400,6 +404,7 @@ function GettingStartedPage() {
                       {isActive && <span className="learn-timeline-pill-active">Active</span>}
                     </div>
                     <h2 className="learn-timeline-title">{title}</h2>
+                    <span className="learn-timeline-mobile-label" aria-hidden="true">{mobileLabel}</span>
                     <p className="learn-timeline-detail">{detail}</p>
                     <div className="learn-timeline-tags" aria-hidden="true">
                       {tags.map((tag) => (
@@ -610,30 +615,6 @@ function GettingStartedPage() {
         </div>
       </div>
 
-      <div className="learn-guide-notes">
-        <div className="learn-guide-note learn-guide-note--pedagogy">
-          <div className="learn-guide-note-icon">
-            <CheckCircle2 size={20} aria-hidden="true" />
-          </div>
-          <div>
-            <strong>Review before teaching</strong>
-            <p>
-              Generated material is a collaborative draft. Confirm and refine the activities to match your specific learners, available teaching learning materials (TLMs), and lesson time.
-            </p>
-          </div>
-        </div>
-        <div className="learn-guide-note learn-guide-note--storage">
-          <div className="learn-guide-note-icon">
-            <ShieldCheck size={20} aria-hidden="true" />
-          </div>
-          <div>
-            <strong>Know where your work is saved</strong>
-            <p>
-              Materials in this guest workspace stay securely in this browser on this device. Download Word/PDF copies or print anytime to keep and share elsewhere.
-            </p>
-          </div>
-        </div>
-      </div>
 
       <div className="learn-guide-bottom-bar">
         <Link className="learn-primary-action learn-guide-cta" to="/create" onClick={() => playClick()}>

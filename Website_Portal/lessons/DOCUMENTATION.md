@@ -450,11 +450,12 @@ sequenceDiagram
     AILessonPlanView-->>Client: plan payload + plan_id
 ```
 
-Text generation uses `AI_PROVIDER=auto` (the default) to try NVIDIA, then Groq,
-then Gemini. Configure Groq with `GROQ_API_KEY`; `GROQ_MODEL` optionally
-overrides the default `openai/gpt-oss-20b`. Set `AI_PROVIDER` to `nvidia`,
-`groq`, or `gemini` only to pin text generation to one provider, which disables
-text failover. Vision extraction remains Gemini-only and requires `GEMINI_API_KEY`.
+To use OpenRouter alone for text generation, set `AI_PROVIDER=openrouter` and
+`OPENROUTER_MODEL=deepseek/deepseek-v4.1-flash-1017`. Set `OPENROUTER_API_KEY`
+in deployment secrets or the ignored `.env` file; without that key, text
+generation cannot reach OpenRouter and uses the existing offline fallback.
+Setting `AI_PROVIDER=auto` enables failover across OpenRouter, NVIDIA, Groq, and
+Gemini. Vision extraction remains Gemini-only and requires `GEMINI_API_KEY`.
 Keep provider keys in deployment secrets or local environment configuration,
 never in source control.
 

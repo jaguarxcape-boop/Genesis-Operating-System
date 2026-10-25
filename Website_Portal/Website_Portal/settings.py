@@ -45,10 +45,8 @@ def load_dotenv(path):
             os.environ[key] = value
 
 
-# Developer-specific secrets and overrides stay in the ignored .env.local file.
-# Load it first so process environment variables retain highest priority and
-# .env.local values take precedence over the shared development defaults.
-load_dotenv(BASE_DIR / ".env.local")
+# Load environment settings from the ignored project .env file. Process-level
+# environment variables take precedence.
 load_dotenv(BASE_DIR / ".env")
 
 
@@ -177,6 +175,7 @@ MIDDLEWARE = [
     "django.contrib.auth.middleware.AuthenticationMiddleware",
     "portal.middleware.TenantMiddleware",
     "portal.middleware.SubscriptionMiddleware",
+    "portal.middleware.RequestLoggingMiddleware",
     "django.contrib.messages.middleware.MessageMiddleware",
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
 ]

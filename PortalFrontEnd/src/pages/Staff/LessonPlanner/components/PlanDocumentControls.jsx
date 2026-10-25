@@ -336,7 +336,7 @@ export function DocumentToolbar({
         className="btn-toolbar btn-toolbar--ghost"
       >
         <ArrowLeft size={16} />
-        <span>{backLabel || 'New Plan'}</span>
+        <span className="btn-toolbar-label">{backLabel || 'New Plan'}</span>
       </button>
 
       <div className="toolbar-info">
@@ -377,7 +377,7 @@ export function DocumentToolbar({
             title="Launch interactive full-screen Smartboard slide deck for classroom presentation."
           >
             <Tv size={16} />
-            <span>Smartboard Deck</span>
+            <span className="btn-toolbar-label">Smartboard Deck</span>
           </button>
         )}
 
@@ -392,7 +392,7 @@ export function DocumentToolbar({
             title={isPublished ? 'Currently published to Student Portal' : 'Draft only — click to publish to Student Portal'}
           >
             {isPublished ? <Globe size={16} className="text-emerald" /> : <Lock size={16} />}
-            <span>{isPublished ? 'Published to Portal' : 'Publish to Portal'}</span>
+            <span className="btn-toolbar-label">{isPublished ? 'Published to Portal' : 'Publish to Portal'}</span>
           </button>
         )}
 
@@ -408,7 +408,7 @@ export function DocumentToolbar({
             title="Remove every edit and print the generated text again."
           >
             <RotateCcw size={16} />
-            <span>Revert to AI text</span>
+            <span className="btn-toolbar-label">Revert to AI text</span>
           </button>
         )}
 
@@ -422,7 +422,7 @@ export function DocumentToolbar({
           disabled={editor.editing}
         >
           {copied ? <Check size={16} className="text-emerald" /> : <Copy size={16} />}
-          <span>{copied ? 'Copied!' : 'Copy Text'}</span>
+          <span className="btn-toolbar-label">{copied ? 'Copied!' : 'Copy Text'}</span>
         </button>
 
         <button
@@ -436,7 +436,7 @@ export function DocumentToolbar({
           title="Copy with tables and emphasis, so a paste into Word keeps its layout."
         >
           {copiedForWord ? <Check size={16} className="text-emerald" /> : <Copy size={16} />}
-          <span>{copiedForWord ? 'Copied for Word!' : 'Copy for Word'}</span>
+          <span className="btn-toolbar-label">{copiedForWord ? 'Copied for Word!' : 'Copy for Word'}</span>
         </button>
 
         <button
@@ -450,7 +450,7 @@ export function DocumentToolbar({
           title="Download the formatted Word document (.docx)."
         >
           <FileDown size={16} />
-          <span>Download Word document</span>
+          <span className="btn-toolbar-label">Download Word document</span>
         </button>
 
         <button
@@ -464,7 +464,7 @@ export function DocumentToolbar({
           title={downloadBlocked ? 'Save or discard your changes before downloading.' : 'Download the formatted PDF document.'}
         >
           <FileDown size={16} />
-          <span>Download PDF</span>
+          <span className="btn-toolbar-label">Download PDF</span>
         </button>
       </div>
     </div>
@@ -532,7 +532,7 @@ export function EditorActionDock({ editor, planId, onShare, content }) {
               disabled={busy}
             >
               <Undo2 size={16} />
-              <span>Cancel</span>
+              <span className="btn-toolbar-label">Cancel</span>
             </button>
             <button
               type="button"
@@ -541,7 +541,7 @@ export function EditorActionDock({ editor, planId, onShare, content }) {
               disabled={busy || !editor.dirty}
             >
               {busy ? <Loader2 size={16} className="spin-icon" /> : <Save size={16} />}
-              <span>{busy ? 'Saving...' : 'Save changes'}</span>
+              <span className="btn-toolbar-label">{busy ? 'Saving...' : 'Save changes'}</span>
             </button>
           </>
         ) : (
@@ -588,7 +588,7 @@ export function EditorActionDock({ editor, planId, onShare, content }) {
               title="Share this plan as a PDF, copy its text, or download the editable DOCX."
             >
               {sharing ? <Loader2 size={16} className="spin-icon" /> : <Share2 size={16} />}
-              <span>{sharing ? 'Preparing...' : 'Share document'}</span>
+              <span className="btn-toolbar-label">{sharing ? 'Preparing...' : 'Share document'}</span>
             </button>
             <button
               type="button"
@@ -598,7 +598,7 @@ export function EditorActionDock({ editor, planId, onShare, content }) {
               title={planId ? 'Edit this note' : 'This note has no saved record to edit yet.'}
             >
               <Pencil size={16} />
-              <span>Edit</span>
+              <span className="btn-toolbar-label">Edit</span>
             </button>
             {shareMessage && (
               <div className="editor-share-status" role="status">

@@ -1,7 +1,37 @@
+import logging
+from time import perf_counter
+
 from django.contrib import messages
 from django.shortcuts import redirect
 from django.urls import resolve, reverse
 from .tenant_context import set_current_school_id, clear_current_school_id, get_current_school_id
+
+request_logger = logging.getLogger("django.request")
+
+
+class RequestLoggingMiddleware:
+    """Write concise request outcomes to the deployment's console log."""
+
+    def __init__(self, get_response):
+        self.get_response = get_response
+
+    def __call__(self, request):
+        started_at = perf_counter()
+        response = self.get_response(request)
+        duration_ms = round((perf_counter() - started_at) * 1000)
+        route = getattr(getattr(request, "resolver_match", None), "route", None)
+        route = route or "unresolved"
+        message = "request method=%s route=%s status=%s duration_ms=%s"
+        args = (request.method, route, response.status_code, duration_ms)
+
+        if response.status_code >= 500:
+            request_logger.error(message, *args)
+        elif response.status_code >= 400:
+            request_logger.warning(message, *args)
+        else:
+            request_logger.info(message, *args)
+
+        return response
 
 
 class TenantMiddleware:
@@ -151,4 +181,3 @@ class SubscriptionMiddleware:
 
         response = self.get_response(request)
         return response
-
