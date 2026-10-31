@@ -1,0 +1,254 @@
+{
+  "subject": "History",
+  "level": "Basic 3",
+  "country": "Ghana",
+  "curriculum_framework": "NaCCA 2019",
+  "strands": [
+    {
+      "code": "B3.1",
+      "name": "STRAND 1: CABINET AND PEOPLE",
+      "sub_strands": [
+        {
+          "code": "B3.1.1",
+          "name": "Our Family and Community",
+          "content_standards": [
+            {
+              "code": "B3.1.1.1",
+              "description": "Demonstrate understanding of family history and migration.",
+              "indicators": [
+                {
+                  "code": "B3.1.1.1.1",
+                  "description": "Examine how families migrated and settled in their current communities.",
+                  "core_competencies": ["Critical Thinking and Problem Solving", "Cultural Identity and Global Citizenship"],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "Learners trace the migration history of their families from their ancestral homes to their present communities.",
+                    "Learners interview older family members to gather oral accounts of family migration stories."
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                },
+                {
+                  "code": "B3.1.1.1.2",
+                  "description": "Analyze the contributions of family members to community development.",
+                  "core_competencies": ["Personal Development and Leadership", "Communication and Collaboration"],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "Learners identify relatives or family ancestors who contributed significantly to community projects (e.g. building schools, clinics, or wells).",
+                    "Learners write short appreciation notes to family members who serve the community."
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                }
+              ]
+            },
+            {
+              "code": "B3.1.1.2",
+              "description": "Show understanding of the historical development of their local community.",
+              "indicators": [
+                {
+                  "code": "B3.1.1.2.1",
+                  "description": "Identify key historical figures who contributed to the growth of the community.",
+                  "core_competencies": ["Cultural Identity and Global Citizenship", "Personal Development and Leadership"],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "Learners list chiefs, queen mothers, or community leaders instrumental in founding or developing the community.",
+                    "Learners present short biographies of notable individuals from their local area."
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                },
+                {
+                  "code": "B3.1.1.2.2",
+                  "description": "Examine economic and social transformations in the community over time.",
+                  "core_competencies": ["Critical Thinking and Problem Solving", "Creativity and Innovation"],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "Learners describe how occupations have shifted in their community from purely farming/fishing to include commerce, teaching, and technology.",
+                    "Learners draw a timeline showing major milestones in the community's history."
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "code": "B3.2",
+      "name": "STRAND 2: MY COUNTRY GHANA",
+      "sub_strands": [
+        {
+          "code": "B3.2.1",
+          "name": "The People of Ghana",
+          "content_standards": [
+            {
+              "code": "B3.2.1.1",
+              "description": "Demonstrate knowledge of the origins and migrations of major ethnic groups in Ghana.",
+              "indicators": [
+                {
+                  "code": "B3.2.1.1.1",
+                  "description": "Describe the oral traditions concerning the origins of the Akan, Mole-Dagbani, Ewe, and Ga-Dangme.",
+                  "core_competencies": ["Cultural Identity and Global Citizenship", "Communication and Collaboration"],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "Learners narrate the migration stories of the Akan, Mole-Dagbani, Ewe, and Ga-Dangme groups.",
+                    "Learners map out migration routes taken by these ethnic groups using arrows on a map of West Africa."
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "code": "B3.2.2",
+          "name": "Inter-Group Relations",
+          "content_standards": [
+            {
+              "code": "B3.2.2.1",
+              "description": "Show understanding of political and cultural relations among ethnic groups in Ghana.",
+              "indicators": [
+                {
+                  "code": "B3.2.2.1.1",
+                  "description": "Explain how political alliances and cultural exchanges fostered peaceful coexistence among ethnic groups.",
+                  "core_competencies": ["Critical Thinking and Problem Solving", "Cultural Identity and Global Citizenship"],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "Learners discuss instances where different ethnic groups formed alliances for mutual defense or cooperation.",
+                    "Learners examine shared cultural traits (such as naming systems or drumming styles) across various ethnic groups."
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "code": "B3.2.3",
+          "name": "Major Festivals",
+          "content_standards": [
+            {
+              "code": "B3.2.3.1",
+              "description": "Demonstrate knowledge of festivals and their role in national unity.",
+              "indicators": [
+                {
+                  "code": "B3.2.3.1.1",
+                  "description": "Compare how different festivals are celebrated across various regions in Ghana.",
+                  "core_competencies": ["Cultural Identity and Global Citizenship", "Creativity and Innovation"],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "Learners compare coastal festivals (like Homowo) with inland or northern festivals (like Damba or Adae).",
+                    "Learners create a display or scrapbook showing pictures and descriptions of diverse Ghanaian festivals."
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                },
+                {
+                  "code": "B3.2.3.1.2",
+                  "description": "Analyze how festivals promote peace, tourism, and national development.",
+                  "core_competencies": ["Critical Thinking and Problem Solving", "Personal Development and Leadership"],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "Learners discuss how domestic and international tourism benefits from festival celebrations.",
+                    "Learners explain how conflicts within families and communities are resolved during festival periods."
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "code": "B3.3",
+      "name": "STRAND 3: EUROPEANS IN GHANA",
+      "sub_strands": [
+        {
+          "code": "B3.3.1",
+          "name": "Arrival of Europeans",
+          "content_standards": [
+            {
+              "code": "B3.3.1.1",
+              "description": "Demonstrate understanding of the motives and early activities of Europeans in Ghana.",
+              "indicators": [
+                {
+                  "code": "B3.3.1.1.1",
+                  "description": "Examine why European nations competed for trade control on the Gold Coast.",
+                  "core_competencies": ["Critical Thinking and Problem Solving", "Cultural Identity and Global Citizenship"],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "Learners discuss the competition among the Portuguese, Dutch, British, Danes, and Swedes for gold and other commodities.",
+                    "Learners map out locations where different European nations erected trading posts."
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "code": "B3.4",
+      "name": "STRAND 4: COLONISATION AND INDEPENDENCE METAMORPHOSIS",
+      "sub_strands": [
+        {
+          "code": "B3.4.1",
+          "name": "The Colonisation Process",
+          "content_standards": [
+            {
+              "code": "B3.4.1.1",
+              "description": "Show understanding of the expansion of British colonial rule over the Gold Coast.",
+              "indicators": [
+                {
+                  "code": "B3.4.1.1.1",
+                  "description": "Describe how the British subdued local kingdoms to establish the Gold Coast colony.",
+                  "core_competencies": ["Critical Thinking and Problem Solving", "Cultural Identity and Global Citizenship"],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "Learners discuss the conflicts between the British and local kingdoms (such as the Anglo-Asante wars in basic terms).",
+                    "Learners identify the political changes introduced by the British administration."
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "code": "B3.4.2",
+          "name": "The March to Independence",
+          "content_standards": [
+            {
+              "code": "B3.4.2.1",
+              "description": "Show understanding of the role of early nationalist movements in Ghana.",
+              "indicators": [
+                {
+                  "code": "B3.4.2.1.1",
+                  "description": "Identify early political associations and their leaders in the Gold Coast.",
+                  "core_competencies": ["Cultural Identity and Global Citizenship", "Personal Development and Leadership"],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "Learners mention early organizations like the Aborigines' Rights Protection Society (ARPS) and key figures like J. P. Brown.",
+                    "Learners discuss why these associations were formed to protect local lands and interests."
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

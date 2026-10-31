@@ -1,0 +1,278 @@
+{
+  "subject": "History",
+  "level": "Basic 1",
+  "country": "Ghana",
+  "curriculum_framework": "NaCCA 2019",
+  "strands": [
+    {
+      "code": "B1.1",
+      "name": "STRAND 1: CABINET AND PEOPLE",
+      "sub_strands": [
+        {
+          "code": "B1.1.1",
+          "name": "Our Family and Community",
+          "content_standards": [
+            {
+              "code": "B1.1.1.1",
+              "description": "Show understanding of the history of their family.",
+              "indicators": [
+                {
+                  "code": "B1.1.1.1.1",
+                  "description": "Talk about themselves and their immediate family members (parents, siblings).",
+                  "core_competencies": ["Communication and Collaboration", "Personal Development and Leadership"],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "Learners mention their full names, age, sex, name of school and class.",
+                    "Learners talk about members of their immediate family (parents and siblings)."
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                },
+                {
+                  "code": "B1.1.1.1.2",
+                  "description": "Identify family relations (e.g. grandparents, aunts, uncles, cousins, nephews, nieces).",
+                  "core_competencies": ["Communication and Collaboration", "Cultural Identity and Global Citizenship"],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "Learners mention the names of their grandparents, aunts, uncles, cousins, etc.",
+                    "Learners draw and colour members of the nuclear and extended family."
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                },
+                {
+                  "code": "B1.1.1.1.3",
+                  "description": "Trace family history using family tree.",
+                  "core_competencies": ["Critical Thinking and Problem Solving", "Communication and Collaboration"],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "Learners mention parents and grandparents.",
+                    "Learners trace family tree using pictures, photographs and charts."
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                }
+              ]
+            },
+            {
+              "code": "B1.1.1.2",
+              "description": "Show understanding of the history of their local community.",
+              "indicators": [
+                {
+                  "code": "B1.1.1.2.1",
+                  "description": "Mention the name of the local community and people who founded it.",
+                  "core_competencies": ["Cultural Identity and Global Citizenship", "Personal Development and Leadership"],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "Learners mention the name of their local community.",
+                    "Learners tell stories about the founders of their community."
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                },
+                {
+                  "code": "B1.1.1.2.2",
+                  "description": "Identify important historical landmarks and monuments in the community.",
+                  "core_competencies": ["Critical Thinking and Problem Solving", "Cultural Identity and Global Citizenship"],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "Learners identify important historical landmarks, buildings, shrines, rivers, mountains and monuments in the community.",
+                    "Learners draw and colour a landmark or monument in the community."
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "code": "B1.2",
+      "name": "STRAND 2: MY COUNTRY GHANA",
+      "sub_strands": [
+        {
+          "code": "B1.2.1",
+          "name": "The People of Ghana",
+          "content_standards": [
+            {
+              "code": "B1.2.1.1",
+              "description": "Demonstrate knowledge of the major ethnic groups in Ghana.",
+              "indicators": [
+                {
+                  "code": "B1.2.1.1.1",
+                  "description": "Identify the major ethnic groups in Ghana.",
+                  "core_competencies": ["Cultural Identity and Global Citizenship", "Communication and Collaboration"],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "Learners mention the major ethnic groups in Ghana (Akan, Mole-Dagbani, Ewe, Ga-Dangme, Guan, Grusi, Gurma, Mande).",
+                    "Learners locate regions where these ethnic groups are found on the map of Ghana."
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                },
+                {
+                  "code": "B1.2.1.1.2",
+                  "description": "Talk about where the major ethnic groups migrated from.",
+                  "core_competencies": ["Critical Thinking and Problem Solving", "Cultural Identity and Global Citizenship"],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "Learners discuss oral traditions about the origins and migrations of their ethnic groups.",
+                    "Learners match ethnic groups to their purported original homelands."
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "code": "B1.2.2",
+          "name": "Inter-Group Relations",
+          "content_standards": [
+            {
+              "code": "B1.2.2.1",
+              "description": "Show understanding of how ethnic groups in Ghana relate to one another.",
+              "indicators": [
+                {
+                  "code": "B1.2.2.1.1",
+                  "description": "Explain how different ethnic groups interact with one another.",
+                  "core_competencies": ["Cultural Identity and Global Citizenship", "Communication and Collaboration"],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "Learners discuss how inter-ethnic marriages, trade, festivals, and games promote unity among different ethnic groups.",
+                    "Learners role-play peaceful interactions among different ethnic groups."
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "code": "B1.2.3",
+          "name": "Major Festivals",
+          "content_standards": [
+            {
+              "code": "B1.2.3.1",
+              "description": "Demonstrate knowledge of major festivals celebrated in Ghana.",
+              "indicators": [
+                {
+                  "code": "B1.2.3.1.1",
+                  "description": "Identify some major festivals celebrated in Ghana.",
+                  "core_competencies": ["Cultural Identity and Global Citizenship", "Creativity and Innovation"],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "Learners mention festivals celebrated in their communities and other parts of Ghana (e.g. Homowo, Hogbetsotso, Damba, Kundum, Aboakyir, Akwasidae).",
+                    "Learners match festivals to the ethnic groups that celebrate them."
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                },
+                {
+                  "code": "B1.2.3.1.2",
+                  "description": "Explain the significance of celebrating festivals.",
+                  "core_competencies": ["Critical Thinking and Problem Solving", "Cultural Identity and Global Citizenship"],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "Learners discuss why festivals are celebrated (e.g. thanking gods/ancestors, commemorating historical events, reconciliation, family reunion).",
+                    "Learners draw items used during festival celebrations (e.g. drums, food items)."
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "code": "B1.3",
+      "name": "STRAND 3: EUROPEANS IN GHANA",
+      "sub_strands": [
+        {
+          "code": "B1.3.1",
+          "name": "Arrival of Europeans",
+          "content_standards": [
+            {
+              "code": "B1.3.1.1",
+              "description": "Show understanding of the coming of Europeans to Ghana.",
+              "indicators": [
+                {
+                  "code": "B1.3.1.1.1",
+                  "description": "Identify the European countries that came to Ghana.",
+                  "core_competencies": ["Cultural Identity and Global Citizenship", "Critical Thinking and Problem Solving"],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "Learners mention some European countries that came to Ghana (Portugal, Britain, Denmark, Netherlands, Sweden, etc.).",
+                    "Learners talk about why the Europeans came to the Gold Coast initially (trade in gold, ivory, spices)."
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "code": "B1.4",
+      "name": "STRAND 4: COLONISATION AND INDEPENDENCE METAMORPHOSIS",
+      "sub_strands": [
+        {
+          "code": "B1.4.1",
+          "name": "The Colonisation Process",
+          "content_standards": [
+            {
+              "code": "B1.4.1.1",
+              "description": "Demonstrate understanding of British colonisation of Ghana.",
+              "indicators": [
+                {
+                  "code": "B1.4.1.1.1",
+                  "description": "Mention the colonial master who colonised Ghana.",
+                  "core_competencies": ["Cultural Identity and Global Citizenship", "Communication and Collaboration"],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "Learners mention Britain as the colonial master of the Gold Coast.",
+                    "Learners talk about what it means to be colonised in simple terms."
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "code": "B1.4.2",
+          "name": "The March to Independence",
+          "content_standards": [
+            {
+              "code": "B1.4.2.1",
+              "description": "Show understanding of Ghana's attainment of independence.",
+              "indicators": [
+                {
+                  "code": "B1.4.2.1.1",
+                  "description": "Mention the date Ghana gained independence and the first Prime Minister / President.",
+                  "core_competencies": ["Cultural Identity and Global Citizenship", "Personal Development and Leadership"],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "Learners state the date Ghana gained independence (6th March, 1957).",
+                    "Learners mention Dr. Kwame Nkrumah as the leader who led Ghana to independence."
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

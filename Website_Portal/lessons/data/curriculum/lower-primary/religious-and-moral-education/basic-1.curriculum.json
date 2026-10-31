@@ -1,0 +1,319 @@
+{
+  "subject": "Religious and Moral Education",
+  "level": "Basic 1",
+  "country": "Ghana",
+  "curriculum_framework": "NaCCA 2019",
+  "strands": [
+    {
+      "code": "B1.1",
+      "name": "GOD, HIS CREATION AND ATTRIBUTES",
+      "sub_strands": [
+        {
+          "code": "B1.1.1",
+          "name": "God the Creator",
+          "content_standards": [
+            {
+              "code": "B1.1.1.1",
+              "description": "Recognise God as the Creator.",
+              "indicators": [
+                {
+                  "code": "B1.1.1.1.1",
+                  "description": "Mention things created by God.",
+                  "core_competencies": [
+                    "Appreciation of Nature",
+                    "Critical Thinking"
+                  ],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "Learners identify things in the classroom, school compound and community created by God (e.g. sun, moon, stars, rivers, trees, animals, human beings).",
+                    "Learners draw or model some things created by God (e.g., sun, trees, animals)."
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "code": "B1.1.2",
+          "name": "The Attributes of God",
+          "content_standards": [
+            {
+              "code": "B1.1.2.1",
+              "description": "Appreciate the attributes of God as creator.",
+              "indicators": [
+                {
+                  "code": "B1.1.2.1.1",
+                  "description": "Identify the unique attributes of God from creation.",
+                  "core_competencies": [
+                    "Critical Thinking",
+                    "Communication and Collaboration"
+                  ],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "Learners talk about what God has created and why they think God is wise, loving, caring, powerful, etc.",
+                    "Learners sing songs that portray the attributes of God (e.g., God is so good, wonderful God, etc.)."
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "code": "B1.2",
+      "name": "RELIGIOUS PRACTICES AND THEIR MORAL IMPLICATIONS",
+      "sub_strands": [
+        {
+          "code": "B1.2.1",
+          "name": "Religious Worship in the Three Major Religions in Ghana",
+          "content_standards": [
+            {
+              "code": "B1.2.1.1",
+              "description": "Appreciate ways of worshipping God in the three major religions.",
+              "indicators": [
+                {
+                  "code": "B1.2.1.1.1",
+                  "description": "State how worship is conducted in the three major religions.",
+                  "core_competencies": [
+                    "Cultural Identity and Global Citizenship",
+                    "Personal Development and Leadership"
+                  ],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "Learners mention the days for congregational worship in the three major religions (Friday for Islam, Saturday/Sunday for Christianity, and Traditional worship days).",
+                    "Learners describe how people worship in their respective religious groups (e.g., praying, singing, drumming and dancing)."
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "code": "B1.2.2",
+          "name": "Prayer, Worship and Giving in the Three Major Religions",
+          "content_standards": [
+            {
+              "code": "B1.2.2.1",
+              "description": "Demonstrate the act of prayer in the home and school.",
+              "indicators": [
+                {
+                  "code": "B1.2.2.1.1",
+                  "description": "Recite simple prayers from the three major religions.",
+                  "core_competencies": [
+                    "Personal Development and Leadership",
+                    "Communication and Collaboration"
+                  ],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "Learners recite simple prayers used at home and school (e.g., Lord's Prayer, Islamic daily prayers/Du'a, traditional libation/short prayers).",
+                    "Learners role-play how to pray."
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "code": "B1.3",
+      "name": "RELIGIOUS LEADERS",
+      "sub_strands": [
+        {
+          "code": "B1.3.1",
+          "name": "Early Lives of the Leaders of the Three Major Religions",
+          "content_standards": [
+            {
+              "code": "B1.3.1.1",
+              "description": "Know the leaders of the three major religions.",
+              "indicators": [
+                {
+                  "code": "B1.3.1.1.1",
+                  "description": "Identify the leaders of the three major religions in Ghana.",
+                  "core_competencies": [
+                    "Cultural Identity and Global Citizenship"
+                  ],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "Learners mention the leaders of the three major religions (Jesus Christ for Christians, Prophet Muhammad for Muslims, Traditional priests/ancestors for Traditional religion).",
+                    "Learners match pictures of religious leaders with their respective religions."
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "code": "B1.4",
+      "name": "THE FAMILY AND COMMITMENT",
+      "sub_strands": [
+        {
+          "code": "B1.4.1",
+          "name": "Roles of Parents and Children",
+          "content_standards": [
+            {
+              "code": "B1.4.1.1",
+              "description": "Understand the roles of parents and children in the home.",
+              "indicators": [
+                {
+                  "code": "B1.4.1.1.1",
+                  "description": "State the roles of parents and children in the home.",
+                  "core_competencies": [
+                    "Personal Development and Leadership",
+                    "Communication and Collaboration"
+                  ],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "Learners discuss what parents do for children (e.g., providing food, clothing, shelter, paying school fees).",
+                    "Learners discuss what children do in the home (e.g., sweeping, washing bowls, running errands)."
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "code": "B1.5",
+      "name": "THE FAMILY, AUTHORITY AND OBEDIENCE",
+      "sub_strands": [
+        {
+          "code": "B1.5.1",
+          "name": "Authority and Obedience",
+          "content_standards": [
+            {
+              "code": "B1.5.1.1",
+              "description": "Demonstrate the need to obey authority at home and school.",
+              "indicators": [
+                {
+                  "code": "B1.5.1.1.1",
+                  "description": "Identify people in authority at home and school.",
+                  "core_competencies": [
+                    "Personal Development and Leadership",
+                    "Social Awareness"
+                  ],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "Learners mention people in authority at home (parents, older siblings/guardians) and at school (teachers, headteacher, prefects).",
+                    "Learners explain why it is important to obey people in authority."
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "code": "B1.6",
+      "name": "MORALS",
+      "sub_strands": [
+        {
+          "code": "B1.6.1",
+          "name": "Good Manners",
+          "content_standards": [
+            {
+              "code": "B1.6.1.1",
+              "description": "Demonstrate good manners in everyday life.",
+              "indicators": [
+                {
+                  "code": "B1.6.1.1.1",
+                  "description": "Identify acts of good manners at home and school.",
+                  "core_competencies": [
+                    "Personal Development and Leadership",
+                    "Values and Attitudes"
+                  ],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "Learners mention polite words used in everyday life (e.g., 'Please', 'Thank you', 'Sorry', 'Good morning').",
+                    "Learners demonstrate good table manners and respect for elders (e.g., greeting elders, knocking before entering a room)."
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "code": "B1.6.2",
+          "name": "Good and Bad Deeds",
+          "content_standards": [
+            {
+              "code": "B1.6.2.1",
+              "description": "Distinguish between good and bad deeds.",
+              "indicators": [
+                {
+                  "code": "B1.6.2.1.1",
+                  "description": "Mention good and bad deeds.",
+                  "core_competencies": [
+                    "Critical Thinking",
+                    "Personal Development and Leadership"
+                  ],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "Learners give examples of good deeds (e.g., helping others, speaking the truth, sharing).",
+                    "Learners give examples of bad deeds (e.g., stealing, lying, fighting, insulting others)."
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "code": "B1.7",
+      "name": "CEREMONIES IN THE THREE MAJOR RELIGIONS",
+      "sub_strands": [
+        {
+          "code": "B1.7.1",
+          "name": "Naming Ceremonies",
+          "content_standards": [
+            {
+              "code": "B1.7.1.1",
+              "description": "Appreciate naming ceremonies in the three major religions.",
+              "indicators": [
+                {
+                  "code": "B1.7.1.1.1",
+                  "description": "Describe how naming ceremonies are performed.",
+                  "core_competencies": [
+                    "Cultural Identity and Global Citizenship",
+                    "Communication and Collaboration"
+                  ],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "Learners mention how naming ceremonies are done in their communities or religions (e.g., Outdooring and naming in Traditional religion/Christianity, Outdooring and Aqeeqah/naming in Islam).",
+                    "Learners role-play a naming ceremony."
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

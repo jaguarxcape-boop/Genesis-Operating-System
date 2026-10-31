@@ -1,0 +1,115 @@
+{
+  "subject": "Computing",
+  "level": "Basic 4",
+  "country": "Ghana",
+  "curriculum_framework": "NaCCA 2019",
+  "strands": [
+    {
+      "code": "B4.1",
+      "name": "INTRODUCTION TO COMPUTING",
+      "sub_strands": [
+        {
+          "code": "B4.1.1",
+          "name": "GENERATION OF COMPUTERS AND PARTS OF A COMPUTER AND OTHER GADGETS",
+          "content_standards": [
+            {
+              "code": "B4.1.1.1",
+              "name": "",
+              "description": "Identify parts of a computer and technology tools",
+              "indicators": [
+                {
+                  "code": "B4.1.1.1.1",
+                  "description": "Identify parts of a computer and technology tools",
+                  "core_competencies": ["Creativity and innovation", "Communication and collaboration", "Cultural identity and global citizenship", "Personal development and leadership", "Digital literacy"],
+                  "subject_specific_practices": [],
+                  "exemplars": ["Guide learners to identify parts of a computer and technology tools (the mouse, keyboard, monitor, system unit and its components (memory, hard disk drive, CD-ROM etc.), speakers, and peripherals."],
+                  "nb_alerts": [],
+                  "projects": []
+                },
+                {
+                  "code": "B4.1.1.1.2",
+                  "description": "Identify types of output devices and their uses",
+                  "core_competencies": ["Communication and collaboration", "Digital literacy"],
+                  "subject_specific_practices": [],
+                  "exemplars": ["Guide learners to recall what they learnt in the previous classes and ask them to mention computer devices that produce output.", "Guide learners to identify types of output devices and their uses. Assist them to list them on the board as well as their uses."],
+                  "nb_alerts": [],
+                  "projects": []
+                },
+                {
+                  "code": "B4.1.1.1.3",
+                  "description": "Differentiate between RAM and ROM",
+                  "core_competencies": ["Creativity and innovation", "Critical thinking and problem solving"],
+                  "subject_specific_practices": [],
+                  "exemplars": ["Bring a RAM or ROM to class or a picture of RAM and ROM to class.", "Guide learners to differentiate between ROM and RAM."],
+                  "nb_alerts": [],
+                  "projects": []
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "code": "B4.2",
+      "name": "TECHNOLOGY TOOLS",
+      "sub_strands": [
+        {
+          "code": "B4.2.1",
+          "name": "USING DESKTOP/LAPTOP OR OTHER DEVICES",
+          "content_standards": [
+            {
+              "code": "B4.2.1.1",
+              "name": "",
+              "description": "Demonstrate the use of mouse, keyboard and typing skills",
+              "indicators": [
+                {"code":"B4.2.1.1.1","description":"Practice mouse skills such as clicking, double clicking, right clicking and dragging","core_competencies":["Digital literacy","Creativity and innovation"],"subject_specific_practices":[],"exemplars":["Guide learners to practice mouse skills such as clicking, double clicking, right clicking and dragging."],"nb_alerts":[],"projects":[]},
+                {"code":"B4.2.1.1.2","description":"Use keyboard shortcuts for basic operations","core_competencies":["Digital literacy","Critical thinking and problem solving"],"subject_specific_practices":[],"exemplars":["Guide learners to use keyboard shortcuts for basic operations (e.g., Ctrl+C for copy, Ctrl+V for paste)."],"nb_alerts":[],"projects":[]}
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "code": "B4.3",
+      "name": "INTERNET AND SOCIAL MEDIA",
+      "sub_strands": [
+        {
+          "code": "B4.3.1",
+          "name": "WORLD WIDE WEB AND COMMUNICATIONS",
+          "content_standards": [
+            {
+              "code": "B4.3.1.1",
+              "name": "",
+              "description": "Understand the concept of the internet and web browsers",
+              "indicators": [
+                {"code":"B4.3.1.1.1","description":"Explain what the internet is and identify common web browsers","core_competencies":["Communication and collaboration","Digital literacy"],"subject_specific_practices":[],"exemplars":["Guide learners to explain what the internet is in simple terms.","Help learners identify common web browsers (e.g., Google Chrome, Mozilla Firefox, Microsoft Edge)."],"nb_alerts":[],"projects":[]}
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "code": "B4.4",
+      "name": "PROGRAMMING",
+      "sub_strands": [
+        {
+          "code": "B4.4.1",
+          "name": "ALGORITHMS AND PROGRAMMING",
+          "content_standards": [
+            {
+              "code": "B4.4.1.1",
+              "name": "",
+              "description": "Understand algorithms and simple programming blocks",
+              "indicators": [
+                {"code":"B4.4.1.1.1","description":"Write and execute simple step-by-step instructions (algorithms) to solve everyday problems","core_competencies":["Critical thinking and problem solving","Creativity and innovation"],"subject_specific_practices":[],"exemplars":["Guide learners to write step-by-step instructions for simple daily routines like brushing teeth or making tea."],"nb_alerts":[],"projects":[]}
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

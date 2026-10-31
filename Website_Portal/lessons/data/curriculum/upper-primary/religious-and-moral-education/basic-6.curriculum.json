@@ -1,0 +1,326 @@
+{
+  "subject": "Religious and Moral Education",
+  "level": "Basic 6",
+  "country": "Ghana",
+  "curriculum_framework": "NaCCA 2019",
+  "strands": [
+    {
+      "code": "B6.1",
+      "name": "GOD, HIS CREATION AND ATTRIBUTES",
+      "sub_strands": [
+        {
+          "code": "B6.1.1",
+          "name": "God the Creator",
+          "content_standards": [
+            {
+              "code": "B6.1.1.1",
+              "description": "Demonstrate understanding of humanity's responsibility towards God's creation.",
+              "indicators": [
+                {
+                  "code": "B6.1.1.1.1",
+                  "description": "Explain the role of humans as stewards of God's creation.",
+                  "core_competencies": [
+                    "Appreciation of Nature",
+                    "Critical Thinking",
+                    "Cultural Identity and Global Citizenship"
+                  ],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "Learners discuss what it means to be a steward (caretaker) of the environment (e.g., protecting water bodies, planting trees, preventing bush fires, avoiding indiscriminate waste disposal).",
+                    "Learners undertake a project to plant flowers or trees or clean up the school compound."
+                  ],
+                  "nb_alerts": [],
+                  "projects": [
+                    "Plant flowers/trees or clean up the school compound."
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "code": "B6.1.2",
+          "name": "The Attributes of God",
+          "content_standards": [
+            {
+              "code": "B6.1.2.1",
+              "description": "Appreciate the eternity and immutability (unchangeableness) of God.",
+              "indicators": [
+                {
+                  "code": "B6.1.2.1.1",
+                  "description": "Explain the eternal and unchanging nature of God.",
+                  "core_competencies": [
+                    "Critical Thinking",
+                    "Personal Development and Leadership"
+                  ],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "Learners discuss passages and traditions highlighting that God has no beginning and no end and does not change.",
+                    "Learners reflect on how trusting an eternal and unchanging God gives security and hope in times of difficulty."
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "code": "B6.2",
+      "name": "RELIGIOUS PRACTICES AND THEIR MORAL IMPLICATIONS",
+      "sub_strands": [
+        {
+          "code": "B6.2.1",
+          "name": "Religious Worship in the Three Major Religions in Ghana",
+          "content_standards": [
+            {
+              "code": "B6.2.1.1",
+              "description": "Understand the importance of religious tolerance and peaceful coexistence.",
+              "indicators": [
+                {
+                  "code": "B6.2.1.1.1",
+                  "description": "Explain how religious tolerance promotes peace and national development.",
+                  "core_competencies": [
+                    "Cultural Identity and Global Citizenship",
+                    "Communication and Collaboration"
+                  ],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "Learners discuss how people of different religions (Christianity, Islam, Traditional religion) live together peacefully in Ghana.",
+                    "Learners identify behaviors that promote religious harmony (e.g., respecting other people's places of worship, avoiding religious insults or mockery)."
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "code": "B6.2.2",
+          "name": "Prayer, Worship and Giving in the Three Major Religions",
+          "content_standards": [
+            {
+              "code": "B6.2.2.1",
+              "description": "Appreciate the moral significance of almsgiving and charity.",
+              "indicators": [
+                {
+                  "code": "B6.2.2.1.1",
+                  "description": "Explain the importance of supporting the vulnerable and needy in society.",
+                  "core_competencies": [
+                    "Social Awareness",
+                    "Personal Development and Leadership"
+                  ],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "Learners discuss scriptural and traditional injunctions regarding care for orphans, widows, the aged, and the disabled.",
+                    "Learners organize a charitable activity to support needy individuals or an orphanage."
+                  ],
+                  "nb_alerts": [],
+                  "projects": [
+                    "Organize a charitable activity to support needy individuals or an orphanage."
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "code": "B6.3",
+      "name": "RELIGIOUS LEADERS",
+      "sub_strands": [
+        {
+          "code": "B6.3.1",
+          "name": "Legacy of the Leaders of the Three Major Religions",
+          "content_standards": [
+            {
+              "code": "B6.3.1.1",
+              "description": "Examine the legacies left by the leaders of the three major religions.",
+              "indicators": [
+                {
+                  "code": "B6.3.1.1.1",
+                  "description": "Discuss the lasting impact and legacies of Jesus Christ, Prophet Muhammad, and traditional leaders/ancestors.",
+                  "core_competencies": [
+                    "Cultural Identity and Global Citizenship",
+                    "Critical Thinking"
+                  ],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "Learners analyze how the teachings and examples of these leaders continue to transform lives and shape global morality.",
+                    "Learners write an essay on how to emulate the good character traits of religious leaders."
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "code": "B6.4",
+      "name": "THE FAMILY AND COMMITMENT",
+      "sub_strands": [
+        {
+          "code": "B6.4.1",
+          "name": "Responsible Parenting and Family Life",
+          "content_standards": [
+            {
+              "code": "B6.4.1.1",
+              "description": "Understand the qualities of responsible family life.",
+              "indicators": [
+                {
+                  "code": "B6.4.1.1.1",
+                  "description": "Explain the duties of parents and children in maintaining a peaceful and happy home.",
+                  "core_competencies": [
+                    "Personal Development and Leadership",
+                    "Communication and Collaboration"
+                  ],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "Learners discuss key elements of responsible parenting (provision of basic needs, moral training, emotional support, guidance).",
+                    "Learners discuss how children contribute to family harmony through obedience, respect, and hard work."
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "code": "B6.5",
+      "name": "THE FAMILY, AUTHORITY AND OBEDIENCE",
+      "sub_strands": [
+        {
+          "code": "B6.5.1",
+          "name": "Authority and Obedience",
+          "content_standards": [
+            {
+              "code": "B6.5.1.1",
+              "description": "Demonstrate commitment to law, order and integrity in society.",
+              "indicators": [
+                {
+                  "code": "B6.5.1.1.1",
+                  "description": "Discuss the importance of personal integrity and fighting corruption in national life.",
+                  "core_competencies": [
+                    "Critical Thinking",
+                    "Values and Attitudes",
+                    "Cultural Identity and Global Citizenship"
+                  ],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "Learners discuss what integrity means (doing what is right even when no one is watching) and how corruption destroys society.",
+                    "Learners brainstorm ways young people can demonstrate honesty and moral uprightness in school and society."
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "code": "B6.6",
+      "name": "MORALS",
+      "sub_strands": [
+        {
+          "code": "B6.6.1",
+          "name": "Commitment to Youth Development and Chastity",
+          "content_standards": [
+            {
+              "code": "B6.6.1.1",
+              "description": "Understand the importance of moral discipline and chastity in youth.",
+              "indicators": [
+                {
+                  "code": "B6.6.1.1.1",
+                  "description": "Explain the benefits of moral discipline, chastity, and avoiding premature sexual relationships.",
+                  "core_competencies": [
+                    "Personal Development and Leadership",
+                    "Critical Thinking"
+                  ],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "Learners discuss the dangers of teenage pregnancy, sexually transmitted infections, and moral decadence.",
+                    "Learners share strategies for maintaining self-control and focusing on personal goals and education."
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "code": "B6.6.2",
+          "name": "Cybercrime and Social Vices",
+          "content_standards": [
+            {
+              "code": "B6.6.2.1",
+              "description": "Understand the moral implications of cybercrime and modern social vices.",
+              "indicators": [
+                {
+                  "code": "B6.6.2.1.1",
+                  "description": "Identify modern social vices (such as cyberfraud/sakawa, gambling, drug abuse) and their negative effects.",
+                  "core_competencies": [
+                    "Critical Thinking",
+                    "Personal Development and Leadership"
+                  ],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "Learners discuss the causes and consequences of cybercrime and illegal wealth acquisition among youth.",
+                    "Learners discuss the importance of contentment and earning wealth through honest means."
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "code": "B6.7",
+      "name": "CEREMONIES IN THE THREE MAJOR RELIGIONS",
+      "sub_strands": [
+        {
+          "code": "B6.7.1",
+          "name": "Death and Funeral Ceremonies",
+          "content_standards": [
+            {
+              "code": "B6.7.1.1",
+              "description": "Understand beliefs surrounding death and funeral ceremonies in the three major religions.",
+              "indicators": [
+                {
+                  "code": "B6.7.1.1.1",
+                  "description": "Describe funeral rites and beliefs about death and the afterlife in Christianity, Islam, and Traditional religion.",
+                  "core_competencies": [
+                    "Cultural Identity and Global Citizenship",
+                    "Communication and Collaboration"
+                  ],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "Learners discuss how funeral rites are performed in the three major religions.",
+                    "Learners explain beliefs about life after death, judgment, and the ancestral world in the respective traditions."
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

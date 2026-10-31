@@ -19,6 +19,7 @@ import {
   ArrowLeft,
   RotateCcw,
   GraduationCap,
+  CalendarDays,
 } from 'lucide-react';
 import { fetchCurriculumCatalog, fetchCurriculumTree, generateLearnerNotesIndicators, generateIndicatorBasedLessonIndicators } from '../../../api/staff/lessons';
 import { generateLearnerNotesIndicatorsPublic, generateIndicatorBasedLessonIndicatorsPublic } from '../../../api/public/lessons';
@@ -1073,29 +1074,7 @@ export default function CurriculumSelector({
   return (
     <div className="learner-plan-wizard" ref={wizardTopRef} data-step-direction={stepDirection}>
       <div className="wizard-main">
-        <div className="wizard-top-navigation">
-          {progressStepIndex > 0 && previousVisibleStep ? (
-            <button
-              type="button"
-              className="btn-wizard-back learner-plan-back"
-              onClick={() => goToStep(previousVisibleStep.id)}
-              aria-label={`Go back to ${previousVisibleStep.label}`}
-            >
-              <ArrowLeft size={16} />
-              <span>Back</span>
-            </button>
-          ) : <span aria-hidden="true" />}
-          <button
-            type="button"
-            className="btn-wizard-reset"
-            onClick={handleResetForm}
-            disabled={isGenerating || isDraftingPerformanceIndicators}
-          >
-            <RotateCcw size={15} />
-            <span>Reset form</span>
-          </button>
-        </div>
-
+       
         {/* -- STEP 1: DOCUMENT TYPE ---------------------------------- */}
         {activeStep === 1 && (
           <div className="wizard-step-container">
@@ -1104,8 +1083,8 @@ export default function CurriculumSelector({
                 <Sparkles size={13} />
                 <span>Step 1 of {visibleSteps.length}</span>
               </div>
-              <h2 className="step-section-title">Choose the material you need</h2>
-              <p className="step-section-desc">Select by who will use it and how much of the curriculum you need to cover.</p>
+              <h2 className="step-section-title">What would you like to create?</h2>
+              <p className="step-section-desc">Choose the type of material you need. You can select your class and NaCCA indicator in the next steps.</p>
             </div>
 
             <div className="experience-types-grid" role="radiogroup" aria-label="Material types">
@@ -1119,29 +1098,25 @@ export default function CurriculumSelector({
                 onDoubleClick={() => goToStep(2)}
               >
                 <div className="card-top-row">
-                  <span className="card-audience-badge badge--indigo">
-                    <Users size={12} />
-                    <span>For Teachers • Weekly</span>
-                  </span>
+                  <div className="card-top-identity">
+                    <div className="experience-type-icon icon--indigo"><CalendarDays size={22} /></div>
+                    <span className="card-audience-badge badge--indigo"><Users size={12} /><span>FOR TEACHERS • WEEKLY</span></span>
+                  </div>
                   <span className="card-radio-indicator">
                     {docType === 'lesson_plan' && <Check size={12} strokeWidth={3} />}
                   </span>
                 </div>
                 <div className="card-main-row">
-                  <div className="experience-type-icon icon--indigo">
-                    <FileText size={22} />
-                  </div>
                   <div className="card-copy-block">
-                    <h3 className="experience-type-title">Weekly Teacher Lesson Plan</h3>
+                    <h3 className="experience-type-title">Weekly Lesson Plan</h3>
                     <p className="experience-type-desc">
-                      Objectives, starters, activities, and diagnostic assessment for your chosen NaCCA indicators, scheduled across 1–5 lessons.
+                      Plan a week of teaching with learning objectives, lesson starters, activities and assessments based on your selected NaCCA indicators.
                     </p>
                   </div>
                 </div>
                 <div className="card-feature-chips">
-                  <span className="feature-chip">1–5 Daily Lessons</span>
-                  <span className="feature-chip">Core Competencies</span>
-                  <span className="feature-chip">GES Standard</span>
+                  <span className="feature-chip">1–5 Lessons</span>
+                  <span className="feature-chip">GES-aligned</span>
                 </div>
               </button>
 
@@ -1155,29 +1130,26 @@ export default function CurriculumSelector({
                 onDoubleClick={() => goToStep(2)}
               >
                 <div className="card-top-row">
-                  <span className="card-audience-badge badge--emerald">
-                    <GraduationCap size={12} />
-                    <span>For Learners • Self-Study</span>
-                  </span>
+                  <div className="card-top-identity">
+                    <div className="experience-type-icon icon--emerald"><GraduationCap size={22} /></div>
+                    <span className="card-audience-badge badge--emerald"><GraduationCap size={12} /><span>FOR LEARNERS • SELF-STUDY</span></span>
+                  </div>
                   <span className="card-radio-indicator">
                     {docType === 'learner_notes' && <Check size={12} strokeWidth={3} />}
                   </span>
                 </div>
                 <div className="card-main-row">
-                  <div className="experience-type-icon icon--emerald">
-                    <GraduationCap size={22} />
-                  </div>
                   <div className="card-copy-block">
-                    <h3 className="experience-type-title">Learner Study Notes &amp; Exercises</h3>
+                    <h3 className="experience-type-title">Study Notes &amp; Exercises</h3>
                     <p className="experience-type-desc">
-                      Clear explanations, key concepts, summaries, and practice revision questions for one selected NaCCA learning outcome.
+                      Create learner-friendly explanations, summaries and practice questions for a selected NaCCA indicator.
                     </p>
                   </div>
                 </div>
                 <div className="card-feature-chips">
-                  <span className="feature-chip">Study Notes</span>
-                  <span className="feature-chip">Practice Exercises</span>
-                  <span className="feature-chip">Revision Ready</span>
+                  <span className="feature-chip">Study notes</span>
+                  <span className="feature-chip">Practice questions</span>
+                  <span className="feature-chip">Revision</span>
                 </div>
               </button>
 
@@ -1191,29 +1163,26 @@ export default function CurriculumSelector({
                 onDoubleClick={() => goToStep(2)}
               >
                 <div className="card-top-row">
-                  <span className="card-audience-badge badge--purple">
-                    <Layers size={12} />
-                    <span>Exemplar Deep-Dive</span>
-                  </span>
+                  <div className="card-top-identity">
+                    <div className="experience-type-icon icon--purple"><Layers size={22} /></div>
+                    <span className="card-audience-badge badge--purple"><Layers size={12} /><span>FOR TEACHING • FULL COVERAGE</span></span>
+                  </div>
                   <span className="card-radio-indicator">
                     {docType === 'coverage_plan' && <Check size={12} strokeWidth={3} />}
                   </span>
                 </div>
                 <div className="card-main-row">
-                  <div className="experience-type-icon icon--purple">
-                    <Layers size={22} />
-                  </div>
                   <div className="card-copy-block">
-                    <h3 className="experience-type-title">Full Indicator Coverage Plan</h3>
+                    <h3 className="experience-type-title">Complete Indicator Guide</h3>
                     <p className="experience-type-desc">
-                      One complete lesson per curriculum exemplar under the indicator, ensuring 100% comprehensive curriculum syllabus coverage.
+                      Work through every curriculum exemplar under one indicator with detailed explanations and teaching guidance.
                     </p>
                   </div>
                 </div>
                 <div className="card-feature-chips">
-                  <span className="feature-chip">All Exemplars Covered</span>
-                  <span className="feature-chip">Full Depth</span>
-                  <span className="feature-chip">Mastery Tracking</span>
+                  <span className="feature-chip">All exemplars</span>
+                  <span className="feature-chip">Full coverage</span>
+                  <span className="feature-chip">Mastery support</span>
                 </div>
               </button>
             </div>

@@ -3,6 +3,30 @@
   "note": "Canonical home for every (department, subject, level) curriculum + learner-content pair. Taxonomy files live grouped as <department>/<subject>/<level>.curriculum.json and the NaCCA extract inside them is never hand-edited; 'content' holds learner notes keyed by indicator code and is omitted for taxonomy-only sets. 'level' is always the platform class name (JHS 1, not Basic 7) - catalog.json level_aliases maps file spellings onto it. Adding a subject or level means adding a file and one entry here, never a code change.",
   "sets": [
     {
+      "department": "LOWER_PRIMARY",
+      "level": "Basic 1",
+      "subject": "Creative Arts",
+      "notes_mode": "written",
+      "period_minutes": 60,
+      "taxonomy": "lower-primary/creative-arts/basic-1.curriculum.json"
+    },
+    {
+      "department": "LOWER_PRIMARY",
+      "level": "Basic 2",
+      "subject": "Creative Arts",
+      "notes_mode": "written",
+      "period_minutes": 60,
+      "taxonomy": "lower-primary/creative-arts/basic-2.curriculum.json"
+    },
+    {
+      "department": "LOWER_PRIMARY",
+      "level": "Basic 3",
+      "subject": "Creative Arts",
+      "notes_mode": "written",
+      "period_minutes": 60,
+      "taxonomy": "lower-primary/creative-arts/basic-3.curriculum.json"
+    },
+    {
       "department": "UPPER_PRIMARY",
       "level": "Basic 4",
       "subject": "Creative Arts",

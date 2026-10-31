@@ -1,0 +1,320 @@
+{
+  "subject": "Religious and Moral Education",
+  "level": "Basic 3",
+  "country": "Ghana",
+  "curriculum_framework": "NaCCA 2019",
+  "strands": [
+    {
+      "code": "B3.1",
+      "name": "GOD, HIS CREATION AND ATTRIBUTES",
+      "sub_strands": [
+        {
+          "code": "B3.1.1",
+          "name": "God the Creator",
+          "content_standards": [
+            {
+              "code": "B3.1.1.1",
+              "description": "Demonstrate understanding of the purpose of God's creation.",
+              "indicators": [
+                {
+                  "code": "B3.1.1.1.1",
+                  "description": "Explain why God created the various things in the environment.",
+                  "core_competencies": [
+                    "Appreciation of Nature",
+                    "Critical Thinking"
+                  ],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "Learners discuss the purpose of creation (e.g., plants for food and oxygen, sun for light and warmth, water for drinking and cleaning).",
+                    "Learners write or draw a short composition on how humans benefit from creation."
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "code": "B3.1.2",
+          "name": "The Attributes of God",
+          "content_standards": [
+            {
+              "code": "B3.1.2.1",
+              "description": "Appreciate the attributes of God as protector and provider.",
+              "indicators": [
+                {
+                  "code": "B3.1.2.1.1",
+                  "description": "Describe how God protects and provides for humanity.",
+                  "core_competencies": [
+                    "Personal Development and Leadership",
+                    "Critical Thinking"
+                  ],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "Learners share personal experiences or stories of how God provides for their needs (food, clothing, shelter) and keeps them safe.",
+                    "Learners recite verses or passages from holy books that highlight God as provider and protector."
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "code": "B3.2",
+      "name": "RELIGIOUS PRACTICES AND THEIR MORAL IMPLICATIONS",
+      "sub_strands": [
+        {
+          "code": "B3.2.1",
+          "name": "Religious Worship in the Three Major Religions in Ghana",
+          "content_standards": [
+            {
+              "code": "B3.2.1.1",
+              "description": "Understand the role of leaders in religious worship.",
+              "indicators": [
+                {
+                  "code": "B3.2.1.1.1",
+                  "description": "Identify the leaders who conduct worship in the three major religions.",
+                  "core_competencies": [
+                    "Cultural Identity and Global Citizenship",
+                    "Communication and Collaboration"
+                  ],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "Learners name worship leaders in Christianity (Pastors, Priests), Islam (Imams), and Traditional religion (Traditional priests/priestesses, elders).",
+                    "Learners discuss the roles of these leaders during worship services."
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "code": "B3.2.2",
+          "name": "Prayer, Worship and Giving in the Three Major Religions",
+          "content_standards": [
+            {
+              "code": "B3.2.2.1",
+              "description": "Appreciate the significance of prayer in daily life.",
+              "indicators": [
+                {
+                  "code": "B3.2.2.1.1",
+                  "description": "Explain why people pray in the three major religions.",
+                  "core_competencies": [
+                    "Personal Development and Leadership",
+                    "Critical Thinking"
+                  ],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "Learners discuss reasons for praying (to thank God, ask for forgiveness, seek protection, make requests).",
+                    "Learners demonstrate proper posture and attitude during prayer according to the three major religions."
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "code": "B3.3",
+      "name": "RELIGIOUS LEADERS",
+      "sub_strands": [
+        {
+          "code": "B3.3.1",
+          "name": "Call/Work of the Leaders of the Three Major Religions",
+          "content_standards": [
+            {
+              "code": "B3.3.1.1",
+              "description": "Learn about the work of religious leaders.",
+              "indicators": [
+                {
+                  "code": "B3.3.1.1.1",
+                  "description": "Describe the work and mission of the leaders of the three major religions.",
+                  "core_competencies": [
+                    "Cultural Identity and Global Citizenship",
+                    "Communication and Collaboration"
+                  ],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "Learners discuss the mission of Jesus Christ (bringing salvation, healing the sick), Prophet Muhammad (spreading the message of Islam, preaching peace), and traditional leaders/ancestors (preserving community values, mediating between humans and God/gods).",
+                    "Learners dramatise key exemplary acts of these religious leaders."
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "code": "B3.4",
+      "name": "THE FAMILY AND COMMITMENT",
+      "sub_strands": [
+        {
+          "code": "B3.4.1",
+          "name": "Roles of Extended Family Members",
+          "content_standards": [
+            {
+              "code": "B3.4.1.1",
+              "description": "Recognise the roles of extended family members.",
+              "indicators": [
+                {
+                  "code": "B3.4.1.1.1",
+                  "description": "Identify extended family members and their roles.",
+                  "core_competencies": [
+                    "Social Awareness",
+                    "Personal Development and Leadership"
+                  ],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "Learners mention extended family members (grandparents, uncles, aunts, cousins, nephews, nieces).",
+                    "Learners discuss how extended family members support one another during festivals, naming ceremonies, funerals, and times of need."
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "code": "B3.5",
+      "name": "THE FAMILY, AUTHORITY AND OBEDIENCE",
+      "sub_strands": [
+        {
+          "code": "B3.5.1",
+          "name": "Authority and Obedience",
+          "content_standards": [
+            {
+              "code": "B3.5.1.1",
+              "description": "Demonstrate respect for institutional authority.",
+              "indicators": [
+                {
+                  "code": "B3.5.1.1.1",
+                  "description": "Identify community leaders and show respect for them.",
+                  "core_competencies": [
+                    "Cultural Identity and Global Citizenship",
+                    "Personal Development and Leadership"
+                  ],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "Learners mention community leaders (chiefs, opinion leaders, assembly members, religious heads).",
+                    "Learners discuss ways of showing respect to community leaders (e.g., obeying community bye-laws, greeting them properly, participating in communal labour)."
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "code": "B3.6",
+      "name": "MORALS",
+      "sub_strands": [
+        {
+          "code": "B3.6.1",
+          "name": "Good Manners",
+          "content_standards": [
+            {
+              "code": "B3.6.1.1",
+              "description": "Practice good manners in public places.",
+              "indicators": [
+                {
+                  "code": "B3.6.1.1.1",
+                  "description": "Demonstrate proper conduct in public places (e.g., markets, buses, streets, places of worship).",
+                  "core_competencies": [
+                    "Personal Development and Leadership",
+                    "Social Awareness"
+                  ],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "Learners discuss how to queue for services, respect public property, and avoid making unnecessary noise in public.",
+                    "Learners role-play good manners in public transport or school gatherings."
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "code": "B3.6.2",
+          "name": "Good and Bad Deeds",
+          "content_standards": [
+            {
+              "code": "B3.6.2.1",
+              "description": "Understand the impact of character on relationships.",
+              "indicators": [
+                {
+                  "code": "B3.6.2.1.1",
+                  "description": "Explain how good deeds build friendship and bad deeds destroy relationships.",
+                  "core_competencies": [
+                    "Critical Thinking",
+                    "Communication and Collaboration"
+                  ],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "Learners share stories of how honesty and kindness helped them make friends.",
+                    "Learners discuss how cheating, bullying, or lying ruins trust and friendship among peers."
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "code": "B3.7",
+      "name": "CEREMONIES IN THE THREE MAJOR RELIGIONS",
+      "sub_strands": [
+        {
+          "code": "B3.7.1",
+          "name": "Festivals in the Three Major Religions",
+          "content_standards": [
+            {
+              "code": "B3.7.1.1",
+              "description": "Identify festivals celebrated in the three major religions.",
+              "indicators": [
+                {
+                  "code": "B3.7.1.1.1",
+                  "description": "Mention the major religious festivals celebrated in Ghana.",
+                  "core_competencies": [
+                    "Cultural Identity and Global Citizenship",
+                    "Communication and Collaboration"
+                  ],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "Learners list festivals in Christianity (Christmas, Easter), Islam (Eid-ul-Fitr, Eid-ul-Adha), and Traditional religion (Akwambo, Homowo, Hogbetsotso, etc.).",
+                    "Learners talk about how these festivals are celebrated in their communities."
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

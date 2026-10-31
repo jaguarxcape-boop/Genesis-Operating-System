@@ -65,6 +65,11 @@
       "code": "ARTS",
       "aliases": ["Creative Arts and Design"]
     },
+    "history": {
+      "name": "History",
+      "code": "HIST",
+      "aliases": ["Ghanaian History"]
+    },
     "religious-and-moral-education": {
       "name": "Religious and Moral Education",
       "code": "RME",

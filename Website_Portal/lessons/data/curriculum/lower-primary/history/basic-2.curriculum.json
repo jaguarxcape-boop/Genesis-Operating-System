@@ -1,0 +1,254 @@
+{
+  "subject": "History",
+  "level": "Basic 2",
+  "country": "Ghana",
+  "curriculum_framework": "NaCCA 2019",
+  "strands": [
+    {
+      "code": "B2.1",
+      "name": "STRAND 1: CABINET AND PEOPLE",
+      "sub_strands": [
+        {
+          "code": "B2.1.1",
+          "name": "Our Family and Community",
+          "content_standards": [
+            {
+              "code": "B2.1.1.1",
+              "description": "Show understanding of the history of their family.",
+              "indicators": [
+                {
+                  "code": "B2.1.1.1.1",
+                  "description": "Describe the history and background of family members.",
+                  "core_competencies": ["Communication and Collaboration", "Cultural Identity and Global Citizenship"],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "Learners talk about the birthplace, occupation, and historical background of their parents and grandparents.",
+                    "Learners share stories heard from older family members about their family origins."
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                },
+                {
+                  "code": "B2.1.1.1.2",
+                  "description": "Examine the importance of family history and genealogy.",
+                  "core_competencies": ["Critical Thinking and Problem Solving", "Personal Development and Leadership"],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "Learners discuss why it is important to know one's family history.",
+                    "Learners draw and present an expanded family tree covering at least three generations."
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                }
+              ]
+            },
+            {
+              "code": "B2.1.1.2",
+              "description": "Show understanding of the history of their local community.",
+              "indicators": [
+                {
+                  "code": "B2.1.1.2.1",
+                  "description": "Describe how the local community was named and established.",
+                  "core_competencies": ["Cultural Identity and Global Citizenship", "Critical Thinking and Problem Solving"],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "Learners explain the historical origin of the name of their community.",
+                    "Learners narrate how the early settlers arrived and settled in the community."
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                },
+                {
+                  "code": "B2.1.1.2.2",
+                  "description": "Identify changes that have taken place in the local community over time.",
+                  "core_competencies": ["Critical Thinking and Problem Solving", "Creativity and Innovation"],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "Learners compare old pictures of their community with current ones.",
+                    "Learners discuss changes in housing, roads, schools, and economic activities in their community over time."
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "code": "B2.2",
+      "name": "STRAND 2: MY COUNTRY GHANA",
+      "sub_strands": [
+        {
+          "code": "B2.2.1",
+          "name": "The People of Ghana",
+          "content_standards": [
+            {
+              "code": "B2.2.1.1",
+              "description": "Demonstrate knowledge of the settlement patterns of major ethnic groups in Ghana.",
+              "indicators": [
+                {
+                  "code": "B2.2.1.1.1",
+                  "description": "Identify the regions where major ethnic groups settled in Ghana.",
+                  "core_competencies": ["Cultural Identity and Global Citizenship", "Communication and Collaboration"],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "Learners map out the regions inhabited by the major ethnic groups (Akan, Mole-Dagbani, Ewe, Ga-Dangme, Guan, Grusi, Gurma, Mande).",
+                    "Learners discuss the factors that influenced where different ethnic groups settled (e.g. water bodies, fertile land, security)."
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "code": "B2.2.2",
+          "name": "Inter-Group Relations",
+          "content_standards": [
+            {
+              "code": "B2.2.2.1",
+              "description": "Show understanding of economic and social relations among ethnic groups in Ghana.",
+              "indicators": [
+                {
+                  "code": "B2.2.2.1.1",
+                  "description": "Explain how trade and economic activities foster relations among different ethnic groups.",
+                  "core_competencies": ["Critical Thinking and Problem Solving", "Cultural Identity and Global Citizenship"],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "Learners discuss how trading goods (e.g. food crops, fish, crafts) between different ethnic groups brings them together.",
+                    "Learners identify markets where people from diverse ethnic backgrounds interact."
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "code": "B2.2.3",
+          "name": "Major Festivals",
+          "content_standards": [
+            {
+              "code": "B2.2.3.1",
+              "description": "Demonstrate understanding of selected festivals in Ghana and their cultural importance.",
+              "indicators": [
+                {
+                  "code": "B2.2.3.1.1",
+                  "description": "Describe how specific festivals are celebrated.",
+                  "core_competencies": ["Cultural Identity and Global Citizenship", "Creativity and Innovation"],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "Learners describe the key stages and activities involved in celebrating specific festivals (e.g., Homowo, Hogbetsotso, Damba).",
+                    "Learners dramatize a scene from a local festival celebration."
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                },
+                {
+                  "code": "B2.2.3.1.2",
+                  "description": "Examine the values promoted by festival celebrations.",
+                  "core_competencies": ["Personal Development and Leadership", "Cultural Identity and Global Citizenship"],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "Learners identify values such as unity, forgiveness, hard work, and sharing promoted during festivals.",
+                    "Learners explain how festivals help preserve cultural heritage."
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "code": "B2.3",
+      "name": "STRAND 3: EUROPEANS IN GHANA",
+      "sub_strands": [
+        {
+          "code": "B2.3.1",
+          "name": "Arrival of Europeans",
+          "content_standards": [
+            {
+              "code": "B2.3.1.1",
+              "description": "Demonstrate understanding of the arrival and activities of Europeans in Ghana.",
+              "indicators": [
+                {
+                  "code": "B2.3.1.1.1",
+                  "description": "Identify the trading posts and castles built by Europeans along the coast of Ghana.",
+                  "core_competencies": ["Critical Thinking and Problem Solving", "Cultural Identity and Global Citizenship"],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "Learners identify major castles and forts built by Europeans (e.g. Elmina Castle, Cape Coast Castle, Christiansborg Castle).",
+                    "Learners discuss why Europeans built castles and forts along the coast (for safe trade and protection)."
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "code": "B2.4",
+      "name": "STRAND 4: COLONISATION AND INDEPENDENCE METAMORPHOSIS",
+      "sub_strands": [
+        {
+          "code": "B2.4.1",
+          "name": "The Colonisation Process",
+          "content_standards": [
+            {
+              "code": "B2.4.1.1",
+              "description": "Show understanding of how the British established colonial rule in Ghana.",
+              "indicators": [
+                {
+                  "code": "B2.4.1.1.1",
+                  "description": "Identify key agreements or bonds that facilitated British control (e.g. the Bond of 1844).",
+                  "core_competencies": ["Critical Thinking and Problem Solving", "Cultural Identity and Global Citizenship"],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "Learners mention the Bond of 1844 in simple terms.",
+                    "Learners discuss how signing agreements helped the British extend their power over local communities."
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "code": "B2.4.2",
+          "name": "The March to Independence",
+          "content_standards": [
+            {
+              "code": "B2.4.2.1",
+              "description": "Show understanding of early resistance to colonial rule.",
+              "indicators": [
+                {
+                  "code": "B2.4.2.1.1",
+                  "description": "Identify key local leaders who resisted British rule.",
+                  "core_competencies": ["Cultural Identity and Global Citizenship", "Personal Development and Leadership"],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "Learners mention some early local leaders who resisted colonial domination (e.g. Yaa Asantewaa, Nana Prempeh I).",
+                    "Learners talk about why these leaders stood up against the British."
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

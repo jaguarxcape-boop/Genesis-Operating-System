@@ -1080,6 +1080,14 @@
   justify-content: space-between;
   gap: 8px;
   width: 100%;
+  margin-bottom: 18px;
+}
+
+.card-top-identity {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 14px;
 }
 
 .card-audience-badge {
@@ -1091,6 +1099,7 @@
   font-size: 0.7rem;
   font-weight: 700;
   letter-spacing: 0.02em;
+  white-space: nowrap;
 }
 
 .card-audience-badge.badge--indigo {
@@ -1158,8 +1167,8 @@
 }
 
 .experience-type-icon {
-  width: 44px;
-  height: 44px;
+  width: 56px;
+  height: 56px;
   border-radius: 12px;
   display: flex;
   align-items: center;
@@ -1191,7 +1200,7 @@
 }
 
 .experience-type-title {
-  font-size: 0.98rem;
+  font-size: 1.35rem;
   font-weight: 700;
   color: var(--color-text-primary, #f1f5f9);
   margin: 0;
@@ -1199,7 +1208,7 @@
 }
 
 .experience-type-desc {
-  font-size: 0.79rem;
+  font-size: 0.92rem;
   color: var(--color-text-muted, #94a3b8);
   line-height: 1.48;
   margin: 0;
@@ -1408,6 +1417,31 @@
   .learner-plan-wizard .selector-grid.weekly-pacing-grid { grid-template-columns: minmax(0, 1fr); }
   .weekly-pacing-card { padding: 12px; }
   .weekly-pacing-panel { padding: 12px; }
+}
+
+@media (hover: hover) and (pointer: fine) and (min-width: 861px) {
+  .experience-type-card {
+    transform-origin: center;
+    will-change: transform;
+  }
+
+  .experience-type-card:hover {
+    z-index: 2;
+    transform: translateY(-4px) scale(1.018);
+  }
+
+  .experience-type-card.is-active {
+    transform: translateY(-2px) scale(1.025);
+  }
+
+  .experience-type-card.is-active:hover {
+    z-index: 3;
+    transform: translateY(-5px) scale(1.035);
+  }
+
+  .experience-type-card:active {
+    transform: translateY(-1px) scale(0.995);
+  }
 }
 
 @media (min-width: 900px) {

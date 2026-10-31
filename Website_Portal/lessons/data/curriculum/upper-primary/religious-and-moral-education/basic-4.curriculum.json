@@ -1,0 +1,320 @@
+{
+  "subject": "Religious and Moral Education",
+  "level": "Basic 4",
+  "country": "Ghana",
+  "curriculum_framework": "NaCCA 2019",
+  "strands": [
+    {
+      "code": "B4.1",
+      "name": "GOD, HIS CREATION AND ATTRIBUTES",
+      "sub_strands": [
+        {
+          "code": "B4.1.1",
+          "name": "God the Creator",
+          "content_standards": [
+            {
+              "code": "B4.1.1.1",
+              "description": "Demonstrate understanding of the uniqueness of human beings among God's creation.",
+              "indicators": [
+                {
+                  "code": "B4.1.1.1.1",
+                  "description": "Explain why human beings are considered superior to other creations.",
+                  "core_competencies": [
+                    "Critical Thinking",
+                    "Appreciation of Nature"
+                  ],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "Learners discuss special qualities given to humans by God (intellect, speech, moral sense, ability to create and manage the environment).",
+                    "Learners compare humans to plants and animals in terms of intelligence and responsibilities."
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "code": "B4.1.2",
+          "name": "The Attributes of God",
+          "content_standards": [
+            {
+              "code": "B4.1.2.1",
+              "description": "Appreciate God as holy, righteous and just.",
+              "indicators": [
+                {
+                  "code": "B4.1.2.1.1",
+                  "description": "Describe the holiness, righteousness and justice of God.",
+                  "core_competencies": [
+                    "Critical Thinking",
+                    "Personal Development and Leadership"
+                  ],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "Learners discuss what it means for God to be holy, righteous and just (hating evil, rewarding goodness, fairness to all).",
+                    "Learners identify ways humans can reflect God's holiness and justice in their dealings with others."
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "code": "B4.2",
+      "name": "RELIGIOUS PRACTICES AND THEIR MORAL IMPLICATIONS",
+      "sub_strands": [
+        {
+          "code": "B4.2.1",
+          "name": "Religious Worship in the Three Major Religions in Ghana",
+          "content_standards": [
+            {
+              "code": "B4.2.1.1",
+              "description": "Understand the moral benefits of religious worship.",
+              "indicators": [
+                {
+                  "code": "B4.2.1.1.1",
+                  "description": "Explain how worship promotes moral uprightness in society.",
+                  "core_competencies": [
+                    "Personal Development and Leadership",
+                    "Cultural Identity and Global Citizenship"
+                  ],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "Learners discuss how teachings from religious worship help people become disciplined, honest, and peaceful.",
+                    "Learners share examples of how attending religious services has influenced their behavior positively."
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "code": "B4.2.2",
+          "name": "Prayer, Worship and Giving in the Three Major Religions",
+          "content_standards": [
+            {
+              "code": "B4.2.2.1",
+              "description": "Appreciate the importance of sacrifice and giving.",
+              "indicators": [
+                {
+                  "code": "B4.2.2.1.1",
+                  "description": "Describe forms of sacrifice and giving in the three major religions.",
+                  "core_competencies": [
+                    "Social Awareness",
+                    "Personal Development and Leadership"
+                  ],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "Learners discuss forms of sacrifice and giving (e.g., Eid-ul-Adha sacrifice in Islam, offertory/tithes/sacrificial giving in Christianity, sacrificial offerings during festivals in Traditional religion).",
+                    "Learners talk about why sacrifice and giving are important expressions of faith."
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "code": "B4.3",
+      "name": "RELIGIOUS LEADERS",
+      "sub_strands": [
+        {
+          "code": "B4.3.1",
+          "name": "Call/Work of the Leaders of the Three Major Religions",
+          "content_standards": [
+            {
+              "code": "B4.3.1.1",
+              "description": "Examine the challenges faced by religious leaders.",
+              "indicators": [
+                {
+                  "code": "B4.3.1.1.1",
+                  "description": "Discuss the challenges encountered by the leaders of the three major religions during their mission.",
+                  "core_competencies": [
+                    "Critical Thinking",
+                    "Personal Development and Leadership"
+                  ],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "Learners discuss trials faced by Jesus (persecution, rejection, crucifixion), Prophet Muhammad (opposition from Quraysh, exile from Mecca), and traditional leaders/ancestors in defending truth and justice.",
+                    "Learners draw lessons on perseverance and courage from the experiences of religious leaders."
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "code": "B4.4",
+      "name": "THE FAMILY AND COMMITMENT",
+      "sub_strands": [
+        {
+          "code": "B4.4.1",
+          "name": "Commitment to Family Members",
+          "content_standards": [
+            {
+              "code": "B4.4.1.1",
+              "description": "Demonstrate commitment to the well-being of family members.",
+              "indicators": [
+                {
+                  "code": "B4.4.1.1.1",
+                  "description": "Identify ways of showing commitment and support to family members.",
+                  "core_competencies": [
+                    "Social Awareness",
+                    "Communication and Collaboration"
+                  ],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "Learners discuss how family members support one another in times of sickness, financial difficulty, or joy.",
+                    "Learners role-play caring for an aging grandparent or a sick sibling."
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "code": "B4.5",
+      "name": "THE FAMILY, AUTHORITY AND OBEDIENCE",
+      "sub_strands": [
+        {
+          "code": "B4.5.1",
+          "name": "Authority and Obedience",
+          "content_standards": [
+            {
+              "code": "B4.5.1.1",
+              "description": "Understand the need to respect school and national laws.",
+              "indicators": [
+                {
+                  "code": "B4.5.1.1.1",
+                  "description": "Explain the importance of school rules and national laws.",
+                  "core_competencies": [
+                    "Cultural Identity and Global Citizenship",
+                    "Personal Development and Leadership"
+                  ],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "Learners mention examples of school rules (punctuality, wearing prescribed uniform, respecting teachers) and national laws (traffic rules, avoiding theft).",
+                    "Learners discuss why laws and rules are necessary for peace and order in society."
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "code": "B4.6",
+      "name": "MORALS",
+      "sub_strands": [
+        {
+          "code": "B4.6.1",
+          "name": " Chastity and Moral Living",
+          "content_standards": [
+            {
+              "code": "B4.6.1.1",
+              "description": "Understand the importance of personal chastity and modesty.",
+              "indicators": [
+                {
+                  "code": "B4.6.1.1.1",
+                  "description": "Explain the concept of chastity, modesty and self-control.",
+                  "core_competencies": [
+                    "Personal Development and Leadership",
+                    "Values and Attitudes"
+                  ],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "Learners discuss what it means to be modest and chaste in dressing, speech, and behavior.",
+                    "Learners identify situations where self-control is needed to avoid bad behavior."
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "code": "B4.6.2",
+          "name": "Substance Abuse",
+          "content_standards": [
+            {
+              "code": "B4.6.2.1",
+              "description": "Understand the dangers of substance abuse.",
+              "indicators": [
+                {
+                  "code": "B4.6.2.1.1",
+                  "description": "Identify harmful substances and the consequences of abusing them.",
+                  "core_competencies": [
+                    "Critical Thinking",
+                    "Personal Development and Leadership"
+                  ],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "Learners list examples of harmful substances (e.g., alcohol, tobacco, illicit drugs, misuse of prescription drugs).",
+                    "Learners discuss the physical, mental, and social consequences of drug and substance abuse."
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "code": "B4.7",
+      "name": "CEREMONIES IN THE THREE MAJOR RELIGIONS",
+      "sub_strands": [
+        {
+          "code": "B4.7.1",
+          "name": "Festivals in the Three Major Religions",
+          "content_standards": [
+            {
+              "code": "B4.7.1.1",
+              "description": "Appreciate the moral and social significance of religious festivals.",
+              "indicators": [
+                {
+                  "code": "B4.7.1.1.1",
+                  "description": "Explain the significance of major festivals in the three religions.",
+                  "core_competencies": [
+                    "Cultural Identity and Global Citizenship",
+                    "Communication and Collaboration"
+                  ],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "Learners discuss values promoted during festivals (e.g., reconciliation, charity, thanksgiving, unity, remembering historical/religious milestones).",
+                    "Learners share how their families participate in local or religious festivals."
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

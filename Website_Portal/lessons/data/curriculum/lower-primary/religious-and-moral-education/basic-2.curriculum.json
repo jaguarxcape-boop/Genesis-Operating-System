@@ -1,0 +1,320 @@
+{
+  "subject": "Religious and Moral Education",
+  "level": "Basic 2",
+  "country": "Ghana",
+  "curriculum_framework": "NaCCA 2019",
+  "strands": [
+    {
+      "code": "B2.1",
+      "name": "GOD, HIS CREATION AND ATTRIBUTES",
+      "sub_strands": [
+        {
+          "code": "B2.1.1",
+          "name": "God the Creator",
+          "content_standards": [
+            {
+              "code": "B2.1.1.1",
+              "description": "Recognise the unique nature of God's creation.",
+              "indicators": [
+                {
+                  "code": "B2.1.1.1.1",
+                  "description": "Describe the unique features of things created by God.",
+                  "core_competencies": [
+                    "Appreciation of Nature",
+                    "Critical Thinking"
+                  ],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "Learners talk about why human beings are different from other creations of God.",
+                    "Learners identify unique features of plants and animals created by God."
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "code": "B2.1.2",
+          "name": "The Attributes of God",
+          "content_standards": [
+            {
+              "code": "B2.1.2.1",
+              "description": "Exemplify the attributes of God in daily life.",
+              "indicators": [
+                {
+                  "code": "B2.1.2.1.1",
+                  "description": "Explain the attributes of God (e.g., love, mercy, power) and how to show them to others.",
+                  "core_competencies": [
+                    "Personal Development and Leadership",
+                    "Cultural Identity and Global Citizenship"
+                  ],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "Learners discuss how God shows love, mercy and care to humanity.",
+                    "Learners demonstrate love and care towards one another as God does."
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "code": "B2.2",
+      "name": "RELIGIOUS PRACTICES AND THEIR MORAL IMPLICATIONS",
+      "sub_strands": [
+        {
+          "code": "B2.2.1",
+          "name": "Religious Worship in the Three Major Religions in Ghana",
+          "content_standards": [
+            {
+              "code": "B2.2.1.1",
+              "description": "Appreciate the importance of religious worship.",
+              "indicators": [
+                {
+                  "code": "B2.2.1.1.1",
+                  "description": "State the importance of worship in the three major religions.",
+                  "core_competencies": [
+                    "Personal Development and Leadership",
+                    "Communication and Collaboration"
+                  ],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "Learners discuss why people go to church, mosque, or shrine (to thank God, ask for help, fellowship, etc.).",
+                    "Learners dramatise a short scene of people worshipping."
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "code": "B2.2.2",
+          "name": "Prayer, Worship and Giving in the Three Major Religions",
+          "content_standards": [
+            {
+              "code": "B2.2.2.1",
+              "description": "Understand the need for giving (sharing) as an act of worship.",
+              "indicators": [
+                {
+                  "code": "B2.2.2.1.1",
+                  "description": "Explain why giving to the needy is important in the three major religions.",
+                  "core_competencies": [
+                    "Social Awareness",
+                    "Personal Development and Leadership"
+                  ],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "Learners discuss how the three major religions encourage giving (e.g., Zakat/Sadaqah in Islam, offertory/almsgiving in Christianity, sharing with the poor in Traditional religion).",
+                    "Learners share items (e.g., pencils, food) with needy friends in class."
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "code": "B2.3",
+      "name": "RELIGIOUS LEADERS",
+      "sub_strands": [
+        {
+          "code": "B2.3.1",
+          "name": "Early Lives of the Leaders of the Three Major Religions",
+          "content_standards": [
+            {
+              "code": "B2.3.1.1",
+              "description": "Learn about the childhood of religious leaders.",
+              "indicators": [
+                {
+                  "code": "B2.3.1.1.1",
+                  "description": "Talk about the early lives of the leaders of the three major religions.",
+                  "core_competencies": [
+                    "Cultural Identity and Global Citizenship",
+                    "Critical Thinking"
+                  ],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "Learners share stories about the childhood of Jesus, Prophet Muhammad, or traditional founders/ancestors where applicable.",
+                    "Learners mention lessons learnt from the childhood of these leaders (e.g., obedience to parents, humility)."
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "code": "B2.4",
+      "name": "THE FAMILY AND COMMITMENT",
+      "sub_strands": [
+        {
+          "code": "B2.4.1",
+          "name": "Roles of Parents and Children",
+          "content_standards": [
+            {
+              "code": "B2.4.1.1",
+              "description": "Exemplify commitment to family members.",
+              "indicators": [
+                {
+                  "code": "B2.4.1.1.1",
+                  "description": "Demonstrate commitment to the responsibilities of children in the home.",
+                  "core_competencies": [
+                    "Personal Development and Leadership",
+                    "Communication and Collaboration"
+                  ],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "Learners discuss how they can show love and commitment to parents and siblings (e.g., running errands promptly, studying hard).",
+                    "Learners role-play helping family members at home."
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "code": "B2.5",
+      "name": "THE FAMILY, AUTHORITY AND OBEDIENCE",
+      "sub_strands": [
+        {
+          "code": "B2.5.1",
+          "name": "Authority and Obedience",
+          "content_standards": [
+            {
+              "code": "B2.5.1.1",
+              "description": "Understand the rewards of obedience and consequences of disobedience.",
+              "indicators": [
+                {
+                  "code": "B2.5.1.1.1",
+                  "description": "State the benefits of obeying people in authority and the results of disobedience.",
+                  "core_competencies": [
+                    "Critical Thinking",
+                    "Personal Development and Leadership"
+                  ],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "Learners discuss what happens when they obey instructions from parents and teachers (e.g., praise, safety, success).",
+                    "Learners discuss the consequences of disobeying rules and authority (e.g., punishment, accidents, failure)."
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "code": "B2.6",
+      "name": "MORALS",
+      "sub_strands": [
+        {
+          "code": "B2.6.1",
+          "name": "Good Manners",
+          "content_standards": [
+            {
+              "code": "B2.6.1.1",
+              "description": "Practice good manners in social interactions.",
+              "indicators": [
+                {
+                  "code": "B2.6.1.1.1",
+                  "description": "Demonstrate acts of respect and courtesy towards others.",
+                  "core_competencies": [
+                    "Personal Development and Leadership",
+                    "Social Awareness"
+                  ],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "Learners practice how to greet visitors, elders, and peers appropriately.",
+                    "Learners demonstrate how to speak politely without shouting or using abusive language."
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "code": "B2.6.2",
+          "name": "Good and Bad Deeds",
+          "content_standards": [
+            {
+              "code": "B2.6.2.1",
+              "description": "Show preference for good deeds over bad deeds.",
+              "indicators": [
+                {
+                  "code": "B2.6.2.1.1",
+                  "description": "Explain why it is important to do good deeds and avoid bad deeds.",
+                  "core_competencies": [
+                    "Critical Thinking",
+                    "Values and Attitudes"
+                  ],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "Learners discuss the rewards of good deeds (e.g., making friends, gaining favour from God and man).",
+                    "Learners discuss why bad deeds should be avoided (e.g., they bring shame and punishment)."
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "code": "B2.7",
+      "name": "CEREMONIES IN THE THREE MAJOR RELIGIONS",
+      "sub_strands": [
+        {
+          "code": "B2.7.1",
+          "name": "Naming Ceremonies",
+          "content_standards": [
+            {
+              "code": "B2.7.1.1",
+              "description": "Recognise the significance of names given during naming ceremonies.",
+              "indicators": [
+                {
+                  "code": "B2.7.1.1.1",
+                  "description": "Explain the meaning and importance of names given during naming ceremonies.",
+                  "core_competencies": [
+                    "Cultural Identity and Global Citizenship",
+                    "Communication and Collaboration"
+                  ],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "Learners share the meanings of their own names.",
+                    "Learners discuss why names are important in Ghanaian society and religious traditions (e.g., reflecting circumstances of birth, days of the week, or ancestral heritage)."
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

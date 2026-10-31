@@ -165,8 +165,9 @@ function CreateChoices() {
       icon: CalendarDays,
       eyebrow: 'FOR YOUR TEACHING',
       title: 'Lesson plan',
-      description: 'Prepare one lesson or plan teaching across the week. Choose your class, subject, curriculum indicators, and schedule.',
-      action: 'Start a lesson plan',
+      description: 'Plan what to teach, how to teach it, and what learners should achieve.',
+      details: 'Create structured, NaCCA-aligned lesson plans with learning objectives, teaching activities, resources, and assessment.',
+      action: 'Create a lesson plan',
       to: '/create?type=lesson_plan',
     },
     {
@@ -174,8 +175,9 @@ function CreateChoices() {
       icon: NotebookPen,
       eyebrow: 'FOR YOUR LEARNERS',
       title: 'Learner notes',
-      description: 'Create learner-facing study notes linked to a selected NaCCA indicator. Review and edit them before sharing.',
-      action: 'Create learner notes',
+      description: 'Create clear, easy-to-understand notes for learners to read, understand, and revise.',
+      details: 'Generate curriculum-based study notes from NaCCA indicators, with explanations and examples learners can follow.',
+      action: 'Create study notes',
       to: '/create?type=learner_notes',
     },
   ];
@@ -184,22 +186,25 @@ function CreateChoices() {
     <section className="learn-page learn-create-page" aria-labelledby="learn-create-title">
       <div className="learn-page-intro">
         <span className="learn-eyebrow">CREATE MATERIALS</span>
-        <h1 id="learn-create-title">What would you like to prepare?</h1>
-        <p>Choose a type of material. We will guide you through the class and curriculum details next.</p>
+        <h1 id="learn-create-title">What would you like to create?</h1>
+        <p>Choose what you need. Whether you are preparing to teach or helping learners study, we will guide you through the process.</p>
       </div>
       <div className="learn-choice-grid learn-choice-grid--two">
-        {choices.map(({ id, icon: Icon, eyebrow, title, description, action, to }) => (
+        {choices.map(({ id, icon: Icon, eyebrow, title, description, details, action, to }) => (
           <Link
             className={`learn-choice-card learn-choice-card--${id}`}
             to={to}
             key={id}
             onClick={() => playSelect()}
           >
-            <span className="learn-choice-icon"><Icon size={20} aria-hidden="true" /></span>
-            <span className="learn-choice-eyebrow">{eyebrow}</span>
+            <span className="learn-choice-card-heading">
+              <span className="learn-choice-icon"><Icon size={28} strokeWidth={1.8} aria-hidden="true" /></span>
+              <span className="learn-choice-eyebrow">{eyebrow}</span>
+            </span>
             <strong className="learn-choice-title">{title}</strong>
             <span className="learn-choice-description">{description}</span>
-            <span className="learn-choice-action">{action}<ArrowUpRight size={16} aria-hidden="true" /></span>
+            <span className="learn-choice-details">{details}</span>
+            <span className="learn-choice-action">{action}<ArrowRight size={18} aria-hidden="true" /></span>
           </Link>
         ))}
       </div>

@@ -1,0 +1,320 @@
+{
+  "subject": "Religious and Moral Education",
+  "level": "Basic 5",
+  "country": "Ghana",
+  "curriculum_framework": "NaCCA 2019",
+  "strands": [
+    {
+      "code": "B5.1",
+      "name": "GOD, HIS CREATION AND ATTRIBUTES",
+      "sub_strands": [
+        {
+          "code": "B5.1.1",
+          "name": "God the Creator",
+          "content_standards": [
+            {
+              "code": "B5.1.1.1",
+              "description": "Appreciate the order and harmony in God's creation.",
+              "indicators": [
+                {
+                  "code": "B5.1.1.1.1",
+                  "description": "Describe how living and non-living things depend on each other in nature.",
+                  "core_competencies": [
+                    "Appreciation of Nature",
+                    "Critical Thinking"
+                  ],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "Learners discuss inter-dependence in nature (e.g., plants providing oxygen for animals and humans; animals and humans providing carbon dioxide for plants).",
+                    "Learners write a reflection on how the orderly arrangement of the universe reveals the wisdom of God."
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "code": "B5.1.2",
+          "name": "The Attributes of God",
+          "content_standards": [
+            {
+              "code": "B5.1.2.1",
+              "description": "Demonstrate understanding of the omnipotence and omniscience of God.",
+              "indicators": [
+                {
+                  "code": "B5.1.2.1.1",
+                  "description": "Explain the terms 'omnipotent' (all-powerful) and 'omniscient' (all-knowing) in relation to God.",
+                  "core_competencies": [
+                    "Critical Thinking",
+                    "Personal Development and Leadership"
+                  ],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "Learners discuss scriptural or traditional evidence showing God's supreme power and knowledge.",
+                    "Learners discuss how knowing that God sees and knows everything affects human behavior (encouraging honesty and discouraging secret evil deeds)."
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "code": "B5.2",
+      "name": "RELIGIOUS PRACTICES AND THEIR MORAL IMPLICATIONS",
+      "sub_strands": [
+        {
+          "code": "B5.2.1",
+          "name": "Religious Worship in the Three Major Religions in Ghana",
+          "content_standards": [
+            {
+              "code": "B5.2.1.1",
+              "description": "Understand the significance of sacred places in the three major religions.",
+              "indicators": [
+                {
+                  "code": "B5.2.1.1.1",
+                  "description": "Identify sacred places of worship and explain how to treat them with reverence.",
+                  "core_competencies": [
+                    "Cultural Identity and Global Citizenship",
+                    "Values and Attitudes"
+                  ],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "Learners name sacred places (churches, mosques, shrines, sacred groves/forests).",
+                    "Learners discuss rules and behaviors observed in sacred places (e.g., removing shoes, maintaining silence, dressing decently)."
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "code": "B5.2.2",
+          "name": "Prayer, Worship and Giving in the Three Major Religions",
+          "content_standards": [
+            {
+              "code": "B5.2.2.1",
+              "description": "Appreciate the moral value of fasting and abstinence in worship.",
+              "indicators": [
+                {
+                  "code": "B5.2.2.1.1",
+                  "description": "Explain the purpose and benefits of fasting in the three major religions.",
+                  "core_competencies": [
+                    "Personal Development and Leadership",
+                    "Critical Thinking"
+                  ],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "Learners discuss how fasting is practiced in Christianity (Lent/fasting periods), Islam (Ramadhan/voluntary fasts), and Traditional religion (periods of abstinence/quietness before festivals).",
+                    "Learners discuss the physical and spiritual benefits of fasting (self-discipline, empathy for the poor, spiritual growth)."
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "code": "B5.3",
+      "name": "RELIGIOUS LEADERS",
+      "sub_strands": [
+        {
+          "code": "B5.3.1",
+          "name": "Teachings of the Leaders of the Three Major Religions",
+          "content_standards": [
+            {
+              "code": "B5.3.1.1",
+              "description": "Examine the core teachings of the leaders of the three major religions.",
+              "indicators": [
+                {
+                  "code": "B5.3.1.1.1",
+                  "description": "Discuss key moral teachings of Jesus Christ, Prophet Muhammad, and traditional leaders/ancestors.",
+                  "core_competencies": [
+                    "Cultural Identity and Global Citizenship",
+                    "Communication and Collaboration"
+                  ],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "Learners examine teachings on love, forgiveness, honesty, and peace from the holy books and traditions.",
+                    "Learners demonstrate how to apply these teachings in school and at home."
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "code": "B5.4",
+      "name": "THE FAMILY AND COMMITMENT",
+      "sub_strands": [
+        {
+          "code": "B5.4.1",
+          "name": "Commitment to Family and Community",
+          "content_standards": [
+            {
+              "code": "B5.4.1.1",
+              "description": "Demonstrate commitment to communal development.",
+              "indicators": [
+                {
+                  "code": "B5.4.1.1.1",
+                  "description": "Explain ways individuals can contribute to community development.",
+                  "core_competencies": [
+                    "Social Awareness",
+                    "Personal Development and Leadership"
+                  ],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "Learners discuss communal activities (e.g., communal labour, environmental cleanliness, supporting community projects).",
+                    "Learners participate in a school or community clean-up exercise."
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "code": "B5.5",
+      "name": "THE FAMILY, AUTHORITY AND OBEDIENCE",
+      "sub_strands": [
+        {
+          "code": "B5.5.1",
+          "name": "Authority and Obedience",
+          "content_standards": [
+            {
+              "code": "B5.5.1.1",
+              "description": "Understand the role of civic responsibilities and obedience to the state.",
+              "indicators": [
+                {
+                  "code": "B5.5.1.1.1",
+                  "description": "Discuss civic duties and the importance of obeying national laws.",
+                  "core_competencies": [
+                    "Cultural Identity and Global Citizenship",
+                    "Critical Thinking"
+                  ],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "Learners list civic duties (e.g., paying taxes when grown, protecting public property, respecting the national flag and anthem).",
+                    "Learners discuss the consequences of lawlessness on national development."
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "code": "B5.6",
+      "name": "MORALS",
+      "sub_strands": [
+        {
+          "code": "B5.6.1",
+          "name": "Work and Entrepreneurship",
+          "content_standards": [
+            {
+              "code": "B5.6.1.1",
+              "description": "Appreciate the dignity of labour.",
+              "indicators": [
+                {
+                  "code": "B5.6.1.1.1",
+                  "description": "Explain the importance of honest work and earning a legitimate livelihood.",
+                  "core_competencies": [
+                    "Personal Development and Leadership",
+                    "Critical Thinking"
+                  ],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "Learners discuss various lawful occupations (farming, teaching, trading, carpentry, engineering).",
+                    "Learners discuss the evils of laziness, cyber fraud, and corruption, and the rewards of hard work and honesty."
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "code": "B5.6.2",
+          "name": "Peer Pressure",
+          "content_standards": [
+            {
+              "code": "B5.6.2.1",
+              "description": "Understand the influence of peer pressure and how to handle it.",
+              "indicators": [
+                {
+                  "code": "B5.6.2.1.1",
+                  "description": "Distinguish between positive and negative peer pressure and how to resist negative influences.",
+                  "core_competencies": [
+                    "Personal Development and Leadership",
+                    "Critical Thinking"
+                  ],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "Learners give examples of positive peer pressure (encouraging one another to study hard) and negative peer pressure (influencing friends to skip school or steal).",
+                    "Learners role-play ways of saying 'No' to negative peer pressure."
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "code": "B5.7",
+      "name": "CEREMONIES IN THE THREE MAJOR RELIGIONS",
+      "sub_strands": [
+        {
+          "code": "B5.7.1",
+          "name": "Transition/Life Cycle Ceremonies",
+          "content_standards": [
+            {
+              "code": "B5.7.1.1",
+              "description": "Understand rites of passage in the three major religions.",
+              "indicators": [
+                {
+                  "code": "B5.7.1.1.1",
+                  "description": "Describe puberty and marriage ceremonies in the three major religions and traditional society.",
+                  "core_competencies": [
+                    "Cultural Identity and Global Citizenship",
+                    "Communication and Collaboration"
+                  ],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "Learners discuss puberty rites (e.g., Dipo among Krobos, Bragoro among Akans) and marriage customs in Christianity, Islam, and Traditional society.",
+                    "Learners discuss the significance of these rites in preparing young people for adulthood and social responsibility."
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

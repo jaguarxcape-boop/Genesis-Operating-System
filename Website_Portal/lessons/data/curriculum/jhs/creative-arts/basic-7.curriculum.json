@@ -1,0 +1,778 @@
+{
+  "subject": "Creative Arts",
+  "level": "Basic 7",
+  "country": "Ghana",
+  "curriculum_framework": "NaCCA 2020 Common Core Programme (CCP)",
+  "strands": [
+    {
+      "code": "1",
+      "name": "DESIGN",
+      "sub_strands": [
+        {
+          "code": "1.1",
+          "name": "DESIGN IN NATURE AND MANMADE ENVIRONMENT",
+          "content_standards": [
+            {
+              "code": "B7/JHS1 1.1.1",
+              "name": "",
+              "description": "Demonstrate understanding of design as a concept in relation to the elements (dots, lines, and shapes) and principles (balance, rhythm, repetition) of design and as a medium for creative expression of design in nature and the manmade environment.",
+              "indicators": [
+                {
+                  "code": "B7/JHS1 1.1.1.1",
+                  "description": "Demonstrate understanding of design as a concept and its importance and role as a medium for creative expression of design in nature and the manmade environment.",
+                  "core_competencies": [
+                    "Communication and Collaboration (CC)",
+                    "Critical Thinking and Problem Solving (CP)",
+                    "Creativity and Innovation (CI)",
+                    "Digital Literacy (DL)",
+                    "CC9.1: Demonstrate behaviour and skills of working towards group goals",
+                    "CP5.1: Ability to combine Information and ideas from several sources to reach a conclusion",
+                    "CI5.5: Ability to try new alternatives and different approaches",
+                    "DL6.1: Use digital tools to create novel things"
+                  ],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "Research to determine and record the meaning, importance and role of design in nature and the manmade environment for reflection and discussion.",
+                    "Identify and reflect on selected natural and manmade designs to appreciate and determine how design in nature has influenced manmade designs to benefit society for appreciation and discussion."
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                },
+                {
+                  "code": "B7/JHS1 1.1.1.2",
+                  "description": "Research to identify and record what constitutes the ‘elements of design’ in nature and as building blocks for creative expression of design ideas.",
+                  "core_competencies": [
+                    "CC7.5: Identify and analyse different points of views of speaker",
+                    "CP5.1: Ability to combine Information and ideas from several sources to reach a conclusion",
+                    "CI6.2: Ability to reflect on approaches to creative tasks and evaluate the effectiveness of tools used",
+                    "DL5.6:Preparedness to make better decisions using available information"
+                  ],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "Research to deduce and record what constitutes the ‘elements of design’ and their application as building blocks for creative expression of design for reflection and discussion. Examples: dots, lines, shapes",
+                    "Explore the natural and manmade environments to identify and document examples of elements of design for reflection and discussion.",
+                    "Reflect on knowledge gained from discussions to create patterns that reflect selected elements of design using available manual and digital tools, materials and techniques for display and sharing. Examples: patterns of lines and shapes; concentric circles; different sizes of dots."
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                },
+                {
+                  "code": "B7/JHS1 1.1.1.3",
+                  "description": "Research to identify and record in writing what constitutes the principles of design and describe how they are used to organise the elements of design into building blocks for creative expression of design in nature and the manmade environment.",
+                  "core_competencies": [
+                    "CC8.2: Explain ideas in a clear order with relevant detail, using correct construction and structure of speech.",
+                    "CP6.5: Ability to select alternative(s) that adequately meet selected criteria",
+                    "CI6.2: Ability to reflect on approaches to creative tasks and evaluate the effectiveness of tools used",
+                    "DL5.6:Preparedness to make better decisions using available information"
+                  ],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "Search for and organise relevant information to describe and record the principles of design and how they apply in nature and the manmade environment for reflection. Examples: balance, rhythm, repetition",
+                    "Identify, describe and record examples of principles of design in nature and the manmade environment for appreciation and discussion.",
+                    "Apply knowledge gained to select examples of elements and principles of design to create own designs using available manual and digital tools, materials and techniques for appreciation, display and feedback."
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "code": "1.2",
+          "name": "DRAWING, SHADING, COLOURING AND MODELLING FOR DESIGN",
+          "content_standards": [
+            {
+              "code": "B7/JHS1 1.2.1",
+              "name": "Design",
+              "description": "Demonstrate understanding and use of (outline drawing, shading, colouring) and modelling media and techniques for creative expression of design ideas.",
+              "indicators": [
+                {
+                  "code": "B7/JHS1 1.2.1.1",
+                  "description": "Explore available manual and digital tools, materials and techniques for outline drawing, shading and colouring to create designs from lines and simple shapes.",
+                  "core_competencies": [
+                    "Communication and Collaboration (CC)",
+                    "Critical Thinking and Problem Solving (CP)",
+                    "Creativity and Innovation (CI)",
+                    "Digital Literacy (DL)",
+                    "Personal Development and Leadership (PL)",
+                    "Cultural Identity and Global Citizenship (CG)",
+                    "CP 5.1: Ability to combine Information and ideas from several sources to reach a conclusion",
+                    "DL5.5:Evaluate the quality and validity of information",
+                    "CI5.2: Ability to merge simple/complex ideas to create novel situation or thing",
+                    "PL5.4: Ability to understand one's personality trait",
+                    "CC8.2: Explain ideas in a clear order with relevant detail, using correct construction and structure of speech",
+                    "CG5.2: Develop and exhibit ability to defend one's cultural beliefs, practices and norms",
+                    "CP 5.7:Provide new insight into controversial situation or task"
+                  ],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "Explore to determine and document the nature and suitability of available manual tools, materials and techniques for outline drawing, shading, and colouring for appreciation and reflection. E.g. of tools: T-square, set square, protractor/paper/cardboard/pencil.",
+                    "Identify, select and experiment the use of available manual tools, materials and techniques for freehand and outline drawing, shading and colouring to create designs from lines, simple shapes and forms for sharing and appraising. Ref. to YouTube videos: Start drawing Part 2-6: Drawing Shapes, Understanding Eye Level etc.",
+                    "Exhibit own freehand and outline drawings and colour work to share design ideas based on lines, shapes and forms for appreciation, appraising and feedback."
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                },
+                {
+                  "code": "B7/JHS1 1.2.1.2",
+                  "description": "Demonstrate skills in using available digital tools, materials and techniques for freehand and outline drawing, shading and colouring to create designs from lines, simple shapes and forms.",
+                  "core_competencies": [
+                    "CP 5.1: Ability to combine Information and ideas from several sources to reach a conclusion",
+                    "DL5.5:Evaluate the quality and validity of information",
+                    "CI5.2: Ability to merge simple/complex ideas to create novel situation or thing",
+                    "PL5.4: Ability to understand one's personality trait",
+                    "CC8.2: Explain ideas in a clear order with relevant detail, using correct construction and structure of speech",
+                    "CG5.2: Develop and exhibit ability to defend one's cultural beliefs, practices and norms",
+                    "CP 5.7:Provide new insight into controversial situation or task",
+                    "DL5.1: Ability to ascertain when information is needed and be able to identify",
+                    "PL5.5: Desire to accept one's true self and overcome weaknesses"
+                  ],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "Explore available digital tools, materials and techniques to determine and document their suitability for drawing, shading and colouring for appreciation and reflection.",
+                    "Identify, select and experiment the use of available digital tools, materials and techniques for freehand and outline drawing, shading and colouring to create designs from lines, simple shapes and forms for sharing and appraising. Refer to: YouTube videos: Start drawing Part 2-6: Drawing Shapes; Understanding Eye Level; etc.",
+                    "Exhibit own portfolio of freehand and outline drawings and colour work to share design ideas for appreciation, appraising and feedback."
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                },
+                {
+                  "code": "B7/JHS1 1.2.1.3",
+                  "description": "Demonstrate ability to generate design ideas and develop models of simple shapes and forms for appreciation and display.",
+                  "core_competencies": [
+                    "CP 5.6: Demonstrate a thorough understanding of a generalised concept and facts specific to task or situation",
+                    "DL6.3:Use digital tools to create novel things",
+                    "CI 6.9: Interpret and apply learning in new contexts"
+                  ],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "Identify simple products and generate drawings to illustrate templates for creating models of simple shapes and forms using cardboard, Styrofoam, pulp paper and/or clay for reflection, display and appreciation.",
+                    "Develop own drawings of templates and create models of simple shapes and forms using cardboard, Styrofoam, clay and/or pulp paper for appreciation and sharing.",
+                    "Display own drawings, templates and models of simple shapes and forms for appreciation, appraisal and feedback."
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "code": "1.3",
+          "name": "CREATIVITY, INNOVATION AND THE DESIGN PROCESS",
+          "content_standards": [
+            {
+              "code": "B7/JHS1 1.3.1",
+              "name": "Design",
+              "description": "Demonstrate understanding of creativity and innovation in terms of the design process, and its application in developing design solutions to identified problems in society.",
+              "indicators": [
+                {
+                  "code": "B7/JHS1 1.3.1.1",
+                  "description": "Distinguish between creativity and innovation and their application for developing design solutions to problems in society.",
+                  "core_competencies": [
+                    "Critical Thinking and Problem Solving (CP)",
+                    "Creativity and Innovation (CI)",
+                    "Digital Literacy (DL)",
+                    "CI 6.2: Ability to reflect on approaches to creative tasks and evaluate the effectiveness of tools used",
+                    "CP 5.1: Ability to combine Information and ideas from several sources to reach a conclusion",
+                    "DL5.1:Ability to ascertain when information is needed and be able to identify, locate, evaluate and effectively use it to solve a problem"
+                  ],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "Research and define the key differences between creativity and innovation for reflection and discussion.",
+                    "Apply knowledge of creativity and innovation to evaluate the design products that solve specific problems in society for appreciation. Example: Prosthetics in health, wheel chair for mobility, hearing aids.",
+                    "Examine specific artefacts available in the local community and report on specific challenges associated with their design for reflection and discussion."
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                },
+                {
+                  "code": "B7/JHS1 1.3.1.2",
+                  "description": "Demonstrate understanding of the design process in relation to creativity and innovations in design.",
+                  "core_competencies": [
+                    "CP 6.5: Ability to select alternative(s) that adequately meet selected criteria",
+                    "CI 5.5: Ability to try new alternatives and different approaches",
+                    "DL5.6:Preparedness to make better decisions using available information"
+                  ],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "Research and record the concept, importance and application of the design process in creative problem solving for reflection and discussion. Examples: define, brief, research, ideation, invent, prototype, testing, refine.",
+                    "Analyse information gathered and describe the steps in the design process in relation to creativity and innovation for appreciation and sharing.",
+                    "Evaluate the design of different products and suggest ways in which they could be modified to solve other problems in society."
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                },
+                {
+                  "code": "B7/JHS1 1.3.1.3",
+                  "description": "Demonstrate ability to apply the design process to create artefacts that solve specific problems in the local community.",
+                  "core_competencies": [
+                    "CP 6.5: Ability to select alternative(s) that adequately meet selected criteria",
+                    "CI 6.3: Ability to select the most effective creative tools for work, and give reasons for the choice",
+                    "DL6.3:Use digital tools to create novel things"
+                  ],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "Apply knowledge of creativity and innovation to evaluate specific problems in society to deduce how the design process can be used to solve those problems for reporting and feedback.",
+                    "Reflect on feedback and apply relevant manual and digital tools, materials and techniques to design and create model artefacts that express own concept for solving specific problems in society for appreciation and display.",
+                    "Display design expressions and prototypes of artefacts to disseminate own creativity and innovation for appreciation and feedback."
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "code": "2",
+      "name": "CREATIVE ARTS",
+      "sub_strands": [
+        {
+          "code": "2.1",
+          "name": "MEDIA AND TECHNIQUES",
+          "content_standards": [
+            {
+              "code": "B7/JHS1. 2.1.1",
+              "name": "Visual Arts",
+              "description": "Demonstrate understanding of relevant Visual Arts media and techniques and their application to still-life drawing, shading, pattern making and modelling.",
+              "indicators": [
+                {
+                  "code": "B7/JHS1 2.1.1.1.",
+                  "description": "Identify and determine the nature and uses of tools, materials and techniques needed for still-life drawing and shading, pattern making and modelling",
+                  "core_competencies": [
+                    "Communication and Collaboration (CC)",
+                    "Critical Thinking and Problem Solving (CP)",
+                    "Creativity and Innovation (CI)",
+                    "Digital Literacy (DL)",
+                    "CC8.2: Explain ideas in a clear order with relevant detail, using correct construction and structure of speech.",
+                    "CP5.2: Analyse and make distinct judgement about viewpoints expressed in an argument",
+                    "CI5.1: Examine alternatives in creating new things.",
+                    "DL5.3: Ability to find and utilise digital content"
+                  ],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "Identify, describe and record relevant tools, materials and techniques for still-life drawing and shading, pattern making and modelling from a variety of sources. Examples of tools: pencil, charcoal, crayon, cutting wire, knife, smooth stones. Examples of materials: paint, pastel, paper, tracing paper, clay, paper pulp, plasticine. Examples of techniques: direct observation, freehand and outline drawing, hatching, cross-hatching. Examples of sources from videos/illustrations/pictures/realia,",
+                    "Test and classify tools, materials and techniques for still-life drawing and shading, pattern making and modelling according to their nature and use.",
+                    "Create patterns and moulds with selected elements of design for still-life drawing, pattern making and modelling. Examples of element of design: line, colour, form, value, dots, space, shape and texture,",
+                    "Select the most appropriate tools, materials and techniques and apply them in a safe way, to create still-life drawings, patterns and models for appreciation. Examples of safe ways on how to handle tools, clean sharp tools, work with materials such as paints, ink to avoid accident.",
+                    "Apply knowledge and skills in cleaning-up, maintaining and storing of tools, materials and equipment in a sustainable manner. Example: wash and clean brushes, pencils, etc., after use and apply oil on metallic tools to avoid rusting."
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                },
+                {
+                  "code": "B7/JHS1 2.1.1.2",
+                  "description": "Apply techniques of still-life drawing and shading to make own visual artworks",
+                  "core_competencies": [
+                    "CC8.2: Explain ideas in a clear order with relevant detail, using correct construction and structure of speech.",
+                    "CP5.5: Effectively evaluate the success of solutions used in an attempt to solve a complex problem",
+                    "CI5.5: Ability to try new alternatives and different approaches",
+                    "DL5.3: Ability to find and utilise digital content"
+                  ],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "Identify and use the techniques in still-life drawing and shading to create own artworks. Examples: hatching, cross-hatching, smoothing, mass shading and stippling.",
+                    "Use various shading techniques in still-life drawing to create own artworks.",
+                    "Display artworks for appreciation and reflection and use appropriate language to give supportive and informative peer and self-evaluation. Example: “The work used the stippling technique to achieve a range of tones.’’"
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                },
+                {
+                  "code": "B7/JHS1 2.1.1.3",
+                  "description": "Experiment by using the techniques to test and prepare clay, pulp paper (papier-mâché) for modelling",
+                  "core_competencies": [
+                    "CC9.4: Help group work on relevant activities.",
+                    "CP5.2: Analyse and make distinct judgement about viewpoints expressed in an argument",
+                    "CI5.1: Examine alternatives in creating new things.",
+                    "DL5.3: Ability to find and utilise digital content"
+                  ],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "Prepare and test clay and pulp paper for modelling",
+                    "Identify and use hand building techniques for modelling such as coiling, slab building, pinch pot, modelling, indenting, relief in clay, play dough, plasticine, papier-mâché (pulp paper).",
+                    "Display models for appreciation and reflection and use appropriate language to give supportive and informative peer and self-evaluation. Example: The modelling technique has achieved the desired form; it could have been improved through closer attention to scale."
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                },
+                {
+                  "code": "B7/JHS1 2.1.1.4",
+                  "description": "Apply the techniques in pattern making using available media to create visual artworks",
+                  "core_competencies": [
+                    "CC8.5: Vary the level of detail and the language used when presenting to make it appropriate to the audience.",
+                    "CP6.7: Implement strategies with accuracy",
+                    "CI6.9: Interpret and apply learning in new contexts",
+                    "CI6.10: Reflect on work and explore the thinking behind thoughts and processes",
+                    "PL6.3: Ability to manage time effectively.",
+                    "DL5.3: Ability to find and utilise digital content"
+                  ],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "Identify and describe the techniques and media for pattern making. Examples: dabbing, direct and relief printing. Media: paints",
+                    "Apply relevant pattern making techniques with available media to create own visual artworks. Example of pattern making technique: sponging, veining, blowing, spraying, spattering, stippling, string pulling, wax-resist/crayon batik, marbling, scribbling, rubbing-in, rubbing-out, etc.",
+                    "Display patterns for appreciation and reflection and use appropriate language to give supportive and informative peer and self-evaluation. Example: The use of dabbing was effective in creating a pattern."
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                }
+              ]
+            },
+            {
+              "code": "B7/JHS1. 2.1.2.",
+              "name": "Performing Arts - Music",
+              "description": "Demonstrate understanding and apply scale, note durational values and simple time beat patterns in music.",
+              "indicators": [
+                {
+                  "code": "B7/JHS1 2.1.2.5",
+                  "description": "Sing in pitch the diatonic major scale when playing theJohn Curwen’s Hand Sign Game by Lahing or using solfege",
+                  "core_competencies": [
+                    "Communication and Collaboration (CC)",
+                    "Personal Development and Leadership (PL)",
+                    "Critical Thinking and Problem Solving (CP)",
+                    "Creativity and Innovation (CI)",
+                    "CC9.1: Demonstrate behaviour and skillsof working towards group goals.",
+                    "CC9.6: Ability to work with all group members to complete a task successfully",
+                    "PL6.1: Ability to serve group members effectively.",
+                    "PL5.2: Demonstrate a sense of belongingness to a group."
+                  ],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "Sing in pitch one octave ascending and descending from doh and/or anyother scale degree.",
+                    "Match the seven alphabets to the notes in the C major scale in the trebleclef by placing them under their locations (i.e., on line or in space)."
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                },
+                {
+                  "code": "B7/JHS1 2.1.2.6",
+                  "description": "Identify durational symbols and move/perform their value in relation to the semibreve",
+                  "core_competencies": [
+                    "CC9.1: Demonstrate behaviour and skills of working towards group goals",
+                    "CP 6.7: Implement strategies with accuracy",
+                    "PL5.2: Demonstrate a sense of belongingness to a group",
+                    "CI 6.6: Being open-minded, adapting and modifying ideas to achieve creative results"
+                  ],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "Internalise the arithmetic or numeral value of note durations against the crochet and perform by clapping. E.g. clapping the following lines individually or in groups:"
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                },
+                {
+                  "code": "B7/JHS1 2.1.2.7",
+                  "description": "Conduct songs in simple duple, triple and quadruple time",
+                  "core_competencies": [
+                    "CC7.2: Interpret correctly and respond to non-verbal communication such as facial expressions, cues and gestures.",
+                    "CC9.6: Ability to work with all group members to complete a task successfully",
+                    "CP 6.3: Identify important and appropriate alternatives",
+                    "CI 5.5: Ability to try new alternatives and different approaches",
+                    "CI 6.4: Imagining and seeing things in a different way.",
+                    "PL6.1: Ability to serve group members effectively"
+                  ],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "Explain the concept of time signature in simple time in music.",
+                    "Rehearse and conduct a group by using simple time beat patterns and use peer- and self-evaluation to review work."
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                }
+              ]
+            },
+            {
+              "code": "B7/JHS1. 2.1.3.",
+              "name": "Dance and Drama",
+              "description": "Demonstrate understanding and apply media, voice and movement techniques in dance and drama.",
+              "indicators": [
+                {
+                  "code": "B7/JHS1.2.1.3.8",
+                  "description": "Identify and demonstrate the various Ghanaian dance/body movements, positions and voice projection patterns",
+                  "core_competencies": [
+                    "Communication and Collaboration (CC)",
+                    "Personal Development and Leadership (PL)",
+                    "Cultural Identity and Global Citizenship (CG)",
+                    "PL5.3: Recognise one’s emotional state and preparedness to apply emotional intelligence.",
+                    "CC8.1: Speak clearly and explain ideas.",
+                    "PL5.4: Ability to understand one’s personality traits.",
+                    "PL5.5: Desire to accept one’s true self and overcome weaknesses."
+                  ],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "Identify and perform Ghanaian physical exercises, rhythmic/theatre games, simple dance movements, etc.",
+                    "Examine, record and reflect on different types of voices in speech and song.",
+                    "Use body posture and voice quality as instruments of performance in Ghanaian dance and drama.",
+                    "Identify and demonstrate various facial expressions and gestures associated with Ghanaian dancing and acting and use peer- and self-evaluation."
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                },
+                {
+                  "code": "B7/JHS1.2.1.3.9",
+                  "description": "Explore and experiment with techniques of dance, body movements and voice projections in the Ghanaian performance space",
+                  "core_competencies": [
+                    "CP 5.6: Demonstrate a thorough understanding of generalised concept and facts specific to a task or situation.",
+                    "CC 7.2: Interpret correctly and respond to non-verbal communication such as facial expressions, cues and gestures.",
+                    "CI 6.1: Exhibit strong memory, intuitive thinking and respond appropriately",
+                    "CI 6.6: Being open-minded, adapting and modifying ideas to achieve creative results.",
+                    "CI 6.10: Reflect on work and explore the thinking behind thoughts and processes."
+                  ],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "Identify and explain the basic parts of the performance space, body profiles and positions.",
+                    "Mimicking and characterisation of different postures and make facial expressions of characters in the performance space.",
+                    "Demonstrate low/medium/high levels of indigenous genre dance movements.",
+                    "Demonstrate flexibility in body movements in the performance space and use peer- and self-evaluation."
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "code": "2.2",
+          "name": "CREATIVE AND AESTHETIC EXPRESSION",
+          "content_standards": [
+            {
+              "code": "B7/JHS1. 2.2.1",
+              "name": "Visual Arts",
+              "description": "Demonstrate the ability to use concept of the design process (idea development) to produce, display and appraise own creative artworks that reflect in the range of different times and cultures.",
+              "indicators": [
+                {
+                  "code": "B7/JHS1. 2.2.1.1.",
+                  "description": "Design and produce own visual artworks that reflect the history and culture of the people of the local community",
+                  "core_competencies": [
+                    "Communication and Collaboration (CC)",
+                    "Critical Thinking and Problem Solving (CP)",
+                    "Creativity and Innovation (CI)",
+                    "Personal Development and Leadership (PL)",
+                    "Cultural Identity and Global Citizenship (CG)",
+                    "Digital Literacy (DL)",
+                    "CP5.5: Effectively evaluate the success of solutions used in an attempt to solve a complex problem",
+                    "CI6.3: Ability to select the most effective creative tools for work, and give reasons for the choice",
+                    "PL5.6: Ability to set and maintain personal standards and values",
+                    "CG5.2: Develop and exhibit ability to defend one’s cultural beliefs, practices and norms",
+                    "DL5.1: Ability to ascertain when information is needed and be able to identify, locate, evaluate and effectively use it to solve a problem"
+                  ],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "Gather and record relevant information for developing ideas to design own visual artworks that reflect the history and culture of the people of the local community. Example: making drawings and/or taking photographs of local buildings, people, schools, landscapes, sculpture pieces, graphic arts, textiles, basketry, jewellery, leatherworks, etc.,",
+                    "Apply recorded ideas and design thinking process to create 2D and 3D artworks to address social, cultural and historical problems in the community such as artworks of painting, landscape, poster design, repeat pattern or sculpture."
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                },
+                {
+                  "code": "B7/JHS1. 2.2.1.2.",
+                  "description": "Plan a display of own and others’ artworks that reflect the history and culture of the people in the community",
+                  "core_competencies": [
+                    "CC9.6: Ability to work with all group members to complete a task successfully.",
+                    "CP5.5: Effectively evaluate the success of solutions used in an attempt to solve a complex problem.",
+                    "PL5.2: Demonstrate a sense of belongingness to a group",
+                    "CG5.2: Develop and exhibit ability to defend one’s cultural beliefs, practices and norms."
+                  ],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "Demonstrate understanding and skill in keeping portfolio of artworks.",
+                    "Apply understanding and skills in planning, displaying and exhibiting artworks in class, school and the community to reflect the history and culture of the people in the community.",
+                    "Reflect and use comments to refine own and others’ artworks and the exhibition."
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                },
+                {
+                  "code": "B7/JHS1. 2.2.1.3.",
+                  "description": "Organise an appreciation and appraisal of own and others artworks that reflect the history and culture of the people in the community",
+                  "core_competencies": [
+                    "CC8.1: Speak clearly and explain ideas. Share a narrative or extended answer while speaking to a group.",
+                    "CP 6.4: Ability to identify important and appropriate criteria and use them to evaluate available alternatives.",
+                    "PL6.7: Actively promote effective group interaction and the expression of ideas and opinions in a way that is sensitive to the feelings and background of others.",
+                    "CG5.2: Develop and exhibit ability to defend one’s cultural beliefs, practices and norms."
+                  ],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "Prepare criteria to appreciate and appraise own and others’ artworks using relevant art vocabulary and write report on own aesthetic experience. Examples of art specific language vocabulary: content, context, composition, primary colour, secondary colour, tertiary colour, complementary colour, form, tone, pattern, line, texture, shape.",
+                    "Reflect and share aesthetic experience for future refinement and modification. Example: pair work, small group work, group presentations, written evaluation in a personal journal, one on one discussion with teacher."
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                }
+              ]
+            },
+            {
+              "code": "B7/JHS1. 2.2.2",
+              "name": "Performing Arts - Music",
+              "description": "Demonstrate the ability to use concept of the design process (idea development) to create and display own creative musical art works that reflect the range of different times and cultures.",
+              "indicators": [
+                {
+                  "code": "B7/JHS1. 2.2.2.4.",
+                  "description": "Create and produce own musical art works that reflect the history and culture of the people of the community",
+                  "core_competencies": [
+                    "Critical thinking and Problem Solving (CP)",
+                    "Creativity and Innovation (CI)",
+                    "Digital Literacy (DL)",
+                    "Personal Development and Leadership (PL)",
+                    "Communication and Collaboration (CC)",
+                    "Cultural Identity and Global Citizenship (CG)",
+                    "CI 6.3: Ability to select the most effective creative tools for work, and give reasons for the choice",
+                    "CP 5.1: Ability to combine information and ideas from several sources to reach a conclusion",
+                    "CI 5.4: Ability to visualise alternatives, see possibilities, and identify problems and challenges",
+                    "PL6.2: Division of tasks into solvable units and assigning group members to task units"
+                  ],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "Research, select and record indigenous musical genre of the community that expresses personal experiences and interests, moods, visual images, concepts, texts, or storylines.",
+                    "Create rehearsal plan for performing one of the selected works in Exemplar 1 by identifying and allocating time to the various aspects - singing, drumming, dancing, costume, venue, etc."
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                },
+                {
+                  "code": "B7/JHS1. 2.2.2.5.",
+                  "description": "Plan a display of own and others’ musical works that reflect the history and culture of the people in the community",
+                  "core_competencies": [
+                    "PL5.2: Demonstrate a sense of belongingness to a group",
+                    "PL6.1: Ability to serve group members effectively",
+                    "CG5.4: Develop and exhibit a sense of cultural identity",
+                    "PL6.2: Division of tasks into solvable units and assigning group members to task units"
+                  ],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "Give a class concert (to be video recorded) that begins with a presentation on the style, historical and cultural context of the compositions selected in B7/JHS1. 2.2.2.4. Exemplar 1."
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                },
+                {
+                  "code": "B7/JHS1. 2.2.2.6.",
+                  "description": "Organise an appreciation and appraisal of own and others’ musical works that reflect the history and culture of the people in the community",
+                  "core_competencies": [
+                    "CP 5.2: Analyse and make distinct judgement about viewpoints expressed in an argument",
+                    "CC8.1: Speak clearly and explain ideas. Share a narrative or extended answer while speaking to a group.",
+                    "CC9.5: Appreciate the importance of including all team members in discussions and actively encourage contributions from them",
+                    "DL5.3: Ability to find and utilise digital content"
+                  ],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "Conduct an enquiry by playing the recorded video clip from B7/JHS1. 2.2.2.4 Exemplar 1 to a group of people (including learners, staff and parents) to collect data and write an aesthetic appreciation report.",
+                    "Reflect and refine own work using the feedback from the appraisal and aesthetic appreciation report.",
+                    "Disseminate the findings of your research to the class by giving a presentation."
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                }
+              ]
+            },
+            {
+              "code": "B7/JHS1. 2.2.3",
+              "name": "Dance and Drama",
+              "description": "Demonstrate the ability to use concepts of design process (idea development) to produce and display own creative and expressive art-forms that reflect in the range of different times and cultures in dance and drama.",
+              "indicators": [
+                {
+                  "code": "B7/JHS1.2.2.3.7",
+                  "description": "Design and produce own artworks in dance and drama that reflect the history and culture of the people in the community",
+                  "core_competencies": [
+                    "Creativity and Innovation (CI)",
+                    "Cultural Identity and Global Citizenship (CG)",
+                    "Critical Thinking and Problem Solving (CP)",
+                    "Communication and Collaboration (CC)",
+                    "CG 5.1: Show a strong sense of belongingness to one’s culture.",
+                    "CI 5.2: Ability to merge simple/complex ideas to create novel situation."
+                  ],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "Discuss an artist and his works in your community.",
+                    "Design and produce own dance piece and drama skit."
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                },
+                {
+                  "code": "B7/JHS1.2.2.3.8",
+                  "description": "Plan a display of own and others’ artwork in dance and drama that reflect the history and culture of the community",
+                  "core_competencies": [
+                    "CC 8.3: Apply appropriate diction",
+                    "CC9.4: Help group work on relevant activities.",
+                    "CC 9.6 Ability to work with all group members to complete a task successfully"
+                  ],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "Describe how to plan a dance piece and drama skit for a performance.",
+                    "Choose an appropriate venue to showcase the performance and spread the information about it.",
+                    "Rehearse, perform and record the planned dance piece and drama skit."
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                },
+                {
+                  "code": "B7/JHS1.2.2.3.9",
+                  "description": "Organise an appreciation and appraisal of own and others’ artworks in dance and drama that reflect the history and culture of the people of the community",
+                  "core_competencies": [
+                    "CP 6.7: Implement strategies with accuracy",
+                    "CP 5.1: Ability to combine information and ideas from several sources to reach a conclusion"
+                  ],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "Invite an audience to watch the performance of own and others for appreciation and appraisal.",
+                    "Note and write the strengths and weaknesses of the production and performance for discussion and modification of future performances."
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "code": "2.3",
+          "name": "CONNECTIONS IN LOCAL AND GLOBAL CULTURES",
+          "content_standards": [
+            {
+              "code": "B7/JHS1. 2.3.1",
+              "name": "Visual Arts",
+              "description": "Demonstrate the ability to correlate and generate ideas from visual artworks in the community that reflect a range of different times, cultures and topical issues.",
+              "indicators": [
+                {
+                  "code": "B7/JHS1. 2.3.1.1.",
+                  "description": "Narrate own views of the history, culture, environment and topical issues in the community",
+                  "core_competencies": [
+                    "Communication and Collaboration (CC)",
+                    "Critical Thinking and Problem Solving (CP)",
+                    "Personal Development and Leadership (PL)",
+                    "Digital Literacy (DL)",
+                    "Cultural Identity and Global Citizenship (CG)",
+                    "CC9.1: Demonstrate behaviour and skills of working towards group goals.",
+                    "CP 6.5: Ability to select alternative(s) that adequately meet selected criteria.",
+                    "DL6.5: Recognition of societal issues emanating from the use of digital technologies.",
+                    "CG5.1: Show a strong sense of belongingness to one’s culture.",
+                    "PL5.4: Ability to understand one’s personality traits."
+                  ],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "Identify and use a range of techniques such as observational drawings, sketches, own photographs and material such as adverts and images from the internet or from printed media, to record own views on the history, culture, environment and topical issues in the community. Examples: chieftaincy, landmarks, artists and artworks, events, festivals, tourist sites (natural and man-made).",
+                    "Discuss and make individual or collaborative presentations on information recorded. Example: Using PowerPoint, Flip chart, Journal/Visual/Audio recordings such as drawings and photographs, verbal reports, assistive devices, etc.",
+                    "Review and reflect on presentations to build consensus on the history, culture, environment and topical issues in the community."
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                },
+                {
+                  "code": "B7/JHS1. 2.3.1.2.",
+                  "description": "Identify visual artworks that reflect the history, culture, environment and topical issues in the community",
+                  "core_competencies": [
+                    "CC8.1: Speak clearly and explain ideas. Share a narrative or extended answer while speaking to a group.",
+                    "CP 6.4: Ability to identify important and appropriate criteria and use them to evaluate available alternatives",
+                    "CG5.4: Develop and exhibit a sense of cultural identity",
+                    "PL6.2: Division of tasks into solvable units and assigning group members to task units",
+                    "DL6.5: Recognition of societal issues emanating from the use of digital technologies"
+                  ],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "Scout for and record visual artworks found in the community by taking photographs and making drawings from direct observation where possible. Examples: Paintings, carvings, sculpture pieces, pottery works, posters, billboards, packages, textiles, baskets, weavings, jewellery, leather sandals, buildings.",
+                    "Discuss, classify and group visual artworks found in the community according to their nature. Example: Painting (Homowo festival), Sculpture pieces (bust of the chief), Pottery (earthenware bowl), Graphic Arts (inscriptions on buildings), textiles (traditional cloths worn), basketry (cane /raffia chairs), jewellery (necklace, beads), leatherworks (scandals, shoes).",
+                    "Discuss in groups to appraise how the history, culture, environment and topical issues in the community are reflected in the selected visual artworks and document your findings using art specific language such as content, colour scheme, symbolism, cultural significance."
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                }
+              ]
+            },
+            {
+              "code": "B7/JHS1. 2.3.2.",
+              "name": "Performing Arts - Music",
+              "description": "Demonstrate the ability to correlate and generate ideas from indigenous creative musical forms and art musicians in the immediate community that reflect a range of different times, cultures and topical issues.",
+              "indicators": [
+                {
+                  "code": "B7/JHS1. 2.3.2.3.",
+                  "description": "Identify indigenous and art musicians in the community whose works reflect the history, culture, environment and topical issues",
+                  "core_competencies": [
+                    "Communication and Collaboration (CC)",
+                    "Critical Thinking and Problem Solving (CP)",
+                    "Personal Development and Leadership (PL)",
+                    "Cultural Identity and Global Citizenship (CG)",
+                    "CP 5.1: Ability to combine information and ideas from several sources to reach a conclusion",
+                    "CG5.3: Develop and express respect, recognition and appreciation of others’ cultures",
+                    "CG5.1: Show a strong sense of belongingness to one’s culture"
+                  ],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "Select one indigenous or popular musician and assess their contribution to the society. Examples: Agya Koo Nimo, Afia Abaasa, Kakraba Lobi, Kojo Nuatro, E. T. Mensah, Kojo Antwi, Amakye Dede, Gyedu-Blay Ambolley",
+                    "Transcribe any song in the community that promotes and sensitises the public on emerging topical issue. Examples: Sanitation song by Ubongo kids; Sanitation by Osei Boateng; Illegal Fishing by Kofi Kinaata; Driver Banza by George Jarrah."
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                },
+                {
+                  "code": "B7/JHS1. 2.3.2.4",
+                  "description": "Appreciate and appraise an indigenous and a neotraditional group within the community based on their style, instruments, song themes, dance movements, etc.",
+                  "core_competencies": [
+                    "PL6.1: Ability to serve group members effectively.",
+                    "CC8.1: Speak clearly and explain ideas. Share a narrative or extended answer while speaking to a group.",
+                    "CC8.3: Apply appropriate diction and structure sentences correctly for narrative, persuasive, imaginative and expository purposes",
+                    "DL6.3: Use digital tools to create novel things"
+                  ],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "Research, select and document an indigenous and a neo-traditional group within the community based on their style, instruments, song themes, dance movements, etc.",
+                    "Compare and contrast the two selected indigenous and neo-traditional types."
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                }
+              ]
+            },
+            {
+              "code": "B7/JHS1. 2.3.3.",
+              "name": "Dance and Drama",
+              "description": "Demonstrate the ability to correlate and generate ideas from creative artworks of dancers and actors in the community that reflect a range of different times, cultures and topical issues.",
+              "indicators": [
+                {
+                  "code": "B7/JHS1. 2.3.3.5",
+                  "description": "Select artworks of dance and drama artistes in the community or other places, and identify the history, culture, environment and topical issues that are reflected in them",
+                  "core_competencies": [
+                    "Digital Literacy (DL)",
+                    "Cultural Identity and Global Citizenship (CG)",
+                    "Critical Thinking and Problem Solving (CP)",
+                    "CG 5.2: Develop and exhibit ability to defend one’s cultural beliefs and norms.",
+                    "DL 5.1: Ability to ascertain when information is needed and be able to identify, locate, evaluate and effectively use them to solve a problem."
+                  ],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "Research and write about the history, culture and important sites of the environment.",
+                    "Select a dance or play and identify and write about the history, culture, environment and topical issues in them."
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                },
+                {
+                  "code": "B7/JHS1. 2.3.3.6",
+                  "description": "Analyse works of other dance and drama artistes based on the history, culture, environment and topical issues in and around their communities",
+                  "core_competencies": [
+                    "DL5.3: Ability to find and utilise digital content.",
+                    "CP 5.6: Demonstrate a thorough understanding of a generalised concept and facts specific to a task or situation.",
+                    "CP 5.10: Develop and defend a logical plausible resolution to a confusion, uncertainty or contradiction surrounding an event."
+                  ],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "Watch video clips of other artistes that reflect the historical, cultural and topical issues in dance and drama.",
+                    "Analyse the video clips watched and document the historical, cultural and topical issues that are reflected in them.",
+                    "Reflect on and discuss to generate ideas from the video clips watched."
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
