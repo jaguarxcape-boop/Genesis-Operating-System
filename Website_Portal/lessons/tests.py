@@ -62,7 +62,7 @@ from .richtext import (
     sanitize_edits,
     sanitize_rich_html,
 )
-from .views.weekly import WEEKLY_GENERATION_LOCK
+from .views.weekly import WEEKLY_GENERATION_LOCK, WeeklyPlanMixin
 
 User = get_user_model()
 
@@ -112,6 +112,106 @@ class LessonPerformanceIndicatorTests(SimpleTestCase):
             with self.subTest(outcome=outcome):
                 with self.assertRaises(ValueError):
                     normalize_lesson_performance_indicator(outcome)
+
+
+
+class WeeklyPlanValidationTests(SimpleTestCase):
+    def test_text_validator_normalizes_string_lists_without_hiding_invalid_items(self):
+        text = WeeklyPlanMixin._weekly_text(
+            ['First action.', 'Second action.'],
+            'teacher activities',
+        )
+        self.assertEqual(text, 'First action.\nSecond action.')
+
+        with self.assertRaises(ValueError):
+            WeeklyPlanMixin._weekly_text(
+                ['First action.', {'not': 'text'}],
+                'teacher activities',
+            )
+
+    def test_normalize_phase_retry_payload_unwraps_double_nested_phase_2(self):
+        # Matches OpenRouter / gpt-oss-20b response pattern where the phase_2_main_activities
+        # key is repeated inside the phase object
+        raw_payload = {
+            'phase': {
+                'phase_2_main_activities': {
+                    'phase_2_main_activities': [
+                        {
+                            'title': 'Skip Counting',
+                            'duration_minutes': 20,
+                            'teacher_activities': 'Demonstrate pattern.',
+                            'learner_activities': 'Practice count.',
+                        }
+                    ],
+                    'detailed_student_notes': {'title': 'Summary', 'sections': []},
+                    'class_exercises': ['Exercise 1', 'Exercise 2'],
+                }
+            }
+        }
+        normalized = WeeklyPlanMixin._normalize_phase_retry_payload(raw_payload, 'phase_2_main_activities')
+        self.assertIsNotNone(normalized)
+        self.assertIn('phase_2_main_activities', normalized)
+        self.assertIsInstance(normalized['phase_2_main_activities'], list)
+        self.assertIn('detailed_student_notes', normalized)
+        self.assertIn('class_exercises', normalized)
+
+    def test_normalize_phase_retry_payload_moves_nested_class_exercises(self):
+        raw_payload = {
+            'phase': {
+                'phase_2_main_activities': [
+                    {'title': 'Activity 1', 'duration_minutes': 25}
+                ],
+                'detailed_student_notes': {
+                    'title': 'Notes',
+                    'class_exercises': ['Ex 1', 'Ex 2'],
+                },
+            }
+        }
+        normalized = WeeklyPlanMixin._normalize_phase_retry_payload(raw_payload, 'phase_2_main_activities')
+        self.assertIsNotNone(normalized)
+        self.assertEqual(normalized['class_exercises'], ['Ex 1', 'Ex 2'])
+        self.assertNotIn('class_exercises', normalized['detailed_student_notes'])
+
+    def test_normalize_phase_retry_payload_handles_bare_and_double_nested_phase_1(self):
+        # Bare object
+        bare = {
+            'phase': {
+                'duration_minutes': 10,
+                'teacher_activities': 'Ask review questions.',
+                'learner_activities': 'Answer questions.',
+            }
+        }
+        normalized_bare = WeeklyPlanMixin._normalize_phase_retry_payload(bare, 'phase_1_starter')
+        self.assertIsNotNone(normalized_bare)
+        self.assertIn('phase_1_starter', normalized_bare)
+        self.assertEqual(normalized_bare['phase_1_starter']['duration_minutes'], 10)
+
+        # Double nested
+        double_nested = {
+            'phase': {
+                'phase_1_starter': {
+                    'phase_1_starter': {
+                        'duration_minutes': 10,
+                        'teacher_activities': 'Ask review questions.',
+                        'learner_activities': 'Answer questions.',
+                    }
+                }
+            }
+        }
+        normalized_nested = WeeklyPlanMixin._normalize_phase_retry_payload(double_nested, 'phase_1_starter')
+        self.assertIsNotNone(normalized_nested)
+        self.assertIn('phase_1_starter', normalized_nested)
+        self.assertEqual(normalized_nested['phase_1_starter']['duration_minutes'], 10)
+
+    def test_normalize_phase_retry_payload_handles_missing_phase_wrapper(self):
+        unwrapped = {
+            'phase_2_main_activities': [{'title': 'Step 1'}],
+            'detailed_student_notes': {'title': 'Notes'},
+            'class_exercises': ['Q1', 'Q2'],
+        }
+        normalized = WeeklyPlanMixin._normalize_phase_retry_payload(unwrapped, 'phase_2_main_activities')
+        self.assertIsNotNone(normalized)
+        self.assertEqual(normalized['class_exercises'], ['Q1', 'Q2'])
 
 
 

@@ -508,14 +508,14 @@ class AIService:
 			f"NVIDIA ({model})",
 			cls.NVIDIA_URL,
 			headers={
-				"Authorization": f"Bearer {api_key}",
+                "Authorization": f"Bearer {api_key}",
 				"Content-Type": "application/json",
 			},
 			json_payload={
 				"model": model,
 				"messages": messages,
 				"temperature": temperature,
-				"max_tokens": max_tokens or 4096,
+				"max_tokens": max_tokens or 16384,
 				"response_format": {"type": "json_object"},
 			},
 			extract=lambda response: response.json()['choices'][0]['message']['content'],
@@ -534,14 +534,14 @@ class AIService:
 			f"Groq ({model})",
 			cls.GROQ_URL,
 			headers={
-				"Authorization": f"Bearer {api_key}",
+                "Authorization": f"Bearer {api_key}",
 				"Content-Type": "application/json",
 			},
 			json_payload={
 				"model": model,
 				"messages": messages,
 				"temperature": temperature,
-				"max_tokens": max_tokens or 4096,
+				"max_tokens": max_tokens or 16384,
 				"response_format": {"type": "json_object"},
 			},
 			extract=lambda response: response.json()['choices'][0]['message']['content'],
@@ -560,7 +560,7 @@ class AIService:
 			f"OpenRouter ({model})",
 			cls.OPENROUTER_URL,
 			headers={
-				"Authorization": f"Bearer {api_key}",
+                "Authorization": f"Bearer {api_key}",
 				"Content-Type": "application/json",
 				"HTTP-Referer": "https://genesisengine.org",
 				"X-Title": "Genesis OS",
@@ -569,12 +569,19 @@ class AIService:
 				"model": model,
 				"messages": messages,
 				"temperature": temperature,
-				"max_tokens": max_tokens or 4096,
 				"response_format": {"type": "json_object"},
+				"reasoning": {"exclude": True},
 			},
-			extract=lambda response: response.json()['choices'][0]['message']['content'],
+
+			extract=lambda response: cls._extract_openrouter_response(response),
 			deadline=deadline,
 		)
+
+	@classmethod
+	def _extract_openrouter_response(cls, response):
+		payload = response.json()
+		logger.debug("[OPENROUTER RESPONSE] %s", json.dumps(payload, ensure_ascii=False))
+		return payload["choices"][0]["message"]["content"]
 
 	@classmethod
 	def _gemini_request(cls, api_key, model, system_prompt, base64_image, mime_type, temperature, deadline=None):
@@ -643,3 +650,4 @@ class AIService:
 				pass
 
 		return None
+

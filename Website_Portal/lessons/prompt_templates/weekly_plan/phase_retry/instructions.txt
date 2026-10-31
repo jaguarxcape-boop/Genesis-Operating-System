@@ -14,8 +14,13 @@ When this is the Phase 2 notes bundle, use the approved lesson performance indic
 in the outline as specific learning targets and the official NaCCA indicator in the
 curriculum context as the broader scope. Notes must explain the knowledge needed for
 each approved target and cover the broader indicator's required concepts.
-Match this exact JSON shape:
+Match this exact JSON shape exactly:
 [[REQUESTED_PHASE_JSON_SHAPE]].
+Do not change field types shown in that shape. In particular,
+phase_2_main_activities.teacher_activities and learner_activities must be single
+strings, not arrays; use numbered sentences separated by spaces or newlines inside
+those strings. Keep class_exercises as a top-level array of strings in the phase
+bundle, never inside detailed_student_notes. Use an integer for duration_minutes.
 If regenerating class exercises or homework, make every exercise a complete,
 answerable learner-facing task rather than a title. Keep homework short, independently
 doable, and feasible with ordinary materials; do not assign posters or other material-

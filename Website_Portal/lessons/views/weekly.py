@@ -156,7 +156,7 @@ class WeeklyPlanMixin:
         }
         return [code for code in codes if code not in covered]
 
-    def _weekly_ai_step(self, *, prompt, system_message, max_tokens, indicator_code):
+    def _weekly_ai_step(self, *, prompt, system_message, indicator_code, max_tokens=None):
         if not WEEKLY_GENERATION_LOCK.acquire(blocking=False):
             response = Response(
                 {
@@ -212,7 +212,11 @@ class WeeklyPlanMixin:
 
     @staticmethod
     def _weekly_text(value, field, *, required=True, max_length=4000):
-        if not isinstance(value, str):
+        if isinstance(value, list):
+            if any(not isinstance(item, str) for item in value):
+                raise ValueError(f'{field} must contain only text items.')
+            value = '\n'.join(item.strip() for item in value if item.strip())
+        elif not isinstance(value, str):
             raise ValueError(f'{field} must be text.')
         cleaned = value.strip()
         if required and not cleaned:
@@ -260,6 +264,62 @@ class WeeklyPlanMixin:
                 raise ValueError(f'{field}[{index}] is too long.')
             result.append(item)
         return result
+
+    @classmethod
+    def _normalize_phase_retry_payload(cls, generated, phase_name):
+        if not isinstance(generated, dict):
+            return None
+
+        phase_keys = {
+            'phase_1_starter': {'phase_1_starter'},
+            'phase_2_main_activities': {
+                'phase_2_main_activities',
+                'detailed_student_notes',
+                'class_exercises',
+            },
+            'phase_3_reflection': {'phase_3_reflection'},
+        }.get(phase_name)
+        if not phase_keys:
+            return None
+
+        phase_data = generated.get('phase')
+        if not isinstance(phase_data, dict) and phase_keys.issubset(generated):
+            phase_data = generated
+
+        if not isinstance(phase_data, dict):
+            return None
+
+        if phase_name == 'phase_2_main_activities':
+            if phase_name in phase_data and isinstance(phase_data[phase_name], dict):
+                inner = phase_data[phase_name]
+                if 'phase_2_main_activities' in inner:
+                    phase_data = inner
+
+            if (
+                'class_exercises' not in phase_data
+                and isinstance(phase_data.get('detailed_student_notes'), dict)
+                and isinstance(phase_data['detailed_student_notes'].get('class_exercises'), list)
+            ):
+                phase_data = dict(phase_data)
+                nested_notes = dict(phase_data['detailed_student_notes'])
+                phase_data['class_exercises'] = nested_notes.pop('class_exercises', [])
+                phase_data['detailed_student_notes'] = nested_notes
+
+        elif phase_name in {'phase_1_starter', 'phase_3_reflection'}:
+            if (
+                phase_name in phase_data
+                and isinstance(phase_data[phase_name], dict)
+                and phase_name in phase_data[phase_name]
+                and isinstance(phase_data[phase_name][phase_name], dict)
+            ):
+                phase_data = {phase_name: phase_data[phase_name][phase_name]}
+            elif not phase_keys.issubset(phase_data):
+                phase_data = {phase_name: phase_data}
+
+        if not isinstance(phase_data, dict) or not phase_keys.issubset(phase_data):
+            return None
+
+        return phase_data
 
     def _normalise_weekly_lesson(self, lesson, index, selected_by_code, available_minutes):
         if not isinstance(lesson, dict):
@@ -784,7 +844,6 @@ class WeeklyPlanMixin:
                 result, error_response = self._weekly_ai_step(
                     prompt=step_prompt,
                     system_message=step_system,
-                    max_tokens=1800,
                     indicator_code=primary_indicator.code,
                 )
                 if error_response:
@@ -830,7 +889,6 @@ class WeeklyPlanMixin:
                     repaired_result, repair_error = self._weekly_ai_step(
                         prompt=repair_prompt,
                         system_message=repair_system,
-                        max_tokens=1800,
                         indicator_code=primary_indicator.code,
                     )
                     if repair_error:
@@ -924,7 +982,33 @@ class WeeklyPlanMixin:
                         'APPROVED_LESSON_OUTLINE': json.dumps(selected_lesson, ensure_ascii=False),
                         'CURRENT_LESSON_CONTENT': json.dumps(request.data['weekly_lesson'], ensure_ascii=False),
                         'DURATION_MINUTES': duration_minutes,
-                        'REQUESTED_PHASE_JSON_SHAPE': json.dumps({'phase': {phase_name: {'...': 'phase content'}}}) if phase_name != 'phase_2_main_activities' else '{"phase":{"phase_2_main_activities":[],"detailed_student_notes":{},"class_exercises":[]}}',
+                        'REQUESTED_PHASE_JSON_SHAPE': json.dumps({
+                            'phase': {
+                                phase_name: (
+                                    {
+                                        'phase_2_main_activities': [{
+                                            'title': 'A complete main activity title',
+                                            'duration_minutes': 20,
+                                            'teacher_activities': '1. State the first teacher action. 2. Demonstrate the next action.',
+                                            'learner_activities': '1. Learners complete the first task. 2. Learners share their work.',
+                                            'core_competencies_applied': ['Communication and collaboration'],
+                                        }],
+                                        'detailed_student_notes': {
+                                            'title': 'Key concepts and vocabulary',
+                                            'sections': [{
+                                                'heading': 'Key ideas',
+                                                'kind': 'bullets',
+                                                'points': ['Complete learner-facing point.'],
+                                            }],
+                                        },
+                                        'class_exercises': [
+                                            'Complete, answerable learner-facing exercise one.',
+                                            'Complete, answerable learner-facing exercise two.',
+                                        ],
+                                    } if phase_name == 'phase_2_main_activities' else {'...': 'phase content'}
+                                )
+                            }
+                        }, ensure_ascii=False),
                         'SUBJECT_PEDAGOGY_GUIDANCE': build_pedagogy_directive(subject.name),
                     },
                 )
@@ -943,13 +1027,11 @@ class WeeklyPlanMixin:
                 result, error_response = self._weekly_ai_step(
                     prompt=phase_prompt,
                     system_message=phase_system,
-                    max_tokens=2400,
                     indicator_code=primary_indicator.code,
                 )
                 if error_response:
                     return error_response
                 generated, provider = result
-                phase_data = generated.get('phase')
                 phase_keys = {
                     'phase_1_starter': {'phase_1_starter'},
                     'phase_2_main_activities': {
@@ -959,18 +1041,8 @@ class WeeklyPlanMixin:
                     },
                     'phase_3_reflection': {'phase_3_reflection'},
                 }[phase_name]
-                if (
-                    not isinstance(phase_data, dict)
-                    and phase_keys.issubset(generated)
-                ):
-                    phase_data = generated
-                if (
-                    isinstance(phase_data, dict)
-                    and not phase_keys.issubset(phase_data)
-                    and phase_name in {'phase_1_starter', 'phase_3_reflection'}
-                ):
-                    phase_data = {phase_name: phase_data}
-                if not isinstance(phase_data, dict) or not phase_keys.issubset(phase_data):
+                phase_data = self._normalize_phase_retry_payload(generated, phase_name)
+                if not phase_data or not phase_keys.issubset(phase_data):
                     return Response(
                         {'error': f'Lesson {lesson_index + 1} {phase_name} was not returned. Retry this phase.'},
                         status=status.HTTP_502_BAD_GATEWAY,
@@ -1032,7 +1104,6 @@ class WeeklyPlanMixin:
             result, error_response = self._weekly_ai_step(
                 prompt=step_prompt,
                 system_message=step_system,
-                max_tokens=4200,
                 indicator_code=primary_indicator.code,
             )
             if error_response:
@@ -1160,7 +1231,6 @@ class WeeklyPlanMixin:
                     prompt=user_prompt,
                     system_message=system_prompt,
                     temperature=0.2,
-                    max_tokens=6000,
                     budget_seconds=WEEKLY_STEP_BUDGET_SECONDS,
                 )
             except Exception:
@@ -1362,3 +1432,4 @@ class WeeklyPlanMixin:
 
         kwargs['provider_override'] = AIService.PROVIDER_OPENROUTER
         return AIService.generate_chat_json(*args, **kwargs)
+

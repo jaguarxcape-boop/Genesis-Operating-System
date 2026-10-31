@@ -25,7 +25,7 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 FRONTEND_DIST = BASE_DIR / "frontend_dist"
 
 
-def load_dotenv(path):
+def load_dotenv(path, override=False):
     try:
         contents = path.read_text(encoding="utf-8")
     except FileNotFoundError:
@@ -41,13 +41,14 @@ def load_dotenv(path):
         key, value = line.split("=", 1)
         key = key.strip()
         value = value.strip().strip('"').strip("'")
-        if key and key not in os.environ:
+        if key and (not os.environ.get(key) or override):
             os.environ[key] = value
 
 
-# Load environment settings from the ignored project .env file. Process-level
-# environment variables take precedence.
+# Load shared defaults first, then machine-local overrides. The local file is
+# authoritative for development values such as AI_PROVIDER and credentials.
 load_dotenv(BASE_DIR / ".env")
+load_dotenv(BASE_DIR / ".env.local", override=True)
 
 
 def env_bool(name, default=False):
