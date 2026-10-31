@@ -13,6 +13,9 @@ npm run build
 cd "$SCRIPT_DIR"
 
 echo "Publishing Frontend Build..."
+# Never merge generated assets: stale hashed chunks can be left in the
+# deployment PWA manifest and also allow production to serve obsolete bundles.
+rm -rf "$SCRIPT_DIR/frontend_dist"
 mkdir -p "$SCRIPT_DIR/frontend_dist"
 cp -R "$SCRIPT_DIR/../PortalFrontEnd/dist/." "$SCRIPT_DIR/frontend_dist/"
 
