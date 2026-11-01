@@ -25,6 +25,7 @@
   -ms-overflow-style: none; /* IE/Edge */
   -webkit-overflow-scrolling: touch;
   scroll-behavior: smooth;
+  backdrop-filter: blur(12px);
 }
 
 .breadcrumb-title-row,

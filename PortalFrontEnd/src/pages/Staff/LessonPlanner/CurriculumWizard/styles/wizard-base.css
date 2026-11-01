@@ -92,7 +92,7 @@
 }
 
 .learner-plan-wizard .wizard-step-container {
-  scroll-margin-top: 68px;
+  scroll-margin-top: calc(var(--wizard-breadcrumb-height, 68px) + 12px);
 }
 
 /* ──────────────────────────────────────────────────────────────────────────

@@ -110,6 +110,27 @@ export default function WizardBreadcrumbs({
     }
   }, [items]);
 
+  useEffect(() => {
+    const nav = navRef.current;
+    if (!nav) return undefined;
+
+    const updateHeight = () => {
+      nav.closest('.learner-plan-wizard')?.style.setProperty(
+        '--wizard-breadcrumb-height',
+        `${Math.ceil(nav.getBoundingClientRect().height)}px`
+      );
+    };
+
+    updateHeight();
+    const observer = new ResizeObserver(updateHeight);
+    observer.observe(nav);
+    window.addEventListener('resize', updateHeight);
+    return () => {
+      observer.disconnect();
+      window.removeEventListener('resize', updateHeight);
+    };
+  }, []);
+
   const materialItem = items.find((item) => item.id === 'material-type');
   const hierarchyItems = items.filter((item) =>
     ['level', 'subject', 'strand', 'substrand', 'content-standard'].includes(item.id)

@@ -264,7 +264,8 @@ export default function CurriculumSelector({
       const reduceMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
       const breadcrumb = document.querySelector('.learner-plan-wizard .wizard-breadcrumbs');
       const breadcrumbHeight = breadcrumb?.getBoundingClientRect().height || 0;
-      const top = (stepContainer?.getBoundingClientRect().top || 0) + window.scrollY - breadcrumbHeight;
+      const stepTop = stepContainer?.getBoundingClientRect().top || 0;
+      const top = stepTop + window.scrollY - breadcrumbHeight - 12;
       window.scrollTo({ top: Math.max(0, top), behavior: reduceMotion ? 'auto' : 'smooth' });
     });
   }, [isLearnerNotes]);
@@ -1268,45 +1269,6 @@ export default function CurriculumSelector({
             goToStep={goToStep}
           />
         )}
-      </div>
-      <WizardNavigationDock
-        progressStepIndex={progressStepIndex}
-        visibleSteps={visibleSteps}
-        activeStep={activeStep}
-        canGoToStep={canGoToStep}
-        goToStep={goToStep}
-        isGenerating={isGenerating}
-        isLearnerNotes={isLearnerNotes}
-        handleResetForm={handleResetForm}
-        isDraftingPerformanceIndicators={isDraftingPerformanceIndicators}
-        validByStep={validByStep}
-        loadingTree={loadingTree}
-        docType={docType}
-        generateError={generateError}
-        handleSubmit={handleSubmit}
-        isAllValid={isAllValid}
-        rateLimitBlocked={rateLimitBlocked}
-        performanceIndicatorRateLimited={performanceIndicatorRateLimited}
-        stepCompleted={stepCompleted}
-      />
-      <NetlifyErrorBar
-        error={generateError || treeError || performanceIndicatorError}
-        onDismiss={() => {
-          if (generateError && onClearError) onClearError();
-          if (treeError) setTreeError(null);
-          if (performanceIndicatorError) setPerformanceIndicatorError('');
-        }}
-        onRetry={
-          generateError && onRetry
-            ? onRetry
-            : treeError && selectedSubject && selectedLevel
-              ? () => loadTree(selectedSubject, selectedLevel)
-              : null
-        }
-      />
-    </div>
-  );
-}
         {activeStep === 2 && (
           <Step2ClassSubject
             selectedLevel={selectedLevel}
@@ -1453,3 +1415,42 @@ export default function CurriculumSelector({
             generationProgress={generationProgress}
           />
         )}
+      </div>
+      <WizardNavigationDock
+        progressStepIndex={progressStepIndex}
+        visibleSteps={visibleSteps}
+        activeStep={activeStep}
+        canGoToStep={canGoToStep}
+        goToStep={goToStep}
+        isGenerating={isGenerating}
+        isLearnerNotes={isLearnerNotes}
+        handleResetForm={handleResetForm}
+        isDraftingPerformanceIndicators={isDraftingPerformanceIndicators}
+        validByStep={validByStep}
+        loadingTree={loadingTree}
+        docType={docType}
+        generateError={generateError}
+        handleSubmit={handleSubmit}
+        isAllValid={isAllValid}
+        rateLimitBlocked={rateLimitBlocked}
+        performanceIndicatorRateLimited={performanceIndicatorRateLimited}
+        stepCompleted={stepCompleted}
+      />
+      <NetlifyErrorBar
+        error={generateError || treeError || performanceIndicatorError}
+        onDismiss={() => {
+          if (generateError && onClearError) onClearError();
+          if (treeError) setTreeError(null);
+          if (performanceIndicatorError) setPerformanceIndicatorError('');
+        }}
+        onRetry={
+          generateError && onRetry
+            ? onRetry
+            : treeError && selectedSubject && selectedLevel
+              ? () => loadTree(selectedSubject, selectedLevel)
+              : null
+        }
+      />
+    </div>
+  );
+}
