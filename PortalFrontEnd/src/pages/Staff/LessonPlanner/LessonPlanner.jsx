@@ -28,6 +28,7 @@ import {
   deletePublicPlan,
   updatePublicPlanFeedbackStatus,
 } from '../../../utils/publicLessonStorage';
+import NetlifyErrorBar from './components/NetlifyErrorBar';
 import MobileToast from './components/MobileToast';
 import CopilotBottomSheet from './components/CopilotBottomSheet';
 import UnitRoadmapDrawer from './components/UnitRoadmapDrawer';
@@ -40,9 +41,15 @@ const formatRateLimitWait = (seconds) => {
   const totalSeconds = Math.max(0, Math.ceil(Number(seconds) || 0));
   const minutes = Math.floor(totalSeconds / 60);
   const remainder = totalSeconds % 60;
-  if (minutes && remainder) return `${minutes} minute${minutes === 1 ? '' : 's'} ${remainder} seconds`;
-  if (minutes) return `${minutes} minute${minutes === 1 ? '' : 's'}`;
-  return `${remainder} second${remainder === 1 ? '' : 's'}`;
+  if (totalSeconds >= 300) {
+    const roundedMinutes = Math.ceil(totalSeconds / 60);
+    return `${roundedMinutes} min`;
+  }
+  if (minutes && remainder) {
+    return `${minutes}:${String(remainder).padStart(2, '0')}`;
+  }
+  if (minutes) return `${minutes}:00`;
+  return `0:${String(remainder).padStart(2, '0')}`;
 };
 const OBSERVABLE_ACTION_VERBS = new Set(
   'act add analyse analyze apply arrange assemble build calculate categorise categorize check choose cite classify collect compare complete compose compute conduct construct contrast convert create demonstrate derive describe design determine differentiate discuss divide draw estimate evaluate examine execute exemplify explain extract factor generate graph group identify illustrate infer interpret investigate judge justify label list map measure mix model multiply name observe operate order organise organize outline paint paraphrase perform plan plant plot predict prepare present produce pronounce prove read recall recite recognise recognize record represent select sequence show sing sketch solve sort speak state subtract summarise summarize support test trace transcribe translate use verify weave write'
@@ -152,7 +159,7 @@ export default function LessonPlanner({
       if (remaining === 0 && timerId) clearInterval(timerId);
     };
     updateCountdown();
-    timerId = setInterval(updateCountdown, 250);
+    timerId = setInterval(updateCountdown, 1000);
     return () => clearInterval(timerId);
   }, [rateLimitUntil]);
 
@@ -195,19 +202,36 @@ export default function LessonPlanner({
   useEffect(() => {
     if (generateError || rateLimitNotice) {
       if (errorAlertRef.current) {
-        errorAlertRef.current.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        window.requestAnimationFrame(() => {
+          const rect = errorAlertRef.current?.getBoundingClientRect();
+          if (rect) {
+            window.scrollTo({
+              top: Math.max(0, window.scrollY + rect.top - 96),
+              behavior: 'smooth',
+            });
+          }
+        });
       } else {
         window.scrollTo({ top: 0, behavior: 'smooth' });
-      }
-      if (generateError) {
-        showToast(generateError, 'error');
       }
     }
   }, [generateError, rateLimitNotice]);
 
   const registerAiRateLimit = (error) => {
-    if (error?.data?.rate_limited !== true) return null;
-    const rawSeconds = error.data.retry_after_seconds;
+    const data = error?.data || error?.response?.data || {};
+    const status = error?.status || error?.response?.status;
+    const rawMessage = String(
+      data.detail || data.message || error?.message || '',
+    );
+    const throttledSeconds = Number(
+      rawMessage.match(/available in\s+(\d+(?:\.\d+)?)\s+seconds?/i)?.[1],
+    );
+    const isThrottled = data.rate_limited === true ||
+      status === 429 ||
+      /request was throttled/i.test(rawMessage);
+    if (!isThrottled) return null;
+
+    const rawSeconds = data.retry_after_seconds ?? throttledSeconds;
     const retryAfterSeconds = rawSeconds == null ? null : Number(rawSeconds);
     const hasExactWait = Number.isFinite(retryAfterSeconds) && retryAfterSeconds > 0;
     const retryAt = hasExactWait ? Date.now() + retryAfterSeconds * 1000 : null;
@@ -216,16 +240,16 @@ export default function LessonPlanner({
     setRateLimitRemaining(hasExactWait ? Math.ceil(retryAfterSeconds) : 0);
     setGenerateError(null);
     return hasExactWait
-      ? `Groq is sharing its capacity so every teacher gets a fair turn. Your setup and completed steps are safe. Please wait ${formatRateLimitWait(retryAfterSeconds)} before retrying; we’ll be right here when you’re ready.`
-      : 'Groq is sharing its capacity so every teacher gets a fair turn. Your setup is safe. Groq did not include a retry time, so we will not guess; please wait before retrying.';
+      ? 'Generation is temporarily paused because too many requests were sent at once. Your setup is saved.'
+      : 'Generation is temporarily paused because too many requests were sent at once. Your setup is saved. Please wait a few minutes, then retry.';
   };
 
   const rateLimitMessage = rateLimitNotice
     ? rateLimitRemaining > 0
-      ? `Groq is sharing its capacity so every teacher gets a fair turn. Your setup and completed steps are safe. Please wait ${formatRateLimitWait(rateLimitRemaining)} before retrying; we’ll be right here when you’re ready.`
+      ? 'Generation is temporarily paused because too many requests were sent at once. Your setup is saved.'
       : rateLimitNotice.hasExactWait
         ? 'Thank you for helping us share AI capacity fairly. The wait is over, and you can continue whenever you’re ready.'
-        : 'Groq is sharing its capacity so every teacher gets a fair turn. Your setup is safe. Groq did not include a retry time, so we will not guess; please wait before retrying.'
+        : 'Generation is temporarily paused because too many requests were sent at once. Your setup is saved. Please wait a few minutes, then retry.'
     : null;
   const rateLimitBlocked = Boolean(rateLimitNotice && (!rateLimitNotice.hasExactWait || rateLimitRemaining > 0));
 
@@ -494,12 +518,6 @@ export default function LessonPlanner({
       } else {
         setActiveView('selector');
       }
-      showToast(
-        rateLimitErrorMessage || errMsg,
-        rateLimitErrorMessage ? 'info' : 'error',
-        rateLimitErrorMessage ? null : 'Retry',
-        rateLimitErrorMessage ? null : () => handleGeneratePlan(payload),
-      );
     } finally {
       generationInFlightRef.current = false;
       setIsGenerating(false);
@@ -1025,31 +1043,17 @@ export default function LessonPlanner({
 
         <div className="planner-main-content">
 
-      {/* Error alert */}
-      {rateLimitNotice && (
-        <div ref={errorAlertRef} className="no-print planner-alert" role="status" aria-live="polite">
-          <AlertCircle size={20} />
-          <div className="planner-alert-text">
-            <strong>Taking turns helps every teacher</strong>
-            <span>{rateLimitMessage}</span>
-          </div>
-        </div>
-      )}
-      {generateError && !rateLimitNotice && outlineValidationErrors.length === 0 && (
-        <div ref={errorAlertRef} className="no-print planner-alert" role="alert">
-          <AlertCircle size={20} />
-          <span className="planner-alert-text">{generateError}</span>
-          <button
-            type="button"
-            className="planner-alert-dismiss"
-            onClick={() => setGenerateError(null)}
-            aria-label="Dismiss error"
-            title="Dismiss error"
-          >
-            ×
-          </button>
-        </div>
-      )}
+      {/* Netlify-style bottom error bar */}
+      <NetlifyErrorBar
+        error={generateError}
+        rateLimitNotice={rateLimitNotice}
+        rateLimitRemaining={rateLimitRemaining}
+        onDismiss={() => {
+          setGenerateError(null);
+          setRateLimitNotice(null);
+        }}
+        onRetry={lastPayload ? () => handleGeneratePlan(lastPayload) : null}
+      />
 
       {/* View 1: Generating State Animation */}
       {activeView === 'generating' && (

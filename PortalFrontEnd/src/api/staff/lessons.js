@@ -82,6 +82,14 @@ export async function generateIndicatorBasedLessonIndicators(payload) {
   }, { timeoutMs: 90000 });
 }
 
+/** Suggest Bloom-aligned performance indicators for any NaCCA indicator. */
+export async function suggestPerformanceIndicators(payload) {
+  return await apiPost('/lessons/generate-plan/', {
+    ...payload,
+    prepare_performance_indicators: true,
+  }, { timeoutMs: 90000 });
+}
+
 /**
  * Retrieve a saved planning document by ID
  * @param {number|string} planId

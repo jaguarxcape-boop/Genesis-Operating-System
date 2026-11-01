@@ -301,22 +301,27 @@ Suggested curriculum projects: {json.dumps(indicator.projects or [], ensure_asci
 =================================================================================
 """
 
+        suggest_indicators = (
+            request.data.get('prepare_performance_indicators') is True
+            or request.data.get('suggest_performance_indicators') is True
+        )
         preparing_indicator_based_lesson = request.data.get('prepare_indicator_based_lesson_indicators') is True
-        if request.data.get('prepare_learner_notes_indicators') is True or preparing_indicator_based_lesson:
-            if preparing_indicator_based_lesson and (
-                artifact_type != 'indicator_based_lesson' or exemplars or
-                doc_type != GeneratedLessonPlan.DOC_TYPE_LESSON_PLAN
-            ):
-                return Response(
-                    {'error': 'Performance indicators can be drafted for an indicator-based lesson only when the selected NaCCA indicator has no official exemplars.'},
-                    status=status.HTTP_400_BAD_REQUEST,
-                )
-            if doc_type != GeneratedLessonPlan.DOC_TYPE_LEARNER_NOTES:
-                if not preparing_indicator_based_lesson:
+        if suggest_indicators or request.data.get('prepare_learner_notes_indicators') is True or preparing_indicator_based_lesson:
+            if not suggest_indicators:
+                if preparing_indicator_based_lesson and (
+                    artifact_type != 'indicator_based_lesson' or exemplars or
+                    doc_type != GeneratedLessonPlan.DOC_TYPE_LESSON_PLAN
+                ):
                     return Response(
-                        {'error': 'Performance indicators can be prepared here only for Learner Notes.'},
+                        {'error': 'Performance indicators can be drafted for an indicator-based lesson only when the selected NaCCA indicator has no official exemplars.'},
                         status=status.HTTP_400_BAD_REQUEST,
                     )
+                if doc_type != GeneratedLessonPlan.DOC_TYPE_LEARNER_NOTES:
+                    if not preparing_indicator_based_lesson:
+                        return Response(
+                            {'error': 'Performance indicators can be prepared here only for Learner Notes.'},
+                            status=status.HTTP_400_BAD_REQUEST,
+                        )
             prompt = render_prompt(
                 'learner_notes/performance_indicators/request.txt',
                 {'NACCA_CONTEXT': nacca_context},
@@ -994,6 +999,8 @@ class PublicAILessonPlanView(AILessonPlanView):
             elif (
                 request.data.get('prepare_learner_notes_indicators') is not True
                 and request.data.get('prepare_indicator_based_lesson_indicators') is not True
+                and request.data.get('prepare_performance_indicators') is not True
+                and request.data.get('suggest_performance_indicators') is not True
             ):
                 try:
                     generation = PublicPlanGeneration.objects.create(

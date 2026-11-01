@@ -1,0 +1,614 @@
+/* ──────────────────────────────────────────────────────────────────────────
+   MATERIAL TYPE OPTIONS (STEP 1) — High Craft Selectable Cards
+   ────────────────────────────────────────────────────────────────────────── */
+.step-section-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 9px;
+  border-radius: 9999px;
+  background: rgba(99, 102, 241, 0.14);
+  border: 1px solid rgba(129, 140, 248, 0.3);
+  color: #c7d2fe;
+  font-size: 0.72rem;
+  font-weight: 650;
+  margin-bottom: 8px;
+  width: fit-content;
+}
+
+.step-section-badge svg {
+  color: #a5b4fc;
+}
+
+.experience-types-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+  margin-bottom: 14px;
+}
+
+@media (max-width: 860px) {
+  .experience-types-grid {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+}
+
+.experience-type-card {
+  position: relative;
+  border: 1.5px solid var(--glass-border, rgba(255, 255, 255, 0.1));
+  border-radius: 16px;
+  padding: 18px 20px;
+  background: rgba(15, 23, 42, 0.55);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  cursor: pointer;
+  color: inherit;
+  font: inherit;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 14px;
+  transition: all 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+  text-align: left;
+  min-height: 200px;
+}
+
+.experience-type-card:hover {
+  border-color: rgba(129, 140, 248, 0.45);
+  box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.3), 0 0 0 1px rgba(129, 140, 248, 0.2);
+  transform: translateY(-3px);
+  background: rgba(15, 23, 42, 0.75);
+}
+
+.experience-type-card:active {
+  transform: translateY(-1px) scale(0.995);
+}
+
+/* Active / Selected Card Styles */
+.experience-type-card.is-active {
+  border-color: #818cf8;
+  background: rgba(30, 41, 59, 0.85);
+  box-shadow:
+    0 0 0 2px rgba(99, 102, 241, 0.4),
+    0 12px 30px -8px rgba(99, 102, 241, 0.25);
+}
+
+.experience-type-card.card--lesson-plan.is-active {
+  border-color: #818cf8;
+  background: radial-gradient(circle at 10% 20%, rgba(99, 102, 241, 0.12) 0%, rgba(15, 23, 42, 0.85) 90%);
+}
+
+.experience-type-card.card--learner-notes.is-active {
+  border-color: #34d399;
+  box-shadow:
+    0 0 0 2px rgba(16, 185, 129, 0.4),
+    0 12px 30px -8px rgba(16, 185, 129, 0.25);
+  background: radial-gradient(circle at 10% 20%, rgba(16, 185, 129, 0.12) 0%, rgba(15, 23, 42, 0.85) 90%);
+}
+
+.experience-type-card.card--coverage-plan.is-active {
+  border-color: #c084fc;
+  box-shadow:
+    0 0 0 2px rgba(168, 85, 247, 0.4),
+    0 12px 30px -8px rgba(168, 85, 247, 0.25);
+  background: radial-gradient(circle at 10% 20%, rgba(168, 85, 247, 0.12) 0%, rgba(15, 23, 42, 0.85) 90%);
+}
+
+/* Card Top Row */
+.card-top-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  width: 100%;
+  margin-bottom: 18px;
+}
+
+.card-top-identity {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 14px;
+}
+
+.card-audience-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 8px;
+  border-radius: 6px;
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+}
+
+.card-audience-badge.badge--indigo {
+  background: rgba(99, 102, 241, 0.18);
+  border: 1px solid rgba(129, 140, 248, 0.35);
+  color: #c7d2fe;
+}
+
+.card-audience-badge.badge--emerald {
+  background: rgba(16, 185, 129, 0.18);
+  border: 1px solid rgba(52, 211, 153, 0.35);
+  color: #a7f3d0;
+}
+
+.card-audience-badge.badge--purple {
+  background: rgba(168, 85, 247, 0.18);
+  border: 1px solid rgba(192, 132, 252, 0.35);
+  color: #e9d5ff;
+}
+
+/* Radio Indicator */
+.card-radio-indicator {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  border: 1.5px solid rgba(255, 255, 255, 0.22);
+  background: rgba(255, 255, 255, 0.04);
+  color: #ffffff;
+  transition: all 0.2s ease;
+  flex-shrink: 0;
+}
+
+.experience-type-card.is-active .card-radio-indicator {
+  border-color: currentColor;
+  background: #6366f1;
+  box-shadow: 0 0 10px rgba(99, 102, 241, 0.5);
+  animation: lpCheckPop 200ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.experience-type-card.card--learner-notes.is-active .card-radio-indicator {
+  background: #10b981;
+  box-shadow: 0 0 10px rgba(16, 185, 129, 0.5);
+}
+
+.experience-type-card.card--coverage-plan.is-active .card-radio-indicator {
+  background: #a855f7;
+  box-shadow: 0 0 10px rgba(168, 85, 247, 0.5);
+}
+
+/* Card Main Row */
+.card-main-row {
+  display: flex;
+  gap: 14px;
+  align-items: flex-start;
+}
+
+.card-copy-block {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+
+.experience-type-icon {
+  width: 56px;
+  height: 56px;
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  transition: all 0.2s ease;
+}
+
+.experience-type-icon.icon--indigo {
+  background: linear-gradient(135deg, rgba(99, 102, 241, 0.22) 0%, rgba(79, 70, 229, 0.12) 100%);
+  border: 1px solid rgba(129, 140, 248, 0.4);
+  color: #a5b4fc;
+}
+
+.experience-type-icon.icon--emerald {
+  background: linear-gradient(135deg, rgba(16, 185, 129, 0.22) 0%, rgba(5, 150, 105, 0.12) 100%);
+  border: 1px solid rgba(52, 211, 153, 0.4);
+  color: #34d399;
+}
+
+.experience-type-icon.icon--purple {
+  background: linear-gradient(135deg, rgba(168, 85, 247, 0.22) 0%, rgba(139, 92, 246, 0.12) 100%);
+  border: 1px solid rgba(192, 132, 252, 0.4);
+  color: #c084fc;
+}
+
+.experience-type-card:hover .experience-type-icon {
+  transform: translateY(-2px) scale(1.05);
+}
+
+.experience-type-title {
+  font-size: 1.35rem;
+  font-weight: 700;
+  color: var(--color-text-primary, #f1f5f9);
+  margin: 0;
+  line-height: 1.35;
+}
+
+.experience-type-desc {
+  font-size: 0.92rem;
+  color: var(--color-text-muted, #94a3b8);
+  line-height: 1.48;
+  margin: 0;
+}
+
+/* Feature Chips at Card Bottom */
+.card-feature-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 4px;
+}
+
+.feature-chip {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 7px;
+  border-radius: 5px;
+  font-size: 0.69rem;
+  font-weight: 600;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  color: #cbd5e1;
+}
+
+.experience-type-card.is-active .feature-chip {
+  background: rgba(255, 255, 255, 0.09);
+  border-color: rgba(255, 255, 255, 0.16);
+  color: #f8fafc;
+}
+
+/* Light Theme Overrides for Step 1 Cards */
+[data-theme='light'] .experience-type-card {
+  background: #ffffff;
+  border-color: #cbd5e1;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+}
+
+[data-theme='light'] .experience-type-card:hover {
+  background: #ffffff;
+  border-color: #818cf8;
+  box-shadow: 0 8px 20px rgba(99, 102, 241, 0.12);
+}
+
+[data-theme='light'] .experience-type-card.is-active {
+  border-color: #4f46e5;
+  background: #faf5ff;
+}
+
+[data-theme='light'] .experience-type-card.card--lesson-plan.is-active {
+  background: #f5f3ff;
+  border-color: #6366f1;
+}
+
+[data-theme='light'] .experience-type-card.card--learner-notes.is-active {
+  background: #f0fdf4;
+  border-color: #10b981;
+}
+
+[data-theme='light'] .experience-type-card.card--coverage-plan.is-active {
+  background: #faf5ff;
+  border-color: #a855f7;
+}
+
+[data-theme='light'] .experience-type-title {
+  color: #0f172a;
+}
+
+[data-theme='light'] .experience-type-desc {
+  color: #475569;
+}
+
+[data-theme='light'] .feature-chip {
+  background: #f1f5f9;
+  border-color: #e2e8f0;
+  color: #475569;
+}
+
+[data-theme='light'] .card-radio-indicator {
+  border-color: #cbd5e1;
+  background: #f8fafc;
+}
+
+.weekly-content-standard {
+  padding: 12px;
+  border: 1px solid var(--glass-border, rgba(255, 255, 255, 0.1));
+  border-radius: 10px;
+}
+
+.weekly-content-standard + .weekly-content-standard {
+  margin-top: 10px;
+}
+
+.weekly-content-standard h3 {
+  margin: 0 0 8px;
+  color: var(--color-text-primary, #e2e8f0);
+  font-size: 0.82rem;
+}
+
+.weekly-indicator-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 4px 0 10px;
+  color: var(--color-text-muted, #94a3b8);
+  font-size: 0.76rem;
+}
+
+.weekly-indicator-actions > div {
+  display: flex;
+  gap: 8px;
+}
+
+.weekly-indicator-actions button {
+  padding: 5px 9px;
+  color: var(--color-text-primary, #e2e8f0);
+  background: var(--glass-bg, rgba(255, 255, 255, 0.05));
+  border: 1px solid var(--glass-border, rgba(255, 255, 255, 0.12));
+  border-radius: 7px;
+  cursor: pointer;
+}
+
+.weekly-planning-options {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  width: 100%;
+}
+
+.weekly-pacing-card { padding: 18px; }
+.learner-plan-wizard .selector-grid.weekly-pacing-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(250px, 0.8fr);
+  align-items: stretch;
+  gap: 14px;
+}
+.weekly-pacing-panel {
+  min-width: 0;
+  padding: 15px;
+  background: rgba(2, 6, 23, 0.2);
+  border: 1px solid var(--glass-border, rgba(255, 255, 255, 0.1));
+  border-radius: 12px;
+}
+.weekly-pacing-panel > .selector-label,
+.weekly-pacing-panel > label.selector-label { display: block; margin: 0 0 9px; }
+.weekly-pacing-duration { align-self: stretch; }
+.weekly-pacing-duration .logistics-input { width: 100%; }
+.weekly-pacing-panel .teaching-days-fieldset { margin-top: 2px; padding: 0; border: 0; }
+.weekly-pacing-panel .teaching-days-fieldset legend { margin-bottom: 8px; padding: 0; }
+
+.teaching-days-fieldset {
+  min-width: 0;
+  margin: 0;
+  padding: 10px 12px;
+  border: 1px solid var(--glass-border, rgba(255, 255, 255, 0.12));
+  border-radius: 9px;
+}
+
+.teaching-days-fieldset legend {
+  padding: 0 5px;
+  color: var(--color-text-primary, #e2e8f0);
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+
+.teaching-days-options,
+.date-range-inputs {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 14px;
+}
+
+.teaching-days-options label {
+  display: inline-flex;
+  min-height: 36px;
+  align-items: center;
+  gap: 5px;
+  padding: 6px 9px;
+  color: var(--color-text-secondary, #cbd5e1);
+  background: rgba(15, 23, 42, 0.48);
+  border: 1px solid var(--glass-border, rgba(255, 255, 255, 0.12));
+  border-radius: 8px;
+  font-size: 0.78rem;
+  cursor: pointer;
+}
+
+.teaching-days-options label:has(input:checked) {
+  color: var(--color-text-primary, #f1f5f9);
+  background: rgba(99, 102, 241, 0.16);
+  border-color: rgba(129, 140, 248, 0.65);
+}
+
+.teaching-days-options input { width: 15px; height: 15px; margin: 0; accent-color: #6366f1; }
+
+.date-range-inputs .logistics-input {
+  flex: 1 1 140px;
+}
+
+[data-theme='light'] .weekly-pacing-panel { background: #f8fafc; }
+[data-theme='light'] .teaching-days-options label { color: #334155; background: #fff; border-color: #d7e0ea; }
+[data-theme='light'] .teaching-days-options label:has(input:checked) { color: #312e81; background: #eef2ff; border-color: #818cf8; }
+
+@media (max-width: 700px) {
+  .learner-plan-wizard .selector-grid.weekly-pacing-grid { grid-template-columns: minmax(0, 1fr); }
+  .weekly-pacing-card { padding: 12px; }
+  .weekly-pacing-panel { padding: 12px; }
+}
+
+@media (hover: hover) and (pointer: fine) and (min-width: 861px) {
+  .experience-type-card {
+    transform-origin: center;
+    will-change: transform;
+  }
+
+  .experience-type-card:hover {
+    z-index: 2;
+    transform: translateY(-4px) scale(1.018);
+  }
+
+  .experience-type-card.is-active {
+    transform: translateY(-2px) scale(1.025);
+  }
+
+  .experience-type-card.is-active:hover {
+    z-index: 3;
+    transform: translateY(-5px) scale(1.035);
+  }
+
+  .experience-type-card:active {
+    transform: translateY(-1px) scale(0.995);
+  }
+}
+
+@media (min-width: 900px) {
+  .experience-types-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+/* Step 1 material cards: selection and alignment use one consistent visual system. */
+.experience-type-card {
+  min-height: 248px;
+  padding: 18px 20px;
+  border-width: 1px;
+  box-sizing: border-box;
+  gap: 18px;
+  justify-content: flex-start;
+  overflow: visible;
+  transition: box-shadow 180ms ease, transform 180ms ease;
+}
+
+.experience-type-card:hover {
+  border-color: var(--glass-border, rgba(255, 255, 255, 0.12));
+  transform: translateY(-2px);
+}
+
+.experience-type-card:focus-visible {
+  outline: 3px solid var(--wizard-primary);
+  outline-offset: 3px;
+}
+
+.experience-type-card.is-active,
+.experience-type-card.card--lesson-plan.is-active,
+.experience-type-card.card--learner-notes.is-active,
+.experience-type-card.card--coverage-plan.is-active {
+  border: 2px solid var(--wizard-primary);
+  background: var(--wizard-primary-soft);
+  box-shadow: 0 12px 28px -12px rgba(99, 102, 241, 0.32);
+  transform: none;
+}
+
+.experience-type-card.is-active:hover {
+  border: 2px solid var(--wizard-primary);
+  transform: translateY(-2px);
+}
+
+.card-top-row {
+  height: 56px;
+  margin-bottom: 4px;
+  justify-content: flex-start;
+}
+
+.card-top-identity {
+  width: 100%;
+  gap: 0;
+}
+
+.card-audience-badge,
+.card-audience-badge.badge--indigo,
+.card-audience-badge.badge--emerald,
+.card-audience-badge.badge--purple {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  z-index: 1;
+  max-width: calc(100% - 86px);
+  min-height: 24px;
+  padding: 4px 8px;
+  color: var(--color-text-primary);
+  font-size: 0.69rem;
+  line-height: 1;
+}
+
+.card-audience-badge.badge--indigo { background: var(--wizard-primary-soft); border-color: var(--wizard-primary-border); }
+.card-audience-badge.badge--emerald { background: var(--wizard-badge-green-bg); border-color: var(--wizard-badge-green-text); color: var(--wizard-badge-green-text); }
+.card-audience-badge.badge--purple { background: var(--wizard-badge-pink-bg); border-color: var(--wizard-badge-pink-text); color: var(--wizard-badge-pink-text); }
+
+.card-radio-indicator {
+  position: absolute;
+  bottom: 12px;
+  left: 12px;
+  width: 24px;
+  height: 24px;
+  border: 1px solid var(--color-text-muted);
+  opacity: 1;
+}
+
+.experience-type-card.is-active .card-radio-indicator {
+  border-color: var(--wizard-primary);
+  background: var(--wizard-primary);
+  color: var(--color-text-on-primary, #ffffff);
+  box-shadow: none;
+  animation: none;
+}
+
+.card-main-row {
+  align-items: flex-start;
+}
+
+.experience-type-title,
+.experience-type-desc {
+  opacity: 1;
+}
+
+.card-feature-chips {
+  min-height: 24px;
+  margin-top: auto;
+  padding-left: 32px;
+}
+
+.feature-chip {
+  min-height: 24px;
+  color: var(--color-text-secondary, var(--color-text-primary));
+  background: var(--color-surface-raised, rgba(148, 163, 184, 0.08));
+  border-color: var(--glass-border, rgba(148, 163, 184, 0.2));
+}
+
+[data-theme='light'] .experience-type-card.is-active,
+[data-theme='light'] .experience-type-card.card--lesson-plan.is-active,
+[data-theme='light'] .experience-type-card.card--learner-notes.is-active,
+[data-theme='light'] .experience-type-card.card--coverage-plan.is-active {
+  border-color: var(--wizard-primary);
+  background: var(--wizard-primary-soft);
+}
+
+[data-theme='light'] .card-audience-badge.badge--emerald,
+[data-theme='light'] .card-audience-badge.badge--purple {
+  color: var(--color-text-primary);
+}
+
+[data-theme='light'] .step-section-badge,
+.step-section-badge {
+  color: var(--color-text-primary);
+  background: var(--wizard-primary-soft);
+  border-color: var(--wizard-primary-border);
+}
+
+@media (max-width: 899px) {
+  .experience-types-grid { grid-template-columns: 1fr; }
+  .experience-type-card { min-height: 232px; }
+  .wizard-main { padding-bottom: calc(112px + env(safe-area-inset-bottom, 0px)); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .experience-type-card,
+  .experience-type-card:hover,
+  .experience-type-card.is-active,
+  .experience-type-card.is-active:hover { transition: none; transform: none; }
+}

@@ -11,6 +11,9 @@
   --learn-muted: #9aadc2;
   --learn-accent: #38bdf8;
   --learn-accent-soft: rgba(56, 189, 248, 0.12);
+  --wizard-primary: #6366f1;
+  --wizard-primary-soft: rgba(99, 102, 241, 0.14);
+  --wizard-primary-border: rgba(129, 140, 248, 0.65);
   min-height: 100vh;
   color: var(--learn-text);
   background: var(--learn-bg);
@@ -26,6 +29,9 @@
   --learn-muted: #61748a;
   --learn-accent: #0879ac;
   --learn-accent-soft: rgba(8, 121, 172, 0.1);
+  --wizard-primary: #4f46e5;
+  --wizard-primary-soft: rgba(79, 70, 229, 0.12);
+  --wizard-primary-border: rgba(79, 70, 229, 0.7);
 }
 
 /* ── Portal design-system token bridge ────────────────────────────────────────
@@ -258,7 +264,7 @@
 }
 
 .learn-nav-link:hover { color: var(--learn-text); background: var(--learn-surface-raised); }
-.learn-nav-link.is-active { color: var(--learn-accent); background: var(--learn-accent-soft); border-color: rgba(56, 189, 248, 0.2); }
+.learn-nav-link.is-active { color: var(--wizard-primary, #6366f1); background: var(--wizard-primary-soft, rgba(99, 102, 241, 0.14)); border-color: var(--wizard-primary-border, rgba(129, 140, 248, 0.65)); }
 .learn-nav-link:hover > svg { transform: translateX(2px); }
 .learn-nav-link > svg { transition: transform var(--learn-motion-fast) ease; }
 

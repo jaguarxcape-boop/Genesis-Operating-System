@@ -45,6 +45,12 @@
   display: none !important;
 }
 
+/* The curriculum wizard has its own workflow navigation. Keeping the workspace
+   bottom navigation mounted underneath it creates two competing docks. */
+.lesson-planner-page:has(.learner-plan-wizard) .mobile-bottom-nav {
+  display: none !important;
+}
+
 .lesson-planner-page.is-learn-standalone .planner-body-with-sidebar {
   display: block;
 }
@@ -556,18 +562,19 @@
   align-items: center;
   gap: var(--spacing-sm, 10px);
   padding: 12px 18px;
+  margin-bottom: 16px;
   border-radius: var(--radius-sm, 10px);
   background: rgba(220, 38, 38, 0.16);
   border: 1px solid rgba(239, 68, 68, 0.35);
   font-size: 0.875rem;
   color: #fca5a5;
-  position: sticky;
-  top: 76px;
+  position: relative;
   z-index: 45;
   box-shadow: 0 8px 24px -4px rgba(0, 0, 0, 0.45);
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
   animation: plannerAlertSlideDown 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+  scroll-margin-top: 92px;
 }
 
 @keyframes plannerAlertSlideDown {
@@ -591,6 +598,55 @@
   min-width: 0;
   line-height: 1.5;
   word-break: break-word;
+}
+
+.planner-alert-text > strong {
+  display: block;
+  margin-bottom: 2px;
+}
+
+.planner-alert-text > span {
+  display: block;
+}
+
+.planner-rate-limit-wait {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  width: fit-content;
+  max-width: 100%;
+  margin-top: 8px;
+  padding: 5px 10px;
+  border-radius: 999px;
+  background: rgba(239, 68, 68, 0.13);
+  color: inherit;
+  font-size: 0.78rem;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.planner-rate-limit-wait svg {
+  color: inherit;
+}
+
+.planner-rate-limit-wait strong {
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.01em;
+}
+
+@media (max-width: 640px) {
+  .planner-alert {
+    align-items: flex-start;
+    padding: 12px 14px;
+  }
+
+  .planner-alert-text {
+    overflow-wrap: anywhere;
+  }
+
+  .planner-rate-limit-wait {
+    margin-top: 10px;
+  }
 }
 
 .planner-alert-dismiss {
@@ -1281,6 +1337,21 @@
   font-family: var(--font-main);
   font-size: 0.875rem;
   transition: var(--transition-fast, 0.15s ease);
+}
+
+.weekly-class-guidance-card {
+  display: flex;
+  flex-direction: column;
+}
+
+.learner-notes-focus-input {
+  display: block;
+  width: 100% !important;
+  max-width: 100% !important;
+  box-sizing: border-box;
+  min-height: 72px;
+  resize: vertical;
+  line-height: 1.45;
 }
 
 .logistics-input::placeholder { color: var(--color-text-light, #64748b); }

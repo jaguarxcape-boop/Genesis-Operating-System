@@ -80,6 +80,15 @@ export async function generateIndicatorBasedLessonIndicatorsPublic(payload) {
   }, { skipAuth: true, timeoutMs: 90000 });
 }
 
+/** Suggest Bloom-aligned performance indicators for any NaCCA indicator in public planner. */
+export async function suggestPerformanceIndicatorsPublic(payload) {
+  return await apiPost('/lessons/public/generate-plan/', {
+    ...payload,
+    prepare_performance_indicators: true,
+    visitor_id: getPublicLessonVisitorId(),
+  }, { skipAuth: true, timeoutMs: 90000 });
+}
+
 /**
  * Submit an anonymous plan rating and optional feedback without requiring signup.
  */

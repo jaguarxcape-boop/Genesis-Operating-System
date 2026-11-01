@@ -1,0 +1,441 @@
+/* ──────────────────────────────────────────────────────────────────────────
+   RETRY & TIMEOUT BANNER (STEP 4) — Danger surface
+   ────────────────────────────────────────────────────────────────────────── */
+.wizard-retry-banner {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  background: rgba(239, 68, 68, 0.08);
+  border: 1.5px solid rgba(239, 68, 68, 0.3);
+  border-radius: 14px;
+  padding: 14px 18px;
+  margin-bottom: 14px;
+  animation: lpFadeIn 0.25s ease-out;
+}
+
+.retry-banner-icon {
+  color: #f87171;
+  flex-shrink: 0;
+}
+
+.retry-banner-text {
+  flex: 1;
+}
+
+.retry-banner-title {
+  font-size: 0.92rem;
+  font-weight: 700;
+  color: #f87171;
+  margin: 0 0 3px 0;
+}
+
+.retry-banner-desc {
+  font-size: 0.8rem;
+  color: var(--color-text-secondary, #cbd5e1);
+  margin: 0;
+  line-height: 1.4;
+}
+
+.btn-retry-now {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 18px;
+  border-radius: 10px;
+  background: linear-gradient(135deg, #dc2626 0%, #b91c1c 100%);
+  color: #ffffff;
+  font-size: 0.85rem;
+  font-weight: 700;
+  border: none;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: all 0.2s ease;
+  box-shadow: 0 3px 12px rgba(220, 38, 38, 0.25);
+}
+
+.btn-retry-now:hover:not(:disabled) {
+  background: linear-gradient(135deg, #b91c1c 0%, #991b1b 100%);
+  transform: translateY(-1px);
+  box-shadow: 0 5px 16px rgba(220, 38, 38, 0.3);
+}
+
+.btn-retry-now:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.btn-wizard-retry {
+  background: linear-gradient(135deg, #dc2626 0%, #b91c1c 100%) !important;
+  color: #ffffff !important;
+  box-shadow: 0 4px 12px rgba(220, 38, 38, 0.3) !important;
+}
+
+.btn-wizard-retry:hover:not(:disabled) {
+  background: linear-gradient(135deg, #b91c1c 0%, #991b1b 100%) !important;
+}
+
+/* Cancel generating button on skeleton screen */
+.btn-cancel-generating {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 8px 20px;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--color-text-muted, #94a3b8);
+  border: 1px solid var(--glass-border, rgba(255, 255, 255, 0.12));
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.btn-cancel-generating:hover {
+  color: var(--color-text-primary, #f1f5f9);
+  background: rgba(255, 255, 255, 0.05);
+  border-color: rgba(255, 255, 255, 0.25);
+}
+
+/* ──────────────────────────────────────────────────────────────────────────
+   RIGHT RAIL: "YOUR LEARNER PLAN" SUMMARY — Elevated glass card
+   ────────────────────────────────────────────────────────────────────────── */
+.wizard-summary-rail {
+  position: sticky;
+  top: 16px;
+  display: flex;
+  flex-direction: column;
+}
+
+.summary-card {
+  background: var(--color-surface, rgba(15, 23, 42, 0.6));
+  backdrop-filter: blur(16px) saturate(1.4);
+  -webkit-backdrop-filter: blur(16px) saturate(1.4);
+  border: 1px solid var(--glass-border, rgba(255, 255, 255, 0.08));
+  border-radius: 16px;
+  padding: 18px;
+  box-shadow:
+    0 4px 24px -4px rgba(0, 0, 0, 0.15),
+    0 1px 3px rgba(0, 0, 0, 0.08),
+    inset 0 1px 0 rgba(255, 255, 255, 0.04);
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.summary-header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--glass-border, rgba(255, 255, 255, 0.06));
+}
+
+.summary-header-icon {
+  width: 32px;
+  height: 32px;
+  border-radius: 9px;
+  background: rgba(13, 148, 136, 0.12);
+  color: #2dd4bf;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.summary-title {
+  font-size: 1.05rem;
+  font-weight: 800;
+  color: var(--color-text-primary, #f1f5f9);
+  margin: 0;
+  letter-spacing: -0.01em;
+}
+
+/* Summary items list */
+.summary-items-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.summary-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  transition: transform 0.15s ease;
+}
+
+.summary-item-icon {
+  width: 30px;
+  height: 30px;
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--neu-surface, rgba(30, 41, 59, 0.7));
+  color: var(--color-text-muted, #64748b);
+  flex-shrink: 0;
+  transition: all 0.25s ease;
+}
+
+.summary-item.is-completed .summary-item-icon {
+  background: rgba(37, 99, 235, 0.12);
+  color: #60a5fa;
+}
+
+.summary-item-content {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.summary-item-label {
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: var(--color-text-primary, #e2e8f0);
+}
+
+.summary-item-value {
+  font-size: 0.75rem;
+  color: var(--color-text-muted, #94a3b8);
+  margin-top: 2px;
+  line-height: 1.35;
+  word-break: break-word;
+}
+
+.summary-item.is-active .summary-item-value {
+  color: #38bdf8;
+  font-weight: 600;
+}
+
+.summary-item.is-completed .summary-item-value {
+  color: #34d399;
+  font-weight: 600;
+}
+
+/* AI will include section */
+.summary-features-box {
+  padding-top: 12px;
+  border-top: 1px solid var(--glass-border, rgba(255, 255, 255, 0.06));
+}
+
+.summary-features-title {
+  font-size: 0.7rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--color-text-muted, #64748b);
+  margin: 0 0 10px 0;
+}
+
+.features-checklist {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.feature-check-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.78rem;
+  color: var(--color-text-secondary, #cbd5e1);
+  font-weight: 500;
+}
+
+.feature-check-icon {
+  color: #2dd4bf;
+  flex-shrink: 0;
+  filter: drop-shadow(0 0 3px rgba(45, 212, 191, 0.3));
+}
+
+/* Bottom CTA buttons inside summary rail */
+.summary-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 4px;
+}
+
+/* ──────────────────────────────────────────────────────────────────────────
+   WIZARD STEP FOOTER ACTIONS
+   ────────────────────────────────────────────────────────────────────────── */
+.wizard-step-footer {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  width: 100%;
+  margin-top: 16px;
+}
+
+.wizard-step-footer .btn-wizard-back {
+  display: none;
+}
+
+.wizard-top-navigation {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: -8px;
+}
+
+.btn-wizard-reset {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: 40px;
+  padding: 0 13px;
+  border: 1px solid var(--glass-border, rgba(148, 163, 184, 0.28));
+  border-radius: 10px;
+  background: transparent;
+  color: var(--color-text-muted, #64748b);
+  font: inherit;
+  font-size: 0.82rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.18s ease, border-color 0.18s ease, color 0.18s ease;
+}
+
+.btn-wizard-reset:hover:not(:disabled) {
+  background: rgba(148, 163, 184, 0.1);
+  border-color: rgba(148, 163, 184, 0.55);
+  color: var(--color-text-primary, #0f172a);
+}
+
+.btn-wizard-reset:disabled {
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+
+.learner-plan-back {
+  min-width: 112px;
+  min-height: 48px;
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: manipulation;
+}
+
+.step-footer-split {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.btn-wizard-next {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 24px;
+  border-radius: 12px;
+  background: linear-gradient(135deg, #4f46e5 0%, #6366f1 100%);
+  color: #ffffff;
+  font-size: 0.9rem;
+  font-weight: 700;
+  border: none;
+  cursor: pointer;
+  transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+  box-shadow: 0 4px 14px -2px rgba(99, 102, 241, 0.35);
+  letter-spacing: 0.005em;
+}
+
+.btn-wizard-next:hover:not(:disabled) {
+  background: linear-gradient(135deg, #4338ca 0%, #4f46e5 100%);
+  transform: translateY(-1px);
+  box-shadow: 0 6px 20px -2px rgba(99, 102, 241, 0.45);
+}
+
+.btn-wizard-next:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+  transform: none;
+  box-shadow: none;
+}
+
+.btn-generate-primary {
+  background: linear-gradient(135deg, #059669 0%, #10b981 100%) !important;
+  box-shadow: 0 4px 14px -2px rgba(16, 185, 129, 0.35) !important;
+}
+
+.btn-generate-primary:hover:not(:disabled) {
+  background: linear-gradient(135deg, #047857 0%, #059669 100%) !important;
+  box-shadow: 0 6px 20px -2px rgba(16, 185, 129, 0.45) !important;
+}
+
+.btn-wizard-back {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 0 20px;
+  border-radius: 12px;
+  background: transparent;
+  color: var(--color-text-muted, #94a3b8);
+  font-size: 0.88rem;
+  font-weight: 600;
+  border: 1px solid var(--glass-border, rgba(255, 255, 255, 0.1));
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.btn-wizard-back:hover {
+  background: rgba(255, 255, 255, 0.05);
+  color: var(--color-text-primary, #e2e8f0);
+  border-color: rgba(255, 255, 255, 0.2);
+}
+
+/* Review table */
+.review-summary-table {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.review-row {
+  display: flex;
+  justify-content: space-between;
+  padding: 7px 0;
+  border-bottom: 1px dashed var(--glass-border, rgba(255, 255, 255, 0.06));
+  font-size: 0.82rem;
+}
+
+.review-row:last-child {
+  border-bottom: none;
+}
+
+.review-key {
+  color: var(--color-text-muted, #94a3b8);
+  font-weight: 500;
+}
+
+.review-val {
+  color: var(--color-text-primary, #e2e8f0);
+  font-weight: 700;
+  text-align: right;
+  max-width: 60%;
+}
+.learner-plan-wizard {
+  --wizard-primary: #6366f1;
+  --wizard-primary-hover: #4f46e5;
+  --wizard-primary-soft: rgba(99, 102, 241, 0.14);
+  --wizard-primary-border: rgba(129, 140, 248, 0.65);
+}
+
+[data-theme='light'] .learner-plan-wizard {
+  --wizard-primary: #4f46e5;
+  --wizard-primary-hover: #4338ca;
+  --wizard-primary-soft: rgba(79, 70, 229, 0.12);
+  --wizard-primary-border: rgba(79, 70, 229, 0.7);
+  --wizard-badge-green-bg: #dcfce7;
+  --wizard-badge-green-text: #166534;
+  --wizard-badge-pink-bg: #fce7f3;
+  --wizard-badge-pink-text: #9d174d;
+}

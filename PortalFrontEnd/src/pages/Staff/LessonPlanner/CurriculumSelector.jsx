@@ -21,9 +21,10 @@ import {
   GraduationCap,
   CalendarDays,
 } from 'lucide-react';
-import { fetchCurriculumCatalog, fetchCurriculumTree, generateLearnerNotesIndicators, generateIndicatorBasedLessonIndicators } from '../../../api/staff/lessons';
-import { generateLearnerNotesIndicatorsPublic, generateIndicatorBasedLessonIndicatorsPublic } from '../../../api/public/lessons';
+import { fetchCurriculumCatalog, fetchCurriculumTree, generateLearnerNotesIndicators, generateIndicatorBasedLessonIndicators, suggestPerformanceIndicators } from '../../../api/staff/lessons';
+import { generateLearnerNotesIndicatorsPublic, generateIndicatorBasedLessonIndicatorsPublic, suggestPerformanceIndicatorsPublic } from '../../../api/public/lessons';
 import { playSound } from '../../../utils/soundEngine';
+import NetlifyErrorBar from './components/NetlifyErrorBar';
 import './CurriculumSelector.css';
 
 const DRAFT_STORAGE_KEY = 'genesis_learner_plan_draft';
@@ -234,6 +235,9 @@ export default function CurriculumSelector({
   const [classSize, setClassSize] = useState(initialDraft?.classSize || 35);
   const [teacherNotes, setTeacherNotes] = useState(initialDraft?.teacherNotes || '');
   const [docType, setDocType] = useState(initialDocType || initialDraft?.docType || 'lesson_plan');
+  const [aiSuggestingForCode, setAiSuggestingForCode] = useState(null);
+  const [isAddingForCode, setIsAddingForCode] = useState(null);
+  const [newPiText, setNewPiText] = useState('');
 
   const [isEditingObjective, setIsEditingObjective] = useState(false);
   const [objectiveApplied, setObjectiveApplied] = useState(Boolean(initialDraft?.performanceIndicatorsApproved));
@@ -520,6 +524,62 @@ export default function CurriculumSelector({
     return currentStrand.sub_strands?.find(ss => ss.code === selectedSubStrandCode) || null;
   }, [currentStrand, selectedSubStrandCode]);
 
+  // Responsive breadcrumbs ref and auto-scroll
+  const breadcrumbsNavRef = useRef(null);
+  useEffect(() => {
+    if (breadcrumbsNavRef.current) {
+      breadcrumbsNavRef.current.scrollTo({
+        left: breadcrumbsNavRef.current.scrollWidth,
+        behavior: 'smooth',
+      });
+    }
+  }, [activeStep, selectedLevel, selectedSubject, selectedStrandCode, selectedSubStrandCode]);
+
+  const breadcrumbItems = useMemo(() => {
+    const items = [];
+    const levelLabel = levelOptions.find((o) => o.value === selectedLevel)?.label || selectedLevel;
+    const subjectLabel = subjectOptions.find((o) => o.value === selectedSubject)?.label || selectedSubject;
+
+    if (selectedLevel) {
+      items.push({
+        id: 'level',
+        label: levelLabel,
+        step: 2,
+        canClick: activeStep > 2,
+      });
+    }
+    if (selectedSubject) {
+      items.push({
+        id: 'subject',
+        label: subjectLabel,
+        step: 2,
+        canClick: activeStep > 2,
+      });
+    }
+    if (currentStrand?.name) {
+      items.push({
+        id: 'strand',
+        label: currentStrand.name,
+        step: 3,
+        canClick: activeStep > 3,
+      });
+    }
+    if (currentSubStrand?.name) {
+      items.push({
+        id: 'substrand',
+        label: currentSubStrand.name,
+        step: 4,
+        canClick: activeStep > 4,
+      });
+    }
+
+    if (items.length > 0) {
+      items[items.length - 1].isActive = true;
+    }
+
+    return items;
+  }, [selectedLevel, selectedSubject, currentStrand, currentSubStrand, levelOptions, subjectOptions, activeStep]);
+
   const currentContentStandard = useMemo(() => {
     if (!currentSubStrand || !selectedIndicatorCode) return null;
     return (
@@ -636,6 +696,67 @@ export default function CurriculumSelector({
     setTargetPerformanceIndicator(blocks.filter((b) => b.trim()).join('\n---\n'));
     setObjectiveApplied(false);
   };
+
+  const getIndicatorPiList = useCallback((code) => {
+    const raw = getIndicatorPi(code);
+    if (!raw || !raw.trim()) return [];
+    return raw.split('\n').map((item) => item.trim()).filter(Boolean);
+  }, [targetPerformanceIndicator]);
+
+  const setIndicatorPiList = useCallback((code, items) => {
+    const cleanItems = (items || []).map((i) => i.trim()).filter(Boolean);
+    setIndicatorPi(code, cleanItems.join('\n'));
+  }, [targetPerformanceIndicator]);
+
+  const addIndicatorPiItem = useCallback((code, text) => {
+    const trimmed = (text || '').trim();
+    if (!trimmed) return;
+    const current = getIndicatorPiList(code);
+    setIndicatorPiList(code, [...current, trimmed]);
+  }, [getIndicatorPiList, setIndicatorPiList]);
+
+  const removeIndicatorPiItem = useCallback((code, index) => {
+    const current = getIndicatorPiList(code);
+    const updated = current.filter((_, i) => i !== index);
+    setIndicatorPiList(code, updated);
+  }, [getIndicatorPiList, setIndicatorPiList]);
+
+  const updateIndicatorPiItem = useCallback((code, index, newText) => {
+    const current = getIndicatorPiList(code);
+    const updated = [...current];
+    updated[index] = newText;
+    setIndicatorPiList(code, updated);
+  }, [getIndicatorPiList, setIndicatorPiList]);
+
+  const handleAiSuggestIndicators = useCallback(async (indicator) => {
+    if (aiSuggestingForCode || isGenerating) return;
+    setAiSuggestingForCode(indicator.code);
+    playSound('select');
+    try {
+      const fn = isPublic ? suggestPerformanceIndicatorsPublic : suggestPerformanceIndicators;
+      const res = await fn({
+        indicator_code: indicator.code,
+        subject: selectedSubject,
+        level: selectedLevel,
+        doc_type: docType,
+      });
+      const suggested = Array.isArray(res?.performance_indicators) ? res.performance_indicators : [];
+      if (!suggested.length) {
+        throw new Error('No suggestions returned for this indicator. Please retry.');
+      }
+      const currentList = getIndicatorPiList(indicator.code);
+      const toAdd = suggested.filter((item) => !currentList.includes(item.trim()));
+      setIndicatorPiList(indicator.code, [...currentList, ...toAdd]);
+      playSound('success');
+    } catch (err) {
+      console.error('Failed to suggest performance indicators:', err);
+      playSound('error');
+      const msg = err?.data?.error || err?.response?.data?.error || err?.message || 'Could not draft indicators. Please retry.';
+      setSubmitError(msg);
+    } finally {
+      setAiSuggestingForCode(null);
+    }
+  }, [aiSuggestingForCode, isGenerating, isPublic, selectedSubject, selectedLevel, docType, getIndicatorPiList, setIndicatorPiList]);
   const handleAppendPiStem = (code, stem) => {
     const current = getIndicatorPi(code);
     if (!current.trim()) {
@@ -743,64 +864,161 @@ export default function CurriculumSelector({
                       )
                     ) : null}
                   </label>
-                  {isChecked && (
-                    <div className="inline-pi-card">
-                      <div className="inline-pi-header">
-                        <div className="inline-pi-title-wrap">
-                          <BookOpen size={14} className="inline-pi-icon" />
-                          <span className="inline-pi-label">
-                            Lesson objectives for <strong>{indicator.code}</strong>
-                          </span>
-                        </div>
-                        {hasPi ? (
-                          <span className="pi-completed-label-badge"><Check size={12} strokeWidth={2.8} /> Objectives added</span>
-                        ) : (
-                          <span className="pi-guide-label-badge"><Sparkles size={12} strokeWidth={2} /> State what learners can do</span>
-                        )}
-                      </div>
-                      <textarea
-                        className={`inline-objective-input pi-textarea pi-textarea--inline ${hasPi ? 'pi-textarea--done' : 'pi-textarea--active'}`}
-                        value={piValue}
-                        onChange={(event) => setIndicatorPi(indicator.code, event.target.value)}
-                        placeholder={`e.g.\nLearners can identify the parts of a plant.\nLearners can describe the functions of roots, stems, and leaves.`}
-                        rows={Math.max(2, piValue ? piValue.split('\n').length + 1 : 2)}
-                      />
-                      <div className="inline-pi-helpers">
-                        <div className="pi-quick-chips" role="group" aria-label="Quick objective stems">
-                          <span className="pi-chips-prefix">Quick stems:</span>
-                          <button
-                            type="button"
-                            className="btn-quick-chip"
-                            onClick={() => handleAppendPiStem(indicator.code, 'Learners can identify')}
-                          >
-                            + identify...
-                          </button>
-                          <button
-                            type="button"
-                            className="btn-quick-chip"
-                            onClick={() => handleAppendPiStem(indicator.code, 'Learners can classify')}
-                          >
-                            + classify...
-                          </button>
-                          <button
-                            type="button"
-                            className="btn-quick-chip"
-                            onClick={() => handleAppendPiStem(indicator.code, 'Learners can explain')}
-                          >
-                            + explain...
-                          </button>
-                          <button
-                            type="button"
-                            className="btn-quick-chip"
-                            onClick={() => handleAppendPiStem(indicator.code, 'Learners can demonstrate')}
-                          >
-                            + demonstrate...
-                          </button>
-                        </div>
-                        <span className="inline-pi-hint">Deduce what learners can do from your favorite textbook for this indicator.</span>
-                      </div>
-                    </div>
-                  )}
+               {isChecked && (
+  <div className="inline-pi-card">
+    <div className="pi-card-header">
+      <span className="pi-card-title">Performance Indicators (Optional)</span>
+      <span className="pi-card-subtitle">Define what learners will do, or let AI suggest from the curriculum</span>
+    </div>
+
+    {/* List of items */}
+    {getIndicatorPiList(indicator.code).length > 0 && (
+      <div className="pi-list-container">
+        {getIndicatorPiList(indicator.code).map((item, index) => (
+          <div key={index} className="pi-list-item">
+            <span className="pi-item-number">{index + 1}</span>
+            <input
+              type="text"
+              className="pi-item-input"
+              value={item}
+              onChange={(e) => updateIndicatorPiItem(indicator.code, index, e.target.value)}
+              placeholder="e.g. Learners can..."
+            />
+            <button
+              type="button"
+              className="btn-pi-remove"
+              onClick={() => removeIndicatorPiItem(indicator.code, index)}
+              title="Remove this indicator"
+              aria-label="Remove indicator"
+            >
+              <X size={14} />
+            </button>
+          </div>
+        ))}
+      </div>
+    )}
+
+    {/* Inline Add Input if currently adding */}
+    {isAddingForCode === indicator.code ? (
+      <div className="pi-add-row">
+        <input
+          type="text"
+          className="pi-add-input"
+          value={newPiText}
+          onChange={(e) => setNewPiText(e.target.value)}
+          placeholder="e.g. Learners can describe..."
+          autoFocus
+          onKeyDown={(e) => {
+            if (e.key === 'Enter') {
+              e.preventDefault();
+              if (newPiText.trim()) {
+                addIndicatorPiItem(indicator.code, newPiText);
+                setNewPiText('');
+              }
+            } else if (e.key === 'Escape') {
+              setIsAddingForCode(null);
+              setNewPiText('');
+            }
+          }}
+        />
+        <button
+          type="button"
+          className="btn-pi-confirm-add"
+          disabled={!newPiText.trim()}
+          onClick={() => {
+            if (newPiText.trim()) {
+              addIndicatorPiItem(indicator.code, newPiText);
+              setNewPiText('');
+            }
+          }}
+        >
+          <Plus size={14} />
+          <span>Add</span>
+        </button>
+        <button
+          type="button"
+          className="btn-pi-cancel-add"
+          onClick={() => {
+            setIsAddingForCode(null);
+            setNewPiText('');
+          }}
+        >
+          Cancel
+        </button>
+      </div>
+    ) : null}
+
+    {/* Actions bar */}
+    <div className="pi-actions-bar">
+      <button
+        type="button"
+        className="btn-pi-ai-suggest"
+        disabled={aiSuggestingForCode === indicator.code}
+        onClick={() => handleAiSuggestIndicators(indicator)}
+      >
+        {aiSuggestingForCode === indicator.code ? (
+          <>
+            <RefreshCw size={14} className="spin-icon" />
+            <span>AI is drafting indicators...</span>
+          </>
+        ) : (
+          <>
+            <Sparkles size={14} />
+            <span>{getIndicatorPiList(indicator.code).length > 0 ? '✨ Suggest more with AI' : '✨ Suggest with AI'}</span>
+          </>
+        )}
+      </button>
+
+      {isAddingForCode !== indicator.code && (
+        <button
+          type="button"
+          className="btn-pi-add-trigger"
+          onClick={() => {
+            setIsAddingForCode(indicator.code);
+            setNewPiText('');
+          }}
+        >
+          <Plus size={14} />
+          <span>{getIndicatorPiList(indicator.code).length > 0 ? 'Add another' : 'Add custom indicator'}</span>
+        </button>
+      )}
+
+      {getIndicatorPiList(indicator.code).length > 0 && (
+        <button
+          type="button"
+          className="btn-pi-clear-all"
+          onClick={() => setIndicatorPiList(indicator.code, [])}
+          title="Clear all indicators for this topic"
+        >
+          Clear all
+        </button>
+      )}
+    </div>
+
+    {/* Quick stems when adding */}
+    {isAddingForCode === indicator.code && (
+      <div className="pi-quick-chips" role="group" aria-label="Quick stems">
+        <span className="pi-chips-prefix">Quick stems:</span>
+        {['Learners can identify', 'Learners can classify', 'Learners can explain', 'Learners can demonstrate'].map((stem) => (
+          <button
+            key={stem}
+            type="button"
+            className="btn-quick-chip"
+            onClick={() => setNewPiText((prev) => (prev ? `${prev} ${stem.replace('Learners can ', '')}` : `${stem} `))}
+          >
+            + {stem.replace('Learners can ', '')}...
+          </button>
+        ))}
+      </div>
+    )}
+
+    {getIndicatorPiList(indicator.code).length === 0 && isAddingForCode !== indicator.code && (
+      <span className="inline-pi-hint">
+        Optional suggestion: Click &quot;Suggest with AI&quot; to auto-generate textbook outcomes, or add custom ones.
+      </span>
+    )}
+  </div>
+)} 
                 </div>
               );
             })}
@@ -1005,13 +1223,10 @@ export default function CurriculumSelector({
   const hasEnteredPerformanceIndicators = selectedIndicatorCodes.length > 0 &&
     selectedIndicatorCodes.every((code) => hasIndicatorPi(code));
   const canDraftWithAi = docType === 'learner_notes' || isIndicatorBasedLesson;
-  const requiresPerformanceIndicators = true;
+  const requiresPerformanceIndicators = false;
   const isStep5Valid = docType === 'lesson_plan'
-    ? selectedIndicatorCodes.length >= 1 &&
-      selectedIndicatorCodes.length <= 8 &&
-      hasEnteredPerformanceIndicators
-    : selectedIndicatorCodes.length === 1 &&
-      hasEnteredPerformanceIndicators;
+    ? selectedIndicatorCodes.length >= 1 && selectedIndicatorCodes.length <= 8
+    : selectedIndicatorCodes.length === 1;
   const isStep6Valid = Number(durationMinutes) >= 30 && Number(durationMinutes) <= 120 &&
     (docType !== 'lesson_plan' || (
       lessonCountMode === 'ai_decide' ||
@@ -1074,17 +1289,47 @@ export default function CurriculumSelector({
   return (
     <div className="learner-plan-wizard" ref={wizardTopRef} data-step-direction={stepDirection}>
       <div className="wizard-main">
+        {/* Ultra-Responsive Breadcrumbs */}
+        {breadcrumbItems.length > 0 && (
+          <nav className="wizard-breadcrumbs" ref={breadcrumbsNavRef} aria-label="Curriculum path">
+            {breadcrumbItems.map((item, index) => (
+              <React.Fragment key={item.id}>
+                {index > 0 && (
+                  <span className="breadcrumb-separator" aria-hidden="true">
+                    /
+                  </span>
+                )}
+                {item.canClick && !item.isActive ? (
+                  <button
+                    type="button"
+                    className="breadcrumb-btn"
+                    onClick={() => goToStep(item.step)}
+                    title={`Jump back to ${item.label}`}
+                    aria-label={`Jump back to ${item.label}`}
+                  >
+                    <span className="breadcrumb-text">{item.label}</span>
+                  </button>
+                ) : (
+                  <span
+                    className={`breadcrumb-segment ${item.isActive ? 'breadcrumb-segment--active' : ''}`}
+                    aria-current={item.isActive ? 'step' : undefined}
+                    title={item.label}
+                  >
+                    <span className="breadcrumb-text">{item.label}</span>
+                  </span>
+                )}
+              </React.Fragment>
+            ))}
+          </nav>
+        )}
        
         {/* -- STEP 1: DOCUMENT TYPE ---------------------------------- */}
         {activeStep === 1 && (
           <div className="wizard-step-container">
             <div className="step-section-heading">
-              <div className="step-section-badge">
-                <Sparkles size={13} />
-                <span>Step 1 of {visibleSteps.length}</span>
-              </div>
+           
               <h2 className="step-section-title">What would you like to create?</h2>
-              <p className="step-section-desc">Choose the type of material you need. You can select your class and NaCCA indicator in the next steps.</p>
+       
             </div>
 
             <div className="experience-types-grid" role="radiogroup" aria-label="Material types">
@@ -1187,9 +1432,6 @@ export default function CurriculumSelector({
               </button>
             </div>
 
-            <p className="selector-hint" role="status">
-              {docType ? 'Material type selected. Click Continue below to proceed.' : 'Choose a material type to continue.'}
-            </p>
           </div>
         )}
 
@@ -1324,145 +1566,113 @@ export default function CurriculumSelector({
 
         {/* -- STEP 4: CURRICULUM AREA ------------------------------- */}
         {activeStep === 4 && (
-          <div className="wizard-step-container">
-            <div className="step-section-heading">
-              <h2 className="step-section-title">What topic or skill?</h2>
-              <p className="step-section-desc">{selectedSubject && selectedLevel ? `${selectedSubject} — ${selectedLevel}: select the strand and sub-strand.` : 'Select the strand and sub-strand for this plan.'}</p>
-            </div>
-
-            {treeError && (
-              <div className="wizard-retry-banner" role="alert">
-                <AlertCircle className="retry-banner-icon" size={20} />
-                <div className="retry-banner-text"><p className="retry-banner-desc">{treeError}</p></div>
-              </div>
-            )}
-
-            <div className="compact-form-stack">
-              <div className="compact-field-card">
-                <div className="field-card-label-row">
-                  <div className="field-card-icon field-card-icon--teal"><Layers size={18} /></div>
-                  <span className="field-card-title">Topic or Skill (Strand &amp; Sub-strand)</span>
-                  {currentSubStrand ? (
-                    <span className="field-card-pill field-card-pill--success">
-                      <Check size={12} strokeWidth={2.8} /> {currentSubStrand.code}
-                    </span>
-                  ) : (
-                    <span className="field-card-pill field-card-pill--red">
-                      <AlertCircle size={12} strokeWidth={2.4} /> * Required
-                    </span>
-                  )}
+          <div className="wizard-step-container topic-cascade-container">
+            <div className="topic-card-surface">
+              {/* Header row */}
+              <div className="topic-header-row">
+                <div className="topic-header-text">
+                  <h2 className="topic-main-title">Choose a topic</h2>
+                  <p className="topic-main-subtitle">Strand and sub-strand</p>
                 </div>
-                <div className="selector-grid curriculum-topic-desktop">
-                  <div className="selector-field">
-                    <span className="selector-label">
-                      Curriculum Strand
-                    </span>
-                    {loadingTree ? (
-                      <p className="selector-hint" role="status">Loading syllabus strands…</p>
-                    ) : treeData?.strands?.length ? (
-                      <SelectionList
-                        id="planner-strand"
-                        ariaLabel="Curriculum strand"
-                        value={selectedStrandCode}
-                        onChange={handleStrandChange}
-                        options={treeData.strands.map((strand) => ({
-                          value: strand.code,
-                          label: `${strand.code} — ${strand.name}`,
-                        }))}
-                      />
-                    ) : (
-                      <p className="selector-hint">Select a class and subject to load the available strands.</p>
-                    )}
-                    {currentStrand && (
-                      <p className="curriculum-selection-detail">
-                        <strong>Selected strand:</strong> {currentStrand.code} — {currentStrand.name}
-                      </p>
-                    )}
-                  </div>
-
-                  <div className="selector-field">
-                    <span className="selector-label">
-                      Sub-Strand
-                    </span>
-                    {currentStrand?.sub_strands?.length ? (
-                      <SelectionList
-                        id="planner-sub-strand"
-                        ariaLabel="Curriculum sub-strand"
-                        value={selectedSubStrandCode}
-                        onChange={handleSubStrandChange}
-                        options={currentStrand.sub_strands.map((sub) => ({
-                          value: sub.code,
-                          label: `${sub.code} — ${sub.name}`,
-                        }))}
-                      />
-                    ) : (
-                      <p className="selector-hint">Choose a strand to see its sub-strands.</p>
-                    )}
-                    {currentSubStrand && (
-                      <p className="curriculum-selection-detail">
-                        <strong>Selected sub-strand:</strong> {currentSubStrand.code} — {currentSubStrand.name}
-                      </p>
-                    )}
-                  </div>
-                </div>
-                {treeData?.strands?.length > 0 && !loadingTree && (
-                  <div className="curriculum-topic-mobile">
-                    <span className="selector-label">Curriculum Strands &amp; Sub-Strands</span>
-                    <div className="mobile-strand-list">
-                      {treeData.strands.map((strand) => {
-                        const expanded = expandedStrandCode === strand.code;
-                        const selected = selectedStrandCode === strand.code;
-                        const subStrandsId = `mobile-sub-strands-${strand.code.replace(/[^a-zA-Z0-9_-]/g, '-')}`;
-                        return (
-                          <section className={`mobile-strand-accordion${selected ? ' is-selected' : ''}${expanded ? ' is-expanded' : ''}`} key={strand.code}>
-                            <button
-                              type="button"
-                              className="mobile-strand-toggle"
-                              aria-expanded={expanded}
-                              aria-controls={subStrandsId}
-                              aria-pressed={selected}
-                              onClick={() => {
-                                if (!selected) handleStrandChange(strand.code);
-                                setExpandedStrandCode(expanded ? '' : strand.code);
-                              }}
-                            >
-                              <span className="mobile-strand-copy">
-                                <strong>{strand.code} — {strand.name}</strong>
-                                <small>{strand.sub_strands?.length || 0} sub-strands</small>
-                              </span>
-                              <span className="mobile-strand-actions">
-                                {selected && <Check size={17} aria-label="Selected strand" />}
-                                <ChevronDown size={17} className="mobile-strand-chevron" aria-hidden="true" />
-                              </span>
-                            </button>
-                            <div className="mobile-substrand-panel" id={subStrandsId} hidden={!expanded}>
-                              <span className="selector-label">Choose a sub-strand</span>
-                              <SelectionList
-                                id={`${subStrandsId}-options`}
-                                ariaLabel={`${strand.name} sub-strands`}
-                                value={selectedSubStrandCode}
-                                onChange={handleSubStrandChange}
-                                options={(strand.sub_strands || []).map((sub) => ({
-                                  value: sub.code,
-                                  label: `${sub.code} — ${sub.name}`,
-                                }))}
-                                className="wizard-choice-list--nested"
-                              />
-                            </div>
-                          </section>
-                        );
-                      })}
-                    </div>
+                {(currentSubStrand || currentStrand) && (
+                  <div className="topic-selected-badge" aria-live="polite">
+                    {(currentSubStrand || currentStrand).code} selected
                   </div>
                 )}
               </div>
-            </div>
 
-            <div className="wizard-step-footer">
-              <button type="button" className="btn-wizard-back" onClick={() => goToStep(isLearnerNotes ? 2 : 3)}>
-                <ArrowLeft size={16} />
-                <span>Back</span>
-              </button>
+              {/* 2-Column Grid */}
+              <div className="topic-two-columns">
+                {/* Column 1: Curriculum Strand */}
+                <div className="topic-column">
+                  <h3 className="topic-col-heading">1. Curriculum strand</h3>
+                  {loadingTree ? (
+                    <div className="topic-loading-box">
+                      <span className="topic-loading-spinner" />
+                      <span>Loading syllabus strands…</span>
+                    </div>
+                  ) : treeData?.strands?.length ? (
+                    <div className="topic-options-list" role="radiogroup" aria-label="Curriculum strand">
+                      {treeData.strands.map((strand) => {
+                        const isSelected = selectedStrandCode === strand.code;
+                        return (
+                          <button
+                            key={strand.code}
+                            type="button"
+                            className={`topic-card-item ${isSelected ? 'is-selected' : ''}`}
+                            onClick={() => handleStrandChange(strand.code)}
+                            role="radio"
+                            aria-checked={isSelected}
+                          >
+                            <div className="topic-card-info">
+                              <span className="topic-code-pill">{strand.code}</span>
+                              <span className="topic-title-text">{strand.name}</span>
+                            </div>
+                            {isSelected && (
+                              <div className="topic-check-circle" aria-hidden="true">
+                                <Check size={13} strokeWidth={3} />
+                              </div>
+                            )}
+                          </button>
+                        );
+                      })}
+                    </div>
+                  ) : (
+                    <p className="topic-muted-hint">Select a class and subject to load the available strands.</p>
+                  )}
+                </div>
+
+                {/* Column 2: Sub-strand */}
+                <div className="topic-column">
+                  <h3 className="topic-col-heading">2. Sub-strand</h3>
+                  {currentStrand?.sub_strands?.length ? (
+                    <>
+                      <div className="topic-options-list" role="radiogroup" aria-label="Sub-strand">
+                        {currentStrand.sub_strands.map((sub) => {
+                          const isSelected = selectedSubStrandCode === sub.code;
+                          const indicatorCount = sub.indicator_count ?? (
+                            sub.content_standards?.reduce((acc, cs) => acc + (cs.indicators?.length || 0), 0) ||
+                            sub.indicators?.length || 0
+                          );
+                          return (
+                            <button
+                              key={sub.code}
+                              type="button"
+                              className={`topic-card-item topic-card-item--substrand ${isSelected ? 'is-selected' : ''}`}
+                              onClick={() => handleSubStrandChange(sub.code)}
+                              role="radio"
+                              aria-checked={isSelected}
+                            >
+                              <div className="topic-card-info">
+                                <span className="topic-code-pill">{sub.code}</span>
+                                <div className="topic-title-stack">
+                                  <span className="topic-title-text">{sub.name}</span>
+                                  <span className="topic-indicator-count">
+                                    {indicatorCount > 0 ? `${indicatorCount} indicators` : '[n] indicators'}
+                                  </span>
+                                </div>
+                              </div>
+                              {isSelected && (
+                                <div className="topic-check-circle" aria-hidden="true">
+                                  <Check size={13} strokeWidth={3} />
+                                </div>
+                              )}
+                            </button>
+                          );
+                        })}
+                      </div>
+
+                      <div className="topic-dashed-hint">
+                        Next you will choose an indicator under{' '}
+                        <strong>{currentSubStrand?.code || currentStrand.code}</strong>.
+                        Change the strand above to see other sub-strands.
+                      </div>
+                    </>
+                  ) : (
+                    <p className="topic-muted-hint">Choose a strand on the left to see its sub-strands.</p>
+                  )}
+                </div>
+              </div>
             </div>
           </div>
         )}
@@ -1668,19 +1878,14 @@ export default function CurriculumSelector({
                 className="btn-wizard-next"
                 disabled={!isStep5Valid}
                 onClick={() => goToStep(isLearnerNotes ? 8 : 6)}
-                title={!isStep5Valid ? (selectedIndicatorCodes.length === 0 ? 'Select at least one indicator' : 'Please enter your performance indicators from your textbook') : ''}
+                title={!isStep5Valid ? 'Select at least one indicator to continue' : ''}
               >
                 <span>{isLearnerNotes ? 'Review Learner Notes' : 'Next: Teaching Time'}</span>
                 <ArrowRight size={17} />
               </button>
             </div>
 
-            {!isStep5Valid && selectedIndicatorCodes.length > 0 && !hasEnteredPerformanceIndicators && (
-              <div className="step-action-hint step-action-hint--compulsory">
-                <AlertCircle size={15} />
-                <span>Entering performance indicators from your textbook is <strong>compulsory</strong> to unlock the next step.</span>
-              </div>
-            )}
+            
           </div>
         )}
 
@@ -2200,7 +2405,6 @@ export default function CurriculumSelector({
               onClick={() => previousVisibleStep && goToStep(previousVisibleStep.id)}
               aria-label={previousVisibleStep ? `Back to ${previousVisibleStep.label}` : 'Back'}
             >
-              <ArrowLeft size={16} />
               <span>Back</span>
             </button>
             <button
@@ -2210,16 +2414,12 @@ export default function CurriculumSelector({
               disabled={isGenerating || isDraftingPerformanceIndicators}
               title="Reset wizard back to start"
             >
-              <RotateCcw size={14} />
               <span className="btn-dock-reset-label">Reset</span>
             </button>
           </div>
 
           <div className="nav-dock-center">
-            <div className="nav-dock-caption" aria-live="polite">
-              <span className="dock-step-count">Step {progressStepIndex + 1} of {visibleSteps.length}</span>
-              <strong className="dock-step-name">{visibleSteps[progressStepIndex]?.label}</strong>
-            </div>
+            
             <div className="wizard-stepper nav-dock-stepper" role="navigation" aria-label={isLearnerNotes ? 'Learner notes steps' : 'Lesson plan steps'}>
               {visibleSteps.map((step, idx) => {
                 const isActive = activeStep === step.id;
@@ -2239,7 +2439,7 @@ export default function CurriculumSelector({
                       <span className="step-circle" aria-hidden="true">
                         {isCompleted && !isActive ? <Check size={14} /> : idx + 1}
                       </span>
-                      <span className="step-label">{step.label}</span>
+                      
                     </button>
                     {idx < visibleSteps.length - 1 && (
                       <div className={`stepper-connector ${isCompleted ? 'is-completed' : ''}`} aria-hidden="true" />
@@ -2312,6 +2512,23 @@ export default function CurriculumSelector({
           </div>
         </div>
       </nav>
-    </div>
+    
+      {/* Netlify-style bottom error bar */}
+      <NetlifyErrorBar
+        error={generateError || treeError || performanceIndicatorError}
+        onDismiss={() => {
+          if (generateError && onClearError) onClearError();
+          if (treeError) setTreeError(null);
+          if (performanceIndicatorError) setPerformanceIndicatorError('');
+        }}
+        onRetry={
+          generateError && onRetry
+            ? onRetry
+            : treeError && selectedSubject && selectedLevel
+              ? () => loadTree(selectedSubject, selectedLevel)
+              : null
+        }
+      />
+</div>
   );
 }

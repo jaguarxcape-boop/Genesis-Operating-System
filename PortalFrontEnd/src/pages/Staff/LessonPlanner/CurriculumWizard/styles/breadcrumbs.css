@@ -1,0 +1,178 @@
+/* ==========================================================================
+   Curriculum Wizard — Responsive Breadcrumbs Navigation
+   100% Theme-Aware, Touch-Friendly, Responsive on Mobile, Tablet & Desktop
+   ========================================================================== */
+
+.wizard-breadcrumbs {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  max-width: 100%;
+  padding: 4px 0 12px 0;
+  margin: 0;
+  overflow-x: auto;
+  overflow-y: hidden;
+  white-space: nowrap;
+  scrollbar-width: none; /* Firefox */
+  -ms-overflow-style: none; /* IE/Edge */
+  -webkit-overflow-scrolling: touch;
+  scroll-behavior: smooth;
+}
+
+.wizard-breadcrumbs::-webkit-scrollbar {
+  display: none; /* Chrome/Safari/Brave */
+}
+
+/* Individual breadcrumb button */
+.breadcrumb-btn {
+  display: inline-flex;
+  align-items: center;
+  background: transparent;
+  border: none;
+  outline: none;
+  padding: 4px 6px;
+  border-radius: 6px;
+  font-family: inherit;
+  font-size: 0.88rem;
+  font-weight: 500;
+  color: var(--color-text-secondary, #94a3b8);
+  cursor: pointer;
+  transition: color 0.15s ease, background-color 0.15s ease, transform 0.1s ease;
+  user-select: none;
+  flex-shrink: 0;
+}
+
+.breadcrumb-btn:hover {
+  color: var(--color-text-primary, #f8fafc);
+  background: var(--color-surface-hover, rgba(255, 255, 255, 0.07));
+}
+
+.breadcrumb-btn:focus-visible {
+  outline: 2px solid var(--wizard-primary, #6366f1);
+  outline-offset: 1px;
+}
+
+.breadcrumb-btn:active {
+  transform: scale(0.97);
+}
+
+/* Active (current) breadcrumb segment */
+.breadcrumb-segment {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 6px;
+  font-size: 0.88rem;
+  font-weight: 500;
+  color: var(--color-text-secondary, #94a3b8);
+  user-select: text;
+  flex-shrink: 0;
+}
+
+.breadcrumb-segment--active {
+  font-weight: 700;
+  color: var(--color-text-primary, #f8fafc);
+}
+
+/* Truncatable text wrapper */
+.breadcrumb-text {
+  display: inline-block;
+  max-width: 220px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  vertical-align: middle;
+}
+
+/* Breadcrumb separator '/' */
+.breadcrumb-separator {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.85rem;
+  font-weight: 400;
+  color: var(--color-text-muted, #64748b);
+  opacity: 0.55;
+  user-select: none;
+  flex-shrink: 0;
+  margin: 0 1px;
+}
+
+/* ──────────────────────────────────────────────────────────────────────────
+   Light Theme Overrides
+   ────────────────────────────────────────────────────────────────────────── */
+[data-theme='light'] .breadcrumb-btn {
+  color: #64748b;
+}
+
+[data-theme='light'] .breadcrumb-btn:hover {
+  color: #0f172a;
+  background: rgba(0, 0, 0, 0.05);
+}
+
+[data-theme='light'] .breadcrumb-segment {
+  color: #64748b;
+}
+
+[data-theme='light'] .breadcrumb-segment--active {
+  color: #0f172a;
+}
+
+[data-theme='light'] .breadcrumb-separator {
+  color: #94a3b8;
+  opacity: 0.7;
+}
+
+/* ──────────────────────────────────────────────────────────────────────────
+   Responsive Breakpoints: Tablet & Mobile
+   ────────────────────────────────────────────────────────────────────────── */
+@media (max-width: 768px) {
+  .wizard-breadcrumbs {
+    gap: 6px;
+    padding-bottom: 10px;
+  }
+
+  .breadcrumb-btn,
+  .breadcrumb-segment,
+  .breadcrumb-segment--active {
+    font-size: 0.82rem;
+    padding: 3px 5px;
+  }
+
+  .breadcrumb-text {
+    max-width: 140px;
+  }
+
+  .breadcrumb-segment--active .breadcrumb-text {
+    max-width: 180px;
+  }
+}
+
+@media (max-width: 480px) {
+  .wizard-breadcrumbs {
+    gap: 4px;
+    padding-bottom: 8px;
+  }
+
+  .breadcrumb-btn,
+  .breadcrumb-segment,
+  .breadcrumb-segment--active {
+    font-size: 0.78rem;
+    padding: 3px 4px;
+    min-height: 32px;
+  }
+
+  .breadcrumb-text {
+    max-width: 90px;
+  }
+
+  .breadcrumb-segment--active .breadcrumb-text {
+    max-width: 120px;
+  }
+
+  .breadcrumb-separator {
+    font-size: 0.78rem;
+    margin: 0;
+  }
+}
+

@@ -1,0 +1,95 @@
+export default function Step8ReviewGenerate({
+  isLearnerNotes,
+  selectedLevel,
+  selectedSubject,
+  docType,
+  term,
+  weekNumber,
+  classStream,
+  dateRangeStart,
+  dateRangeEnd,
+  currentStrand,
+  currentSubStrand,
+  selectedIndicators,
+  requiresPerformanceIndicators,
+  targetPerformanceIndicator,
+  durationMinutes,
+  lessonCountMode,
+  teachingDays,
+  requestedLessonCount,
+  classSize,
+  teacherNotes,
+  setTeacherNotes,
+}) {
+  return (
+    <div className="wizard-step-container">
+      <div className="step-section-heading">
+        <h2 className="step-section-title">Review and generate</h2>
+        <p className="step-section-desc">Check the setup below before creating your material.</p>
+      </div>
+
+      <div className="compact-field-card weekly-final-review-card">
+        <dl className="weekly-final-review-list">
+          <div><dt>Material</dt><dd>{docType === 'learner_notes' ? 'Learner notes' : docType === 'coverage_plan' ? 'Coverage plan' : 'Weekly lesson plan'}</dd></div>
+          <div><dt>Class and subject</dt><dd>{selectedLevel}, {selectedSubject}</dd></div>
+          {!isLearnerNotes && <div><dt>Week</dt><dd>{term ? `${term}, ` : ''}Week {weekNumber}{classStream ? `, ${classStream}` : ''}{dateRangeStart && dateRangeEnd ? ` (${dateRangeStart} to ${dateRangeEnd})` : ''}</dd></div>}
+          <div><dt>Curriculum area</dt><dd>{currentStrand?.name || 'No strand selected'}{currentSubStrand ? `, ${currentSubStrand.name}` : ''}</dd></div>
+          <div className="weekly-final-review-indicators">
+            <dt>NaCCA indicators</dt>
+            <dd>
+              {selectedIndicators.length ? (
+                <details className="weekly-review-disclosure">
+                  <summary>{selectedIndicators.length} selected · View descriptions</summary>
+                  <ul>{selectedIndicators.map((indicator) => <li key={indicator.code}><strong>{indicator.code}:</strong> {indicator.description}</li>)}</ul>
+                </details>
+              ) : 'No indicators selected'}
+            </dd>
+          </div>
+          {(requiresPerformanceIndicators || Boolean(targetPerformanceIndicator.trim())) && (
+            <div className="weekly-final-review-indicators">
+              <dt>Performance indicators</dt>
+              <dd><ul>{targetPerformanceIndicator.split('\n').map((item) => item.trim()).filter(Boolean).map((item, index) => <li key={`${index}-${item}`}>{item}</li>)}</ul></dd>
+            </div>
+          )}
+          {!isLearnerNotes && (
+            <div>
+              <dt>Teaching time</dt>
+              <dd><span>{durationMinutes} minutes per lesson</span><span className="weekly-final-review-detail">{lessonCountMode === 'ai_decide' ? (teachingDays.length ? `${teachingDays.length} ${teachingDays.length === 1 ? 'lesson' : 'lessons'}` : 'AI chooses 1-5 lessons') : `${requestedLessonCount} ${Number(requestedLessonCount) === 1 ? 'lesson' : 'lessons'}`}{teachingDays.length ? `, ${teachingDays.join(', ')}` : ''}</span></dd>
+            </div>
+          )}
+          {!isLearnerNotes && <div><dt>Number of learners</dt><dd>{classSize}</dd></div>}
+        </dl>
+        <div className="weekly-final-review-actions" aria-label="Edit plan setup">
+          <button type="button" className="weekly-final-review-edit" onClick={() => goToStep(2)}>Edit class &amp; subject</button>
+          {!isLearnerNotes && <button type="button" className="weekly-final-review-edit" onClick={() => goToStep(3)}>Edit academic week</button>}
+          <button type="button" className="weekly-final-review-edit" onClick={() => goToStep(4)}>Edit topic</button>
+          <button type="button" className="weekly-final-review-edit" onClick={() => goToStep(5)}>Edit indicators</button>
+          {!isLearnerNotes && <button type="button" className="weekly-final-review-edit" onClick={() => goToStep(6)}>Edit teaching time</button>}
+          {!isLearnerNotes && <button type="button" className="weekly-final-review-edit" onClick={() => goToStep(7)}>Edit class details</button>}
+        </div>
+      </div>
+
+      {isLearnerNotes && (
+        <div className="compact-field-card weekly-class-guidance-card">
+          <div className="field-card-label-row">
+            <span className="field-card-title">Optional focus for the notes</span>
+          </div>
+          <p className="selector-hint">
+            Add an optional local example, emphasis, or vocabulary preference. The indicator and
+            complete curriculum scope will still determine the notes.
+          </p>
+          <textarea
+            className="logistics-input learner-notes-focus-input"
+            value={teacherNotes}
+            onChange={(event) => setTeacherNotes(event.target.value)}
+            rows={3}
+            maxLength={1200}
+            placeholder="For example, use familiar examples from our community."
+            aria-label="Optional focus for learner notes"
+          />
+        </div>
+      )}
+
+    </div>
+  );
+}

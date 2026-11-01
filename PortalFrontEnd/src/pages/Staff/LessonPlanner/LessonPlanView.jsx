@@ -1334,6 +1334,9 @@ ${keyWords.map((word, idx) => `${text(`study_notes.key_words[${idx}].term`, word
 EXAMPLES:
 ${items('study_notes.examples', toList(notes.examples)).map((example, idx) => `${idx + 1}. ${example}`).join('\n')}
 
+ACTIVITY:
+${text('study_notes.activity', notes.activity || '')}
+
 SUMMARY:
 ${text('study_notes.summary', notes.summary || '')}
 
@@ -1518,6 +1521,18 @@ ${items('study_notes.review_questions', toList(notes.review_questions)).map((que
                   ordered
                   listClass="exercises-list"
                   paragraphClass="learner-note-line"
+                />
+              </div>
+            )}
+
+            {(text('study_notes.activity') || editor.editing) && (
+              <div className="learner-note-section">
+                <h4 className="learner-note-heading">ACTIVITY</h4>
+                <EditableBlock
+                  editor={editor}
+                  path="study_notes.activity"
+                  label="Learner activity"
+                  paragraphClass="learner-note-summary"
                 />
               </div>
             )}
