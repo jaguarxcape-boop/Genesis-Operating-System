@@ -238,6 +238,48 @@
   }
 }
 
+@media (max-width: 560px) {
+  .learner-plan-wizard .wizard-navigation-dock {
+    padding: 8px;
+    border-radius: 14px;
+  }
+
+  .learner-plan-wizard .nav-dock-container {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 8px;
+  }
+
+  .learner-plan-wizard .nav-dock-left,
+  .learner-plan-wizard .nav-dock-right {
+    width: 100%;
+  }
+
+  .learner-plan-wizard .nav-dock-left {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+
+  .learner-plan-wizard .btn-dock-action {
+    min-height: 44px;
+  }
+
+  .learner-plan-wizard .btn-dock-back {
+    width: 100%;
+    padding-inline: 14px;
+  }
+
+  .learner-plan-wizard .btn-dock-reset {
+    padding-inline: 14px;
+  }
+
+  .learner-plan-wizard .btn-dock-next {
+    width: 100%;
+    min-height: 48px;
+    padding-inline: 12px;
+  }
+}
+
 /* Flatten stepper inside navigation dock — no floating card, no nested backgrounds */
 .wizard-navigation-dock .wizard-stepper,
 .nav-dock-stepper {

@@ -41,6 +41,8 @@
 .week-current-button {
   display: inline-flex;
   align-items: center;
+  justify-content: center;
+  min-height: 44px;
   gap: 6px;
   padding: 6px 14px;
   border-radius: 8px;
@@ -67,6 +69,8 @@
 .week-clear-button {
   display: inline-flex;
   align-items: center;
+  justify-content: center;
+  min-height: 44px;
   gap: 6px;
   padding: 6px 14px;
   border-radius: 8px;
@@ -123,6 +127,7 @@
 
 .logistics-input {
   width: 100%;
+  min-height: 44px;
   background: var(--color-surface, rgba(15, 23, 42, 0.55));
   border: 1px solid var(--border-color, rgba(255, 255, 255, 0.12));
   border-radius: 10px;
@@ -167,6 +172,7 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
+  min-height: 44px;
   padding: 14px 18px;
   cursor: pointer;
   font-size: 0.9rem;
@@ -262,6 +268,28 @@
    Responsive Breakpoints
    ────────────────────────────────────────────────────────────────────────── */
 @media (max-width: 680px) {
+  .academic-week-summary {
+    align-items: stretch;
+    padding: 12px;
+    margin-bottom: 16px;
+  }
+
+  .academic-week-summary > div:first-child {
+    width: 100%;
+  }
+
+  .week-quick-actions {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    width: 100%;
+  }
+
+  .week-quick-actions .week-current-button,
+  .week-quick-actions .week-clear-button {
+    width: 100%;
+    min-width: 0;
+  }
+
   .academic-week-fields {
     grid-template-columns: 1fr;
     gap: 16px;
@@ -280,6 +308,31 @@
   .academic-week-details-fields {
     grid-template-columns: 1fr;
     gap: 12px;
+    padding: 14px;
+  }
+
+  .academic-week-details summary {
+    gap: 12px;
+    padding: 12px 14px;
   }
 }
 
+@media (max-width: 420px) {
+  .academic-week-summary strong {
+    width: 100%;
+    line-height: 1.45;
+  }
+
+  .week-quick-actions {
+    grid-template-columns: 1fr;
+  }
+
+  .academic-week-details summary small {
+    max-width: 58%;
+    text-align: right;
+  }
+
+  .selector-hint {
+    font-size: 0.8rem;
+  }
+}
