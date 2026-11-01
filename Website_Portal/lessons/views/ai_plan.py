@@ -335,7 +335,6 @@ Suggested curriculum projects: {json.dumps(indicator.projects or [], ensure_asci
                     prompt=prompt,
                     system_message=instructions,
                     temperature=0.1,
-                    provider_override=AIService.PROVIDER_OPENROUTER,
                 )
             except Exception as exc:
                 logger.warning("Learner-note indicator drafting failed for %s: %s", indicator.code, exc)

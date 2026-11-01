@@ -19,6 +19,7 @@ import {
   ArrowLeft,
   RotateCcw,
   Plus,
+  X,
   GraduationCap,
   CalendarDays,
 } from 'lucide-react';
@@ -753,7 +754,7 @@ export default function CurriculumSelector({
       console.error('Failed to suggest performance indicators:', err);
       playSound('error');
       const msg = err?.data?.error || err?.response?.data?.error || err?.message || 'Could not draft indicators. Please retry.';
-      setSubmitError(msg);
+      setPerformanceIndicatorError(msg);
     } finally {
       setAiSuggestingForCode(null);
     }
