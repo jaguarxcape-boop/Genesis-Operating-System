@@ -10,10 +10,6 @@ npm ci
 
 echo "Building frontend..."
 npm run build
-# Replace the generated bundle so stale hashed chunks cannot survive a deploy.
-rm -rf "$SCRIPT_DIR/frontend_dist"
-mkdir -p "$SCRIPT_DIR/frontend_dist"
-cp -R "$FRONTEND_DIR/dist/." "$SCRIPT_DIR/frontend_dist/"
 
 echo "Installing backend dependencies..."
 python -m pip install -r "$SCRIPT_DIR/requirements.txt"

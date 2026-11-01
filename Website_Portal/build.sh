@@ -12,19 +12,12 @@ npm install
 npm run build
 cd "$SCRIPT_DIR"
 
-echo "Publishing Frontend Build..."
-# Never merge generated assets: stale hashed chunks can be left in the
-# deployment PWA manifest and also allow production to serve obsolete bundles.
-rm -rf "$SCRIPT_DIR/frontend_dist"
-mkdir -p "$SCRIPT_DIR/frontend_dist"
-cp -R "$SCRIPT_DIR/../PortalFrontEnd/dist/." "$SCRIPT_DIR/frontend_dist/"
-
 # --- 2. Backend Build ---
 echo "Installing Backend Dependencies..."
 pip install -r requirements.txt
 
 echo "Collecting Static Files..."
-# This collects the published frontend_dist bundle configured in STATICFILES_DIRS.
+# Collect the PortalFrontEnd/dist bundle configured in STATICFILES_DIRS.
 python manage.py collectstatic --no-input
 
 echo "Running Migrations..."
@@ -78,4 +71,3 @@ python manage.py seed_curriculum --auto
 # python seed_students_lite.py
 
 echo "Build Complete!"
-

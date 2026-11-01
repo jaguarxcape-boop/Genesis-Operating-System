@@ -22,7 +22,7 @@ from sentry_sdk.integrations.django import DjangoIntegration
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
-FRONTEND_DIST = BASE_DIR / "frontend_dist"
+FRONTEND_DIST = BASE_DIR.parent / "PortalFrontEnd" / "dist"
 
 
 def load_dotenv(path, override=False):
@@ -307,8 +307,7 @@ USE_TZ = True
 STATIC_URL = "/static/"
 STATIC_ROOT = BASE_DIR / "staticfiles"
 
-# The built React assets are committed here because the host deploys only this
-# Django project directory.
+# The built React assets are served directly from the frontend project.
 STATICFILES_DIRS = [FRONTEND_DIST]
 
 

@@ -1,1 +1,0 @@
-import{o as e}from"./rolldown-runtime-C0FnF6B9.js";import{t}from"./react-B3wg_K76.js";var n=e(t(),1);function r(e){let[t,r]=(0,n.useState)(!1);return(0,n.useEffect)(()=>{let n=window.matchMedia(e);n.matches!==t&&r(n.matches);let i=()=>r(n.matches);return window.addEventListener(`resize`,i),()=>window.removeEventListener(`resize`,i)},[t,e]),t}export{r as t};

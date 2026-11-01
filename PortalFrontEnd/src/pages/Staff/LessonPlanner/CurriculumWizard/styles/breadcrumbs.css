@@ -5,19 +5,101 @@
 
 .wizard-breadcrumbs {
   display: flex;
-  align-items: center;
+  flex-direction: row;
+  flex-wrap: wrap;
+  align-items: flex-start;
   gap: 8px;
+  position: sticky;
+  top: 0;
+  z-index: 40;
   width: 100%;
   max-width: 100%;
-  padding: 4px 0 12px 0;
+  padding: 4px 8px 12px;
   margin: 0;
-  overflow-x: auto;
+  box-sizing: border-box;
+  background: var(--color-background, var(--bg-main));
+  overflow-x: hidden;
   overflow-y: hidden;
   white-space: nowrap;
   scrollbar-width: none; /* Firefox */
   -ms-overflow-style: none; /* IE/Edge */
   -webkit-overflow-scrolling: touch;
   scroll-behavior: smooth;
+}
+
+.breadcrumb-title-row,
+.breadcrumb-hierarchy-row,
+.breadcrumb-summary-row {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  max-width: 100%;
+}
+
+.breadcrumb-title-row {
+  min-height: 24px;
+  width: auto;
+  flex: 0 0 auto;
+}
+
+.breadcrumb-title-row .breadcrumb-segment,
+.breadcrumb-title-row .breadcrumb-btn {
+  padding: 0;
+  color: #56a8ff;
+  font-size: 0.78rem;
+}
+
+.breadcrumb-hierarchy-row {
+  gap: 8px;
+  min-height: 32px;
+  width: auto;
+  flex: 1 1 auto;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.breadcrumb-hierarchy-row::-webkit-scrollbar,
+.breadcrumb-summary-row::-webkit-scrollbar {
+  display: none;
+}
+
+.breadcrumb-summary-row {
+  gap: 8px;
+  padding-top: 8px;
+  flex-basis: 100%;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.breadcrumb-chip {
+  display: inline-flex;
+  align-items: center;
+  min-height: 46px;
+  padding: 0 18px;
+  border: 1px solid rgba(148, 163, 184, 0.38);
+  border-radius: 8px;
+  color: var(--color-text-primary, #f8fafc);
+  background: rgba(15, 23, 42, 0.22);
+  font-size: 0.86rem;
+  font-weight: 700;
+  flex: 0 0 auto;
+}
+
+.breadcrumb-chip::before {
+  content: '';
+  width: 7px;
+  height: 7px;
+  margin-right: 10px;
+  border: 2px solid #38bdf8;
+  border-radius: 1px;
+}
+
+.breadcrumb-chip-btn {
+  cursor: pointer;
+}
+
+.learner-plan-wizard .wizard-step-container {
+  scroll-margin-top: 72px;
 }
 
 .wizard-breadcrumbs::-webkit-scrollbar {
@@ -32,6 +114,7 @@
   border: none;
   outline: none;
   padding: 4px 6px;
+  min-height: 44px;
   border-radius: 6px;
   font-family: inherit;
   font-size: 0.88rem;
@@ -72,6 +155,11 @@
 .breadcrumb-segment--active {
   font-weight: 700;
   color: var(--color-text-primary, #f8fafc);
+}
+
+.breadcrumb-segment--disabled {
+  cursor: not-allowed;
+  opacity: 0.48;
 }
 
 /* Truncatable text wrapper */

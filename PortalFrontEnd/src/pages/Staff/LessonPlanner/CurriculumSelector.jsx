@@ -36,40 +36,12 @@ import Step5Indicators from './CurriculumWizard/Step5Indicators';
 import Step6TeachingTime from './CurriculumWizard/Step6TeachingTime';
 import Step7ClassDetails from './CurriculumWizard/Step7ClassDetails';
 import Step8ReviewGenerate from './CurriculumWizard/Step8ReviewGenerate';
+import WizardBreadcrumbs from './CurriculumWizard/WizardBreadcrumbs';
 import './CurriculumSelector.css';
 
 const DRAFT_STORAGE_KEY = 'genesis_learner_plan_draft';
 const WEEK_PREFERENCES_STORAGE_KEY = 'genesis_lesson_week_preferences';
 const WIZARD_STEP_VERSION = 4;
-
-function SelectionList({ id, options, value, onChange, ariaLabel, className = '' }) {
-  return (
-    <div id={id} className={`wizard-choice-list ${className}`} role="group" aria-label={ariaLabel}>
-      {options.map((option) => {
-        const selected = value === option.value;
-        return (
-          <button
-            key={option.value}
-            id={`${id}-${String(option.value).replace(/[^a-zA-Z0-9_-]/g, '-')}`}
-            type="button"
-            className={`wizard-choice-option${selected ? ' is-selected' : ''}`}
-            aria-pressed={selected}
-            onClick={() => {
-              playSound('select');
-              onChange(option.value);
-            }}
-          >
-            <span className="wizard-choice-option-copy">
-              <span className="wizard-choice-option-label">{option.label}</span>
-              {option.description && <span className="wizard-choice-option-description">{option.description}</span>}
-            </span>
-            {selected && <Check size={17} aria-hidden="true" />}
-          </button>
-        );
-      })}
-    </div>
-  );
-}
 
 const formatDateInput = (date) => {
   const year = date.getFullYear();
@@ -290,7 +262,10 @@ export default function CurriculumSelector({
     requestAnimationFrame(() => {
       const stepContainer = document.querySelector('.learner-plan-wizard .wizard-step-container');
       const reduceMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
-      stepContainer?.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'start' });
+      const breadcrumb = document.querySelector('.learner-plan-wizard .wizard-breadcrumbs');
+      const breadcrumbHeight = breadcrumb?.getBoundingClientRect().height || 0;
+      const top = (stepContainer?.getBoundingClientRect().top || 0) + window.scrollY - breadcrumbHeight;
+      window.scrollTo({ top: Math.max(0, top), behavior: reduceMotion ? 'auto' : 'smooth' });
     });
   }, [isLearnerNotes]);
 
@@ -545,61 +520,22 @@ export default function CurriculumSelector({
     return currentStrand.sub_strands?.find(ss => ss.code === selectedSubStrandCode) || null;
   }, [currentStrand, selectedSubStrandCode]);
 
-  // Responsive breadcrumbs ref and auto-scroll
-  const breadcrumbsNavRef = useRef(null);
-  useEffect(() => {
-    if (breadcrumbsNavRef.current) {
-      breadcrumbsNavRef.current.scrollTo({
-        left: breadcrumbsNavRef.current.scrollWidth,
-        behavior: 'smooth',
-      });
-    }
-  }, [activeStep, selectedLevel, selectedSubject, selectedStrandCode, selectedSubStrandCode]);
-
-  const breadcrumbItems = useMemo(() => {
-    const items = [];
-    const levelLabel = levelOptions.find((o) => o.value === selectedLevel)?.label || selectedLevel;
-    const subjectLabel = subjectOptions.find((o) => o.value === selectedSubject)?.label || selectedSubject;
-
-    if (selectedLevel) {
-      items.push({
-        id: 'level',
-        label: levelLabel,
-        step: 2,
-        canClick: activeStep > 2,
-      });
-    }
-    if (selectedSubject) {
-      items.push({
-        id: 'subject',
-        label: subjectLabel,
-        step: 2,
-        canClick: activeStep > 2,
-      });
-    }
-    if (currentStrand?.name) {
-      items.push({
-        id: 'strand',
-        label: currentStrand.name,
-        step: 3,
-        canClick: activeStep > 3,
-      });
-    }
-    if (currentSubStrand?.name) {
-      items.push({
-        id: 'substrand',
-        label: currentSubStrand.name,
-        step: 4,
-        canClick: activeStep > 4,
-      });
-    }
-
-    if (items.length > 0) {
-      items[items.length - 1].isActive = true;
-    }
-
-    return items;
-  }, [selectedLevel, selectedSubject, currentStrand, currentSubStrand, levelOptions, subjectOptions, activeStep]);
+  const canGoToStep = useCallback((step) => {
+    const targetStep = isLearnerNotes
+      ? ({ 3: 4, 6: 8, 7: 8 }[step] || step)
+      : step;
+    const prerequisites = {
+      1: true,
+      2: Boolean(docType),
+      3: Boolean(docType && selectedLevel && selectedSubject),
+      4: Boolean(docType && selectedLevel && selectedSubject),
+      5: Boolean(docType && selectedLevel && selectedSubject && selectedStrandCode && selectedSubStrandCode),
+      6: Boolean(docType && selectedLevel && selectedSubject && selectedStrandCode && selectedSubStrandCode && selectedIndicatorCodes.length > 0),
+      7: Boolean(docType && selectedLevel && selectedSubject && selectedStrandCode && selectedSubStrandCode && selectedIndicatorCodes.length > 0),
+      8: Boolean(docType && selectedLevel && selectedSubject && selectedStrandCode && selectedSubStrandCode && selectedIndicatorCodes.length > 0),
+    };
+    return Boolean(prerequisites[targetStep]);
+  }, [isLearnerNotes, docType, selectedLevel, selectedSubject, selectedStrandCode, selectedSubStrandCode, selectedIndicatorCodes.length]);
 
   const currentContentStandard = useMemo(() => {
     if (!currentSubStrand || !selectedIndicatorCode) return null;
@@ -1287,12 +1223,6 @@ export default function CurriculumSelector({
     return false;
   };
 
-  const canGoToStep = (step) => {
-    const index = visibleSteps.findIndex((item) => item.id === step);
-    if (index < 0) return false;
-    return visibleSteps.slice(0, index).every((item) => validByStep[item.id]);
-  };
-
   const previousVisibleStep = visibleSteps[Math.max(0, progressStepIndex - 1)];
 
   if (loadingCatalog) {
@@ -1310,39 +1240,24 @@ export default function CurriculumSelector({
   return (
     <div className="learner-plan-wizard" ref={wizardTopRef} data-step-direction={stepDirection}>
       <div className="wizard-main">
-        {/* Ultra-Responsive Breadcrumbs */}
-        {breadcrumbItems.length > 0 && (
-          <nav className="wizard-breadcrumbs" ref={breadcrumbsNavRef} aria-label="Curriculum path">
-            {breadcrumbItems.map((item, index) => (
-              <React.Fragment key={item.id}>
-                {index > 0 && (
-                  <span className="breadcrumb-separator" aria-hidden="true">
-                    /
-                  </span>
-                )}
-                {item.canClick && !item.isActive ? (
-                  <button
-                    type="button"
-                    className="breadcrumb-btn"
-                    onClick={() => goToStep(item.step)}
-                    title={`Jump back to ${item.label}`}
-                    aria-label={`Jump back to ${item.label}`}
-                  >
-                    <span className="breadcrumb-text">{item.label}</span>
-                  </button>
-                ) : (
-                  <span
-                    className={`breadcrumb-segment ${item.isActive ? 'breadcrumb-segment--active' : ''}`}
-                    aria-current={item.isActive ? 'step' : undefined}
-                    title={item.label}
-                  >
-                    <span className="breadcrumb-text">{item.label}</span>
-                  </span>
-                )}
-              </React.Fragment>
-            ))}
-          </nav>
-        )}
+        <WizardBreadcrumbs
+          activeStep={activeStep}
+          canGoToStep={canGoToStep}
+          classSize={classSize}
+          classStream={classStream}
+          currentStrand={currentStrand}
+          currentSubStrand={currentSubStrand}
+          docType={docType}
+          durationMinutes={durationMinutes}
+          goToStep={goToStep}
+          isLearnerNotes={isLearnerNotes}
+          levelOptions={levelOptions}
+          selectedIndicatorCodes={selectedIndicatorCodes}
+          selectedLevel={selectedLevel}
+          selectedSubject={selectedSubject}
+          subjectOptions={subjectOptions}
+          weekNumber={weekNumber}
+        />
        
         {/* -- STEP 1: DOCUMENT TYPE ---------------------------------- */}
         {activeStep === 1 && (
@@ -1353,118 +1268,45 @@ export default function CurriculumSelector({
             goToStep={goToStep}
           />
         )}
-        {activeStep === 1 && false && (
-          <div className="wizard-step-container">
-            <div className="step-section-heading">
-           
-              <h2 className="step-section-title">What would you like to create?</h2>
-       
-            </div>
-
-            <div className="experience-types-grid" role="radiogroup" aria-label="Material types">
-              {/* Card 1: Weekly Teacher Lesson Plan */}
-              <button
-                type="button"
-                className={`experience-type-card card--lesson-plan ${docType === 'lesson_plan' ? 'is-active' : ''}`}
-                role="radio"
-                aria-checked={docType === 'lesson_plan'}
-                onClick={() => handleDocTypeChange('lesson_plan')}
-                onDoubleClick={() => goToStep(2)}
-              >
-                <div className="card-top-row">
-                  <div className="card-top-identity">
-                    <div className="experience-type-icon icon--indigo"><CalendarDays size={22} /></div>
-                    <span className="card-audience-badge badge--indigo"><Users size={12} /><span>FOR TEACHERS • WEEKLY</span></span>
-                  </div>
-                  <span className="card-radio-indicator">
-                    {docType === 'lesson_plan' && <Check size={12} strokeWidth={3} />}
-                  </span>
-                </div>
-                <div className="card-main-row">
-                  <div className="card-copy-block">
-                    <h3 className="experience-type-title">Weekly Lesson Plan</h3>
-                    <p className="experience-type-desc">
-                      Plan a week of teaching with learning objectives, lesson starters, activities and assessments based on your selected NaCCA indicators.
-                    </p>
-                  </div>
-                </div>
-                <div className="card-feature-chips">
-                  <span className="feature-chip">1–5 Lessons</span>
-                  <span className="feature-chip">GES-aligned</span>
-                </div>
-              </button>
-
-              {/* Card 2: Learner Study Notes & Exercises */}
-              <button
-                type="button"
-                className={`experience-type-card card--learner-notes ${docType === 'learner_notes' ? 'is-active' : ''}`}
-                role="radio"
-                aria-checked={docType === 'learner_notes'}
-                onClick={() => handleDocTypeChange('learner_notes')}
-                onDoubleClick={() => goToStep(2)}
-              >
-                <div className="card-top-row">
-                  <div className="card-top-identity">
-                    <div className="experience-type-icon icon--emerald"><GraduationCap size={22} /></div>
-                    <span className="card-audience-badge badge--emerald"><GraduationCap size={12} /><span>FOR LEARNERS • SELF-STUDY</span></span>
-                  </div>
-                  <span className="card-radio-indicator">
-                    {docType === 'learner_notes' && <Check size={12} strokeWidth={3} />}
-                  </span>
-                </div>
-                <div className="card-main-row">
-                  <div className="card-copy-block">
-                    <h3 className="experience-type-title">Study Notes &amp; Exercises</h3>
-                    <p className="experience-type-desc">
-                      Create learner-friendly explanations, summaries and practice questions for a selected NaCCA indicator.
-                    </p>
-                  </div>
-                </div>
-                <div className="card-feature-chips">
-                  <span className="feature-chip">Study notes</span>
-                  <span className="feature-chip">Practice questions</span>
-                  <span className="feature-chip">Revision</span>
-                </div>
-              </button>
-
-              {/* Card 3: Full Indicator Coverage Plan */}
-              <button
-                type="button"
-                className={`experience-type-card card--coverage-plan ${docType === 'coverage_plan' ? 'is-active' : ''}`}
-                role="radio"
-                aria-checked={docType === 'coverage_plan'}
-                onClick={() => handleDocTypeChange('coverage_plan')}
-                onDoubleClick={() => goToStep(2)}
-              >
-                <div className="card-top-row">
-                  <div className="card-top-identity">
-                    <div className="experience-type-icon icon--purple"><Layers size={22} /></div>
-                    <span className="card-audience-badge badge--purple"><Layers size={12} /><span>FOR TEACHING • FULL COVERAGE</span></span>
-                  </div>
-                  <span className="card-radio-indicator">
-                    {docType === 'coverage_plan' && <Check size={12} strokeWidth={3} />}
-                  </span>
-                </div>
-                <div className="card-main-row">
-                  <div className="card-copy-block">
-                    <h3 className="experience-type-title">Complete Indicator Guide</h3>
-                    <p className="experience-type-desc">
-                      Work through every curriculum exemplar under one indicator with detailed explanations and teaching guidance.
-                    </p>
-                  </div>
-                </div>
-                <div className="card-feature-chips">
-                  <span className="feature-chip">All exemplars</span>
-                  <span className="feature-chip">Full coverage</span>
-                  <span className="feature-chip">Mastery support</span>
-                </div>
-              </button>
-            </div>
-
-          </div>
-        )}
-
-        {/* -- STEP 2: CLASS & SUBJECT -------------------------------- */}
+      </div>
+      <WizardNavigationDock
+        progressStepIndex={progressStepIndex}
+        visibleSteps={visibleSteps}
+        activeStep={activeStep}
+        canGoToStep={canGoToStep}
+        goToStep={goToStep}
+        isGenerating={isGenerating}
+        isLearnerNotes={isLearnerNotes}
+        handleResetForm={handleResetForm}
+        isDraftingPerformanceIndicators={isDraftingPerformanceIndicators}
+        validByStep={validByStep}
+        loadingTree={loadingTree}
+        docType={docType}
+        generateError={generateError}
+        handleSubmit={handleSubmit}
+        isAllValid={isAllValid}
+        rateLimitBlocked={rateLimitBlocked}
+        performanceIndicatorRateLimited={performanceIndicatorRateLimited}
+        stepCompleted={stepCompleted}
+      />
+      <NetlifyErrorBar
+        error={generateError || treeError || performanceIndicatorError}
+        onDismiss={() => {
+          if (generateError && onClearError) onClearError();
+          if (treeError) setTreeError(null);
+          if (performanceIndicatorError) setPerformanceIndicatorError('');
+        }}
+        onRetry={
+          generateError && onRetry
+            ? onRetry
+            : treeError && selectedSubject && selectedLevel
+              ? () => loadTree(selectedSubject, selectedLevel)
+              : null
+        }
+      />
+    </div>
+  );
+}
         {activeStep === 2 && (
           <Step2ClassSubject
             selectedLevel={selectedLevel}
@@ -1499,53 +1341,6 @@ export default function CurriculumSelector({
             goToStep={goToStep}
           />
         )}
-        {!isLearnerNotes && activeStep === 3 && false && (
-          <div className="wizard-step-container">
-            <div className="step-section-heading">
-              <h2 className="step-section-title">Which week are you planning for?</h2>
-              <p className="step-section-desc">We’ve suggested this calendar week. Change the dates or week number to match your school timetable.</p>
-            </div>
-            <div className="compact-field-card">
-              <div className="academic-week-summary" aria-live="polite">
-                <div><span>Planning for</span><strong>Week {weekNumber}{dateRangeStart && dateRangeEnd ? ` · ${formatDateLabel(dateRangeStart)}–${formatDateLabel(dateRangeEnd)}` : ''}</strong></div>
-                <div className="week-quick-actions">
-                  <button type="button" className="week-current-button" onClick={handleUseCurrentWeek}>Use this week</button>
-                  {(dateRangeStart || dateRangeEnd) && <button type="button" className="week-clear-button" onClick={() => { setDateRangeStart(''); setDateRangeEnd(''); }}>Clear dates</button>}
-                </div>
-              </div>
-              <div className="academic-week-fields">
-                <div className="selector-field">
-                  <label className="selector-label" htmlFor="planner-date-start">Dates for this plan (optional)</label>
-                  <div className="date-range-inputs">
-                    <input id="planner-date-start" type="date" value={dateRangeStart} onChange={(event) => handleWeekStartChange(event.target.value)} className="logistics-input" aria-label="Week start date" />
-                    <span aria-hidden="true">to</span>
-                    <input type="date" value={dateRangeEnd} onChange={(event) => setDateRangeEnd(event.target.value)} className="logistics-input" aria-label="Week end date" />
-                  </div>
-                  {Boolean(dateRangeStart) !== Boolean(dateRangeEnd) && <p className="weekly-indicator-warning">Enter both dates, or clear both dates.</p>}
-                  {dateRangeStart && dateRangeEnd && dateRangeEnd < dateRangeStart && <p className="weekly-indicator-warning">The end date must not be before the start date.</p>}
-                </div>
-                <div className="selector-field academic-week-number-field">
-                  <label className="selector-label" htmlFor="planner-week">Week number</label>
-                  <input id="planner-week" type="number" min="1" max="53" value={weekNumber} onChange={(event) => setWeekNumber(event.target.value)} className="logistics-input" />
-                  <span className="selector-hint">Suggested from the start date; change it if your school counts weeks differently.</span>
-                </div>
-              </div>
-              <details className="academic-week-details">
-                <summary>
-                  <span>Term and class stream</span>
-                  {(term || classStream) && <small>{[term, classStream].filter(Boolean).join(' · ')}</small>}
-                </summary>
-                <div className="academic-week-details-fields">
-                  <div className="selector-field"><label className="selector-label" htmlFor="planner-term">Academic term (optional)</label><input id="planner-term" maxLength={80} value={term} onChange={(event) => setTerm(event.target.value)} className="logistics-input" placeholder="e.g. Term 1" /></div>
-                  <div className="selector-field"><label className="selector-label" htmlFor="planner-stream">Class / stream (optional)</label><input id="planner-stream" maxLength={80} value={classStream} onChange={(event) => setClassStream(event.target.value)} className="logistics-input" placeholder="e.g. Basic 5 Blue" /></div>
-                </div>
-              </details>
-            </div>
-            <div className="wizard-step-footer step-footer-split mt-4"><button type="button" className="btn-wizard-back" onClick={() => goToStep(2)}><ArrowLeft size={16} /><span>Back to class &amp; subject</span></button><button type="button" className="btn-wizard-next" disabled={!isStep3Valid || loadingTree} onClick={() => goToStep(4)}><span>Continue to topic</span><ArrowRight size={17} /></button></div>
-          </div>
-        )}
-
-        {/* -- STEP 4: CURRICULUM AREA ------------------------------- */}
         {activeStep === 4 && (
           <Step4TopicCascade
             selectedSubject={selectedSubject}
@@ -1566,119 +1361,6 @@ export default function CurriculumSelector({
             goToStep={goToStep}
           />
         )}
-        {activeStep === 4 && false && (
-          <div className="wizard-step-container topic-cascade-container">
-            <div className="topic-card-surface">
-              {/* Header row */}
-              <div className="topic-header-row">
-                <div className="topic-header-text">
-                  <h2 className="topic-main-title">Choose a topic</h2>
-                  <p className="topic-main-subtitle">Strand and sub-strand</p>
-                </div>
-                {(currentSubStrand || currentStrand) && (
-                  <div className="topic-selected-badge" aria-live="polite">
-                    {(currentSubStrand || currentStrand).code} selected
-                  </div>
-                )}
-              </div>
-
-              {/* 2-Column Grid */}
-              <div className="topic-two-columns">
-                {/* Column 1: Curriculum Strand */}
-                <div className="topic-column">
-                  <h3 className="topic-col-heading">1. Curriculum strand</h3>
-                  {loadingTree ? (
-                    <div className="topic-loading-box">
-                      <span className="topic-loading-spinner" />
-                      <span>Loading syllabus strands…</span>
-                    </div>
-                  ) : treeData?.strands?.length ? (
-                    <div className="topic-options-list" role="radiogroup" aria-label="Curriculum strand">
-                      {treeData.strands.map((strand) => {
-                        const isSelected = selectedStrandCode === strand.code;
-                        return (
-                          <button
-                            key={strand.code}
-                            type="button"
-                            className={`topic-card-item ${isSelected ? 'is-selected' : ''}`}
-                            onClick={() => handleStrandChange(strand.code)}
-                            role="radio"
-                            aria-checked={isSelected}
-                          >
-                            <div className="topic-card-info">
-                              <span className="topic-code-pill">{strand.code}</span>
-                              <span className="topic-title-text">{strand.name}</span>
-                            </div>
-                            {isSelected && (
-                              <div className="topic-check-circle" aria-hidden="true">
-                                <Check size={13} strokeWidth={3} />
-                              </div>
-                            )}
-                          </button>
-                        );
-                      })}
-                    </div>
-                  ) : (
-                    <p className="topic-muted-hint">Select a class and subject to load the available strands.</p>
-                  )}
-                </div>
-
-                {/* Column 2: Sub-strand */}
-                <div className="topic-column">
-                  <h3 className="topic-col-heading">2. Sub-strand</h3>
-                  {currentStrand?.sub_strands?.length ? (
-                    <>
-                      <div className="topic-options-list" role="radiogroup" aria-label="Sub-strand">
-                        {currentStrand.sub_strands.map((sub) => {
-                          const isSelected = selectedSubStrandCode === sub.code;
-                          const indicatorCount = sub.indicator_count ?? (
-                            sub.content_standards?.reduce((acc, cs) => acc + (cs.indicators?.length || 0), 0) ||
-                            sub.indicators?.length || 0
-                          );
-                          return (
-                            <button
-                              key={sub.code}
-                              type="button"
-                              className={`topic-card-item topic-card-item--substrand ${isSelected ? 'is-selected' : ''}`}
-                              onClick={() => handleSubStrandChange(sub.code)}
-                              role="radio"
-                              aria-checked={isSelected}
-                            >
-                              <div className="topic-card-info">
-                                <span className="topic-code-pill">{sub.code}</span>
-                                <div className="topic-title-stack">
-                                  <span className="topic-title-text">{sub.name}</span>
-                                  <span className="topic-indicator-count">
-                                    {indicatorCount > 0 ? `${indicatorCount} indicators` : '[n] indicators'}
-                                  </span>
-                                </div>
-                              </div>
-                              {isSelected && (
-                                <div className="topic-check-circle" aria-hidden="true">
-                                  <Check size={13} strokeWidth={3} />
-                                </div>
-                              )}
-                            </button>
-                          );
-                        })}
-                      </div>
-
-                      <div className="topic-dashed-hint">
-                        Next you will choose an indicator under{' '}
-                        <strong>{currentSubStrand?.code || currentStrand.code}</strong>.
-                        Change the strand above to see other sub-strands.
-                      </div>
-                    </>
-                  ) : (
-                    <p className="topic-muted-hint">Choose a strand on the left to see its sub-strands.</p>
-                  )}
-                </div>
-              </div>
-            </div>
-          </div>
-        )}
-
-        {/* -- STEP 5: INDICATORS FOR THE WEEK ----------------------- */}
         {activeStep === 5 && (
           <Step5Indicators
             docType={docType}
@@ -1712,218 +1394,6 @@ export default function CurriculumSelector({
             goToStep={goToStep}
           />
         )}
-        {activeStep === 5 && false && (
-          <div className="wizard-step-container">
-            <div className="step-section-heading">
-              <h2 className="step-section-title">
-                {docType === 'lesson_plan' ? 'Which NaCCA learning indicators are you teaching this week?' : 'Choose one NaCCA learning indicator'}
-              </h2>
-              <p className="step-section-desc">
-                {docType === 'lesson_plan'
-                  ? 'Choose the official NaCCA learning indicators you are responsible for teaching this week. Nothing is preselected; select only the indicators you want included. You can deduce and enter your performance indicators below, and review lesson objectives before final generation.'
-                  : docType === 'coverage_plan'
-                    ? 'Choose one NaCCA learning indicator. Coverage mode will create one complete lesson for each official exemplar.'
-                    : 'Choose one NaCCA learning indicator for learner-facing study notes.'}
-              </p>
-            </div>
-
-            <div className="compact-form-stack">
-              <div className="compact-field-card">
-                <div className="field-card-label-row">
-                  <div className="field-card-icon field-card-icon--purple">
-                    <Target size={18} />
-                  </div>
-                  <span className="field-card-title">
-                    {docType === 'lesson_plan'
-                      ? 'NaCCA learning indicators for this weekly plan'
-                      : docType === 'coverage_plan'
-                        ? 'Learning indicator for exemplar coverage'
-                        : 'Learning indicator for these learner notes'}
-                  </span>
-                  {selectedIndicatorCodes.length > 0 && hasEnteredPerformanceIndicators ? (
-                    <span className="field-card-pill field-card-pill--success">
-                      <Check size={12} strokeWidth={2.8} /> {selectedIndicatorCodes.length} {selectedIndicatorCodes.length === 1 ? 'indicator' : 'indicators'} ready
-                    </span>
-                  ) : selectedIndicatorCodes.length > 0 ? (
-                    <span className="field-card-pill field-card-pill--guidance">
-                      <Sparkles size={12} /> Add lesson objectives below
-                    </span>
-                  ) : (
-                    <span className="field-card-pill field-card-pill--neutral">
-                      Select indicators
-                    </span>
-                  )}
-                </div>
-
-                {docType === 'lesson_plan' && currentSubStrand && (
-                  <div className="weekly-indicator-actions">
-                    <span>Select up to 8 indicators for this weekly plan.</span>
-                    <div className="weekly-indicator-action-btns">
-                      {(currentSubStrand.content_standards || []).length > 1 && (
-                        <>
-                          <button
-                            type="button"
-                            className="btn-pill-action"
-                            onClick={handleExpandAllStandards}
-                            title="Expand all content standards"
-                          >
-                            <ChevronsDown size={13} />
-                            <span>Expand all</span>
-                          </button>
-                          <button
-                            type="button"
-                            className="btn-pill-action"
-                            onClick={handleCollapseAllStandards}
-                            title="Collapse all content standards"
-                          >
-                            <ChevronsUp size={13} />
-                            <span>Collapse all</span>
-                          </button>
-                        </>
-                      )}
-                      <button
-                        type="button"
-                        className="btn-pill-action"
-                        onClick={() => {
-                          const codes = (currentSubStrand.content_standards || [])
-                            .flatMap((standard) => standard.indicators || [])
-                            .map((indicator) => indicator.code);
-                          setSelectedIndicatorCodes(codes);
-                          setSelectedIndicatorCode(codes[0] || '');
-                          setCollapsedStandardCodes({});
-                          if (codes.length > 0) setPerformanceIndicatorsExpanded(true);
-                        }}
-                        title="Select all indicators"
-                      >
-                        <CheckSquare size={13} />
-                        <span>Select all</span>
-                      </button>
-                      <button
-                        type="button"
-                        className="btn-pill-action btn-pill-action--clear"
-                        onClick={() => {
-                          setSelectedIndicatorCodes([]);
-                          setSelectedIndicatorCode('');
-                          setTargetPerformanceIndicator('');
-                          setObjectiveApplied(false);
-                          setPerformanceIndicatorsExpanded(false);
-                        }}
-                        title="Clear all selections"
-                      >
-                        <RotateCcw size={12} />
-                        <span>Clear all</span>
-                      </button>
-                    </div>
-                  </div>
-                )}
-
-                <div className="weekly-indicator-content weekly-indicator-content--desktop">
-                  {currentSubStrand && (
-                    <p className="weekly-indicator-scope-note" aria-live="polite">
-                      Showing all {subStrandIndicatorCount} indicators across {currentSubStrand.content_standards?.length || 0} content standards in this sub-strand. The list is not filtered by week.
-                    </p>
-                  )}
-                  <div className="weekly-indicator-list">
-                    {indicatorGroups}
-                    {!currentSubStrand && (
-                      <p className="selector-hint">Choose a sub-strand first to see its indicators.</p>
-                    )}
-                    {currentSubStrand && subStrandIndicatorCount === 0 && (
-                      <p className="selector-hint">No indicators are recorded for this sub-strand in the loaded curriculum.</p>
-                    )}
-                  </div>
-                </div>
-                {currentSubStrand && (
-                  <div className="mobile-indicator-hierarchy">
-                    <div className="mobile-indicator-strand-label">
-                      <span>Strand</span>
-                      <strong>{currentStrand?.code} — {currentStrand?.name}</strong>
-                    </div>
-                    <section className="mobile-indicator-substrand">
-                      <button
-                        type="button"
-                        className="mobile-indicator-substrand-toggle"
-                        aria-expanded={mobileIndicatorsExpanded}
-                        aria-controls="mobile-selected-substrand-indicators"
-                        onClick={() => setMobileIndicatorsExpanded((expanded) => !expanded)}
-                      >
-                        <span className="mobile-strand-copy">
-                          <small>SUB-STRAND</small>
-                          <strong>{currentSubStrand.code} — {currentSubStrand.name}</strong>
-                        </span>
-                        <ChevronDown className={`mobile-strand-chevron${mobileIndicatorsExpanded ? ' is-open' : ''}`} size={17} aria-hidden="true" />
-                      </button>
-                      <div className="mobile-substrand-indicators" id="mobile-selected-substrand-indicators" hidden={!mobileIndicatorsExpanded}>
-                        <p className="weekly-indicator-scope-note" aria-live="polite">
-                          All {subStrandIndicatorCount} indicators for this sub-strand. The list is not filtered by week.
-                        </p>
-                        <div className="weekly-indicator-list">
-                          {indicatorGroups}
-                          {subStrandIndicatorCount === 0 && (
-                            <p className="selector-hint">No indicators are recorded for this sub-strand in the loaded curriculum.</p>
-                          )}
-                        </div>
-                      </div>
-                    </section>
-                  </div>
-                )}
-
-                {docType === 'lesson_plan' && selectedIndicatorCodes.length > 8 && (
-                  <p className="weekly-indicator-warning" role="alert">
-                    A weekly plan can include up to 8 indicators at a time. Unselect at least {selectedIndicatorCodes.length - 8}.
-                  </p>
-                )}
-                {docType !== 'lesson_plan' && selectedIndicatorCodes.length !== 1 && (
-                  <p className="weekly-indicator-warning" role="alert">
-                    {docType === 'coverage_plan'
-                      ? 'Full Indicator Coverage Plans cover one indicator. Select exactly one indicator to continue.'
-                      : 'Learner Notes cover one indicator. Select exactly one indicator to continue.'}
-                  </p>
-                )}
-
-                {/* Textbook Guidance Banner — shown once when indicators are selected */}
-                {selectedIndicatorCodes.length > 0 && (
-                  <div className="textbook-guidance-callout" style={{ marginTop: '14px' }}>
-                    <div className="textbook-callout-icon">
-                      <BookOpen size={20} />
-                    </div>
-                    <div className="textbook-callout-body">
-                      <strong>Use your favorite textbook(s) to deduce performance indicators (Compulsory)</strong>
-                      <p>
-                        At this point, you will need your favorite textbook(s) to see the various topics and deduce the performance indicators from there. Type them directly under each selected indicator above.
-                      </p>
-                      <p className="textbook-callout-hint">
-                        Format: State what learners can do by the end of each lesson (e.g. <em>"Learners can identify..."</em>, <em>"Learners can differentiate between..."</em>). One per line.
-                      </p>
-                    </div>
-                  </div>
-                )}
-              </div>
-            </div>
-
-            {/* Step 5 Footer */}
-            <div className="wizard-step-footer step-footer-split mt-4">
-              <button type="button" className="btn-wizard-back" onClick={() => goToStep(4)}>
-                <ArrowLeft size={16} />
-                <span>Back</span>
-              </button>
-              <button
-                type="button"
-                className="btn-wizard-next"
-                disabled={!isStep5Valid}
-                onClick={() => goToStep(isLearnerNotes ? 8 : 6)}
-                title={!isStep5Valid ? 'Select at least one indicator to continue' : ''}
-              >
-                <span>{isLearnerNotes ? 'Review Learner Notes' : 'Next: Teaching Time'}</span>
-                <ArrowRight size={17} />
-              </button>
-            </div>
-
-            
-          </div>
-        )}
-
-        {/* -- STEP 6: TEACHING TIME --------------------------------- */}
         {!isLearnerNotes && activeStep === 6 && (
           <Step6TeachingTime
             docType={docType}
@@ -1940,154 +1410,6 @@ export default function CurriculumSelector({
             SelectionList={SelectionList}
           />
         )}
-        {!isLearnerNotes && activeStep === 6 && false && (
-          <div className="wizard-step-container">
-            <div className="step-section-heading">
-              <h2 className="step-section-title">How many lessons, and when?</h2>
-              <p className="step-section-desc">Choose a lesson count and duration. Teaching days are optional.</p>
-            </div>
-
-            {/* Timing & Pacing Card */}
-            <div className="compact-field-card weekly-pacing-card mt-3">
-              <div className="selector-grid weekly-pacing-grid">
-                {docType === 'learner_notes' ? (
-                  <div className="selector-field weekly-pacing-panel">
-                    <span className="selector-label">
-                      Learner note scope
-                    </span>
-                    <SelectionList
-                      id="planner-lesson-scheme"
-                      ariaLabel="Learner note scope"
-                      value={`${lessonNumber}/${totalLessons}`}
-                      options={dynamicLessonOptions.map((option) => ({
-                        value: option.value,
-                        label: option.label,
-                      }))}
-                      onChange={(val) => {
-                        const matched = dynamicLessonOptions.find((option) => option.value === val);
-                        if (matched) {
-                          setLessonNumber(matched.lessonNumber);
-                          setTotalLessons(matched.totalLessons);
-                          setExemplarScope(matched.exemplarScope || 'single');
-                        }
-                      }}
-                    />
-                    {selectedLessonOption && (
-                      <p className="curriculum-selection-detail" aria-live="polite">
-                        {selectedLessonOption.label}
-                      </p>
-                    )}
-                  </div>
-                ) : docType === 'lesson_plan' ? (
-                  <div className="weekly-planning-options weekly-pacing-panel">
-                    <span className="selector-label">Number of lessons this week</span>
-                    <SelectionList
-                      id="planner-lesson-count-mode"
-                      ariaLabel="How to choose the number of lessons"
-                      value={lessonCountMode}
-                      onChange={setLessonCountMode}
-                      options={[
-                        { value: 'ai_decide', label: 'Let the planner decide' },
-                        { value: 'teacher_selected', label: 'Choose lesson count' },
-                      ]}
-                      className="wizard-choice-list--compact"
-                    />
-                    {lessonCountMode === 'teacher_selected' && (
-                      <div className="selector-field">
-                        <span className="selector-label">Lesson count</span>
-                        <SelectionList
-                          id="planner-requested-lessons"
-                          ariaLabel="Lesson count"
-                          value={requestedLessonCount}
-                          onChange={setRequestedLessonCount}
-                          options={[1, 2, 3, 4, 5].map((count) => ({
-                            value: count,
-                            label: `${count} ${count === 1 ? 'lesson' : 'lessons'}`,
-                          }))}
-                          className="wizard-choice-list--inline"
-                        />
-                      </div>
-                    )}
-                    <fieldset className="teaching-days-fieldset">
-                      <legend>Teaching days (optional)</legend>
-                      <div className="teaching-days-options">
-                        {['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'].map((day) => (
-                          <label key={day}>
-                            <input
-                              type="checkbox"
-                              checked={teachingDays.includes(day)}
-                              onChange={() => setTeachingDays((current) => (
-                                current.includes(day)
-                                  ? current.filter((selected) => selected !== day)
-                                  : [...current, day]
-                              ))}
-                            />
-                            {day}
-                          </label>
-                        ))}
-                      </div>
-                    </fieldset>
-                    {teachingDays.length > 0 && lessonCountMode === 'teacher_selected' &&
-                      teachingDays.length !== Number(requestedLessonCount) && (
-                        <p className="weekly-indicator-warning" role="alert">
-                          Choose exactly {requestedLessonCount} teaching days or clear the day selection.
-                        </p>
-                      )}
-                    {teachingDays.length > 0 && lessonCountMode === 'ai_decide' && (
-                      <p className="selector-hint">Using {teachingDays.length} lessons from the selected days.</p>
-                    )}
-                  </div>
-                ) : (
-                  <p className="weekly-plan-pacing-hint weekly-pacing-panel">
-                    One lesson per official exemplar.
-                  </p>
-                )}
-
-                <div className="selector-field weekly-pacing-panel weekly-pacing-duration">
-                  <label className="selector-label" htmlFor="planner-duration">
-                    Available minutes per lesson
-                  </label>
-                  <input
-                    id="planner-duration"
-                    type="number"
-                    step="5"
-                    min="30"
-                    max="120"
-                    value={durationMinutes}
-                    onChange={(e) => setDurationMinutes(e.target.value)}
-                    className="logistics-input"
-                  />
-                  {docType === 'learner_notes' && exemplarScope === 'all' && (
-                    <p className="selector-hint">
-                      Minutes for EACH exemplar lesson &mdash; total document will run to{' '}
-                      {(currentIndicator?.exemplars?.length || 0) * (Number(durationMinutes) || 60)} mins.
-                    </p>
-                  )}
-                </div>
-
-              </div>
-            </div>
-
-            {/* Step 5 Footer */}
-            <div className="wizard-step-footer step-footer-split mt-4">
-              <button type="button" className="btn-wizard-back" onClick={() => goToStep(5)}>
-                <ArrowLeft size={16} />
-                <span>Back to Indicators</span>
-              </button>
-              <button
-                type="button"
-                className="btn-wizard-next"
-                disabled={!isStep6Valid}
-                onClick={() => goToStep(7)}
-              >
-                <span>Next: Class details</span>
-                <ArrowRight size={17} />
-              </button>
-            </div>
-          </div>
-        )}
-
-        {/* -- STEP 7: CLASS DETAILS ---------------------------------- */}
         {!isLearnerNotes && activeStep === 7 && (
           <Step7ClassDetails
             classSize={classSize}
@@ -2099,123 +1421,6 @@ export default function CurriculumSelector({
             goToStep={goToStep}
           />
         )}
-        {!isLearnerNotes && activeStep === 7 && false && (
-          <div className="wizard-step-container">
-            <div className="step-section-heading">
-              <h2 className="step-section-title">Tell us about your class</h2>
-              <p className="step-section-desc">Set the class size and add any teaching support the plan should account for.</p>
-            </div>
-
-            <div className="compact-field-card weekly-class-guidance-card">
-              <div className="field-card-label-row">
-                <div className="field-card-icon field-card-icon--blue"><Users size={18} /></div>
-                <span className="field-card-title">Class details</span>
-                {isStep7Valid ? (
-                  <span className="field-card-pill field-card-pill--success">
-                    <Check size={12} strokeWidth={2.8} /> {classSize} learners
-                  </span>
-                ) : (
-                  <span className="field-card-pill field-card-pill--red">
-                    <AlertCircle size={12} strokeWidth={2.4} /> * Required
-                  </span>
-                )}
-              </div>
-
-              <div className="selector-grid mb-3">
-                <div className="selector-field">
-                  <label className="selector-label" htmlFor="planner-class-size">Number of learners</label>
-                  <div className="touch-stepper-wrap">
-                    <button
-                      type="button"
-                      className="touch-stepper-btn"
-                      onClick={() => setClassSize((prev) => Math.max(5, Number(prev) - 1))}
-                      aria-label="Decrease class size"
-                    >
-                      &minus;
-                    </button>
-                    <input
-                      ref={classSizeInputRef}
-                      id="planner-class-size"
-                      type="number"
-                      min="5"
-                      max="100"
-                      value={classSize}
-                      onChange={(e) => setClassSize(e.target.value)}
-                      className="logistics-input touch-stepper-input"
-                    />
-                    <button
-                      type="button"
-                      className="touch-stepper-btn"
-                      onClick={() => setClassSize((prev) => Math.min(100, Number(prev) + 1))}
-                      aria-label="Increase class size"
-                    >
-                      +
-                    </button>
-                  </div>
-                  <p className="selector-hint">Enter a number from 5 to 100.</p>
-                </div>
-              </div>
-
-              <label className="selector-label" htmlFor="planner-teacher-notes">Optional teaching guidance</label>
-              <textarea
-                id="planner-teacher-notes"
-                rows={3}
-                placeholder="Add a focus, learner support need, or practical approach..."
-                value={teacherNotes}
-                onChange={(e) => setTeacherNotes(e.target.value)}
-                className="logistics-input"
-                style={{ width: '100%', resize: 'vertical' }}
-              />
-
-              <details className="weekly-review-guidance">
-                <summary>Quick suggestions</summary>
-                <div className="exemplar-chips-row mt-2">
-                  <div className="chips-list">
-                    {[
-                      'Focus on slow learners',
-                      'Hands-on group activities',
-                      'Outdoor discovery & real specimens',
-                      'Use improvised local materials',
-                      'STEM inquiry method'
-                    ].map((chip, idx) => (
-                      <button
-                        key={idx}
-                        type="button"
-                        className="exemplar-chip"
-                        onClick={() => {
-                          if (!teacherNotes.includes(chip)) {
-                            setTeacherNotes(prev => prev ? `${prev}, ${chip}` : chip);
-                          }
-                        }}
-                      >
-                        <Sparkles size={11} />
-                        <span>{chip}</span>
-                      </button>
-                    ))}
-                  </div>
-                </div>
-              </details>
-            </div>
-
-            <div className="wizard-step-footer step-footer-split mt-4">
-              <button type="button" className="btn-wizard-back" onClick={() => goToStep(6)}>
-                <ArrowLeft size={16} />
-                <span>Back to Teaching Time</span>
-              </button>
-              <button
-                type="button"
-                className="btn-wizard-next"
-                disabled={!isStep7Valid}
-                onClick={() => goToStep(8)}
-              >
-                <span>Review plan</span>
-                <ArrowRight size={17} />
-              </button>
-            </div>
-          </div>
-        )}
-
-        {/* -- STEP 8: REVIEW & GENERATE ------------------------------ */}
         {activeStep === 8 && (
           <Step8ReviewGenerate
             isLearnerNotes={isLearnerNotes}
@@ -2247,280 +1452,4 @@ export default function CurriculumSelector({
             performanceIndicatorRateLimited={performanceIndicatorRateLimited}
             generationProgress={generationProgress}
           />
-        )}
-        {activeStep === 8 && false && (
-          <div className="wizard-step-container">
-            <div className="step-section-heading">
-              <h2 className="step-section-title">
-                {docType === 'lesson_plan'
-                  ? 'Review your weekly plan setup'
-                  : docType === 'coverage_plan'
-                    ? (isIndicatorBasedLesson ? 'Review your indicator-based lesson setup' : 'Review your coverage plan setup')
-                    : 'Review your learner notes setup'}
-              </h2>
-              <p className="step-section-desc">
-                {docType === 'lesson_plan'
-                  ? 'Check your setup, then review the objectives before lessons are generated.'
-                  : docType === 'coverage_plan'
-                    ? (isIndicatorBasedLesson
-                      ? 'Review your approved performance indicators; this lesson will be grounded in the NaCCA indicator because no official exemplars are listed.'
-                      : 'Check your setup, then review the objectives before the exemplar lessons are generated.')
-                    : 'Check your selected curriculum indicator and approved performance indicators before generating notes.'}
-              </p>
-            </div>
-
-            {/* Error / Retry Banner */}
-            {generateError && (
-              <div className="wizard-retry-banner" role="alert">
-                <AlertCircle className="retry-banner-icon" size={24} />
-                <div className="retry-banner-text">
-                  <h4 className="retry-banner-title">Generation Paused</h4>
-                  <p className="retry-banner-desc">
-                    {generateError}. Your configuration and completed {isLearnerNotes ? 'notes setup' : 'generation steps'} are saved. Retry to continue.
-                  </p>
-                </div>
-                <button
-                  type="button"
-                  className="btn-retry-now"
-                  onClick={handleSubmit}
-                  disabled={isGenerating || rateLimitBlocked || performanceIndicatorRateLimited}
-                >
-                  <RefreshCw className={isGenerating ? 'spin-icon' : ''} size={16} />
-                  <span>{isGenerating ? 'Continuing...' : 'Continue Generation'}</span>
-                </button>
-              </div>
-            )}
-            {isGenerating && generationProgress && (
-              <p className="selector-pacing-note" role="status" aria-live="polite">
-                {generationProgress.label}
-                {generationProgress.total
-                  ? ` — ${generationProgress.completed} of ${generationProgress.total} lessons complete.`
-                  : '...'}
-              </p>
-            )}
-
-            <div className="compact-field-card weekly-final-review-card">
-              <div className="field-card-label-row">
-                <div className="field-card-icon field-card-icon--purple">
-                  <CheckCircle2 size={18} />
-                </div>
-                <span className="field-card-title">Plan summary</span>
-              </div>
-              <dl className="weekly-final-review-grid">
-                <div>
-                  <dt>Plan type</dt>
-                  <dd>{docType === 'lesson_plan'
-                    ? 'Weekly lesson plan'
-                    : docType === 'coverage_plan'
-                      ? (isIndicatorBasedLesson ? 'Indicator-based lesson' : 'Exemplar coverage plan')
-                      : 'Learner notes'}</dd>
-                </div>
-                <div>
-                  <dt>Class and subject</dt>
-                  <dd>{selectedLevel} — {selectedSubject}</dd>
-                </div>
-                {!isLearnerNotes && <div>
-                  <dt>Week</dt>
-                  <dd>
-                    {term ? `${term}, ` : ''}Week {weekNumber}
-                    {classStream ? ` — ${classStream}` : ''}
-                    {dateRangeStart && dateRangeEnd
-                      ? ` (${dateRangeStart} to ${dateRangeEnd})`
-                      : ''}
-                  </dd>
-                </div>}
-                <div className="weekly-final-review-curriculum">
-                  <dt>Curriculum area</dt>
-                  <dd>
-                    {currentStrand?.name || 'No strand selected'}
-                    {currentSubStrand ? ` — ${currentSubStrand.name}` : ''}
-                  </dd>
-                </div>
-                <div className="weekly-final-review-indicators">
-                  <dt>NaCCA indicators</dt>
-                  <dd>
-                    {selectedIndicators.length
-                      ? (
-                        <details className="weekly-review-disclosure">
-                          <summary>{selectedIndicators.length} selected · View descriptions</summary>
-                          <ul>
-                            {selectedIndicators.map((indicator) => (
-                              <li key={indicator.code}>
-                                <strong>{indicator.code}:</strong> {indicator.description}
-                              </li>
-                            ))}
-                          </ul>
-                        </details>
-                      )
-                      : 'No indicators selected'}
-                  </dd>
-                </div>
-                {(requiresPerformanceIndicators || Boolean(targetPerformanceIndicator.trim())) && (
-                  <div className="weekly-final-review-indicators">
-                    <dt>Performance indicators</dt>
-                    <dd>
-                      <ul>
-                        {targetPerformanceIndicator
-                          .split('\n')
-                          .map((item) => item.trim())
-                          .filter(Boolean)
-                          .map((item, index) => <li key={`${index}-${item}`}>{item}</li>)}
-                      </ul>
-                    </dd>
-                  </div>
-                )}
-                {!isLearnerNotes && <div className="weekly-final-review-teaching-time">
-                  <dt>Teaching time</dt>
-                  <dd>
-                    <span>{durationMinutes} minutes per lesson</span>
-                    {docType === 'lesson_plan' && (
-                      <span className="weekly-final-review-detail">
-                        {lessonCountMode === 'ai_decide'
-                          ? teachingDays.length
-                            ? `${teachingDays.length} ${teachingDays.length === 1 ? 'lesson' : 'lessons'}`
-                            : 'AI chooses 1–5 lessons'
-                          : `${requestedLessonCount} ${Number(requestedLessonCount) === 1 ? 'lesson' : 'lessons'}`}
-                        {teachingDays.length ? ` · ${teachingDays.join(', ')}` : ''}
-                      </span>
-                    )}
-                  </dd>
-                </div>}
-                {!isLearnerNotes && <div className="weekly-final-review-class-size">
-                  <dt>Number of learners</dt>
-                  <dd>{classSize}</dd>
-                </div>}
-              </dl>
-              <div className="weekly-final-review-actions" aria-label="Edit plan setup">
-                <button type="button" className="weekly-final-review-edit" onClick={() => goToStep(2)}>
-                  Edit class &amp; subject
-                </button>
-                {!isLearnerNotes && <button type="button" className="weekly-final-review-edit" onClick={() => goToStep(3)}>
-                  Edit academic week
-                </button>}
-                <button type="button" className="weekly-final-review-edit" onClick={() => goToStep(4)}>
-                  Edit topic
-                </button>
-                {selectedIndicatorCodes.length > 0 && selectedIndicatorCodes.length <= 8 && (
-                  <button type="button" className="weekly-final-review-edit" onClick={() => goToStep(5)}>
-                    Edit indicators
-                  </button>
-                )}
-                {!isLearnerNotes && <button type="button" className="weekly-final-review-edit" onClick={() => goToStep(6)}>
-                  Edit teaching time
-                </button>}
-                {!isLearnerNotes && <button type="button" className="weekly-final-review-edit" onClick={() => goToStep(7)}>
-                  Edit class details
-                </button>}
-              </div>
-            </div>
-
-            {isLearnerNotes && (
-              <div className="compact-field-card weekly-class-guidance-card">
-                <div className="field-card-label-row">
-                  <div className="field-card-icon field-card-icon--purple"><FileText size={18} /></div>
-                  <span className="field-card-title">Optional focus for the notes</span>
-                </div>
-                <p className="selector-hint">Add a local example, emphasis, or vocabulary preference. The NaCCA indicator remains the curriculum scope.</p>
-                <textarea
-                  className="logistics-input"
-                  value={teacherNotes}
-                  onChange={(event) => setTeacherNotes(event.target.value)}
-                  rows={3}
-                  maxLength={1200}
-                  placeholder="For example: use familiar examples from our community."
-                  aria-label="Optional focus for learner notes"
-                />
-              </div>
-            )}
-
-            {/* Review footer – Generate */}
-            <div className="wizard-step-footer step-footer-split mt-4">
-              <button
-                type="button"
-                className="btn-wizard-back"
-                onClick={() => goToStep(isLearnerNotes ? 5 : 7)}
-              >
-                <ArrowLeft size={16} />
-                <span>{isLearnerNotes ? 'Back to Indicators' : 'Back to Class Details'}</span>
-              </button>
-
-              {generateError ? (
-                <button
-                  type="button"
-                  className="btn-wizard-next btn-wizard-retry"
-                  disabled={!isAllValid || isGenerating || rateLimitBlocked || performanceIndicatorRateLimited}
-                  onClick={handleSubmit}
-                >
-                  <RefreshCw className={isGenerating ? 'spin-icon' : ''} size={17} />
-                  <span>{isGenerating ? 'Retrying...' : 'Retry Generation'}</span>
-                </button>
-              ) : (
-                <button
-                  type="button"
-                  className="btn-wizard-next btn-generate-primary"
-                  disabled={!isAllValid || isGenerating || rateLimitBlocked || performanceIndicatorRateLimited}
-                  onClick={handleSubmit}
-                >
-                  {isGenerating ? (
-                    <>
-                      <RefreshCw className="spin-icon" size={17} />
-                      <span>{isLearnerNotes ? 'Generating Learner Notes...' : 'Synthesizing Plan...'}</span>
-                    </>
-                  ) : (
-                    <>
-                      <Sparkles size={17} />
-                      <span>
-                        {isGenerating ? 'Generating...' : docType === 'lesson_plan'
-                          ? 'Generate Weekly Lesson Plan'
-                          : docType === 'coverage_plan'
-                            ? 'Generate Full Coverage Plan'
-                            : 'Generate Learner Notes'}
-                      </span>
-                    </>
-                  )}
-                </button>
-              )}
-            </div>
-          </div>
-        )}
-      </div>
-      <WizardNavigationDock
-        progressStepIndex={progressStepIndex}
-        visibleSteps={visibleSteps}
-        activeStep={activeStep}
-        canGoToStep={canGoToStep}
-        goToStep={goToStep}
-        isGenerating={isGenerating}
-        isLearnerNotes={isLearnerNotes}
-        handleResetForm={handleResetForm}
-        isDraftingPerformanceIndicators={isDraftingPerformanceIndicators}
-        validByStep={validByStep}
-        loadingTree={loadingTree}
-        docType={docType}
-        generateError={generateError}
-        handleSubmit={handleSubmit}
-        isAllValid={isAllValid}
-        rateLimitBlocked={rateLimitBlocked}
-        performanceIndicatorRateLimited={performanceIndicatorRateLimited}
-        stepCompleted={stepCompleted}
-      />
-    
-      {/* Netlify-style bottom error bar */}
-      <NetlifyErrorBar
-        error={generateError || treeError || performanceIndicatorError}
-        onDismiss={() => {
-          if (generateError && onClearError) onClearError();
-          if (treeError) setTreeError(null);
-          if (performanceIndicatorError) setPerformanceIndicatorError('');
-        }}
-        onRetry={
-          generateError && onRetry
-            ? onRetry
-            : treeError && selectedSubject && selectedLevel
-              ? () => loadTree(selectedSubject, selectedLevel)
-              : null
-        }
-      />
-</div>
-  );
-}
+        )}

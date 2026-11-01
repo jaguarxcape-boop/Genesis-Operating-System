@@ -9,7 +9,7 @@
   right: 0;
   width: 100%;
   z-index: 50;
-  margin-top: 28px;
+  margin-top: 16px;
   padding: 12px 20px;
   background: var(--color-surface, #ffffff);
   border: 1px solid var(--border-color, #e2e8f0);
@@ -262,7 +262,7 @@
   }
   .learner-plan-wizard .wizard-navigation-dock {
     position: sticky;
-    bottom: calc(66px + env(safe-area-inset-bottom, 0px));
+    bottom: 0;
     left: 0;
     right: 0;
     width: calc(100% - 12px);

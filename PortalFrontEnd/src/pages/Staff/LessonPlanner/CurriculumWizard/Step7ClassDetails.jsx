@@ -17,10 +17,7 @@ export default function Step7ClassDetails({
 
   return (
     <div className="wizard-step-container">
-      <div className="step-section-heading">
-        <h2 className="step-section-title">Tell us about your class</h2>
-        <p className="step-section-desc">Set the class size and add any teaching support the plan should account for.</p>
-      </div>
+     
 
       <div className="compact-field-card weekly-class-guidance-card">
         <div className="field-card-label-row">
