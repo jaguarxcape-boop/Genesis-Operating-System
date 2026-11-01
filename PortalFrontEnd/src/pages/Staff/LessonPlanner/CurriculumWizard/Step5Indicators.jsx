@@ -50,7 +50,7 @@ export default function Step5Indicators(props) {
       }
     };
     window.addEventListener('keydown', handleKeyDown);
-    const mobileViewport = window.matchMedia('(max-width: 560px)');
+    const mobileViewport = window.matchMedia('(max-width: 768px)');
     const handleViewportChange = (event) => {
       if (!event.matches) setActiveStandardCode('');
     };

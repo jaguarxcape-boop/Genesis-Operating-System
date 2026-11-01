@@ -43,6 +43,37 @@ const DRAFT_STORAGE_KEY = 'genesis_learner_plan_draft';
 const WEEK_PREFERENCES_STORAGE_KEY = 'genesis_lesson_week_preferences';
 const WIZARD_STEP_VERSION = 4;
 
+function SelectionList({ id, options, value, onChange, ariaLabel, className = '' }) {
+  return (
+    <div id={id} className={`wizard-choice-list ${className}`} role="group" aria-label={ariaLabel}>
+      {options.map((option) => {
+        const selected = value === option.value;
+        return (
+          <button
+            key={option.value}
+            id={`${id}-${String(option.value).replace(/[^a-zA-Z0-9_-]/g, '-')}`}
+            type="button"
+            className={`wizard-choice-option${selected ? ' is-selected' : ''}`}
+            aria-pressed={selected}
+            onClick={() => {
+              playSound('select');
+              onChange(option.value);
+            }}
+          >
+            <span className="wizard-choice-option-copy">
+              <span className="wizard-choice-option-label">{option.label}</span>
+              {option.description && (
+                <span className="wizard-choice-option-description">{option.description}</span>
+              )}
+            </span>
+            {selected && <Check size={17} aria-hidden="true" />}
+          </button>
+        );
+      })}
+    </div>
+  );
+}
+
 const formatDateInput = (date) => {
   const year = date.getFullYear();
   const month = String(date.getMonth() + 1).padStart(2, '0');

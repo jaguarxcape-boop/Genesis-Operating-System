@@ -973,7 +973,7 @@
   flex-shrink: 0;
 }
 
-@media (max-width: 560px) {
+@media (max-width: 768px) {
   .mobile-indicator-context {
     display: flex;
     justify-content: space-between;
