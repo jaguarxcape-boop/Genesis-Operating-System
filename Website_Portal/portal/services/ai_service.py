@@ -116,7 +116,7 @@ class AIService:
 	OPENROUTER_URL = 'https://openrouter.ai/api/v1/chat/completions'
 	DEFAULT_GROQ_MODEL = 'openai/gpt-oss-20b'
 	DEFAULT_OPENROUTER_MODEL = 'openai/gpt-oss-20b'
-	DEFAULT_TIMEOUT = 90
+	DEFAULT_TIMEOUT = 60
 	RATE_LIMIT_WAIT_RE = re.compile(
 		r'(?:please\s+)?try again in\s+([0-9]+(?:\.[0-9]+)?)\s*(?:s|sec(?:onds?)?)\b',
 		re.IGNORECASE,
@@ -129,7 +129,7 @@ class AIService:
 	# worker timeouts. A failed walk can then use the caller's offline fallback.
 	GENERATION_BUDGET = max(
 		5.0,
-		min(_env_seconds('AI_GENERATION_BUDGET_SECONDS', 150.0), 150.0),
+		min(_env_seconds('AI_GENERATION_BUDGET_SECONDS', 80.0), 90.0),
 	)
 	# Verified callable for the GenesisOS NVIDIA account. The previous default
 	# (llama-3.1-nemotron-ultra-253b-v1) is listed in /v1/models but 404s, and
@@ -455,6 +455,16 @@ class AIService:
 					f'; retry after {retry_after_seconds:g}s' if retry_after_seconds else '',
 					detail,
 				)
+				if attempt < max_retries and (
+					deadline is None or time.monotonic() < deadline
+				):
+					logger.warning(
+						"%s attempt %s/%s was rate limited. Retrying in %ss...",
+						label, attempt, max_retries, backoff_seconds,
+					)
+					time.sleep(cls._backoff_for(backoff_seconds, deadline))
+					backoff_seconds *= 2
+					continue
 				raise AIProviderRateLimitError(
 					f"{label} returned 429: {detail}",
 					retry_after_seconds=retry_after_seconds,
@@ -650,4 +660,3 @@ class AIService:
 				pass
 
 		return None
-
