@@ -1,7 +1,11 @@
 import React from 'react';
 
-const GenesisLogo = ({ width = "auto", height = "64px", className = "", theme = "dark" }) => {
+const GenesisLogo = ({ width, height = "64px", className = "", theme = "dark" }) => {
     const isLight = theme === 'light';
+    const resolvedWidth = width && width !== "auto" ? width : height && height !== "auto"
+        ? `${Math.round((250 / 70) * parseFloat(height))}px`
+        : "250px";
+    const resolvedHeight = height && height !== "auto" ? height : "70px";
     
     // Theme colors
     const pillFill = isLight ? "#ffffff" : "#111827";
@@ -11,8 +15,8 @@ const GenesisLogo = ({ width = "auto", height = "64px", className = "", theme = 
 
     return (
         <svg 
-            width={width} 
-            height={height} 
+            width={resolvedWidth}
+            height={resolvedHeight}
             viewBox="0 0 250 70" 
             fill="none" 
             xmlns="http://www.w3.org/2000/svg"

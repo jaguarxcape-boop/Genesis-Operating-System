@@ -18,6 +18,7 @@ import {
   ArrowRight,
   ArrowLeft,
   RotateCcw,
+  Plus,
   GraduationCap,
   CalendarDays,
 } from 'lucide-react';
