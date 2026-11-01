@@ -603,7 +603,7 @@
 @media (max-width: 899px) {
   .experience-types-grid { grid-template-columns: 1fr; }
   .experience-type-card { min-height: 232px; }
-  .wizard-main { padding-bottom: calc(190px + env(safe-area-inset-bottom, 0px)); }
+  .wizard-main { padding-bottom: 0; }
 }
 
 @media (max-width: 560px) {
@@ -631,7 +631,7 @@
   }
 
   .wizard-main {
-    padding-bottom: calc(230px + env(safe-area-inset-bottom, 0px));
+    padding-bottom: 0;
   }
 }
 

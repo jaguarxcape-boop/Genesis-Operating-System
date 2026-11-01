@@ -229,7 +229,7 @@
     display: grid;
     grid-template-columns: minmax(0, 1fr);
     width: 100%;
-    gap: 8px;
+    gap: 4px;
   }
 
   .learner-plan-wizard .nav-dock-center {

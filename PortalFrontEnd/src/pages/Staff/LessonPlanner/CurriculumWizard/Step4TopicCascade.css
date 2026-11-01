@@ -330,3 +330,57 @@
     font-size: 0.74rem;
   }
 }
+
+@media (max-width: 360px) {
+  .topic-header-row,
+  .topic-two-columns {
+    gap: 6px;
+  }
+
+  .topic-card-surface {
+    padding: 10px 8px;
+  }
+
+  .topic-main-title {
+    font-size: 1rem;
+  }
+
+  .topic-main-subtitle,
+  .topic-col-heading {
+    font-size: 0.68rem;
+  }
+
+  .topic-selected-badge {
+    padding: 3px 7px;
+    font-size: 0.62rem;
+  }
+
+  .topic-card-item {
+    min-height: 44px;
+    padding: 7px 8px;
+  }
+
+  .topic-code-pill {
+    padding: 2px 5px;
+    font-size: 0.58rem;
+  }
+
+  .topic-title-text {
+    font-size: 0.72rem;
+  }
+
+  .topic-indicator-count,
+  .topic-mobile-selected-strand strong,
+  .topic-mobile-selected-strand button {
+    font-size: 0.62rem;
+  }
+
+  .topic-mobile-selected-strand {
+    padding: 5px 7px;
+  }
+
+  .topic-mobile-selected-strand button {
+    min-height: 44px;
+    padding-inline: 5px;
+  }
+}

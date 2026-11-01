@@ -40,19 +40,6 @@ export default function Step4TopicCascade({
   return (
     <div className="wizard-step-container topic-cascade-container">
       <div className={`topic-card-surface ${selectedStrandCode && !mobileStrandsExpanded ? 'is-mobile-strand-selected' : ''}`}>
-        {/* Header row */}
-        <div className="topic-header-row">
-          <div className="topic-header-text">
-            <h2 className="topic-main-title">Choose a topic</h2>
-            <p className="topic-main-subtitle">Strand and sub-strand</p>
-          </div>
-          {selectedCodeBadge && (
-            <div className="topic-selected-badge" aria-live="polite">
-              {selectedCodeBadge} selected
-            </div>
-          )}
-        </div>
-
         {/* 2-Column Grid */}
         <div className="topic-two-columns">
           {/* Column 1: Curriculum Strand */}

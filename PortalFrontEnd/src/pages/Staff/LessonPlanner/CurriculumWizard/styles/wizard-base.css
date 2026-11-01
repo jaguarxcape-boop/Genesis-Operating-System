@@ -26,8 +26,14 @@
 
 @media (max-width: 560px) {
   .learner-plan-wizard {
-    gap: 12px;
-    padding-bottom: calc(176px + env(safe-area-inset-bottom, 0px));
+    gap: 0;
+    padding-top: 8px;
+    padding-bottom: 0;
+  }
+
+  .learner-plan-wizard .wizard-main {
+    gap: 6px;
+    padding-bottom: 0;
   }
 }
 

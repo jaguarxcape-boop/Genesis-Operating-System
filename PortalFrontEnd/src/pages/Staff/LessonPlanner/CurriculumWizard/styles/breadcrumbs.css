@@ -150,29 +150,51 @@
 
 @media (max-width: 480px) {
   .wizard-breadcrumbs {
-    gap: 4px;
-    padding-bottom: 8px;
+    gap: 2px;
+    padding-bottom: 5px;
   }
 
   .breadcrumb-btn,
   .breadcrumb-segment,
   .breadcrumb-segment--active {
-    font-size: 0.78rem;
-    padding: 3px 4px;
-    min-height: 32px;
+    font-size: 0.68rem;
+    padding: 2px 3px;
+    min-height: 26px;
   }
 
   .breadcrumb-text {
-    max-width: 90px;
+    max-width: 72px;
   }
 
   .breadcrumb-segment--active .breadcrumb-text {
-    max-width: 120px;
+    max-width: 96px;
   }
 
   .breadcrumb-separator {
-    font-size: 0.78rem;
+    font-size: 0.68rem;
     margin: 0;
   }
 }
 
+@media (max-width: 360px) {
+  .wizard-breadcrumbs {
+    gap: 1px;
+    padding-bottom: 3px;
+  }
+
+  .breadcrumb-btn,
+  .breadcrumb-segment,
+  .breadcrumb-segment--active {
+    font-size: 0.62rem;
+    padding: 1px 2px;
+    min-height: 22px;
+  }
+
+  .breadcrumb-text {
+    max-width: 62px;
+  }
+
+  .breadcrumb-segment--active .breadcrumb-text {
+    max-width: 82px;
+  }
+}
