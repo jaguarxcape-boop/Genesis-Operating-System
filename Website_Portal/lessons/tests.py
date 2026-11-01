@@ -36,6 +36,7 @@ from .models import (
 from .outcomes import (
     normalize_lesson_performance_indicator,
     normalize_lesson_performance_indicators,
+    validate_performance_indicators_against_context,
 )
 from .pedagogy import (
     DOMAIN_GENERAL,
@@ -75,6 +76,59 @@ TEST_HOST = f'{TEST_SUBDOMAIN}.genesisengine.org'
 
 
 class LessonPerformanceIndicatorTests(SimpleTestCase):
+    def test_indicator_preparation_bypasses_lesson_plan_indicator_guard(self):
+        from .views.ai_plan import AILessonPlanView
+
+        self.assertTrue(AILessonPlanView._is_performance_indicator_request({
+            'mode': 'lesson_plan',
+            'prepare_performance_indicators': True,
+        }))
+        self.assertTrue(AILessonPlanView._is_performance_indicator_request({
+            'suggest_performance_indicators': True,
+        }))
+        self.assertFalse(AILessonPlanView._is_performance_indicator_request({
+            'mode': 'lesson_plan',
+        }))
+
+    def test_accepts_match_as_an_observable_action(self):
+        self.assertEqual(
+            normalize_lesson_performance_indicator(
+                'Learners can match festivals to the communities that celebrate them.'
+            ),
+            'Learners can match festivals to the communities that celebrate them.',
+        )
+
+    def test_rejects_cultural_relationship_not_present_in_context(self):
+        accepted, rejected = validate_performance_indicators_against_context(
+            [
+                'Learners can identify the Aboakyir festival.',
+                'Learners can identify the Aboakyir festival and the Ewe people who celebrate it.',
+            ],
+            'Official Exemplar: Learners identify Aboakyir as an example festival in Ghana.',
+        )
+        self.assertEqual(
+            accepted,
+            ['Learners can identify the Aboakyir festival.'],
+        )
+        self.assertEqual(rejected[0]['unsupported_names'], ['Ewe'])
+
+    def test_valid_context_names_are_not_rejected_as_non_english_words(self):
+        accepted, rejected = validate_performance_indicators_against_context(
+            [
+                'Learners can identify Homowo, Damba, Kundum, and Akwasidae.',
+                'Learners can name the festival Damba.',
+            ],
+            'Official Exemplar: Learners mention Homowo, Hogbetsotso, Damba, Kundum, Aboakyir, and Akwasidae.',
+        )
+        self.assertEqual(rejected, [])
+        self.assertEqual(
+            accepted,
+            [
+                'Learners can identify Homowo, Damba, Kundum, and Akwasidae.',
+                'Learners can name the festival Damba.',
+            ],
+        )
+
     def test_normalizes_common_learner_outcome_phrasing(self):
         self.assertEqual(
             normalize_lesson_performance_indicator(

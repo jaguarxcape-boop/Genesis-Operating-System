@@ -29,6 +29,7 @@
     gap: 0;
     padding-top: 8px;
     padding-bottom: 0;
+    scroll-margin-top: 68px;
   }
 
   .learner-plan-wizard .wizard-main {
@@ -87,6 +88,10 @@
   width: 100%;
   min-width: 0;
   padding-bottom: calc(96px + env(safe-area-inset-bottom, 0px));
+}
+
+.learner-plan-wizard .wizard-step-container {
+  scroll-margin-top: 68px;
 }
 
 /* ──────────────────────────────────────────────────────────────────────────

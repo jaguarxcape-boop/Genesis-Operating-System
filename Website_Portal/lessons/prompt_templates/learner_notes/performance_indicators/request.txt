@@ -1,9 +1,15 @@
-Draft performance indicators for a teacher to review before learner study notes
-are generated. Use the selected official NaCCA indicator as the broad curriculum
+Draft performance indicators for a teacher to review before lesson material is
+generated. Use the selected official NaCCA indicator as the broad curriculum
 target, supported by its content standard, exemplars, subject practices, and core
 competencies below. Outcomes must be specific and achievable in one lesson.
 
 [[NACCA_CONTEXT]]
+
+Before producing each indicator, check three things: it is supported by this
+context, it stays within the skill named in the official indicator, and it is a
+grammatical sentence that differs clearly from the others. The curriculum context
+is authoritative. If a claim is not written here, omit it instead of guessing.
+Return between 2 and 4 indicators, fewer rather than padding with weak ones.
 
 Return exactly this JSON shape:
 {"performance_indicators": ["Learners can [observable verb] [specific content]."]}

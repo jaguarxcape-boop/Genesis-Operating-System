@@ -66,63 +66,10 @@ export default function Step5Indicators(props) {
 
   return (
 <div className="wizard-step-container">
-         
+
             <div className="compact-form-stack">
               <div className="compact-field-card">
-                 
 
-                {props.docType === 'lesson_plan' && props.currentSubStrand && (
-                  <div className="weekly-indicator-actions">
-                    <span>Select up to 8 indicators for this weekly plan.</span>
-                    <div className="weekly-indicator-action-btns">
-                      {(props.currentSubStrand.content_standards || []).length > 1 && (
-                        <>
-                          <button
-                            type="button"
-                            className="btn-pill-action"
-                            onClick={props.handleToggleAllStandards}
-                            title={props.allStandardsCollapsed ? 'Expand all content standards' : 'Collapse all content standards'}
-                          >
-                            {props.allStandardsCollapsed ? <ChevronsDown size={13} /> : <ChevronsUp size={13} />}
-                            <span>{props.allStandardsCollapsed ? 'Expand all' : 'Collapse all'}</span>
-                          </button>
-                        </>
-                      )}
-                      <button
-                        type="button"
-                        className="btn-pill-action"
-                        onClick={() => {
-                          const codes = (props.currentSubStrand.content_standards || [])
-                            .flatMap((standard) => standard.indicators || [])
-                            .map((indicator) => indicator.code);
-                          props.setSelectedIndicatorCodes(codes);
-                          props.setSelectedIndicatorCode(codes[0] || '');
-                          props.setCollapsedStandardCodes({});
-                          if (codes.length > 0) props.setPerformanceIndicatorsExpanded(true);
-                        }}
-                        title="Select all indicators"
-                      >
-                        <CheckSquare size={13} />
-                        <span>Select all</span>
-                      </button>
-                      <button
-                        type="button"
-                        className="btn-pill-action btn-pill-action--clear"
-                        onClick={() => {
-                          props.setSelectedIndicatorCodes([]);
-                          props.setSelectedIndicatorCode('');
-                          props.setTargetPerformanceIndicator('');
-                          props.setObjectiveApplied(false);
-                          props.setPerformanceIndicatorsExpanded(false);
-                        }}
-                        title="Clear all selections"
-                      >
-                        <RotateCcw size={12} />
-                        <span>Clear all</span>
-                      </button>
-                    </div>
-                  </div>
-                )}
 
                 <div className="weekly-indicator-content weekly-indicator-content--desktop">
                   {props.currentSubStrand && (
@@ -236,19 +183,8 @@ export default function Step5Indicators(props) {
                                       </button>
                                     </div>
                                   ))}
-                                  <div className="mobile-performance-actions">
-                                    <button
-                                      type="button"
-                                      onClick={() => props.handleAiSuggestIndicators(indicator)}
-                                      disabled={props.aiSuggestingForCode === indicator.code}
-                                      className="mobile-performance-ai"
-                                    >
-                                      {props.aiSuggestingForCode === indicator.code
-                                        ? <RefreshCw className="spin-icon" size={16} />
-                                        : <Sparkles size={16} />}
-                                      <span>{props.aiSuggestingForCode === indicator.code ? 'Generating...' : 'Suggest with AI'}</span>
-                                    </button>
-                                    <div className="mobile-performance-add">
+                                    <div className="mobile-performance-actions">
+                                      <div className="mobile-performance-add">
                                       <input
                                         value={customIndicatorText[indicator.code] || ''}
                                         onChange={(event) => setCustomIndicatorText((current) => ({

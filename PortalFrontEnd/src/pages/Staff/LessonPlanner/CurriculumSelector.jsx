@@ -288,10 +288,9 @@ export default function CurriculumSelector({
     playSound('navigate');
     // Allow React to paint the new step before scrolling
     requestAnimationFrame(() => {
-      if (wizardTopRef.current) {
-        const reduceMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
-        wizardTopRef.current.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'start' });
-      }
+      const stepContainer = document.querySelector('.learner-plan-wizard .wizard-step-container');
+      const reduceMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+      stepContainer?.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'start' });
     });
   }, [isLearnerNotes]);
 
@@ -342,7 +341,10 @@ export default function CurriculumSelector({
     } catch {
       // Keep reset usable when browser storage is unavailable.
     }
-    wizardTopRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    requestAnimationFrame(() => {
+      document.querySelector('.learner-plan-wizard .wizard-step-container')
+        ?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
   };
 
   // Auto-focus primary field when step changes
@@ -979,25 +981,6 @@ export default function CurriculumSelector({
 
     {/* Actions bar */}
     <div className="pi-actions-bar">
-      <button
-        type="button"
-        className="btn-pi-ai-suggest"
-        disabled={aiSuggestingForCode === indicator.code}
-        onClick={() => handleAiSuggestIndicators(indicator)}
-      >
-        {aiSuggestingForCode === indicator.code ? (
-          <>
-            <RefreshCw size={14} className="spin-icon" />
-            <span>AI is drafting indicators...</span>
-          </>
-        ) : (
-          <>
-            <Sparkles size={14} />
-            <span>{getIndicatorPiList(indicator.code).length > 0 ? '✨ Suggest more with AI' : '✨ Suggest with AI'}</span>
-          </>
-        )}
-      </button>
-
       {isAddingForCode !== indicator.code && (
         <button
           type="button"
@@ -1043,7 +1026,7 @@ export default function CurriculumSelector({
 
     {getIndicatorPiList(indicator.code).length === 0 && isAddingForCode !== indicator.code && (
       <span className="inline-pi-hint">
-        Optional suggestion: Click &quot;Suggest with AI&quot; to auto-generate textbook outcomes, or add custom ones.
+        Add your own performance indicators for this topic.
       </span>
     )}
   </div>
@@ -1187,6 +1170,11 @@ export default function CurriculumSelector({
   const handleSubmit = (e) => {
     if (e) e.preventDefault();
     if (!isAllValid || isGenerating || rateLimitBlocked || performanceIndicatorRateLimited) return;
+    if (requiresPerformanceIndicators && !hasEnteredPerformanceIndicators) {
+      setPerformanceIndicatorError('Add at least one performance indicator before generating the lesson plan.');
+      goToStep(5);
+      return;
+    }
 
     if (onClearError) onClearError();
 
@@ -1252,10 +1240,14 @@ export default function CurriculumSelector({
   const hasEnteredPerformanceIndicators = selectedIndicatorCodes.length > 0 &&
     selectedIndicatorCodes.every((code) => hasIndicatorPi(code));
   const canDraftWithAi = docType === 'learner_notes' || isIndicatorBasedLesson;
-  const requiresPerformanceIndicators = false;
+  const requiresPerformanceIndicators =
+    docType === 'lesson_plan' ||
+    (docType === 'coverage_plan' && isIndicatorBasedLesson);
   const isStep5Valid = docType === 'lesson_plan'
-    ? selectedIndicatorCodes.length >= 1 && selectedIndicatorCodes.length <= 8
-    : selectedIndicatorCodes.length === 1;
+    ? selectedIndicatorCodes.length >= 1 && selectedIndicatorCodes.length <= 8 &&
+      hasEnteredPerformanceIndicators
+    : selectedIndicatorCodes.length === 1 &&
+      (!requiresPerformanceIndicators || hasEnteredPerformanceIndicators);
   const isStep6Valid = Number(durationMinutes) >= 30 && Number(durationMinutes) <= 120 &&
     (docType !== 'lesson_plan' || (
       lessonCountMode === 'ai_decide' ||

@@ -1,4 +1,5 @@
 import React from 'react';
+import { createPortal } from 'react-dom';
 import { AlertCircle, RotateCcw, X, Clock } from 'lucide-react';
 import './NetlifyErrorBar.css';
 
@@ -26,7 +27,7 @@ export default function NetlifyErrorBar({
     return `${m}:${String(rem).padStart(2, '0')}`;
   };
 
-  return (
+  return createPortal(
     <div
       className={`netlify-error-bar ${className}`}
       role="alert"
@@ -75,7 +76,7 @@ export default function NetlifyErrorBar({
           </button>
         )}
       </div>
-    </div>
+    </div>,
+    document.body,
   );
 }
-

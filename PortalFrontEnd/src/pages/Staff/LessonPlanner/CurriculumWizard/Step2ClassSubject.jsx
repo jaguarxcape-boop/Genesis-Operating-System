@@ -14,24 +14,9 @@ export default function Step2ClassSubject({
 }) {
   return (
     <div className="wizard-step-container">
-     
+
       <div className="compact-form-stack">
         <div className="compact-field-card">
-          <div className="field-card-label-row">
-            <div className="field-card-icon field-card-icon--blue">
-              <BookOpen size={18} />
-            </div>
-            <span className="field-card-title">Subject &amp; Class Level</span>
-            {selectedLevel && selectedSubject ? (
-              <span className="field-card-pill field-card-pill--success">
-                <Check size={12} strokeWidth={2.8} /> {selectedLevel} &bull; {selectedSubject}
-              </span>
-            ) : (
-              <span className="field-card-pill field-card-pill--red">
-                <AlertCircle size={12} strokeWidth={2.4} /> * Required
-              </span>
-            )}
-          </div>
 
           <div className="curriculum-choice-section" aria-labelledby="curriculum-level-label">
             <div className="curriculum-choice-heading">

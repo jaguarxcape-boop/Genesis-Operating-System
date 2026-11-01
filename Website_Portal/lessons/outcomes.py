@@ -12,7 +12,7 @@ OBSERVABLE_ACTION_VERBS = {
     'execute', 'exemplify', 'explain', 'extract', 'factor', 'generate', 'graph',
     'group', 'identify', 'illustrate', 'infer', 'interpret', 'investigate', 'judge',
     'justify', 'label', 'list', 'map', 'measure', 'mix',
-    'model', 'multiply', 'name', 'observe', 'operate', 'order', 'organise',
+    'match', 'model', 'multiply', 'name', 'observe', 'operate', 'order', 'organise',
     'organize', 'outline', 'paint', 'paraphrase', 'perform', 'plan', 'plant',
     'plot', 'predict', 'prepare', 'present', 'produce', 'pronounce', 'prove',
     'read', 'recall', 'recite', 'recognise', 'recognize', 'record', 'represent',
@@ -117,3 +117,34 @@ def normalize_lesson_performance_indicators(
                 location = f'Performance indicator {index}'
             raise ValueError(f'{location}: {exc}') from exc
     return normalized
+
+
+def validate_performance_indicators_against_context(values, context):
+    """Reject factual additions that are not named anywhere in approved context."""
+    if not isinstance(context, str):
+        return values, []
+
+    context_normalized = context.casefold()
+    rejected = []
+    accepted = []
+    sentence_prefix = re.compile(r'^Learners can\b(?:\s+\w+\b)?', re.IGNORECASE)
+
+    for value in values:
+        text_without_prefix = sentence_prefix.sub('', value, count=1).strip()
+        proper_nouns = re.findall(
+            r"\b[A-Z][A-Za-z]*(?:[\u2019-][A-Za-z]+)*(?:\s+[A-Z][A-Za-z]*)*",
+            text_without_prefix,
+        )
+        unsupported = []
+        for phrase in proper_nouns:
+            if phrase.casefold() not in context_normalized:
+                unsupported.append(phrase)
+
+        if unsupported:
+            rejected.append({
+                'indicator': value,
+                'unsupported_names': sorted(set(unsupported)),
+            })
+        else:
+            accepted.append(value)
+    return accepted, rejected

@@ -1,14 +1,14 @@
 /* ──────────────────────────────────────────────────────────────────────────
-   Netlify-style Bottom Error Bar
-   Floats at the bottom edge, high-contrast, theme-aware
+   Netlify-style Bottom Taskbar
+   Docked to the bottom edge, high-contrast, theme-aware
    ────────────────────────────────────────────────────────────────────────── */
 .netlify-error-bar {
   position: fixed;
-  bottom: 84px;
+  bottom: calc(16px + env(safe-area-inset-bottom, 0px));
   left: 50%;
   transform: translateX(-50%);
   width: min(880px, calc(100% - 32px));
-  z-index: 9999;
+  z-index: 2147483647;
   background: var(--color-slate-900, #0f172a);
   color: var(--color-slate-50, #f8fafc);
   border: 1px solid rgba(239, 68, 68, 0.4);
@@ -29,7 +29,7 @@
 @keyframes netlifySlideUp {
   from {
     opacity: 0;
-    transform: translate(-50%, 14px);
+    transform: translate(-50%, calc(100% + 24px));
   }
   to {
     opacity: 1;
@@ -151,7 +151,7 @@
 
 @media (max-width: 640px) {
   .netlify-error-bar {
-    bottom: 74px;
+    bottom: calc(76px + env(safe-area-inset-bottom, 0px));
     padding: 10px 14px;
     flex-direction: column;
     align-items: stretch;
@@ -159,5 +159,11 @@
   }
   .netlify-error-actions {
     justify-content: flex-end;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .netlify-error-bar {
+    animation: none;
   }
 }

@@ -19,7 +19,10 @@ from ..models import (
     PublicPlanGeneration,
 )
 from ..rate_limits import ai_rate_limit_response
-from ..outcomes import normalize_lesson_performance_indicators
+from ..outcomes import (
+    normalize_lesson_performance_indicators,
+    validate_performance_indicators_against_context,
+)
 from ..pedagogy import build_pedagogy_directive, resolve_subject_domain
 from ..richtext import normalise_note_blocks
 from ..prompting import render_prompt
@@ -75,8 +78,25 @@ class AILessonPlanView(WeeklyPlanMixin, PlanGuardsMixin, DeterministicPlanMixin,
             return GeneratedLessonPlan.DOC_TYPE_LEARNER_NOTES
         return GeneratedLessonPlan.DOC_TYPE_LESSON_PLAN
 
+    @staticmethod
+    def _is_performance_indicator_request(data):
+        return any(data.get(key) is True for key in (
+            'prepare_performance_indicators',
+            'suggest_performance_indicators',
+            'prepare_learner_notes_indicators',
+            'prepare_indicator_based_lesson_indicators',
+        ))
+
     def post(self, request, *args, **kwargs):
         indicator_code = request.data.get('indicator_code')
+        if (
+            request.data.get('prepare_performance_indicators') is True
+            or request.data.get('suggest_performance_indicators') is True
+        ):
+            return Response(
+                {'error': 'AI performance indicator suggestions are temporarily unavailable.'},
+                status=status.HTTP_503_SERVICE_UNAVAILABLE,
+            )
         if not indicator_code or not str(indicator_code).strip():
             return Response(
                 {"error": "Missing required field: 'indicator_code' (e.g. 'B5.1.1.1.1')."},
@@ -183,9 +203,28 @@ class AILessonPlanView(WeeklyPlanMixin, PlanGuardsMixin, DeterministicPlanMixin,
         if not isinstance(approved_performance_indicators, list):
             approved_performance_indicators = []
         requested_artifact_type = request.data.get('artifact_type')
+        is_performance_indicator_request = self._is_performance_indicator_request(request.data)
+        requires_approved_performance_indicators = (
+            requested_artifact_type == 'indicator_based_lesson'
+            or (
+                doc_type == GeneratedLessonPlan.DOC_TYPE_LESSON_PLAN
+                and requested_artifact_type != 'coverage_plan'
+            )
+        )
+        if (
+            not is_performance_indicator_request
+            and requires_approved_performance_indicators
+            and not approved_performance_indicators
+        ):
+            return Response(
+                {
+                    'error': 'Add at least one performance indicator before generating the lesson plan.',
+                },
+                status=status.HTTP_400_BAD_REQUEST,
+            )
         if (
             doc_type == GeneratedLessonPlan.DOC_TYPE_LEARNER_NOTES
-            or requested_artifact_type == 'indicator_based_lesson'
+            or requires_approved_performance_indicators
         ) and approved_performance_indicators:
             try:
                 approved_performance_indicators = normalize_lesson_performance_indicators(
@@ -347,6 +386,17 @@ Suggested curriculum projects: {json.dumps(indicator.projects or [], ensure_asci
                     (draft or {}).get('performance_indicators'), minimum=2, maximum=4,
                     repair_generated_verbs=True,
                 )
+                performance_indicators, rejected_indicators = validate_performance_indicators_against_context(
+                    performance_indicators,
+                    nacca_context,
+                )
+                if rejected_indicators:
+                    logger.warning(
+                        "AI suggested facts outside the official curriculum context: %s",
+                        rejected_indicators,
+                    )
+                if not performance_indicators:
+                    raise ValueError('No suggested indicators were supported by the official curriculum context.')
             except (ValueError, TypeError, AttributeError):
                 logger.warning("NVIDIA returned invalid performance indicators for %s", indicator.code)
                 return Response(
