@@ -66,13 +66,7 @@ export default function Step5Indicators(props) {
 
   return (
 <div className="wizard-step-container">
-            <div className="step-section-heading">
-              <h2 className="step-section-title">
-                {props.docType === 'lesson_plan' ? 'Which NaCCA learning indicators are you teaching this week?' : 'Choose one NaCCA learning indicator'}
-              </h2>
-              
-            </div>
-
+         
             <div className="compact-form-stack">
               <div className="compact-field-card">
                  
