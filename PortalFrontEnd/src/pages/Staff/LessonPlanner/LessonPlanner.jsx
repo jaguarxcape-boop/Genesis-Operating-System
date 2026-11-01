@@ -87,7 +87,7 @@ const readWeeklyProgress = () => {
     if (saved && typeof saved.payloadKey === 'string' &&
       saved.payload && Array.isArray(saved.lessons)
     ) {
-      if (saved.outline && typeof saved.outlineApproved !== 'boolean') {
+      if (saved.outline && saved.outlineApproved !== true) {
         saved.outlineApproved = true;
       }
       return saved;
@@ -371,22 +371,12 @@ export default function LessonPlanner({
           persistJob({
             ...job,
             outline: outlineResponse.weekly_outline,
-            outlineApproved: false,
+            outlineApproved: true,
             lessons: [],
             usageId: outlineResponse.usage_id || null,
           });
           canResumeWeeklyPlan = true;
           failedWeeklyStep = null;
-        }
-
-        if (!job.outlineApproved) {
-          setGenerationProgress({
-            completed: 0,
-            total: job.outline.lessons.length,
-            label: 'Review the official indicators and lesson objectives before continuing',
-          });
-          setActiveView('generating');
-          return;
         }
 
         const lessons = [...(job.lessons || [])];

@@ -24,6 +24,13 @@
   animation: lpFadeIn 0.35s ease-out;
 }
 
+@media (max-width: 560px) {
+  .learner-plan-wizard {
+    gap: 12px;
+    padding-bottom: calc(176px + env(safe-area-inset-bottom, 0px));
+  }
+}
+
 @keyframes lpFadeIn {
   from {
     opacity: 0;
@@ -192,7 +199,7 @@
 }
 
 .step-section-title {
-  font-size: 1.25rem;
+  font-size: clamp(1.1rem, calc(0.9rem + 0.45vw), 1.25rem);
   font-weight: 800;
   color: var(--color-text-primary, #f1f5f9);
   margin: 0;
@@ -201,7 +208,7 @@
 }
 
 .step-section-desc {
-  font-size: 0.85rem;
+  font-size: clamp(0.78rem, calc(0.74rem + 0.15vw), 0.85rem);
   color: var(--color-text-muted, #94a3b8);
   margin-top: 4px;
   line-height: 1.45;
@@ -383,6 +390,25 @@
   color: var(--color-text-muted, #94a3b8);
   font-size: 0.76rem;
   line-height: 1.45;
+}
+
+.content-standard-breadcrumb {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 7px;
+  margin-bottom: 6px;
+  padding: 9px 11px;
+  border-left: 3px solid var(--wizard-primary, #6366f1);
+  border-radius: 0 8px 8px 0;
+  background: color-mix(in srgb, var(--wizard-primary, #6366f1) 8%, transparent);
+  color: var(--color-text-muted, #94a3b8);
+  font-size: 0.78rem;
+  line-height: 1.35;
+}
+
+.content-standard-breadcrumb strong {
+  color: var(--color-text-primary, #f1f5f9);
 }
 
 .weekly-indicator-option {

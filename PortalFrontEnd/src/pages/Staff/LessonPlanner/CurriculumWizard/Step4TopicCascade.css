@@ -215,6 +215,10 @@
   animation: topicSpin 0.7s linear infinite;
 }
 
+.topic-mobile-selected-strand {
+  display: none;
+}
+
 @keyframes topicSpin {
   to {
     transform: rotate(360deg);
@@ -228,5 +232,101 @@
   .topic-two-columns {
     grid-template-columns: 1fr;
     gap: 24px;
+  }
+}
+
+@media (max-width: 560px) {
+  .topic-card-surface {
+    padding: 14px 12px;
+    border-radius: 14px;
+  }
+
+  .topic-header-row {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .topic-selected-badge {
+    position: sticky;
+    top: 8px;
+    z-index: 20;
+  }
+
+  .topic-two-columns {
+    gap: 18px;
+  }
+
+  .topic-card-surface.is-mobile-strand-selected .topic-strand-column {
+    display: none;
+  }
+
+  .topic-card-surface.is-mobile-strand-selected .topic-substrand-column {
+    scroll-margin-top: 12px;
+  }
+
+  .topic-mobile-selected-strand {
+    display: flex;
+    min-width: 0;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 10px 12px;
+    background: var(--color-surface-soft, #f8fafc);
+    border: 1px solid rgba(129, 140, 248, 0.28);
+    border-radius: 12px;
+  }
+
+  .topic-mobile-selected-strand > div {
+    display: flex;
+    min-width: 0;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .topic-mobile-selected-strand strong {
+    overflow: hidden;
+    color: var(--color-text-primary, #0f172a);
+    font-size: 0.78rem;
+    line-height: 1.3;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .topic-mobile-selected-strand button {
+    min-height: 44px;
+    flex: 0 0 auto;
+    padding: 0 8px;
+    color: var(--wizard-primary, #4f46e5);
+    background: transparent;
+    border: 0;
+    font-size: 0.76rem;
+    font-weight: 800;
+  }
+
+  .topic-col-heading {
+    font-size: 0.82rem;
+  }
+
+  .topic-options-list {
+    gap: 8px;
+  }
+
+  .topic-card-item {
+    min-height: 60px;
+    padding: 10px 12px;
+  }
+
+  .topic-code-pill {
+    font-size: 0.68rem;
+  }
+
+  .topic-title-text {
+    font-size: 0.82rem;
+  }
+
+  .topic-indicator-count,
+  .topic-dashed-hint {
+    font-size: 0.74rem;
   }
 }

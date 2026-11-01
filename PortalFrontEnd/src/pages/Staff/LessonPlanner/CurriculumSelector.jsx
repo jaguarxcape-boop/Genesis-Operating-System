@@ -27,6 +27,15 @@ import { fetchCurriculumCatalog, fetchCurriculumTree, generateLearnerNotesIndica
 import { generateLearnerNotesIndicatorsPublic, generateIndicatorBasedLessonIndicatorsPublic, suggestPerformanceIndicatorsPublic } from '../../../api/public/lessons';
 import { playSound } from '../../../utils/soundEngine';
 import NetlifyErrorBar from './components/NetlifyErrorBar';
+import Step2ClassSubject from './CurriculumWizard/Step2ClassSubject';
+import WizardNavigationDock from './CurriculumWizard/WizardNavigationDock';
+import Step1MaterialType from './CurriculumWizard/Step1MaterialType';
+import Step3AcademicWeek from './CurriculumWizard/Step3AcademicWeek';
+import Step4TopicCascade from './CurriculumWizard/Step4TopicCascade';
+import Step5Indicators from './CurriculumWizard/Step5Indicators';
+import Step6TeachingTime from './CurriculumWizard/Step6TeachingTime';
+import Step7ClassDetails from './CurriculumWizard/Step7ClassDetails';
+import Step8ReviewGenerate from './CurriculumWizard/Step8ReviewGenerate';
 import './CurriculumSelector.css';
 
 const DRAFT_STORAGE_KEY = 'genesis_learner_plan_draft';
@@ -486,6 +495,14 @@ export default function CurriculumSelector({
     setObjectiveApplied(false);
     setPerformanceIndicatorError('');
     if (onClearError) onClearError();
+    if (window.matchMedia('(max-width: 600px)').matches) {
+      window.requestAnimationFrame(() => {
+        document.querySelector('.curriculum-selected-level')?.scrollIntoView({
+          block: 'start',
+          behavior: 'smooth',
+        });
+      });
+    }
   };
 
   const handleSubjectChange = (value) => {
@@ -792,6 +809,13 @@ export default function CurriculumSelector({
     setCollapsedStandardCodes(allCollapsed);
   };
 
+  const toggleAllStandards = () => {
+    const standards = currentSubStrand?.content_standards || [];
+    const expandedCount = standards.filter((standard) => !collapsedStandardCodes[standard.code]).length;
+    if (expandedCount > 0) handleCollapseAllStandards();
+    else handleExpandAllStandards();
+  };
+
   const indicatorGroups = (currentSubStrand?.content_standards || []).map((standard) => {
     const isCollapsed = Boolean(collapsedStandardCodes[standard.code]);
     const isExpanded = !isCollapsed;
@@ -811,7 +835,10 @@ export default function CurriculumSelector({
         >
           <div className="content-standard-header-left">
             <span className="content-standard-badge">{standard.code}</span>
-            <span className="content-standard-desc">{standard.description}</span>
+            <span className="content-standard-copy">
+              <span className="content-standard-kicker">Content standard</span>
+              <span className="content-standard-desc">{standard.description}</span>
+            </span>
           </div>
           <div className="content-standard-header-right">
             {selectedCount > 0 ? (
@@ -825,7 +852,7 @@ export default function CurriculumSelector({
               </span>
             ) : (
               <span className="content-standard-count-pill pill--neutral">
-                {standardIndicators.length} {standardIndicators.length === 1 ? 'indicator' : 'indicators'}
+                {standardIndicators.length} {standardIndicators.length === 1 ? 'indicator inside' : 'indicators inside'}
               </span>
             )}
             <ChevronDown
@@ -1327,6 +1354,14 @@ export default function CurriculumSelector({
        
         {/* -- STEP 1: DOCUMENT TYPE ---------------------------------- */}
         {activeStep === 1 && (
+          <Step1MaterialType
+            visibleStepsCount={visibleSteps.length}
+            docType={docType}
+            handleDocTypeChange={handleDocTypeChange}
+            goToStep={goToStep}
+          />
+        )}
+        {activeStep === 1 && false && (
           <div className="wizard-step-container">
             <div className="step-section-heading">
            
@@ -1439,88 +1474,40 @@ export default function CurriculumSelector({
 
         {/* -- STEP 2: CLASS & SUBJECT -------------------------------- */}
         {activeStep === 2 && (
-          <div className="wizard-step-container">
-            <div className="step-section-heading">
-              <h2 className="step-section-title">Which class and subject?</h2>
-              <p className="step-section-desc">Choose a class and subject. Selecting a subject takes you straight to the academic week.</p>
-            </div>
-
-            <div className="compact-form-stack">
-              <div className="compact-field-card">
-                <div className="field-card-label-row">
-                  <div className="field-card-icon field-card-icon--blue">
-                    <BookOpen size={18} />
-                  </div>
-                  <span className="field-card-title">Subject &amp; Class Level</span>
-                  {selectedLevel && selectedSubject ? (
-                    <span className="field-card-pill field-card-pill--success">
-                      <Check size={12} strokeWidth={2.8} /> {selectedLevel} &bull; {selectedSubject}
-                    </span>
-                  ) : (
-                    <span className="field-card-pill field-card-pill--red">
-                      <AlertCircle size={12} strokeWidth={2.4} /> * Required
-                    </span>
-                  )}
-                </div>
-
-                <div className="curriculum-choice-section" aria-labelledby="curriculum-level-label">
-                  <div className="curriculum-choice-heading">
-                    <span id="curriculum-level-label" className="selector-label">1. Choose a class</span>
-                    <span>{selectedLevel || 'Select your learners’ level'}</span>
-                  </div>
-                  <div className={`curriculum-level-grid${selectedLevel && !isChangingLevel ? ' is-collapsed' : ''}`} role="group" aria-labelledby="curriculum-level-label">
-                    {levelOptions.map((name, index) => (
-                      <button
-                        type="button"
-                        key={name}
-                        ref={index === 0 ? levelSelectRef : undefined}
-                        className={`curriculum-choice-card curriculum-level-card${selectedLevel === name ? ' is-selected' : ''}`}
-                        aria-pressed={selectedLevel === name}
-                        onClick={() => handleLevelChange(name)}
-                      >
-                        {selectedLevel === name && <span className="curriculum-choice-mark" aria-hidden="true"><Check size={15} /></span>}
-                        <span className="curriculum-level-number" aria-hidden="true">{name.match(/\d+/)?.[0] || name.slice(0, 1)}</span>
-                        <span className="curriculum-choice-name">{name}</span>
-                      </button>
-                    ))}
-                  </div>
-                  {selectedLevel && !isChangingLevel && (
-                    <div className="curriculum-selected-level">
-                      <span><Check size={15} aria-hidden="true" /><strong>{selectedLevel}</strong> selected</span>
-                      <button type="button" onClick={() => setIsChangingLevel(true)}>Change class</button>
-                    </div>
-                  )}
-                </div>
-                <div className={`curriculum-choice-section${!selectedLevel ? ' is-locked' : ''}`} aria-labelledby="curriculum-subject-label">
-                  <div className="curriculum-choice-heading">
-                    <span id="curriculum-subject-label" className="selector-label">2. Choose a subject</span>
-                    <span>{selectedLevel ? `Choose from ${subjectOptions.length} subjects for ${selectedLevel}` : 'Choose a class to see its subjects'}</span>
-                  </div>
-                  {selectedLevel ? (
-                    <div className="curriculum-subject-grid" role="group" aria-labelledby="curriculum-subject-label">
-                      {subjectOptions.map((name) => (
-                        <button type="button" key={name} className={`curriculum-choice-card curriculum-subject-card${selectedSubject === name ? ' is-selected' : ''}`} aria-pressed={selectedSubject === name} onClick={() => handleSubjectChange(name)}>
-                          <span className="curriculum-subject-initial" aria-hidden="true">{name.trim().charAt(0).toUpperCase()}</span>
-                          <span className="curriculum-choice-name">{name}</span>
-                          {selectedSubject === name && <Check size={17} className="curriculum-subject-check" aria-hidden="true" />}
-                        </button>
-                      ))}
-                    </div>
-                  ) : (
-                    <div className="curriculum-subject-placeholder"><BookOpen size={18} /><span>Your class subjects will appear here.</span></div>
-                  )}
-                </div>
-              </div>
-
-            </div>
-
-            <div className="wizard-step-footer">
-              <button type="button" className="btn-wizard-back" onClick={() => goToStep(1)}><ArrowLeft size={16} /><span>Back</span></button>
-            </div>
-          </div>
+          <Step2ClassSubject
+            selectedLevel={selectedLevel}
+            selectedSubject={selectedSubject}
+            levelOptions={levelOptions}
+            subjectOptions={subjectOptions}
+            isChangingLevel={isChangingLevel}
+            levelSelectRef={levelSelectRef}
+            handleLevelChange={handleLevelChange}
+            handleSubjectChange={handleSubjectChange}
+            setIsChangingLevel={setIsChangingLevel}
+            goToStep={goToStep}
+          />
         )}
 
         {!isLearnerNotes && activeStep === 3 && (
+          <Step3AcademicWeek
+            weekNumber={weekNumber}
+            dateRangeStart={dateRangeStart}
+            dateRangeEnd={dateRangeEnd}
+            term={term}
+            classStream={classStream}
+            handleUseCurrentWeek={handleUseCurrentWeek}
+            setDateRangeStart={setDateRangeStart}
+            setDateRangeEnd={setDateRangeEnd}
+            handleWeekStartChange={handleWeekStartChange}
+            setWeekNumber={setWeekNumber}
+            setTerm={setTerm}
+            setClassStream={setClassStream}
+            isStep3Valid={isStep3Valid}
+            loadingTree={loadingTree}
+            goToStep={goToStep}
+          />
+        )}
+        {!isLearnerNotes && activeStep === 3 && false && (
           <div className="wizard-step-container">
             <div className="step-section-heading">
               <h2 className="step-section-title">Which week are you planning for?</h2>
@@ -1568,6 +1555,26 @@ export default function CurriculumSelector({
 
         {/* -- STEP 4: CURRICULUM AREA ------------------------------- */}
         {activeStep === 4 && (
+          <Step4TopicCascade
+            selectedSubject={selectedSubject}
+            selectedLevel={selectedLevel}
+            isLearnerNotes={isLearnerNotes}
+            treeError={treeError}
+            currentSubStrand={currentSubStrand}
+            loadingTree={loadingTree}
+            treeData={treeData}
+            selectedStrandCode={selectedStrandCode}
+            handleStrandChange={handleStrandChange}
+            currentStrand={currentStrand}
+            selectedSubStrandCode={selectedSubStrandCode}
+            handleSubStrandChange={handleSubStrandChange}
+            expandedStrandCode={expandedStrandCode}
+            setExpandedStrandCode={setExpandedStrandCode}
+            SelectionList={SelectionList}
+            goToStep={goToStep}
+          />
+        )}
+        {activeStep === 4 && false && (
           <div className="wizard-step-container topic-cascade-container">
             <div className="topic-card-surface">
               {/* Header row */}
@@ -1681,6 +1688,39 @@ export default function CurriculumSelector({
 
         {/* -- STEP 5: INDICATORS FOR THE WEEK ----------------------- */}
         {activeStep === 5 && (
+          <Step5Indicators
+            docType={docType}
+            selectedIndicatorCodes={selectedIndicatorCodes}
+            hasEnteredPerformanceIndicators={hasEnteredPerformanceIndicators}
+            currentSubStrand={currentSubStrand}
+            currentStrand={currentStrand}
+            handleToggleAllStandards={toggleAllStandards}
+            allStandardsCollapsed={(currentSubStrand?.content_standards || []).length > 0
+              && (currentSubStrand?.content_standards || []).every((standard) => collapsedStandardCodes[standard.code])}
+            setSelectedIndicatorCodes={setSelectedIndicatorCodes}
+            setSelectedIndicatorCode={setSelectedIndicatorCode}
+            setCollapsedStandardCodes={setCollapsedStandardCodes}
+            setPerformanceIndicatorsExpanded={setPerformanceIndicatorsExpanded}
+            setTargetPerformanceIndicator={setTargetPerformanceIndicator}
+            setObjectiveApplied={setObjectiveApplied}
+            indicatorGroups={indicatorGroups}
+            handleIndicatorToggle={handleIndicatorToggle}
+            getIndicatorPiList={getIndicatorPiList}
+            setIndicatorPiList={setIndicatorPiList}
+            addIndicatorPiItem={addIndicatorPiItem}
+            updateIndicatorPiItem={updateIndicatorPiItem}
+            removeIndicatorPiItem={removeIndicatorPiItem}
+            handleAiSuggestIndicators={handleAiSuggestIndicators}
+            aiSuggestingForCode={aiSuggestingForCode}
+            subStrandIndicatorCount={subStrandIndicatorCount}
+            mobileIndicatorsExpanded={mobileIndicatorsExpanded}
+            setMobileIndicatorsExpanded={setMobileIndicatorsExpanded}
+            isStep5Valid={isStep5Valid}
+            isLearnerNotes={isLearnerNotes}
+            goToStep={goToStep}
+          />
+        )}
+        {activeStep === 5 && false && (
           <div className="wizard-step-container">
             <div className="step-section-heading">
               <h2 className="step-section-title">
@@ -1893,6 +1933,22 @@ export default function CurriculumSelector({
 
         {/* -- STEP 6: TEACHING TIME --------------------------------- */}
         {!isLearnerNotes && activeStep === 6 && (
+          <Step6TeachingTime
+            docType={docType}
+            lessonCountMode={lessonCountMode}
+            setLessonCountMode={setLessonCountMode}
+            requestedLessonCount={requestedLessonCount}
+            setRequestedLessonCount={setRequestedLessonCount}
+            teachingDays={teachingDays}
+            setTeachingDays={setTeachingDays}
+            durationMinutes={durationMinutes}
+            setDurationMinutes={setDurationMinutes}
+            isStep6Valid={isStep6Valid}
+            goToStep={goToStep}
+            SelectionList={SelectionList}
+          />
+        )}
+        {!isLearnerNotes && activeStep === 6 && false && (
           <div className="wizard-step-container">
             <div className="step-section-heading">
               <h2 className="step-section-title">How many lessons, and when?</h2>
@@ -2041,6 +2097,17 @@ export default function CurriculumSelector({
 
         {/* -- STEP 7: CLASS DETAILS ---------------------------------- */}
         {!isLearnerNotes && activeStep === 7 && (
+          <Step7ClassDetails
+            classSize={classSize}
+            setClassSize={setClassSize}
+            classSizeInputRef={classSizeInputRef}
+            teacherNotes={teacherNotes}
+            setTeacherNotes={setTeacherNotes}
+            isStep7Valid={isStep7Valid}
+            goToStep={goToStep}
+          />
+        )}
+        {!isLearnerNotes && activeStep === 7 && false && (
           <div className="wizard-step-container">
             <div className="step-section-heading">
               <h2 className="step-section-title">Tell us about your class</h2>
@@ -2158,6 +2225,38 @@ export default function CurriculumSelector({
 
         {/* -- STEP 8: REVIEW & GENERATE ------------------------------ */}
         {activeStep === 8 && (
+          <Step8ReviewGenerate
+            isLearnerNotes={isLearnerNotes}
+            selectedLevel={selectedLevel}
+            selectedSubject={selectedSubject}
+            docType={docType}
+            term={term}
+            weekNumber={weekNumber}
+            classStream={classStream}
+            dateRangeStart={dateRangeStart}
+            dateRangeEnd={dateRangeEnd}
+            currentStrand={currentStrand}
+            currentSubStrand={currentSubStrand}
+            selectedIndicators={selectedIndicators}
+            requiresPerformanceIndicators={requiresPerformanceIndicators}
+            targetPerformanceIndicator={targetPerformanceIndicator}
+            durationMinutes={durationMinutes}
+            lessonCountMode={lessonCountMode}
+            teachingDays={teachingDays}
+            requestedLessonCount={requestedLessonCount}
+            classSize={classSize}
+            teacherNotes={teacherNotes}
+            setTeacherNotes={setTeacherNotes}
+            goToStep={goToStep}
+            generateError={generateError}
+            handleSubmit={handleSubmit}
+            isGenerating={isGenerating}
+            rateLimitBlocked={rateLimitBlocked}
+            performanceIndicatorRateLimited={performanceIndicatorRateLimited}
+            generationProgress={generationProgress}
+          />
+        )}
+        {activeStep === 8 && false && (
           <div className="wizard-step-container">
             <div className="step-section-heading">
               <h2 className="step-section-title">
@@ -2380,7 +2479,7 @@ export default function CurriculumSelector({
                       <Sparkles size={17} />
                       <span>
                         {isGenerating ? 'Generating...' : docType === 'lesson_plan'
-                          ? 'Generate objectives for review'
+                          ? 'Generate Weekly Lesson Plan'
                           : docType === 'coverage_plan'
                             ? 'Generate Full Coverage Plan'
                             : 'Generate Learner Notes'}
@@ -2393,127 +2492,26 @@ export default function CurriculumSelector({
           </div>
         )}
       </div>
-      {/* ────────────────────────────────────────────────────────────
-          UNIFIED STICKY NAVIGATION DOCK & STEPPER
-          Pinned to the bottom of the screen with ergonomic Back, Stepper, and Next
-          ──────────────────────────────────────────────────────────── */}
-      <nav className="wizard-navigation-dock" aria-label="Wizard navigation toolbar">
-        <div className="nav-dock-container">
-          <div className="nav-dock-left">
-            <button
-              type="button"
-              className="btn-dock-action btn-dock-back"
-              disabled={progressStepIndex === 0 || isGenerating}
-              onClick={() => previousVisibleStep && goToStep(previousVisibleStep.id)}
-              aria-label={previousVisibleStep ? `Back to ${previousVisibleStep.label}` : 'Back'}
-            >
-              <span>Back</span>
-            </button>
-            <button
-              type="button"
-              className="btn-dock-action btn-dock-reset"
-              onClick={handleResetForm}
-              disabled={isGenerating || isDraftingPerformanceIndicators}
-              title="Reset wizard back to start"
-            >
-              <span className="btn-dock-reset-label">Reset</span>
-            </button>
-          </div>
-
-          <div className="nav-dock-center">
-            
-            <div className="wizard-stepper nav-dock-stepper" role="navigation" aria-label={isLearnerNotes ? 'Learner notes steps' : 'Lesson plan steps'}>
-              {visibleSteps.map((step, idx) => {
-                const isActive = activeStep === step.id;
-                const isCompleted = stepCompleted(step.id);
-                const canClick = canGoToStep(step.id);
-
-                return (
-                  <React.Fragment key={step.id}>
-                    <button
-                      type="button"
-                      className={`stepper-step ${isActive ? 'is-active' : ''} ${isCompleted ? 'is-completed' : ''}`}
-                      onClick={() => canClick && goToStep(step.id)}
-                      disabled={!canClick || isGenerating}
-                      aria-label={`Step ${idx + 1}: ${step.label}${isCompleted ? ', completed' : ''}`}
-                      aria-current={isActive ? 'step' : undefined}
-                    >
-                      <span className="step-circle" aria-hidden="true">
-                        {isCompleted && !isActive ? <Check size={14} /> : idx + 1}
-                      </span>
-                      
-                    </button>
-                    {idx < visibleSteps.length - 1 && (
-                      <div className={`stepper-connector ${isCompleted ? 'is-completed' : ''}`} aria-hidden="true" />
-                    )}
-                  </React.Fragment>
-                );
-              })}
-            </div>
-          </div>
-
-          <div className="nav-dock-right">
-            {progressStepIndex < visibleSteps.length - 1 ? (
-              <button
-                type="button"
-                className="btn-dock-action btn-dock-next"
-                disabled={!validByStep[activeStep] || isGenerating || (activeStep === 3 && loadingTree)}
-                onClick={() => {
-                  const next = visibleSteps[progressStepIndex + 1];
-                  if (next) goToStep(next.id);
-                }}
-              >
-                <span>
-                  {activeStep === 1
-                    ? 'Continue to Class & Subject'
-                    : activeStep === 2
-                      ? (isLearnerNotes ? 'Continue to Strand' : 'Continue to Academic Week')
-                      : activeStep === 3
-                        ? 'Continue to Topic'
-                        : activeStep === 4
-                          ? 'Continue to Indicators'
-                          : activeStep === 5
-                            ? (isLearnerNotes ? 'Review Learner Notes' : 'Continue to Teaching Time')
-                            : activeStep === 6
-                              ? 'Continue to Class Context'
-                              : 'Review & Finalize'}
-                </span>
-                <ArrowRight size={17} />
-              </button>
-            ) : (
-              <button
-                type="button"
-                className="btn-dock-action btn-dock-next btn-dock-generate"
-                disabled={!isAllValid || isGenerating || rateLimitBlocked || performanceIndicatorRateLimited}
-                onClick={handleSubmit}
-              >
-                {isGenerating ? (
-                  <>
-                    <RefreshCw className="spin-icon" size={17} />
-                    <span>{isLearnerNotes ? 'Generating Notes...' : 'Synthesizing Plan...'}</span>
-                  </>
-                ) : generateError ? (
-                  <>
-                    <RefreshCw size={17} />
-                    <span>Retry Generation</span>
-                  </>
-                ) : (
-                  <>
-                    <Sparkles size={17} />
-                    <span>
-                      {docType === 'lesson_plan'
-                        ? 'Generate objectives for review'
-                        : docType === 'coverage_plan'
-                          ? 'Generate Full Coverage Plan'
-                          : 'Generate Learner Notes'}
-                    </span>
-                  </>
-                )}
-              </button>
-            )}
-          </div>
-        </div>
-      </nav>
+      <WizardNavigationDock
+        progressStepIndex={progressStepIndex}
+        visibleSteps={visibleSteps}
+        activeStep={activeStep}
+        canGoToStep={canGoToStep}
+        goToStep={goToStep}
+        isGenerating={isGenerating}
+        isLearnerNotes={isLearnerNotes}
+        handleResetForm={handleResetForm}
+        isDraftingPerformanceIndicators={isDraftingPerformanceIndicators}
+        validByStep={validByStep}
+        loadingTree={loadingTree}
+        docType={docType}
+        generateError={generateError}
+        handleSubmit={handleSubmit}
+        isAllValid={isAllValid}
+        rateLimitBlocked={rateLimitBlocked}
+        performanceIndicatorRateLimited={performanceIndicatorRateLimited}
+        stepCompleted={stepCompleted}
+      />
     
       {/* Netlify-style bottom error bar */}
       <NetlifyErrorBar

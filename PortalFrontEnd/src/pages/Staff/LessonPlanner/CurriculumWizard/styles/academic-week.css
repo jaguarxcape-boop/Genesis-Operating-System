@@ -18,11 +18,39 @@
 
 .academic-week-summary > div:first-child {
   display: flex;
-  align-items: baseline;
+  align-items: center;
   gap: 8px;
   flex-wrap: wrap;
   font-size: 0.92rem;
   color: var(--color-text-secondary, #94a3b8);
+}
+
+.academic-week-summary-icon {
+  display: grid;
+  width: 38px;
+  height: 38px;
+  flex: 0 0 38px;
+  place-items: center;
+  color: var(--wizard-primary, #818cf8);
+  background: rgba(129, 140, 248, 0.14);
+  border-radius: 10px;
+}
+
+.academic-week-summary-copy {
+  display: grid;
+  gap: 1px;
+}
+
+.academic-week-summary-copy small {
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.academic-week-summary-copy > span:not(.academic-week-summary-icon) {
+  color: var(--color-text-secondary, #94a3b8);
+  font-size: 0.78rem;
 }
 
 .academic-week-summary strong {
@@ -115,6 +143,30 @@
   display: flex;
   align-items: center;
   gap: 12px;
+}
+
+.date-range-field {
+  min-width: 0;
+  flex: 1 1 0;
+}
+
+.date-range-field label {
+  display: block;
+  margin-bottom: 6px;
+  color: var(--color-text-secondary, #94a3b8);
+  font-size: 0.76rem;
+  font-weight: 600;
+}
+
+.date-range-arrow {
+  display: grid;
+  width: 28px;
+  height: 28px;
+  flex: 0 0 28px;
+  place-items: center;
+  margin-top: 22px;
+  color: var(--color-text-muted, #64748b);
+  border-radius: 50%;
 }
 
 .date-range-inputs > span {
@@ -296,13 +348,12 @@
   }
 
   .date-range-inputs {
-    flex-direction: column;
     align-items: stretch;
     gap: 8px;
   }
 
-  .date-range-inputs > span {
-    text-align: center;
+  .date-range-arrow {
+    display: none;
   }
 
   .academic-week-details-fields {
@@ -330,6 +381,30 @@
   .academic-week-details summary small {
     max-width: 58%;
     text-align: right;
+  }
+
+  .academic-week-summary {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 10px;
+  }
+
+  .academic-week-summary-copy strong {
+    font-size: 1.02rem;
+  }
+
+  .week-quick-actions {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .date-range-inputs {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 10px;
+  }
+
+  .date-range-field .logistics-input {
+    min-height: 48px;
   }
 
   .selector-hint {

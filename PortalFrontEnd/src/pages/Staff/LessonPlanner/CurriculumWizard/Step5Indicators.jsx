@@ -1,53 +1,81 @@
+import { useEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import {
   AlertCircle, ArrowLeft, ArrowRight, Check, CheckSquare, ChevronDown,
-  ChevronsDown, ChevronsUp, RefreshCw, RotateCcw, Sparkles, Target,
+  ChevronRight, ChevronsDown, ChevronsUp, Plus, RefreshCw, RotateCcw, Sparkles, Target, X,
 } from 'lucide-react';
 
 export default function Step5Indicators(props) {
+  const [activeStandardCode, setActiveStandardCode] = useState('');
+  const [customIndicatorText, setCustomIndicatorText] = useState({});
+  const sheetCloseButtonRef = useRef(null);
+  const sheetRef = useRef(null);
+  const standards = props.currentSubStrand?.content_standards || [];
+  const activeStandard = standards.find((standard) => standard.code === activeStandardCode);
+
+  useEffect(() => {
+    if (activeStandardCode && !standards.some((standard) => standard.code === activeStandardCode)) {
+      setActiveStandardCode('');
+    }
+  }, [activeStandardCode, standards]);
+
+  useEffect(() => {
+    if (!activeStandardCode) return undefined;
+
+    const previousOverflow = document.body.style.overflow;
+    const previouslyFocused = document.activeElement;
+    document.body.style.overflow = 'hidden';
+    sheetCloseButtonRef.current?.focus();
+
+    const handleKeyDown = (event) => {
+      if (event.key === 'Escape') {
+        setActiveStandardCode('');
+        return;
+      }
+      if (event.key !== 'Tab' || !sheetRef.current) return;
+
+      const focusable = Array.from(sheetRef.current.querySelectorAll(
+        'button:not([disabled]), input:not([disabled]), [tabindex]:not([tabindex="-1"])',
+      ));
+      if (focusable.length === 0) return;
+
+      const first = focusable[0];
+      const last = focusable[focusable.length - 1];
+      if (event.shiftKey && document.activeElement === first) {
+        event.preventDefault();
+        last.focus();
+      } else if (!event.shiftKey && document.activeElement === last) {
+        event.preventDefault();
+        first.focus();
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    const mobileViewport = window.matchMedia('(max-width: 560px)');
+    const handleViewportChange = (event) => {
+      if (!event.matches) setActiveStandardCode('');
+    };
+    mobileViewport.addEventListener('change', handleViewportChange);
+
+    return () => {
+      document.body.style.overflow = previousOverflow;
+      window.removeEventListener('keydown', handleKeyDown);
+      mobileViewport.removeEventListener('change', handleViewportChange);
+      if (previouslyFocused instanceof HTMLElement) previouslyFocused.focus();
+    };
+  }, [activeStandardCode]);
+
   return (
 <div className="wizard-step-container">
             <div className="step-section-heading">
               <h2 className="step-section-title">
                 {props.docType === 'lesson_plan' ? 'Which NaCCA learning indicators are you teaching this week?' : 'Choose one NaCCA learning indicator'}
               </h2>
-              <p className="step-section-desc">
-                {props.docType === 'lesson_plan'
-                  ? 'Choose the official NaCCA learning indicators you are responsible for teaching this week. Nothing is preselected; select only the indicators you want included. You can deduce and enter your performance indicators below, and review lesson objectives before final generation.'
-                  : props.docType === 'coverage_plan'
-                    ? 'Choose one NaCCA learning indicator. Coverage mode will create one complete lesson for each official exemplar.'
-                    : 'Choose one NaCCA learning indicator for learner-facing study notes.'}
-              </p>
+              
             </div>
 
             <div className="compact-form-stack">
               <div className="compact-field-card">
-                <div className="field-card-label-row">
-                  <div className="field-card-icon field-card-icon--purple">
-                    <Target size={18} />
-                  </div>
-                  <span className="field-card-title">
-                    {props.docType === 'lesson_plan'
-                      ? 'NaCCA learning indicators for this weekly plan'
-                      : props.docType === 'coverage_plan'
-                        ? 'Learning indicator for exemplar coverage'
-                        : 'Learning indicator for these learner notes'}
-                  </span>
-                  {props.selectedIndicatorCodes.length > 0 && (props.docType === 'learner_notes' || props.hasEnteredPerformanceIndicators) ? (
-                    <span className="field-card-pill field-card-pill--success">
-                      <Check size={12} strokeWidth={2.8} /> {props.selectedIndicatorCodes.length} {props.selectedIndicatorCodes.length === 1 ? 'indicator' : 'indicators'} ready
-                    </span>
-                  ) : props.selectedIndicatorCodes.length > 0 ? (
-                    <span className="field-card-pill field-card-pill--guidance">
-                      <Target size={12} /> {props.docType === 'learner_notes'
-                        ? `${props.selectedIndicatorCodes.length} selected — ready for detailed notes`
-                        : `${props.selectedIndicatorCodes.length} selected — set objectives`}
-                    </span>
-                  ) : (
-                    <span className="field-card-pill field-card-pill--neutral">
-                      Select indicators
-                    </span>
-                  )}
-                </div>
+                 
 
                 {props.docType === 'lesson_plan' && props.currentSubStrand && (
                   <div className="weekly-indicator-actions">
@@ -58,20 +86,11 @@ export default function Step5Indicators(props) {
                           <button
                             type="button"
                             className="btn-pill-action"
-                            onClick={props.handleExpandAllStandards}
-                            title="Expand all content standards"
+                            onClick={props.handleToggleAllStandards}
+                            title={props.allStandardsCollapsed ? 'Expand all content standards' : 'Collapse all content standards'}
                           >
-                            <ChevronsDown size={13} />
-                            <span>Expand all</span>
-                          </button>
-                          <button
-                            type="button"
-                            className="btn-pill-action"
-                            onClick={props.handleCollapseAllStandards}
-                            title="Collapse all content standards"
-                          >
-                            <ChevronsUp size={13} />
-                            <span>Collapse all</span>
+                            {props.allStandardsCollapsed ? <ChevronsDown size={13} /> : <ChevronsUp size={13} />}
+                            <span>{props.allStandardsCollapsed ? 'Expand all' : 'Collapse all'}</span>
                           </button>
                         </>
                       )}
@@ -113,9 +132,16 @@ export default function Step5Indicators(props) {
 
                 <div className="weekly-indicator-content weekly-indicator-content--desktop">
                   {props.currentSubStrand && (
-                    <p className="weekly-indicator-scope-note" aria-live="polite">
-                      Showing all {props.subStrandIndicatorCount} indicators across {props.currentSubStrand.content_standards?.length || 0} content standards in this sub-strand. The list is not filtered by week.
-                    </p>
+                    <>
+                      <div className="content-standard-breadcrumb" aria-label="Curriculum hierarchy">
+                        <span>{props.currentStrand?.code} {props.currentStrand?.name}</span>
+                        <span aria-hidden="true">/</span>
+                        <strong>{props.currentSubStrand.code} {props.currentSubStrand.name}</strong>
+                      </div>
+                      <p className="weekly-indicator-scope-note" aria-live="polite">
+                        Showing {props.currentSubStrand.content_standards?.length || 0} content standards and all {props.subStrandIndicatorCount} indicators in this sub-strand.
+                      </p>
+                    </>
                   )}
                   <div className="weekly-indicator-list">
                     {props.indicatorGroups}
@@ -129,37 +155,145 @@ export default function Step5Indicators(props) {
                 </div>
                 {props.currentSubStrand && (
                   <div className="mobile-indicator-hierarchy">
-                    <div className="mobile-indicator-strand-label">
-                      <span>Strand</span>
-                      <strong>{props.currentStrand?.code} — {props.currentStrand?.name}</strong>
+                    <div className="mobile-indicator-context">
+                      <span>{props.currentSubStrand.code} · {props.currentSubStrand.name}</span>
+                      <strong>{standards.length} content standards</strong>
                     </div>
-                    <section className="mobile-indicator-substrand">
-                      <button
-                        type="button"
-                        className="mobile-indicator-substrand-toggle"
-                        aria-expanded={props.mobileIndicatorsExpanded}
-                        aria-controls="mobile-selected-substrand-indicators"
-                        onClick={() => props.setMobileIndicatorsExpanded((expanded) => !expanded)}
-                      >
-                        <span className="mobile-strand-copy">
-                          <small>SUB-STRAND</small>
-                          <strong>{props.currentSubStrand.code} — {props.currentSubStrand.name}</strong>
-                        </span>
-                        <ChevronDown className={`mobile-strand-chevron${props.mobileIndicatorsExpanded ? ' is-open' : ''}`} size={17} aria-hidden="true" />
-                      </button>
-                      <div className="mobile-substrand-indicators" id="mobile-selected-substrand-indicators" hidden={!props.mobileIndicatorsExpanded}>
-                        <p className="weekly-indicator-scope-note" aria-live="polite">
-                          All {props.subStrandIndicatorCount} indicators for this sub-strand. The list is not filtered by week.
-                        </p>
-                        <div className="weekly-indicator-list">
-                          {props.indicatorGroups}
-                          {props.subStrandIndicatorCount === 0 && (
-                            <p className="selector-hint">No indicators are recorded for this sub-strand in the loaded curriculum.</p>
-                          )}
-                        </div>
-                      </div>
-                    </section>
+                    <div className="mobile-standard-list" aria-label="Content standards">
+                      {standards.map((standard) => {
+                        const indicators = standard.indicators || [];
+                        const selectedCount = indicators.filter((indicator) => props.selectedIndicatorCodes.includes(indicator.code)).length;
+                        return (
+                          <button
+                            key={standard.code}
+                            type="button"
+                            className={`mobile-standard-card${selectedCount > 0 ? ' is-selected' : ''}`}
+                            onClick={() => setActiveStandardCode(standard.code)}
+                          >
+                            <span className="mobile-standard-code">{standard.code}</span>
+                            <span className="mobile-standard-copy">
+                              <span className="mobile-standard-label">Content standard</span>
+                              <strong>{standard.description}</strong>
+                              <small>{selectedCount > 0 ? `${selectedCount} selected` : `${indicators.length} indicators`}</small>
+                            </span>
+                            <ChevronRight size={20} aria-hidden="true" />
+                          </button>
+                        );
+                      })}
+                    </div>
+                    {standards.length === 0 && (
+                      <p className="selector-hint">No content standards are recorded for this sub-strand.</p>
+                    )}
                   </div>
+                )}
+
+                {activeStandard && (
+                  createPortal(
+                  <>
+                    <div className="mobile-standard-sheet-backdrop" onClick={() => setActiveStandardCode('')} aria-hidden="true" />
+                    <section ref={sheetRef} className="mobile-standard-sheet" role="dialog" aria-modal="true" aria-labelledby="mobile-standard-sheet-title">
+                      <div className="mobile-standard-sheet-grip" aria-hidden="true" />
+                      <header className="mobile-standard-sheet-header">
+                        <div>
+                          <span>{activeStandard.code}</span>
+                          <h3 id="mobile-standard-sheet-title">{activeStandard.description}</h3>
+                        </div>
+                        <button ref={sheetCloseButtonRef} type="button" className="mobile-sheet-close" onClick={() => setActiveStandardCode('')} aria-label="Close indicators">
+                          <X size={20} />
+                        </button>
+                      </header>
+                      <div className="mobile-standard-sheet-indicators">
+                        {(activeStandard.indicators || []).map((indicator) => {
+                          const selected = props.selectedIndicatorCodes.includes(indicator.code);
+                          return (
+                            <div key={indicator.code}>
+                              <label className={`mobile-indicator-option${selected ? ' is-selected' : ''}`}>
+                                <input
+                                  type="checkbox"
+                                  checked={selected}
+                                  onChange={() => props.handleIndicatorToggle(indicator.code)}
+                                />
+                                <span>
+                                  <strong>{indicator.code}</strong>
+                                  <small>{indicator.description}</small>
+                                </span>
+                                <span className="mobile-indicator-check" aria-hidden="true">{selected && <Check size={15} strokeWidth={3} />}</span>
+                              </label>
+                              {selected && (
+                                <div className="mobile-performance-indicators">
+                                  <div className="mobile-performance-heading">
+                                    <strong>Lesson performance indicators</strong>
+                                    <span>What learners should be able to do</span>
+                                  </div>
+                                  {(props.getIndicatorPiList(indicator.code) || []).map((item, index) => (
+                                    <div key={`${indicator.code}-${index}`} className="mobile-performance-item">
+                                      <span>{index + 1}</span>
+                                      <input
+                                        value={item}
+                                        onChange={(event) => props.updateIndicatorPiItem(indicator.code, index, event.target.value)}
+                                        aria-label={`Performance indicator ${index + 1} for ${indicator.code}`}
+                                      />
+                                      <button
+                                        type="button"
+                                        onClick={() => props.removeIndicatorPiItem(indicator.code, index)}
+                                        aria-label={`Remove performance indicator ${index + 1}`}
+                                      >
+                                        <X size={16} />
+                                      </button>
+                                    </div>
+                                  ))}
+                                  <div className="mobile-performance-actions">
+                                    <button
+                                      type="button"
+                                      onClick={() => props.handleAiSuggestIndicators(indicator)}
+                                      disabled={props.aiSuggestingForCode === indicator.code}
+                                      className="mobile-performance-ai"
+                                    >
+                                      {props.aiSuggestingForCode === indicator.code
+                                        ? <RefreshCw className="spin-icon" size={16} />
+                                        : <Sparkles size={16} />}
+                                      <span>{props.aiSuggestingForCode === indicator.code ? 'Generating...' : 'Suggest with AI'}</span>
+                                    </button>
+                                    <div className="mobile-performance-add">
+                                      <input
+                                        value={customIndicatorText[indicator.code] || ''}
+                                        onChange={(event) => setCustomIndicatorText((current) => ({
+                                          ...current,
+                                          [indicator.code]: event.target.value,
+                                        }))}
+                                        placeholder="Learners can..."
+                                        aria-label={`Add performance indicator for ${indicator.code}`}
+                                      />
+                                      <button
+                                        type="button"
+                                        disabled={!customIndicatorText[indicator.code]?.trim()}
+                                        onClick={() => {
+                                          props.addIndicatorPiItem(indicator.code, customIndicatorText[indicator.code]);
+                                          setCustomIndicatorText((current) => ({ ...current, [indicator.code]: '' }));
+                                        }}
+                                        aria-label={`Add performance indicator for ${indicator.code}`}
+                                      >
+                                        <Plus size={18} />
+                                      </button>
+                                    </div>
+                                  </div>
+                                </div>
+                              )}
+                            </div>
+                          );
+                        })}
+                      </div>
+                      <footer className="mobile-standard-sheet-footer">
+                        <span>{activeStandard.indicators?.filter((indicator) => props.selectedIndicatorCodes.includes(indicator.code)).length || 0} selected in this standard</span>
+                        <button type="button" onClick={() => setActiveStandardCode('')}>
+                          Done
+                        </button>
+                      </footer>
+                    </section>
+                  </>
+                  ,
+                  document.body,
+                  )
                 )}
 
                 {props.docType === 'lesson_plan' && props.selectedIndicatorCodes.length > 8 && (

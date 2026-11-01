@@ -20,6 +20,13 @@ export default function Step8ReviewGenerate({
   classSize,
   teacherNotes,
   setTeacherNotes,
+  goToStep,
+  generateError,
+  handleSubmit,
+  isGenerating,
+  rateLimitBlocked,
+  performanceIndicatorRateLimited,
+  generationProgress,
 }) {
   return (
     <div className="wizard-step-container">
@@ -27,6 +34,31 @@ export default function Step8ReviewGenerate({
         <h2 className="step-section-title">Review and generate</h2>
         <p className="step-section-desc">Check the setup below before creating your material.</p>
       </div>
+
+      {generateError && (
+        <div className="wizard-retry-banner" role="alert">
+          <div className="retry-banner-text">
+            <strong>Generation paused</strong>
+            <p>{generateError}</p>
+          </div>
+          <button
+            type="button"
+            className="btn-retry-now"
+            onClick={handleSubmit}
+            disabled={isGenerating || rateLimitBlocked || performanceIndicatorRateLimited}
+          >
+            {isGenerating ? 'Continuing...' : 'Continue generation'}
+          </button>
+        </div>
+      )}
+      {isGenerating && generationProgress && (
+        <p className="selector-pacing-note" role="status" aria-live="polite">
+          {generationProgress.label}
+          {generationProgress.total
+            ? ` — ${generationProgress.completed} of ${generationProgress.total} lessons complete.`
+            : '...'}
+        </p>
+      )}
 
       <div className="compact-field-card weekly-final-review-card">
         <dl className="weekly-final-review-list">

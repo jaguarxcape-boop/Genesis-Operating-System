@@ -1,4 +1,4 @@
-import { ArrowLeft, ArrowRight } from 'lucide-react';
+import { ArrowLeft, ArrowRight, CalendarDays } from 'lucide-react';
 import { formatDateLabel } from './utils';
 
 export default function Step3AcademicWeek({
@@ -26,7 +26,16 @@ export default function Step3AcademicWeek({
       </div>
       <div className="compact-field-card">
         <div className="academic-week-summary" aria-live="polite">
-          <div><span>Planning for</span><strong>Week {weekNumber}{dateRangeStart && dateRangeEnd ? ` · ${formatDateLabel(dateRangeStart)}–${formatDateLabel(dateRangeEnd)}` : ''}</strong></div>
+          <div>
+            <span className="academic-week-summary-icon" aria-hidden="true"><CalendarDays size={18} /></span>
+            <span className="academic-week-summary-copy">
+              <small>Planning for</small>
+              <strong>Week {weekNumber}</strong>
+              {dateRangeStart && dateRangeEnd && (
+                <span>{formatDateLabel(dateRangeStart)} - {formatDateLabel(dateRangeEnd)}</span>
+              )}
+            </span>
+          </div>
           <div className="week-quick-actions">
             <button type="button" className="week-current-button" onClick={handleUseCurrentWeek}>Use this week</button>
             {(dateRangeStart || dateRangeEnd) && <button type="button" className="week-clear-button" onClick={() => { setDateRangeStart(''); setDateRangeEnd(''); }}>Clear dates</button>}
@@ -36,9 +45,15 @@ export default function Step3AcademicWeek({
           <div className="selector-field">
             <label className="selector-label" htmlFor="planner-date-start">Dates for this plan (optional)</label>
             <div className="date-range-inputs">
-              <input id="planner-date-start" type="date" value={dateRangeStart} onChange={(event) => handleWeekStartChange(event.target.value)} className="logistics-input" aria-label="Week start date" />
-              <span aria-hidden="true">to</span>
-              <input type="date" value={dateRangeEnd} onChange={(event) => setDateRangeEnd(event.target.value)} className="logistics-input" aria-label="Week end date" />
+              <div className="date-range-field">
+                <label htmlFor="planner-date-start">Start date</label>
+                <input id="planner-date-start" type="date" value={dateRangeStart} onChange={(event) => handleWeekStartChange(event.target.value)} className="logistics-input" />
+              </div>
+              <span className="date-range-arrow" aria-hidden="true"><ArrowRight size={16} /></span>
+              <div className="date-range-field">
+                <label htmlFor="planner-date-end">End date</label>
+                <input id="planner-date-end" type="date" value={dateRangeEnd} onChange={(event) => setDateRangeEnd(event.target.value)} className="logistics-input" />
+              </div>
             </div>
             {Boolean(dateRangeStart) !== Boolean(dateRangeEnd) && <p className="weekly-indicator-warning">Enter both dates, or clear both dates.</p>}
             {dateRangeStart && dateRangeEnd && dateRangeEnd < dateRangeStart && <p className="weekly-indicator-warning">The end date must not be before the start date.</p>}

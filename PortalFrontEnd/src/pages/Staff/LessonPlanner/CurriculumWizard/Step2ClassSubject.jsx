@@ -14,11 +14,7 @@ export default function Step2ClassSubject({
 }) {
   return (
     <div className="wizard-step-container">
-      <div className="step-section-heading">
-        <h2 className="step-section-title">Which class and subject?</h2>
-        <p className="step-section-desc">Choose a class and subject. Selecting a subject takes you straight to the academic week.</p>
-      </div>
-
+     
       <div className="compact-form-stack">
         <div className="compact-field-card">
           <div className="field-card-label-row">

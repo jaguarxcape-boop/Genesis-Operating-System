@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Check } from 'lucide-react';
 import './Step4TopicCascade.css';
 
@@ -21,10 +21,25 @@ export default function Step4TopicCascade({
   goToStep,
 }) {
   const selectedCodeBadge = currentSubStrand?.code || currentStrand?.code;
+  const subStrandRef = useRef(null);
+  const [mobileStrandsExpanded, setMobileStrandsExpanded] = useState(false);
+
+  useEffect(() => {
+    if (!selectedStrandCode || mobileStrandsExpanded || !window.matchMedia('(max-width: 560px)').matches) return;
+    const frame = window.requestAnimationFrame(() => {
+      subStrandRef.current?.scrollIntoView({ block: 'start', behavior: 'smooth' });
+    });
+    return () => window.cancelAnimationFrame(frame);
+  }, [selectedStrandCode, mobileStrandsExpanded]);
+
+  const chooseStrand = (code) => {
+    handleStrandChange(code);
+    setMobileStrandsExpanded(false);
+  };
 
   return (
     <div className="wizard-step-container topic-cascade-container">
-      <div className="topic-card-surface">
+      <div className={`topic-card-surface ${selectedStrandCode && !mobileStrandsExpanded ? 'is-mobile-strand-selected' : ''}`}>
         {/* Header row */}
         <div className="topic-header-row">
           <div className="topic-header-text">
@@ -41,7 +56,16 @@ export default function Step4TopicCascade({
         {/* 2-Column Grid */}
         <div className="topic-two-columns">
           {/* Column 1: Curriculum Strand */}
-          <div className="topic-column">
+          {selectedStrandCode && !mobileStrandsExpanded && (
+            <div className="topic-mobile-selected-strand">
+              <div>
+                <span className="topic-code-pill">{currentStrand?.code}</span>
+                <strong>{currentStrand?.name}</strong>
+              </div>
+              <button type="button" onClick={() => setMobileStrandsExpanded(true)}>Change</button>
+            </div>
+          )}
+          <div className="topic-column topic-strand-column">
             <h3 className="topic-col-heading">1. Curriculum strand</h3>
             {loadingTree ? (
               <div className="topic-loading-box">
@@ -57,7 +81,7 @@ export default function Step4TopicCascade({
                       key={strand.code}
                       type="button"
                       className={`topic-card-item ${isSelected ? 'is-selected' : ''}`}
-                      onClick={() => handleStrandChange(strand.code)}
+                      onClick={() => chooseStrand(strand.code)}
                       role="radio"
                       aria-checked={isSelected}
                     >
@@ -80,13 +104,14 @@ export default function Step4TopicCascade({
           </div>
 
           {/* Column 2: Sub-strand */}
-          <div className="topic-column">
-            <h3 className="topic-col-heading">2. Sub-strand</h3>
+          <div className="topic-column topic-substrand-column" ref={subStrandRef}>
+            <h3 className="topic-col-heading">2. Choose a sub-strand</h3>
             {currentStrand?.sub_strands?.length ? (
               <>
                 <div className="topic-options-list" role="radiogroup" aria-label="Sub-strand">
                   {currentStrand.sub_strands.map((sub) => {
                     const isSelected = selectedSubStrandCode === sub.code;
+                    const contentStandardCount = sub.content_standards?.length ?? 0;
                     const indicatorCount = sub.indicator_count ?? (
                       sub.content_standards?.reduce((acc, cs) => acc + (cs.indicators?.length || 0), 0) ||
                       sub.indicators?.length || 0
@@ -105,7 +130,9 @@ export default function Step4TopicCascade({
                           <div className="topic-title-stack">
                             <span className="topic-title-text">{sub.name}</span>
                             <span className="topic-indicator-count">
-                              {indicatorCount > 0 ? `${indicatorCount} indicators` : '[n] indicators'}
+                              {contentStandardCount > 0
+                                ? `${contentStandardCount} ${contentStandardCount === 1 ? 'content standard' : 'content standards'} · ${indicatorCount} indicators`
+                                : `${indicatorCount} indicators`}
                             </span>
                           </div>
                         </div>

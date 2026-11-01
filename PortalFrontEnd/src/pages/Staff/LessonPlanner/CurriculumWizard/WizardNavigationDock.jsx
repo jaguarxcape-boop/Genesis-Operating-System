@@ -1,5 +1,5 @@
 import React from 'react';
-import { ArrowLeft, Check, RefreshCw, Sparkles } from 'lucide-react';
+import { ArrowRight, Check, RefreshCw, Sparkles } from 'lucide-react';
 
 export default function WizardNavigationDock({
   progressStepIndex,
@@ -19,10 +19,9 @@ export default function WizardNavigationDock({
   isAllValid,
   rateLimitBlocked,
   performanceIndicatorRateLimited,
+  stepCompleted,
 }) {
   const previousVisibleStep = visibleSteps[progressStepIndex - 1];
-  const activeStepObj = visibleSteps[progressStepIndex] || {};
-
   return (
     <nav className="wizard-navigation-dock" aria-label="Wizard navigation toolbar">
       <div className="nav-dock-container">
@@ -49,11 +48,15 @@ export default function WizardNavigationDock({
         </div>
 
         {/* Center: Stepper */}
-        {/* <div className="nav-dock-center">
+        <div className="nav-dock-center">
+          <div className="nav-dock-mobile-progress" aria-live="polite">
+            <strong>{visibleSteps[progressStepIndex]?.label}</strong>
+            <span>Step {progressStepIndex + 1} of {visibleSteps.length}</span>
+          </div>
           <div className="wizard-stepper nav-dock-stepper" role="navigation" aria-label={isLearnerNotes ? 'Learner notes steps' : 'Lesson plan steps'}>
             {visibleSteps.map((step, index) => {
-              const isActive = index === progressStepIndex;
-              const isCompleted = index < progressStepIndex;
+              const isActive = step.id === activeStep;
+              const isCompleted = stepCompleted ? stepCompleted(step.id) : index < progressStepIndex;
               const canClick = canGoToStep(step.id);
 
               return (
@@ -68,7 +71,7 @@ export default function WizardNavigationDock({
                     title={`${step.label} - Step ${index + 1}`}
                   >
                     <span className="step-circle" aria-hidden="true">
-                      {isCompleted ? (
+                      {isCompleted && !isActive ? (
                         <Check size={14} strokeWidth={2.8} />
                       ) : (
                         index + 1
@@ -86,7 +89,7 @@ export default function WizardNavigationDock({
               );
             })}
           </div>
-        </div> */}
+        </div>
 
         {/* Right: Next / Continue */}
         <div className="nav-dock-right">
@@ -115,6 +118,7 @@ export default function WizardNavigationDock({
                             ? 'Continue to Class Context'
                             : 'Review & Finalize'}
               </span>
+              <ArrowRight size={17} aria-hidden="true" />
             </button>
           ) : (
             <button
@@ -138,7 +142,7 @@ export default function WizardNavigationDock({
                   <Sparkles size={16} />
                   <span>
                     {docType === 'lesson_plan'
-                      ? 'Generate objectives for review'
+                      ? 'Generate Weekly Lesson Plan'
                       : docType === 'coverage_plan'
                         ? 'Generate Full Coverage Plan'
                         : 'Generate Learner Notes'}
