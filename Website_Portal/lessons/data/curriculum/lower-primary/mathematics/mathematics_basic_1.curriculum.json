@@ -50,7 +50,9 @@
                 {
                   "code": "B1.1.1.1.3",
                   "description": "Use number names and non-standard units for measuring (lengths and volumes) to count to find out “how long or how much?”…up to 100",
-                  "core_competencies": [],
+                  "core_competencies": [
+                    "Critical Thinking and Problem Solving (CP)"
+                  ],
                   "exemplars": [
                     "Have learners use their feet, hand-span and referent materials to find how long a table, window and door frames are etc., by counting the number of times their feet, hand-span and referent materials are able to do this",
                     "Have learners use empty containers such as bottles, cups etc. to determine the capacity of other bigger containers by counting to find how much (the number of times) the bottles, cups etc. are able to do this"
@@ -188,7 +190,11 @@
                 {
                   "code": "B1.1.2.3.1",
                   "description": "Use strategies for solving basic addition facts (and Learners develop: related subtraction fact) to10. Problem Solving Skills; Critical Thinking; Justification of Ideas; Collaborative Learning; Personal Development and Leadership Attention to Precision (Note: The focus is on developing strategies to find answers, not memorising number facts. That comes in P2 and P3)",
-                  "core_competencies": [],
+                  "core_competencies": [
+                    "Critical Thinking and Problem Solving (CP)",
+                    "Creativity and Innovation (CI)",
+                    "Personal Development and Leadership (PL)"
+                  ],
                   "exemplars": [
                     "Naming the number that is 1 more, 2 more, 1 less, or 2 less than a number given by the teacher or another pupil (for numbers up to 20 only)",
                     "Naming the double of a number to 10",

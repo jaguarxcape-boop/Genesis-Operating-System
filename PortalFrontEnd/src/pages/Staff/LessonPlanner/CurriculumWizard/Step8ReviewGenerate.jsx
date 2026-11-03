@@ -22,12 +22,50 @@ export default function Step8ReviewGenerate({
   setTeacherNotes,
   goToStep,
   generateError,
-  handleSubmit,
   isGenerating,
   rateLimitBlocked,
   performanceIndicatorRateLimited,
   generationProgress,
 }) {
+  const generationFix = (() => {
+    const error = String(generateError || '').toLowerCase();
+    if (/performance indicator|observable|action verb|learners can/.test(error)) {
+      return { step: 5, label: 'Fix performance indicators', selector: '[aria-label^="Performance indicator"], [aria-label^="Add performance indicator"]' };
+    }
+    if (/class size|number of learners/.test(error)) {
+      return { step: 7, label: 'Fix class details', selector: 'input[name="classSize"], [aria-label*="class size" i]' };
+    }
+    if (/duration|teaching time|lesson count/.test(error)) {
+      return { step: 6, label: 'Fix teaching time', selector: 'input[name="durationMinutes"], [aria-label*="duration" i]' };
+    }
+    if (/week|date|term/.test(error)) {
+      return { step: 3, label: 'Fix academic week', selector: 'input[type="number"], input[type="date"]' };
+    }
+    if (/indicator|strand|topic|curriculum/.test(error)) {
+      return { step: 4, label: 'Fix topic and indicators', selector: 'button, input' };
+    }
+    if (/class|subject|level/.test(error)) {
+      return { step: 2, label: 'Fix class and subject', selector: 'button, select, input' };
+    }
+    return { step: 8, label: 'Review setup', selector: '.weekly-final-review-card' };
+  })();
+
+  const handleFixGenerationSetup = () => {
+    goToStep(generationFix.step);
+    window.setTimeout(() => {
+      let target = document.querySelector(generationFix.selector);
+      if (generationFix.step === 5) {
+        const quotedWords = String(generateError || '').match(/["']([^"']+)["']/g)?.map((value) => value.slice(1, -1).toLowerCase()) || [];
+        const matchingInput = Array.from(document.querySelectorAll('.pi-item-input')).find((input) =>
+          quotedWords.some((word) => input.value.toLowerCase().includes(word)),
+        );
+        target = matchingInput || target;
+      }
+      target?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      target?.focus({ preventScroll: true });
+    }, 120);
+  };
+
   return (
     <div className="wizard-step-container">
       <div className="step-section-heading">
@@ -44,10 +82,10 @@ export default function Step8ReviewGenerate({
           <button
             type="button"
             className="btn-retry-now"
-            onClick={handleSubmit}
+            onClick={handleFixGenerationSetup}
             disabled={isGenerating || rateLimitBlocked || performanceIndicatorRateLimited}
           >
-            {isGenerating ? 'Continuing...' : 'Continue generation'}
+            {isGenerating ? 'Checking...' : generationFix.label}
           </button>
         </div>
       )}

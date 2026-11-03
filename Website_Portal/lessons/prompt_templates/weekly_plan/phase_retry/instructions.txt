@@ -20,7 +20,7 @@ Do not change field types shown in that shape. In particular,
 phase_2_main_activities.teacher_activities and learner_activities must be single
 strings, not arrays; use numbered sentences separated by spaces or newlines inside
 those strings. Keep class_exercises as a top-level array of strings in the phase
-bundle, never inside detailed_student_notes. Use an integer for duration_minutes.
+bundle. Do not generate learner notes or teacher reference notes. Use an integer for duration_minutes.
 If regenerating class exercises or homework, make every exercise a complete,
 answerable learner-facing task rather than a title. Keep homework short, independently
 doable, and feasible with ordinary materials; do not assign posters or other material-

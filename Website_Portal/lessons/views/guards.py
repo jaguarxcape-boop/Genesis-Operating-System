@@ -63,7 +63,7 @@ class PlanGuardsMixin:
                 solely_copied_exemplar = True
                 break
 
-        if not notes.strip() or solely_copied_exemplar:
+        if notes.strip() and solely_copied_exemplar:
             phases['detailed_student_notes'] = LEARNER_NOTES_UNAVAILABLE
             phases['notes_status'] = 'unavailable'
 

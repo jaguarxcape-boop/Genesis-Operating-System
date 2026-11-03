@@ -211,7 +211,9 @@
                 {
                   "code": "B7.1.2.3.2",
                   "description": "Express a given number as a product of a given number or numbers, as well as, in the form of a power or two such numbers as product of powers",
-                  "core_competencies": [],
+                  "core_competencies": [
+                    "Critical Thinking and Problem Solving (CP)"
+                  ],
                   "subject_specific_practices": [],
                   "exemplars": [
                     "i. 32 = 2×2×2×2×2 . = 25 ii. 81 = 3×3×3×3 = 34 iii. 49 = 7×7 = 72 iv. 16 × 27 = 2×2×2×2 × 3×3×3 = 24 × 33"
@@ -637,7 +639,9 @@
                 {
                   "code": "B7.2.2.1.5",
                   "description": "Use properties of the four operations to simplify algebraic expressions with rational coefficients",
-                  "core_competencies": [],
+                  "core_competencies": [
+                    "Critical Thinking and Problem Solving (CP)"
+                  ],
                   "subject_specific_practices": [],
                   "exemplars": [
                     "Simplify algebraic expressions involving the four operations. i. 3𝑥𝑥𝑦𝑦 × 2 + 6𝑥𝑥2𝑦𝑦3 2𝑦𝑦2 ii. 7𝑥𝑥+4𝑥𝑥−2𝑥𝑥 3𝑥𝑥 iii. 3x2y + 2xy2 − 4x2y − 6xy2 iv. (15𝑝𝑝3𝑞𝑞2 × 12𝑥𝑥5𝑦𝑦3) ÷ (36𝑝𝑝𝑞𝑞 × 45𝑥𝑥𝑦𝑦) v. 7𝑥𝑥2+2𝑥𝑥2 3𝑥𝑥2 vi. 7𝑎𝑎 − 7𝑎𝑎3 + 14𝑎𝑎4"
@@ -688,7 +692,11 @@
                 {
                   "code": "B7.2.3.1.3",
                   "description": "Model linear equations, then write mathematical expressions and describe the process of solving the equation using algebraic tiles",
-                  "core_competencies": [],
+                  "core_competencies": [
+                    "Critical Thinking and Problem Solving (CP)",
+                    "Creativity and Innovation (CI)",
+                    "Communication and Collaboration (CC)"
+                  ],
                   "subject_specific_practices": [],
                   "exemplars": [],
                   "nb_alerts": [],
@@ -697,7 +705,9 @@
                 {
                   "code": "B7.2.3.1.4",
                   "description": "Solve linear equations in one variable",
-                  "core_competencies": [],
+                  "core_competencies": [
+                    "Critical Thinking and Problem Solving (CP)"
+                  ],
                   "subject_specific_practices": [],
                   "exemplars": [
                     "Using the idea of balance solve simple linear equations. 3x + 5 = 20 3x + 5 - 5 = 20 - 5 3x =15 x = 5 Solve the following simple linear equations i. 4𝑥𝑥 + 1 = 3𝑥𝑥 + 7 ii. 7𝑤𝑤 + 3 = 2𝑤𝑤 + 18 iii. 5𝑜𝑜 − 3 = 𝑜𝑜 − 1 iv. 20 − 3𝑘𝑘 = 𝑘𝑘 + 12 v. 6𝑧𝑧 + 4 = 28"
@@ -858,7 +868,11 @@
                 {
                   "code": "B7.3.1.2.7",
                   "description": "Describe examples of perpendicular line segments, perpendicular bisectors and angle bisectors in the environment",
-                  "core_competencies": [],
+                  "core_competencies": [
+                    "Critical Thinking and Problem Solving (CP)",
+                    "Communication and Collaboration (CC)",
+                    "Cultural Identity and Global Citizenship (CG)"
+                  ],
                   "subject_specific_practices": [],
                   "exemplars": [
                     "Identify angle bisectors and perpendicular bisectors in structures and artefacts such as buildings, water tanks, boxes, etc. in the environment",
@@ -897,7 +911,9 @@
                 {
                   "code": "B7.3.2.1.2",
                   "description": "Use the relationships between the diameter and the circumference to deduce the formula for finding the circumference of a circle and use it to solve problems",
-                  "core_competencies": [],
+                  "core_competencies": [
+                    "Critical Thinking and Problem Solving (CP)"
+                  ],
                   "subject_specific_practices": [],
                   "exemplars": [
                     "Identify the name the parts of a circle – radius, diameter, circumference, arc, sector, etc"

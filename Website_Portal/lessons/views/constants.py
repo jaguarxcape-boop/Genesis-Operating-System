@@ -25,6 +25,57 @@ LEARNER_NOTES_UNAVAILABLE = (
 SERVE_DRAFT_NOTES = False
 
 
+NACCA_CORE_COMPETENCIES = (
+    'Critical Thinking and Problem Solving (CP)',
+    'Creativity and Innovation (CI)',
+    'Communication and Collaboration (CC)',
+    'Cultural Identity and Global Citizenship (CG)',
+    'Personal Development and Leadership (PL)',
+    'Digital Literacy (DL)',
+)
+
+
+def _core_competency_key(value):
+    text = unicodedata.normalize('NFKC', str(value or '')).strip().lower()
+    text = text.replace('problem-solving', 'problem solving').replace('problem solving', 'problem solving')
+    text = text.replace('collaboration and communication', 'communication and collaboration')
+    text = re.sub(r'\s*\((?:cp|ci|cc|cg|pl|dl)\)\s*$', '', text)
+    return re.sub(r'\s+', ' ', text).strip().rstrip('.')
+
+
+_NACCA_CORE_COMPETENCY_LOOKUP = {
+    _core_competency_key(value): value
+    for value in NACCA_CORE_COMPETENCIES
+}
+
+
+def normalise_nacca_core_competencies(values):
+    if not isinstance(values, (list, tuple, set)):
+        return []
+
+    normalised = []
+    for value in values:
+        canonical = _NACCA_CORE_COMPETENCY_LOOKUP.get(_core_competency_key(value))
+        if canonical and canonical not in normalised:
+            normalised.append(canonical)
+    return normalised
+
+
+def enforce_nacca_core_competencies(value):
+    if isinstance(value, dict):
+        return {
+            key: (
+                normalise_nacca_core_competencies(item)
+                if key in ('core_competencies', 'core_competencies_applied')
+                else enforce_nacca_core_competencies(item)
+            )
+            for key, item in value.items()
+        }
+    if isinstance(value, list):
+        return [enforce_nacca_core_competencies(item) for item in value]
+    return value
+
+
 # ---------------------------------------------------------------------------
 # Exemplar coverage mode ("one complete lesson per exemplar")
 # ---------------------------------------------------------------------------

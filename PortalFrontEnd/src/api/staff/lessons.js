@@ -99,6 +99,16 @@ export async function fetchSavedLessonPlan(planId) {
   return await apiGet(`/lessons/plans/${planId}/`);
 }
 
+export async function fetchLessonSupportNotes(planId) {
+  return await apiGet(`/lessons/plans/${planId}/support-notes/`);
+}
+
+export async function generateLessonSupportNotes(planId, payload) {
+  return await apiPost(`/lessons/plans/${planId}/support-notes/`, payload, {
+    timeoutMs: 150000,
+  });
+}
+
 /**
  * Store a teacher's edits to a saved lesson note.
  *

@@ -13,6 +13,7 @@ from ..outcomes import normalize_lesson_performance_indicators
 from ..pedagogy import build_pedagogy_directive
 from ..prompting import render_prompt
 from ..richtext import normalise_note_blocks
+from .constants import enforce_nacca_core_competencies, normalise_nacca_core_competencies
 
 logger = logging.getLogger('portal')
 
@@ -266,6 +267,25 @@ class WeeklyPlanMixin:
         return result
 
     @classmethod
+    def _weekly_assessment_questions(cls, value, field, *, minimum=0, maximum=20):
+        if not isinstance(value, list) or len(value) < minimum or len(value) > maximum:
+            raise ValueError(
+                f'{field} must contain between {minimum} and {maximum} items.'
+            )
+
+        result = []
+        for index, item in enumerate(value):
+            if isinstance(item, dict):
+                item = item.get('question', item.get('prompt'))
+            if not isinstance(item, str) or not item.strip():
+                raise ValueError(f'{field}[{index}] must be non-empty text.')
+            item = item.strip()
+            if len(item) > 1000:
+                raise ValueError(f'{field}[{index}] is too long.')
+            result.append(item)
+        return result
+
+    @classmethod
     def _normalize_phase_retry_payload(cls, generated, phase_name):
         if not isinstance(generated, dict):
             return None
@@ -406,7 +426,7 @@ class WeeklyPlanMixin:
                 ),
             })
 
-        questions = self._weekly_list(
+        questions = self._weekly_assessment_questions(
             reflection.get('formative_assessment_questions'),
             f'Lesson {index + 1} formative assessment questions',
             minimum=2,
@@ -528,7 +548,7 @@ class WeeklyPlanMixin:
             if minutes is None or minutes < 1:
                 raise ValueError
             self._weekly_text(reflection.get('summary_plenary'), f'Lesson {index + 1} Reflection summary')
-            self._weekly_list(
+            self._weekly_assessment_questions(
                 reflection.get('formative_assessment_questions'),
                 f'Lesson {index + 1} formative assessment questions',
                 minimum=2,
@@ -927,6 +947,59 @@ class WeeklyPlanMixin:
                             status=status.HTTP_502_BAD_GATEWAY,
                         )
 
+                approved_indicators_by_code = {}
+                raw_indicators_by_code = request.data.get(
+                    'approved_performance_indicators_by_code',
+                )
+                if isinstance(raw_indicators_by_code, dict):
+                    for code, values in raw_indicators_by_code.items():
+                        if code not in codes or not isinstance(values, list):
+                            continue
+                        try:
+                            normalized = normalize_lesson_performance_indicators(
+                                values, minimum=1, maximum=5,
+                            )
+                            approved_indicators_by_code[code] = normalized
+                        except ValueError as exc:
+                            return Response(
+                                {'error': f'Invalid approved performance indicators for {code}: {exc}'},
+                                status=status.HTTP_400_BAD_REQUEST,
+                            )
+
+                raw_approved_indicators = request.data.get(
+                    'approved_performance_indicators',
+                    [],
+                )
+                if not isinstance(raw_approved_indicators, list):
+                    raw_approved_indicators = []
+                try:
+                    approved_indicators = normalize_lesson_performance_indicators(
+                        raw_approved_indicators, minimum=1, maximum=5,
+                    ) if raw_approved_indicators else []
+                except ValueError as exc:
+                    return Response(
+                        {'error': f'Invalid approved performance indicators: {exc}'},
+                        status=status.HTTP_400_BAD_REQUEST,
+                    )
+
+                for outline_lesson in clean_outline['lessons']:
+                    lesson_codes = outline_lesson['indicator_codes']
+                    approved_for_lesson = []
+                    for code in lesson_codes:
+                        for indicator in approved_indicators_by_code.get(code, []):
+                            if indicator not in approved_for_lesson:
+                                approved_for_lesson.append(indicator)
+                    if (
+                        not approved_for_lesson
+                        and len(codes) == 1
+                        and codes[0] in approved_indicators_by_code
+                    ):
+                        approved_for_lesson = list(approved_indicators_by_code[codes[0]])
+                    if not approved_for_lesson and len(codes) == 1 and approved_indicators:
+                        approved_for_lesson = list(approved_indicators)
+                    if approved_for_lesson:
+                        outline_lesson['performance_indicators'] = approved_for_lesson[:5]
+
                 try:
                     for index, outline_lesson in enumerate(clean_outline['lessons']):
                         outline_lesson['official_indicators'] = [
@@ -1024,14 +1097,6 @@ class WeeklyPlanMixin:
                         'PHASE_REQUIREMENTS': phase_instructions,
                     },
                 )
-                result, error_response = self._weekly_ai_step(
-                    prompt=phase_prompt,
-                    system_message=phase_system,
-                    indicator_code=primary_indicator.code,
-                )
-                if error_response:
-                    return error_response
-                generated, provider = result
                 phase_keys = {
                     'phase_1_starter': {'phase_1_starter'},
                     'phase_2_main_activities': {
@@ -1041,31 +1106,58 @@ class WeeklyPlanMixin:
                     },
                     'phase_3_reflection': {'phase_3_reflection'},
                 }[phase_name]
-                phase_data = self._normalize_phase_retry_payload(generated, phase_name)
-                if not phase_data or not phase_keys.issubset(phase_data):
-                    return Response(
-                        {'error': f'Lesson {lesson_index + 1} {phase_name} was not returned. Retry this phase.'},
-                        status=status.HTTP_502_BAD_GATEWAY,
+                validation_error = None
+                provider = None
+                phase_data = None
+                for attempt in range(2):
+                    result, error_response = self._weekly_ai_step(
+                        prompt=phase_prompt,
+                        system_message=phase_system,
+                        indicator_code=primary_indicator.code,
                     )
-                updated_lesson = dict(request.data['weekly_lesson'])
-                current_phases = updated_lesson.get('phases')
-                updated_phases = dict(current_phases) if isinstance(current_phases, dict) else {}
-                updated_phases.update({
-                    key: phase_data[key]
-                    for key in phase_keys
-                    if key in phase_data
-                })
-                updated_lesson['phases'] = updated_phases
-                try:
-                    updated_lesson = self._validate_partial_weekly_lesson(
-                        updated_lesson, lesson_index, by_code, int(duration_minutes),
+                    if error_response:
+                        return error_response
+                    generated, provider = result
+                    phase_data = self._normalize_phase_retry_payload(generated, phase_name)
+                    if not phase_data or not phase_keys.issubset(phase_data):
+                        validation_error = 'The AI returned an incomplete phase.'
+                        continue
+                    try:
+                        updated_lesson = dict(request.data['weekly_lesson'])
+                        current_phases = updated_lesson.get('phases')
+                        updated_phases = dict(current_phases) if isinstance(current_phases, dict) else {}
+                        updated_phases.update({
+                            key: phase_data[key]
+                            for key in phase_keys
+                            if key in phase_data
+                        })
+                        updated_lesson['phases'] = updated_phases
+                        updated_lesson = self._validate_partial_weekly_lesson(
+                            updated_lesson, lesson_index, by_code, int(duration_minutes),
+                        )
+                        remaining_phases = updated_lesson.get('missing_phases', [])
+                        if phase_name in remaining_phases:
+                            raise ValueError('The returned phase did not pass validation.')
+                        validation_error = None
+                        break
+                    except (TypeError, ValueError) as exc:
+                        validation_error = str(exc)
+                        logger.warning(
+                            'Lesson %s %s AI output failed validation on attempt %s: %s',
+                            lesson_index + 1, phase_name, attempt + 1, exc,
+                        )
+
+                if validation_error or not phase_data:
+                    logger.warning(
+                        'Lesson %s %s remained invalid after automatic repair; diagnostic: %s',
+                        lesson_index + 1, phase_name, validation_error,
                     )
-                    remaining_phases = updated_lesson.get('missing_phases', [])
-                    if phase_name in remaining_phases:
-                        raise ValueError('The returned phase did not pass validation.')
-                except (TypeError, ValueError) as exc:
                     return Response(
-                        {'error': f'Lesson {lesson_index + 1} {phase_name} was incomplete: {exc} Retry this phase.'},
+                        {
+                            'error': 'The lesson could not be completed. Please try generating this phase again.',
+                            'error_code': 'ai_output_invalid',
+                            'retryable': True,
+                        },
                         status=status.HTTP_502_BAD_GATEWAY,
                     )
                 return Response({
@@ -1356,11 +1448,11 @@ class WeeklyPlanMixin:
                 }
                 for item in indicators
             ],
-            'core_competencies': list(dict.fromkeys(
+            'core_competencies': normalise_nacca_core_competencies(list(dict.fromkeys(
                 competency
                 for item in indicators
                 for competency in (item.core_competencies or [])
-            )),
+            ))),
             'subject_specific_practices': list(dict.fromkeys(
                 practice
                 for item in indicators
@@ -1372,7 +1464,7 @@ class WeeklyPlanMixin:
                 for exemplar in (item.exemplars or [])
             ],
         }
-        plan = {
+        plan = enforce_nacca_core_competencies({
             'doc_type': GeneratedLessonPlan.DOC_TYPE_LESSON_PLAN,
             'artifact_type': 'weekly_lesson_plan',
             'weekly_plan': True,
@@ -1405,7 +1497,7 @@ class WeeklyPlanMixin:
             '_ai_generated': True,
             '_provider': provider,
             '_week_number_defaulted': week_number_defaulted,
-        }
+        })
         title = generated.get('title')
         if isinstance(title, str) and title.strip():
             plan['lesson_overview']['weekly_title'] = title.strip()[:160]
@@ -1432,4 +1524,3 @@ class WeeklyPlanMixin:
 
         kwargs['provider_override'] = AIService.PROVIDER_OPENROUTER
         return AIService.generate_chat_json(*args, **kwargs)
-

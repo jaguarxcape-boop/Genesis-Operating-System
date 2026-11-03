@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useRef, useCallback } from 'react';
+import JSZip from 'jszip';
 import { 
   Sparkles, 
   BookOpen, 
@@ -15,6 +16,8 @@ import {
   Zap,
   Loader2,
   Trash2,
+  Download,
+  RotateCcw,
 } from 'lucide-react';
 import CurriculumSelector from './CurriculumSelector';
 import LessonPlanView from './LessonPlanView';
@@ -166,14 +169,14 @@ export default function LessonPlanner({
 
   // 3-Pane Workspace Collapsible Rail States
   const [leftRailCollapsed, setLeftRailCollapsed] = useState(() =>
-    typeof window !== 'undefined' && window.matchMedia('(max-width: 1280px)').matches,
+    typeof window !== 'undefined' && window.matchMedia('(max-width: 1600px)').matches,
   );
   const [rightDrawerCollapsed, setRightDrawerCollapsed] = useState(() =>
-    typeof window !== 'undefined' && window.matchMedia('(max-width: 1280px)').matches,
+    typeof window !== 'undefined' && window.matchMedia('(max-width: 1600px)').matches,
   );
 
   useEffect(() => {
-    const compactWorkspace = window.matchMedia('(max-width: 1280px)');
+    const compactWorkspace = window.matchMedia('(max-width: 1600px)');
     const syncRailsToViewport = () => {
       setLeftRailCollapsed(compactWorkspace.matches);
       setRightDrawerCollapsed(compactWorkspace.matches);
@@ -181,6 +184,13 @@ export default function LessonPlanner({
     compactWorkspace.addEventListener('change', syncRailsToViewport);
     return () => compactWorkspace.removeEventListener('change', syncRailsToViewport);
   }, []);
+
+  useEffect(() => {
+    if (activeView === 'viewer' && window.matchMedia('(max-width: 1600px)').matches) {
+      setLeftRailCollapsed(true);
+      setRightDrawerCollapsed(true);
+    }
+  }, [activeView, currentPlanId]);
 
   // Mobile Bottom Sheet & Toast States
   const [isCopilotOpen, setIsCopilotOpen] = useState(false);
@@ -257,6 +267,7 @@ export default function LessonPlanner({
   const [savedPlans, setSavedPlans] = useState([]);
   const [loadingSaved, setLoadingSaved] = useState(false);
   const [savedHistoryError, setSavedHistoryError] = useState(null);
+  const [downloadingAllPlans, setDownloadingAllPlans] = useState(false);
 
   // Curriculum counts for the header strip. These were hardcoded (5 / 14 / 30)
   // while the selector rendered the live `meta.indicators_count` from the API,
@@ -491,7 +502,10 @@ export default function LessonPlanner({
     } catch (err) {
       console.error('Lesson plan generation failed:', err);
       const rateLimitErrorMessage = registerAiRateLimit(err);
-      const errMsg = err.message || 'This step could not be completed. Your completed weekly-plan steps are saved; retry to continue.';
+      const technicalGenerationError = err?.status === 502 || err?.data?.error_code === 'ai_output_invalid';
+      const errMsg = technicalGenerationError
+        ? 'We could not complete this step. Your saved progress is intact. Please try again.'
+        : err.message || 'This step could not be completed. Your completed weekly-plan steps are saved; retry to continue.';
       if (!rateLimitErrorMessage) setGenerateError(errMsg);
       if (canResumeWeeklyPlan) {
         setGenerationProgress((current) => ({
@@ -881,6 +895,52 @@ export default function LessonPlanner({
     }
   };
 
+  const handleDownloadAllSavedPlans = async () => {
+    if (savedPlans.length === 0 || downloadingAllPlans) return;
+
+    setDownloadingAllPlans(true);
+    try {
+      const zip = new JSZip();
+      const usedFileNames = new Map();
+
+      savedPlans.forEach((plan, index) => {
+        const planData = plan.plan_data || plan;
+        const overview = planData.lesson_overview || {};
+        const topic = plan.topic || overview.topic || planData.study_notes?.topic || plan.indicator?.description || 'lesson-plan';
+        const baseName = String(topic)
+          .normalize('NFKD')
+          .replace(/[^\w\s.-]+/g, '')
+          .trim()
+          .replace(/\s+/g, '-')
+          .replace(/-+/g, '-')
+          .slice(0, 80)
+          .toLowerCase() || 'lesson-plan';
+        const duplicateCount = usedFileNames.get(baseName) || 0;
+        usedFileNames.set(baseName, duplicateCount + 1);
+        const suffix = duplicateCount > 0 ? `-${duplicateCount + 1}` : '';
+        const fileName = `${String(index + 1).padStart(2, '0')}-${baseName}${suffix}.json`;
+
+        zip.file(fileName, JSON.stringify(plan, null, 2));
+      });
+
+      const archive = await zip.generateAsync({ type: 'blob', compression: 'DEFLATE' });
+      const archiveUrl = URL.createObjectURL(archive);
+      const link = document.createElement('a');
+      link.href = archiveUrl;
+      link.download = `genesisos-saved-plans-${new Date().toISOString().slice(0, 10)}.zip`;
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      URL.revokeObjectURL(archiveUrl);
+      showToast(`${savedPlans.length} saved plans downloaded as a ZIP file.`, 'success');
+    } catch (error) {
+      console.error('Failed to create saved plans archive:', error);
+      showToast('The saved plans ZIP could not be created. Please try again.', 'error');
+    } finally {
+      setDownloadingAllPlans(false);
+    }
+  };
+
   /** A saved edit replaces what the sheet is showing, without a reload. */
   const handlePlanSaved = (envelope) => {
     if (!envelope) return;
@@ -1267,8 +1327,25 @@ export default function LessonPlanner({
                                   </ul>
                                 )}
                               </div>
-                              <span className="weekly-generation-status">{statusLabel}</span>
-                            </div>
+                                <div className="weekly-generation-status-actions">
+                                  <span className="weekly-generation-status">{statusLabel}</span>
+                                  {isFailed && !isOutlineReview && !lesson && (
+                                    <button
+                                      type="button"
+                                      className="weekly-generation-card-retry"
+                                      disabled={isGenerating || rateLimitBlocked}
+                                      onClick={() => handleGeneratePlan(lastPayload)}
+                                    >
+                                      {isGenerating ? (
+                                        <Loader2 className="weekly-generation-card-retry-spinner" size={15} aria-hidden="true" />
+                                      ) : (
+                                        <RotateCcw size={15} aria-hidden="true" />
+                                      )}
+                                      {isGenerating ? 'Retrying...' : 'Retry Lesson'}
+                                    </button>
+                                  )}
+                                </div>
+                              </div>
                             {lesson && (
                               <div className="weekly-generation-lesson-content">
                                 {Number.isFinite(lesson.planned_duration_minutes) && (
@@ -1448,74 +1525,19 @@ export default function LessonPlanner({
 
       {/* View 3: 3-Pane Modular Teaching Workspace View */}
       {activeView === 'viewer' && (
-        <div className={`module-workspace-layout ${leftRailCollapsed ? 'left-collapsed' : ''} ${rightDrawerCollapsed ? 'right-collapsed' : ''}`}>
-          {/* Left Rail: Module Sequence Tree & Unit Roadmap */}
-          <div className={`left-module-rail no-print ${leftRailCollapsed ? 'is-collapsed' : ''}`}>
-            <button
-              type="button"
-              className="rail-toggle-btn"
-              onClick={() => setLeftRailCollapsed(!leftRailCollapsed)}
-              title={leftRailCollapsed ? 'Expand Left Rail' : 'Collapse Left Rail'}
-            >
-              {!leftRailCollapsed && <span>Module Roadmap</span>}
-              {leftRailCollapsed ? <ChevronRight size={16} /> : <ChevronLeft size={16} />}
-            </button>
-
-            {!leftRailCollapsed && (
-              <>
-                <div className="rail-header">
-                  <span className="rail-title">
-                    <Layers size={16} className="text-gold" />
-                    {currentPlanData?.curriculum_metadata?.strand_code || 'B5.1'} Module
-                  </span>
-                  <span className="rail-subtitle">
-                    {currentPlanData?.curriculum_metadata?.sub_strand_name || 'Sub-Strand Units'}
-                  </span>
-                </div>
-
-                <div className="unit-roadmap-list">
-                  <div className="unit-roadmap-card is-active">
-                    <span className="unit-code-badge">{currentPlanData?.curriculum_metadata?.indicator_code || 'UNIT 1'}</span>
-                    <span className="unit-topic-title">{currentPlanData?.lesson_overview?.topic || currentPlanData?.study_notes?.topic || 'Active Lesson Unit'}</span>
-                    <div className="unit-badges-row">
-                      <span className="unit-tag-pill is-ready">Plan Ready</span>
-                      <span className="unit-tag-pill is-ready">
-                        {getArtifactLabel(getArtifactType(currentPlanData))}
-                      </span>
-                    </div>
-                  </div>
-
-                  {savedPlans.filter(p => p.id !== currentPlanId).slice(0, 4).map(plan => (
-                    <button
-                      type="button"
-                      key={plan.id}
-                      className="unit-roadmap-card"
-                      onClick={() => handleOpenSavedPlan(plan.id)}
-                    >
-                      <span className="unit-code-badge">{plan.indicator_code}</span>
-                      <span className="unit-topic-title">{plan.topic}</span>
-                      <div className="unit-badges-row">
-                        <span className="unit-tag-pill">{getArtifactLabel(getArtifactType(plan))}</span>
-                      </div>
-                    </button>
-                  ))}
-                </div>
-
-                <button
-                  type="button"
-                  onClick={() => setActiveView('selector')}
-                  className="rail-toggle-btn"
-                  style={{ marginTop: 'auto', background: 'var(--planner-gold-tint)', color: 'var(--planner-gold)', border: '1px solid var(--planner-gold-border)' }}
-                >
-                  <BookOpen size={14} />
-                  <span>+ Select / Add Unit</span>
-                </button>
-              </>
-            )}
-          </div>
-
+        <div className="module-workspace-layout">
           {/* Center Stage Canvas */}
           <div className="center-canvas-stage">
+            <div className="document-workspace-actions no-print" role="toolbar" aria-label="Plan workspace tools">
+              <button type="button" onClick={() => setIsRoadmapOpen(true)}>
+                <Layers size={16} />
+                <span>Module roadmap</span>
+              </button>
+              <button type="button" onClick={() => setIsCopilotOpen(true)}>
+                <Sparkles size={16} />
+                <span>NaCCA standards &amp; AI copilot</span>
+              </button>
+            </div>
             <LessonPlanView
               key={currentPlanId || 'unsaved-plan'}
               planData={currentPlanData}
@@ -1542,95 +1564,6 @@ export default function LessonPlanner({
             />
           </div>
 
-          {/* Right Copilot Drawer: NaCCA Standards & AI Assistants */}
-          <div className={`right-copilot-drawer no-print ${rightDrawerCollapsed ? 'is-collapsed' : ''}`}>
-            <button
-              type="button"
-              className="rail-toggle-btn"
-              onClick={() => setRightDrawerCollapsed(!rightDrawerCollapsed)}
-              title={rightDrawerCollapsed ? 'Expand Copilot Drawer' : 'Collapse Copilot Drawer'}
-            >
-              {rightDrawerCollapsed ? <ChevronLeft size={16} /> : <ChevronRight size={16} />}
-              {!rightDrawerCollapsed && <span>Copilot & Standards</span>}
-            </button>
-
-            {!rightDrawerCollapsed && (
-              <>
-                <div className="copilot-section-title">
-                  <Award size={16} /> NaCCA Indicator Standards
-                </div>
-
-                <div className="nacca-card">
-                  <span className="nacca-code-lbl">
-                    {currentPlanData?.curriculum_metadata?.indicator_code || 'B5.1.1.1.1'}
-                  </span>
-                  <p className="nacca-desc-text">
-                    {currentPlanData?.curriculum_metadata?.indicator_description || 'Authoritative NaCCA learning outcome indicator.'}
-                  </p>
-                </div>
-
-                <div className="copilot-section-title">
-                  <Zap size={16} /> AI Pedagogical Copilot
-                </div>
-
-                {copilotMessage && (
-                  <div className="copilot-toast-msg">
-                    <CheckCircle2 size={14} /> {copilotMessage}
-                  </div>
-                )}
-
-                <div className="copilot-chip-grid">
-                  <button
-                    type="button"
-                    className={`copilot-action-chip ${copilotLoadingAction === 'differentiate' ? 'is-loading' : ''}`}
-                    disabled={!!copilotLoadingAction || rateLimitBlocked}
-                    onClick={() => handleCopilotAction('differentiate')}
-                  >
-                    {copilotLoadingAction === 'differentiate' ? (
-                      <Loader2 size={14} className="spin-icon" />
-                    ) : (
-                      <Sparkles size={14} />
-                    )}
-                    Differentiate for Slow Learners
-                  </button>
-                  <button
-                    type="button"
-                    className={`copilot-action-chip ${copilotLoadingAction === 'warmup_game' ? 'is-loading' : ''}`}
-                    disabled={!!copilotLoadingAction || rateLimitBlocked}
-                    onClick={() => handleCopilotAction('warmup_game')}
-                  >
-                    {copilotLoadingAction === 'warmup_game' ? (
-                      <Loader2 size={14} className="spin-icon" />
-                    ) : (
-                      <Clock size={14} />
-                    )}
-                    Generate 5-min Warmup Game
-                  </button>
-                  <button
-                    type="button"
-                    className={`copilot-action-chip ${copilotLoadingAction === 'ghana_context' ? 'is-loading' : ''}`}
-                    disabled={!!copilotLoadingAction || rateLimitBlocked}
-                    onClick={() => handleCopilotAction('ghana_context')}
-                  >
-                    {copilotLoadingAction === 'ghana_context' ? (
-                      <Loader2 size={14} className="spin-icon" />
-                    ) : (
-                      <BookOpen size={14} />
-                    )}
-                    Add Local Ghana Context
-                  </button>
-                </div>
-
-
-                <div className="nacca-card" style={{ marginTop: 'auto', background: 'rgba(16, 185, 129, 0.08)', borderColor: 'rgba(16, 185, 129, 0.2)' }}>
-                  <span className="nacca-code-lbl" style={{ color: '#10b981' }}>Provenanced Record</span>
-                  <p className="nacca-desc-text" style={{ fontSize: '0.75rem' }}>
-                    School-owned asset. Aligned to NaCCA 2019 framework.
-                  </p>
-                </div>
-              </>
-            )}
-          </div>
         </div>
       )}
 
@@ -1638,15 +1571,31 @@ export default function LessonPlanner({
       {activeView === 'saved' && (
         <div className="curriculum-selector-container">
           <div className="selector-header">
-            <h2 className="selector-title">
-              <History className="title-icon title-icon--emerald" size={24} />
-              Saved Plans
-            </h2>
-            <p className="selector-subtitle">
-              {isPublic
-                ? 'Browse your saved plans stored in this browser. Select any plan to preview, edit, or print.'
-                : 'Browse previously generated and persisted plans for every subject and level. Select any plan to preview or print.'}
-            </p>
+            <div className="selector-header-main">
+              <div>
+                <h2 className="selector-title">
+                  <History className="title-icon title-icon--emerald" size={24} />
+                  Saved Plans
+                </h2>
+                <p className="selector-subtitle">
+                  {isPublic
+                    ? 'Browse your saved plans stored in this browser. Select any plan to preview, edit, or print.'
+                    : 'Browse previously generated and persisted plans for every subject and level. Select any plan to preview or print.'}
+                </p>
+              </div>
+              <button
+                type="button"
+                className="saved-plans-download-button"
+                onClick={handleDownloadAllSavedPlans}
+                disabled={loadingSaved || downloadingAllPlans || savedPlans.length === 0}
+                aria-label={`Download all ${savedPlans.length} saved plans as a ZIP archive`}
+              >
+                {downloadingAllPlans
+                  ? <Loader2 className="saved-plans-download-spinner" size={18} aria-hidden="true" />
+                  : <Download size={18} aria-hidden="true" />}
+                <span>{downloadingAllPlans ? 'Preparing ZIP...' : 'Download All as ZIP'}</span>
+              </button>
+            </div>
           </div>
 
           {loadingSaved ? (

@@ -10,6 +10,7 @@ from .views import (
     GeneratedLessonPlanListView,
     CurriculumIndicatorDetailView,
     AILessonCopilotView,
+    LessonSupportNotesView,
 )
 
 app_name = 'lessons'
@@ -43,4 +44,5 @@ urlpatterns = [
 
     # AI Pedagogical Copilot Assistant
     path('copilot/', AILessonCopilotView.as_view(), name='ai_copilot'),
+    path('plans/<int:plan_id>/support-notes/', LessonSupportNotesView.as_view(), name='support_notes'),
 ]

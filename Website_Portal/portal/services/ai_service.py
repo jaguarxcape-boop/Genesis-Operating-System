@@ -115,7 +115,7 @@ class AIService:
 	GROQ_URL = 'https://api.groq.com/openai/v1/chat/completions'
 	OPENROUTER_URL = 'https://openrouter.ai/api/v1/chat/completions'
 	DEFAULT_GROQ_MODEL = 'openai/gpt-oss-20b'
-	DEFAULT_OPENROUTER_MODEL = 'openai/gpt-oss-20b'
+	DEFAULT_OPENROUTER_MODEL = 'deepseek/deepseek-chat'
 	DEFAULT_TIMEOUT = 60
 	RATE_LIMIT_WAIT_RE = re.compile(
 		r'(?:please\s+)?try again in\s+([0-9]+(?:\.[0-9]+)?)\s*(?:s|sec(?:onds?)?)\b',
@@ -136,7 +136,7 @@ class AIService:
 	# llama-3.3-nemotron-super-49b-v1 / meta llama-3.1-8b hit end of life on
 	# 2026-08-26. The Nemotron 3 family is the current generation.
 
- 
+
 	# Only these deserve a retry. Everything else is permanent.
 	RETRYABLE_STATUSES = (429, 500, 502, 503, 504)
 
@@ -155,6 +155,19 @@ class AIService:
 		must be able to ask "is anything configured?" without a KeyError, which is
 		exactly what broke vision_views' error branch.
 		"""
+		openrouter_models = [
+			item.strip()
+			for item in os.environ.get('OPENROUTER_MODELS', '').split(',')
+			if item.strip()
+		]
+		openrouter_model = os.environ.get(
+			'OPENROUTER_MODEL', cls.DEFAULT_OPENROUTER_MODEL,
+		).strip()
+		if not openrouter_models:
+			openrouter_models = [openrouter_model or cls.DEFAULT_OPENROUTER_MODEL]
+		elif openrouter_model and openrouter_model not in openrouter_models:
+			openrouter_models.insert(0, openrouter_model)
+
 		return {
 			'ai_provider': os.environ.get('AI_PROVIDER', cls.PROVIDER_AUTO).strip().lower() or cls.PROVIDER_AUTO,
 			'gemini_api_key': os.environ.get('GEMINI_API_KEY', '').strip(),
@@ -169,7 +182,8 @@ class AIService:
 			'groq_api_key': os.environ.get('GROQ_API_KEY', '').strip(),
 			'groq_model': os.environ.get('GROQ_MODEL', cls.DEFAULT_GROQ_MODEL).strip(),
 			'openrouter_api_key': os.environ.get('OPENROUTER_API_KEY', '').strip(),
-			'openrouter_model': os.environ.get('OPENROUTER_MODEL', cls.DEFAULT_OPENROUTER_MODEL).strip(),
+			'openrouter_model': openrouter_model or cls.DEFAULT_OPENROUTER_MODEL,
+			'openrouter_models': openrouter_models,
 		}
 
 	@classmethod
@@ -320,6 +334,7 @@ class AIService:
 				temperature=temperature,
 				max_tokens=max_tokens,
 				deadline=deadline,
+				models=config.get('openrouter_models'),
 			)
 		else:
 			combined_prompt = f"{system_message}\n\n{prompt}" if system_message else prompt
@@ -518,7 +533,7 @@ class AIService:
 			f"NVIDIA ({model})",
 			cls.NVIDIA_URL,
 			headers={
-                "Authorization": f"Bearer {api_key}",
+				"Authorization": f"Bearer {api_key}",
 				"Content-Type": "application/json",
 			},
 			json_payload={
@@ -544,7 +559,7 @@ class AIService:
 			f"Groq ({model})",
 			cls.GROQ_URL,
 			headers={
-                "Authorization": f"Bearer {api_key}",
+				"Authorization": f"Bearer {api_key}",
 				"Content-Type": "application/json",
 			},
 			json_payload={
@@ -559,39 +574,81 @@ class AIService:
 		)
 
 	@classmethod
-	def _openrouter_request(cls, api_key, model, prompt, system_prompt, temperature, deadline=None, max_tokens=None):
+	def _openrouter_request(cls, api_key, model, prompt, system_prompt, temperature, deadline=None, max_tokens=None, models=None):
 		"""Text request through OpenRouter's OpenAI-compatible API."""
 		messages = []
 		if system_prompt:
 			messages.append({"role": "system", "content": system_prompt})
 		messages.append({"role": "user", "content": prompt})
 
-		return cls._post_with_retry(
-			f"OpenRouter ({model})",
-			cls.OPENROUTER_URL,
-			headers={
-                "Authorization": f"Bearer {api_key}",
-				"Content-Type": "application/json",
-				"HTTP-Referer": "https://genesisengine.org",
-				"X-Title": "Genesis OS",
-			},
-			json_payload={
-				"model": model,
-				"messages": messages,
-				"temperature": temperature,
-				"response_format": {"type": "json_object"},
-				"reasoning": {"exclude": True},
-			},
+		candidates = [
+			item.strip()
+			for item in (models or [])
+			if isinstance(item, str) and item.strip()
+		]
+		if not candidates:
+			candidates = [model or cls.DEFAULT_OPENROUTER_MODEL]
+		elif model and model not in candidates:
+			candidates.insert(0, model)
 
-			extract=lambda response: cls._extract_openrouter_response(response),
-			deadline=deadline,
+		seen = set()
+		candidates = [item for item in candidates if not (item in seen or seen.add(item))]
+		errors = []
+		last_rate_limit = None
+		for candidate in candidates:
+			try:
+				return cls._post_with_retry(
+					f"OpenRouter ({candidate})",
+					cls.OPENROUTER_URL,
+					headers={
+						"Authorization": f"Bearer {api_key}",
+						"Content-Type": "application/json",
+						"HTTP-Referer": "https://genesisengine.org",
+						"X-Title": "Genesis OS",
+					},
+					json_payload={
+						"model": candidate,
+						"messages": messages,
+						"temperature": temperature,
+						"response_format": {"type": "json_object"},
+						"reasoning": {"exclude": True},
+					},
+					extract=lambda response: cls._extract_openrouter_response(response),
+					deadline=deadline,
+				)
+			except AIProviderRateLimitError as exc:
+				last_rate_limit = exc
+				errors.append(f'{candidate}: {cls._redact_error(exc)}')
+				logger.warning(
+					'OpenRouter model %s rate limited; trying the next configured model',
+					candidate,
+				)
+			except AIProviderPermanentError as exc:
+				errors.append(f'{candidate}: {cls._redact_error(exc)}')
+				logger.warning(
+					'OpenRouter model %s failed permanently; trying the next configured model: %s',
+					candidate,
+					cls._redact_error(exc),
+				)
+
+		if last_rate_limit is not None:
+			raise AIProviderRateLimitError(
+				'All configured OpenRouter models failed -> ' + '; '.join(errors),
+				retry_after_seconds=last_rate_limit.retry_after_seconds,
+			)
+		raise AIProviderPermanentError(
+			'All configured OpenRouter models failed -> ' + '; '.join(errors),
 		)
 
 	@classmethod
 	def _extract_openrouter_response(cls, response):
 		payload = response.json()
-		logger.debug("[OPENROUTER RESPONSE] %s", json.dumps(payload, ensure_ascii=False))
-		return payload["choices"][0]["message"]["content"]
+		raw_payload = json.dumps(payload, ensure_ascii=False)
+		content = payload["choices"][0]["message"]["content"]
+		print(f"[OPENROUTER RESPONSE RAW] {raw_payload}")
+		print(f"[OPENROUTER RESPONSE CONTENT] {content}")
+		logger.info("[OPENROUTER RESPONSE] %s", raw_payload)
+		return content
 
 	@classmethod
 	def _gemini_request(cls, api_key, model, system_prompt, base64_image, mime_type, temperature, deadline=None):
@@ -622,8 +679,8 @@ class AIService:
 
 
 
-	@staticmethod
-	def _parse_json(text):
+	@classmethod
+	def _parse_json(cls, text):
 		if not isinstance(text, str):
 			return None
 		text = text.strip()
@@ -633,13 +690,13 @@ class AIService:
 			clean_text = re.sub(r'^```(?:json)?\s*', '', text)
 			clean_text = re.sub(r'\s*```$', '', clean_text)
 			try:
-				return json.loads(clean_text)
+				return cls._remove_generated_em_dashes(json.loads(clean_text))
 			except json.JSONDecodeError:
 				pass
 
 		# Try standard parse
 		try:
-			return json.loads(text)
+			return cls._remove_generated_em_dashes(json.loads(text))
 		except json.JSONDecodeError:
 			pass
 
@@ -647,7 +704,7 @@ class AIService:
 		match = re.search(r'```(?:json)?\s*(.*?)\s*```', text, re.DOTALL)
 		if match:
 			try:
-				return json.loads(match.group(1))
+				return cls._remove_generated_em_dashes(json.loads(match.group(1)))
 			except json.JSONDecodeError:
 				pass
 
@@ -655,8 +712,21 @@ class AIService:
 		match = re.search(r'(\[.*\]|\{.*\})', text, re.DOTALL)
 		if match:
 			try:
-				return json.loads(match.group(1))
+				return cls._remove_generated_em_dashes(json.loads(match.group(1)))
 			except json.JSONDecodeError:
 				pass
 
 		return None
+
+	@classmethod
+	def _remove_generated_em_dashes(cls, value):
+		if isinstance(value, str):
+			return value.replace('\u2014', '-')
+		if isinstance(value, list):
+			return [cls._remove_generated_em_dashes(item) for item in value]
+		if isinstance(value, dict):
+			return {
+				cls._remove_generated_em_dashes(key): cls._remove_generated_em_dashes(item)
+				for key, item in value.items()
+			}
+		return value

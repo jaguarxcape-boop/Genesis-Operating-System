@@ -1,5 +1,6 @@
+import { createPortal } from 'react-dom';
 import React, { useState } from 'react';
-import { ArrowLeft, Loader2, Zap } from 'lucide-react';
+import { ArrowLeft, Loader2, Zap, BookOpen, GraduationCap, X, Sparkles, AlertCircle } from 'lucide-react';
 import usePlanEditor from './usePlanEditor';
 import {
   buildPlanFilename,
@@ -16,6 +17,8 @@ import {
 } from './components/PlanDocumentControls';
 import { formatSheetDate, normaliseKeyWords, toList, toTextList } from './planViewUtils';
 import { ConsolidatedWeeklyLearnerPlan, DetailedWeeklyLearnerPlan } from './WeeklyLearnerPlanViews';
+import { fetchLessonSupportNotes, generateLessonSupportNotes, suggestPerformanceIndicators } from '../../../api/staff/lessons';
+import { suggestPerformanceIndicatorsPublic } from '../../../api/public/lessons';
 
 // Render audit: the sheet was walked for values that can arrive as objects or
 // numbers from the model, or from an older payload. Payload lists are coerced
@@ -33,6 +36,322 @@ const TEACHING_WEEKDAYS = [
   'Saturday',
   'Sunday',
 ];
+
+function SupportNotesActions({ planId, planData = {} }) {
+  const [openType, setOpenType] = useState(null);
+  const [context, setContext] = useState('');
+  const [indicators, setIndicators] = useState('');
+  const [notes, setNotes] = useState([]);
+  const [loadingType, setLoadingType] = useState(null);
+  const [error, setError] = useState('');
+  const [isSuggesting, setIsSuggesting] = useState(false);
+  const [suggestError, setSuggestError] = useState('');
+
+  const meta = planData?.curriculum_metadata || planData?.plan_data?.curriculum_metadata || {};
+  const overview = planData?.lesson_overview || planData?.plan_data?.lesson_overview || {};
+  const indicator = planData?.indicator || meta?.indicator || {};
+  const indicatorCode = meta.indicator_code || indicator.code || planData?.indicator_code || '';
+  const indicatorDesc = meta.indicator_description || indicator.description || '';
+  const subject = meta.subject || planData?.subject || 'Science';
+  const level = meta.level || planData?.level || 'Basic 5';
+  const contentStandard = meta.content_standard_code
+    ? `${meta.content_standard_code}${meta.content_standard_description ? ': ' + meta.content_standard_description : ''}`
+    : (meta.content_standard_description || '');
+
+  React.useEffect(() => {
+    if (!planId || String(planId).startsWith('local_')) {
+      setNotes([]);
+      return;
+    }
+    fetchLessonSupportNotes(planId)
+      .then(data => setNotes(data?.notes || []))
+      .catch(() => {});
+  }, [planId]);
+
+  const handleAiSuggestIndicators = async () => {
+    if (isSuggesting || !indicatorCode) return;
+    setIsSuggesting(true);
+    setSuggestError('');
+    try {
+      const isLocalPublic = String(planId).startsWith('local_');
+      const fn = isLocalPublic ? suggestPerformanceIndicatorsPublic : suggestPerformanceIndicators;
+      const res = await fn({
+        indicator_code: indicatorCode,
+        subject,
+        level,
+        doc_type: openType === 'learner' ? 'learner_notes' : 'lesson_plan',
+      });
+      const suggested = Array.isArray(res?.performance_indicators) ? res.performance_indicators : [];
+      if (!suggested.length) {
+        throw new Error('No indicator suggestions returned. You can enter your own below.');
+      }
+      setIndicators(prev => {
+        const existingLines = prev.split('\n').map(s => s.trim()).filter(Boolean);
+        const newLines = suggested.map(s => s.trim()).filter(s => s && !existingLines.includes(s));
+        return [...existingLines, ...newLines].join('\n');
+      });
+    } catch (err) {
+      console.error('Failed to suggest performance indicators:', err);
+      setSuggestError(err?.data?.error || err?.message || 'Could not draft indicators. Please retry or enter manually.');
+    } finally {
+      setIsSuggesting(false);
+    }
+  };
+
+  const generate = async () => {
+    setLoadingType(openType);
+    setError('');
+    if (String(planId).startsWith('local_')) {
+      setError('Support note generation is available for registered school accounts. Please sign in to your school staff portal to generate AI support notes.');
+      setLoadingType(null);
+      return;
+    }
+    try {
+      const data = await generateLessonSupportNotes(planId, {
+        note_type: openType,
+        lesson_key: 'lesson-1',
+        teacher_context: {
+          emphasis: context,
+          performance_indicators: indicators.split('\n').map(value => value.trim()).filter(Boolean),
+        },
+      });
+      setNotes(current => [...current.filter(item => !(item.note_type === openType && item.lesson_key === 'lesson-1')), data]);
+      setOpenType(null);
+    } catch (err) {
+      setError(err?.data?.error || err?.message || 'Could not generate notes.');
+    } finally {
+      setLoadingType(null);
+    }
+  };
+
+  if (!planId) return null;
+
+  const hasNotes = type => notes.some(item => item.note_type === type && item.lesson_key === 'lesson-1');
+
+  return (
+    <div className="support-notes-actions no-print">
+      {(['teacher', 'learner']).map(type => {
+        const isTeacher = type === 'teacher';
+        const Icon = isTeacher ? BookOpen : GraduationCap;
+        const exists = hasNotes(type);
+        return (
+          <button
+            key={type}
+            type="button"
+            className={`support-note-button${exists ? ' is-generated' : ''}`}
+            onClick={() => { setOpenType(type); setError(''); setSuggestError(''); }}
+          >
+            <Icon size={15} />
+            {exists
+              ? `Regenerate ${isTeacher ? 'Teacher' : 'Learner'} Notes`
+              : `${isTeacher ? 'Teacher' : 'Learner'} Notes`}
+          </button>
+        );
+      })}
+
+      {openType && typeof document !== 'undefined' && createPortal(
+        <div className="support-notes-overlay" onClick={() => !loadingType && setOpenType(null)}>
+          <div className="support-notes-dialog" onClick={e => e.stopPropagation()}>
+
+            <div className="support-notes-header">
+              <h3>{openType === 'teacher' ? 'Generate Teacher Notes' : 'Generate Learner Notes'}</h3>
+              <button
+                type="button"
+                className="support-notes-close"
+                onClick={() => setOpenType(null)}
+                disabled={loadingType !== null}
+                aria-label="Close"
+              >
+                <X size={16} />
+              </button>
+            </div>
+
+            <div className="support-notes-body">
+              {error && (
+                <div className="support-notes-error" role="alert">
+                  <AlertCircle size={15} />
+                  <span>{error}</span>
+                </div>
+              )}
+
+              {(indicatorCode || contentStandard) && (
+                <div className="support-notes-meta">
+                  {indicatorCode && <span className="support-notes-meta-code">{indicatorCode}</span>}
+                  {indicatorDesc && <span className="support-notes-meta-ind">{indicatorDesc}</span>}
+                  {contentStandard && <span className="support-notes-meta-std">{contentStandard}</span>}
+                </div>
+              )}
+
+              <div className="support-notes-field">
+                <div className="support-notes-field-top">
+                  <label htmlFor="support-indicators">
+                    Performance indicators <small>Optional · one per line</small>
+                  </label>
+                  {indicatorCode && (
+                    <button
+                      type="button"
+                      className="support-notes-suggest"
+                      onClick={handleAiSuggestIndicators}
+                      disabled={isSuggesting || loadingType !== null}
+                    >
+                      {isSuggesting
+                        ? <><Loader2 size={13} className="animate-spin" /> Drafting...</>
+                        : <><Sparkles size={13} /> AI Suggest</>}
+                    </button>
+                  )}
+                </div>
+                <textarea
+                  id="support-indicators"
+                  rows={3}
+                  placeholder={"e.g. Learners can identify functions of plant roots\nLearners can classify specimens by habitat"}
+                  value={indicators}
+                  onChange={e => setIndicators(e.target.value)}
+                />
+                {suggestError && <p className="support-notes-hint-error">{suggestError}</p>}
+              </div>
+
+              <div className="support-notes-field">
+                <label htmlFor="support-context">
+                  Emphasis or classroom context <small>Optional</small>
+                </label>
+                <textarea
+                  id="support-context"
+                  rows={2}
+                  placeholder="e.g. Focus on local Ghanaian examples, practical demonstrations"
+                  value={context}
+                  onChange={e => setContext(e.target.value)}
+                />
+              </div>
+            </div>
+
+            <div className="support-notes-footer">
+              <button
+                type="button"
+                className="support-notes-btn-cancel"
+                onClick={() => setOpenType(null)}
+                disabled={loadingType !== null}
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                className="support-notes-btn-go"
+                onClick={generate}
+                disabled={loadingType !== null}
+              >
+                {loadingType === openType
+                  ? <><Loader2 size={15} className="animate-spin" /> Generating...</>
+                  : <><Sparkles size={15} /> Generate Notes</>}
+              </button>
+            </div>
+
+          </div>
+        </div>,
+        document.body
+      )}
+
+      {['teacher', 'learner'].map(type => {
+        const note = notes.find(item => item.note_type === type && item.lesson_key === 'lesson-1');
+        if (!note) return null;
+        const study = note.content?.study_notes || {};
+        const title = type === 'teacher'
+          ? (note.content?.topic || 'Teacher Notes')
+          : (study.topic || note.content?.topic || 'Learner Notes');
+        const Icon = type === 'teacher' ? BookOpen : GraduationCap;
+        return (
+          <section key={type} className="support-notes-preview" aria-label={`${type} notes`}>
+            <div className="support-notes-preview-heading">
+              <div className="support-notes-preview-title-wrap">
+                <div className={`support-notes-preview-icon-badge icon--${type}`}>
+                  <Icon size={18} />
+                </div>
+                <div>
+                  <h3>{title}</h3>
+                  <span className="support-notes-preview-subline">
+                    {type === 'teacher' ? 'Ghana GES Standard Pedagogical Reference' : 'NaCCA 2019 Aligned Study Material'}
+                  </span>
+                </div>
+              </div>
+              {note.is_stale && (
+                <span className="support-notes-stale">
+                  <AlertCircle size={14} />
+                  <span>Needs review after lesson changes</span>
+                </span>
+              )}
+            </div>
+            <div className="support-notes-preview-content">
+              {type === 'teacher' ? (
+                <TeacherSupportNoteContent content={note.content} />
+              ) : (
+                <LearnerSupportNoteContent content={study} />
+              )}
+            </div>
+          </section>
+        );
+      })}
+    </div>
+  );
+}
+
+function TeacherSupportNoteContent({ content }) {
+  const sections = [
+    ['Concept overview', content.concept_overview],
+    ['Relationships and processes', content.relationships_and_processes],
+    ['Common misconceptions', content.common_misconceptions],
+    ['Anticipated questions', content.anticipated_questions],
+    ['Teaching cautions', content.teaching_cautions],
+    ['Ghanaian examples', content.ghanaian_examples],
+    ['Extension questions', content.extension_questions],
+  ];
+  return (
+    <div>
+      {Array.isArray(content.key_definitions) && content.key_definitions.length > 0 && (
+        <><h4>Key definitions</h4><ul>{content.key_definitions.map((item, index) => (
+          <li key={index}><strong>{item.term}</strong> — {item.meaning}</li>
+        ))}</ul></>
+      )}
+      {sections.map(([heading, items]) => {
+        if (!items) return null;
+        const values = Array.isArray(items) ? items : [items];
+        if (!values.length) return null;
+        return (
+          <div key={heading}>
+            <h4>{heading}</h4>
+            <ul>{values.map((item, index) => (
+              <li key={index}>{typeof item === 'string' ? item : JSON.stringify(item)}</li>
+            ))}</ul>
+          </div>
+        );
+      })}
+    </div>
+  );
+}
+
+function LearnerSupportNoteContent({ content }) {
+  const sections = Array.isArray(content.sections) ? content.sections : [];
+  const words = Array.isArray(content.key_words) ? content.key_words : [];
+  const questions = Array.isArray(content.review_questions) ? content.review_questions : [];
+  return (
+    <div>
+      {content.introduction && <p>{content.introduction}</p>}
+      {sections.map((section, index) => (
+        <div key={`${section.heading}-${index}`}>
+          <h4>{section.heading}</h4>
+          <ul>{(Array.isArray(section.points) ? section.points : []).map((point, pointIndex) => (
+            <li key={pointIndex}>{point}</li>
+          ))}</ul>
+        </div>
+      ))}
+      {words.length > 0 && <><h4>Key words</h4><ul>{words.map((word, index) => (
+        <li key={index}><strong>{word.term}</strong> — {word.meaning}</li>
+      ))}</ul></>}
+      {content.summary && <><h4>Summary</h4><p>{content.summary}</p></>}
+      {questions.length > 0 && <><h4>Review questions</h4><ol>{questions.map((question, index) => (
+        <li key={index}>{question}</li>
+      ))}</ol></>}
+    </div>
+  );
+}
 
 const planExportFilename = (planData, editor, documentType, extension) => {
   const fallbackDate = planData?.lesson_overview?.date || planData?.created_on || '';
@@ -252,7 +571,9 @@ Content Standard: ${meta.content_standard_code} - ${meta.content_standard_descri
 Indicator: ${meta.indicator_code} - ${meta.indicator_description}
 
 CORE COMPETENCIES:
-${(meta.core_competencies || []).map(c => `- ${c}`).join('\n')}
+${toList(overview.core_competencies ?? meta.core_competencies).length
+  ? toList(overview.core_competencies ?? meta.core_competencies).map(c => `- ${c}`).join('\n')
+  : 'Not provided'}
 
 PERFORMANCE INDICATORS:
 ${joinList(overview.performance_indicators, '\n')}
@@ -326,6 +647,7 @@ Extension: ${text('differentiation.extension_activities')}
         onTogglePublish={() => setIsPublishedToPortal(prev => !prev)}
         editor={editor}
       />
+      <SupportNotesActions planId={planId} planData={planData} />
       <EditorNotice notice={editor.notice} onDismiss={editor.clearNotice} />
       <EditorActionDock editor={editor} planId={planId} onShare={handleShareWord} content={actionDockContent} />
 
@@ -1378,6 +1700,7 @@ ${items('study_notes.review_questions', toList(notes.review_questions)).map((que
         backLabel="New Plan"
         editor={editor}
       />
+      <SupportNotesActions planId={planId} planData={planData} />
       <EditorNotice notice={editor.notice} onDismiss={editor.clearNotice} />
       <EditorActionDock editor={editor} planId={planId} onShare={handleShareWord} content={actionDockContent} />
 
@@ -1890,6 +2213,7 @@ function ExemplarCoverageDocument({ planData, planId, onBack, onSaved, onRegener
         backLabel="New Plan"
         editor={editor}
       />
+      <SupportNotesActions planId={planId} planData={planData} />
       <EditorNotice notice={editor.notice} onDismiss={editor.clearNotice} />
       <EditorActionDock editor={editor} planId={planId} onShare={handleShareWord} content={actionDockContent} />
 

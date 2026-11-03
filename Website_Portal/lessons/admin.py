@@ -11,6 +11,7 @@ from .models import (
     CurriculumContentStandard,
     CurriculumIndicator,
     GeneratedLessonPlan,
+    LessonSupportNote,
     PublicPlanFeedback,
     PublicPlanGeneration,
 )
@@ -84,6 +85,15 @@ class GeneratedLessonPlanAdmin(TenantAwareAdminMixin, admin.ModelAdmin):
     search_fields = ('indicator__code', 'teacher__username')
 
 safe_register(GeneratedLessonPlan, GeneratedLessonPlanAdmin)
+
+
+class LessonSupportNoteAdmin(TenantAwareAdminMixin, admin.ModelAdmin):
+    list_display = ('id', 'lesson_plan', 'lesson_key', 'note_type', 'source_version', 'version', 'updated_at')
+    list_filter = ('note_type', 'lesson_key', 'created_at')
+    search_fields = ('lesson_plan__indicator__code', 'generated_by__username')
+
+
+safe_register(LessonSupportNote, LessonSupportNoteAdmin)
 
 
 class SuperuserOnlyMetricsAdmin(admin.ModelAdmin):

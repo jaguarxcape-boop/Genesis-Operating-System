@@ -19,7 +19,11 @@
                 {
                   "code": "B4.1.1.1.1",
                   "description": "Model multi-digit whole numbers up to 100,000 using graph sheets, multi-base materials, or teacher-made token currency notes",
-                  "core_competencies": [],
+                  "core_competencies": [
+                    "Critical Thinking and Problem Solving (CP)",
+                    "Creativity and Innovation (CI)",
+                    "Cultural Identity and Global Citizenship (CG)"
+                  ],
                   "subject_specific_practices": [],
                   "exemplars": [
                     "Model whole numbers up to 100,000 using graph sheets, multi-base materials (cubes, rods, flats, blocks), or token currency notes (₵1, ₵10, ₵100)"
@@ -30,7 +34,10 @@
                 {
                   "code": "B4.1.1.1.2",
                   "description": "Read and write numbers in figures, words, and expanded forms using place value tools",
-                  "core_competencies": [],
+                  "core_competencies": [
+                    "Critical Thinking and Problem Solving (CP)",
+                    "Communication and Collaboration (CC)"
+                  ],
                   "subject_specific_practices": [],
                   "exemplars": [
                     "Write and read numbers up to 100,000 in figures, words, and expanded forms (e.g., 14,031 = 10,000 + 4,000 + 30 + 1) using place value wheels, frames, and charts"
@@ -41,7 +48,9 @@
                 {
                   "code": "B4.1.1.1.3",
                   "description": "Identify positions of numbers in number charts/lines using multiples of 500 between 10,000 and 100,000",
-                  "core_competencies": [],
+                  "core_competencies": [
+                    "Critical Thinking and Problem Solving (CP)"
+                  ],
                   "subject_specific_practices": [],
                   "exemplars": [
                     "Identify positions of numbers in number charts and lines using multiples of 500 between 10,000 and 100,000"
@@ -52,7 +61,10 @@
                 {
                   "code": "B4.1.1.1.4",
                   "description": "Compare and order numbers up to 100,000 using relational symbols and vocabulary",
-                  "core_competencies": [],
+                  "core_competencies": [
+                    "Critical Thinking and Problem Solving (CP)",
+                    "Communication and Collaboration (CC)"
+                  ],
                   "subject_specific_practices": [],
                   "exemplars": [
                     "Use relational symbols (<, =, >) and vocabulary (greater than, less than, equal to) to compare numbers up to 100,000 and arrange them in ascending or descending order"
@@ -63,7 +75,9 @@
                 {
                   "code": "B4.1.1.1.5",
                   "description": "Round whole numbers to the nearest tens, hundreds, and thousands to estimate sums and differences",
-                  "core_competencies": [],
+                  "core_competencies": [
+                    "Critical Thinking and Problem Solving (CP)"
+                  ],
                   "subject_specific_practices": [],
                   "exemplars": [
                     "Round whole numbers to the nearest tens, hundreds, and thousands to estimate sums and differences"
@@ -74,7 +88,9 @@
                 {
                   "code": "B4.1.1.1.6",
                   "description": "Skip count forward and backward by 50s and 100s up to and from 10,000",
-                  "core_competencies": [],
+                  "core_competencies": [
+                    "Critical Thinking and Problem Solving (CP)"
+                  ],
                   "subject_specific_practices": [],
                   "exemplars": [
                     "Skip count forward and backward by 50s and 100s up to and from 10,000"
@@ -91,7 +107,9 @@
                 {
                   "code": "B4.1.1.2.1",
                   "description": "Identify, count, and convert numbers between the Hindu-Arabic system and Roman numerals up to 30 (XXX)",
-                  "core_competencies": [],
+                  "core_competencies": [
+                    "Critical Thinking and Problem Solving (CP)"
+                  ],
                   "subject_specific_practices": [],
                   "exemplars": [
                     "Identify, count, and convert numbers between Hindu-Arabic numerals and Roman numerals up to 30 (XXX) using symbols I, V, and X"
@@ -108,7 +126,9 @@
                 {
                   "code": "B4.1.1.3.1",
                   "description": "Find factors for numbers up to 50 and determine the Highest Common Factor (HCF) for two whole numbers",
-                  "core_competencies": [],
+                  "core_competencies": [
+                    "Critical Thinking and Problem Solving (CP)"
+                  ],
                   "subject_specific_practices": [],
                   "exemplars": [
                     "Find sets of factors for numbers up to 50 and determine the Highest Common Factor (HCF) for two whole numbers"
@@ -119,7 +139,9 @@
                 {
                   "code": "B4.1.1.3.2",
                   "description": "List multiples of numbers up to 100 and determine the Lowest Common Multiple (LCM)",
-                  "core_competencies": [],
+                  "core_competencies": [
+                    "Critical Thinking and Problem Solving (CP)"
+                  ],
                   "subject_specific_practices": [],
                   "exemplars": [
                     "List multiples of numbers up to 100 and determine the Lowest Common Multiple (LCM) using skip counting"
@@ -130,7 +152,9 @@
                 {
                   "code": "B4.1.1.3.3",
                   "description": "Relate factors to multiples and investigate divisibility tests",
-                  "core_competencies": [],
+                  "core_competencies": [
+                    "Critical Thinking and Problem Solving (CP)"
+                  ],
                   "subject_specific_practices": [],
                   "exemplars": [
                     "Relate factors to multiples (e.g., 12 = 4 x 3) and investigate divisibility tests for 2, 3, 4, and 5"
@@ -141,7 +165,10 @@
                 {
                   "code": "B4.1.1.3.4",
                   "description": "Generate, analyze, and represent square numbers up to 10x10",
-                  "core_competencies": [],
+                  "core_competencies": [
+                    "Critical Thinking and Problem Solving (CP)",
+                    "Creativity and Innovation (CI)"
+                  ],
                   "subject_specific_practices": [],
                   "exemplars": [
                     "Generate, analyze, and represent square numbers up to 10x10 using concrete objects (bottle tops) and geometric arrays (A = L x L)"
@@ -158,7 +185,11 @@
                 {
                   "code": "B4.1.1.4.1",
                   "description": "Describe real-life contexts involving positive and negative values and count through zero on a number line",
-                  "core_competencies": [],
+                  "core_competencies": [
+                    "Critical Thinking and Problem Solving (CP)",
+                    "Communication and Collaboration (CC)",
+                    "Cultural Identity and Global Citizenship (CG)"
+                  ],
                   "subject_specific_practices": [],
                   "exemplars": [
                     "Describe real-life contexts involving positive and negative values (bank savings vs. debt, profit vs. loss) and count forward/backward through zero on a number line"
@@ -181,7 +212,9 @@
                 {
                   "code": "B4.1.2.1.1",
                   "description": "Recall multiplication facts up to 12 x 12 using concrete arrangements and games",
-                  "core_competencies": [],
+                  "core_competencies": [
+                    "Critical Thinking and Problem Solving (CP)"
+                  ],
                   "subject_specific_practices": [],
                   "exemplars": [
                     "Recall multiplication facts up to 12 x 12 using concrete arrangements (crossed straws/intersections) and multiplication game boards"
@@ -198,7 +231,9 @@
                 {
                   "code": "B4.1.2.2.1",
                   "description": "Apply mental strategies for multiplication including skip counting, doubling, halving, annexing zeros, and distributive property",
-                  "core_competencies": [],
+                  "core_competencies": [
+                    "Critical Thinking and Problem Solving (CP)"
+                  ],
                   "subject_specific_practices": [],
                   "exemplars": [
                     "Apply mental strategies such as skip counting, doubling, halving, annexing zeros, and distributive property (e.g., 29 x 7 = (30 x 7) - (1 x 7))"
@@ -215,7 +250,9 @@
                 {
                   "code": "B4.1.2.3.1",
                   "description": "Perform multi-digit multiplication (2- or 3-digit by 1-digit) using various methods",
-                  "core_competencies": [],
+                  "core_competencies": [
+                    "Critical Thinking and Problem Solving (CP)"
+                  ],
                   "subject_specific_practices": [],
                   "exemplars": [
                     "Perform multi-digit multiplication (2- or 3-digit by 1-digit) using the 'expand and box' (partial decomposition) method and the lattice method"
@@ -232,7 +269,9 @@
                 {
                   "code": "B4.1.2.4.1",
                   "description": "Recall basic division facts up to 81 and demonstrate relationship to multiplication",
-                  "core_competencies": [],
+                  "core_competencies": [
+                    "Critical Thinking and Problem Solving (CP)"
+                  ],
                   "subject_specific_practices": [],
                   "exemplars": [
                     "Recall basic division facts up to 81 and relate them to multiplication"
@@ -249,7 +288,9 @@
                 {
                   "code": "B4.1.2.5.1",
                   "description": "Divide 2- or 3-digit numbers by 1-digit numbers using repeated subtraction or estimation strategies",
-                  "core_competencies": [],
+                  "core_competencies": [
+                    "Critical Thinking and Problem Solving (CP)"
+                  ],
                   "subject_specific_practices": [],
                   "exemplars": [
                     "Divide 2- or 3-digit numbers by 1-digit numbers using repeated subtraction (long division) or estimation of multiples ('Big 7' strategy)"
@@ -266,7 +307,11 @@
                 {
                   "code": "B4.1.2.6.1",
                   "description": "Solve multi-step word problems involving all four basic operations through modeling and role play",
-                  "core_competencies": [],
+                  "core_competencies": [
+                    "Critical Thinking and Problem Solving (CP)",
+                    "Communication and Collaboration (CC)",
+                    "Cultural Identity and Global Citizenship (CG)"
+                  ],
                   "subject_specific_practices": [],
                   "exemplars": [
                     "Translate and solve multi-step word problems involving all four basic operations (+, -, x, ÷) through modeling and role play"
@@ -289,7 +334,9 @@
                 {
                   "code": "B4.1.3.1.1",
                   "description": "Locate unit fractions on a partitioned number line",
-                  "core_competencies": [],
+                  "core_competencies": [
+                    "Critical Thinking and Problem Solving (CP)"
+                  ],
                   "subject_specific_practices": [],
                   "exemplars": [
                     "Locate unit fractions (1/8, 1/3, 1/5, etc.) on a number line partitioned into equal parts"
@@ -300,7 +347,9 @@
                 {
                   "code": "B4.1.3.1.2",
                   "description": "Identify and name equivalent fractions using models, charts, and LCD",
-                  "core_competencies": [],
+                  "core_competencies": [
+                    "Critical Thinking and Problem Solving (CP)"
+                  ],
                   "subject_specific_practices": [],
                   "exemplars": [
                     "Identify and name equivalent fractions using pictorial models, fraction charts, and by finding the Lowest Common Denominator (LCD)"
@@ -311,7 +360,9 @@
                 {
                   "code": "B4.1.3.1.3",
                   "description": "Simplify fractions using HCF or prime factors",
-                  "core_competencies": [],
+                  "core_competencies": [
+                    "Critical Thinking and Problem Solving (CP)"
+                  ],
                   "subject_specific_practices": [],
                   "exemplars": [
                     "Simplify fractions by dividing numerators and denominators by their HCF or canceling common prime factors"
@@ -322,7 +373,10 @@
                 {
                   "code": "B4.1.3.1.4",
                   "description": "Recognize, draw, and convert between improper fractions and mixed numbers",
-                  "core_competencies": [],
+                  "core_competencies": [
+                    "Critical Thinking and Problem Solving (CP)",
+                    "Creativity and Innovation (CI)"
+                  ],
                   "subject_specific_practices": [],
                   "exemplars": [
                     "Recognize, draw, and convert between improper fractions and mixed numbers (e.g., 9/4 = 2 1/4)"
@@ -339,7 +393,10 @@
                 {
                   "code": "B4.1.3.2.1",
                   "description": "Compare and order fractions with like denominators or multiple denominators using LCD",
-                  "core_competencies": [],
+                  "core_competencies": [
+                    "Critical Thinking and Problem Solving (CP)",
+                    "Communication and Collaboration (CC)"
+                  ],
                   "subject_specific_practices": [],
                   "exemplars": [
                     "Compare and order fractions with like denominators or where one denominator is a multiple of the other using the LCD"
@@ -350,7 +407,10 @@
                 {
                   "code": "B4.1.3.2.2",
                   "description": "Identify real-life applications of fractions",
-                  "core_competencies": [],
+                  "core_competencies": [
+                    "Critical Thinking and Problem Solving (CP)",
+                    "Cultural Identity and Global Citizenship (CG)"
+                  ],
                   "subject_specific_practices": [],
                   "exemplars": [
                     "Identify real-life applications of fractions (selling liquids, sharing food/cake, buying cloth/packets, telling time, reading circle graphs)"
@@ -373,7 +433,10 @@
                 {
                   "code": "B4.1.4.1.1",
                   "description": "Represent tenths and hundredths concretely, pictorially, and symbolically",
-                  "core_competencies": [],
+                  "core_competencies": [
+                    "Critical Thinking and Problem Solving (CP)",
+                    "Creativity and Innovation (CI)"
+                  ],
                   "subject_specific_practices": [],
                   "exemplars": [
                     "Represent tenths and hundredths concretely, pictorially, and symbolically on place value charts"
@@ -384,7 +447,9 @@
                 {
                   "code": "B4.1.4.1.2",
                   "description": "Round decimals to the nearest tenth or hundredth",
-                  "core_competencies": [],
+                  "core_competencies": [
+                    "Critical Thinking and Problem Solving (CP)"
+                  ],
                   "subject_specific_practices": [],
                   "exemplars": [
                     "Round decimals to the nearest tenth or hundredth"
@@ -395,7 +460,9 @@
                 {
                   "code": "B4.1.4.1.3",
                   "description": "Add and subtract decimal numbers up to hundredths",
-                  "core_competencies": [],
+                  "core_competencies": [
+                    "Critical Thinking and Problem Solving (CP)"
+                  ],
                   "subject_specific_practices": [],
                   "exemplars": [
                     "Add and subtract decimal numbers up to hundredths by aligning decimal points according to place value"
@@ -418,7 +485,10 @@
                 {
                   "code": "B4.1.5.1.1",
                   "description": "Model percentage as a fraction with a denominator of 100",
-                  "core_competencies": [],
+                  "core_competencies": [
+                    "Critical Thinking and Problem Solving (CP)",
+                    "Creativity and Innovation (CI)"
+                  ],
                   "subject_specific_practices": [],
                   "exemplars": [
                     "Model percentage as a fraction with a denominator of 100 (75% = 75/100 = 0.75)"
@@ -429,7 +499,10 @@
                 {
                   "code": "B4.1.5.1.2",
                   "description": "Compare and order mixtures of fractions, decimals, and percentages",
-                  "core_competencies": [],
+                  "core_competencies": [
+                    "Critical Thinking and Problem Solving (CP)",
+                    "Communication and Collaboration (CC)"
+                  ],
                   "subject_specific_practices": [],
                   "exemplars": [
                     "Compare and order mixtures of common fractions, decimals, and percentages by converting them to a uniform form"
@@ -458,7 +531,11 @@
                 {
                   "code": "B4.2.1.1.1",
                   "description": "Describe patterns in hundred charts or multiplication tables, find missing elements, and spot errors in mapping tables",
-                  "core_competencies": [],
+                  "core_competencies": [
+                    "Critical Thinking and Problem Solving (CP)",
+                    "Creativity and Innovation (CI)",
+                    "Communication and Collaboration (CC)"
+                  ],
                   "subject_specific_practices": [],
                   "exemplars": [
                     "Describe patterns in hundred charts or multiplication tables, find missing elements, and spot errors in mapping tables"
@@ -475,7 +552,10 @@
                 {
                   "code": "B4.2.1.2.1",
                   "description": "Translate geometric/concrete designs into T-charts and extend patterns to solve problems",
-                  "core_competencies": [],
+                  "core_competencies": [
+                    "Critical Thinking and Problem Solving (CP)",
+                    "Creativity and Innovation (CI)"
+                  ],
                   "subject_specific_practices": [],
                   "exemplars": [
                     "Translate geometric/concrete designs into T-charts and extend patterns to solve problems (e.g., finding the 10th or 20th term)"
@@ -492,7 +572,10 @@
                 {
                   "code": "B4.2.1.3.1",
                   "description": "Extend numeric and visual patterns to determine given terms",
-                  "core_competencies": [],
+                  "core_competencies": [
+                    "Critical Thinking and Problem Solving (CP)",
+                    "Creativity and Innovation (CI)"
+                  ],
                   "subject_specific_practices": [],
                   "exemplars": [
                     "Extend patterns to predict specific terms in sequences using concrete, visual, or symbolic models"
@@ -515,7 +598,9 @@
                 {
                   "code": "B4.2.2.1.1",
                   "description": "Express word problems as equations using symbols for unknowns",
-                  "core_competencies": [],
+                  "core_competencies": [
+                    "Critical Thinking and Problem Solving (CP)"
+                  ],
                   "subject_specific_practices": [],
                   "exemplars": [
                     "Express word problems as equations using symbols (□, △) for unknowns"
@@ -532,7 +617,9 @@
                 {
                   "code": "B4.2.2.2.1",
                   "description": "Solve single-step equations using physical balance models and strategies",
-                  "core_competencies": [],
+                  "core_competencies": [
+                    "Critical Thinking and Problem Solving (CP)"
+                  ],
                   "subject_specific_practices": [],
                   "exemplars": [
                     "Solve single-step equations using balance scales, base-ten blocks, 'guess and check', or part-part-whole comparison contexts"
@@ -543,7 +630,10 @@
                 {
                   "code": "B4.2.2.2.2",
                   "description": "Create story problems corresponding to given algebraic equations",
-                  "core_competencies": [],
+                  "core_competencies": [
+                    "Critical Thinking and Problem Solving (CP)",
+                    "Creativity and Innovation (CI)"
+                  ],
                   "subject_specific_practices": [],
                   "exemplars": [
                     "Create story problems corresponding to given algebraic equations (e.g., 14 + □ = 21)"
@@ -572,7 +662,10 @@
                 {
                   "code": "B4.3.1.1.1",
                   "description": "Complete drawings of 2D shapes to make them symmetrical across a given line of symmetry",
-                  "core_competencies": [],
+                  "core_competencies": [
+                    "Critical Thinking and Problem Solving (CP)",
+                    "Creativity and Innovation (CI)"
+                  ],
                   "subject_specific_practices": [],
                   "exemplars": [
                     "Complete drawings of 2D shapes to make them symmetrical across a given line of symmetry"
@@ -583,7 +676,10 @@
                 {
                   "code": "B4.3.1.1.2",
                   "description": "Identify and draw lines of symmetry in regular and irregular 2D shapes",
-                  "core_competencies": [],
+                  "core_competencies": [
+                    "Critical Thinking and Problem Solving (CP)",
+                    "Creativity and Innovation (CI)"
+                  ],
                   "subject_specific_practices": [],
                   "exemplars": [
                     "Identify and draw lines of symmetry in regular and irregular 2D shapes (triangles, quadrilaterals)"
@@ -606,7 +702,10 @@
                 {
                   "code": "B4.3.2.1.1",
                   "description": "Describe position and motion of objects on a grid/coordinate graph using cardinal points and ordered pairs",
-                  "core_competencies": [],
+                  "core_competencies": [
+                    "Critical Thinking and Problem Solving (CP)",
+                    "Communication and Collaboration (CC)"
+                  ],
                   "subject_specific_practices": [],
                   "exemplars": [
                     "Describe the position and motion of objects on a grid/coordinate graph using cardinal points (North, South, East, West) and ordered pairs (x, y)"
@@ -629,7 +728,9 @@
                 {
                   "code": "B4.3.3.1.1",
                   "description": "Estimate and measure perimeters of regular and irregular shapes",
-                  "core_competencies": [],
+                  "core_competencies": [
+                    "Critical Thinking and Problem Solving (CP)"
+                  ],
                   "subject_specific_practices": [],
                   "exemplars": [
                     "Estimate and measure perimeters of regular and irregular shapes using centimeters (cm) and meters (m)"
@@ -640,7 +741,10 @@
                 {
                   "code": "B4.3.3.1.2",
                   "description": "Apply perimeter formulas for squares and rectangles and construct shapes",
-                  "core_competencies": [],
+                  "core_competencies": [
+                    "Critical Thinking and Problem Solving (CP)",
+                    "Creativity and Innovation (CI)"
+                  ],
                   "subject_specific_practices": [],
                   "exemplars": [
                     "Apply perimeter formulas for squares and rectangles (P = 2l + 2w) and construct different rectangles sharing the same perimeter"
@@ -657,7 +761,9 @@
                 {
                   "code": "B4.3.3.2.1",
                   "description": "Understand area as total grid unit coverage in square units",
-                  "core_competencies": [],
+                  "core_competencies": [
+                    "Critical Thinking and Problem Solving (CP)"
+                  ],
                   "subject_specific_practices": [],
                   "exemplars": [
                     "Understand area as total grid unit coverage in square units (cm², m²)"
@@ -668,7 +774,10 @@
                 {
                   "code": "B4.3.3.2.2",
                   "description": "Apply area formulas for rectangles and squares and compare dimensions",
-                  "core_competencies": [],
+                  "core_competencies": [
+                    "Critical Thinking and Problem Solving (CP)",
+                    "Communication and Collaboration (CC)"
+                  ],
                   "subject_specific_practices": [],
                   "exemplars": [
                     "Apply area formulas for rectangles (A = L x B) and squares (A = L x L) and demonstrate that shapes with identical areas can have different dimensions"
@@ -685,7 +794,11 @@
                 {
                   "code": "B4.3.3.3.1",
                   "description": "Read analog/digital clocks and convert between time units",
-                  "core_competencies": [],
+                  "core_competencies": [
+                    "Critical Thinking and Problem Solving (CP)",
+                    "Communication and Collaboration (CC)",
+                    "Cultural Identity and Global Citizenship (CG)"
+                  ],
                   "subject_specific_practices": [],
                   "exemplars": [
                     "Read analog/digital clocks and 24-hour time in hours and minutes; convert between time units (60 seconds = 1 minute, 60 minutes = 1 hour)"
@@ -696,7 +809,10 @@
                 {
                   "code": "B4.3.3.3.2",
                   "description": "Measure duration for everyday tasks and record dates in multiple formats",
-                  "core_competencies": [],
+                  "core_competencies": [
+                    "Critical Thinking and Problem Solving (CP)",
+                    "Cultural Identity and Global Citizenship (CG)"
+                  ],
                   "subject_specific_practices": [],
                   "exemplars": [
                     "Measure duration for everyday tasks and record dates in multiple formats (e.g., 28/08/2018, 28-Aug-18)"
@@ -707,7 +823,11 @@
                 {
                   "code": "B4.3.3.3.3",
                   "description": "Map significant calendar dates and organize events on timelines",
-                  "core_competencies": [],
+                  "core_competencies": [
+                    "Critical Thinking and Problem Solving (CP)",
+                    "Communication and Collaboration (CC)",
+                    "Cultural Identity and Global Citizenship (CG)"
+                  ],
                   "subject_specific_practices": [],
                   "exemplars": [
                     "Map significant calendar dates (Ghana Independence Day, Republic Day, Founders' Day) and organize birthdays on timelines"
@@ -736,7 +856,11 @@
                 {
                   "code": "B4.4.1.1.1",
                   "description": "Interpret and construct bar graphs and pictographs using one-to-one and many-to-one scales",
-                  "core_competencies": [],
+                  "core_competencies": [
+                    "Critical Thinking and Problem Solving (CP)",
+                    "Creativity and Innovation (CI)",
+                    "Communication and Collaboration (CC)"
+                  ],
                   "subject_specific_practices": [],
                   "exemplars": [
                     "Interpret and construct bar graphs and pictographs using scales where 1 symbol represents multiple items (e.g., 1 cut-out symbol = 2 pupils or 5 individuals)"
@@ -747,7 +871,9 @@
                 {
                   "code": "B4.4.1.1.2",
                   "description": "Identify essential features and components of bar graphs and pictographs",
-                  "core_competencies": [],
+                  "core_competencies": [
+                    "Critical Thinking and Problem Solving (CP)"
+                  ],
                   "subject_specific_practices": [],
                   "exemplars": [
                     "Identify essential graph features including titles, horizontal/vertical axes labels, keys, and legends"
@@ -764,7 +890,10 @@
                 {
                   "code": "B4.4.1.2.1",
                   "description": "Compare different graph presentations for identical dataset collections and extract summary insights",
-                  "core_competencies": [],
+                  "core_competencies": [
+                    "Critical Thinking and Problem Solving (CP)",
+                    "Communication and Collaboration (CC)"
+                  ],
                   "subject_specific_practices": [],
                   "exemplars": [
                     "Compare different graph presentations for identical dataset collections and extract summary insights to answer contextual problems"

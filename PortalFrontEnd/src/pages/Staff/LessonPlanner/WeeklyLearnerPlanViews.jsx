@@ -1,8 +1,8 @@
 import React from 'react';
-import { EditableBlock, EditableDuration, EditableList } from './components/PlanDocumentControls';
+import { BoardNote, EditableBlock, EditableDuration, EditableList } from './components/PlanDocumentControls';
 import { formatSheetDate, toList, toTextList } from './planViewUtils';
 
-const DEFAULT_ACTIVITY_COLUMN_WIDTHS = [18, 27, 35, 20];
+const DEFAULT_ACTIVITY_COLUMN_WIDTHS = [12, 29, 39, 20];
 const MIN_ACTIVITY_COLUMN_WIDTHS = [12, 15, 18, 12];
 
 function resizeColumnPair(widths, columnIndex, delta) {
@@ -333,6 +333,16 @@ function LessonDetails({ lesson, index, total, lessonPath, editor, metadata, ove
         </tbody>
       </table>
       </div>
+      <div className="learner-delivery-section weekly-learner-delivery-section">
+        <h3 className="doc-section-heading">DETAILED LEARNER NOTES — LESSON {index + 1}</h3>
+        <div className="learner-notes-sheet">
+          <BoardNote
+            editor={editor}
+            path={`${lessonPath}.phases.detailed_student_notes`}
+            label={`Lesson ${index + 1} learner notes`}
+          />
+        </div>
+      </div>
     </>
   );
 }
@@ -428,6 +438,18 @@ export function ConsolidatedWeeklyLearnerPlan({ lessons, lessonCollection, edito
                       {rowIndex === 0 && <td rowSpan={rows.length} className="weekly-learner-resources"><ul className="weekly-learner-plain-list">{toTextList(lesson.teaching_learning_materials).map((item) => <li key={item}>{item}</li>)}</ul></td>}
                     </tr>
                   ))}
+                  <tr className="weekly-learner-notes-row">
+                    <td colSpan={4}>
+                      <h3 className="doc-section-heading">DETAILED LEARNER NOTES — LESSON {index + 1}</h3>
+                      <div className="learner-notes-sheet">
+                        <BoardNote
+                          editor={editor}
+                          path={`${lessonPath}.phases.detailed_student_notes`}
+                          label={`Lesson ${index + 1} learner notes`}
+                        />
+                      </div>
+                    </td>
+                  </tr>
                 </React.Fragment>
               );
             })}

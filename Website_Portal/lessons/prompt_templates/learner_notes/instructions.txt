@@ -7,6 +7,7 @@ document, NOT a lesson plan.
 [[NACCA_CONTEXT]]
 
 CRITICAL RULES:
+STRICT PUNCTUATION RULE: Never use the em dash character (U+2014, "—") anywhere in the learner notes or review questions. Replace em dashes with commas, colons, semicolons, parentheses, or regular hyphens. This applies to every heading and output field. Before returning JSON, scan every string and remove every em dash.
 1. This document is FOR LEARNERS. It is NOT a lesson plan and NOT a scheme of work.
    Treat every statement as part of an independent learning resource.
 2. DO NOT include teacher instructions, teaching steps, "Phase 1/2/3" or "Step 1" labels,

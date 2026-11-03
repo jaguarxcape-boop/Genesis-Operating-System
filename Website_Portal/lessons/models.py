@@ -286,6 +286,47 @@ class GeneratedLessonPlan(TenantAwareModel):
         return f"Plan #{self.id} ({self.indicator.code}) by {teacher_display} on {self.created_at.strftime('%Y-%m-%d')}"
 
 
+class LessonSupportNote(TenantAwareModel):
+    """Teacher reference or learner-facing notes attached to a generated lesson."""
+
+    TYPE_TEACHER = 'teacher'
+    TYPE_LEARNER = 'learner'
+    TYPE_CHOICES = [
+        (TYPE_TEACHER, 'Teacher Notes'),
+        (TYPE_LEARNER, 'Learner Notes'),
+    ]
+
+    lesson_plan = models.ForeignKey(
+        GeneratedLessonPlan,
+        on_delete=models.CASCADE,
+        related_name='support_notes',
+    )
+    lesson_key = models.CharField(max_length=100, default='lesson-1')
+    note_type = models.CharField(max_length=20, choices=TYPE_CHOICES, db_index=True)
+    content = models.JSONField(default=dict)
+    generation_context = models.JSONField(default=dict)
+    source_version = models.PositiveIntegerField(default=1)
+    version = models.PositiveIntegerField(default=1)
+    generated_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name='generated_lesson_support_notes',
+    )
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(
+                fields=['lesson_plan', 'lesson_key', 'note_type'],
+                name='unique_support_note_per_lesson',
+            ),
+        ]
+        ordering = ['lesson_key', 'note_type']
+
+
 class PublicPlanGeneration(models.Model):
     """Usage metadata for one public plan-generation request; never stores plan text."""
 

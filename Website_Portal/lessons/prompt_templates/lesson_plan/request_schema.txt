@@ -65,25 +65,6 @@ Return ONLY a valid JSON object matching this schema:
         "core_competencies_applied": ["competency 1"]
       }
     ],
-    "detailed_student_notes": {
-      "title": "short title for the note as it should appear on the board",
-      "sections": [
-        {
-          "heading": "short section heading",
-          "kind": "steps",
-          "points": [
-            "one action in the order performed — required, at least 2 points per section, never empty"
-          ]
-        },
-        {
-          "heading": "short section heading",
-          "kind": "bullets",
-          "points": [
-            "one idea per point — definitions as 'Term - simple meaning'"
-          ]
-        }
-      ]
-    },
     "class_exercises": [
       "Complete learner-facing question or task 1, with the expected response clear; learners answer in their exercise books — required, minimum 2 items",
       "Complete learner-facing question or task 2, with enough information to answer from this lesson"
@@ -121,10 +102,6 @@ Return ONLY a valid JSON object matching this schema:
             "core_competencies_applied": ["competency 1"]
           }
         ],
-        "detailed_student_notes": {
-          "title": "short title",
-          "sections": [{"heading": "short heading", "kind": "bullets", "points": ["one clear idea"]}]
-        },
         "class_exercises": ["complete learner-facing question or task one, answerable in an exercise book", "complete learner-facing question or task two"],
         "phase_3_reflection": {
           "duration": "whole-minute estimate as 'X mins'",
@@ -143,36 +120,11 @@ Return ONLY a valid JSON object matching this schema:
     "remedial_support": "how struggling learners will be assisted — base this on the Teacher Focus / Custom Notes above; do not default to heavy step-by-step scaffolding (pre-filled tables, simplified cards) if the notes describe a class already working at standard pace",
     "extension_activities": "challenging tasks for fast learners"
   },
-  "study_notes": {
-    "topic": "[[SUB_STRAND_NAME]]",
-    "week": [[WEEK_NUMBER]],
-    "introduction": "2-4 short sentences introducing the topic to the learner",
-    "sections": [
-      {
-        "heading": "short section heading",
-        "points": [
-          "one clear factual statement the learner should know",
-          "another clear factual statement the learner should know"
-        ]
-      }
-    ],
-    "key_words": [
-      { "term": "important word", "meaning": "simple meaning a learner at this level understands" }
-    ],
-    "examples": [
-      "a concrete, everyday example the learner can relate to"
-    ],
-    "summary": "3-5 sentence recap of the most important ideas",
-    "review_questions": [
-      "a question the learner can answer from these notes",
-      "another revision question"
-    ]
-  }
 }
 
 Before returning your answer, verify all four of the following and correct anything that fails:
 1. phase_1_starter.duration + every phase_2 step's duration + phase_3_reflection.duration add up to exactly [[DURATION_MINUTES]] minutes.
 2. formative_assessment_questions and class_exercises each contain at least 2 real items — neither is empty. Every class exercise is an answerable task, not a title. Every lesson includes at least one compulsory, feasible homework task; homework_or_project must not be empty.
 3. Any count of properties, categories, or concepts you name is the same number, and refers to the same list, everywhere it appears in the document.
-4. Every "kind": "steps" section is a procedure in the order performed, every point is a single action or a single idea with no "Step 1:" or bullet prefix inside it, and every section has a heading.
+4. No learner or teacher support notes are included in this lesson-plan response.
 5. When this request is a single lesson ([[LESSON_LABEL]] is Lesson 1 of 1), decide whether the indicator can be taught well in one [[DURATION_MINUTES]]-minute session. If not, propose 1-4 additional sessions in "additional_teaching_days". Each additional session must have its own complete Phase 1, Phase 2, and Phase 3, teach a distinct progression of the indicator, and fit within one [[DURATION_MINUTES]]-minute period. Return an empty array when one session is sufficient. For a request that is already part of a lesson series, return an empty array; do not combine the existing series with these proposed sessions. Do not split solely to cover exemplars; every session must represent a meaningful learning progression.

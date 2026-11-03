@@ -35,7 +35,9 @@
                 {
                   "code": "B9.1.1.1.2",
                   "description": "Use knowledge and understanding of place value to solve real life problems",
-                  "core_competencies": [],
+                  "core_competencies": [
+                    "Critical Thinking and Problem Solving (CP)"
+                  ],
                   "subject_specific_practices": [],
                   "exemplars": [
                     "Create and solve a real-life problem or a story problem and write the answer in standard form. (I) I am a 6-digit number. My first digit is 5 more than the last digit, but 2 less than my second digit. My second digit is the third multiple of 3, while my fourth digit is the second multiple of 3. My third digit is the quotient when the fourth digit is divided by my last digit. However, my fourth and fifth digits are consecutive numbers. What number am I? Think second digit: 3x3=9 fourth digit: 2x3=6 first digit: 9-2=7 last digit: 7-5=2 fifth digit: 6-1=5 third digit: 6 So, the number is 793652 = 7.93652 x 105",
@@ -67,7 +69,9 @@
                 {
                   "code": "B9.1.1.2.2",
                   "description": "Apply the concept of sets to solve problems on relationship between members of rational number system and solve real life problems involving union and intersection of two sets",
-                  "core_competencies": [],
+                  "core_competencies": [
+                    "Critical Thinking and Problem Solving (CP)"
+                  ],
                   "subject_specific_practices": [],
                   "exemplars": [
                     "Create and solve real life problems to show the union and intersection of two sets. i. There are 80 farmers in a certain village who grow either maize or beans. Fifty of them grow beans while sixty grow maize. If each farmer grows at least one of the two crops, represent the information on a Venn diagram and hence find the number of farmers who grow: a. both crops. b. only one crop"
@@ -105,7 +109,9 @@
                 {
                   "code": "B9.1.2.1.2",
                   "description": "Demonstrate the ability to determine commutative properties of addition and multiplication",
-                  "core_competencies": [],
+                  "core_competencies": [
+                    "Critical Thinking and Problem Solving (CP)"
+                  ],
                   "subject_specific_practices": [],
                   "exemplars": [
                     "Recognise that for any two numbers a and b; i. a + b = b + a i.e. 25 + 32 = 32 + 25 = 57 ii. a × b = b × a i.e. 17 × 8 = 8 × 17 = 136"
@@ -116,7 +122,9 @@
                 {
                   "code": "B9.1.2.1.3",
                   "description": "Use the associative property of addition and multiplication",
-                  "core_competencies": [],
+                  "core_competencies": [
+                    "Critical Thinking and Problem Solving (CP)"
+                  ],
                   "subject_specific_practices": [],
                   "exemplars": [
                     "Recognise that for any three numbers a, b and c; i. a + (b + c) = (a + b) + c or a + (b + c) = (a + c) + b i.e. 15 + (6 + 9) = (15 + 6) + 9 = 30 ii. (a × b) × c = a × (b × c) i.e. (12 × 5) × 4 = 12 × (5 × 4) = 240"
@@ -127,7 +135,9 @@
                 {
                   "code": "B9.1.2.1.4",
                   "description": "Use the distributive property in solving problems",
-                  "core_competencies": [],
+                  "core_competencies": [
+                    "Critical Thinking and Problem Solving (CP)"
+                  ],
                   "subject_specific_practices": [],
                   "exemplars": [
                     "Recognise that for any three numbers a, b and c; i. a × (b + c) = (a × b) + (a × c) i.e. 5 × (10 + 7) = (5 × 10) + (5 × 7) = 85 ii. a × (b - c) = (a × b) - (a × c) i.e. 5 × (10 - 7) = (5 × 10) - (5 × 7) = 15"
@@ -158,7 +168,9 @@
                 {
                   "code": "B9.1.2.2.2",
                   "description": "Solve word problems involving the four basic operations and round the answers to the nearest two decimal figures or to some significant figures",
-                  "core_competencies": [],
+                  "core_competencies": [
+                    "Critical Thinking and Problem Solving (CP)"
+                  ],
                   "subject_specific_practices": [],
                   "exemplars": [
                     "ii) The price of a jacket is three times that of a shirt. The price of a jacket is GH₵560.65. Mr Mensa bought two of the jackets and four shirts for his twin sons. Calculate the total amount Mr Mensa paid for the items, correct your answer to: 𝛼𝛼) two decimal places 𝛽𝛽)three significant figures"
@@ -190,7 +202,10 @@
                 {
                   "code": "B9.1.2.4.2",
                   "description": "Explain the identities/rules of surds",
-                  "core_competencies": [],
+                  "core_competencies": [
+                    "Critical Thinking and Problem Solving (CP)",
+                    "Communication and Collaboration (CC)"
+                  ],
                   "subject_specific_practices": [],
                   "exemplars": [
                     "Rule 1 √𝑎𝑎 × 𝑎𝑎 = √𝑎𝑎 × √𝑎𝑎 Rule 2 √𝑎𝑎𝑎𝑎 = √𝑎𝑎√𝑎𝑎 Rule 3 𝑎𝑎 √𝑎𝑎 = 𝑎𝑎√𝑎𝑎 × √𝑎𝑎√𝑎𝑎 = 𝑎𝑎√𝑎𝑎𝑎𝑎 Rule 4 𝑎𝑎√𝑎𝑎 ± 𝑎𝑎√𝑎𝑎 = (𝑎𝑎 ± 𝑎𝑎)√𝑎𝑎 Rule 5 𝑎𝑎 𝑎𝑎 + 𝑎𝑎√𝑚𝑚 = 𝑎𝑎𝑎𝑎 + 𝑎𝑎√𝑚𝑚 × 𝑎𝑎 − 𝑎𝑎√𝑚𝑚𝑎𝑎 − 𝑎𝑎√𝑚𝑚 Rule 6 𝑎𝑎 𝑎𝑎 − 𝑎𝑎√𝑚𝑚 = 𝑎𝑎𝑎𝑎 − 𝑎𝑎√𝑚𝑚 × 𝑎𝑎 + 𝑎𝑎√𝑚𝑚𝑎𝑎 + 𝑎𝑎√𝑚𝑚"
@@ -201,7 +216,9 @@
                 {
                   "code": "B9.1.2.4.3",
                   "description": "Simplify given surds )",
-                  "core_competencies": [],
+                  "core_competencies": [
+                    "Critical Thinking and Problem Solving (CP)"
+                  ],
                   "subject_specific_practices": [],
                   "exemplars": [
                     "Simplify: i. √27 i. √72 ii. √816 iii. √12121 iv. (√2)2"
@@ -312,7 +329,9 @@
                 {
                   "code": "B9.1.4.1.2",
                   "description": "Use proportional relationships to solve multistep ratio and percent problems, examples: simple interest, tax, discount and commissions, NHIL, depreciation, insurance, etc",
-                  "core_competencies": [],
+                  "core_competencies": [
+                    "Critical Thinking and Problem Solving (CP)"
+                  ],
                   "subject_specific_practices": [],
                   "exemplars": [
                     "Solve problems on simple interest. i. A girl deposited GH₵ 4500 at the bank at a rate of 3% per annum for three years. Find the simple interest. What is the amount at the end of the fifth year?",
@@ -326,7 +345,9 @@
                 {
                   "code": "B9.1.4.1.3",
                   "description": "Use knowledge of rates and proportional reasoning to solve problems involving SSNIT benefits and contributions",
-                  "core_competencies": [],
+                  "core_competencies": [
+                    "Critical Thinking and Problem Solving (CP)"
+                  ],
                   "subject_specific_practices": [],
                   "exemplars": [
                     "Describe the obligations of the employer/employee and the contribution rates. Act 766 PNDC Law 247 Employer 13.0% of basic salary 12.5 of basic salary Worker 5.5% of basic salary 5.0% of basic salary Total 18.5% of basic salary 17.5% of basic salary"
@@ -513,7 +534,9 @@
                 {
                   "code": "B9.2.3.1.2",
                   "description": "Illustrate solution sets of linear inequalities on the number line",
-                  "core_competencies": [],
+                  "core_competencies": [
+                    "Critical Thinking and Problem Solving (CP)"
+                  ],
                   "subject_specific_practices": [],
                   "exemplars": [
                     "Illustrate and explain the inequality signs"
@@ -647,7 +670,9 @@
                 {
                   "code": "B9.3.2.1.2",
                   "description": "Use the net of a cuboid to determine its surface area",
-                  "core_competencies": [],
+                  "core_competencies": [
+                    "Critical Thinking and Problem Solving (CP)"
+                  ],
                   "subject_specific_practices": [],
                   "exemplars": [
                     "Find the surface area of each of the cuboids"
@@ -658,7 +683,9 @@
                 {
                   "code": "B9.3.2.1.3",
                   "description": "Use the net of a triangular prism to determine its surface area",
-                  "core_competencies": [],
+                  "core_competencies": [
+                    "Critical Thinking and Problem Solving (CP)"
+                  ],
                   "subject_specific_practices": [],
                   "exemplars": [
                     "Find the surface area of each of the triangular prims. Z"
@@ -757,7 +784,9 @@
                 {
                   "code": "B9.3.3.1.3",
                   "description": "Investigate the concept of congruent and similar shapes",
-                  "core_competencies": [],
+                  "core_competencies": [
+                    "Critical Thinking and Problem Solving (CP)"
+                  ],
                   "subject_specific_practices": [],
                   "exemplars": [
                     "Using multiple and varied examples of enlargement on a coordinate plane, verify congruent and similar shapes using their properties"
@@ -801,7 +830,10 @@
                 {
                   "code": "B9.4.1.1.2",
                   "description": "Organise data (grouped/ungrouped) present it in frequency tables, line graphs, pie graphs, bar graphs and/or pictographs (representations include infographics, waffle diagrams, box and whisker plots and stem and leaf plots) and analyse it to solve and/or pose problems",
-                  "core_competencies": [],
+                  "core_competencies": [
+                    "Critical Thinking and Problem Solving (CP)",
+                    "Communication and Collaboration (CC)"
+                  ],
                   "subject_specific_practices": [],
                   "exemplars": [
                     "Thirty bulbs were life-tested and their lifespan to the nearest hour are as follows"
@@ -851,7 +883,10 @@
                 {
                   "code": "B9.4.1.2.2",
                   "description": "Organise and analyse data and interpret the results using the descriptive statistics (i.e",
-                  "core_competencies": [],
+                  "core_competencies": [
+                    "Critical Thinking and Problem Solving (CP)",
+                    "Communication and Collaboration (CC)"
+                  ],
                   "subject_specific_practices": [],
                   "exemplars": [
                     "minimum, maximum, measures of central tendency and range) to answer a given question. Refer to E.g. 1 of"
@@ -862,7 +897,9 @@
                 {
                   "code": "B9.4.1.2.3",
                   "description": "Demonstrate the effect on the mean, median, and mode when extreme data is included in a data set",
-                  "core_competencies": [],
+                  "core_competencies": [
+                    "Critical Thinking and Problem Solving (CP)"
+                  ],
                   "subject_specific_practices": [],
                   "exemplars": [
                     "Refer to E.g. 1 of"
@@ -899,7 +936,10 @@
                 {
                   "code": "B9.4.2.1.2",
                   "description": "Express the probabilities of the events as fractions, decimals, percentages and/or ratios; e.g. using a tree diagram, table or another graphic organiser",
-                  "core_competencies": [],
+                  "core_competencies": [
+                    "Critical Thinking and Problem Solving (CP)",
+                    "Cultural Identity and Global Citizenship (CG)"
+                  ],
                   "subject_specific_practices": [],
                   "exemplars": [
                     "Draw a probability tree diagram for the experiment in"

@@ -15,6 +15,7 @@ attempts and ~6s per generation.
 """
 
 import time
+import os
 from unittest.mock import patch
 
 from django.test import SimpleTestCase
@@ -56,6 +57,7 @@ def _both_providers_configured():
 	# Keep legacy failover tests isolated even when a developer has a local key.
 	config['openrouter_api_key'] = ''
 	config['openrouter_model'] = 'openai/gpt-oss-20b'
+	config['openrouter_models'] = ['openai/gpt-oss-20b']
 	config['nvidia_api_key'] = 'nvidia-test-key'
 	config['nvidia_model'] = 'nvidia/test-model'
 	config['groq_api_key'] = 'groq-test-key'
@@ -98,7 +100,7 @@ class ProviderOrderTests(SimpleTestCase):
 		for key in (
 			'ai_provider', 'gemini_api_key', 'gemini_model',
 			'nvidia_api_key', 'nvidia_model', 'groq_api_key', 'groq_model',
-			'openrouter_api_key', 'openrouter_model',
+			'openrouter_api_key', 'openrouter_model', 'openrouter_models',
 		):
 			self.assertIn(key, config)
 
@@ -245,6 +247,59 @@ class TextFailoverTests(_FailoverTestBase):
 
 		self.assertEqual(provider, 'gemini')
 		self.assertEqual(parsed, {'ok': True})
+
+
+class OpenRouterModelFallbackTests(SimpleTestCase):
+	def test_json_parser_removes_em_dashes_recursively(self):
+		parsed = AIService._parse_json(
+			'{"title":"Plants — growth","nested":{"items":["Light — energy"]},"count":1}'
+		)
+
+		self.assertEqual(parsed['title'], 'Plants - growth')
+		self.assertEqual(parsed['nested']['items'], ['Light - energy'])
+
+	def test_config_reads_ordered_model_list(self):
+		with patch.dict(os.environ, {
+			'OPENROUTER_MODEL': 'qwen/qwen3-235b-a22b-2507',
+			'OPENROUTER_MODELS': (
+				'qwen/qwen3-235b-a22b-2507,'
+				'deepseek/deepseek-v3.2,'
+				'google/gemini-2.5-flash'
+			),
+		}, clear=False):
+			config = AIService.get_provider_config()
+
+		self.assertEqual(config['openrouter_models'], [
+			'qwen/qwen3-235b-a22b-2507',
+			'deepseek/deepseek-v3.2',
+			'google/gemini-2.5-flash',
+		])
+
+	def test_rate_limited_primary_model_moves_to_next_openrouter_model(self):
+		models = ['first/model', 'fallback/model']
+		attempted_models = []
+
+		def fake_post(url, **kwargs):
+			model = kwargs['json']['model']
+			attempted_models.append(model)
+			if model == 'first/model':
+				return _FakeResponse(429, text='rate limited')
+			return _FakeResponse(200, payload={'choices': [{'message': {'content': '{"ok": true}'}}]})
+
+		with patch('portal.services.ai_service.requests.post', side_effect=fake_post), \
+			patch('portal.services.ai_service.time.sleep', return_value=None):
+			content = AIService._openrouter_request(
+				api_key='test-key',
+				model=models[0],
+				models=models,
+				prompt='p',
+				system_prompt='s',
+				temperature=0.2,
+			)
+
+		self.assertEqual(attempted_models[:3], ['first/model'] * 3)
+		self.assertIn('fallback/model', attempted_models)
+		self.assertIn('"ok": true', content)
 
 
 class RetryPolicyTests(SimpleTestCase):

@@ -1,0 +1,23 @@
+[[CURRICULUM_CONTEXT]]
+
+Lesson-plan and activity context:
+[[LESSON_CONTEXT]]
+
+Additional teacher context and approved outcomes:
+[[TEACHER_CONTEXT]]
+
+Return only this JSON object:
+{
+  "curriculum_metadata": {},
+  "study_notes": {
+    "topic": "topic",
+    "week": 1,
+    "introduction": "complete learner-facing introduction",
+    "sections": [{"heading": "short heading", "points": ["complete explanation"]}],
+    "key_words": [{"term": "term", "meaning": "simple meaning"}],
+    "examples": ["fully explained example"],
+    "activity": "one no-special-equipment learner activity",
+    "summary": "concise synthesis",
+    "review_questions": ["answerable question"]
+  }
+}

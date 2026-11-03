@@ -1,0 +1,32 @@
+Official curriculum context:
+[[CURRICULUM_CONTEXT]]
+
+Lesson-plan context:
+[[LESSON_CONTEXT]]
+
+Lesson activities:
+[[LESSON_ACTIVITIES]]
+
+Teacher-approved performance indicators and teacher-provided context:
+[[TEACHER_CONTEXT]]
+
+Return this JSON object:
+{
+  "topic": "lesson topic",
+  "concept_overview": ["complete teacher-facing explanation"],
+  "key_definitions": [
+    {"term": "term", "meaning": "precise meaning"}
+  ],
+  "relationships_and_processes": [
+    {"heading": "heading", "explanation": "complete explanation"}
+  ],
+  "common_misconceptions": [
+    {"misconception": "what learners may believe", "correction": "accurate explanation"}
+  ],
+  "anticipated_questions": [
+    {"question": "plausible learner question", "answer": "concise, accurate answer"}
+  ],
+  "teaching_cautions": ["safety, accuracy, or scope caution"],
+  "ghanaian_examples": ["relevant, accurate example"],
+  "extension_questions": ["teacher or advanced learner probing question"]
+}

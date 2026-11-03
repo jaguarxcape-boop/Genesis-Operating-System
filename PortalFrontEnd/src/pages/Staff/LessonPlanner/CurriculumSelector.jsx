@@ -121,7 +121,14 @@ const loadWeekPreferences = () => {
 
 const loadSavedDraft = () => {
   try {
+    const localRaw = localStorage.getItem(DRAFT_STORAGE_KEY);
+    if (localRaw) return JSON.parse(localRaw);
+
     const raw = sessionStorage.getItem(DRAFT_STORAGE_KEY);
+    if (!raw) return null;
+    const migratedDraft = JSON.parse(raw);
+    localStorage.setItem(DRAFT_STORAGE_KEY, JSON.stringify(migratedDraft));
+    sessionStorage.removeItem(DRAFT_STORAGE_KEY);
     return raw ? JSON.parse(raw) : null;
   } catch (err) {
     console.warn('Failed to parse learner plan draft:', err);
@@ -344,7 +351,7 @@ export default function CurriculumSelector({
     setObjectiveApplied(false);
     if (onClearError) onClearError();
     try {
-      sessionStorage.removeItem(DRAFT_STORAGE_KEY);
+      localStorage.removeItem(DRAFT_STORAGE_KEY);
     } catch {
       // Keep reset usable when browser storage is unavailable.
     }
@@ -370,10 +377,11 @@ export default function CurriculumSelector({
     }
   }, [generateError, goToStep]);
 
-  // Persist draft to sessionStorage
+  // Persist setup drafts across refreshes, tabs, and navigation until generation starts.
   useEffect(() => {
+    if (isGenerating) return undefined;
     try {
-      sessionStorage.setItem(DRAFT_STORAGE_KEY, JSON.stringify({
+      localStorage.setItem(DRAFT_STORAGE_KEY, JSON.stringify({
         wizardStepVersion: WIZARD_STEP_VERSION,
         activeStep,
         selectedLevel,
@@ -414,6 +422,7 @@ export default function CurriculumSelector({
     targetPerformanceIndicator, objectiveApplied, durationMinutes,
     classSize, teacherNotes, docType, term, classStream, dateRangeStart,
     dateRangeEnd, lessonCountMode, requestedLessonCount, teachingDays,
+    isGenerating,
   ]);
 
   useEffect(() => {
@@ -882,6 +891,7 @@ export default function CurriculumSelector({
               value={item}
               onChange={(e) => updateIndicatorPiItem(indicator.code, index, e.target.value)}
               placeholder="e.g. Learners can..."
+              aria-label={`Performance indicator ${index + 1} for ${indicator.code}`}
             />
             <button
               type="button"
@@ -906,6 +916,7 @@ export default function CurriculumSelector({
           value={newPiText}
           onChange={(e) => setNewPiText(e.target.value)}
           placeholder="e.g. Learners can describe..."
+          aria-label={`Add performance indicator for ${indicator.code}`}
           autoFocus
           onKeyDown={(e) => {
             if (e.key === 'Enter') {
@@ -1145,6 +1156,12 @@ export default function CurriculumSelector({
     }
 
     if (onClearError) onClearError();
+    try {
+      localStorage.removeItem(DRAFT_STORAGE_KEY);
+      sessionStorage.removeItem(DRAFT_STORAGE_KEY);
+    } catch {
+      // Generation can continue when browser storage is unavailable.
+    }
 
     onGenerate({
       indicator_code: selectedIndicatorCodes[0] || selectedIndicatorCode,
@@ -1168,6 +1185,12 @@ export default function CurriculumSelector({
               : null,
             approved_performance_indicators: selectedIndicatorCodes.flatMap((code) =>
               getIndicatorPi(code).split('\n').map((item) => item.trim()).filter(Boolean)
+            ),
+            approved_performance_indicators_by_code: Object.fromEntries(
+              selectedIndicatorCodes.map((code) => [
+                code,
+                getIndicatorPi(code).split('\n').map((item) => item.trim()).filter(Boolean),
+              ])
             ),
           }
         : docType === 'coverage_plan' && isIndicatorBasedLesson

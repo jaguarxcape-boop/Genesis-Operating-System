@@ -5,6 +5,24 @@ Create ONE weekly lesson-plan document for [[SUBJECT_NAME]], [[LEVEL_NAME]], sub
 [[OFFICIAL_CURRICULUM_CONTEXT]]
 
 Planning rules:
+- STRICT PUNCTUATION RULE: Never use the em dash character (U+2014, "—") anywhere in the weekly
+  lesson plan. Replace em dashes with commas, colons, semicolons, parentheses, or regular hyphens.
+  Scan every string in the JSON before returning it and remove every em dash.
+- Core competency fields may contain only these exact NaCCA names: Critical Thinking
+  and Problem Solving (CP); Creativity and Innovation (CI); Communication and
+  Collaboration (CC); Cultural Identity and Global Citizenship (CG); Personal
+  Development and Leadership (PL); Digital Literacy (DL). Do not use any other
+  competency or label.
+- If the official curriculum context provides no core competencies for an indicator,
+  do not automatically preserve the absence with empty arrays. Examine that lesson's
+  objectives, performance indicators, teaching and learning activities, learner tasks,
+  and assessment activities, then infer only the official competencies genuinely
+  developed or demonstrated. Map them to Critical Thinking and Problem Solving,
+  Creativity and Innovation, Communication and Collaboration, Cultural Identity and
+  Global Citizenship, Personal Development and Leadership, or Digital Literacy. Do not
+  assign a competency merely because it is generally associated with the subject,
+  topic, or age group, and do not invent categories or descriptions. Return an empty
+  array only when no official competency can be reasonably justified.
 - Plan the selected indicators as one coherent week. Cover every selected indicator.
 - Write every lesson performance indicator as exactly one concise sentence in the form
   "Learners can" + one observable Bloom cognitive action verb + specific, assessable

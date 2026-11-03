@@ -16,27 +16,49 @@
               "indicators": [
                 {
                   "code": "B5.1.1.1.1",
-                  "description": "Model number quantities up to 1,000,000 using graph sheets and multi-base block."
+                  "description": "Model number quantities up to 1,000,000 using graph sheets and multi-base block.",
+                  "core_competencies": [
+                    "Critical Thinking and Problem Solving (CP)",
+                    "Creativity and Innovation (CI)"
+                  ]
                 },
                 {
                   "code": "B5.1.1.1.2",
-                  "description": "Read and write numbers in figures and in words up to 1,000,000."
+                  "description": "Read and write numbers in figures and in words up to 1,000,000.",
+                  "core_competencies": [
+                    "Critical Thinking and Problem Solving (CP)",
+                    "Communication and Collaboration (CC)"
+                  ]
                 },
                 {
                   "code": "B5.1.1.1.3",
-                  "description": "Identify numbers in different positions around a given number in a number chart."
+                  "description": "Identify numbers in different positions around a given number in a number chart.",
+                  "core_competencies": [
+                    "Critical Thinking and Problem Solving (CP)"
+                  ]
                 },
                 {
                   "code": "B5.1.1.1.4",
-                  "description": "Compare and order whole numbers up to 100,000 and represent the comparison using '>', '<', or '='."
+                  "description": "Compare and order whole numbers up to 100,000 and represent the comparison using '>', '<', or '='.",
+                  "core_competencies": [
+                    "Critical Thinking and Problem Solving (CP)",
+                    "Creativity and Innovation (CI)",
+                    "Communication and Collaboration (CC)"
+                  ]
                 },
                 {
                   "code": "B5.1.1.1.5",
-                  "description": "Round (off, up, down) whole numbers up to 100,000 to the nearest ten thousands, thousands, hundreds and tens."
+                  "description": "Round (off, up, down) whole numbers up to 100,000 to the nearest ten thousands, thousands, hundreds and tens.",
+                  "core_competencies": [
+                    "Critical Thinking and Problem Solving (CP)"
+                  ]
                 },
                 {
                   "code": "B5.1.1.1.6",
-                  "description": "Skip count forwards and backwards in 500s, 1000s, etc. up to and from 100,000."
+                  "description": "Skip count forwards and backwards in 500s, 1000s, etc. up to and from 100,000.",
+                  "core_competencies": [
+                    "Critical Thinking and Problem Solving (CP)"
+                  ]
                 }
               ]
             },
@@ -46,11 +68,17 @@
               "indicators": [
                 {
                   "code": "B5.1.1.2.1",
-                  "description": "Recognize Roman Numerals system up to C (i.e. 100)."
+                  "description": "Recognize Roman Numerals system up to C (i.e. 100).",
+                  "core_competencies": [
+                    "Critical Thinking and Problem Solving (CP)"
+                  ]
                 },
                 {
                   "code": "B5.1.1.2.2",
-                  "description": "Count and convert Hindu-Arabic numbers to Roman numerals up to 100 (C) and vice versa."
+                  "description": "Count and convert Hindu-Arabic numbers to Roman numerals up to 100 (C) and vice versa.",
+                  "core_competencies": [
+                    "Critical Thinking and Problem Solving (CP)"
+                  ]
                 }
               ]
             },
@@ -60,23 +88,39 @@
               "indicators": [
                 {
                   "code": "B5.1.1.3.1",
-                  "description": "Identify the factors of whole numbers 1 - 100."
+                  "description": "Identify the factors of whole numbers 1 - 100.",
+                  "core_competencies": [
+                    "Critical Thinking and Problem Solving (CP)"
+                  ]
                 },
                 {
                   "code": "B5.1.1.3.2",
-                  "description": "Generate and identify prime numbers and composite numbers between 1 and 100."
+                  "description": "Generate and identify prime numbers and composite numbers between 1 and 100.",
+                  "core_competencies": [
+                    "Critical Thinking and Problem Solving (CP)",
+                    "Creativity and Innovation (CI)"
+                  ]
                 },
                 {
                   "code": "B5.1.1.3.3",
-                  "description": "Identify even and odd numbers between 1 and 100 as number that can be arrayed in twos array and those which cannot."
+                  "description": "Identify even and odd numbers between 1 and 100 as number that can be arrayed in twos array and those which cannot.",
+                  "core_competencies": [
+                    "Critical Thinking and Problem Solving (CP)"
+                  ]
                 },
                 {
                   "code": "B5.1.1.3.4",
-                  "description": "Determine the highest common factor of any 2 or 3 numbers by prime factorisation."
+                  "description": "Determine the highest common factor of any 2 or 3 numbers by prime factorisation.",
+                  "core_competencies": [
+                    "Critical Thinking and Problem Solving (CP)"
+                  ]
                 },
                 {
                   "code": "B5.1.1.3.5",
-                  "description": "Recognize relationship between factors and multiples of whole numbers from 1 to 100."
+                  "description": "Recognize relationship between factors and multiples of whole numbers from 1 to 100.",
+                  "core_competencies": [
+                    "Critical Thinking and Problem Solving (CP)"
+                  ]
                 }
               ]
             }
@@ -92,11 +136,17 @@
               "indicators": [
                 {
                   "code": "B5.1.2.1.1",
-                  "description": "Apply mental mathematics strategies and number properties, such as skip counting from a known fact, using doubling or halving, using patterns in the 9s facts, using repeated doubling or halving, to determine answers for basic multiplication facts to 81 and related division facts."
+                  "description": "Apply mental mathematics strategies and number properties, such as skip counting from a known fact, using doubling or halving, using patterns in the 9s facts, using repeated doubling or halving, to determine answers for basic multiplication facts to 81 and related division facts.",
+                  "core_competencies": [
+                    "Critical Thinking and Problem Solving (CP)"
+                  ]
                 },
                 {
                   "code": "B5.1.2.1.2",
-                  "description": "Apply mental mathematics strategies for multiplication, such as annexing then adding zero, halving and doubling, using the distributive property."
+                  "description": "Apply mental mathematics strategies for multiplication, such as annexing then adding zero, halving and doubling, using the distributive property.",
+                  "core_competencies": [
+                    "Critical Thinking and Problem Solving (CP)"
+                  ]
                 }
               ]
             },
@@ -106,7 +156,10 @@
               "indicators": [
                 {
                   "code": "B5.1.2.2.1",
-                  "description": "Multiply multi-digit numbers by 2-digit numbers efficiently."
+                  "description": "Multiply multi-digit numbers by 2-digit numbers efficiently.",
+                  "core_competencies": [
+                    "Critical Thinking and Problem Solving (CP)"
+                  ]
                 }
               ]
             },
@@ -116,7 +169,10 @@
               "indicators": [
                 {
                   "code": "B5.1.2.3.1",
-                  "description": "Determine basic division fact up to 81."
+                  "description": "Determine basic division fact up to 81.",
+                  "core_competencies": [
+                    "Critical Thinking and Problem Solving (CP)"
+                  ]
                 }
               ]
             },
@@ -126,7 +182,10 @@
               "indicators": [
                 {
                   "code": "B5.1.2.4.1",
-                  "description": "Divide 3-digit numbers by 1-digit number efficiently."
+                  "description": "Divide 3-digit numbers by 1-digit number efficiently.",
+                  "core_competencies": [
+                    "Critical Thinking and Problem Solving (CP)"
+                  ]
                 }
               ]
             },
@@ -136,7 +195,10 @@
               "indicators": [
                 {
                   "code": "B5.1.2.5.1",
-                  "description": "Solve multi step word problems involving the four basic operations."
+                  "description": "Solve multi step word problems involving the four basic operations.",
+                  "core_competencies": [
+                    "Critical Thinking and Problem Solving (CP)"
+                  ]
                 }
               ]
             },
@@ -146,7 +208,10 @@
               "indicators": [
                 {
                   "code": "B5.1.2.6.1",
-                  "description": "Solve simple addition and subtraction problems involving integers."
+                  "description": "Solve simple addition and subtraction problems involving integers.",
+                  "core_competencies": [
+                    "Critical Thinking and Problem Solving (CP)"
+                  ]
                 }
               ]
             }
@@ -162,27 +227,48 @@
               "indicators": [
                 {
                   "code": "B5.1.3.1.1",
-                  "description": "Determine equivalent fractions of given fractions."
+                  "description": "Determine equivalent fractions of given fractions.",
+                  "core_competencies": [
+                    "Critical Thinking and Problem Solving (CP)"
+                  ]
                 },
                 {
                   "code": "B5.1.3.1.2",
-                  "description": "Compare and order fractions."
+                  "description": "Compare and order fractions.",
+                  "core_competencies": [
+                    "Critical Thinking and Problem Solving (CP)",
+                    "Communication and Collaboration (CC)"
+                  ]
                 },
                 {
                   "code": "B5.1.3.1.3",
-                  "description": "Use the concept of equivalent fractions in changing fractions to the same denominator for addition and subtraction of like fractions (one denominator being a multiple of the other)."
+                  "description": "Use the concept of equivalent fractions in changing fractions to the same denominator for addition and subtraction of like fractions (one denominator being a multiple of the other).",
+                  "core_competencies": [
+                    "Critical Thinking and Problem Solving (CP)"
+                  ]
                 },
                 {
                   "code": "B5.1.3.1.4",
-                  "description": "Use the concept of equivalent fractions for addition and subtraction of fractions greater than one (improper or mixed fractions)."
+                  "description": "Use the concept of equivalent fractions for addition and subtraction of fractions greater than one (improper or mixed fractions).",
+                  "core_competencies": [
+                    "Critical Thinking and Problem Solving (CP)"
+                  ]
                 },
                 {
                   "code": "B5.1.3.1.5",
-                  "description": "Use models to explain the result of multiplying a whole number by a fraction."
+                  "description": "Use models to explain the result of multiplying a whole number by a fraction.",
+                  "core_competencies": [
+                    "Critical Thinking and Problem Solving (CP)",
+                    "Communication and Collaboration (CC)"
+                  ]
                 },
                 {
                   "code": "B5.1.3.1.6",
-                  "description": "Use models to explain the result of multiplying a fraction by whole number."
+                  "description": "Use models to explain the result of multiplying a fraction by whole number.",
+                  "core_competencies": [
+                    "Critical Thinking and Problem Solving (CP)",
+                    "Communication and Collaboration (CC)"
+                  ]
                 }
               ]
             }
@@ -198,23 +284,43 @@
               "indicators": [
                 {
                   "code": "B5.1.4.1.1",
-                  "description": "Describe and represent decimals (up to the thousandths) concretely, pictorially, and symbolically and relate them to fractions."
+                  "description": "Describe and represent decimals (up to the thousandths) concretely, pictorially, and symbolically and relate them to fractions.",
+                  "core_competencies": [
+                    "Critical Thinking and Problem Solving (CP)",
+                    "Creativity and Innovation (CI)",
+                    "Communication and Collaboration (CC)"
+                  ]
                 },
                 {
                   "code": "B5.1.4.1.2",
-                  "description": "Compare and order decimal fractions and a mixture of common and decimal fractions (up to the thousandths) using the symbols <, >, or =."
+                  "description": "Compare and order decimal fractions and a mixture of common and decimal fractions (up to the thousandths) using the symbols <, >, or =.",
+                  "core_competencies": [
+                    "Critical Thinking and Problem Solving (CP)",
+                    "Communication and Collaboration (CC)"
+                  ]
                 },
                 {
                   "code": "B5.1.4.1.3",
-                  "description": "Round decimals to the nearest tenth and hundredth."
+                  "description": "Round decimals to the nearest tenth and hundredth.",
+                  "core_competencies": [
+                    "Critical Thinking and Problem Solving (CP)"
+                  ]
                 },
                 {
                   "code": "B5.1.4.1.4",
-                  "description": "Use models to explain the result of addition and subtraction of decimals (up to the thousandths)."
+                  "description": "Use models to explain the result of addition and subtraction of decimals (up to the thousandths).",
+                  "core_competencies": [
+                    "Critical Thinking and Problem Solving (CP)",
+                    "Communication and Collaboration (CC)"
+                  ]
                 },
                 {
                   "code": "B5.1.4.1.5",
-                  "description": "Use models to explain the result of multiplying a decimal (up to the thousandths) by a whole number."
+                  "description": "Use models to explain the result of multiplying a decimal (up to the thousandths) by a whole number.",
+                  "core_competencies": [
+                    "Critical Thinking and Problem Solving (CP)",
+                    "Communication and Collaboration (CC)"
+                  ]
                 }
               ]
             }
@@ -230,15 +336,26 @@
               "indicators": [
                 {
                   "code": "B5.1.5.1.1",
-                  "description": "Determine the percentage of a given quantity (limit to 2-digit whole number) and vice versa."
+                  "description": "Determine the percentage of a given quantity (limit to 2-digit whole number) and vice versa.",
+                  "core_competencies": [
+                    "Critical Thinking and Problem Solving (CP)"
+                  ]
                 },
                 {
                   "code": "B5.1.5.1.2",
-                  "description": "Determine the benchmark percentages from their common fractions and use these to estimate percentages of quantities."
+                  "description": "Determine the benchmark percentages from their common fractions and use these to estimate percentages of quantities.",
+                  "core_competencies": [
+                    "Critical Thinking and Problem Solving (CP)"
+                  ]
                 },
                 {
                   "code": "B5.1.5.1.3",
-                  "description": "Identify and describe percent from real-life contexts and solve problems using percent."
+                  "description": "Identify and describe percent from real-life contexts and solve problems using percent.",
+                  "core_competencies": [
+                    "Critical Thinking and Problem Solving (CP)",
+                    "Communication and Collaboration (CC)",
+                    "Cultural Identity and Global Citizenship (CG)"
+                  ]
                 }
               ]
             }
@@ -260,35 +377,71 @@
               "indicators": [
                 {
                   "code": "B5.2.1.1.1",
-                  "description": "Extend a given pattern with and without concrete materials, and explain how each element differs from the preceding one."
+                  "description": "Extend a given pattern with and without concrete materials, and explain how each element differs from the preceding one.",
+                  "core_competencies": [
+                    "Critical Thinking and Problem Solving (CP)",
+                    "Creativity and Innovation (CI)",
+                    "Communication and Collaboration (CC)"
+                  ]
                 },
                 {
                   "code": "B5.2.1.1.2",
-                  "description": "Describe, orally or in writing, a given pattern, using mathematical language, such as one more, one less, five more, one more than or less than twice, etc."
+                  "description": "Describe, orally or in writing, a given pattern, using mathematical language, such as one more, one less, five more, one more than or less than twice, etc.",
+                  "core_competencies": [
+                    "Critical Thinking and Problem Solving (CP)",
+                    "Creativity and Innovation (CI)",
+                    "Communication and Collaboration (CC)"
+                  ]
                 },
                 {
                   "code": "B5.2.1.1.3",
-                  "description": "Predict subsequent elements in a given pattern."
+                  "description": "Predict subsequent elements in a given pattern.",
+                  "core_competencies": [
+                    "Critical Thinking and Problem Solving (CP)",
+                    "Creativity and Innovation (CI)"
+                  ]
                 },
                 {
                   "code": "B5.2.1.1.4",
-                  "description": "Represent a given pattern visually to verify predictions."
+                  "description": "Represent a given pattern visually to verify predictions.",
+                  "core_competencies": [
+                    "Critical Thinking and Problem Solving (CP)",
+                    "Creativity and Innovation (CI)"
+                  ]
                 },
                 {
                   "code": "B5.2.1.1.5",
-                  "description": "Solve a given problem by using a pattern rule to determine subsequent elements."
+                  "description": "Solve a given problem by using a pattern rule to determine subsequent elements.",
+                  "core_competencies": [
+                    "Critical Thinking and Problem Solving (CP)",
+                    "Creativity and Innovation (CI)"
+                  ]
                 },
                 {
                   "code": "B5.2.1.1.6",
-                  "description": "Determine and explain why a given number is or is not the next element in a pattern."
+                  "description": "Determine and explain why a given number is or is not the next element in a pattern.",
+                  "core_competencies": [
+                    "Critical Thinking and Problem Solving (CP)",
+                    "Creativity and Innovation (CI)",
+                    "Communication and Collaboration (CC)"
+                  ]
                 },
                 {
                   "code": "B5.2.1.1.7",
-                  "description": "Write a rule in words and in algebra to represent a given pattern."
+                  "description": "Write a rule in words and in algebra to represent a given pattern.",
+                  "core_competencies": [
+                    "Critical Thinking and Problem Solving (CP)",
+                    "Creativity and Innovation (CI)",
+                    "Communication and Collaboration (CC)"
+                  ]
                 },
                 {
                   "code": "B5.2.1.1.8",
-                  "description": "Describe the relationship in a given table or chart, using a mathematical expression."
+                  "description": "Describe the relationship in a given table or chart, using a mathematical expression.",
+                  "core_competencies": [
+                    "Critical Thinking and Problem Solving (CP)",
+                    "Communication and Collaboration (CC)"
+                  ]
                 }
               ]
             }
@@ -304,7 +457,11 @@
               "indicators": [
                 {
                   "code": "B5.2.2.1.1",
-                  "description": "Demonstrate understanding of algebraic expressions as mathematical phrases that can contain letters which represent ordinary numbers and operators (like add, subtract, multiply, and divide)."
+                  "description": "Demonstrate understanding of algebraic expressions as mathematical phrases that can contain letters which represent ordinary numbers and operators (like add, subtract, multiply, and divide).",
+                  "core_competencies": [
+                    "Critical Thinking and Problem Solving (CP)",
+                    "Creativity and Innovation (CI)"
+                  ]
                 }
               ]
             }
@@ -320,15 +477,26 @@
               "indicators": [
                 {
                   "code": "B5.2.3.1.1",
-                  "description": "Express a given problem as an equation where the unknown is represented by a letter to variable."
+                  "description": "Express a given problem as an equation where the unknown is represented by a letter to variable.",
+                  "core_competencies": [
+                    "Critical Thinking and Problem Solving (CP)"
+                  ]
                 },
                 {
                   "code": "B5.2.3.1.2",
-                  "description": "Identify the unknown in a problem; represent the problem with an equation; and solve the problem concretely, pictorially or symbolically."
+                  "description": "Identify the unknown in a problem; represent the problem with an equation; and solve the problem concretely, pictorially or symbolically.",
+                  "core_competencies": [
+                    "Critical Thinking and Problem Solving (CP)",
+                    "Creativity and Innovation (CI)"
+                  ]
                 },
                 {
                   "code": "B5.2.3.1.3",
-                  "description": "Create a problem for a given equation."
+                  "description": "Create a problem for a given equation.",
+                  "core_competencies": [
+                    "Critical Thinking and Problem Solving (CP)",
+                    "Creativity and Innovation (CI)"
+                  ]
                 }
               ]
             }
@@ -350,15 +518,24 @@
               "indicators": [
                 {
                   "code": "B5.3.1.1.1",
-                  "description": "Demonstrate an understanding of the properties (e.g. sides, angles, and diagonals) of squares and rectangles."
+                  "description": "Demonstrate an understanding of the properties (e.g. sides, angles, and diagonals) of squares and rectangles.",
+                  "core_competencies": [
+                    "Critical Thinking and Problem Solving (CP)"
+                  ]
                 },
                 {
                   "code": "B5.3.1.1.2",
-                  "description": "Use paper folding with cut-out squares and rectangles to investigate sides, angles, and diagonals properties."
+                  "description": "Use paper folding with cut-out squares and rectangles to investigate sides, angles, and diagonals properties.",
+                  "core_competencies": [
+                    "Critical Thinking and Problem Solving (CP)"
+                  ]
                 },
                 {
                   "code": "B5.3.1.1.3",
-                  "description": "Prove that a polygon is regular by measuring the sides and angles or by folding and superimposing."
+                  "description": "Prove that a polygon is regular by measuring the sides and angles or by folding and superimposing.",
+                  "core_competencies": [
+                    "Critical Thinking and Problem Solving (CP)"
+                  ]
                 }
               ]
             }
@@ -374,15 +551,25 @@
               "indicators": [
                 {
                   "code": "B5.3.2.1.1",
-                  "description": "Estimate perimeter using referents for centimetre and metre, and calculate the actual perimeter and compare."
+                  "description": "Estimate perimeter using referents for centimetre and metre, and calculate the actual perimeter and compare.",
+                  "core_competencies": [
+                    "Critical Thinking and Problem Solving (CP)",
+                    "Communication and Collaboration (CC)"
+                  ]
                 },
                 {
                   "code": "B5.3.2.1.2",
-                  "description": "Calculate perimeter of given shapes in centimetres and metres."
+                  "description": "Calculate perimeter of given shapes in centimetres and metres.",
+                  "core_competencies": [
+                    "Critical Thinking and Problem Solving (CP)"
+                  ]
                 },
                 {
                   "code": "B5.3.2.1.3",
-                  "description": "Calculate surface area of given shapes in centimetres and metres."
+                  "description": "Calculate surface area of given shapes in centimetres and metres.",
+                  "core_competencies": [
+                    "Critical Thinking and Problem Solving (CP)"
+                  ]
                 }
               ]
             },
@@ -392,19 +579,32 @@
               "indicators": [
                 {
                   "code": "B5.3.2.2.1",
-                  "description": "Select and justify referents for cm3 or m3 units."
+                  "description": "Select and justify referents for cm3 or m3 units.",
+                  "core_competencies": [
+                    "Critical Thinking and Problem Solving (CP)",
+                    "Communication and Collaboration (CC)"
+                  ]
                 },
                 {
                   "code": "B5.3.2.2.2",
-                  "description": "Determine the volume of boxes by finding how many cubes of sizes 1cm3 each contains."
+                  "description": "Determine the volume of boxes by finding how many cubes of sizes 1cm3 each contains.",
+                  "core_competencies": [
+                    "Critical Thinking and Problem Solving (CP)"
+                  ]
                 },
                 {
                   "code": "B5.3.2.2.3",
-                  "description": "Determine different sizes of boxes that have the same volume."
+                  "description": "Determine different sizes of boxes that have the same volume.",
+                  "core_competencies": [
+                    "Critical Thinking and Problem Solving (CP)"
+                  ]
                 },
                 {
                   "code": "B5.3.2.2.4",
-                  "description": "Demonstrate an understanding of capacity by describing the relationship between capacity and volume as well as litre and 10cm3."
+                  "description": "Demonstrate an understanding of capacity by describing the relationship between capacity and volume as well as litre and 10cm3.",
+                  "core_competencies": [
+                    "Critical Thinking and Problem Solving (CP)"
+                  ]
                 }
               ]
             }
@@ -420,11 +620,19 @@
               "indicators": [
                 {
                   "code": "B5.3.3.3.1",
-                  "description": "Identify examples of angles in the environment that are equal to, less than or larger than, a right angle."
+                  "description": "Identify examples of angles in the environment that are equal to, less than or larger than, a right angle.",
+                  "core_competencies": [
+                    "Critical Thinking and Problem Solving (CP)",
+                    "Cultural Identity and Global Citizenship (CG)"
+                  ]
                 },
                 {
                   "code": "B5.3.3.3.2",
-                  "description": "Measure given angles with a protractor and classify them according to their measured sizes – right, acute, obtuse and reflex."
+                  "description": "Measure given angles with a protractor and classify them according to their measured sizes – right, acute, obtuse and reflex.",
+                  "core_competencies": [
+                    "Critical Thinking and Problem Solving (CP)",
+                    "Creativity and Innovation (CI)"
+                  ]
                 }
               ]
             }
@@ -440,7 +648,10 @@
               "indicators": [
                 {
                   "code": "B5.3.4.1.1",
-                  "description": "Tell the position and motion of objects in space using the cardinal points north, south, east and west."
+                  "description": "Tell the position and motion of objects in space using the cardinal points north, south, east and west.",
+                  "core_competencies": [
+                    "Critical Thinking and Problem Solving (CP)"
+                  ]
                 }
               ]
             },
@@ -450,7 +661,10 @@
               "indicators": [
                 {
                   "code": "B5.3.4.2.2",
-                  "description": "Identify images of a single transformation (i.e. reflection) of a 2D shapes in a plane."
+                  "description": "Identify images of a single transformation (i.e. reflection) of a 2D shapes in a plane.",
+                  "core_competencies": [
+                    "Critical Thinking and Problem Solving (CP)"
+                  ]
                 }
               ]
             }
@@ -472,11 +686,19 @@
               "indicators": [
                 {
                   "code": "B5.4.1.1.1",
-                  "description": "Explain the difference between first-hand and second-hand data."
+                  "description": "Explain the difference between first-hand and second-hand data.",
+                  "core_competencies": [
+                    "Critical Thinking and Problem Solving (CP)",
+                    "Communication and Collaboration (CC)"
+                  ]
                 },
                 {
                   "code": "B5.4.1.1.2",
-                  "description": "Find examples of second-hand data in print and electronic media, such as newspapers, magazines, and the internet."
+                  "description": "Find examples of second-hand data in print and electronic media, such as newspapers, magazines, and the internet.",
+                  "core_competencies": [
+                    "Critical Thinking and Problem Solving (CP)",
+                    "Digital Literacy (DL)"
+                  ]
                 }
               ]
             },
@@ -486,11 +708,19 @@
               "indicators": [
                 {
                   "code": "B5.4.1.2.1",
-                  "description": "Draw double bar graphs, complete with title, labelled axes, key or legend, to represent data collected (up to 3 pairs of categories of data and use it to solve problems."
+                  "description": "Draw double bar graphs, complete with title, labelled axes, key or legend, to represent data collected (up to 3 pairs of categories of data and use it to solve problems.",
+                  "core_competencies": [
+                    "Critical Thinking and Problem Solving (CP)",
+                    "Creativity and Innovation (CI)"
+                  ]
                 },
                 {
                   "code": "B5.4.1.2.2",
-                  "description": "Identify examples of double bar graphs used in a variety of print and electronic media, such as newspapers, magazines, and the internet."
+                  "description": "Identify examples of double bar graphs used in a variety of print and electronic media, such as newspapers, magazines, and the internet.",
+                  "core_competencies": [
+                    "Critical Thinking and Problem Solving (CP)",
+                    "Digital Literacy (DL)"
+                  ]
                 }
               ]
             }
@@ -506,15 +736,26 @@
               "indicators": [
                 {
                   "code": "B5.4.2.1.1",
-                  "description": "Classify the likelihood of a single outcome occurring in a probability experiment as impossible, possible, or certain."
+                  "description": "Classify the likelihood of a single outcome occurring in a probability experiment as impossible, possible, or certain.",
+                  "core_competencies": [
+                    "Critical Thinking and Problem Solving (CP)",
+                    "Creativity and Innovation (CI)"
+                  ]
                 },
                 {
                   "code": "B5.4.2.1.2",
-                  "description": "Design and conduct an experiment in which the likelihood of a single outcome occurring is impossible, possible (likely or unlikely), certain."
+                  "description": "Design and conduct an experiment in which the likelihood of a single outcome occurring is impossible, possible (likely or unlikely), certain.",
+                  "core_competencies": [
+                    "Critical Thinking and Problem Solving (CP)",
+                    "Creativity and Innovation (CI)"
+                  ]
                 },
                 {
                   "code": "B5.4.2.1.3",
-                  "description": "Conduct a given probability experiment a number of times, recording the outcomes, and explaining the results."
+                  "description": "Conduct a given probability experiment a number of times, recording the outcomes, and explaining the results.",
+                  "core_competencies": [
+                    "Critical Thinking and Problem Solving (CP)"
+                  ]
                 }
               ]
             }

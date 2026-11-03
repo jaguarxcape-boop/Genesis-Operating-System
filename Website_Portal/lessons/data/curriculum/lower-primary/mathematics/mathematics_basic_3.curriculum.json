@@ -46,7 +46,10 @@
                 {
                   "code": "B3.1.1.1.3",
                   "description": "Describe numbers and the relationship between numbers from 0 to 10,000 in equivalent ways using the place value concept",
-                  "core_competencies": [],
+                  "core_competencies": [
+                    "Critical Thinking and Problem Solving (CP)",
+                    "Communication and Collaboration (CC)"
+                  ],
                   "exemplars": [
                     "Demonstrate a conceptual understanding of place value of whole numbers between 100 and 10,000 by: - explaining and showing - with bundles of hundreds, tens and ones - the meaning of each digit in a given 3-digit number (when the three digits are different, as well as when two or more of the digits are the same) and representing the number in a hundreds frame - explaining why the value of a digit depends upon its placement within a numeral."
                   ]
@@ -256,13 +259,22 @@
                 {
                   "code": "B3.1.2.5.1",
                   "description": "Represent and explain multiplication using equal groupings Learners make formation of sets of equal object from a given quantity. For example with 12 straws Learners make groupings such as: Problem Solving Skills; Critical Thinking; Justification of Ideas; Collaborative Learning; Personal Development and Leadership Attention to Precision 3 𝑔𝑟𝑜𝑢𝑝𝑠 𝑜𝑓 4 ⇒3 × 4 4 𝑔𝑟𝑜𝑢𝑝𝑠 𝑜𝑓 3 ⇒4 × 3 2 𝑔𝑟𝑜𝑢𝑝𝑠 𝑜𝑓 6 ⇒2 × 6",
-                  "core_competencies": [],
+                  "core_competencies": [
+                    "Critical Thinking and Problem Solving (CP)",
+                    "Creativity and Innovation (CI)",
+                    "Communication and Collaboration (CC)",
+                    "Personal Development and Leadership (PL)"
+                  ],
                   "exemplars": []
                 },
                 {
                   "code": "B3.1.2.5.2",
                   "description": "Represent and explain multiplication using rectangular arrays",
-                  "core_competencies": [],
+                  "core_competencies": [
+                    "Critical Thinking and Problem Solving (CP)",
+                    "Creativity and Innovation (CI)",
+                    "Communication and Collaboration (CC)"
+                  ],
                   "exemplars": [
                     "To find 2 × 3 = ? Learners arrange 2 straws vertically (legs) and put across it with 3 horizontal ones (arms). Learners count the number of intersections.",
                     "Learners model different multiplication sentences. Learners mention the number of dots (intersections) for other learners to model fence."
@@ -563,7 +575,10 @@
                 {
                   "code": "B3.3.3.1.2",
                   "description": "Select and justify referents for metre and centimetre",
-                  "core_competencies": [],
+                  "core_competencies": [
+                    "Critical Thinking and Problem Solving (CP)",
+                    "Communication and Collaboration (CC)"
+                  ],
                   "exemplars": [
                     "Make or show a list of items in the learners environment and have learners select and justify the choice of referents for measuring the length of the item mentioned"
                   ]

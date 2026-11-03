@@ -26,7 +26,11 @@ from ..outcomes import (
 from ..pedagogy import build_pedagogy_directive, resolve_subject_domain
 from ..richtext import normalise_note_blocks
 from ..prompting import render_prompt
-from .constants import _coverage_plan_is_requested
+from .constants import (
+    _coverage_plan_is_requested,
+    enforce_nacca_core_competencies,
+    normalise_nacca_core_competencies,
+)
 from .guards import PlanGuardsMixin
 from .fallbacks import DeterministicPlanMixin
 from .coverage import ExemplarCoverageMixin
@@ -209,6 +213,7 @@ class AILessonPlanView(WeeklyPlanMixin, PlanGuardsMixin, DeterministicPlanMixin,
             or (
                 doc_type == GeneratedLessonPlan.DOC_TYPE_LESSON_PLAN
                 and requested_artifact_type != 'coverage_plan'
+                and request.data.get('weekly_plan') is not True
             )
         )
         if (
@@ -320,7 +325,8 @@ class AILessonPlanView(WeeklyPlanMixin, PlanGuardsMixin, DeterministicPlanMixin,
 
         # 3. Format authoritative context block
         exemplars_formatted = "\n".join([f"  - {ex}" for ex in indicator.exemplars]) or "  - None specified"
-        competencies_formatted = ", ".join(indicator.core_competencies) or "None specified"
+        indicator_competencies = normalise_nacca_core_competencies(indicator.core_competencies)
+        competencies_formatted = ", ".join(indicator_competencies) or "None specified"
         practices_formatted = ", ".join(indicator.subject_specific_practices) or "None specified"
 
         nacca_context = f"""
@@ -495,7 +501,7 @@ Suggested curriculum projects: {json.dumps(indicator.projects or [], ensure_asci
                 'SUB_STRAND_NAME': sub_strand.name,
                 'CONTENT_STANDARD_CODE': content_standard.code,
                 'CONTENT_STANDARD_DESCRIPTION': content_standard.description,
-                'INDICATOR_CORE_COMPETENCIES': indicator.core_competencies,
+                'INDICATOR_CORE_COMPETENCIES': indicator_competencies,
                 'INDICATOR_SUBJECT_SPECIFIC_PRACTICES': indicator.subject_specific_practices,
                 'LESSON_NUMBER': lesson_number_int,
                 'TOTAL_LESSONS': total_lessons_int,
@@ -852,6 +858,8 @@ Suggested curriculum projects: {json.dumps(indicator.projects or [], ensure_asci
                     status=status.HTTP_502_BAD_GATEWAY,
                 )
 
+        parsed_plan = enforce_nacca_core_competencies(parsed_plan)
+
         # The artifact type must travel with the payload so the viewer and the
         # saved-notes history can render the right document.
         parsed_plan['doc_type'] = doc_type
@@ -875,7 +883,7 @@ Suggested curriculum projects: {json.dumps(indicator.projects or [], ensure_asci
             "content_standard_description": content_standard.description,
             "indicator_code": indicator.code,
             "indicator_description": indicator.description,
-            "core_competencies": indicator.core_competencies,
+            "core_competencies": indicator_competencies,
             "subject_specific_practices": indicator.subject_specific_practices,
             "exemplars": indicator.exemplars,
             "nb_alerts": indicator.nb_alerts,

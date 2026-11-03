@@ -19,7 +19,10 @@
                 {
                   "code": "B6.1.1.1.1",
                   "description": "Classify plants based on their root system",
-                  "core_competencies": [],
+                  "core_competencies": [
+                    "Critical Thinking and Problem Solving (CP)",
+                    "Creativity and Innovation (CI)"
+                  ],
                   "subject_specific_practices": [],
                   "exemplars": [
                     "Review previous lesson on parts of a plant with learners (stem, root, leaves and flowers).",
@@ -49,7 +52,9 @@
                 {
                   "code": "B6.1.2.1.1",
                   "description": "Know the general properties of metals such as lustre, malleability, conductivity and ductility",
-                  "core_competencies": [],
+                  "core_competencies": [
+                    "Critical Thinking and Problem Solving (CP)"
+                  ],
                   "subject_specific_practices": [],
                   "exemplars": [
                     "Learners, in groups, gather different objects such as ruler, erasers, exercise books, comb, plastic bowls, connecting wires, cups, plates, cooking pans, roofing sheets, iron nails, pins, etc.",
@@ -67,7 +72,10 @@
                 {
                   "code": "B6.1.2.1.2",
                   "description": "Investigate the uses of metals in everyday life and link the uses to their properties",
-                  "core_competencies": [],
+                  "core_competencies": [
+                    "Critical Thinking and Problem Solving (CP)",
+                    "Cultural Identity and Global Citizenship (CG)"
+                  ],
                   "subject_specific_practices": [],
                   "exemplars": [
                     "Display different objects made from metals.",
@@ -88,7 +96,10 @@
                 {
                   "code": "B6.1.2.2.1",
                   "description": "Examine some uses of mixtures in everyday life",
-                  "core_competencies": [],
+                  "core_competencies": [
+                    "Critical Thinking and Problem Solving (CP)",
+                    "Cultural Identity and Global Citizenship (CG)"
+                  ],
                   "subject_specific_practices": [],
                   "exemplars": [
                     "Review previous lesson on mixtures with learners.",
@@ -122,7 +133,10 @@
                 {
                   "code": "B6.2.1.1.1",
                   "description": "Describe the relative sizes of the earth and sun and their importance",
-                  "core_competencies": [],
+                  "core_competencies": [
+                    "Critical Thinking and Problem Solving (CP)",
+                    "Communication and Collaboration (CC)"
+                  ],
                   "subject_specific_practices": [],
                   "exemplars": [
                     "Prior to the lesson, task learners to investigate the relative size of the sun in relation to its function in the solar system.",
@@ -142,7 +156,10 @@
                 {
                   "code": "B6.2.1.2.1",
                   "description": "Explain how rain falls from clouds",
-                  "core_competencies": [],
+                  "core_competencies": [
+                    "Critical Thinking and Problem Solving (CP)",
+                    "Communication and Collaboration (CC)"
+                  ],
                   "subject_specific_practices": [],
                   "exemplars": [
                     "Review formation of clouds with learners.",
@@ -162,7 +179,10 @@
                 {
                   "code": "B6.2.1.3.1",
                   "description": "Know the functions of carbon within the environment",
-                  "core_competencies": [],
+                  "core_competencies": [
+                    "Critical Thinking and Problem Solving (CP)",
+                    "Cultural Identity and Global Citizenship (CG)"
+                  ],
                   "subject_specific_practices": [],
                   "exemplars": [
                     "Review previous lesson on the functions of carbon dioxide with learners.",
@@ -181,7 +201,10 @@
                 {
                   "code": "B6.2.1.4.1",
                   "description": "Investigate ways of conserving water in the home, school and community",
-                  "core_competencies": [],
+                  "core_competencies": [
+                    "Critical Thinking and Problem Solving (CP)",
+                    "Cultural Identity and Global Citizenship (CG)"
+                  ],
                   "subject_specific_practices": [],
                   "exemplars": [
                     "Discuss qualities of good drinking water and ways of making water safe for use with learners, e.g. sedimentation, boiling, filtration, adding alum, etc.",
@@ -198,7 +221,9 @@
                 {
                   "code": "B6.2.1.4.2",
                   "description": "Demonstrate that air supports burning",
-                  "core_competencies": [],
+                  "core_competencies": [
+                    "Critical Thinking and Problem Solving (CP)"
+                  ],
                   "subject_specific_practices": [],
                   "exemplars": [
                     "Review composition of air and the uses of the components.",
@@ -222,7 +247,10 @@
                 {
                   "code": "B6.2.2.1.1",
                   "description": "Know the materials needed for the survival of plants in the environment (water, carbon dioxide, oxygen, sunlight)",
-                  "core_competencies": [],
+                  "core_competencies": [
+                    "Critical Thinking and Problem Solving (CP)",
+                    "Cultural Identity and Global Citizenship (CG)"
+                  ],
                   "subject_specific_practices": [],
                   "exemplars": [
                     "Review previous lesson on composition and uses of air.",
@@ -238,7 +266,9 @@
                 {
                   "code": "B6.2.2.1.2",
                   "description": "Observe the life cycle of a plant (okra or maize plant)",
-                  "core_competencies": [],
+                  "core_competencies": [
+                    "Critical Thinking and Problem Solving (CP)"
+                  ],
                   "subject_specific_practices": [],
                   "exemplars": [
                     "Guide learners to plant viable maize and okra seeds and care for them until they bear fruits.",
@@ -269,7 +299,10 @@
                 {
                   "code": "B6.3.1.1.1",
                   "description": "Explain the functions of organs in the excretory system of humans",
-                  "core_competencies": [],
+                  "core_competencies": [
+                    "Critical Thinking and Problem Solving (CP)",
+                    "Communication and Collaboration (CC)"
+                  ],
                   "subject_specific_practices": [],
                   "exemplars": [
                     "Engage learners to review the functions of some human organs.",
@@ -299,7 +332,10 @@
                 {
                   "code": "B6.3.2.1.1",
                   "description": "Explain the difference between a star, a planet and a satellite",
-                  "core_competencies": [],
+                  "core_competencies": [
+                    "Critical Thinking and Problem Solving (CP)",
+                    "Communication and Collaboration (CC)"
+                  ],
                   "subject_specific_practices": [],
                   "exemplars": [
                     "Show videos, models or pictures of the solar system and engage learners to identify the planets in the system.",
@@ -328,7 +364,9 @@
                 {
                   "code": "B6.3.3.1.1",
                   "description": "Investigate various interactions in an ecosystem and the effect on humans",
-                  "core_competencies": [],
+                  "core_competencies": [
+                    "Critical Thinking and Problem Solving (CP)"
+                  ],
                   "subject_specific_practices": [],
                   "exemplars": [
                     "Show learners pictures of different ecosystems.",

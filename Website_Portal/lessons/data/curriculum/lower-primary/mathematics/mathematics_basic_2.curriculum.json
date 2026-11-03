@@ -48,7 +48,9 @@
                 {
                   "code": "B2.1.1.1.3",
                   "description": "Use number names and non-standard units (marked 10s and 1s) for measuring (lengths and volumes) to count to find out “how long or how much?” up to 999",
-                  "core_competencies": [],
+                  "core_competencies": [
+                    "Critical Thinking and Problem Solving (CP)"
+                  ],
                   "exemplars": [
                     "Have learners use their feet, strides, arms, hand-span and referent materials such as sticks or threads to find how long a table, window and door frames etc., by counting the number of times their feet, hand-span and referent materials is able to do this",
                     "Have learners use empty container such as bottles, cups etc. to determine the capacity of other bigger containers by counting to find how much (the number of times) the bottles, cups etc. is able to do this"
@@ -186,7 +188,10 @@
                 {
                   "code": "B2.1.2.4.2",
                   "description": "Use personal strategies to add and subtract within 100",
-                  "core_competencies": [],
+                  "core_competencies": [
+                    "Critical Thinking and Problem Solving (CP)",
+                    "Personal Development and Leadership (PL)"
+                  ],
                   "exemplars": [
                     "Decompose a number into easier numbers to add and doing partial sums- Decomposing one number into easier numbers to add E.g., when adding 28 + 47, record think 20 + 40 + 8 + 7, which is the same as 60 + 15 which is the same as 75"
                   ]
@@ -194,7 +199,9 @@
                 {
                   "code": "B2.1.2.4.3",
                   "description": "Solve one-step and multi-step word problems involving addition and subtraction within 100 using a variety of strategies based on place value, including algorithms.",
-                  "core_competencies": [],
+                  "core_competencies": [
+                    "Critical Thinking and Problem Solving (CP)"
+                  ],
                   "exemplars": [
                     "Yaw has 32 books. Aisha added 13 more books to Yaw’s books. How many books do they have altogether?",
                     "Mr. Haruna gave 45 books to Yaa’ She gave 11 of the books to her sister. How many books are left?",
@@ -248,7 +255,9 @@
                 {
                   "code": "B2.1.3.1.3",
                   "description": "Determine the number of halves and quarters in a whole",
-                  "core_competencies": [],
+                  "core_competencies": [
+                    "Critical Thinking and Problem Solving (CP)"
+                  ],
                   "exemplars": [
                     "Show learners several pictorial representations (or card cut outs) of halves, fourths and wholes and ask them to state the relationship between (i) a whole and one-half; (ii) a whole and one-fourth, and (iii) one- half and one-fourth."
                   ]
@@ -515,7 +524,9 @@
                 {
                   "code": "B2.3.3.2.1",
                   "description": "Recognize the need for standard unit of measurement of length",
-                  "core_competencies": [],
+                  "core_competencies": [
+                    "Critical Thinking and Problem Solving (CP)"
+                  ],
                   "exemplars": [
                     "Mark a learner’s height on the wall and ask 4 learners to use their hands pan to measure the height. On the basis of the different measures that would be obtained, get learners to establish the need for use of standard units",
                     "Estimate the measure in non-standard units, and then comparing the estimate with the actual measure. E.g. Bring two learners of different heights to the front of the class, take their height and compare."

@@ -28,12 +28,6 @@ Return this JSON shape:
             "core_competencies_applied": ["selected relevant competencies"]
           }
         ],
-        "detailed_student_notes": {
-          "title": "board-note title",
-          "sections": [
-            {"heading": "short heading", "kind": "bullets", "points": ["factual learner note"]}
-          ]
-        },
         "class_exercises": ["complete learner-facing question or task one, answerable in an exercise book", "complete learner-facing question or task two"],
         "phase_3_reflection": {
           "duration_minutes": 0,

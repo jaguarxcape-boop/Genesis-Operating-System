@@ -47,8 +47,15 @@ export const loadWeekPreferences = () => {
 
 export const loadSavedDraft = () => {
   try {
+    const localRaw = localStorage.getItem(DRAFT_STORAGE_KEY);
+    if (localRaw) return JSON.parse(localRaw);
+
     const raw = sessionStorage.getItem(DRAFT_STORAGE_KEY);
-    return raw ? JSON.parse(raw) : null;
+    if (!raw) return null;
+    const draft = JSON.parse(raw);
+    localStorage.setItem(DRAFT_STORAGE_KEY, JSON.stringify(draft));
+    sessionStorage.removeItem(DRAFT_STORAGE_KEY);
+    return draft;
   } catch (err) {
     console.warn('Failed to parse learner plan draft:', err);
     return null;
