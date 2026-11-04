@@ -48,6 +48,7 @@
 
   .material-type-step .step-section-heading {
     flex: 0 0 auto;
+    margin-bottom: 4px;
   }
 
   .experience-types-grid.material-type-carousel {
@@ -60,14 +61,13 @@
     scroll-padding-inline: 8px;
     scrollbar-width: none;
     touch-action: pan-x pan-y;
-    flex: 1 1 auto;
-    min-height: 0;
-    height: clamp(300px, 43vh, 390px) !important;
-    min-height: clamp(300px, 43vh, 390px) !important;
-    flex-basis: clamp(300px, 43vh, 390px) !important;
+    flex: 0 0 auto;
+    height: 220px !important;
+    min-height: 220px !important;
+    flex-basis: 220px !important;
     width: 100%;
     align-items: center;
-    padding: 12px 8px 16px;
+    padding: 8px 8px 10px;
     margin-inline: -8px;
     cursor: grab;
   }
@@ -83,12 +83,119 @@
   }
 
   .material-type-carousel .experience-type-card {
-    flex: 0 0 min(88vw, 390px);
-    min-width: min(88vw, 390px);
-    height: clamp(230px, 40vh, 330px);
-    min-height: 230px;
+    flex: 0 0 min(92vw, 390px);
+    min-width: min(92vw, 390px);
+    height: clamp(208px, 28vh, 244px);
+    min-height: 208px;
     scroll-snap-align: center;
     scroll-snap-stop: always;
+    justify-content: flex-start;
+    gap: 6px;
+    padding-block: 14px;
+    background: #12192c;
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    box-shadow: 4px 4px 10px rgba(0, 0, 0, 0.5), -2px -2px 8px rgba(255, 255, 255, 0.02);
+  }
+
+  .material-type-carousel .card-top-row {
+    height: auto;
+    margin-bottom: 0;
+  }
+
+  .material-type-carousel .card-top-identity {
+    gap: 10px;
+    align-items: flex-start;
+  }
+
+  .material-type-carousel .experience-type-icon {
+    width: 40px;
+    height: 40px;
+    border-radius: 10px;
+  }
+
+  .material-type-carousel .card-heading-copy {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    padding-right: 28px;
+  }
+
+  .material-type-carousel .card-heading-line {
+    display: flex;
+  }
+
+  .material-type-carousel .card-desktop-title,
+  .material-type-carousel .card-desktop-chips {
+    display: none;
+  }
+
+  .material-type-carousel .card-heading-line {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 4px 6px;
+  }
+
+  .material-type-carousel .experience-type-title {
+    font-size: 1.25rem;
+    line-height: 1.25;
+    letter-spacing: -0.01em;
+    overflow-wrap: anywhere;
+  }
+
+  .material-type-carousel .card-audience-badge,
+  .material-type-carousel .card-audience-badge.badge--indigo,
+  .material-type-carousel .card-audience-badge.badge--emerald,
+  .material-type-carousel .card-audience-badge.badge--purple {
+    position: static;
+    flex-shrink: 0;
+    min-height: 18px;
+    max-width: none;
+    padding: 2px 6px;
+    border-radius: 999px;
+    font-size: 0.625rem;
+    line-height: 1;
+  }
+
+  .material-type-carousel .card-feature-chips {
+    margin-top: 4px;
+    padding-left: 0;
+    min-height: 0;
+    flex-wrap: nowrap;
+  }
+
+  .material-type-carousel .feature-chip {
+    min-height: 20px;
+    padding-inline: 7px;
+    font-size: 0.6875rem;
+    line-height: 1;
+  }
+
+  .material-type-carousel .experience-type-desc {
+    font-size: 0.8125rem;
+    line-height: 1.35;
+    color: #9ca3af;
+  }
+
+  .material-type-carousel .card-radio-indicator {
+    top: 16px;
+    right: 14px;
+    bottom: auto;
+    left: auto;
+    width: 22px;
+    height: 22px;
+  }
+
+  .material-type-carousel .experience-type-card.is-active {
+    border-color: #5850ec;
+    box-shadow:
+      0 0 16px rgba(88, 80, 236, 0.35),
+      inset 0 0 24px rgba(88, 80, 236, 0.08),
+      4px 4px 10px rgba(0, 0, 0, 0.5);
+  }
+
+  .material-type-step .selector-hint {
+    margin-top: 0;
   }
 
   @media (max-height: 650px) {
@@ -110,17 +217,21 @@
     }
 
     .experience-types-grid.material-type-carousel {
-      height: 174px !important;
-      min-height: 174px !important;
-      flex-basis: 174px !important;
+      height: 206px !important;
+      min-height: 206px !important;
+      flex-basis: 206px !important;
       padding-block: 8px;
     }
 
     .material-type-carousel .experience-type-card {
-      height: 158px;
-      min-height: 158px;
+      height: 190px;
+      min-height: 190px;
       padding: 14px 16px;
       gap: 8px;
+    }
+
+    .material-type-carousel .experience-type-title {
+      font-size: 1.2rem;
     }
 
     .material-type-carousel .card-top-row {
@@ -193,13 +304,13 @@
     align-items: center;
     justify-content: center;
     gap: 9px;
-    margin: -4px 0 10px;
+    margin: 4px 0 6px;
     min-height: 24px;
   }
 
   .material-type-carousel-dot {
-    width: 8px;
-    height: 8px;
+    width: 6px;
+    height: 6px;
     border: 0;
     border-radius: 999px;
     padding: 0;
@@ -209,7 +320,7 @@
   }
 
   .material-type-carousel-dot.is-active {
-    width: 24px;
+    width: 18px;
     background: #818cf8;
   }
 
@@ -366,6 +477,29 @@
   align-items: flex-start;
 }
 
+.card-heading-copy {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.card-heading-copy,
+.card-heading-line {
+  display: none;
+}
+
+.card-desktop-title {
+  display: inline;
+}
+
+.card-heading-line {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
 .card-copy-block {
   display: flex;
   flex-direction: column;
@@ -407,11 +541,12 @@
 }
 
 .experience-type-title {
-  font-size: clamp(1.05rem, calc(0.85rem + 0.55vw), 1.35rem);
-  font-weight: 700;
+  font-size: clamp(1.55rem, calc(1.25rem + 0.75vw), 1.85rem);
+  font-weight: 800;
   color: var(--color-text-primary, #f1f5f9);
   margin: 0;
-  line-height: 1.35;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
 }
 
 .experience-type-desc {

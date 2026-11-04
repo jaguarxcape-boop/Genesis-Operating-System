@@ -129,10 +129,7 @@ export default function Step1MaterialType({
   return (
     <div className="wizard-step-container material-type-step">
       <div className="step-section-heading">
-        <div className="step-section-badge">
-          <Sparkles size={13} />
-          <span>Step 1 of {visibleStepsCount}</span>
-        </div>
+        
         <h2 className="step-section-title">What would you like to create?</h2>
         <p className="step-section-desc">Choose the type of material you need. You can select your class and NaCCA indicator in the next steps.</p>
       </div>
@@ -169,17 +166,25 @@ export default function Step1MaterialType({
               <span className="card-top-row">
                 <span className="card-top-identity">
                   <span className={`experience-type-icon ${iconClass}`}><Icon size={22} aria-hidden="true" /></span>
-                  <span className={`card-audience-badge ${badgeClass}`}>{badge}</span>
+                  <span className="card-heading-copy">
+                    <span className="card-heading-line">
+                      <span className="experience-type-title">{title}</span>
+                      <span className={`card-audience-badge ${badgeClass}`}>{badge}</span>
+                    </span>
+                    <span className="card-feature-chips" aria-hidden="true">
+                      {chips.map((chip) => <span className="feature-chip" key={chip}>{chip}</span>)}
+                    </span>
+                  </span>
                 </span>
               </span>
               <span className="card-radio-indicator" aria-hidden="true">{selected && <Check size={13} strokeWidth={3} />}</span>
               <span className="card-main-row">
                 <span className="card-copy-block">
-                  <span className="experience-type-title">{title}</span>
+                  <span className="experience-type-title card-desktop-title">{title}</span>
                   <span className="experience-type-desc">{description}</span>
                 </span>
               </span>
-              <span className="card-feature-chips" aria-hidden="true">
+              <span className="card-feature-chips card-desktop-chips" aria-hidden="true">
                 {chips.map((chip) => <span className="feature-chip" key={chip}>{chip}</span>)}
               </span>
             </button>
