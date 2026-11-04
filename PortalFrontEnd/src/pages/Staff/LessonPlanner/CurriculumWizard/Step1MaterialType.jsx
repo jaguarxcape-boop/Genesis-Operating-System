@@ -1,5 +1,11 @@
 import { CalendarDays, Check, GraduationCap, Layers, Sparkles } from 'lucide-react';
-import { useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
+
+const MATERIAL_TYPE_OPTIONS = [
+  { id: 'lesson_plan', label: 'Weekly Lesson Plan', badge: 'Teacher', Icon: CalendarDays, iconClass: 'icon--indigo', badgeClass: 'badge--indigo', title: 'Weekly Lesson Plan', description: 'Plan a week of teaching with learning objectives, lesson starters, activities and assessments based on your selected NaCCA indicators.', chips: ['1-5 Lessons', 'GES-aligned'] },
+  { id: 'learner_notes', label: 'Study Notes & Exercises', badge: 'Learner', Icon: GraduationCap, iconClass: 'icon--emerald', badgeClass: 'badge--emerald', title: 'Study Notes & Exercises', description: 'Create learner-friendly explanations, summaries and practice questions for a selected NaCCA indicator.', chips: ['Study notes', 'Practice questions', 'Revision'] },
+  { id: 'coverage_plan', label: 'Complete Indicator Guide', badge: 'Full coverage', Icon: Layers, iconClass: 'icon--purple', badgeClass: 'badge--purple', title: 'Complete Indicator Guide', description: 'Work through every curriculum exemplar under one indicator with detailed explanations and teaching guidance.', chips: ['All exemplars', 'Full coverage', 'Mastery support'] },
+];
 
 export default function Step1MaterialType({
   visibleStepsCount,
@@ -8,26 +14,120 @@ export default function Step1MaterialType({
   goToStep,
 }) {
   const optionsRef = useRef([]);
-  const options = [
-    { id: 'lesson_plan', label: 'Weekly Lesson Plan', badge: 'Teacher', Icon: CalendarDays, iconClass: 'icon--indigo', badgeClass: 'badge--indigo', title: 'Weekly Lesson Plan', description: 'Plan a week of teaching with learning objectives, lesson starters, activities and assessments based on your selected NaCCA indicators.', chips: ['1-5 Lessons', 'GES-aligned'] },
-    { id: 'learner_notes', label: 'Study Notes & Exercises', badge: 'Learner', Icon: GraduationCap, iconClass: 'icon--emerald', badgeClass: 'badge--emerald', title: 'Study Notes & Exercises', description: 'Create learner-friendly explanations, summaries and practice questions for a selected NaCCA indicator.', chips: ['Study notes', 'Practice questions', 'Revision'] },
-    { id: 'coverage_plan', label: 'Complete Indicator Guide', badge: 'Full coverage', Icon: Layers, iconClass: 'icon--purple', badgeClass: 'badge--purple', title: 'Complete Indicator Guide', description: 'Work through every curriculum exemplar under one indicator with detailed explanations and teaching guidance.', chips: ['All exemplars', 'Full coverage', 'Mastery support'] },
-  ];
+  const carouselRef = useRef(null);
+  const scrollFrameRef = useRef(null);
+  const dragRef = useRef(null);
+  const suppressClickRef = useRef(false);
+  const carouselInteractedRef = useRef(false);
+  const [activeCardIndex, setActiveCardIndex] = useState(() =>
+    Math.max(0, MATERIAL_TYPE_OPTIONS.findIndex(({ id }) => id === docType))
+  );
+
+  const scrollToCard = (index) => {
+    const carousel = carouselRef.current;
+    const card = optionsRef.current[index];
+    if (!carousel || !card) return;
+    carousel.scrollTo({ left: card.offsetLeft, behavior: 'smooth' });
+  };
+
+  const handlePointerDown = (event) => {
+    if (event.pointerType === 'mouse' && event.button !== 0) return;
+    const carousel = carouselRef.current;
+    if (!carousel) return;
+    carouselInteractedRef.current = true;
+    if (event.pointerType === 'mouse') {
+      suppressClickRef.current = false;
+      dragRef.current = { startX: event.clientX, scrollLeft: carousel.scrollLeft };
+      carousel.setPointerCapture(event.pointerId);
+      carousel.classList.add('is-dragging');
+    }
+  };
+
+  const handlePointerMove = (event) => {
+    const carousel = carouselRef.current;
+    if (!carousel || !dragRef.current) return;
+    const distance = event.clientX - dragRef.current.startX;
+    if (Math.abs(distance) > 4) suppressClickRef.current = true;
+    carousel.scrollLeft = dragRef.current.scrollLeft - distance;
+  };
+
+  const handlePointerUp = (event) => {
+    const carousel = carouselRef.current;
+    if (!carousel) return;
+    if (dragRef.current) {
+      dragRef.current = null;
+      carousel.classList.remove('is-dragging');
+      if (carousel.hasPointerCapture(event.pointerId)) carousel.releasePointerCapture(event.pointerId);
+    }
+    if (carouselInteractedRef.current) {
+      window.setTimeout(() => {
+        const cards = optionsRef.current.filter(Boolean);
+        const carouselCenter = carousel.scrollLeft + (carousel.clientWidth / 2);
+        let closestIndex = 0;
+        let closestDistance = Number.POSITIVE_INFINITY;
+        cards.forEach((card, index) => {
+          const cardCenter = card.offsetLeft + (card.offsetWidth / 2);
+          const distance = Math.abs(carouselCenter - cardCenter);
+          if (distance < closestDistance) {
+            closestDistance = distance;
+            closestIndex = index;
+          }
+        });
+        handleDocTypeChange(MATERIAL_TYPE_OPTIONS[closestIndex].id);
+        carouselInteractedRef.current = false;
+      }, 120);
+    }
+    window.setTimeout(() => { suppressClickRef.current = false; }, 0);
+  };
+
+  useEffect(() => {
+    const selectedIndex = MATERIAL_TYPE_OPTIONS.findIndex(({ id }) => id === docType);
+    if (selectedIndex >= 0) {
+      const frame = requestAnimationFrame(() => {
+        setActiveCardIndex(selectedIndex);
+        scrollToCard(selectedIndex);
+      });
+      return () => cancelAnimationFrame(frame);
+    }
+    return undefined;
+  }, [docType]);
+
+  const handleCarouselScroll = () => {
+    if (scrollFrameRef.current) cancelAnimationFrame(scrollFrameRef.current);
+    scrollFrameRef.current = requestAnimationFrame(() => {
+      const carousel = carouselRef.current;
+      if (!carousel) return;
+      const cards = optionsRef.current.filter(Boolean);
+      if (!cards.length) return;
+      const carouselCenter = carousel.scrollLeft + (carousel.clientWidth / 2);
+      let closestIndex = 0;
+      let closestDistance = Number.POSITIVE_INFINITY;
+      cards.forEach((card, index) => {
+        const cardCenter = card.offsetLeft + (card.offsetWidth / 2);
+        const distance = Math.abs(carouselCenter - cardCenter);
+        if (distance < closestDistance) {
+          closestDistance = distance;
+          closestIndex = index;
+        }
+      });
+      setActiveCardIndex(closestIndex);
+    });
+  };
 
   const handleCardKeyDown = (event, index) => {
     if (!['ArrowRight', 'ArrowDown', 'ArrowLeft', 'ArrowUp', 'Home', 'End'].includes(event.key)) return;
     event.preventDefault();
     let nextIndex = index;
     if (event.key === 'Home') nextIndex = 0;
-    else if (event.key === 'End') nextIndex = options.length - 1;
-    else if (event.key === 'ArrowRight' || event.key === 'ArrowDown') nextIndex = (index + 1) % options.length;
-    else nextIndex = (index - 1 + options.length) % options.length;
+    else if (event.key === 'End') nextIndex = MATERIAL_TYPE_OPTIONS.length - 1;
+    else if (event.key === 'ArrowRight' || event.key === 'ArrowDown')     nextIndex = (index + 1) % MATERIAL_TYPE_OPTIONS.length;
+    else nextIndex = (index - 1 + MATERIAL_TYPE_OPTIONS.length) % MATERIAL_TYPE_OPTIONS.length;
     optionsRef.current[nextIndex]?.focus();
-    handleDocTypeChange(options[nextIndex].id);
+    handleDocTypeChange(MATERIAL_TYPE_OPTIONS[nextIndex].id);
   };
 
   return (
-    <div className="wizard-step-container">
+    <div className="wizard-step-container material-type-step">
       <div className="step-section-heading">
         <div className="step-section-badge">
           <Sparkles size={13} />
@@ -37,8 +137,18 @@ export default function Step1MaterialType({
         <p className="step-section-desc">Choose the type of material you need. You can select your class and NaCCA indicator in the next steps.</p>
       </div>
 
-      <div className="experience-types-grid" role="radiogroup" aria-label="Material types">
-        {options.map(({ id, Icon, iconClass, badgeClass, badge, title, description, chips }, index) => {
+      <div
+        ref={carouselRef}
+        className="experience-types-grid material-type-carousel"
+        role="radiogroup"
+        aria-label="Material types"
+        onScroll={handleCarouselScroll}
+        onPointerDown={handlePointerDown}
+        onPointerMove={handlePointerMove}
+        onPointerUp={handlePointerUp}
+        onPointerCancel={handlePointerUp}
+      >
+        {MATERIAL_TYPE_OPTIONS.map(({ id, Icon, iconClass, badgeClass, badge, title, description, chips }, index) => {
           const selected = docType === id;
           return (
             <button
@@ -50,7 +160,9 @@ export default function Step1MaterialType({
               aria-checked={selected}
               aria-label={`${title}${badge ? `, ${badge}` : ''}`}
               tabIndex={selected || (!docType && index === 0) ? 0 : -1}
-              onClick={() => handleDocTypeChange(id)}
+              onClick={() => {
+                if (!suppressClickRef.current) handleDocTypeChange(id);
+              }}
               onKeyDown={(event) => handleCardKeyDown(event, index)}
               onDoubleClick={() => goToStep(2)}
             >
@@ -75,9 +187,35 @@ export default function Step1MaterialType({
         })}
       </div>
 
+      <div className="material-type-carousel-controls" aria-label="Material type carousel controls">
+        {MATERIAL_TYPE_OPTIONS.map(({ id, title }, index) => (
+          <button
+            key={id}
+            type="button"
+            className={`material-type-carousel-dot${index === activeCardIndex ? ' is-active' : ''}`}
+            aria-label={`Show ${title}`}
+            aria-current={index === activeCardIndex ? 'true' : undefined}
+            onClick={() => {
+              setActiveCardIndex(index);
+              scrollToCard(index);
+              handleDocTypeChange(MATERIAL_TYPE_OPTIONS[index].id);
+            }}
+          />
+        ))}
+      </div>
+
       <p className="selector-hint" role="status">
         {docType ? 'You can change this later.' : 'Choose a material type to continue.'}
       </p>
+      {docType && (
+        <button
+          type="button"
+          className="material-type-mobile-continue"
+          onClick={() => goToStep(2)}
+        >
+          Continue
+        </button>
+      )}
     </div>
   );
 }

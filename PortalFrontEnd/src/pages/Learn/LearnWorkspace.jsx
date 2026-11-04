@@ -776,7 +776,7 @@ export default function LearnWorkspace() {
   }, [location.pathname, location.search]);
 
   return (
-    <div className={`learn-app-root ${theme}`}>
+    <div className={`learn-app-root ${theme}${location.pathname === '/create' ? ' is-create-workflow' : ''}`}>
       <Helmet>
         <title>{pageMeta.title}</title>
         <meta name="description" content={pageMeta.description} />

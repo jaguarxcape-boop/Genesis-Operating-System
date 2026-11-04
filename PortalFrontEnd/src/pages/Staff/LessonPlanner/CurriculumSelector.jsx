@@ -255,7 +255,7 @@ export default function CurriculumSelector({
   const [durationMinutes, setDurationMinutes] = useState(initialDraft?.durationMinutes || 60);
   const [classSize, setClassSize] = useState(initialDraft?.classSize || 35);
   const [teacherNotes, setTeacherNotes] = useState(initialDraft?.teacherNotes || '');
-  const [docType, setDocType] = useState(initialDocType || initialDraft?.docType || 'lesson_plan');
+  const [docType, setDocType] = useState(initialDocType || initialDraft?.docType || null);
   const [aiSuggestingForCode, setAiSuggestingForCode] = useState(null);
   const [isAddingForCode, setIsAddingForCode] = useState(null);
   const [newPiText, setNewPiText] = useState('');
@@ -346,7 +346,7 @@ export default function CurriculumSelector({
     setDurationMinutes(60);
     setClassSize(35);
     setTeacherNotes('');
-    setDocType(initialDocType || 'lesson_plan');
+    setDocType(initialDocType || null);
     setIsEditingObjective(false);
     setObjectiveApplied(false);
     if (onClearError) onClearError();
@@ -1470,7 +1470,7 @@ export default function CurriculumSelector({
           />
         )}
       </div>
-      <WizardNavigationDock
+      {activeStep !== 1 && <WizardNavigationDock
         progressStepIndex={progressStepIndex}
         visibleSteps={visibleSteps}
         activeStep={activeStep}
@@ -1489,7 +1489,7 @@ export default function CurriculumSelector({
         rateLimitBlocked={rateLimitBlocked}
         performanceIndicatorRateLimited={performanceIndicatorRateLimited}
         stepCompleted={stepCompleted}
-      />
+      />}
       <NetlifyErrorBar
         error={generateError || treeError || performanceIndicatorError}
         onDismiss={() => {

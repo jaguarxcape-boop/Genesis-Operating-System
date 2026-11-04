@@ -1713,7 +1713,7 @@ export default function LessonPlanner({
       )}
 
       {/* Mobile Sticky Bottom Navigation Bar */}
-      {!standalone && <MobileBottomNav
+      {!standalone && activeView !== 'selector' && <MobileBottomNav
         activeView={activeView}
         setActiveView={setActiveView}
         hasActivePlan={Boolean(currentPlanData)}

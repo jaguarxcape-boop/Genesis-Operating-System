@@ -1251,6 +1251,11 @@
 }
 
 @media (max-width: 720px) {
+  .learn-app-root.is-create-workflow .learn-topbar,
+  .learn-app-root.is-create-workflow .learn-mobile-nav {
+    display: none;
+  }
+
   .learn-topbar { min-height: 60px; padding: 8px 13px; gap: 10px; }
   .learn-topbar-title { display: none; }
   .learn-mobile-brand { display: inline-flex; align-items: center; gap: 8px; color: var(--learn-text); text-decoration: none; }
@@ -1366,6 +1371,13 @@
   width: 100%;
   min-width: 0;
   animation: learnRouteEnter var(--learn-motion-enter) var(--learn-motion-ease) both;
+}
+
+@media (max-width: 860px) {
+  .learn-app-root.is-create-workflow .learn-route-stage {
+    transform: none !important;
+    animation: none;
+  }
 }
 
 @keyframes learnRouteEnter {

@@ -28,9 +28,194 @@
 }
 
 @media (max-width: 860px) {
-  .experience-types-grid {
-    grid-template-columns: 1fr;
+  .learner-plan-wizard .material-type-step {
+    position: fixed;
+    inset: 64px 0 72px;
+    height: calc(100dvh - 136px);
+    z-index: 800;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-start;
+    overflow-y: auto;
+    width: 100%;
+    max-width: none;
+    margin: 0;
+    padding: 18px 16px 20px;
+    background: color-mix(in srgb, var(--wizard-page-bg, #071321) 96%, transparent);
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+  }
+
+  .material-type-step .step-section-heading {
+    flex: 0 0 auto;
+  }
+
+  .experience-types-grid.material-type-carousel {
+    display: flex;
+    grid-template-columns: none;
     gap: 12px;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x mandatory;
+    scroll-padding-inline: 8px;
+    scrollbar-width: none;
+    touch-action: pan-x pan-y;
+    flex: 1 1 auto;
+    min-height: 0;
+    height: clamp(300px, 43vh, 390px) !important;
+    min-height: clamp(300px, 43vh, 390px) !important;
+    flex-basis: clamp(300px, 43vh, 390px) !important;
+    width: 100%;
+    align-items: center;
+    padding: 12px 8px 16px;
+    margin-inline: -8px;
+    cursor: grab;
+  }
+
+  .experience-types-grid.material-type-carousel.is-dragging {
+    cursor: grabbing;
+    scroll-snap-type: none;
+    user-select: none;
+  }
+
+  .experience-types-grid.material-type-carousel::-webkit-scrollbar {
+    display: none;
+  }
+
+  .material-type-carousel .experience-type-card {
+    flex: 0 0 min(88vw, 390px);
+    min-width: min(88vw, 390px);
+    height: clamp(230px, 40vh, 330px);
+    min-height: 230px;
+    scroll-snap-align: center;
+    scroll-snap-stop: always;
+  }
+
+  @media (max-height: 650px) {
+    .learner-plan-wizard .material-type-step {
+      inset: 64px 0 72px;
+      padding-block: 12px;
+    }
+
+    .learner-plan-wizard .material-type-step .step-section-title {
+      font-size: 1.25rem;
+    }
+
+    .learner-plan-wizard .material-type-step .step-section-desc {
+      display: none;
+    }
+
+    .learner-plan-wizard .material-type-step .step-section-badge {
+      display: none;
+    }
+
+    .experience-types-grid.material-type-carousel {
+      height: 174px !important;
+      min-height: 174px !important;
+      flex-basis: 174px !important;
+      padding-block: 8px;
+    }
+
+    .material-type-carousel .experience-type-card {
+      height: 158px;
+      min-height: 158px;
+      padding: 14px 16px;
+      gap: 8px;
+    }
+
+    .material-type-carousel .card-top-row {
+      height: 44px;
+      margin-bottom: 0;
+    }
+
+    .material-type-carousel .card-feature-chips {
+      display: none;
+    }
+
+    .material-type-carousel .card-radio-indicator {
+      display: none;
+    }
+
+    .material-type-carousel .experience-type-desc {
+      display: -webkit-box;
+      overflow: hidden;
+      -webkit-box-orient: vertical;
+      -webkit-line-clamp: 3;
+      font-size: 0.78rem;
+      line-height: 1.35;
+    }
+
+    .material-type-carousel-controls {
+      margin-block: -8px 4px;
+    }
+
+    .material-type-mobile-continue {
+      min-height: 44px;
+      flex-basis: 44px;
+    }
+  }
+}
+
+.material-type-carousel-controls {
+  display: none;
+}
+
+.material-type-mobile-continue {
+  display: none;
+}
+
+@media (max-width: 860px) {
+  .material-type-mobile-continue {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex: 0 0 48px;
+    width: 100%;
+    min-height: 48px;
+    border: 0;
+    border-radius: 12px;
+    margin-top: 2px;
+    background: #4f46e5;
+    color: #fff;
+    font: inherit;
+    font-weight: 800;
+  }
+
+  .material-type-mobile-continue:focus-visible {
+    outline: 3px solid rgba(129, 140, 248, 0.9);
+    outline-offset: 3px;
+  }
+}
+
+@media (max-width: 860px) {
+  .material-type-carousel-controls {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 9px;
+    margin: -4px 0 10px;
+    min-height: 24px;
+  }
+
+  .material-type-carousel-dot {
+    width: 8px;
+    height: 8px;
+    border: 0;
+    border-radius: 999px;
+    padding: 0;
+    background: rgba(148, 163, 184, 0.45);
+    cursor: pointer;
+    transition: width 180ms cubic-bezier(0.2, 0.75, 0.25, 1), background 180ms ease;
+  }
+
+  .material-type-carousel-dot.is-active {
+    width: 24px;
+    background: #818cf8;
+  }
+
+  .material-type-carousel-dot:focus-visible {
+    outline: 2px solid #818cf8;
+    outline-offset: 4px;
   }
 }
 

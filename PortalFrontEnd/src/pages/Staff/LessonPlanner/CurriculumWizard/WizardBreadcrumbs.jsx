@@ -27,12 +27,15 @@ export default function WizardBreadcrumbs({
   const navRef = useRef(null);
 
   const items = useMemo(() => {
-    const breadcrumbItems = [{
-      id: 'material-type',
-      label: MATERIAL_TYPE_LABELS[docType] || 'Material',
-      step: 1,
-      canClick: canGoToStep(1),
-    }];
+    const breadcrumbItems = [];
+    if (activeStep > 1 && docType) {
+      breadcrumbItems.push({
+        id: 'material-type',
+        label: MATERIAL_TYPE_LABELS[docType],
+        step: 1,
+        canClick: canGoToStep(1),
+      });
+    }
 
     const levelLabel = levelOptions.find((option) => option.value === selectedLevel)?.label || selectedLevel;
     const subjectLabel = subjectOptions.find((option) => option.value === selectedSubject)?.label || selectedSubject;
@@ -70,14 +73,20 @@ export default function WizardBreadcrumbs({
     }
 
     if (!isLearnerNotes) {
-      breadcrumbItems.push({ id: 'academic-week', label: weekNumber ? `Week ${weekNumber}` : 'Academic Week', step: 3, canClick: canGoToStep(3) });
-      breadcrumbItems.push({ id: 'teaching-time', label: `${durationMinutes} min`, step: 6, canClick: canGoToStep(6) });
-      breadcrumbItems.push({
-        id: 'class-details',
-        label: classStream ? `${classStream} · ${classSize} learners` : `${classSize} learners`,
-        step: 7,
-        canClick: canGoToStep(7),
-      });
+      if (activeStep >= 4 && weekNumber) {
+        breadcrumbItems.push({ id: 'academic-week', label: `Week ${weekNumber}`, step: 3, canClick: canGoToStep(3) });
+      }
+      if (activeStep >= 7 && durationMinutes) {
+        breadcrumbItems.push({ id: 'teaching-time', label: `${durationMinutes} min`, step: 6, canClick: canGoToStep(6) });
+      }
+      if (activeStep >= 8 && classSize) {
+        breadcrumbItems.push({
+          id: 'class-details',
+          label: classStream ? `${classStream} · ${classSize} learners` : `${classSize} learners`,
+          step: 7,
+          canClick: canGoToStep(7),
+        });
+      }
     }
 
     breadcrumbItems.push({
