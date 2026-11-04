@@ -59,6 +59,29 @@ function SupportNotesActions({ planId, planData = {} }) {
     : (meta.content_standard_description || '');
 
   React.useEffect(() => {
+    if (!openType || indicators.trim()) return;
+
+    const lessonIndicators = [
+      ...toTextList(overview?.performance_indicators),
+      ...toTextList(planData?.lesson_performance_indicators),
+      ...(Array.isArray(planData?.teaching_days) ? planData.teaching_days : [])
+        .flatMap(day => toTextList(day?.performance_indicators)),
+      ...(Array.isArray(planData?.plan_data?.teaching_days) ? planData.plan_data.teaching_days : [])
+        .flatMap(day => toTextList(day?.performance_indicators)),
+    ];
+    const uniqueIndicators = [...new Set(lessonIndicators.map(value => value.trim()).filter(Boolean))];
+    if (uniqueIndicators.length) setIndicators(uniqueIndicators.join('\n'));
+  }, [
+    openType,
+    indicators,
+    overview?.performance_indicators,
+    planData?.lesson_performance_indicators,
+    planData?.teaching_days,
+    planData?.plan_data?.teaching_days,
+    planData,
+  ]);
+
+  React.useEffect(() => {
     if (!planId || String(planId).startsWith('local_')) {
       setNotes([]);
       return;

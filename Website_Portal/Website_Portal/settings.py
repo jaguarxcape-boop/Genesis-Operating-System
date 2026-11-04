@@ -162,7 +162,6 @@ INSTALLED_APPS = [
     "exams",
     "finance",
     "communications",
-    "finance_enterprise",
     "lessons",
 ]
 

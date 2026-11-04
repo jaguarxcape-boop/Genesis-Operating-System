@@ -1,5 +1,5 @@
-import { CalendarDays, Check, GraduationCap, Layers, Sparkles } from 'lucide-react';
-import { useEffect, useRef, useState } from 'react';
+import { CalendarDays, Check, GraduationCap, Layers } from 'lucide-react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 
 const MATERIAL_TYPE_OPTIONS = [
   { id: 'lesson_plan', label: 'Weekly Lesson Plan', badge: 'Teacher', Icon: CalendarDays, iconClass: 'icon--indigo', badgeClass: 'badge--indigo', title: 'Weekly Lesson Plan', description: 'Plan a week of teaching with learning objectives, lesson starters, activities and assessments based on your selected NaCCA indicators.', chips: ['1-5 Lessons', 'GES-aligned'] },
@@ -8,7 +8,6 @@ const MATERIAL_TYPE_OPTIONS = [
 ];
 
 export default function Step1MaterialType({
-  visibleStepsCount,
   docType,
   handleDocTypeChange,
   goToStep,
@@ -18,26 +17,34 @@ export default function Step1MaterialType({
   const scrollFrameRef = useRef(null);
   const dragRef = useRef(null);
   const suppressClickRef = useRef(false);
+  const suppressClickUntilRef = useRef(0);
   const carouselInteractedRef = useRef(false);
+  const settleTimerRef = useRef(null);
   const [activeCardIndex, setActiveCardIndex] = useState(() =>
     Math.max(0, MATERIAL_TYPE_OPTIONS.findIndex(({ id }) => id === docType))
   );
 
-  const scrollToCard = (index) => {
+  const scrollToCard = useCallback((index) => {
     const carousel = carouselRef.current;
     const card = optionsRef.current[index];
     if (!carousel || !card) return;
     carousel.scrollTo({ left: card.offsetLeft, behavior: 'smooth' });
-  };
+  }, []);
 
   const handlePointerDown = (event) => {
+    if (!window.matchMedia('(max-width: 860px)').matches) return;
     if (event.pointerType === 'mouse' && event.button !== 0) return;
     const carousel = carouselRef.current;
     if (!carousel) return;
     carouselInteractedRef.current = true;
+    suppressClickRef.current = false;
+    dragRef.current = {
+      startX: event.clientX,
+      scrollLeft: carousel.scrollLeft,
+      pointerType: event.pointerType,
+      didDrag: false,
+    };
     if (event.pointerType === 'mouse') {
-      suppressClickRef.current = false;
-      dragRef.current = { startX: event.clientX, scrollLeft: carousel.scrollLeft };
       carousel.setPointerCapture(event.pointerId);
       carousel.classList.add('is-dragging');
     }
@@ -48,19 +55,30 @@ export default function Step1MaterialType({
     if (!carousel || !dragRef.current) return;
     const distance = event.clientX - dragRef.current.startX;
     if (Math.abs(distance) > 4) suppressClickRef.current = true;
-    carousel.scrollLeft = dragRef.current.scrollLeft - distance;
+    dragRef.current.didDrag = true;
+    if (dragRef.current.pointerType === 'mouse') {
+      carousel.scrollLeft = dragRef.current.scrollLeft - distance;
+    }
   };
 
   const handlePointerUp = (event) => {
     const carousel = carouselRef.current;
     if (!carousel) return;
+    const drag = dragRef.current;
     if (dragRef.current) {
       dragRef.current = null;
       carousel.classList.remove('is-dragging');
       if (carousel.hasPointerCapture(event.pointerId)) carousel.releasePointerCapture(event.pointerId);
     }
+    if (!drag?.didDrag) {
+      carouselInteractedRef.current = false;
+      return;
+    }
+    suppressClickRef.current = true;
+    suppressClickUntilRef.current = Date.now() + 350;
     if (carouselInteractedRef.current) {
-      window.setTimeout(() => {
+      if (settleTimerRef.current) window.clearTimeout(settleTimerRef.current);
+      settleTimerRef.current = window.setTimeout(() => {
         const cards = optionsRef.current.filter(Boolean);
         const carouselCenter = carousel.scrollLeft + (carousel.clientWidth / 2);
         let closestIndex = 0;
@@ -77,7 +95,13 @@ export default function Step1MaterialType({
         carouselInteractedRef.current = false;
       }, 120);
     }
-    window.setTimeout(() => { suppressClickRef.current = false; }, 0);
+  };
+
+  const handlePointerCancel = () => {
+    const carousel = carouselRef.current;
+    dragRef.current = null;
+    carouselInteractedRef.current = false;
+    if (carousel) carousel.classList.remove('is-dragging');
   };
 
   useEffect(() => {
@@ -90,7 +114,12 @@ export default function Step1MaterialType({
       return () => cancelAnimationFrame(frame);
     }
     return undefined;
-  }, [docType]);
+  }, [docType, scrollToCard]);
+
+  useEffect(() => () => {
+    if (scrollFrameRef.current) cancelAnimationFrame(scrollFrameRef.current);
+    if (settleTimerRef.current) window.clearTimeout(settleTimerRef.current);
+  }, []);
 
   const handleCarouselScroll = () => {
     if (scrollFrameRef.current) cancelAnimationFrame(scrollFrameRef.current);
@@ -124,6 +153,7 @@ export default function Step1MaterialType({
     else nextIndex = (index - 1 + MATERIAL_TYPE_OPTIONS.length) % MATERIAL_TYPE_OPTIONS.length;
     optionsRef.current[nextIndex]?.focus();
     handleDocTypeChange(MATERIAL_TYPE_OPTIONS[nextIndex].id);
+    scrollToCard(nextIndex);
   };
 
   return (
@@ -143,7 +173,7 @@ export default function Step1MaterialType({
         onPointerDown={handlePointerDown}
         onPointerMove={handlePointerMove}
         onPointerUp={handlePointerUp}
-        onPointerCancel={handlePointerUp}
+        onPointerCancel={handlePointerCancel}
       >
         {MATERIAL_TYPE_OPTIONS.map(({ id, Icon, iconClass, badgeClass, badge, title, description, chips }, index) => {
           const selected = docType === id;
@@ -158,7 +188,9 @@ export default function Step1MaterialType({
               aria-label={`${title}${badge ? `, ${badge}` : ''}`}
               tabIndex={selected || (!docType && index === 0) ? 0 : -1}
               onClick={() => {
-                if (!suppressClickRef.current) handleDocTypeChange(id);
+                if (!suppressClickRef.current && Date.now() >= suppressClickUntilRef.current) {
+                  handleDocTypeChange(id);
+                }
               }}
               onKeyDown={(event) => handleCardKeyDown(event, index)}
               onDoubleClick={() => goToStep(2)}

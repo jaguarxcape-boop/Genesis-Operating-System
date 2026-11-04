@@ -93,14 +93,6 @@ class AILessonPlanView(WeeklyPlanMixin, PlanGuardsMixin, DeterministicPlanMixin,
 
     def post(self, request, *args, **kwargs):
         indicator_code = request.data.get('indicator_code')
-        if (
-            request.data.get('prepare_performance_indicators') is True
-            or request.data.get('suggest_performance_indicators') is True
-        ):
-            return Response(
-                {'error': 'AI performance indicator suggestions are temporarily unavailable.'},
-                status=status.HTTP_503_SERVICE_UNAVAILABLE,
-            )
         if not indicator_code or not str(indicator_code).strip():
             return Response(
                 {"error": "Missing required field: 'indicator_code' (e.g. 'B5.1.1.1.1')."},
