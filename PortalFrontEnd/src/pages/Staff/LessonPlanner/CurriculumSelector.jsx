@@ -513,14 +513,12 @@ export default function CurriculumSelector({
     setObjectiveApplied(false);
     setPerformanceIndicatorError('');
     if (onClearError) onClearError();
-    if (window.matchMedia('(max-width: 600px)').matches) {
-      window.requestAnimationFrame(() => {
-        document.querySelector('.curriculum-selected-level')?.scrollIntoView({
-          block: 'start',
-          behavior: 'smooth',
-        });
-      });
-    }
+    window.requestAnimationFrame(() => {
+      const subjectSection = document.getElementById('curriculum-subject-label')
+        ?.closest('.class-subject-section-card');
+      const reduceMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+      subjectSection?.scrollIntoView({ block: 'start', behavior: reduceMotion ? 'auto' : 'smooth' });
+    });
   };
 
   const handleSubjectChange = (value) => {
@@ -1293,7 +1291,7 @@ export default function CurriculumSelector({
   }
 
   return (
-    <div className="learner-plan-wizard" ref={wizardTopRef} data-step-direction={stepDirection}>
+    <div className="learner-plan-wizard" ref={wizardTopRef} data-step-direction={stepDirection} data-active-step={activeStep}>
       <div className="wizard-main">
         <WizardBreadcrumbs
           activeStep={activeStep}
@@ -1335,6 +1333,10 @@ export default function CurriculumSelector({
             handleSubjectChange={handleSubjectChange}
             setIsChangingLevel={setIsChangingLevel}
             goToStep={goToStep}
+            visibleSteps={visibleSteps}
+            progressStepIndex={progressStepIndex}
+            canGoToStep={canGoToStep}
+            stepCompleted={stepCompleted}
           />
         )}
 

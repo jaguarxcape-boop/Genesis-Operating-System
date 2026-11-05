@@ -1,0 +1,468 @@
+.learner-plan-wizard[data-active-step='2'] {
+  --class-step-canvas: var(--color-background);
+  --class-step-surface: var(--color-surface);
+  --class-step-surface-raised: var(--color-surface-hover);
+  --class-step-border: var(--glass-border);
+  --class-step-text: var(--color-text-primary);
+  --class-step-muted: var(--color-text-muted);
+  --class-step-accent: var(--wizard-primary);
+  --class-step-accent-hover: var(--wizard-primary-hover);
+  --class-step-accent-soft: var(--wizard-primary-soft);
+  --class-step-accent-border: var(--wizard-primary-border);
+  --class-step-on-accent: #fff;
+  --class-step-on-complete: #fff;
+  --class-step-progress-complete: #047857;
+  --class-step-progress-track: var(--border-color);
+  --class-step-tip-text: #fef3c7;
+  --class-step-tip-muted: #fde68a;
+  --class-step-tip-bg: linear-gradient(110deg, rgba(217, 119, 6, 0.16), rgba(217, 119, 6, 0.07));
+  --class-step-tip-border: rgba(251, 191, 36, 0.28);
+  --class-step-tip-accent: #fbbf24;
+  --class-step-shadow: var(--glass-shadow);
+  --class-step-dock: var(--color-surface);
+  --class-step-dock-border: var(--glass-border);
+  --class-step-dock-hover: var(--color-surface-hover);
+  --class-step-dock-text: var(--color-text-primary);
+  --class-step-dock-muted: var(--color-text-muted);
+  --class-step-focus: var(--wizard-primary-border);
+  --class-step-selection-shadow: 0 0 0 3px var(--wizard-primary-soft);
+}
+
+[data-theme='light'] .learner-plan-wizard[data-active-step='2'] {
+  --class-step-tip-text: #62400a;
+  --class-step-tip-muted: #80530c;
+  --class-step-tip-bg: linear-gradient(110deg, #fff7e8, #fffdf7);
+  --class-step-tip-border: #f1d9a8;
+  --class-step-tip-accent: #a76400;
+}
+
+.learner-plan-wizard[data-active-step='2'] .wizard-breadcrumbs {
+  display: none;
+}
+
+.learner-plan-wizard[data-active-step='2'] .class-subject-step {
+  display: flex;
+  flex-direction: column;
+  gap: clamp(14px, 2vw, 22px);
+  padding: clamp(16px, 2.4vw, 28px);
+  color: var(--class-step-text);
+  background: var(--class-step-canvas);
+  border: 1px solid var(--class-step-border);
+  border-radius: 22px;
+  box-shadow: var(--class-step-shadow);
+}
+
+.class-subject-intro {
+  display: grid;
+  gap: 7px;
+}
+
+.class-subject-eyebrow {
+  margin: 0;
+  color: var(--class-step-accent);
+  font-size: 0.7rem;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.class-subject-intro h1 {
+  margin: 0;
+  color: var(--class-step-text);
+  font-size: clamp(1.35rem, 2vw, 1.8rem);
+  line-height: 1.2;
+}
+
+.class-subject-intro > p:last-child {
+  max-width: 62ch;
+  margin: 0;
+  color: var(--class-step-muted);
+  font-size: 0.94rem;
+  line-height: 1.55;
+}
+
+.class-subject-progress {
+  min-width: 0;
+  padding: 16px clamp(14px, 2vw, 22px) 12px;
+  background: var(--class-step-surface);
+  border: 1px solid var(--class-step-border);
+  border-radius: 17px;
+  box-shadow: var(--class-step-shadow);
+}
+
+.class-subject-progress-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 12px;
+  color: var(--class-step-text);
+  font-size: 0.82rem;
+}
+
+.class-subject-progress-heading span {
+  color: var(--class-step-muted);
+  font-size: 0.78rem;
+  font-weight: 600;
+}
+
+.class-subject-progress-nav {
+  overflow-x: auto;
+  scrollbar-width: thin;
+  scrollbar-color: var(--class-step-border) transparent;
+}
+
+.class-subject-progress-list {
+  display: grid;
+  grid-template-columns: repeat(8, minmax(0, 1fr));
+  min-width: 700px;
+  margin: 0;
+  padding: 0 0 4px;
+  list-style: none;
+}
+
+.class-subject-progress-item {
+  position: relative;
+  display: flex;
+  justify-content: center;
+  min-width: 0;
+}
+
+.class-subject-progress-step {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  min-width: 0;
+  min-height: 58px;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+  padding: 0 4px;
+  color: var(--class-step-muted);
+  background: transparent;
+  border: 0;
+  border-radius: 9px;
+  font: inherit;
+  cursor: pointer;
+  transition: color 180ms ease, transform 180ms ease;
+}
+
+.class-subject-progress-step:disabled {
+  cursor: default;
+}
+
+.class-subject-progress-step:hover:not(:disabled) {
+  color: var(--class-step-accent);
+  transform: translateY(-1px);
+}
+
+.class-subject-progress-step:focus-visible,
+.class-subject-tip:focus-visible {
+  outline: 3px solid var(--class-step-accent);
+  outline-offset: 3px;
+}
+
+.class-subject-progress-number {
+  display: grid;
+  width: 30px;
+  height: 30px;
+  place-items: center;
+  color: var(--class-step-muted);
+  background: var(--class-step-surface-raised);
+  border: 1px solid transparent;
+  border-radius: 50%;
+  font-size: 0.78rem;
+  font-weight: 750;
+  transition: color 180ms ease, background 180ms ease, box-shadow 180ms ease;
+}
+
+.class-subject-progress-label {
+  max-width: 100%;
+  overflow: hidden;
+  color: inherit;
+  font-size: 0.68rem;
+  font-weight: 650;
+  line-height: 1.25;
+  text-align: center;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.class-subject-progress-item.is-active .class-subject-progress-step {
+  color: var(--class-step-accent);
+}
+
+.class-subject-progress-item.is-active .class-subject-progress-number {
+  color: var(--class-step-on-accent);
+  background: var(--class-step-accent);
+  box-shadow: 0 4px 12px var(--wizard-primary-soft);
+}
+
+.class-subject-progress-item.is-completed:not(.is-active) .class-subject-progress-number {
+  color: var(--class-step-on-complete);
+  background: var(--class-step-progress-complete);
+}
+
+.class-subject-progress-connector {
+  position: absolute;
+  z-index: 0;
+  top: 14px;
+  left: calc(50% + 19px);
+  width: calc(100% - 38px);
+  height: 2px;
+  background: var(--class-step-progress-track);
+}
+
+.class-subject-progress-connector.is-completed {
+  background: var(--class-step-progress-complete);
+}
+
+.class-subject-sections {
+  gap: 14px;
+}
+
+.class-subject-sections .curriculum-choice-section {
+  margin: 0;
+}
+
+.class-subject-section-card {
+  min-width: 0;
+  scroll-margin-top: 16px;
+  padding: clamp(15px, 2vw, 21px);
+  background: var(--class-step-surface);
+  border: 1px solid var(--class-step-border);
+  border-radius: 17px;
+  box-shadow: var(--class-step-shadow);
+}
+
+.class-subject-section-card .curriculum-choice-heading {
+  align-items: center;
+  margin-bottom: 14px;
+}
+
+.class-subject-section-card .curriculum-choice-heading .selector-label {
+  color: var(--class-step-text);
+  font-size: 1rem;
+  font-weight: 750;
+}
+
+.class-subject-section-card .curriculum-choice-heading > span:last-child {
+  color: var(--class-step-muted);
+  font-size: 0.79rem;
+  line-height: 1.4;
+}
+
+.class-subject-section-card .curriculum-level-grid {
+  grid-template-columns: repeat(auto-fit, minmax(112px, 1fr));
+  gap: 9px;
+}
+
+.class-subject-section-card .curriculum-subject-grid {
+  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+  gap: 9px;
+}
+
+.class-subject-section-card .curriculum-choice-card {
+  min-height: 64px;
+  color: var(--class-step-text);
+  background: var(--class-step-surface);
+  border: 1px solid var(--class-step-border);
+  border-radius: 12px;
+  transition: border-color 180ms ease, background 180ms ease, box-shadow 180ms ease, transform 180ms ease;
+}
+
+.class-subject-section-card .curriculum-choice-card:hover {
+  border-color: var(--class-step-accent-border);
+  box-shadow: 0 6px 16px -10px var(--wizard-primary-soft);
+  transform: translateY(-2px);
+}
+
+.class-subject-section-card .curriculum-choice-card:focus-visible,
+.class-subject-section-card .curriculum-selected-level button:focus-visible {
+  outline: 3px solid var(--class-step-accent);
+  outline-offset: 3px;
+}
+
+.class-subject-section-card .curriculum-choice-card.is-selected {
+  background: var(--class-step-accent-soft);
+  border: 2px solid var(--class-step-accent);
+  box-shadow: var(--class-step-selection-shadow);
+}
+
+.class-subject-section-card .curriculum-level-number,
+.class-subject-section-card .curriculum-subject-initial {
+  color: var(--class-step-accent);
+  background: var(--class-step-accent-soft);
+  border-color: var(--class-step-accent-border);
+}
+
+.class-subject-section-card .curriculum-choice-mark {
+  background: var(--class-step-accent);
+}
+
+.class-subject-section-card .curriculum-subject-check {
+  color: var(--class-step-accent);
+}
+
+.class-subject-section-card .curriculum-selected-level {
+  color: var(--class-step-text);
+  background: var(--class-step-surface-raised);
+  border-color: var(--class-step-accent-border);
+}
+
+.class-subject-section-card .curriculum-selected-level > span svg,
+.class-subject-section-card .curriculum-selected-level button {
+  color: var(--class-step-accent);
+}
+
+.class-subject-section-card .curriculum-subject-placeholder {
+  color: var(--class-step-muted);
+  background: var(--class-step-surface-raised);
+  border-color: var(--class-step-border);
+}
+
+.class-subject-tip {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 12px 14px;
+  color: var(--class-step-tip-text);
+  background: var(--class-step-tip-bg);
+  border: 1px solid var(--class-step-tip-border);
+  border-left: 3px solid var(--class-step-tip-accent);
+  border-radius: 10px;
+}
+
+.class-subject-tip svg {
+  flex: 0 0 auto;
+  margin-top: 1px;
+  color: var(--class-step-tip-accent);
+}
+
+.class-subject-tip p {
+  margin: 0;
+  font-size: 0.8rem;
+  line-height: 1.5;
+}
+
+.class-subject-tip strong {
+  margin-right: 5px;
+}
+
+.learner-plan-wizard[data-active-step='2'] .nav-dock-stepper {
+  display: none !important;
+}
+
+.learner-plan-wizard[data-active-step='2'] .wizard-navigation-dock {
+  background: var(--class-step-dock);
+  border-color: var(--class-step-dock-border);
+  color: var(--class-step-dock-text);
+}
+
+.learner-plan-wizard[data-active-step='2'] .btn-dock-back {
+  color: var(--class-step-dock-text);
+  background: var(--class-step-dock);
+  border-color: var(--class-step-dock-border);
+}
+
+.learner-plan-wizard[data-active-step='2'] .btn-dock-back:hover:not(:disabled),
+.learner-plan-wizard[data-active-step='2'] .btn-dock-reset:hover:not(:disabled) {
+  color: var(--class-step-dock-text);
+  background: var(--class-step-dock-hover);
+}
+
+.learner-plan-wizard[data-active-step='2'] .btn-dock-reset,
+.learner-plan-wizard[data-active-step='2'] .nav-dock-mobile-progress {
+  color: var(--class-step-dock-text);
+}
+
+.learner-plan-wizard[data-active-step='2'] .nav-dock-mobile-progress span {
+  color: var(--class-step-dock-muted);
+}
+
+.learner-plan-wizard[data-active-step='2'] .btn-dock-next {
+  background: var(--class-step-accent);
+}
+
+.learner-plan-wizard[data-active-step='2'] .btn-dock-next:hover:not(:disabled) {
+  background: var(--class-step-accent-hover);
+}
+
+.learner-plan-wizard[data-active-step='2'] .btn-dock-action:focus-visible {
+  outline: 3px solid var(--class-step-focus);
+  outline-offset: 3px;
+}
+
+@media (max-width: 700px) {
+  .class-subject-section-card .curriculum-level-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 560px) {
+  .learner-plan-wizard[data-active-step='2'] .class-subject-step {
+    gap: 12px;
+    padding: 14px;
+    border-radius: 17px;
+  }
+
+  .class-subject-intro h1 {
+    font-size: 1.35rem;
+  }
+
+  .class-subject-intro > p:last-child {
+    font-size: 0.86rem;
+  }
+
+  .class-subject-progress {
+    padding: 13px 12px 9px;
+    border-radius: 14px;
+  }
+
+  .class-subject-section-card {
+    padding: 14px;
+    border-radius: 14px;
+  }
+
+  .class-subject-section-card .curriculum-choice-heading {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 4px;
+    margin-bottom: 11px;
+  }
+
+  .class-subject-section-card .curriculum-level-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .class-subject-section-card .curriculum-subject-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .class-subject-section-card .curriculum-choice-card {
+    min-height: 58px;
+  }
+
+  .class-subject-tip {
+    padding: 10px 11px;
+  }
+}
+
+@media (max-width: 360px) {
+  .class-subject-section-card .curriculum-subject-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .class-subject-progress-step,
+  .class-subject-progress-number,
+  .class-subject-section-card .curriculum-choice-card {
+    transition: none;
+  }
+
+  .class-subject-progress-step:hover:not(:disabled),
+  .class-subject-section-card .curriculum-choice-card:hover {
+    transform: none;
+  }
+}

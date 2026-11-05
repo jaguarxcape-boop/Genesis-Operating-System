@@ -14,7 +14,7 @@ import { readdirSync, readFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import process from 'node:process';
 
-const DIST_DIR = resolve(import.meta.dirname, '..', '..', 'dist', 'assets');
+const DIST_DIR = resolve(import.meta.dirname, '..', '..', '..', 'Website_Portal', 'frontend_dist', 'assets');
 
 /**
  * Keys that MUST appear (as string literals) somewhere in the built output.
