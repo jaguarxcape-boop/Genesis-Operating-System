@@ -6,6 +6,7 @@ The `urlpatterns` list routes URLs to views. For more information please see:
 """
 import logging
 import hashlib
+import re
 from pathlib import Path
 
 from django.urls import reverse
@@ -15,8 +16,199 @@ from django.contrib import admin
 from django.urls import path, include, re_path
 from django.views.generic import TemplateView
 from django.http import HttpResponse, JsonResponse
+from django.utils.html import escape as html_escape
+from xml.sax.saxutils import escape as xml_escape
 
 logger = logging.getLogger(__name__)
+
+
+def _slug(value):
+    return re.sub(r'^-|-$', '', re.sub(r'[^a-z0-9]+', '-', str(value or '').strip().lower()))
+
+
+def _public_lesson_metadata(path):
+    from lessons.models import CurriculumIndicator, CurriculumStrand
+
+    path = str(path or '').rstrip('/')
+    if path == '/lesson-plans':
+        return {
+            'title': 'Ghana NaCCA Lesson Plans for Basic Schools | Genesis OS',
+            'description': 'Browse Ghana NaCCA lesson plans for Basic School and JHS classrooms, aligned with national curriculum indicators.',
+        }
+    if path == '/lesson-plans/editorial-policy':
+        return {
+            'title': 'Curriculum Review and Corrections Policy | Genesis OS',
+            'description': 'Learn how Genesis OS organises Ghana curriculum data, treats AI-generated plans and handles corrections.',
+        }
+    if path == '/plan' or path == '/lesson-planner':
+        return {
+            'title': 'NaCCA Lesson Plan Generator for Ghanaian Teachers | Genesis OS',
+            'description': 'Create Ghana NaCCA-aligned weekly lesson plans, learner notes and teaching documents with Genesis OS.',
+        }
+
+    parts = [part for part in path.split('/') if part]
+    if len(parts) < 3 or parts[0] != 'lesson-plans':
+        return None
+
+    pair_matches = CurriculumStrand.objects.select_related('subject', 'level').filter(
+        subject__country='Ghana'
+    )
+    pair = next((
+        strand for strand in pair_matches
+        if _slug(strand.level.name) == parts[1] and _slug(strand.subject.name) == parts[2]
+    ), None)
+    if not pair:
+        return None
+
+    subject = pair.subject.name
+    level = pair.level.name
+    if len(parts) == 3:
+        indicator_count = CurriculumIndicator.objects.filter(
+            content_standard__sub_strand__strand__subject=pair.subject,
+            content_standard__sub_strand__strand__level=pair.level,
+        ).count()
+        return {
+            'title': f'{level} {subject} Lesson Plans | Genesis OS',
+            'description': f'Create Ghana NaCCA-aligned {subject} lesson plans for {level} using {indicator_count} curriculum learning indicators.',
+        }
+
+    indicator_code = parts[3].replace('_', '.')
+    indicator = CurriculumIndicator.objects.select_related(
+        'content_standard',
+        'content_standard__sub_strand__strand__subject',
+        'content_standard__sub_strand__strand__level',
+    ).filter(
+        code__iexact=indicator_code,
+        content_standard__sub_strand__strand__subject=pair.subject,
+        content_standard__sub_strand__strand__level=pair.level,
+    ).first()
+    if not indicator:
+        return None
+
+    description = re.sub(r'\s+', ' ', indicator.description or '').strip()
+    return {
+        'title': f'{indicator.code} {subject} Lesson Plan Indicator | Genesis OS',
+        'description': f'{level} {subject} lesson plan for NaCCA indicator {indicator.code}: {description}',
+    }
+
+
+def _inject_public_lesson_metadata(content, request, metadata):
+    canonical = html_escape('https://genesisengine.org{}'.format(request.path.rstrip('/') or '/'))
+    title = html_escape(metadata['title'])
+    description = html_escape(metadata['description'])
+    body = html_escape(re.sub(r'\s+', ' ', metadata['description']).strip())
+
+    content = re.sub(r'<title>.*?</title>', f'<title>{title}</title>', content, flags=re.DOTALL | re.IGNORECASE)
+    content = re.sub(r'<meta\s+name="title"[^>]*>', f'<meta name="title" content="{title}" />', content, flags=re.IGNORECASE)
+    content = re.sub(r'<meta\s+name="description"[^>]*>', f'<meta name="description" content="{description}" />', content, flags=re.IGNORECASE)
+    content = re.sub(r'<link\s+rel="canonical"[^>]*>', f'<link rel="canonical" href="{canonical}" />', content, flags=re.IGNORECASE)
+    content = re.sub(r'<meta\s+property="og:url"[^>]*>', f'<meta property="og:url" content="{canonical}" />', content, flags=re.IGNORECASE)
+    content = re.sub(r'<meta\s+property="og:title"[^>]*>', f'<meta property="og:title" content="{title}" />', content, flags=re.IGNORECASE)
+    content = re.sub(r'<meta\s+property="og:description"[^>]*>', f'<meta property="og:description" content="{description}" />', content, flags=re.IGNORECASE)
+    content = re.sub(r'<meta\s+property="twitter:title"[^>]*>', f'<meta property="twitter:title" content="{title}" />', content, flags=re.IGNORECASE)
+    content = re.sub(r'<meta\s+property="twitter:description"[^>]*>', f'<meta property="twitter:description" content="{description}" />', content, flags=re.IGNORECASE)
+
+    fallback = (
+        '<noscript><main><h1>{title}</h1><p>{body}</p>'
+        '<p>Use the Genesis OS lesson planner to generate a plan for the selected NaCCA curriculum.</p></main></noscript>'
+    ).format(title=title, body=body)
+    content = content.replace('<div id="root"></div>', fallback + '<div id="root"></div>', 1)
+    return content
+
+
+def _learn_page_metadata(path):
+    normalized_path = str(path or '/').rstrip('/') or '/'
+    pages = {
+        '/': {
+            'title': 'GenesisOs AI Coach | Ghana NaCCA Lesson Plans and Learner Notes',
+            'description': 'Create Ghana NaCCA curriculum-grounded lesson plans and learner notes with GenesisOs AI Coach. Review and edit each draft before using it in class.',
+            'robots': 'index,follow,max-image-preview:large',
+            'fallback': 'Create Ghana NaCCA curriculum-grounded lesson plans and learner notes. Review and edit materials before using them in class.',
+            'fallback_links': [('/guide', 'How it works'), ('/team', 'Meet the team')],
+        },
+        '/team': {
+            'title': 'Meet the Team | GenesisOs AI Coach',
+            'description': 'Meet the people building GenesisOs AI Coach, a curriculum-grounded teaching and learning assistant for Ghanaian schools.',
+            'robots': 'index,follow,max-image-preview:large',
+            'fallback': 'People building thoughtful, curriculum-grounded support for Ghanaian teachers and learners.',
+            'fallback_links': [('/', 'GenesisOs AI Coach home')],
+        },
+        '/guide': {
+            'title': 'How It Works | GenesisOs AI Coach',
+            'description': 'See how GenesisOs AI Coach helps Ghanaian teachers move from curriculum selection to classroom-ready learning materials.',
+            'robots': 'index,follow,max-image-preview:large',
+            'fallback': 'Choose a lesson plan or learner notes, select a Basic School grade and NaCCA curriculum indicator, then review and export your draft.',
+            'fallback_links': [('/', 'GenesisOs AI Coach home')],
+        },
+        '/create': {
+            'title': 'Create Learning Materials | GenesisOs AI Coach',
+            'description': 'Prepare Ghana NaCCA-aligned lesson plans and learner notes with GenesisOs AI Coach.',
+            'robots': 'noindex,follow',
+            'fallback': 'Create a lesson plan or learner notes with GenesisOs AI Coach.',
+        },
+        '/materials': {
+            'title': 'Saved Learning Materials | GenesisOs AI Coach',
+            'description': 'Review and manage lesson plans and learner notes created with GenesisOs AI Coach.',
+            'robots': 'noindex,follow',
+            'fallback': 'Review and manage learning materials saved in this browser.',
+        },
+        '/privacy': {
+            'title': 'Privacy Policy | GenesisOs',
+            'description': 'Read the GenesisOs Privacy Policy. Learn how we collect, use, and protect data for Ghanaian educational institutions.',
+            'robots': 'noindex,follow',
+            'fallback': 'Read the privacy information for GenesisOs AI Coach.',
+        },
+        '/plan': {
+            'title': 'Create Learning Materials | GenesisOs AI Coach',
+            'description': 'Prepare Ghana NaCCA-aligned lesson plans and learner notes with GenesisOs AI Coach.',
+            'robots': 'noindex,follow',
+            'canonical_path': '/create',
+            'fallback': 'Create a lesson plan or learner notes with GenesisOs AI Coach.',
+        },
+    }
+    metadata = pages.get(normalized_path)
+    if metadata:
+        return metadata
+    return {
+        'title': 'GenesisOs AI Coach | Ghana NaCCA lesson plans and learner notes',
+        'description': 'Create Ghana NaCCA curriculum-grounded lesson plans and learner notes with GenesisOs AI Coach.',
+        'robots': 'noindex,follow',
+        'canonical_path': '/',
+        'fallback': 'Create Ghana NaCCA curriculum-grounded lesson plans and learner notes.',
+    }
+
+
+def _inject_learn_page_metadata(content, request, metadata):
+    canonical_path = metadata.get('canonical_path', request.path.rstrip('/') or '/')
+    canonical = html_escape('https://learn.genesisengine.org{}'.format(canonical_path))
+    title = html_escape(metadata['title'])
+    description = html_escape(metadata['description'])
+    fallback_body = html_escape(metadata['fallback'])
+    fallback_links = ''.join(
+        '<a href="{}">{}</a>'.format(html_escape(path), html_escape(label))
+        for path, label in metadata.get('fallback_links', [])
+    )
+    fallback_navigation = '<p>{}</p>'.format(fallback_links) if fallback_links else ''
+
+    content = re.sub(r'<title>.*?</title>', f'<title>{title}</title>', content, flags=re.DOTALL | re.IGNORECASE)
+    content = re.sub(r'<meta\s+name="description"[^>]*>', f'<meta name="description" content="{description}" />', content, flags=re.IGNORECASE)
+    content = re.sub(r'<meta\s+name="robots"[^>]*>', f'<meta name="robots" content="{metadata["robots"]}" />', content, flags=re.IGNORECASE)
+    content = re.sub(r'<link\s+rel="canonical"[^>]*>', f'<link rel="canonical" href="{canonical}" />', content, flags=re.IGNORECASE)
+    content = re.sub(r'<meta\s+property="og:type"[^>]*>', '<meta property="og:type" content="website" />', content, flags=re.IGNORECASE)
+    content = re.sub(r'<meta\s+property="og:site_name"[^>]*>', '<meta property="og:site_name" content="GenesisOs AI Coach" />', content, flags=re.IGNORECASE)
+    content = re.sub(r'<meta\s+property="og:url"[^>]*>', f'<meta property="og:url" content="{canonical}" />', content, flags=re.IGNORECASE)
+    content = re.sub(r'<meta\s+property="og:title"[^>]*>', f'<meta property="og:title" content="{title}" />', content, flags=re.IGNORECASE)
+    content = re.sub(r'<meta\s+property="og:description"[^>]*>', f'<meta property="og:description" content="{description}" />', content, flags=re.IGNORECASE)
+    content = re.sub(r'<meta\s+name="twitter:card"[^>]*>', '<meta name="twitter:card" content="summary" />', content, flags=re.IGNORECASE)
+    content = re.sub(r'<meta\s+name="twitter:title"[^>]*>', f'<meta name="twitter:title" content="{title}" />', content, flags=re.IGNORECASE)
+    content = re.sub(r'<meta\s+name="twitter:description"[^>]*>', f'<meta name="twitter:description" content="{description}" />', content, flags=re.IGNORECASE)
+    fallback = '<noscript><main><h1>{}</h1><p>{}</p>{}</main></noscript>'.format(
+        title,
+        fallback_body,
+        fallback_navigation,
+    )
+    content = re.sub(r'<noscript>.*?</noscript>', fallback, content, count=1, flags=re.DOTALL | re.IGNORECASE)
+    return content
 
 from portal.admin_site import admin_site
 from accounts.views import TenantTokenObtainPairView, TenantTokenRefreshView, CurrentUserView, LogoutView, VerifyOTPView
@@ -55,16 +247,66 @@ def sitemap_xml(request):
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url><loc>https://learn.genesisengine.org/</loc></url>
   <url><loc>https://learn.genesisengine.org/team</loc></url>
+  <url><loc>https://learn.genesisengine.org/guide</loc></url>
 </urlset>'''
     else:
-        sitemap_path = settings.FRONTEND_DIST / 'sitemap.xml'
-        try:
-            body = sitemap_path.read_text(encoding='utf-8')
-        except OSError:
-            body = '''<?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <url><loc>https://genesisengine.org/</loc></url>
-</urlset>'''
+        from lessons.models import CurriculumIndicator, CurriculumStrand
+        from django.db.models import Count
+
+        def slug(value):
+            import re
+            return re.sub(r'^-|-$', '', re.sub(r'[^a-z0-9]+', '-', str(value).strip().lower()))
+
+        base_urls = [
+            'https://genesisengine.org/',
+            'https://genesisengine.org/lesson-plans',
+            'https://genesisengine.org/plan',
+            'https://genesisengine.org/lesson-plans/editorial-policy',
+        ]
+        pairs = (
+            CurriculumStrand.objects
+            .values('subject__name', 'level__name')
+            .annotate(strands_count=Count('id', distinct=True))
+            .order_by('level__name', 'subject__name')
+        )
+        urls = list(base_urls)
+        for pair in pairs:
+            level_name = str(pair['level__name'] or '').strip()
+            normalized_level = level_name.casefold()
+            if (
+                level_name
+                and normalized_level != 'creche'
+                and not normalized_level.startswith('nursery')
+            ):
+                urls.append(
+                    'https://genesisengine.org/lesson-plans/{}/{}'.format(
+                        slug(level_name),
+                        slug(pair['subject__name']),
+                    )
+                )
+                indicator_pairs = CurriculumIndicator.objects.filter(
+                    content_standard__sub_strand__strand__subject__name=pair['subject__name'],
+                    content_standard__sub_strand__strand__level__name=level_name,
+                ).values_list('code', flat=True).distinct()
+                for code in indicator_pairs:
+                    urls.append(
+                        'https://genesisengine.org/lesson-plans/{}/{}/{}'.format(
+                            slug(level_name),
+                            slug(pair['subject__name']),
+                            str(code).replace('.', '_'),
+                        )
+                    )
+
+        url_nodes = [
+            '  <url><loc>{}</loc></url>'.format(xml_escape(url))
+            for url in dict.fromkeys(urls)
+        ]
+        body = (
+            '<?xml version="1.0" encoding="UTF-8"?>\n'
+            '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
+            + '\n'.join(url_nodes)
+            + '\n</urlset>'
+        )
     return HttpResponse(body, content_type='application/xml; charset=utf-8')
 
 
@@ -95,6 +337,24 @@ def frontend_app(request):
         logger.exception("[GENESIS DEPLOY CHECK] Failed to inspect %s: %s", template_name, _exc)
     # --- END DEPLOYMENT DEBUG LOG ---
 
+    if template_name == 'learn.html':
+        metadata = _learn_page_metadata(request.path)
+        index_path = settings.FRONTEND_DIST / template_name
+        if index_path.exists():
+            content = index_path.read_text(encoding='utf-8')
+            return HttpResponse(
+                _inject_learn_page_metadata(content, request, metadata),
+                content_type='text/html; charset=utf-8',
+            )
+    elif template_name == 'index.html':
+        metadata = _public_lesson_metadata(request.path)
+        index_path = settings.FRONTEND_DIST / template_name
+        if metadata and index_path.exists():
+            content = index_path.read_text(encoding='utf-8')
+            return HttpResponse(
+                _inject_public_lesson_metadata(content, request, metadata),
+                content_type='text/html; charset=utf-8',
+            )
     return TemplateView.as_view(template_name=template_name)(request)
 
 urlpatterns = [

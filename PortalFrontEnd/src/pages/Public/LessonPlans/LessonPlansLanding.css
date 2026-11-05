@@ -1,0 +1,553 @@
+.lesson-plans-page {
+  min-height: 100vh;
+  color: var(--color-text, #17263a);
+  background:
+    radial-gradient(circle at 78% 12%, rgba(56, 189, 248, 0.14), transparent 24rem),
+    var(--color-background, #f1f5f9);
+}
+
+.lesson-plans-nav {
+  width: min(1120px, calc(100% - 32px));
+  min-height: 72px;
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.lesson-plans-brand {
+  color: inherit;
+  font-size: 1.1rem;
+  font-weight: 800;
+  text-decoration: none;
+}
+
+.lesson-plans-primary-action,
+.lesson-plans-secondary-action {
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 10px 16px;
+  border-radius: 10px;
+  font-weight: 750;
+  text-decoration: none;
+}
+
+.lesson-plans-primary-action {
+  color: white;
+  background: #0879ac;
+  box-shadow: 0 8px 24px -10px rgba(8, 121, 172, 0.65);
+}
+
+.lesson-plans-secondary-action {
+  color: #0879ac;
+  background: rgba(8, 121, 172, 0.08);
+}
+
+.lesson-plans-primary-action:hover,
+.lesson-plans-secondary-action:hover {
+  transform: translateY(-2px);
+}
+
+.lesson-plans-primary-action:focus-visible,
+.lesson-plans-secondary-action:focus-visible,
+.lesson-plans-brand:focus-visible,
+.lesson-plans-tag:focus-visible {
+  outline: 3px solid #38bdf8;
+  outline-offset: 3px;
+}
+
+.lesson-plans-hero {
+  width: min(1120px, calc(100% - 32px));
+  margin: 0 auto;
+  padding: 88px 0 72px;
+}
+
+.lesson-plans-eyebrow,
+.lesson-plans-catalog > div:first-child span {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: #0879ac;
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.lesson-plans-hero h1 {
+  max-width: 760px;
+  margin: 20px 0 20px;
+  font-size: clamp(2.5rem, 7vw, 4.8rem);
+  line-height: 1.08;
+}
+
+.lesson-plans-hero p {
+  max-width: 660px;
+  margin: 0 0 28px;
+  color: #61748a;
+  font-size: clamp(1rem, 2vw, 1.22rem);
+  line-height: 1.65;
+}
+
+.lesson-plans-hero-action {
+  width: fit-content;
+}
+
+.lesson-plans-proof {
+  width: min(1120px, calc(100% - 32px));
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+}
+
+.lesson-plans-proof article {
+  min-height: 150px;
+  padding: 24px;
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  border: 1px solid rgba(148, 163, 184, 0.22);
+  border-radius: 16px;
+  background: white;
+  box-shadow: 0 12px 30px -18px rgba(15, 23, 42, 0.35);
+}
+
+.lesson-plans-proof article > svg {
+  flex: none;
+  color: #0879ac;
+}
+
+.lesson-plans-proof h2 {
+  margin: 0 0 8px;
+  font-size: 1rem;
+}
+
+.lesson-plans-proof p {
+  margin: 0;
+  color: #61748a;
+  line-height: 1.55;
+}
+
+.lesson-plans-catalog {
+  width: min(1120px, calc(100% - 32px));
+  margin: 24px auto 0;
+  padding: 40px;
+  border-radius: 20px;
+  background: #17263a;
+  color: #f1f5f9;
+}
+
+.lesson-plans-catalog h2 {
+  margin: 8px 0 24px;
+  font-size: clamp(1.7rem, 4vw, 2.5rem);
+}
+
+.lesson-plans-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.lesson-plans-tag {
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  padding: 8px 14px;
+  border-radius: 999px;
+  color: #f1f5f9;
+  background: rgba(56, 189, 248, 0.12);
+  border: 1px solid rgba(56, 189, 248, 0.22);
+  text-decoration: none;
+}
+
+.lesson-plans-levels {
+  margin: 20px 0;
+  color: #b6c7d8;
+  line-height: 1.6;
+}
+
+.lesson-plans-catalog .lesson-plans-secondary-action {
+  margin-top: 4px;
+  color: #17263a;
+  background: #7dd3fc;
+}
+
+.lesson-plans-loading {
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: #b6c7d8;
+}
+
+.lesson-plans-curriculum-grid {
+  margin-top: 20px;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.lesson-plans-curriculum-card {
+  min-height: 112px;
+  padding: 18px;
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-content: center;
+  border: 1px solid rgba(56, 189, 248, 0.22);
+  border-radius: 14px;
+  color: #f1f5f9;
+  background: rgba(255, 255, 255, 0.04);
+  text-decoration: none;
+}
+
+.lesson-plans-curriculum-card span,
+.lesson-plans-curriculum-card small {
+  grid-column: 1;
+  color: #b6c7d8;
+}
+
+.lesson-plans-curriculum-card strong {
+  grid-column: 1;
+  margin: 5px 0;
+  font-size: 1rem;
+}
+
+.lesson-plans-curriculum-card svg {
+  grid-column: 2;
+  grid-row: 1 / span 3;
+  align-self: center;
+  color: #7dd3fc;
+}
+
+.curriculum-detail-hero {
+  width: min(1120px, calc(100% - 32px));
+  margin: 0 auto;
+  padding: 72px 0 48px;
+}
+
+.curriculum-detail-hero h1 {
+  max-width: 820px;
+  margin: 18px 0;
+  font-size: clamp(2.4rem, 7vw, 4.5rem);
+  line-height: 1.08;
+}
+
+.curriculum-detail-hero p {
+  max-width: 680px;
+  margin-bottom: 28px;
+  color: #61748a;
+  line-height: 1.65;
+}
+
+.curriculum-detail-summary {
+  width: min(1120px, calc(100% - 32px));
+  margin: 0 auto 24px;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+}
+
+.curriculum-detail-summary div {
+  padding: 22px;
+  display: grid;
+  gap: 4px;
+  border-radius: 14px;
+  background: white;
+  box-shadow: 0 12px 30px -18px rgba(15, 23, 42, 0.35);
+}
+
+.curriculum-detail-summary strong {
+  font-size: 1.8rem;
+  color: #0879ac;
+}
+
+.curriculum-detail-summary span {
+  color: #61748a;
+}
+
+.curriculum-detail-content {
+  width: min(1120px, calc(100% - 32px));
+  margin: 0 auto;
+  padding: 40px 0 80px;
+}
+
+.curriculum-detail-heading span {
+  color: #0879ac;
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.curriculum-detail-heading h2 {
+  margin: 8px 0 24px;
+  font-size: clamp(1.8rem, 4vw, 2.5rem);
+}
+
+.curriculum-strand {
+  margin-bottom: 16px;
+  overflow: hidden;
+  border: 1px solid rgba(148, 163, 184, 0.22);
+  border-radius: 16px;
+  background: white;
+}
+
+.curriculum-strand-title {
+  padding: 20px;
+  display: flex;
+  gap: 12px;
+  border-bottom: 1px solid rgba(148, 163, 184, 0.18);
+}
+
+.curriculum-strand-title svg {
+  flex: none;
+  color: #0879ac;
+}
+
+.curriculum-strand-title span {
+  color: #0879ac;
+  font-size: 0.78rem;
+  font-weight: 800;
+}
+
+.curriculum-strand-title h3 {
+  margin: 3px 0 0;
+}
+
+.curriculum-sub-strands {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.curriculum-sub-strands > div {
+  min-height: 88px;
+  padding: 16px 20px;
+  display: grid;
+  gap: 3px;
+  border-right: 1px solid rgba(148, 163, 184, 0.18);
+  border-bottom: 1px solid rgba(148, 163, 184, 0.18);
+}
+
+.curriculum-sub-strands strong {
+  color: #0879ac;
+  font-size: 0.78rem;
+}
+
+.curriculum-sub-strands small,
+.curriculum-detail-empty {
+  color: #61748a;
+}
+
+.curriculum-indicator-links {
+  margin-top: 8px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.curriculum-indicator-links a {
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  color: #0879ac;
+  font-size: 0.78rem;
+  font-weight: 800;
+}
+
+.indicator-detail-section {
+  width: min(1120px, calc(100% - 32px));
+  margin: 0 auto 20px;
+  padding: 28px;
+  border: 1px solid rgba(148, 163, 184, 0.22);
+  border-radius: 16px;
+  background: white;
+}
+
+.indicator-detail-section > span {
+  color: #0879ac;
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.indicator-detail-section dl {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+}
+
+.indicator-detail-section dl div {
+  padding: 16px;
+  border-radius: 12px;
+  background: rgba(8, 121, 172, 0.06);
+}
+
+.indicator-detail-section dt {
+  color: #61748a;
+  font-size: 0.78rem;
+}
+
+.indicator-detail-section dd {
+  margin: 4px 0 0;
+  font-weight: 800;
+}
+
+.indicator-detail-list,
+.indicator-detail-columns ul {
+  padding: 0;
+  list-style: none;
+}
+
+.indicator-detail-list li {
+  margin-bottom: 12px;
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  line-height: 1.55;
+}
+
+.indicator-detail-list svg {
+  flex: none;
+  margin-top: 2px;
+  color: #0879ac;
+}
+
+.indicator-detail-columns {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 20px;
+}
+
+.indicator-detail-columns li {
+  margin-bottom: 8px;
+  line-height: 1.55;
+}
+
+.curriculum-trust-notice {
+  width: min(1120px, calc(100% - 32px));
+  margin: 0 auto 32px;
+  padding: 28px;
+  border-left: 4px solid #0879ac;
+  border-radius: 14px;
+  background: rgba(8, 121, 172, 0.07);
+}
+
+.curriculum-trust-heading {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.curriculum-trust-heading svg,
+.curriculum-trust-notice ul svg {
+  flex: none;
+  color: #0879ac;
+}
+
+.curriculum-trust-heading span {
+  color: #0879ac;
+  font-size: 0.72rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+.curriculum-trust-heading h2 {
+  margin: 4px 0 12px;
+  font-size: 1.35rem;
+}
+
+.curriculum-trust-notice p,
+.curriculum-trust-notice li {
+  line-height: 1.55;
+}
+
+.curriculum-trust-notice ul {
+  padding: 0;
+  list-style: none;
+}
+
+.curriculum-trust-notice li {
+  margin-top: 10px;
+  display: flex;
+  gap: 10px;
+}
+
+.curriculum-trust-notice > a,
+.editorial-policy-content > a,
+.editorial-policy-content section a {
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  color: #0879ac;
+  font-weight: 800;
+}
+
+.editorial-policy-content {
+  width: min(760px, calc(100% - 32px));
+  margin: 0 auto;
+  padding: 48px 0 80px;
+}
+
+.editorial-policy-content h1 {
+  font-size: clamp(2.2rem, 6vw, 4rem);
+  line-height: 1.08;
+}
+
+.editorial-policy-content section {
+  padding: 24px 0;
+  border-bottom: 1px solid rgba(148, 163, 184, 0.22);
+}
+
+.editorial-policy-content section h2 {
+  margin-bottom: 10px;
+}
+
+.editorial-policy-content section p {
+  color: #61748a;
+  line-height: 1.65;
+}
+
+@media (max-width: 760px) {
+  .lesson-plans-nav {
+    min-height: 64px;
+  }
+
+  .lesson-plans-nav .lesson-plans-primary-action {
+    padding-inline: 12px;
+    font-size: 0.85rem;
+  }
+
+  .lesson-plans-hero {
+    padding: 56px 0 48px;
+  }
+
+  .lesson-plans-proof {
+    grid-template-columns: 1fr;
+  }
+
+  .lesson-plans-curriculum-grid,
+  .curriculum-detail-summary,
+  .curriculum-sub-strands,
+  .indicator-detail-section dl,
+  .indicator-detail-columns {
+    grid-template-columns: 1fr;
+  }
+
+  .lesson-plans-catalog {
+    padding: 28px 20px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lesson-plans-primary-action,
+  .lesson-plans-secondary-action {
+    transition: none;
+  }
+}

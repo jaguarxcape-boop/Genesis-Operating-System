@@ -734,36 +734,54 @@ export default function LearnWorkspace() {
   const plans = useLocalPlans();
   const location = useLocation();
   const pageMeta = useMemo(() => {
+    const normalizedPath = location.pathname.replace(/\/+$/, '') || '/';
     const pages = {
       '/': {
         title: 'GenesisOs AI Coach | Ghana NaCCA Lesson Plans and Learner Notes',
         description: 'Create Ghana NaCCA curriculum-grounded lesson plans and learner notes with GenesisOs AI Coach. Review and edit each draft before using it in class.',
+        robots: 'index,follow,max-image-preview:large',
       },
       '/team': {
         title: 'Meet the Team | GenesisOs AI Coach',
         description: 'Meet the people building GenesisOs AI Coach, a curriculum-grounded teaching and learning assistant for Ghanaian schools.',
+        robots: 'index,follow,max-image-preview:large',
       },
       '/create': {
         title: 'Create Learning Materials | GenesisOs AI Coach',
         description: 'Prepare Ghana NaCCA-aligned lesson plans and learner notes with GenesisOs AI Coach.',
+        robots: 'noindex,follow',
       },
       '/guide': {
         title: 'How It Works | GenesisOs AI Coach',
         description: 'See how GenesisOs AI Coach helps Ghanaian teachers move from curriculum selection to classroom-ready learning materials.',
+        robots: 'index,follow,max-image-preview:large',
       },
       '/materials': {
         title: 'Saved Learning Materials | GenesisOs AI Coach',
         description: 'Review and manage lesson plans and learner notes created with GenesisOs AI Coach.',
+        robots: 'noindex,follow',
       },
       '/privacy': {
-        title: 'Privacy | GenesisOs AI Coach',
-        description: 'Read the privacy information for GenesisOs AI Coach.',
+        title: 'Privacy Policy | GenesisOs',
+        description: 'Read the GenesisOs Privacy Policy. Learn how we collect, use, and protect data for Ghanaian educational institutions.',
+        robots: 'noindex,follow',
+      },
+      '/plan': {
+        title: 'Create Learning Materials | GenesisOs AI Coach',
+        description: 'Prepare Ghana NaCCA-aligned lesson plans and learner notes with GenesisOs AI Coach.',
+        robots: 'noindex,follow',
+        canonicalPath: '/create',
       },
     };
-    const currentPage = pages[location.pathname] || pages['/'];
+    const currentPage = pages[normalizedPath] || {
+      title: 'GenesisOs AI Coach | Ghana NaCCA lesson plans and learner notes',
+      description: 'Create Ghana NaCCA curriculum-grounded lesson plans and learner notes with GenesisOs AI Coach.',
+      robots: 'noindex,follow',
+      canonicalPath: '/',
+    };
     return {
       ...currentPage,
-      canonical: `https://learn.genesisengine.org${location.pathname === '/' ? '/' : location.pathname}`,
+      canonical: `https://learn.genesisengine.org${currentPage.canonicalPath || normalizedPath}`,
     };
   }, [location.pathname]);
 
@@ -780,7 +798,7 @@ export default function LearnWorkspace() {
       <Helmet>
         <title>{pageMeta.title}</title>
         <meta name="description" content={pageMeta.description} />
-        <meta name="robots" content="index,follow,max-image-preview:large" />
+        <meta name="robots" content={pageMeta.robots} />
         <link rel="canonical" href={pageMeta.canonical} />
         <meta property="og:type" content="website" />
         <meta property="og:site_name" content="GenesisOs AI Coach" />
@@ -850,7 +868,10 @@ export default function LearnWorkspace() {
               <Route path="/team" element={<TeamPage />} />
               <Route path="/guide" element={<GettingStartedPage />} />
               <Route path="/materials" element={<MaterialsLibrary />} />
-              <Route path="/privacy" element={<PrivacyPolicy />} />
+              <Route
+                path="/privacy"
+                element={<PrivacyPolicy canonicalUrl="https://learn.genesisengine.org/privacy" />}
+              />
               <Route path="/plan" element={<Navigate to="/create" replace />} />
               <Route path="*" element={<Navigate to="/" replace />} />
             </Routes>

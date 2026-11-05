@@ -10,6 +10,10 @@ const PrivacyPolicy = lazy(() => import('./pages/Marketing/PrivacyPolicy'))
 const LegalDocumentPage = lazy(() => import('./pages/Marketing/LegalDocumentPage'))
 const AmbassadorApplication = lazy(() => import('./pages/Ambassador/AmbassadorApplication'))
 const PublicLessonPlanner = lazy(() => import('./pages/Public/LessonPlanner/PublicLessonPlanner'))
+const LessonPlansLanding = lazy(() => import('./pages/Public/LessonPlans/LessonPlansLanding'))
+const CurriculumLessonPlans = lazy(() => import('./pages/Public/LessonPlans/CurriculumLessonPlans'))
+const IndicatorLessonPlan = lazy(() => import('./pages/Public/LessonPlans/IndicatorLessonPlan'))
+const EditorialPolicy = lazy(() => import('./pages/Public/LessonPlans/EditorialPolicy'))
 const LearnWorkspace = lazy(() => import('./pages/Learn/LearnWorkspace'))
 import { router } from './routes' 
 import GenesisLogo from './components/GenesisLogo'
@@ -113,6 +117,10 @@ function App() {
               <Route path="/" element={<LandingPage />} />
               <Route path="/plan" element={<PublicLessonPlanner />} />
               <Route path="/lesson-planner" element={<PublicLessonPlanner />} />
+              <Route path="/lesson-plans" element={<LessonPlansLanding />} />
+              <Route path="/lesson-plans/:level/:subject" element={<CurriculumLessonPlans />} />
+              <Route path="/lesson-plans/:level/:subject/:indicatorCode" element={<IndicatorLessonPlan />} />
+              <Route path="/lesson-plans/editorial-policy" element={<EditorialPolicy />} />
               <Route path="/privacy" element={<PrivacyPolicy />} />
               <Route path="/legal/*" element={<LegalDocumentPage />} />
               <Route path="/ambassador/apply" element={<AmbassadorApplication />} />
@@ -129,4 +137,3 @@ function App() {
 }
 
 export default App
-

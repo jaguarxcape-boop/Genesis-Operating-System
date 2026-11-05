@@ -3360,6 +3360,12 @@ td:nth-child(3) .activity-action-item::before {
     grid-template-columns: minmax(90px, 28%) 1fr minmax(80px, 24%) 1fr;
   }
 
+  .ges-meta-table tr:has(th:nth-child(3)) > th,
+  .ges-meta-table tr:has(th:nth-child(3)) > td {
+    width: auto !important;
+    min-width: 0;
+  }
+
   /* Signature row: stack the two signature items vertically on small screens. */
   .signature-row {
     flex-direction: column;

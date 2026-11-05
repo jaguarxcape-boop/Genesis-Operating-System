@@ -34,6 +34,10 @@ const NotFound = lazy(() => import('../pages/Common/NotFound')); // Ensure this 
 const PrivacyPolicy = lazy(() => import('../pages/Marketing/PrivacyPolicy'));
 const LegalDocumentPage = lazy(() => import('../pages/Marketing/LegalDocumentPage'));
 const PublicLessonPlanner = lazy(() => import('../pages/Public/LessonPlanner/PublicLessonPlanner'));
+const LessonPlansLanding = lazy(() => import('../pages/Public/LessonPlans/LessonPlansLanding'));
+const CurriculumLessonPlans = lazy(() => import('../pages/Public/LessonPlans/CurriculumLessonPlans'));
+const IndicatorLessonPlan = lazy(() => import('../pages/Public/LessonPlans/IndicatorLessonPlan'));
+const EditorialPolicy = lazy(() => import('../pages/Public/LessonPlans/EditorialPolicy'));
 
 // Sales Pages
 const SalesDashboard = lazy(() => import('../pages/Sales/SalesDashboard'));
@@ -185,6 +189,10 @@ export const router = createBrowserRouter([
     { path: PATHS.AUTH.VERIFY_GUARDIAN_EMAIL, element: <SuspenseWrapper><VerifyGuardianEmail /></SuspenseWrapper> },
     { path: PATHS.AMBASSADOR.APPLY, element: <SuspenseWrapper><AmbassadorApplication /></SuspenseWrapper> },
     { path: PATHS.PUBLIC.PLAN, element: <SuspenseWrapper><PublicLessonPlanner /></SuspenseWrapper> },
+    { path: '/lesson-plans', element: <SuspenseWrapper><LessonPlansLanding /></SuspenseWrapper> },
+    { path: '/lesson-plans/:level/:subject', element: <SuspenseWrapper><CurriculumLessonPlans /></SuspenseWrapper> },
+    { path: '/lesson-plans/:level/:subject/:indicatorCode', element: <SuspenseWrapper><IndicatorLessonPlan /></SuspenseWrapper> },
+    { path: '/lesson-plans/editorial-policy', element: <SuspenseWrapper><EditorialPolicy /></SuspenseWrapper> },
     { path: '/lesson-planner', element: <Navigate to={PATHS.PUBLIC.PLAN} replace /> },
     
     // Marketing Routing Domain

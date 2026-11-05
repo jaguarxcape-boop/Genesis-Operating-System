@@ -1,5 +1,6 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
+import { Helmet } from 'react-helmet-async';
 import { Sun, Moon, LogIn, Volume2, VolumeX } from 'lucide-react';
 import GenesisLogo from '../../../components/GenesisLogo';
 import { useThemeStore } from '../../../store/themeStore';
@@ -14,6 +15,35 @@ export default function PublicLessonPlanner() {
 
   return (
     <div className={`public-planner-root ${theme}`}>
+      <Helmet>
+        <title>NaCCA Lesson Plan Generator for Ghanaian Teachers | Genesis OS</title>
+        <meta
+          name="description"
+          content="Create Ghana NaCCA-aligned lesson plans, weekly plans and learner notes for Basic Schools with Genesis OS."
+        />
+        <link rel="canonical" href="https://genesisengine.org/plan" />
+        <meta name="robots" content="index,follow,max-image-preview:large" />
+        <meta property="og:type" content="website" />
+        <meta property="og:url" content="https://genesisengine.org/plan" />
+        <meta property="og:title" content="NaCCA Lesson Plan Generator for Ghanaian Teachers" />
+        <meta property="og:description" content="Generate curriculum-grounded lesson plans and learner materials for Ghanaian Basic Schools." />
+        <script type="application/ld+json">
+          {JSON.stringify({
+            '@context': 'https://schema.org',
+            '@type': 'WebApplication',
+            name: 'Genesis OS NaCCA Lesson Plan Generator',
+            applicationCategory: 'EducationalApplication',
+            operatingSystem: 'Web',
+            url: 'https://genesisengine.org/plan',
+            description: 'A Ghana NaCCA-aligned lesson plan and learner notes generator for teachers.',
+            offers: {
+              '@type': 'Offer',
+              price: '0',
+              priceCurrency: 'GHS',
+            },
+          })}
+        </script>
+      </Helmet>
       {/* Unified Brand Header */}
       <header className="public-planner-header no-print">
         <div className="public-planner-header-left">
